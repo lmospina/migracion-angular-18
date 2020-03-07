@@ -1,0 +1,12 @@
+.navbar{
+    justify-content: space-between;
+    align-items: center;
+}
+
+.navbar span{
+    padding-right: 1rem;
+}
+
+mat-toolbar{
+    background: white !important;
+}

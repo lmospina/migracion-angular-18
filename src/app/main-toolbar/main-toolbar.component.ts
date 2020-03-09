@@ -9,6 +9,8 @@ export class MainToolbarComponent implements OnInit {
 
   constructor() { }
 
+  panelOpenState = false;
+
   ngOnInit(): void {
   }
 

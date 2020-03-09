@@ -10,6 +10,7 @@ export class AppComponent {
   notifications=2;
   showSpinner=false;
   opened_ = false;
+  loggedIn = true;
 
   loadData(){
     this.showSpinner = true;

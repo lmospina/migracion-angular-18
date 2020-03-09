@@ -1,10 +1,126 @@
-<mat-toolbar color="primary" class="navbar" [class.mat-elevation-z2]="true">
+<mat-toolbar class="navbar" [class.mat-elevation-z2]="true">
 
-    <img src="assets/img/logo_dusoft_toolbar.png" alt="logo_dusoft_toolbar">
+  <img src="assets/img/logo_dusoft_toolbar.png" alt="logo_dusoft_toolbar">
+
+  <div class="container_config_main_toolbar">
+    <div>
+
+      <mat-accordion>
+        <mat-expansion-panel class="expansion_panel_no_shadow">
+          <!-- Header pannel -->
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <ul class="ul_info_company">
+                <li>
+                  <div class="container_father_avatar_company">
+                    <div class="container_child_avatar_company"></div>
+                  </div>
+                </li>
+                <li>
+                  <ul class="container_info_text_company">
+                    <li>Duana & CIA Ltda</li>
+                    <li>Duana / Bodega Cosmitet</li>
+                  </ul>
+                </li>
+              </ul>
+            </mat-panel-title>
+            <!--<mat-panel-description>
+
+
+            </mat-panel-description>-->
+          </mat-expansion-panel-header>
+
+          <!-- Content -->
+          <mat-form-field>
+            <mat-label>Empresa</mat-label>
+            <mat-select [(ngModel)]="selectedValue" name="food">
+              <mat-option *ngFor="let food of ['option 1','option 2','option 3']" [value]="food">
+                {{food}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <br>
+
+          <mat-form-field>
+            <mat-label>Centro Utilidad</mat-label>
+            <mat-select [(ngModel)]="selectedValue" name="food">
+              <mat-option *ngFor="let food of ['option 1','option 2','option 3']" [value]="food">
+                {{food}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <br>
+
+          <mat-form-field>
+            <mat-label>Bodega</mat-label>
+            <mat-select [(ngModel)]="selectedValue" name="food">
+              <mat-option *ngFor="let food of ['option 1','option 2','option 3']" [value]="food">
+                {{food}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+        </mat-expansion-panel>
+
+      </mat-accordion>
+
+
+    </div>
+
+
+
 
     <div>
-      <span>Home</span>
-      <span>About</span>
-      <span>Services</span>
+
+      <mat-accordion>
+        <mat-expansion-panel class="expansion_panel_no_shadow">
+          <!-- Header pannel -->
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <ul class="ul_info_company">
+                <li>
+                  <div class="container_father_avatar_company">
+                    <img src="assets/img/profile_demo_pic.jpg" style="width: 40px; height: 40px;" alt="profile_picture">
+                  </div>
+                </li>
+                <li>
+                  <ul class="container_info_user_toolbar">
+                    <li>mauricio.barrios</li>
+                  </ul>
+                </li>
+              </ul>
+            </mat-panel-title>
+            <!--<mat-panel-description>
+
+
+            </mat-panel-description>-->
+          </mat-expansion-panel-header>
+
+          <!-- Content -->
+          <div class="mat-body-1">mauricio.barrios@duanaltda.com</div>
+            <button mat-button>Hello</button>
+            <button mat-raised-button>Hello</button>
+            <button mat-flat-button>Hello</button>
+            <button mat-stroked-button>Hello</button>
+
+        </mat-expansion-panel>
+
+      </mat-accordion>
+
+
     </div>
-  </mat-toolbar>
+
+
+
+
+
+
+
+  </div>
+
+
+  
+
+</mat-toolbar>

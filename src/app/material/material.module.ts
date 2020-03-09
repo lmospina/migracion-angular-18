@@ -9,7 +9,9 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDividerModule } from '@angular/material/divider';
-import {MatCardModule} from '@angular/material/card';
+import { MatCardModule } from '@angular/material/card';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatSelectModule } from '@angular/material/select';
 
 const MaterialComponents =[
   MatButtonModule,
@@ -22,7 +24,9 @@ const MaterialComponents =[
   MatFormFieldModule,
   MatInputModule,
   MatDividerModule,
-  MatCardModule
+  MatCardModule,
+  MatExpansionModule,
+  MatSelectModule
 ]
 
 @NgModule({

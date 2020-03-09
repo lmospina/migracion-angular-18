@@ -3,17 +3,19 @@
 
 <mat-sidenav-container>
 
-  <!-- SIDE BAR -->
-  <mat-sidenav #sidenav mode="side" (opened)="consoleOpen()" (closed)="consoleOpen()" [(opened)]="opened_" >
+  <!-- SIDE BAR (conditional rendering dependiente de login) -->
+  <mat-sidenav *ngIf="loggedIn" #sidenav mode="side" (opened)="consoleOpen()" (closed)="consoleOpen()" [(opened)]="opened_" >
     Sidenav
   </mat-sidenav>
 
 
   <!-- APP CONTENT -->
-  <mat-sidenav-content class="container_login" >
-    <!--<button mat-flat-button (click)="opened_=!opened_" >>></button>-->
+  <mat-sidenav-content [ngClass]="(loggedIn === true)?'':'container_login'" >
 
-    <app-login></app-login>
+    <!-- TOGGLE MENU BUTTON (conditional rendering dependiente de login) -->
+    <button *ngIf="loggedIn" mat-flat-button (click)="opened_=!opened_" >>></button>
+
+    <!--<app-login ></app-login>-->
 
   </mat-sidenav-content>
 

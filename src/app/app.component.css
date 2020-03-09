@@ -11,22 +11,19 @@ mat-sidenav, mat-sidenav-content{
 }
 
 mat-sidenav{
-    background-color: gray;
+    background:
+    url("../assets/img/background_lines_login.png"),
+    linear-gradient(180deg, rgba(0,79,198,1) 0%, rgba(255,255,255,0) 40%),
+    #4675BB;
     width: 200px;
 }
 
 .container_login{
-    /*background:
-    url("../assets/img/background_lines_login.png"),
-    linear-gradient(180deg, rgba(0,79,198,1) 0%, rgba(255,255,255,0) 100%),
-    #4675BB;*/
-
     background:
     url("../assets/img/background_lines_login.png"),
     linear-gradient(180deg, rgba(0,79,198,1) 0%, rgba(255,255,255,0) 40%),
     #4675BB;
     background-repeat: repeat-x;
     background-position: center;
- 
 }
 

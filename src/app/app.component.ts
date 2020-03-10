@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { WsLoginService } from "./services/user/ws-login.service";
 
 @Component({
   selector: 'app-root',
@@ -10,7 +11,9 @@ export class AppComponent {
   notifications=2;
   showSpinner=false;
   opened_ = false;
-  loggedIn = true;
+  loggedIn : boolean;
+
+  constructor(private WsLoginService: WsLoginService){}
 
   loadData(){
     this.showSpinner = true;
@@ -21,6 +24,13 @@ export class AppComponent {
 
   consoleOpen(){
     console.log(this.opened_);
+  }
+
+  ngOnInit(){
+    this.WsLoginService.loggedIn.subscribe(loggedIn => {
+      console.log("cambió logged In");
+      this.loggedIn = loggedIn;
+    })
   }
 
 }

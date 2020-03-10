@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { WsLoginService } from '../services/user/ws-login.service';
 
 @Component({
   selector: 'app-main-toolbar',
@@ -7,9 +8,14 @@ import { Component, OnInit } from '@angular/core';
 })
 export class MainToolbarComponent implements OnInit {
 
-  constructor() { }
+  constructor(private WsLoginService:WsLoginService) { }
 
   panelOpenState = false;
+  selectedValue = "";
+
+  logout(){
+    this.WsLoginService.logout();
+  }
 
   ngOnInit(): void {
   }

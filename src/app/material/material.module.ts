@@ -12,6 +12,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatCardModule } from '@angular/material/card';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatSelectModule } from '@angular/material/select';
+import { MatTreeModule } from '@angular/material/tree';
 
 const MaterialComponents =[
   MatButtonModule,
@@ -26,7 +27,8 @@ const MaterialComponents =[
   MatDividerModule,
   MatCardModule,
   MatExpansionModule,
-  MatSelectModule
+  MatSelectModule,
+  MatTreeModule
 ]
 
 @NgModule({

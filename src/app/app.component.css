@@ -3,11 +3,35 @@ button{
 }
 
 mat-sidenav-container{
-    height: 100%;
+    height: calc(100% - 64px);
+}
+
+mat-sidenav::after{
+    content: "";
+    display: block;
+    position: absolute;
+    background: linear-gradient(180deg, rgba(255,255,255,0) 100%, rgba(0,79,198,1) 10%), #4675BB;
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+    /* height: 40px; */
+    width: 6px;
+}
+
+._z-index_-1{
+    z-index: -1;
 }
 
 mat-sidenav, mat-sidenav-content{
     padding: 16px;
+}
+
+mat-sidenav-content, .mat-drawer-container{
+    /*background-color: transparent;*/
+}
+
+.mat-drawer-container{
+    top: 64px;
 }
 
 mat-sidenav{
@@ -15,7 +39,7 @@ mat-sidenav{
     url("../assets/img/background_lines_login.png"),
     linear-gradient(180deg, rgba(0,79,198,1) 0%, rgba(255,255,255,0) 40%),
     #4675BB;
-    width: 200px;
+    width: 245px;
 }
 
 .container_login{
@@ -26,4 +50,5 @@ mat-sidenav{
     background-repeat: repeat-x;
     background-position: center;
 }
+
 

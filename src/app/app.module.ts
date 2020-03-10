@@ -8,12 +8,14 @@ import { MaterialModule } from './material/material.module';
 import { FormsModule } from '@angular/forms';
 import { MainToolbarComponent } from './main-toolbar/main-toolbar.component';
 import { LoginComponent } from './login/login.component';
+import { SideBarMenuComponent } from './side-bar-menu/side-bar-menu.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     MainToolbarComponent,
-    LoginComponent
+    LoginComponent,
+    SideBarMenuComponent
   ],
   imports: [
     BrowserModule,

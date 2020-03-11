@@ -8,14 +8,17 @@ import { Observable } from 'rxjs';
 export class WsLoginService {
 
   private loggedInSource = new BehaviorSubject<boolean>(false);
+  private opened_Source = new BehaviorSubject<boolean>(false);
 
   loggedIn = this.loggedInSource.asObservable();
+  opened_ = this.opened_Source.asObservable();
 
   constructor() { }
 
   doLogin(){
     console.log("no lo está cambiando?");
     this.loggedInSource.next(true);
+    this.opened_Source.next(true);
   }
 
   logout(){

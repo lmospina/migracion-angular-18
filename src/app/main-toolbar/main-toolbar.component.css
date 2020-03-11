@@ -19,6 +19,8 @@ mat-toolbar{
     z-index: 999;
     align-self: flex-start;
     display: flex;
+    transition: all 0.3s ease-in-out;
+    left: 500px;
 }
 .mat-expansion-panel{
     background-color: transparent;
@@ -99,5 +101,7 @@ mat-toolbar{
 ::ng-deep .mat-expansion-panel-body{
     padding: 0px 10px 16px !important;
 }
-
-
+.show_toolbar_user_settings{
+    left: 0px;
+    transition: all 0.3s ease-in-out;
+}

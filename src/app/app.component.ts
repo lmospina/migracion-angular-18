@@ -31,6 +31,10 @@ export class AppComponent {
       console.log("cambió logged In");
       this.loggedIn = loggedIn;
     })
+    this.WsLoginService.opened_.subscribe(opened_ => {
+      console.log("cambió logged In");
+      this.opened_ = opened_;
+    })
   }
 
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { WsLoginService } from '../services/user/ws-login.service';
 
 @Component({
@@ -10,6 +10,7 @@ export class MainToolbarComponent implements OnInit {
 
   constructor(private WsLoginService:WsLoginService) { }
 
+  @Input() loggedIn: boolean;
   panelOpenState = false;
   selectedValue = "";
 
@@ -18,6 +19,7 @@ export class MainToolbarComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    console.log("logged In desde toolbar",this.loggedIn);
   }
 
 }

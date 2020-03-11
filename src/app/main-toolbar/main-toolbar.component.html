@@ -2,7 +2,7 @@
 
   <img src="assets/img/logo_dusoft_toolbar.png" alt="logo_dusoft_toolbar">
 
-  <div class="container_config_main_toolbar">
+  <div [ngClass]="loggedIn ? 'container_config_main_toolbar show_toolbar_user_settings' : 'container_config_main_toolbar'">
     <div>
 
       <mat-accordion>

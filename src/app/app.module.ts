@@ -9,13 +9,15 @@ import { FormsModule } from '@angular/forms';
 import { MainToolbarComponent } from './main-toolbar/main-toolbar.component';
 import { LoginComponent } from './login/login.component';
 import { SideBarMenuComponent } from './side-bar-menu/side-bar-menu.component';
+import { GeneralLoaderComponent } from './component_utilities/general-loader/general-loader.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     MainToolbarComponent,
     LoginComponent,
-    SideBarMenuComponent
+    SideBarMenuComponent,
+    GeneralLoaderComponent
   ],
   imports: [
     BrowserModule,

@@ -16,10 +16,10 @@
     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
   </table>
 
-  <mat-paginator #paginator
+   <mat-paginator #paginator
       [length]="dataSource?.data.length"
       [pageIndex]="0"
       [pageSize]="7"
       [pageSizeOptions]="[7, 11, 30, 50, 100]">
-  </mat-paginator>
+  </mat-paginator> 
 </div>

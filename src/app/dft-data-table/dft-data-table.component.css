@@ -1,0 +1,8 @@
+.full-width-table {
+  width: 100%;
+}
+._data-table{
+  background: blue;
+  max-height: 94%;
+  overflow: auto;
+}

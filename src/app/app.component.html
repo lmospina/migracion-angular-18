@@ -1,5 +1,5 @@
 <!-- GENERAL LOADER COMPONENT -->
-<!-- <app-general-loader></app-general-loader> -->
+<!--<app-general-loader></app-general-loader> -->
 
 <!-- TOOLBAR -->
 <app-main-toolbar [loggedIn] = "loggedIn"></app-main-toolbar>
@@ -16,7 +16,10 @@
   <mat-sidenav-content [ngClass]="(loggedIn === true)?'':'container_login'" >
 
     <!-- TOGGLE MENU BUTTON (conditional rendering dependiente de login) -->
-    <button *ngIf="loggedIn" mat-flat-button (click)="opened_=!opened_" >>></button>
+    <button *ngIf="loggedIn" mat-flat-button (click)="opened_=!opened_" ></button>
+    <app-dft-data-table *ngIf="loggedIn"></app-dft-data-table>
+
+
 
     <app-login *ngIf="!loggedIn"></app-login>
 

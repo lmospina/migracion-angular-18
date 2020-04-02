@@ -10,6 +10,10 @@ import { MainToolbarComponent } from './main-toolbar/main-toolbar.component';
 import { LoginComponent } from './login/login.component';
 import { SideBarMenuComponent } from './side-bar-menu/side-bar-menu.component';
 import { GeneralLoaderComponent } from './component_utilities/general-loader/general-loader.component';
+import { DftDataTableComponent } from './dft-data-table/dft-data-table.component';
+import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatSortModule } from '@angular/material/sort';
 
 @NgModule({
   declarations: [
@@ -17,14 +21,18 @@ import { GeneralLoaderComponent } from './component_utilities/general-loader/gen
     MainToolbarComponent,
     LoginComponent,
     SideBarMenuComponent,
-    GeneralLoaderComponent
+    GeneralLoaderComponent,
+    DftDataTableComponent
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
     BrowserAnimationsModule,
     MaterialModule,
-    FormsModule
+    FormsModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatSortModule
   ],
   providers: [],
   bootstrap: [AppComponent]

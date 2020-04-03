@@ -5,34 +5,9 @@ import { map } from 'rxjs/operators';
 import { Observable, of as observableOf, merge } from 'rxjs';
 
 // TODO: Replace this with your own data model type
-export interface DftDataTableItem {
-  name: string;
-  id: number;
-}
 
 // TODO: replace this with real data from your application
-var EXAMPLE_DATA: DftDataTableItem[] = [
-  {id: 1, name: 'Hydrogen'},
-  {id: 2, name: 'Helium'},
-  {id: 3, name: 'Lithium'},
-  {id: 4, name: 'Beryllium'},
-  {id: 5, name: 'Boron'},
-  {id: 6, name: 'Carbon'},
-  {id: 7, name: 'Nitrogen'},
-  {id: 8, name: 'Oxygen'},
-  {id: 9, name: 'Fluorine'},
-  {id: 10, name: 'Neon'},
-  {id: 11, name: 'Sodium'},
-  {id: 12, name: 'Magnesium'},
-  {id: 13, name: 'Aluminum'},
-  {id: 14, name: 'Silicon'},
-  {id: 15, name: 'Phosphorus'},
-  {id: 16, name: 'Sulfur'},
-  {id: 17, name: 'Chlorine'},
-  {id: 18, name: 'Argon'},
-  {id: 19, name: 'Potassium'},
-  {id: 20, name: 'Calcium'},
-];
+var EXAMPLE_DATA: any[] = [];
 
 /**
  * Data source for the DftDataTable view. This class should
@@ -41,8 +16,8 @@ var EXAMPLE_DATA: DftDataTableItem[] = [
  */
 
  
-export class DftDataTableDataSource extends DataSource<DftDataTableItem> {
-  data: DftDataTableItem[] = EXAMPLE_DATA;
+export class DftDataTableDataSource extends DataSource<any> {
+  data: any[] = EXAMPLE_DATA;
   paginator: MatPaginator;
   sort: MatSort;
 
@@ -55,7 +30,7 @@ export class DftDataTableDataSource extends DataSource<DftDataTableItem> {
    * the returned stream emits new items.
    * @returns A stream of the items to be rendered.
    */
-  connect(): Observable<DftDataTableItem[]> {
+  connect(): Observable<any[]> {
     // Combine everything that affects the rendered data into one update
     // stream for the data-table to consume.
     const dataMutations = [
@@ -65,7 +40,8 @@ export class DftDataTableDataSource extends DataSource<DftDataTableItem> {
     ];
 
     return merge(...dataMutations).pipe(map(() => {
-      return this.getPagedData(this.getSortedData([...this.data]));
+      return this.getPagedData(this.data);
+      //return this.getPagedData(this.getSortedData([...this.data]));
     }));
   }
 
@@ -79,7 +55,7 @@ export class DftDataTableDataSource extends DataSource<DftDataTableItem> {
    * Paginate the data (client-side). If you're using server-side pagination,
    * this would be replaced by requesting the appropriate data from the server.
    */
-  private getPagedData(data: DftDataTableItem[]) {
+  private getPagedData(data: any[]) {
     const startIndex = this.paginator.pageIndex * this.paginator.pageSize;
     return data.splice(startIndex, this.paginator.pageSize);
   }
@@ -88,7 +64,7 @@ export class DftDataTableDataSource extends DataSource<DftDataTableItem> {
    * Sort the data (client-side). If you're using server-side sorting,
    * this would be replaced by requesting the appropriate data from the server.
    */
-  private getSortedData(data: DftDataTableItem[]) {
+  /*private getSortedData(data: any[]) {
     if (!this.sort.active || this.sort.direction === '') {
       return data;
     }
@@ -101,10 +77,10 @@ export class DftDataTableDataSource extends DataSource<DftDataTableItem> {
         default: return 0;
       }
     });
-  }
+  }*/
 }
 
 /** Simple sort comparator for example ID/Name columns (for client-side sorting). */
-function compare(a: string | number, b: string | number, isAsc: boolean) {
+/*function compare(a: string | number, b: string | number, isAsc: boolean) {
   return (a < b ? -1 : 1) * (isAsc ? 1 : -1);
-}
+}*/

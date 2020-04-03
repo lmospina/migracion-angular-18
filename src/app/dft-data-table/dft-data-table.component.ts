@@ -2,7 +2,7 @@ import { AfterViewInit, Component, Input, OnInit, SimpleChanges, ViewChild } fro
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTable } from '@angular/material/table';
-import { DftDataTableDataSource, DftDataTableItem } from './dft-data-table-datasource';
+import { DftDataTableDataSource } from './dft-data-table-datasource';
 
 @Component({
   selector: 'app-dft-data-table',
@@ -12,16 +12,17 @@ import { DftDataTableDataSource, DftDataTableItem } from './dft-data-table-datas
 export class DftDataTableComponent implements AfterViewInit, OnInit {
   @ViewChild(MatPaginator) paginator: MatPaginator;
   @ViewChild(MatSort) sort: MatSort;
-  @ViewChild(MatTable) table: MatTable<DftDataTableItem>;
+  @ViewChild(MatTable) table: MatTable<any>;
   dataSource: DftDataTableDataSource;
   @Input() data : any[] = [];
 
   /** Columns displayed in the table. Columns IDs can be added, removed, or reordered. */
-  displayedColumns = ['id', 'name'];
+  displayedColumns = [];
 
   ngOnInit() {
     this.dataSource = new DftDataTableDataSource();
     console.log("data desde el hijo ", this.data);
+    this.defineDisplayedCols();
     this.dataSource.data = this.data;
   }
 
@@ -36,7 +37,13 @@ export class DftDataTableComponent implements AfterViewInit, OnInit {
     this.dataSource.data = this.data;
     this.dataSource.sort = this.sort;
     this.dataSource.paginator = this.paginator;
-    this.table.dataSource = this.dataSource;    
+    this.table.dataSource = this.dataSource;   
+  }
+
+  defineDisplayedCols(){
+    if(this.data.length > 0){
+      this.displayedColumns = Object.keys(this.data[0]);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges) {

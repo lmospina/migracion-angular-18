@@ -11,7 +11,7 @@ export interface DftDataTableItem {
 }
 
 // TODO: replace this with real data from your application
-const EXAMPLE_DATA: DftDataTableItem[] = [
+var EXAMPLE_DATA: DftDataTableItem[] = [
   {id: 1, name: 'Hydrogen'},
   {id: 2, name: 'Helium'},
   {id: 3, name: 'Lithium'},
@@ -39,6 +39,8 @@ const EXAMPLE_DATA: DftDataTableItem[] = [
  * encapsulate all logic for fetching and manipulating the displayed data
  * (including sorting, pagination, and filtering).
  */
+
+ 
 export class DftDataTableDataSource extends DataSource<DftDataTableItem> {
   data: DftDataTableItem[] = EXAMPLE_DATA;
   paginator: MatPaginator;

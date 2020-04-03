@@ -14,6 +14,7 @@ import { DftDataTableComponent } from './dft-data-table/dft-data-table.component
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSortModule } from '@angular/material/sort';
+import { SismedComponent } from './reportes/sismed/sismed.component';
 
 @NgModule({
   declarations: [
@@ -22,7 +23,8 @@ import { MatSortModule } from '@angular/material/sort';
     LoginComponent,
     SideBarMenuComponent,
     GeneralLoaderComponent,
-    DftDataTableComponent
+    DftDataTableComponent,
+    SismedComponent
   ],
   imports: [
     BrowserModule,

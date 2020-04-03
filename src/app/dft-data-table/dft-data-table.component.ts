@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTable } from '@angular/material/table';
@@ -14,12 +14,15 @@ export class DftDataTableComponent implements AfterViewInit, OnInit {
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild(MatTable) table: MatTable<DftDataTableItem>;
   dataSource: DftDataTableDataSource;
+  @Input() data : any[] = [];
 
   /** Columns displayed in the table. Columns IDs can be added, removed, or reordered. */
   displayedColumns = ['id', 'name'];
 
   ngOnInit() {
     this.dataSource = new DftDataTableDataSource();
+    console.log("data desde el hijo ", this.data);
+    this.dataSource.data = this.data;
   }
 
   ngAfterViewInit() {
@@ -27,4 +30,20 @@ export class DftDataTableComponent implements AfterViewInit, OnInit {
     this.dataSource.paginator = this.paginator;
     this.table.dataSource = this.dataSource;
   }
+
+  renderTable(){
+    this.dataSource = new DftDataTableDataSource();
+    this.dataSource.data = this.data;
+    this.dataSource.sort = this.sort;
+    this.dataSource.paginator = this.paginator;
+    this.table.dataSource = this.dataSource;    
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    this.renderTable()
+  }
 }
+//service listo
+//data source
+//inputs en directiva
+//component.ts

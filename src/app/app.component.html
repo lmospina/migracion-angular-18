@@ -17,7 +17,7 @@
 
     <!-- TOGGLE MENU BUTTON (conditional rendering dependiente de login) -->
     <button *ngIf="loggedIn" mat-flat-button (click)="opened_=!opened_" ></button>
-    <app-dft-data-table *ngIf="loggedIn"></app-dft-data-table>
+    <app-sismed *ngIf="loggedIn"></app-sismed>
 
 
 

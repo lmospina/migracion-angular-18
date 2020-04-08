@@ -49,6 +49,7 @@ export class DftDataTableComponent implements AfterViewInit, OnInit {
   ngOnChanges(changes: SimpleChanges) {
     this.renderTable()
   }
+  
 }
 //service listo
 //data source

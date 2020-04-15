@@ -80,8 +80,9 @@ mat-toolbar{
 ._full-width-field {
     width: 100%;
  }
- ._bg_primary{
-    background-color:#004FC6;
+ ::ng-deep ._bg_primary{
+    /*background-color:#004FC6;*/
+   background: #3f6ecb;
  }
  ::ng-deep ._color_white{
     color:#fff;

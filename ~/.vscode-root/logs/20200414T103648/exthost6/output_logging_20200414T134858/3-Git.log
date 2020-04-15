@@ -1,0 +1,86 @@
+Looking for git in: git
+Using git 1.8.3.1 from git
+> git rev-parse --show-toplevel
+> git rev-parse --git-dir
+Open repository: /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse nuevo_servicio_EFC
+> git rev-parse --symbolic-full-name nuevo_servicio_EFC@{u}
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+fatal: ambiguous argument 'nuevo_servicio_EFC@{u}': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git check-ignore -v -z --stdin
+> git show :lib/Utils.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/lib/Utils.js
+> git cat-file -s 5db902d865b5cf765dd0b4e0900cad6b7154b128
+> git check-ignore -v -z --stdin
+> git show :app_modules/MovimientosBodega/E008/controllers/E008Controller.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/app_modules/MovimientosBodega/E008/controllers/E008Controller.js
+> git cat-file -s 04ba2fef3e2ff4336e1c098b692ef3956b22449e
+> git check-ignore -v -z --stdin
+> git check-ignore -v -z --stdin
+> git check-ignore -v -z --stdin
+> git show :app_modules/MovimientosBodega/E008/controllers/E008Controller.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/app_modules/MovimientosBodega/E008/controllers/E008Controller.js
+> git cat-file -s 04ba2fef3e2ff4336e1c098b692ef3956b22449e
+> git check-ignore -v -z --stdin
+> git show :app_modules/SincronizacionDocumentos/controllers/SincronizacionDocumentosController.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/app_modules/SincronizacionDocumentos/controllers/SincronizacionDocumentosController.js
+> git cat-file -s e4f63fd525a1a7a8962fb8ecf4c447bcad277a62
+> git check-ignore -v -z --stdin
+> git show :public/dusoft_duana/FacturacionDespachos/dist/main.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/public/dusoft_duana/FacturacionDespachos/dist/main.js
+> git cat-file -s 87a0d0a591b276caaa88b991ba918e631a67f4b2
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse nuevo_servicio_EFC
+> git rev-parse --symbolic-full-name nuevo_servicio_EFC@{u}
+> git show :app_modules/SincronizacionDocumentos/controllers/SincronizacionDocumentosController.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/app_modules/SincronizacionDocumentos/controllers/SincronizacionDocumentosController.js
+> git cat-file -s e4f63fd525a1a7a8962fb8ecf4c447bcad277a62
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+fatal: ambiguous argument 'nuevo_servicio_EFC@{u}': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git show :public/dusoft_duana/FacturacionDespachos/dist/main.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/public/dusoft_duana/FacturacionDespachos/dist/main.js
+> git cat-file -s 87a0d0a591b276caaa88b991ba918e631a67f4b2
+> git check-ignore -v -z --stdin
+> git show :public/dusoft_duana/FacturacionDespachos/js/controllers/facturacionCliente/FacturacionClientesController.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/public/dusoft_duana/FacturacionDespachos/js/controllers/facturacionCliente/FacturacionClientesController.js
+> git cat-file -s 9c1cef2a0c91ca30d384f1616cda37c498eb4d99
+> git status -z -u
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/public/dusoft_duana/FacturacionDespachos/js/controllers/facturacionCliente/FacturacionClientesController.js
+> git cat-file -s 0e6fabadbd521e8d76e7d5079a9175ae29fb9a5d
+> git symbolic-ref --short HEAD
+> git show :public/dusoft_duana/FacturacionDespachos/js/controllers/facturacionCliente/FacturacionClientesController.js
+> git rev-parse nuevo_servicio_EFC
+> git rev-parse --symbolic-full-name nuevo_servicio_EFC@{u}
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+fatal: ambiguous argument 'nuevo_servicio_EFC@{u}': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse nuevo_servicio_EFC
+> git rev-parse --symbolic-full-name nuevo_servicio_EFC@{u}
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+fatal: ambiguous argument 'nuevo_servicio_EFC@{u}': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template

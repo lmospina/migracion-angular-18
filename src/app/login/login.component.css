@@ -53,7 +53,8 @@
     color:#004FC6;
 }
 ._bg_primary{
-   background-color:#004FC6;
+   /*background-color:#004FC6;*/
+   background: #3f6ecb;
 }
 ._color_white{
     color:#fff;

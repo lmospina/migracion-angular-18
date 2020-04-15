@@ -1,8 +1,8 @@
 {
    "SE7+Gk765m4anEXEr1z6r1vbmryAKYPZ5SnEQG7atOM=": {
-      "expiry": 1617910908.084928,
+      "expiry": 1618433989.040779,
       "mode": "force-https",
       "sts_include_subdomains": false,
-      "sts_observed": 1586374908.084931
+      "sts_observed": 1586897989.040781
    }
 }

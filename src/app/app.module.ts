@@ -15,6 +15,9 @@ import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSortModule } from '@angular/material/sort';
 import { SismedComponent } from './reportes/sismed/sismed.component';
+import { DftDatePickerComponent } from './dft-date-picker/dft-date-picker.component';
+import { DftSelectComponent } from './dft-select/dft-select.component';
+import { DftTituloModuloComponent } from './dft-titulo-modulo/dft-titulo-modulo.component';
 
 @NgModule({
   declarations: [
@@ -24,7 +27,10 @@ import { SismedComponent } from './reportes/sismed/sismed.component';
     SideBarMenuComponent,
     GeneralLoaderComponent,
     DftDataTableComponent,
-    SismedComponent
+    SismedComponent,
+    DftDatePickerComponent,
+    DftSelectComponent,
+    DftTituloModuloComponent
   ],
   imports: [
     BrowserModule,

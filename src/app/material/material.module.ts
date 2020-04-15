@@ -13,6 +13,10 @@ import { MatCardModule } from '@angular/material/card';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTreeModule } from '@angular/material/tree';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
+import {MatNativeDateModule} from '@angular/material/core';
+//import { MatMomentDateModule } from "@angular/material-moment-adapter";
 
 const MaterialComponents =[
   MatButtonModule,
@@ -28,7 +32,12 @@ const MaterialComponents =[
   MatCardModule,
   MatExpansionModule,
   MatSelectModule,
-  MatTreeModule
+  MatTreeModule,
+  MatDatepickerModule,
+  FormsModule,
+  ReactiveFormsModule,
+  MatNativeDateModule//,
+  //MatMomentDateModule
 ]
 
 @NgModule({

@@ -49,5 +49,136 @@ mat-sidenav{
     background-repeat: repeat-x;
     background-position: center;
 }
+.gray_title{
+    color:#6b6b6b;
+}
+/* ***************************** INICIA CLASES DE ALINEAMIENTO (FLEXBOX) ******************************* */
+::ng-deep .dft_flex{
+    display: flex;
+    flex-wrap: wrap;
+}
+::ng-deep .dft_flex_nowrap{
+    display: flex;
+    flex-wrap: nowrap;
+}
+::ng-deep .dft_column{
+    flex-direction: column;
+}
+::ng-deep .dft_row{
+    flex-direction: row;
+}
+::ng-deep .dft_justify_center{
+    justify-content: center;
+}
+::ng-deep .dft_align_center{
+    align-items: center;
+}
+/* ***************************** FINALIZA CLASES DE ALINEAMIENTO (FLEXBOX) ******************************* */
 
+/* ***************************** INICIA CLASES DE SEPARACION (FLEXBOX) ******************************* */
 
+::ng-deep .dft_pd_left_5{
+    padding-left: 5px !important;    
+}
+::ng-deep .dft_pd_left_10{
+    padding-left: 10px !important;    
+}
+::ng-deep .dft_pd_left_15{
+    padding-left: 15px !important;    
+}
+::ng-deep .dft_pd_left_20{
+    padding-left: 20px !important;    
+}
+
+::ng-deep .dft_pd_right_5{
+    padding-right: 5px !important;
+}
+::ng-deep .dft_pd_right_10{
+    padding-right: 10px !important;    
+}
+::ng-deep .dft_pd_right_15{
+    padding-right: 15px !important;    
+}
+::ng-deep .dft_pd_right_20{
+    padding-right: 20px !important;    
+}
+
+::ng-deep .dft_pd_top_5{
+    padding-top: 5px !important;
+}
+::ng-deep .dft_pd_top_10{
+    padding-top: 10px !important;    
+}
+::ng-deep .dft_pd_top_15{
+    padding-top: 15px !important;    
+}
+::ng-deep .dft_pd_top_20{
+    padding-top: 20px !important;    
+}
+
+::ng-deep .dft_pd_bottom_5{
+    padding-bottom: 5px !important;
+}
+::ng-deep .dft_pd_bottom_10{
+    padding-bottom: 10px !important;    
+}
+::ng-deep .dft_pd_bottom_15{
+    padding-bottom: 15px !important;    
+}
+::ng-deep .dft_pd_bottom_20{
+    padding-bottom: 20px !important;    
+}
+
+::ng-deep .dft_mr_left_5{
+    margin-left: 5px !important;
+}
+::ng-deep .dft_mr_left_10{
+    margin-left: 10px !important;    
+}
+::ng-deep .dft_mr_left_15{
+    margin-left: 15px !important;    
+}
+::ng-deep .dft_mr_left_20{
+    margin-left: 20px !important;    
+}
+
+::ng-deep .dft_mr_right_5{
+    margin-right: 5px !important;
+}
+::ng-deep .dft_mr_right_10{
+    margin-right: 10px !important;    
+}
+::ng-deep .dft_mr_right_15{
+    margin-right: 15px !important;    
+}
+::ng-deep .dft_mr_right_20{
+    margin-right: 20px !important;    
+}
+
+::ng-deep .dft_mr_top_5{
+    margin-top: 5px !important;
+}
+::ng-deep .dft_mr_top_10{
+    margin-top: 10px !important;    
+}
+::ng-deep .dft_mr_top_15{
+    margin-top: 15px !important;    
+}
+::ng-deep .dft_mr_top_20{
+    margin-top: 20px !important;    
+}
+
+::ng-deep .dft_mr_bottom_5{
+    margin-bottom: 5px !important;
+}
+::ng-deep .dft_mr_bottom_10{
+    margin-bottom: 10px !important;    
+}
+::ng-deep .dft_mr_bottom_15{
+    margin-bottom: 15px !important;    
+}
+::ng-deep .dft_mr_bottom_20{
+    margin-bottom: 20px !important;    
+}
+
+/* ***************************** FINALIZA CLASES DE SEPARACION (FLEXBOX) ******************************* */

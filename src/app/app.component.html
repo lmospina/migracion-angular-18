@@ -16,7 +16,9 @@
   <mat-sidenav-content [ngClass]="(loggedIn === true)?'':'container_login'" >
 
     <!-- TOGGLE MENU BUTTON (conditional rendering dependiente de login) -->
-    <button *ngIf="loggedIn" mat-flat-button (click)="opened_=!opened_" ></button>
+    <button style="position: absolute; bottom: 33px; left: -11px; z-index: 1000;" *ngIf="loggedIn" mat-flat-button (click)="opened_=!opened_" >
+      <mat-icon color="primary">keyboard_arrow_left</mat-icon>
+    </button>
     <app-sismed *ngIf="loggedIn"></app-sismed>
 
 

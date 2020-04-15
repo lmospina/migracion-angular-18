@@ -2,8 +2,9 @@
     "telemetry.machineId": "1246fcb36e712dd806840026ce311237ca09f6f8c512b299cfcae229e690f801",
     "openedPathsList": {
         "workspaces3": [
-            "file:///home/dparedes/PROYECTOS_DUANA_MADHOS/MADHOS/intranet_madhos_angular8",
-            "file:///home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG"
+            "file:///home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG",
+            "file:///home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server",
+            "file:///home/dparedes/PROYECTOS_DUANA_MADHOS/MADHOS/intranet_madhos_angular8"
         ],
         "files2": []
     },
@@ -41,8 +42,7 @@
                             "items": [
                                 {
                                     "id": "workbench.action.reopenClosedEditor",
-                                    "label": "&&Reopen Closed Editor",
-                                    "enabled": false
+                                    "label": "&&Reopen Closed Editor"
                                 },
                                 {
                                     "id": "vscode.menubar.separator"
@@ -51,24 +51,35 @@
                                     "id": "openRecentFolder",
                                     "uri": {
                                         "$mid": 1,
-                                        "fsPath": "/home/dparedes/PROYECTOS_DUANA_MADHOS/MADHOS/intranet_madhos_angular8",
-                                        "external": "file:///home/dparedes/PROYECTOS_DUANA_MADHOS/MADHOS/intranet_madhos_angular8",
-                                        "path": "/home/dparedes/PROYECTOS_DUANA_MADHOS/MADHOS/intranet_madhos_angular8",
-                                        "scheme": "file"
-                                    },
-                                    "enabled": true,
-                                    "label": "/home/dparedes/PROYECTOS_DUANA_MADHOS/MADHOS/intranet_madhos_angular8"
-                                },
-                                {
-                                    "id": "openRecentFolder",
-                                    "uri": {
-                                        "$mid": 1,
+                                        "fsPath": "/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG",
                                         "external": "file:///home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG",
                                         "path": "/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG",
                                         "scheme": "file"
                                     },
                                     "enabled": true,
                                     "label": "/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG"
+                                },
+                                {
+                                    "id": "openRecentFolder",
+                                    "uri": {
+                                        "$mid": 1,
+                                        "external": "file:///home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server",
+                                        "path": "/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server",
+                                        "scheme": "file"
+                                    },
+                                    "enabled": true,
+                                    "label": "/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server"
+                                },
+                                {
+                                    "id": "openRecentFolder",
+                                    "uri": {
+                                        "$mid": 1,
+                                        "external": "file:///home/dparedes/PROYECTOS_DUANA_MADHOS/MADHOS/intranet_madhos_angular8",
+                                        "path": "/home/dparedes/PROYECTOS_DUANA_MADHOS/MADHOS/intranet_madhos_angular8",
+                                        "scheme": "file"
+                                    },
+                                    "enabled": true,
+                                    "label": "/home/dparedes/PROYECTOS_DUANA_MADHOS/MADHOS/intranet_madhos_angular8"
                                 },
                                 {
                                     "id": "vscode.menubar.separator"
@@ -1469,36 +1480,13 @@
             "backupPath": "/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/~/.vscode-root/Backups/9764fc374e6ebb8c03fa318853213db3",
             "uiState": {
                 "mode": 1,
-                "x": 448,
+                "x": 626,
                 "y": 69,
-                "width": 1471,
-                "height": 892
+                "width": 1259,
+                "height": 977
             }
         },
-        "openedWindows": [
-            {
-                "folder": "file:///home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG",
-                "backupPath": "/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/~/.vscode-root/Backups/9764fc374e6ebb8c03fa318853213db3",
-                "uiState": {
-                    "mode": 1,
-                    "x": 448,
-                    "y": 69,
-                    "width": 1471,
-                    "height": 892
-                }
-            },
-            {
-                "folder": "file:///home/dparedes/PROYECTOS_DUANA_MADHOS/MADHOS/intranet_madhos_angular8",
-                "backupPath": "/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/~/.vscode-root/Backups/da1691d863f6a1d331e610ee6bf85051",
-                "uiState": {
-                    "mode": 1,
-                    "x": 478,
-                    "y": 223,
-                    "width": 1024,
-                    "height": 768
-                }
-            }
-        ]
+        "openedWindows": []
     },
-    "pickerWorkingDir": "/home/dparedes/PROYECTOS_DUANA_MADHOS/MADHOS"
+    "pickerWorkingDir": "/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA"
 }

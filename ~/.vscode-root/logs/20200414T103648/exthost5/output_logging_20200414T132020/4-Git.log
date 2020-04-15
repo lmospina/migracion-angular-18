@@ -1,0 +1,101 @@
+Looking for git in: git
+Using git 1.8.3.1 from git
+> git rev-parse --show-toplevel
+> git rev-parse --git-dir
+Open repository: /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git check-ignore -v -z --stdin
+> git show :public/dusoft_duana/reportes/js/controllers/sismed/SismedController.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/public/dusoft_duana/reportes/js/controllers/sismed/SismedController.js
+> git cat-file -s 5fd7ca0e02e066ba49657c3eecb6db39a599047a
+> git check-ignore -v -z --stdin
+> git check-ignore -v -z --stdin
+> git show :app_modules/Reportes/Sismed/controllers/ComprasSismedController.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/app_modules/Reportes/Sismed/controllers/ComprasSismedController.js
+> git cat-file -s f41ff90192ed045fb50be3c755c4d9597f07a77f
+> git check-ignore -v -z --stdin
+> git show :app_modules/Usuarios/models/UsuariosModel.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/app_modules/Usuarios/models/UsuariosModel.js
+> git cat-file -s c621cbeddd0bf0084d0c72ed709b63e4f6a5f0d8
+> git check-ignore -v -z --stdin
+> git check-ignore -v -z --stdin
+> git show :public/dusoft_duana/includes/menu/menucontroller.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/public/dusoft_duana/includes/menu/menucontroller.js
+> git cat-file -s 6a427497b53ca590c3b3dc98ae1162dc255b7fec
+> git check-ignore -v -z --stdin
+> git show :public/dusoft_duana/includes/menu/menu.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/public/dusoft_duana/includes/menu/menu.html
+> git cat-file -s 5388d9052d603e51041e0dc1a0d46967905cf97d
+> git check-ignore -v -z --stdin
+> git check-ignore -v -z --stdin
+> git check-ignore -v -z --stdin
+> git check-ignore -v -z --stdin
+> git check-ignore -v -z --stdin
+> git show :app_modules/MovimientosBodega/E008/controllers/E008Controller.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/app_modules/MovimientosBodega/E008/controllers/E008Controller.js
+> git cat-file -s 5638227c893884239a95fe32b7cf050ccafbfb39
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse nuevo_servicio_EFC
+> git rev-parse --symbolic-full-name nuevo_servicio_EFC@{u}
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/app_modules/MovimientosBodega/E008/controllers/E008Controller.js
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+fatal: ambiguous argument 'nuevo_servicio_EFC@{u}': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git cat-file -s 2cfc2981182c620e793bcda39865aee58a938201
+> git config --get commit.template
+> git show :app_modules/MovimientosBodega/E008/controllers/E008Controller.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/app_modules/MovimientosBodega/E008/controllers/E008Controller.js
+> git cat-file -s 2cfc2981182c620e793bcda39865aee58a938201
+> git show :app_modules/MovimientosBodega/E008/controllers/E008Controller.js
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse nuevo_servicio_EFC
+> git rev-parse --symbolic-full-name nuevo_servicio_EFC@{u}
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+fatal: ambiguous argument 'nuevo_servicio_EFC@{u}': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/app_modules/MovimientosBodega/E008/controllers/E008Controller.js
+> git rev-parse nuevo_servicio_EFC
+> git cat-file -s 04ba2fef3e2ff4336e1c098b692ef3956b22449e
+> git rev-parse --symbolic-full-name nuevo_servicio_EFC@{u}
+> git show :app_modules/MovimientosBodega/E008/controllers/E008Controller.js
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+fatal: ambiguous argument 'nuevo_servicio_EFC@{u}': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoft-server/app_modules/MovimientosBodega/E008/controllers/E008Controller.js
+> git cat-file -s 04ba2fef3e2ff4336e1c098b692ef3956b22449e
+> git show :app_modules/MovimientosBodega/E008/controllers/E008Controller.js
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse nuevo_servicio_EFC
+> git rev-parse --symbolic-full-name nuevo_servicio_EFC@{u}
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+error: No upstream configured for branch 'nuevo_servicio_EFC'
+fatal: ambiguous argument 'nuevo_servicio_EFC@{u}': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose

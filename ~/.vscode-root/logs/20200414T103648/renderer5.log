@@ -1,0 +1,4 @@
+[2020-04-14 13:20:24.973] [renderer5] [error] Error: [File Watcher (chokidar)] Inotify limit reached (ENOSPC)
+[2020-04-14 13:20:25.061] [renderer5] [error] [File Watcher (chokidar)] Inotify limit reached (ENOSPC)
+[2020-04-14 13:20:28.206] [renderer5] [error] Error: [File Watcher (node.js)] Failed to watch /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/~/.vscode-root/User/snippets for changes using fs.watch() (Error: ENOSPC: System limit for number of file watchers reached, watch '/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/~/.vscode-root/User/snippets')
+[2020-04-14 13:20:28.272] [renderer5] [error] [File Watcher (node.js)] Failed to watch /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/~/.vscode-root/User/snippets for changes using fs.watch() (Error: ENOSPC: System limit for number of file watchers reached, watch '/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/~/.vscode-root/User/snippets')

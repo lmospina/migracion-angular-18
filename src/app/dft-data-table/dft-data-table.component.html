@@ -23,7 +23,7 @@
 
     <ng-container *ngFor="let column of displayedColumns" matColumnDef={{column}}>
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{column}}</th> <!-- mat-sort-header -->
-      <td mat-cell *matCellDef="let row">{{row[column]}}</td>
+      <td mat-cell *matCellDef="let row"><p class="truncated_table_cell">{{row[column]}}</p></td>
     </ng-container>
 
     <tr mat-header-row *matHeaderRowDef="displayedColumns" ></tr>

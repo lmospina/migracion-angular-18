@@ -9,7 +9,7 @@ export class WsLoginService {
 
   private loggedInSource = new BehaviorSubject<boolean>(false);
   private openedSource = new BehaviorSubject<boolean>(false);
-  private menuSource = new BehaviorSubject<object>({});
+  private menuSource = new BehaviorSubject<[]>([]);
 
   loggedIn = this.loggedInSource.asObservable();
   opened_ = this.openedSource.asObservable();
@@ -3473,6 +3473,10 @@ export class WsLoginService {
     console.log("no lo está cambiando?");
     this.loggedInSource.next(true);
     this.openedSource.next(true);
+    var formatedMenu = this.getFormatedMenu();
+    this.menuSource.next(formatedMenu);
+    console.log("abajo this.menu ------------------");
+    console.log(this.menu);
   }
 
   logout(){
@@ -3480,14 +3484,83 @@ export class WsLoginService {
     this.loggedInSource.next(false);
   }
 
+  toggleMenu(opened){
+    console.log("open desde mainToolbar");
+    this.openedSource.next(opened);
+  }
+
   getLoggedIn(){
     return this.loggedIn;
   }
 
   getFormatedMenu(){
-    console.log("menu formateado desde servicio login -------------");
-    console.log(JSON.parse(this.userObject));
-    this.menuSource
+    var modulosParsed = JSON.parse(this.userObject).modulos;
+    var modulosFormated = this.formatModuleObjects(modulosParsed);
+    var menu = this.obtenerNiveles(modulosFormated);
+    return menu;
   }
+
+  /* ******************************** INICIA HELPERS ********************************** */
+
+  formatMenu(){
+    var modulosParsed = JSON.parse(this.userObject).modulos;
+    var modulosFormated = this.formatModuleObjects(modulosParsed);
+    var menu = this.obtenerNiveles(modulosFormated);
+    console.log("el menu ya formateado -----------------");
+    console.log(modulosFormated);
+    console.log("listo para usar: ---------------------------------------");
+    console.log(this.obtenerNiveles(modulosFormated));
+    return JSON.parse(this.userObject).modulos;
+  }
+
+  formatModuleObjects(modulos){
+    var _modulos:any = [];
+    modulos.forEach(item => {
+      var obj = { 
+        name: item.nombre,
+        url: item.url,
+        parent_id:item.parent_id,
+        modulo_id:item.modulo_id,
+        carpetaRaiz:item.carpetaRaiz,
+        esPadre:item.esPadre,
+        children:[]
+      };
+      _modulos.push(obj);
+    })
+    return _modulos;
+  }
+
+  obtenerNiveles(modulos){
+    modulos.forEach( _item => {
+      this.obtenerSubniveles(_item, modulos)
+    })
+    modulos = this.eliminarRepetidos(modulos); 
+    return modulos;
+  }
+
+  obtenerSubniveles(modulo, modulos){
+    modulos.forEach( _item => {
+      var objPadre = _item;
+      var esRepetido = modulo.children.filter( e => {
+          return e.modulo_id == _item.modulo_id
+        })
+      if(_item.parent_id == modulo.modulo_id){
+        if(esRepetido.length == 0){ modulo.children.push(_item); }
+        if(_item.esPadre){
+          this.obtenerSubniveles(_item, modulos)
+        }
+      }
+    })
+    console.log();
+  }
+
+  eliminarRepetidos(modulos){
+    var modulos = modulos.filter(item => {
+      return item.parent_id == "#"
+    })
+    return modulos
+  }
+
+  /* ******************************** FINALIZA HELPERS ********************************** */
 
 }

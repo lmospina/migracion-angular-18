@@ -1,8 +1,19 @@
-<mat-toolbar class="navbar mat-elevation-z4" >
+<mat-toolbar class="navbar mat-elevation-z4">
 
-  <img src="assets/img/logo_dusoft_toolbar.png" alt="logo_dusoft_toolbar">
+  <div class="dft_flex dft_justify_between dft_align_center" style="width:205px;">
+    <img src="assets/img/logo_dusoft_toolbar.png" alt="logo_dusoft_toolbar">
 
-  <div [ngClass]="loggedIn ? 'container_config_main_toolbar show_toolbar_user_settings' : 'container_config_main_toolbar'">
+    <!-- TOGGLE MENU BUTTON (conditional rendering dependiente de login) -->
+    <button mat-mini-fab color="primary" style="background: rgb(190, 190, 190) !important; height: 25px; width: 25px; box-shadow: none !important;
+    border: solid 1px #5a86d3; border:none !important;" *ngIf="loggedIn" (click)="toggleMenu()">
+      <mat-icon style="color:#ffffff !important; width:25px; height: 25px; font-size: 18px; line-height: 8px;">
+        {{(opened_)?"chevron_right":"chevron_left"}}
+      </mat-icon>
+    </button>
+  </div>
+
+  <div
+    [ngClass]="loggedIn ? 'container_config_main_toolbar show_toolbar_user_settings' : 'container_config_main_toolbar'">
     <div>
 
       <mat-accordion>
@@ -107,8 +118,8 @@
             <div class="mat-caption">mauricio.barrios@duanaltda.com</div>
             <hr class="">
             <div class="container_profile_buttons">
-              <button mat-flat-button class="_bg_primary _color_white" >Perfil</button>
-              <button mat-flat-button class="_bg_primary _color_white" (click)="logout()" >Logout</button>
+              <button mat-flat-button class="_bg_primary _color_white">Perfil</button>
+              <button mat-flat-button class="_bg_primary _color_white" (click)="logout()">Logout</button>
             </div>
           </mat-card>
 

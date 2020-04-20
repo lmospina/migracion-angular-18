@@ -1,24 +1,32 @@
 <!-- GENERAL LOADER COMPONENT -->
 <!--<app-general-loader></app-general-loader> -->
 
+<!-- TOGGLE MENU BUTTON (conditional rendering dependiente de login) -->
+<!-- <button style="position: absolute; bottom: 33px; left: -11px; z-index: 1000;" *ngIf="loggedIn" mat-flat-button
+  (click)="opened_=!opened_">
+  <mat-icon color="primary">keyboard_arrow_left</mat-icon>
+</button> -->
+
 <!-- TOOLBAR -->
-<app-main-toolbar [loggedIn] = "loggedIn"></app-main-toolbar>
+<app-main-toolbar [loggedIn]="loggedIn" [opened_]="opened_"></app-main-toolbar>
 
 <mat-sidenav-container class="">
 
   <!-- SIDE BAR (conditional rendering dependiente de login) -->
-  <mat-sidenav *ngIf="loggedIn" #sidenav mode="side" (opened)="consoleOpen()" (closed)="consoleOpen()" [(opened)]="opened_" >
+  <mat-sidenav *ngIf="loggedIn" #sidenav mode="side" (opened)="consoleOpen()" (closed)="consoleOpen()"
+    [(opened)]="opened_">
     <app-side-bar-menu></app-side-bar-menu>
   </mat-sidenav>
 
 
   <!-- APP CONTENT -->
-  <mat-sidenav-content [ngClass]="(loggedIn === true)?'':'container_login'" >
+  <mat-sidenav-content [ngClass]="(loggedIn === true)?'':'container_login'">
 
     <!-- TOGGLE MENU BUTTON (conditional rendering dependiente de login) -->
-    <button style="position: absolute; bottom: 33px; left: -11px; z-index: 1000;" *ngIf="loggedIn" mat-flat-button (click)="opened_=!opened_" >
+     <!-- <button style="position: absolute; bottom: 33px; left: -11px; z-index: 1000;" *ngIf="loggedIn" mat-flat-button
+      (click)="opened_=!opened_">
       <mat-icon color="primary">keyboard_arrow_left</mat-icon>
-    </button>
+    </button> -->
     <app-sismed *ngIf="loggedIn"></app-sismed>
 
 

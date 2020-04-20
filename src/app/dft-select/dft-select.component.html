@@ -1,8 +1,8 @@
 <mat-form-field>
     <mat-label>Prefijo</mat-label>
-    <mat-select>
-      <mat-option *ngFor="let food of foods" [value]="food.value">
-        {{food.viewValue}}
+    <mat-select (selectionChange) = "obtenerOpcionSeleccionada($event.value)">
+      <mat-option *ngFor="let item of data" [value]="item.value">
+        {{item.viewValue}}
       </mat-option>
     </mat-select>
   </mat-form-field>

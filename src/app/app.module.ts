@@ -18,6 +18,8 @@ import { SismedComponent } from './reportes/sismed/sismed.component';
 import { DftDatePickerComponent } from './dft-date-picker/dft-date-picker.component';
 import { DftSelectComponent } from './dft-select/dft-select.component';
 import { DftTituloModuloComponent } from './dft-titulo-modulo/dft-titulo-modulo.component';
+import { AgGridModule } from 'ag-grid-angular';
+import 'ag-grid-enterprise';
 
 @NgModule({
   declarations: [
@@ -40,7 +42,8 @@ import { DftTituloModuloComponent } from './dft-titulo-modulo/dft-titulo-modulo.
     FormsModule,
     MatTableModule,
     MatPaginatorModule,
-    MatSortModule
+    MatSortModule,
+    AgGridModule.withComponents([])
   ],
   providers: [],
   bootstrap: [AppComponent]

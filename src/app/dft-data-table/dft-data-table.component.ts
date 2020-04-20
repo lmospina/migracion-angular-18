@@ -7,7 +7,7 @@ import { DftDataTableDataSource } from './dft-data-table-datasource';
 @Component({
   selector: 'app-dft-data-table',
   templateUrl: './dft-data-table.component.html',
-  styleUrls: ['./dft-data-table.component.css']
+  styleUrls: ['./dft-data-table.component.scss']
 })
 export class DftDataTableComponent implements AfterViewInit, OnInit {
   @ViewChild(MatPaginator) paginator: MatPaginator;

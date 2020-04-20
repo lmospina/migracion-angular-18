@@ -4,9 +4,9 @@
 <div class="dft_flex">
     <div>  
         <!-- Fecha inicial -->
-        <app-dft-date-picker class="dft_mr_right_5"></app-dft-date-picker>
+        <app-dft-date-picker class="dft_mr_right_5" (valueChange) = "obtenerFechaInicial($event)"></app-dft-date-picker>
         <!-- Fecha final -->
-        <app-dft-date-picker class="dft_mr_right_5"></app-dft-date-picker>
+        <app-dft-date-picker class="dft_mr_right_5" (valueChange) = "obtenerFechaFinal($event)"></app-dft-date-picker>
     </div> 
     <!-- Seleccionar Prefijo -->
     <app-dft-select class="dft_mr_right_5"></app-dft-select>
@@ -17,4 +17,15 @@
     </div>
 </div>
 <!-- Tabla con reporte -->
-<app-dft-data-table  [(data)]="data"></app-dft-data-table>
+<!-- usando tabla angular material <app-dft-data-table  [(data)]="data"></app-dft-data-table> -->
+<!-- usando ag-grid (ya no se va a usar) -->
+<!-- <ag-grid-angular
+    style="width: 100%; height: auto;"
+    class="ag-theme-alpine"
+    pagination
+    [paginationPageSize]="paginationPageSize"
+    [rowData]="rowData"
+    [columnDefs]="columnDefs"
+    >
+</ag-grid-angular> -->
+

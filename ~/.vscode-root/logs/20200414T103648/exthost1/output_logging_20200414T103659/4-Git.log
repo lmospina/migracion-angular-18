@@ -38,8 +38,8 @@ Open repository: /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG
 > git check-ignore -v -z --stdin
 > git check-ignore -v -z --stdin
 > git check-ignore -v -z --stdin
-> git show :src/app/app.component.css
-> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.css
+> git show :src/app/app.component.scss
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.scss
 > git cat-file -s c3f3f150e074ed6faab6e2c9a4d34cdfcbb18a4d
 > git status -z -u
 > git symbolic-ref --short HEAD

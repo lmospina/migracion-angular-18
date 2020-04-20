@@ -2,6 +2,7 @@ import {FlatTreeControl} from '@angular/cdk/tree';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTreeFlatDataSource, MatTreeFlattener} from '@angular/material/tree';
 import { Component, OnInit } from '@angular/core';
+import { WsLoginService } from "../services/user/ws-login.service";
 
 
 /**
@@ -12,7 +13,7 @@ interface FoodNode {
   name: string;
   children?: FoodNode[];
 }
-
+/*
 const TREE_DATA: FoodNode[] = [
   {
     name: 'Fruit',
@@ -39,7 +40,7 @@ const TREE_DATA: FoodNode[] = [
       },
     ]
   },
-];
+];*/
 
 /** Flat node with expandable and level information */
 interface ExampleFlatNode {
@@ -55,7 +56,7 @@ interface ExampleFlatNode {
 @Component({
   selector: 'app-side-bar-menu',
   templateUrl: './side-bar-menu.component.html',
-  styleUrls: ['./side-bar-menu.component.css']
+  styleUrls: ['./side-bar-menu.component.scss']
 })
 export class SideBarMenuComponent {
 
@@ -67,6 +68,8 @@ export class SideBarMenuComponent {
     };
   }
 
+  menu = [];
+
   treeControl = new FlatTreeControl<ExampleFlatNode>(
       node => node.level, node => node.expandable);
 
@@ -75,10 +78,19 @@ export class SideBarMenuComponent {
 
   dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
 
-  constructor() {
-    this.dataSource.data = TREE_DATA;
+  constructor(private WsLoginService: WsLoginService) {
+    this.dataSource.data = this.menu;
   }
 
   hasChild = (_: number, node: ExampleFlatNode) => node.expandable;
+
+  ngOnInit(){
+    this.WsLoginService.menu.subscribe(menu => {
+      console.log("acaba de cambiar el menu en componente menu -----------");
+      this.menu = menu;
+      this.dataSource.data = menu;
+      console.log(this.menu);
+    })
+  }
 
 }

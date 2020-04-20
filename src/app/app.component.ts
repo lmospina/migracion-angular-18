@@ -4,7 +4,7 @@ import { WsLoginService } from "./services/user/ws-login.service";
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css']
+  styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
   title = 'dusoftNG';
@@ -32,9 +32,15 @@ export class AppComponent {
       this.loggedIn = loggedIn;
     })
     this.WsLoginService.opened_.subscribe(opened_ => {
-      console.log("cambió logged In");
+      console.log("cambió opened In desde APP");
+      console.log(opened_);
       this.opened_ = opened_;
     })
+    /*this.WsLoginService.menu.subscribe(menu => {
+      console.log("acaba de cambiar el menu -----------");
+      this.menu = menu;
+      console.log(this.menu);
+    })*/
   }
 
 }

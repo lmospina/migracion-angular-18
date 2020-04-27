@@ -1,13 +1,15 @@
 /* You can add global styles to this file, and also import other style files */
-@import "../node_modules/ag-grid-community/src/styles/ag-grid.scss";
-@import "../node_modules/ag-grid-community/src/styles/ag-theme-alpine/sass/ag-theme-alpine-mixin.scss";
+/* @import "../node_modules/ag-grid-community/src/styles/ag-grid.scss";
+@import "../node_modules/ag-grid-community/src/styles/ag-theme-alpine/sass/ag-theme-alpine-mixin.scss"; */
+@import '../node_modules/@swimlane/ngx-datatable/themes/material.scss';
+@import '../node_modules/@swimlane/ngx-datatable/assets/icons.css';
 
-.ag-theme-alpine {
+/*.ag-theme-alpine {
     @include ag-theme-alpine();
-}
+}*/
 
 html, body { height: 100%; }
-body { margin: 0; background: black; font-family: Roboto, "Helvetica Neue", sans-serif; }
+body { margin: 0; background: blue; font-family: Roboto, "Helvetica Neue", sans-serif; }
 
 /* width */
 ::-webkit-scrollbar {
@@ -29,4 +31,35 @@ body { margin: 0; background: black; font-family: Roboto, "Helvetica Neue", sans
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
     background:#2a4fc6; 
+}
+
+.selected-column {
+    float: right;
+    /*width: 20%;
+    margin-right: 20px;*/
+    text-align: left;
+}
+.selected-column {
+    margin-left: 8px;
+    background: #fff;
+    -webkit-box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.24);
+    -moz-box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.24);
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.24);
+}
+.selected-column h4 {
+    text-align: center;
+    margin: 10px 0 0 0;
+    padding: 0;
+}
+.selected-column ul{
+    margin: 0px;
+    list-style: none;
+    padding: 0px;
+}
+.visivility_columns_button{
+    color: #3f6ecb;
+    position: absolute !important;
+    left: -52px;
+    z-index: 1000;
+    top: 5px;
 }

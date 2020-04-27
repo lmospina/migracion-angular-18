@@ -20,6 +20,8 @@ import { DftSelectComponent } from './dft-select/dft-select.component';
 import { DftTituloModuloComponent } from './dft-titulo-modulo/dft-titulo-modulo.component';
 import { AgGridModule } from 'ag-grid-angular';
 import 'ag-grid-enterprise';
+import { EjemploNpxDataTableComponent } from './component_utilities/ejemplo-npx-data-table/ejemplo-npx-data-table.component';
+import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 
 @NgModule({
   declarations: [
@@ -32,7 +34,8 @@ import 'ag-grid-enterprise';
     SismedComponent,
     DftDatePickerComponent,
     DftSelectComponent,
-    DftTituloModuloComponent
+    DftTituloModuloComponent,
+    EjemploNpxDataTableComponent
   ],
   imports: [
     BrowserModule,
@@ -43,7 +46,8 @@ import 'ag-grid-enterprise';
     MatTableModule,
     MatPaginatorModule,
     MatSortModule,
-    AgGridModule.withComponents([])
+    AgGridModule.withComponents([]),
+    NgxDatatableModule
   ],
   providers: [],
   bootstrap: [AppComponent]

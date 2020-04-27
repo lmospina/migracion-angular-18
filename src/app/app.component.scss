@@ -75,6 +75,9 @@ mat-sidenav{
 ::ng-deep .dft_justify_between{
     justify-content: space-between;
 }
+::ng-deep .dft_justify_evenly{
+    justify-content: space-evenly;
+}
 ::ng-deep .dft_align_center{
     align-items: center;
 }

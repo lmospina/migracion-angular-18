@@ -21,6 +21,7 @@
     "@angular/platform-browser": "~9.0.3",
     "@angular/platform-browser-dynamic": "~9.0.3",
     "@angular/router": "~9.0.3",
+    "@swimlane/ngx-datatable": "^17.0.0",
     "ag-grid-angular": "^23.0.3",
     "ag-grid-community": "^23.0.2",
     "ag-grid-enterprise": "^23.0.2",

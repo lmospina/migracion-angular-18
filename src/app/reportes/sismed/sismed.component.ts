@@ -74,4 +74,7 @@ export class SismedComponent implements OnInit {
       { make: 'Zorro', model: 'Zorro', price: 72000 }
   ];
 
+// npx data table
+
+
 }

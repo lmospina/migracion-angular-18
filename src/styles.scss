@@ -57,9 +57,20 @@ body { margin: 0; background: blue; font-family: Roboto, "Helvetica Neue", sans-
     padding: 0px;
 }
 .visivility_columns_button{
-    color: #3f6ecb;
+    color: #3f6ecb !important;
     position: absolute !important;
-    left: -52px;
+    position: absolute !important;
+    left: -46px;
     z-index: 1000;
-    top: 5px;
+    top: -40px;
+    background: white;
+}
+.datatable-body-cell span{
+    text-overflow: ellipsis;
+    //width: max-content;
+    //max-width: 255px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
 }

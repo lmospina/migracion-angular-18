@@ -15,7 +15,7 @@
 
   <!-- APP CONTENT -->
   <mat-sidenav-content [ngClass]="(loggedIn === true)?'':'container_login'">
-    <router-outlet *ngIf="loggedIn" [opened_]="opened_"></router-outlet>
+    <router-outlet *ngIf="loggedIn" ></router-outlet>
     <!-- <app-sismed *ngIf="loggedIn" [opened_]="opened_"></app-sismed> -->
 
     <app-login *ngIf="!loggedIn"></app-login>

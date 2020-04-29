@@ -1,7 +1,7 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 
-import { AppRoutingModule } from './app-routing.module';
+//import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MaterialModule } from './material/material.module';
@@ -23,6 +23,13 @@ import { EjemploNpxDataTableComponent } from './component_utilities/ejemplo-npx-
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { DftDataTableNPXComponent } from './component_utilities/dft-data-table-npx/dft-data-table-npx.component';
 
+import { Routes, RouterModule } from "@angular/router";
+
+const appRoutes : Routes = [
+  { path: 'reportes/#/Sismed', component: SismedComponent, pathMatch: 'full' }
+]
+
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -39,7 +46,7 @@ import { DftDataTableNPXComponent } from './component_utilities/dft-data-table-n
   ],
   imports: [
     BrowserModule,
-    AppRoutingModule,
+   // AppRoutingModule,
     BrowserAnimationsModule,
     MaterialModule,
     FormsModule,
@@ -47,7 +54,8 @@ import { DftDataTableNPXComponent } from './component_utilities/dft-data-table-n
     MatPaginatorModule,
     MatSortModule,
     AgGridModule.withComponents([]),
-    NgxDatatableModule
+    NgxDatatableModule,
+    RouterModule.forRoot(appRoutes)
   ],
   providers: [],
   bootstrap: [AppComponent]

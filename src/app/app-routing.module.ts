@@ -4,7 +4,7 @@ import { SismedComponent } from './reportes/sismed/sismed.component';
 import { AppComponent } from './app.component';
 
 const routes: Routes = [
-  { path: 'reportes/#/Sismed', component: SismedComponent, pathMatch: 'full' }
+  //{ path: 'reportes/#/Sismed', component: SismedComponent, pathMatch: 'full' }
 ];
 
 @NgModule({

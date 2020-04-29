@@ -1,6 +1,7 @@
-import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { Component, OnInit} from '@angular/core';
 import { WsLoginService } from '../../services/user/ws-login.service';
 import { SismedService } from '../../services/reportes/sismed.service';
+import { ActivatedRoute } from "@angular/router";
 
 @Component({
   selector: 'app-sismed',
@@ -10,7 +11,7 @@ import { SismedService } from '../../services/reportes/sismed.service';
 
 export class SismedComponent implements OnInit {
 
-  @Input() opened_:  boolean;
+  opened_:  boolean;
   data : any[] = [];
   ColumnWidth = {
     descripcion_producto: 300,
@@ -22,12 +23,20 @@ export class SismedComponent implements OnInit {
   fechaInicial = ""; 
   fechaFinal = "";
 
-  constructor(private sismedService: SismedService, private WsLoginService:WsLoginService) { }
+  constructor(private sismedService: SismedService, private WsLoginService:WsLoginService, private route:ActivatedRoute) { }
 
   ngOnInit(): void {
-
+    console.log("información de la ruta ------------------");
+    console.log(this.route.snapshot);
+    this.subscribeOpenedMenu();
   }
 
+  subscribeOpenedMenu(){
+    this.WsLoginService.opened_.subscribe(opened_ => {
+      this.opened_ = opened_;
+    })
+  }
+  
   obtenerFechaInicial($event){
     this.fechaInicial = $event
   }

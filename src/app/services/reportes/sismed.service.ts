@@ -752,7 +752,6 @@ export class SismedService {
   }`;
 
   generarInforme():any{
-    console.log(this.informeSismed);
     return JSON.parse(this.informeSismed).listForm;
   }
 

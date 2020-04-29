@@ -3470,22 +3470,17 @@ export class WsLoginService {
   constructor() { }
 
   doLogin(){
-    console.log("no lo está cambiando?");
     this.loggedInSource.next(true);
     this.openedSource.next(true);
     var formatedMenu = this.getFormatedMenu();
     this.menuSource.next(formatedMenu);
-    console.log("abajo this.menu ------------------");
-    console.log(this.menu);
   }
 
   logout(){
-    console.log("loggout done ",this.loggedIn);
     this.loggedInSource.next(false);
   }
 
   toggleMenu(opened){
-    console.log("open desde mainToolbar");
     this.openedSource.next(opened);
   }
 
@@ -3506,10 +3501,6 @@ export class WsLoginService {
     var modulosParsed = JSON.parse(this.userObject).modulos;
     var modulosFormated = this.formatModuleObjects(modulosParsed);
     var menu = this.obtenerNiveles(modulosFormated);
-    console.log("el menu ya formateado -----------------");
-    console.log(modulosFormated);
-    console.log("listo para usar: ---------------------------------------");
-    console.log(this.obtenerNiveles(modulosFormated));
     return JSON.parse(this.userObject).modulos;
   }
 
@@ -3551,7 +3542,6 @@ export class WsLoginService {
         }
       }
     })
-    console.log();
   }
 
   eliminarRepetidos(modulos){

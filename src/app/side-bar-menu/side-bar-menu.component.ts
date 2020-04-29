@@ -86,10 +86,8 @@ export class SideBarMenuComponent {
 
   ngOnInit(){
     this.WsLoginService.menu.subscribe(menu => {
-      console.log("acaba de cambiar el menu en componente menu -----------");
       this.menu = menu;
       this.dataSource.data = menu;
-      console.log(this.menu);
     })
   }
 

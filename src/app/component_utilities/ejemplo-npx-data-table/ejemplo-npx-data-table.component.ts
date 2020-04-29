@@ -13,7 +13,7 @@ export class EjemploNpxDataTableComponent implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
-    console.log("las columnas son: -------------- ", this.columns);
+
   }
 /*
   rows = [
@@ -326,8 +326,6 @@ export class EjemploNpxDataTableComponent implements OnInit {
         var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 120;
         columns.push({prop:column, name:Texto.capitalize(column.replace(/_/g, " ")), width:width});
       })
-      console.log("abajo las columnas ");
-      console.log(columns);
       return columns
     }
     return [];
@@ -354,10 +352,8 @@ export class EjemploNpxDataTableComponent implements OnInit {
   }
 
   administrarVisibilidad(){
-    console.log("mostrar u ocultar");
     this.administrarColumnas.width_tabla = (this.administrarColumnas.width_tabla == "100%")?"calc(100% - 200px)":"100%";
     this.administrarColumnas.display_menu = (this.administrarColumnas.display_menu == "none")?"block":"none";
-    console.log(this.administrarColumnas.width_tabla);
     setTimeout(()=>window.dispatchEvent(new Event('resize')),100);
   }
 

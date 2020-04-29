@@ -10,7 +10,6 @@ import { MainToolbarComponent } from './main-toolbar/main-toolbar.component';
 import { LoginComponent } from './login/login.component';
 import { SideBarMenuComponent } from './side-bar-menu/side-bar-menu.component';
 import { GeneralLoaderComponent } from './component_utilities/general-loader/general-loader.component';
-import { DftDataTableComponent } from './dft-data-table/dft-data-table.component';
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSortModule } from '@angular/material/sort';
@@ -22,6 +21,7 @@ import { AgGridModule } from 'ag-grid-angular';
 import 'ag-grid-enterprise';
 import { EjemploNpxDataTableComponent } from './component_utilities/ejemplo-npx-data-table/ejemplo-npx-data-table.component';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
+import { DftDataTableNPXComponent } from './component_utilities/dft-data-table-npx/dft-data-table-npx.component';
 
 @NgModule({
   declarations: [
@@ -30,12 +30,12 @@ import { NgxDatatableModule } from '@swimlane/ngx-datatable';
     LoginComponent,
     SideBarMenuComponent,
     GeneralLoaderComponent,
-    DftDataTableComponent,
     SismedComponent,
     DftDatePickerComponent,
     DftSelectComponent,
     DftTituloModuloComponent,
-    EjemploNpxDataTableComponent
+    EjemploNpxDataTableComponent,
+    DftDataTableNPXComponent
   ],
   imports: [
     BrowserModule,

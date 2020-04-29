@@ -25,12 +25,8 @@ export class MainToolbarComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    console.log("logged In desde toolbar",this.loggedIn);
-    console.log("opened_ al abrir app");
     this.WsLoginService.opened_.subscribe(opened_ => {
-      console.log("cambió opened In desde TOOLBAR");
       this.opened_ = opened_;
-      console.log(this.opened_);
     })
   }
 

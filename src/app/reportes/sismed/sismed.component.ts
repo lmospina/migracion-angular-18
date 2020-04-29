@@ -1,4 +1,5 @@
-import { Component, OnInit, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { WsLoginService } from '../../services/user/ws-login.service';
 import { SismedService } from '../../services/reportes/sismed.service';
 
 @Component({
@@ -9,72 +10,39 @@ import { SismedService } from '../../services/reportes/sismed.service';
 
 export class SismedComponent implements OnInit {
 
+  @Input() opened_:  boolean;
   data : any[] = [];
-  paginationPageSize = 9;
+  ColumnWidth = {
+    descripcion_producto: 300,
+  };
+  ColumnName = {
+    descripcion_producto: "Desc Prod",
+  };
+
   fechaInicial = ""; 
   fechaFinal = "";
 
-  constructor(private sismedService: SismedService) { }
+  constructor(private sismedService: SismedService, private WsLoginService:WsLoginService) { }
 
   ngOnInit(): void {
-    this.data = this.sismedService.generarInforme();
-    console.log("la data desde el coso");
-    console.log(this.data);
+
   }
 
   obtenerFechaInicial($event){
     this.fechaInicial = $event
-    console.log("fecha inicial: ",this.fechaInicial);
   }
 
   obtenerFechaFinal($event){
     this.fechaFinal = $event
-    console.log("fecha final: ",this.fechaFinal);
   }
 
-  columnDefs = [
-      {headerName: 'Make', field: 'make', sortable: true, filter: true },
-      {headerName: 'Model', field: 'model', sortable: true, filter: true },
-      {headerName: 'Price', field: 'price', sortable: true, filter: true}
-  ];
+  generarReporte(){
+    this.data = this.sismedService.generarInforme();
+    //this.toggleMenu();  descomentar si se quiere que el menú se oculta al generar el reporte
+  }
 
-  rowData = [
-      { make: 'Toyota', model: 'Celica', price: 35000 },
-      { make: 'Ford', model: 'Mondeo', price: 32000 },
-      { make: 'Porsche', model: 'Boxter', price: 72000 },
-      { make: 'Toyota', model: 'Celica', price: 35000 },
-      { make: 'Ford', model: 'Mondeo', price: 32000 },
-      { make: 'Porsche', model: 'Boxter', price: 72000 },
-      { make: 'Toyota', model: 'Celica', price: 35000 },
-      { make: 'Ford', model: 'Mondeo', price: 32000 },
-      { make: 'Porsche', model: 'Boxter', price: 72000 },
-      { make: 'Toyota', model: 'Celica', price: 35000 },
-      { make: 'Ford', model: 'Mondeo', price: 32000 },
-      { make: 'Porsche', model: 'Boxter', price: 72000 },
-      { make: 'Toyota', model: 'Celica', price: 35000 },
-      { make: 'Ford', model: 'Mondeo', price: 32000 },
-      { make: 'Porsche', model: 'Boxter', price: 72000 },
-      { make: 'Toyota', model: 'Celica', price: 35000 },
-      { make: 'Ford', model: 'Mondeo', price: 32000 },
-      { make: 'Porsche', model: 'Boxter', price: 72000 },
-      { make: 'Toyota', model: 'Celica', price: 35000 },
-      { make: 'Ford', model: 'Mondeo', price: 32000 },
-      { make: 'Porsche', model: 'Boxter', price: 72000 },
-      { make: 'Toyota', model: 'Celica', price: 35000 },
-      { make: 'Ford', model: 'Mondeo', price: 32000 },
-      { make: 'Porsche', model: 'Boxter', price: 72000 },
-      { make: 'Toyota', model: 'Celica', price: 35000 },
-      { make: 'Ford', model: 'Mondeo', price: 32000 },
-      { make: 'Porsche', model: 'Boxter', price: 72000 },
-      { make: 'Toyota', model: 'Celica', price: 35000 },
-      { make: 'Ford', model: 'Mondeo', price: 32000 },
-      { make: 'Porsche', model: 'Boxter', price: 72000 },
-      { make: 'Toyota', model: 'Celica', price: 35000 },
-      { make: 'Ford', model: 'Mondeo', price: 32000 },
-      { make: 'Zorro', model: 'Zorro', price: 72000 }
-  ];
-
-// npx data table
-
+  toggleMenu(){
+    this.WsLoginService.toggleMenu(false);
+  }
 
 }

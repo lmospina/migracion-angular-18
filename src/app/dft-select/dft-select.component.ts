@@ -24,7 +24,6 @@ export class DftSelectComponent implements OnInit {
   obtenerOpcionSeleccionada(opcion){
     this.opcionSeleccionada = opcion;
     this.onValueChange.emit(this.opcionSeleccionada);
-    console.log("desde el select: ",this.opcionSeleccionada);
   }
 
 }

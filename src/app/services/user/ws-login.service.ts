@@ -9,11 +9,13 @@ export class WsLoginService {
 
   private loggedInSource = new BehaviorSubject<boolean>(false);
   private openedSource = new BehaviorSubject<boolean>(false);
+  private loaderSource = new BehaviorSubject<boolean>(false);
   private menuSource = new BehaviorSubject<[]>([]);
 
   loggedIn = this.loggedInSource.asObservable();
   opened_ = this.openedSource.asObservable();
   menu = this.menuSource.asObservable();
+  loader = this.loaderSource.asObservable();
 
   userObject = `{
     "id": 1350,
@@ -3493,6 +3495,14 @@ export class WsLoginService {
     var modulosFormated = this.formatModuleObjects(modulosParsed);
     var menu = this.obtenerNiveles(modulosFormated);
     return menu;
+  }
+
+  showLoader(){
+    this.loaderSource.next(true);
+  }
+
+  hideLoader(){
+    this.loaderSource.next(false);
   }
 
   /* ******************************** INICIA HELPERS ********************************** */

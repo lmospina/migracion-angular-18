@@ -74,3 +74,13 @@ body { margin: 0; background: blue; font-family: Roboto, "Helvetica Neue", sans-
     text-overflow: ellipsis;
     display: block;
 }
+.ngx-datatable.material .datatable-body .datatable-body-row .datatable-body-cell{
+    font-size:13px;
+    padding: 0.9rem 0.8rem;
+}
+.ngx-datatable.material .datatable-header .datatable-header-cell{
+    padding: 0.9rem 0.8rem;
+}
+.mat-dialog-container{
+    margin-top:-100px;
+}

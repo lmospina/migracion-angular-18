@@ -1,0 +1,1234 @@
+Looking for git in: git
+Using git 1.8.3.1 from git
+> git rev-parse --show-toplevel
+> git rev-parse --git-dir
+Open repository: /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG
+> git status -z -u
+> git show :src/app/side-bar-menu/side-bar-menu.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/side-bar-menu/side-bar-menu.component.ts
+> git cat-file -s 879f50542cd2a237c7b479e2ee5020be5027f10a
+> git check-ignore -v -z --stdin
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/side-bar-menu/side-bar-menu.component.ts
+> git cat-file -s 879f50542cd2a237c7b479e2ee5020be5027f10a
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git show :src/app/side-bar-menu/side-bar-menu.component.ts
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git check-ignore -v -z --stdin
+> git check-ignore -v -z --stdin
+> git show :src/styles.scss
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/styles.scss
+> git cat-file -s 9a8f56e372433eb20015c4301d4423d8c7187ddc
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/side-bar-menu/side-bar-menu.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/side-bar-menu/side-bar-menu.component.ts
+> git cat-file -s 879f50542cd2a237c7b479e2ee5020be5027f10a
+> git show :src/styles.scss
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/styles.scss
+> git cat-file -s 9a8f56e372433eb20015c4301d4423d8c7187ddc
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/styles.scss
+> git cat-file -s 9a8f56e372433eb20015c4301d4423d8c7187ddc
+> git show :src/styles.scss
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/side-bar-menu/side-bar-menu.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/side-bar-menu/side-bar-menu.component.ts
+> git cat-file -s 879f50542cd2a237c7b479e2ee5020be5027f10a
+> git show :src/app/app.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.html
+> git cat-file -s 0156a1019095927408ecb124dec1d9645fc5c951
+> git show :src/app/login/login.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/login/login.component.html
+> git cat-file -s ddcf01aac2c426b79a55fb8c84953e46375737fc
+> git check-ignore -v -z --stdin
+> git show :src/app/main-toolbar/main-toolbar.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/main-toolbar/main-toolbar.component.html
+> git cat-file -s faec6c02dc3c67797a780121f08a048412ac07b8
+> git check-ignore -v -z --stdin
+> git show :src/app/app.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.ts
+> git cat-file -s 8013303e6282a3692964c1fab1e8b377b55ee7c7
+> git check-ignore -v -z --stdin
+> git check-ignore -v -z --stdin
+> git check-ignore -v -z --stdin
+> git show :src/app/component_utilities/general-loader/general-loader.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/general-loader/general-loader.component.ts
+> git cat-file -s b7f6acf47bb5b6c596d5d8d3f125d7af8b8751ba
+> git show :src/app/app.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.ts
+> git cat-file -s 8013303e6282a3692964c1fab1e8b377b55ee7c7
+> git show :src/app/reportes/sismed/sismed.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.html
+> git cat-file -s 6a4204d4312b94e39d08b7df9cec7519f215f28e
+> git show :src/app/reportes/sismed/sismed.component.spec.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.spec.ts
+> git cat-file -s c45492900f040e95182cd930377e8488dcf392a2
+> git show :src/app/reportes/sismed/sismed.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.ts
+> git cat-file -s e12df11edeb6438f9c3584995aa026a70a43b501
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.ts
+> git cat-file -s e12df11edeb6438f9c3584995aa026a70a43b501
+> git show :src/app/reportes/sismed/sismed.component.ts
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/app
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app
+> git check-ignore -v -z --stdin
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/app-guard.service.js
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.js
+> git check-ignore -v -z --stdin
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git check-ignore -v -z --stdin
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/app-guard.service.ts
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/app.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.ts
+> git cat-file -s 8013303e6282a3692964c1fab1e8b377b55ee7c7
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/app.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.ts
+> git cat-file -s 8013303e6282a3692964c1fab1e8b377b55ee7c7
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/services/user/ws-login.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/services/user/ws-login.service.ts
+> git cat-file -s 82b187c5b3ff2bdfbeb055e4be848b49ce97d68b
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/app.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.ts
+> git cat-file -s 8013303e6282a3692964c1fab1e8b377b55ee7c7
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/app.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.ts
+> git cat-file -s 8013303e6282a3692964c1fab1e8b377b55ee7c7
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/reportes/sismed/sismed.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.ts
+> git cat-file -s e12df11edeb6438f9c3584995aa026a70a43b501
+> git show :src/app/services/user/ws-login.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/services/user/ws-login.service.ts
+> git cat-file -s 82b187c5b3ff2bdfbeb055e4be848b49ce97d68b
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/reportes/sismed/sismed.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.ts
+> git cat-file -s e12df11edeb6438f9c3584995aa026a70a43b501
+> git show :src/app/services/user/ws-login.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/services/user/ws-login.service.ts
+> git cat-file -s 82b187c5b3ff2bdfbeb055e4be848b49ce97d68b
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git check-ignore -v -z --stdin
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/app-guard.service.ts
+> git check-ignore -v -z --stdin
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/services/user/ws-login.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/services/user/ws-login.service.ts
+> git cat-file -s 82b187c5b3ff2bdfbeb055e4be848b49ce97d68b
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/reportes/sismed/sismed.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.ts
+> git cat-file -s e12df11edeb6438f9c3584995aa026a70a43b501
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git check-ignore -v -z --stdin
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git check-ignore -v -z --stdin
+> git show :src/app/material/material.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/material/material.module.ts
+> git cat-file -s 099ce0d527c357f191df0ff00f916bc95e6d83a9
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/app.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.ts
+> git cat-file -s 8013303e6282a3692964c1fab1e8b377b55ee7c7
+> git show :src/app/material/material.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/material/material.module.ts
+> git cat-file -s 099ce0d527c357f191df0ff00f916bc95e6d83a9
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/material/material.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/material/material.module.ts
+> git cat-file -s 099ce0d527c357f191df0ff00f916bc95e6d83a9
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/reportes/sismed/sismed.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.ts
+> git cat-file -s e12df11edeb6438f9c3584995aa026a70a43b501
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/material/material.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/material/material.module.ts
+> git cat-file -s 099ce0d527c357f191df0ff00f916bc95e6d83a9
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/reportes/sismed/sismed.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.ts
+> git cat-file -s e12df11edeb6438f9c3584995aa026a70a43b501
+> git show :src/app/app.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.ts
+> git cat-file -s 8013303e6282a3692964c1fab1e8b377b55ee7c7
+> git show :src/app/material/material.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/material/material.module.ts
+> git cat-file -s 099ce0d527c357f191df0ff00f916bc95e6d83a9
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/app.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.html
+> git cat-file -s 0156a1019095927408ecb124dec1d9645fc5c951
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/app-routing.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-routing.module.ts
+> git cat-file -s 5d296ab22e4f599c7f778a8467fe05a921e495f5
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/app.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.html
+> git cat-file -s 0156a1019095927408ecb124dec1d9645fc5c951
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/app-routing.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-routing.module.ts
+> git cat-file -s 5d296ab22e4f599c7f778a8467fe05a921e495f5
+> git show :src/app/app.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.module.ts
+> git cat-file -s 0eb54c1ef0efc3bc1a5790d2a11cee6e29fbdb95
+> git show :src/app/app-routing.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-routing.module.ts
+> git cat-file -s 5d296ab22e4f599c7f778a8467fe05a921e495f5
+> git show :src/app/app.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.module.ts
+> git cat-file -s 0eb54c1ef0efc3bc1a5790d2a11cee6e29fbdb95
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/app.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.module.ts
+> git cat-file -s 0eb54c1ef0efc3bc1a5790d2a11cee6e29fbdb95
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/app-routing.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-routing.module.ts
+> git cat-file -s 5d296ab22e4f599c7f778a8467fe05a921e495f5
+> git show :src/app/app.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.module.ts
+> git cat-file -s 0eb54c1ef0efc3bc1a5790d2a11cee6e29fbdb95
+> git show :src/app/app.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.html
+> git cat-file -s 0156a1019095927408ecb124dec1d9645fc5c951
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts
+> git show :src/app/app.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.html
+> git cat-file -s 0156a1019095927408ecb124dec1d9645fc5c951
+> git show :src/app/app.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.module.ts
+> git cat-file -s 0eb54c1ef0efc3bc1a5790d2a11cee6e29fbdb95
+> git show :src/app/material/material.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/material/material.module.ts
+> git cat-file -s 099ce0d527c357f191df0ff00f916bc95e6d83a9
+> git show :src/app/app.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.module.ts
+> git cat-file -s 0eb54c1ef0efc3bc1a5790d2a11cee6e29fbdb95
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/app-routing.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-routing.module.ts
+> git cat-file -s 5d296ab22e4f599c7f778a8467fe05a921e495f5
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/app.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.module.ts
+> git cat-file -s 0eb54c1ef0efc3bc1a5790d2a11cee6e29fbdb95
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/app-routing.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-routing.module.ts
+> git cat-file -s 5d296ab22e4f599c7f778a8467fe05a921e495f5
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/app.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.module.ts
+> git cat-file -s 0eb54c1ef0efc3bc1a5790d2a11cee6e29fbdb95
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/app.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.module.ts
+> git cat-file -s 0eb54c1ef0efc3bc1a5790d2a11cee6e29fbdb95
+> git show :src/app/app-routing.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-routing.module.ts
+> git cat-file -s 5d296ab22e4f599c7f778a8467fe05a921e495f5
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/app-routing.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-routing.module.ts
+> git cat-file -s 5d296ab22e4f599c7f778a8467fe05a921e495f5
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/login/login.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/login/login.component.html
+> git cat-file -s ddcf01aac2c426b79a55fb8c84953e46375737fc
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/login/login.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/login/login.component.html
+> git cat-file -s ddcf01aac2c426b79a55fb8c84953e46375737fc
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/app.component.scss
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.scss
+> git cat-file -s 7e7a6ceac80a84685e703dec0d3a2d2a43886749
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/reportes/sismed/sismed.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.ts
+> git cat-file -s e12df11edeb6438f9c3584995aa026a70a43b501
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/app.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.ts
+> git cat-file -s 8013303e6282a3692964c1fab1e8b377b55ee7c7
+> git show :src/app/login/login.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/login/login.component.html
+> git cat-file -s ddcf01aac2c426b79a55fb8c84953e46375737fc
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/login/login.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/login/login.component.html
+> git cat-file -s ddcf01aac2c426b79a55fb8c84953e46375737fc
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git check-ignore -v -z --stdin
+> git show :src/app/app.component.scss
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.scss
+> git cat-file -s 7e7a6ceac80a84685e703dec0d3a2d2a43886749
+> git show :src/styles.scss
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/styles.scss
+> git cat-file -s 9a8f56e372433eb20015c4301d4423d8c7187ddc
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/login/login.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/login/login.component.html
+> git cat-file -s ddcf01aac2c426b79a55fb8c84953e46375737fc
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/login/login.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/login/login.component.html
+> git cat-file -s ddcf01aac2c426b79a55fb8c84953e46375737fc
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/app.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.ts
+> git cat-file -s 8013303e6282a3692964c1fab1e8b377b55ee7c7
+> git show :src/app/app-routing.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-routing.module.ts
+> git cat-file -s 5d296ab22e4f599c7f778a8467fe05a921e495f5
+> git show :src/app/app.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.module.ts
+> git cat-file -s 0eb54c1ef0efc3bc1a5790d2a11cee6e29fbdb95
+> git show :src/app/app-routing.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-routing.module.ts
+> git cat-file -s 5d296ab22e4f599c7f778a8467fe05a921e495f5
+> git show :src/app/app.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.module.ts
+> git cat-file -s 0eb54c1ef0efc3bc1a5790d2a11cee6e29fbdb95
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/reportes/sismed/sismed.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.ts
+> git cat-file -s e12df11edeb6438f9c3584995aa026a70a43b501
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/login/login.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/login/login.component.html
+> git cat-file -s ddcf01aac2c426b79a55fb8c84953e46375737fc
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/app-routing.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-routing.module.ts
+> git cat-file -s 5d296ab22e4f599c7f778a8467fe05a921e495f5
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/login/login.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/login/login.component.html
+> git cat-file -s ddcf01aac2c426b79a55fb8c84953e46375737fc
+> git show :src/app/reportes/sismed/sismed.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.ts
+> git cat-file -s e12df11edeb6438f9c3584995aa026a70a43b501
+> git show :src/app/app.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.ts
+> git cat-file -s 8013303e6282a3692964c1fab1e8b377b55ee7c7
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/app-routing.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-routing.module.ts
+> git cat-file -s 5d296ab22e4f599c7f778a8467fe05a921e495f5
+> git show :src/app/app.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.module.ts
+> git cat-file -s 0eb54c1ef0efc3bc1a5790d2a11cee6e29fbdb95
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.html
+> git show :src/app/app.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.module.ts
+> git cat-file -s 0eb54c1ef0efc3bc1a5790d2a11cee6e29fbdb95
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/reportes/sismed/sismed.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.ts
+> git cat-file -s e12df11edeb6438f9c3584995aa026a70a43b501
+> git show :src/app/reportes/sismed/sismed.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.html
+> git cat-file -s 6a4204d4312b94e39d08b7df9cec7519f215f28e
+> git show :src/app/login/login.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/login/login.component.html
+> git cat-file -s ddcf01aac2c426b79a55fb8c84953e46375737fc
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/reportes/sismed/sismed.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.html
+> git cat-file -s 6a4204d4312b94e39d08b7df9cec7519f215f28e
+> git show :src/app/reportes/sismed/sismed.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.ts
+> git cat-file -s e12df11edeb6438f9c3584995aa026a70a43b501
+> git show :src/app/app.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.component.ts
+> git cat-file -s 8013303e6282a3692964c1fab1e8b377b55ee7c7
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-premitida-dialog.component.html
+> git show :src/app/app-routing.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-routing.module.ts
+> git cat-file -s 5d296ab22e4f599c7f778a8467fe05a921e495f5
+> git show :src/app/reportes/sismed/sismed.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.ts
+> git cat-file -s e12df11edeb6438f9c3584995aa026a70a43b501
+> git show :src/app/reportes/sismed/sismed.component.html
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/reportes/sismed/sismed.component.html
+> git cat-file -s 6a4204d4312b94e39d08b7df9cec7519f215f28e
+> git show :src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/component_utilities/ruta-no-permitida/ruta-no-permitida.component.ts
+> git show :src/app/app.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app.module.ts
+> git cat-file -s 0eb54c1ef0efc3bc1a5790d2a11cee6e29fbdb95
+> git show :src/app/app-routing.module.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-routing.module.ts
+> git cat-file -s 5d296ab22e4f599c7f778a8467fe05a921e495f5
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git status -z -u
+> git symbolic-ref --short HEAD
+> git rev-parse master
+> git rev-parse --symbolic-full-name master@{u}
+> git rev-list --left-right master...refs/remotes/origin/master
+> git for-each-ref --format %(refname) %(objectname) --sort -committerdate
+> git remote --verbose
+> git config --get commit.template
+> git show :src/app/app-guard.service.ts
+> git ls-files --stage -- /home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts

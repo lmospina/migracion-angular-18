@@ -14,9 +14,12 @@ export class SismedComponent implements OnInit {
   opened_:  boolean;
   data : any[] = [];
   ColumnWidth = {
+    index_col: 100,
     descripcion_producto: 300,
+    mes:100
   };
   ColumnName = {
+    index_col:"#",
     descripcion_producto: "Desc Prod",
   };
 

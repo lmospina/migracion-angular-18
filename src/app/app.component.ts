@@ -12,6 +12,7 @@ export class AppComponent {
   showSpinner=false;
   opened_ = false;
   loggedIn : boolean;
+  loader = false;
 
   constructor(private WsLoginService: WsLoginService){}
 
@@ -25,10 +26,13 @@ export class AppComponent {
   ngOnInit(){
     this.WsLoginService.loggedIn.subscribe(loggedIn => {
       this.loggedIn = loggedIn;
-    })
+    });
     this.WsLoginService.opened_.subscribe(opened_ => {
       this.opened_ = opened_;
-    })
+    });
+    this.WsLoginService.loader.subscribe(loader => {
+      this.loader = loader;
+    });
     /*this.WsLoginService.menu.subscribe(menu => {
       this.menu = menu;
     })*/

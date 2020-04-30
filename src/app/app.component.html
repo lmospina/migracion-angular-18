@@ -1,5 +1,5 @@
 <!-- GENERAL LOADER COMPONENT -->
-<!--<app-general-loader></app-general-loader> -->
+<app-general-loader *ngIf="loader"></app-general-loader>
 
 <!-- TOOLBAR -->
 <app-main-toolbar [loggedIn]="loggedIn" [opened_]="opened_"></app-main-toolbar>

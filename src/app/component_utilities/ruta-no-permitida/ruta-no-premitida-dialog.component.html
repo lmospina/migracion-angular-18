@@ -1,0 +1,10 @@
+<!-- <h1 mat-dialog-title>Hi {{data.name}}</h1> -->
+<div mat-dialog-content class = "dft_flex dft_justify_center">
+    <img src="assets/img/dft_icon_message.png" alt="dft_icon_message">
+  <p>No tienes los permisos para acceder a esta ruta.</p>
+  <p>Deseas cambiar de usuario?</p>
+</div>
+<div mat-dialog-actions class = "dft_flex dft_justify_center">
+  <button mat-button (click)="onNoClick()" class="_bg_primary _color_white">Si</button>
+  <button mat-button (click)="onNoClick()" cdkFocusInitial>Cancelar</button>
+</div>

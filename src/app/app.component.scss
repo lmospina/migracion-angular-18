@@ -56,8 +56,8 @@ mat-sidenav{
 }
 /* ***************************** INICIA CLASES DE ALINEAMIENTO (FLEXBOX) ******************************* */
 ::ng-deep .dft_flex{
-    display: flex;
-    flex-wrap: wrap;
+    display: flex !important;
+    flex-wrap: wrap !important;
 }
 ::ng-deep .dft_flex_nowrap{
     display: flex;

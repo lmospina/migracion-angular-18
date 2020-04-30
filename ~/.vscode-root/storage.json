@@ -598,8 +598,7 @@
                     },
                     {
                         "id": "workbench.action.navigateToLastEditLocation",
-                        "label": "&&Last Edit Location",
-                        "enabled": false
+                        "label": "&&Last Edit Location"
                     },
                     {
                         "id": "vscode.menubar.separator"
@@ -1479,10 +1478,10 @@
             "folder": "file:///home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG",
             "backupPath": "/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/~/.vscode-root/Backups/9764fc374e6ebb8c03fa318853213db3",
             "uiState": {
-                "mode": 1,
-                "x": 626,
+                "mode": 0,
+                "x": 893,
                 "y": 69,
-                "width": 1259,
+                "width": 992,
                 "height": 977
             }
         },

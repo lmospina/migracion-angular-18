@@ -1,4 +1,3 @@
-
 <!-- Titulo del módulo -->
 <app-dft-titulo-modulo></app-dft-titulo-modulo>
 <div class="dft_flex">
@@ -16,19 +15,6 @@
         <button mat-flat-button class="_bg_primary _color_white" >Descargar Reporte</button>
     </div>
 </div>
-<!-- Tabla con reporte -->
-<!-- usando tabla angular material <app-dft-data-table  [(data)]="data"></app-dft-data-table> -->
-<!-- usando ag-grid (ya no se va a usar) -->
-<!-- <ag-grid-angular
-    style="width: 100%; height: auto;"
-    class="ag-theme-alpine"
-    pagination
-    [paginationPageSize]="paginationPageSize"
-    [rowData]="rowData"
-    [columnDefs]="columnDefs"
-    >
-</ag-grid-angular> -->
 <!-- Con libreria gratuita ngx-datatable -->
-
 <app-dft-data-table-npx [rows]="data" [scrollH]=false [ColumnWidth]="ColumnWidth" [ColumnName]="ColumnName" [opened_]="opened_"></app-dft-data-table-npx>
 

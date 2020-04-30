@@ -14,8 +14,11 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTreeModule } from '@angular/material/tree';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import {FormsModule, ReactiveFormsModule} from '@angular/forms';
-import {MatNativeDateModule} from '@angular/material/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatDialogModule } from '@angular/material/dialog';
+//import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
+//import {MatDialogModule} from '@angular/material';
 //import { MatMomentDateModule } from "@angular/material-moment-adapter";
 
 const MaterialComponents =[
@@ -36,7 +39,10 @@ const MaterialComponents =[
   MatDatepickerModule,
   FormsModule,
   ReactiveFormsModule,
-  MatNativeDateModule//,
+  MatNativeDateModule,
+  MatDialogModule//,
+  //MatDialog,
+  //MatDialogRef//,
   //MatMomentDateModule
 ]
 

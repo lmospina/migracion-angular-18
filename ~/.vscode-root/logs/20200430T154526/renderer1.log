@@ -1,0 +1,5 @@
+[2020-04-30 15:45:29.373] [renderer1] [error] Error: Unable to read file '/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts' (Error: Unable to resolve non-existing file '/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/src/app/app-guard.service.ts')
+    at Object.t.createErrorWithActions (file:///usr/share/code/resources/app/out/vs/workbench/workbench.desktop.main.js:52:883)
+    at w.handleSetInputError (file:///usr/share/code/resources/app/out/vs/workbench/workbench.desktop.main.js:5092:381)
+    at w.handleSetInputError (file:///usr/share/code/resources/app/out/vs/workbench/workbench.desktop.main.js:5095:376)
+    at w.setInput (file:///usr/share/code/resources/app/out/vs/workbench/workbench.desktop.main.js:5092:97)

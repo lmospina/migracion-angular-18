@@ -16,7 +16,7 @@
     <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding matTreeNodePaddingIndent="7" class="_module_item">
         <!-- use a disabled button to provide padding for tree leaf -->
         <button mat-icon-button disabled></button>
-        {{node.name}}
+        <a class="_module_item" [routerLink]="[node.carpetaRaiz,'#',node.url]">{{node.name}}</a>
     </mat-tree-node>
     <!-- This is the tree node template for expandable nodes -->
     <mat-tree-node *matTreeNodeDef="let node;when: hasChild" matTreeNodePadding matTreeNodePaddingIndent="15"
@@ -25,8 +25,9 @@
             <mat-icon class="mat-icon-rtl-mirror">
                 {{treeControl.isExpanded(node) ? 'chevron_right' : 'add_circle'}}
             </mat-icon>
+            {{node.name}}
         </button>
-        {{node.name}}
+        
     </mat-tree-node>
 </mat-tree>
 

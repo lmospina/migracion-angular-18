@@ -88,13 +88,15 @@ mat-toolbar{
     color:#fff;
 }
 ::ng-deep ._module_item{
+    text-decoration: none;
     color: #fff;
     font-size: 12px;
     margin-top: -5px;
-    margin-bottom: -2px;
+    margin-bottom: -4px;
     transition:all 0.3s ease-in-out;
 }
 ::ng-deep ._module_item:hover{
+    text-decoration: none;
     color:#00edff;
     transition:all 0.3s ease-in-out;
 }

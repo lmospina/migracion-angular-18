@@ -12,6 +12,8 @@ import { WsLoginService } from "../services/user/ws-login.service";
 interface FoodNode {
   name: string;
   children?: FoodNode[];
+  url:string;
+  carpetaRaiz:string;
 }
 /*
 const TREE_DATA: FoodNode[] = [
@@ -74,6 +76,8 @@ export class SideBarMenuComponent {
       expandable: !!node.children && node.children.length > 0,
       name: node.name,
       level: level,
+      url:node.url,
+      carpetaRaiz:node.carpetaRaiz
     };
   }
 

@@ -17,7 +17,7 @@ export class AuthGuard implements CanActivate{
 
     canActivate(route: ActivatedRouteSnapshot,
                 state: RouterStateSnapshot):/*Observable<boolean> | Promise<boolean> |*/ boolean {
-        var logged_In = !(this.WsLoginService.getLoggedIn());           
+        var logged_In = this.WsLoginService.getLoggedIn();           
         console.log("logged in from guard -------- ", logged_In);
         if(logged_In){
             console.log("logged in es true desde GUARD");

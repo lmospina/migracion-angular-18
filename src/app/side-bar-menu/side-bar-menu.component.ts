@@ -47,7 +47,16 @@ interface ExampleFlatNode {
   expandable: boolean;
   name: string;
   level: number;
+  url:string;
+  carpetaRaiz:string;
 }
+
+/*name: "Home"
+url: "Dashboard"
+parent_id: "#"
+modulo_id: 15
+carpetaRaiz: "home"
+esPadre: true*/
 
 /**
  * @title Tree with flat nodes
@@ -88,6 +97,8 @@ export class SideBarMenuComponent {
     this.WsLoginService.menu.subscribe(menu => {
       this.menu = menu;
       this.dataSource.data = menu;
+      console.log("info del menu ----------------------------------------------");
+      console.log(this.menu);
     })
   }
 

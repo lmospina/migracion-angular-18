@@ -1,7 +1,7 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 
-import { AppRoutingModule } from './app-routing.module';
+//import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MaterialModule } from './material/material.module';
@@ -25,9 +25,11 @@ import { DftDataTableNPXComponent } from './component_utilities/dft-data-table-n
 
 import { Routes, RouterModule } from "@angular/router";
 import { RutaNoPermitidaComponent } from './component_utilities/ruta-no-permitida/ruta-no-permitida.component';
+import { AuthGuard } from './app-guard.service';
 
 const appRoutes : Routes = [
-  { path: 'reportes/#/Sismed', component: SismedComponent, pathMatch: 'full' }
+  { path: 'reportes/#/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
+  { path: 'no_autorizado', component: RutaNoPermitidaComponent, pathMatch: 'full' }
 ]
 
 
@@ -48,7 +50,7 @@ const appRoutes : Routes = [
   ],
   imports: [
     BrowserModule,
-   AppRoutingModule,
+   //AppRoutingModule,
     BrowserAnimationsModule,
     MaterialModule,
     FormsModule,
@@ -56,10 +58,10 @@ const appRoutes : Routes = [
     MatPaginatorModule,
     MatSortModule,
     AgGridModule.withComponents([]),
-    NgxDatatableModule//,
-    //RouterModule.forRoot(appRoutes)
+    NgxDatatableModule,
+    RouterModule.forRoot(appRoutes)
   ],
-  providers: [],
+  providers: [AuthGuard],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

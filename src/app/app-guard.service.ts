@@ -4,10 +4,10 @@ import {
     RouterStateSnapshot,
     Router
 } from '@angular/router';
-import { Observable } from 'rxjs/Observable';
+//import { Observable } from 'rxjs/Observable';
 import { Injectable } from '@angular/core';
 import { WsLoginService } from "./services/user/ws-login.service";
-import { truncateSync } from 'fs';
+//import { truncateSync } from 'fs';
 
 @Injectable()
 export class AuthGuard implements CanActivate{
@@ -16,15 +16,16 @@ export class AuthGuard implements CanActivate{
     };
 
     canActivate(route: ActivatedRouteSnapshot,
-                state: RouterStateSnapshot):Observable<boolean> | Promise<boolean> | boolean {
-        this.WsLoginService.getLoggedIn()
-            .then((loggedIn : boolean)=>{
-                console.log("logged in from guard -------- ", loggedIn);
-                if(loggedIn){
-                    return true;
-                }else{
-                    this.router.navigate(['/']);
-                }
-            });    
+                state: RouterStateSnapshot):/*Observable<boolean> | Promise<boolean> |*/ boolean {
+        var logged_In = !(this.WsLoginService.getLoggedIn());           
+        console.log("logged in from guard -------- ", logged_In);
+        if(logged_In){
+            console.log("logged in es true desde GUARD");
+            return true;
+        }else{
+            console.log("logged in es false desde GUARD");
+            this.router.navigate(['no_autorizado']);
+        }
+  
     }
 }

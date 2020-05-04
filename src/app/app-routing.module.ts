@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-import { SismedComponent } from './reportes/sismed/sismed.component';
+import { SismedComponent } from './component_modules/reportes/sismed/sismed.component';
 import { AppComponent } from './app.component';
 import { AuthGuard } from './app-guard.service';
 

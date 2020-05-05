@@ -1,5 +1,5 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { WsLoginService } from '../services/user/ws-login.service';
+import { WsLoginService } from '../../services/user/ws-login.service';
 
 @Component({
   selector: 'app-main-toolbar',

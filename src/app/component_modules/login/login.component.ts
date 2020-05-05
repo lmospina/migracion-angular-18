@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { WsLoginService } from '../services/user/ws-login.service';
+import { WsLoginService } from '../../services/user/ws-login.service';
 import { Router } from "@angular/router";
 
 @Component({

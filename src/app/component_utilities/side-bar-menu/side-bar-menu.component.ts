@@ -2,7 +2,7 @@ import {FlatTreeControl} from '@angular/cdk/tree';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTreeFlatDataSource, MatTreeFlattener} from '@angular/material/tree';
 import { Component, OnInit } from '@angular/core';
-import { WsLoginService } from "../services/user/ws-login.service";
+import { WsLoginService } from "../../services/user/ws-login.service";
 
 
 /**

@@ -41,11 +41,11 @@ export class SismedComponent implements OnInit {
   }
   
   obtenerFechaInicial($event){
-    this.fechaInicial = $event
+    this.fechaInicial = $event;
   }
 
   obtenerFechaFinal($event){
-    this.fechaFinal = $event
+    this.fechaFinal = $event;
   }
 
   generarReporte(){

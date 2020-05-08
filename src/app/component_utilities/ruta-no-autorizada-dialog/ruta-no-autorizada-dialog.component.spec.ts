@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { RutaNoPermitidaComponent } from './ruta-no-permitida.component';
+import { RutaNoAutorizadaDialog } from './ruta-no-autorizada-dialog.component';
 
-describe('RutaNoPermitidaComponent', () => {
-  let component: RutaNoPermitidaComponent;
-  let fixture: ComponentFixture<RutaNoPermitidaComponent>;
+describe('RutaNoAutorizadaDialog', () => {
+  let component: RutaNoAutorizadaDialog;
+  let fixture: ComponentFixture<RutaNoAutorizadaDialog>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ RutaNoPermitidaComponent ]
+      declarations: [ RutaNoAutorizadaDialog ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(RutaNoPermitidaComponent);
+    fixture = TestBed.createComponent(RutaNoAutorizadaDialog);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

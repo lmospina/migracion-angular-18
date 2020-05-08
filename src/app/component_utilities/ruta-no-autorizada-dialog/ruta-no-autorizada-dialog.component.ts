@@ -6,16 +6,16 @@ import { WsLoginService } from "../../services/user/ws-login.service";
 
 
 @Component({
-  selector: 'app-dialog-overview-example-dialog',
-  templateUrl: './dialog-overview-example-dialog.component.html',
-  styleUrls: ['./dialog-overview-example-dialog.component.scss']
+  selector: 'app-ruta-no-autorizada-dialog',
+  templateUrl: './ruta-no-autorizada-dialog.component.html',
+  styleUrls: ['./ruta-no-autorizada-dialog.component.scss']
 })
 
 
-export class DialogOverviewExampleDialogComponent implements OnInit {
+export class RutaNoAutorizadaDialog implements OnInit {
 
   constructor(
-    public dialogRef: MatDialogRef<DialogOverviewExampleDialogComponent>,
+    public dialogRef: MatDialogRef<RutaNoAutorizadaDialog>,
     private router: Router,
     private WsLoginService: WsLoginService,
     @Inject(MAT_DIALOG_DATA) public data: DialogData) {}

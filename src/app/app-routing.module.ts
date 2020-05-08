@@ -5,8 +5,7 @@ import { AppComponent } from './app.component';
 import { MaterialModule } from './material/material.module';
 import { AuthGuard } from './app-guard.service';
 
-import { RutaNoPermitidaComponent } from './component_utilities/ruta-no-permitida/ruta-no-permitida.component';
-import { DialogOverviewExampleComponent } from './component_utilities/dialog-overview-example/dialog-overview-example.component';
+import { RutaNoAutorizadaContenedor } from './component_utilities/ruta-no-autorizada-contenedor/ruta-no-autorizada-contenedor.component';
 
 //Importación de Módulos que van en cada ruta
 import { DashboardComponent } from './component_modules/home/dashboard/dashboard.component';
@@ -107,7 +106,7 @@ const routes: Routes = [
 
   //Otras rutas
 
-  { path: 'no_autorizado', component: DialogOverviewExampleComponent/*RutaNoPermitidaComponent*/, pathMatch: 'full' },
+  { path: 'no_autorizado', component: RutaNoAutorizadaContenedor, pathMatch: 'full' },
   { path: '**', component: DashboardComponent },
 ];
 

@@ -24,7 +24,6 @@ import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { DftDataTableNPXComponent } from './component_utilities/dft-data-table-npx/dft-data-table-npx.component';
 
 import { Routes, RouterModule } from "@angular/router";
-import { RutaNoPermitidaComponent } from './component_utilities/ruta-no-permitida/ruta-no-permitida.component';
 import { AuthGuard } from './app-guard.service';
 import { DashboardComponent } from './component_modules/home/dashboard/dashboard.component';
 import { ListarActasComponent } from './component_modules/ordenescompra/listar-actas/listar-actas.component';
@@ -69,9 +68,8 @@ import { ParametrizacionProductosClientesComponent } from './component_modules/P
 import { AuditoriaContratosComponent } from './component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
 import { GestionarMensajesComponent } from './component_modules/mensajeria/gestionar-mensajes/gestionar-mensajes.component';
 import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-dusoft.component';
-import { DialogExampleComponent } from './component_utilities/dialog-example/dialog-example.component';
-import { DialogOverviewExampleComponent } from './component_utilities/dialog-overview-example/dialog-overview-example.component';
-import { DialogOverviewExampleDialogComponent } from './component_utilities/dialog-overview-example-dialog/dialog-overview-example-dialog.component';
+import { RutaNoAutorizadaContenedor } from './component_utilities/ruta-no-autorizada-contenedor/ruta-no-autorizada-contenedor.component';
+import { RutaNoAutorizadaDialog } from './component_utilities/ruta-no-autorizada-dialog/ruta-no-autorizada-dialog.component';
 
 /*const appRoutes : Routes = [
   { path: 'reportes/#/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
@@ -92,7 +90,6 @@ import { DialogOverviewExampleDialogComponent } from './component_utilities/dial
     DftTituloModuloComponent,
     EjemploNpxDataTableComponent,
     DftDataTableNPXComponent,
-    RutaNoPermitidaComponent,
     DashboardComponent,
     ListarActasComponent,
     ListarPedidosFarmaciasComponent,
@@ -136,9 +133,8 @@ import { DialogOverviewExampleDialogComponent } from './component_utilities/dial
     AuditoriaContratosComponent,
     GestionarMensajesComponent,
     ChatDusoftComponent,
-    DialogExampleComponent,
-    DialogOverviewExampleComponent,
-    DialogOverviewExampleDialogComponent
+    RutaNoAutorizadaContenedor,
+    RutaNoAutorizadaDialog
   ],
   imports: [
     BrowserModule,

@@ -33,6 +33,7 @@ export class AppComponent {
     this.WsLoginService.loader.subscribe(loader => {
       this.loader = loader;
     });
+    this.WsLoginService.getLoggedIn();
     /*this.WsLoginService.menu.subscribe(menu => {
       this.menu = menu;
     })*/

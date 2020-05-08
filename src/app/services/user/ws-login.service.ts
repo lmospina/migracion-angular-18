@@ -3471,7 +3471,21 @@ export class WsLoginService {
 
   constructor() { }
 
+  verificarLogin(){
+    console.log("el item de localstorage = ", localStorage.getItem('userToken'));
+    if(!!(localStorage.getItem('userToken'))){
+      //hay un token en ls. si no lo hubiera, undefined es false por esto !!
+      console.log("entra en la condicion");
+      this.doLogin();
+    }else{
+      //no hay un token en local storage
+      console.log("no entra en la condicion");
+      this.logout();
+    }
+  }
+
   doLogin(){
+    localStorage.setItem('userToken', 'asdfadfa.asdedffwe.afwqefwef.dfgdfgs');
     this.loggedInSource.next(true);
     this.openedSource.next(true);
     var formatedMenu = this.getFormatedMenu();
@@ -3479,7 +3493,10 @@ export class WsLoginService {
   }
 
   logout(){
+    localStorage.removeItem('userToken');
+    console.log("localstorage despues de logout: ", localStorage);
     this.loggedInSource.next(false);
+    this.openedSource.next(false);
   }
 
   toggleMenu(opened){
@@ -3487,6 +3504,7 @@ export class WsLoginService {
   }
 
   getLoggedIn(){
+    this.verificarLogin();
     return this.loggedIn;
   }
 
@@ -3496,6 +3514,18 @@ export class WsLoginService {
     var menu = this.obtenerNiveles(modulosFormated);
     return menu;
   }
+
+  obtenerRutasPermitidas(){
+    var modulos = JSON.parse(this.userObject).modulos;
+    var rutas = ["",'no_autorizado'];
+    modulos.map((item,index)=>{
+      if(!(item.esPadre)){
+        rutas.push(`${item.carpetaRaiz}/#/${item.url}`)
+      }
+    })
+    console.log(rutas);
+    return rutas;
+  };
 
   showLoader(){
     this.loaderSource.next(true);

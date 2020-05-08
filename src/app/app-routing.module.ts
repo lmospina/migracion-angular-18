@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { SismedComponent } from './component_modules/reportes/sismed/sismed.component';
 import { AppComponent } from './app.component';
+import { MaterialModule } from './material/material.module';
 import { AuthGuard } from './app-guard.service';
 
 import { RutaNoPermitidaComponent } from './component_utilities/ruta-no-permitida/ruta-no-permitida.component';
@@ -54,6 +55,9 @@ import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-d
 
 const routes: Routes = [
   //Rutas a los módulos
+
+  { path: '', canActivate: [AuthGuard], component: DashboardComponent, pathMatch: 'full' },
+
   { path: 'home/#/Dashboard', canActivate: [AuthGuard], component: DashboardComponent, pathMatch: 'full' },
   { path: 'ordenescompra/#/ListarActas', canActivate: [AuthGuard], component: ListarActasComponent, pathMatch: 'full' },
   { path: 'pedidos/#/ListarPedidosFarmacias', canActivate: [AuthGuard], component: ListarPedidosFarmaciasComponent, pathMatch: 'full' },
@@ -103,7 +107,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [MaterialModule, RouterModule.forRoot(routes)],
   exports: [RouterModule]
 })
 export class AppRoutingModule { }

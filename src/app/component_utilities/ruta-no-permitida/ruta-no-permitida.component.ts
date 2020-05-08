@@ -1,6 +1,9 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+
 export interface DialogData {
   animal: string;
   name: string;
@@ -40,6 +43,7 @@ export class RutaNoPermitidaComponent implements OnInit {
 @Component({
   selector: 'dialog-overview-example-dialog',
   templateUrl: './ruta-no-premitida-dialog.component.html',
+  styleUrls: ['../../../styles.css']
 })
 export class DialogOverviewExampleDialog {
 

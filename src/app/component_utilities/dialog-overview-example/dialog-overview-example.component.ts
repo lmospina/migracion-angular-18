@@ -6,7 +6,7 @@ import { DialogOverviewExampleDialogComponent } from '../dialog-overview-example
   selector: 'app-dialog-overview-example',
   templateUrl: './dialog-overview-example.component.html',
   styleUrls: ['./dialog-overview-example.component.scss']
-})
+})     
 
 export class DialogOverviewExampleComponent implements OnInit {
 

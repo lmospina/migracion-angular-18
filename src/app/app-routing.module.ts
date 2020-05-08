@@ -6,6 +6,7 @@ import { MaterialModule } from './material/material.module';
 import { AuthGuard } from './app-guard.service';
 
 import { RutaNoPermitidaComponent } from './component_utilities/ruta-no-permitida/ruta-no-permitida.component';
+import { DialogOverviewExampleComponent } from './component_utilities/dialog-overview-example/dialog-overview-example.component';
 
 //Importación de Módulos que van en cada ruta
 import { DashboardComponent } from './component_modules/home/dashboard/dashboard.component';
@@ -51,6 +52,7 @@ import { ParametrizacionProductosClientesComponent } from './component_modules/P
 import { AuditoriaContratosComponent } from './component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
 import { GestionarMensajesComponent } from './component_modules/mensajeria/gestionar-mensajes/gestionar-mensajes.component';
 import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-dusoft.component';
+
 //DialogOverviewExampleDialog
 
 const routes: Routes = [
@@ -103,7 +105,7 @@ const routes: Routes = [
   { path: 'mensajeria/#/GestionarMensajes', canActivate: [AuthGuard], component: GestionarMensajesComponent, pathMatch: 'full' },
   { path: 'chat/#/ChatDusoft', canActivate: [AuthGuard], component: ChatDusoftComponent, pathMatch: 'full' },
   //Otras rutas
-  { path: 'no_autorizado', component: RutaNoPermitidaComponent, pathMatch: 'full' }
+  { path: 'no_autorizado', component: DialogOverviewExampleComponent/*RutaNoPermitidaComponent*/, pathMatch: 'full' }
 ];
 
 @NgModule({

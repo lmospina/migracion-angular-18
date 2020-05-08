@@ -69,6 +69,9 @@ import { ParametrizacionProductosClientesComponent } from './component_modules/P
 import { AuditoriaContratosComponent } from './component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
 import { GestionarMensajesComponent } from './component_modules/mensajeria/gestionar-mensajes/gestionar-mensajes.component';
 import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-dusoft.component';
+import { DialogExampleComponent } from './component_utilities/dialog-example/dialog-example.component';
+import { DialogOverviewExampleComponent } from './component_utilities/dialog-overview-example/dialog-overview-example.component';
+import { DialogOverviewExampleDialogComponent } from './component_utilities/dialog-overview-example-dialog/dialog-overview-example-dialog.component';
 
 /*const appRoutes : Routes = [
   { path: 'reportes/#/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
@@ -132,7 +135,10 @@ import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-d
     ParametrizacionProductosClientesComponent,
     AuditoriaContratosComponent,
     GestionarMensajesComponent,
-    ChatDusoftComponent
+    ChatDusoftComponent,
+    DialogExampleComponent,
+    DialogOverviewExampleComponent,
+    DialogOverviewExampleDialogComponent
   ],
   imports: [
     BrowserModule,

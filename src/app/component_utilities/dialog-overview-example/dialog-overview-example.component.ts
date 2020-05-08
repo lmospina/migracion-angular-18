@@ -17,8 +17,9 @@ export class DialogOverviewExampleComponent implements OnInit {
 
   openDialog(): void {
     const dialogRef = this.dialog.open(DialogOverviewExampleDialogComponent, {
-      width: '250px',
-      data: {name: this.name, animal: this.animal}
+      width: '350px',
+      data: {name: this.name, animal: this.animal},
+      disableClose: true
     });
 
     dialogRef.afterClosed().subscribe(result => {

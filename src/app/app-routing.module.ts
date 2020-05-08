@@ -58,7 +58,7 @@ import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-d
 const routes: Routes = [
   //Rutas a los módulos
 
-  { path: '', canActivate: [AuthGuard], component: DashboardComponent, pathMatch: 'full' },
+  { path: '', redirectTo: 'home/#/Dashboard', pathMatch: 'full' },
 
   { path: 'home/#/Dashboard', canActivate: [AuthGuard], component: DashboardComponent, pathMatch: 'full' },
   { path: 'ordenescompra/#/ListarActas', canActivate: [AuthGuard], component: ListarActasComponent, pathMatch: 'full' },
@@ -104,8 +104,11 @@ const routes: Routes = [
   { path: 'auditorias/#/AuditoriaContratos', canActivate: [AuthGuard], component: AuditoriaContratosComponent, pathMatch: 'full' },
   { path: 'mensajeria/#/GestionarMensajes', canActivate: [AuthGuard], component: GestionarMensajesComponent, pathMatch: 'full' },
   { path: 'chat/#/ChatDusoft', canActivate: [AuthGuard], component: ChatDusoftComponent, pathMatch: 'full' },
+
   //Otras rutas
-  { path: 'no_autorizado', component: DialogOverviewExampleComponent/*RutaNoPermitidaComponent*/, pathMatch: 'full' }
+
+  { path: 'no_autorizado', component: DialogOverviewExampleComponent/*RutaNoPermitidaComponent*/, pathMatch: 'full' },
+  { path: '**', component: DashboardComponent },
 ];
 
 @NgModule({

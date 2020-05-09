@@ -1,2 +1,0 @@
-[2020-04-14 15:21:50.326] [renderer6] [error] Error: [File Watcher (chokidar)] Inotify limit reached (ENOSPC)
-[2020-04-14 15:21:50.441] [renderer6] [error] [File Watcher (chokidar)] Inotify limit reached (ENOSPC)

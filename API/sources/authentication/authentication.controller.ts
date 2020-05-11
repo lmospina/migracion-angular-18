@@ -11,27 +11,36 @@ export default class AuthenticationController {
         this.Error = new Error();
     }
 
-    forgotPassword(req:Request, res:Response) {}
+    forgotPassword(req:Request, res:Response) {
+        console.log("si entra en forgot password")
+    }
 
     async login(req:Request, res:Response) {
-        const md5:any = require('md5');
-        const obj = {
+
+        /*información demo ------ 
+        {
             userName : 'mauricio.barrios',
-            password : md5('duana2020.system')
-        };
+            password : md5('123456')
+        };*/
+
+        const md5:any = require('md5');
+        req.body.password = md5(req.body.password);
+        let obj = req.body;
 
         try {
             const usuario = await this.AuthenticationHelper.verifyUser(obj);
-            const tokens = await this.AuthenticationHelper.generarToken('');
+            const token = await this.AuthenticationHelper.generarToken(usuario);
 
             console.log('response2: ', usuario, '\n');
-            console.log('tokens: ', tokens);
+            console.log('tokens: ', token);
             const response = {
-                hash: usuario,
-                token: tokens
+                usuario: usuario,
+                token
             };
 
-            res.json({ message: 'Test', obj: response });
+            res.header('auth-token', token);
+            res.json(response);
+
         } catch (err) {
             err = this.Error.format(err);
             console.log('\nError is: ', err);

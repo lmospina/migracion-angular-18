@@ -6,9 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc",
-    "dev": "TOKEN_SECRET=123456789 nodemon index.ts --exec ts-node" // "dev": "kill-port 4005 && nodemon --delay 1 index.ts --exec ts-node"
+    "dev": "TOKEN_SECRET=123456789 nodemon index.ts --exec ts-node"
   },
-
   "keywords": [],
   "author": "",
   "license": "ISC",

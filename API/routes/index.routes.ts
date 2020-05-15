@@ -5,7 +5,7 @@ const router = Router();
 const Authentication:AuthenticationController = new AuthenticationController();
 
 router.route('/forgot-password')
-    .get(Authentication.forgotPassword);
+    .get((req:any, res:any) => Authentication.forgotPassword(req, res));
 
 router.route('/login')
     .get((req:any, res:any) => Authentication.login(req, res));
@@ -19,4 +19,6 @@ router.route('/register')
 router.route('/validation-session')
     .get((req:any, res:any) => Authentication.validationSession(req, res));
 
+router.route('*')
+    .get((req:any, res:any) => res.send('Nadaaa'));
 export default router;

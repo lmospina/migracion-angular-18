@@ -36,7 +36,6 @@ class AuthenticationHelper {
 
     async generarToken(usuario: any) {
 
-
         const userObject = `{
             "id": 1350,
             "usuario": "mauricio.barrios",
@@ -3491,28 +3490,26 @@ class AuthenticationHelper {
 
         console.log("usuario id: ",usuario.usuario_id," TOKEN_SECRET: ",process.env['TOKEN_SECRET']);
         const token: string = jwt.sign({ _id: usuario.usuario_id, userInfo: JSON.stringify(JSON.parse(userObject)) }, process.env['TOKEN_SECRET'] || '', {
-            expiresIn: 20,// valor en segundos 60 * 60 * 24
+            expiresIn: 200,// valor en segundos 60 * 60 * 24
         });
-        //console.log(token);
         fs.writeFile('/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/API/token.txt', token, err => {
             if (err) {
               console.error(err)
               return
             }
-            //file written successfully
           })
         
-        /*fs.writeFile("./", token, "binary", function (err) {
-            if (err) {
-                console.log("Error mostrando objeto", err);
-            } else {
-                callback("false");
-            }
-        });*/
-
-        // res.header('auth-token', token).json(token);
-        
         return await token;
+    }
+
+    async verificarToken(token: string){
+        try{
+            var tokenDecodificado:any = await jwt.verify(token, process.env['TOKEN_SECRET'] || "");
+            console.log("aun es valido -----------------------------",tokenDecodificado);
+        } catch (err) {
+            console.log("el error es ------------------------ :",err.expiredAt);
+        };
+        return await "verifica el token ____________________________"
     }
 }
 

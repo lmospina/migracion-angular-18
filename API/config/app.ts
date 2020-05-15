@@ -1,5 +1,6 @@
 import express, { Application } from 'express';
 import morgan from 'morgan';
+import cors from 'cors';
 
 // Routes
 import authenticationRoutes from '../routes/index.routes'
@@ -15,6 +16,7 @@ export class App {
         this.settings();
         this.middlewares();
         this.routes();
+        //console.log("el puerto deeel set: ",this.app);
     }
 
     private settings() {
@@ -24,6 +26,10 @@ export class App {
     private middlewares() {
         this.app.use(morgan('dev'));
         this.app.use(express.json());
+        this.app.use(cors({
+            origin: ['http://localhost:4200'],
+            credentials: true
+        }));
     }
 
     private routes() {

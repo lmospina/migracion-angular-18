@@ -7,7 +7,7 @@ import { Component, OnInit } from '@angular/core';
 })
 export class AuditoriaContratosComponent implements OnInit {
 
-  constructor() { }
+  constructor() {      }
 
   ngOnInit(): void {
   }

@@ -3547,15 +3547,28 @@ class AuthenticationHelper {
           parametrizacion.rol = rol;*/);
 
     //obtiene las opciones correspondientes de cada modulo
-    const asignarOpcionesModulo = await this.asignarOpcionesModulo(listarModulosUsuario, 0, rolUsuarioPorEmpresa.id, empresa_id, usuario_id/*, function(err, modulos) {
+    const asignarOpcionesModulo = await this.asignarOpcionesModulo(listarModulosUsuario, rolUsuarioPorEmpresa.id, empresa_id, usuario_id/*, function(err, modulos) {
     //
       if (err) {
             callback(err);
             return;
       }*/)
 
+    const asignarVariablesModulo = await this.asignarVariablesModulo(asignarOpcionesModulo.payload/*, function(err, modulos) {
+      if (err) {
+          callback(err);
+          return;
+      }   */) 
+
+    fs.writeFile(__dirname + '/variables.txt', JSON.stringify(asignarVariablesModulo), err => {
+      if (err) {
+        console.error(err)
+        return
+      }
+    })
+
     //console.log("los modulos del usuario:  ", listarModulosUsuario);
-    console.log("asignar opciones ya con objeto formateado  = ",asignarOpcionesModulo);
+    console.log("asignar opciones ya con objeto formateado  = ");
   };
 
 
@@ -3566,7 +3579,7 @@ class AuthenticationHelper {
 
     /* ******************************************** HELPERS SECUNDARIOS ***************************************************** */
 
-  async asignarOpcionesModulo(modulos: any, index: any, rol_id: any, empresa_id: any, usuario_id: any) {
+  async asignarOpcionesModulo(modulos: any, rol_id: any, empresa_id: any, usuario_id: any) {
     var opcionesObtenidas = true;
     //Itera en el array de modulos, asigna a cada modulo sus opciones o indica un error en la variable "opcionesObtenidas"
     var p_opcionesModulos = modulos.map(async (modulo:any) => {
@@ -3581,11 +3594,37 @@ class AuthenticationHelper {
       }
     });
     //resuelve el array de promesas retornado por "p_opcionesModulos"
-    var opcionesModulo = await Promise.all(p_opcionesModulos);
+    var opcionesModulos = await Promise.all(p_opcionesModulos);
     //Define el objeto respuesta dependiendo del éxito de todas las transacciones
     const respuesta = (opcionesObtenidas)
                       ? { error: false, payload: modulos }
                       : { error: true, payload: "Error al obtener las opciones de usuario"}
+  
+    console.log("por acá pasa es al final");
+    return respuesta;
+  }
+
+  async asignarVariablesModulo(modulos: any) {
+    console.log("falla acá");
+    var variablesObtenidas = true;
+    //Itera en el array de modulos, asigna a cada modulo sus variables o indica un error en la variable "opcionesObtenidas"
+    var p_variablesModulos = modulos.map(async (modulo:any) => {
+      const variablesModulo = await this.listarVariablesPorModulo(modulo.modulo_id);
+      console.log("entra en un modulo");
+      if(variablesModulo.error){
+        variablesObtenidas = false;
+        return "Error"
+      }else{
+        modulo.variables = variablesModulo.payload;
+        return modulo;
+      }
+    });
+    //resuelve el array de promesas retornado por "p_variablesModulos"
+    var variablesModulos = await Promise.all(p_variablesModulos);
+    //Define el objeto respuesta dependiendo del éxito de todas las transacciones
+    const respuesta = (variablesObtenidas)
+                      ? { error: false, payload: modulos }
+                      : { error: true, payload: "Error al obtener las variables de usuario"}
   
     console.log("por acá pasa es al final");
     return respuesta;
@@ -3629,14 +3668,15 @@ class AuthenticationHelper {
       return resultado;
   }
 
-  async listarVariablesPorModulo(modulo_id: any, callback: any, query: any){
-    query
+  async listarVariablesPorModulo(modulo_id: any){
+    const resultado = await this.AuthenticationQuery.listarVariablesPorModulo(modulo_id)
       .then(function (resultado: any) {
-        //callback(false, resultado.rows);
+        return {error:false, payload:resultado.rows};
       })
       .catch(function (err: any) {
-        //callback(err);
+        return {error:true, payload:err};
       });
+      return resultado;
   }
 
   async obtenerCentrosUtilidadUsuario(empresa_id: any, login_id: any, todosCentrosExistentes: any, pagina: any, termino: any, query: any){

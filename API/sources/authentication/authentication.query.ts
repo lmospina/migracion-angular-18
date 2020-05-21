@@ -115,7 +115,7 @@ class Query {
         });
     */
 
-    async listarVariablesPorModulo(modulo_id: any, callback: any) {
+    async listarVariablesPorModulo(modulo_id: any) {
         var sql = "SELECT * FROM modulos_variables  a\
                 WHERE a.modulo_id =  :1 ORDER BY a.id";
         const query = await knex.raw(sql, {1:modulo_id})

@@ -3560,12 +3560,37 @@ class AuthenticationHelper {
           return;
       }   */) 
 
-    fs.writeFile(__dirname + '/variables.txt', JSON.stringify(asignarVariablesModulo), err => {
+
+    /*parametrizacion.modulos = modulos;
+    parametrizacion.modulosJson = __serializarJson(parametrizacion.modulos);
+    */
+    
+    //obtiene los centros de utilidad basado en la empresa del usuario
+    const obtenerCentrosUtilidadUsuario = await this.obtenerCentrosUtilidadUsuario(empresa_id, usuario_id, false, undefined, "");
+
+    fs.writeFile(__dirname + '/centros_utilidad.txt', JSON.stringify(obtenerCentrosUtilidadUsuario), err => {
       if (err) {
         console.error(err)
         return
       }
     })
+
+    //asigna las bodegas del centro de utilidad
+ //asigna las bodegas del centro de utilidad
+    /*obtenerBodegasCentroUtilidadUsuario(that, 0, empresa_id, usuario_id, rows, function(err, centros) {
+
+      parametrizacion.centros_utilidad = centros;
+      
+      if(params.guardarResultadoEnCache){
+          G.redis.setex(llave, G.constants.expiracionCache, JSON.stringify(parametrizacion));
+      }
+      
+      callback(err, parametrizacion);
+    });*/
+
+
+
+
 
     //console.log("los modulos del usuario:  ", listarModulosUsuario);
     console.log("asignar opciones ya con objeto formateado  = ");
@@ -3679,15 +3704,15 @@ class AuthenticationHelper {
       return resultado;
   }
 
-  async obtenerCentrosUtilidadUsuario(empresa_id: any, login_id: any, todosCentrosExistentes: any, pagina: any, termino: any, query: any){
-    query
+  async obtenerCentrosUtilidadUsuario(empresa_id: any, login_id: any, todosCentrosExistentes: any, pagina: any, termino: any){
+    const resultado = await this.AuthenticationQuery.obtenerCentrosUtilidadUsuario(empresa_id, login_id, todosCentrosExistentes, pagina, termino)
       .then(function (resultado: any) {
-        //callback(false, resultado.rows || resultado, resultado);
+        return {error:false, payload:resultado.rows};
       })
       .catch(function (err: any) {
-        console.log(">>>>>>>>>>>>>>>>>>>> ", err);
-        //callback(err);
+        return {error:true, payload:err};
       });
+      return resultado;
   }
 
   async obtenerBodegasUsuario(empresa_id: any, login_id: any, centro_utilidad_id: any, empresa_id_perfil: any, query: any){

@@ -16,10 +16,20 @@ class Query {
         this.Constants = Constants;
     }
 
-    async verifyCredentials(obj: any) {
-        const query = await knex.select()
+    async verifyCredentials(obj: any, admin: any = false) {
+        /*const query = await knex.select()
             .from('system_usuarios')
-            .where({ usuario: obj.userName, passwd: obj.password });
+            .where({ usuario: obj.userName, passwd: obj.password });*/
+            console.log("la password del modelo: ");
+            console.log(obj.password);
+        var sqlAux = "";
+        if(admin){
+            sqlAux = " and sw_admin = '1'";
+        }
+        const sql = "SELECT a.*, b.empresa_id FROM system_usuarios as a \
+                      INNER JOIN login_empresas as b on b.login_id = a.usuario_id and b.predeterminado = '1'\
+                      where a.usuario = :1 and a.passwd = :2 and a.activo='1' "+sqlAux;
+        const query = await knex.raw(sql, {1:obj.userName, 2:obj.password});
 
         return query;
     }

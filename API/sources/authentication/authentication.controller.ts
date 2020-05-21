@@ -42,7 +42,26 @@ export default class AuthenticationController {
             const usuario = await this.AuthenticationHelper.verifyUser(obj);
             const token = await this.AuthenticationHelper.generarToken(usuario);
 
-            console.log('response2: ', usuario, '\n');
+            var params = {usuario_id:usuario.usuario_id, empresa_id:usuario.empresa_id, modulos:[]/*, limpiarCache:limpiarCache*/};
+
+
+            var parametrosPermisos = { 
+                usuario_id:usuario.usuario_id, 
+                empresa_id:usuario.empresa_id,
+                modulos:['dashboard'], 
+                convertirJSON:true,
+                limpiarCache:true,
+                guardarResultadoEnCache:false
+            };
+
+
+            const parametrizacionUsuario = await this.AuthenticationHelper.obtenerParametrizacionUsuario(params);
+
+            console.log("abajo la parametrizacion del usuario: -------------------------------");
+            console.log(parametrizacionUsuario);
+            console.log("arriba la parametrizacion del usuario: -------------------------------");
+
+            //console.log('response2: ', usuario, '\n');
             const response = {
                 usuario: usuario,
                 token:token
@@ -94,7 +113,52 @@ export default class AuthenticationController {
 
 
 
+//Controller
+/*
+Usuarios.prototype.obtenerParametrizacionUsuario = function(req, res){
+    var that = this;
 
+    var args = req.body.data;
+    
+    
+    if(args.parametrizacion_usuarios === undefined){
+        res.send(G.utils.r(req.url, 'La sintaxis del request no es valida', 404, {}));
+        return;
+    }
+    
+    var usuario_id = args.parametrizacion_usuarios.usuario_id;
+    var empresa_id = args.parametrizacion_usuarios.empresa_id;
+
+    if (usuario_id === undefined || usuario_id.length === 0 ) {
+        res.send(G.utils.r(req.url, 'El id del usuario no esta definido', 404, {}));
+        return;
+    }
+    
+    if (usuario_id === undefined || usuario_id.length === 0 ) {
+        res.send(G.utils.r(req.url, 'El id del usuario no esta definido', 404, {}));
+        return;
+    }
+    
+    if (empresa_id === undefined || empresa_id.length === 0 ) {
+        res.send(G.utils.r(req.url, 'El id de la empresa no esta definido', 404, {}));
+        return;
+    }
+    
+    var limpiarCache = args.parametrizacion_usuarios.limpiar_cache;
+
+    that.m_usuarios.obtenerParametrizacionUsuario({usuario_id:usuario_id, empresa_id:empresa_id, modulos:[], limpiarCache:limpiarCache}, function(err, parametrizacion){
+
+        if(err){
+            res.send(G.utils.r(req.url, 'Se genero un error', 403, {}));
+            return;
+        }
+
+        res.send(G.utils.r(req.url, 'Parametrizacion de usuario', 200, {parametrizacion_usuarios: {parametrizacion: parametrizacion}}));
+    });
+    
+    
+    
+};*/
 
 
 

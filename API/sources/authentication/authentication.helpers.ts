@@ -4,39 +4,44 @@ import jwt from 'jsonwebtoken';
 import fs from 'fs';
 
 class AuthenticationHelper {
-    AuthenticationQuery: AuthenticationQuery;
-    Error: Error;
+  AuthenticationQuery: AuthenticationQuery;
+  Error: Error;
 
-    constructor() {
-        this.AuthenticationQuery = new AuthenticationQuery();
-        this.Error = new Error();
+  constructor() {
+    this.AuthenticationQuery = new AuthenticationQuery();
+    this.Error = new Error();
+  }
+
+  async verifyUser(obj: any) {
+    const response = await this.AuthenticationQuery.verifyCredentials(obj);
+    let user: any = {};
+    //console.log("respuesta login query: ", response);
+    if (!response || !response.rows.length) {
+      const error = { msg: 'Credenciales incorrectas!', status: 401 };
+      this.Error.generate(error);
+    } else if (false/*response.rows.length > 1*/) {
+      //console.log("la respuesta es: : \n", response)
+      const error = { msg: 'Coincide más de un usuario en la validación de la clave!' };
+      this.Error.generate(error);
+    } else if (response.rows.length === 1) {
+      user = response.rows[0];
+      //console.log("el user: ", user);
     }
 
-    async verifyUser(obj: any) {
-        const response = await this.AuthenticationQuery.verifyCredentials(obj);
-        let user:any = {};
+    user = response.rows[0];
+    //console.log("el user: ", user);
 
-        if (!response || !response.length) {
-            const error = { msg: 'Credenciales incorrectas!', status: 401 };
-            this.Error.generate(error);
-        } else if (response.length > 1) {
-            const error = { msg: 'Coincide más de un usuario en la validación de la clave!' };
-            this.Error.generate(error);
-        } else if (response.length === 1) {
-            user = response[0];
-        }
-
-        if (!user.activo) {
-            const error = { msg: 'Usuario inactivo!' };
-            this.Error.generate(error);
-        }
-
-        return user;
+    if (!user.activo) {
+      const error = { msg: 'Usuario inactivo!' };
+      this.Error.generate(error);
     }
 
-    async generarToken(usuario: any) {
+    return user;
+  }
 
-        const userObject = `{
+  async generarToken(usuario: any) {
+
+    const userObject = `{
             "id": 1350,
             "usuario": "mauricio.barrios",
             "nombre": "MAURICIO BARRIOS",
@@ -3488,29 +3493,174 @@ class AuthenticationHelper {
             }
           }`;
 
-        console.log("usuario id: ",usuario.usuario_id," TOKEN_SECRET: ",process.env['TOKEN_SECRET']);
-        const token: string = jwt.sign({ _id: usuario.usuario_id, userInfo: JSON.stringify(JSON.parse(userObject)) }, process.env['TOKEN_SECRET'] || '', {
-            expiresIn: 200,// valor en segundos 60 * 60 * 24
-        });
-        fs.writeFile('/home/dparedes/PROYECTOS_DUANA_MADHOS/DUANA/dusoftNG/API/token.txt', token, err => {
-            if (err) {
-              console.error(err)
-              return
-            }
-          })
-        
-        return await token;
-    }
+    console.log("usuario id: ", usuario.usuario_id, " TOKEN_SECRET: ", process.env['TOKEN_SECRET']);
+    const token: string = jwt.sign({ _id: usuario.usuario_id, userInfo: JSON.stringify(JSON.parse(userObject)) }, process.env['TOKEN_SECRET'] || '', {
+      expiresIn: 200,// valor en segundos 60 * 60 * 24
+    });
+    fs.writeFile(__dirname + '/token.txt', token, err => {
+      if (err) {
+        console.error(err)
+        return
+      }
+    })
 
-    async verificarToken(token: string){
-        try{
-            var tokenDecodificado:any = await jwt.verify(token, process.env['TOKEN_SECRET'] || "");
-            console.log("aun es valido -----------------------------",tokenDecodificado);
-        } catch (err) {
-            console.log("el error es ------------------------ :",err.expiredAt);
-        };
-        return await "verifica el token ____________________________"
-    }
+    return await token;
+  }
+
+  async verificarToken(token: string) {
+    try {
+      var tokenDecodificado: any = await jwt.verify(token, process.env['TOKEN_SECRET'] || "");
+      console.log("aun es valido -----------------------------", tokenDecodificado);
+    } catch (err) {
+      console.log("el error es ------------------------ :", err.expiredAt);
+    };
+    return await "verifica el token ____________________________"
+  }
+
+
+
+
+  async obtenerParametrizacionUsuario(params: any) {
+    var parametrizacion = {};
+    var empresa_id = params.empresa_id;
+    var usuario_id = params.usuario_id;
+    //var llave = G.constants.llavesCache().USURIO_PARAMETRIZACION + "_" + usuario_id; 
+    console.log("entra a obtenerParametrizacionUsuario");
+    //Guardar resultado en cache por defecto es true
+    params.guardarResultadoEnCache = (params.guardarResultadoEnCache === undefined || params.guardarResultadoEnCache === null) ? true : false;
+    //obtiene el rol del usuario
+    const rolUsuarioPorEmpresa = await this.obtenerRolUsuarioPorEmpresa(empresa_id, usuario_id/*, function(err: any, rol: any) {     
+        //el usuario no tiene un rol asignado como predeterminado
+        console.log("respuesta");
+        if (!rolUsuarioPorEmpresa || !rolUsuarioPorEmpresa.id) {
+          //callback(err, parametrizacion);
+          return;
+        }
+
+      }*/);
+    //obtiene los modulos del usuario
+    const listarModulosUsuario = await this.listarModulosUsuario(rolUsuarioPorEmpresa.id, empresa_id, usuario_id, params.modulos/*, function(err, modulos) {
+          if (err) {
+              callback(err);
+              return;
+          }
+          parametrizacion.rol = rol;*/);
+
+    //obtiene las opciones correspondientes de cada modulo
+    const asignarOpcionesModulo = await this.asignarOpcionesModulo(listarModulosUsuario, 0, rolUsuarioPorEmpresa.id, empresa_id, usuario_id/*, function(err, modulos) {
+    //
+      if (err) {
+            callback(err);
+            return;
+      }*/)
+
+    //console.log("los modulos del usuario:  ", listarModulosUsuario);
+    console.log("asignar opciones ya con objeto formateado  = ",asignarOpcionesModulo);
+  };
+
+
+
+
+
+
+
+    /* ******************************************** HELPERS SECUNDARIOS ***************************************************** */
+
+  async asignarOpcionesModulo(modulos: any, index: any, rol_id: any, empresa_id: any, usuario_id: any) {
+    var opcionesObtenidas = true;
+    //Itera en el array de modulos, asigna a cada modulo sus opciones o indica un error en la variable "opcionesObtenidas"
+    var p_opcionesModulos = modulos.map(async (modulo:any) => {
+      const opcionesModulo = await this.listarUsuarioModuloOpciones(modulo.modulo_id, rol_id, empresa_id, usuario_id, null);
+      console.log("entra en un modulo");
+      if(opcionesModulo.error){
+        opcionesObtenidas = false;
+        return "Error"
+      }else{
+        modulo.opciones = opcionesModulo.payload;
+        return modulo;
+      }
+    });
+    //resuelve el array de promesas retornado por "p_opcionesModulos"
+    var opcionesModulo = await Promise.all(p_opcionesModulos);
+    //Define el objeto respuesta dependiendo del éxito de todas las transacciones
+    const respuesta = (opcionesObtenidas)
+                      ? { error: false, payload: modulos }
+                      : { error: true, payload: "Error al obtener las opciones de usuario"}
+  
+    console.log("por acá pasa es al final");
+    return respuesta;
+  }
+
+  /* ********************************************************* */
+
+  async obtenerRolUsuarioPorEmpresa(empresa_id: any, usuario_id: any){
+    const resultado = await this.AuthenticationQuery.obtenerRolUsuarioPorEmpresa(empresa_id, usuario_id)
+      .then(function (resultado: any) {
+        return (resultado.rows.length > 0 /*&& resultado.rows[0].id*/) ? resultado.rows[0] : undefined;
+        //callback(false, rol, resultado); 
+      }).catch(function (err: any) {
+        console.log("Error obtenerRolUsuarioPorEmpresa:", err);
+        return err;
+        //callback(err);
+      });
+    return resultado;
+  }
+
+  async listarModulosUsuario(rol_id: any, empresa_id: any, login_id: any, aliasModulos: any/*, query: any*/){
+    const resultado = await this.AuthenticationQuery.listarModulosUsuario(rol_id, empresa_id, login_id, aliasModulos)
+      .then(function (resultado: any) {
+        return resultado.rows;
+        //callback(false, resultado.rows);
+      }).catch(function (err: any) {
+        return err;
+        //callback(err);
+      });
+    return resultado;
+  }
+
+  async listarUsuarioModuloOpciones(modulo_id: any, rol_id: any, empresa_id: any, usuario_id: any, opcion_id: any){
+    const resultado = await this.AuthenticationQuery.listarUsuarioModuloOpciones(modulo_id, rol_id, empresa_id, usuario_id, opcion_id)
+      .then(function (resultado: any) {
+        return {error:false, payload:resultado.rows};
+      })
+      .catch(function (err: any) {
+        return {error:true, payload:err};
+      });
+      return resultado;
+  }
+
+  async listarVariablesPorModulo(modulo_id: any, callback: any, query: any){
+    query
+      .then(function (resultado: any) {
+        //callback(false, resultado.rows);
+      })
+      .catch(function (err: any) {
+        //callback(err);
+      });
+  }
+
+  async obtenerCentrosUtilidadUsuario(empresa_id: any, login_id: any, todosCentrosExistentes: any, pagina: any, termino: any, query: any){
+    query
+      .then(function (resultado: any) {
+        //callback(false, resultado.rows || resultado, resultado);
+      })
+      .catch(function (err: any) {
+        console.log(">>>>>>>>>>>>>>>>>>>> ", err);
+        //callback(err);
+      });
+  }
+
+  async obtenerBodegasUsuario(empresa_id: any, login_id: any, centro_utilidad_id: any, empresa_id_perfil: any, query: any){
+    //query_promesa
+    query
+      .then(function (resultado: any) {
+        //callback(false, resultado.rows, resultado);
+      })
+      .catch(function (err: any) {
+        //callback(err);
+      });
+  }
+
 }
 
 export default AuthenticationHelper;

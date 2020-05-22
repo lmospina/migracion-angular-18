@@ -58,7 +58,7 @@ export default class AuthenticationController {
             const parametrizacionUsuario = await this.AuthenticationHelper.obtenerParametrizacionUsuario(params);
 
             console.log("abajo la parametrizacion del usuario: -------------------------------");
-            console.log(parametrizacionUsuario);
+            console.log("el resultado.error = ", parametrizacionUsuario.error);
             console.log("arriba la parametrizacion del usuario: -------------------------------");
 
             //console.log('response2: ', usuario, '\n');

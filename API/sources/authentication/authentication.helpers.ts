@@ -2,6 +2,7 @@ import AuthenticationQuery from './authentication.query';
 import Error from '../../global_helpers/error/error.helpers';
 import jwt from 'jsonwebtoken';
 import fs from 'fs';
+import { Z_BINARY } from 'zlib';
 
 class AuthenticationHelper {
   AuthenticationQuery: AuthenticationQuery;
@@ -3517,96 +3518,47 @@ class AuthenticationHelper {
     return await "verifica el token ____________________________"
   }
 
-
-
-
   async obtenerParametrizacionUsuario(params: any) {
-    var parametrizacion = {};
+    var parametrizacion: any = {};
 
     //obtiene el rol del usuario por empresa
     const rol = await this.obtenerRolUsuarioPorEmpresa(params.empresa_id, params.usuario_id);
     //asignar el rol de usuario o retornar parametrizacion (a este punto, objeto vacío)
-    if (!rol || !rol.id) { return parametrizacion } else { parametrizacion = rol; };
+    //pendiente hacer el manejo de este error
+    if (!rol || !rol.id) { return {error:true, payload:parametrizacion}; } else { parametrizacion.rol = rol; };
     
     //obtiene los modulos del usuario 
     const listarModulosUsuario = await this.listarModulosUsuario(rol.id, params.empresa_id, params.usuario_id, params.modulos);    
-
-    fs.writeFile(__dirname + '/modulos.txt', JSON.stringify(listarModulosUsuario), err => {
-      if (err) {
-        console.error(err)
-        return
-      }
-    });  
+    //si da error, va a retornar la respuesta, que tendrá el detalle del error en su payload, sino, seguirá con los demás procesos
+    if(listarModulosUsuario.error){ return listarModulosUsuario };
 
     //obtiene las opciones correspondientes de cada modulo
-    const asignarOpcionesModulo = await this.asignarOpcionesModulo(listarModulosUsuario, rol.id, params.empresa_id, params.usuario_id/*, function(err, modulos) {
-    //
-      if (err) {
-            callback(err);
-            return;
-      }*/)
-
-      fs.writeFile(__dirname + '/opciones.txt', JSON.stringify(asignarOpcionesModulo.payload), err => {
-        if (err) {
-          console.error(err)
-          return
-        }
-      });      
-
-    const asignarVariablesModulo = await this.asignarVariablesModulo(asignarOpcionesModulo.payload/*, function(err, modulos) {
-      if (err) {
-          callback(err);
-          return;
-      }   */) 
-
-      fs.writeFile(__dirname + '/variables.txt', JSON.stringify(asignarVariablesModulo.payload), err => {
-        if (err) {
-          console.error(err)
-          return
-        }
-      });
-      
-    /*parametrizacion.modulos = modulos;
-    parametrizacion.modulosJson = __serializarJson(parametrizacion.modulos);
-    */
+    const asignarOpcionesModulo = await this.asignarOpcionesModulo(listarModulosUsuario.payload, rol.id, params.empresa_id, params.usuario_id);
+    //si da error ...
+    if(asignarOpcionesModulo.error){ return asignarOpcionesModulo };
+  
+    //obtiene las variables correspondientes a cada módulo
+    const asignarVariablesModulo = await this.asignarVariablesModulo(asignarOpcionesModulo.payload); 
+    //si da error ...
+    if(asignarVariablesModulo.error){ return asignarVariablesModulo; }
+    parametrizacion.modulos = asignarVariablesModulo.payload;
+    parametrizacion.modulosJson = this.serializarJson(parametrizacion.modulos);
     
     //obtiene los centros de utilidad basado en la empresa del usuario
     const obtenerCentrosUtilidadUsuario = await this.obtenerCentrosUtilidadUsuario(params.empresa_id, params.usuario_id, false, undefined, "");
-
-
-    fs.writeFile(__dirname + '/centros_utilidad.txt', JSON.stringify(obtenerCentrosUtilidadUsuario.payload), err => {
-      if (err) {
-        console.error(err)
-        return
-      }
-    });
-
-    //asigna las bodegas del centro de utilidad
-    const obtenerBodegasCentroUtilidadUsuario = await this.obtenerBodegasCentroUtilidadUsuario(params.empresa_id, params.usuario_id, obtenerCentrosUtilidadUsuario.payload/*, function(err, centros) {
-
-      parametrizacion.centros_utilidad = centros;
-      
-      if(params.guardarResultadoEnCache){
-          G.redis.setex(llave, G.constants.expiracionCache, JSON.stringify(parametrizacion));
-      }
-      
-      callback(err, parametrizacion);
-    });*/);
-
-    fs.writeFile(__dirname + '/bodegas_centros_utilidad.txt', JSON.stringify(obtenerBodegasCentroUtilidadUsuario.payload), err => {
-      if (err) {
-        console.error(err)
-        return
-      }
-    });
+    //si da error ...
+    if(obtenerCentrosUtilidadUsuario.error){ return obtenerCentrosUtilidadUsuario };
     
+    //asigna las bodegas del centro de utilidad
+    const obtenerBodegasCentroUtilidadUsuario = await this.obtenerBodegasCentroUtilidadUsuario(params.empresa_id, params.usuario_id, obtenerCentrosUtilidadUsuario.payload);
+    if(obtenerBodegasCentroUtilidadUsuario.error){ return obtenerBodegasCentroUtilidadUsuario } else { parametrizacion.centros_utilidad = obtenerBodegasCentroUtilidadUsuario.payload; }
+    
+    fs.writeFile(__dirname + "/parametrizacion.txt", JSON.stringify(parametrizacion), err => {
+      if(err){ console.log("error al generar el pdf: ", err) }
+    });
 
-
-
-
-
-    //console.log("los modulos del usuario:  ", listarModulosUsuario);
-    console.log("asignar opciones ya con objeto formateado  = ");
+    //retorna la parametrización
+    return {error:false, payload:parametrizacion};
   };
 
 
@@ -3702,10 +3654,10 @@ class AuthenticationHelper {
   async listarModulosUsuario(rol_id: any, empresa_id: any, login_id: any, aliasModulos: any/*, query: any*/){
     const resultado = await this.AuthenticationQuery.listarModulosUsuario(rol_id, empresa_id, login_id, aliasModulos)
       .then(function (resultado: any) {
-        return resultado.rows;
+        return {error:false, payload:resultado.rows};
       })
       .catch(function (err: any) {
-        return err;
+        return {error:true, payload:err};
       });
     return resultado;
   }
@@ -3752,6 +3704,24 @@ class AuthenticationHelper {
         return {error:true, payload:err};
       });
       return resultado;
+  }
+
+  /* ************************** */
+  serializarJson(modulos: any){
+    var _modulos: any = {};
+    for(var i in modulos){
+        var modulo = modulos[i];
+        _modulos[modulo.alias] = {
+            "modulo_id" : modulo.modulo_id
+        };
+        _modulos[modulo.alias]['opciones'] = {};
+        //Opciones del modulo
+        for(var ii in modulo.opciones){
+            var opcion = modulo.opciones[ii];
+            _modulos[modulo.alias]["opciones"][opcion.alias] = Boolean(parseInt(opcion.estado_opcion_rol));
+        } 
+    }
+    return _modulos;
   }
 
 }

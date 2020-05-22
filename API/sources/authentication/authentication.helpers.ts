@@ -3524,16 +3524,16 @@ class AuthenticationHelper {
     //obtiene el rol del usuario por empresa
     const rol = await this.obtenerRolUsuarioPorEmpresa(params.empresa_id, params.usuario_id);
     //asignar el rol de usuario o retornar parametrizacion (a este punto, objeto vacío)
-    //pendiente hacer el manejo de este error
-    if (!rol || !rol.id) { return {error:true, payload:parametrizacion}; } else { parametrizacion.rol = rol; };
+    //si da error, va a retornar la respuesta, que tendrá el detalle del error en su payload, sino, seguirá con los demás procesos
+    if(rol.error){ return rol } else { parametrizacion.rol = rol.payload; };
     
     //obtiene los modulos del usuario 
-    const listarModulosUsuario = await this.listarModulosUsuario(rol.id, params.empresa_id, params.usuario_id, params.modulos);    
+    const listarModulosUsuario = await this.listarModulosUsuario(rol.payload.id, params.empresa_id, params.usuario_id, params.modulos);    
     //si da error, va a retornar la respuesta, que tendrá el detalle del error en su payload, sino, seguirá con los demás procesos
     if(listarModulosUsuario.error){ return listarModulosUsuario };
 
     //obtiene las opciones correspondientes de cada modulo
-    const asignarOpcionesModulo = await this.asignarOpcionesModulo(listarModulosUsuario.payload, rol.id, params.empresa_id, params.usuario_id);
+    const asignarOpcionesModulo = await this.asignarOpcionesModulo(listarModulosUsuario.payload, rol.payload.id, params.empresa_id, params.usuario_id);
     //si da error ...
     if(asignarOpcionesModulo.error){ return asignarOpcionesModulo };
   
@@ -3643,10 +3643,14 @@ class AuthenticationHelper {
   async obtenerRolUsuarioPorEmpresa(empresa_id: any, usuario_id: any){
     const resultado = await this.AuthenticationQuery.obtenerRolUsuarioPorEmpresa(empresa_id, usuario_id)
       .then(function (resultado: any) {
-        return (resultado.rows.length > 0 /*&& resultado.rows[0].id*/) ? resultado.rows[0] : undefined;
+        if(resultado.rows.length > 0 && !!(resultado.rows[0].id)){
+          return {error:false, payload:resultado.rows[0]}
+        }else{
+          throw "Error al obtener el rol del usuario"
+        }
       })
       .catch(function (err: any) {
-        return err;
+        return {error:true, payload:err};
       });
     return resultado;
   }

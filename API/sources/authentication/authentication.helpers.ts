@@ -3522,37 +3522,36 @@ class AuthenticationHelper {
 
   async obtenerParametrizacionUsuario(params: any) {
     var parametrizacion = {};
-    var empresa_id = params.empresa_id;
-    var usuario_id = params.usuario_id;
-    //var llave = G.constants.llavesCache().USURIO_PARAMETRIZACION + "_" + usuario_id; 
-    console.log("entra a obtenerParametrizacionUsuario");
-    //Guardar resultado en cache por defecto es true
-    params.guardarResultadoEnCache = (params.guardarResultadoEnCache === undefined || params.guardarResultadoEnCache === null) ? true : false;
-    //obtiene el rol del usuario
-    const rolUsuarioPorEmpresa = await this.obtenerRolUsuarioPorEmpresa(empresa_id, usuario_id/*, function(err: any, rol: any) {     
-        //el usuario no tiene un rol asignado como predeterminado
-        console.log("respuesta");
-        if (!rolUsuarioPorEmpresa || !rolUsuarioPorEmpresa.id) {
-          //callback(err, parametrizacion);
-          return;
-        }
 
-      }*/);
-    //obtiene los modulos del usuario
-    const listarModulosUsuario = await this.listarModulosUsuario(rolUsuarioPorEmpresa.id, empresa_id, usuario_id, params.modulos/*, function(err, modulos) {
-          if (err) {
-              callback(err);
-              return;
-          }
-          parametrizacion.rol = rol;*/);
+    //obtiene el rol del usuario por empresa
+    const rol = await this.obtenerRolUsuarioPorEmpresa(params.empresa_id, params.usuario_id);
+    //asignar el rol de usuario o retornar parametrizacion (a este punto, objeto vacío)
+    if (!rol || !rol.id) { return parametrizacion } else { parametrizacion = rol; };
+    
+    //obtiene los modulos del usuario 
+    const listarModulosUsuario = await this.listarModulosUsuario(rol.id, params.empresa_id, params.usuario_id, params.modulos);    
+
+    fs.writeFile(__dirname + '/modulos.txt', JSON.stringify(listarModulosUsuario), err => {
+      if (err) {
+        console.error(err)
+        return
+      }
+    });  
 
     //obtiene las opciones correspondientes de cada modulo
-    const asignarOpcionesModulo = await this.asignarOpcionesModulo(listarModulosUsuario, rolUsuarioPorEmpresa.id, empresa_id, usuario_id/*, function(err, modulos) {
+    const asignarOpcionesModulo = await this.asignarOpcionesModulo(listarModulosUsuario, rol.id, params.empresa_id, params.usuario_id/*, function(err, modulos) {
     //
       if (err) {
             callback(err);
             return;
       }*/)
+
+      fs.writeFile(__dirname + '/opciones.txt', JSON.stringify(asignarOpcionesModulo.payload), err => {
+        if (err) {
+          console.error(err)
+          return
+        }
+      });      
 
     const asignarVariablesModulo = await this.asignarVariablesModulo(asignarOpcionesModulo.payload/*, function(err, modulos) {
       if (err) {
@@ -3560,24 +3559,30 @@ class AuthenticationHelper {
           return;
       }   */) 
 
-
+      fs.writeFile(__dirname + '/variables.txt', JSON.stringify(asignarVariablesModulo.payload), err => {
+        if (err) {
+          console.error(err)
+          return
+        }
+      });
+      
     /*parametrizacion.modulos = modulos;
     parametrizacion.modulosJson = __serializarJson(parametrizacion.modulos);
     */
     
     //obtiene los centros de utilidad basado en la empresa del usuario
-    const obtenerCentrosUtilidadUsuario = await this.obtenerCentrosUtilidadUsuario(empresa_id, usuario_id, false, undefined, "");
+    const obtenerCentrosUtilidadUsuario = await this.obtenerCentrosUtilidadUsuario(params.empresa_id, params.usuario_id, false, undefined, "");
 
-    fs.writeFile(__dirname + '/centros_utilidad.txt', JSON.stringify(obtenerCentrosUtilidadUsuario), err => {
+
+    fs.writeFile(__dirname + '/centros_utilidad.txt', JSON.stringify(obtenerCentrosUtilidadUsuario.payload), err => {
       if (err) {
         console.error(err)
         return
       }
-    })
+    });
 
     //asigna las bodegas del centro de utilidad
- //asigna las bodegas del centro de utilidad
-    /*obtenerBodegasCentroUtilidadUsuario(that, 0, empresa_id, usuario_id, rows, function(err, centros) {
+    const obtenerBodegasCentroUtilidadUsuario = await this.obtenerBodegasCentroUtilidadUsuario(params.empresa_id, params.usuario_id, obtenerCentrosUtilidadUsuario.payload/*, function(err, centros) {
 
       parametrizacion.centros_utilidad = centros;
       
@@ -3586,7 +3591,15 @@ class AuthenticationHelper {
       }
       
       callback(err, parametrizacion);
-    });*/
+    });*/);
+
+    fs.writeFile(__dirname + '/bodegas_centros_utilidad.txt', JSON.stringify(obtenerBodegasCentroUtilidadUsuario.payload), err => {
+      if (err) {
+        console.error(err)
+        return
+      }
+    });
+    
 
 
 
@@ -3609,7 +3622,6 @@ class AuthenticationHelper {
     //Itera en el array de modulos, asigna a cada modulo sus opciones o indica un error en la variable "opcionesObtenidas"
     var p_opcionesModulos = modulos.map(async (modulo:any) => {
       const opcionesModulo = await this.listarUsuarioModuloOpciones(modulo.modulo_id, rol_id, empresa_id, usuario_id, null);
-      console.log("entra en un modulo");
       if(opcionesModulo.error){
         opcionesObtenidas = false;
         return "Error"
@@ -3625,17 +3637,14 @@ class AuthenticationHelper {
                       ? { error: false, payload: modulos }
                       : { error: true, payload: "Error al obtener las opciones de usuario"}
   
-    console.log("por acá pasa es al final");
     return respuesta;
   }
 
   async asignarVariablesModulo(modulos: any) {
-    console.log("falla acá");
     var variablesObtenidas = true;
     //Itera en el array de modulos, asigna a cada modulo sus variables o indica un error en la variable "opcionesObtenidas"
     var p_variablesModulos = modulos.map(async (modulo:any) => {
       const variablesModulo = await this.listarVariablesPorModulo(modulo.modulo_id);
-      console.log("entra en un modulo");
       if(variablesModulo.error){
         variablesObtenidas = false;
         return "Error"
@@ -3651,7 +3660,29 @@ class AuthenticationHelper {
                       ? { error: false, payload: modulos }
                       : { error: true, payload: "Error al obtener las variables de usuario"}
   
-    console.log("por acá pasa es al final");
+    return respuesta;
+  }
+
+  async obtenerBodegasCentroUtilidadUsuario(empresa_id: any, usuario_id: any, centros: any) {
+    var bodegasObtenidas = true;
+    //Itera en el array de centros, asigna a cada centro sus bodegas o indica un error en la variable "bodegasObtenidas"
+    var p_bodegasCentro = centros.map(async (centro:any) => {
+      const bodegasCentro = await this.obtenerBodegasUsuario(centro.empresa_id, usuario_id, centro.centro_utilidad_id, empresa_id);
+      if(bodegasCentro.error){
+        bodegasObtenidas = false;
+        return "Error"
+      }else{
+        centro.bodegas = bodegasCentro.payload;
+        return centro;
+      }
+    });
+    //resuelve el array de promesas retornado por "p_bodegasCentro"
+    var bodegasCentro = await Promise.all(p_bodegasCentro);
+    //Define el objeto respuesta dependiendo del éxito de todas las transacciones
+    const respuesta = (bodegasObtenidas)
+                      ? { error: false, payload: centros }
+                      : { error: true, payload: "Error al obtener las bodegas de los centros de utilidad"}
+  
     return respuesta;
   }
 
@@ -3661,11 +3692,9 @@ class AuthenticationHelper {
     const resultado = await this.AuthenticationQuery.obtenerRolUsuarioPorEmpresa(empresa_id, usuario_id)
       .then(function (resultado: any) {
         return (resultado.rows.length > 0 /*&& resultado.rows[0].id*/) ? resultado.rows[0] : undefined;
-        //callback(false, rol, resultado); 
-      }).catch(function (err: any) {
-        console.log("Error obtenerRolUsuarioPorEmpresa:", err);
+      })
+      .catch(function (err: any) {
         return err;
-        //callback(err);
       });
     return resultado;
   }
@@ -3674,10 +3703,9 @@ class AuthenticationHelper {
     const resultado = await this.AuthenticationQuery.listarModulosUsuario(rol_id, empresa_id, login_id, aliasModulos)
       .then(function (resultado: any) {
         return resultado.rows;
-        //callback(false, resultado.rows);
-      }).catch(function (err: any) {
+      })
+      .catch(function (err: any) {
         return err;
-        //callback(err);
       });
     return resultado;
   }
@@ -3715,15 +3743,15 @@ class AuthenticationHelper {
       return resultado;
   }
 
-  async obtenerBodegasUsuario(empresa_id: any, login_id: any, centro_utilidad_id: any, empresa_id_perfil: any, query: any){
-    //query_promesa
-    query
+  async obtenerBodegasUsuario(empresa_id: any, login_id: any, centro_utilidad_id: any, empresa_id_perfil: any){
+    const resultado = await this.AuthenticationQuery.obtenerBodegasUsuario(empresa_id, login_id, centro_utilidad_id, empresa_id_perfil)
       .then(function (resultado: any) {
-        //callback(false, resultado.rows, resultado);
+        return {error:false, payload:resultado.rows};
       })
       .catch(function (err: any) {
-        //callback(err);
+        return {error:true, payload:err};
       });
+      return resultado;
   }
 
 }

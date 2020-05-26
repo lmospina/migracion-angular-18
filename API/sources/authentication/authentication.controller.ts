@@ -48,6 +48,8 @@ export default class AuthenticationController {
             const guardarRegistroConexion = await this.AuthenticationHelper.guardarRegistroConexion();
             //genera el token del usuario
             const token = await this.AuthenticationHelper.generarToken(usuario);
+            const guardarTokenCache = await this.AuthenticationHelper.guardarTokenCache(token, usuario.usuario_id);
+            const verificarTokenCache = await this.AuthenticationHelper.verificarTokenCache(token);
 
             console.log("abajo la parametrizacion del usuario: -------------------------------");
             console.log("el resultado.error = ", parametrizacionUsuario.error);
@@ -71,6 +73,8 @@ export default class AuthenticationController {
     logout(req:Request, res:Response) {}
 
     async register(req:Request, res:Response) {
+        //no va a entrar acá si el token no está verificado
+        //const verificarTokenCache = await this.AuthenticationHelper.verificarTokenCache(req.body.token);
         /*try {
             const tokenValido =  await this.AuthenticationHelper.verificarToken(req.body.token);
             console.log("respuesta verificacion de token: ");
@@ -83,8 +87,9 @@ export default class AuthenticationController {
         res.json({message:"sigue a este controlador, porque está bueno el token"})
     }
 
-    validarSesion(req:Request, res:Response, next: NextFunction) {
+    async validarSesion(req:Request, res:Response, next: NextFunction) {
         console.log("si entra en la validación");
+        const verificarTokenCache = await this.AuthenticationHelper.verificarTokenCache(req.body.token);
         try {
             const token = req.header('token');
             if (!token) return res.status(401).json('Acceso Denegado');

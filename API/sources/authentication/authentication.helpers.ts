@@ -3,15 +3,24 @@ import Error from '../../global_helpers/error/error.helpers';
 import jwt from 'jsonwebtoken';
 import fs from 'fs';
 import { Z_BINARY } from 'zlib';
-const redis = require('redis');
+import Redis from '../../config/redis';
+const { promisify } = require('util');
+
+
 
 class AuthenticationHelper {
   AuthenticationQuery: AuthenticationQuery;
   Error: Error;
+  redis_client:any;
+  token_expiration:any;
+  ttl:any;
 
   constructor() {
     this.AuthenticationQuery = new AuthenticationQuery();
     this.Error = new Error();
+    this.redis_client = new Redis().redis_client;
+    this.token_expiration = 20;
+    this.ttl = promisify(this.redis_client.ttl).bind(this.redis_client);
   }
 
   async verifyUser(obj: any) {
@@ -3497,7 +3506,7 @@ class AuthenticationHelper {
 
     console.log("usuario id: ", usuario.usuario_id, " TOKEN_SECRET: ", process.env['TOKEN_SECRET']);
     const token: string = jwt.sign({ _id: usuario.usuario_id, /*userInfo: JSON.stringify(JSON.parse(userObject))*/ }, process.env['TOKEN_SECRET'] || '', {
-      expiresIn: 200,// valor en segundos 60 * 60 * 24
+      expiresIn: this.token_expiration,// valor en segundos 60 * 60 * 24
     });
     /*fs.writeFile(__dirname + '/token.txt', token, err => {
       if (err) {
@@ -3507,6 +3516,27 @@ class AuthenticationHelper {
     })*/
 
     return await token;
+  }
+
+  async guardarTokenCache(token:string, usuario_id:any){
+    const tokenSaved = await this.redis_client.setex(token, this.token_expiration, usuario_id);
+    return tokenSaved;
+  }
+
+  async verificarTokenCache(token: string) {
+    console.log("falla es en remainingTime, falla cuando token expira")
+    //const remaingTime = await this.ttl(token) || 0;
+    //console.log("tiempo que le queda al token antes de expirar: ", remaingTime);
+    this.redis_client.get(token, (err: any, data: any)=>{
+      console.log("error: ", err);
+      console.log("la data es: ", data)
+      if(err) throw err;
+      if(data !== null){
+          console.log("se encontró el token, el usuario que le \n corresponde es: ", data)
+      }else{
+          console.log("token no registrado...")
+      }
+    })
   }
 
   async verificarToken(token: string) {

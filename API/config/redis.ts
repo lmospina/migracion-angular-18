@@ -10,4 +10,6 @@ class Redis{
     }
 }
 
+//const redis_client = new Redis().redis_client;
+
 export default Redis;

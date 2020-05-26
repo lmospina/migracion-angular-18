@@ -9,7 +9,7 @@ import authenticationRoutes from '../routes/index.routes'
 
 export class App {
     app: Application;
-    redis_client:any;
+    redis_client:any; //por ahora acá no se está usando
 
     constructor(
         private port?: number | string
@@ -20,7 +20,6 @@ export class App {
         this.routes();
         //console.log("el puerto deeel set: ",this.app);
         this.redis_client = new Redis().redis_client;
-        console.log("el redis client: ",this.redis_client);
     }
 
     private settings() {

@@ -3,6 +3,7 @@ import Error from '../../global_helpers/error/error.helpers';
 import jwt from 'jsonwebtoken';
 import fs from 'fs';
 import { Z_BINARY } from 'zlib';
+const redis = require('redis');
 
 class AuthenticationHelper {
   AuthenticationQuery: AuthenticationQuery;
@@ -3495,15 +3496,15 @@ class AuthenticationHelper {
           }`;
 
     console.log("usuario id: ", usuario.usuario_id, " TOKEN_SECRET: ", process.env['TOKEN_SECRET']);
-    const token: string = jwt.sign({ _id: usuario.usuario_id, userInfo: JSON.stringify(JSON.parse(userObject)) }, process.env['TOKEN_SECRET'] || '', {
+    const token: string = jwt.sign({ _id: usuario.usuario_id, /*userInfo: JSON.stringify(JSON.parse(userObject))*/ }, process.env['TOKEN_SECRET'] || '', {
       expiresIn: 200,// valor en segundos 60 * 60 * 24
     });
-    fs.writeFile(__dirname + '/token.txt', token, err => {
+    /*fs.writeFile(__dirname + '/token.txt', token, err => {
       if (err) {
         console.error(err)
         return
       }
-    })
+    })*/
 
     return await token;
   }
@@ -3553,15 +3554,25 @@ class AuthenticationHelper {
     const obtenerBodegasCentroUtilidadUsuario = await this.obtenerBodegasCentroUtilidadUsuario(params.empresa_id, params.usuario_id, obtenerCentrosUtilidadUsuario.payload);
     if(obtenerBodegasCentroUtilidadUsuario.error){ return obtenerBodegasCentroUtilidadUsuario } else { parametrizacion.centros_utilidad = obtenerBodegasCentroUtilidadUsuario.payload; }
     
-    fs.writeFile(__dirname + "/parametrizacion.txt", JSON.stringify(parametrizacion), err => {
+    /*fs.writeFile(__dirname + "/parametrizacion.txt", JSON.stringify(parametrizacion), err => {
       if(err){ console.log("error al generar el pdf: ", err) }
-    });
+    });*/
 
     //retorna la parametrización
     return {error:false, payload:parametrizacion};
   };
 
+  async verificarConexionesMultiples(){
+    return true;
+  }
 
+  async guardarRegistroConexion(){
+    return true;
+  }
+
+  async guardarToken(){
+    return true;
+  }
 
 
 

@@ -32,36 +32,27 @@ export default class AuthenticationController {
     }
 
     async login(req:Request, res:Response) {
-
         const md5:any = require('md5');
         let obj = req.body;
-        console.log(req.body);
         obj.password = await md5(req.body.password);
 
         try {
+            //obtiene el usuario al que hace referencia el login
             const usuario = await this.AuthenticationHelper.verifyUser(obj);
-            const token = await this.AuthenticationHelper.generarToken(usuario);
-
             var params = {usuario_id:usuario.usuario_id, empresa_id:usuario.empresa_id, modulos:[]/*, limpiarCache:limpiarCache*/};
-
-
-            var parametrosPermisos = { 
-                usuario_id:usuario.usuario_id, 
-                empresa_id:usuario.empresa_id,
-                modulos:['dashboard'], 
-                convertirJSON:true,
-                limpiarCache:true,
-                guardarResultadoEnCache:false
-            };
-
-
+            //obtiene la parametrización del usuario
             const parametrizacionUsuario = await this.AuthenticationHelper.obtenerParametrizacionUsuario(params);
+            //verificar conexiones múltiples
+            const permisoConexion = await this.AuthenticationHelper.verificarConexionesMultiples();
+            //guardar registro de conexión
+            const guardarRegistroConexion = await this.AuthenticationHelper.guardarRegistroConexion();
+            //genera el token del usuario
+            const token = await this.AuthenticationHelper.generarToken(usuario);
 
             console.log("abajo la parametrizacion del usuario: -------------------------------");
             console.log("el resultado.error = ", parametrizacionUsuario.error);
             console.log("arriba la parametrizacion del usuario: -------------------------------");
 
-            //console.log('response2: ', usuario, '\n');
             const response = {
                 usuario: usuario,
                 token:token

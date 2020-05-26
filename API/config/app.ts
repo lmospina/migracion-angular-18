@@ -1,6 +1,7 @@
 import express, { Application } from 'express';
 import morgan from 'morgan';
 import cors from 'cors';
+import Redis from './redis';
 
 // Routes
 import authenticationRoutes from '../routes/index.routes'
@@ -8,6 +9,7 @@ import authenticationRoutes from '../routes/index.routes'
 
 export class App {
     app: Application;
+    redis_client:any;
 
     constructor(
         private port?: number | string
@@ -17,6 +19,8 @@ export class App {
         this.middlewares();
         this.routes();
         //console.log("el puerto deeel set: ",this.app);
+        this.redis_client = new Redis().redis_client;
+        console.log("el redis client: ",this.redis_client);
     }
 
     private settings() {

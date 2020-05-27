@@ -3519,8 +3519,26 @@ class AuthenticationHelper {
   }
 
   async guardarTokenCache(token:string, usuario_id:any){
+    console.log("entra en guardar token cache");
     const tokenSaved = await this.redis_client.setex(token, this.token_expiration, usuario_id);
+    this.guardarSesionUsuario();
     return tokenSaved;
+  }
+
+  async guardarSesionUsuario(){
+    console.log("entra en guardar sesion usuario");
+    this.redis_client.hmset('frameworks', {
+      'javascript': 'AngularJS',
+      'css': 'Bootstrap',
+      'node': 'Express'
+    });
+    this.obtenerSesionUsuario();
+  }
+
+  async obtenerSesionUsuario(){
+    const sesionUsuario = await this.redis_client.hgetall('frameworks', function(err: any, object: any) {
+      console.log("parametrizacion se usuario traida del redis: ", object);
+    });
   }
 
   async verificarTokenCache(token: string) {

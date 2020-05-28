@@ -3537,12 +3537,9 @@ class AuthenticationHelper {
     console.log("entra en guardar token cache");
     const guardarTokenCache = await this.redis_client.setex(token, this.token_expiration, usuario_id);
     const verificarTokenCache = await this.verificarTokenCache(token);
-    const resultado = (verificarTokenCache.error) ? verificarTokenCache : verificarTokenCache.payload;
     //this.guardarSesionUsuario();
-    console.log("-----------------------");
-    console.log(verificarTokenCache);
-    console.log("resultado de guardar token en cache: ", resultado);
-    return resultado;
+    //returna {error:?, payload:usuario_id_correspondiente_al_token_guardado}
+    return verificarTokenCache;
   }
 
   async guardarSesionUsuario(parametrizacion: any){
@@ -3564,14 +3561,22 @@ class AuthenticationHelper {
   async verificarTokenCache(token: string) {
     //const remaingTime = await this.ttl(token) || 0;
     //console.log("tiempo que le queda al token antes de expirar: ", remaingTime);
-    var resultado: any = {};
     const obtenerToken = await this.redis_client.get(token)
     .then((data: any) =>{
-      console.log("entra en el .then, la data es = ", data);
+        if(data !== null){
+          console.log("se encontró el token, el usuario que le \n corresponde es: ", data)
+          //retorna el usuario_id correspondiente a ese token
+          return {error:false, payload:data};  
+        }else{
+          console.log("token no registrado...")
+          return {error:true, payload:"token no registrado"}
+        }
+    })
+    .catch((err: any) => {
+      return {error:true, payload:err}
     });
-    console.log("resultado retornado desde verificarTokenCache: ", resultado);
-    console.log(resultado);
-    return resultado;
+    console.log("resultado retornado desde verificarTokenCache: ", obtenerToken);
+    return obtenerToken;
   }
 
   async verificarToken(token: string) {

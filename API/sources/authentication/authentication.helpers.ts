@@ -3565,21 +3565,9 @@ class AuthenticationHelper {
     //const remaingTime = await this.ttl(token) || 0;
     //console.log("tiempo que le queda al token antes de expirar: ", remaingTime);
     var resultado: any = {};
-    const obtenerToken = await this.redis_client.get(token, (err: any, data: any)=>{
-      resultado = data
-      console.log("el resultado, data = ", data );
-      console.log("el resultado error = ", err);
-      if(err) resultado = {error:true, payload:err};
-      if(data !== null){
-        console.log("se encontró el token, el usuario que le \n corresponde es: ", data)
-        //retorna el usuario_id correspondiente a ese token
-        resultado = {error:false, payload:data};  
-      }else{
-        resultado = {error:true, payload:"token no registrado"}
-          console.log("token no registrado...")
-      }
-      console.log("cuando para por acá???");
-      return data;
+    const obtenerToken = await this.redis_client.get(token)
+    .then((data: any) =>{
+      console.log("entra en el .then, la data es = ", data);
     });
     console.log("resultado retornado desde verificarTokenCache: ", resultado);
     console.log(resultado);

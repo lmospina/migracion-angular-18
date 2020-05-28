@@ -1,4 +1,6 @@
-const redis = require('redis');
+//la librería async redis, permite el uso de promesas en mètodos como .get("key")
+//la librería usada por defecto serí redis (npm i redis)
+const redis = require('async-redis');
 
 class Redis{
     REDIS_PORT:any;

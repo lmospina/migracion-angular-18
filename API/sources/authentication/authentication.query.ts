@@ -20,8 +20,8 @@ class Query {
         /*const query = await knex.select()
             .from('system_usuarios')
             .where({ usuario: obj.userName, passwd: obj.password });*/
-            console.log("la password del modelo: ");
-            console.log(obj.password);
+            //console.log("la password del modelo: ");
+            //console.log(obj.password);
         var sqlAux = "";
         if(admin){
             sqlAux = " and sw_admin = '1'";

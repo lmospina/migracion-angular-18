@@ -3518,51 +3518,80 @@ class AuthenticationHelper {
     return await token;
   }
 
+  async registrarEnRedis(token:string, usuario_id:any, parametrizacion:any){
+    try{
+      //guarda en redis el token auto expirable (como clave), con su usuario_id como valor
+      const tokenCache = await this.guardarTokenCache(token, usuario_id);
+      console.log("este es el token cache: ", tokenCache);
+      if(tokenCache.error) return { tokenCache };
+      //guarda la parametrizacion del usuario con el usuario_id como clave, fecha de logueo y boolean
+      //logout, para controlar el logout por parte de usuario y por parte del cronjob
+      const guardarSesionUsuario = await this.guardarSesionUsuario(parametrizacion);
+
+    }catch(err){
+      console.log("Error en registrarEnRedis: ", err);
+    }
+  }
+
   async guardarTokenCache(token:string, usuario_id:any){
     console.log("entra en guardar token cache");
-    const tokenSaved = await this.redis_client.setex(token, this.token_expiration, usuario_id);
-    this.guardarSesionUsuario();
-    return tokenSaved;
+    const guardarTokenCache = await this.redis_client.setex(token, this.token_expiration, usuario_id);
+    const verificarTokenCache = await this.verificarTokenCache(token);
+    const resultado = (verificarTokenCache.error) ? verificarTokenCache : verificarTokenCache.payload;
+    //this.guardarSesionUsuario();
+    console.log("-----------------------");
+    console.log(verificarTokenCache);
+    console.log("resultado de guardar token en cache: ", resultado);
+    return resultado;
   }
 
-  async guardarSesionUsuario(){
+  async guardarSesionUsuario(parametrizacion: any){
     console.log("entra en guardar sesion usuario");
-    this.redis_client.hmset('frameworks', {
-      'javascript': 'AngularJS',
-      'css': 'Bootstrap',
-      'node': 'Express'
+    this.redis_client.hmset(parametrizacion.rol.usuario_id, {
+      'fecha_login': 'AngularJS',
+      'logout': false,
+      'parametrizacion': JSON.stringify(parametrizacion)
     });
-    this.obtenerSesionUsuario();
+    this.obtenerSesionUsuario(parametrizacion.rol.usuario_id);
   }
 
-  async obtenerSesionUsuario(){
-    const sesionUsuario = await this.redis_client.hgetall('frameworks', function(err: any, object: any) {
+  async obtenerSesionUsuario(usuario_id: any){
+    const sesionUsuario = await this.redis_client.hgetall(usuario_id, function(err: any, object: any) {
       console.log("parametrizacion se usuario traida del redis: ", object);
     });
   }
 
   async verificarTokenCache(token: string) {
-    console.log("falla es en remainingTime, falla cuando token expira")
     //const remaingTime = await this.ttl(token) || 0;
     //console.log("tiempo que le queda al token antes de expirar: ", remaingTime);
-    this.redis_client.get(token, (err: any, data: any)=>{
-      console.log("error: ", err);
-      console.log("la data es: ", data)
-      if(err) throw err;
+    var resultado: any = {};
+    const obtenerToken = await this.redis_client.get(token, (err: any, data: any)=>{
+      resultado = data
+      console.log("el resultado, data = ", data );
+      console.log("el resultado error = ", err);
+      if(err) resultado = {error:true, payload:err};
       if(data !== null){
-          console.log("se encontró el token, el usuario que le \n corresponde es: ", data)
+        console.log("se encontró el token, el usuario que le \n corresponde es: ", data)
+        //retorna el usuario_id correspondiente a ese token
+        resultado = {error:false, payload:data};  
       }else{
+        resultado = {error:true, payload:"token no registrado"}
           console.log("token no registrado...")
       }
-    })
+      console.log("cuando para por acá???");
+      return data;
+    });
+    console.log("resultado retornado desde verificarTokenCache: ", resultado);
+    console.log(resultado);
+    return resultado;
   }
 
   async verificarToken(token: string) {
     try {
       var tokenDecodificado: any = await jwt.verify(token, process.env['TOKEN_SECRET'] || "");
-      console.log("aun es valido -----------------------------", tokenDecodificado);
+      //console.log("aun es valido -----------------------------", tokenDecodificado);
     } catch (err) {
-      console.log("el error es ------------------------ :", err.expiredAt);
+      //console.log("el error es ------------------------ :", err.expiredAt);
     };
     return await "verifica el token ____________________________"
   }

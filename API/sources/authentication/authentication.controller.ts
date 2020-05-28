@@ -48,8 +48,18 @@ export default class AuthenticationController {
             const guardarRegistroConexion = await this.AuthenticationHelper.guardarRegistroConexion();
             //genera el token del usuario
             const token = await this.AuthenticationHelper.generarToken(usuario);
-            const guardarTokenCache = await this.AuthenticationHelper.guardarTokenCache(token, usuario.usuario_id);
-            const verificarTokenCache = await this.AuthenticationHelper.verificarTokenCache(token);
+            const registrarEnRedis = await this.AuthenticationHelper.registrarEnRedis(token, usuario.usuario_id, parametrizacionUsuario);
+            //const guardarTokenCache = await this.AuthenticationHelper.guardarTokenCache(token, usuario.usuario_id);
+            //const verificarTokenCache = await this.AuthenticationHelper.verificarTokenCache(token);
+
+//guardar parametrización, esto es lo que guarda:
+//var opciones = (parametrizacion.modulosJson && parametrizacion.modulosJson.dashboard) ? parametrizacion.modulosJson.dashboard.opciones : {};
+//lo por usuario id tambien, pero no usa un hash, porque maneja el logout por db consultando
+//cada 30 min db
+//if(params.guardarResultadoEnCache){
+//    G.redis.setex(llave, G.constants.expiracionCache, JSON.stringify(parametrizacion));
+//}
+//y guarda todo el objeto de la parametrizacion, incluyendo modulos y demas
 
             console.log("abajo la parametrizacion del usuario: -------------------------------");
             console.log("el resultado.error = ", parametrizacionUsuario.error);

@@ -39,40 +39,27 @@ export default class AuthenticationController {
         try {
             //obtiene el usuario al que hace referencia el login
             const usuario = await this.AuthenticationHelper.verifyUser(obj);
-            var params = {usuario_id:usuario.usuario_id, empresa_id:usuario.empresa_id, modulos:[]/*, limpiarCache:limpiarCache*/};
+            var params = {usuario_id:usuario.usuario_id, empresa_id:usuario.empresa_id, modulos:[]};
             //obtiene la parametrización del usuario
             const parametrizacionUsuario = await this.AuthenticationHelper.obtenerParametrizacionUsuario(params);
-            //verificar conexiones múltiples
-            const permisoConexion = await this.AuthenticationHelper.verificarConexionesMultiples();
-            //guardar registro de conexión
-            const guardarRegistroConexion = await this.AuthenticationHelper.guardarRegistroConexion();
-            //genera el token del usuario
+            if(parametrizacionUsuario.error){ throw parametrizacionUsuario };
+            //verificar si el usuario tiene permiso para conexiones múltiples (devuelve un booleano)
+            const permisoConexionesMultiples = await this.AuthenticationHelper.permisoConexionesMultiples(parametrizacionUsuario.payload);
+            //define si se loguea al usuario o no, dependiendo del permiso de conexiones y las sesiones activas (devuelve un booleano)
+            const permitirLogin = await this.AuthenticationHelper.permitirLogin(permisoConexionesMultiples, usuario.usuario_id);
+            if(!permitirLogin){ throw "Este usuario no permite sesiones múltiples." }
+            //genera el token del usuario, en caso de permitir su login
             const token = await this.AuthenticationHelper.generarToken(usuario);
-            const registrarEnRedis = await this.AuthenticationHelper.registrarEnRedis(token, usuario.usuario_id, parametrizacionUsuario);
-            //const guardarTokenCache = await this.AuthenticationHelper.guardarTokenCache(token, usuario.usuario_id);
-            //const verificarTokenCache = await this.AuthenticationHelper.verificarTokenCache(token);
-
-//guardar parametrización, esto es lo que guarda:
-//var opciones = (parametrizacion.modulosJson && parametrizacion.modulosJson.dashboard) ? parametrizacion.modulosJson.dashboard.opciones : {};
-//lo por usuario id tambien, pero no usa un hash, porque maneja el logout por db consultando
-//cada 30 min db
-//if(params.guardarResultadoEnCache){
-//    G.redis.setex(llave, G.constants.expiracionCache, JSON.stringify(parametrizacion));
-//}
-//y guarda todo el objeto de la parametrizacion, incluyendo modulos y demas
-
-            console.log("abajo la parametrizacion del usuario: -------------------------------");
-            console.log("el resultado.error = ", parametrizacionUsuario.error);
-            console.log("arriba la parametrizacion del usuario: -------------------------------");
+            //guarda el un hash en redis con la información de login de usuario y guarda el token que expira automáticamente
+            const registrarEnRedis = await this.AuthenticationHelper.registrarEnRedis(token, usuario.usuario_id, parametrizacionUsuario.payload);
 
             const response = {
-                usuario: usuario,
-                token:token
+                token:token,
+                usuario: parametrizacionUsuario.payload
             };
 
             //res.header('auth-token', token);
             res.json(response);
-
         } catch (err) {
             err = this.Error.format(err);
             console.log('\nError is: ', err);
@@ -83,29 +70,29 @@ export default class AuthenticationController {
     logout(req:Request, res:Response) {}
 
     async register(req:Request, res:Response) {
-        //no va a entrar acá si el token no está verificado
-        //const verificarTokenCache = await this.AuthenticationHelper.verificarTokenCache(req.body.token);
-        /*try {
-            const tokenValido =  await this.AuthenticationHelper.verificarToken(req.body.token);
-            console.log("respuesta verificacion de token: ");
-            console.log(tokenValido);
-            res.json({message:"enviaste token"})
-        } catch (err) {
-            console.log(err);
-            res.json({message:"enviesto dio error"})
-        }*/
+        //Sólo llegará a este controlador si ha pasado la verificación del token
         res.json({message:"sigue a este controlador, porque está bueno el token"})
     }
 
+    //middleware que valida el token de usuario en cada petición
     async validarSesion(req:Request, res:Response, next: NextFunction) {
-        console.log("si entra en la validación");
-        const verificarTokenCache = await this.AuthenticationHelper.verificarTokenCache(req.body.token);
+        console.log("si entra en la validación 2");
+        //verifica si el token es válido (si no ha expirado)
         try {
             const token = req.header('token');
+
+            //verifica que el si se haya enviado un token en la petición
             if (!token) return res.status(401).json('Acceso Denegado');
-            const payload = jwt.verify(token, process.env['TOKEN_SECRET'] || '') as IPayload;
-            next();
+
+            //verifica que el token sea válido y obtiene la información de su payload (si no lo es, esto entrará en el catch)
+            const verificarToken = await this.AuthenticationHelper.verificarToken(token);          
+
+            //verifica que el token esté registrado en el redis y su valor sea el _id que viene en el token decodificado
+            const verificarTokenCache = await this.AuthenticationHelper.verificarTokenCache(token);
+            if(!(verificarTokenCache.error) && verificarToken._id == verificarTokenCache.payload) { next(); } else { res.status(400).send('Token Inválido'); };
+
         } catch (err) {
+            console.log(err);
             res.status(400).send('Token Inválido');
         }
     }

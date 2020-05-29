@@ -9,6 +9,7 @@ class Global {
         this.jsrender = jsRenderTemplate;
         this.htmlPdf = htmlPdf;
     }
+
     async generatePdf(obj: any={}) {
         console.log('Test');
         if (!obj.html) { obj.html = 'Sin Html!'; }
@@ -28,6 +29,11 @@ class Global {
             console.log('res: ', res.filename);
             return res.filename.toString();
         }));
+    }
+
+    diferenciafechaActualMs(fecha_anterior: any){
+        var fechaActual = Date.now();
+        return fechaActual - fecha_anterior
     }
 }
 

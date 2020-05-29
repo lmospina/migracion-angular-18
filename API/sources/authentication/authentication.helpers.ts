@@ -5,7 +5,8 @@ import fs from 'fs';
 import { Z_BINARY } from 'zlib';
 import Redis from '../../config/redis';
 const { promisify } = require('util');
-
+import { IPayload } from './authentication.interface';
+import Global from '../../global_helpers/global.helpers';
 
 
 class AuthenticationHelper {
@@ -14,13 +15,15 @@ class AuthenticationHelper {
   redis_client:any;
   token_expiration:any;
   ttl:any;
+  Global: any;
 
   constructor() {
     this.AuthenticationQuery = new AuthenticationQuery();
     this.Error = new Error();
     this.redis_client = new Redis().redis_client;
-    this.token_expiration = 20;
+    this.token_expiration = 60;
     this.ttl = promisify(this.redis_client.ttl).bind(this.redis_client);
+    this.Global = new Global();
   }
 
   async verifyUser(obj: any) {
@@ -3506,14 +3509,8 @@ class AuthenticationHelper {
 
     console.log("usuario id: ", usuario.usuario_id, " TOKEN_SECRET: ", process.env['TOKEN_SECRET']);
     const token: string = jwt.sign({ _id: usuario.usuario_id, /*userInfo: JSON.stringify(JSON.parse(userObject))*/ }, process.env['TOKEN_SECRET'] || '', {
-      expiresIn: this.token_expiration,// valor en segundos 60 * 60 * 24
+      expiresIn: this.token_expiration// valor en segundos 60 * 60 * 24
     });
-    /*fs.writeFile(__dirname + '/token.txt', token, err => {
-      if (err) {
-        console.error(err)
-        return
-      }
-    })*/
 
     return await token;
   }
@@ -3523,70 +3520,86 @@ class AuthenticationHelper {
       //guarda en redis el token auto expirable (como clave), con su usuario_id como valor
       const tokenCache = await this.guardarTokenCache(token, usuario_id);
       console.log("este es el token cache: ", tokenCache);
-      if(tokenCache.error) return { tokenCache };
+      if(tokenCache.error) { return tokenCache };
       //guarda la parametrizacion del usuario con el usuario_id como clave, fecha de logueo y boolean
       //logout, para controlar el logout por parte de usuario y por parte del cronjob
       const guardarSesionUsuario = await this.guardarSesionUsuario(parametrizacion);
-
+      if(guardarSesionUsuario.error) { return guardarSesionUsuario } else { return {error: false, payload: guardarSesionUsuario.payload} };
     }catch(err){
       console.log("Error en registrarEnRedis: ", err);
+      return { error: true, payload: err };
     }
   }
 
   async guardarTokenCache(token:string, usuario_id:any){
-    console.log("entra en guardar token cache");
-    const guardarTokenCache = await this.redis_client.setex(token, this.token_expiration, usuario_id);
+    try{
+      const guardarTokenCache = await this.redis_client.setex(token, this.token_expiration, usuario_id);
+    }catch(err){
+      return {error:true, payload:err};
+    }
     const verificarTokenCache = await this.verificarTokenCache(token);
-    //this.guardarSesionUsuario();
-    //returna {error:?, payload:usuario_id_correspondiente_al_token_guardado}
+    //retorna {error:?, payload:usuario_id_correspondiente_al_token_guardado}
     return verificarTokenCache;
-  }
-
-  async guardarSesionUsuario(parametrizacion: any){
-    console.log("entra en guardar sesion usuario");
-    this.redis_client.hmset(parametrizacion.rol.usuario_id, {
-      'fecha_login': 'AngularJS',
-      'logout': false,
-      'parametrizacion': JSON.stringify(parametrizacion)
-    });
-    this.obtenerSesionUsuario(parametrizacion.rol.usuario_id);
-  }
-
-  async obtenerSesionUsuario(usuario_id: any){
-    const sesionUsuario = await this.redis_client.hgetall(usuario_id, function(err: any, object: any) {
-      console.log("parametrizacion se usuario traida del redis: ", object);
-    });
   }
 
   async verificarTokenCache(token: string) {
     //const remaingTime = await this.ttl(token) || 0;
     //console.log("tiempo que le queda al token antes de expirar: ", remaingTime);
-    const obtenerToken = await this.redis_client.get(token)
-    .then((data: any) =>{
-        if(data !== null){
-          console.log("se encontró el token, el usuario que le \n corresponde es: ", data)
-          //retorna el usuario_id correspondiente a ese token
-          return {error:false, payload:data};  
-        }else{
-          console.log("token no registrado...")
-          return {error:true, payload:"token no registrado"}
-        }
+    //verifica que el token se encuentre registrado en el redis
+    const obtenerValorToken = await this.redis_client.get(token)
+    .then((usuario_id: any) =>{
+      if(usuario_id !== null){
+        console.log("se encontró el token, el usuario que le \n corresponde es: ", usuario_id)
+        //retorna el usuario_id correspondiente a ese token
+        return {error:false, payload:usuario_id};  
+      }else{
+        console.log("token no registrado...")
+        return {error:true, payload:"token no registrado"}
+      }
     })
     .catch((err: any) => {
       return {error:true, payload:err}
     });
-    console.log("resultado retornado desde verificarTokenCache: ", obtenerToken);
-    return obtenerToken;
+    console.log("resultado retornado desde verificarTokenCache: ", obtenerValorToken);
+    return obtenerValorToken;
   }
 
   async verificarToken(token: string) {
+    //verifica la validez del token con la libreria jwt
     try {
-      var tokenDecodificado: any = await jwt.verify(token, process.env['TOKEN_SECRET'] || "");
-      //console.log("aun es valido -----------------------------", tokenDecodificado);
+      var tokenDecodificado: any = await jwt.verify(token, process.env['TOKEN_SECRET'] || "") as IPayload;
+      return tokenDecodificado;
     } catch (err) {
-      //console.log("el error es ------------------------ :", err.expiredAt);
+      return err
     };
-    return await "verifica el token ____________________________"
+  }
+
+  async guardarSesionUsuario(parametrizacion: any){
+    try{
+      this.redis_client.hmset(parametrizacion.rol.usuario_id, {
+        'fecha_login': Date.now(),
+        'logout': false,
+        'parametrizacion': JSON.stringify(parametrizacion)
+      });
+    }catch(err){
+      return {error:true, payload:err};
+    }
+    const obtenerSesionUsuario = await this.obtenerSesionUsuario(parametrizacion.rol.usuario_id);
+    console.log("sesion usuario retorno recibido, error = ", obtenerSesionUsuario.error);
+    //retorna {error:boolean, payload:usuario_id_correspondiente_al_token_guardado || el_error}
+    return obtenerSesionUsuario;
+  }
+
+  async obtenerSesionUsuario(usuario_id: any){
+    const sesionUsuario = await this.redis_client.hgetall(usuario_id)
+    .then((_sesionUsuario:any) => {
+      return {error:false, payload:_sesionUsuario};
+    })
+    .catch((err:any) => {
+      return {error:true, payload:err};
+    });
+    console.log("sesion usuario antes de retornar, error = ", sesionUsuario.error);
+    return sesionUsuario;
   }
 
   async obtenerParametrizacionUsuario(params: any) {
@@ -3622,28 +3635,34 @@ class AuthenticationHelper {
     
     //asigna las bodegas del centro de utilidad
     const obtenerBodegasCentroUtilidadUsuario = await this.obtenerBodegasCentroUtilidadUsuario(params.empresa_id, params.usuario_id, obtenerCentrosUtilidadUsuario.payload);
-    if(obtenerBodegasCentroUtilidadUsuario.error){ return obtenerBodegasCentroUtilidadUsuario } else { parametrizacion.centros_utilidad = obtenerBodegasCentroUtilidadUsuario.payload; }
-    
-    /*fs.writeFile(__dirname + "/parametrizacion.txt", JSON.stringify(parametrizacion), err => {
-      if(err){ console.log("error al generar el pdf: ", err) }
-    });*/
+    if(obtenerBodegasCentroUtilidadUsuario.error){ return obtenerBodegasCentroUtilidadUsuario } else { parametrizacion.centros_utilidad = obtenerBodegasCentroUtilidadUsuario.payload; };
 
     //retorna la parametrización
     return {error:false, payload:parametrizacion};
   };
 
-  async verificarConexionesMultiples(){
-    return true;
+  permisoConexionesMultiples(parametrizacion: any){
+    //verifica si el usuario está habilitado para tener multiples conexiones
+    var opciones = parametrizacion.modulosJson.dashboard.opciones.sw_multiples_conexiones || false;
+    return opciones;
   }
 
-  async guardarRegistroConexion(){
-    return true;
+  async permitirLogin(permisoConexionesMultiples: boolean, usuario_id: any){
+    //define si se loguea al usuario o no, dependiendo de su permiso de conexiones y las sesiones activas
+    const obtenerSesionUsuario = await this.obtenerSesionUsuario(usuario_id);
+    const fechaUltimoLogin = obtenerSesionUsuario.payload.fecha_login;
+    //tiempo transcurrido desde último login o petición (en segundos)
+    const tiempoTranscurrido = (this.Global.diferenciafechaActualMs(fechaUltimoLogin)) * 1000;
+    if(permisoConexionesMultiples){
+      //es usuario de sesión múltiple
+      console.log("usuario de sesión múltiple");
+      return true;
+    }else{
+      //es usuario de sesión única
+      console.log("tiempo de expiración = ",this.token_expiration, " tiempo transcurrido = ", tiempoTranscurrido);
+      if(tiempoTranscurrido > this.token_expiration){ return true } else { false };
+    }
   }
-
-  async guardarToken(){
-    return true;
-  }
-
 
 
 
@@ -3675,7 +3694,7 @@ class AuthenticationHelper {
 
   async asignarVariablesModulo(modulos: any) {
     var variablesObtenidas = true;
-    //Itera en el array de modulos, asigna a cada modulo sus variables o indica un error en la variable "opcionesObtenidas"
+    //Itera en el array de modulos, asigna a cada modulo sus variables o indica un error en la variable "variablesObtenidas"
     var p_variablesModulos = modulos.map(async (modulo:any) => {
       const variablesModulo = await this.listarVariablesPorModulo(modulo.modulo_id);
       if(variablesModulo.error){

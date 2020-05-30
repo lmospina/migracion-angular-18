@@ -68,19 +68,32 @@ export default class AuthenticationController {
     }
 
     async logout(req:Request, res:Response) {
+        
         const token = req.header('token');
-        this.AuthenticationHelper.logout(token);
+        //this.AuthenticationHelper.logout(token);
 
-        //verifica que el si se haya enviado un token en la petición
-        //if (!token) return res.status(401).json('Acceso Denegado');
-
-        //verifica que el token sea válido y obtiene la información de su payload (si no lo es, esto entrará en el catch)
-        //const verificarToken = await this.AuthenticationHelper.verificarToken(token);  
-
-
-        res.send({
-            mensaje: "respuesta desde logout controller"
-        })
+        const eliminarToken = await this.AuthenticationHelper.eliminarToken(token);
+        console.log("valor de eliminar token: ", eliminarToken);
+    
+        if(eliminarToken.error){
+            res.send(eliminarToken);
+            return true;
+        };
+        if(eliminarToken.status == 1){
+            res.send(eliminarToken);
+            return true;
+        };
+    
+        const usuario_id = eliminarToken.payload;
+        console.log("este es el user_id traido en payload ", usuario_id);
+    
+        const eliminarSesion = await this.AuthenticationHelper.eliminarSesion(usuario_id);
+        if(eliminarSesion.error){
+            res.send(eliminarToken);
+            return true; 
+        };
+        //cuando elimine la sesión retorna  
+        res.send(eliminarSesion);
     }
 
     async register(req:Request, res:Response) {

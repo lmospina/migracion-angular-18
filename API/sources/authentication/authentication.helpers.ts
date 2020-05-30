@@ -3719,7 +3719,7 @@ class AuthenticationHelper {
       //borrar hash de sesion de usuario
       const eliminaSesion = await this.redis_client.del(usuario_id)
       .then( (data: any) => {
-        return { error: false, payload: "Sesión eliminada correctamente" };
+        return { error: false, payload: "Logout exitoso. Sesión eliminada correctamente" };
       })
       .catch((err: any) => {
         return { error: false, payload: "Error al intentar eliminar sesión" };
@@ -3727,7 +3727,7 @@ class AuthenticationHelper {
       return eliminaSesion;
     }else{
       //respuesta positiva, sin borrar sesion
-      return { error: false, payload: "Sesion conservada para personas logueadas actualmente con este usuario" };
+      return { error: false, payload: "Logout exitoso. Sesion conservada para personas logueadas actualmente con este usuario" };
     }
     console.log("tiempo trascurrido ultimo login = ", tiempoTranscurrido);
     console.log("tiempo de expiracion de token = ", this.token_expiration);

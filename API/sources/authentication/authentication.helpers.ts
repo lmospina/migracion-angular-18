@@ -3722,7 +3722,7 @@ class AuthenticationHelper {
         return { error: false, payload: "Logout exitoso. Sesión eliminada correctamente" };
       })
       .catch((err: any) => {
-        return { error: false, payload: "Error al intentar eliminar sesión" };
+        return { error: true, payload: "Error al intentar eliminar sesión" };
       });
       return eliminaSesion;
     }else{
@@ -3734,7 +3734,7 @@ class AuthenticationHelper {
     console.log("multiple usuario = ", permisoConexionesMultiples);
   }
 
-  async logout(token: string){
+  /*async logout(token: string){
     const eliminarToken = await this.eliminarToken(token);
     console.log("valor de eliminar token: ", eliminarToken);
 
@@ -3748,7 +3748,7 @@ class AuthenticationHelper {
     if(eliminarSesion.error){ return eliminarToken };
     //cuando elimine la sesión retorna  
     return { error: false, payload:"logout exitoso" }
-  }
+  }*/
 
 
 

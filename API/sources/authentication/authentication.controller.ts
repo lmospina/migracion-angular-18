@@ -40,16 +40,21 @@ export default class AuthenticationController {
             //obtiene el usuario al que hace referencia el login
             const usuario = await this.AuthenticationHelper.verifyUser(obj);
             var params = {usuario_id:usuario.usuario_id, empresa_id:usuario.empresa_id, modulos:[]};
+
             //obtiene la parametrización del usuario
             const parametrizacionUsuario = await this.AuthenticationHelper.generarObjParametrizacionUsuario(params);
             if(parametrizacionUsuario.error){ throw parametrizacionUsuario };
+
             //verificar si el usuario tiene permiso para conexiones múltiples (devuelve un booleano)
             const permisoConexionesMultiples = await this.AuthenticationHelper.permisoConexionesMultiples(parametrizacionUsuario.payload);
+
             //define si se loguea al usuario o no, dependiendo del permiso de conexiones y las sesiones activas (devuelve un booleano)
             const permitirLogin = await this.AuthenticationHelper.permitirLogin(permisoConexionesMultiples, usuario.usuario_id);
             if(!permitirLogin){ throw "Este usuario no permite sesiones múltiples." }
+
             //genera el token del usuario, en caso de permitir su login
             const token = await this.AuthenticationHelper.generarToken(usuario);
+
             //guarda el un hash en redis con la información de login de usuario y guarda el token que expira automáticamente
             const registrarEnRedis = await this.AuthenticationHelper.registrarEnRedis(token, usuario.usuario_id, parametrizacionUsuario.payload);
 
@@ -67,33 +72,29 @@ export default class AuthenticationController {
         }
     }
 
-    async logout(req:Request, res:Response) {
-        
+    async logout(req:Request, res:Response) {   
         const token = req.header('token');
         //this.AuthenticationHelper.logout(token);
+        try{
+            const eliminarToken = await this.AuthenticationHelper.eliminarToken(token);
+            console.log("valor de eliminar token: ", eliminarToken);
+        
+            if(eliminarToken.error) throw eliminarToken;
+            if(eliminarToken.status == 1) { res.send(eliminarToken); return true}; 
+        
+            const usuario_id = eliminarToken.payload;
+            console.log("este es el user_id traido en payload ", usuario_id);
+        
+            const eliminarSesion = await this.AuthenticationHelper.eliminarSesion(usuario_id);
+            if(eliminarSesion.error) throw eliminarToken;
 
-        const eliminarToken = await this.AuthenticationHelper.eliminarToken(token);
-        console.log("valor de eliminar token: ", eliminarToken);
-    
-        if(eliminarToken.error){
-            res.send(eliminarToken);
+            //cuando elimine la sesión retorna  
+            res.send(eliminarSesion);
             return true;
-        };
-        if(eliminarToken.status == 1){
-            res.send(eliminarToken);
-            return true;
-        };
-    
-        const usuario_id = eliminarToken.payload;
-        console.log("este es el user_id traido en payload ", usuario_id);
-    
-        const eliminarSesion = await this.AuthenticationHelper.eliminarSesion(usuario_id);
-        if(eliminarSesion.error){
-            res.send(eliminarToken);
-            return true; 
-        };
-        //cuando elimine la sesión retorna  
-        res.send(eliminarSesion);
+        }catch(err){
+            res.send(err);
+            return false;
+        }
     }
 
     async register(req:Request, res:Response) {

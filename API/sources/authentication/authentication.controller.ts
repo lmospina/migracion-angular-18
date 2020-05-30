@@ -41,7 +41,7 @@ export default class AuthenticationController {
             const usuario = await this.AuthenticationHelper.verifyUser(obj);
             var params = {usuario_id:usuario.usuario_id, empresa_id:usuario.empresa_id, modulos:[]};
             //obtiene la parametrización del usuario
-            const parametrizacionUsuario = await this.AuthenticationHelper.obtenerParametrizacionUsuario(params);
+            const parametrizacionUsuario = await this.AuthenticationHelper.generarObjParametrizacionUsuario(params);
             if(parametrizacionUsuario.error){ throw parametrizacionUsuario };
             //verificar si el usuario tiene permiso para conexiones múltiples (devuelve un booleano)
             const permisoConexionesMultiples = await this.AuthenticationHelper.permisoConexionesMultiples(parametrizacionUsuario.payload);
@@ -67,7 +67,21 @@ export default class AuthenticationController {
         }
     }
 
-    logout(req:Request, res:Response) {}
+    async logout(req:Request, res:Response) {
+        const token = req.header('token');
+        this.AuthenticationHelper.logout(token);
+
+        //verifica que el si se haya enviado un token en la petición
+        //if (!token) return res.status(401).json('Acceso Denegado');
+
+        //verifica que el token sea válido y obtiene la información de su payload (si no lo es, esto entrará en el catch)
+        //const verificarToken = await this.AuthenticationHelper.verificarToken(token);  
+
+
+        res.send({
+            mensaje: "respuesta desde logout controller"
+        })
+    }
 
     async register(req:Request, res:Response) {
         //Sólo llegará a este controlador si ha pasado la verificación del token

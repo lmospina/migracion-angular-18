@@ -21,7 +21,7 @@ class AuthenticationHelper {
     this.AuthenticationQuery = new AuthenticationQuery();
     this.Error = new Error();
     this.redis_client = new Redis().redis_client;
-    this.token_expiration = 60;
+    this.token_expiration = 30; //(1 hora)
     this.ttl = promisify(this.redis_client.ttl).bind(this.redis_client);
     this.Global = new Global();
   }
@@ -3545,20 +3545,20 @@ class AuthenticationHelper {
   async verificarTokenCache(token: string) {
     //const remaingTime = await this.ttl(token) || 0;
     //console.log("tiempo que le queda al token antes de expirar: ", remaingTime);
-    //verifica que el token se encuentre registrado en el redis
+    //verifica que el token se encuentre registrado en el redis y retorna su valor (usuario_id)
     const obtenerValorToken = await this.redis_client.get(token)
     .then((usuario_id: any) =>{
       if(usuario_id !== null){
         console.log("se encontró el token, el usuario que le \n corresponde es: ", usuario_id)
         //retorna el usuario_id correspondiente a ese token
-        return {error:false, payload:usuario_id};  
+        return {error:false, status:1, payload:usuario_id};  
       }else{
         console.log("token no registrado...")
-        return {error:true, payload:"token no registrado"}
+        return {error:true, status:2, payload:"token no registrado"}
       }
     })
     .catch((err: any) => {
-      return {error:true, payload:err}
+      return {error:true, status:3, payload:err}
     });
     console.log("resultado retornado desde verificarTokenCache: ", obtenerValorToken);
     return obtenerValorToken;
@@ -3591,18 +3591,24 @@ class AuthenticationHelper {
   }
 
   async obtenerSesionUsuario(usuario_id: any){
+    console.log("el usuario_id que llega: ", usuario_id);
     const sesionUsuario = await this.redis_client.hgetall(usuario_id)
     .then((_sesionUsuario:any) => {
-      return {error:false, payload:_sesionUsuario};
+      if(_sesionUsuario != null){
+        return {error:false, payload:_sesionUsuario};
+      }else{
+        return {error:true, payload:null};
+      }
     })
     .catch((err:any) => {
+      console.log("si entra en error: ", err);
       return {error:true, payload:err};
     });
     console.log("sesion usuario antes de retornar, error = ", sesionUsuario.error);
     return sesionUsuario;
   }
 
-  async obtenerParametrizacionUsuario(params: any) {
+  async generarObjParametrizacionUsuario(params: any) {
     var parametrizacion: any = {};
 
     //obtiene el rol del usuario por empresa
@@ -3650,9 +3656,13 @@ class AuthenticationHelper {
   async permitirLogin(permisoConexionesMultiples: boolean, usuario_id: any){
     //define si se loguea al usuario o no, dependiendo de su permiso de conexiones y las sesiones activas
     const obtenerSesionUsuario = await this.obtenerSesionUsuario(usuario_id);
+    //no hay un usuario registrado, así que multiple o no, permite login
+    if(obtenerSesionUsuario.error){ return true };
+    console.log("falla aquí ------------------------------------------");
     const fechaUltimoLogin = obtenerSesionUsuario.payload.fecha_login;
+    console.log("sigue, no es allí donde falla ---------------------------------");
     //tiempo transcurrido desde último login o petición (en segundos)
-    const tiempoTranscurrido = (this.Global.diferenciafechaActualMs(fechaUltimoLogin)) * 1000;
+    const tiempoTranscurrido = (this.Global.diferenciafechaActualMs(fechaUltimoLogin)) / 1000;
     if(permisoConexionesMultiples){
       //es usuario de sesión múltiple
       console.log("usuario de sesión múltiple");
@@ -3660,8 +3670,84 @@ class AuthenticationHelper {
     }else{
       //es usuario de sesión única
       console.log("tiempo de expiración = ",this.token_expiration, " tiempo transcurrido = ", tiempoTranscurrido);
-      if(tiempoTranscurrido > this.token_expiration){ return true } else { false };
+      if(tiempoTranscurrido > this.token_expiration){ return true } else { return false };
     }
+  }
+
+  async eliminarToken(token: string){
+    try{
+      //obtener usuario id del token, para poder eliminar su hash
+      const usuario_id = await this.verificarTokenCache(token);
+      if(usuario_id.error){
+        const resultado = ( usuario_id.status == 3 )
+                          ? { error: true, payload: usuario_id.payload }
+                          : { error: false, status: 1, payload: "Su sesión ya habia caducado" }
+        return resultado;
+      };
+      console.log("verificacion de token eliminado = ", usuario_id.payload);
+      
+      //eliminar token (retorna 0 si no lo elimino, 1 si lo elimino);
+      const eliminaToken = await this.redis_client.del(token);
+      console.log("respuesta de eliminar token: ", eliminaToken);
+      const resultado = ( eliminaToken == 1 )
+                          ? { error: false, status: 2, payload: usuario_id.payload }
+                          : { error: false, status: 1, payload: "Su sesión ya habia caducado" }
+      return resultado;
+    }catch(err){
+      return { error: true, payload: err };
+    }
+    //Status de las respuestas:
+    //error:false status: 1 (no se encontró el token ()ya se habia eliminado automaticamente)
+    //error:false status: 2 (el token se elimino ms antes de que el comando pudiera eliminarlo)
+    //error: true (ocurrio un error o al intentar obtener el token o al intentar eliminarlo)
+  }
+
+  async eliminarSesion(usuario_id: string){
+    //obtener sesion de usuario mediante su usuario_id
+    const sesionUsuario = await this.obtenerSesionUsuario(usuario_id);
+    if(sesionUsuario.error){ return { error: false, payload: "la sesión no fue encontrada" } };
+    //obtener parametrizacion
+    const parametrizacion = JSON.parse(sesionUsuario.payload.parametrizacion);
+    //usuario de sesion multiple??
+    const permisoConexionesMultiples = await this.permisoConexionesMultiples(parametrizacion);
+    const fechaUltimoLogin = sesionUsuario.payload.fecha_login;
+    const tiempoTranscurrido = (this.Global.diferenciafechaActualMs(fechaUltimoLogin)) / 1000;
+    //verificar si el usuario es de sesion multiple, sino eliminar la sesion
+    //si es de sesion multiple y el ultimo login que hizo es mayor al tiempo de caducidad del token,
+    //es porque todos los tokens logueados con esa cuenta han expirado, por tanto puede borrar la sesion de usuario
+    if(!permisoConexionesMultiples || ( permisoConexionesMultiples && tiempoTranscurrido > this.token_expiration )){ 
+      //borrar hash de sesion de usuario
+      const eliminaSesion = await this.redis_client.del(usuario_id)
+      .then( (data: any) => {
+        return { error: false, payload: "Sesión eliminada correctamente" };
+      })
+      .catch((err: any) => {
+        return { error: false, payload: "Error al intentar eliminar sesión" };
+      });
+      return eliminaSesion;
+    }else{
+      //respuesta positiva, sin borrar sesion
+      return { error: false, payload: "Sesion conservada para personas logueadas actualmente con este usuario" };
+    }
+    console.log("tiempo trascurrido ultimo login = ", tiempoTranscurrido);
+    console.log("tiempo de expiracion de token = ", this.token_expiration);
+    console.log("multiple usuario = ", permisoConexionesMultiples);
+  }
+
+  async logout(token: string){
+    const eliminarToken = await this.eliminarToken(token);
+    console.log("valor de eliminar token: ", eliminarToken);
+
+    if(eliminarToken.error){ return eliminarToken };
+    if(eliminarToken.status == 1){ return eliminarToken };
+
+    const usuario_id = eliminarToken.payload;
+    console.log("este es el user_id traido en payload ", usuario_id);
+
+    const eliminarSesion = await this.eliminarSesion(usuario_id);
+    if(eliminarSesion.error){ return eliminarToken };
+    //cuando elimine la sesión retorna  
+    return { error: false, payload:"logout exitoso" }
   }
 
 

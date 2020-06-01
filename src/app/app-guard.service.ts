@@ -20,8 +20,8 @@ export class AuthGuard implements CanActivate{
         var logged_In = this.WsLoginService.getLoggedIn();         
 
         var rutasPermitidas = this.WsLoginService.obtenerRutasPermitidas();
-        console.log("abajo las rutas permitidas: ------------");
-        console.log(rutasPermitidas);
+        //console.log("abajo las rutas permitidas: ------------");
+        //console.log(rutasPermitidas);
         var totalArray = rutasPermitidas.length - 1;
         //console.log(totalArray);
         rutasPermitidas.splice(totalArray, 1);

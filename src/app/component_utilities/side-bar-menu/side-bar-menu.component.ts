@@ -93,14 +93,16 @@ export class SideBarMenuComponent {
 
   constructor(private WsLoginService: WsLoginService) {
     this.dataSource.data = this.menu;
+    console.log("esto ocurre primero");
   }
 
   hasChild = (_: number, node: ExampleFlatNode) => node.expandable;
 
   ngOnInit(){
     this.WsLoginService.menu.subscribe(menu => {
+      console.log("esto debe ocurrir luego de la consulta")
       this.menu = menu;
-      this.dataSource.data = menu;
+      this.dataSource.data = this.menu;
       console.log("info del menu ----------------------------------------------");
       console.log(this.menu);
     })

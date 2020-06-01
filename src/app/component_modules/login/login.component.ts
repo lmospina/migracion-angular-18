@@ -11,16 +11,20 @@ export class LoginComponent implements OnInit {
 
   constructor(private WsLoginService : WsLoginService, private router: Router) { }
 
+  usuario = "";
+  password = "";
+
   doLogin(){
     //function that handles login request and layout rendering according to response
+    console.log("el usuario: ", this.usuario, " y la contraseña: ", this.password);
     this.WsLoginService.doLogin();
     this.successLogin()
   }
 
   successLogin(){
     //update layout in success case
-    console.log("acá cambias la variable del login en app y seteas las clases a usar");
-    console.log("el logguedIn del service ", this.WsLoginService.getLoggedIn());
+    //console.log("acá cambias la variable del login en app y seteas las clases a usar");
+    //console.log("el logguedIn del service ", this.WsLoginService.getLoggedIn());
     this.gotoProductDetails("reportes/#/Sismed");
     /*this.loggedIn = true;
     this.#sidenav.open();*/ 

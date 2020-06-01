@@ -3653,7 +3653,7 @@ export class WsLoginService {
 
   eliminarRepetidos(modulos) {
     var modulos = modulos.filter(item => {
-      return item.parent_id == null;
+      return item.parent_id == "#"
     })
     return modulos
   }

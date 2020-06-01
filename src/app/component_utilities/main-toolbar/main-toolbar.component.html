@@ -5,7 +5,7 @@
 
     <!-- TOGGLE MENU BUTTON (conditional rendering dependiente de login) -->
     <button mat-mini-fab color="primary" style="background: rgb(190, 190, 190) !important; height: 25px; width: 25px; box-shadow: none !important;
-    border: solid 1px #5a86d3; border:none !important;" *ngIf="loggedIn" (click)="toggleMenu()">
+    border: solid 1px #5a86d3; border:none !important;" *ngIf="loggedIn" (click)="toggleMenu();makeRequest()">
       <mat-icon style="color:#ffffff !important; width:25px; height: 25px; font-size: 18px; line-height: 8px;">
         {{(opened_)?"chevron_right":"chevron_left"}}
       </mat-icon>

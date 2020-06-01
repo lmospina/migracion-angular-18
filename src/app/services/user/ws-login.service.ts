@@ -11,7 +11,7 @@ export class WsLoginService {
   private loggedInSource = new BehaviorSubject<boolean>(false);
   private openedSource = new BehaviorSubject<boolean>(false);
   private loaderSource = new BehaviorSubject<boolean>(false);
-  private menuSource = new BehaviorSubject<[]>([]);
+  private menuSource = new BehaviorSubject<any>(["ejemplo", "ejemplo"]);
 
   loggedIn = this.loggedInSource.asObservable();
   opened_ = this.openedSource.asObservable();
@@ -3528,11 +3528,17 @@ export class WsLoginService {
 
       localStorage.setItem('userToken', response.token);
       console.log("luego de guardar userObject, esto es response.usuario.modulos : ", response.usuario.modulos);
-      this.userObject = response.usuario.modulos;
+      this.userObject = response.usuario;//.modulos;
       this.loggedInSource.next(true);
       this.openedSource.next(true);
       var formatedMenu = this.getFormatedMenu();
+      console.log("lo que sale que se va a guardar con la función next");
+      console.log(formatedMenu);
+      console.log("fin de lo que sale que se va a guardar con la función next");
       this.menuSource.next(formatedMenu);
+      console.log("empieza this.menu cambiado desde el servicio _________________________");
+      console.log(this.menu);
+      console.log("finaliza this.menu cambiado desde el servicio ________________________")
 
 
 
@@ -3565,16 +3571,18 @@ export class WsLoginService {
   }
 
   getFormatedMenu() {
-    console.log("el user object a parsear desde getFormatedMenu: ", this.userObject);
-    var modulosParsed = this.userObject//JSON.parse(this.userObject).modulos;
+    console.log("el user object a parsear desde getFormatedMenu: ", this.userObject.modulos);
+    //var modulosParsed = JSON.parse(this.userObject).modulos; this.userObject
+    var modulosParsed = this.userObject.modulos;
     var modulosFormated = this.formatModuleObjects(modulosParsed);
+    console.log("formatModuleObjects ---------------------------", modulosFormated);
     var menu = this.obtenerNiveles(modulosFormated);
     return menu;
   }
 
   obtenerRutasPermitidas() {
     console.log("el user object a parsear desde obtenerRutasPermitidas: ", this.userObject);
-    var modulos = this.userObject//JSON.parse(this.userObject).modulos;
+    var modulos = JSON.parse(this.userObject).modulos; //this.userObject
     var rutas = ["", 'no_autorizado'];
     modulos.map((item, index) => {
       if (!(item.esPadre)) {
@@ -3608,10 +3616,10 @@ export class WsLoginService {
       var obj = {
         name: item.nombre,
         url: item.url,
-        parent_id: item.parent_id,
+        parent_id: item.parent,
         modulo_id: item.modulo_id,
-        carpetaRaiz: item.carpetaRaiz,
-        esPadre: item.esPadre,
+        carpetaRaiz: item.carpeta_raiz,
+        esPadre: (item.es_padre == "1") ? true : false,
         children: []
       };
       _modulos.push(obj);
@@ -3622,7 +3630,8 @@ export class WsLoginService {
   obtenerNiveles(modulos) {
     modulos.forEach(_item => {
       this.obtenerSubniveles(_item, modulos)
-    })
+    });
+    console.log("antes de que los borre esto es lo que hay: ", modulos);
     modulos = this.eliminarRepetidos(modulos);
     return modulos;
   }
@@ -3644,7 +3653,7 @@ export class WsLoginService {
 
   eliminarRepetidos(modulos) {
     var modulos = modulos.filter(item => {
-      return item.parent_id == "#"
+      return item.parent_id == null;
     })
     return modulos
   }

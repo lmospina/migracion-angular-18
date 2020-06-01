@@ -24,6 +24,10 @@ export class MainToolbarComponent implements OnInit {
     this.WsLoginService.toggleMenu(!(this.opened_))
   }
 
+  makeRequest(){
+    this.WsLoginService.doLogin();
+  }
+
   ngOnInit(): void {
     this.WsLoginService.opened_.subscribe(opened_ => {
       this.opened_ = opened_;

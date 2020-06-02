@@ -23,6 +23,8 @@ import { EjemploNpxDataTableComponent } from './component_utilities/ejemplo-npx-
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { DftDataTableNPXComponent } from './component_utilities/dft-data-table-npx/dft-data-table-npx.component';
 
+
+
 import { Routes, RouterModule } from "@angular/router";
 import { AuthGuard } from './app-guard.service';
 import { DashboardComponent } from './component_modules/home/dashboard/dashboard.component';

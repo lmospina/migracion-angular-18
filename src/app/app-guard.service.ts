@@ -25,10 +25,15 @@ export class AuthGuard implements CanActivate{
         console.log(rutasPermitidas);
         var totalArray = rutasPermitidas.length - 1;
         //console.log(totalArray);
-        rutasPermitidas.splice(totalArray, 1);
+        //rutasPermitidas.splice(totalArray, 1);
+        rutasPermitidas = rutasPermitidas.filter(item => {
+            return item != "gestiontalentohumano/#/Calificaciones"; 
+        });
+        console.log("resultado del filter que excluye ruta calificaciones ***************************** ");
+        
         //acabas de borrar la ultima ruta, que es chat/#/ChatDusoft
         //esto ejemplificaria una ruta existente en el app, pero sin permiso de acceso
-        console.log("--------------------- ",rutasPermitidas);
+        console.log("--------------------- rutas permitidas, ya con una eliminada",rutasPermitidas);
         var rutaActual = route.routeConfig.path.trim();
         var rutaEncontrada = !!(rutasPermitidas.find(ruta => { return ruta == rutaActual }));
 

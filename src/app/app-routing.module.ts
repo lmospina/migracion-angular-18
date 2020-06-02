@@ -52,6 +52,17 @@ import { AuditoriaContratosComponent } from './component_modules/auditorias/audi
 import { GestionarMensajesComponent } from './component_modules/mensajeria/gestionar-mensajes/gestionar-mensajes.component';
 import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-dusoft.component';
 
+import { EquiposIpComponent } from './component_modules/DireccionIp/equipos-ip/equipos-ip.component';
+import { EquiposComponent } from './component_modules/GestionEquipos/equipos/equipos.component';
+import { FacturasComponent } from './component_modules/GestionFacturas/facturas/facturas.component';
+import { CalificacionesComponent } from './component_modules/GestionTalentoHumano/calificaciones/calificaciones.component';
+import { RegistroTComponent } from './component_modules/GestionTalentoHumano/registro-t/registro-t.component';
+import { CrearColaboradorComponent } from './component_modules/GestionTalentoHumano/crear-colaborador/crear-colaborador.component';
+import { CrearPreguntaComponent } from './component_modules/GestionTalentoHumano/crear-pregunta/crear-pregunta.component';
+import { BalanceCalificacionesComponent } from './component_modules/GestionTalentoHumano/balance-calificaciones/balance-calificaciones.component';
+import { CargosComponent } from './component_modules/GestionTalentoHumano/cargos/cargos.component';
+import { RegistroEstadoSaludComponent } from './component_modules/GestionTalentoHumano/registro-estado-salud/registro-estado-salud.component';
+
 //DialogOverviewExampleDialog
 
 const routes: Routes = [
@@ -103,6 +114,19 @@ const routes: Routes = [
   { path: 'auditorias/#/AuditoriaContratos', canActivate: [AuthGuard], component: AuditoriaContratosComponent, pathMatch: 'full' },
   { path: 'mensajeria/#/GestionarMensajes', canActivate: [AuthGuard], component: GestionarMensajesComponent, pathMatch: 'full' },
   { path: 'chat/#/ChatDusoft', canActivate: [AuthGuard], component: ChatDusoftComponent, pathMatch: 'full' },
+
+
+  { path: 'DireccionIp/#/DireccionIp', canActivate: [AuthGuard], component: EquiposIpComponent, pathMatch: 'full' },
+  { path: 'GestionEquipos/#/GestionEquipos', canActivate: [AuthGuard], component: EquiposComponent, pathMatch: 'full' },
+  { path: 'gestionFacturas/#/GestionFacturas', canActivate: [AuthGuard], component: FacturasComponent, pathMatch: 'full' },
+  { path: 'gestiontalentohumano/#/Calificaciones', canActivate: [AuthGuard], component: CalificacionesComponent, pathMatch: 'full' },
+  { path: 'gestiontalentohumano/#/Registro', canActivate: [AuthGuard], component: RegistroTComponent, pathMatch: 'full' },
+  { path: 'gestiontalentohumano/#/CrearColaborador', canActivate: [AuthGuard], component: CrearColaboradorComponent, pathMatch: 'full' },
+  { path: 'gestiontalentohumano/#/CrearPregunta', canActivate: [AuthGuard], component: CrearPreguntaComponent, pathMatch: 'full' },
+  { path: 'gestiontalentohumano/#/BalanceCalificaciones', canActivate: [AuthGuard], component: BalanceCalificacionesComponent, pathMatch: 'full' },
+  { path: 'gestiontalentohumano/#/Cargos', canActivate: [AuthGuard], component: CargosComponent, pathMatch: 'full' },
+  { path: 'gestiontalentohumano/#/RegistroDeEstadoDeSalud', canActivate: [AuthGuard], component: RegistroEstadoSaludComponent, pathMatch: 'full' },
+
 
   //Otras rutas
 

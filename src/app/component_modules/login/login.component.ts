@@ -15,6 +15,7 @@ export class LoginComponent implements OnInit {
   password = "";
 
   doLogin(){
+    console.log("DO LOGIN DESDE LOGIN COMPONENT")
     //function that handles login request and layout rendering according to response
     console.log("el usuario: ", this.usuario, " y la contraseña: ", this.password);
     this.WsLoginService.doLogin();

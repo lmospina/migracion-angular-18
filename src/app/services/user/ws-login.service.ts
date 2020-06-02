@@ -3477,6 +3477,13 @@ export class WsLoginService {
   }
 
   verificarLogin() {
+    //si hay un token, trata de loguear al usuario. Mmm es porque en esa funcion se define que login es true y el app 
+    //va a mostrarse como debe...
+    //sino, se efectua la funcion del logout, por las mismas razones...
+    //como hace el login, por eso obtiene los modulos
+    //separar cambio de interfaz de peticion, crear funcion paginaDeInicio y que si ya esta logueado
+    //tome la info de los modulos ahi. Sino, pues irá siempre al login, porque
+    //se ejecutara el logout
     console.log("el item de localstorage = ", localStorage.getItem('userToken'));
     if (!!(localStorage.getItem('userToken'))) {
       //hay un token en ls. si no lo hubiera, undefined es false por esto !!
@@ -3489,20 +3496,30 @@ export class WsLoginService {
     }
   }
 
-  doLogin() {
-    //console.log();
-    //console.log("abajo el token decodificado: ");
-    //console.log(JSON.parse(jwt_decode(this.token).userInfo));
-    //console.log("arriba el token decodificado ");
-    /*localStorage.setItem('userToken', 'asdfadfa.asdedffwe.afwqefwef.dfgdfgs');
+  loginExitoso(response : any){
+    //guarda el token de usuario en localstorage
+    localStorage.setItem('userToken', response.token);
+    //guarda el objeto de usuario en localstorage
+    localStorage.setItem('usuario', response.usuario);
+    //por ahora, esto actualiza el objeto de usuario en la aplicacion
+    this.userObject = response.usuario;//.modulos;
+
+    //datos seteados para que la interfaz muestre lo que deba mostrar
     this.loggedInSource.next(true);
     this.openedSource.next(true);
+
+    //formatea el menu, usando como base el objeto usuario (directamente, sus modulos);
     var formatedMenu = this.getFormatedMenu();
-    this.menuSource.next(formatedMenu);*/
+    //actualiza la propiedad menu, para que quienes la esten observando, realicen los cambios
+    //correspondientes del lado de la interfaz (reflejar el menu, entre otros...)
+    this.menuSource.next(formatedMenu);
 
-    //Arriba el código sin usar el servicio
+    console.log('Success --------------------------- test API Login:', response);
+  }
 
-    //console.log("constructor servicio login -------------------------------");
+  doLogin() {
+    console.log("DO LOGIN DESDE EL SERVICIO");
+
     var url = 'http://localhost:4005/authentication/login';
 
     var data = {
@@ -3525,32 +3542,10 @@ export class WsLoginService {
         }
     }).then(response => {
       //caso de éxito
-
-      localStorage.setItem('userToken', response.token);
-      console.log("luego de guardar userObject, esto es response.usuario.modulos : ", response.usuario.modulos);
-      this.userObject = response.usuario;//.modulos;
-      this.loggedInSource.next(true);
-      this.openedSource.next(true);
-      var formatedMenu = this.getFormatedMenu();
-      console.log("lo que sale que se va a guardar con la función next");
-      console.log(formatedMenu);
-      console.log("fin de lo que sale que se va a guardar con la función next");
-      this.menuSource.next(formatedMenu);
-      console.log("empieza this.menu cambiado desde el servicio _________________________");
-      console.log(this.menu);
-      console.log("finaliza this.menu cambiado desde el servicio ________________________")
-
-
-
-
-
-
-      console.log('Success --------------------------- test API Login:', response);
-      //console.log('Response Headers sds-----------------', response.getResponseHeader('auth-token'));
+      this.loginExitoso(response);
     }).catch(error => {
       console.log('Error --------------------------- test API Login:', error)
     });
-
 
   }
 
@@ -3600,6 +3595,14 @@ export class WsLoginService {
 
   hideLoader() {
     this.loaderSource.next(false);
+  }
+
+  //funcion actualmente no usada, posiblemente util luego
+  decodificarToken(){
+    //console.log();
+    //console.log("abajo el token decodificado: ");
+    //console.log(JSON.parse(jwt_decode(this.token).userInfo));
+    //console.log("arriba el token decodificado ");
   }
 
   /* ******************************** INICIA HELPERS ********************************** */

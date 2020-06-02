@@ -18,16 +18,17 @@ export class AuthGuard implements CanActivate{
     canActivate(route: ActivatedRouteSnapshot,
                 state: RouterStateSnapshot):Observable<boolean> | Promise<boolean> | boolean {
         var logged_In = this.WsLoginService.getLoggedIn();         
+        console.log("el llamado ocurre desde guards");
 
         var rutasPermitidas = this.WsLoginService.obtenerRutasPermitidas();
-        //console.log("abajo las rutas permitidas: ------------");
-        //console.log(rutasPermitidas);
+        console.log("abajo las rutas permitidas: ------------");
+        console.log(rutasPermitidas);
         var totalArray = rutasPermitidas.length - 1;
         //console.log(totalArray);
         rutasPermitidas.splice(totalArray, 1);
         //acabas de borrar la ultima ruta, que es chat/#/ChatDusoft
         //esto ejemplificaria una ruta existente en el app, pero sin permiso de acceso
-        //console.log("--------------------- ",rutasPermitidas);
+        console.log("--------------------- ",rutasPermitidas);
         var rutaActual = route.routeConfig.path.trim();
         var rutaEncontrada = !!(rutasPermitidas.find(ruta => { return ruta == rutaActual }));
 

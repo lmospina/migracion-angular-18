@@ -3583,11 +3583,11 @@ export class WsLoginService {
   obtenerRutasPermitidas() {
     console.log("el user object a parsear desde obtenerRutasPermitidas: ", this.userObject);
     //var modulos = JSON.parse(this.userObject).modulos;
-    var modulos = this.userObject
+    var modulos = this.userObject.modulos;
     var rutas = ["", 'no_autorizado'];
     modulos.map((item, index) => {
       if (!(item.esPadre)) {
-        rutas.push(`${item.carpetaRaiz}/#/${item.url}`)
+        rutas.push(`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`)
       }
     })
     console.log(rutas);

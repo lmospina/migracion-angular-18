@@ -70,6 +70,7 @@ import { GestionarMensajesComponent } from './component_modules/mensajeria/gesti
 import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-dusoft.component';
 import { RutaNoAutorizadaContenedor } from './component_utilities/ruta-no-autorizada-contenedor/ruta-no-autorizada-contenedor.component';
 import { RutaNoAutorizadaDialog } from './component_utilities/ruta-no-autorizada-dialog/ruta-no-autorizada-dialog.component';
+import { EquiposIpComponent } from './component_modules/DireccionIp/equipos-ip/equipos-ip.component';
 
 /*const appRoutes : Routes = [
   { path: 'reportes/#/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
@@ -134,7 +135,8 @@ import { RutaNoAutorizadaDialog } from './component_utilities/ruta-no-autorizada
     GestionarMensajesComponent,
     ChatDusoftComponent,
     RutaNoAutorizadaContenedor,
-    RutaNoAutorizadaDialog
+    RutaNoAutorizadaDialog,
+    EquiposIpComponent
   ],
   imports: [
     BrowserModule,

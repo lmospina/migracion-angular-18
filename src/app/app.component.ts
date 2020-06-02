@@ -33,6 +33,7 @@ export class AppComponent {
     this.WsLoginService.loader.subscribe(loader => {
       this.loader = loader;
     });
+    console.log("el llamado ocurre desde app");
     this.WsLoginService.getLoggedIn();
     /*this.WsLoginService.menu.subscribe(menu => {
       this.menu = menu;

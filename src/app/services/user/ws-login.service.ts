@@ -18,7 +18,7 @@ export class WsLoginService {
   menu = this.menuSource.asObservable();
   loader = this.loaderSource.asObservable();
 
-  userObject = `{
+  userObject : any = `{
     "id": 1350,
     "usuario": "mauricio.barrios",
     "nombre": "MAURICIO BARRIOS",
@@ -3653,7 +3653,7 @@ export class WsLoginService {
 
   eliminarRepetidos(modulos) {
     var modulos = modulos.filter(item => {
-      return item.parent_id == "#"
+      return item.parent_id == "#";
     })
     return modulos
   }

@@ -3582,7 +3582,8 @@ export class WsLoginService {
 
   obtenerRutasPermitidas() {
     console.log("el user object a parsear desde obtenerRutasPermitidas: ", this.userObject);
-    var modulos = JSON.parse(this.userObject).modulos; //this.userObject
+    //var modulos = JSON.parse(this.userObject).modulos;
+    var modulos = this.userObject
     var rutas = ["", 'no_autorizado'];
     modulos.map((item, index) => {
       if (!(item.esPadre)) {
@@ -3615,7 +3616,7 @@ export class WsLoginService {
     modulos.forEach(item => {
       var obj = {
         name: item.nombre,
-        url: item.url,
+        url: (item.url[0] == "/") ? (item.url).substr(1) : item.url,
         parent_id: item.parent,
         modulo_id: item.modulo_id,
         carpetaRaiz: item.carpeta_raiz,

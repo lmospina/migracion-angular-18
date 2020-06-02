@@ -71,6 +71,15 @@ import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-d
 import { RutaNoAutorizadaContenedor } from './component_utilities/ruta-no-autorizada-contenedor/ruta-no-autorizada-contenedor.component';
 import { RutaNoAutorizadaDialog } from './component_utilities/ruta-no-autorizada-dialog/ruta-no-autorizada-dialog.component';
 import { EquiposIpComponent } from './component_modules/DireccionIp/equipos-ip/equipos-ip.component';
+import { EquiposComponent } from './component_modules/GestionEquipos/equipos/equipos.component';
+import { FacturasComponent } from './component_modules/GestionFacturas/facturas/facturas.component';
+import { CalificacionesComponent } from './component_modules/GestionTalentoHumano/calificaciones/calificaciones.component';
+import { RegistroTComponent } from './component_modules/GestionTalentoHumano/registro-t/registro-t.component';
+import { CrearColaboradorComponent } from './component_modules/GestionTalentoHumano/crear-colaborador/crear-colaborador.component';
+import { CrearPreguntaComponent } from './component_modules/GestionTalentoHumano/crear-pregunta/crear-pregunta.component';
+import { BalanceCalificacionesComponent } from './component_modules/GestionTalentoHumano/balance-calificaciones/balance-calificaciones.component';
+import { CargosComponent } from './component_modules/GestionTalentoHumano/cargos/cargos.component';
+import { RegistroEstadoSaludComponent } from './component_modules/GestionTalentoHumano/registro-estado-salud/registro-estado-salud.component';
 
 /*const appRoutes : Routes = [
   { path: 'reportes/#/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
@@ -136,7 +145,16 @@ import { EquiposIpComponent } from './component_modules/DireccionIp/equipos-ip/e
     ChatDusoftComponent,
     RutaNoAutorizadaContenedor,
     RutaNoAutorizadaDialog,
-    EquiposIpComponent
+    EquiposIpComponent,
+    EquiposComponent,
+    FacturasComponent,
+    CalificacionesComponent,
+    RegistroTComponent,
+    CrearColaboradorComponent,
+    CrearPreguntaComponent,
+    BalanceCalificacionesComponent,
+    CargosComponent,
+    RegistroEstadoSaludComponent
   ],
   imports: [
     BrowserModule,

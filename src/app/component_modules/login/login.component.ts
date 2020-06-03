@@ -18,8 +18,12 @@ export class LoginComponent implements OnInit {
     console.log("DO LOGIN DESDE LOGIN COMPONENT")
     //function that handles login request and layout rendering according to response
     console.log("el usuario: ", this.usuario, " y la contraseña: ", this.password);
+    //muestra el loader
+    this.WsLoginService.showLoader();
     const login = await this.WsLoginService.doLogin(this.usuario, this.password);
     const respuestaLogin = Promise.resolve(login);
+    //oculta el loader
+    this.WsLoginService.hideLoader();
     console.log("no está esperando la respuesta... ");
     //this.successLogin()
   }

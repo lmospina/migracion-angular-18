@@ -11,7 +11,7 @@ export class WsLoginService {
   private loggedInSource = new BehaviorSubject<boolean>(false);
   private openedSource = new BehaviorSubject<boolean>(false);
   private loaderSource = new BehaviorSubject<boolean>(false);
-  private menuSource = new BehaviorSubject<any>(["ejemplo", "ejemplo"]);
+  private menuSource = new BehaviorSubject<any>([]);
 
   loggedIn = this.loggedInSource.asObservable();
   opened_ = this.openedSource.asObservable();
@@ -3487,8 +3487,12 @@ export class WsLoginService {
     console.log("el item de localstorage = ", localStorage.getItem('userToken'));
     if (!!(localStorage.getItem('userToken'))) {
       //hay un token en ls. si no lo hubiera, undefined es false por esto !!
-      console.log("entra en la condicion");
-      this.doLogin();
+      console.log("VERIFICAR LOGIN OCURRE ACA TAMBIEN");
+      //tomar el objeto usuario de local storage
+      //this.doLogin();
+      console.log("es que localStorage.getItem(usuario) parseado es = ",JSON.parse(localStorage.getItem("usuario")));
+      this.renderizarPaginaInicial(JSON.parse(localStorage.getItem("usuario")));
+      
     } else {
       //no hay un token en local storage
       console.log("no entra en la condicion");
@@ -3496,13 +3500,24 @@ export class WsLoginService {
     }
   }
 
+
+
   loginExitoso(response : any){
+    console.log("así es la respuesta..............................");
+    console.log(response);
     //guarda el token de usuario en localstorage
     localStorage.setItem('userToken', response.token);
     //guarda el objeto de usuario en localstorage
-    localStorage.setItem('usuario', response.usuario);
+    localStorage.setItem('usuario', JSON.stringify(response.usuario));
+    //renderiza la pag....
+    console.log('Esto ya es después de la respuesta y de guardar en localstorage :', response);
+    this.renderizarPaginaInicial(response.usuario);
+    
+  }
+
+  renderizarPaginaInicial(objetoUsuario: any){
     //por ahora, esto actualiza el objeto de usuario en la aplicacion
-    this.userObject = response.usuario;//.modulos;
+    this.userObject = objetoUsuario;//.modulos;
 
     //datos seteados para que la interfaz muestre lo que deba mostrar
     this.loggedInSource.next(true);
@@ -3513,40 +3528,39 @@ export class WsLoginService {
     //actualiza la propiedad menu, para que quienes la esten observando, realicen los cambios
     //correspondientes del lado de la interfaz (reflejar el menu, entre otros...)
     this.menuSource.next(formatedMenu);
-
-    console.log('Success --------------------------- test API Login:', response);
   }
 
-  doLogin() {
+  async doLogin( userName: string, password : string ) {
     console.log("DO LOGIN DESDE EL SERVICIO");
-
     var url = 'http://localhost:4005/authentication/login';
+    var data = { userName, password };
+    console.log("DATA : ----------------------- ", data);
 
-    var data = {
-      userName: "mauricio.barrios",
-      password: "123456"
-    };
-
-    fetch(url, {
+    const loginRequest = await fetch(url, {
       credentials: 'include',
       method: 'POST', // or 'PUT'
       body: JSON.stringify(data), // data can be `string` or {object}!
       headers: {
         'Content-Type': 'application/json'
       }
-    }).then((res) => {
+    })
+    .then((res) => {
         if (res.status >= 200 && res.status <= 400){
           return res.json();
         }else{
           throw res;
         }
-    }).then(response => {
-      //caso de éxito
+    })
+    .then(response => {
       this.loginExitoso(response);
-    }).catch(error => {
-      console.log('Error --------------------------- test API Login:', error)
+      return { error: false, payload:"login exitoso!" };
+    })
+    .catch(error => {
+      console.log('Error --------------------------- test API Login:', error);
+      return { error: true, payload:error };
     });
 
+    return loginRequest;
   }
 
   logout() {

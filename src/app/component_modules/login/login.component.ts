@@ -11,15 +11,17 @@ export class LoginComponent implements OnInit {
 
   constructor(private WsLoginService : WsLoginService, private router: Router) { }
 
-  usuario = "";
-  password = "";
+  usuario = "mauricio.barrios";
+  password = "123456";
 
-  doLogin(){
+  async doLogin(){
     console.log("DO LOGIN DESDE LOGIN COMPONENT")
     //function that handles login request and layout rendering according to response
     console.log("el usuario: ", this.usuario, " y la contraseña: ", this.password);
-    this.WsLoginService.doLogin();
-    this.successLogin()
+    const login = await this.WsLoginService.doLogin(this.usuario, this.password);
+    const respuestaLogin = Promise.resolve(login);
+    console.log("no está esperando la respuesta... ");
+    //this.successLogin()
   }
 
   successLogin(){

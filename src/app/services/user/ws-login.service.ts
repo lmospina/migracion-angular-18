@@ -3572,20 +3572,19 @@ export class WsLoginService {
   }
 
   async manejarLogout() {
-
     var url = ApiRoutes.authentication.logout;
     var data = {};
 
-    const loginRequest = await fetch(url, {
+    const logoutRequest = await fetch(url, {
       credentials: 'include',
-      method: 'POST', // or 'PUT'
+      method: 'GET', // or 'PUT'
       body: JSON.stringify(data), // data can be `string` or {object}!
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type' : 'application/json',
+        'token' : localStorage.getItem('userToken')
       }
     })
     .then((res) => {
-      console.log("este es res.status ", res.status)
         if (res.status >= 200 && res.status <= 400){
           return res.json();
         }else{
@@ -3593,20 +3592,19 @@ export class WsLoginService {
         }
     })
     .then(response => {
-      console.log("el response ya que me da el api",response);
-      if(!!response.token){
-        this.loginExitoso(response);
-        return { error: false, payload:"login exitoso!" };
+      console.log("RESPUESTA DEL API DE LOGOUT",response);
+      if(response.error){
+        this.logout();
+        return { error: false, payload:"logout exitoso!" };
       }else{
-        throw response.msg;
+        throw response.payload;
       }
     })
     .catch(error => {
-      console.log('Error --------------------------- test API Login:', error);
       return { error: true, payload:error };
     });
 
-    return loginRequest;
+    return logoutRequest;
   }
 
   logout(){

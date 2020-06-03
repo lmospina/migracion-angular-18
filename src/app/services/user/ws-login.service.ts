@@ -3497,7 +3497,7 @@ export class WsLoginService {
     } else {
       //no hay un token en local storage
       console.log("no entra en la condicion");
-      this.logout();
+      this.logoutExitoso();
     }
   }
 
@@ -3571,14 +3571,12 @@ export class WsLoginService {
     return loginRequest;
   }
 
-  async manejarLogout() {
+  async logout() {
     var url = ApiRoutes.authentication.logout;
-    var data = {};
 
     const logoutRequest = await fetch(url, {
       credentials: 'include',
       method: 'GET', // or 'PUT'
-      body: JSON.stringify(data), // data can be `string` or {object}!
       headers: {
         'Content-Type' : 'application/json',
         'token' : localStorage.getItem('userToken')
@@ -3593,9 +3591,11 @@ export class WsLoginService {
     })
     .then(response => {
       console.log("RESPUESTA DEL API DE LOGOUT",response);
-      if(response.error){
-        this.logout();
-        return { error: false, payload:"logout exitoso!" };
+      console.log("en boolean error es: ", (!!response.error));
+      if(!response.error){
+        console.log("debe entrar acá, logout");
+        this.logoutExitoso();
+        return { error: false, payload:response.payload };
       }else{
         throw response.payload;
       }
@@ -3607,7 +3607,7 @@ export class WsLoginService {
     return logoutRequest;
   }
 
-  logout(){
+  logoutExitoso(){
     localStorage.removeItem('userToken');
     localStorage.removeItem('usuario');
     console.log("localstorage despues de logout: ", localStorage);

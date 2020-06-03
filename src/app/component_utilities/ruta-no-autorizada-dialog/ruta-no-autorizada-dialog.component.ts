@@ -29,7 +29,7 @@ export class RutaNoAutorizadaDialog implements OnInit {
 
   cambiarDeUsuario(){
     this.dialogRef.close();
-    this.WsLoginService.logout();
+    this.WsLoginService.logoutExitoso();
     console.log("logout done!!!");
   }
 

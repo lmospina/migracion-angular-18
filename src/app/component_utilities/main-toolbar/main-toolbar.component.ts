@@ -1,5 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { WsLoginService } from '../../services/user/ws-login.service';
+import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
+import {MatDialog} from '@angular/material/dialog';
 
 @Component({
   selector: 'app-main-toolbar',
@@ -8,7 +10,7 @@ import { WsLoginService } from '../../services/user/ws-login.service';
 })
 export class MainToolbarComponent implements OnInit {
 
-  constructor(private WsLoginService:WsLoginService) { }
+  constructor(private WsLoginService:WsLoginService, public dialog: MatDialog) { }
 
   @Input() loggedIn: boolean;
   @Input() opened_:  boolean;
@@ -16,12 +18,41 @@ export class MainToolbarComponent implements OnInit {
   selectedValue = "";
 
 
-  logout(){
-    this.WsLoginService.logout();
+  async logout(){
+    //muestra el loader
+    this.WsLoginService.showLoader();
+    //realiza la petición
+    const logout = await this.WsLoginService.logout();
+    const respuestaLogout = await Promise.resolve(logout);
+    //oculta el loader
+    this.WsLoginService.hideLoader();
+    //renderiza el layout dependiendo de si la respuesta es o no exitosa
+    if(!respuestaLogout.error){
+      //logout exitoso, ya el layout se ha manejado desde el servicio
+      this.errorLogout(respuestaLogout.payload);
+    }else{
+      console.log("logout error, mostrar alerta");
+      //logout error
+      this.errorLogout(respuestaLogout.payload);
+    }
   }
 
   toggleMenu(){
     this.WsLoginService.toggleMenu(!(this.opened_))
+  }
+
+  errorLogout(mensajeError : any){
+    //update layout in error case
+    this.dialog.open(DftAlertMessageOneBtnComponent, 
+      {
+        width: "330px",
+        disableClose: true,
+        data: {
+          titulo: "Error!!",
+          mensaje: mensajeError
+        }
+      }
+    );
   }
 
   /*makeRequest(){

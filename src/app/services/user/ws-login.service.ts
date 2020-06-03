@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, throwError } from 'rxjs';
 import { Observable } from 'rxjs';
 import * as jwt_decode from 'jwt-decode';
+import ApiRoutes from '../../lib/API_routes';
 
 @Injectable({
   providedIn: 'root'
@@ -3532,7 +3533,8 @@ export class WsLoginService {
 
   async doLogin( userName: string, password : string ) {
     console.log("DO LOGIN DESDE EL SERVICIO");
-    var url = 'http://localhost:4005/authentication/login';
+    var url = ApiRoutes.authentication.login;
+    console.log("agarra la siguiente ruta ---------------------------------------", url);
     var data = { userName, password };
     console.log("DATA : ----------------------- ", data);
 
@@ -3569,14 +3571,52 @@ export class WsLoginService {
     return loginRequest;
   }
 
-  logout() {
+  async manejarLogout() {
+
+    var url = ApiRoutes.authentication.logout;
+    var data = {};
+
+    const loginRequest = await fetch(url, {
+      credentials: 'include',
+      method: 'POST', // or 'PUT'
+      body: JSON.stringify(data), // data can be `string` or {object}!
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+    .then((res) => {
+      console.log("este es res.status ", res.status)
+        if (res.status >= 200 && res.status <= 400){
+          return res.json();
+        }else{
+          throw res;
+        }
+    })
+    .then(response => {
+      console.log("el response ya que me da el api",response);
+      if(!!response.token){
+        this.loginExitoso(response);
+        return { error: false, payload:"login exitoso!" };
+      }else{
+        throw response.msg;
+      }
+    })
+    .catch(error => {
+      console.log('Error --------------------------- test API Login:', error);
+      return { error: true, payload:error };
+    });
+
+    return loginRequest;
+  }
+
+  logout(){
     localStorage.removeItem('userToken');
     localStorage.removeItem('usuario');
     console.log("localstorage despues de logout: ", localStorage);
     this.loggedInSource.next(false);
     this.openedSource.next(false);
   }
-
+  
   toggleMenu(opened) {
     this.openedSource.next(opened);
   }

@@ -82,6 +82,7 @@ import { CrearPreguntaComponent } from './component_modules/GestionTalentoHumano
 import { BalanceCalificacionesComponent } from './component_modules/GestionTalentoHumano/balance-calificaciones/balance-calificaciones.component';
 import { CargosComponent } from './component_modules/GestionTalentoHumano/cargos/cargos.component';
 import { RegistroEstadoSaludComponent } from './component_modules/GestionTalentoHumano/registro-estado-salud/registro-estado-salud.component';
+import { DftAlertMessageOneBtnComponent } from './component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 
 /*const appRoutes : Routes = [
   { path: 'reportes/#/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
@@ -156,7 +157,8 @@ import { RegistroEstadoSaludComponent } from './component_modules/GestionTalento
     CrearPreguntaComponent,
     BalanceCalificacionesComponent,
     CargosComponent,
-    RegistroEstadoSaludComponent
+    RegistroEstadoSaludComponent,
+    DftAlertMessageOneBtnComponent
   ],
   imports: [
     BrowserModule,

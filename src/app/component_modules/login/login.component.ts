@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { WsLoginService } from '../../services/user/ws-login.service';
 import { Router } from "@angular/router";
+import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
+import {MatDialog} from '@angular/material/dialog';
 
 @Component({
   selector: 'app-login',
@@ -9,7 +11,7 @@ import { Router } from "@angular/router";
 })
 export class LoginComponent implements OnInit {
 
-  constructor(private WsLoginService : WsLoginService, private router: Router) { }
+  constructor(private WsLoginService : WsLoginService, private router: Router, public dialog: MatDialog) { }
 
   usuario = "mauricio.barrios";
   password = "123456";
@@ -34,7 +36,8 @@ export class LoginComponent implements OnInit {
       this.successLogin()
     }else{
       console.log("acá debería mostrar alerta de error en login");
-      alert(respuestaLogin.payload);
+      //alert(respuestaLogin.payload);
+      this.errorLogin(respuestaLogin.payload);
     }
 
     console.log("no está esperando la respuesta... ");
@@ -50,8 +53,19 @@ export class LoginComponent implements OnInit {
     this.#sidenav.open();*/ 
   }
 
-  errorLogin(){
+  errorLogin(mensajeError : any){
     //update layout in error case
+    this.dialog.open(DftAlertMessageOneBtnComponent, 
+      {
+        /*width: "330px",
+        height: "400px",*/
+        disableClose: true,
+        data: {
+          titulo: "Error!!",
+          mensaje: mensajeError
+        }
+      }
+    );
   }
 
   public gotoProductDetails(url) {

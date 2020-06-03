@@ -3571,6 +3571,7 @@ export class WsLoginService {
 
   logout() {
     localStorage.removeItem('userToken');
+    localStorage.removeItem('usuario');
     console.log("localstorage despues de logout: ", localStorage);
     this.loggedInSource.next(false);
     this.openedSource.next(false);

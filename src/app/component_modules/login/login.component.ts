@@ -20,10 +20,23 @@ export class LoginComponent implements OnInit {
     console.log("el usuario: ", this.usuario, " y la contraseña: ", this.password);
     //muestra el loader
     this.WsLoginService.showLoader();
+    //realiza la petición
     const login = await this.WsLoginService.doLogin(this.usuario, this.password);
-    const respuestaLogin = Promise.resolve(login);
+    const respuestaLogin = await Promise.resolve(login);
     //oculta el loader
+    console.log("este es el valor de respuesta login, que dirá si fue o no exitoso, si lo es va a product details, sino, debería mostrar una alerta", respuestaLogin);
+    console.log(respuestaLogin.payload);
     this.WsLoginService.hideLoader();
+
+    //renderiza el layout dependiendo de si la respuesta es o no exitosa
+    if(!respuestaLogin.error){
+      console.log("aca debería ir al reporte del sismed");
+      this.successLogin()
+    }else{
+      console.log("acá debería mostrar alerta de error en login");
+      alert(respuestaLogin.payload);
+    }
+
     console.log("no está esperando la respuesta... ");
     //this.successLogin()
   }

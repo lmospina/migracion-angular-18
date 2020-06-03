@@ -3545,6 +3545,7 @@ export class WsLoginService {
       }
     })
     .then((res) => {
+      console.log("este es res.status ", res.status)
         if (res.status >= 200 && res.status <= 400){
           return res.json();
         }else{
@@ -3552,8 +3553,13 @@ export class WsLoginService {
         }
     })
     .then(response => {
-      this.loginExitoso(response);
-      return { error: false, payload:"login exitoso!" };
+      console.log("el response ya que me da el api",response);
+      if(!!response.token){
+        this.loginExitoso(response);
+        return { error: false, payload:"login exitoso!" };
+      }else{
+        throw response.msg;
+      }
     })
     .catch(error => {
       console.log('Error --------------------------- test API Login:', error);

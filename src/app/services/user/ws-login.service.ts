@@ -3,6 +3,7 @@ import { BehaviorSubject, throwError } from 'rxjs';
 import { Observable } from 'rxjs';
 import * as jwt_decode from 'jwt-decode';
 import ApiRoutes from '../../lib/API_routes';
+import Constants from '../../lib/Constants';
 
 @Injectable({
   providedIn: 'root'
@@ -3577,10 +3578,11 @@ export class WsLoginService {
     const logoutRequest = await fetch(url, {
       credentials: 'include',
       method: 'GET', // or 'PUT'
-      headers: {
+      headers: Constants.headerRequest
+      /*headers: {
         'Content-Type' : 'application/json',
         'token' : localStorage.getItem('userToken')
-      }
+      }*/
     })
     .then((res) => {
         if (res.status >= 200 && res.status <= 400){

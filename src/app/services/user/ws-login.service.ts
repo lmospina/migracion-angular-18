@@ -3746,6 +3746,43 @@ export class WsLoginService {
     return this.centrosUtilidad;
   }
 
+  async obtenerBodegasEmpresaCentroUtilidad(){
+    var urlString = ApiRoutes.authentication.obtenerBodegasEmpresaCentroUtilidad;
+    var parametros = { empresa_id : 'FD', centro_utilidad_id : '37'/*AppHelper.usuario_id*/ };
+    var url = Texto.obtenerUrlParametros(urlString, parametros);
+
+    const obtenerBodegasEmpresaCentroUtilidad = await fetch(url, {
+      credentials: 'include',
+      method: 'GET', 
+      headers: Constants.headerRequest
+    })
+    .then((res) => {
+        if (res.status >= 200 && res.status <= 400){
+          return res.json();
+        }else{
+          throw res;
+        }
+    })
+    .then(response => {
+      if(!response.error){
+        this.obtenerBodegasEmpresaCentroUtilidadExitoso(response.payload);
+        return { error: false, payload:response.payload };
+      }else{
+        throw response.payload;
+      }
+    })
+    .catch(error => {
+      return { error: true, payload:error };
+    });
+
+    return obtenerBodegasEmpresaCentroUtilidad;    
+  }
+
+  obtenerBodegasEmpresaCentroUtilidadExitoso(bodegas : any){
+    this.bodegasSource.next(bodegas);
+    return this.bodegas;
+  }
+
   /* ******************************** INICIA HELPERS ********************************** */
 
   /*formatMenu(userObject: any) {

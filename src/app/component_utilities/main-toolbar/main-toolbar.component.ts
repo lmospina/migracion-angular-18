@@ -18,6 +18,7 @@ export class MainToolbarComponent implements OnInit {
   selectedValue = "";
   empresas = [];
   centrosUtilidad = [];
+  bodegas = [];
 
 
   async logout(){
@@ -81,6 +82,13 @@ export class MainToolbarComponent implements OnInit {
     this.WsLoginService.centrosUtilidad.subscribe(centrosUtilidad => {
       this.centrosUtilidad = centrosUtilidad;
       console.log("resultado de los centros de utilidad : ", centrosUtilidad);
+    });
+
+    this.WsLoginService.obtenerBodegasEmpresaCentroUtilidad();
+
+    this.WsLoginService.bodegas.subscribe(bodegas => {
+      this.bodegas = bodegas;
+      console.log("resultado de las bodegas : ", bodegas);
     })
 
   }

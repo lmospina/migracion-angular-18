@@ -3925,6 +3925,21 @@ class AuthenticationHelper {
     return resultado;
   }
 
+  async obtenerBodegasEmpresaCentroUtilidad(empresa_id:any, centro_utilidad_id:any){
+    const resultado = await this.AuthenticationQuery.obtenerBodegasEmpresaCentroUtilidad(empresa_id, centro_utilidad_id)
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado.rows};
+      }else{
+        throw "Error al obtener las bodegas por empresa y centro de utilidad";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }  
+
   /* ************************** */
   serializarJson(modulos: any){
     var _modulos: any = {};

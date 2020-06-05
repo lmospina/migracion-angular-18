@@ -25,6 +25,10 @@ router.route('/obtenerCentrosUtilidadEmpresa')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
     (req:any, res:any) => Authentication.obtenerCentrosUtilidadEmpresa(req, res));    
 
+router.route('/obtenerBodegasEmpresaCentroUtilidad')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => Authentication.obtenerBodegasEmpresaCentroUtilidad(req, res));
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 export default router;

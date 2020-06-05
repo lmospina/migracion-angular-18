@@ -150,6 +150,14 @@ class Query {
         return query;
     };
 
+    async obtenerBodegasEmpresaCentroUtilidad(empresa_id : any, centro_utilidad_id : any){
+        console.log("la empresa_id : ",empresa_id," y centro_utilidad : ",centro_utilidad_id," de obtenerBodegasEmpresaCentroUtilidad");
+        var sql = "SELECT  bodega as bodega_id, descripcion FROM bodegas WHERE empresa_id = :1 AND centro_utilidad = :2 ; ";
+        
+        var query = knex.raw(sql, {1:empresa_id, 2:centro_utilidad_id});
+        return query;
+    };
+
 }
 
 export default Query;

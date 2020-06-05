@@ -132,6 +132,22 @@ export default class AuthenticationController {
         }
     }
 
+    async obtenerBodegasEmpresaCentroUtilidad(req:Request, res:Response){
+        const empresa_id = req.query.empresa_id;
+        const centro_utilidad_id = req.query.centro_utilidad_id;
+
+        try{
+            const bodegasEmpresaCentroUtilidad = await this.AuthenticationHelper.obtenerBodegasEmpresaCentroUtilidad(empresa_id, centro_utilidad_id);
+            console.log("respuesta de bodegasEmpresaCentroUtilidad : ", bodegasEmpresaCentroUtilidad);
+            res.send(bodegasEmpresaCentroUtilidad);
+            return true;
+        }catch(err){
+            console.log("entra en error obtenerBodegasEmpresaCentroUtilidad");
+            res.send(err);
+            return false;
+        }
+    }
+
     //middleware que valida el token de usuario en cada petición
     async validarSesion(req:Request, res:Response, next: NextFunction) {
         console.log("si entra en la validación 2");

@@ -5,7 +5,8 @@ const ApiRoutes = {
     authentication : {
         login: `${Constants.BASEURLAPI}authentication/login`,
         logout: `${Constants.BASEURLAPI}authentication/logout`,
-        obtenerEmpresasUsuario: `${Constants.BASEURLAPI}authentication/obtenerEmpresas`
+        obtenerEmpresasUsuario: `${Constants.BASEURLAPI}authentication/obtenerEmpresas`,
+        obtenerCentrosUtilidadEmpresa: `${Constants.BASEURLAPI}authentication/obtenerCentrosUtilidadEmpresa`
     }    
 
 } 

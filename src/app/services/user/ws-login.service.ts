@@ -3672,7 +3672,7 @@ export class WsLoginService {
     var url = Texto.obtenerUrlParametros(urlString, parametros);
     console.log("url de obtener empresas = ", url);
 
-    const logoutRequest = await fetch(url, {
+    const obtenerEmpresasUsuario = await fetch(url, {
       credentials: 'include',
       method: 'GET', 
       headers: Constants.headerRequest
@@ -3700,13 +3700,50 @@ export class WsLoginService {
       return { error: true, payload:error };
     });
 
-    return logoutRequest;    
+    return obtenerEmpresasUsuario;    
   }
 
   obtenerEmpresasUsuarioExitoso(empresas : any){
     //guarda las empresas del usuario y notifica a los observers
     this.empresasSource.next(empresas);
     return this.empresas;
+  }
+
+  async obtenerCentrosUtilidadEmpresa(){
+    var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadEmpresa;
+    var parametros = { empresa_id : 'FD'/*AppHelper.usuario_id*/ };
+    var url = Texto.obtenerUrlParametros(urlString, parametros);
+
+    const obtenerCentrosUtilidadEmpresa = await fetch(url, {
+      credentials: 'include',
+      method: 'GET', 
+      headers: Constants.headerRequest
+    })
+    .then((res) => {
+        if (res.status >= 200 && res.status <= 400){
+          return res.json();
+        }else{
+          throw res;
+        }
+    })
+    .then(response => {
+      if(!response.error){
+        this.obtenerCentrosUtilidadEmpresaExitoso(response.payload);
+        return { error: false, payload:response.payload };
+      }else{
+        throw response.payload;
+      }
+    })
+    .catch(error => {
+      return { error: true, payload:error };
+    });
+
+    return obtenerCentrosUtilidadEmpresa;    
+  }
+
+  obtenerCentrosUtilidadEmpresaExitoso(centrosUtilidad : any){
+    this.centrosUtilidadSource.next(centrosUtilidad);
+    return this.centrosUtilidad;
   }
 
   /* ******************************** INICIA HELPERS ********************************** */

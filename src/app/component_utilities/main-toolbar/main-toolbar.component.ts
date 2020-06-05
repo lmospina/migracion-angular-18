@@ -17,6 +17,7 @@ export class MainToolbarComponent implements OnInit {
   panelOpenState = false;
   selectedValue = "";
   empresas = [];
+  centrosUtilidad = [];
 
 
   async logout(){
@@ -62,15 +63,26 @@ export class MainToolbarComponent implements OnInit {
   }*/
 
   ngOnInit(): void {
+
     this.WsLoginService.opened_.subscribe(opened_ => {
       this.opened_ = opened_;
     });
+
     this.WsLoginService.obtenerEmpresasUsuario();
+
     this.WsLoginService.empresas.subscribe(empresas => {
       this.empresas = empresas;
       console.log("acaba de detonarse el observer de obtener empresas --------------");
       console.log("este es this.empresas = ", this.empresas);
     });
+
+    this.WsLoginService.obtenerCentrosUtilidadEmpresa();
+
+    this.WsLoginService.centrosUtilidad.subscribe(centrosUtilidad => {
+      this.centrosUtilidad = centrosUtilidad;
+      console.log("resultado de los centros de utilidad : ", centrosUtilidad);
+    })
+
   }
 
 }

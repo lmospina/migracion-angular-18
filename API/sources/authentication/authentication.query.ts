@@ -43,18 +43,6 @@ class Query {
         return query;
     };
 
-    // obtenerRolUsuarioPorEmpresa - al resolver la promesa
-    /*.then(function(resultado: any){
-        var rol = undefined;
-        if (resultado.rows.length > 0 && resultado.rows[0].id) {
-            rol = resultado.rows[0];
-        }
-        callback(false, rol, resultado); 
-    }).catch(function(err: any){
-        console.log("Error obtenerRolUsuarioPorEmpresa:",err);
-        callback(err);
-    });*/
-
     async listarModulosUsuario(rol_id: any, empresa_id: any, login_id: any, aliasModulos: any) {
         var sqlAux = "";
 
@@ -76,16 +64,6 @@ class Query {
         return query;
     }; 
 
-    // listarModulosUsuario - al resolver la promesa
-    /*
-    .then(function(resultado: any){
-        callback(false, resultado.rows);
-
-    }).catch(function(err: any){
-        callback(err);
-    });
-    */
-
     async listarUsuarioModuloOpciones(modulo_id: any, rol_id: any, empresa_id: any, usuario_id: any, opcion_id: any) {
         var sqlAux = "";
         
@@ -105,16 +83,6 @@ class Query {
         return query;
     };
 
-    // listarUsuarioModuloOpciones - al resolver la promesa
-    /* 
-    .then(function(resultado){
-            callback(false, resultado.rows, resultado);
-
-        }).catch(function(err){
-            callback(err);
-        });
-    */
-
     async listarVariablesPorModulo(modulo_id: any) {
         var sql = "SELECT * FROM modulos_variables  a\
                 WHERE a.modulo_id =  :1 ORDER BY a.id";
@@ -122,16 +90,6 @@ class Query {
         
         return query;
     };
-
-    // listarVariablesPorModulo - al resolver la promesa
-    /*
-    .then(function(resultado: any){
-            callback(false, resultado.rows);
-
-        }).catch(function(err: any){
-            callback(err);
-        });
-    */
 
     async obtenerCentrosUtilidadUsuario(empresa_id: any, login_id: any, todosCentrosExistentes: any, pagina: any, termino: any) {
         var parametros = {};
@@ -160,15 +118,6 @@ class Query {
         // crear el settings
         return query;     
     };
-
-    // obtenerCentrosUtilidadUsuario - al resolver la promesa
-    /*.then(function(resultado: any){
-        
-        callback(false, resultado.rows || resultado, resultado);
-        }).catch(function(err: any){
-            console.log(">>>>>>>>>>>>>>>>>>>> ",err);
-        callback(err);
-        });*/
     
     async obtenerBodegasUsuario(empresa_id: any, login_id: any, centro_utilidad_id: any, empresa_id_perfil: any) {       
         var sql =  "SELECT a.centro_utilidad AS centro_utilidad_id, a.descripcion, a.bodega AS bodega_id, COALESCE(b.seleccionado_usuario, '0') AS seleccionado_usuario\
@@ -184,16 +133,6 @@ class Query {
         return query;
     };
 
-    //obtenerBodegasUsuario - al resolver la promesa
-    /*
-    .then(function(resultado: any){
-        callback(false, resultado.rows, resultado);
-    }).catch(function(err: any){
-        callback(err);
-    });
-    */
-
-    //usar obtener empresas de usuario para mostrar las empresas en la parte de arriba en el lado del frontend
     async obtenerEmpresasUsuario(usuario_id: any) {
         var sql = "SELECT DISTINCT b.empresa_id, b.razon_social FROM login_empresas a \
                 INNER JOIN empresas b ON b.empresa_id = a.empresa_id\
@@ -201,7 +140,15 @@ class Query {
         
         const query = await knex.raw(sql,{1:usuario_id});
         return query;
-    };    
+    };
+    
+    async obtenerCentrosUtilidadEmpresa(empresa_id : any) {
+        console.log("empresa_id ingresado es : ", empresa_id);
+        var sql = "SELECT centro_utilidad as centro_utilidad_id, descripcion FROM centros_utilidad WHERE  empresa_id = :1; ";
+
+        const query = await knex.raw(sql, {1: empresa_id});
+        return query;
+    };
 
 }
 

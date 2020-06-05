@@ -47,8 +47,8 @@
             <mat-form-field class="_full-width-field">
               <mat-label>Empresa</mat-label>
               <mat-select [(ngModel)]="selectedValue" name="food">
-                <mat-option *ngFor="let food of ['option 1','option 2','option 3']" [value]="food">
-                  {{food}}
+                <mat-option *ngFor="let empresa of empresas" [value]="empresa.empresa_id">
+                  {{empresa.razon_social}}
                 </mat-option>
               </mat-select>
             </mat-form-field>

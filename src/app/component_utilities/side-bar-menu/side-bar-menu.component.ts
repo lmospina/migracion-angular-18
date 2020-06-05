@@ -100,12 +100,12 @@ export class SideBarMenuComponent {
 
   ngOnInit(){
     this.WsLoginService.menu.subscribe(menu => {
-      console.log("esto debe ocurrir luego de la consulta");
-      console.log(menu);
+      //console.log("esto debe ocurrir luego de la consulta");
+      //console.log(menu);
       this.menu = menu;
       this.dataSource.data = this.menu;
-      console.log("info del menu ----------------------------------------------");
-      console.log(this.menu);
+      //console.log("info del menu ----------------------------------------------");
+      //console.log(this.menu);
     })
   }
 

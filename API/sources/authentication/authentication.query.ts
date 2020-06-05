@@ -193,6 +193,101 @@ class Query {
     });
     */
 
+    //usar obtener empresas de usuario para mostrar las empresas en la parte de arriba en el lado del frontend
+    async obtenerEmpresasUsuario(usuario_id: any) {
+        var sql = "SELECT DISTINCT b.empresa_id, b.razon_social FROM login_empresas a \
+                INNER JOIN empresas b ON b.empresa_id = a.empresa_id\
+                    WHERE a.login_id = :1  AND a.estado= '1'";
+        
+        const query = await knex.raw(sql,{1:usuario_id});
+        return query;
+    };    
+
 }
 
 export default Query;
+
+
+
+
+/*para llenar los datos de la cabecera
+
+UsuariosModel.prototype.obtenerEmpresasUsuario = function(usuario_id, callback) {
+    var that = this;
+
+    var sql = "SELECT b.empresa_id, b.razon_social FROM login_empresas a \
+               INNER JOIN empresas b ON b.empresa_id = a.empresa_id\
+                WHERE a.login_id = :1  AND a.estado= '1'";
+    
+    G.knex.raw(sql,{1:usuario_id}).then(function(resultado){
+       callback(false, resultado.rows, resultado);
+    }).catch(function(err){
+       callback(err);
+    });
+};
+
+
+UsuariosModel.prototype.obtenerCentrosUtilidadUsuario = function(empresa_id, login_id, todosCentrosExistentes, pagina, termino, callback) {
+    var that = this;
+    var parametros = {};
+    var query;
+    if(todosCentrosExistentes){
+        
+        var sql =  " a.centro_utilidad AS centro_utilidad_id, a.descripcion, COALESCE(b.seleccionado_usuario, '0') AS seleccionado_usuario, a.empresa_id, c.razon_social AS nombre_empresa\
+                    FROM centros_utilidad a \
+                    LEFT JOIN (\
+                        SELECT bb.estado AS seleccionado_usuario, bb.centro_utilidad_id, bb.empresa_id FROM login_empresas AS aa\
+                        INNER JOIN login_centros_utilidad_bodega bb ON bb.login_empresa_id = aa.id\
+                        WHERE aa.login_id = :2 AND aa.estado = '1' AND aa.empresa_id = :1 GROUP BY 1,2,3\
+                    ) AS b ON b.centro_utilidad_id = a.centro_utilidad AND a.empresa_id = b.empresa_id\
+                    INNER JOIN empresas c ON a.empresa_id = c.empresa_id\
+                    WHERE  a.descripcion "+G.constants.db().LIKE+" :3";
+        
+        parametros = {1:empresa_id, 2:login_id, 3:"%"+termino+"%"};
+        
+        query = G.knex.select(G.knex.raw(sql, parametros)).limit(G.settings.limit).offset((pagina - 1) * G.settings.limit);
+    } else {
+        
+        var sql = " SELECT bb.estado AS seleccionado_usuario, bb.centro_utilidad_id, bb.empresa_id, cc.razon_social AS nombre_empresa, dd.descripcion FROM login_empresas AS aa\
+                    INNER JOIN login_centros_utilidad_bodega bb ON bb.login_empresa_id = aa.id\
+                    INNER JOIN empresas cc ON bb.empresa_id = cc.empresa_id\
+                    INNER JOIN centros_utilidad dd ON bb.centro_utilidad_id = dd.centro_utilidad and dd.empresa_id = bb.empresa_id\
+                    WHERE aa.login_id = :2 AND aa.estado = '1' AND aa.empresa_id = :1 GROUP BY 1,2,3,4,5";
+        
+        parametros = {1:empresa_id, 2:login_id};
+        query = G.knex.raw(sql, parametros);
+    }
+     
+    query.then(function(resultado){
+       
+       callback(false, resultado.rows || resultado, resultado);
+    }).catch(function(err){
+        console.log(">>>>>>>>>>>>>>>>>>>> ",err);
+       callback(err);
+    });
+    
+};
+
+
+
+UsuariosModel.prototype.obtenerBodegasUsuario = function(empresa_id, login_id, centro_utilidad_id, empresa_id_perfil, callback) {
+    var that = this;
+    
+    var sql =  "SELECT a.centro_utilidad AS centro_utilidad_id, a.descripcion, a.bodega AS bodega_id, COALESCE(b.seleccionado_usuario, '0') AS seleccionado_usuario\
+                FROM bodegas a\
+                LEFT JOIN (\
+                    SELECT bb.estado AS seleccionado_usuario, bb.centro_utilidad_id, bb.bodega_id FROM login_empresas AS aa\
+                    INNER JOIN login_centros_utilidad_bodega bb ON bb.login_empresa_id = aa.id\
+                    WHERE aa.login_id = :1 AND aa.empresa_id = :4 GROUP BY 1,2, 3\
+                ) AS b ON b.centro_utilidad_id = a.centro_utilidad AND a.bodega = b.bodega_id\
+                WHERE a.centro_utilidad = :2 AND a.empresa_id = :3";
+
+    G.knex.raw(sql, {1:login_id, 2:centro_utilidad_id, 3:empresa_id, 4:empresa_id_perfil}).then(function(resultado){
+        callback(false, resultado.rows, resultado);
+
+    }).catch(function(err){
+        callback(err);
+    });
+};
+
+*/

@@ -21,7 +21,7 @@ class AuthenticationHelper {
     this.AuthenticationQuery = new AuthenticationQuery();
     this.Error = new Error();
     this.redis_client = new Redis().redis_client;
-    this.token_expiration = 30; //(1 hora)
+    this.token_expiration = 60 * 60; //(1 hora (el valor es en segundos))
     this.ttl = promisify(this.redis_client.ttl).bind(this.redis_client);
     this.Global = new Global();
   }
@@ -3658,7 +3658,6 @@ class AuthenticationHelper {
     const obtenerSesionUsuario = await this.obtenerSesionUsuario(usuario_id);
     //no hay un usuario registrado, así que multiple o no, permite login
     if(obtenerSesionUsuario.error){ return true };
-    console.log("falla aquí ------------------------------------------");
     const fechaUltimoLogin = obtenerSesionUsuario.payload.fecha_login;
     console.log("sigue, no es allí donde falla ---------------------------------");
     //tiempo transcurrido desde último login o petición (en segundos)
@@ -3894,6 +3893,21 @@ class AuthenticationHelper {
         return {error:true, payload:err};
       });
       return resultado;
+  }
+
+  async obtenerEmpresasUsuario(usuario_id:any){
+    const resultado = await this.AuthenticationQuery.obtenerEmpresasUsuario(usuario_id)
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado.rows};
+      }else{
+        throw "Error al obtener las empresas del usuario";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
   }
 
   /* ************************** */

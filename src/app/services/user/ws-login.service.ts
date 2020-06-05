@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import * as jwt_decode from 'jwt-decode';
 import ApiRoutes from '../../lib/API_routes';
 import Constants from '../../lib/Constants';
+import Texto from '../../helpers_g/texto';
+import AppHelper from '../../helpers_g/app';
 
 @Injectable({
   providedIn: 'root'
@@ -14,11 +16,17 @@ export class WsLoginService {
   private openedSource = new BehaviorSubject<boolean>(false);
   private loaderSource = new BehaviorSubject<boolean>(false);
   private menuSource = new BehaviorSubject<any>([]);
+  private empresasSource = new BehaviorSubject<any>([]);
+  private centrosUtilidadSource = new BehaviorSubject<any>([]);
+  private bodegasSource = new BehaviorSubject<any>([]);
 
   loggedIn = this.loggedInSource.asObservable();
   opened_ = this.openedSource.asObservable();
   menu = this.menuSource.asObservable();
   loader = this.loaderSource.asObservable();
+  empresas = this.empresasSource.asObservable();
+  centrosUtilidad = this.centrosUtilidadSource.asObservable();
+  bodegas = this.bodegasSource.asObservable();
 
   userObject : any = `{
     "id": 1350,
@@ -3502,8 +3510,6 @@ export class WsLoginService {
     }
   }
 
-
-
   loginExitoso(response : any){
     console.log("así es la respuesta..............................");
     console.log(response);
@@ -3579,10 +3585,6 @@ export class WsLoginService {
       credentials: 'include',
       method: 'GET', // or 'PUT'
       headers: Constants.headerRequest
-      /*headers: {
-        'Content-Type' : 'application/json',
-        'token' : localStorage.getItem('userToken')
-      }*/
     })
     .then((res) => {
         if (res.status >= 200 && res.status <= 400){
@@ -3592,10 +3594,7 @@ export class WsLoginService {
         }
     })
     .then(response => {
-      console.log("RESPUESTA DEL API DE LOGOUT",response);
-      console.log("en boolean error es: ", (!!response.error));
       if(!response.error){
-        console.log("debe entrar acá, logout");
         this.logoutExitoso();
         return { error: false, payload:response.payload };
       }else{
@@ -3627,17 +3626,17 @@ export class WsLoginService {
   }
 
   getFormatedMenu() {
-    console.log("el user object a parsear desde getFormatedMenu: ", this.userObject.modulos);
+    //console.log("el user object a parsear desde getFormatedMenu: ", this.userObject.modulos);
     //var modulosParsed = JSON.parse(this.userObject).modulos; this.userObject
     var modulosParsed = this.userObject.modulos;
     var modulosFormated = this.formatModuleObjects(modulosParsed);
-    console.log("formatModuleObjects ---------------------------", modulosFormated);
+    //console.log("formatModuleObjects ---------------------------", modulosFormated);
     var menu = this.obtenerNiveles(modulosFormated);
     return menu;
   }
 
   obtenerRutasPermitidas() {
-    console.log("el user object a parsear desde obtenerRutasPermitidas: ", this.userObject);
+    //console.log("el user object a parsear desde obtenerRutasPermitidas: ", this.userObject);
     //var modulos = JSON.parse(this.userObject).modulos;
     var modulos = this.userObject.modulos;
     var rutas = ["", 'no_autorizado'];
@@ -3664,6 +3663,50 @@ export class WsLoginService {
     //console.log("abajo el token decodificado: ");
     //console.log(JSON.parse(jwt_decode(this.token).userInfo));
     //console.log("arriba el token decodificado ");
+  }
+
+  async obtenerEmpresasUsuario(){
+    console.log("ingresa en la función wsLogin.obtenerEmpresasUsuario");
+    var urlString = ApiRoutes.authentication.obtenerEmpresasUsuario;
+    var parametros = { usuario_id : AppHelper.usuario_id };
+    var url = Texto.obtenerUrlParametros(urlString, parametros);
+    console.log("url de obtener empresas = ", url);
+
+    const logoutRequest = await fetch(url, {
+      credentials: 'include',
+      method: 'GET', 
+      headers: Constants.headerRequest
+    })
+    .then((res) => {
+      console.log("respuesta obtener empresas antes de parsear");
+        if (res.status >= 200 && res.status <= 400){
+          return res.json();
+        }else{
+          throw res;
+        }
+    })
+    .then(response => {
+      if(!response.error){
+        console.log("obtener empresas exitoso : ", response);
+        this.obtenerEmpresasUsuarioExitoso(response.payload);
+        return { error: false, payload:response.payload };
+      }else{
+        console.log("obtener empresas no cae en el error pero no es exitoso");
+        throw response.payload;
+      }
+    })
+    .catch(error => {
+      console.log("obtener empresas cae en el error, \n", error);
+      return { error: true, payload:error };
+    });
+
+    return logoutRequest;    
+  }
+
+  obtenerEmpresasUsuarioExitoso(empresas : any){
+    //guarda las empresas del usuario y notifica a los observers
+    this.empresasSource.next(empresas);
+    return this.empresas;
   }
 
   /* ******************************** INICIA HELPERS ********************************** */
@@ -3696,7 +3739,7 @@ export class WsLoginService {
     modulos.forEach(_item => {
       this.obtenerSubniveles(_item, modulos)
     });
-    console.log("antes de que los borre esto es lo que hay: ", modulos);
+    //console.log("antes de que los borre esto es lo que hay: ", modulos);
     modulos = this.eliminarRepetidos(modulos);
     return modulos;
   }

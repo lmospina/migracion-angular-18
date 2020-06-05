@@ -99,7 +99,22 @@ export default class AuthenticationController {
 
     async register(req:Request, res:Response) {
         //Sólo llegará a este controlador si ha pasado la verificación del token
-        res.json({message:"sigue a este controlador, porque está bueno el token"})
+        res.json({message:"sigue a este controlador, porque está bueno el token"});
+    }
+
+    async obtenerEmpresasUsuario(req:Request, res:Response){
+        const usuario_id = req.query.usuario_id;
+        console.log("los parametros de obtenerEmpresasUsuario: ", usuario_id);
+        try{
+            const empresasUsuario = await this.AuthenticationHelper.obtenerEmpresasUsuario(usuario_id);
+            console.log("respuesta de empresasUsuario : ", empresasUsuario);
+            res.send(empresasUsuario);
+            return true;
+        }catch(err){
+            console.log("entra en      el error");
+            res.send(err);
+            return false;
+        }
     }
 
     //middleware que valida el token de usuario en cada petición

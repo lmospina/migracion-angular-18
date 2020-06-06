@@ -53,7 +53,7 @@ export default class AuthenticationController {
             if(!permitirLogin){ throw "Este usuario no permite sesiones múltiples." }
 
             //genera el token del usuario, en caso de permitir su login
-            const token = await this.AuthenticationHelper.generarToken(usuario);
+            const token = await this.AuthenticationHelper.generarToken(usuario.usuario_id);
 
             //guarda el un hash en redis con la información de login de usuario y guarda el token que expira automáticamente
             const registrarEnRedis = await this.AuthenticationHelper.registrarEnRedis(token, usuario.usuario_id, parametrizacionUsuario.payload);
@@ -103,50 +103,88 @@ export default class AuthenticationController {
     }
 
     async obtenerEmpresasUsuario(req:Request, res:Response){
+        //si llega acá es porque paso la validación del token
+        //si es así, genere nuevo token y devuelvalo al usuario
+        const newToken = res.getHeader("newtoken");
+
         const usuario_id = req.query.usuario_id;
         console.log("los parametros de obtenerEmpresasUsuario: ", usuario_id);
         try{
             const empresasUsuario = await this.AuthenticationHelper.obtenerEmpresasUsuario(usuario_id);
             console.log("respuesta de empresasUsuario : ", empresasUsuario);
+            empresasUsuario.newToken = newToken;
             res.send(empresasUsuario);
             return true;
         }catch(err){
             console.log("entra en      el error");
-            res.send(err);
+            const response = { error: true, payload:err, newtoken: newToken};
+            res.send(response);
             return false;
         }
     }
 
     async obtenerCentrosUtilidadEmpresa(req:Request, res:Response){
+
+        //si llega acá es porque paso la validación del token
+        //si es así, genere nuevo token y devuelvalo al usuario
+        const newToken = res.getHeader("newtoken");
+
         const empresa_id = req.query.empresa_id;
         console.log("los parametros de obtenerCentroUtilidadEmpresa: ", empresa_id);
         try{
             const centrosUtilidadEmpresa = await this.AuthenticationHelper.obtenerCentrosUtilidadEmpresa(empresa_id);
             console.log("respuesta de centrosUtilidadEmpresa : ", centrosUtilidadEmpresa);
+            centrosUtilidadEmpresa.newtoken = newToken;
             res.send(centrosUtilidadEmpresa);
             return true;
         }catch(err){
             console.log("entra en error obtenerCentrosUtilidadEmpresa");
-            res.send(err);
+            const response = { error: true, payload:err, newtoken: newToken};
+            res.send(response);
             return false;
         }
     }
 
     async obtenerBodegasEmpresaCentroUtilidad(req:Request, res:Response){
+
+        //si llega acá es porque paso la validación del token
+        //si es así, genere nuevo token y devuelvalo al usuario
+        const newToken = res.getHeader("newtoken");
+
+        const token = req.header('token');
+        console.log("el header desde la verificacion: ",res.getHeader("newtoken"));
+
+
         const empresa_id = req.query.empresa_id;
         const centro_utilidad_id = req.query.centro_utilidad_id;
 
         try{
             const bodegasEmpresaCentroUtilidad = await this.AuthenticationHelper.obtenerBodegasEmpresaCentroUtilidad(empresa_id, centro_utilidad_id);
             console.log("respuesta de bodegasEmpresaCentroUtilidad : ", bodegasEmpresaCentroUtilidad);
+            bodegasEmpresaCentroUtilidad.newtoken = newToken;
             res.send(bodegasEmpresaCentroUtilidad);
             return true;
         }catch(err){
             console.log("entra en error obtenerBodegasEmpresaCentroUtilidad");
-            res.send(err);
+            const response = { error: true, payload:err, newtoken: newToken};
+            res.send(response);
             return false;
         }
     }
+
+
+
+    //validar sesion debe generar un nuevo token, guardarlo y darselo al usuario.
+
+    /*
+
+        - cree otro token
+        - guardelo 
+        - devuelvalo al usuario
+        - en todas las peticiones, efectual la función que lo guarde
+        - cómo añadir la respuesta al siguiente controller??
+
+    */
 
     //middleware que valida el token de usuario en cada petición
     async validarSesion(req:Request, res:Response, next: NextFunction) {
@@ -163,7 +201,19 @@ export default class AuthenticationController {
 
             //verifica que el token esté registrado en el redis y su valor sea el _id que viene en el token decodificado
             const verificarTokenCache = await this.AuthenticationHelper.verificarTokenCache(token);
-            if(!(verificarTokenCache.error) && verificarToken._id == verificarTokenCache.payload) { next(); } else { res.status(400).send('Token Inválido'); };
+            if(!(verificarTokenCache.error) && verificarToken._id == verificarTokenCache.payload) {
+                //incluso desde aca podrias enviarle la parametrizacion y sacar esa parte del helper
+                //Se verifico el token, se genera uno nuevo, actuliza sesión de usuario y se añade al header para ser leido por
+                //el siguiente controlador
+                const tokenRefresh = await this.AuthenticationHelper.generarTokenRefresh(token, verificarToken._id);
+                console.log("resultado de tokenRefresh antes del next: ",tokenRefresh);
+                res.setHeader("newtoken", tokenRefresh.payload);
+                console.log("el header traido desde el middleware : ",res.getHeader("newtoken"));
+                next();
+            } else {
+                //No se pudo verificar el token
+                res.status(400).send('Token Inválido');
+            };
 
         } catch (err) {
             console.log(err);

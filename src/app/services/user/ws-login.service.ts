@@ -3758,6 +3758,9 @@ export class WsLoginService {
     })
     .then((res) => {
         if (res.status >= 200 && res.status <= 400){
+          console.log("headers :", res.headers);
+          console.log("los headers antes son res.headers.get(newtoken): ", res.headers.get("Access-Control-Allow-Origin"));
+          console.log("allwfff: ");
           return res.json();
         }else{
           throw res;
@@ -3765,6 +3768,12 @@ export class WsLoginService {
     })
     .then(response => {
       if(!response.error){
+        console.log("headers ya res parseada : ", response.headers);
+        console.log("ahora si?? header desde forntend", response.getHeader("newtoken"));
+        console.log("los headers antes son res.headers.get(newtoken): ", response.headers.get("newtoken"));
+        console.log("allwfff: ",response.headers.get('Access-Control-Allow-Credentials'));
+
+        console.log("los headers despues son: ", response.headers);
         this.obtenerBodegasEmpresaCentroUtilidadExitoso(response.payload);
         return { error: false, payload:response.payload };
       }else{
@@ -3772,6 +3781,7 @@ export class WsLoginService {
       }
     })
     .catch(error => {
+      console.log("Error al obtener bodegas : ", error);
       return { error: true, payload:error };
     });
 

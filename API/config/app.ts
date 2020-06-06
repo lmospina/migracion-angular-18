@@ -31,7 +31,8 @@ export class App {
         this.app.use(express.json());
         this.app.use(cors({
             origin: ['http://localhost:4200'],
-            credentials: true
+            credentials: true,
+            exposedHeaders: ['Content-Length', 'X-Foo', 'X-Bar']
         }));
     }
 

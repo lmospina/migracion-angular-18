@@ -3780,12 +3780,6 @@ export class WsLoginService {
     })
     .then(response => {
       if(!response.error){
-        console.log("headers ya res parseada : ", response.headers);
-        console.log("ahora si?? header desde forntend", response.getHeader("usertoken"));
-        console.log("los headers antes son res.headers.get(token): ", response.headers.get("usertoken"));
-        console.log("allwfff: ",response.headers.get('Access-Control-Allow-Credentials'));
-
-        console.log("los headers despues son: ", response.headers);
         console.log("obtenerBodegasEmpresaCentroUtilidadExitoso exitoso");
         this.obtenerBodegasEmpresaCentroUtilidadExitoso(response.payload);
         console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
@@ -3804,6 +3798,7 @@ export class WsLoginService {
   }
 
   obtenerBodegasEmpresaCentroUtilidadExitoso(bodegas : any){
+    console.log("_______________ las bodegas observer ", bodegas);
     this.bodegasSource.next(bodegas);
     return this.bodegas;
   }

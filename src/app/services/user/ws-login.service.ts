@@ -3520,7 +3520,14 @@ export class WsLoginService {
     //renderiza la pag....
     console.log('Esto ya es después de la respuesta y de guardar en localstorage :', response);
     this.renderizarPaginaInicial(response.usuario);
-    
+  }
+
+  renovarToken(tokenRefresh : any){
+    //guarda el token de usuario en localstorage
+    console.log("el token que llega es:  _________________________")
+    localStorage.setItem('userToken', tokenRefresh);
+    console.log("se acaba de renovar el token, el nuevo token es _____________________ ");
+    console.log(localStorage.getItem("userToken"));
   }
 
   renderizarPaginaInicial(objetoUsuario: any){
@@ -3689,6 +3696,8 @@ export class WsLoginService {
       if(!response.error){
         console.log("obtener empresas exitoso : ", response);
         this.obtenerEmpresasUsuarioExitoso(response.payload);
+        console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
+        this.renovarToken(response.newToken);
         return { error: false, payload:response.payload };
       }else{
         console.log("obtener empresas no cae en el error pero no es exitoso");
@@ -3728,7 +3737,10 @@ export class WsLoginService {
     })
     .then(response => {
       if(!response.error){
+        console.log("obtenerCentrosUtilidadEmpresa exitoso");
         this.obtenerCentrosUtilidadEmpresaExitoso(response.payload);
+        console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
+        this.renovarToken(response.newToken);
         return { error: false, payload:response.payload };
       }else{
         throw response.payload;
@@ -3759,7 +3771,7 @@ export class WsLoginService {
     .then((res) => {
         if (res.status >= 200 && res.status <= 400){
           console.log("headers :", res.headers);
-          console.log("los headers antes son res.headers.get(newtoken): ", res.headers.get("Access-Control-Allow-Origin"));
+          console.log("los headers antes son res.headers.get(newToken): ", res.headers.get("Access-Control-Allow-Origin"));
           console.log("allwfff: ");
           return res.json();
         }else{
@@ -3769,12 +3781,15 @@ export class WsLoginService {
     .then(response => {
       if(!response.error){
         console.log("headers ya res parseada : ", response.headers);
-        console.log("ahora si?? header desde forntend", response.getHeader("newtoken"));
-        console.log("los headers antes son res.headers.get(newtoken): ", response.headers.get("newtoken"));
+        console.log("ahora si?? header desde forntend", response.getHeader("usertoken"));
+        console.log("los headers antes son res.headers.get(token): ", response.headers.get("usertoken"));
         console.log("allwfff: ",response.headers.get('Access-Control-Allow-Credentials'));
 
         console.log("los headers despues son: ", response.headers);
+        console.log("obtenerBodegasEmpresaCentroUtilidadExitoso exitoso");
         this.obtenerBodegasEmpresaCentroUtilidadExitoso(response.payload);
+        console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
+        this.renovarToken(response.newToken);
         return { error: false, payload:response.payload };
       }else{
         throw response.payload;
@@ -3794,13 +3809,6 @@ export class WsLoginService {
   }
 
   /* ******************************** INICIA HELPERS ********************************** */
-
-  /*formatMenu(userObject: any) {
-    var modulosParsed = //JSON.parse(this.userObject).modulos;
-    var modulosFormated = this.formatModuleObjects(modulosParsed);
-    var menu = this.obtenerNiveles(modulosFormated);
-    return JSON.parse(this.userObject).modulos;
-  }*/
 
   formatModuleObjects(modulos) {
     var _modulos: any = [];

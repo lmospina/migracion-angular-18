@@ -92,12 +92,12 @@ class AuthenticationHelper {
       if(sesionUsuario == null){ return { error: true, payload : "Error al obtener la sesion de usuario" } };
       //obtener parametrizacion
       const parametrizacion = JSON.parse(sesionUsuario.parametrizacion);
-      console.log("parametrizacion de usuario recuperada de tokenRefresh ", parametrizacion);
+      console.log("parametrizacion de usuario recuperada de tokenRefresh ", parametrizacion.fecha_login);
       //registrar nuevo token y actualizar sesion
       const registrarEnRedis = await this.registrarEnRedis(tokenRefresh, usuario_id, parametrizacion);
       if(registrarEnRedis.error){ return { error: true, payload : "Error al actualizar sesion en redis" } };
-      //borrar antiguo token
-      const eliminaToken = await this.redis_client.del(tokenActual);
+      //borrar antiguo token (tal vez sea mejor dejar que expire, por ahora comentado)
+      //const eliminaToken = await this.redis_client.del(tokenActual);
       console.log("el antiguo token era: ", tokenActual, " el que se acaba de generar es: ", tokenRefresh);
       return { error: false, payload: tokenRefresh };
     }catch(err){

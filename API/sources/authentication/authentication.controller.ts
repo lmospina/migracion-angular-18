@@ -105,7 +105,8 @@ export default class AuthenticationController {
     async obtenerEmpresasUsuario(req:Request, res:Response){
         //si llega acá es porque paso la validación del token
         //si es así, genere nuevo token y devuelvalo al usuario
-        const newToken = res.getHeader("newtoken");
+        const newToken = res.getHeader("newToken");
+        console.log("el token tomado desde obtenerEmpresasUsuario");
 
         const usuario_id = req.query.usuario_id;
         console.log("los parametros de obtenerEmpresasUsuario: ", usuario_id);
@@ -117,7 +118,7 @@ export default class AuthenticationController {
             return true;
         }catch(err){
             console.log("entra en      el error");
-            const response = { error: true, payload:err, newtoken: newToken};
+            const response = { error: true, payload:err, newToken: newToken};
             res.send(response);
             return false;
         }
@@ -127,19 +128,19 @@ export default class AuthenticationController {
 
         //si llega acá es porque paso la validación del token
         //si es así, genere nuevo token y devuelvalo al usuario
-        const newToken = res.getHeader("newtoken");
+        const newToken = res.getHeader("newToken");
 
         const empresa_id = req.query.empresa_id;
         console.log("los parametros de obtenerCentroUtilidadEmpresa: ", empresa_id);
         try{
             const centrosUtilidadEmpresa = await this.AuthenticationHelper.obtenerCentrosUtilidadEmpresa(empresa_id);
             console.log("respuesta de centrosUtilidadEmpresa : ", centrosUtilidadEmpresa);
-            centrosUtilidadEmpresa.newtoken = newToken;
+            centrosUtilidadEmpresa.newToken = newToken;
             res.send(centrosUtilidadEmpresa);
             return true;
         }catch(err){
             console.log("entra en error obtenerCentrosUtilidadEmpresa");
-            const response = { error: true, payload:err, newtoken: newToken};
+            const response = { error: true, payload:err, newToken: newToken};
             res.send(response);
             return false;
         }
@@ -149,10 +150,10 @@ export default class AuthenticationController {
 
         //si llega acá es porque paso la validación del token
         //si es así, genere nuevo token y devuelvalo al usuario
-        const newToken = res.getHeader("newtoken");
+        const newToken = res.getHeader("newToken");
 
         const token = req.header('token');
-        console.log("el header desde la verificacion: ",res.getHeader("newtoken"));
+        console.log("el header desde la verificacion: ",res.getHeader("newToken"));
 
 
         const empresa_id = req.query.empresa_id;
@@ -161,12 +162,12 @@ export default class AuthenticationController {
         try{
             const bodegasEmpresaCentroUtilidad = await this.AuthenticationHelper.obtenerBodegasEmpresaCentroUtilidad(empresa_id, centro_utilidad_id);
             console.log("respuesta de bodegasEmpresaCentroUtilidad : ", bodegasEmpresaCentroUtilidad);
-            bodegasEmpresaCentroUtilidad.newtoken = newToken;
+            bodegasEmpresaCentroUtilidad.newToken = newToken;
             res.send(bodegasEmpresaCentroUtilidad);
             return true;
         }catch(err){
             console.log("entra en error obtenerBodegasEmpresaCentroUtilidad");
-            const response = { error: true, payload:err, newtoken: newToken};
+            const response = { error: true, payload:err, newToken: newToken};
             res.send(response);
             return false;
         }
@@ -207,8 +208,8 @@ export default class AuthenticationController {
                 //el siguiente controlador
                 const tokenRefresh = await this.AuthenticationHelper.generarTokenRefresh(token, verificarToken._id);
                 console.log("resultado de tokenRefresh antes del next: ",tokenRefresh);
-                res.setHeader("newtoken", tokenRefresh.payload);
-                console.log("el header traido desde el middleware : ",res.getHeader("newtoken"));
+                res.setHeader("newToken", tokenRefresh.payload);
+                console.log("el header traido desde el middleware : ",res.getHeader("newToken"));
                 next();
             } else {
                 //No se pudo verificar el token

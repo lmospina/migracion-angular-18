@@ -15,7 +15,9 @@ export class MainToolbarComponent implements OnInit {
   @Input() loggedIn: boolean;
   @Input() opened_:  boolean;
   panelOpenState = false;
-  selectedValue = "";
+  empresaSeleccionada = "";
+  centroUtilidadSeleccionado = "";
+  bodegaSeleccionada = "";
   empresas = [];
   centrosUtilidad = [];
   bodegas = [];

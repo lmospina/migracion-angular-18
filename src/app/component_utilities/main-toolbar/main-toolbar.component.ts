@@ -60,6 +60,23 @@ export class MainToolbarComponent implements OnInit {
     );
   }
 
+  seleccionarEmpresa(empresa : any){
+    console.log("la empresa ++++++++++++++++++++++++",empresa);
+    //this.WsLoginService.seleccionarEmpresa();
+    console.log("acaba de seleccionar la empresa")
+    this.WsLoginService.obtenerCentrosUtilidadEmpresa('FD');
+    this.centroUtilidadSeleccionado = "";
+  }
+
+  seleccionarCentroUtilidad(centro : any){
+    console.log("la centro +++++++++++++++++++++++++++++",centro)
+    this.WsLoginService.obtenerBodegasEmpresaCentroUtilidad('FD', '37');
+  }
+
+  seleccionarBodega(bodega : any){
+    console.log("la bodega ++++++++++++++++++++++++++++++",bodega)
+  }
+
   /*makeRequest(){
     console.log("DO LOGIN DESDE MAIN TOOL BAR")
     this.WsLoginService.doLogin();
@@ -73,24 +90,54 @@ export class MainToolbarComponent implements OnInit {
 
     this.WsLoginService.obtenerEmpresasUsuario();
 
-    this.WsLoginService.empresas.subscribe(empresas => {
-      this.empresas = empresas;
-      console.log("acaba de detonarse el observer de obtener empresas --------------");
-      console.log("este es this.empresas = ", this.empresas);
-    });
+    //definir en servicio, empresaSeleccionada, centroseleccionado, bodega.... y adiciionar observers
+    
 
-    this.WsLoginService.obtenerCentrosUtilidadEmpresa();
+    this.WsLoginService.empresas.subscribe(empresas => {
+      console.log("aca entra al listener de empresssaaaasss******************")
+      this.empresas = empresas;
+      console.log("acaba de detonarse el observer de obtener empresas ********************************************");
+      console.log("este es this.empresas = ", this.empresas);
+      //en cuanto obtiene empresas, debe buscar los centros de utilidad
+      /*this.centroUtilidadSeleccionado = "";
+      this.centrosUtilidad = [];
+      console.log("el centroUtilidadSeleccionado es: ", this.centroUtilidadSeleccionado)
+      this.bodegaSeleccionada = "";
+      console.log("la bodega seleccionada es: ", this.bodegaSeleccionada)
+      this.bodegas = [];*/
+      //this.WsLoginService.obtenerCentrosUtilidadEmpresa('FD');
+      console.log("hace peticion de los centros");
+    });
 
     this.WsLoginService.centrosUtilidad.subscribe(centrosUtilidad => {
       this.centrosUtilidad = centrosUtilidad;
-      console.log("resultado de los centros de utilidad : ", centrosUtilidad);
+      console.log("resultado de los centros de utilidad *****************************************************: ", centrosUtilidad);
+      //en cuanto obtiene centros de utilidad, debe buscar bodegas
+      //this.WsLoginService.obtenerBodegasEmpresaCentroUtilidad('FD', '37');
+      console.log("hace peticion de las bodegas");
+      /*this.bodegaSeleccionada = "";
+      this.bodegas = [];*/
     });
 
-    this.WsLoginService.obtenerBodegasEmpresaCentroUtilidad();
-
     this.WsLoginService.bodegas.subscribe(bodegas => {
+      console.log("acaban de actualizarse las bodegas *************************************************************************", bodegas)
       this.bodegas = bodegas;
       console.log("resultado de las bodegas : ", bodegas);
+    })
+
+    this.WsLoginService.empresaSeleccionada.subscribe(empresaSeleccionada => {
+      console.log("cabiando la empresa seleccionada desde listener: ****************", empresaSeleccionada);
+      //this.empresaSeleccionada = empresaSeleccionada;
+    })
+
+    this.WsLoginService.centroUtilidadSeleccionado.subscribe(centroUtilidadSeleccionado => {
+      console.log("cambiando centros desde listener ********************************", centroUtilidadSeleccionado);
+      //this.centroUtilidadSeleccionado = centroUtilidadSeleccionado;
+    })
+
+    this.WsLoginService.bodegaSeleccionada.subscribe(bodegaSeleccionada => {
+      console.log("cambiar bodega desde listener **********************************", bodegaSeleccionada);
+      //this.bodegaSeleccionada = bodegaSeleccionada;
     })
 
   }

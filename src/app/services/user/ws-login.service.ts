@@ -16,14 +16,24 @@ export class WsLoginService {
   private openedSource = new BehaviorSubject<boolean>(false);
   private loaderSource = new BehaviorSubject<boolean>(false);
   private menuSource = new BehaviorSubject<any>([]);
+
   private empresasSource = new BehaviorSubject<any>([]);
   private centrosUtilidadSource = new BehaviorSubject<any>([]);
   private bodegasSource = new BehaviorSubject<any>([]);
+
+  private empresaSeleccionadaSource = new BehaviorSubject<any>("");
+  private centroUtilidadSeleccionadoSource = new BehaviorSubject<any>("");
+  private bodegaSeleccionadaSource = new BehaviorSubject<any>("");
 
   loggedIn = this.loggedInSource.asObservable();
   opened_ = this.openedSource.asObservable();
   menu = this.menuSource.asObservable();
   loader = this.loaderSource.asObservable();
+
+  empresaSeleccionada = this.empresaSeleccionadaSource.asObservable();
+  centroUtilidadSeleccionado = this.centroUtilidadSeleccionadoSource.asObservable();
+  bodegaSeleccionada = this.bodegaSeleccionadaSource.asObservable();
+
   empresas = this.empresasSource.asObservable();
   centrosUtilidad = this.centrosUtilidadSource.asObservable();
   bodegas = this.bodegasSource.asObservable();
@@ -3718,9 +3728,18 @@ export class WsLoginService {
     return this.empresas;
   }
 
-  async obtenerCentrosUtilidadEmpresa(){
+  seleccionarEmpresa(){
+    const empresas = this.empresasSource.getValue();
+    console.log(empresas);
+    console.log(empresas[0])
+    console.log("cambiando empresa WS ", empresas[0].empresa_id);
+    this.empresaSeleccionadaSource.next(empresas[0].empresa_id);
+  }
+
+  async obtenerCentrosUtilidadEmpresa(empresa_id : any){
     var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadEmpresa;
-    var parametros = { empresa_id : 'FD'/*AppHelper.usuario_id*/ };
+    var parametros = { empresa_id : empresa_id/*AppHelper.usuario_id*/ };
+    //var parametros = { empresa_id : 'FD'/*AppHelper.usuario_id*/ };
     var url = Texto.obtenerUrlParametros(urlString, parametros);
 
     const obtenerCentrosUtilidadEmpresa = await fetch(url, {
@@ -3755,12 +3774,14 @@ export class WsLoginService {
 
   obtenerCentrosUtilidadEmpresaExitoso(centrosUtilidad : any){
     this.centrosUtilidadSource.next(centrosUtilidad);
+    //this.centrosUtilidadSource.next(centrosUtilidad[0].centro_utilidad_id);
     return this.centrosUtilidad;
   }
 
-  async obtenerBodegasEmpresaCentroUtilidad(){
+  async obtenerBodegasEmpresaCentroUtilidad(empresa_id : any, centro_utilidad_id : any){
     var urlString = ApiRoutes.authentication.obtenerBodegasEmpresaCentroUtilidad;
-    var parametros = { empresa_id : 'FD', centro_utilidad_id : '37'/*AppHelper.usuario_id*/ };
+    var parametros = { empresa_id : empresa_id, centro_utilidad_id : centro_utilidad_id };
+    //var parametros = { empresa_id : 'FD', centro_utilidad_id : '37'/*AppHelper.usuario_id*/ };
     var url = Texto.obtenerUrlParametros(urlString, parametros);
 
     const obtenerBodegasEmpresaCentroUtilidad = await fetch(url, {
@@ -3800,6 +3821,7 @@ export class WsLoginService {
   obtenerBodegasEmpresaCentroUtilidadExitoso(bodegas : any){
     console.log("_______________ las bodegas observer ", bodegas);
     this.bodegasSource.next(bodegas);
+    //this.bodegaSeleccionadaSource.next(bodegas[0].bodega_id);
     return this.bodegas;
   }
 

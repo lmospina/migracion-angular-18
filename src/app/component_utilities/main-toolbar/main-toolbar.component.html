@@ -46,7 +46,7 @@
 
             <mat-form-field class="_full-width-field">
               <mat-label>Empresa</mat-label>
-              <mat-select [(ngModel)]="empresaSeleccionada" name="empresa">
+              <mat-select [(ngModel)]="empresaSeleccionada" name="empresa" (selectionChange)="seleccionarEmpresa(empresaSeleccionada)">
                 <mat-option *ngFor="let empresa of empresas" [value]="empresa.empresa_id">
                   {{empresa.razon_social}}
                 </mat-option>
@@ -57,7 +57,7 @@
 
             <mat-form-field class="_full-width-field">
               <mat-label>Centro Utilidad</mat-label>
-              <mat-select [(ngModel)]="centroUtilidadSeleccionado" name="centroUtilidad">
+              <mat-select [(ngModel)]="centroUtilidadSeleccionado" name="centroUtilidad" (selectionChange)="seleccionarCentroUtilidad(centroUtilidadSeleccionado)">
                 <mat-option *ngFor="let centro of centrosUtilidad" [value]="centro.centro_utilidad_id">
                   {{centro.descripcion}}
                 </mat-option>
@@ -68,7 +68,7 @@
 
             <mat-form-field class="_full-width-field">
               <mat-label>Bodega</mat-label>
-              <mat-select [(ngModel)]="bodegaSeleccionada" name="bodega">
+              <mat-select [(ngModel)]="bodegaSeleccionada" name="bodega" (selectionChange)="seleccionarBodega(bodegaSeleccionada)">
                 <mat-option *ngFor="let bodega of bodegas" [value]="bodega.bodega_id">
                   {{bodega.descripcion}}
                 </mat-option>

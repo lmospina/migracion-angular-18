@@ -64,13 +64,19 @@ export class MainToolbarComponent implements OnInit {
     console.log("la empresa ++++++++++++++++++++++++",empresa);
     //this.WsLoginService.seleccionarEmpresa();
     console.log("acaba de seleccionar la empresa")
-    this.WsLoginService.obtenerCentrosUtilidadEmpresa('FD');
+    //this.WsLoginService.obtenerCentrosUtilidadEmpresa('FD');
+    this.WsLoginService.obtenerCentrosUtilidadEmpresa(empresa);
+    this.centrosUtilidad = [];
+    this.bodegas = [];
     this.centroUtilidadSeleccionado = "";
+    this.bodegaSeleccionada = "";
   }
 
   seleccionarCentroUtilidad(centro : any){
     console.log("la centro +++++++++++++++++++++++++++++",centro)
-    this.WsLoginService.obtenerBodegasEmpresaCentroUtilidad('FD', '37');
+    this.WsLoginService.obtenerBodegasEmpresaCentroUtilidad(this.empresaSeleccionada, centro);
+    this.bodegas = [];
+    this.bodegaSeleccionada = "";
   }
 
   seleccionarBodega(bodega : any){

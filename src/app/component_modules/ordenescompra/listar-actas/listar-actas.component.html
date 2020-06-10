@@ -1,1 +1,36 @@
-<p>listar-actas works!</p>
+<!-- Titulo del módulo -->
+<app-dft-titulo-modulo titulo = "Actas Tecnicas Productos" ></app-dft-titulo-modulo>
+
+<div class="dft_mr_bottom_less_10">
+    <!-- Seleccionar Laboratorio -->
+    <app-dft-select class="dft_mr_right_5 dft_mr_right_5"></app-dft-select>
+    <!-- Buscar -->
+    <mat-form-field appearance="outline">
+        <mat-label>No. Orden</mat-label>
+        <input matInput placeholder="Buscar">
+        <mat-icon matSuffix>sentiment_very_satisfied</mat-icon>
+      </mat-form-field>
+
+</div>
+<!-- Con libreria gratuita ngx-datatable -->
+<app-dft-data-table-npx [rows]="data" [scrollH]=false [ColumnWidth]="ColumnWidth" [ColumnName]="ColumnName" [opened_]="opened_"></app-dft-data-table-npx>
+
+<p></p>
+<mat-chip-list aria-label="Fish selection" >
+  <mat-chip style="border: solid 1px #80b7ff;">Proveedor: Laboratorios BAXTER / Orden No. 309</mat-chip>
+</mat-chip-list>
+<p></p>
+
+<!-- <mat-divider></mat-divider> -->
+
+<!-- Con libreria gratuita ngx-datatable -->
+<app-dft-data-table-npx [rows]="data" [scrollH]=false [ColumnWidth]="ColumnWidth" [ColumnName]="ColumnName" [opened_]="opened_"></app-dft-data-table-npx>
+
+
+<!-- PARA EL SELECT SEARCH
+  
+https://www.npmjs.com/package/ngx-mat-select-search
+
+https://stackblitz.com/github/bithost-gmbh/ngx-mat-select-search-example?file=src%2Fapp%2Fapp.component.html
+
+-->

@@ -131,20 +131,20 @@ export class MainToolbarComponent implements OnInit {
       console.log("resultado de las bodegas : ", bodegas);
     })
 
-    this.WsLoginService.empresaSeleccionada.subscribe(empresaSeleccionada => {
+    /*this.WsLoginService.empresaSeleccionada.subscribe(empresaSeleccionada => {
       console.log("cabiando la empresa seleccionada desde listener: ****************", empresaSeleccionada);
       //this.empresaSeleccionada = empresaSeleccionada;
-    })
+    })*/
 
-    this.WsLoginService.centroUtilidadSeleccionado.subscribe(centroUtilidadSeleccionado => {
+    /*this.WsLoginService.centroUtilidadSeleccionado.subscribe(centroUtilidadSeleccionado => {
       console.log("cambiando centros desde listener ********************************", centroUtilidadSeleccionado);
       //this.centroUtilidadSeleccionado = centroUtilidadSeleccionado;
-    })
+    })*/
 
-    this.WsLoginService.bodegaSeleccionada.subscribe(bodegaSeleccionada => {
+    /*this.WsLoginService.bodegaSeleccionada.subscribe(bodegaSeleccionada => {
       console.log("cambiar bodega desde listener **********************************", bodegaSeleccionada);
       //this.bodegaSeleccionada = bodegaSeleccionada;
-    })
+    })*/
 
   }
 

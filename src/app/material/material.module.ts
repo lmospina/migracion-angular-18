@@ -18,6 +18,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatDialogModule } from '@angular/material/dialog';
 import {MatChipsModule} from '@angular/material/chips';
+
+import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
 //import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 //import {MatDialogModule} from '@angular/material';
 //import { MatMomentDateModule } from "@angular/material-moment-adapter";
@@ -42,7 +44,8 @@ const MaterialComponents =[
   ReactiveFormsModule,
   MatNativeDateModule,
   MatDialogModule,
-  MatChipsModule//,
+  MatChipsModule,
+  NgxMatSelectSearchModule//,
   //MatDialog,
   //MatDialogRef//,
   //MatMomentDateModule

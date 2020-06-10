@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, Input, SimpleChanges } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatSelect } from '@angular/material/select';
 import { ReplaySubject, Subject } from 'rxjs';
@@ -14,26 +14,7 @@ export class DftSelectSearchNgxComponent implements OnInit {
 
 
   /** list of banks */
-  protected banks: any[] = [
-    {name: 'Bank A (Switzerland)', id: 'A'},
-    {name: 'Bank B (Switzerland)', id: 'B'},
-    {name: 'Bank C (France)', id: 'C'},
-    {name: 'Bank D (France)', id: 'D'},
-    {name: 'Bank E (France)', id: 'E'},
-    {name: 'Bank F (Italy)', id: 'F'},
-    {name: 'Bank G (Italy)', id: 'G'},
-    {name: 'Bank H (Italy)', id: 'H'},
-    {name: 'Bank I (Italy)', id: 'I'},
-    {name: 'Bank J (Italy)', id: 'J'},
-    {name: 'Bank Kolombia (United States of America)', id: 'K'},
-    {name: 'Bank L (Germany)', id: 'L'},
-    {name: 'Bank M (Germany)', id: 'M'},
-    {name: 'Bank N (Germany)', id: 'N'},
-    {name: 'Bank O (Germany)', id: 'O'},
-    {name: 'Bank P (Germany)', id: 'P'},
-    {name: 'Bank Q (Germany)', id: 'Q'},
-    {name: 'Bank R (Germany)', id: 'R'}
-  ];
+  @Input() proveedores: any[] = [];
 
   /** control for the selected bank */
   public bankCtrl: FormControl = new FormControl();
@@ -53,11 +34,12 @@ export class DftSelectSearchNgxComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
+    console.log("proveedores desde ngOnInit ", this.proveedores);
     // set initial selection
-    this.bankCtrl.setValue(this.banks[10]);
+    this.bankCtrl.setValue(this.proveedores[10]);
 
     // load the initial bank list
-    this.filteredBanks.next(this.banks.slice());
+    this.filteredBanks.next(this.proveedores.slice());
 
     // listen for search field value changes
     this.bankFilterCtrl.valueChanges
@@ -80,6 +62,7 @@ export class DftSelectSearchNgxComponent implements OnInit {
    * Sets the initial value after the filteredBanks are loaded initially
    */
   protected setInitialValue() {
+    console.log("proveedores desde inicial value ", this.proveedores);
     this.filteredBanks
       .pipe(take(1), takeUntil(this._onDestroy))
       .subscribe(() => {
@@ -93,21 +76,38 @@ export class DftSelectSearchNgxComponent implements OnInit {
   }
 
   protected filterBanks() {
-    if (!this.banks) {
+    console.log("proveedores desde filterBanks ", this.proveedores);
+    if (!this.proveedores) {
       return;
     }
     // get the search keyword
     let search = this.bankFilterCtrl.value;
     if (!search) {
-      this.filteredBanks.next(this.banks.slice());
+      this.filteredBanks.next(this.proveedores.slice());
       return;
     } else {
       search = search.toLowerCase();
     }
     // filter the banks
     this.filteredBanks.next(
-      this.banks.filter(bank => bank.name.toLowerCase().indexOf(search) > -1)
+      this.proveedores.filter(bank => bank.name.toLowerCase().indexOf(search) > -1)
     );
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    console.log("proveedores desde onchanges ", this.proveedores);
+    // set initial selection
+    this.bankCtrl.setValue(this.proveedores[10]);
+
+    // load the initial bank list
+    this.filteredBanks.next(this.proveedores.slice());
+
+    // listen for search field value changes
+    this.bankFilterCtrl.valueChanges
+      .pipe(takeUntil(this._onDestroy))
+      .subscribe(() => {
+        this.filterBanks();
+      });
   }
 
 

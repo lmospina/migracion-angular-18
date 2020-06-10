@@ -34,6 +34,7 @@ export class ListarActasComponent implements OnInit {
     { name:"TECNOQUIMICAS", id:"5" },
     { name:"ZNA", id:"5" }
   ];
+
   proveedorSeleccionado:ReplaySubject<any[]> = new ReplaySubject<any[]>(1);;
   filtroProveedor:FormControl = new FormControl();
 

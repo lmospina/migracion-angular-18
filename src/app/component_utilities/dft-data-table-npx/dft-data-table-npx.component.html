@@ -10,7 +10,18 @@
           [footerHeight]="50" rowHeight="auto"
           [scrollbarH]="scrollH"
           [limit]="7">
-          <ngx-datatable-column *ngFor="let col of columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width"> </ngx-datatable-column>
+          <ngx-datatable-column *ngFor="let col of columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+
+            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+              <button md-icon-button >
+                <i class="fa fa-ban"></i>
+              </button>
+              <button md-icon-button >
+                <i class="fa fa-check"></i>
+              </button> 
+            </ng-template>
+
+          </ngx-datatable-column>
         </ngx-datatable>
       </div>
   

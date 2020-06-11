@@ -22,14 +22,14 @@
 
     <!-- Buscar -->
     <mat-form-field appearance="outline">
-        <mat-label>No. Orden</mat-label>
-        <input matInput placeholder="Buscar">
-        <mat-icon matSuffix>sentiment_very_satisfied</mat-icon>
-      </mat-form-field>
+      <mat-label>No. Orden</mat-label>
+      <input matInput placeholder="Buscar">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
 
 </div>
 <!-- Con libreria gratuita ngx-datatable -->
-<app-dft-data-table-npx [rows]="data" [scrollH]=false [ColumnWidth]="ColumnWidth" [ColumnName]="ColumnName" [opened_]="opened_"></app-dft-data-table-npx>
+<app-dft-data-table-npx [rows]="listadoOrdenes" [scrollH]=false [ColumnWidth]="ColumnWidth" [ColumnName]="ColumnName" [opened_]="opened_"></app-dft-data-table-npx>
 
 <p></p>
 <mat-chip-list aria-label="Fish selection" >

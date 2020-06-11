@@ -26,6 +26,7 @@ export class ListarActasComponent implements OnInit {
     descripcion_producto: "Desc Prod",
   };
   proveedores = [];
+  listadoOrdenes = [];
   proveedorSeleccionado = "";
 
   obtenerProveedor($event){
@@ -50,8 +51,13 @@ export class ListarActasComponent implements OnInit {
     this.proveedores = this.WslistarActasService.obtenerProveedores();
   }
 
+  listarOrdenes(){
+    this.listadoOrdenes = this.WslistarActasService.listarOrdenes();
+  }
+
   ngOnInit(): void {
     this.obtenerProveedores();
+    this.listarOrdenes();
     this.subscribeOpenedMenu();
   }
 

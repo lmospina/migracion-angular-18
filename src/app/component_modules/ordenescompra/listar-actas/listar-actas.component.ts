@@ -3,6 +3,9 @@ import { FormControl } from '@angular/forms';
 import { ReplaySubject, Subject } from 'rxjs';
 
 import { WsLoginService } from '../../../services/user/ws-login.service';
+import { ListarActasService } from '../../../services/ordenescompra/listar-actas/listar-actas.service';
+
+
 
 @Component({
   selector: 'app-listar-actas',
@@ -22,23 +25,20 @@ export class ListarActasComponent implements OnInit {
     index_col:"#",
     descripcion_producto: "Desc Prod",
   };
-  proveedores = [
-    { name:"LABORATORIOS BAXTER SA", id:"5" },
-    { name:"DIMAS SA", id:"6" },
-    { name:"LABORATORIOS MANUAS SA", id:"5" },
-    { name:"TECNOQUIMICAS", id:"5" },
-    { name:"ACTIVE MEDICINE", id:"5" },
-    { name:"LABORATORIOS BAXTER SA", id:"5" },
-    { name:"DIMAS SA", id:"6" },
-    { name:"LABORATORIOS MANUAS SA", id:"5" },
-    { name:"TECNOQUIMICAS", id:"5" },
-    { name:"ZNA", id:"5" }
-  ];
+  proveedores = [];
+  proveedorSeleccionado = "";
 
-  proveedorSeleccionado:ReplaySubject<any[]> = new ReplaySubject<any[]>(1);;
-  filtroProveedor:FormControl = new FormControl();
+  obtenerProveedor($event){
+    //event trae todo el objeto seleccionado, no solo el id
+    console.log("proveedor antes de cambiar valor ",this.proveedorSeleccionado);
+    console.log("valor que llega del proveedor ",$event);
+    this.proveedorSeleccionado = $event.id;
+  }
 
-  constructor(private WsLoginService:WsLoginService) { }
+  /*proveedorSeleccionado:ReplaySubject<any[]> = new ReplaySubject<any[]>(1);;
+  filtroProveedor:FormControl = new FormControl();*/
+
+  constructor(private WsLoginService:WsLoginService, private WslistarActasService:ListarActasService) { }
 
   subscribeOpenedMenu(){
     this.WsLoginService.opened_.subscribe(opened_ => {
@@ -46,7 +46,12 @@ export class ListarActasComponent implements OnInit {
     })
   }
 
+  obtenerProveedores(){
+    this.proveedores = this.WslistarActasService.obtenerProveedores();
+  }
+
   ngOnInit(): void {
+    this.obtenerProveedores();
     this.subscribeOpenedMenu();
   }
 

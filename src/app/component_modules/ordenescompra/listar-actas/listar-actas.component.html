@@ -3,11 +3,11 @@
 
 <div class="dft_mr_bottom_less_10">
     <!-- Seleccionar Laboratorio -->
-    <app-dft-select class="dft_mr_right_5 dft_mr_right_5"></app-dft-select>
+    <!-- <app-dft-select class="dft_mr_right_5 dft_mr_right_5"></app-dft-select> -->
 
 
     <!-- Select ngx-mat-select-search -->
-    <mat-form-field>
+    <!-- <mat-form-field>
       <mat-select [formControl]="proveedorSeleccionado" placeholder="Bank" #singleSelect>
         <mat-option>
           <ngx-mat-select-search [formControl]="filtroProveedor"></ngx-mat-select-search>
@@ -16,9 +16,9 @@
           {{proveedor.name}}
         </mat-option>
       </mat-select>
-    </mat-form-field>
+    </mat-form-field> -->
 
-    <app-dft-select-search-ngx ></app-dft-select-search-ngx>
+    <app-dft-select-search-ngx [data] = "proveedores" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx>
 
     <!-- Buscar -->
     <mat-form-field appearance="outline">

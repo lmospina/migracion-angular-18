@@ -11,7 +11,7 @@ export interface Bank {
   
   
   /** list of banks */
-  export const BANKS: Bank[] = [
+  export const BANKS: Bank[] = /*[
     {name: 'Bank A (Switzerland)', id: 'A'},
     {name: 'Bank B (Switzerland)', id: 'B'},
     {name: 'Bank C (France)', id: 'C'},
@@ -30,6 +30,18 @@ export interface Bank {
     {name: 'Bank P (Germany)', id: 'P'},
     {name: 'Bank Q (Germany)', id: 'Q'},
     {name: 'Bank R (Germany)', id: 'R'}
+  ];*/
+  [
+    { name:"LABORATORIOS BAXTER SA", id:"1" },
+    { name:"DIMAS SA", id:"2" },
+    { name:"LABORATORIOS MANUAS SA", id:"3" },
+    { name:"TECNOQUIMICAS", id:"4" },
+    { name:"ACTIVE MEDICINE", id:"5" },
+    { name:"LABORATORIOS BAXTER SA", id:"6" },
+    { name:"DIMAS SA", id:"7" },
+    { name:"LABORATORIOS MANUAS SA", id:"8" },
+    { name:"TECNOQUIMICAS", id:"9" },
+    { name:"ZNA", id:"10" }
   ];
   
   /** list of bank groups */

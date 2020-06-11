@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, Input, SimpleChanges } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, Input, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatSelect } from '@angular/material/select';
 import { ReplaySubject, Subject } from 'rxjs';
@@ -14,16 +14,18 @@ import { Bank, BANKS } from './demo-data';
 export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** list of banks */
-  protected banks: Bank[] = BANKS;
+  @Input() data: any[];
+  @Output() valueChange = new EventEmitter();
+  selectedItem:any;
 
   /** control for the selected bank */
-  public bankCtrl: FormControl = new FormControl();
+  public listCtrl: FormControl = new FormControl();
 
   /** control for the MatSelect filter keyword */
-  public bankFilterCtrl: FormControl = new FormControl();
+  public listFilterCtrl: FormControl = new FormControl();
 
   /** list of banks filtered by search keyword */
-  public filteredBanks: ReplaySubject<Bank[]> = new ReplaySubject<Bank[]>(1);
+  public filteredItems: ReplaySubject<any[]> = new ReplaySubject<any[]>(1);
 
   @ViewChild('singleSelect', { static: true }) singleSelect: MatSelect;
 
@@ -35,17 +37,26 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
 
   ngOnInit() {
     // set initial selection
-    this.bankCtrl.setValue(this.banks[10]);
+    this.listCtrl.setValue(this.data[10]);
 
     // load the initial bank list
-    this.filteredBanks.next(this.banks.slice());
+    this.filteredItems.next(this.data.slice());
 
     // listen for search field value changes
-    this.bankFilterCtrl.valueChanges
+    this.listFilterCtrl.valueChanges
       .pipe(takeUntil(this._onDestroy))
       .subscribe(() => {
-        this.filterBanks();
+        this.filterItems();
       });
+
+    this.listCtrl.valueChanges
+      .pipe(takeUntil(this._onDestroy))
+      .subscribe(() => {
+        this.filterItems();
+        this.selectedItem = this.listCtrl.value;
+        this.valueChange.emit(this.selectedItem);
+    });
+
   }
 
   ngAfterViewInit() {
@@ -58,38 +69,42 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
   }
 
   /**
-   * Sets the initial value after the filteredBanks are loaded initially
+   * Sets the initial value after the filteredItems are loaded initially
    */
   protected setInitialValue() {
-    this.filteredBanks
+    this.filteredItems
       .pipe(take(1), takeUntil(this._onDestroy))
       .subscribe(() => {
         // setting the compareWith property to a comparison function
         // triggers initializing the selection according to the initial value of
         // the form control (i.e. _initializeSelection())
-        // this needs to be done after the filteredBanks are loaded initially
+        // this needs to be done after the filteredItems are loaded initially
         // and after the mat-option elements are available
         this.singleSelect.compareWith = (a: Bank, b: Bank) => a && b && a.id === b.id;
       });
   }
 
-  protected filterBanks() {
-    if (!this.banks) {
+  protected filterItems() {
+    if (!this.data) {
       return;
     }
     // get the search keyword
-    let search = this.bankFilterCtrl.value;
+    let search = this.listFilterCtrl.value;
     if (!search) {
-      this.filteredBanks.next(this.banks.slice());
+      this.filteredItems.next(this.data.slice());
       return;
     } else {
       search = search.toLowerCase();
     }
     // filter the banks
-    this.filteredBanks.next(
-      this.banks.filter(bank => bank.name.toLowerCase().indexOf(search) > -1)
+    this.filteredItems.next(
+      this.data.filter(item => item.name.toLowerCase().indexOf(search) > -1)
     );
   }
+
+  // ngOnChanges(changes: SimpleChanges) {
+  //   this.renderTable()
+  // }
 
 
 }

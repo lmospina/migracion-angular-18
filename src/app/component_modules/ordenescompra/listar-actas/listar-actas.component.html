@@ -29,7 +29,53 @@
 
 </div>
 <!-- Con libreria gratuita ngx-datatable -->
-<app-dft-data-table-npx [rows]="data" [scrollH]=false [ColumnWidth]="ColumnWidth" [ColumnName]="ColumnName" [opened_]="opened_"></app-dft-data-table-npx>
+<!-- <app-dft-data-table-npx [rows]="data" [scrollH]=false [ColumnWidth]="ColumnWidth" [ColumnName]="ColumnName" [opened_]="opened_"></app-dft-data-table-npx> -->
+
+<div >
+
+  <div class="dft_flex_nowrap ">
+ 
+    <div [ngStyle]="{'width':administrarColumnas.width_tabla}" >
+      <ngx-datatable #my_table class="material"
+        [rows]="rows"
+        [columnMode]="ColumnMode.force"
+        [headerHeight]="50"
+        [footerHeight]="50" rowHeight="auto"
+        [scrollbarH]="scrollH"
+        [limit]="7">
+        <ngx-datatable-column *ngFor="let col of columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width"> </ngx-datatable-column>
+      </ngx-datatable>
+    </div>
+
+    <div class="selected-column material" style="position:relative;" >
+      <button mat-stroked-button style="width: 38px !important; min-width: unset !important;" color="primary" aria-label="Example icon button with a menu icon" class="visivility_columns_button" (click)="administrarVisibilidad()">
+        <mat-icon style="margin-left: -8px; margin-top: -2px;">visibility</mat-icon>
+      </button>
+      <div [ngStyle]="{'display':administrarColumnas.display_menu}"
+      style="width: 200px;
+      padding: 5px 10px;
+      display: block;
+      line-height: 24px;">
+      <h4 style="margin-bottom: 5px;">Available Columns</h4>
+      <ul>
+        <li *ngFor="let col of allColumns">
+          <input type="checkbox" [id]="col.prop" (click)="toggle(col)" [checked]="isChecked(col)" />
+          <label [attr.for]="col.prop">{{ col.prop }}</label>
+        </li>
+      </ul>
+    </div>
+
+    </div>
+
+
+  </div>
+</div>
+
+
+
+
+
+
 
 <p></p>
 <mat-chip-list aria-label="Fish selection" >

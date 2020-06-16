@@ -5,7 +5,7 @@ const Texto = {
     obtenerUrlParametros: (urlString, parametros) => {
         var url = new URL(urlString);
         url.search = new URLSearchParams(parametros).toString();
-        console.log(url.href);
+        //console.log(url.href);
         return url.href;
     }
 }

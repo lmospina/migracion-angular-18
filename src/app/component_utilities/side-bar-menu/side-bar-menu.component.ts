@@ -93,7 +93,7 @@ export class SideBarMenuComponent {
 
   constructor(private WsLoginService: WsLoginService) {
     this.dataSource.data = this.menu;
-    console.log("esto ocurre primero");
+    //console.log("esto ocurre primero");
   }
 
   hasChild = (_: number, node: ExampleFlatNode) => node.expandable;

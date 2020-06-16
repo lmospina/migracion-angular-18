@@ -23,14 +23,14 @@ export class RutaNoAutorizadaDialog implements OnInit {
   irAlDashboard(){
     this.dialogRef.close();
     this.router.navigate(['home/#/Dashboard']);
-    console.log("redirected!!!");
+    //console.log("redirected!!!");
     //this.dialogRef.close();
   }
 
   cambiarDeUsuario(){
     this.dialogRef.close();
     this.WsLoginService.logoutExitoso();
-    console.log("logout done!!!");
+    //console.log("logout done!!!");
   }
 
   ngOnInit(): void {

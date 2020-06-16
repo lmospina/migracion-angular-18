@@ -40,8 +40,8 @@ export class DftDataTableDataSource extends DataSource<any> {
     ];
 
     return merge(...dataMutations).pipe(map(() => {
-      console.log("abajo this.data ----");
-      console.log(this.data);
+      //console.log("abajo this.data ----");
+      //console.log(this.data);
       return this.getPagedData([...this.data]);
       //return this.getPagedData(this.getSortedData([...this.data]));
     }));

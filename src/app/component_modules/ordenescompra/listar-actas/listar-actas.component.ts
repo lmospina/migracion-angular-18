@@ -40,8 +40,8 @@ export class ListarActasComponent implements OnInit {
   }
 
   obtenercolumns(){
-    if(this.data.length > 0){
-      var keys = Object.keys(this.data[0]);
+    if(this.listadoOrdenes.length > 0){
+      var keys = Object.keys(this.listadoOrdenes[0]);
       var columns = [];
       keys.map(column => {
         var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
@@ -101,6 +101,7 @@ export class ListarActasComponent implements OnInit {
     descripcion_producto: "Desc Prod",
   };
   proveedores = [];
+  listadoOrdenes = [];
   proveedorSeleccionado = "";
 
   obtenerProveedor($event){
@@ -125,10 +126,17 @@ export class ListarActasComponent implements OnInit {
     this.proveedores = this.WslistarActasService.obtenerProveedores();
   }
 
+  listarOrdenes(){
+    this.listadoOrdenes = this.WslistarActasService.listarOrdenes();
+  }
+
   ngOnInit(): void {
     this.obtenerProveedores();
+    this.listarOrdenes();
+    console.log("El listado de Ordenes ",this.listadoOrdenes);
     this.subscribeOpenedMenu();
     this.inicializarTabla();
+    console.log("las columnas: ", this.columns);
     this.resizeTable(600);
   }
 

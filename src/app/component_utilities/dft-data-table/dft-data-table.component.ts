@@ -21,7 +21,7 @@ export class DftDataTableComponent implements AfterViewInit, OnInit {
 
   ngOnInit() {
     this.dataSource = new DftDataTableDataSource();
-    console.log("data desde el hijo ", this.data);
+    //console.log("data desde el hijo ", this.data);
     this.defineDisplayedCols();
     this.dataSource.data = this.data;
   }

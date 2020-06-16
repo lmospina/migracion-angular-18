@@ -36,7 +36,7 @@ export class MainToolbarComponent implements OnInit {
       //logout exitoso, ya el layout se ha manejado desde el servicio
       this.errorLogout(respuestaLogout.payload);
     }else{
-      console.log("logout error, mostrar alerta");
+      //console.log("logout error, mostrar alerta");
       //logout error
       this.errorLogout(respuestaLogout.payload);
     }
@@ -61,9 +61,9 @@ export class MainToolbarComponent implements OnInit {
   }
 
   seleccionarEmpresa(empresa : any){
-    console.log("la empresa ++++++++++++++++++++++++",empresa);
+    //console.log("la empresa ++++++++++++++++++++++++",empresa);
     //this.WsLoginService.seleccionarEmpresa();
-    console.log("acaba de seleccionar la empresa")
+    //console.log("acaba de seleccionar la empresa")
     //this.WsLoginService.obtenerCentrosUtilidadEmpresa('FD');
     this.WsLoginService.obtenerCentrosUtilidadEmpresa(empresa);
     this.centrosUtilidad = [];
@@ -73,14 +73,14 @@ export class MainToolbarComponent implements OnInit {
   }
 
   seleccionarCentroUtilidad(centro : any){
-    console.log("la centro +++++++++++++++++++++++++++++",centro)
+    //console.log("la centro +++++++++++++++++++++++++++++",centro)
     this.WsLoginService.obtenerBodegasEmpresaCentroUtilidad(this.empresaSeleccionada, centro);
     this.bodegas = [];
     this.bodegaSeleccionada = "";
   }
 
   seleccionarBodega(bodega : any){
-    console.log("la bodega ++++++++++++++++++++++++++++++",bodega)
+    //console.log("la bodega ++++++++++++++++++++++++++++++",bodega)
   }
 
   /*makeRequest(){
@@ -100,10 +100,10 @@ export class MainToolbarComponent implements OnInit {
     
 
     this.WsLoginService.empresas.subscribe(empresas => {
-      console.log("aca entra al listener de empresssaaaasss******************")
+      //console.log("aca entra al listener de empresssaaaasss******************")
       this.empresas = empresas;
-      console.log("acaba de detonarse el observer de obtener empresas ********************************************");
-      console.log("este es this.empresas = ", this.empresas);
+      //console.log("acaba de detonarse el observer de obtener empresas ********************************************");
+      //console.log("este es this.empresas = ", this.empresas);
       //en cuanto obtiene empresas, debe buscar los centros de utilidad
       /*this.centroUtilidadSeleccionado = "";
       this.centrosUtilidad = [];
@@ -112,23 +112,23 @@ export class MainToolbarComponent implements OnInit {
       console.log("la bodega seleccionada es: ", this.bodegaSeleccionada)
       this.bodegas = [];*/
       //this.WsLoginService.obtenerCentrosUtilidadEmpresa('FD');
-      console.log("hace peticion de los centros");
+      //console.log("hace peticion de los centros");
     });
 
     this.WsLoginService.centrosUtilidad.subscribe(centrosUtilidad => {
       this.centrosUtilidad = centrosUtilidad;
-      console.log("resultado de los centros de utilidad *****************************************************: ", centrosUtilidad);
+      //console.log("resultado de los centros de utilidad *****************************************************: ", centrosUtilidad);
       //en cuanto obtiene centros de utilidad, debe buscar bodegas
       //this.WsLoginService.obtenerBodegasEmpresaCentroUtilidad('FD', '37');
-      console.log("hace peticion de las bodegas");
+      //console.log("hace peticion de las bodegas");
       /*this.bodegaSeleccionada = "";
       this.bodegas = [];*/
     });
 
     this.WsLoginService.bodegas.subscribe(bodegas => {
-      console.log("acaban de actualizarse las bodegas *************************************************************************", bodegas)
+      //console.log("acaban de actualizarse las bodegas *************************************************************************", bodegas)
       this.bodegas = bodegas;
-      console.log("resultado de las bodegas : ", bodegas);
+      //console.log("resultado de las bodegas : ", bodegas);
     })
 
     /*this.WsLoginService.empresaSeleccionada.subscribe(empresaSeleccionada => {

@@ -7,13 +7,13 @@ import { Post } from './Post'
 
 export async function getPosts(req: Request, res: Response): Promise<Response | void> {
     try {
-        console.log("hola");
+        //console.log("hola");
         /*const conn = await connect();
         const posts = await conn.query('SELECT * FROM posts');
         return res.json(posts[0]);*/
     }
     catch (e) {
-        console.log(e)
+        //console.log(e)
     }
 }
 

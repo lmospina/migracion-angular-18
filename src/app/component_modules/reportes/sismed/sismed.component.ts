@@ -29,8 +29,8 @@ export class SismedComponent implements OnInit {
   constructor(private sismedService: SismedService, private WsLoginService:WsLoginService, private route:ActivatedRoute) { }
 
   ngOnInit(): void {
-    console.log("información de la ruta ------------------");
-    console.log(this.route.snapshot);
+    //console.log("información de la ruta ------------------");
+    //console.log(this.route.snapshot);
     this.subscribeOpenedMenu();
   }
 

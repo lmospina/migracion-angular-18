@@ -36,14 +36,34 @@
   <div class="dft_flex_nowrap ">
  
     <div [ngStyle]="{'width':administrarColumnas.width_tabla}" >
-      <ngx-datatable #my_table class="material"
-        [rows]="rows"
+      <ngx-datatable style="height: 300px;" #my_table class="material"
+        [rows]="listadoOrdenes"
         [columnMode]="ColumnMode.force"
         [headerHeight]="50"
+        [scrollbarV]="true"
+
+        rowHeight="36"
+        [limit]="5"
+
+
+
         [footerHeight]="50" rowHeight="auto"
         [scrollbarH]="scrollH"
-        [limit]="7">
-        <ngx-datatable-column *ngFor="let col of columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width"> </ngx-datatable-column>
+        >
+        <!-- añadir esto para el paginado [limit]="5" -->
+        <ngx-datatable-column *ngFor="let col of columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+        hola
+          <ng-template let-row="col" let-value="col.prop" ngx-datatable-cell-template>
+            EJEMPLO DE TEXTO
+            <!-- <button md-icon-button >
+              <i class="fa fa-ban"></i>
+            </button>
+            <button md-icon-button >
+              <i class="fa fa-check"></i>
+            </button>  -->
+          </ng-template>
+        
+        </ngx-datatable-column>
       </ngx-datatable>
     </div>
 
@@ -86,7 +106,7 @@
 <!-- <mat-divider></mat-divider> -->
 
 <!-- Con libreria gratuita ngx-datatable -->
-<app-dft-data-table-npx [rows]="data" [scrollH]=false [ColumnWidth]="ColumnWidth" [ColumnName]="ColumnName" [opened_]="opened_"></app-dft-data-table-npx>
+<!-- <app-dft-data-table-npx [rows]="detalleOrdenes" [scrollH]=false [ColumnWidth]="{}" [ColumnName]="{}" [opened_]="opened_"></app-dft-data-table-npx> -->
 
 
 <!-- PARA EL SELECT SEARCH

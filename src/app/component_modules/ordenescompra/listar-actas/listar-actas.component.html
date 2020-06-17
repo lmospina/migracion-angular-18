@@ -33,8 +33,8 @@
 
 <div >
   <div class="dft_flex_nowrap ">
-    <div [ngStyle]="{'width':administrarColumnas.width_tabla}" >
-      <ngx-datatable #my_table class="material"
+    <div [ngStyle]="{'width':administrarColumnasOrdenes.width_tabla}" >
+      <ngx-datatable #my_table_2 class="material"
         [rows]="listadoOrdenes"
         [columnMode]="ColumnMode.force"
         [headerHeight]="50"
@@ -44,8 +44,9 @@
         [scrollbarH]="scrollH"
         >
         <!-- añadir esto para el paginado [limit]="5" [scrollbarV]="true" el scrollbarV lo daña-->
-        <ngx-datatable-column *ngFor="let col of columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+        <ngx-datatable-column *ngFor="let col of columnsOrdenes" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+            hola
             <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action')">{{row[col.prop]}}</span>
               <button mat-flat-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white" >
                 <mat-icon>text_snippet</mat-icon>
@@ -55,18 +56,18 @@
       </ngx-datatable>
     </div>
     <div class="selected-column material" style="position:relative;" >
-      <button mat-stroked-button style="width: 38px !important; min-width: unset !important;" color="primary" aria-label="Example icon button with a menu icon" class="visivility_columns_button" (click)="administrarVisibilidad()">
+      <button mat-stroked-button style="width: 38px !important; min-width: unset !important;" color="primary" aria-label="Example icon button with a menu icon" class="visivility_columns_button" (click)="administrarVisibilidad(administrarColumnasOrdenes)">
         <mat-icon style="margin-left: -8px; margin-top: -2px;">visibility</mat-icon>
       </button>
-      <div [ngStyle]="{'display':administrarColumnas.display_menu}"
+      <div [ngStyle]="{'display':administrarColumnasOrdenes.display_menu}"
       style="width: 200px;
       padding: 5px 10px;
       display: block;
       line-height: 24px;">
         <h4 style="margin-bottom: 5px;">Available Columns</h4>
         <ul>
-          <li *ngFor="let col of allColumns">
-            <input type="checkbox" [id]="col.prop" (click)="toggle(col)" [checked]="isChecked(col)" />
+          <li *ngFor="let col of allColumnsOrdenes">
+            <input type="checkbox" [id]="col.prop" (click)="toggle(col, columnsOrdenes)" [checked]="isChecked(col, columnsOrdenes)" />
             <label [attr.for]="col.prop">{{ col.prop }}</label>
           </li>
         </ul>
@@ -87,9 +88,9 @@
 
 <div >
   <div class="dft_flex_nowrap ">
-    <div [ngStyle]="{'width':administrarColumnas.width_tabla}" >
-      <ngx-datatable #my_table class="material"
-        [rows]="listadoOrdenes"
+    <div [ngStyle]="{'width':administrarColumnasDetalleOrden.width_tabla}" >
+      <ngx-datatable #my_table_1 class="material"
+        [rows]="detalleOrden"
         [columnMode]="ColumnMode.force"
         [headerHeight]="50"
         rowHeight="36"
@@ -98,7 +99,8 @@
         [scrollbarH]="scrollH"
         >
         <!-- añadir esto para el paginado [limit]="5" [scrollbarV]="true" el scrollbarV lo daña-->
-        <ngx-datatable-column *ngFor="let col of columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+        <ngx-datatable-column *ngFor="let col of columnsDetalleOrden" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+          hola
           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
             <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action')">{{row[col.prop]}}</span>
               <button mat-flat-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white" >
@@ -109,18 +111,18 @@
       </ngx-datatable>
     </div>
     <div class="selected-column material" style="position:relative;" >
-      <button mat-stroked-button style="width: 38px !important; min-width: unset !important;" color="primary" aria-label="Example icon button with a menu icon" class="visivility_columns_button" (click)="administrarVisibilidad()">
+      <button mat-stroked-button style="width: 38px !important; min-width: unset !important;" color="primary" aria-label="Example icon button with a menu icon" class="visivility_columns_button" (click)="administrarVisibilidad(administrarColumnasDetalleOrden)">
         <mat-icon style="margin-left: -8px; margin-top: -2px;">visibility</mat-icon>
       </button>
-      <div [ngStyle]="{'display':administrarColumnas.display_menu}"
+      <div [ngStyle]="{'display':administrarColumnasDetalleOrden.display_menu}"
       style="width: 200px;
       padding: 5px 10px;
       display: block;
       line-height: 24px;">
         <h4 style="margin-bottom: 5px;">Available Columns</h4>
         <ul>
-          <li *ngFor="let col of allColumns">
-            <input type="checkbox" [id]="col.prop" (click)="toggle(col)" [checked]="isChecked(col)" />
+          <li *ngFor="let col of allColumnsDetalleOrden">
+            <input type="checkbox" [id]="col.prop" (click)="toggle(col, columnsDetalleOrden)" [checked]="isChecked(col, columnsDetalleOrden)" />
             <label [attr.for]="col.prop">{{ col.prop }}</label>
           </li>
         </ul>

@@ -17,7 +17,12 @@ import Texto from '../../../helpers_g/texto';
 export class ListarActasComponent implements OnInit {
 
   /* ********************* INICIA CODIGO TABLA ********************* */
-  administrarColumnas = {
+  administrarColumnasOrdenes = {
+    width_tabla : "100%",
+    display_menu : "none"
+  }
+
+  administrarColumnasDetalleOrden = {
     width_tabla : "100%",
     display_menu : "none"
   }
@@ -28,20 +33,24 @@ export class ListarActasComponent implements OnInit {
   //@Input() ColumnWidth:object; 
   //@Input() ColumnName:object; 
 
-  columns = [];
+  columnsOrdenes = [];
+  allColumnsOrdenes = [];
+  columnsDetalleOrden = [];
+  allColumnsDetalleOrden = [];
 
-  allColumns = [];
 
   ColumnMode = ColumnMode;
 
-  inicializarTabla(){
-    this.columns = this.obtenercolumns();
-    this.allColumns = this.obtenercolumns();
+  inicializarTabla(columns, allColumns, data){
+    columns = this.obtenercolumns(data);
+    allColumns = this.obtenercolumns(data);
+    console.log("columns for: ",columns);
+    console.log("allColumns for: ",allColumns);
   }
 
-  obtenercolumns(){
-    if(this.listadoOrdenes.length > 0){
-      var keys = Object.keys(this.listadoOrdenes[0]);
+  obtenercolumns(data){
+    if(data.length > 0){
+      var keys = Object.keys(data[0]);
       var columns = [];
       keys.map(column => {
         var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
@@ -53,20 +62,20 @@ export class ListarActasComponent implements OnInit {
     return [];
   }
 
-  toggle(col) {
-    const isChecked = this.isChecked(col);
+  toggle(col, columns) {
+    const isChecked = this.isChecked(col, columns);
     if (isChecked) {
-      this.columns = this.columns.filter(c => {
+      columns = columns.filter(c => {
         return c.name !== col.name;
       });
     } else {
-      this.columns = [...this.columns, col];
+      columns = [...columns, col];
     }
   }
 
-  isChecked(col) {
+  isChecked(col, columns) {
     return (
-      this.columns.find(c => {
+      columns.find(c => {
         return c.name === col.name;
       }) !== undefined
     );
@@ -76,9 +85,9 @@ export class ListarActasComponent implements OnInit {
     setTimeout(()=>window.dispatchEvent(new Event('resize')),time);
   }
 
-  administrarVisibilidad(){
-    this.administrarColumnas.width_tabla = (this.administrarColumnas.width_tabla == "100%")?"calc(100% - 200px)":"100%";
-    this.administrarColumnas.display_menu = (this.administrarColumnas.display_menu == "none")?"block":"none";
+  administrarVisibilidad(administrarColumnas){
+    administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%")?"calc(100% - 200px)":"100%";
+    administrarColumnas.display_menu = (administrarColumnas.display_menu == "none")?"block":"none";
     this.resizeTable(100);
   }
 
@@ -126,13 +135,19 @@ export class ListarActasComponent implements OnInit {
     this.listadoOrdenes = this.WslistarActasService.listarOrdenes();
   }
 
+  obtenerDetalleOrden(){
+    this.detalleOrden = this.WslistarActasService.obtenerDetalleOrden();
+  }
+
   ngOnInit(): void {
     this.obtenerProveedores();
     this.listarOrdenes();
-    console.log("El listado de Ordenes ",this.listadoOrdenes);
+    this.obtenerDetalleOrden();
+
     this.subscribeOpenedMenu();
-    this.inicializarTabla();
-    console.log("las columnas: ", this.columns);
+    this.inicializarTabla(this.columnsOrdenes, this.allColumnsOrdenes, this.listadoOrdenes);
+    //this.inicializarTabla(this.columnsDetalleOrden, this.allColumnsDetalleOrden, this.detalleOrden);
+    //console.log("las columnas: ", this.columns);
     this.resizeTable(600);
   }
 

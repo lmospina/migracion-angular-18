@@ -3,21 +3,6 @@
 
 <div class="dft_mr_bottom_less_10">
     <!-- Seleccionar Laboratorio -->
-    <!-- <app-dft-select class="dft_mr_right_5 dft_mr_right_5"></app-dft-select> -->
-
-
-    <!-- Select ngx-mat-select-search -->
-    <!-- <mat-form-field>
-      <mat-select [formControl]="proveedorSeleccionado" placeholder="Bank" #singleSelect>
-        <mat-option>
-          <ngx-mat-select-search [formControl]="filtroProveedor"></ngx-mat-select-search>
-        </mat-option>
-        <mat-option *ngFor="let proveedor of proveedores" [value]="proveedor">
-          {{proveedor.name}}
-        </mat-option>
-      </mat-select>
-    </mat-form-field> -->
-
     <app-dft-select-search-ngx [data] = "proveedores" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx>
 
     <!-- Buscar Orden -->
@@ -101,7 +86,7 @@
         <ngx-datatable-column *ngFor="let col of detalleOrdenObj.columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template style="padding:0px;">
             <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action')">{{row[col.prop]}}</span>
-              <button style="width: 100%; line-height: 27px;" mat-flat-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white" >
+              <button style="width: 100%; line-height: 27px;" mat-flat-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white" (click)="verFormularioActaTecnica()">
                 <mat-icon>add_circle</mat-icon>
               </button>
           </ng-template>    
@@ -128,6 +113,9 @@
     </div>
   </div>
 </div>
+
+<!-- Componente stepper formulario acta tecnica recepcion productos -->
+
 
 <!-- <mat-divider></mat-divider> -->
 

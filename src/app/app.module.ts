@@ -1,6 +1,9 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 
+import {MatDialogRef} from '@angular/material/dialog';
+
+
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -84,6 +87,7 @@ import { CargosComponent } from './component_modules/GestionTalentoHumano/cargos
 import { RegistroEstadoSaludComponent } from './component_modules/GestionTalentoHumano/registro-estado-salud/registro-estado-salud.component';
 import { DftAlertMessageOneBtnComponent } from './component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 import { DftSelectSearchNgxComponent } from './component_utilities/dft-select-search-ngx/dft-select-search-ngx.component';
+import { FormActaTecnicaRecepcionProductosComponent } from './component_modules/ordenescompra/listar-actas/form-acta-tecnica-recepcion-productos/form-acta-tecnica-recepcion-productos.component';
 
 /*const appRoutes : Routes = [
   { path: 'reportes/#/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
@@ -160,7 +164,8 @@ import { DftSelectSearchNgxComponent } from './component_utilities/dft-select-se
     CargosComponent,
     RegistroEstadoSaludComponent,
     DftAlertMessageOneBtnComponent,
-    DftSelectSearchNgxComponent
+    DftSelectSearchNgxComponent,
+    FormActaTecnicaRecepcionProductosComponent
   ],
   imports: [
     BrowserModule,
@@ -175,7 +180,10 @@ import { DftSelectSearchNgxComponent } from './component_utilities/dft-select-se
     NgxDatatableModule/*,
     RouterModule.forRoot(appRoutes)*/
   ],
-  providers: [AuthGuard],
+  providers: [AuthGuard,{
+    provide: MatDialogRef,
+    useValue: {}
+  }],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

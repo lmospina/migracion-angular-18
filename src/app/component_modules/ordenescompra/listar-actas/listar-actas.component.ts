@@ -6,7 +6,8 @@ import { WsLoginService } from '../../../services/user/ws-login.service';
 import { ListarActasService } from '../../../services/ordenescompra/listar-actas/listar-actas.service';
 import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../helpers_g/texto';
-
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { FormActaTecnicaRecepcionProductosComponent } from './form-acta-tecnica-recepcion-productos/form-acta-tecnica-recepcion-productos.component';
 
 
 @Component({
@@ -21,7 +22,7 @@ export class ListarActasComponent implements OnInit {
   listadoOrdenes : any = [];
   proveedorSeleccionado = "";
 
-  constructor(private WsLoginService:WsLoginService, private WslistarActasService:ListarActasService) { }
+  constructor(private WsLoginService:WsLoginService, private WslistarActasService:ListarActasService, public dialog: MatDialog) { }
 
   subscribeOpenedMenu(){
     this.WsLoginService.opened_.subscribe(opened_ => {
@@ -46,6 +47,18 @@ export class ListarActasComponent implements OnInit {
   obtenerProveedor($event){
     //event trae todo el objeto seleccionado, no solo el id
     this.proveedorSeleccionado = $event.id;
+  }
+
+  verFormularioActaTecnica(){
+    const dialogRef = this.dialog.open(FormActaTecnicaRecepcionProductosComponent, {
+      //width: '250px',
+      data: {name: "ejemplo nombre", lastName: "ejemplo"}
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      console.log('The dialog was closed');
+    });
+    alert("funcion ejecutada desde el row");
   }
 
   ngOnInit(): void {

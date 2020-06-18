@@ -16,36 +16,65 @@ import Texto from '../../../helpers_g/texto';
 })
 export class ListarActasComponent implements OnInit {
 
-  /* ********************* INICIA CODIGO TABLA ********************* */
-  administrarColumnasOrdenes = {
-    width_tabla : "100%",
-    display_menu : "none"
+  proveedores = [];
+  detalleOrden : any = [];
+  listadoOrdenes : any = [];
+  proveedorSeleccionado = "";
+
+  constructor(private WsLoginService:WsLoginService, private WslistarActasService:ListarActasService) { }
+
+  subscribeOpenedMenu(){
+    this.WsLoginService.opened_.subscribe(opened_ => {
+      this.opened_ = opened_;
+      console.log("cambió opened");
+      this.resizeTable(600);
+    })
   }
 
-  administrarColumnasDetalleOrden = {
-    width_tabla : "100%",
-    display_menu : "none"
+  obtenerProveedores(){
+    this.proveedores = this.WslistarActasService.obtenerProveedores();
   }
 
-  //@Input() opened_:boolean;
+  listarOrdenes(){
+    this.listadoOrdenes = this.WslistarActasService.listarOrdenes();
+  }
+
+  obtenerDetalleOrden(){
+    this.detalleOrden = this.WslistarActasService.obtenerDetalleOrden();
+  }
+
+  obtenerProveedor($event){
+    //event trae todo el objeto seleccionado, no solo el id
+    this.proveedorSeleccionado = $event.id;
+  }
+
+  ngOnInit(): void {
+    this.obtenerProveedores();
+    this.listarOrdenes();
+    this.obtenerDetalleOrden();
+    this.subscribeOpenedMenu();
+    this.inicializarTabla(this.ordenesObj, this.listadoOrdenes);
+    this.inicializarTabla(this.detalleOrdenObj, this.detalleOrden);
+    this.resizeTable(600);
+  }
+
+/* ********************* INICIA CODIGO TABLA ********************* */
+  @Input() opened_:boolean;
   /*@Input()*/ rows:any[] = [];
   /*@Input()*/ scrollH:boolean = false;
   //@Input() ColumnWidth:object; 
   //@Input() ColumnName:object; 
-
-  columnsOrdenes = [];
-  allColumnsOrdenes = [];
-  columnsDetalleOrden = [];
-  allColumnsDetalleOrden = [];
-
-
+  ColumnWidth = { /*orden:80*/ };
+  ColumnName = {};
+  detalleOrdenObj = { columns : [], allColumns : [] };
+  ordenesObj = { columns : [], allColumns : [] };
   ColumnMode = ColumnMode;
+  administrarColumnasOrdenes = { width_tabla : "100%", display_menu : "none" };
+  administrarColumnasDetalleOrden = { width_tabla : "100%", display_menu : "none" };
 
-  inicializarTabla(columns, allColumns, data){
-    columns = this.obtenercolumns(data);
-    allColumns = this.obtenercolumns(data);
-    console.log("columns for: ",columns);
-    console.log("allColumns for: ",allColumns);
+  inicializarTabla(objColumns, data){
+    objColumns.columns = this.obtenercolumns(data);
+    objColumns.allColumns = this.obtenercolumns(data);
   }
 
   obtenercolumns(data){
@@ -62,14 +91,14 @@ export class ListarActasComponent implements OnInit {
     return [];
   }
 
-  toggle(col, columns) {
-    const isChecked = this.isChecked(col, columns);
+  toggle(col, columnsObj) {
+    const isChecked = this.isChecked(col, columnsObj.columns);
     if (isChecked) {
-      columns = columns.filter(c => {
+      columnsObj.columns = columnsObj.columns.filter(c => {
         return c.name !== col.name;
       });
     } else {
-      columns = [...columns, col];
+      columnsObj.columns = [...columnsObj.columns, col];
     }
   }
 
@@ -91,64 +120,12 @@ export class ListarActasComponent implements OnInit {
     this.resizeTable(100);
   }
 
-  /*ngOnChanges(changes: SimpleChanges) {
-    this.inicializarTabla();
-    this.resizeTable(600);
-  }*/
+  // ngOnChanges(changes: SimpleChanges) {
+  //   this.inicializarTabla(this.ordenesObj, this.listadoOrdenes);
+  //   this.inicializarTabla(this.detalleOrdenObj, this.detalleOrden);
+  //   this.resizeTable(600);
+  // }
 
   /* ********************* FINALIZA CODIGO TABLA ********************* */
-  
-  opened_:  boolean;
-  data : any[] = [];
-  ColumnWidth = {
-    orden:80
-  };
-  ColumnName = {};
-  proveedores = [];
-  detalleOrden : any = [];
-  listadoOrdenes : any = [];
-  proveedorSeleccionado = "";
-
-  obtenerProveedor($event){
-    //event trae todo el objeto seleccionado, no solo el id
-    console.log("proveedor antes de cambiar valor ",this.proveedorSeleccionado);
-    console.log("valor que llega del proveedor ",$event);
-    this.proveedorSeleccionado = $event.id;
-  }
-
-  /*proveedorSeleccionado:ReplaySubject<any[]> = new ReplaySubject<any[]>(1);;
-  filtroProveedor:FormControl = new FormControl();*/
-
-  constructor(private WsLoginService:WsLoginService, private WslistarActasService:ListarActasService) { }
-
-  subscribeOpenedMenu(){
-    this.WsLoginService.opened_.subscribe(opened_ => {
-      this.opened_ = opened_;
-    })
-  }
-
-  obtenerProveedores(){
-    this.proveedores = this.WslistarActasService.obtenerProveedores();
-  }
-
-  listarOrdenes(){
-    this.listadoOrdenes = this.WslistarActasService.listarOrdenes();
-  }
-
-  obtenerDetalleOrden(){
-    this.detalleOrden = this.WslistarActasService.obtenerDetalleOrden();
-  }
-
-  ngOnInit(): void {
-    this.obtenerProveedores();
-    this.listarOrdenes();
-    this.obtenerDetalleOrden();
-
-    this.subscribeOpenedMenu();
-    this.inicializarTabla(this.columnsOrdenes, this.allColumnsOrdenes, this.listadoOrdenes);
-    //this.inicializarTabla(this.columnsDetalleOrden, this.allColumnsDetalleOrden, this.detalleOrden);
-    //console.log("las columnas: ", this.columns);
-    this.resizeTable(600);
-  }
 
 }

@@ -224,3 +224,9 @@ mat-sidenav{
 }
 
 /* ***************************** FINALIZA CLASES DE SEPARACION (FLEXBOX) ******************************* */
+/* CLASES TABLA NPX */
+
+/*alto de la celda*/
+::ng-deep .ngx-datatable.material .datatable-body .datatable-body-row .datatable-body-cell{
+    padding: 0.4rem 0.8rem;    
+}

@@ -34,7 +34,7 @@
 <div >
   <div class="dft_flex_nowrap ">
     <div [ngStyle]="{'width':administrarColumnasOrdenes.width_tabla}" >
-      <ngx-datatable #my_table_2 class="material"
+      <ngx-datatable #my_table_ class="material"
         [rows]="listadoOrdenes"
         [columnMode]="ColumnMode.force"
         [headerHeight]="50"
@@ -44,15 +44,14 @@
         [scrollbarH]="scrollH"
         >
         <!-- añadir esto para el paginado [limit]="5" [scrollbarV]="true" el scrollbarV lo daña-->
-        <ngx-datatable-column *ngFor="let col of columnsOrdenes" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
-          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-            hola
+        <ngx-datatable-column *ngFor="let col of ordenesObj.columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
             <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action')">{{row[col.prop]}}</span>
-              <button mat-flat-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white" >
+              <button style="width: 100%; line-height: 27px;" mat-flat-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white" >
                 <mat-icon>text_snippet</mat-icon>
               </button>
           </ng-template>        
-        </ngx-datatable-column>
+        </ngx-datatable-column> 
       </ngx-datatable>
     </div>
     <div class="selected-column material" style="position:relative;" >
@@ -66,8 +65,8 @@
       line-height: 24px;">
         <h4 style="margin-bottom: 5px;">Available Columns</h4>
         <ul>
-          <li *ngFor="let col of allColumnsOrdenes">
-            <input type="checkbox" [id]="col.prop" (click)="toggle(col, columnsOrdenes)" [checked]="isChecked(col, columnsOrdenes)" />
+          <li *ngFor="let col of ordenesObj.allColumns">
+            <input type="checkbox" [id]="col.prop" (click)="toggle(col, ordenesObj)" [checked]="isChecked(col, ordenesObj.columns)" />
             <label [attr.for]="col.prop">{{ col.prop }}</label>
           </li>
         </ul>
@@ -89,7 +88,7 @@
 <div >
   <div class="dft_flex_nowrap ">
     <div [ngStyle]="{'width':administrarColumnasDetalleOrden.width_tabla}" >
-      <ngx-datatable #my_table_1 class="material"
+      <ngx-datatable #my_table class="material"
         [rows]="detalleOrden"
         [columnMode]="ColumnMode.force"
         [headerHeight]="50"
@@ -99,15 +98,14 @@
         [scrollbarH]="scrollH"
         >
         <!-- añadir esto para el paginado [limit]="5" [scrollbarV]="true" el scrollbarV lo daña-->
-        <ngx-datatable-column *ngFor="let col of columnsDetalleOrden" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
-          hola
-          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+        <ngx-datatable-column *ngFor="let col of detalleOrdenObj.columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template style="padding:0px;">
             <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action')">{{row[col.prop]}}</span>
-              <button mat-flat-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white" >
+              <button style="width: 100%; line-height: 27px;" mat-flat-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white" >
                 <mat-icon>add_circle</mat-icon>
               </button>
-          </ng-template>        
-        </ngx-datatable-column>
+          </ng-template>    
+        </ngx-datatable-column> 
       </ngx-datatable>
     </div>
     <div class="selected-column material" style="position:relative;" >
@@ -121,8 +119,8 @@
       line-height: 24px;">
         <h4 style="margin-bottom: 5px;">Available Columns</h4>
         <ul>
-          <li *ngFor="let col of allColumnsDetalleOrden">
-            <input type="checkbox" [id]="col.prop" (click)="toggle(col, columnsDetalleOrden)" [checked]="isChecked(col, columnsDetalleOrden)" />
+          <li *ngFor="let col of detalleOrdenObj.allColumns">
+            <input type="checkbox" [id]="col.prop + '_1'" (click)="toggle(col, detalleOrdenObj)" [checked]="isChecked(col, detalleOrdenObj.columns)" />
             <label [attr.for]="col.prop">{{ col.prop }}</label>
           </li>
         </ul>

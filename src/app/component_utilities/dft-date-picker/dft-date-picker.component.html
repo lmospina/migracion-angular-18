@@ -1,5 +1,5 @@
-<mat-form-field>
-    <mat-label>Angular forms</mat-label>
+<mat-form-field [ngStyle]="{'width': _width}">
+    <mat-label>{{_label}}</mat-label>
     <input matInput [matDatepicker]="picker1" [formControl]="date"
         (dateChange) = "obtenerFecha()"
         (dateInput) = "obtenerFecha()" >

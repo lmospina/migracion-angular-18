@@ -1,6 +1,7 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 import { ListarActasComponent } from '../listar-actas.component';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-form-acta-tecnica-recepcion-productos',
@@ -11,14 +12,53 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
 
   constructor(
     public dialogRef: MatDialogRef<ListarActasComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    private _formBuilder: FormBuilder
   ) { }
+
+  lote;
+  origen;
+  registro_sanitario;
+  fabricante;
+  fechaVencimiento = "";
+  _width_fecha_vencimiento = "100%";
+  _label_fecha_vencimiento = "Fecha de Vencimiento";
+
+  firstFormGroup: FormGroup;
+  secondFormGroup: FormGroup;
+
+
+  isOptional = false;
+
+  obtenerFechaVencimiento($event){
+    this.fechaVencimiento = $event;
+  }
 
   onNoClick(): void {
     this.dialogRef.close();
   }
 
   ngOnInit(): void {
+    this.firstFormGroup = this._formBuilder.group({
+      //['', Validators.required]
+      firstName: '',
+      firstName2: '',
+      firstName3: '',
+      firstName4: '',
+      firstName5: '',
+      firstName6: '',
+      firstName7: '',
+      firstName8: '',
+      firstName9: '',
+      firstName10: '',
+      firstName11: '',
+      firstName12: '',
+      firstName13: '',
+      firstName14: ''
+    });
+    this.secondFormGroup = this._formBuilder.group({
+      secondCtrl: ''
+    });    
   }
 
 }

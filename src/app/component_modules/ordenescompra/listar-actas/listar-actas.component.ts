@@ -58,7 +58,6 @@ export class ListarActasComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       console.log('The dialog was closed');
     });
-    alert("funcion ejecutada desde el row");
   }
 
   ngOnInit(): void {

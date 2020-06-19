@@ -1,1 +1,161 @@
-<p>form-acta-tecnica-recepcion-productos works!</p>
+<div style="width: 1000px;
+max-width: -webkit-fill-available;">
+
+    <!-- Titulo Formulario -->
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+        <div>
+            <p></p>
+                <mat-chip-list aria-label="Fish selection" style="width: 100%;" >
+                <mat-chip
+                    style="width: max-content;
+                        display: block;
+                        text-align: center;
+                        min-width: 800px;"
+                >
+                Acta Tecnica Recepción de Productos | No. Orden: 180</mat-chip>
+                </mat-chip-list>
+            <p></p>
+        </div>
+        <hr style="width:100%;">
+    </div>
+
+    <!-- Paso a paso del formulario (stepper) -->
+
+    <button mat-raised-button (click)="isOptional = !isOptional">
+        {{!isOptional ? 'Enable optional steps' : 'Disable optional steps'}}
+      </button>
+      
+      <mat-horizontal-stepper linear #stepper>
+
+      <!-- Finaliza paso 1 -->
+        <mat-step [stepControl]="firstFormGroup">
+          <form [formGroup]="firstFormGroup">
+            <ng-template matStepLabel>Fill out your name</ng-template>
+
+              <!-- Inicia formulario Información general -->
+
+              <div class="dft_flex">
+                <div style="width: calc(50% - 5px);">
+                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(50% - 5px);">
+                        <mat-label>Registro Sanitario</mat-label>
+                        <input matInput formControlName="firstName">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(50% - 5px);">
+                        <mat-label>Fabricante</mat-label>
+                        <input matInput formControlName="firstName2">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(50% - 5px);">
+                        <mat-label>Origen</mat-label>
+                        <input matInput formControlName="firstName3">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" class="_full-width-field" style="width: calc(50% - 5px);">
+                        <mat-label>Lote</mat-label>
+                        <input matInput formControlName="firstName4">
+                    </mat-form-field>
+
+                    <app-dft-date-picker class="dft_mr_right_5" [(_width)]="_width_fecha_vencimiento" [(_label)]="_label_fecha_vencimiento" (valueChange) = "obtenerFechaVencimiento($event)"></app-dft-date-picker>
+                </div>
+
+
+                <div style="width: calc(50% - 5px);">
+                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(50% - 5px);">
+                        <mat-label>Remisión No.</mat-label>
+                        <input matInput formControlName="firstName5">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(50% - 5px);">
+                        <mat-label>Factura No.</mat-label>
+                        <input matInput formControlName="firstName6">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(50% - 5px);">
+                        <mat-label>Cantidad Recibida</mat-label>
+                        <input matInput formControlName="firstName7">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(50% - 5px);">
+                        <mat-label>Total Corrugadas</mat-label>
+                        <input matInput formControlName="firstName8">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(50% - 5px);">
+                        <mat-label>UN / Corrugada</mat-label>
+                        <input matInput formControlName="firstName9">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(50% - 5px);">
+                        <mat-label>Corrugada a Mst</mat-label>
+                        <input matInput formControlName="firstName10">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(50% - 5px);">
+                        <mat-label>UN / Corrugada Mst</mat-label>
+                        <input matInput formControlName="firstName11">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(50% - 5px);">
+                        <mat-label>Unidades a Mst</mat-label>
+                        <input matInput formControlName="firstName13">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" class="_full-width-field" style="width: calc(50% - 5px);">
+                        <mat-label>Unidades Adicionales a Mst</mat-label>
+                        <input matInput formControlName="firstName14">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill">
+                      <mat-label>Textarea</mat-label>
+                      <textarea matInput></textarea>
+                    </mat-form-field>
+                    
+                </div>
+
+
+            </div>
+            <!-- Finaliza formulario Información general -->
+            <div>
+              <button mat-button matStepperNext>Next</button>
+            </div>
+          </form>
+        </mat-step>
+      <!-- Finaliza paso 1 -->
+
+
+
+        <mat-step [stepControl]="secondFormGroup" [optional]="isOptional">
+          <form [formGroup]="secondFormGroup">
+            <ng-template matStepLabel>Fill out your address</ng-template>
+            <mat-form-field>
+              <mat-label>Address</mat-label>
+              <input matInput formControlName="secondCtrl" placeholder="Ex. 1 Main St, New York, NY"
+                     required>
+            </mat-form-field>
+            <div>
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-button matStepperNext>Next</button>
+            </div>
+          </form>
+        </mat-step>
+
+
+
+        <mat-step>
+          <ng-template matStepLabel>Done</ng-template>
+          <p>You are now done.</p>
+          <div>
+            <button mat-button matStepperPrevious>Back</button>
+            <button mat-button (click)="stepper.reset()">Reset</button>
+          </div>
+        </mat-step>
+
+
+
+      </mat-horizontal-stepper>
+
+
+
+</div>

@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 
@@ -15,12 +15,15 @@ export class DftDatePickerComponent implements OnInit {
   date = new FormControl(new Date());
 
   @Output() valueChange = new EventEmitter();
+  @Input() _width : any;
+  @Input() _label : any;
   fechaSeleccionada = ""
 
   serializedDate = new FormControl((new Date()).toISOString());
 
   ngOnInit(): void {
     this.obtenerFecha()
+    console.log(this._width)
   }
 
   obtenerFecha(){

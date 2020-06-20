@@ -19,6 +19,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatDialogModule } from '@angular/material/dialog';
 import {MatChipsModule} from '@angular/material/chips';
 import {MatStepperModule} from '@angular/material/stepper';
+import {MatCheckboxModule} from '@angular/material/checkbox';
 
 import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
 //import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
@@ -47,7 +48,8 @@ const MaterialComponents =[
   MatDialogModule,
   MatChipsModule,
   NgxMatSelectSearchModule,
-  MatStepperModule
+  MatStepperModule,
+  MatCheckboxModule
   //MatDialog,
   //MatDialogRef//,
   //MatMomentDateModule

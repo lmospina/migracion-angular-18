@@ -21,7 +21,7 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
   registro_sanitario;
   fabricante;
   fechaVencimiento = "";
-  _width_fecha_vencimiento = "100%";
+  _width_fecha_vencimiento = "calc(50% - 66px)";
   _label_fecha_vencimiento = "Fecha de Vencimiento";
 
   firstFormGroup: FormGroup;

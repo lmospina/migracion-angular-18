@@ -140,15 +140,15 @@ max-width: -webkit-fill-available;">
     <mat-step [stepControl]="secondFormGroup" [optional]="isOptional">
       <form [formGroup]="secondFormGroup">
         <ng-template matStepLabel>Fill out your address</ng-template>
-        <mat-form-field style="width:100%">
 
+        <div class="dft_flex">
 
-          <mat-card style="width:50%">
+          <!-- Inicia listado 1 paso 2 -->
+          <mat-card class="dft_mr_right_5" style="width: calc(50% - 35px);">
             <ul class="ul_formulario_embalaje" style="
               list-style: none;
               padding: 0px;
-              margin: 0px;"
-            >
+              margin: 0px;">
               <li>
                 <div class="dft_flex_nowrap">
                   <div style="width:calc(100% - 60px)">Evaluación Visual Realizada (Embalaje)</div>
@@ -161,7 +161,7 @@ max-width: -webkit-fill-available;">
                 </div>
               </li>
 
-              <!-- <mat-divider class="_divider_separation_20"></mat-divider> -->
+              <mat-divider class="_divider_separation_20"></mat-divider>
 
               <li>
                 <div class="dft_flex_nowrap">
@@ -175,11 +175,12 @@ max-width: -webkit-fill-available;">
                 </div>
               </li>
 
-              <!-- <mat-divider class="_divider_separation_20"></mat-divider> -->
+              <mat-divider class="_divider_separation_20"></mat-divider>
 
               <li>
                 <div class="dft_flex_nowrap">
-                  <div style="width:calc(100% - 60px)">Presencia de Rótulo Externo con Información Básica del Producto</div>
+                  <div style="width:calc(100% - 60px)">Presencia de Rótulo Externo con Información Básica del Producto
+                  </div>
                   <div style="width:30px;">
                     <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
                   </div>
@@ -189,7 +190,7 @@ max-width: -webkit-fill-available;">
                 </div>
               </li>
 
-              <!-- <mat-divider class="_divider_separation_20"></mat-divider> -->
+              <mat-divider class="_divider_separation_20"></mat-divider>
 
               <li>
                 <div class="dft_flex_nowrap">
@@ -203,7 +204,7 @@ max-width: -webkit-fill-available;">
                 </div>
               </li>
 
-              <!-- <mat-divider class="_divider_separation_20"></mat-divider> -->
+              <mat-divider class="_divider_separation_20"></mat-divider>
 
               <li>
                 <div class="dft_flex_nowrap">
@@ -218,24 +219,106 @@ max-width: -webkit-fill-available;">
               </li>
 
               <li>
-                <!-- <div class="dft_flex_nowrap"> -->
-                  <mat-form-field >
+                <div class="dft_flex_nowrap">
+                  <mat-form-field appearance="fill" style="width: 100%;">
                     <mat-label>Observación Otro...</mat-label>
                     <textarea matInput></textarea>
                   </mat-form-field>
-                <!-- </div> -->
+                </div>
               </li>
 
             </ul>
 
           </mat-card>
+          <!-- Finaliza listado 1 paso 2 -->
+
+          <!-- Inicia listado 2 paso 2 -->
+          <mat-card style="width: calc(50% - 35px);">
+            <ul class="ul_formulario_embalaje" style="
+              list-style: none;
+              padding: 0px;
+              margin: 0px;">
+              <li>
+                <div class="dft_flex_nowrap">
+                  <div style="width:100%">Relación de Defectos de Acuerdo al Nexo 3 de Inspección de Producto Terminado de Medicamentos</div>
+                </div>
+              </li>
+
+              <mat-divider class="_divider_separation_20"></mat-divider>
+
+              <li>
+                <div class="dft_flex_nowrap">
+                  <div style="width:calc(100% - 60px)">Apariencia Exterior del Producto</div>
+                  <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                  </div>
+                  <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                  </div>
+                </div>
+              </li>
+
+              <mat-divider class="_divider_separation_20"></mat-divider>
+
+              <li>
+                <div class="dft_flex_nowrap">
+                  <div style="width:calc(100% - 60px)">Presencia de Rótulo Externo con Información Básica del Producto
+                  </div>
+                  <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                  </div>
+                  <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                  </div>
+                </div>
+              </li>
+
+              <mat-divider class="_divider_separation_20"></mat-divider>
+
+              <li>
+                <div class="dft_flex_nowrap">
+                  <div style="width:calc(100% - 60px)">Empaque Exterior: Tipo / Material Adecuado para el Producto</div>
+                  <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                  </div>
+                  <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                  </div>
+                </div>
+              </li>
+
+              <mat-divider class="_divider_separation_20"></mat-divider>
+
+              <li>
+                <div class="dft_flex_nowrap">
+                  <div style="width:calc(100% - 60px)">Otro</div>
+                  <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                  </div>
+                  <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                  </div>
+                </div>
+              </li>
+
+              <li>
+                <div class="dft_flex_nowrap">
+                  <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label>Observación Otro...</mat-label>
+                    <textarea matInput></textarea>
+                  </mat-form-field>
+                </div>
+              </li>
+
+            </ul>
+
+          </mat-card>
+          <!-- Finaliza listado 2 paso 2 -->
+
+        </div>
 
 
-          
 
-
-
-        </mat-form-field>
         <div>
           <button mat-button matStepperPrevious>Back</button>
           <button mat-button matStepperNext>Next</button>

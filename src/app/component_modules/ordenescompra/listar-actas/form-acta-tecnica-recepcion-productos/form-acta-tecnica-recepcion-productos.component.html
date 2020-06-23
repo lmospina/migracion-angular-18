@@ -136,7 +136,7 @@ max-width: -webkit-fill-available;">
     <!-- Finaliza paso 1 -->
 
 
-
+    <!-- Inicia paso 2 -->
     <mat-step [stepControl]="secondFormGroup" [optional]="isOptional">
       <form [formGroup]="secondFormGroup">
         <ng-template matStepLabel>Fill out your address</ng-template>
@@ -144,7 +144,7 @@ max-width: -webkit-fill-available;">
 
 
           <mat-card style="width:50%">
-            <ul style="
+            <ul class="ul_formulario_embalaje" style="
               list-style: none;
               padding: 0px;
               margin: 0px;"
@@ -161,17 +161,7 @@ max-width: -webkit-fill-available;">
                 </div>
               </li>
 
-              <li>
-                <div class="dft_flex_nowrap">
-                  <div style="width:calc(100% - 60px)">Apariencia Exterior del Producto</div>
-                  <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
-                  </div>
-                  <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
-                  </div>
-                </div>
-              </li>
+              <!-- <mat-divider class="_divider_separation_20"></mat-divider> -->
 
               <li>
                 <div class="dft_flex_nowrap">
@@ -185,9 +175,39 @@ max-width: -webkit-fill-available;">
                 </div>
               </li>
 
+              <!-- <mat-divider class="_divider_separation_20"></mat-divider> -->
+
               <li>
                 <div class="dft_flex_nowrap">
-                  <div style="width:calc(100% - 60px)">Apariencia Exterior del Producto</div>
+                  <div style="width:calc(100% - 60px)">Presencia de Rótulo Externo con Información Básica del Producto</div>
+                  <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                  </div>
+                  <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                  </div>
+                </div>
+              </li>
+
+              <!-- <mat-divider class="_divider_separation_20"></mat-divider> -->
+
+              <li>
+                <div class="dft_flex_nowrap">
+                  <div style="width:calc(100% - 60px)">Empaque Exterior: Tipo / Material Adecuado para el Producto</div>
+                  <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                  </div>
+                  <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                  </div>
+                </div>
+              </li>
+
+              <!-- <mat-divider class="_divider_separation_20"></mat-divider> -->
+
+              <li>
+                <div class="dft_flex_nowrap">
+                  <div style="width:calc(100% - 60px)">Otro</div>
                   <div style="width:30px;">
                     <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
                   </div>
@@ -198,24 +218,20 @@ max-width: -webkit-fill-available;">
               </li>
 
               <li>
-                <div class="dft_flex_nowrap">
-                  <div style="width:calc(100% - 60px)">Apariencia Exterior del Producto</div>
-                  <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
-                  </div>
-                  <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
-                  </div>
-                </div>
+                <!-- <div class="dft_flex_nowrap"> -->
+                  <mat-form-field >
+                    <mat-label>Observación Otro...</mat-label>
+                    <textarea matInput></textarea>
+                  </mat-form-field>
+                <!-- </div> -->
               </li>
 
             </ul>
 
           </mat-card>
 
-          <mat-label style="display:none">Address</mat-label>
-          <input style="display:none" matInput formControlName="secondCtrl" placeholder="Ex. 1 Main St, New York, NY"
-            required>
+
+          
 
 
 
@@ -226,6 +242,7 @@ max-width: -webkit-fill-available;">
         </div>
       </form>
     </mat-step>
+    <!-- Finaliza paso 2 -->
 
 
 

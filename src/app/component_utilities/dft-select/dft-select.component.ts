@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, Input, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-dft-select',
@@ -10,6 +10,8 @@ export class DftSelectComponent implements OnInit {
   constructor() { }
 
   @Output() onValueChange = new EventEmitter();
+  @Input() _width = ""
+
   opcionSeleccionada = "";
 
   data: any[] = [

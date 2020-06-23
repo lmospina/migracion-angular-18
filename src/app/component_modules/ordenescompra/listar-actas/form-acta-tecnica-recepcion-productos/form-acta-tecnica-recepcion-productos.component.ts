@@ -23,6 +23,7 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
   fechaVencimiento = "";
   _width_fecha_vencimiento = "calc(50% - 66px)";
   _label_fecha_vencimiento = "Fecha de Vencimiento";
+  _width_select_estado_medicamento = "100%";
 
   firstFormGroup: FormGroup;
   secondFormGroup: FormGroup;

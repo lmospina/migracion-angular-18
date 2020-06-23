@@ -141,7 +141,7 @@ max-width: -webkit-fill-available;">
       <form [formGroup]="secondFormGroup">
         <ng-template matStepLabel>Fill out your address</ng-template>
 
-        <div class="dft_flex">
+        <div class="dft_flex dft_mr_top_5">
 
           <!-- Inicia listado 1 paso 2 -->
           <mat-card class="dft_mr_right_5" style="width: calc(50% - 35px);">
@@ -247,64 +247,31 @@ max-width: -webkit-fill-available;">
               <mat-divider class="_divider_separation_20"></mat-divider>
 
               <li>
-                <div class="dft_flex_nowrap">
-                  <div style="width:calc(100% - 60px)">Apariencia Exterior del Producto</div>
-                  <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                <div class="dft_flex">
+                  <div style="width:100%">
+                    <app-dft-select [(_width)] = "_width_select_estado_medicamento" style="width:100%"></app-dft-select>
                   </div>
-                  <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                  <div style="width: 50%;">
+                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" >
+                      <mat-label>Cantidad</mat-label>
+                      <input matInput formControlName="firstName3">
+                    </mat-form-field>
                   </div>
-                </div>
-              </li>
-
-              <mat-divider class="_divider_separation_20"></mat-divider>
-
-              <li>
-                <div class="dft_flex_nowrap">
-                  <div style="width:calc(100% - 60px)">Presencia de Rótulo Externo con Información Básica del Producto
-                  </div>
-                  <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
-                  </div>
-                  <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
+                  <div style="width: 50%;">
+                    <mat-form-field appearance="fill" class="_full-width-field">
+                      <mat-label>Max. Permt.</mat-label>
+                      <input matInput formControlName="firstName3">
+                    </mat-form-field>
                   </div>
                 </div>
               </li>
 
               <mat-divider class="_divider_separation_20"></mat-divider>
-
-              <li>
-                <div class="dft_flex_nowrap">
-                  <div style="width:calc(100% - 60px)">Empaque Exterior: Tipo / Material Adecuado para el Producto</div>
-                  <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
-                  </div>
-                  <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
-                  </div>
-                </div>
-              </li>
-
-              <mat-divider class="_divider_separation_20"></mat-divider>
-
-              <li>
-                <div class="dft_flex_nowrap">
-                  <div style="width:calc(100% - 60px)">Otro</div>
-                  <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
-                  </div>
-                  <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5"></mat-checkbox>
-                  </div>
-                </div>
-              </li>
-
+              
               <li>
                 <div class="dft_flex_nowrap">
                   <mat-form-field appearance="fill" style="width: 100%;">
-                    <mat-label>Observación Otro...</mat-label>
+                    <mat-label>Observación Defectuosos...</mat-label>
                     <textarea matInput></textarea>
                   </mat-form-field>
                 </div>

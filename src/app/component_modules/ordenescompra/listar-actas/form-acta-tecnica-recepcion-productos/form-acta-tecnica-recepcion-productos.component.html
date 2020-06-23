@@ -129,7 +129,7 @@ max-width: -webkit-fill-available;">
         </div>
         <!-- Finaliza formulario Información general -->
         <div>
-          <button mat-button matStepperNext>Next</button>
+          <button mat-button matStepperNext>Siguiente</button>
         </div>
       </form>
     </mat-step>
@@ -287,23 +287,76 @@ max-width: -webkit-fill-available;">
 
 
         <div>
-          <button mat-button matStepperPrevious>Back</button>
-          <button mat-button matStepperNext>Next</button>
+          <button mat-button matStepperPrevious>Atrás</button>
+          <button mat-button matStepperNext>Siguiente</button>
         </div>
       </form>
     </mat-step>
     <!-- Finaliza paso 2 -->
 
 
-
-    <mat-step>
+    <!-- Inicia paso 3 -->
+      <mat-step [stepControl]="thirdFormGroup" [optional]="isOptional">
+        <form [formGroup]="thirdFormGroup">
       <ng-template matStepLabel>Done</ng-template>
-      <p>You are now done.</p>
+
+          <!-- Inicia listado 3 paso 2 -->
+          <mat-card style="width: 80%; margin:0px auto">
+            <ul class="ul_formulario_embalaje" style="
+              list-style: none;
+              padding: 0px;
+              margin: 0px;">
+              <li>
+                <div class="dft_flex_nowrap">
+                  <div style="width:100%">Relación de Defectos de Acuerdo al Nexo 3 de Inspección de Producto Terminado de Medicamentos</div>
+                </div>
+              </li>
+
+              <mat-divider class="_divider_separation_20"></mat-divider>
+
+              <li>
+                <div class="dft_flex">
+                  <div style="width:100%">
+                    <app-dft-select [(_width)] = "_width_select_estado_medicamento" style="width:100%"></app-dft-select>
+                  </div>
+                </div>
+              </li>
+
+              <mat-divider class="_divider_separation_20"></mat-divider>
+              
+              <li>
+                <div class="dft_flex_nowrap">
+                  <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label>Observación Concepto de Calidad...</mat-label>
+                    <textarea matInput></textarea>
+                  </mat-form-field>
+                </div>
+              </li>
+
+              <mat-divider class="_divider_separation_20"></mat-divider>
+              
+              <li>
+                <div class="dft_flex_nowrap">
+                  <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label>Diligenciar (Condiciones de Transporte, Embalaje, Material de Empaque y Envase, Condiciones Administrativas, Técnicas de Negociación)...</mat-label>
+                    <textarea matInput></textarea>
+                  </mat-form-field>
+                </div>
+              </li>              
+
+            </ul>
+
+          </mat-card>
+          <!-- Finaliza listado 3 paso 2 -->
+
       <div>
-        <button mat-button matStepperPrevious>Back</button>
-        <button mat-button (click)="stepper.reset()">Reset</button>
+        <button mat-button matStepperPrevious>Atrás</button>
+        <button mat-button (click)="stepper.reset()">Borrar</button>
+        <button mat-button >Enviar</button>
       </div>
+    </form>
     </mat-step>
+    <!-- finaliza paso 3 -->
 
 
 

@@ -27,6 +27,7 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
 
   firstFormGroup: FormGroup;
   secondFormGroup: FormGroup;
+  thirdFormGroup: FormGroup;
 
 
   isOptional = false;
@@ -59,6 +60,9 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
     });
     this.secondFormGroup = this._formBuilder.group({
       secondCtrl: ''
+    });    
+    this.thirdFormGroup = this._formBuilder.group({
+      //thirdFormGroup: ''
     });    
   }
 

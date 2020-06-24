@@ -15,6 +15,7 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
 
   /** list of banks */
   @Input() data: any[];
+  @Input() placeholder: "Seleccionar";
   @Output() valueChange = new EventEmitter();
   selectedItem:any;
 

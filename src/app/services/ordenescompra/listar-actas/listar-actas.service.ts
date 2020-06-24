@@ -50,6 +50,21 @@ export class ListarActasService {
     { codigo : "1003", descripcion : "CLORURO DE SODIO REF:ARB1323 BOLSA 0.9% - (CLORURO DE SODIO) - 500ml- SOLUCION INYECTABLE- BAXTER", cantidad : "3000.0", generar_acta_tecnica : "dft_action" }
   ]
 
+  listadoAutorizaciones = [
+    { No_Orden : "01", f_ingreso : "2020-06-24", codigo_producto : "168A0010029", producto : "ACETAMINOFEN JARABE 150mg/5ml SOLUCION ORAL | FRASCO X 60ML. GEN-FAR S.A", lote : "PRDIEG", f_vencimiento : "2022-05-28", cantidad : "100", valor_compra : "598.00", valor_factura : "25000" },
+    { No_Orden : "01", f_ingreso : "2020-06-24", codigo_producto : "168A0010029", producto : "ACETAMINOFEN JARABE 150mg/5ml SOLUCION ORAL | FRASCO X 60ML. GEN-FAR S.A", lote : "PRDIEG", f_vencimiento : "2022-05-28", cantidad : "100", valor_compra : "598.00", valor_factura : "25000" },
+    { No_Orden : "01", f_ingreso : "2020-06-24", codigo_producto : "168A0010029", producto : "ACETAMINOFEN JARABE 150mg/5ml SOLUCION ORAL | FRASCO X 60ML. GEN-FAR S.A", lote : "PRDIEG", f_vencimiento : "2022-05-28", cantidad : "100", valor_compra : "598.00", valor_factura : "25000" },
+    { No_Orden : "01", f_ingreso : "2020-06-24", codigo_producto : "168A0010029", producto : "ACETAMINOFEN JARABE 150mg/5ml SOLUCION ORAL | FRASCO X 60ML. GEN-FAR S.A", lote : "PRDIEG", f_vencimiento : "2022-05-28", cantidad : "100", valor_compra : "598.00", valor_factura : "25000" },
+    { No_Orden : "01", f_ingreso : "2020-06-24", codigo_producto : "168A0010029", producto : "ACETAMINOFEN JARABE 150mg/5ml SOLUCION ORAL | FRASCO X 60ML. GEN-FAR S.A", lote : "PRDIEG", f_vencimiento : "2022-05-28", cantidad : "100", valor_compra : "598.00", valor_factura : "25000" },
+    { No_Orden : "01", f_ingreso : "2020-06-24", codigo_producto : "168A0010029", producto : "ACETAMINOFEN JARABE 150mg/5ml SOLUCION ORAL | FRASCO X 60ML. GEN-FAR S.A", lote : "PRDIEG", f_vencimiento : "2022-05-28", cantidad : "100", valor_compra : "598.00", valor_factura : "25000" },
+    { No_Orden : "01", f_ingreso : "2020-06-24", codigo_producto : "168A0010029", producto : "ACETAMINOFEN JARABE 150mg/5ml SOLUCION ORAL | FRASCO X 60ML. GEN-FAR S.A", lote : "PRDIEG", f_vencimiento : "2022-05-28", cantidad : "100", valor_compra : "598.00", valor_factura : "25000" },
+    { No_Orden : "01", f_ingreso : "2020-06-24", codigo_producto : "168A0010029", producto : "ACETAMINOFEN JARABE 150mg/5ml SOLUCION ORAL | FRASCO X 60ML. GEN-FAR S.A", lote : "PRDIEG", f_vencimiento : "2022-05-28", cantidad : "100", valor_compra : "598.00", valor_factura : "25000" },
+    { No_Orden : "01", f_ingreso : "2020-06-24", codigo_producto : "168A0010029", producto : "ACETAMINOFEN JARABE 150mg/5ml SOLUCION ORAL | FRASCO X 60ML. GEN-FAR S.A", lote : "PRDIEG", f_vencimiento : "2022-05-28", cantidad : "100", valor_compra : "598.00", valor_factura : "25000" },
+    { No_Orden : "01", f_ingreso : "2020-06-24", codigo_producto : "168A0010029", producto : "ACETAMINOFEN JARABE 150mg/5ml SOLUCION ORAL | FRASCO X 60ML. GEN-FAR S.A", lote : "PRDIEG", f_vencimiento : "2022-05-28", cantidad : "100", valor_compra : "598.00", valor_factura : "25000" }
+  ]
+
+  /* ***************** INICIO MÉTODOS DE LISTAR ACTAS ***************** */
+
   obtenerProveedores(){
     return this.proveedores;
   }
@@ -61,5 +76,15 @@ export class ListarActasService {
   obtenerDetalleOrden(){
     return this.detalleOrden;
   }
+
+  /* ***************** FIN MÉTODOS DE LISTAR ACTAS ***************** */
+
+  /* ***************** INICIO MÉTODOS DE LISTAR AUTORIZACIONES ***************** */
+
+  listarAutorizaciones(){
+    return this.listadoAutorizaciones;
+  }
+
+  /* ***************** FIN MÉTODOS DE LISTAR AUTORIZACIONES ***************** */
 
 }

@@ -7,5 +7,11 @@
   }
 
 .ul_formulario_embalaje li{
-  padding: 5px 0px;
+  padding: 10px 0px;
+}
+
+@media all and (max-width:1024px){
+  .media_width_100{
+    width: 100% !important;
+  }
 }

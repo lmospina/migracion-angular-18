@@ -220,3 +220,13 @@ mat-sidenav{
     transform: translateY(-1.1em) scale(.75);
     width: 133.33333%;
 } */
+
+/* ******************************* INICIAN ESTILOS DE TEXTO ****************************** */
+::ng-deep .dft_text_13{
+    font-size: 13px;
+}
+::ng-deep .dft_text_bold{
+    font-weight: bold;
+}
+
+/* ******************************* FINALIZAN ESTILOS DE TEXTO ****************************** */

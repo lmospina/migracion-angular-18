@@ -10,17 +10,20 @@ export class DftSelectComponent implements OnInit {
   constructor() { }
 
   @Output() onValueChange = new EventEmitter();
-  @Input() _width = ""
+  @Input() _width = "";
+  @Input() data = [];
+  @Input() label = "Seleccionar";
 
   opcionSeleccionada = "";
 
-  data: any[] = [
-    {value: 'steak-0', viewValue: 'Steak'},
+  data_demo: any[] = [
+    {value: 'steak-0', viewValue: 'Steak__'},
     {value: 'pizza-1', viewValue: 'Pizza'},
     {value: 'tacos-2', viewValue: 'Tacos'}
   ];
 
   ngOnInit(): void {
+    //this.data = this.data_demo;
   }
 
   obtenerOpcionSeleccionada(opcion){

@@ -18,13 +18,13 @@ max-width: -webkit-fill-available;">
     <hr style="width:100%;">
   </div>
 
-  <mat-card style="padding:6px; margin-bottom: 3px;">Nombre Comercial: CLORURO DE SODIO REF:ARB1323 BOLSA 0.9% -
+  <mat-card style="padding:6px; margin-bottom: 3px;" class="dft_text_13"><span class="dft_text_bold">Nombre Comercial:</span> CLORURO DE SODIO REF:ARB1323 BOLSA 0.9% -
     (CLORURO DE SODIO) - 500ml- SOLUCION INYECTABLE- BAXTER</mat-card>
 
   <div class="dft_flex_nowrap dft_justify_center">
-    <mat-card style="padding:6px; margin-bottom: 3px; width:calc(50% - 3px);" class="dft_mr_right_5">Nombre Genérico:
+    <mat-card style="padding:6px; margin-bottom: 3px; width:calc(50% - 3px);" class="dft_mr_right_5 dft_text_13"><span class="dft_text_bold">Nombre Genérico:</span>
       CLORURO DE SODIO</mat-card>
-    <mat-card style="padding:6px; margin-bottom: 3px; width:calc(50% - 3px);">Presentación: CAJA x 40</mat-card>
+    <mat-card style="padding:6px; margin-bottom: 3px; width:calc(50% - 3px);" class="dft_text_13"><span class="dft_text_bold">Presentación:</span> CAJA x 40</mat-card>
   </div>
 
   <!-- Paso a paso del formulario (stepper) -->
@@ -38,34 +38,34 @@ max-width: -webkit-fill-available;">
     <!-- Finaliza paso 1 -->
     <mat-step [stepControl]="firstFormGroup">
       <form [formGroup]="firstFormGroup">
-        <ng-template matStepLabel>Fill out your name</ng-template>
+        <ng-template matStepLabel></ng-template>
 
         <!-- Inicia formulario Información general -->
 
-        <div class="dft_flex dft_column">
+        <div class="dft_flex dft_column dft_mr_top_10">
           <div style="width: 100%;">
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(33% - 5px);">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(33% - 5px);">
               <mat-label>Registro Sanitario</mat-label>
               <input matInput formControlName="firstName">
             </mat-form-field>
 
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(33% - 5px);">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(33% - 5px);">
               <mat-label>Fabricante</mat-label>
               <input matInput formControlName="firstName2">
             </mat-form-field>
 
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(33% - 5px);">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_top_0" style="width: calc(33% - 0px);">
               <mat-label>Origen</mat-label>
               <input matInput formControlName="firstName3">
             </mat-form-field>
 
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(50% - 65px);">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(50% - 65px);">
               <mat-label>Lote</mat-label>
               <input matInput formControlName="firstName4">
             </mat-form-field>
             <mat-checkbox color="primary" class="dft_mr_right_5">C/NC</mat-checkbox>
 
-            <app-dft-date-picker class="dft_mr_right_5" [(_width)]="_width_fecha_vencimiento"
+            <app-dft-date-picker class="dft_mr_right_5 dft_mr_top_0" [(_width)]="_width_fecha_vencimiento"
               [(_label)]="_label_fecha_vencimiento" (valueChange)="obtenerFechaVencimiento($event)">
             </app-dft-date-picker>
             <mat-checkbox color="primary">C/NC</mat-checkbox>
@@ -73,53 +73,53 @@ max-width: -webkit-fill-available;">
 
 
           <div style="width: 100%;">
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(25% - 5px);">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>Remisión No.</mat-label>
               <input matInput formControlName="firstName5">
             </mat-form-field>
 
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(25% - 5px);">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>Factura No.</mat-label>
               <input matInput formControlName="firstName6">
             </mat-form-field>
 
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(25% - 5px);">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>Cantidad Recibida</mat-label>
               <input matInput formControlName="firstName7">
             </mat-form-field>
 
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(25% - 5px);">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>Total Corrugadas</mat-label>
               <input matInput formControlName="firstName8">
             </mat-form-field>
 
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(25% - 5px);">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>UN / Corrugada</mat-label>
               <input matInput formControlName="firstName9">
             </mat-form-field>
 
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(25% - 5px);">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>Corrugada a Mst</mat-label>
               <input matInput formControlName="firstName10">
             </mat-form-field>
 
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(25% - 5px);">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>UN / Corrugada Mst</mat-label>
               <input matInput formControlName="firstName11">
             </mat-form-field>
 
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(25% - 5px);">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>Unidades a Mst</mat-label>
               <input matInput formControlName="firstName13">
             </mat-form-field>
 
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" style="width: calc(25% - 5px);">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>Unidades Adicionales a Mst</mat-label>
               <input matInput formControlName="firstName14">
             </mat-form-field>
 
-            <mat-form-field appearance="fill" style="width: calc(75% - 5px);">
-              <mat-label>Textarea</mat-label>
+            <mat-form-field appearance="fill" style="width: calc(75% - 5px);" class="dft_mr_top_0">
+              <mat-label>Argumentación por Doble Muestreo</mat-label>
               <textarea matInput></textarea>
             </mat-form-field>
 
@@ -139,12 +139,12 @@ max-width: -webkit-fill-available;">
     <!-- Inicia paso 2 -->
     <mat-step [stepControl]="secondFormGroup" [optional]="isOptional">
       <form [formGroup]="secondFormGroup">
-        <ng-template matStepLabel>Fill out your address</ng-template>
+        <ng-template matStepLabel></ng-template>
 
-        <div class="dft_flex dft_mr_top_5">
+        <div class="dft_flex dft_mr_top_5 dft_mr_top_10 dft_mr_bottom_10">
 
           <!-- Inicia listado 1 paso 2 -->
-          <mat-card class="dft_mr_right_5" style="width: calc(50% - 35px);">
+          <mat-card class="dft_mr_right_5 " style="width: calc(50% - 35px);">
             <ul class="ul_formulario_embalaje" style="
               list-style: none;
               padding: 0px;
@@ -220,7 +220,7 @@ max-width: -webkit-fill-available;">
 
               <li>
                 <div class="dft_flex_nowrap">
-                  <mat-form-field appearance="fill" style="width: 100%;">
+                  <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_top_0">
                     <mat-label>Observación Otro...</mat-label>
                     <textarea matInput></textarea>
                   </mat-form-field>
@@ -249,17 +249,17 @@ max-width: -webkit-fill-available;">
               <li>
                 <div class="dft_flex">
                   <div style="width:100%">
-                    <app-dft-select [(_width)] = "_width_select_estado_medicamento" style="width:100%"></app-dft-select>
+                    <app-dft-select [(_width)] = "_width_select_estado_medicamento" [data] = "data_select_estado_medicamente" [label] = "label_select_estado_medicamente" style="width:100%"></app-dft-select>
                   </div>
-                  <div style="width: 50%;">
-                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5" >
+                  <div style="width: 50%;" class="media_width_100">
+                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_5 media_width_100" >
                       <mat-label>Cantidad</mat-label>
                       <input matInput formControlName="firstName3">
                     </mat-form-field>
                   </div>
-                  <div style="width: 50%;">
-                    <mat-form-field appearance="fill" class="_full-width-field">
-                      <mat-label>Max. Permt.</mat-label>
+                <div style="width: 50%;" class="media_width_100">
+                    <mat-form-field appearance="fill" class="_full-width-field dft_mr_top_5 media_width_100">
+                      <mat-label>Max. Permit.</mat-label>
                       <input matInput formControlName="firstName3">
                     </mat-form-field>
                   </div>
@@ -270,7 +270,7 @@ max-width: -webkit-fill-available;">
               
               <li>
                 <div class="dft_flex_nowrap">
-                  <mat-form-field appearance="fill" style="width: 100%;">
+                  <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_top_5">
                     <mat-label>Observación Defectuosos...</mat-label>
                     <textarea matInput></textarea>
                   </mat-form-field>
@@ -298,17 +298,17 @@ max-width: -webkit-fill-available;">
     <!-- Inicia paso 3 -->
       <mat-step [stepControl]="thirdFormGroup" [optional]="isOptional">
         <form [formGroup]="thirdFormGroup">
-      <ng-template matStepLabel>Done</ng-template>
+      <ng-template matStepLabel></ng-template>
 
           <!-- Inicia listado 3 paso 2 -->
-          <mat-card style="width: 80%; margin:0px auto">
+          <mat-card style="width: 80%; margin:0px auto" class="dft_mr_top_10 dft_mr_bottom_10">
             <ul class="ul_formulario_embalaje" style="
               list-style: none;
               padding: 0px;
               margin: 0px;">
               <li>
                 <div class="dft_flex_nowrap">
-                  <div style="width:100%">Relación de Defectos de Acuerdo al Nexo 3 de Inspección de Producto Terminado de Medicamentos</div>
+                  <div style="width:100%">Observaciones Generales</div>
                 </div>
               </li>
 
@@ -317,7 +317,7 @@ max-width: -webkit-fill-available;">
               <li>
                 <div class="dft_flex">
                   <div style="width:100%">
-                    <app-dft-select [(_width)] = "_width_select_estado_medicamento" style="width:100%"></app-dft-select>
+                    <app-dft-select [(_width)] = "_width_select_estado_medicamento" [data] = "data_concepto_calidad_medicamente" [label] = "label_concepto_calidad_medicamente" style="width:100%"></app-dft-select>
                   </div>
                 </div>
               </li>
@@ -326,7 +326,7 @@ max-width: -webkit-fill-available;">
               
               <li>
                 <div class="dft_flex_nowrap">
-                  <mat-form-field appearance="fill" style="width: 100%;">
+                  <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_top_5">
                     <mat-label>Observación Concepto de Calidad...</mat-label>
                     <textarea matInput></textarea>
                   </mat-form-field>
@@ -337,7 +337,7 @@ max-width: -webkit-fill-available;">
               
               <li>
                 <div class="dft_flex_nowrap">
-                  <mat-form-field appearance="fill" style="width: 100%;">
+                  <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_top_5">
                     <mat-label>Diligenciar (Condiciones de Transporte, Embalaje, Material de Empaque y Envase, Condiciones Administrativas, Técnicas de Negociación)...</mat-label>
                     <textarea matInput></textarea>
                   </mat-form-field>

@@ -163,6 +163,10 @@ mat-sidenav{
     margin-right: 20px !important;    
 }
 
+::ng-deep .dft_mr_top_0{
+    margin-top: 0px !important;
+}
+
 ::ng-deep .dft_mr_top_5{
     margin-top: 5px !important;
 }
@@ -230,3 +234,13 @@ mat-sidenav{
 ::ng-deep .ngx-datatable.material .datatable-body .datatable-body-row .datatable-body-cell{
     padding: 0.4rem 0.8rem;    
 }
+
+/* ******************************* INICIAN ESTILOS DE TEXTO ****************************** */
+::ng-deep .dft_text_13{
+    font-size: 13px;
+}
+::ng-deep .dft_text_bold{
+    font-weight: bold;
+}
+
+/* ******************************* FINALIZAN ESTILOS DE TEXTO ****************************** */

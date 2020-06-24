@@ -24,6 +24,19 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
   _width_fecha_vencimiento = "calc(50% - 66px)";
   _label_fecha_vencimiento = "Fecha de Vencimiento";
   _width_select_estado_medicamento = "100%";
+  label_select_estado_medicamente = "Grado de Defecto";
+  data_select_estado_medicamente = [
+    {value: '0', viewValue: 'N/A'},
+    {value: '1', viewValue: 'Crítico'},
+    {value: '2', viewValue: 'Mayor'},
+    {value: '3', viewValue: 'Menor'}
+  ];
+  label_concepto_calidad_medicamente = "Concepto de Calidad";
+  data_concepto_calidad_medicamente = [
+    {value: '0', viewValue: 'Aprobado'},
+    {value: '1', viewValue: 'Rechazado'},
+    {value: '2', viewValue: 'Retenido en Cuarentena'}
+  ];
 
   firstFormGroup: FormGroup;
   secondFormGroup: FormGroup;

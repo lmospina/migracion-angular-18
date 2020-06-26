@@ -24,6 +24,7 @@ export class AppComponent {
   }
   
   ngOnInit(){
+    console.log("se detona el onInit **********************************");
     this.WsLoginService.loggedIn.subscribe(loggedIn => {
       this.loggedIn = loggedIn;
     });

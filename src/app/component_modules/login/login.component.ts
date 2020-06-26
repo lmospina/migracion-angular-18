@@ -35,6 +35,8 @@ export class LoginComponent implements OnInit {
 
   successLogin(){
     this.irPaginaInicial("reportes/#/Sismed");
+    //Obtiene las empresas
+    //this.WsLoginService.obtenerEmpresasUsuario();
     /*this.loggedIn = true;
     this.#sidenav.open();*/ 
   }

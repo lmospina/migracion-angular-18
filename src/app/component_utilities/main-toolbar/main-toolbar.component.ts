@@ -94,10 +94,26 @@ export class MainToolbarComponent implements OnInit {
       this.opened_ = opened_;
     });
 
-    this.WsLoginService.obtenerEmpresasUsuario();
+    //this.WsLoginService.obtenerEmpresasUsuario();
+    this.WsLoginService.loggedIn.subscribe(loggedIn => {
+      console.log("************************************** logged In Cambia desde prueeeebaaaa ", loggedIn);
+      console.log((loggedIn && this.empresas.length == 0));
+      if(loggedIn && this.empresas.length == 0){
+        console.log("entra en que esta logueado y empresas.lenght == 0")
+        this.WsLoginService.obtenerEmpresasUsuario();
+      }
+      if(loggedIn == false && this.empresas.length > 0){
+        console.log("entra en el else, no logueado")
+        this.empresaSeleccionada = "";
+        this.centroUtilidadSeleccionado = "";
+        this.bodegaSeleccionada = "";
+        this.empresas = [];
+        this.centrosUtilidad = [];
+        this.bodegas = [];
+      }
+    })
 
     //definir en servicio, empresaSeleccionada, centroseleccionado, bodega.... y adiciionar observers
-    
 
     this.WsLoginService.empresas.subscribe(empresas => {
       //console.log("aca entra al listener de empresssaaaasss******************")

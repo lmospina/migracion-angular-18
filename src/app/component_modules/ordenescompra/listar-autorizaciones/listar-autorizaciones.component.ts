@@ -3,6 +3,9 @@ import { Component, OnInit } from '@angular/core';
 import { WsLoginService } from '../../../services/user/ws-login.service';
 import { ListarActasService } from '../../../services/ordenescompra/listar-actas/listar-actas.service';
 
+import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
+import Texto from '../../../helpers_g/texto';
+
 @Component({
   selector: 'app-listar-autorizaciones',
   templateUrl: './listar-autorizaciones.component.html',
@@ -37,6 +40,7 @@ export class ListarAutorizacionesComponent implements OnInit {
   subscribeOpenedMenu(){
     this.WsLoginService.opened_.subscribe(opened_ => {
       this.opened_ = opened_;
+      this.resizeTable(600);
     })
   }
 
@@ -59,6 +63,69 @@ export class ListarAutorizacionesComponent implements OnInit {
   ngOnInit(): void {
     this.subscribeOpenedMenu();
     this.listarAutorizaciones();
+    //this.listadoOrdenes = this.listadoAutorizaciones;
+    this.subscribeOpenedMenu();
+    this.inicializarTabla(this.autorizacionesObj, this.listadoAutorizaciones);
+    this.resizeTable(600);
   }
+
+  /* ************************ INICIA INFORMACIÒN DE LA TABLA ************************ */
+
+  scrollH:boolean = false;
+
+  //listadoOrdenes : any = [];
+  autorizacionesObj = { columns : [], allColumns : [] };
+  ColumnMode = ColumnMode;
+  administrarColumnasAutorizaciones = { width_tabla : "100%", display_menu : "none" };
+
+  inicializarTabla(objColumns, data){
+    objColumns.columns = this.obtenercolumns(data);
+    objColumns.allColumns = this.obtenercolumns(data);
+  }
+
+  obtenercolumns(data){
+    if(data.length > 0){
+      var keys = Object.keys(data[0]);
+      var columns = [];
+      keys.map(column => {
+        var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
+        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
+        columns.push({prop:column, name:name, width:width});
+      })
+      return columns
+    }
+    return [];
+  }
+
+  toggle(col, columnsObj) {
+    const isChecked = this.isChecked(col, columnsObj.columns);
+    if (isChecked) {
+      columnsObj.columns = columnsObj.columns.filter(c => {
+        return c.name !== col.name;
+      });
+    } else {
+      columnsObj.columns = [...columnsObj.columns, col];
+    }
+  }
+
+  isChecked(col, columns) {
+    return (
+      columns.find(c => {
+        return c.name === col.name;
+      }) !== undefined
+    );
+  }
+
+  resizeTable(time:number){
+    setTimeout(()=>window.dispatchEvent(new Event('resize')),time);
+  }
+
+  administrarVisibilidad(administrarColumnas){
+    administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%")?"calc(100% - 200px)":"100%";
+    administrarColumnas.display_menu = (administrarColumnas.display_menu == "none")?"block":"none";
+    this.resizeTable(100);
+  }
+
+  /* ************************ FINALIZA INFORMACIÒN DE LA TABLA ************************ */
 
 }

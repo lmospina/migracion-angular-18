@@ -213,12 +213,12 @@ export default class AuthenticationController {
                 next();
             } else {
                 //No se pudo verificar el token
-                res.status(400).send('Token Inválido');
+                res.status(400).send( { error:true, payload: 'Token Inválido' } );
             };
 
         } catch (err) {
             console.log(err);
-            res.status(400).send('Token Inválido');
+            res.status(400).send( { error:true, payload: 'Token Inválido' } );
         }
     }
     

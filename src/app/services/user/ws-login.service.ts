@@ -3711,16 +3711,22 @@ export class WsLoginService {
         return { error: false, payload:response.payload };
       }else{
         console.log("obtener empresas no cae en el error pero no es exitoso");
+        /*
+        CODIGO PARA ARREGLO DE LOGOUT
         throw response;
+        */
+       throw response.payload;
       }
     })
     .catch(error => {
+      /*
+      CODIGO PARA ARREGLO DE LOGOUT
       console.log("lo que llega a error es = ", error);
       console.log("error.payload = ", error.payload);
       if(error.payload == 'Token Inválido'){
         console.log("entra en el logout exitoso");
         this.logoutExitoso();
-      };
+      };*/
       console.log("obtener empresas cae en el error, \n", error);
       return { error: true, payload:error };
     });
@@ -3772,9 +3778,12 @@ export class WsLoginService {
       }
     })
     .catch(error => {
+      /*
+      CODIGO PARA ARREGLO DE LOGOUT
       if(error.payload == 'Token Inválido'){
         this.logoutExitoso();
       };
+      */
       return { error: true, payload:error };
     });
 
@@ -3820,9 +3829,12 @@ export class WsLoginService {
       }
     })
     .catch(error => {
+      /*
+      CODIGO PARA ARREGLO DE LOGOUT
       if(error.payload == 'Token Inválido'){
         this.logoutExitoso();
       };
+      */
       console.log("Error al obtener bodegas : ", error);
       return { error: true, payload:error };
     });

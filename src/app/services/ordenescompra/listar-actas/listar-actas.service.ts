@@ -19,6 +19,16 @@ export class ListarActasService {
     { name:"TECNOQUIMICAS", id:"9" },
     { name:"ZNA", id:"10" }
   ];
+  
+
+  OrdenesCompra2 = [
+    { nov:"", orden:"155363", proveedor:'DUANA Y CIA LTDA', estado:'Ingresdo en bodega', observacion:'Orden Generada por documento: EFC - 417466', bodega:'BODEGA COSMITET', digitacion:'Finalizada', 'f_registro': '18-08-2020', 'f_recibida': '18-08-2020', 'f_verificacion':'18-08-2020', 'f_ingreso':'18-08-2020', 'option': "dft_action"},
+    { nov:"", orden:"155359", proveedor:'COSMITET LTDA CORPORACION DE SERVICIOS MEDICOS INTERNACIONALES THEM Y COMPAÃIA LTDA', estado:'Recibida en bodega', observacion:'Orden Generada por documento: EFC - 417458', bodega:'BODEGA DUANA', digitacion:'Finalizada', 'f_registro': '18-08-2020', 'f_recibida': '18-08-2020', 'f_verificacion':'18-08-2020', 'f_ingreso':'18-08-2020', 'option': "dft_action"},
+    { nov:"", orden:"155356", proveedor:'JANSSEN CILAG S.A.', estado:'Activa', observacion:'ARMENIA, 5% A 30 DIAS DESPACHAR A LA AVENIDA BOLIVAR NO 1-23', bodega:'BODEGA COSMITET', digitacion:'Finalizada', 'f_registro': '18-08-2020', 'f_recibida': '', 'f_verificacion':'', 'f_ingreso':'', 'option': "dft_action"},
+    { nov:"!", orden:"155350", proveedor:'FARMA DE COLOMBIA S.A.S', estado:'Activa', observacion:'CALI, 5% A 30 DIAS DESPACHAR A LA CALLE 9BNO 42-115 CALI', bodega:'BODEGA COSMITET', digitacion:'Finalizada', 'f_registro': '18-08-2020', 'f_recibida': '', 'f_verificacion':'', 'f_ingreso':'', 'option': "dft_action"},
+    { nov:"", orden:"155345", proveedor:'MAINCO MANUFACTURAS INDUSTRIAL', estado:'Activa', observacion:'2% A 30 DIAS: PENDIENTES CRD. CALLE 9A # 42 -115 CALI TEL.4882020. GERMAN TORRES', bodega:'BODEGA COSMITET', digitacion:'Finalizada', 'f_registro': '18-08-2020', 'f_recibida': '', 'f_verificacion':'', 'f_ingreso':'', 'option': "dft_action"}   
+  ];
+  
 
   listadoOrdenes = [
     { orden : "1", f_ingreso : "31-10-2015 11:10:38 am", proveedor : "BAXALTA COLOMBIA S.A.S.", nit : "900783939", observacion : "----CALI, 5% A 30 DIAS DESPACHAR URGENTE A LA CLINICA REY DAVID FARMACIA SOTANO CARRERA 34 NO. 7-00 BARRIO EL TEMPLETE JOSE DAVID HERRERA URGENTE", detalle : "dft_action" },
@@ -73,6 +83,10 @@ export class ListarActasService {
     return this.listadoOrdenes;
   }
   
+  listarOrdenesCompra2(){
+    return this.OrdenesCompra2;
+  }
+  
   obtenerDetalleOrden(){
     return this.detalleOrden;
   }
@@ -82,7 +96,7 @@ export class ListarActasService {
   /* ***************** INICIO MÉTODOS DE LISTAR AUTORIZACIONES ***************** */
 
   listarAutorizaciones(){
-    return this.listadoAutorizaciones;
+    return this.OrdenesCompra2;
   }
 
   /* ***************** FIN MÉTODOS DE LISTAR AUTORIZACIONES ***************** */

@@ -96,14 +96,14 @@ export class MainToolbarComponent implements OnInit {
 
     //this.WsLoginService.obtenerEmpresasUsuario();
     this.WsLoginService.loggedIn.subscribe(loggedIn => {
-      console.log("************************************** logged In Cambia desde prueeeebaaaa ", loggedIn);
-      console.log((loggedIn && this.empresas.length == 0));
+      //console.log("************************************** logged In Cambia desde prueeeebaaaa ", loggedIn);
+      //console.log("COMPONENTE MAINTOOLBAR loggedIn && this.empresas.length == 0", (loggedIn && this.empresas.length == 0));
       if(loggedIn && this.empresas.length == 0){
-        console.log("entra en que esta logueado y empresas.lenght == 0")
+        console.log("COMPONENTE MAINTOOLBAR  entra en que esta logueado y empresas.lenght == 0")
         this.WsLoginService.obtenerEmpresasUsuario();
       }
       if(loggedIn == false && this.empresas.length > 0){
-        console.log("entra en el else, no logueado")
+        console.log("COMPONENTE MAINTOOLBAR  entra en el else, no logueado")
         this.empresaSeleccionada = "";
         this.centroUtilidadSeleccionado = "";
         this.bodegaSeleccionada = "";

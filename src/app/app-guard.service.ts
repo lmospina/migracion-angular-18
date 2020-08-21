@@ -17,11 +17,12 @@ export class AuthGuard implements CanActivate{
 
     canActivate(route: ActivatedRouteSnapshot,
                 state: RouterStateSnapshot):Observable<boolean> | Promise<boolean> | boolean {
+        console.log("entra en el lector de rutas (acá obtiene getLoggedIn())");            
         var logged_In = this.WsLoginService.getLoggedIn();         
         //console.log("el llamado ocurre desde guards");
 
         var rutasPermitidas = this.WsLoginService.obtenerRutasPermitidas();
-        ("abajo las rutas permitidas: ------------");
+        //("abajo las rutas permitidas: ------------");
         //console.log(rutasPermitidas);
         var totalArray = rutasPermitidas.length - 1;
         //console.log(totalArray);

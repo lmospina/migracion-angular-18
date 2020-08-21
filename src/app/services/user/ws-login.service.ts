@@ -3504,10 +3504,10 @@ export class WsLoginService {
     //separar cambio de interfaz de peticion, crear funcion paginaDeInicio y que si ya esta logueado
     //tome la info de los modulos ahi. Sino, pues irá siempre al login, porque
     //se ejecutara el logout
-    console.log("el item de localstorage = ", localStorage.getItem('userToken'));
+    console.log("verificarLogin() / hay token en localStorage? = ", localStorage.getItem('userToken'));
     if (!!(localStorage.getItem('userToken'))) {
       //hay un token en ls. si no lo hubiera, undefined es false por esto !!
-      console.log("VERIFICAR LOGIN OCURRE ACA TAMBIEN");
+      //console.log("VERIFICAR LOGIN OCURRE ACA TAMBIEN");
       //tomar el objeto usuario de local storage
       //this.doLogin();
       console.log("es que localStorage.getItem(usuario) parseado es = ",JSON.parse(localStorage.getItem("usuario")));
@@ -3515,26 +3515,26 @@ export class WsLoginService {
       
     } else {
       //no hay un token en local storage
-      console.log("no entra en la condicion");
+      //console.log("no hay un token en local storage");
       this.logoutExitoso();
     }
   }
 
   loginExitoso(response : any){
-    console.log("así es la respuesta..............................");
-    console.log(response);
+    //console.log("así es la respuesta..............................");
+    //console.log(response);
     //guarda el token de usuario en localstorage
     localStorage.setItem('userToken', response.token);
     //guarda el objeto de usuario en localstorage
     localStorage.setItem('usuario', JSON.stringify(response.usuario));
     //renderiza la pag....
-    console.log('Esto ya es después de la respuesta y de guardar en localstorage :', response);
+    //console.log('Esto ya es después de la respuesta y de guardar en localstorage :', response);
     this.renderizarPaginaInicial(response.usuario);
   }
 
   renovarToken(tokenRefresh : any){
     //guarda el token de usuario en localstorage
-    console.log("el token que llega es:  _________________________")
+    console.log("el token que había es:  _________________________",localStorage.getItem("userToken"))
     localStorage.setItem('userToken', tokenRefresh);
     console.log("se acaba de renovar el token, el nuevo token es _____________________ ");
     console.log(localStorage.getItem("userToken"));
@@ -3558,9 +3558,7 @@ export class WsLoginService {
   async doLogin( userName: string, password : string ) {
     console.log("DO LOGIN DESDE EL SERVICIO");
     var url = ApiRoutes.authentication.login;
-    console.log("agarra la siguiente ruta ---------------------------------------", url);
     var data = { userName, password };
-    console.log("DATA : ----------------------- ", data);
 
     const loginRequest = await fetch(url, {
       credentials: 'include',
@@ -3626,6 +3624,7 @@ export class WsLoginService {
   }
 
   logoutExitoso(){
+    //Borra el token de localStorage y actualiza las variables opened y loggedIn (se encarga de mostrarte el login)
     localStorage.removeItem('userToken');
     localStorage.removeItem('usuario');
     console.log("localstorage despues de logout: ", localStorage);
@@ -3655,6 +3654,7 @@ export class WsLoginService {
   obtenerRutasPermitidas() {
     //console.log("el user object a parsear desde obtenerRutasPermitidas: ", this.userObject);
     //var modulos = JSON.parse(this.userObject).modulos;
+    console.log("entra en el lector de rutas autorizadas");
     var modulos = this.userObject.modulos;
     var rutas = ["", 'no_autorizado'];
     modulos.map((item, index) => {
@@ -3662,7 +3662,7 @@ export class WsLoginService {
         rutas.push(`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`)
       }
     })
-    console.log(rutas);
+    //console.log(rutas);
     return rutas;
   };
 
@@ -3688,6 +3688,7 @@ export class WsLoginService {
     var parametros = { usuario_id : AppHelper.usuario_id };
     var url = Texto.obtenerUrlParametros(urlString, parametros);
     console.log("url de obtener empresas = ", url);
+    console.log("HEADERS ENVIDOS OBTENER EMPRESAS ", Constants.headerRequest);
 
     const obtenerEmpresasUsuario = await fetch(url, {
       credentials: 'include',
@@ -3703,6 +3704,7 @@ export class WsLoginService {
         }
     })
     .then(response => {
+      console.log("RESPUESTA OBTENER EMPRESAS ", response);
       if(!response.error){
         console.log("obtener empresas exitoso : ", response);
         this.obtenerEmpresasUsuarioExitoso(response.payload);
@@ -3809,9 +3811,8 @@ export class WsLoginService {
     })
     .then((res) => {
         if (res.status >= 200 && res.status <= 400){
-          console.log("headers :", res.headers);
-          console.log("los headers antes son res.headers.get(newToken): ", res.headers.get("Access-Control-Allow-Origin"));
-          console.log("allwfff: ");
+          //console.log("headers :", res.headers);
+          //console.log("los headers antes son res.headers.get(newToken): ", res.headers.get("Access-Control-Allow-Origin"));
           return res.json();
         }else{
           throw res;

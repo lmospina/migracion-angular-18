@@ -24,7 +24,7 @@ export class AppComponent {
   }
   
   ngOnInit(){
-    console.log("se detona el onInit **********************************");
+    console.log("Se detonan listener desde APP (loggedIn,opened_,loader,getLoggedIn())");
     this.WsLoginService.loggedIn.subscribe(loggedIn => {
       this.loggedIn = loggedIn;
     });
@@ -34,7 +34,6 @@ export class AppComponent {
     this.WsLoginService.loader.subscribe(loader => {
       this.loader = loader;
     });
-    console.log("el llamado ocurre desde app");
     this.WsLoginService.getLoggedIn();
     /*this.WsLoginService.menu.subscribe(menu => {
       this.menu = menu;

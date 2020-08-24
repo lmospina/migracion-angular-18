@@ -21,7 +21,7 @@ class AuthenticationHelper {
     this.AuthenticationQuery = new AuthenticationQuery();
     this.Error = new Error();
     this.redis_client = new Redis().redis_client;
-    this.token_expiration = 60 * 60; //(1 hora (el valor es en segundos))
+    this.token_expiration = 30;//60 * 60; //(1 hora (el valor es en segundos))
     this.ttl = promisify(this.redis_client.ttl).bind(this.redis_client);
     this.Global = new Global();
   }

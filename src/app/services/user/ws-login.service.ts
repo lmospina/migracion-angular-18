@@ -3577,7 +3577,7 @@ export class WsLoginService {
         }
     })
     .then(response => {
-      console.log("el response ya que me da el api",response);
+      console.log("el response del api ruta LOGIN",response);
       if(!!response.token){
         this.loginExitoso(response);
         return { error: false, payload:"login exitoso!" };
@@ -3599,7 +3599,7 @@ export class WsLoginService {
     const logoutRequest = await fetch(url, {
       credentials: 'include',
       method: 'GET', // or 'PUT'
-      headers: Constants.headerRequest
+      headers: Constants.headerRequest()
     })
     .then((res) => {
         if (res.status >= 200 && res.status <= 400){
@@ -3687,13 +3687,13 @@ export class WsLoginService {
     var urlString = ApiRoutes.authentication.obtenerEmpresasUsuario;
     var parametros = { usuario_id : AppHelper.usuario_id };
     var url = Texto.obtenerUrlParametros(urlString, parametros);
-    console.log("url de obtener empresas = ", url);
-    console.log("HEADERS ENVIDOS OBTENER EMPRESAS ", Constants.headerRequest);
+    console.log("TOKEN ACTUALMENTE EN LOCALSTORAGE ", localStorage.getItem('userToken'));
+    console.log("HEADERS ENVIDOS OBTENER EMPRESAS ", Constants.headerRequest());
 
     const obtenerEmpresasUsuario = await fetch(url, {
       credentials: 'include',
       method: 'GET', 
-      headers: Constants.headerRequest
+      headers: Constants.headerRequest()
     })
     .then((res) => {
       console.log("respuesta obtener empresas antes de parsear");
@@ -3709,6 +3709,7 @@ export class WsLoginService {
         console.log("obtener empresas exitoso : ", response);
         this.obtenerEmpresasUsuarioExitoso(response.payload);
         console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
+        console.log("cambia el token cuando es exitoso obtenerEmpresasUsuario() ", response.newToken);
         this.renovarToken(response.newToken);
         return { error: false, payload:response.payload };
       }else{
@@ -3759,7 +3760,7 @@ export class WsLoginService {
     const obtenerCentrosUtilidadEmpresa = await fetch(url, {
       credentials: 'include',
       method: 'GET', 
-      headers: Constants.headerRequest
+      headers: Constants.headerRequest()
     })
     .then((res) => {
         if (res.status >= 200 && res.status <= 400){
@@ -3807,7 +3808,7 @@ export class WsLoginService {
     const obtenerBodegasEmpresaCentroUtilidad = await fetch(url, {
       credentials: 'include',
       method: 'GET', 
-      headers: Constants.headerRequest
+      headers: Constants.headerRequest()
     })
     .then((res) => {
         if (res.status >= 200 && res.status <= 400){

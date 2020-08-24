@@ -54,6 +54,7 @@ export default class AuthenticationController {
 
             //genera el token del usuario, en caso de permitir su login
             const token = await this.AuthenticationHelper.generarToken(usuario.usuario_id);
+            console.log("TOKEN PARA EL USUARIO LOGUEADO: \n", token);
 
             //guarda el un hash en redis con la información de login de usuario y guarda el token que expira automáticamente
             const registrarEnRedis = await this.AuthenticationHelper.registrarEnRedis(token, usuario.usuario_id, parametrizacionUsuario.payload);
@@ -62,11 +63,13 @@ export default class AuthenticationController {
                 token:token,
                 usuario: parametrizacionUsuario.payload
             };
-
+            console.log("FINALIZA LOGIN EXITOSO__________");
+            console.log("RESPUESTA DE LOGIN ", response)
             //res.header('auth-token', token);
             res.json(response);
         } catch (err) {
             err = this.Error.format(err);
+            console.log("FINALIZA LOGIN ERROR__________");
             console.log('\nError is: ', err);
             res.json(err);
         }
@@ -106,8 +109,7 @@ export default class AuthenticationController {
         //si llega acá es porque paso la validación del token
         //si es así, genere nuevo token y devuelvalo al usuario
         const newToken = res.getHeader("newToken");
-        console.log("el token tomado desde obtenerEmpresasUsuario");
-
+        console.log("el token refresh: ",newToken);
         const usuario_id = req.query.usuario_id;
         console.log("los parametros de obtenerEmpresasUsuario: ", usuario_id);
         try{
@@ -189,10 +191,11 @@ export default class AuthenticationController {
 
     //middleware que valida el token de usuario en cada petición
     async validarSesion(req:Request, res:Response, next: NextFunction) {
-        console.log("si entra en la validación 2");
+        console.log("VALIDACION DE TOKEN ---------------------");
         //verifica si el token es válido (si no ha expirado)
         try {
             const token = req.header('token');
+            console.log("enviado: ",token);
 
             //verifica que el si se haya enviado un token en la petición
             if (!token) return res.status(401).json('Acceso Denegado');

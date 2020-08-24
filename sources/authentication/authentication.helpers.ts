@@ -254,6 +254,7 @@ class AuthenticationHelper {
   }
 
   async permitirLogin(permisoConexionesMultiples: boolean, usuario_id: any){
+    console.log("entra en permitir login, es para ver sesiones multiples");
     //define si se loguea al usuario o no, dependiendo de su permiso de conexiones y las sesiones activas
     const obtenerSesionUsuario = await this.obtenerSesionUsuario(usuario_id);
     //no hay un usuario registrado, así que multiple o no, permite login

@@ -27,6 +27,7 @@ export class LoginComponent implements OnInit {
 
     //renderiza el layout dependiendo de si la respuesta es o no exitosa
     if(!respuestaLogin.error){
+      console.log("RESPUESTA DE LOGIN ", respuestaLogin.payload);
       this.successLogin()
     }else{
       this.errorLogin(respuestaLogin.payload);

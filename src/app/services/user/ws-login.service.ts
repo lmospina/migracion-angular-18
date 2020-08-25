@@ -3570,7 +3570,7 @@ export class WsLoginService {
     })
     .then((res) => {
       console.log("este es res.status ", res.status)
-        if (res.status >= 200 && res.status <= 400){
+        if (res.status >= 200 && res.status < 400){
           return res.json();
         }else{
           throw res;
@@ -3602,7 +3602,7 @@ export class WsLoginService {
       headers: Constants.headerRequest()
     })
     .then((res) => {
-        if (res.status >= 200 && res.status <= 400){
+        if (res.status >= 200 && res.status < 400){
           return res.json();
         }else{
           throw res;
@@ -3685,7 +3685,7 @@ export class WsLoginService {
   async obtenerEmpresasUsuario(){
     console.log("ingresa en la función wsLogin.obtenerEmpresasUsuario");
     var urlString = ApiRoutes.authentication.obtenerEmpresasUsuario;
-    var parametros = { usuario_id : AppHelper.usuario_id };
+    var parametros = { usuario_id : AppHelper.usuario_id() };
     var url = Texto.obtenerUrlParametros(urlString, parametros);
     console.log("TOKEN ACTUALMENTE EN LOCALSTORAGE ", localStorage.getItem('userToken'));
     console.log("HEADERS ENVIDOS OBTENER EMPRESAS ", Constants.headerRequest());
@@ -3695,16 +3695,19 @@ export class WsLoginService {
       method: 'GET', 
       headers: Constants.headerRequest()
     })
-    .then((res) => {
+    .then(async (res) => {
       console.log("respuesta obtener empresas antes de parsear");
-        if (res.status >= 200 && res.status <= 400){
-          return res.json();
+      const JSONResponse = await res.json();
+        if (res.status >= 200 && res.status < 400){
+          return JSONResponse;
         }else{
-          throw res;
+          throw JSONResponse;
         }
     })
     .then(response => {
-      console.log("RESPUESTA OBTENER EMPRESAS ", response);
+      
+      console.log("RESPUESTA OBTENER obtenerEmpresasUsuario NO ENTRA EN CATCH ",response);
+
       if(!response.error){
         console.log("obtener empresas exitoso : ", response);
         this.obtenerEmpresasUsuarioExitoso(response.payload);
@@ -3714,22 +3717,22 @@ export class WsLoginService {
         return { error: false, payload:response.payload };
       }else{
         console.log("obtener empresas no cae en el error pero no es exitoso");
-        /*
-        CODIGO PARA ARREGLO DE LOGOUT
+
+        //CODIGO PARA ARREGLO DE LOGOUT
         throw response;
-        */
+        
        throw response.payload;
       }
     })
     .catch(error => {
-      /*
-      CODIGO PARA ARREGLO DE LOGOUT
+      
+      //CODIGO PARA ARREGLO DE LOGOUT
       console.log("lo que llega a error es = ", error);
       console.log("error.payload = ", error.payload);
       if(error.payload == 'Token Inválido'){
         console.log("entra en el logout exitoso");
         this.logoutExitoso();
-      };*/
+      };
       console.log("obtener empresas cae en el error, \n", error);
       return { error: true, payload:error };
     });
@@ -3762,14 +3765,20 @@ export class WsLoginService {
       method: 'GET', 
       headers: Constants.headerRequest()
     })
-    .then((res) => {
-        if (res.status >= 200 && res.status <= 400){
-          return res.json();
+    .then(async (res) => {
+
+      console.log("res.status = ", res.status);
+      console.log("RESPUESTA OBTENER obtenerCentrosUtilidadEmpresa NO ENTRA EN CATCH ", res);
+      const JSONResponse = await res.json();
+        if (res.status >= 200 && res.status < 400){
+          return JSONResponse;
         }else{
-          throw res;
+          console.log("entró en el throw res");
+          throw JSONResponse;
         }
     })
     .then(response => {
+      console.log("RESPONSE EN EL OTRO .THEN ", response);
       if(!response.error){
         console.log("obtenerCentrosUtilidadEmpresa exitoso");
         this.obtenerCentrosUtilidadEmpresaExitoso(response.payload);
@@ -3777,16 +3786,17 @@ export class WsLoginService {
         this.renovarToken(response.newToken);
         return { error: false, payload:response.payload };
       }else{
+        console.log("entró en el segundo throw res");
         throw response.payload;
       }
     })
     .catch(error => {
-      /*
-      CODIGO PARA ARREGLO DE LOGOUT
+      console.log("ERROR ESTE ES EL CATCH ",error)
+      //CODIGO PARA ARREGLO DE LOGOUT
       if(error.payload == 'Token Inválido'){
         this.logoutExitoso();
       };
-      */
+      
       return { error: true, payload:error };
     });
 
@@ -3810,13 +3820,15 @@ export class WsLoginService {
       method: 'GET', 
       headers: Constants.headerRequest()
     })
-    .then((res) => {
-        if (res.status >= 200 && res.status <= 400){
+    .then(async (res) => {
+      console.log("RESPUESTA OBTENER obtenerBodegasEmpresaCentroUtilidad NO ENTRA EN CATCH ",res);
+      const JSONResponse = await res.json();
+        if (res.status >= 200 && res.status < 400){
           //console.log("headers :", res.headers);
           //console.log("los headers antes son res.headers.get(newToken): ", res.headers.get("Access-Control-Allow-Origin"));
-          return res.json();
+          return JSONResponse;
         }else{
-          throw res;
+          throw JSONResponse;
         }
     })
     .then(response => {
@@ -3831,12 +3843,12 @@ export class WsLoginService {
       }
     })
     .catch(error => {
-      /*
-      CODIGO PARA ARREGLO DE LOGOUT
+      
+      //CODIGO PARA ARREGLO DE LOGOUT
       if(error.payload == 'Token Inválido'){
         this.logoutExitoso();
       };
-      */
+      
       console.log("Error al obtener bodegas : ", error);
       return { error: true, payload:error };
     });

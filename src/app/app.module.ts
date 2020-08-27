@@ -21,7 +21,7 @@ import { DftDatePickerComponent } from './component_utilities//dft-date-picker/d
 import { DftSelectComponent } from './component_utilities/dft-select/dft-select.component';
 import { DftTituloModuloComponent } from './component_utilities/dft-titulo-modulo/dft-titulo-modulo.component';
 import { AgGridModule } from 'ag-grid-angular';
-import 'ag-grid-enterprise';
+//import 'ag-grid-enterprise';
 import { EjemploNpxDataTableComponent } from './component_utilities/ejemplo-npx-data-table/ejemplo-npx-data-table.component';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { DftDataTableNPXComponent } from './component_utilities/dft-data-table-npx/dft-data-table-npx.component';
@@ -88,6 +88,7 @@ import { RegistroEstadoSaludComponent } from './component_modules/GestionTalento
 import { DftAlertMessageOneBtnComponent } from './component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 import { DftSelectSearchNgxComponent } from './component_utilities/dft-select-search-ngx/dft-select-search-ngx.component';
 import { FormActaTecnicaRecepcionProductosComponent } from './component_modules/ordenescompra/listar-actas/form-acta-tecnica-recepcion-productos/form-acta-tecnica-recepcion-productos.component';
+import { CambiarPasswordComponent } from './component_utilities/cambiar-password/cambiar-password.component';
 
 /*const appRoutes : Routes = [
   { path: 'reportes/#/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
@@ -165,7 +166,8 @@ import { FormActaTecnicaRecepcionProductosComponent } from './component_modules/
     RegistroEstadoSaludComponent,
     DftAlertMessageOneBtnComponent,
     DftSelectSearchNgxComponent,
-    FormActaTecnicaRecepcionProductosComponent
+    FormActaTecnicaRecepcionProductosComponent,
+    CambiarPasswordComponent
   ],
   imports: [
     BrowserModule,

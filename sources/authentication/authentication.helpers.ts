@@ -53,6 +53,8 @@ class AuthenticationHelper {
     return user;
   }
 
+  //Esta función guarda en el token el usuario_id si se loguean con usuario y contraseña
+  //Si el login se hace con una contraseña temporal, el valor guardado no será usuario_id sino el nombre de usuario
   async generarToken(usuario_id: any) {
     console.log("usuario id: ", usuario_id, " TOKEN_SECRET: ", process.env['TOKEN_SECRET']);
     const token: string = jwt.sign({ _id: usuario_id, /*userInfo: JSON.stringify(JSON.parse(userObject))*/ }, process.env['TOKEN_SECRET'] || '', {

@@ -7,6 +7,8 @@ import Constants from '../../lib/Constants';
 import Texto from '../../helpers_g/texto';
 import AppHelper from '../../helpers_g/app';
 
+import { ComunicacionesService } from '../comunicaciones.service';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -3755,50 +3757,32 @@ export class WsLoginService {
   }
 
   async obtenerCentrosUtilidadEmpresa(empresa_id : any){
+
+    var parametros = { empresa_id : empresa_id };
     var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadEmpresa;
-    var parametros = { empresa_id : empresa_id/*AppHelper.usuario_id*/ };
-    //var parametros = { empresa_id : 'FD'/*AppHelper.usuario_id*/ };
-    var url = Texto.obtenerUrlParametros(urlString, parametros);
 
-    const obtenerCentrosUtilidadEmpresa = await fetch(url, {
-      credentials: 'include',
-      method: 'GET', 
-      headers: Constants.headerRequest()
-    })
-    .then(async (res) => {
+    console.log("Inicia la petición");
 
-      console.log("res.status = ", res.status);
-      console.log("RESPUESTA OBTENER obtenerCentrosUtilidadEmpresa NO ENTRA EN CATCH ", res);
-      const JSONResponse = await res.json();
-        if (res.status >= 200 && res.status < 400){
-          return JSONResponse;
-        }else{
-          console.log("entró en el throw res");
-          throw JSONResponse;
-        }
-    })
-    .then(response => {
-      console.log("RESPONSE EN EL OTRO .THEN ", response);
-      if(!response.error){
+    const obtenerCentrosUtilidadEmpresa = await new ComunicacionesService().getRequest(urlString, parametros);
+
+    console.log("está esperando...");
+
+    try{
+      console.log("RESPONSE EN EL OTRO .THEN ", obtenerCentrosUtilidadEmpresa);
+      if(!obtenerCentrosUtilidadEmpresa.error){
         console.log("obtenerCentrosUtilidadEmpresa exitoso");
-        this.obtenerCentrosUtilidadEmpresaExitoso(response.payload);
-        console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
-        this.renovarToken(response.newToken);
-        return { error: false, payload:response.payload };
+        this.obtenerCentrosUtilidadEmpresaExitoso(obtenerCentrosUtilidadEmpresa.payload);
+        console.log("obtenerCentrosUtilidadEmpresa LA RESPUESTA EXITOSA QUE DE CLASE REQUEST = ",obtenerCentrosUtilidadEmpresa);
+        //this.renovarToken(obtenerCentrosUtilidadEmpresa.newToken);
+        return obtenerCentrosUtilidadEmpresa;
       }else{
         console.log("entró en el segundo throw res");
-        throw response.payload;
+        throw obtenerCentrosUtilidadEmpresa.payload;
       }
-    })
-    .catch(error => {
-      console.log("ERROR ESTE ES EL CATCH ",error)
-      //CODIGO PARA ARREGLO DE LOGOUT
-      if(error.payload == 'Token Inválido'){
-        this.logoutExitoso();
-      };
-      
+    }catch(error){
+      console.log("Error en la Prueba");
       return { error: true, payload:error };
-    });
+    }
 
     return obtenerCentrosUtilidadEmpresa;    
   }

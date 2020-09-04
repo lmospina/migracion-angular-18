@@ -16,30 +16,38 @@ class Query {
         this.Constants = Constants;
     }
 
-    async verifyCredentials(obj: any, admin: any = false) {
+    async verifyCredentials(obj: any, verificarPass = true, admin: any = false) {
         /*const query = await knex.select()
             .from('system_usuarios')
             .where({ usuario: obj.userName, passwd: obj.password });*/
             //console.log("la password del modelo: ");
             //console.log(obj.password);
-        console.log("MODELO verifyCredentials");
+        console.log("MODELO verifyCredentials ",verificarPass);
         var sqlAux = "";
+        var pass = "";
         if(admin){
             sqlAux = " and sw_admin = '1'";
         }
+        //si se envia verificar password en false, no la verifica en el usuario (esto se usa al loguearse por contraseña temporal, que ya en este punto se ha validado en el redis)
+        if(verificarPass){
+            pass = "and a.passwd = :2"
+        }
         const sql = "SELECT a.*, b.empresa_id FROM system_usuarios as a \
                       INNER JOIN login_empresas as b on b.login_id = a.usuario_id and b.predeterminado = '1'\
-                      where a.usuario = :1 and a.passwd = :2 and a.activo='1' "+sqlAux;
+                      where a.usuario = :1 " + pass + " and a.activo='1' " + sqlAux;
         const query = await knex.raw(sql, {1:obj.userName, 2:obj.password});
+        console.log(knex.select(knex.raw(sql, {1:obj.userName, 2:obj.password})).toString());
 
         return query;
     }
+
+
 
     async obtenerUsuarioPorUsuario(usuario: any){
         console.log("MODELO obtenerUsuarioPorUsuario");
         var sql = "SELECT a.* FROM system_usuarios as a WHERE a.usuario = :1";
         const query = await knex.raw(sql, { 1:usuario })
-        console.log("el queryyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", query);
+        //console.log("el queryyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", query);
         return query;        
     }
 

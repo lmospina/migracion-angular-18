@@ -33,8 +33,8 @@ class AuthenticationHelper {
     //y dependiendo de eso obtiene la información del usuario.
     //si es false (no hubo error al verificar clave temporal) entonces obtiene el usuario por username
     //de lo contrario se hace el login por usuario y contraseña
-    const response = (!!claveTemporal) ? await this.AuthenticationQuery.verifyCredentials(obj) : await this.AuthenticationQuery.obtenerUsuarioPorUsuario(obj.userName);
- console.log("RESPUESTA USUARIO POOOOR USUARIO ",response);
+    const response = (!!claveTemporal) ? await this.AuthenticationQuery.verifyCredentials(obj) : await this.AuthenticationQuery.verifyCredentials(obj, false);
+    //console.log("RESPUESTA USUARIO POOOOR USUARIO ",response);
     let user: any = {};
     //console.log("respuesta login query: ", response);
     console.log("(!response || !response.rows.length)",(!response || !response.rows.length))
@@ -106,13 +106,28 @@ class AuthenticationHelper {
     console.log("OBJETO ENVIADO A consultarClaveTemporal ",obj);
     console.log(obj);
     const verificarTokenCache = await this.verificarTokenCache(obj.userName);
+    console.log("VARIABLE RESPONSE VERIFICARTOKEN CACHE ",verificarTokenCache);
     if(verificarTokenCache.error){
       return verificarTokenCache
     }else{
       //si está almacenada una clave de usuario, verificar aca que su valor corresponda con la clave temporal enviada
 
+      console.log("CLAVE ENVIADA = ",obj.claveTemporal," CLAVE ALMACENADA ES = ",verificarTokenCache.payload);
+      if(obj.claveTemporal == verificarTokenCache.payload){
+        return verificarTokenCache
+      } else {
+        //Este mensaje no se muestra, debido a que se procede a la autenticaciòn por contraseña
+        return { error:true, payload:"La clave temporal enviada no corresponde con la almacenada para este usuario" }
+      }
+
+      /*obj = { userName: 'mauricio.barrios',
+  password: '30fcc4f87955f63591b47c478428a376',
+  claveTemporal: '892650' }
+  
+  verificarTokenCache = { error: false, status: 1, payload: '943829' }
+  */
     }
-    obj.password
+    //obj.password
 
     console.log("ACA LA RESPUESTA DE VERIFICAR CLAVE TEMPORAL ", verificarTokenCache);
     return verificarTokenCache;

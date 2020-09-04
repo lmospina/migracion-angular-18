@@ -81,7 +81,7 @@ class Global {
         var settings: any = {
             from: Settings.email_sistema,
             to: to,
-            cc: Settings.email_sistema_copia,
+            //cc: Settings.email_sistema_copia,
             subject: subject,
             html: this.saludo(fecha.getHours()) + "<br>" + mensaje + '<br><br><p style="color: red;">Si desea contestar este correo escribir a:<br><a href="#">' + emailContestar + "</a></p>"
         };

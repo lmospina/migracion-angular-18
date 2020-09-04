@@ -7,6 +7,9 @@ const Authentication:AuthenticationController = new AuthenticationController();
 router.route('/forgot-password')
     .get((req:any, res:any) => Authentication.forgotPassword(req, res));
 
+router.route('/enviarClaveTemporal')
+    .get((req:any, res:any) => Authentication.enviarClaveTemporal(req, res));
+
 router.route('/login')
     .post((req:any, res:any) => Authentication.login(req, res));
 

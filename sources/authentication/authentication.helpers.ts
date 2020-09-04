@@ -14,6 +14,7 @@ class AuthenticationHelper {
   Error: Error;
   redis_client:any;
   token_expiration:any;
+  clave_temporal_expiracion:any;
   ttl:any;
   Global: any;
 
@@ -22,34 +23,43 @@ class AuthenticationHelper {
     this.Error = new Error();
     this.redis_client = new Redis().redis_client;
     this.token_expiration = 60 * 60; //(1 hora (el valor es en segundos))
+    this.clave_temporal_expiracion = 60 * 3;//3 minuto;
     this.ttl = promisify(this.redis_client.ttl).bind(this.redis_client);
     this.Global = new Global();
   }
 
-  async verifyUser(obj: any) {
-    const response = await this.AuthenticationQuery.verifyCredentials(obj);
+  async verifyUser(obj: any, claveTemporal: any) {
+    //verifica si el usuario se debe autenticar por clave temporal o por su contraseña
+    //y dependiendo de eso obtiene la información del usuario.
+    //si es false (no hubo error al verificar clave temporal) entonces obtiene el usuario por username
+    //de lo contrario se hace el login por usuario y contraseña
+    const response = (!!claveTemporal) ? await this.AuthenticationQuery.verifyCredentials(obj) : await this.AuthenticationQuery.obtenerUsuarioPorUsuario(obj.userName);
+ console.log("RESPUESTA USUARIO POOOOR USUARIO ",response);
     let user: any = {};
     //console.log("respuesta login query: ", response);
+    console.log("(!response || !response.rows.length)",(!response || !response.rows.length))
+    console.log("(response.rows.length > 1)",(response.rows.length > 1))
     if (!response || !response.rows.length) {
       const error = { msg: 'Credenciales incorrectas!', status: 401 };
       this.Error.generate(error);
-    } else if (false/*response.rows.length > 1*/) {
+    } else if (response.rows.length > 1) {
       //console.log("la respuesta es: : \n", response)
       const error = { msg: 'Coincide más de un usuario en la validación de la clave!' };
       this.Error.generate(error);
     } else if (response.rows.length === 1) {
       user = response.rows[0];
-      //console.log("el user: ", user);
+      console.log("entra en (response.rows.length === 1)");
     }
 
-    user = response.rows[0];
-    //console.log("el user: ", user);
-
-    if (!user.activo) {
+    //user = response.rows[0];
+    console.log("el user: ", user.activo);
+    console.log("va a verificar si el usuario esta activo o no")
+    if (user.activo != '1') {
       const error = { msg: 'Usuario inactivo!' };
+      console.log("va a generar el error")
       this.Error.generate(error);
     }
-
+    console.log("pasa la validacion, no error")
     return user;
   }
 
@@ -67,7 +77,7 @@ class AuthenticationHelper {
   async registrarEnRedis(token:string, usuario_id:any, parametrizacion:any){
     try{
       //guarda en redis el token auto expirable (como clave), con su usuario_id como valor
-      const tokenCache = await this.guardarTokenCache(token, usuario_id);
+      const tokenCache = await this.guardarTokenCache(token, usuario_id, this.token_expiration);
       console.log("este es el token cache: ", tokenCache);
       if(tokenCache.error) { return tokenCache };
       //guarda la parametrizacion del usuario con el usuario_id como clave, fecha de logueo y boolean
@@ -78,6 +88,34 @@ class AuthenticationHelper {
       console.log("Error en registrarEnRedis: ", err);
       return { error: true, payload: err };
     }
+  }
+
+  async guardarClaveTemporalRedis(username: any, claveTemporal: any){
+    try{
+      //guarda en redis la clave temporal auto expirable (como valor), la clave usada es el username
+      const claveTemporalCache = await this.guardarTokenCache(username, claveTemporal, this.clave_temporal_expiracion);
+      console.log("ESTA ES LA CLAVE TEMPORAL: ", claveTemporalCache);
+      if(claveTemporalCache.error) { return claveTemporalCache } else { return {error: false, payload: claveTemporalCache.payload} };
+    }catch(err){
+      console.log("Error en guardar clave temporal: ", err);
+      return { error: true, payload: err };
+    }     
+  }
+
+  async consultarClaveTemporal(obj: any){
+    console.log("OBJETO ENVIADO A consultarClaveTemporal ",obj);
+    console.log(obj);
+    const verificarTokenCache = await this.verificarTokenCache(obj.userName);
+    if(verificarTokenCache.error){
+      return verificarTokenCache
+    }else{
+      //si está almacenada una clave de usuario, verificar aca que su valor corresponda con la clave temporal enviada
+
+    }
+    obj.password
+
+    console.log("ACA LA RESPUESTA DE VERIFICAR CLAVE TEMPORAL ", verificarTokenCache);
+    return verificarTokenCache;
   }
 
   actualizarUsuarioRedis(){
@@ -133,9 +171,10 @@ class AuthenticationHelper {
 
   }
 
-  async guardarTokenCache(token:string, usuario_id:any){
+  async guardarTokenCache(token:string, usuario_id:any, tiempo_expiracion:any){
+    console.log("token: ",token," usuario_id : ",usuario_id," tiempo_expiracion : ",tiempo_expiracion);
     try{
-      const guardarTokenCache = await this.redis_client.setex(token, this.token_expiration, usuario_id);
+      const guardarTokenCache = await this.redis_client.setex(token, tiempo_expiracion, usuario_id);
     }catch(err){
       return {error:true, payload:err};
     }
@@ -145,17 +184,19 @@ class AuthenticationHelper {
   }
 
   async verificarTokenCache(token: string) {
+    //función usada tanto para verificar que se haya guardado el token en redis, como que se haya guardado la clave temporal
+    console.log("EL DATO QUE VERIFICA ",token);
     //const remaingTime = await this.ttl(token) || 0;
     //console.log("tiempo que le queda al token antes de expirar: ", remaingTime);
     //verifica que el token se encuentre registrado en el redis y retorna su valor (usuario_id)
     const obtenerValorToken = await this.redis_client.get(token)
     .then((usuario_id: any) =>{
       if(usuario_id !== null){
-        console.log("se encontró el token, el usuario que le \n corresponde es: ", usuario_id)
+        console.log("Clave encontrada en Redis, su valor almacenado es: ", usuario_id)
         //retorna el usuario_id correspondiente a ese token
         return {error:false, status:1, payload:usuario_id};  
       }else{
-        console.log("token no registrado...")
+        console.log("clave no registrada...")
         return {error:true, status:2, payload:"token no registrado"}
       }
     })
@@ -428,6 +469,21 @@ class AuthenticationHelper {
 
   /* ********************************************************* */
 
+  async obtenerUsuarioPorUsuario(usuario: any){
+    const resultado = await this.AuthenticationQuery.obtenerUsuarioPorUsuario(usuario)
+      .then(function (resultado: any) {
+        if(resultado.rows.length > 0 ){
+          return {error:false, payload:resultado.rows[0]}
+        }else{
+          throw "Error al obtener el usuario"
+        }
+      })
+      .catch(function (err: any) {
+        return {error:true, payload:err};
+      });
+    return resultado;
+  }
+
   async obtenerRolUsuarioPorEmpresa(empresa_id: any, usuario_id: any){
     const resultado = await this.AuthenticationQuery.obtenerRolUsuarioPorEmpresa(empresa_id, usuario_id)
       .then(function (resultado: any) {
@@ -559,6 +615,11 @@ class AuthenticationHelper {
         } 
     }
     return _modulos;
+  }
+
+  generarCodigoAleatorio(){
+    //Genera un código aleatorio de 6 dígitos
+    return Math.floor(100000 + Math.random() * 900000);
   }
 
 }

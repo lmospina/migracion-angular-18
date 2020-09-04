@@ -22,6 +22,7 @@ class Query {
             .where({ usuario: obj.userName, passwd: obj.password });*/
             //console.log("la password del modelo: ");
             //console.log(obj.password);
+        console.log("MODELO verifyCredentials");
         var sqlAux = "";
         if(admin){
             sqlAux = " and sw_admin = '1'";
@@ -32,6 +33,14 @@ class Query {
         const query = await knex.raw(sql, {1:obj.userName, 2:obj.password});
 
         return query;
+    }
+
+    async obtenerUsuarioPorUsuario(usuario: any){
+        console.log("MODELO obtenerUsuarioPorUsuario");
+        var sql = "SELECT a.* FROM system_usuarios as a WHERE a.usuario = :1";
+        const query = await knex.raw(sql, { 1:usuario })
+        console.log("el queryyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", query);
+        return query;        
     }
 
     async obtenerRolUsuarioPorEmpresa(empresa_id: any, usuario_id: any) {

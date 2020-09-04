@@ -1,13 +1,27 @@
-import jsRenderTemplate from 'jsrender';
-import htmlPdf from 'html-pdf';
+import Settings from '../lib/Settings';
+
+import Libs from '../lib/Libs';
+
+//import jsRenderTemplate from 'jsrender';
+//import htmlPdf from 'html-pdf';
+import nodemailer from 'nodemailer';
 
 class Global {
+    Settings: any;
     htmlPdf: any;
     jsrender: any;
+    nodemailer: any; 
+    Libs: any;
+    fs: any;
 
     constructor(){
-        this.jsrender = jsRenderTemplate;
-        this.htmlPdf = htmlPdf;
+        this.Libs = new Libs();
+        this.Settings = Settings;
+        this.jsrender = this.Libs.jsRenderTemplate();
+        this.htmlPdf = this.Libs.htmlPdf();
+        //this.nodemailer = this.Libs.nodemailer();
+        this.nodemailer = nodemailer;
+        this.fs = this.Libs.fs();
     }
 
     async generatePdf(obj: any={}) {
@@ -32,9 +46,66 @@ class Global {
     }
 
     diferenciafechaActualMs(fecha_anterior: any){
-        var fechaActual = Date.now();
+        var fechaActual: any = Date.now();
         return fechaActual - fecha_anterior
     }
+
+    saludo(hora: any) {
+        var saludo: any = "";
+        if (hora >= 0 && hora < 12) {
+            saludo = "Buen Dia,"
+        } else if (hora >= 12 && hora < 18) {
+            saludo = "Buena Tarde,"
+        } else if (hora >= 18 && hora < 0) {
+            saludo = "Buena Noche,"
+        }
+        return saludo;
+    }
+
+    // Funcion para enviar correos electronicos usando nodemailer
+    async enviarCorreo(to: any, ruta_archivo: any, nombre_archivo: any, subject: any, mensaje: any, emailContestar: any = "mauricio.barrios@duanaltda.com") {
+        var fecha: any = new Date();
+
+        console.log("entra en función de envío del email ********************************");
+
+        var smtpTransport: any = this.nodemailer.createTransport({
+            host: Settings.email_host, // hostname
+            secureConnection: true, // use SSL
+            port: Settings.email_port, // port for secure SMTP
+            auth: {
+                user: Settings.email_sistema,
+                pass: Settings.email_sistema_pass
+            }
+        });
+
+        var settings: any = {
+            from: Settings.email_sistema,
+            to: to,
+            cc: Settings.email_sistema_copia,
+            subject: subject,
+            html: this.saludo(fecha.getHours()) + "<br>" + mensaje + '<br><br><p style="color: red;">Si desea contestar este correo escribir a:<br><a href="#">' + emailContestar + "</a></p>"
+        };
+
+        if (ruta_archivo !== "") {
+            settings.attachments = [{ 'filename': nombre_archivo, 'contents': this.fs.readFileSync(ruta_archivo) }];
+        }
+        console.log("va a iniciar el envío del email");
+        
+        return new Promise((resolve, reject) => {
+            const respuestaEnvioEmail = smtpTransport.sendMail(settings, function (error: any, response: any) {
+                console.log("luego de la espera del envío del email");
+                if (error !== null) {
+                    console.log("Error :: ", error);
+                    reject({ error: true, payload: error });
+                } else {
+                    smtpTransport.close();
+                    console.log("Correo enviado");
+                    resolve({ error: false, payload: "Correo Enviado" });
+                }
+            });
+        })
+    }
+
 }
 
 export default Global;

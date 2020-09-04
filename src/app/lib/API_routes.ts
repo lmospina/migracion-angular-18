@@ -7,7 +7,8 @@ const ApiRoutes = {
         logout: `${Constants.BASEURLAPI}authentication/logout`,
         obtenerEmpresasUsuario: `${Constants.BASEURLAPI}authentication/obtenerEmpresas`,
         obtenerCentrosUtilidadEmpresa: `${Constants.BASEURLAPI}authentication/obtenerCentrosUtilidadEmpresa`,
-        obtenerBodegasEmpresaCentroUtilidad: `${Constants.BASEURLAPI}authentication/obtenerBodegasEmpresaCentroUtilidad`
+        obtenerBodegasEmpresaCentroUtilidad: `${Constants.BASEURLAPI}authentication/obtenerBodegasEmpresaCentroUtilidad`,
+        enviarClaveTemporal: `${Constants.BASEURLAPI}authentication/enviarClaveTemporal`
     }    
 
 } 

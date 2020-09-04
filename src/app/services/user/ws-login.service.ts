@@ -3863,6 +3863,41 @@ export class WsLoginService {
     return this.bodegas;
   }
 
+  async enviarClaveTemporal(username: any){
+    var urlString = ApiRoutes.authentication.enviarClaveTemporal;
+    var parametros = { username : username };
+    var url = Texto.obtenerUrlParametros(urlString, parametros);
+
+    const enviarClaveTemporal = await fetch(url, {
+      credentials: 'include',
+      method: 'GET', 
+      headers: Constants.headerRequest()
+    })
+    .then(async (res) => {
+      console.log("RESPUESTA enviarClaveTemporal ",res);
+      const JSONResponse = await res.json();
+        if (res.status >= 200 && res.status < 400){
+          return JSONResponse;
+        }else{
+          throw JSONResponse;
+        }
+    })
+    .then(response => {
+      if(!response.error){
+        console.log("enviarClaveTemporal exitoso");
+        return { error: false, payload:response.payload };
+      }else{
+        throw response.payload;
+      }
+    })
+    .catch(error => {      
+      console.log("Error en enviarClaveTemporal : ", error);
+      return { error: true, payload:error };
+    });
+
+    return enviarClaveTemporal;     
+  }
+
   /* ******************************** INICIA HELPERS ********************************** */
 
   formatModuleObjects(modulos) {

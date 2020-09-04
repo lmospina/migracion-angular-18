@@ -31,14 +31,51 @@ export default class AuthenticationController {
         // res.send(respuesta);
     }
 
+    async enviarClaveTemporal(req:Request, res:Response){
+        const username = req.query.username;
+        try{
+            //genera el código aleatorio
+            const claveTemporal = this.AuthenticationHelper.generarCodigoAleatorio();
+            //se obtiene el correo del usuario mediante el username
+            const usuario = await this.AuthenticationHelper.obtenerUsuarioPorUsuario(username);
+            if(usuario.error){ throw usuario }
+            //guarda el codigo temporal en el redis
+            const guardarClaveTemporalRedis = await this.AuthenticationHelper.guardarClaveTemporalRedis(username, claveTemporal);
+            if(guardarClaveTemporalRedis.error){ throw { error:true, payload:"Su clave no se generó correctamente, por favor comuníquese con el administrador" } };
+            //Envía el codigo aleatorio al correo del usuario
+            console.log("este es el correo del usuario ", usuario.payload.email, ". ----------------- . ", "por ahora envía a desarrollo2@duanaltda.com");
+            const envioEmail = await this.Global.enviarCorreo("desarrollo2@duanaltda.com"/*usuario.payload.email*/, "", "", "Asunto de prueba", "Su Contraseña Temporal de Acceso es: " + claveTemporal, "pedro.meneses@duanaltda.com");
+            if(envioEmail.error){ throw envioEmail } else { res.send({ error:false, payload:"Su contraseña temporal ha sido enviada a su correo" }) }
+        }catch (err) {
+            //err = this.Error.format(err);
+            console.log("FINALIZA EL ENVIO DE LA CONTRASEÑA ERROR__________");
+            console.log('\nError is: ', err);
+            res.json(err);
+        }
+
+        //this.Global.enviarCorreo("desarrollo2@duanaltda.com", "", "", "Asunto de prueba", "Mensaje de Prueba", "pedro.meneses@duanaltda.com");
+    }
+
     async login(req:Request, res:Response) {
         const md5:any = require('md5');
         let obj = req.body;
+        obj.claveTemporal = obj.password;
         obj.password = await md5(req.body.password);
 
         try {
+
+            //test email sender
+            //this.Global.enviarCorreo("desarrollo2@duanaltda.com", "", "", "Asunto de prueba", "Mensaje de Prueba", "pedro.meneses@duanaltda.com");
+            console.log("OBJETO ENVIADO COMO PARAMETRO ",obj);
+            //Verificar si se va a loguear con contraseña temporal o con contraseña normal
+            const consultarClaveTemporal = await this.AuthenticationHelper.consultarClaveTemporal(obj);
+            console.log("consultó la clave temporal ", consultarClaveTemporal);
+            //si si encontró la clave temporal mediante el username, traiga los datos del usuario
+            //que ejecute una función u otra (podrías usar un operador ternario)
+
             //obtiene el usuario al que hace referencia el login
-            const usuario = await this.AuthenticationHelper.verifyUser(obj);
+            const usuario = await this.AuthenticationHelper.verifyUser(obj, consultarClaveTemporal.error);
+            console.log("RESPUEST EN CONTROLLER OBTENIENDO USUARIO",usuario)
             var params = {usuario_id:usuario.usuario_id, empresa_id:usuario.empresa_id, modulos:[]};
 
             //obtiene la parametrización del usuario

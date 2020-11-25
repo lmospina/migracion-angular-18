@@ -18,10 +18,22 @@ export class LoginComponent implements OnInit {
   usuario = "mauricio.barrios";
   password = "123456";
 
-  openDialog(): void {
+  cambiarPasswordDesdeLogin(){
+    if(this.usuario != ""){
+      //si escribió el número de usuario
+      //enviar la contraseña al usuario y abrir el modal para que la envíe
+      //(a no ser de que no se le encuentre el correo a ese usuario, en ese caso muestre alerta con error)
+      this.enviarClaveTemporal(true)
+    }else{
+      //mostrar alerta que diga que debe escribir el nombre del usuario para que se envíe el código a su correo
+      this.alertaGenerica("Información Faltante...","Debes escribir tu nombre de usuario para poder enviar a tu correo tu clave temporal");
+    }
+  }
+
+  openDialogCambiarPassword(): void {
     const dialogRef = this.dialog.open(CambiarPasswordComponent, {
       width: '350px',
-      data: { name: "ejemplo", animal: "ejemplo" },
+      data: { titulo: "ejemplo", mensaje: "ejemplo" },
       disableClose: true
     });
 
@@ -38,6 +50,7 @@ export class LoginComponent implements OnInit {
     const login = await this.WsLoginService.doLogin(this.usuario, this.password);
     const respuestaLogin = await Promise.resolve(login);
     //oculta el loader
+    console.log("No entro", this.usuario);
     this.WsLoginService.hideLoader();
 
     //renderiza el layout dependiendo de si la respuesta es o no exitosa
@@ -95,36 +108,32 @@ export class LoginComponent implements OnInit {
 
 
 
-  async enviarClaveTemporal() {
+  async enviarClaveTemporal(cambiarPassword: boolean = false) {
     //genera una contraseña temporal de acceso y la envía al usuario a su correo electronico
     //muestra el loader
     this.WsLoginService.showLoader();
     //realiza la petición
     const enviarClaveTemporal = await this.WsLoginService.enviarClaveTemporal(this.usuario);
-    //const respuestaEnviarClaveTemporal = await Promise.resolve(enviarClaveTemporal);
-
-    console.log("espera a que se resuelva ...");
-    console.log(enviarClaveTemporal);
-    console.log("----------------------ABAJO RESPUESTA PROMISE ALL-----------------------");
-    //console.log(respuestaEnviarClaveTemporal);
-    console.log("----------------------ARRIBA RESPUESTA PROMISE ALL-----------------------");
-    //const respuestaLogin = await Promise.resolve(login);
-    //oculta el loader
+     //oculta el loader
     this.WsLoginService.hideLoader();
 
     //renderiza el layout dependiendo de si la respuesta es o no exitosa
     if (!enviarClaveTemporal.error) {
       console.log("RESPUESTA DE LOGIN ", enviarClaveTemporal.payload);
-      //this.successLogin()
-      //alert("consulte la clave temporal en su correo y acceda ingresándola en el campo contraseña")
-      this.alertaGenerica("",enviarClaveTemporal.payload);
+      if(cambiarPassword){
+        this.openDialogCambiarPassword();
+      }else{
+        this.alertaGenerica("",enviarClaveTemporal.payload);
+      }   
     } else {
       console.log("respuesta de error ", enviarClaveTemporal);
       this.alertaGenerica("Error!!", enviarClaveTemporal.payload);
     }
   }
 
-  alertaGenerica(titulo, mensaje: string){
+
+
+  alertaGenerica(titulo: string, mensaje: string){
     this.dialog.open(DftAlertMessageOneBtnComponent,
       {
         /*width: "330px",

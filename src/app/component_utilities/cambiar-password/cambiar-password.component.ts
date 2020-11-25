@@ -3,6 +3,7 @@ import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog
 //import { DialogData } from './DialogDataInterface';
 import { Router } from '@angular/router';
 import { WsLoginService } from "../../services/user/ws-login.service";
+import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 
 @Component({
   selector: 'app-cambiar-password',
@@ -15,7 +16,8 @@ export class CambiarPasswordComponent implements OnInit {
     public dialogRef: MatDialogRef<CambiarPasswordComponent>,
     private router: Router,
     private WsLoginService: WsLoginService,
-    @Inject(MAT_DIALOG_DATA) public data: any) {}
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    public dialog: MatDialog) {}
 
   codigoVerificacion: any;
   nuevaPassword: any;
@@ -25,8 +27,10 @@ export class CambiarPasswordComponent implements OnInit {
   //1 = vista de ingresar código verificación || 2 = vista cambio de contraseña
   vistaActual: number = 1;
   textoAccion: string = "Siguiente"; 
+  titulo:string = "";
+  mensaje: string = "";
 
-  irAlDashboard(){
+  /*irAlDashboard(){
     this.dialogRef.close();
     this.router.navigate(['home/#/Dashboard']);
     //console.log("redirected!!!");
@@ -37,7 +41,7 @@ export class CambiarPasswordComponent implements OnInit {
     this.dialogRef.close();
     this.WsLoginService.logoutExitoso();
     //console.log("logout done!!!");
-  }
+  }*/
 
   manejadorAccionButton(){
     if(this.vistaActual == 1){ this.vistaActual = 2 };
@@ -48,8 +52,57 @@ export class CambiarPasswordComponent implements OnInit {
     this.dialogRef.close();
   }
 
+  cambiarPasswordHandler(){
+    //muestra modal con username para enviar codigo de verificacion, luego de eso le permite insertar el codigo
+    //debe haber una variable en este componente que guarde el usuario, para que si le doy renviar codigo, lo tome de ahi
+    //cada que se abra el modal, el usuario es diferente
+    //otra opcion es que sea como el de enviar cdigo, que debo haber escrito el nombre de usuario
+    //esooo, si no lo he escrito, me muestra una alerta que dice que debo poner el nombre de usuario
+    //y si ya està, entonces este componente debe recibir el input con nombre de usuario del compnente padre
+    //por si le da reenviar codigo, entonces ya se tenga aca a donde es que debe enviarse
+  }
+
+  async enviarClaveTemporal(cambiarPassword: boolean = false) {
+    //genera una contraseña temporal de acceso y la envía al usuario a su correo electronico
+    //muestra el loader
+    this.WsLoginService.showLoader();
+    //realiza la petición
+    const enviarClaveTemporal = {error:true, payload:"esto es una prueba"}//await this.WsLoginService.enviarClaveTemporal(this.usuario);
+     //oculta el loader
+    this.WsLoginService.hideLoader();
+
+    //renderiza el layout dependiendo de si la respuesta es o no exitosa
+    if (!enviarClaveTemporal.error) {
+      console.log("RESPUESTA DE LOGIN ", enviarClaveTemporal.payload);
+      if(cambiarPassword){
+        //this.openDialogCambiarPassword()
+      }else{
+        //this.alertaGenerica("",enviarClaveTemporal.payload);
+      }   
+    } else {
+      console.log("respuesta de error ", enviarClaveTemporal);
+      //this.alertaGenerica("Error!!", enviarClaveTemporal.payload);
+    }
+  }
+
+  alertaGenerica(titulo, mensaje: string){
+    this.dialog.open(DftAlertMessageOneBtnComponent,
+      {
+        /*width: "330px",
+        height: "400px",*/
+        disableClose: true,
+        data: {
+          titulo: titulo,
+          mensaje: mensaje
+        }
+      }
+    );
+  }
+
   ngOnInit(): void {
-    
+    this.titulo = this.data.titulo;
+    this.mensaje = this.data.mensaje;
+    console.log("ONINIT DE CAMBIAR PASSWORD: ",this.titulo,this.mensaje);
   }
 
 }

@@ -3561,6 +3561,7 @@ export class WsLoginService {
     console.log("DO LOGIN DESDE EL SERVICIO");
     var url = ApiRoutes.authentication.login;
     var data = { userName, password };
+    console.log(data);
 
     const loginRequest = await fetch(url, {
       credentials: 'include',

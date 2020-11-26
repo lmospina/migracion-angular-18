@@ -45,6 +45,33 @@ class Global {
         }));
     }
 
+    validarPasswordString(username: string, password: string){
+        let response = {
+            valido: true,
+            mensaje: (!password || !password.length) ? 'Es obligatorio asignar una contraseña, ': ''
+        };
+
+        const validaciones = {
+            re_numeros:/[0-9]/,
+            re_minusculas:/[a-z]/,
+            re_mayusculas:/[A-Z]/
+        };
+
+        if (password && password.length) {            
+            if(password.length < 6){ response.mensaje += "La contraseña debe tener al menos 6 caracteres, "; }           
+            if(password === username){ response.mensaje += "La contraseña debe ser diferente al nombre de usuario, "; }      
+            if(!validaciones.re_numeros.test(password)) { response.mensaje += "La clave debe contener por lo menos un número, "; }
+            if(!validaciones.re_minusculas.test(password)) { response.mensaje += "La clave debe tener al menos una letra en minuscula, "; }
+            if(!validaciones.re_mayusculas.test(password)) { response.mensaje += "La clave debe tener al menos una letra en mayuscula, "; }
+        }
+        
+        if(response.mensaje.length) response.valido = false;
+        
+        response.mensaje = response.mensaje.substring(0, response.mensaje.length-2);
+
+        return response;
+    }
+
     diferenciafechaActualMs(fecha_anterior: any){
         var fechaActual: any = Date.now();
         return fechaActual - fecha_anterior

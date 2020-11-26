@@ -109,7 +109,7 @@ export class CambiarPasswordComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.username = this.data.usuario;
+    this.username = this.data.username;
     this.password = this.data.password;
     console.log("ONINIT DE CAMBIAR PASSWORD: ",this.username,this.password);
   }

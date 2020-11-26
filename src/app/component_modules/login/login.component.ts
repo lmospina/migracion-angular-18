@@ -33,7 +33,7 @@ export class LoginComponent implements OnInit {
   openDialogCambiarPassword(): void {
     const dialogRef = this.dialog.open(CambiarPasswordComponent, {
       width: '350px',
-      data: { titulo: "ejemplo", mensaje: "ejemplo" },
+      data: { username: this.usuario, password: this.password },
       disableClose: true
     });
 

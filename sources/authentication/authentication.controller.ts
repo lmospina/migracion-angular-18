@@ -142,6 +142,25 @@ export default class AuthenticationController {
         res.json({message:"sigue a este controlador, porque está bueno el token"});
     }
 
+    async cambiarPassword(req:Request, res:Response){
+        let obj = {
+            userName:req.body.username,
+            claveTemporal:req.body.clave_temporal
+        }
+        //console.log("este es req: ",req)
+        try{
+            const claveTemporal = req.query.clave_temporal; 
+            const consultarClaveTemporal = await this.AuthenticationHelper.consultarClaveTemporal(obj);
+            console.log("consultó la clave temporal CAMBIAR PASSWORD", consultarClaveTemporal);
+            if(consultarClaveTemporal.error){throw consultarClaveTemporal}
+            res.send(consultarClaveTemporal);
+        }catch(err){
+            console.log("entra en el catch");
+            res.status(404);
+            res.send(err);
+        }
+    }
+
     async obtenerEmpresasUsuario(req:Request, res:Response){
         //si llega acá es porque paso la validación del token
         //si es así, genere nuevo token y devuelvalo al usuario
@@ -263,162 +282,3 @@ export default class AuthenticationController {
     }
     
 }
-
-
-
-
-
-
-
-
-//Controller
-/*
-Usuarios.prototype.obtenerParametrizacionUsuario = function(req, res){
-    var that = this;
-
-    var args = req.body.data;
-    
-    
-    if(args.parametrizacion_usuarios === undefined){
-        res.send(G.utils.r(req.url, 'La sintaxis del request no es valida', 404, {}));
-        return;
-    }
-    
-    var usuario_id = args.parametrizacion_usuarios.usuario_id;
-    var empresa_id = args.parametrizacion_usuarios.empresa_id;
-
-    if (usuario_id === undefined || usuario_id.length === 0 ) {
-        res.send(G.utils.r(req.url, 'El id del usuario no esta definido', 404, {}));
-        return;
-    }
-    
-    if (usuario_id === undefined || usuario_id.length === 0 ) {
-        res.send(G.utils.r(req.url, 'El id del usuario no esta definido', 404, {}));
-        return;
-    }
-    
-    if (empresa_id === undefined || empresa_id.length === 0 ) {
-        res.send(G.utils.r(req.url, 'El id de la empresa no esta definido', 404, {}));
-        return;
-    }
-    
-    var limpiarCache = args.parametrizacion_usuarios.limpiar_cache;
-
-    that.m_usuarios.obtenerParametrizacionUsuario({usuario_id:usuario_id, empresa_id:empresa_id, modulos:[], limpiarCache:limpiarCache}, function(err, parametrizacion){
-
-        if(err){
-            res.send(G.utils.r(req.url, 'Se genero un error', 403, {}));
-            return;
-        }
-
-        res.send(G.utils.r(req.url, 'Parametrizacion de usuario', 200, {parametrizacion_usuarios: {parametrizacion: parametrizacion}}));
-    });
-    
-    
-    
-};*/
-
-
-
-
-
-
-// Controllers para el login
-/*
-UsuariosModel.prototype.obtenerParametrizacionUsuario = function(params, callback) {
-    var that = this;
-
-    var parametrizacion = {};
-    var empresa_id = params.empresa_id;
-    var usuario_id = params.usuario_id;
-    var llave = G.constants.llavesCache().USURIO_PARAMETRIZACION + "_" + usuario_id; 
-    
-    //Guardar resultado en cache por defecto es true
-    params.guardarResultadoEnCache = (params.guardarResultadoEnCache === undefined || params.guardarResultadoEnCache === null) ?  true : false;
-    
-    G.redis.get(llave,function(err, resultado){
-        //Mientras se arregla el bug de la cache
-        if(true){
-        //if(!resultado || params.limpiarCache){
-     
-            //obtiene el rol del usuario
-            that.obtenerRolUsuarioPorEmpresa(empresa_id, usuario_id, function(err, rol) {
-              
-                //el usuario no tiene un rol asignado como predeterminado
-                if (!rol || !rol.id) {
-                    callback(err, parametrizacion);
-                    return;
-                }
-
-                //obtiene los modulos del usuario
-                that.m_modulo.listarModulosUsuario(rol.id, empresa_id, usuario_id, params.modulos, function(err, modulos) {
-                    if (err) {
-                        callback(err);
-                        return;
-                    }
-
-                    parametrizacion.rol = rol;
-
-                    //obtiene las opciones correspondientes de cada modulo
-                    __asignarOpcionesModulo(that, modulos, 0, rol.id, empresa_id, usuario_id, function(err, modulos) {
-
-                        if (err) {
-                            callback(err);
-                            return;
-                        }
-                        __asignarVariablesModulo(that, modulos, 0, function(err, modulos) {
-
-                            if (err) {
-                                callback(err);
-                                return;
-                            }
-
-                            parametrizacion.modulos = modulos;
-                            parametrizacion.modulosJson = __serializarJson(parametrizacion.modulos);
-                            
-                            //obtiene los centros de utilidad basado en la empresa del usuario
-                            that.obtenerCentrosUtilidadUsuario(empresa_id, usuario_id, false, undefined, "", function(err, rows) {
-                                if (err) {
-                                    callback(err);
-                                    return;
-                                }
-
-
-                                if (rows.length === 0) {
-                                    
-                                    if(params.guardarResultadoEnCache){
-                                        G.redis.setex(llave, G.constants.expiracionCache, JSON.stringify(parametrizacion));
-                                    }
-                                    
-                                    callback(err, parametrizacion);
-                                    return;
-                                }
-
-                                //asigna las bodegas del centro de utilidad
-                                __obtenerBodegasCentroUtilidadUsuario(that, 0, empresa_id, usuario_id, rows, function(err, centros) {
-
-                                    parametrizacion.centros_utilidad = centros;
-                                    
-                                    if(params.guardarResultadoEnCache){
-                                        G.redis.setex(llave, G.constants.expiracionCache, JSON.stringify(parametrizacion));
-                                    }
-                                    
-                                    callback(err, parametrizacion);
-                                });
-
-
-                            });
-                        });
-                    });
-
-                });
-
-            });
-            
-        } else {
-          
-            callback(err, JSON.parse(resultado));
-        }        
-    });
-};
-*/

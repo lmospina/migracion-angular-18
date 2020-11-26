@@ -27,8 +27,8 @@ export class CambiarPasswordComponent implements OnInit {
   //1 = vista de ingresar código verificación || 2 = vista cambio de contraseña
   vistaActual: number = 1;
   textoAccion: string = "Siguiente"; 
-  titulo:string = "";
-  mensaje: string = "";
+  username:string = "";
+  password: string = "";
 
   /*irAlDashboard(){
     this.dialogRef.close();
@@ -44,6 +44,7 @@ export class CambiarPasswordComponent implements OnInit {
   }*/
 
   manejadorAccionButton(){
+    console.log("texto del textfield = ",this.codigoVerificacion);
     if(this.vistaActual == 1){ this.vistaActual = 2 };
     this.textoAccion = (this.vistaActual == 1) ? "Siguiente" : "Aceptar";
   }
@@ -63,6 +64,7 @@ export class CambiarPasswordComponent implements OnInit {
   }
 
   async enviarClaveTemporal(cambiarPassword: boolean = false) {
+    console.log("entró en enviarClaveTemporal");
     //genera una contraseña temporal de acceso y la envía al usuario a su correo electronico
     //muestra el loader
     this.WsLoginService.showLoader();
@@ -85,6 +87,13 @@ export class CambiarPasswordComponent implements OnInit {
     }
   }
 
+  async verificarClaveTemporal(){
+    const obj = {
+      username:"mauricio.barrios",
+      clave_temporal:this.codigoVerificacion
+    }
+  }
+
   alertaGenerica(titulo, mensaje: string){
     this.dialog.open(DftAlertMessageOneBtnComponent,
       {
@@ -100,9 +109,9 @@ export class CambiarPasswordComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.titulo = this.data.titulo;
-    this.mensaje = this.data.mensaje;
-    console.log("ONINIT DE CAMBIAR PASSWORD: ",this.titulo,this.mensaje);
+    this.username = this.data.usuario;
+    this.password = this.data.password;
+    console.log("ONINIT DE CAMBIAR PASSWORD: ",this.username,this.password);
   }
 
 }

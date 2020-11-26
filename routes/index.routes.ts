@@ -10,6 +10,9 @@ router.route('/forgot-password')
 router.route('/enviarClaveTemporal')
     .get((req:any, res:any) => Authentication.enviarClaveTemporal(req, res));
 
+router.route('/cambiarPassword')
+    .post((req:any, res:any) => Authentication.cambiarPassword(req, res));
+
 router.route('/login')
     .post((req:any, res:any) => Authentication.login(req, res));
 

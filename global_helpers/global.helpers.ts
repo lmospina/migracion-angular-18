@@ -45,10 +45,11 @@ class Global {
         }));
     }
 
-    validarPasswordString(username: string, password: string){
+    validarPasswordString(obj: any){
+        const tieneClave = (obj.passNueva) && (obj.passNueva.length);
         let response = {
             valido: true,
-            mensaje: (!password || !password.length) ? 'Es obligatorio asignar una contraseña, ': ''
+            mensaje: (!tieneClave) ? 'Es obligatorio asignar una contraseña, ': ''
         };
 
         const validaciones = {
@@ -57,14 +58,15 @@ class Global {
             re_mayusculas:/[A-Z]/
         };
 
-        if (password && password.length) {            
-            if(password.length < 6){ response.mensaje += "La contraseña debe tener al menos 6 caracteres, "; }           
-            if(password === username){ response.mensaje += "La contraseña debe ser diferente al nombre de usuario, "; }      
-            if(!validaciones.re_numeros.test(password)) { response.mensaje += "La clave debe contener por lo menos un número, "; }
-            if(!validaciones.re_minusculas.test(password)) { response.mensaje += "La clave debe tener al menos una letra en minuscula, "; }
-            if(!validaciones.re_mayusculas.test(password)) { response.mensaje += "La clave debe tener al menos una letra en mayuscula, "; }
+        if (tieneClave) {            
+            if(obj.passNueva.length < 6){ response.mensaje += "La contraseña debe tener al menos 6 caracteres, "; }           
+            if(obj.passNueva === obj.userName){ response.mensaje += "La contraseña debe ser diferente al nombre de usuario, "; }      
+            if(!validaciones.re_numeros.test(obj.passNueva)) { response.mensaje += "La clave debe contener por lo menos un número, "; }
+            if(!validaciones.re_minusculas.test(obj.passNueva)) { response.mensaje += "La clave debe tener al menos una letra en minuscula, "; }
+            if(!validaciones.re_mayusculas.test(obj.passNueva)) { response.mensaje += "La clave debe tener al menos una letra en mayuscula, "; }
+            if(obj.passNueva != obj.confirmarPassNueva) { response.mensaje += "La clave y la confirmación deben coincidir, "; }
         }
-        
+
         if(response.mensaje.length) response.valido = false;
         
         response.mensaje = response.mensaje.substring(0, response.mensaje.length-2);

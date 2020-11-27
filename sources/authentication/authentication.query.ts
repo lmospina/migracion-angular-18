@@ -175,6 +175,15 @@ class Query {
         return query;
     };
 
+    async cambiarPassword(obj: any){
+        console.log(obj);
+        console.log("ahora entra en el query cambiarPassword");
+        var sql = "UPDATE system_usuarios as a SET passwd = :1 WHERE a.usuario = :2 RETURNING a.usuario";
+
+        var query = await knex.raw(sql, {1:obj.passNueva, 2:obj.userName});
+        return query;
+    }
+
 }
 
 export default Query;

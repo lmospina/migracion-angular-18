@@ -142,18 +142,47 @@ export default class AuthenticationController {
         res.json({message:"sigue a este controlador, porque está bueno el token"});
     }
 
-    async cambiarPassword(req:Request, res:Response){
+    async ClaveTemporalCambiarPassword(req:Request, res:Response){
         let obj = {
             userName:req.body.username,
             claveTemporal:req.body.clave_temporal
         }
-        //console.log("este es req: ",req)
         try{
+            //valida que la clave temporal en el redis
             const claveTemporal = req.query.clave_temporal; 
             const consultarClaveTemporal = await this.AuthenticationHelper.consultarClaveTemporal(obj);
             console.log("consultó la clave temporal CAMBIAR PASSWORD", consultarClaveTemporal);
             if(consultarClaveTemporal.error){throw consultarClaveTemporal}
             res.send(consultarClaveTemporal);
+        }catch(err){
+            console.log("entra en el catch");
+            res.status(404);
+            res.send(err);
+        }
+    }
+
+    async cambiarPassword(req:Request, res:Response){
+
+        const md5:any = require('md5');
+
+        let obj = {
+            userName:req.body.username,
+            passNueva:req.body.passNueva,
+            confirmarPassNueva:req.body.confirmarPassNueva
+        }
+        //console.log("este es req: ",req)
+        try{
+            //valida la validés de la contraseña y si está confirmada
+            const validarNuevaPassword = this.Global.validarPasswordString(obj);
+            console.log("VALIDACIÓN NUEVA CONTRASEÑA ",validarNuevaPassword);
+            if(!validarNuevaPassword.valido){ throw validarNuevaPassword };
+            //Si la nueva clave recibida es válida, cambia la contraseña, sino, responde con el error
+            //codifica la password válida a md5
+            obj.passNueva = await md5(req.body.passNueva);
+
+            const cambiarPassword = await this.AuthenticationHelper.cambiarPassword(obj);
+            if(cambiarPassword.error){throw cambiarPassword};
+            res.send(cambiarPassword);
         }catch(err){
             console.log("entra en el catch");
             res.status(404);

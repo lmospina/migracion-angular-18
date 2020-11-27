@@ -483,6 +483,20 @@ class AuthenticationHelper {
   }
 
   /* ********************************************************* */
+  async cambiarPassword(obj: any){
+    const resultado = await this.AuthenticationQuery.cambiarPassword(obj)
+    .then(function (resultado: any) {
+      if(resultado.rows.length > 0 ){
+        return {error:false, payload:resultado.rows[0]}
+      }else{
+        throw "Error al cambiar contraseña"
+      }
+    })
+    .catch(function (err: any) {
+      return {error:true, payload:err};
+    });
+  return resultado;
+  }
 
   async obtenerUsuarioPorUsuario(usuario: any){
     const resultado = await this.AuthenticationQuery.obtenerUsuarioPorUsuario(usuario)

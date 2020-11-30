@@ -172,7 +172,7 @@ export default class AuthenticationController {
         }
         //console.log("este es req: ",req)
         try{
-            //valida la validés de la contraseña y si está confirmada
+            //valida la validez de la contraseña y si está confirmada
             const validarNuevaPassword = this.Global.validarPasswordString(obj);
             console.log("VALIDACIÓN NUEVA CONTRASEÑA ",validarNuevaPassword);
             if(!validarNuevaPassword.valido){ throw validarNuevaPassword };

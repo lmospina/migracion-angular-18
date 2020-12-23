@@ -44,9 +44,16 @@ export class CambiarPasswordComponent implements OnInit {
   }*/
 
   manejadorAccionButton(){
+    //Define el aspecto del botón
     console.log("texto del textfield = ",this.codigoVerificacion);
     if(this.vistaActual == 1){ this.vistaActual = 2 };
     this.textoAccion = (this.vistaActual == 1) ? "Siguiente" : "Aceptar";
+    //Define el método que el botón va a ejecutar
+    if(this.vistaActual == 1){
+      //Debe validar que la clave temporal sea la que  se envío al correo
+    }else{
+      //Debe cambiar la contraseña
+    }
   }
 
   cancelar(){
@@ -63,7 +70,27 @@ export class CambiarPasswordComponent implements OnInit {
     //por si le da reenviar codigo, entonces ya se tenga aca a donde es que debe enviarse
   }
 
-  async enviarClaveTemporal(cambiarPassword: boolean = false) {
+
+  async enviarClaveTemporal() {
+    //genera una contraseña temporal de acceso y la envía al usuario a su correo electronico
+    //muestra el loader
+    this.WsLoginService.showLoader();
+    //realiza la petición
+    const enviarClaveTemporal = await this.WsLoginService.enviarClaveTemporal(this.username);
+     //oculta el loader
+    this.WsLoginService.hideLoader();
+
+    //renderiza el layout dependiendo de si la respuesta es o no exitosa
+    if (!enviarClaveTemporal.error) {
+      console.log("RESPUESTA DE CLAVE TEMP DESDE CAMBIAR PASSWORD ", enviarClaveTemporal.payload);
+      console.log(enviarClaveTemporal);
+    } else {
+      console.log("respuesta de error enviarClaveTemporal de CAMBIAR PASSWORD", enviarClaveTemporal);
+      this.alertaGenerica("Error!!", enviarClaveTemporal.payload);
+    }
+  }
+
+  /*async enviarClaveTemporal(cambiarPassword: boolean = false) {
     console.log("entró en enviarClaveTemporal");
     //genera una contraseña temporal de acceso y la envía al usuario a su correo electronico
     //muestra el loader
@@ -85,13 +112,18 @@ export class CambiarPasswordComponent implements OnInit {
       console.log("respuesta de error ", enviarClaveTemporal);
       //this.alertaGenerica("Error!!", enviarClaveTemporal.payload);
     }
-  }
+  }*/
 
   async verificarClaveTemporal(){
     const obj = {
       username:"mauricio.barrios",
       clave_temporal:this.codigoVerificacion
     }
+    //muestra el loader
+    this.WsLoginService.showLoader();
+    const verificarClaveTemporal = await this.WsLoginService.verificarClaveTemporal(obj);
+    //oculta el loader
+   this.WsLoginService.hideLoader();
   }
 
   alertaGenerica(titulo, mensaje: string){

@@ -3907,7 +3907,7 @@ export class WsLoginService {
         }
     })
     .then(response => {
-      console.log("el response del api ruta LOGIN",response);
+      console.log("el response del api verificar clave temporal",response);
       if(!response.error){
         //this.loginExitoso(response); 
         return { error: false, payload:"clave temporal verificada!" };
@@ -3921,37 +3921,21 @@ export class WsLoginService {
     });
 
     return verificarClaveTemporalRequest;
+  }
 
 
 
+  async cambiarPassword(obj){
+    //Acá vas a crear el método que verifica la clave para ver si cambia o no la contraseña
+    //ejemplo de obj {"username":"mauricio.barrios","passNueva": "Duanasystem.2020","confirmarPassNueva":"Duanasystem.2020"}
+    console.log("console cambiar la contraseña");
+    var url = ApiRoutes.authentication.cambiarPassword;
+    console.log(obj);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
-    /* ESTO QUE ESTA ACÁ ES SOLO UN EJEMPLO DE PETICION POST; ESTA BUENA Y PUEDES USARLA
-    
-    console.log("console verificarClaveTemporal");
-    var url = ApiRoutes.authentication.login;
-    var data = { userName, password };
-    console.log(data);
-
-    const loginRequest = await fetch(url, {
+    const cambiarPasswordRequest = await fetch(url, {
       credentials: 'include',
-      method: 'POST', // or 'PUT'
-      body: JSON.stringify(data), // data can be `string` or {object}!
+      method: 'POST', 
+      body: JSON.stringify(obj), 
       headers: {
         'Content-Type': 'application/json'
       }
@@ -3965,23 +3949,20 @@ export class WsLoginService {
         }
     })
     .then(response => {
-      console.log("el response del api ruta LOGIN",response);
-      if(!!response.token){
-        this.loginExitoso(response);
-        return { error: false, payload:"login exitoso!" };
+      console.log("el response del api ruta cambiarPassword",response);
+      if(!response.error){
+        //this.loginExitoso(response); 
+        return { error: false, payload:"Contraseña actualizada exitosamente!" };
       }else{
         throw response.msg;
       }
     })
     .catch(error => {
-      console.log('Error --------------------------- test API Login:', error);
+      console.log('Error --------------------------- test API cambiarPassword:', error);
       return { error: true, payload:error };
     });
 
-    return loginRequest;*/
-
-
-
+    return cambiarPasswordRequest;
   }
 
   /* ******************************** INICIA HELPERS ********************************** */
@@ -4034,6 +4015,43 @@ export class WsLoginService {
     return modulos
   }
 
+
   /* ******************************** FINALIZA HELPERS ********************************** */
+
+
+  /* ************************** INICIA GLOBAL HELPERS DEL FRONTEND ****************************** */
+
+validarPasswordString(obj: any){
+  //eje de parametros recibidos {passNueva:"",userName:"",confirmarPassNueva:""}
+  //Esta validación se realiza también en el backend
+  const tieneClave = (obj.passNueva) && (obj.passNueva.length);
+  let response = {
+      valido: true,
+      mensaje: (!tieneClave) ? 'Es obligatorio asignar una contraseña, ': ''
+  };
+
+  const validaciones = {
+      re_numeros:/[0-9]/,
+      re_minusculas:/[a-z]/,
+      re_mayusculas:/[A-Z]/
+  };
+
+  if (tieneClave) {            
+      if(obj.passNueva.length < 6){ response.mensaje += "La contraseña debe tener al menos 6 caracteres, "; }           
+      if(obj.passNueva === obj.userName){ response.mensaje += "La contraseña debe ser diferente al nombre de usuario, "; }      
+      if(!validaciones.re_numeros.test(obj.passNueva)) { response.mensaje += "La clave debe contener por lo menos un número, "; }
+      if(!validaciones.re_minusculas.test(obj.passNueva)) { response.mensaje += "La clave debe tener al menos una letra en minuscula, "; }
+      if(!validaciones.re_mayusculas.test(obj.passNueva)) { response.mensaje += "La clave debe tener al menos una letra en mayuscula, "; }
+      if(obj.passNueva != obj.confirmarPassNueva) { response.mensaje += "La clave y la confirmación deben coincidir, "; }
+  }
+
+  if(response.mensaje.length) response.valido = false;
+  
+  response.mensaje = response.mensaje.substring(0, response.mensaje.length-2);
+
+  return response;
+}
+
+/* ************************** FINALIZA GLOBAL HELPERS DEL FRONTEND ****************************** */
 
 }

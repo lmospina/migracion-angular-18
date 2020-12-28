@@ -65,6 +65,7 @@ export class CambiarPasswordComponent implements OnInit {
       }
     }else{
       //Debe cambiar la contraseña
+      this.cambiarPassword();
       console.log("cambia la contraseña")
     }
     this.textoAccion = (this.vistaActual == 1) ? "Siguiente" : "Aceptar";
@@ -155,6 +156,46 @@ export class CambiarPasswordComponent implements OnInit {
       }
     );
   }
+
+  async cambiarPassword(){
+    const obj = {
+      username:this.username,
+      passNueva:this.nuevaPassword,
+      confirmarPassNueva:this.confirmarNuevaPassword
+    }
+
+    const validarNuevaPassword = this.WsLoginService.validarPasswordString(obj);
+    console.log("VALIDACIÓN NUEVA CONTRASEÑA FRONTEND ************",validarNuevaPassword);
+
+
+    //leer propiedad valido (es boolean) y leer mensaje (string)
+    if(validarNuevaPassword.valido){
+      //La contraseña nueva es válida, se procede ha usar el api para cambiarla
+
+    }else{
+      //La contraseña no tiene el formato adecuado, se muestra alerta con las correcciones necesarias a dicho formato
+      this.alertaGenerica("Error",validarNuevaPassword.mensaje);
+    }
+
+    //if(!validarNuevaPassword.valido){ throw validarNuevaPassword };
+    //Si la nueva clave recibida es válida, cambia la contraseña, sino, responde con el error
+
+    throw "error provocado amigo";
+
+    console.log("Objeto enviado para cambiar la contraseña ***********************",obj);
+
+    //muestra el loader
+    this.WsLoginService.showLoader();
+    const verificarClaveTemporalRequest = await this.WsLoginService.verificarClaveTemporal(obj);
+    //oculta el loader
+   this.WsLoginService.hideLoader();
+   console.log("acaba de terminar la petición y su resultado es: ",verificarClaveTemporalRequest);
+   return verificarClaveTemporalRequest;
+  }
+  
+
+
+
 
   ngOnInit(): void {
     this.username = this.data.username;

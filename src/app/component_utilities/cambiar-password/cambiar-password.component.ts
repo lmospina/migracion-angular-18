@@ -43,17 +43,31 @@ export class CambiarPasswordComponent implements OnInit {
     //console.log("logout done!!!");
   }*/
 
-  manejadorAccionButton(){
+  async manejadorAccionButton(){
     //Define el aspecto del botón
     console.log("texto del textfield = ",this.codigoVerificacion);
-    if(this.vistaActual == 1){ this.vistaActual = 2 };
-    this.textoAccion = (this.vistaActual == 1) ? "Siguiente" : "Aceptar";
+    //if(this.vistaActual == 1){ this.vistaActual = 2 };
+    //this.textoAccion = (this.vistaActual == 1) ? "Siguiente" : "Aceptar";
     //Define el método que el botón va a ejecutar
     if(this.vistaActual == 1){
+      const verificarClaveTemporalRequest = await this.verificarClaveTemporal();
       //Debe validar que la clave temporal sea la que  se envío al correo
+      console.log("esta es la variable verificarClaveTemporalRequest ***************", verificarClaveTemporalRequest);
+      if(!verificarClaveTemporalRequest.error){
+        //validó exitosamente la clave temporal
+        //Muestra la vista 2 y/o define el aspecto del botón
+        console.log("verificación exitosa de la clave temporal"); 
+        this.vistaActual = 2
+      }else{
+        //clave no encontrada
+        console.log("clave no encontrada"); 
+        this.alertaGenerica("Error", "La clave temporal no corresponde con la enviada a su correo");
+      }
     }else{
       //Debe cambiar la contraseña
+      console.log("cambia la contraseña")
     }
+    this.textoAccion = (this.vistaActual == 1) ? "Siguiente" : "Aceptar";
   }
 
   cancelar(){
@@ -121,12 +135,14 @@ export class CambiarPasswordComponent implements OnInit {
     }
     //muestra el loader
     this.WsLoginService.showLoader();
-    const verificarClaveTemporal = await this.WsLoginService.verificarClaveTemporal(obj);
+    const verificarClaveTemporalRequest = await this.WsLoginService.verificarClaveTemporal(obj);
     //oculta el loader
    this.WsLoginService.hideLoader();
+   console.log("acaba de terminar la petición y su resultado es: ",verificarClaveTemporalRequest);
+   return verificarClaveTemporalRequest;
   }
 
-  alertaGenerica(titulo, mensaje: string){
+  alertaGenerica(titulo:string, mensaje: string){
     this.dialog.open(DftAlertMessageOneBtnComponent,
       {
         /*width: "330px",

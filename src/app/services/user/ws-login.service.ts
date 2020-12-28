@@ -3885,10 +3885,65 @@ export class WsLoginService {
 
   async verificarClaveTemporal(obj){
     //Acá vas a crear el método que verifica la clave para ver si cambia o no la contraseña
+    //ejemplo de obj {username:mauricio.barrios,clave_temporal:992538}
+    console.log("console verificarClaveTemporal");
+    var url = ApiRoutes.authentication.ClaveTemporalCambiarPassword;
+    console.log(obj);
 
+    const verificarClaveTemporalRequest = await fetch(url, {
+      credentials: 'include',
+      method: 'POST', 
+      body: JSON.stringify(obj), 
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+    .then((res) => {
+      console.log("este es res.status ", res.status)
+        if (res.status >= 200 && res.status < 400){
+          return res.json();
+        }else{
+          throw res;
+        }
+    })
+    .then(response => {
+      console.log("el response del api ruta LOGIN",response);
+      if(!response.error){
+        //this.loginExitoso(response); 
+        return { error: false, payload:"clave temporal verificada!" };
+      }else{
+        throw response.msg;
+      }
+    })
+    .catch(error => {
+      console.log('Error --------------------------- test API verificarClaveTemporal:', error);
+      return { error: true, payload:error };
+    });
+
+    return verificarClaveTemporalRequest;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
     /* ESTO QUE ESTA ACÁ ES SOLO UN EJEMPLO DE PETICION POST; ESTA BUENA Y PUEDES USARLA
     
-    console.log("DO LOGIN DESDE EL SERVICIO");
+    console.log("console verificarClaveTemporal");
     var url = ApiRoutes.authentication.login;
     var data = { userName, password };
     console.log(data);

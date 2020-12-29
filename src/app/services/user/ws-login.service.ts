@@ -3951,7 +3951,8 @@ export class WsLoginService {
     .then(response => {
       console.log("el response del api ruta cambiarPassword",response);
       if(!response.error && response.error != null){
-        //this.loginExitoso(response); 
+        //this.loginExitoso(response);
+        this.logout(); 
         return { error: false, payload:"Contraseña actualizada exitosamente!" };
       }else{
         throw response.mensaje;

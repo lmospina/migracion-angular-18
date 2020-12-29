@@ -4,6 +4,7 @@ import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-al
 import {MatDialog} from '@angular/material/dialog';
 
 import { CambiarPasswordComponent } from '../../component_utilities/cambiar-password/cambiar-password.component';
+import Constants from '../../lib/Constants';
 
 @Component({
   selector: 'app-main-toolbar',
@@ -24,7 +25,7 @@ export class MainToolbarComponent implements OnInit {
   centrosUtilidad = [];
   bodegas = [];
 
-  usuario = "mauricio.barrios";
+  usuario = "";
   password = "";
 
 
@@ -190,6 +191,10 @@ export class MainToolbarComponent implements OnInit {
     this.WsLoginService.loggedIn.subscribe(loggedIn => {
       //console.log("************************************** logged In Cambia desde prueeeebaaaa ", loggedIn);
       //console.log("COMPONENTE MAINTOOLBAR loggedIn && this.empresas.length == 0", (loggedIn && this.empresas.length == 0));
+      //Se setea el nombre del usuario
+      console.log("antes de continuación el usuario obtenido desde sesion ******************************", this.usuario);
+      this.usuario = Constants.getUsername();
+      console.log("a continuación el usuario obtenido desde sesion ******************************", this.usuario);
       if(loggedIn && this.empresas.length == 0){
         console.log("COMPONENTE MAINTOOLBAR  entra en que esta logueado y empresas.lenght == 0")
         this.WsLoginService.obtenerEmpresasUsuario();

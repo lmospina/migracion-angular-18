@@ -16,7 +16,7 @@ const Constants = {
     },
 
     getUsername : ()=>{
-        const username = localStorage.getItem('userToken');
+        const username = JSON.parse(localStorage.getItem('usuario')).rol.username;
         console.log(username);
         return username;
     }

@@ -1,0 +1,118 @@
+<div style="width: 1000px;
+max-width: -webkit-fill-available;">
+
+  <!-- Titulo Formulario -->
+  <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+      <p></p>
+      <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+        <mat-chip style="width: max-content;
+                        display: block;
+                        text-align: center;
+                        min-width: 800px;">
+          Recepción de Mercancía | Agregar Registro </mat-chip>
+      </mat-chip-list>
+      <p></p>
+    </div>
+    <hr style="width:100%;">
+  </div>
+
+  <!-- Paso a paso del formulario (stepper) -->
+
+  <!-- <button mat-raised-button (click)="isOptional = !isOptional">
+        {{!isOptional ? 'Enable optional steps' : 'Disable optional steps'}}
+      </button> -->
+
+  <div [formGroup]="mainFormGroup">
+  <mat-horizontal-stepper formArrayName="stepData" linear #stepper="matHorizontalStepper" [selectedIndex]="currentStep">
+
+    <!-- Finaliza paso 1 -->
+    <mat-step *ngFor="let stepForm of mainFormGroup.get('stepData')['controls']; let i = index" [stepControl]="stepForm">
+      <form [formGroup]="stepForm">
+        <ng-template matStepLabel></ng-template>
+
+        <!-- Inicia formulario Información general -->
+
+        <div class="dft_flex dft_column dft_mr_top_10">
+          <div style="width: 100%;">
+
+            <div style="display: flex;justify-content: space-between;">
+              <div style="width:32%">
+                <app-dft-select [(_width)] = "_width_select_estado_medicamento" [data] = "data_select_estado_medicamente" [label] = "label_select_transportadora" style="width:100%"></app-dft-select>
+              </div>
+
+              <div style="width:32%">
+                <app-dft-select [(_width)] = "_width_select_estado_medicamento" [data] = "data_select_estado_medicamente" [label] = "label_select_proveedor" style="width:100%"></app-dft-select>
+              </div>
+
+              <div style="width:32%">
+                <app-dft-select [(_width)] = "_width_select_estado_medicamento" [data] = "data_select_estado_medicamente" [label] = "label_select_novedad" style="width:100%"></app-dft-select>
+              </div>
+            </div>
+
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
+              <mat-label>Guia No.</mat-label>
+              <input matInput formControlName="firstName1">
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
+              <mat-label>Factura No.</mat-label>
+              <input matInput formControlName="firstName2">
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
+              <mat-label>Cantidad Cajas</mat-label>
+              <input matInput formControlName="firstName3">
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
+              <mat-label>Cantidad Neveras</mat-label>
+              <input matInput formControlName="firstName4">
+            </mat-form-field>
+
+          </div>
+
+
+          <div style="width: 100%;">
+            
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(53% - 65px);">
+              <mat-label>Temperatura °C</mat-label>
+              <input matInput formControlName="firstName5">
+            </mat-form-field>
+
+            <mat-checkbox color="primary" [checked]="check_M" (change)="checked_M($event)" class="dft_mr_right_10">M</mat-checkbox>
+            <mat-checkbox color="primary" [checked]="check_D" (change)="checked_D($event)" class="dft_mr_right_10">D</mat-checkbox>
+
+            <app-dft-date-picker class="dft_mr_right_5 dft_mr_top_0" [(_width)]="_width_fecha_vencimiento"
+              [(_label)]="_label_fecha_ingreso" (valueChange)="obtenerFechaVencimiento($event)">
+            </app-dft-date-picker>
+          </div>
+
+          <div style="width: 100%;">
+            <div class="dft_flex_nowrap">
+              <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_top_5">
+                <mat-label>Observaciónes </mat-label>
+                <textarea matInput></textarea>
+              </mat-form-field>
+            </div>
+          </div>
+
+
+        </div>
+        <!-- Finaliza formulario Información general -->
+        <div>
+          <button mat-button matStepperNext (click)="addInput(i)">Agregar</button>
+          <button mat-button >Registrar</button>
+        </div>
+      </form>
+    </mat-step>
+    <!-- Finaliza paso 1 -->
+
+
+  </mat-horizontal-stepper>
+</div>
+
+
+
+</div>

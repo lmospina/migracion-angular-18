@@ -1,11 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { WsLoginService } from '../../../services/user/ws-login.service';
 import { ListarActasService } from '../../../services/ordenescompra/listar-actas/listar-actas.service';
 
 import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../helpers_g/texto';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { FormActaTecnicaRecepcionProductosComponent } from '../listar-actas/form-acta-tecnica-recepcion-productos/form-acta-tecnica-recepcion-productos.component';
+import { FormCrearRegistroRecepcionComponent } from './form-crear-registro-recepcion/form-crear-registro-recepcion.component';
 
 
 @Component({
@@ -122,7 +122,7 @@ export class ListarRecepcionesComponent implements OnInit {
   /* ************************ FINALIZA INFORMACIÒN DE LA TABLA ************************ */
 
   formularioCrearRecepcion(){
-    const dialogRef = this.dialog.open(FormActaTecnicaRecepcionProductosComponent, {
+    const dialogRef = this.dialog.open(FormCrearRegistroRecepcionComponent, {
       //width: '250px',
       data: {name: "ejemplo nombre", lastName: "ejemplo"}
     });

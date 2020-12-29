@@ -65,7 +65,16 @@ export class CambiarPasswordComponent implements OnInit {
       }
     }else{
       //Debe cambiar la contraseña
-      this.cambiarPassword();
+      const cambiarPasswordRequest = await this.cambiarPassword();
+      if(!cambiarPasswordRequest.error){
+        this.alertaGenerica("Éxito!", cambiarPasswordRequest.payload);
+        this.cancelar();
+      }else{
+        console.log("cambiar password desde donde lo usaré",cambiarPasswordRequest);
+        //no pudo cambiar la contraseña
+        //this.alertaGenerica("Error!", cambiarPasswordRequest.payload );
+      }
+      
       console.log("cambia la contraseña")
     }
     this.textoAccion = (this.vistaActual == 1) ? "Siguiente" : "Aceptar";
@@ -167,30 +176,25 @@ export class CambiarPasswordComponent implements OnInit {
     const validarNuevaPassword = this.WsLoginService.validarPasswordString(obj);
     console.log("VALIDACIÓN NUEVA CONTRASEÑA FRONTEND ************",validarNuevaPassword);
 
-
     //leer propiedad valido (es boolean) y leer mensaje (string)
     if(validarNuevaPassword.valido){
       //La contraseña nueva es válida, se procede ha usar el api para cambiarla
 
+      //muestra el loader
+      console.log("Objeto enviado para cambiar la contraseña ***********************",obj);
+      this.WsLoginService.showLoader();
+      const cambiarPasswordRequest = await this.WsLoginService.cambiarPassword(obj);
+      //oculta el loader
+      this.WsLoginService.hideLoader();
+      console.log("acaba de terminar la petición y su resultado es: ",cambiarPasswordRequest);
+      return cambiarPasswordRequest;
+
     }else{
       //La contraseña no tiene el formato adecuado, se muestra alerta con las correcciones necesarias a dicho formato
       this.alertaGenerica("Error",validarNuevaPassword.mensaje);
+      return {error:true, payload:validarNuevaPassword.mensaje}
     }
 
-    //if(!validarNuevaPassword.valido){ throw validarNuevaPassword };
-    //Si la nueva clave recibida es válida, cambia la contraseña, sino, responde con el error
-
-    throw "error provocado amigo";
-
-    console.log("Objeto enviado para cambiar la contraseña ***********************",obj);
-
-    //muestra el loader
-    this.WsLoginService.showLoader();
-    const verificarClaveTemporalRequest = await this.WsLoginService.verificarClaveTemporal(obj);
-    //oculta el loader
-   this.WsLoginService.hideLoader();
-   console.log("acaba de terminar la petición y su resultado es: ",verificarClaveTemporalRequest);
-   return verificarClaveTemporalRequest;
   }
   
 

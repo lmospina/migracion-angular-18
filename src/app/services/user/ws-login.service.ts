@@ -3950,11 +3950,11 @@ export class WsLoginService {
     })
     .then(response => {
       console.log("el response del api ruta cambiarPassword",response);
-      if(!response.error){
+      if(!response.error && response.error != null){
         //this.loginExitoso(response); 
         return { error: false, payload:"Contraseña actualizada exitosamente!" };
       }else{
-        throw response.msg;
+        throw response.mensaje;
       }
     })
     .catch(error => {
@@ -3963,6 +3963,39 @@ export class WsLoginService {
     });
 
     return cambiarPasswordRequest;
+
+
+
+
+
+
+/*
+RESPUESTA EXITOSA AL ACTUALIZAR LA PASS
+{
+    "error": false,
+    "payload": {
+        "usuario": "mauricio.barrios"
+    }
+}
+
+RESPUESTA DE ERROR
+{
+    "valido": false,
+    "mensaje": "La clave debe tener al menos una letra en mayuscula"
+}
+
+
+*/
+
+
+
+
+
+
+
+
+
+
   }
 
   /* ******************************** INICIA HELPERS ********************************** */

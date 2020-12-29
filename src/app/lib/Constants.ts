@@ -13,6 +13,12 @@ const Constants = {
             'token' : token,
             'access-control-expose-headers':'Accept'
         }
+    },
+
+    getUsername : ()=>{
+        const username = localStorage.getItem('userToken');
+        console.log(username);
+        return username;
     }
 }
 

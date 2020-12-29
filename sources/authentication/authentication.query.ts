@@ -52,8 +52,9 @@ class Query {
     }
 
     async obtenerRolUsuarioPorEmpresa(empresa_id: any, usuario_id: any) {
-        var sql = "SELECT b. *, a.id as login_empresa_id, a.empresa_id FROM login_empresas a\
+        var sql = "SELECT b. *, a.id as login_empresa_id, a.empresa_id, c.usuario as username FROM login_empresas a\
                    INNER JOIN roles b ON a.rol_id = b.id \
+                   INNER JOIN system_usuarios as c ON c.usuario_id = :2\
                    WHERE a.empresa_id = :1 AND a.login_id = :2";
         const query = await knex.raw(sql, {1:empresa_id, 2:usuario_id})
         

@@ -3,6 +3,8 @@ import { WsLoginService } from '../../services/user/ws-login.service';
 import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 import {MatDialog} from '@angular/material/dialog';
 
+import { CambiarPasswordComponent } from '../../component_utilities/cambiar-password/cambiar-password.component';
+
 @Component({
   selector: 'app-main-toolbar',
   templateUrl: './main-toolbar.component.html',
@@ -21,6 +23,9 @@ export class MainToolbarComponent implements OnInit {
   empresas = [];
   centrosUtilidad = [];
   bodegas = [];
+
+  usuario = "mauricio.barrios";
+  password = "";
 
 
   async logout(){
@@ -82,6 +87,93 @@ export class MainToolbarComponent implements OnInit {
   seleccionarBodega(bodega : any){
     //console.log("la bodega ++++++++++++++++++++++++++++++",bodega)
   }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  cambiarPasswordDesdeLogin(){
+    if(this.usuario != ""){
+      //si escribió el número de usuario
+      //enviar la contraseña al usuario y abrir el modal para que la envíe
+      //(a no ser de que no se le encuentre el correo a ese usuario, en ese caso muestre alerta con error)
+      this.enviarClaveTemporal(true)
+    }else{
+      //mostrar alerta que diga que debe escribir el nombre del usuario para que se envíe el código a su correo
+      this.alertaGenerica("Información Faltante...","Debes escribir tu nombre de usuario para poder enviar a tu correo tu clave temporal");
+    }
+  }
+
+  async enviarClaveTemporal(cambiarPassword: boolean = false) {
+    //genera una contraseña temporal de acceso y la envía al usuario a su correo electronico
+    //muestra el loader
+    this.WsLoginService.showLoader();
+    //realiza la petición
+    const enviarClaveTemporal = await this.WsLoginService.enviarClaveTemporal(this.usuario);
+     //oculta el loader
+    this.WsLoginService.hideLoader();
+
+    //renderiza el layout dependiendo de si la respuesta es o no exitosa
+    if (!enviarClaveTemporal.error) {
+      console.log("RESPUESTA DE LOGIN ", enviarClaveTemporal.payload);
+      if(cambiarPassword){
+        this.openDialogCambiarPassword();
+      }else{
+        this.alertaGenerica("",enviarClaveTemporal.payload);
+      }   
+    } else {
+      console.log("respuesta de error ", enviarClaveTemporal);
+      this.alertaGenerica("Error!!", enviarClaveTemporal.payload);
+    }
+  }
+
+  alertaGenerica(titulo: string, mensaje: string){
+    this.dialog.open(DftAlertMessageOneBtnComponent,
+      {
+        /*width: "330px",
+        height: "400px",*/
+        disableClose: true,
+        data: {
+          titulo: titulo,
+          mensaje: mensaje
+        }
+      }
+    );
+  }
+
+  openDialogCambiarPassword(): void {
+    const dialogRef = this.dialog.open(CambiarPasswordComponent, {
+      width: '350px',
+      data: { username: this.usuario, password: this.password },
+      disableClose: true
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      console.log('Se cerró el dialogo -----------------');
+      //this.animal = result;
+    });
+  }
+
+
+
+
+
+
+
+
+
 
   /*makeRequest(){
     console.log("DO LOGIN DESDE MAIN TOOL BAR")

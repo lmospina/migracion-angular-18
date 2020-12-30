@@ -106,6 +106,7 @@ export class MainToolbarComponent implements OnInit {
 
 
   cambiarPasswordDesdeLogin(){
+    console.log("JMmMMMMMMMMMMMMMM****************************** this.usuario es:",this.usuario);
     if(this.usuario != ""){
       //si escribió el número de usuario
       //enviar la contraseña al usuario y abrir el modal para que la envíe

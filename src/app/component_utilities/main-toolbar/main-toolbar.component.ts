@@ -186,11 +186,12 @@ export class MainToolbarComponent implements OnInit {
 
     this.WsLoginService.opened_.subscribe(opened_ => {
       this.opened_ = opened_;
+      console.log("se activa al cambiar opened**************************************")
     });
 
     //this.WsLoginService.obtenerEmpresasUsuario();
     this.WsLoginService.loggedIn.subscribe(loggedIn => {
-      //console.log("************************************** logged In Cambia desde prueeeebaaaa ", loggedIn);
+      console.log("************************************** logged In Cambia desde prueeeebaaaa ", loggedIn);
       //console.log("COMPONENTE MAINTOOLBAR loggedIn && this.empresas.length == 0", (loggedIn && this.empresas.length == 0));
       //Se setea el nombre del usuario
       console.log("antes de continuación el usuario obtenido desde sesion ******************************", this.usuario);

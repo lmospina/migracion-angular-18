@@ -4,6 +4,10 @@ import AuthenticationController from '../sources/authentication/authentication.c
 const router = Router();
 const Authentication:AuthenticationController = new AuthenticationController();
 
+//RUTA DEL BUILD
+router.route('/')
+    .get((req:any, res:any) => Authentication.frontEnd(req, res));
+
 router.route('/forgot-password')
     .get((req:any, res:any) => Authentication.forgotPassword(req, res));
 

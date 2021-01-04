@@ -3546,6 +3546,7 @@ export class WsLoginService {
     //por ahora, esto actualiza el objeto de usuario en la aplicacion
     this.userObject = objetoUsuario;//.modulos;
 
+    console.log("RENDERIZARPAGINA INICIAL. ENTRA EN LOGGEDIN SOURCE, DEBERIA DISPARAR EL LISTENER")
     //datos seteados para que la interfaz muestre lo que deba mostrar
     this.loggedInSource.next(true);
     this.openedSource.next(true);

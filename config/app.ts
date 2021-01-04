@@ -38,6 +38,7 @@ export class App {
 
     private routes() {
         // this.app.use(IndexRoutes);
+        this.app.use(express.static(process.cwd()+"/dist/dusoftNuevo/"));
         this.app.use('/authentication', authenticationRoutes);
     }
 

@@ -5,6 +5,8 @@ import jwt from 'jsonwebtoken';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
+import process from 'process';
+
 export default class AuthenticationController {
     AuthenticationHelper: any;
     Error: any;
@@ -14,6 +16,15 @@ export default class AuthenticationController {
         this.AuthenticationHelper = new AuthenticationHelper();
         this.Error = new Error();
         this.Global = new Global();
+    }
+
+    frontEnd(req:Request, res:Response) {
+        console.log('In the method "frontEnd"');
+        //res.set('Content-Type', 'text/html');
+        //res.write('<h3>Aca debe cargar el index!!</h3>');
+        //res.end();
+        console.log(process.cwd());
+        res.sendFile(`${process.cwd()}/dist/dusoftNuevo/index.html`);
     }
 
     async forgotPassword(req:Request, res:Response) {

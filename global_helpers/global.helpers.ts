@@ -76,6 +76,7 @@ class Global {
 
     diferenciafechaActualMs(fecha_anterior: any){
         var fechaActual: any = Date.now();
+        console.log("fecha actual: ",fechaActual,"fecha enviada como parametro: ",fecha_anterior);
         return fechaActual - fecha_anterior
     }
 

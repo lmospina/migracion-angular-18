@@ -89,6 +89,10 @@ export default class AuthenticationController {
             console.log("RESPUEST EN CONTROLLER OBTENIENDO USUARIO",usuario)
             var params = {usuario_id:usuario.usuario_id, empresa_id:usuario.empresa_id, modulos:[]};
 
+            //verifica si el usuario está activo, su cuenta no ha caducado y/o su contraseña sigue vigente
+            const verificarCaducidadCuentaPassword = await this.AuthenticationHelper.verificarCaducidadCuentaPassword(usuario);
+            if(verificarCaducidadCuentaPassword.error){ throw verificarCaducidadCuentaPassword };
+
             //obtiene la parametrización del usuario
             const parametrizacionUsuario = await this.AuthenticationHelper.generarObjParametrizacionUsuario(params);
             if(parametrizacionUsuario.error){ throw parametrizacionUsuario };
@@ -112,7 +116,7 @@ export default class AuthenticationController {
                 usuario: parametrizacionUsuario.payload
             };
             console.log("FINALIZA LOGIN EXITOSO__________");
-            console.log("RESPUESTA DE LOGIN ", response)
+            console.log("RESPUESTA DE LOGIN (descomenta para ver la parametrizaciòn)"/*, response*/)
             //res.header('auth-token', token);
             res.json(response);
         } catch (err) {

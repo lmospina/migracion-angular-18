@@ -311,6 +311,39 @@ class AuthenticationHelper {
     return opciones;
   }
 
+  async verificarCaducidadCuentaPassword(usuario:any){
+    console.log("************USUARIO ENVIADO A verificarCaducidadCuentaPassword**********",usuario)
+    //verificar que el usuario està activo
+    //la fecha de caducidad debe ser mayor a la fecha actual
+    //la función de abajo devuelve la resta entre la fecha actual y la de caducidad (si aun està vigente, el resultado debe ser negativo)
+    const fecha_caducidad_cuenta = usuario.fecha_caducidad_cuenta || Date.now();
+    const timestampToMs = Date.parse(fecha_caducidad_cuenta);
+    const tiempoRestanteCaducidadCuentaMs = this.Global.diferenciafechaActualMs(timestampToMs);
+
+    if(usuario.activo == "1" && (usuario.fecha_caducidad_cuenta == null || tiempoRestanteCaducidadCuentaMs < 0)){
+      console.log("verificarCaducidadCuentaPassword 1")
+      //cuenta activa y fecha de caducidad aun vigente
+      //se procede a verificar fecha de caducidad de contraseña
+      const fecha_caducidad_password = usuario.fecha_caducidad_contrasena || Date.now();
+      const timestampToMsPass = Date.parse(fecha_caducidad_password);
+      const tiempoRestanteCaducidadPasswordMs = this.Global.diferenciafechaActualMs(timestampToMsPass);
+      if(usuario.caducidad_contrasena != "0" && tiempoRestanteCaducidadPasswordMs >= 0){
+        console.log("verificarCaducidadCuentaPassword 1.1")
+        //la contraseña tiene caducidad y se encuentra caducada
+        return {error:true, msg:`Su contraseña caducó el ${usuario.fecha_caducidad_contrasena}. Debe actualizar su contraseña.`, details:""};
+      }    
+    }else{
+      console.log("verificarCaducidadCuentaPassword 2")
+      //cuenta caducada o usuario inactivo, se envìa e error
+      return {error:true, msg:"Su usuario ha caducado o se encuentra inactivo.", details:""};
+    }
+    console.log("verificarCaducidadCuentaPassword 3")
+    return { error:false, msg:null, details:"" };
+    //EN CASO DE QUE EL USUARIO ESTÈ VIGENTE Y SU CONTRASEÑA TAMBIÈN, NO ES NECESARIO RETORNAR NADA, EL PROCESO SEGUIRÁ SIN INCONVENIENTES
+    /***************/
+    //algo a añadir al componente actualizar contraseña, es actualizar fecha_caducidad_contrasena si aplica
+  }
+
   async permitirLogin(permisoConexionesMultiples: boolean, usuario_id: any){
     console.log("entra en permitir login, es para ver sesiones multiples");
     //define si se loguea al usuario o no, dependiendo de su permiso de conexiones y las sesiones activas

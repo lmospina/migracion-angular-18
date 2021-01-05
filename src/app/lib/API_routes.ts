@@ -11,7 +11,14 @@ const ApiRoutes = {
         enviarClaveTemporal: `${Constants.BASEURLAPI}authentication/enviarClaveTemporal`,
         ClaveTemporalCambiarPassword: `${Constants.BASEURLAPI}authentication/ClaveTemporalCambiarPassword`,
         cambiarPassword: `${Constants.BASEURLAPI}authentication/cambiarPassword`
-    }    
+    },
+
+    ordenesCompra : {
+        listarRecepciones: `${Constants.BASEURLAPI}ordenesCompra/obtenerRegistrosRecepcion`,
+        listarProductosRecepciones: `${Constants.BASEURLAPI}ordenesCompra/obtenerProductosRecepcion`,
+        modificarProductoRecepcion: `${Constants.BASEURLAPI}ordenesCompra/modificarProductoRecepcion`,
+        finalizarProductoRecepcion: `${Constants.BASEURLAPI}ordenesCompra/finalizarProductoRecepcion`
+    }  
 
 } 
 

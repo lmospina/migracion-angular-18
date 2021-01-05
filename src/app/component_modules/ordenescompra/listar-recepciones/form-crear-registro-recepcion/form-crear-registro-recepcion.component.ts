@@ -3,6 +3,8 @@ import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog
 import { ListarRecepcionesComponent } from '../listar-recepciones.component';
 import {FormBuilder, FormControl,FormGroup, Validators,FormArray} from '@angular/forms';
 import { MatStepper } from "@angular/material/stepper";
+import { ListarRecepcionesService } from '../../../../services/ordenescompra/listar-recepciones/listar-recepciones.service';
+
 
 @Component({
   selector: 'app-form-crear-registro-recepcion',
@@ -14,45 +16,56 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
   constructor(
     public dialogRef: MatDialogRef<ListarRecepcionesComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
+    private WslistarRecepcionesService:ListarRecepcionesService,
     private _formBuilder: FormBuilder
   ) { }
 
   check_M = true;
   check_D = false;
-  
-  lote;
-  origen;
-  registro_sanitario;
-  fabricante;
-  fechaVencimiento = "";
-  _width_fecha_vencimiento = "calc(50% - 66px)";
+
+  proveedores = [];
+  proveedorSeleccionado = "";
+  transportadores = [];
+  transportadorSeleccionado = "";
+  novedades = [];
+  novedadSeleccionado = "";
+  fechaIngreso = "";
+  _width_fecha_ingreso = "calc(50% - 66px)";
   _label_fecha_ingreso = "Fecha de Ingreso";
-  _width_select_estado_medicamento = "100%";
-  label_select_estado_medicamente = "Grado de Defecto";
   label_select_transportadora = "Transportadora";
-  label_select_proveedor = "Proveedor";
   label_select_novedad = "Novedad";
-  data_select_estado_medicamente = [
-    {value: '0', viewValue: 'N/A'},
-    {value: '1', viewValue: 'Crítico'},
-    {value: '2', viewValue: 'Mayor'},
-    {value: '3', viewValue: 'Menor'}
-  ];
-  label_concepto_calidad_medicamente = "Concepto de Calidad";
-  data_concepto_calidad_medicamente = [
-    {value: '0', viewValue: 'Aprobado'},
-    {value: '1', viewValue: 'Rechazado'},
-    {value: '2', viewValue: 'Retenido en Cuarentena'}
-  ];
+  currentStep = 0;
 
   mainFormGroup: FormGroup;
   firstFormGroup: FormGroup;
   secondFormGroup: FormGroup;
 
-  currentStep = 0;
+  obtenerFechaIngreso($event){
+    this.fechaIngreso = $event;
+  }
 
-  obtenerFechaVencimiento($event){
-    this.fechaVencimiento = $event;
+  obtenerProveedores(){
+    this.proveedores = this.WslistarRecepcionesService.obtenerProveedores();
+  }
+  obtenerProveedor($event){
+    //event trae todo el objeto seleccionado, no solo el id
+    this.proveedorSeleccionado = $event.id;
+  }
+
+  obtenerTransportadores(){
+    this.transportadores = this.WslistarRecepcionesService.obtenerTransportadores();
+  }
+  obtenerTransportador($event){
+    //event trae todo el objeto seleccionado, no solo el id
+    this.transportadorSeleccionado = $event.id;
+  }
+
+  obtenerNovedades(){
+    this.novedades = this.WslistarRecepcionesService.obtenerNovedades();
+  }
+  obtenerNovedad($event){
+    //event trae todo el objeto seleccionado, no solo el id
+    this.novedadSeleccionado = $event.id;
   }
 
   checked_M($event){
@@ -78,6 +91,9 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.obtenerProveedores();
+    this.obtenerTransportadores();
+    this.obtenerNovedades();
     this.mainFormGroup = this._formBuilder.group({
       formCount: 1,
       stepData: this._formBuilder.array([

@@ -1,0 +1,92 @@
+import {Request, Response, NextFunction} from 'express';
+import OrdenesComprasHelper from './ordenesCompra.helpers';
+import Error from '../../global_helpers/error/error.helpers';
+import Global from '../../global_helpers/global.helpers';
+
+export default class OrdenesComprasController {
+    OrdenesComprasHelper: any;
+    Error: any;
+    Global: any;
+
+    constructor () {
+        this.OrdenesComprasHelper = new OrdenesComprasHelper();
+        this.Error = new Error();
+        this.Global = new Global();
+    }
+    
+    ejemplo(req:Request, res:Response){
+        res.send({message:"funciona ************"});
+    }
+
+    async obtenerRegistrosRecepcion(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        const fechaInit = req.query.fechaini;
+        const fechaFinal = req.query.fechafin;
+        const filtro = req.query.filtro;
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.obtenerRegistrosRecepcion(fechaInit, fechaFinal, filtro);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async obtenerProductosRecepcion(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        const recepcionId = req.query.recepcionId;
+        const ordenCompraId = req.query.ordenCompraId;
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.obtenerProductosRecepcion(recepcionId, ordenCompraId);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+    async modificarProductoRecepcion(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        var data = {
+            recepcionId: req.query.recepcionId, 
+            codigo_producto: req.query.codigo_producto,
+            novedad: req.query.novedad, 
+            cantidadRecibida: req.query.cantidadRecibida,
+            cantidadPendiente: req.query.cantidadPendiente
+        };
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.modificarProductoRecepcion(data);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async finalizarProductoRecepcion(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        var data = {
+            recepcionId: req.query.recepcionId, 
+            cantidadPendiente: req.query.cantidadPendiente,
+            ordenCompraId: req.query.ordenCompraId
+        };
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.finalizarProductoRecepcion(data);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+}

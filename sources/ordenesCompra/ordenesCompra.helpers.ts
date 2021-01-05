@@ -1,0 +1,91 @@
+import OrdenesComprasQuery from './ordenesCompra.query';
+import Error from '../../global_helpers/error/error.helpers';
+import Redis from '../../config/redis';
+const { promisify } = require('util');
+import Global from '../../global_helpers/global.helpers';
+
+
+class OrdenesComprasHelper {
+  OrdenesComprasQuery: OrdenesComprasQuery;
+  Error: Error;
+  redis_client:any;
+  token_expiration:any;
+  clave_temporal_expiracion:any;
+  ttl:any;
+  Global: any;
+
+  constructor() {
+    this.OrdenesComprasQuery = new OrdenesComprasQuery();
+    this.Error = new Error();
+    this.redis_client = new Redis().redis_client;
+    this.token_expiration = 60 * 60; //(1 hora (el valor es en segundos))
+    this.clave_temporal_expiracion = 60 * 3;//3 minuto;
+    this.ttl = promisify(this.redis_client.ttl).bind(this.redis_client);
+    this.Global = new Global();
+  }
+
+  async obtenerRegistrosRecepcion(fechaInicial: String, fechaFinal: String, filtro: String){
+    
+    const resultado = await this.OrdenesComprasQuery.obtenerRegistrosRecepcion(fechaInicial, fechaFinal, filtro)
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado.rows};
+      }else{
+        throw "Error al obtener los centros de utilidad por empresa";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async obtenerProductosRecepcion(recepcionId: any, ordenCompraId: any){
+    
+    const resultado = await this.OrdenesComprasQuery.obtenerProductosRecepcion(recepcionId, ordenCompraId)
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado.rows};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async modificarProductoRecepcion(obj: any){
+    console.log(obj);
+    
+    const resultado = await this.OrdenesComprasQuery.modificarProductoRecepcion(obj)
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado.rows};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async finalizarProductoRecepcion(obj: any){
+    console.log(obj);
+    
+    const resultado = await this.OrdenesComprasQuery.finalizarProductoRecepcion(obj)
+    .then(resultado =>{
+      return {error:false, payload:"Actualizado de manera existosa"};
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+}
+
+export default OrdenesComprasHelper;

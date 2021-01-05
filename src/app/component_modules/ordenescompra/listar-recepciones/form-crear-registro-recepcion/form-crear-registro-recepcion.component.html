@@ -38,16 +38,16 @@ max-width: -webkit-fill-available;">
           <div style="width: 100%;">
 
             <div style="display: flex;justify-content: space-between;">
-              <div style="width:32%">
-                <app-dft-select [(_width)] = "_width_select_estado_medicamento" [data] = "data_select_estado_medicamente" [label] = "label_select_transportadora" style="width:100%"></app-dft-select>
+              <div class="selectSearchModal">
+                <app-dft-select-search-ngx [data] = "transportadores" [placeholder] = "'Transportadora'" class="dft_mr_right_10" (valueChange) = "obtenerTransportador($event)" ></app-dft-select-search-ngx>
               </div>
 
-              <div style="width:32%">
-                <app-dft-select [(_width)] = "_width_select_estado_medicamento" [data] = "data_select_estado_medicamente" [label] = "label_select_proveedor" style="width:100%"></app-dft-select>
+              <div class="selectSearchModal">
+                <app-dft-select-search-ngx [data] = "proveedores" [placeholder] = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx>
               </div>
 
-              <div style="width:32%">
-                <app-dft-select [(_width)] = "_width_select_estado_medicamento" [data] = "data_select_estado_medicamente" [label] = "label_select_novedad" style="width:100%"></app-dft-select>
+              <div class="selectSearchModal">
+                <app-dft-select-search-ngx [data] = "novedades" [placeholder] = "'Novedad'" class="dft_mr_right_10" (valueChange) = "obtenerNovedad($event)" ></app-dft-select-search-ngx>
               </div>
             </div>
 
@@ -84,8 +84,8 @@ max-width: -webkit-fill-available;">
             <mat-checkbox color="primary" [checked]="check_M" (change)="checked_M($event)" class="dft_mr_right_10">M</mat-checkbox>
             <mat-checkbox color="primary" [checked]="check_D" (change)="checked_D($event)" class="dft_mr_right_10">D</mat-checkbox>
 
-            <app-dft-date-picker class="dft_mr_right_5 dft_mr_top_0" [(_width)]="_width_fecha_vencimiento"
-              [(_label)]="_label_fecha_ingreso" (valueChange)="obtenerFechaVencimiento($event)">
+            <app-dft-date-picker class="dft_mr_right_5 dft_mr_top_0" [(_width)]="_width_fecha_ingreso"
+              [(_label)]="_label_fecha_ingreso" (valueChange)="obtenerFechaIngreso($event)">
             </app-dft-date-picker>
           </div>
 

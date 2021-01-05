@@ -4,7 +4,8 @@ import cors from 'cors';
 import Redis from './redis';
 
 // Routes
-import authenticationRoutes from '../routes/index.routes'
+import authenticationRoutes from '../routes/index.routes';
+import ordenesCompraRoutes from '../routes/ordenesCompra.routes';
 //import PostRoutes from '../routes/post.routes'
 
 export class App {
@@ -39,6 +40,7 @@ export class App {
     private routes() {
         // this.app.use(IndexRoutes);
         this.app.use('/authentication', authenticationRoutes);
+        this.app.use('/ordenesCompra', ordenesCompraRoutes);
     }
 
     async listen(): Promise<void> {

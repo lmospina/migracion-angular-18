@@ -90,6 +90,7 @@ import { DftSelectSearchNgxComponent } from './component_utilities/dft-select-se
 import { FormActaTecnicaRecepcionProductosComponent } from './component_modules/ordenescompra/listar-actas/form-acta-tecnica-recepcion-productos/form-acta-tecnica-recepcion-productos.component';
 import { CambiarPasswordComponent } from './component_utilities/cambiar-password/cambiar-password.component';
 import { FormCrearRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-crear-registro-recepcion/form-crear-registro-recepcion.component';
+import { FormVerificarRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-verificar-registro-recepcion/form-verificar-registro-recepcion.component';
 
 /*const appRoutes : Routes = [
   { path: 'reportes/#/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
@@ -169,7 +170,8 @@ import { FormCrearRegistroRecepcionComponent } from './component_modules/ordenes
     DftSelectSearchNgxComponent,
     FormActaTecnicaRecepcionProductosComponent,
     CambiarPasswordComponent,
-    FormCrearRegistroRecepcionComponent
+    FormCrearRegistroRecepcionComponent,
+    FormVerificarRegistroRecepcionComponent
   ],
   imports: [
     BrowserModule,

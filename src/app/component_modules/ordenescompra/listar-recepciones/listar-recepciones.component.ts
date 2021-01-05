@@ -1,11 +1,13 @@
 import { Component, OnInit, Input } from '@angular/core';
+import { FormControl } from '@angular/forms';
 import { WsLoginService } from '../../../services/user/ws-login.service';
-import { ListarActasService } from '../../../services/ordenescompra/listar-actas/listar-actas.service';
-
+import { ListarRecepcionesService } from '../../../services/ordenescompra/listar-recepciones/listar-recepciones.service';
+import { Router } from "@angular/router";
 import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../helpers_g/texto';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { FormCrearRegistroRecepcionComponent } from './form-crear-registro-recepcion/form-crear-registro-recepcion.component';
+import { FormVerificarRegistroRecepcionComponent } from './form-verificar-registro-recepcion/form-verificar-registro-recepcion.component';
 
 
 @Component({
@@ -30,11 +32,13 @@ export class ListarRecepcionesComponent implements OnInit {
     { name:"BODEGA VIRTUAL DUANA", id:"6" }
   ];
 
-  fechaInicial = ""; 
-  fechaFinal = "";
+  fechaInicial = '';
+  fechaFinal = '';
+  filtroBusqueda = '';
   placeholderBuscadores = "Buscar";
+  datasListVerificar = [];
 
-  constructor(private WsLoginService:WsLoginService, private ListarActasService:ListarActasService, public dialog: MatDialog) { }
+  constructor(private WsLoginService:WsLoginService, private ListarRecepcionesService:ListarRecepcionesService, public dialog: MatDialog) { }
 
   subscribeOpenedMenu(){
     this.WsLoginService.opened_.subscribe(opened_ => {
@@ -43,13 +47,28 @@ export class ListarRecepcionesComponent implements OnInit {
     })
   }
 
-  listarRecepciones(){
-    this.listadoRecepciones = this.ListarActasService.listarRecepciones();
+  async listarRecepciones(){
+    const listadoRecepciones = await this.ListarRecepcionesService.listarRecepciones(this.fechaInicial, this.fechaFinal, this.filtroBusqueda);
+    var dataFaltante = {};
+    if (!listadoRecepciones.error){
+      for(var data of listadoRecepciones.payload){
+        dataFaltante = {
+          temperatura: data.temperatura_neveras,
+          proveedor: data.direccion_proveedor,
+          facturaId: data.numero_factura,
+          recepcionId: data.id,
+          No_Guia: data.numero_guia, 
+          dispositivosUd: data.contiene_dispositivos
+        };
+        this.datasListVerificar.push(dataFaltante);
+      }
+    }
+    this.listadoRecepciones = this.ListarRecepcionesService.listarRecepcionesData(listadoRecepciones);
   }
 
-  ngOnInit(): void {
+  async ngOnInit(){
     this.subscribeOpenedMenu();
-    this.listarRecepciones();
+    await this.listarRecepciones();
     //this.listadoOrdenes = this.listadoAutorizaciones;
     this.subscribeOpenedMenu();
     this.inicializarTabla(this.recepcionesObj, this.listadoRecepciones);
@@ -113,11 +132,24 @@ export class ListarRecepcionesComponent implements OnInit {
   }
 
   obtenerFechaInicial($event){
-    this.fechaInicial = $event;
+    var mes = $event.getMonth() + 1;
+    this.fechaInicial = ($event.getFullYear() + '-' + mes + '-' + $event.getDate()).toString();
   }
 
   obtenerFechaFinal($event){
-    this.fechaFinal = $event;
+    var mes = $event.getMonth() + 1;
+    this.fechaFinal = ($event.getFullYear() + '-' + mes + '-' + $event.getDate()).toString();
+  }
+  async buscador_recepciones(event: any){
+    if (event.which === 13){
+      this.filtroBusqueda = event.target.value;
+      this.subscribeOpenedMenu();
+      await this.listarRecepciones();
+      //this.listadoOrdenes = this.listadoAutorizaciones;
+      this.subscribeOpenedMenu();
+      this.inicializarTabla(this.recepcionesObj, this.listadoRecepciones);
+      this.resizeTable(600);
+    }
   }
   /* ************************ FINALIZA INFORMACIÒN DE LA TABLA ************************ */
 
@@ -129,6 +161,32 @@ export class ListarRecepcionesComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(result => {
       console.log('The dialog was closed');
+    });
+  }
+  formularioVerificarRecepcion(col: any){
+    var index = 0;
+    for(var data of this.datasListVerificar){
+      if (col.No_Guia === data.No_Guia){
+        break;
+      }
+      index++;
+    }
+    const dialogRef = this.dialog.open(FormVerificarRegistroRecepcionComponent, {
+      //width: '250px',
+      data: {obj: col, datasVerify: this.datasListVerificar[index]}
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      console.log('The dialog was closed');
+      if (result){
+        var index = 0;
+        for(var data of this.listadoRecepciones){
+          if (result.guiaId === data.No_Guia)
+            break;
+          index++;
+        }
+        this.listadoRecepciones[index].Estado ="Finalizada";
+      }
     });
   }
 }

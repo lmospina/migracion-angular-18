@@ -11,7 +11,7 @@ export class AppComponent {
   notifications=2;
   showSpinner=false;
   opened_ = false;
-  loggedIn : boolean;
+  loggedIn = false;
   loader = false;
 
   constructor(private WsLoginService: WsLoginService){}

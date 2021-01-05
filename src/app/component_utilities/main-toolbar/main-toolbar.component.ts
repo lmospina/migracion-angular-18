@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { WsLoginService } from '../../services/user/ws-login.service';
 import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 import {MatDialog} from '@angular/material/dialog';
@@ -182,11 +182,21 @@ export class MainToolbarComponent implements OnInit {
     this.WsLoginService.doLogin();
   }*/
 
+  ngOnChanges(changes: SimpleChanges) {
+    console.log("***************SE EJECUTA SIMPLE CHANGES EN TOOLBAR*****************", changes);
+    console.log("******LOGGEDIN.currentValue", changes.loggedIn.currentValue);
+
+    try{ this.usuario = Constants.getUsername();}catch(err){ this.usuario = ""; }
+
+    
+    console.log("a continuación el usuario obtenido desde sesion ******************************", this.usuario);
+  }
+
   ngOnInit(): void {
 
     this.WsLoginService.opened_.subscribe(opened_ => {
       this.opened_ = opened_;
-      console.log("se activa al cambiar opened**************************************")
+      console.log("se activa al cambiar opened. LOGGEDIN ES: **************************************",this.loggedIn);
     });
 
     //this.WsLoginService.obtenerEmpresasUsuario();
@@ -194,9 +204,9 @@ export class MainToolbarComponent implements OnInit {
       console.log("************************************** logged In Cambia desde prueeeebaaaa ", loggedIn);
       //console.log("COMPONENTE MAINTOOLBAR loggedIn && this.empresas.length == 0", (loggedIn && this.empresas.length == 0));
       //Se setea el nombre del usuario
-      console.log("antes de continuación el usuario obtenido desde sesion ******************************", this.usuario);
-      this.usuario = Constants.getUsername();
-      console.log("a continuación el usuario obtenido desde sesion ******************************", this.usuario);
+      //console.log("antes de continuación el usuario obtenido desde sesion ******************************", this.usuario);
+      //this.usuario = Constants.getUsername();
+      //console.log("a continuación el usuario obtenido desde sesion ******************************", this.usuario);
       if(loggedIn && this.empresas.length == 0){
         console.log("COMPONENTE MAINTOOLBAR  entra en que esta logueado y empresas.lenght == 0")
         this.WsLoginService.obtenerEmpresasUsuario();

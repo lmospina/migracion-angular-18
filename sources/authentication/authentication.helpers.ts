@@ -532,10 +532,26 @@ class AuthenticationHelper {
   }
 
   async obtenerUsuarioPorUsuario(usuario: any){
+    console.log("entra en obtenerUsuarioPorUsuario")
+    const _this = this;
     const resultado = await this.AuthenticationQuery.obtenerUsuarioPorUsuario(usuario)
       .then(function (resultado: any) {
-        if(resultado.rows.length > 0 ){
-          return {error:false, payload:resultado.rows[0]}
+        if(resultado.rows.length > 0){
+          //se verifica primero si el usuario está activo. Esta funciòn se usa para enviar la clave temporal o para hacer loguin o para cambiar contraseña
+          //la función de abajo devuelve la resta entre la fecha actual y la de caducidad (si aun està vigente, el resultado debe ser negativo)
+          const fecha_caducidad_cuenta = resultado.rows[0].fecha_caducidad_cuenta || Date.now();
+          console.log("resultado.rows[0].fecha_caducidad_cuenta: ",resultado.rows[0].fecha_caducidad_cuenta ,"fecha actual: ",Date.now(),"fecha_caducidad_cuenta: ",fecha_caducidad_cuenta);
+          const timestampToMs = Date.parse(fecha_caducidad_cuenta);
+          console.log("timestampToMs: ",timestampToMs);
+          const tiempoRestanteCaducidadCuentaMs = _this.Global.diferenciafechaActualMs(timestampToMs);
+          console.log("tiempoRestanteCaducidadCuentaMs: ",tiempoRestanteCaducidadCuentaMs);
+          if(resultado.rows[0].activo == '1' && (resultado.rows[0].fecha_caducidad_cuenta == null || tiempoRestanteCaducidadCuentaMs < 0)){
+            //envìa la info del usuario porque aun es vigente
+            return {error:false, payload:resultado.rows[0]}
+          }
+          const errorMessage="Su usuario ha caducado o se encuentra inactivo.";
+          return {error:true, payload:errorMessage, msg:errorMessage, details:""};
+  
         }else{
           throw "Error al obtener el usuario"
         }

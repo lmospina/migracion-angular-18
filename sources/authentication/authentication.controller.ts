@@ -49,6 +49,7 @@ export default class AuthenticationController {
             const claveTemporal = this.AuthenticationHelper.generarCodigoAleatorio();
             //se obtiene el correo del usuario mediante el username
             const usuario = await this.AuthenticationHelper.obtenerUsuarioPorUsuario(username);
+            console.log("RESULTADO DE OBTENER USUARIO POR USUARIO********", usuario)
             if(usuario.error){ throw usuario }
             //guarda el codigo temporal en el redis
             const guardarClaveTemporalRedis = await this.AuthenticationHelper.guardarClaveTemporalRedis(username, claveTemporal);

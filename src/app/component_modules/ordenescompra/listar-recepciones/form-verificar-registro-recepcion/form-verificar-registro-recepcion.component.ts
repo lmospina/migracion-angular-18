@@ -150,8 +150,9 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
     setTimeout(()=>window.dispatchEvent(new Event('resize')),time);
   }
 
-  obtenerNovedades(){
-    this.novedades = this.ListarRecepcionesService.obtenerNovedades();
+  async obtenerNovedades(){
+    const listproveedores = await this.ListarRecepcionesService.obtenerNovedades();
+    this.novedades = this.ListarRecepcionesService.listarnovedades(listproveedores);
   }
   obtenerNovedad(event){
     //event trae todo el objeto seleccionado, no solo el id

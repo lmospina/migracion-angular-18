@@ -17,8 +17,12 @@ const ApiRoutes = {
         listarRecepciones: `${Constants.BASEURLAPI}ordenesCompra/obtenerRegistrosRecepcion`,
         listarProductosRecepciones: `${Constants.BASEURLAPI}ordenesCompra/obtenerProductosRecepcion`,
         modificarProductoRecepcion: `${Constants.BASEURLAPI}ordenesCompra/modificarProductoRecepcion`,
-        finalizarProductoRecepcion: `${Constants.BASEURLAPI}ordenesCompra/finalizarProductoRecepcion`
-    }  
+        finalizarProductoRecepcion: `${Constants.BASEURLAPI}ordenesCompra/finalizarProductoRecepcion`,
+        registrarRecepcionMercancia: `${Constants.BASEURLAPI}ordenesCompra/registrarRecepcionMercancia`,
+        listarProveedores: `${Constants.BASEURLAPI}ordenesCompra/listarProveedores`,
+        listarTransportadoras: `${Constants.BASEURLAPI}ordenesCompra/listarTransportadoras`,
+        listarNovedades: `${Constants.BASEURLAPI}ordenesCompra/listarNovedades`
+    }
 
 } 
 

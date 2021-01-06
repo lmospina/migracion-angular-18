@@ -91,6 +91,58 @@ class Query {
         return query;
     };
 
+    async registrarRecepcionMercancia(obj: any) {
+        var temperatura = (obj.temperatura === '') ? obj.temperatura : null;
+        var medicamentos = (obj.medicamentos === 'true') ? '1' : '0';
+        var dispositivos = (obj.dispositivos === 'true') ? '1' : '0';
+        var sql = `
+            INSERT INTO 
+                recepcion_mercancia (
+                empresa_id,
+                codigo_proveedor_id,
+                orden_pedido_id,
+                inv_transportador_id,
+                novedades_recepcion_id,
+                numero_guia,
+                numero_factura,
+                cantidad_cajas,
+                cantidad_neveras,
+                temperatura_neveras,
+                contiene_medicamentos,
+                contiene_dispositivos,
+                usuario_id,
+                fecha_recepcion,
+                hora_recepcion,
+                observacion) 
+            VALUES 
+                ( :1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11, :12, :13, :14, :15, :16 ) returning id`;
+
+        var parametros = {
+            1:obj.empresaId,
+            2:obj.proveedor,
+            3:obj.ordenCompraId,
+            4:obj.transportador,
+            5:obj.novedad,
+            6:obj.guiaId,
+            7:obj.facturaId,
+            8:obj.cntCajas,
+            9:obj.cntNeveras,
+            10:temperatura,
+            11:medicamentos,
+            12:dispositivos,
+            13:obj.usuarioId,
+            14:obj.fecha,
+            15:obj.horaIngreso,
+            16:obj.observaciones
+        };
+        const query_0 = knex.raw(sql, parametros);
+        console.log(query_0.toString());
+        const query = await query_0;
+        var estado = '3';
+        this.actualizarEstadoOrdenCompra(obj.ordenCompraId, estado);
+        return query;
+    };
+
     async obtenerProductosRecepcion(recepcionId: String, ordenCompraId: String) {
         var sql = `
             SELECT
@@ -206,6 +258,59 @@ class Query {
         const query_0 = knex.raw(sql, {1: ordenCompra, 2:estado});
         console.log(query_0.toString());
         const query = await query_0;
+    }
+
+    async listarProveedores(){
+        var sql = `
+            SELECT 
+                b.codigo_proveedor_id,
+                a.tipo_id_tercero,
+                a.tercero_id,
+                a.nombre_tercero as nombre_proveedor,
+                a.direccion,
+                a.telefono 
+            FROM terceros a 
+            INNER JOIN terceros_proveedores b on a.tipo_id_tercero = b.tipo_id_tercero and a.tercero_id = b.tercero_id
+            ORDER BY 4`;
+        
+        const query_0 = knex.raw(sql);
+        console.log(query_0.toString());
+        const query = await query_0;
+        return query;
+    }
+
+    async listarTransportadoras(){
+        var sql = `
+            SELECT
+                a.transportadora_id as id,
+                a.descripcion,
+                a.placa_vehiculo as placa,
+                COALESCE(a.sw_solicitar_guia,'') as sw_solicitar_guia,
+                a.estado
+            FROM inv_transportadoras a 
+            WHERE a.estado =  '1'`;
+        
+        const query_0 = knex.raw(sql);
+        console.log(query_0.toString());
+        const query = await query_0;
+        return query;
+    }
+
+    async listarNovedades(){
+        var sql = `
+            SELECT 
+                a.id, 
+                a.codigo, 
+                a.descripcion, 
+                a.estado, 
+                a.fecha_registro 
+            FROM novedades_recepcion_mercancia a 
+            WHERE a.estado='1'`;
+        
+        const query_0 = knex.raw(sql);
+        console.log(query_0.toString());
+        const query = await query_0;
+        return query;
     }
 
 }

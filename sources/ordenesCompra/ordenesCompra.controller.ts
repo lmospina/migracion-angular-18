@@ -35,6 +35,21 @@ export default class OrdenesComprasController {
         }
     }
 
+    async registrarRecepcionMercancia(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        const obj = req.query;
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.registrarRecepcionMercancia(obj);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
     async obtenerProductosRecepcion(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         const recepcionId = req.query.recepcionId;
@@ -50,12 +65,13 @@ export default class OrdenesComprasController {
             return false;
         }
     }
+
     async modificarProductoRecepcion(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         var data = {
-            recepcionId: req.query.recepcionId, 
+            recepcionId: req.query.recepcionId,
             codigo_producto: req.query.codigo_producto,
-            novedad: req.query.novedad, 
+            novedad: req.query.novedad,
             cantidadRecibida: req.query.cantidadRecibida,
             cantidadPendiente: req.query.cantidadPendiente
         };
@@ -89,4 +105,47 @@ export default class OrdenesComprasController {
             return false;
         }
     }
+
+    async listarProveedores(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.listarProveedores();
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async listarTransportadoras(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.listarTransportadoras();
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async listarNovedades(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.listarNovedades();
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+    
 }

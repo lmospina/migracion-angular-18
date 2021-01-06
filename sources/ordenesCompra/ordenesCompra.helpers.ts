@@ -40,12 +40,23 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
+  async registrarRecepcionMercancia(obj: any){
+    const resultado = await this.OrdenesComprasQuery.registrarRecepcionMercancia(obj)
+    .then(resultado =>{
+        return {error:false, payload:resultado.rows};
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
   async obtenerProductosRecepcion(recepcionId: any, ordenCompraId: any){
     
     const resultado = await this.OrdenesComprasQuery.obtenerProductosRecepcion(recepcionId, ordenCompraId)
     .then(resultado =>{
       if(resultado.rows.length > 0){
-        return {error:false, payload:resultado.rows};
+        return {error:false, payload:resultado};
       }else{
         throw "Error al obtener los productos por recepcion";
       }
@@ -79,6 +90,52 @@ class OrdenesComprasHelper {
     const resultado = await this.OrdenesComprasQuery.finalizarProductoRecepcion(obj)
     .then(resultado =>{
       return {error:false, payload:"Actualizado de manera existosa"};
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async listarProveedores(){
+    const resultado = await this.OrdenesComprasQuery.listarProveedores()
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async listarTransportadoras(){
+    const resultado = await this.OrdenesComprasQuery.listarTransportadoras()
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        console.log("obtenerTransportadores", resultado);
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async listarNovedades(){
+    const resultado = await this.OrdenesComprasQuery.listarNovedades()
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      }
     })
     .catch(err => {
       return {error:true, payload:err};

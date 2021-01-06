@@ -93,14 +93,64 @@ export class ListarRecepcionesService {
 
   /* ***************** INICIO MÉTODOS DE LISTAR ACTAS ***************** */
 
-  obtenerProveedores(){
-    return this.proveedores;
+  async obtenerProveedores(){
+    var url = ApiRoutes.ordenesCompra.listarProveedores;
+    var data = {};
+    const listRecepcion = await new ComunicacionesService().getRequest(url, data);
+    try{;
+      if(!listRecepcion.error){
+        //this.renovarToken(obtenerCentrosUtilidadEmpresa.newToken);
+        return listRecepcion;
+      }else{
+        throw listRecepcion.payload;
+      }
+    }catch(error){
+      return { error: true, payload:error };
+    }
   }
 
-  obtenerTransportadores(){
+  async obtenerTransportadores(){
+    var url = ApiRoutes.ordenesCompra.listarTransportadoras;
+    var data = {};
+    const listRecepcion = await new ComunicacionesService().getRequest(url, data);
+    console.log("obtenerTransportadores", listRecepcion);
+    try{;
+      if(!listRecepcion.error){
+        //this.renovarToken(obtenerCentrosUtilidadEmpresa.newToken);
+        return listRecepcion;
+      }else{
+        throw listRecepcion.payload;
+      }
+    }catch(error){
+      return { error: true, payload:error };
+    }
+  }
+
+  async obtenerNovedades(){
+    var url = ApiRoutes.ordenesCompra.listarNovedades;
+    var data = {};
+    const listRecepcion = await new ComunicacionesService().getRequest(url, data);
+    try{;
+      if(!listRecepcion.error){
+        //this.renovarToken(obtenerCentrosUtilidadEmpresa.newToken);
+        return listRecepcion;
+      }else{
+        throw listRecepcion.payload;
+      }
+    }catch(error){
+      return { error: true, payload:error };
+    }
+  }
+
+  listarprov(){
+    return this.proveedores;
+  }
+  
+  listartran(){
     return this.transportadores;
   }
-  obtenerNovedades(){
+  
+  listarnove(){
     return this.novedades;
   }
 
@@ -119,6 +169,51 @@ export class ListarRecepcionesService {
   /* ***************** FIN MÉTODOS DE LISTAR ACTAS ***************** */
 
   /* ***************** INICIO MÉTODOS DE LISTAR AUTORIZACIONES ***************** */
+
+  listarproveedores(obj: any){
+    var listRecepcion = [];
+    var registerRecepcion = {};
+    if (obj.error)
+      return listRecepcion;
+    for(var data of obj.payload.rows){
+      registerRecepcion = {
+            name: data.nombre_proveedor, 
+            id: data.codigo_proveedor_id
+          };
+      listRecepcion.push(registerRecepcion);
+    }
+    return listRecepcion;
+  }
+
+  listartransportadoras(obj: any){
+    var listRecepcion = [];
+    var registerRecepcion = {};
+    if (obj.error)
+      return listRecepcion;
+    for(var data of obj.payload.rows){
+      registerRecepcion = {
+            name: data.descripcion, 
+            id: data.id
+          };
+      listRecepcion.push(registerRecepcion);
+    }
+    return listRecepcion;
+  }
+
+  listarnovedades(obj: any){
+    var listRecepcion = [];
+    var registerRecepcion = {};
+    if (obj.error)
+      return listRecepcion;
+    for(var data of obj.payload.rows){
+      registerRecepcion = {
+            name: data.descripcion, 
+            id: data.id
+          };
+      listRecepcion.push(registerRecepcion);
+    }
+    return listRecepcion;
+  }
 
   listarRecepcionesData(obj: any){
     var listRecepcion = [];
@@ -145,9 +240,10 @@ export class ListarRecepcionesService {
   listarProuctosRecepcionesData(obj: any){
     var listproductsRecepcion = [];
     var productsRecepcion = {};
+    console.log("objeto", obj);
     if (obj.error)
       return listproductsRecepcion;
-    for(var data of obj.payload){
+    for(var data of obj.payload.rows){
       productsRecepcion = {
             codigo_producto: data.codigo_producto, 
             descripcion: data.descripcion_producto,
@@ -186,6 +282,22 @@ export class ListarRecepcionesService {
     var url = ApiRoutes.ordenesCompra.listarProductosRecepciones;
     var data = {recepcionId: recepcionId, ordenCompraId: ordenCompraId};
     const listProductsRecepcion = await new ComunicacionesService().getRequest(url, data);
+      try{;
+        if(!listProductsRecepcion.error){
+          //this.renovarToken(obtenerCentrosUtilidadEmpresa.newToken);
+          console.log(listProductsRecepcion);
+          return listProductsRecepcion;
+        }else{
+          throw listProductsRecepcion.payload;
+        }
+      }catch(error){
+        return { error: true, payload:error };
+      }
+  }
+
+  async registrarRecepcionMercancia(obj: any){
+    var url = ApiRoutes.ordenesCompra.registrarRecepcionMercancia;
+    const listProductsRecepcion = await new ComunicacionesService().getRequest(url, obj);
       try{;
         if(!listProductsRecepcion.error){
           //this.renovarToken(obtenerCentrosUtilidadEmpresa.newToken);

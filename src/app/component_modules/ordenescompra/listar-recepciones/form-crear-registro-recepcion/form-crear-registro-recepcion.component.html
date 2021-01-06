@@ -34,7 +34,7 @@ max-width: -webkit-fill-available;">
 
         <!-- Inicia formulario Información general -->
 
-        <div class="dft_flex dft_column dft_mr_top_10">
+        <div class="dft_flex dft_column dft_mr_top_10" [formGroup]="myGroup">
           <div style="width: 100%;">
 
             <div style="display: flex;justify-content: space-between;">
@@ -58,17 +58,17 @@ max-width: -webkit-fill-available;">
 
             <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>Factura No.</mat-label>
-              <input matInput formControlName="firstName2">
+              <input formControlName="firstName2" matInput >
             </mat-form-field>
 
             <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>Cantidad Cajas</mat-label>
-              <input matInput formControlName="firstName3">
+              <input formControlName="firstName3" matInput>
             </mat-form-field>
 
             <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>Cantidad Neveras</mat-label>
-              <input matInput formControlName="firstName4">
+              <input formControlName="firstName4" matInput>
             </mat-form-field>
 
           </div>
@@ -76,13 +76,18 @@ max-width: -webkit-fill-available;">
 
           <div style="width: 100%;">
             
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(53% - 65px);">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(24% - 5px);">
+              <mat-label>No. Orden</mat-label>
+              <input matInput formControlName="firstName7">
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(24% - 5px);">
               <mat-label>Temperatura °C</mat-label>
               <input matInput formControlName="firstName5">
             </mat-form-field>
 
-            <mat-checkbox color="primary" [checked]="check_M" (change)="checked_M($event)" class="dft_mr_right_10">M</mat-checkbox>
-            <mat-checkbox color="primary" [checked]="check_D" (change)="checked_D($event)" class="dft_mr_right_10">D</mat-checkbox>
+            <mat-checkbox color="primary" [checked]="check_M" (change)="checked_M($event)" class="dft_mr_right_5">M</mat-checkbox>
+            <mat-checkbox color="primary" [checked]="check_D" (change)="checked_D($event)" class="dft_mr_right_5">D</mat-checkbox>
 
             <app-dft-date-picker class="dft_mr_right_5 dft_mr_top_0" [(_width)]="_width_fecha_ingreso"
               [(_label)]="_label_fecha_ingreso" (valueChange)="obtenerFechaIngreso($event)">
@@ -93,7 +98,7 @@ max-width: -webkit-fill-available;">
             <div class="dft_flex_nowrap">
               <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_top_5">
                 <mat-label>Observaciónes </mat-label>
-                <textarea matInput></textarea>
+                <textarea matInput formControlName="firstName6"></textarea>
               </mat-form-field>
             </div>
           </div>
@@ -103,7 +108,8 @@ max-width: -webkit-fill-available;">
         <!-- Finaliza formulario Información general -->
         <div>
           <button mat-button matStepperNext (click)="addInput(i)">Agregar</button>
-          <button mat-button >Registrar</button>
+          <button mat-button (click)="delInput(i, stepper)">Eliminar</button>
+          <button mat-button (click)="registrarRecepcion()">Registrar</button>
         </div>
       </form>
     </mat-step>

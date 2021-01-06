@@ -39,15 +39,15 @@ max-width: -webkit-fill-available;">
 
             <div style="display: flex;justify-content: space-between;">
               <div class="selectSearchModal">
-                <app-dft-select-search-ngx [data] = "transportadores" [placeholder] = "'Transportadora'" class="dft_mr_right_10" (valueChange) = "obtenerTransportador($event)" ></app-dft-select-search-ngx>
+                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "transportadores" [placeholder] = "'Transportadora'" class="dft_mr_right_10" (valueChange) = "obtenerTransportador($event)" ></app-dft-select-search-ngx>
               </div>
 
               <div class="selectSearchModal">
-                <app-dft-select-search-ngx [data] = "proveedores" [placeholder] = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx>
+                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "proveedores" [placeholder] = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx>
               </div>
 
               <div class="selectSearchModal">
-                <app-dft-select-search-ngx [data] = "novedades" [placeholder] = "'Novedad'" class="dft_mr_right_10" (valueChange) = "obtenerNovedad($event)" ></app-dft-select-search-ngx>
+                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "novedades" [placeholder] = "'Novedad'" class="dft_mr_right_10" (valueChange) = "obtenerNovedad($event)" ></app-dft-select-search-ngx>
               </div>
             </div>
 
@@ -86,11 +86,13 @@ max-width: -webkit-fill-available;">
               <input matInput formControlName="firstName5">
             </mat-form-field>
 
-            <mat-checkbox color="primary" [checked]="check_M" (change)="checked_M($event)" class="dft_mr_right_5">M</mat-checkbox>
-            <mat-checkbox color="primary" [checked]="check_D" (change)="checked_D($event)" class="dft_mr_right_5">D</mat-checkbox>
+            <div style="width: calc(10% - 5px); display: inline-block;">
+              <mat-checkbox color="primary" [checked]="recepciones[i].check_M" (change)="switchSelectMD('M', $event, i)" class="dft_mr_right_5">M</mat-checkbox>
+              <mat-checkbox color="primary" [checked]="recepciones[i].check_D" (change)="switchSelectMD('D', $event, i)" class="dft_mr_right_5">D</mat-checkbox>
+            </div>
 
             <app-dft-date-picker class="dft_mr_right_5 dft_mr_top_0" [(_width)]="_width_fecha_ingreso"
-              [(_label)]="_label_fecha_ingreso" (valueChange)="obtenerFechaIngreso($event)">
+              [(_label)]="_label_fecha_ingreso" (valueChange)="obtenerFechaIngreso($event)" style="display: inline-block;width: 42%;">
             </app-dft-date-picker>
           </div>
 
@@ -107,9 +109,9 @@ max-width: -webkit-fill-available;">
         </div>
         <!-- Finaliza formulario Información general -->
         <div>
-          <button mat-button matStepperNext (click)="addInput(i)">Agregar</button>
-          <button mat-button (click)="delInput(i, stepper)">Eliminar</button>
-          <button mat-button (click)="registrarRecepcion()">Registrar</button>
+          <button mat-button (click)="addInput(i)">Agregar</button>
+          <button mat-button matStepperNext (click)="delInput(i, stepper)">Eliminar</button>
+          <button mat-button (click)="registrarRecepcion(i)">Registrar</button>
         </div>
       </form>
     </mat-step>

@@ -102,16 +102,16 @@ max-width: -webkit-fill-available;">
                         <!-- añadir esto para el paginado [limit]="5" [scrollbarV]="true" el scrollbarV lo daña-->
                             <ngx-datatable-column *ngFor="let col of recepcionesObj.columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
                                 <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-                                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action' && col.prop !== 'recibida' && col.prop !== 'novedad' && col.prop !== 'pendiente')">{{row[col.prop]}}</span>
-                                    <span title="row[col.prop]" class="ng-star-inserted"*ngIf="(col.prop === 'pendiente')" id="pendiente{{row.codigo_producto}}">{{row[col.prop]}}</span>
-                                    <button [disabled]="disableButton" (click)="modificarProductoRecepcion(row)" style="width: 100%; line-height: 27px;" mat-flat-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white">
+                                    <span  title="row[col.prop]" class="ng-star-inserted centrarVerticalSpanText" *ngIf="(row[col.prop] !== 'dft_action' && col.prop !== 'recibida' && col.prop !== 'novedad' && col.prop !== 'pendiente')">{{row[col.prop]}}</span>
+                                    <span  title="row[col.prop]" class="ng-star-inserted centrarVerticalSpanText"*ngIf="(col.prop === 'pendiente')" id="pendiente{{row.codigo_producto}}">{{row[col.prop]}}</span>
+                                    <button [disabled]="disableButton" (click)="modificarProductoRecepcion(row)" style="width: 100%;" mat-flat-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white">
                                         <mat-icon>check_circle_outline</mat-icon>
                                     </button>
-                                    <mat-form-field style="width: 100%; line-height: 27px;" *ngIf="(col.prop === 'recibida')" >
+                                    <mat-form-field style="width: 100%; " *ngIf="(col.prop === 'recibida')" >
                                         <input matInput autocomplete="off" id="recibido{{row.codigo_producto}}" value="{{row[col.prop]}}">
                                     </mat-form-field>
-                                    <div style="width: 100%; line-height: 27px;" *ngIf="(col.prop === 'novedad')">
-                                        <app-dft-select-search-ngx [data] = "novedades" (valueChange) = "obtenerNovedad($event)"></app-dft-select-search-ngx>
+                                    <div style="width: 100%; " *ngIf="(col.prop === 'novedad')">
+                                        <app-dft-select-search-ngx class="selectFormProducts" [data] = "novedades" (valueChange) = "obtenerNovedad($event)"></app-dft-select-search-ngx>
                                     </div>
                                 </ng-template>        
                             </ngx-datatable-column> 

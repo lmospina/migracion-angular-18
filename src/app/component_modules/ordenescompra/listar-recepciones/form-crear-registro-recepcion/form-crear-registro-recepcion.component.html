@@ -34,7 +34,7 @@ max-width: -webkit-fill-available;">
 
         <!-- Inicia formulario Información general -->
 
-        <div class="dft_flex dft_column dft_mr_top_10" [formGroup]="myGroup">
+        <div class="dft_flex dft_column dft_mr_top_10" [formGroup]="myGroup[i]">
           <div style="width: 100%;">
 
             <div style="display: flex;justify-content: space-between;">
@@ -109,8 +109,8 @@ max-width: -webkit-fill-available;">
         </div>
         <!-- Finaliza formulario Información general -->
         <div>
-          <button mat-button (click)="addInput(i)">Agregar</button>
-          <button mat-button matStepperNext (click)="delInput(i, stepper)">Eliminar</button>
+          <button mat-button matStepperNext (click)="addInput(i)">Agregar</button>
+          <button mat-button (click)="delInput(i)">Eliminar</button>
           <button mat-button (click)="registrarRecepcion(i)">Registrar</button>
         </div>
       </form>

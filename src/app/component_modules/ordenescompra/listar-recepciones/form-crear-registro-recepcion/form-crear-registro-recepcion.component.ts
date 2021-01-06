@@ -25,10 +25,7 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
     private _formBuilder: FormBuilder
   ) {}
 
-  check_M_0 = true;
-  check_D_0 = false;
-
-    recepciones = [{check_D:true, check_M:false}];
+  recepciones = [{check_D:true, check_M:false}];
 
   _width = "100%"
 
@@ -41,8 +38,7 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
   currentStep = 0;
 
   mainFormGroup: FormGroup;
-  myGroup: FormGroup;
-  group: FormGroup[] = [];
+  myGroup: FormGroup[] = [];
 
   obtenerFechaIngreso($event){
     var mes = $event.getMonth() + 1;
@@ -100,74 +96,76 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
         })
       ])
     });
-    this.myGroup = new FormGroup({
-      firstName1: new FormControl({ value: "", disabled: false }, Validators.required),
-      firstName2: new FormControl({ value: "", disabled: false }, Validators.required),
+    this.myGroup[0] = new FormGroup({
+      firstName1: new FormControl({ value: "", disabled: false }),
+      firstName2: new FormControl({ value: "", disabled: false }),
       firstName3: new FormControl({ value: 0, disabled: false }),
       firstName4: new FormControl({ value: 0, disabled: false }),
       firstName5: new FormControl({ value: '', disabled: false }),
       firstName6: new FormControl({ value: "", disabled: false }),
-      firstName7: new FormControl({ value: "", disabled: false }, Validators.required)
+      firstName7: new FormControl({ value: "", disabled: false })
     });
-    this.group[0] = this.myGroup;
   }
 
   addInput(currentIndex): void {
     const arrayControl = <FormArray>this.mainFormGroup.controls["stepData"];
-    this.myGroup = new FormGroup({
-      firstName1: new FormControl({ value: "", disabled: false }, Validators.required),
-      firstName2: new FormControl({ value: "", disabled: false }, Validators.required),
+    let newGroup = new FormGroup({
+      firstName1: new FormControl({ value: "", disabled: false }),
+      firstName2: new FormControl({ value: "", disabled: false }),
       firstName3: new FormControl({ value: 0, disabled: false }),
       firstName4: new FormControl({ value: 0, disabled: false }),
       firstName5: new FormControl({ value: '', disabled: false }),
       firstName6: new FormControl({ value: "", disabled: false }),
-      firstName7: new FormControl({ value: "", disabled: false }, Validators.required)
+      firstName7: new FormControl({ value: "", disabled: false })
     });
     this.recepciones.push({check_D:true, check_M:false});
-    this.group.push(this.myGroup);
-    console.log("REcepciones........", this.recepciones);
-    arrayControl.push(this.myGroup);
+    this.myGroup.push(newGroup);
+    arrayControl.push(newGroup);
     const content = this;
     setTimeout(element => {
       content.currentStep = currentIndex + 1;
     });
   }
 
-  delInput(index: number, stepper: MatStepper): void {
-    stepper.previous();
+  delInput(index: number): void {
+    this.recepciones.pop();
+    this.myGroup.pop();
     const arrayControl = <FormArray>this.mainFormGroup.controls["stepData"];
     arrayControl.removeAt(index);
   }
 
   async registrarRecepcion(index: number){
     var horaActual = new Date();
-    console.log(this.group, index);
-    var data = {
-      guiaId: this.group[index].value.firstName1.value,
-      facturaId: this.group[index].value.firstName2.value,
-      cntCajas: this.group[index].value.firstName3.value,
-      cntNeveras: this.group[index].value.firstName4.value,
-      temperatura: this.group[index].value.firstName5.value,
-      observaciones: this.group[index].value.firstName6.value,
-      ordenCompraId: this.group[index].value.firstName7.value,
-      novedad: this.novedadSeleccionado ,
-      proveedor: this.proveedorSeleccionado,
-      transportador: this.transportadorSeleccionado,
-      fecha: this.fechaIngreso,
-      medicamentos: this.recepciones[index].check_M,
-      dispositivos: this.recepciones[index].check_D,
-      horaIngreso: horaActual.getHours() + ":" + horaActual.getMinutes() + ":" + horaActual.getSeconds(),
-      empresaId: "03",
-      usuarioId: "1350"
-    };
-    //if ((data.guiaId !== '' && data.facturaId !== '' && data.ordenCompraId !== '', data.proveedor !== '', data.transportador !== '') && (data.cntCajas !== 0 || data.cntNeveras !== 0)){
-      //if (data.cntNeveras !== 0 && data.temperatura === ''){
-        //return;
-      //}
-      console.log(data);
-      //const registroRecepcion = await this.WslistarRecepcionesService.registrarRecepcionMercancia(data);
-      //console.log(registroRecepcion);
-      //this.dialogRef.close();
-    //}
+    while (index >= 0){
+      console.log(this.myGroup, index);
+      var data = {
+        guiaId: this.myGroup[index].controls.firstName1.value,
+        facturaId: this.myGroup[index].controls.firstName2.value,
+        cntCajas: this.myGroup[index].controls.firstName3.value,
+        cntNeveras: this.myGroup[index].controls.firstName4.value,
+        temperatura: this.myGroup[index].controls.firstName5.value,
+        observaciones: this.myGroup[index].controls.firstName6.value,
+        ordenCompraId: this.myGroup[index].controls.firstName7.value,
+        novedad: this.novedadSeleccionado ,
+        proveedor: this.proveedorSeleccionado,
+        transportador: this.transportadorSeleccionado,
+        fecha: this.fechaIngreso,
+        medicamentos: this.recepciones[index].check_M,
+        dispositivos: this.recepciones[index].check_D,
+        horaIngreso: horaActual.getHours() + ":" + horaActual.getMinutes() + ":" + horaActual.getSeconds(),
+        empresaId: "03",
+        usuarioId: "1350"
+      };
+      if ((data.guiaId !== '' && data.facturaId !== '' && data.ordenCompraId !== '', data.proveedor !== '', data.transportador !== '') && (data.cntCajas !== 0 || data.cntNeveras !== 0)){
+        if (data.cntNeveras !== 0 && data.temperatura === ''){
+          return;
+        }
+        console.log(data);
+        const registroRecepcion = await this.WslistarRecepcionesService.registrarRecepcionMercancia(data);
+        console.log(registroRecepcion);
+        this.dialogRef.close();
+      }
+      index--;
+    }
   }
 }

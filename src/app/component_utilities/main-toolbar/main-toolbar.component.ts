@@ -21,12 +21,16 @@ export class MainToolbarComponent implements OnInit {
   empresaSeleccionada = "";
   centroUtilidadSeleccionado = "";
   bodegaSeleccionada = "";
+
   empresas = [];
   centrosUtilidad = [];
   bodegas = [];
 
+  //nombreEmpresa:any = ()=> { console.log("Què devuelve esto?",this.empresas.filter(item => { return item.empresa_id == this.empresaSeleccionada })) }
+
   usuario = "";
   password = "";
+  email = "";
 
 
   async logout(){
@@ -186,7 +190,10 @@ export class MainToolbarComponent implements OnInit {
     console.log("***************SE EJECUTA SIMPLE CHANGES EN TOOLBAR*****************", changes);
     console.log("******LOGGEDIN.currentValue", changes.loggedIn.currentValue);
 
-    try{ this.usuario = Constants.getUsername();}catch(err){ this.usuario = ""; }
+    try{
+      this.usuario = Constants.getUserRol().username;
+      this.email = Constants.getUserRol().email;
+    }catch(err){ this.usuario = ""; }
 
     
     console.log("a continuación el usuario obtenido desde sesion ******************************", this.usuario);
@@ -205,7 +212,7 @@ export class MainToolbarComponent implements OnInit {
       //console.log("COMPONENTE MAINTOOLBAR loggedIn && this.empresas.length == 0", (loggedIn && this.empresas.length == 0));
       //Se setea el nombre del usuario
       //console.log("antes de continuación el usuario obtenido desde sesion ******************************", this.usuario);
-      //this.usuario = Constants.getUsername();
+      //this.usuario = Constants.getUserRol().username;
       //console.log("a continuación el usuario obtenido desde sesion ******************************", this.usuario);
       if(loggedIn && this.empresas.length == 0){
         console.log("COMPONENTE MAINTOOLBAR  entra en que esta logueado y empresas.lenght == 0")

@@ -200,7 +200,7 @@ export default class AuthenticationController {
             if(cambiarPassword.error){throw cambiarPassword};
             res.send(cambiarPassword);
         }catch(err){
-            console.log("entra en el catch");
+            console.log("entra en el catch de cambiarPassword / .controller", err);
             res.status(404);
             res.send(err);
         }

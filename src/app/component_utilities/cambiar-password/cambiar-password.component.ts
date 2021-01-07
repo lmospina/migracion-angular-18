@@ -140,7 +140,7 @@ export class CambiarPasswordComponent implements OnInit {
 
   async verificarClaveTemporal(){
     const obj = {
-      username:"mauricio.barrios",
+      username:this.username,
       clave_temporal:this.codigoVerificacion
     }
     //muestra el loader

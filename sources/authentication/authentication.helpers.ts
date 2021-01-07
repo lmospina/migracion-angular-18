@@ -12,10 +12,10 @@ import Global from '../../global_helpers/global.helpers';
 class AuthenticationHelper {
   AuthenticationQuery: AuthenticationQuery;
   Error: Error;
-  redis_client:any;
-  token_expiration:any;
-  clave_temporal_expiracion:any;
-  ttl:any;
+  redis_client: any;
+  token_expiration: any;
+  clave_temporal_expiracion: any;
+  ttl: any;
   Global: any;
 
   constructor() {
@@ -37,8 +37,8 @@ class AuthenticationHelper {
     //console.log("RESPUESTA USUARIO POOOOR USUARIO ",response);
     let user: any = {};
     //console.log("respuesta login query: ", response);
-    console.log("(!response || !response.rows.length)",(!response || !response.rows.length))
-    console.log("(response.rows.length > 1)",(response.rows.length > 1))
+    console.log("(!response || !response.rows.length)", (!response || !response.rows.length))
+    console.log("(response.rows.length > 1)", (response.rows.length > 1))
     if (!response || !response.rows.length) {
       const error = { msg: 'Credenciales incorrectas!', status: 401 };
       this.Error.generate(error);
@@ -74,50 +74,50 @@ class AuthenticationHelper {
     return await token;
   }
 
-  async registrarEnRedis(token:string, usuario_id:any, parametrizacion:any){
-    try{
+  async registrarEnRedis(token: string, usuario_id: any, parametrizacion: any) {
+    try {
       //guarda en redis el token auto expirable (como clave), con su usuario_id como valor
       const tokenCache = await this.guardarTokenCache(token, usuario_id, this.token_expiration);
       console.log("este es el token cache: ", tokenCache);
-      if(tokenCache.error) { return tokenCache };
+      if (tokenCache.error) { return tokenCache };
       //guarda la parametrizacion del usuario con el usuario_id como clave, fecha de logueo y boolean
       //logout, para controlar el logout por parte de usuario y por parte del cronjob
       const guardarSesionUsuario = await this.guardarSesionUsuario(parametrizacion);
-      if(guardarSesionUsuario.error) { return guardarSesionUsuario } else { return {error: false, payload: guardarSesionUsuario.payload} };
-    }catch(err){
+      if (guardarSesionUsuario.error) { return guardarSesionUsuario } else { return { error: false, payload: guardarSesionUsuario.payload } };
+    } catch (err) {
       console.log("Error en registrarEnRedis: ", err);
       return { error: true, payload: err };
     }
   }
 
-  async guardarClaveTemporalRedis(username: any, claveTemporal: any){
-    try{
+  async guardarClaveTemporalRedis(username: any, claveTemporal: any) {
+    try {
       //guarda en redis la clave temporal auto expirable (como valor), la clave usada es el username
       const claveTemporalCache = await this.guardarTokenCache(username, claveTemporal, this.clave_temporal_expiracion);
       console.log("ESTA ES LA CLAVE TEMPORAL: ", claveTemporalCache);
-      if(claveTemporalCache.error) { return claveTemporalCache } else { return {error: false, payload: claveTemporalCache.payload} };
-    }catch(err){
+      if (claveTemporalCache.error) { return claveTemporalCache } else { return { error: false, payload: claveTemporalCache.payload } };
+    } catch (err) {
       console.log("Error en guardar clave temporal: ", err);
       return { error: true, payload: err };
-    }     
+    }
   }
 
-  async consultarClaveTemporal(obj: any){
-    console.log("OBJETO ENVIADO A consultarClaveTemporal ",obj);
+  async consultarClaveTemporal(obj: any) {
+    console.log("OBJETO ENVIADO A consultarClaveTemporal ", obj);
     console.log(obj);
     const verificarTokenCache = await this.verificarTokenCache(obj.userName);
-    console.log("VARIABLE RESPONSE VERIFICARTOKEN CACHE ",verificarTokenCache);
-    if(verificarTokenCache.error){
+    console.log("VARIABLE RESPONSE VERIFICARTOKEN CACHE ", verificarTokenCache);
+    if (verificarTokenCache.error) {
       return verificarTokenCache
-    }else{
+    } else {
       //si está almacenada una clave de usuario, verificar aca que su valor corresponda con la clave temporal enviada
 
-      console.log("CLAVE ENVIADA = ",obj.claveTemporal," CLAVE ALMACENADA ES = ",verificarTokenCache.payload);
-      if(obj.claveTemporal == verificarTokenCache.payload){
+      console.log("CLAVE ENVIADA = ", obj.claveTemporal, " CLAVE ALMACENADA ES = ", verificarTokenCache.payload);
+      if (obj.claveTemporal == verificarTokenCache.payload) {
         return verificarTokenCache
       } else {
         //Este mensaje no se muestra, debido a que se procede a la autenticaciòn por contraseña
-        return { error:true, payload:"La clave temporal enviada no corresponde con la almacenada para este usuario" }
+        return { error: true, payload: "La clave temporal enviada no corresponde con la almacenada para este usuario" }
       }
 
       /*obj = { userName: 'mauricio.barrios',
@@ -133,65 +133,65 @@ class AuthenticationHelper {
     return verificarTokenCache;
   }
 
-  actualizarUsuarioRedis(){
+  actualizarUsuarioRedis() {
 
   }
 
-  async generarTokenRefresh(tokenActual : string, usuario_id : any){
-    try{
+  async generarTokenRefresh(tokenActual: string, usuario_id: any) {
+    try {
       //genera el nuevo token
       const tokenRefresh = await this.generarToken(usuario_id);
       //obtener sesion de usuario
       const obtenerSesionUsuario = await this.obtenerSesionUsuario(usuario_id);
       const sesionUsuario = (obtenerSesionUsuario.error) ? null : obtenerSesionUsuario.payload;
-      if(sesionUsuario == null){ return { error: true, payload : "Error al obtener la sesion de usuario" } };
+      if (sesionUsuario == null) { return { error: true, payload: "Error al obtener la sesion de usuario" } };
       //obtener parametrizacion
       const parametrizacion = JSON.parse(sesionUsuario.parametrizacion);
       console.log("parametrizacion de usuario recuperada de tokenRefresh ", parametrizacion.fecha_login);
       //registrar nuevo token y actualizar sesion
       const registrarEnRedis = await this.registrarEnRedis(tokenRefresh, usuario_id, parametrizacion);
-      if(registrarEnRedis.error){ return { error: true, payload : "Error al actualizar sesion en redis" } };
+      if (registrarEnRedis.error) { return { error: true, payload: "Error al actualizar sesion en redis" } };
       //borrar antiguo token (tal vez sea mejor dejar que expire, por ahora comentado)
       //const eliminaToken = await this.redis_client.del(tokenActual);
       console.log("el antiguo token era: ", tokenActual, " el que se acaba de generar es: ", tokenRefresh);
       return { error: false, payload: tokenRefresh };
-    }catch(err){
+    } catch (err) {
       console.log("el error generado en generartokenRefresh es: ", err);
       return { error: true, payload: err };
     }
 
 
 
-/*
-
-  async guardarSesionUsuario(parametrizacion: any){
-    try{
-      this.redis_client.hmset(parametrizacion.rol.usuario_id, {
-        'fecha_login': Date.now(),
-        'logout': false,
-        'parametrizacion': JSON.stringify(parametrizacion)
-      });
-    }catch(err){
-      return {error:true, payload:err};
-    }
-    const obtenerSesionUsuario = await this.obtenerSesionUsuario(parametrizacion.rol.usuario_id);
-    console.log("sesion usuario retorno recibido, error = ", obtenerSesionUsuario.error);
-    //retorna {error:boolean, payload:usuario_id_correspondiente_al_token_guardado || el_error}
-    return obtenerSesionUsuario;
-  }
-
-*/
+    /*
+    
+      async guardarSesionUsuario(parametrizacion: any){
+        try{
+          this.redis_client.hmset(parametrizacion.rol.usuario_id, {
+            'fecha_login': Date.now(),
+            'logout': false,
+            'parametrizacion': JSON.stringify(parametrizacion)
+          });
+        }catch(err){
+          return {error:true, payload:err};
+        }
+        const obtenerSesionUsuario = await this.obtenerSesionUsuario(parametrizacion.rol.usuario_id);
+        console.log("sesion usuario retorno recibido, error = ", obtenerSesionUsuario.error);
+        //retorna {error:boolean, payload:usuario_id_correspondiente_al_token_guardado || el_error}
+        return obtenerSesionUsuario;
+      }
+    
+    */
 
     //borra el antiguo token
 
   }
 
-  async guardarTokenCache(token:string, usuario_id:any, tiempo_expiracion:any){
-    console.log("token: ",token," usuario_id : ",usuario_id," tiempo_expiracion : ",tiempo_expiracion);
-    try{
+  async guardarTokenCache(token: string, usuario_id: any, tiempo_expiracion: any) {
+    console.log("token: ", token, " usuario_id : ", usuario_id, " tiempo_expiracion : ", tiempo_expiracion);
+    try {
       const guardarTokenCache = await this.redis_client.setex(token, tiempo_expiracion, usuario_id);
-    }catch(err){
-      return {error:true, payload:err};
+    } catch (err) {
+      return { error: true, payload: err };
     }
     const verificarTokenCache = await this.verificarTokenCache(token);
     //retorna {error:?, payload:usuario_id_correspondiente_al_token_guardado}
@@ -200,24 +200,24 @@ class AuthenticationHelper {
 
   async verificarTokenCache(token: string) {
     //función usada tanto para verificar que se haya guardado el token en redis, como que se haya guardado la clave temporal
-    console.log("EL DATO QUE VERIFICA ",token);
+    console.log("EL DATO QUE VERIFICA ", token);
     //const remaingTime = await this.ttl(token) || 0;
     //console.log("tiempo que le queda al token antes de expirar: ", remaingTime);
     //verifica que el token se encuentre registrado en el redis y retorna su valor (usuario_id)
     const obtenerValorToken = await this.redis_client.get(token)
-    .then((usuario_id: any) =>{
-      if(usuario_id !== null){
-        console.log("Clave encontrada en Redis, su valor almacenado es: ", usuario_id)
-        //retorna el usuario_id correspondiente a ese token
-        return {error:false, status:1, payload:usuario_id};  
-      }else{
-        console.log("clave no registrada...")
-        return {error:true, status:2, payload:"token no registrado"}
-      }
-    })
-    .catch((err: any) => {
-      return {error:true, status:3, payload:err}
-    });
+      .then((usuario_id: any) => {
+        if (usuario_id !== null) {
+          console.log("Clave encontrada en Redis, su valor almacenado es: ", usuario_id)
+          //retorna el usuario_id correspondiente a ese token
+          return { error: false, status: 1, payload: usuario_id };
+        } else {
+          console.log("clave no registrada...")
+          return { error: true, status: 2, payload: "token no registrado" }
+        }
+      })
+      .catch((err: any) => {
+        return { error: true, status: 3, payload: err }
+      });
     console.log("resultado retornado desde verificarTokenCache: ", obtenerValorToken);
     return obtenerValorToken;
   }
@@ -232,15 +232,15 @@ class AuthenticationHelper {
     };
   }
 
-  async guardarSesionUsuario(parametrizacion: any){
-    try{
+  async guardarSesionUsuario(parametrizacion: any) {
+    try {
       this.redis_client.hmset(parametrizacion.rol.usuario_id, {
         'fecha_login': Date.now(),
         'logout': false,
         'parametrizacion': JSON.stringify(parametrizacion)
       });
-    }catch(err){
-      return {error:true, payload:err};
+    } catch (err) {
+      return { error: true, payload: err };
     }
     const obtenerSesionUsuario = await this.obtenerSesionUsuario(parametrizacion.rol.usuario_id);
     console.log("sesion usuario retorno recibido, error = ", obtenerSesionUsuario.error);
@@ -248,20 +248,20 @@ class AuthenticationHelper {
     return obtenerSesionUsuario;
   }
 
-  async obtenerSesionUsuario(usuario_id: any){
+  async obtenerSesionUsuario(usuario_id: any) {
     console.log("el usuario_id que llega: ", usuario_id);
     const sesionUsuario = await this.redis_client.hgetall(usuario_id)
-    .then((_sesionUsuario:any) => {
-      if(_sesionUsuario != null){
-        return {error:false, payload:_sesionUsuario};
-      }else{
-        return {error:true, payload:null};
-      }
-    })
-    .catch((err:any) => {
-      console.log("si entra en error: ", err);
-      return {error:true, payload:err};
-    });
+      .then((_sesionUsuario: any) => {
+        if (_sesionUsuario != null) {
+          return { error: false, payload: _sesionUsuario };
+        } else {
+          return { error: true, payload: null };
+        }
+      })
+      .catch((err: any) => {
+        console.log("si entra en error: ", err);
+        return { error: true, payload: err };
+      });
     console.log("sesion usuario antes de retornar, error = ", sesionUsuario.error);
     return sesionUsuario;
   }
@@ -273,46 +273,46 @@ class AuthenticationHelper {
     const rol = await this.obtenerRolUsuarioPorEmpresa(params.empresa_id, params.usuario_id);
     //asignar el rol de usuario o retornar parametrizacion (a este punto, objeto vacío)
     //si da error, va a retornar la respuesta, que tendrá el detalle del error en su payload, sino, seguirá con los demás procesos
-    if(rol.error){ return rol } else { parametrizacion.rol = rol.payload; };
-    
+    if (rol.error) { return rol } else { parametrizacion.rol = rol.payload; };
+
     //obtiene los modulos del usuario 
-    const listarModulosUsuario = await this.listarModulosUsuario(rol.payload.id, params.empresa_id, params.usuario_id, params.modulos);    
+    const listarModulosUsuario = await this.listarModulosUsuario(rol.payload.id, params.empresa_id, params.usuario_id, params.modulos);
     //si da error, va a retornar la respuesta, que tendrá el detalle del error en su payload, sino, seguirá con los demás procesos
-    if(listarModulosUsuario.error){ return listarModulosUsuario };
+    if (listarModulosUsuario.error) { return listarModulosUsuario };
 
     //obtiene las opciones correspondientes de cada modulo
     const asignarOpcionesModulo = await this.asignarOpcionesModulo(listarModulosUsuario.payload, rol.payload.id, params.empresa_id, params.usuario_id);
     //si da error ...
-    if(asignarOpcionesModulo.error){ return asignarOpcionesModulo };
-  
+    if (asignarOpcionesModulo.error) { return asignarOpcionesModulo };
+
     //obtiene las variables correspondientes a cada módulo
-    const asignarVariablesModulo = await this.asignarVariablesModulo(asignarOpcionesModulo.payload); 
+    const asignarVariablesModulo = await this.asignarVariablesModulo(asignarOpcionesModulo.payload);
     //si da error ...
-    if(asignarVariablesModulo.error){ return asignarVariablesModulo; }
+    if (asignarVariablesModulo.error) { return asignarVariablesModulo; }
     parametrizacion.modulos = asignarVariablesModulo.payload;
     parametrizacion.modulosJson = this.serializarJson(parametrizacion.modulos);
-    
+
     //obtiene los centros de utilidad basado en la empresa del usuario
     const obtenerCentrosUtilidadUsuario = await this.obtenerCentrosUtilidadUsuario(params.empresa_id, params.usuario_id, false, undefined, "");
     //si da error ...
-    if(obtenerCentrosUtilidadUsuario.error){ return obtenerCentrosUtilidadUsuario };
-    
+    if (obtenerCentrosUtilidadUsuario.error) { return obtenerCentrosUtilidadUsuario };
+
     //asigna las bodegas del centro de utilidad
     const obtenerBodegasCentroUtilidadUsuario = await this.obtenerBodegasCentroUtilidadUsuario(params.empresa_id, params.usuario_id, obtenerCentrosUtilidadUsuario.payload);
-    if(obtenerBodegasCentroUtilidadUsuario.error){ return obtenerBodegasCentroUtilidadUsuario } else { parametrizacion.centros_utilidad = obtenerBodegasCentroUtilidadUsuario.payload; };
+    if (obtenerBodegasCentroUtilidadUsuario.error) { return obtenerBodegasCentroUtilidadUsuario } else { parametrizacion.centros_utilidad = obtenerBodegasCentroUtilidadUsuario.payload; };
 
     //retorna la parametrización
-    return {error:false, payload:parametrizacion};
+    return { error: false, payload: parametrizacion };
   };
 
-  permisoConexionesMultiples(parametrizacion: any){
+  permisoConexionesMultiples(parametrizacion: any) {
     //verifica si el usuario está habilitado para tener multiples conexiones
     var opciones = parametrizacion.modulosJson.dashboard.opciones.sw_multiples_conexiones || false;
     return opciones;
   }
 
-  async verificarCaducidadCuentaPassword(usuario:any){
-    console.log("************USUARIO ENVIADO A verificarCaducidadCuentaPassword**********",usuario)
+  async verificarCaducidadCuentaPassword(usuario: any) {
+    console.log("************USUARIO ENVIADO A verificarCaducidadCuentaPassword**********", usuario)
     //verificar que el usuario està activo
     //la fecha de caducidad debe ser mayor a la fecha actual
     //la función de abajo devuelve la resta entre la fecha actual y la de caducidad (si aun està vigente, el resultado debe ser negativo)
@@ -320,71 +320,71 @@ class AuthenticationHelper {
     const timestampToMs = Date.parse(fecha_caducidad_cuenta);
     const tiempoRestanteCaducidadCuentaMs = this.Global.diferenciafechaActualMs(timestampToMs);
 
-    if(usuario.activo == "1" && (usuario.fecha_caducidad_cuenta == null || tiempoRestanteCaducidadCuentaMs < 0)){
+    if (usuario.activo == "1" && (usuario.fecha_caducidad_cuenta == null || tiempoRestanteCaducidadCuentaMs < 0)) {
       console.log("verificarCaducidadCuentaPassword 1")
       //cuenta activa y fecha de caducidad aun vigente
       //se procede a verificar fecha de caducidad de contraseña
       const fecha_caducidad_password = usuario.fecha_caducidad_contrasena || Date.now();
       const timestampToMsPass = Date.parse(fecha_caducidad_password);
       const tiempoRestanteCaducidadPasswordMs = this.Global.diferenciafechaActualMs(timestampToMsPass);
-      if(usuario.caducidad_contrasena != "0" && tiempoRestanteCaducidadPasswordMs >= 0){
+      if (usuario.caducidad_contrasena != "0" && tiempoRestanteCaducidadPasswordMs >= 0) {
         console.log("verificarCaducidadCuentaPassword 1.1")
         //la contraseña tiene caducidad y se encuentra caducada
-        return {error:true, msg:`Su contraseña caducó el ${usuario.fecha_caducidad_contrasena}. Debe actualizar su contraseña.`, details:""};
-      }    
-    }else{
+        return { error: true, msg: `Su contraseña caducó el ${usuario.fecha_caducidad_contrasena}. Debe actualizar su contraseña.`, details: "" };
+      }
+    } else {
       console.log("verificarCaducidadCuentaPassword 2")
       //cuenta caducada o usuario inactivo, se envìa e error
-      return {error:true, msg:"Su usuario ha caducado o se encuentra inactivo.", details:""};
+      return { error: true, msg: "Su usuario ha caducado o se encuentra inactivo.", details: "" };
     }
     console.log("verificarCaducidadCuentaPassword 3")
-    return { error:false, msg:null, details:"" };
+    return { error: false, msg: null, details: "" };
     //EN CASO DE QUE EL USUARIO ESTÈ VIGENTE Y SU CONTRASEÑA TAMBIÈN, NO ES NECESARIO RETORNAR NADA, EL PROCESO SEGUIRÁ SIN INCONVENIENTES
     /***************/
     //algo a añadir al componente actualizar contraseña, es actualizar fecha_caducidad_contrasena si aplica
   }
 
-  async permitirLogin(permisoConexionesMultiples: boolean, usuario_id: any){
+  async permitirLogin(permisoConexionesMultiples: boolean, usuario_id: any) {
     console.log("entra en permitir login, es para ver sesiones multiples");
     //define si se loguea al usuario o no, dependiendo de su permiso de conexiones y las sesiones activas
     const obtenerSesionUsuario = await this.obtenerSesionUsuario(usuario_id);
     //no hay un usuario registrado, así que multiple o no, permite login
-    if(obtenerSesionUsuario.error){ return true };
+    if (obtenerSesionUsuario.error) { return true };
     const fechaUltimoLogin = obtenerSesionUsuario.payload.fecha_login;
     console.log("sigue, no es allí donde falla ---------------------------------");
     //tiempo transcurrido desde último login o petición (en segundos)
     const tiempoTranscurrido = (this.Global.diferenciafechaActualMs(fechaUltimoLogin)) / 1000;
-    if(permisoConexionesMultiples){
+    if (permisoConexionesMultiples) {
       //es usuario de sesión múltiple
       console.log("usuario de sesión múltiple");
       return true;
-    }else{
+    } else {
       //es usuario de sesión única
-      console.log("tiempo de expiración = ",this.token_expiration, " tiempo transcurrido = ", tiempoTranscurrido);
-      if(tiempoTranscurrido > this.token_expiration){ return true } else { return false };
+      console.log("tiempo de expiración = ", this.token_expiration, " tiempo transcurrido = ", tiempoTranscurrido);
+      if (tiempoTranscurrido > this.token_expiration) { return true } else { return false };
     }
   }
 
-  async eliminarToken(token: string){
-    try{
+  async eliminarToken(token: string) {
+    try {
       //obtener usuario id del token, para poder eliminar su hash
       const usuario_id = await this.verificarTokenCache(token);
-      if(usuario_id.error){
-        const resultado = ( usuario_id.status == 3 )
-                          ? { error: true, payload: usuario_id.payload }
-                          : { error: false, status: 1, payload: "Su sesión ya habia caducado" }
+      if (usuario_id.error) {
+        const resultado = (usuario_id.status == 3)
+          ? { error: true, payload: usuario_id.payload }
+          : { error: false, status: 1, payload: "Su sesión ya habia caducado" }
         return resultado;
       };
       console.log("verificacion de token eliminado = ", usuario_id.payload);
-      
+
       //eliminar token (retorna 0 si no lo elimino, 1 si lo elimino);
       const eliminaToken = await this.redis_client.del(token);
       console.log("respuesta de eliminar token: ", eliminaToken);
-      const resultado = ( eliminaToken == 1 )
-                          ? { error: false, status: 2, payload: usuario_id.payload }
-                          : { error: false, status: 1, payload: "Su sesión ya habia caducado" }
+      const resultado = (eliminaToken == 1)
+        ? { error: false, status: 2, payload: usuario_id.payload }
+        : { error: false, status: 1, payload: "Su sesión ya habia caducado" }
       return resultado;
-    }catch(err){
+    } catch (err) {
       return { error: true, payload: err };
     }
     //Status de las respuestas:
@@ -393,10 +393,10 @@ class AuthenticationHelper {
     //error: true (ocurrio un error o al intentar obtener el token o al intentar eliminarlo)
   }
 
-  async eliminarSesion(usuario_id: string){
+  async eliminarSesion(usuario_id: string) {
     //obtener sesion de usuario mediante su usuario_id
     const sesionUsuario = await this.obtenerSesionUsuario(usuario_id);
-    if(sesionUsuario.error){ return { error: false, payload: "la sesión no fue encontrada" } };
+    if (sesionUsuario.error) { return { error: false, payload: "la sesión no fue encontrada" } };
     //obtener parametrizacion
     const parametrizacion = JSON.parse(sesionUsuario.payload.parametrizacion);
     //usuario de sesion multiple??
@@ -406,17 +406,17 @@ class AuthenticationHelper {
     //verificar si el usuario es de sesion multiple, sino eliminar la sesion
     //si es de sesion multiple y el ultimo login que hizo es mayor al tiempo de caducidad del token,
     //es porque todos los tokens logueados con esa cuenta han expirado, por tanto puede borrar la sesion de usuario
-    if(!permisoConexionesMultiples || ( permisoConexionesMultiples && tiempoTranscurrido > this.token_expiration )){ 
+    if (!permisoConexionesMultiples || (permisoConexionesMultiples && tiempoTranscurrido > this.token_expiration)) {
       //borrar hash de sesion de usuario
       const eliminaSesion = await this.redis_client.del(usuario_id)
-      .then( (data: any) => {
-        return { error: false, payload: "Logout exitoso. Sesión eliminada correctamente" };
-      })
-      .catch((err: any) => {
-        return { error: true, payload: "Error al intentar eliminar sesión" };
-      });
+        .then((data: any) => {
+          return { error: false, payload: "Logout exitoso. Sesión eliminada correctamente" };
+        })
+        .catch((err: any) => {
+          return { error: true, payload: "Error al intentar eliminar sesión" };
+        });
       return eliminaSesion;
-    }else{
+    } else {
       //respuesta positiva, sin borrar sesion
       return { error: false, payload: "Logout exitoso. Sesion conservada para personas logueadas actualmente con este usuario" };
     }
@@ -444,17 +444,17 @@ class AuthenticationHelper {
 
 
 
-    /* ******************************************** HELPERS SECUNDARIOS ***************************************************** */
+  /* ******************************************** HELPERS SECUNDARIOS ***************************************************** */
 
   async asignarOpcionesModulo(modulos: any, rol_id: any, empresa_id: any, usuario_id: any) {
     var opcionesObtenidas = true;
     //Itera en el array de modulos, asigna a cada modulo sus opciones o indica un error en la variable "opcionesObtenidas"
-    var p_opcionesModulos = modulos.map(async (modulo:any) => {
+    var p_opcionesModulos = modulos.map(async (modulo: any) => {
       const opcionesModulo = await this.listarUsuarioModuloOpciones(modulo.modulo_id, rol_id, empresa_id, usuario_id, null);
-      if(opcionesModulo.error){
+      if (opcionesModulo.error) {
         opcionesObtenidas = false;
         return "Error"
-      }else{
+      } else {
         modulo.opciones = opcionesModulo.payload;
         return modulo;
       }
@@ -463,21 +463,21 @@ class AuthenticationHelper {
     var opcionesModulos = await Promise.all(p_opcionesModulos);
     //Define el objeto respuesta dependiendo del éxito de todas las transacciones
     const respuesta = (opcionesObtenidas)
-                      ? { error: false, payload: modulos }
-                      : { error: true, payload: "Error al obtener las opciones de usuario"}
-  
+      ? { error: false, payload: modulos }
+      : { error: true, payload: "Error al obtener las opciones de usuario" }
+
     return respuesta;
   }
 
   async asignarVariablesModulo(modulos: any) {
     var variablesObtenidas = true;
     //Itera en el array de modulos, asigna a cada modulo sus variables o indica un error en la variable "variablesObtenidas"
-    var p_variablesModulos = modulos.map(async (modulo:any) => {
+    var p_variablesModulos = modulos.map(async (modulo: any) => {
       const variablesModulo = await this.listarVariablesPorModulo(modulo.modulo_id);
-      if(variablesModulo.error){
+      if (variablesModulo.error) {
         variablesObtenidas = false;
         return "Error"
-      }else{
+      } else {
         modulo.variables = variablesModulo.payload;
         return modulo;
       }
@@ -486,21 +486,21 @@ class AuthenticationHelper {
     var variablesModulos = await Promise.all(p_variablesModulos);
     //Define el objeto respuesta dependiendo del éxito de todas las transacciones
     const respuesta = (variablesObtenidas)
-                      ? { error: false, payload: modulos }
-                      : { error: true, payload: "Error al obtener las variables de usuario"}
-  
+      ? { error: false, payload: modulos }
+      : { error: true, payload: "Error al obtener las variables de usuario" }
+
     return respuesta;
   }
 
   async obtenerBodegasCentroUtilidadUsuario(empresa_id: any, usuario_id: any, centros: any) {
     var bodegasObtenidas = true;
     //Itera en el array de centros, asigna a cada centro sus bodegas o indica un error en la variable "bodegasObtenidas"
-    var p_bodegasCentro = centros.map(async (centro:any) => {
+    var p_bodegasCentro = centros.map(async (centro: any) => {
       const bodegasCentro = await this.obtenerBodegasUsuario(centro.empresa_id, usuario_id, centro.centro_utilidad_id, empresa_id);
-      if(bodegasCentro.error){
+      if (bodegasCentro.error) {
         bodegasObtenidas = false;
         return "Error"
-      }else{
+      } else {
         centro.bodegas = bodegasCentro.payload;
         return centro;
       }
@@ -509,193 +509,210 @@ class AuthenticationHelper {
     var bodegasCentro = await Promise.all(p_bodegasCentro);
     //Define el objeto respuesta dependiendo del éxito de todas las transacciones
     const respuesta = (bodegasObtenidas)
-                      ? { error: false, payload: centros }
-                      : { error: true, payload: "Error al obtener las bodegas de los centros de utilidad"}
-  
+      ? { error: false, payload: centros }
+      : { error: true, payload: "Error al obtener las bodegas de los centros de utilidad" }
+
     return respuesta;
   }
 
   /* ********************************************************* */
-  async cambiarPassword(obj: any){
-    const resultado = await this.AuthenticationQuery.cambiarPassword(obj)
-    .then(function (resultado: any) {
-      if(resultado.rows.length > 0 ){
-        return {error:false, payload:resultado.rows[0]}
-      }else{
-        throw "Error al cambiar contraseña"
+  async cambiarPassword(obj: any) {
+    //antes de cambiar password, deben obtenerse los datos de usuario, para poder realizar la actualización de su nueva fecha de caducidad si esta aplica
+    try {
+      const resultadoObtenerUsuarioPorUsuario = await this.AuthenticationQuery.obtenerUsuarioPorUsuario(obj.userName);
+      if(resultadoObtenerUsuarioPorUsuario.error){ throw resultadoObtenerUsuarioPorUsuario };
+      //Verifica si es necesario actualizar la fecha de caducidad de la contraseña y si es el caso, genera el query necesario para hacer dicha actualización
+      if (resultadoObtenerUsuarioPorUsuario.rows[0].caducidad_contrasena > 0) {
+        //Obtiene FechaActual, Le suma los dìas de caducidad, Nueva fecha de caducidad en formato TSWTZ
+        const dateNow = new Date();
+        const datePlusDays = this.Global.addDays(dateNow, resultadoObtenerUsuarioPorUsuario.rows[0].caducidad_contrasena);
+        const nuevaFechaCaducidadPass = this.Global.fechaFormatoTSWTZ(true, datePlusDays);
+        //Se añade el sql para actualizar la fecha de caducidad de contraseña como una propiedad màs al objeto enviado al modelo
+        obj.sqlUpdateCaducidadPassword = `, fecha_caducidad_contrasena = '${nuevaFechaCaducidadPass}' `;
       }
-    })
-    .catch(function (err: any) {
-      return {error:true, payload:err};
-    });
-  return resultado;
+    } catch(err){
+      return err;
+    }
+    //se procede a cambiar la contraseña
+    const resultado = await this.AuthenticationQuery.cambiarPassword(obj)
+      .then(function (resultado: any) {
+        if (resultado.rows.length > 0) {
+          return { error: false, payload: resultado.rows[0] }
+        } else {
+          throw "Error al cambiar contraseña"
+        }
+      })
+      .catch(function (err: any) {
+        return { error: true, payload: err };
+      });
+    return resultado;
   }
 
-  async obtenerUsuarioPorUsuario(usuario: any){
+  async obtenerUsuarioPorUsuario(usuario: any) {
     console.log("entra en obtenerUsuarioPorUsuario")
     const _this = this;
     const resultado = await this.AuthenticationQuery.obtenerUsuarioPorUsuario(usuario)
       .then(function (resultado: any) {
-        if(resultado.rows.length > 0){
+        if (resultado.rows.length > 0) {
           //se verifica primero si el usuario está activo. Esta funciòn se usa para enviar la clave temporal o para hacer loguin o para cambiar contraseña
           //la función de abajo devuelve la resta entre la fecha actual y la de caducidad (si aun està vigente, el resultado debe ser negativo)
           const fecha_caducidad_cuenta = resultado.rows[0].fecha_caducidad_cuenta || Date.now();
-          console.log("resultado.rows[0].fecha_caducidad_cuenta: ",resultado.rows[0].fecha_caducidad_cuenta ,"fecha actual: ",Date.now(),"fecha_caducidad_cuenta: ",fecha_caducidad_cuenta);
+          console.log("resultado.rows[0].fecha_caducidad_cuenta: ", resultado.rows[0].fecha_caducidad_cuenta, "fecha actual: ", Date.now(), "fecha_caducidad_cuenta: ", fecha_caducidad_cuenta);
           const timestampToMs = Date.parse(fecha_caducidad_cuenta);
-          console.log("timestampToMs: ",timestampToMs);
+          console.log("timestampToMs: ", timestampToMs);
           const tiempoRestanteCaducidadCuentaMs = _this.Global.diferenciafechaActualMs(timestampToMs);
-          console.log("tiempoRestanteCaducidadCuentaMs: ",tiempoRestanteCaducidadCuentaMs);
-          if(resultado.rows[0].activo == '1' && (resultado.rows[0].fecha_caducidad_cuenta == null || tiempoRestanteCaducidadCuentaMs < 0)){
+          console.log("tiempoRestanteCaducidadCuentaMs: ", tiempoRestanteCaducidadCuentaMs);
+          if (resultado.rows[0].activo == '1' && (resultado.rows[0].fecha_caducidad_cuenta == null || tiempoRestanteCaducidadCuentaMs < 0)) {
             //envìa la info del usuario porque aun es vigente
-            return {error:false, payload:resultado.rows[0]}
+            return { error: false, payload: resultado.rows[0] }
           }
-          const errorMessage="Su usuario ha caducado o se encuentra inactivo.";
-          return {error:true, payload:errorMessage, msg:errorMessage, details:""};
-  
-        }else{
+          const errorMessage = "Su usuario ha caducado o se encuentra inactivo.";
+          return { error: true, payload: errorMessage, msg: errorMessage, details: "" };
+
+        } else {
           throw "Error al obtener el usuario"
         }
       })
       .catch(function (err: any) {
-        return {error:true, payload:err};
+        return { error: true, payload: err };
       });
     return resultado;
   }
 
-  async obtenerRolUsuarioPorEmpresa(empresa_id: any, usuario_id: any){
+  async obtenerRolUsuarioPorEmpresa(empresa_id: any, usuario_id: any) {
     const resultado = await this.AuthenticationQuery.obtenerRolUsuarioPorEmpresa(empresa_id, usuario_id)
       .then(function (resultado: any) {
-        if(resultado.rows.length > 0 && !!(resultado.rows[0].id)){
-          return {error:false, payload:resultado.rows[0]}
-        }else{
+        if (resultado.rows.length > 0 && !!(resultado.rows[0].id)) {
+          return { error: false, payload: resultado.rows[0] }
+        } else {
           throw "Error al obtener el rol del usuario"
         }
       })
       .catch(function (err: any) {
-        return {error:true, payload:err};
+        return { error: true, payload: err };
       });
     return resultado;
   }
 
-  async listarModulosUsuario(rol_id: any, empresa_id: any, login_id: any, aliasModulos: any/*, query: any*/){
+  async listarModulosUsuario(rol_id: any, empresa_id: any, login_id: any, aliasModulos: any/*, query: any*/) {
     const resultado = await this.AuthenticationQuery.listarModulosUsuario(rol_id, empresa_id, login_id, aliasModulos)
       .then(function (resultado: any) {
-        return {error:false, payload:resultado.rows};
+        return { error: false, payload: resultado.rows };
       })
       .catch(function (err: any) {
-        return {error:true, payload:err};
+        return { error: true, payload: err };
       });
     return resultado;
   }
 
-  async listarUsuarioModuloOpciones(modulo_id: any, rol_id: any, empresa_id: any, usuario_id: any, opcion_id: any){
+  async listarUsuarioModuloOpciones(modulo_id: any, rol_id: any, empresa_id: any, usuario_id: any, opcion_id: any) {
     const resultado = await this.AuthenticationQuery.listarUsuarioModuloOpciones(modulo_id, rol_id, empresa_id, usuario_id, opcion_id)
       .then(function (resultado: any) {
-        return {error:false, payload:resultado.rows};
+        return { error: false, payload: resultado.rows };
       })
       .catch(function (err: any) {
-        return {error:true, payload:err};
+        return { error: true, payload: err };
       });
-      return resultado;
+    return resultado;
   }
 
-  async listarVariablesPorModulo(modulo_id: any){
+  async listarVariablesPorModulo(modulo_id: any) {
     const resultado = await this.AuthenticationQuery.listarVariablesPorModulo(modulo_id)
       .then(function (resultado: any) {
-        return {error:false, payload:resultado.rows};
+        return { error: false, payload: resultado.rows };
       })
       .catch(function (err: any) {
-        return {error:true, payload:err};
+        return { error: true, payload: err };
       });
-      return resultado;
+    return resultado;
   }
 
-  async obtenerCentrosUtilidadUsuario(empresa_id: any, login_id: any, todosCentrosExistentes: any, pagina: any, termino: any){
+  async obtenerCentrosUtilidadUsuario(empresa_id: any, login_id: any, todosCentrosExistentes: any, pagina: any, termino: any) {
     const resultado = await this.AuthenticationQuery.obtenerCentrosUtilidadUsuario(empresa_id, login_id, todosCentrosExistentes, pagina, termino)
       .then(function (resultado: any) {
-        return {error:false, payload:resultado.rows};
+        return { error: false, payload: resultado.rows };
       })
       .catch(function (err: any) {
-        return {error:true, payload:err};
+        return { error: true, payload: err };
       });
-      return resultado;
+    return resultado;
   }
 
-  async obtenerBodegasUsuario(empresa_id: any, login_id: any, centro_utilidad_id: any, empresa_id_perfil: any){
+  async obtenerBodegasUsuario(empresa_id: any, login_id: any, centro_utilidad_id: any, empresa_id_perfil: any) {
     const resultado = await this.AuthenticationQuery.obtenerBodegasUsuario(empresa_id, login_id, centro_utilidad_id, empresa_id_perfil)
       .then(function (resultado: any) {
-        return {error:false, payload:resultado.rows};
+        return { error: false, payload: resultado.rows };
       })
       .catch(function (err: any) {
-        return {error:true, payload:err};
+        return { error: true, payload: err };
       });
-      return resultado;
+    return resultado;
   }
 
-  async obtenerEmpresasUsuario(usuario_id:any){
+  async obtenerEmpresasUsuario(usuario_id: any) {
     const resultado = await this.AuthenticationQuery.obtenerEmpresasUsuario(usuario_id)
-    .then(resultado =>{
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado.rows};
-      }else{
-        throw "Error al obtener las empresas del usuario";
-      }
-    })
-    .catch(err => {
-      return {error:true, payload:err};
-    })
+      .then(resultado => {
+        if (resultado.rows.length > 0) {
+          return { error: false, payload: resultado.rows };
+        } else {
+          throw "Error al obtener las empresas del usuario";
+        }
+      })
+      .catch(err => {
+        return { error: true, payload: err };
+      })
     return resultado;
   }
 
-  async obtenerCentrosUtilidadEmpresa(empresa_id:any){
+  async obtenerCentrosUtilidadEmpresa(empresa_id: any) {
     const resultado = await this.AuthenticationQuery.obtenerCentrosUtilidadEmpresa(empresa_id)
-    .then(resultado =>{
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado.rows};
-      }else{
-        throw "Error al obtener los centros de utilidad por empresa";
-      }
-    })
-    .catch(err => {
-      return {error:true, payload:err};
-    })
+      .then(resultado => {
+        if (resultado.rows.length > 0) {
+          return { error: false, payload: resultado.rows };
+        } else {
+          throw "Error al obtener los centros de utilidad por empresa";
+        }
+      })
+      .catch(err => {
+        return { error: true, payload: err };
+      })
     return resultado;
   }
 
-  async obtenerBodegasEmpresaCentroUtilidad(empresa_id:any, centro_utilidad_id:any){
+  async obtenerBodegasEmpresaCentroUtilidad(empresa_id: any, centro_utilidad_id: any) {
     const resultado = await this.AuthenticationQuery.obtenerBodegasEmpresaCentroUtilidad(empresa_id, centro_utilidad_id)
-    .then(resultado =>{
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado.rows};
-      }else{
-        throw "Error al obtener las bodegas por empresa y centro de utilidad";
-      }
-    })
-    .catch(err => {
-      return {error:true, payload:err};
-    })
+      .then(resultado => {
+        if (resultado.rows.length > 0) {
+          return { error: false, payload: resultado.rows };
+        } else {
+          throw "Error al obtener las bodegas por empresa y centro de utilidad";
+        }
+      })
+      .catch(err => {
+        return { error: true, payload: err };
+      })
     return resultado;
-  }  
+  }
 
   /* ************************** */
-  serializarJson(modulos: any){
+  serializarJson(modulos: any) {
     var _modulos: any = {};
-    for(var i in modulos){
-        var modulo = modulos[i];
-        _modulos[modulo.alias] = {
-            "modulo_id" : modulo.modulo_id
-        };
-        _modulos[modulo.alias]['opciones'] = {};
-        //Opciones del modulo
-        for(var ii in modulo.opciones){
-            var opcion = modulo.opciones[ii];
-            _modulos[modulo.alias]["opciones"][opcion.alias] = Boolean(parseInt(opcion.estado_opcion_rol));
-        } 
+    for (var i in modulos) {
+      var modulo = modulos[i];
+      _modulos[modulo.alias] = {
+        "modulo_id": modulo.modulo_id
+      };
+      _modulos[modulo.alias]['opciones'] = {};
+      //Opciones del modulo
+      for (var ii in modulo.opciones) {
+        var opcion = modulo.opciones[ii];
+        _modulos[modulo.alias]["opciones"][opcion.alias] = Boolean(parseInt(opcion.estado_opcion_rol));
+      }
     }
     return _modulos;
   }
 
-  generarCodigoAleatorio(){
+  generarCodigoAleatorio() {
     //Genera un código aleatorio de 6 dígitos
     return Math.floor(100000 + Math.random() * 900000);
   }

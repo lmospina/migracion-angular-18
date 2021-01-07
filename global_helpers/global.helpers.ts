@@ -10,11 +10,11 @@ class Global {
     Settings: any;
     htmlPdf: any;
     jsrender: any;
-    nodemailer: any; 
+    nodemailer: any;
     Libs: any;
     fs: any;
 
-    constructor(){
+    constructor() {
         this.Libs = new Libs();
         this.Settings = Settings;
         this.jsrender = this.Libs.jsRenderTemplate();
@@ -24,7 +24,7 @@ class Global {
         this.fs = this.Libs.fs();
     }
 
-    async generatePdf(obj: any={}) {
+    async generatePdf(obj: any = {}) {
         console.log('Test');
         if (!obj.html) { obj.html = 'Sin Html!'; }
         if (!obj.name) { obj.name = 'Reporte'; }
@@ -37,7 +37,7 @@ class Global {
         //console.log('obj.addressPdf: ', obj.addressPdf);
         //console.log('html: ', html);
 
-        return await (this.htmlPdf.create(html).toFile(obj.addressPdf, function(err:any, res:any) {
+        return await (this.htmlPdf.create(html).toFile(obj.addressPdf, function (err: any, res: any) {
             //console.log('Error: ', err);
             if (err) throw err;
             //console.log('res: ', res.filename);
@@ -45,39 +45,62 @@ class Global {
         }));
     }
 
-    validarPasswordString(obj: any){
+    validarPasswordString(obj: any) {
         const tieneClave = (obj.passNueva) && (obj.passNueva.length);
         let response = {
             valido: true,
-            mensaje: (!tieneClave) ? 'Es obligatorio asignar una contraseña, ': ''
+            mensaje: (!tieneClave) ? 'Es obligatorio asignar una contraseña, ' : ''
         };
 
         const validaciones = {
-            re_numeros:/[0-9]/,
-            re_minusculas:/[a-z]/,
-            re_mayusculas:/[A-Z]/
+            re_numeros: /[0-9]/,
+            re_minusculas: /[a-z]/,
+            re_mayusculas: /[A-Z]/
         };
 
-        if (tieneClave) {            
-            if(obj.passNueva.length < 6){ response.mensaje += "La contraseña debe tener al menos 6 caracteres, "; }           
-            if(obj.passNueva === obj.userName){ response.mensaje += "La contraseña debe ser diferente al nombre de usuario, "; }      
-            if(!validaciones.re_numeros.test(obj.passNueva)) { response.mensaje += "La clave debe contener por lo menos un número, "; }
-            if(!validaciones.re_minusculas.test(obj.passNueva)) { response.mensaje += "La clave debe tener al menos una letra en minuscula, "; }
-            if(!validaciones.re_mayusculas.test(obj.passNueva)) { response.mensaje += "La clave debe tener al menos una letra en mayuscula, "; }
-            if(obj.passNueva != obj.confirmarPassNueva) { response.mensaje += "La clave y la confirmación deben coincidir, "; }
+        if (tieneClave) {
+            if (obj.passNueva.length < 6) { response.mensaje += "La contraseña debe tener al menos 6 caracteres, "; }
+            if (obj.passNueva === obj.userName) { response.mensaje += "La contraseña debe ser diferente al nombre de usuario, "; }
+            if (!validaciones.re_numeros.test(obj.passNueva)) { response.mensaje += "La clave debe contener por lo menos un número, "; }
+            if (!validaciones.re_minusculas.test(obj.passNueva)) { response.mensaje += "La clave debe tener al menos una letra en minuscula, "; }
+            if (!validaciones.re_mayusculas.test(obj.passNueva)) { response.mensaje += "La clave debe tener al menos una letra en mayuscula, "; }
+            if (obj.passNueva != obj.confirmarPassNueva) { response.mensaje += "La clave y la confirmación deben coincidir, "; }
         }
 
-        if(response.mensaje.length) response.valido = false;
-        
-        response.mensaje = response.mensaje.substring(0, response.mensaje.length-2);
+        if (response.mensaje.length) response.valido = false;
+
+        response.mensaje = response.mensaje.substring(0, response.mensaje.length - 2);
 
         return response;
     }
 
-    diferenciafechaActualMs(fecha_anterior: any){
+    diferenciafechaActualMs(fecha_anterior: any) {
         var fechaActual: any = Date.now();
-        console.log("fecha actual: ",fechaActual,"fecha enviada como parametro: ",fecha_anterior);
+        console.log("fecha actual: ", fechaActual, "fecha enviada como parametro: ", fecha_anterior);
         return fechaActual - fecha_anterior
+    }
+
+    addDays(date: any, days: any) {
+        var result = new Date(date);
+        result.setDate(result.getDate() + days);
+        return result;
+    }
+
+    fechaFormatoTSWTZ(withTime = false, date: any = new Date(), separador = '-') {
+        //por defecto usa la fecha actual y no devuelve tiempo
+        const year = date.getFullYear();
+        const month = (parseInt(date.getMonth()) + 1 < 10) ? '0' + (parseInt(date.getMonth()) + 1) : date.getMonth() + 1;
+        const day = (parseInt(date.getDate()) < 10) ? '0' + date.getDate() : date.getDate();
+        const hora = (parseInt(date.getHours()) < 10) ? '0' + date.getHours() : date.getHours();
+        const minutes = (parseInt(date.getMinutes()) < 10) ? '0' + date.getMinutes() : date.getMinutes();
+        const seconds = (parseInt(date.getSeconds()) < 10) ? '0' + date.getSeconds() : date.getSeconds();
+        const time = hora + ':' + minutes + ':' + seconds;
+
+        const dateWithOutTime = year + separador + month + separador + day;
+        const dateWithTime = dateWithOutTime + ' ' + time;
+        const finishDate = (withTime) ? dateWithTime : dateWithOutTime;
+
+        return finishDate;
     }
 
     saludo(hora: any) {
@@ -120,7 +143,7 @@ class Global {
             settings.attachments = [{ 'filename': nombre_archivo, 'contents': this.fs.readFileSync(ruta_archivo) }];
         }
         console.log("va a iniciar el envío del email");
-        
+
         return new Promise((resolve, reject) => {
             const respuestaEnvioEmail = smtpTransport.sendMail(settings, function (error: any, response: any) {
                 console.log("luego de la espera del envío del email");

@@ -1,10 +1,9 @@
-import { Component, OnInit, Inject, VERSION, ViewChild } from '@angular/core';
+import { Component, OnInit, Inject} from '@angular/core';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
-import { ListarRecepcionesComponent } from '../listar-recepciones.component';
-import {FormBuilder, FormControl,FormGroup, Validators,FormArray} from '@angular/forms';
-import { MatStepper } from "@angular/material/stepper";
-import { ListarRecepcionesService } from '../../../../services/ordenescompra/listar-recepciones/listar-recepciones.service';
-import { AnimationQueryMetadata } from '@angular/animations';
+import { ListarRecepcionesComponent} from '../listar-recepciones.component';
+import {FormBuilder, FormControl, FormGroup, FormArray} from '@angular/forms';
+import { ListarRecepcionesService} from '../../../../services/ordenescompra/listar-recepciones/listar-recepciones.service';
+import { DftAlertMessageOneBtnComponent} from '../../../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 
 
 @Component({
@@ -15,121 +14,133 @@ import { AnimationQueryMetadata } from '@angular/animations';
 export class FormCrearRegistroRecepcionComponent implements OnInit {
 
   proveedores : any[] = [];
+  myGroup : any[] = [];
   transportadores : any[] = [];
   novedades : any[] = [];
+  nOrden : any[] = [];
+  _width = "100%"
+  _width_fecha_ingreso = "100%";
+  _label_fecha_ingreso = "Fecha de Ingreso";
+  currentStep = 0;
+  mainFormGroup: FormGroup;
+  recepciones = [{
+    check_D:true, 
+    check_M:false,
+    proveedorSeleccionado: "",
+    transportadorSeleccionado: "",
+    novedadSeleccionado: "",
+    nOrdenSeleccionado: "",
+    fechaIngreso: ""
+  }];
 
   constructor(
     public dialogRef: MatDialogRef<ListarRecepcionesComponent>,
+    public dialog: MatDialog,
     @Inject(MAT_DIALOG_DATA) public data: any,
     private WslistarRecepcionesService:ListarRecepcionesService,
     private _formBuilder: FormBuilder
   ) {}
-
-  recepciones = [{check_D:true, check_M:false}];
-
-  _width = "100%"
-
-  proveedorSeleccionado = "";
-  transportadorSeleccionado = "";
-  novedadSeleccionado = "";
-  fechaIngreso = "";
-  _width_fecha_ingreso = "100%";
-  _label_fecha_ingreso = "Fecha de Ingreso";
-  currentStep = 0;
-
-  mainFormGroup: FormGroup;
-  myGroup: FormGroup[] = [];
-
-  obtenerFechaIngreso($event){
-    var mes = $event.getMonth() + 1;
-    this.fechaIngreso = ($event.getDate()  + '-' + mes + '-' + $event.getFullYear()).toString();
+  
+  async ngOnInit(){
+    this.mainFormGroup = this._formBuilder.group({
+      formCount: 1,
+      stepData: this._formBuilder.array([
+        this._formBuilder.group({
+          guiaId: new FormControl({ value: "", disabled: false }),
+          facturaId: new FormControl({ value: "", disabled: false }),
+          cajasId: new FormControl({ value: 0, disabled: false }),
+          neverasId: new FormControl({ value: 0, disabled: false }),
+          temperatura: new FormControl({ value: '', disabled: false }),
+          observaciones: new FormControl({ value: "", disabled: false })
+        })
+      ])
+    });
+    this.obtenerProveedores();
+    this.obtenerTransportadores();
+    this.obtenerNovedades();
+  }
+  
+  /******
+  obtenerFechaIngreso: Obtiene la fecha en formato D/M/YYYY
+  ******/
+  obtenerFechaIngreso(event: any, index: number){
+    var mes = event.getMonth() + 1;
+    this.recepciones[index].fechaIngreso = (event.getDate()  + '-' + mes + '-' + event.getFullYear()).toString();
   }
 
+  /******
+  obtenerProveedores: Obtiene la fecha en formato D/M/YYYY
+  Variables:
+
+  ******/
   async obtenerProveedores(){
     const listproveedores = await this.WslistarRecepcionesService.obtenerProveedores();
-    const prov = this.WslistarRecepcionesService.listarproveedores(listproveedores);
-    this.proveedores = prov;
-    console.log("obtenerProveedores", prov, this.proveedores);
+    this.proveedores = this.WslistarRecepcionesService.listarproveedores(listproveedores);
   }
-  obtenerProveedor(event: any){
-    //event trae todo el objeto seleccionado, no solo el id
-    this.proveedorSeleccionado = event.id;
+  obtenerProveedor(event: any, index: number){
+    this.recepciones[index].proveedorSeleccionado = event.id;
+    this.obtenerNumeroOrdenes(index);
   }
 
   async obtenerTransportadores(){
     const listransportadoras = await this.WslistarRecepcionesService.obtenerTransportadores();
-    const tran = this.WslistarRecepcionesService.listartransportadoras(listransportadoras);
-    console.log("obtenerTransportadores", tran);
-    this.transportadores = tran;
+    this.transportadores = this.WslistarRecepcionesService.listartransportadoras(listransportadoras);
   }
-  obtenerTransportador(event: any){
-    //event trae todo el objeto seleccionado, no solo el id
-    this.transportadorSeleccionado = event.id;
+  obtenerTransportador(event: any, index: number){
+    this.recepciones[index].transportadorSeleccionado = event.id;
   }
 
   async obtenerNovedades(){
     const listnovedades = await this.WslistarRecepcionesService.obtenerNovedades();
-    const nove = this.WslistarRecepcionesService.listarnovedades(listnovedades);
-    console.log("obtenerNovedades1", nove);
-    this.novedades = nove;
+    this.novedades = this.WslistarRecepcionesService.listarnovedades(listnovedades);
   }
-  obtenerNovedad(event: any){
-    //event trae todo el objeto seleccionado, no solo el id
-    this.novedadSeleccionado = event.id;
+  obtenerNovedad(event: any, index: number){
+    this.recepciones[index].novedadSeleccionado = event.id;
+  }
+
+  async obtenerNumeroOrdenes(index: number){
+    const listOrden = await this.WslistarRecepcionesService.obtenerOrdenesCompras(this.recepciones[index].proveedorSeleccionado);
+    this.nOrden = this.WslistarRecepcionesService.listarOrdenesCompras(listOrden);
+  }
+  obtenerNumeroOrden(event: any, index: number){
+    this.recepciones[index].nOrdenSeleccionado = event.id;
   }
 
   switchSelectMD(checkId, event, index){
     this.recepciones[index].check_D = (checkId == 'D')?event.checked:!(event.checked);
     this.recepciones[index].check_M = (checkId == 'M')?event.checked:!(event.checked);
-    console.log("Switch..", this.recepciones);
   }
 
-  async ngOnInit(){
-    this.obtenerProveedores();
-    this.obtenerTransportadores();
-    this.obtenerNovedades();
-    this.mainFormGroup = this._formBuilder.group({
-      formCount: 1,
-      stepData: this._formBuilder.array([
-        this._formBuilder.group({
-          //firstName1: ["", Validators.required],
-        })
-      ])
-    });
-    this.myGroup[0] = new FormGroup({
-      firstName1: new FormControl({ value: "", disabled: false }),
-      firstName2: new FormControl({ value: "", disabled: false }),
-      firstName3: new FormControl({ value: 0, disabled: false }),
-      firstName4: new FormControl({ value: 0, disabled: false }),
-      firstName5: new FormControl({ value: '', disabled: false }),
-      firstName6: new FormControl({ value: "", disabled: false }),
-      firstName7: new FormControl({ value: "", disabled: false })
-    });
-  }
-
-  addInput(currentIndex): void {
+  addInput(currentIndex){
     const arrayControl = <FormArray>this.mainFormGroup.controls["stepData"];
     let newGroup = new FormGroup({
-      firstName1: new FormControl({ value: "", disabled: false }),
-      firstName2: new FormControl({ value: "", disabled: false }),
-      firstName3: new FormControl({ value: 0, disabled: false }),
-      firstName4: new FormControl({ value: 0, disabled: false }),
-      firstName5: new FormControl({ value: '', disabled: false }),
-      firstName6: new FormControl({ value: "", disabled: false }),
-      firstName7: new FormControl({ value: "", disabled: false })
+      guiaId: new FormControl({ value: "", disabled: false }),
+      facturaId: new FormControl({ value: "", disabled: false }),
+      cajasId: new FormControl({ value: 0, disabled: false }),
+      neverasId: new FormControl({ value: 0, disabled: false }),
+      temperatura: new FormControl({ value: '', disabled: false }),
+      observaciones: new FormControl({ value: "", disabled: false })
     });
-    this.recepciones.push({check_D:true, check_M:false});
-    this.myGroup.push(newGroup);
+    this.recepciones.push({
+      check_D:true, 
+      check_M:false,
+      proveedorSeleccionado: "",
+      transportadorSeleccionado: "",
+      novedadSeleccionado: "",
+      nOrdenSeleccionado: "",
+      fechaIngreso: ""
+    });
     arrayControl.push(newGroup);
     const content = this;
     setTimeout(element => {
       content.currentStep = currentIndex + 1;
     });
+    console.log("Formulario", this.mainFormGroup.value.stepData);
   }
 
   delInput(index: number): void {
+    this.alertaGenerica("Advertencia","Esta seguro que quiere eliminar la recepción");
     this.recepciones.pop();
-    this.myGroup.pop();
     const arrayControl = <FormArray>this.mainFormGroup.controls["stepData"];
     arrayControl.removeAt(index);
   }
@@ -137,19 +148,18 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
   async registrarRecepcion(index: number){
     var horaActual = new Date();
     while (index >= 0){
-      console.log(this.myGroup, index);
       var data = {
-        guiaId: this.myGroup[index].controls.firstName1.value,
-        facturaId: this.myGroup[index].controls.firstName2.value,
-        cntCajas: this.myGroup[index].controls.firstName3.value,
-        cntNeveras: this.myGroup[index].controls.firstName4.value,
-        temperatura: this.myGroup[index].controls.firstName5.value,
-        observaciones: this.myGroup[index].controls.firstName6.value,
-        ordenCompraId: this.myGroup[index].controls.firstName7.value,
-        novedad: this.novedadSeleccionado ,
-        proveedor: this.proveedorSeleccionado,
-        transportador: this.transportadorSeleccionado,
-        fecha: this.fechaIngreso,
+        guiaId: this.mainFormGroup.value.stepData[index].guiaId,
+        facturaId: this.mainFormGroup.value.stepData[index].facturaId,
+        cntCajas: this.mainFormGroup.value.stepData[index].cajasId,
+        cntNeveras: this.mainFormGroup.value.stepData[index].neverasId,
+        temperatura: this.mainFormGroup.value.stepData[index].temperatura,
+        observaciones: this.mainFormGroup.value.stepData[index].observaciones,
+        ordenCompraId: this.recepciones[index].nOrdenSeleccionado,
+        novedad: this.recepciones[index].novedadSeleccionado,
+        proveedor: this.recepciones[index].proveedorSeleccionado,
+        transportador: this.recepciones[index].transportadorSeleccionado,
+        fecha: this.recepciones[index].fechaIngreso,
         medicamentos: this.recepciones[index].check_M,
         dispositivos: this.recepciones[index].check_D,
         horaIngreso: horaActual.getHours() + ":" + horaActual.getMinutes() + ":" + horaActual.getSeconds(),
@@ -163,9 +173,21 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
         console.log(data);
         const registroRecepcion = await this.WslistarRecepcionesService.registrarRecepcionMercancia(data);
         console.log(registroRecepcion);
-        this.dialogRef.close();
       }
       index--;
     }
+    this.dialogRef.close();
+  }
+
+  alertaGenerica(titulo: string, mensaje: string){
+    this.dialog.open(DftAlertMessageOneBtnComponent,
+      {
+        disableClose: true,
+        data: {
+          titulo: titulo,
+          mensaje: mensaje
+        }
+      }
+    );
   }
 }

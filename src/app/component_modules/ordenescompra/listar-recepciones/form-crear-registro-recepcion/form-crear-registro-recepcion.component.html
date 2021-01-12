@@ -34,56 +34,57 @@ max-width: -webkit-fill-available;">
 
         <!-- Inicia formulario Información general -->
 
-        <div class="dft_flex dft_column dft_mr_top_10" [formGroup]="myGroup[i]">
+        <div class="dft_flex dft_column dft_mr_top_10">
           <div style="width: 100%;">
 
             <div style="display: flex;justify-content: space-between;">
               <div class="selectSearchModal">
-                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "transportadores" [placeholder] = "'Transportadora'" class="dft_mr_right_10" (valueChange) = "obtenerTransportador($event)" ></app-dft-select-search-ngx>
+                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "transportadores" [placeholder] = "'Transportadora'" class="dft_mr_right_10" (valueChange) = "obtenerTransportador($event, i)" ></app-dft-select-search-ngx>
               </div>
 
               <div class="selectSearchModal">
-                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "proveedores" [placeholder] = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx>
+                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "proveedores" [placeholder] = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event, i)" ></app-dft-select-search-ngx>
               </div>
 
               <div class="selectSearchModal">
-                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "novedades" [placeholder] = "'Novedad'" class="dft_mr_right_10" (valueChange) = "obtenerNovedad($event)" ></app-dft-select-search-ngx>
+                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "nOrden" [placeholder] = "'No. Orden'" class="dft_mr_right_10" (valueChange) = "obtenerNumeroOrden($event, i)" ></app-dft-select-search-ngx>
+              </div>
+
+              <div class="selectSearchModal">
+                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "novedades" [placeholder] = "'Novedad'" class="dft_mr_right_10" (valueChange) = "obtenerNovedad($event, i)" ></app-dft-select-search-ngx>
               </div>
             </div>
 
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
-              <mat-label>Guia No.</mat-label>
-              <input matInput formControlName="firstName1">
-            </mat-form-field>
+            
 
             <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>Factura No.</mat-label>
-              <input formControlName="firstName2" matInput >
+              <input formControlName="facturaId" matInput >
             </mat-form-field>
 
             <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>Cantidad Cajas</mat-label>
-              <input formControlName="firstName3" matInput>
+              <input formControlName="cajasId" matInput>
             </mat-form-field>
 
             <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
               <mat-label>Cantidad Neveras</mat-label>
-              <input formControlName="firstName4" matInput>
+              <input formControlName="neverasId" matInput>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
+              <mat-label>Temperatura °C</mat-label>
+              <input matInput formControlName="temperatura">
             </mat-form-field>
 
           </div>
 
 
           <div style="width: 100%;">
-            
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(24% - 5px);">
-              <mat-label>No. Orden</mat-label>
-              <input matInput formControlName="firstName7">
-            </mat-form-field>
 
-            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(24% - 5px);">
-              <mat-label>Temperatura °C</mat-label>
-              <input matInput formControlName="firstName5">
+            <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(48% - 5px);">
+              <mat-label>Guia No.</mat-label>
+              <input matInput formControlName="guiaId">
             </mat-form-field>
 
             <div style="width: calc(10% - 5px); display: inline-block;">
@@ -92,7 +93,7 @@ max-width: -webkit-fill-available;">
             </div>
 
             <app-dft-date-picker class="dft_mr_right_5 dft_mr_top_0" [(_width)]="_width_fecha_ingreso"
-              [(_label)]="_label_fecha_ingreso" (valueChange)="obtenerFechaIngreso($event)" style="display: inline-block;width: 42%;">
+              [(_label)]="_label_fecha_ingreso" (valueChange)="obtenerFechaIngreso($event, i)" style="display: inline-block;width: 42%;">
             </app-dft-date-picker>
           </div>
 
@@ -100,7 +101,7 @@ max-width: -webkit-fill-available;">
             <div class="dft_flex_nowrap">
               <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_top_5">
                 <mat-label>Observaciónes </mat-label>
-                <textarea matInput formControlName="firstName6"></textarea>
+                <textarea matInput formControlName="observaciones"></textarea>
               </mat-form-field>
             </div>
           </div>

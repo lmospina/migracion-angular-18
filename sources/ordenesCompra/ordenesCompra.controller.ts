@@ -147,5 +147,26 @@ export default class OrdenesComprasController {
             return false;
         }
     }
+
+    async listarOrdenesCompras(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        var data = {
+            bloquearestado: req.query.bloquearestado,
+            empresaId: req.query.empresaId,
+            centroUtilidad: req.query.centroUtilidad,
+            //filtraUnidadNegocio: undefined,
+            codigo_proveedor_id: req.query.codigo_proveedor_id
+          };
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.listarOrdenesCompras(data);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
     
 }

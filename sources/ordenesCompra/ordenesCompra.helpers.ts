@@ -143,6 +143,21 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
+  async listarOrdenesCompras(obj: any){
+    const resultado = await this.OrdenesComprasQuery.listarOrdenesCompras(obj)
+    .then(resultado => {
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
 }
 
 export default OrdenesComprasHelper;

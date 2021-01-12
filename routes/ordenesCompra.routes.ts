@@ -41,6 +41,10 @@ router.route('/listarNovedades')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
     (req:any, res:any) => OrdenesCompra.listarNovedades(req, res));
 
+router.route('/listarOrdenesCompras')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => OrdenesCompra.listarOrdenesCompras(req, res));
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

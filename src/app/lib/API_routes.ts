@@ -21,7 +21,8 @@ const ApiRoutes = {
         registrarRecepcionMercancia: `${Constants.BASEURLAPI}ordenesCompra/registrarRecepcionMercancia`,
         listarProveedores: `${Constants.BASEURLAPI}ordenesCompra/listarProveedores`,
         listarTransportadoras: `${Constants.BASEURLAPI}ordenesCompra/listarTransportadoras`,
-        listarNovedades: `${Constants.BASEURLAPI}ordenesCompra/listarNovedades`
+        listarNovedades: `${Constants.BASEURLAPI}ordenesCompra/listarNovedades`,
+        listarOrdenesCompras: `${Constants.BASEURLAPI}ordenesCompra/listarOrdenesCompras`
     }
 
 } 

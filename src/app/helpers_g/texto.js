@@ -7,6 +7,10 @@ const Texto = {
         url.search = new URLSearchParams(parametros).toString();
         //console.log(url.href);
         return url.href;
-    }
+    },
+    recortarTexto: (texto) => {
+        console.log(texto.length)
+        return (texto.length > 13 && texto.length < 16)?texto:((texto.length > 13)?`${texto.substr(0,13)}...`:texto);
+      }
 }
 export default Texto;

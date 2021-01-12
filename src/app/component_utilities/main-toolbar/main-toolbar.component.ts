@@ -5,6 +5,7 @@ import {MatDialog} from '@angular/material/dialog';
 
 import { CambiarPasswordComponent } from '../../component_utilities/cambiar-password/cambiar-password.component';
 import Constants from '../../lib/Constants';
+import Texto from '../../helpers_g/texto';
 
 @Component({
   selector: 'app-main-toolbar',
@@ -26,6 +27,9 @@ export class MainToolbarComponent implements OnInit {
   centrosUtilidad = [];
   bodegas = [];
 
+  nombreEmpresa = "Seleccionar Empresa";
+  nombreCentroUtilidad = "Centro Utilidad";
+  nombreBodega = "Bodega";
   //nombreEmpresa:any = ()=> { console.log("Què devuelve esto?",this.empresas.filter(item => { return item.empresa_id == this.empresaSeleccionada })) }
 
   usuario = "";
@@ -75,22 +79,36 @@ export class MainToolbarComponent implements OnInit {
     //this.WsLoginService.seleccionarEmpresa();
     //console.log("acaba de seleccionar la empresa")
     //this.WsLoginService.obtenerCentrosUtilidadEmpresa('FD');
+    let nombreEmpresa = this.empresas.filter(item => { return item.empresa_id == this.empresaSeleccionada })[0].razon_social;
+    this.nombreEmpresa = Texto.recortarTexto(nombreEmpresa);
+
     this.WsLoginService.obtenerCentrosUtilidadEmpresa(empresa);
     this.centrosUtilidad = [];
     this.bodegas = [];
     this.centroUtilidadSeleccionado = "";
     this.bodegaSeleccionada = "";
+
+    this.nombreCentroUtilidad = "Centro Utilidad";
+    this.nombreBodega = "Bodega";
   }
 
   seleccionarCentroUtilidad(centro : any){
     //console.log("la centro +++++++++++++++++++++++++++++",centro)
     this.WsLoginService.obtenerBodegasEmpresaCentroUtilidad(this.empresaSeleccionada, centro);
+
+    let nombreCentroUtilidad = this.centrosUtilidad.filter(item => { return item.centro_utilidad_id == this.centroUtilidadSeleccionado })[0].descripcion;
+    this.nombreCentroUtilidad = Texto.recortarTexto(nombreCentroUtilidad);
+
     this.bodegas = [];
     this.bodegaSeleccionada = "";
+
+    this.nombreBodega = "Bodega";
   }
 
   seleccionarBodega(bodega : any){
     //console.log("la bodega ++++++++++++++++++++++++++++++",bodega)
+    let nombreBodega = this.bodegas.filter(item => { return item.bodega_id == this.bodegaSeleccionada })[0].descripcion;
+    this.nombreBodega = Texto.recortarTexto(nombreBodega)
   }
 
 

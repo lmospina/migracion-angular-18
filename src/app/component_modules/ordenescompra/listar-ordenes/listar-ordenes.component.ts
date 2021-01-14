@@ -1,10 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-
-import { WsLoginService } from '../../../services/user/ws-login.service';
-import { ListarActasService } from '../../../services/ordenescompra/listar-actas/listar-actas.service';
-
+import { ListarRecepcionesService } from '../../../services/ordenescompra/listar-recepciones/listar-recepciones.service';
 import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../helpers_g/texto';
+import { MatDialog } from '@angular/material/dialog';
+import { FormCrearOrdenCompraComponent } from './form-crear-orden-compra/form-crear-orden-compra.component';
 
 @Component({
   selector: 'app-listar-ordenes',
@@ -14,95 +13,82 @@ import Texto from '../../../helpers_g/texto';
 export class ListarOrdenesComponent implements OnInit {
 
   opened_:  boolean;
-
   listadoAutorizaciones : any[] = [];
   listadoOrdenes : any[] = [];
   ColumnWidth = {};
-  ColumnName = {
-
-  };
-
-  empresas = [
-    { name:"FARMACIAS DUANA", id:"1" },
-    { name:"COSMITET LTDA", id:"2" },
-    { name:"DUANA & CIA LTDA", id:"3" },
-    { name:"FARMACIA DUANA NORTE", id:"4" },
-    { name:"BOD BQUILLA DUANA", id:"5" },
-    { name:"BODEGA VIRTUAL DUANA", id:"6" }
-  ];
+  ColumnName = {}; 
+  fechaInicial = "";
+  fechaFinal = "";
+  scrollH:boolean = false;
+  autorizacionesObj = { columns : [], allColumns : []};
+  ColumnMode = ColumnMode;
+  administrarColumnasAutorizaciones = { width_tabla : "100%", display_menu : "none" };
   empresaSeleccionada = "";
   tiposBusqueda = [
     { viewValue:"Generar orden de compra", value:"1" },
     { viewValue:"Subir archivo de ordenes", value:"2" }
-  ]
+  ];
+  tiposOpcion = [
+    { viewValue:"Vista previa", value:"1" },
+    { viewValue:"Modificar", value:"2" },
+    { viewValue:"Ver PDF", value:"3" },
+    { viewValue:"Enviar por Email", value:"4" },
+    { viewValue:"Novedades", value:"5" },
+    { viewValue:"Bloquar OC", value:"6" },
+    { viewValue:"Anular OC", value:"7" },
+    { viewValue:"Logs OC", value:"8" }
+  ];
   tipoBusquedaSeleccionada = "";
+  tipoOpcionSeleccionada = "";
   placeholderBuscadores = "Buscar";
+  filtroBusqueda = "";
 
-  constructor(private WsLoginService:WsLoginService, private ListarActasService:ListarActasService) { }
+  constructor(private ListarRecepcionesService:ListarRecepcionesService, public dialog: MatDialog) { }
 
-  subscribeOpenedMenu(){
-    this.WsLoginService.opened_.subscribe(opened_ => {
-      this.opened_ = opened_;
-      this.resizeTable(600);
-    })
-  }
-
-  listarAutorizaciones(){
-    this.listadoAutorizaciones = this.ListarActasService.listarAutorizaciones();
-  }
-
-  listarOrdenes(){
-    this.listadoOrdenes = this.ListarActasService.listarOrdenesCompra2();
-  }
-
-  obtenerEmpresa($event){
-    //event trae todo el objeto seleccionado, no solo el id
-    this.empresaSeleccionada = $event.id;
-  }
-
-  obtenerTipoBusqueda($event){
-    //event trae todo el objeto seleccionado, no solo el id
-    this.tipoBusquedaSeleccionada = $event;
-    this.placeholderBuscadores = ($event == 1) ? "No. Orden" : "No. Producto";
-    console.log("obteniendo select tipo busqueda desde component: ", this.tipoBusquedaSeleccionada, " ", this.placeholderBuscadores );
-  }
-
-  ngOnInit(): void {
-    this.subscribeOpenedMenu();
-    // this.listarAutorizaciones();
-    this.listarOrdenes();
-    //this.listadoOrdenes = this.listadoAutorizaciones;
-    this.subscribeOpenedMenu();
-    this.inicializarTabla(this.autorizacionesObj, this.listadoOrdenes);
+  async ngOnInit(){
+    await this.listarOrdenes();
+    this.inicializarTabla();
     this.resizeTable(600);    
   }
 
-  /* ************************ INICIA INFORMACIÒN DE LA TABLA ************************ */
-
-  scrollH:boolean = false;
-
-  //listadoOrdenes : any = [];
-  autorizacionesObj = { columns : [], allColumns : [] };
-  ColumnMode = ColumnMode;
-  administrarColumnasAutorizaciones = { width_tabla : "100%", display_menu : "none" };
-
-  inicializarTabla(objColumns, data){
-    objColumns.columns = this.obtenercolumns(data);
-    objColumns.allColumns = this.obtenercolumns(data);
+  async listarOrdenes(){
+    var obj = {
+      fechaInicial: this.fechaInicial,
+      fechaFinal: this.fechaFinal,
+      terminoBusqueda: this.filtroBusqueda,
+    };
+    const dataListOrdenes = await this.ListarRecepcionesService.obtenerOrdenes(obj);
+    this.listadoOrdenes = this.ListarRecepcionesService.listarOrdenes(dataListOrdenes);
   }
 
-  obtenercolumns(data){
-    if(data.length > 0){
-      var keys = Object.keys(data[0]);
+  obtenerTipoBusqueda(event){
+    console.log(event);
+    (event === "1") ? this.formularioCrearOrden() : this.subirArchivoOrden();
+  }
+
+  obtenerOpciones($event){
+    this.tipoOpcionSeleccionada = $event;
+  }
+
+  obtenerFecha(type: String, event: any){
+    var mes = event.getMonth() + 1;
+    var fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
+    this.fechaInicial = (type == 'I') ? fecha : this.fechaInicial;
+    this.fechaFinal = (type == 'F') ? fecha : this.fechaFinal;
+  }
+
+  inicializarTabla(){
+    if(this.listadoOrdenes.length > 0){
+      var keys = Object.keys(this.listadoOrdenes[0]);
       var columns = [];
       keys.map(column => {
         var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
         var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
         columns.push({prop:column, name:name, width:width});
       })
-      return columns
+      this.autorizacionesObj.columns = columns;
+      this.autorizacionesObj.allColumns = columns;
     }
-    return [];
   }
 
   toggle(col, columnsObj) {
@@ -134,14 +120,33 @@ export class ListarOrdenesComponent implements OnInit {
     this.resizeTable(100);
   }
 
-  obtenerFechaInicial(e) {
-
+  async buscadorOrdenes(event: any, filtro=""){
+    if (event.which === 13 || event.which === 1){
+      this.filtroBusqueda = (event.which === 13 ) ? event.target.value: filtro;
+      await this.listarOrdenes();
+      this.inicializarTabla();
+      this.resizeTable(600);
+    }
   }
 
-  obtenerFechaFinal(e) {
-
+  /******
+  formularioCrearOrden: abre el modal para crear Ordenes
+  Variables:
+    dialogRef: Diseño del modal
+  ******/
+  formularioCrearOrden(){
+    const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {});
+    dialogRef.afterClosed().subscribe(result => {});
   }
 
-  /* ************************ FINALIZA INFORMACIÒN DE LA TABLA ************************ */
+  /******
+  subirArchivoOrden: abre el modal para subir archivos de orden de compra
+  Variables:
+    dialogRef: Diseño del modal
+  ******/
+  subirArchivoOrden(){
+    const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {});
+    dialogRef.afterClosed().subscribe(result => {});
+  }
 
 }

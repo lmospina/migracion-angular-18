@@ -48,6 +48,25 @@ export class ListarRecepcionesService {
   }
 
   /******
+  obtenerAllProductsOrdenes: obtiene todos los productos para una orden
+  Variables:
+    listAllProductsOrdenes: contiene todos los productos para una orden
+  ******/
+  async obtenerAllProductsOrdenes(obj: any){
+    var url = ApiRoutes.ordenesCompra.listarAllProductsOrdenes;
+    const listAllProductsOrdenes = await new ComunicacionesService().getRequest(url, obj);
+      try{;
+        if(!listAllProductsOrdenes.error){
+          return listAllProductsOrdenes;
+        }else{
+          throw listAllProductsOrdenes.payload;
+        }
+      }catch(error){
+        return { error: true, payload:error };
+      }
+  }
+
+  /******
   registrarRecepcionMercancia: registra una nueva recepcion
   Variables:
     listProductsRecepcion: contiene la respuesta del registro de la recepcion
@@ -106,6 +125,24 @@ export class ListarRecepcionesService {
   }
 
   /******
+  obtenerOrdenes: obtiene todas las ordenes registradas
+  Variables:
+    listOrdenes: contiene todos los datos de las ordenes
+  ******/
+  async obtenerOrdenes(obj: any){
+    var url = ApiRoutes.ordenesCompra.listarOrdenes;
+    const listOrdenes = await new ComunicacionesService().getRequest(url, obj);
+      try{;
+        if(!listOrdenes.error){
+          return listOrdenes;
+        }else{
+          throw listOrdenes.payload;
+        }
+      }catch(error){
+        return { error: true, payload: error };
+      }
+  }
+  /******
   obtenerOrdenesCompras: obtiene las ordenes de compra
   Variables:
     listOrdenesCompras: contiene todas las ordenes de compra
@@ -128,6 +165,66 @@ export class ListarRecepcionesService {
       }
     }catch(error){
       return { error: true, payload:error };
+    }
+  }
+
+  /******
+  obtenerBodegas: obtiene todas las bodegas
+  Variables:
+    listBodegas: contiene todos las bodegas
+  ******/
+  async obtenerBodegas(){
+    var url = ApiRoutes.ordenesCompra.listarBodegas;
+    var data = {};
+    const listBodegas = await new ComunicacionesService().getRequest(url, data);
+    try{;
+      if(!listBodegas.error){
+        return listBodegas;
+      }else{
+        throw listBodegas.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
+  }
+
+  /******
+  obtenerUndNegocios: obtiene todas las unidades de negocio
+  Variables:
+    listUndNegocios: contiene todos las las unidades de negocios
+  ******/
+  async obtenerUndNegocios(){
+    var url = ApiRoutes.ordenesCompra.listarUndNegocios;
+    var data = {};
+    const listUndNegocios = await new ComunicacionesService().getRequest(url, data);
+    try{;
+      if(!listUndNegocios.error){
+        return listUndNegocios;
+      }else{
+        throw listUndNegocios.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
+  }
+
+  /******
+  obtenerLaboratorios: obtiene todos los laboratorios
+  Variables:
+    listLaboratorio: contiene todos los laboratorios
+  ******/
+  async obtenerLaboratorios(){
+    var url = ApiRoutes.ordenesCompra.listarLaboratorios;
+    var data = {};
+    const listLaboratorio = await new ComunicacionesService().getRequest(url, data);
+    try{;
+      if(!listLaboratorio.error){
+        return listLaboratorio;
+      }else{
+        throw listLaboratorio.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
     }
   }
 
@@ -192,6 +289,42 @@ export class ListarRecepcionesService {
   }
 
   /******
+  listarUndNegocios: lista los datos de las unidades de negocio que se muestran en pantalla
+  Variables:
+    listUndNegocio: contiene los datos que se muestran en pantalla de las unidades de negocio
+  ******/
+  listarUndNegocios(obj: any){
+    var listUndNegocio = [];
+    if (obj.error)
+      return listUndNegocio;
+    for(var data of obj.payload.rows){
+      listUndNegocio.push({
+        name: data.descripcion, 
+        id: data.codigo_unidad_negocio
+      });
+    }
+    return listUndNegocio;
+  }
+
+  /******
+  listarBodegas: lista los datos de las bodegas que se muestran en pantalla
+  Variables:
+    listBodega: contiene los datos que se muestran en pantalla de las bodegas
+  ******/
+  listarBodegas(obj: any){
+    var listBodega = [];
+    if (obj.error)
+      return listBodega;
+    for(var data of obj.payload.rows){
+      listBodega.push({
+        name: data.nombre_tercero, 
+        id: data.tercero_id
+      });
+    }
+    return listBodega;
+  }
+
+  /******
   listarproveedores: lista los datos del proveedor que se muestran en pantalla
   Variables:
     listProveedor: contiene los datos que se muestran en pantalla de los proveedores
@@ -207,6 +340,45 @@ export class ListarRecepcionesService {
       });
     }
     return listProveedor;
+  }
+
+  /******
+  listarAllProductsOrdenes: lista los datos de los poductos a buscar que se muestran en pantalla
+  Variables:
+    listAllProductsOrdenes: contiene los datos que se muestran en pantalla de los productos a buscar
+  ******/
+  listarAllProductsOrdenes(obj: any){
+    var listAllProductsOrdenes = [];
+    if (obj.error)
+      return listAllProductsOrdenes;
+    for(var data of obj.payload.rows){
+      listAllProductsOrdenes.push({
+        codigo_producto: data.codigo_producto, 
+        descripcion_producto: data.descripcion_producto,
+        ultima_compra: data.costo_ultima_compra,
+        cantidad: data.cantidad,
+        opciones: "dft_action"
+      });
+    }
+    return listAllProductsOrdenes;
+  }
+
+  /******
+  listarLaboratorios: lista los datos de los laboratorios que se muestran en pantalla
+  Variables:
+    listLaboratorio: contiene los datos que se muestran en pantalla de los laboratorios
+  ******/
+  listarLaboratorios(obj: any){
+    var listLaboratorio = [];
+    if (obj.error)
+      return listLaboratorio;
+    for(var data of obj.payload.rows){
+      listLaboratorio.push({
+        name: data.descripcion_laboratorio, 
+        id: data.laboratorio_id
+      });
+    }
+    return listLaboratorio;
   }
 
   /******
@@ -310,5 +482,34 @@ export class ListarRecepcionesService {
     return listOrdenCompra;
   }
 
+  /******
+  listarOrdenes: lista los datos de las ordenes que se muestran en pantalla
+  Variables:
+    listOrdenCompra: contiene los datos que se muestran en pantalla de las ordenes
+  ******/
+  listarOrdenes(obj: any){
+    var listOrdenes = [];
+    var novedad = "";
+    if (obj.error)
+      return listOrdenes;
+    for(var data of obj.payload.rows){
+      novedad = (data.total_novedades !== "0") ? data.total_novedades : "";
+      listOrdenes.push({
+        nov: novedad,
+        orden: data.numero_orden,
+        proveedor: data.nombre_proveedor,
+        estado: data.descripcion_estado,
+        observacion: data.observacion,
+        bodega: data.nombre_bodega,
+        digitacion: data.estado_digitacion,
+        f_registro: data.fecha_registro,
+        f_recibida: data.fecha_recibido,
+        f_verificacion: data.fecha_verificado,
+        f_ingreso: data.fecha_ingreso,
+        opciones: "dft_action"
+      });
+    }
+    return listOrdenes;
+  }
   
 }

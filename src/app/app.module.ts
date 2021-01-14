@@ -91,6 +91,7 @@ import { FormActaTecnicaRecepcionProductosComponent } from './component_modules/
 import { CambiarPasswordComponent } from './component_utilities/cambiar-password/cambiar-password.component';
 import { FormCrearRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-crear-registro-recepcion/form-crear-registro-recepcion.component';
 import { FormVerificarRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-verificar-registro-recepcion/form-verificar-registro-recepcion.component';
+import { FormCrearOrdenCompraComponent } from './component_modules/ordenescompra/listar-ordenes/form-crear-orden-compra/form-crear-orden-compra.component';
 
 /*const appRoutes : Routes = [
   { path: 'reportes/#/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
@@ -171,7 +172,8 @@ import { FormVerificarRegistroRecepcionComponent } from './component_modules/ord
     FormActaTecnicaRecepcionProductosComponent,
     CambiarPasswordComponent,
     FormCrearRegistroRecepcionComponent,
-    FormVerificarRegistroRecepcionComponent
+    FormVerificarRegistroRecepcionComponent,
+    FormCrearOrdenCompraComponent
   ],
   imports: [
     BrowserModule,

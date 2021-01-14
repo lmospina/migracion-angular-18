@@ -45,6 +45,26 @@ router.route('/listarOrdenesCompras')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
     (req:any, res:any) => OrdenesCompra.listarOrdenesCompras(req, res));
 
+router.route('/listarOrdenes')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => OrdenesCompra.listarOrdenes(req, res));
+
+router.route('/listarUndNegocios')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => OrdenesCompra.listarUndNegocios(req, res));
+
+router.route('/listarBodegas')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => OrdenesCompra.listarBodegas(req, res));
+
+router.route('/listarLaboratorios')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => OrdenesCompra.listarLaboratorios(req, res));
+
+router.route('/listarAllProductsOrdenes')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => OrdenesCompra.listarAllProductsOrdenes(req, res));
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

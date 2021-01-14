@@ -158,6 +158,81 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
+  async listarOrdenes(obj: any){
+    const resultado = await this.OrdenesComprasQuery.listarOrdenes(obj)
+    .then(resultado => {
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async listarUndNegocios(){
+    const resultado = await this.OrdenesComprasQuery.listarUndNegocios()
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async listarBodegas(){
+    const resultado = await this.OrdenesComprasQuery.listarBodegas()
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async listarLaboratorios(){
+    const resultado = await this.OrdenesComprasQuery.listarLaboratorios()
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async listarAllProductsOrdenes(obj: any){
+    const resultado = await this.OrdenesComprasQuery.listarAllProductsOrdenes(obj)
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
 }
 
 export default OrdenesComprasHelper;

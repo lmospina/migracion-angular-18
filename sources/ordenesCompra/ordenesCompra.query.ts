@@ -89,7 +89,7 @@ class Query {
         console.log(query_0.toString());
         const query = await query_0;
         return query;
-    };
+    }
 
     async registrarRecepcionMercancia(obj: any) {
         var temperatura = (obj.temperatura === '') ? obj.temperatura : null;
@@ -141,7 +141,7 @@ class Query {
         var estado = '3';
         this.actualizarEstadoOrdenCompra(obj.ordenCompraId, estado);
         return query;
-    };
+    }
 
     async obtenerProductosRecepcion(recepcionId: String, ordenCompraId: String) {
         var sql = `
@@ -201,7 +201,7 @@ class Query {
         console.log(query_0.toString());
         const query = await query_0;
         return query;
-    };
+    }
 
     async modificarProductoRecepcion(obj: any) {
         var cantidadRecibida = (obj.cantidadPendiente - obj.cantidadRecibida >= 0) ? obj.cantidadPendiente - obj.cantidadRecibida : 0;
@@ -227,7 +227,7 @@ class Query {
         console.log(query_0.toString());
         const query = await query_0;
         return query;
-    };
+    }
 
     async finalizarProductoRecepcion(obj: any) {
         var sql = `
@@ -243,7 +243,7 @@ class Query {
         var estado = (obj.cantidadPendiente > 0) ? '6' : '4';
         this.actualizarEstadoOrdenCompra(obj.ordenCompraId, estado);
         return query;
-    };
+    }
 
     async actualizarEstadoOrdenCompra(ordenCompra: any, estado:String){
         var sql_aux = " ";
@@ -413,7 +413,253 @@ class Query {
         console.log(query_0.toString());
         const query = await query_0;
         return query;
-    };
+    }
+
+    async listarOrdenes(obj: any){
+        var sql = `
+            SELECT
+                a.*,
+                    (SELECT
+                        count(bbb.item_id)                    
+                    FROM
+                        compras_ordenes_pedidos_detalle aaa                    
+                    INNER JOIN
+                        novedades_ordenes_compras bbb ON aaa.item_id = bbb.item_id                    
+                    WHERE
+                        aaa.orden_pedido_id = a.numero_orden) 
+                AS total_novedades,
+                    (SELECT
+                        count(ccc.id)                    
+                    FROM
+                        compras_ordenes_pedidos_detalle aaa                        
+                    INNER JOIN
+                        novedades_ordenes_compras bbb ON aaa.item_id = bbb.item_id                    
+                    INNER JOIN
+                        archivos_novedades_ordenes_compras ccc ON bbb.id = ccc.novedad_orden_compra_id                    
+                    WHERE
+                        aaa.orden_pedido_id = a.numero_orden)
+                AS total_archivos 
+            FROM
+                (SELECT
+                    "a"."orden_pedido_id" as "numero_orden",
+                    "a"."empresa_id",
+                    TO_CHAR(fecha_ingreso, 'DD-MM-YYYY') as fecha_ingreso,
+                    "d"."tipo_id_tercero" as "tipo_id_empresa",
+                    "d"."id" as "nit_empresa",
+                    "d"."razon_social" as "nombre_empresa",
+                    "a"."codigo_proveedor_id",
+                    "c"."tipo_id_tercero" as "tipo_id_proveedor",
+                    "c"."tercero_id" as "nit_proveedor",
+                    "c"."nombre_tercero" as "nombre_proveedor",
+                    "c"."direccion" as "direccion_proveedor",
+                    "c"."telefono" as "telefono_proveedor",
+                    "a"."estado",
+                    CASE 
+                        WHEN a.estado = '0' THEN 'Ingresada en bodega'             
+                        WHEN a.estado = '1' THEN 'Activa'             
+                        WHEN a.estado = '2' THEN 'Anulado'             
+                        WHEN a.estado = '3' THEN 'Recibida en bodega'             
+                        WHEN a.estado = '4' THEN 'Verificada en bodega'             
+                        WHEN a.estado = '5' THEN 'Bloqueada'              
+                        WHEN a.estado = '6' THEN 'Verificado con Pdt' 
+                    END as descripcion_estado,
+                    a.sw_orden_compra_finalizada,
+                    CASE 
+                        WHEN a.sw_orden_compra_finalizada = '0' THEN 'En Proceso ...'             
+                        WHEN a.sw_orden_compra_finalizada = '1' THEN 'Finalizada' 
+                    END as estado_digitacion,
+                    "a"."observacion",
+                    "f"."codigo_unidad_negocio",
+                    "f"."imagen",
+                    "f"."descripcion" as "descripcion_unidad_negocio",
+                    "a"."usuario_id",
+                    "e"."nombre" as "nombre_usuario",
+                    TO_CHAR(a.fecha_orden, 'dd-mm-yyyy') as fecha_registro,
+                    COALESCE(TO_CHAR(a.fecha_recibido, 'dd-mm-yyyy'), '') as fecha_recibido,
+                    COALESCE(TO_CHAR(a.fecha_verificado, 'dd-mm-yyyy'), '') as fecha_verificado,
+                    CASE 
+                        WHEN COALESCE (g.orden_pedido_id, 0)=0 then 0 else 1 
+                    END as tiene_ingreso_temporal,
+                    COALESCE(
+                        CASE 
+                            WHEN  (date_part('day', age(now(), a.fecha_orden)) > 5) AND (a.fecha_ingreso IS NULL) THEN '1' 
+                        END,'0')
+                    AS alerta_ingreso,
+                    "h"."descripcion" as "nombre_bodega" 
+                FROM
+                    "compras_ordenes_pedidos" as "a" 
+                    inner join
+                        "terceros_proveedores" as "b" ON "a"."codigo_proveedor_id" = "b"."codigo_proveedor_id" 
+                INNER JOIN
+                    "terceros" as "c" ON "b"."tipo_id_tercero" = "c"."tipo_id_tercero" AND "b"."tercero_id" = "c"."tercero_id" 
+                INNER JOIN
+                    "empresas" as "d" ON "a"."empresa_id" = "d"."empresa_id" 
+                INNER JOIN
+                    "system_usuarios" as "e" ON "a"."usuario_id" = "e"."usuario_id" 
+                LEFT JOIN
+                    "unidades_negocio" as "f" ON "a"."codigo_unidad_negocio" = "f"."codigo_unidad_negocio" 
+                LEFT JOIN
+                    (SELECT
+                        "aa"."orden_pedido_id" 
+                    FROM
+                        "inv_bodegas_movimiento_tmp_ordenes_compra" as "aa"
+                    )AS "g" ON "a"."orden_pedido_id" = "g"."orden_pedido_id" 
+                LEFT JOIN
+                    "bodegas" as "h" 
+                        ON "h"."empresa_id" = "a"."empresa_id_pedido" 
+                        AND "h"."centro_utilidad" = "a"."centro_utilidad_pedido" 
+                        AND "h"."bodega" = "a"."bodega_pedido" 
+                WHERE
+                    "a"."fecha_orden" between (:1) AND (:2) 
+                    AND "a"."sw_unificada" = '0' 
+                    AND (
+                        a.orden_pedido_id::varchar ilike :3 OR
+                        c.tercero_id ilike :3 OR
+                        c.nombre_tercero ilike :3 OR
+                        d.razon_social ilike :3
+                        ) 
+                ORDER BY
+                    1 DESC LIMIT '25') 
+            AS "a"`;
+        
+        const query_0 = knex.raw(sql, {1: ""+obj.fechaInicial+"", 2: ""+obj.fechaFinal+"", 3: "%"+obj.terminoBusqueda+"%"});
+        console.log(query_0.toString());
+        const query = await query_0;
+        return query;
+    }
+
+    async listarUndNegocios(){
+        var sql = `
+            SELECT 
+                codigo_unidad_negocio, 
+                descripcion, 
+                imagen
+            FROM 
+                unidades_negocio
+            WHERE
+                estado = '1'`;
+        
+        const query_0 = knex.raw(sql);
+        console.log(query_0.toString());
+        const query = await query_0;
+        return query;
+    }
+
+    async listarBodegas(){
+        var sql = `
+            SELECT
+                tipo_id_tercero,
+                tercero_id,
+                direccion,
+                nombre_tercero,
+                telefono
+            FROM
+                terceros
+            LIMIT 
+                '25'`;
+        
+        const query_0 = knex.raw(sql);
+        console.log(query_0.toString());
+        const query = await query_0;
+        return query;
+    }
+
+    async listarLaboratorios(){
+        var sql = `
+            SELECT 
+                laboratorio_id,
+                descripcion AS descripcion_laboratorio 
+            FROM 
+                inv_laboratorios 
+            WHERE 
+                estado = '1'`;
+        
+        const query_0 = knex.raw(sql);
+        console.log(query_0.toString());
+        const query = await query_0;
+        return query;
+    }
+
+    async listarAllProductsOrdenes(obj: any){
+        var sql = `
+            SELECT
+                e.descripcion as descripcion_grupo,
+                d.descripcion as descripcion_clase,
+                c.descripcion as descripcion_subclase,
+                a.codigo_producto,
+                fc_descripcion_producto(a.codigo_producto) as descripcion_producto,
+                a.porc_iva as iva,
+                e.sw_medicamento,
+                CASE 
+                    WHEN COALESCE (aa.valor_pactado,
+                    0)=0 then round((b.costo_ultima_compra)/((COALESCE(a.porc_iva,
+                    0)/100)+1),
+                    2) 
+                    else aa.valor_pactado 
+                END as costo_ultima_compra,
+                CASE 
+                    WHEN COALESCE (aa.valor_pactado,
+                    0)=0 then 0 
+                    else 1 
+                END as tiene_valor_pactado,
+                a.cantidad,
+                f.descripcion as presentacion,
+                a.sw_regulado 
+            FROM
+                inventarios_productos as a 
+            INNER JOIN
+                inventarios as b 
+                    on a.codigo_producto = b.codigo_producto 
+            INNER JOIN
+                inv_subclases_inventarios as c 
+                    on a.subclase_id = c.subclase_id 
+                    and a.clase_id = c.clase_id 
+                    and a.grupo_id = c.grupo_id 
+            INNER JOIN
+                inv_clases_inventarios as d 
+                    on c.clase_id = d.clase_id 
+                    and c.grupo_id = d.grupo_id 
+            INNER JOIN
+                inv_grupos_inventarios as e 
+                    on d.grupo_id = e.grupo_id 
+            INNER JOIN
+                inv_presentacioncomercial as f 
+                    on a.presentacioncomercial_id = f.presentacioncomercial_id 
+            LEFT JOIN
+                (
+                    SELECT
+                        b.codigo_producto,
+                        b.valor_pactado 
+                    FROM
+                        contratacion_produc_proveedor as a 
+                    INNER JOIN
+                        contratacion_produc_prov_detalle as b 
+                            on a.contratacion_prod_id = b.contratacion_prod_id 
+                    WHERE
+                        a.empresa_id = :1 
+                        and a.codigo_proveedor_id = :3
+                ) as aa 
+                    on a.codigo_producto = aa.codigo_producto 
+            WHERE
+                b.empresa_id = :1 
+                AND (
+                    a.descripcion ilike :2 OR
+                    c.descripcion ilike :2 OR
+                    a.contenido_unidad_venta ilike :2 OR
+                    a.codigo_producto ilike :2
+                ) 
+            LIMIT '25'`;
+        
+        var parametros = {
+            1: ""+obj.empresaId+"",
+            2: "%"+obj.terminoBusqueda+"%",
+            3: ""+obj.proveedorId+""
+        };
+        const query_0 = knex.raw(sql, parametros);
+        console.log(query_0.toString());
+        const query = await query_0;
+        return query;
+    }
 
 }
 

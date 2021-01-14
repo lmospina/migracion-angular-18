@@ -168,5 +168,84 @@ export default class OrdenesComprasController {
             return false;
         }
     }
-    
+
+    async listarOrdenes(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        var data = {
+            fechaInicial: req.query.fechaInicial,
+            fechaFinal: req.query.fechaFinal,
+            terminoBusqueda: req.query.terminoBusqueda
+          };
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.listarOrdenes(data);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async listarUndNegocios(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.listarUndNegocios();
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async listarBodegas(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.listarBodegas();
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async listarLaboratorios(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.listarLaboratorios();
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async listarAllProductsOrdenes(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        var data = {
+            empresaId: req.query.empresaId,
+            terminoBusqueda: req.query.terminoBusqueda,
+            proveedorId: req.query.proveedorId
+        };
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.listarAllProductsOrdenes(data);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
 }

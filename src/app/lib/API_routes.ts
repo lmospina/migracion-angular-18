@@ -22,7 +22,12 @@ const ApiRoutes = {
         listarProveedores: `${Constants.BASEURLAPI}ordenesCompra/listarProveedores`,
         listarTransportadoras: `${Constants.BASEURLAPI}ordenesCompra/listarTransportadoras`,
         listarNovedades: `${Constants.BASEURLAPI}ordenesCompra/listarNovedades`,
-        listarOrdenesCompras: `${Constants.BASEURLAPI}ordenesCompra/listarOrdenesCompras`
+        listarOrdenesCompras: `${Constants.BASEURLAPI}ordenesCompra/listarOrdenesCompras`,
+        listarOrdenes: `${Constants.BASEURLAPI}ordenesCompra/listarOrdenes`,
+        listarUndNegocios: `${Constants.BASEURLAPI}ordenesCompra/listarUndNegocios`,
+        listarBodegas: `${Constants.BASEURLAPI}ordenesCompra/listarBodegas`,
+        listarLaboratorios: `${Constants.BASEURLAPI}ordenesCompra/listarLaboratorios`,
+        listarAllProductsOrdenes: `${Constants.BASEURLAPI}ordenesCompra/listarAllProductsOrdenes`
     }
 
 } 

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ListarRecepcionesService } from '../../../services/ordenescompra/listar-recepciones/listar-recepciones.service';
+import { OrdenesCompraService } from '../../../services/ordenescompra/ordenesCompra.service';
 import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../helpers_g/texto';
 import { MatDialog } from '@angular/material/dialog';
@@ -43,7 +43,7 @@ export class ListarOrdenesComponent implements OnInit {
   placeholderBuscadores = "Buscar";
   filtroBusqueda = "";
 
-  constructor(private ListarRecepcionesService:ListarRecepcionesService, public dialog: MatDialog) { }
+  constructor(private OrdenesCompraService:OrdenesCompraService, public dialog: MatDialog) { }
 
   async ngOnInit(){
     await this.listarOrdenes();
@@ -57,8 +57,8 @@ export class ListarOrdenesComponent implements OnInit {
       fechaFinal: this.fechaFinal,
       terminoBusqueda: this.filtroBusqueda,
     };
-    const dataListOrdenes = await this.ListarRecepcionesService.obtenerOrdenes(obj);
-    this.listadoOrdenes = this.ListarRecepcionesService.listarOrdenes(dataListOrdenes);
+    const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
+    this.listadoOrdenes = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
   }
 
   obtenerTipoBusqueda(event){

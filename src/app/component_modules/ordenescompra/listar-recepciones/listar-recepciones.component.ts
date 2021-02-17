@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ListarRecepcionesService } from '../../../services/ordenescompra/listar-recepciones/listar-recepciones.service';
+import { OrdenesCompraService } from '../../../services/ordenescompra/ordenesCompra.service';
 import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../helpers_g/texto';
 import { MatDialog } from '@angular/material/dialog';
@@ -27,7 +27,7 @@ export class ListarRecepcionesComponent implements OnInit {
   ColumnMode = ColumnMode;
   administrarColumnasRecepciones = { width_tabla : "100%", display_menu : "none" };
 
-  constructor(private ListarRecepcionesService:ListarRecepcionesService, public dialog: MatDialog){ }
+  constructor(private OrdenesCompraService:OrdenesCompraService, public dialog: MatDialog){ }
 
   async ngOnInit(){
     await this.listarRecepciones();
@@ -48,7 +48,7 @@ export class ListarRecepcionesComponent implements OnInit {
       fechafin: this.fechaFinal,
       filtro: this.filtroBusqueda
     }
-    const dataListRecepciones = await this.ListarRecepcionesService.obtenerRecepciones(obj);
+    const dataListRecepciones = await this.OrdenesCompraService.obtenerRecepciones(obj);
     if (!dataListRecepciones.error){
       for(var data of dataListRecepciones.payload){
         this.datasListVerificar.push({
@@ -68,7 +68,7 @@ export class ListarRecepcionesComponent implements OnInit {
         });
       }
     }
-    this.listadoRecepciones = this.ListarRecepcionesService.listarRecepciones(dataListRecepciones);
+    this.listadoRecepciones = this.OrdenesCompraService.listarRecepciones(dataListRecepciones);
   }
 
   /******

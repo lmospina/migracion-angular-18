@@ -1,7 +1,7 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 import { ListarRecepcionesComponent } from '../listar-recepciones.component';
-import { ListarRecepcionesService } from '../../../../services/ordenescompra/listar-recepciones/listar-recepciones.service';
+import { OrdenesCompraService } from '../../../../services/ordenescompra/ordenesCompra.service';
 import {FormBuilder, FormGroup, FormControl} from '@angular/forms';
 import { ColumnMode } from '../../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../../helpers_g/texto';
@@ -46,7 +46,7 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
   constructor(
     public dialogRef: MatDialogRef<ListarRecepcionesComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any, 
-    private ListarRecepcionesService:ListarRecepcionesService, 
+    private OrdenesCompraService:OrdenesCompraService, 
     public dialog: MatDialog,
     private _formBuilder: FormBuilder) 
     {
@@ -98,7 +98,7 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
       recepcionId: this.recepcionId,
       ordenCompraId: this.ordenCompraId
     };
-    const productoslistRecepciones = await this.ListarRecepcionesService.obtenerProductosRecepciones(obj);
+    const productoslistRecepciones = await this.OrdenesCompraService.obtenerProductosRecepciones(obj);
     if (!productoslistRecepciones.error){
       for(var data of productoslistRecepciones.payload.rows){
         this.dataModifyProduct.push({
@@ -107,7 +107,7 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
         });
       }
     }
-    this.productosRecepciones = this.ListarRecepcionesService.listarProuctosRecepcionesData(productoslistRecepciones);
+    this.productosRecepciones = this.OrdenesCompraService.listarProuctosRecepcionesData(productoslistRecepciones);
     this.disableButton = (this.estado !== 'Activa') ? true : this.disableButton
   }
 
@@ -147,8 +147,8 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
     novedades: Guarda los datos de las novedades que se muestran en la tabla
   ******/
   async obtenerNovedades(){
-    const listNovedades = await this.ListarRecepcionesService.obtenerNovedades();
-    this.novedades = this.ListarRecepcionesService.listarnovedades(listNovedades);
+    const listNovedades = await this.OrdenesCompraService.obtenerNovedades();
+    this.novedades = this.OrdenesCompraService.listarnovedades(listNovedades);
   }
 
   /******
@@ -176,7 +176,7 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
         cantidadRecibida: cantidadRecibida,
         cantidadPendiente: this.dataModifyProduct[index].cantidad
       };
-      const productoModificado = await this.ListarRecepcionesService.modificarProductoRecepcion(data);
+      const productoModificado = await this.OrdenesCompraService.modificarProductoRecepcion(data);
       this.cantidadPendienteTotal = productoModificado.payload[0].cantidad_pendiente;
       (<HTMLInputElement>document.getElementById("pendiente_"+index)).innerHTML = this.cantidadPendienteTotal.toString();
     }
@@ -203,7 +203,7 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
         cantidadPendiente: this.cantidadPendienteTotal,
         ordenCompraId: this.ordenCompraId
       };
-      await this.ListarRecepcionesService.finalizarVerifyRecepcion(obj);
+      await this.OrdenesCompraService.finalizarVerifyRecepcion(obj);
       this.dialogRef.close({status: true, guiaId: this.guiaId});
     }
   }

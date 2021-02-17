@@ -17,13 +17,14 @@ export class DftDatePickerComponent implements OnInit {
   @Output() valueChange = new EventEmitter();
   @Input() _width : any;
   @Input() _label : any;
-  fechaSeleccionada = ""
+  @Input() _typeFecha : string;
+  fechaSeleccionada = "";
 
   serializedDate = new FormControl((new Date()).toISOString());
 
   ngOnInit(): void {
-    this.obtenerFecha()
-    console.log(this._width)
+    this.date = (this._typeFecha === "_fechaInicial") ? new FormControl(new Date(new Date().getFullYear(), 0)) : new FormControl(new Date());
+    this.obtenerFecha();
   }
 
   obtenerFecha(){

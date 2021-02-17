@@ -1,7 +1,7 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 import { ListarOrdenesComponent } from '../listar-ordenes.component';
-import { ListarRecepcionesService } from '../../../../services/ordenescompra/listar-recepciones/listar-recepciones.service';
+import { OrdenesCompraService } from '../../../../services/ordenescompra/ordenesCompra.service';
 import {FormBuilder, FormGroup, FormControl, FormArray} from '@angular/forms';
 import { ColumnMode } from '../../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../../helpers_g/texto';
@@ -43,7 +43,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   constructor(
     public dialogRef: MatDialogRef<ListarOrdenesComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any, 
-    private ListarRecepcionesService:ListarRecepcionesService, 
+    private OrdenesCompraService:OrdenesCompraService, 
     public dialog: MatDialog,
     private _formBuilder: FormBuilder)  { }
 
@@ -73,8 +73,8 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   ******/
   async obtenerProveedores(){
-    const listproveedores = await this.ListarRecepcionesService.obtenerProveedores();
-    this.proveedores = this.ListarRecepcionesService.listarproveedores(listproveedores);
+    const listproveedores = await this.OrdenesCompraService.obtenerProveedores();
+    this.proveedores = this.OrdenesCompraService.listarproveedores(listproveedores);
   }
   obtenerProveedor(event: any){
     this.proveedorSeleccionado = event.id;
@@ -86,9 +86,9 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   ******/
   async obtenerUnidadNegocios(){
-    const listundNegocios = await this.ListarRecepcionesService.obtenerUndNegocios();
+    const listundNegocios = await this.OrdenesCompraService.obtenerUndNegocios();
     console.log("listundNegocios", listundNegocios);
-    this.undNegocio = this.ListarRecepcionesService.listarUndNegocios(listundNegocios);
+    this.undNegocio = this.OrdenesCompraService.listarUndNegocios(listundNegocios);
   }
   obtenerUnidadNegocio(event: any){
     this.negocioSeleccionado = event.id;
@@ -100,16 +100,16 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
     ******/
   async obtenerBodegas(){
-    const listbodegas = await this.ListarRecepcionesService.obtenerBodegas();
-    this.bodega = this.ListarRecepcionesService.listarBodegas(listbodegas);
+    const listbodegas = await this.OrdenesCompraService.obtenerBodegas();
+    this.bodega = this.OrdenesCompraService.listarBodegas(listbodegas);
   }
   obtenerBodega(event: any){
     this.bodegaSeleccionada = event.id;
   }
 
   async obtenerLaboratorios(){
-    const listbodegas = await this.ListarRecepcionesService.obtenerLaboratorios();
-    this.laboratorio = this.ListarRecepcionesService.listarLaboratorios(listbodegas);
+    const listbodegas = await this.OrdenesCompraService.obtenerLaboratorios();
+    this.laboratorio = this.OrdenesCompraService.listarLaboratorios(listbodegas);
   }
   obtenerLaboratorio(event: any){
     this.laboratorioSeleccionado = event.id;
@@ -169,9 +169,9 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       terminoBusqueda: this.filtroBusquedaProduct,
       proveedorId: this.proveedorSeleccionado
     };
-    const listallProducts = await this.ListarRecepcionesService.obtenerAllProductsOrdenes(obj);
+    const listallProducts = await this.OrdenesCompraService.obtenerAllProductsOrdenes(obj);
     console.log("listar.........", listallProducts)
-    this.allproducts = this.ListarRecepcionesService.listarAllProductsOrdenes(listallProducts);
+    this.allproducts = this.OrdenesCompraService.listarAllProductsOrdenes(listallProducts);
   }
 
   async buscadorProductosOrden(event: any, filtro=""){

@@ -1,7 +1,7 @@
 <app-dft-titulo-modulo titulo="Recepciones de Mercancía"></app-dft-titulo-modulo>
 
 <div class="dft_flex dft_align_flex">
-    <app-dft-date-picker class="dft_mr_right_5" (valueChange) = "obtenerFecha('I', $event)"></app-dft-date-picker>
+    <app-dft-date-picker _typeFecha = "_fechaInicial" class="dft_mr_right_5" (valueChange) = "obtenerFecha('I', $event)"></app-dft-date-picker>
     <app-dft-date-picker class="dft_mr_right_5" (valueChange) = "obtenerFecha('F', $event)"></app-dft-date-picker>
     <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
         <mat-label>{{placeholderBuscadores}}</mat-label>
@@ -21,7 +21,7 @@
           [columnMode]="ColumnMode.force"
           [headerHeight]="50"
           rowHeight="36"
-          [limit]="10"
+          [limit]="13"
           [footerHeight]="50" rowHeight="auto"
           [scrollbarH]="scrollH"
           >

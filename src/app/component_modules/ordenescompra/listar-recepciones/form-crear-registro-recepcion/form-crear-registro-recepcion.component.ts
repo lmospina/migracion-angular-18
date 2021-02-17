@@ -2,7 +2,7 @@ import { Component, OnInit, Inject} from '@angular/core';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 import { ListarRecepcionesComponent} from '../listar-recepciones.component';
 import {FormBuilder, FormControl, FormGroup, FormArray} from '@angular/forms';
-import { ListarRecepcionesService} from '../../../../services/ordenescompra/listar-recepciones/listar-recepciones.service';
+import { OrdenesCompraService } from '../../../../services/ordenescompra/ordenesCompra.service';
 import { DftAlertMessageOneBtnComponent} from '../../../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 
 
@@ -37,7 +37,7 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
     public dialogRef: MatDialogRef<ListarRecepcionesComponent>,
     public dialog: MatDialog,
     @Inject(MAT_DIALOG_DATA) public data: any,
-    private WslistarRecepcionesService:ListarRecepcionesService,
+    private OrdenesCompraService:OrdenesCompraService,
     private _formBuilder: FormBuilder
   ) {}
   
@@ -74,8 +74,8 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
 
   ******/
   async obtenerProveedores(){
-    const listproveedores = await this.WslistarRecepcionesService.obtenerProveedores();
-    this.proveedores = this.WslistarRecepcionesService.listarproveedores(listproveedores);
+    const listproveedores = await this.OrdenesCompraService.obtenerProveedores();
+    this.proveedores = this.OrdenesCompraService.listarproveedores(listproveedores);
   }
   obtenerProveedor(event: any, index: number){
     this.recepciones[index].proveedorSeleccionado = event.id;
@@ -83,24 +83,24 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
   }
 
   async obtenerTransportadores(){
-    const listransportadoras = await this.WslistarRecepcionesService.obtenerTransportadores();
-    this.transportadores = this.WslistarRecepcionesService.listartransportadoras(listransportadoras);
+    const listransportadoras = await this.OrdenesCompraService.obtenerTransportadores();
+    this.transportadores = this.OrdenesCompraService.listartransportadoras(listransportadoras);
   }
   obtenerTransportador(event: any, index: number){
     this.recepciones[index].transportadorSeleccionado = event.id;
   }
 
   async obtenerNovedades(){
-    const listnovedades = await this.WslistarRecepcionesService.obtenerNovedades();
-    this.novedades = this.WslistarRecepcionesService.listarnovedades(listnovedades);
+    const listnovedades = await this.OrdenesCompraService.obtenerNovedades();
+    this.novedades = this.OrdenesCompraService.listarnovedades(listnovedades);
   }
   obtenerNovedad(event: any, index: number){
     this.recepciones[index].novedadSeleccionado = event.id;
   }
 
   async obtenerNumeroOrdenes(index: number){
-    const listOrden = await this.WslistarRecepcionesService.obtenerOrdenesCompras(this.recepciones[index].proveedorSeleccionado);
-    this.nOrden = this.WslistarRecepcionesService.listarOrdenesCompras(listOrden);
+    const listOrden = await this.OrdenesCompraService.obtenerOrdenesCompras(this.recepciones[index].proveedorSeleccionado);
+    this.nOrden = this.OrdenesCompraService.listarOrdenesCompras(listOrden);
   }
   obtenerNumeroOrden(event: any, index: number){
     this.recepciones[index].nOrdenSeleccionado = event.id;
@@ -171,7 +171,7 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
           return;
         }
         console.log(data);
-        const registroRecepcion = await this.WslistarRecepcionesService.registrarRecepcionMercancia(data);
+        const registroRecepcion = await this.OrdenesCompraService.registrarRecepcionMercancia(data);
         console.log(registroRecepcion);
       }
       index--;

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import {MAT_DIALOG_DATA} from '@angular/material/dialog';
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
 import { Inject } from '@angular/core';
 
 @Component({
@@ -10,17 +10,28 @@ import { Inject } from '@angular/core';
 export class DftAlertMessageOneBtnComponent implements OnInit {
 
   constructor(
-    @Inject(MAT_DIALOG_DATA) public data: any
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    public dialogRef: MatDialogRef<DftAlertMessageOneBtnComponent>
   ) { 
     
   }
 
   titulo = "titulo de ejemplo";
   mensaje = "mensaje de ejemplo"
+  buttonCancel = false;
+  buttonConfirm = false;
+  buttonInfo = true;
 
   ngOnInit(): void {
     this.titulo = this.data.titulo;
     this.mensaje = this.data.mensaje;
+    this.buttonCancel = this.data.buttons.cancel;
+    this.buttonConfirm = this.data.buttons.confirm;
+    this.buttonInfo = this.data.buttons.info;
+  }
+
+  closeModal(status: string){
+    this.dialogRef.close(status);
   }
 
 }

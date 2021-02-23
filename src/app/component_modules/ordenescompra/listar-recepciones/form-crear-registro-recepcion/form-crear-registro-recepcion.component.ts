@@ -13,8 +13,8 @@ import { DftAlertMessageOneBtnComponent} from '../../../../component_utilities/d
 })
 export class FormCrearRegistroRecepcionComponent implements OnInit {
 
-  proveedores : any[] = [];
   myGroup : any[] = [];
+  proveedores : any[] = [];
   transportadores : any[] = [];
   novedades : any[] = [];
   nOrden : any[] = [];
@@ -23,8 +23,12 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
   _label_fecha_ingreso = "Fecha de Ingreso";
   currentStep = 0;
   mainFormGroup: FormGroup;
+  index: number;
+  metodoTransortador = {get: "OrdenesCompraService.obtenerTransportadores", list: "OrdenesCompraService.listartransportadoras"};
+  metodoProvedor = {get: "OrdenesCompraService.obtenerProveedores", list: "OrdenesCompraService.listarproveedores"};
+  metodoNumeroOrden = {get: "OrdenesCompraService.obtenerOrdenesCompras", list: "OrdenesCompraService.listarOrdenesCompras", ordenId: ""};
   recepciones = [{
-    check_D:true, 
+    check_D:true,
     check_M:false,
     proveedorSeleccionado: "",
     transportadorSeleccionado: "",
@@ -50,65 +54,47 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
           facturaId: new FormControl({ value: "", disabled: false }),
           cajasId: new FormControl({ value: 0, disabled: false }),
           neverasId: new FormControl({ value: 0, disabled: false }),
-          temperatura: new FormControl({ value: '', disabled: false }),
+          temperatura: new FormControl({ value: null, disabled: false }),
           observaciones: new FormControl({ value: "", disabled: false })
         })
       ])
     });
-    this.obtenerProveedores();
-    this.obtenerTransportadores();
     this.obtenerNovedades();
   }
   
-  /******
-  obtenerFechaIngreso: Obtiene la fecha en formato D/M/YYYY
-  ******/
-  obtenerFechaIngreso(event: any, index: number){
-    var mes = event.getMonth() + 1;
-    this.recepciones[index].fechaIngreso = (event.getDate()  + '-' + mes + '-' + event.getFullYear()).toString();
+  async obtenerNovedades(){
+    const listNovedad = await this.OrdenesCompraService.obtenerNovedades();
+    this.novedades = this.OrdenesCompraService.listarnovedades(listNovedad);
+  }
+  async obtenerNumeroOrdenes(index: number){
+    const listOrden = await this.OrdenesCompraService.obtenerOrdenesCompras('', this.recepciones[index].proveedorSeleccionado);
+    this.nOrden = this.OrdenesCompraService.listarOrdenesCompras(listOrden);
+    console.log("NOORDERN ",this.nOrden);
   }
 
-  /******
-  obtenerProveedores: Obtiene la fecha en formato D/M/YYYY
-  Variables:
-
-  ******/
-  async obtenerProveedores(){
-    const listproveedores = await this.OrdenesCompraService.obtenerProveedores();
-    this.proveedores = this.OrdenesCompraService.listarproveedores(listproveedores);
+  obtenerFechaIngreso(event: any, index: number){
+    var mes = (event.getMonth() + 1 < 10) ? "0"+(event.getMonth() + 1) : event.getMonth() + 1;
+    var dia = (event.getDate() < 10) ? "0"+event.getDate() : event.getDate();
+    this.recepciones[index].fechaIngreso = `${event.getFullYear()}-${mes}-${dia} ${this.formatoHora(event)}`;
   }
   obtenerProveedor(event: any, index: number){
     this.recepciones[index].proveedorSeleccionado = event.id;
+    this.metodoNumeroOrden.ordenId = event.id;
     this.obtenerNumeroOrdenes(index);
-  }
-
-  async obtenerTransportadores(){
-    const listransportadoras = await this.OrdenesCompraService.obtenerTransportadores();
-    this.transportadores = this.OrdenesCompraService.listartransportadoras(listransportadoras);
   }
   obtenerTransportador(event: any, index: number){
     this.recepciones[index].transportadorSeleccionado = event.id;
   }
-
-  async obtenerNovedades(){
-    const listnovedades = await this.OrdenesCompraService.obtenerNovedades();
-    this.novedades = this.OrdenesCompraService.listarnovedades(listnovedades);
-  }
   obtenerNovedad(event: any, index: number){
     this.recepciones[index].novedadSeleccionado = event.id;
-  }
-
-  async obtenerNumeroOrdenes(index: number){
-    const listOrden = await this.OrdenesCompraService.obtenerOrdenesCompras(this.recepciones[index].proveedorSeleccionado);
-    this.nOrden = this.OrdenesCompraService.listarOrdenesCompras(listOrden);
   }
   obtenerNumeroOrden(event: any, index: number){
     this.recepciones[index].nOrdenSeleccionado = event.id;
   }
 
   switchSelectMD(checkId, event, index){
-    this.recepciones[index].check_D = (checkId == 'D')?event.checked:!(event.checked);
-    this.recepciones[index].check_M = (checkId == 'M')?event.checked:!(event.checked);
+    this.recepciones[index].check_D = (checkId == 'D') ? event.checked : !(event.checked);
+    this.recepciones[index].check_M = (checkId == 'M') ? event.checked : !(event.checked);
   }
 
   addInput(currentIndex){
@@ -118,7 +104,7 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
       facturaId: new FormControl({ value: "", disabled: false }),
       cajasId: new FormControl({ value: 0, disabled: false }),
       neverasId: new FormControl({ value: 0, disabled: false }),
-      temperatura: new FormControl({ value: '', disabled: false }),
+      temperatura: new FormControl({ value: null, disabled: false }),
       observaciones: new FormControl({ value: "", disabled: false })
     });
     this.recepciones.push({
@@ -132,29 +118,33 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
     });
     arrayControl.push(newGroup);
     const content = this;
-    setTimeout(element => {
+    setTimeout(function (){
       content.currentStep = currentIndex + 1;
     });
+    this.nOrden = [];
+    this.metodoNumeroOrden.ordenId = "";
     console.log("Formulario", this.mainFormGroup.value.stepData);
   }
 
-  delInput(index: number): void {
-    this.alertaGenerica("Advertencia","Esta seguro que quiere eliminar la recepción");
-    this.recepciones.pop();
-    const arrayControl = <FormArray>this.mainFormGroup.controls["stepData"];
-    arrayControl.removeAt(index);
+  delInput(index: number){
+    this.alertaGenerica("Advertencia","Esta seguro que quiere eliminar la recepción?",{cancel: true, confirm: true, info: false});
+    this.index = index;
   }
 
-  async registrarRecepcion(index: number){
-    var horaActual = new Date();
-    while (index >= 0){
+  async registrarRecepcion(){
+    const arrayControl = this.mainFormGroup.controls["stepData"].value;
+    var index = 0;
+    var status = 0;
+
+    while(index < arrayControl.length){
+      var mensaje = "";
       var data = {
-        guiaId: this.mainFormGroup.value.stepData[index].guiaId,
-        facturaId: this.mainFormGroup.value.stepData[index].facturaId,
-        cntCajas: this.mainFormGroup.value.stepData[index].cajasId,
-        cntNeveras: this.mainFormGroup.value.stepData[index].neverasId,
-        temperatura: this.mainFormGroup.value.stepData[index].temperatura,
-        observaciones: this.mainFormGroup.value.stepData[index].observaciones,
+        guiaId: arrayControl[index].guiaId,
+        facturaId: arrayControl[index].facturaId,
+        cntCajas: arrayControl[index].cajasId,
+        cntNeveras: arrayControl[index].neverasId,
+        temperatura: arrayControl[index].temperatura,
+        observaciones: arrayControl[index].observaciones,
         ordenCompraId: this.recepciones[index].nOrdenSeleccionado,
         novedad: this.recepciones[index].novedadSeleccionado,
         proveedor: this.recepciones[index].proveedorSeleccionado,
@@ -162,32 +152,67 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
         fecha: this.recepciones[index].fechaIngreso,
         medicamentos: this.recepciones[index].check_M,
         dispositivos: this.recepciones[index].check_D,
-        horaIngreso: horaActual.getHours() + ":" + horaActual.getMinutes() + ":" + horaActual.getSeconds(),
-        empresaId: "03",
-        usuarioId: "1350"
+        horaIngreso: this.formatoHora(new Date()),
+        empresaId: JSON.parse(localStorage.getItem("usuario")).rol.empresa_id.toString(),
+        usuarioId: JSON.parse(localStorage.getItem("usuario")).rol.usuario_id.toString(),
+        status: status
       };
-      if ((data.guiaId !== '' && data.facturaId !== '' && data.ordenCompraId !== '', data.proveedor !== '', data.transportador !== '') && (data.cntCajas !== 0 || data.cntNeveras !== 0)){
-        if (data.cntNeveras !== 0 && data.temperatura === ''){
-          return;
-        }
-        console.log(data);
+      if (data.guiaId === ''){ mensaje += "Ingresar el numero de guia"};
+      if (data.facturaId === ''){ mensaje += (mensaje !== "") ? ", numero de factura" : "Ingresar el numero de factura";}
+      if (data.ordenCompraId === ''){ mensaje += (mensaje !== "") ? ", numero de orden" : "Ingresar el numero de orden";}
+      if (data.cntCajas === 0 && data.cntNeveras === 0){ mensaje += (mensaje !== "") ? ", cantidad recibidad" : "Ingresar la cantidad recibidad";}
+      if (data.cntNeveras !== 0 && data.temperatura === null){ mensaje += (mensaje !== "") ? ", temperatura" : "Ingresar la temperatura";}
+      if (data.proveedor === ''){ mensaje += (mensaje !== "") ? ", seleccionar proovedor" : "Seleccionar proovedor";}
+      if (data.transportador === ''){ mensaje += (mensaje !== "") ? ", seleccionar transportadora" : "Seleccionar transportadora";}
+      
+      if (mensaje !== ""){this.alertaGenerica("Advertencia",mensaje + ".",{cancel: false, confirm: false, info: true});}
+      console.log(data, mensaje);
+      if (mensaje === ""){
         const registroRecepcion = await this.OrdenesCompraService.registrarRecepcionMercancia(data);
-        console.log(registroRecepcion);
+        console.log("Dentro del for", registroRecepcion);
+        if(registroRecepcion.error){break;}
       }
-      index--;
+      status = 1;
+      index++
     }
-    this.dialogRef.close();
+    if(index === arrayControl.length){
+      const registroRecepcion = await this.OrdenesCompraService.registrarRecepcionMercancia({status: 2});
+      console.log("Finalizado", registroRecepcion);
+    }
+    //this.dialogRef.close();
   }
 
-  alertaGenerica(titulo: string, mensaje: string){
-    this.dialog.open(DftAlertMessageOneBtnComponent,
+  formatoHora(time: any){
+    var horas = (time.getHours() < 10) ? "0"+time.getHours() : time.getHours();
+    var minutos = (time.getMinutes() < 10) ? "0"+time.getMinutes() : time.getMinutes();
+    var seconds = (time.getSeconds() < 10) ? "0"+time.getSeconds() : time.getSeconds();
+
+    return `${horas}:${minutos}:${seconds}`;
+  }
+
+  alertaGenerica(titulo: string, mensaje: string, buttons: any){
+    const dialogAlert = this.dialog.open(DftAlertMessageOneBtnComponent,
       {
         disableClose: true,
         data: {
           titulo: titulo,
-          mensaje: mensaje
+          mensaje: mensaje,
+          buttons: buttons
         }
       }
     );
+
+    dialogAlert.afterClosed().subscribe(result => {
+      console.log('The dialog was closed');
+      if (result === "confirm") {
+        this.recepciones.splice(this.index, 1);
+        const arrayControl = <FormArray>this.mainFormGroup.controls["stepData"];
+        document.getElementById("formModalRecepcion"+this.index).style.display = "none";
+        arrayControl.removeAt(this.index);
+        if(arrayControl.value.length === 0){
+          this.dialogRef.close();
+        }
+      }
+    });
   }
 }

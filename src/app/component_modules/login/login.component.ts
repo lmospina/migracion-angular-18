@@ -79,7 +79,12 @@ export class LoginComponent implements OnInit {
         disableClose: true,
         data: {
           titulo: "Error!!",
-          mensaje: mensajeError
+          mensaje: mensajeError,
+          buttons: {
+            cancel: false, 
+            confirm: false, 
+            info: true
+          }
         }
       }
     );
@@ -141,7 +146,12 @@ export class LoginComponent implements OnInit {
         disableClose: true,
         data: {
           titulo: titulo,
-          mensaje: mensaje
+          mensaje: mensaje,
+          buttons: {
+            cancel: false, 
+            confirm: false, 
+            info: true
+          }
         }
       }
     );

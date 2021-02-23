@@ -41,14 +41,19 @@ class OrdenesComprasHelper {
   }
 
   async registrarRecepcionMercancia(obj: any){
-    const resultado = await this.OrdenesComprasQuery.registrarRecepcionMercancia(obj)
-    .then(resultado =>{
+    if (obj.status === 2){
+      this.Global.transaccionDecision(true);
+    }else{
+      const resultado = await this.OrdenesComprasQuery.registrarRecepcionMercancia(obj)
+      .then(resultado =>{
         return {error:false, payload:resultado.rows};
-    })
-    .catch(err => {
-      return {error:true, payload:err};
-    })
-    return resultado;
+      })
+      .catch(err => {
+        this.Global.transaccionDecision(false);
+        return {error:true, payload:err};
+      })
+      return resultado;
+    }
   }
 
   async obtenerProductosRecepcion(recepcionId: any, ordenCompraId: any){
@@ -97,8 +102,8 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
-  async listarProveedores(){
-    const resultado = await this.OrdenesComprasQuery.listarProveedores()
+  async listarProveedores(obj: string){
+    const resultado = await this.OrdenesComprasQuery.listarProveedores(obj)
     .then(resultado =>{
       if(resultado.rows.length > 0){
         return {error:false, payload:resultado};
@@ -112,8 +117,8 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
-  async listarTransportadoras(){
-    const resultado = await this.OrdenesComprasQuery.listarTransportadoras()
+  async listarTransportadoras(obj: string){
+    const resultado = await this.OrdenesComprasQuery.listarTransportadoras(obj)
     .then(resultado =>{
       if(resultado.rows.length > 0){
         console.log("obtenerTransportadores", resultado);

@@ -29,7 +29,7 @@ max-width: -webkit-fill-available;">
 
     <!-- Finaliza paso 1 -->
     <mat-step *ngFor="let stepForm of mainFormGroup.get('stepData')['controls']; let i = index" [stepControl]="stepForm">
-      <form [formGroup]="stepForm">
+      <form [formGroup]="stepForm" id="formModalRecepcion{{i}}">
         <ng-template matStepLabel></ng-template>
 
         <!-- Inicia formulario Información general -->
@@ -39,15 +39,15 @@ max-width: -webkit-fill-available;">
 
             <div style="display: flex;justify-content: space-between;">
               <div class="selectSearchModal">
-                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "transportadores" [placeholder] = "'Transportadora'" class="dft_mr_right_10" (valueChange) = "obtenerTransportador($event, i)" ></app-dft-select-search-ngx>
+                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "transportadores" [metodo] = "metodoTransortador" [placeholder] = "'Transportadora'" class="dft_mr_right_10" (valueChange) = "obtenerTransportador($event, i)" ></app-dft-select-search-ngx>
               </div>
 
               <div class="selectSearchModal">
-                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "proveedores" [placeholder] = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event, i)" ></app-dft-select-search-ngx>
+                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "proveedores" [metodo] = "metodoProvedor" [placeholder] = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event, i)" ></app-dft-select-search-ngx>
               </div>
 
               <div class="selectSearchModal">
-                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "nOrden" [placeholder] = "'No. Orden'" class="dft_mr_right_10" (valueChange) = "obtenerNumeroOrden($event, i)" ></app-dft-select-search-ngx>
+                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "nOrden" [metodo] = "metodoNumeroOrden" [placeholder] = "'No. Orden'" class="dft_mr_right_10" (valueChange) = "obtenerNumeroOrden($event, i)" ></app-dft-select-search-ngx>
               </div>
 
               <div class="selectSearchModal">
@@ -112,7 +112,7 @@ max-width: -webkit-fill-available;">
         <div>
           <button mat-button matStepperNext (click)="addInput(i)">Agregar</button>
           <button mat-button (click)="delInput(i)">Eliminar</button>
-          <button mat-button (click)="registrarRecepcion(i)">Registrar</button>
+          <button mat-button (click)="registrarRecepcion()">Registrar</button>
         </div>
       </form>
     </mat-step>

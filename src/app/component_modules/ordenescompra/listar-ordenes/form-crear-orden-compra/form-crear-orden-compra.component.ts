@@ -73,7 +73,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   ******/
   async obtenerProveedores(){
-    const listproveedores = await this.OrdenesCompraService.obtenerProveedores();
+    const listproveedores = await this.OrdenesCompraService.obtenerProveedores('');
     this.proveedores = this.OrdenesCompraService.listarproveedores(listproveedores);
   }
   obtenerProveedor(event: any){

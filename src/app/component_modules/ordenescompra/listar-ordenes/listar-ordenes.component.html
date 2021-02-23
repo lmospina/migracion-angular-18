@@ -1,9 +1,10 @@
 <app-dft-titulo-modulo titulo="Listar Ordenes"></app-dft-titulo-modulo>
 
-<div class="dft_mr_bottom_less_10">
-    <app-dft-select [data] = "tiposBusqueda" [label] = "'Seleccionar'" class="dft_mr_right_10" (onValueChange) = "obtenerTipoBusqueda($event)"></app-dft-select>
-    <app-dft-date-picker class="dft_mr_right_5" (valueChange) = "obtenerFecha('I', $event)"></app-dft-date-picker>
+<div class="dft_flex dft_align_flex">
+    <app-dft-select [data] = "opcionSelct" [label] = "'Seleccionar'" class="dft_mr_right_10" (onValueChange) = "obtenerOpcionSelect($event)"></app-dft-select>
+    <app-dft-date-picker _typeFecha = "_fechaInicial" class="dft_mr_right_5" (valueChange) = "obtenerFecha('I', $event)"></app-dft-date-picker>
     <app-dft-date-picker class="dft_mr_right_5" (valueChange) = "obtenerFecha('F', $event)"></app-dft-date-picker>
+    <app-dft-select [data] = "tiposBusqueda" [label] = "'Busqueda por...'" class="dft_mr_right_10" (onValueChange) = "obtenerTipoBusqueda($event)"></app-dft-select>
     <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
         <mat-label>{{placeholderBuscadores}}</mat-label>
         <input matInput placeholder="Buscar" (keypress)="buscadorOrdenes($event)" [(ngModel)]="filtroBusqueda">

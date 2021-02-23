@@ -134,7 +134,12 @@ export class CambiarPasswordComponent implements OnInit {
         disableClose: true,
         data: {
           titulo: titulo,
-          mensaje: mensaje
+          mensaje: mensaje,
+          buttons: {
+            cancel: false, 
+            confirm: false, 
+            info: true
+          }
         }
       }
     );

@@ -24,9 +24,15 @@ export class ListarOrdenesComponent implements OnInit {
   ColumnMode = ColumnMode;
   administrarColumnasAutorizaciones = { width_tabla : "100%", display_menu : "none" };
   empresaSeleccionada = "";
-  tiposBusqueda = [
+  opcionSelct = [
     { viewValue:"Generar orden de compra", value:"1" },
     { viewValue:"Subir archivo de ordenes", value:"2" }
+  ];
+  tiposBusqueda = [
+    { viewValue:"Orden", value:"1", placeholder:"No. Orden" },
+    { viewValue:"Proveedor", value:"2", placeholder:"Proveedor" },
+    { viewValue:"Empresa", value:"3", placeholder:"Empresa" },
+    { viewValue:"Sin ingreso", value:"4", placeholder:"Sin ingresos" }
   ];
   tiposOpcion = [
     { viewValue:"Vista previa", value:"1" },
@@ -61,9 +67,15 @@ export class ListarOrdenesComponent implements OnInit {
     this.listadoOrdenes = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
   }
 
-  obtenerTipoBusqueda(event){
+  obtenerOpcionSelect(event){
     console.log(event);
     (event === "1") ? this.formularioCrearOrden() : this.subirArchivoOrden();
+  }
+
+  obtenerTipoBusqueda($event){
+    //event trae todo el objeto seleccionado, no solo el id
+    this.tipoBusquedaSeleccionada = $event;
+    this.placeholderBuscadores = this.tiposBusqueda[$event - 1].placeholder;
   }
 
   obtenerOpciones($event){

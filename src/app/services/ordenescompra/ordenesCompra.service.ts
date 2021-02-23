@@ -74,15 +74,15 @@ export class OrdenesCompraService {
   async registrarRecepcionMercancia(obj: any){
     var url = ApiRoutes.ordenesCompra.registrarRecepcionMercancia;
     const listProductsRecepcion = await new ComunicacionesService().getRequest(url, obj);
-      try{;
-        if(!listProductsRecepcion.error){
-          return listProductsRecepcion;
-        }else{
-          throw listProductsRecepcion.payload;
-        }
-      }catch(error){
-        return { error: true, payload:error };
+    try{;
+      if(!listProductsRecepcion.error){
+        return listProductsRecepcion;
+      }else{
+        throw listProductsRecepcion.payload;
       }
+    }catch(error){
+      return { error: true, payload: error };
+    }
   }
 
   /******
@@ -147,25 +147,30 @@ export class OrdenesCompraService {
   Variables:
     listOrdenesCompras: contiene todas las ordenes de compra
   ******/
-  async obtenerOrdenesCompras(codigo_proveedor_id: string){
-    var url = ApiRoutes.ordenesCompra.listarOrdenesCompras;
-    var data = {
-      bloquearestado: false,
-      empresaId: "03",
-      centroUtilidad: "1",
-      //filtraUnidadNegocio: undefined,
-      codigo_proveedor_id: codigo_proveedor_id
-    };
-    const listOrdenesCompras = await new ComunicacionesService().getRequest(url, data);
-    try{
-      if(!listOrdenesCompras.error){
-        return listOrdenesCompras;
-      }else{
-        throw listOrdenesCompras.payload;
+  async obtenerOrdenesCompras(filtro: string, codigo_proveedor_id=null){
+    console.log("codigo_proveedor_id", codigo_proveedor_id);
+    if (codigo_proveedor_id !== null){
+      var url = ApiRoutes.ordenesCompra.listarOrdenesCompras;
+      console.log("HOLAA   ", codigo_proveedor_id);
+      var data = {
+        bloquearestado: false,
+        empresaId: "03",
+        centroUtilidad: "1",
+        filtro: filtro,
+        codigo_proveedor_id: codigo_proveedor_id
+      };
+      const listOrdenesCompras = await new ComunicacionesService().getRequest(url, data);
+      try{
+        if(!listOrdenesCompras.error){
+          return listOrdenesCompras;
+        }else{
+          throw listOrdenesCompras.payload;
+        }
+      }catch(error){
+        return { error: true, payload:error };
       }
-    }catch(error){
-      return { error: true, payload:error };
     }
+    return { error: true, payload:"Error al obtener los productos por recepcion" };
   }
 
   /******
@@ -233,9 +238,9 @@ export class OrdenesCompraService {
   Variables:
     listProveedores: contiene todos los poveedores
   ******/
-  async obtenerProveedores(){
+  async obtenerProveedores(obj: string){
     var url = ApiRoutes.ordenesCompra.listarProveedores;
-    var data = {};
+    var data = {obj: obj};
     const listProveedores = await new ComunicacionesService().getRequest(url, data);
     try{;
       if(!listProveedores.error){
@@ -253,9 +258,9 @@ export class OrdenesCompraService {
   Variables:
     listTransportadoras: contiene todas las transportadoras
   ******/
-  async obtenerTransportadores(){
+  async obtenerTransportadores(obj: string){
     var url = ApiRoutes.ordenesCompra.listarTransportadoras;
-    var data = {};
+    var data = {obj: obj};
     const listTransportadoras = await new ComunicacionesService().getRequest(url, data);
     try{;
       if(!listTransportadoras.error){

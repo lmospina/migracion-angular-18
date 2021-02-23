@@ -54,7 +54,12 @@ export class MainToolbarComponent implements OnInit {
         disableClose: true,
         data: {
           titulo: "Error!!",
-          mensaje: mensajeError
+          mensaje: mensajeError,
+          buttons: {
+            cancel: false, 
+            confirm: false, 
+            info: true
+          }
         }
       }
     );

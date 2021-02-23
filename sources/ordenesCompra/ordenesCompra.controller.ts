@@ -108,8 +108,9 @@ export default class OrdenesComprasController {
 
     async listarProveedores(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
+        var data = req.query.obj;
         try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listarProveedores();
+            const registroRecepcion = await this.OrdenesComprasHelper.listarProveedores(data);
             registroRecepcion.newToken = newToken;
             res.send(registroRecepcion);
             return true;
@@ -122,8 +123,9 @@ export default class OrdenesComprasController {
 
     async listarTransportadoras(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
+        var data = req.query.obj;
         try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listarTransportadoras();
+            const registroRecepcion = await this.OrdenesComprasHelper.listarTransportadoras(data);
             registroRecepcion.newToken = newToken;
             res.send(registroRecepcion);
             return true;
@@ -154,7 +156,7 @@ export default class OrdenesComprasController {
             bloquearestado: req.query.bloquearestado,
             empresaId: req.query.empresaId,
             centroUtilidad: req.query.centroUtilidad,
-            //filtraUnidadNegocio: undefined,
+            filtro: req.query.filtro,
             codigo_proveedor_id: req.query.codigo_proveedor_id
           };
         try{

@@ -11,6 +11,8 @@ export class DftSelectComponent implements OnInit {
 
   @Output() onValueChange = new EventEmitter();
   @Input() _width = "";
+  @Input() _lineHeight = "";
+  @Input() _block = "";
   @Input() data = [];
   @Input() label = "Seleccionar";
 

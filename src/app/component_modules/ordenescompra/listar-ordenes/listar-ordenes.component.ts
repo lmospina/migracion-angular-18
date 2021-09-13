@@ -12,14 +12,14 @@ import { FormCrearOrdenCompraComponent } from './form-crear-orden-compra/form-cr
 })
 export class ListarOrdenesComponent implements OnInit {
 
-  opened_:  boolean;
+  opened_ :  boolean;
   listadoAutorizaciones : any[] = [];
   listadoOrdenes : any[] = [];
+  scrollH : boolean = false;
   ColumnWidth = {};
   ColumnName = {}; 
   fechaInicial = "";
   fechaFinal = "";
-  scrollH:boolean = false;
   autorizacionesObj = { columns : [], allColumns : []};
   ColumnMode = ColumnMode;
   administrarColumnasAutorizaciones = { width_tabla : "100%", display_menu : "none" };
@@ -44,7 +44,7 @@ export class ListarOrdenesComponent implements OnInit {
     { viewValue:"Anular OC", value:"7" },
     { viewValue:"Logs OC", value:"8" }
   ];
-  tipoBusquedaSeleccionada = "";
+  tipoBusquedaSeleccionada = "1";
   tipoOpcionSeleccionada = "";
   placeholderBuscadores = "Buscar";
   filtroBusqueda = "";
@@ -61,14 +61,14 @@ export class ListarOrdenesComponent implements OnInit {
     var obj = {
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
-      terminoBusqueda: this.filtroBusqueda,
+      tipoBusqueda: this.tipoBusquedaSeleccionada,
+      terminoBusqueda: this.filtroBusqueda
     };
     const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
     this.listadoOrdenes = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
   }
 
   obtenerOpcionSelect(event){
-    console.log(event);
     (event === "1") ? this.formularioCrearOrden() : this.subirArchivoOrden();
   }
 
@@ -141,21 +141,11 @@ export class ListarOrdenesComponent implements OnInit {
     }
   }
 
-  /******
-  formularioCrearOrden: abre el modal para crear Ordenes
-  Variables:
-    dialogRef: Diseño del modal
-  ******/
   formularioCrearOrden(){
     const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {});
     dialogRef.afterClosed().subscribe(result => {});
   }
 
-  /******
-  subirArchivoOrden: abre el modal para subir archivos de orden de compra
-  Variables:
-    dialogRef: Diseño del modal
-  ******/
   subirArchivoOrden(){
     const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {});
     dialogRef.afterClosed().subscribe(result => {});

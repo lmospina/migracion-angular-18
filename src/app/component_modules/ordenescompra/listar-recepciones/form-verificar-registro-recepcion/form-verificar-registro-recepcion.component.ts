@@ -67,32 +67,12 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
     }
 
   async ngOnInit(){
-    this.firstFormGroup = this._formBuilder.group({
-      transportadora: new FormControl({ value: this.transportadora, disabled: true }),
-      guiaId: new FormControl({ value: this.guiaId, disabled: true }),
-      ordenId: new FormControl({ value: this.ordenCompraId, disabled: true }),
-      facturaId: new FormControl({ value: this.facturaId, disabled: true }),
-      cajasId: new FormControl({ value: this.noCajas, disabled: true }),
-      neverasId: new FormControl({ value: this.noNeveras, disabled: true }),
-      temperatura: new FormControl({ value: this.temperatura, disabled: true }),
-      poveedor: new FormControl({ value: this.proveedor, disabled: true }),
-      novedad: new FormControl({ value: this.novedad, disabled: true }),
-      fechaIngreso: new FormControl({ value: this.fecha, disabled: true }),
-    });
     await this.listarProductosRecepciones();
     this.inicializarTabla();
     this.resizeTable(600);
     this.obtenerNovedades();
   }
 
-  /******
-  listarProductosRecepciones: finaliza la verificacion de la recepcion
-  Variables:
-    productoslistRecepciones: Guarda todos los datos de todos los poductos de la recepcion
-    dataModifyProduct: Guarda todos los datos de de todos los poductos de la recepcion
-    productosRecepciones: Guarda los datos de los productos de la recepcion que se muestran en la tabla
-    disableButton: habilita o deshabilita el boton aceptar
-  ******/
   async listarProductosRecepciones(){
     var obj = {
       recepcionId: this.recepcionId,
@@ -111,13 +91,6 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
     this.disableButton = (this.estado !== 'Activa') ? true : this.disableButton
   }
 
-  /******
-  inicializarTabla: inicializa los nombres y el width de las columnas de la tabla
-  Variables:
-    listadoRecepciones: Guarda los datos de los productos de la recepcion que se muestran en la tabla
-    keys - column: Contiene el key de todas las columnas de la tabla
-    columns - productRecepcionesObj: Array que guarda las propiedades de todas la columnas de la tabla (name, key, width)
-  ******/
   inicializarTabla(){
     if(this.productosRecepciones.length > 0){
       var keys = Object.keys(this.productosRecepciones[0]);
@@ -131,41 +104,19 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
     }
   }
 
-  /******
-  resizeTable: Redimensiona el tamaño la tabla
-  Variables:
-    time: tiempo de espera para ejecutar la accion
-  ******/
   resizeTable(time:number){
     setTimeout(()=>window.dispatchEvent(new Event('resize')),time);
   }
 
-  /******
-  obtenerNovedades: Obtiene la lista de novedades
-  Variables:
-    listNovedades: Guarda todos los datos de las novedades
-    novedades: Guarda los datos de las novedades que se muestran en la tabla
-  ******/
   async obtenerNovedades(){
     const listNovedades = await this.OrdenesCompraService.obtenerNovedades();
     this.novedades = this.OrdenesCompraService.listarnovedades(listNovedades);
   }
 
-  /******
-  obtenerNovedades: Obtiene la novedad seleccionada por el usuario
-  Variables:
-    novedadSeleccionado: Guarda el id de la novedad seleccionada
-  ******/
   obtenerNovedad(event: any){
     this.novedadSeleccionado = event.id;
   }
 
-  /******
-  modificarProductoRecepcion: Actualiza y modifica valores de un producto de recepcion
-  Variables:
-    cantidadRecibida: Guarda la cantidad recibida escrita por el usuario
-    cantidadPendienteTotal: Guarda la cantidad pendiente segun la cantidad recibidad dada por el usuario
-  ******/
   async modificarProductoRecepcion(index: number){
     var cantidadRecibida = (<HTMLInputElement>document.getElementById("recibido_"+index)).value;
     if (cantidadRecibida > '0'){
@@ -182,11 +133,6 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
     }
   }
 
-  /******
-  finalizarVerifyRecepcion: Finaliza la verificacion de la recepcion y cambia su estado
-  Variables:
-    cantidadRecibida: Guarda la cantidad recibida escrita por el usuario
-  ******/
   async finalizarVerifyRecepcion(){
     var cantidadRecibida = '0';
     var index = 0;

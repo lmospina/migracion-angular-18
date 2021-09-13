@@ -1,23 +1,26 @@
 <div style="width: 1000px; max-width: -webkit-fill-available;">
-  <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-    <hr style="width:100%;">
-        <div>
-            <p></p>
-            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
-                <mat-chip style="width: max-content;
-                                display: block;
-                                text-align: center;
-                                min-width: 800px;">BODEGA DUANA | OC # 0
-                </mat-chip>
-            </mat-chip-list>
-            <p></p>
-        </div>
-    <hr style="width:100%;">
-  </div>
+
+    <!-- Titulo Formulario -->
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+            <div>
+                <p></p>
+                <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                    <mat-chip style="width: max-content;
+                                    display: block;
+                                    text-align: center;
+                                    min-width: 800px;">BODEGA DUANA | OC # 0
+                    </mat-chip>
+                </mat-chip-list>
+                <p></p>
+            </div>
+        <hr style="width:100%;">
+    </div>
+
     <div class="dft_flex dft_column dft_mr_top_10" [ngClass]="{'dsp-none': showStep === 'hide'}">
         <div style="display: flex;justify-content: space-between;">
             <div class="selectSearchModal">
-              <app-dft-select-search-ngx [(_width)] = "_width" [data] = "proveedores" [placeholder] = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx>
+              <app-dft-select-search-ngx [(_width)] = "_width" [metodo] = "metodoProvedor"  [data] = "proveedores" [placeholder] = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx>
             </div>
 
             <div class="selectSearchModal">
@@ -25,7 +28,7 @@
             </div>
 
             <div class="selectSearchModal">
-              <app-dft-select-search-ngx [(_width)] = "_width" [data] = "bodega" [placeholder] = "'Bodega Destino'" class="dft_mr_right_10" (valueChange) = "obtenerBodega($event)" ></app-dft-select-search-ngx>
+              <app-dft-select-search-ngx [(_width)] = "_width" [metodo] = "metodoBodega" [data] = "bodega" [placeholder] = "'Bodega Destino'" class="dft_mr_right_10" (valueChange) = "obtenerBodega($event)" ></app-dft-select-search-ngx>
             </div>
         </div>
 
@@ -54,9 +57,8 @@
 
             <div class="dft_flex dft_justify_between dft_align_center">
                 <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
-                    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="addModalStep(stepper, 'hide', $event)" >Agregar Productos</button>
+                    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="addModalStep(stepper, 'hide', $event)" [disabled]="disableButton">Agregar Productos</button>
                 </div>
-                
             </div>
 
             <div style="width: 100%;">
@@ -97,7 +99,7 @@
 
                 <div class="dft_flex dft_justify_between dft_align_center">
                     <div class="selectSearchModal">
-                        <app-dft-select-search-ngx [(_width)] = "_width" [data] = "laboratorio" [placeholder] = "'Laboratorios'" class="dft_mr_right_10" (valueChange) = "obtenerLaboratorio($event)" ></app-dft-select-search-ngx>
+                        <app-dft-select-search-ngx [(_width)] = "_width" [metodo] = "metodoLaboratorio" [data] = "laboratorio" [placeholder] = "'Laboratorios'" class="dft_mr_right_10" (valueChange) = "obtenerLaboratorio($event)" ></app-dft-select-search-ngx>
                     </div>
                     <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
                         <mat-label>{{placeholderBuscarProducts}}</mat-label>

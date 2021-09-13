@@ -1,45 +1,37 @@
-<div style="width: 1000px;
-max-width: -webkit-fill-available;">
+<div style="width: 1000px; max-width: -webkit-fill-available;">
 
   <!-- Titulo Formulario -->
   <div class="dft_flex_nowrap dft_justify_center dft_align_center">
     <hr style="width:100%;">
-    <div>
-      <p></p>
-      <mat-chip-list aria-label="Fish selection" style="width: 100%;">
-        <mat-chip style="width: max-content;
-                        display: block;
-                        text-align: center;
-                        min-width: 800px;">
-          Recepción # {{recepcionId}}</mat-chip>
-      </mat-chip-list>
-      <p></p>
-    </div>
+        <div>
+            <p></p>
+                <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                    <mat-chip style="width: max-content;
+                                    display: block;
+                                    text-align: center;
+                                    min-width: 800px;">Recepción # {{recepcionId}}
+                    </mat-chip>
+                </mat-chip-list>
+            <p></p>
+        </div>
     <hr style="width:100%;">
   </div>
-
-  <mat-horizontal-stepper #stepper>
-
-    <!-- Finaliza paso 1 -->
-    <mat-step>
-      <form [formGroup]="firstFormGroup">
-        <!-- Inicia formulario Información general -->
 
         <div class="dft_flex dft_column dft_mr_top_10">
             <div style="width: 100%;">
                 <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(30% - 5px);">
                 <mat-label>Transportadora</mat-label>
-                <input matInput formControlName="transportadora">
+                <input matInput [(ngModel)]="transportadora" disabled>
                 </mat-form-field>
 
                 <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(30% - 5px);">
                 <mat-label>No Guia</mat-label>
-                <input matInput formControlName="guiaId">
+                <input matInput [(ngModel)]="guiaId" disabled>
                 </mat-form-field>
 
                 <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(30% - 5px);">
                     <mat-label>No Orden</mat-label>
-                    <input matInput formControlName="ordenId">
+                    <input matInput [(ngModel)]="ordenCompraId" disabled>
                 </mat-form-field>
 
                 <mat-checkbox color="primary" [checked]="check_M" disabled class="dft_mr_right_5">M</mat-checkbox>
@@ -50,39 +42,39 @@ max-width: -webkit-fill-available;">
             <div style="width: 100%;">
                 <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
                     <mat-label>Factura No.</mat-label>
-                    <input matInput formControlName="facturaId">
+                    <input matInput [(ngModel)]="facturaId" disabled>
                 </mat-form-field>
     
                 <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
                     <mat-label>Cantidad Cajas</mat-label>
-                    <input matInput formControlName="cajasId">
+                    <input matInput [(ngModel)]="noCajas" disabled>
                 </mat-form-field>
     
                 <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
                     <mat-label>Cantidad Neveras</mat-label>
-                    <input matInput formControlName="neverasId">
+                    <input matInput [(ngModel)]="noNeveras" disabled>
                 </mat-form-field>
 
                 <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
                     <mat-label>Temperatura °C</mat-label>
-                    <input matInput formControlName="temperatura">
+                    <input matInput [(ngModel)]="temperatura" disabled>
                 </mat-form-field>
             </div>
 
             <div style="width: 100%;">
                 <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(33% - 5px);">
                 <mat-label>Proveedor</mat-label>
-                <input matInput formControlName="poveedor">
+                <input matInput [(ngModel)]="proveedor" disabled>
                 </mat-form-field>
 
                 <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(33% - 5px);">
                 <mat-label>Novedad</mat-label>
-                <input matInput formControlName="novedad">
+                <input matInput [(ngModel)]="novedad" disabled>
                 </mat-form-field>
 
                 <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(33% - 5px);">
                     <mat-label>F Ingreso</mat-label>
-                    <input matInput formControlName="fechaIngreso">
+                    <input matInput [(ngModel)]="fecha" disabled>
                 </mat-form-field>
 
             </div>
@@ -126,8 +118,8 @@ max-width: -webkit-fill-available;">
         <div>
             <button mat-button (click)="finalizarVerifyRecepcion()" [disabled]="disableButton">Aceptar</button>
         </div>
-      </form>
-    </mat-step>
 
-</mat-horizontal-stepper>
+
+
+
 </div>

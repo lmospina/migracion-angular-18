@@ -53,6 +53,7 @@ export class OrdenesCompraService {
     listAllProductsOrdenes: contiene todos los productos para una orden
   ******/
   async obtenerAllProductsOrdenes(obj: any){
+    console.log("obtenerAllProductsOrdenes", obj);
     var url = ApiRoutes.ordenesCompra.listarAllProductsOrdenes;
     const listAllProductsOrdenes = await new ComunicacionesService().getRequest(url, obj);
       try{;
@@ -124,11 +125,6 @@ export class OrdenesCompraService {
     }
   }
 
-  /******
-  obtenerOrdenes: obtiene todas las ordenes registradas
-  Variables:
-    listOrdenes: contiene todos los datos de las ordenes
-  ******/
   async obtenerOrdenes(obj: any){
     var url = ApiRoutes.ordenesCompra.listarOrdenes;
     const listOrdenes = await new ComunicacionesService().getRequest(url, obj);
@@ -218,9 +214,9 @@ export class OrdenesCompraService {
   Variables:
     listLaboratorio: contiene todos los laboratorios
   ******/
-  async obtenerLaboratorios(){
+  async obtenerLaboratorios(obj: string){
     var url = ApiRoutes.ordenesCompra.listarLaboratorios;
-    var data = {};
+    var data = {obj: obj};
     const listLaboratorio = await new ComunicacionesService().getRequest(url, data);
     try{;
       if(!listLaboratorio.error){

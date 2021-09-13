@@ -176,6 +176,7 @@ export default class OrdenesComprasController {
         var data = {
             fechaInicial: req.query.fechaInicial,
             fechaFinal: req.query.fechaFinal,
+            tipoBusqueda: req.query.tipoBusqueda,
             terminoBusqueda: req.query.terminoBusqueda
           };
         try{
@@ -220,8 +221,9 @@ export default class OrdenesComprasController {
 
     async listarLaboratorios(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
+        var data = req.query.obj;
         try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listarLaboratorios();
+            const registroRecepcion = await this.OrdenesComprasHelper.listarLaboratorios(data);
             registroRecepcion.newToken = newToken;
             res.send(registroRecepcion);
             return true;
@@ -234,9 +236,11 @@ export default class OrdenesComprasController {
 
     async listarAllProductsOrdenes(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
+        console.log("listarAllProductsOrdenes  ", req.query);
         var data = {
             empresaId: req.query.empresaId,
             terminoBusqueda: req.query.terminoBusqueda,
+            laboratorioId: req.query.laboratorioId,
             proveedorId: req.query.proveedorId
         };
         try{

@@ -112,7 +112,6 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
       this.data= eval("this." + this.metodo.list + "(this.data)");
       this.filteredItems.next(this.data);
     }
-    
   }
 
   // ngOnChanges(changes: SimpleChanges) {

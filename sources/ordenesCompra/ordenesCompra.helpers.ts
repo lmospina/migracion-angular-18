@@ -208,8 +208,8 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
-  async listarLaboratorios(){
-    const resultado = await this.OrdenesComprasQuery.listarLaboratorios()
+  async listarLaboratorios(obj: string){
+    const resultado = await this.OrdenesComprasQuery.listarLaboratorios(obj)
     .then(resultado =>{
       if(resultado.rows.length > 0){
         return {error:false, payload:resultado};
@@ -230,7 +230,7 @@ class OrdenesComprasHelper {
         return {error:false, payload:resultado};
       }else{
         throw "Error al obtener los productos por recepcion";
-      }
+      } 
     })
     .catch(err => {
       return {error:true, payload:err};

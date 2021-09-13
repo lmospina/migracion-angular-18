@@ -17,7 +17,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   proveedores : any[] = [];
   undNegocio: any[] = [];
   bodega: any[] = [];
-  productosOrdenes : any[] = [];
+  productosOrdenes : any[] = [{}];
   allproducts : any[] = [];
   laboratorio : any[] = [];
   observacion = "";
@@ -39,6 +39,9 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   filtroBusquedaProduct : string = "";
   filtroProductOrden : string;
   disableButton : boolean = false;
+  metodoBodega = {get: "OrdenesCompraService.obtenerBodegas", list: "OrdenesCompraService.listarBodegas"};
+  metodoProvedor = {get: "OrdenesCompraService.obtenerProveedores", list: "OrdenesCompraService.listarproveedores"};
+  metodoLaboratorio = {get: "OrdenesCompraService.obtenerLaboratorios", list: "OrdenesCompraService.listarLaboratorios"};
 
   constructor(
     public dialogRef: MatDialogRef<ListarOrdenesComponent>,
@@ -48,80 +51,43 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     private _formBuilder: FormBuilder)  { }
 
   ngOnInit(){
-    this.listarProductosOrdenes();
     this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
     this.resizeTable(600);
-    this.obtenerProveedores();
     this.obtenerUnidadNegocios();
-    this.obtenerBodegas();
-  }
-
-  /******
-  listarProductosOrdenes: finaliza la verificacion de la recepcion
-  Variables:
-    productoslistRecepciones: Guarda todos los datos de todos los poductos de la recepcion
-    dataModifyProduct: Guarda todos los datos de de todos los poductos de la recepcion
-    productosRecepciones: Guarda los datos de los productos de la recepcion que se muestran en la tabla
-    disableButton: habilita o deshabilita el boton aceptar
-  ******/
-  listarProductosOrdenes(){
-    this.productosOrdenes= [{}]
-  }
-  /******
-  obtenerProveedores: Obtiene la fecha en formato D/M/YYYY
-  Variables:
-
-  ******/
-  async obtenerProveedores(){
-    const listproveedores = await this.OrdenesCompraService.obtenerProveedores('');
-    this.proveedores = this.OrdenesCompraService.listarproveedores(listproveedores);
   }
   obtenerProveedor(event: any){
     this.proveedorSeleccionado = event.id;
   }
-
-  /******
-  obtenerUnidadNegocios: Obtiene la fecha en formato D/M/YYYY
-  Variables:
-
-  ******/
-  async obtenerUnidadNegocios(){
-    const listundNegocios = await this.OrdenesCompraService.obtenerUndNegocios();
-    console.log("listundNegocios", listundNegocios);
-    this.undNegocio = this.OrdenesCompraService.listarUndNegocios(listundNegocios);
-  }
   obtenerUnidadNegocio(event: any){
     this.negocioSeleccionado = event.id;
-  }
-
-  /******
-    obtenerBodegas: Obtiene la fecha en formato D/M/YYYY
-    Variables:
-
-    ******/
-  async obtenerBodegas(){
-    const listbodegas = await this.OrdenesCompraService.obtenerBodegas();
-    this.bodega = this.OrdenesCompraService.listarBodegas(listbodegas);
+    this.validarDatos();
   }
   obtenerBodega(event: any){
     this.bodegaSeleccionada = event.id;
   }
-
-  async obtenerLaboratorios(){
-    const listbodegas = await this.OrdenesCompraService.obtenerLaboratorios();
-    this.laboratorio = this.OrdenesCompraService.listarLaboratorios(listbodegas);
-  }
   obtenerLaboratorio(event: any){
     this.laboratorioSeleccionado = event.id;
+    console.log("this.laboratorioSeleccionado ", this.laboratorioSeleccionado );
+  }
+  habilitarBoton(){
+    if (this.proveedorSeleccionado !== "" && 
+        this.negocioSeleccionado !== "" && 
+        this.bodegaSeleccionada !== "" &&
+        this.observacion !== "" &&
+        this.observacion1 !== ""){
+          console.log("HOLA")
+    }
   }
 
-  /******
-  inicializarTabla: inicializa los nombres y el width de las columnas de la tabla
-  Variables:
-    listadoRecepciones: Guarda los datos de los productos de la recepcion que se muestran en la tabla
-    keys - column: Contiene el key de todas las columnas de la tabla
-    columns - productRecepcionesObj: Array que guarda las propiedades de todas la columnas de la tabla (name, key, width)
-  ******/
+  validarDatos(){
+    this.disableButton = (this.negocioSeleccionado !== "" && this.proveedorSeleccionado !== "" && this.observacion !== "" && this.observacion1 !== "") ? true : false;
+  }
+
+  async obtenerUnidadNegocios(){
+    const listundNegocios = await this.OrdenesCompraService.obtenerUndNegocios();
+    this.undNegocio = this.OrdenesCompraService.listarUndNegocios(listundNegocios);
+  }
+
   inicializarTabla(obj: any, data: any){
     if(data.length > 0){
       var keys = Object.keys(data[0]);
@@ -135,11 +101,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     }
   }
 
-  /******
-  resizeTable: Redimensiona el tamaño la tabla
-  Variables:
-    time: tiempo de espera para ejecutar la accion
-  ******/
   resizeTable(time:number){
     setTimeout(()=>window.dispatchEvent(new Event('resize')),time);
   }
@@ -158,16 +119,16 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   async initProductosOrdenes(){
     await this.listarAllProducts();
-    this.obtenerLaboratorios();
     this.inicializarTabla(this.allproductsobj, this.allproducts);
     this.resizeTable(600);
   }
 
   async listarAllProducts(){
     var obj = {
-      empresaId: "03",
+      empresaId: JSON.parse(localStorage.getItem("usuario")).rol.empresa_id.toString(),
       terminoBusqueda: this.filtroBusquedaProduct,
-      proveedorId: this.proveedorSeleccionado
+      proveedorId: this.proveedorSeleccionado,
+      laboratorioId: this.laboratorioSeleccionado
     };
     const listallProducts = await this.OrdenesCompraService.obtenerAllProductsOrdenes(obj);
     console.log("listar.........", listallProducts)
@@ -177,9 +138,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   async buscadorProductosOrden(event: any, filtro=""){
     if (event.which === 13 || event.which === 1){
       this.filtroBusquedaProduct = (event.which === 13 ) ? event.target.value: filtro;
-      await this.listarAllProducts();
-      this.inicializarTabla(this.allproductsobj, this.allproducts);
-      this.resizeTable(600);
+      await this.initProductosOrdenes();
     }
   }
 

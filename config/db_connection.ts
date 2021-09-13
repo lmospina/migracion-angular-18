@@ -7,7 +7,7 @@ const knex = require('knex')({
         host : '10.90.0.7',//'devdb10duana.cosmitet.net', // 10.90.0.7',http://10.90.0.4'
         user : 'dusoft',//'dusoft',
         password : 'P3qRZavtsm5UBxxP',//'P3qRZavtsm5UBxxP',
-        database : 'duana'//'duana',
+        database : 'duana_feb22'//'duana',
         /*ssl: {
             rejectUnauthorized: false
         }*/

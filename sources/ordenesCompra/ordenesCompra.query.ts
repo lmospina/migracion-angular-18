@@ -21,23 +21,23 @@ class Query {
             SELECT
                 a.id,
                 a.empresa_id,
-                b.tipo_id_tercero as tipo_id_empresa,
-                b.id as nit_empresa,
-                b.razon_social as nombre_empresa,
+                b.tipo_id_tercero AS tipo_id_empresa,
+                b.id AS nit_empresa,
+                b.razon_social AS nombre_empresa,
                 a.codigo_proveedor_id,
-                d.tipo_id_tercero as tipo_id_proveedor,
-                d.tercero_id as tercero_id,
-                d.nombre_tercero as nombre_proveedor,
+                d.tipo_id_tercero AS tipo_id_proveedor,
+                d.tercero_id AS tercero_id,
+                d.nombre_tercero AS nombre_proveedor,
                 d.direccion as direccion_proveedor,
-                d.telefono as telefono_proveedor,
-                a.orden_pedido_id as numero_orden,
+                d.telefono AS telefono_proveedor,
+                a.orden_pedido_id AS numero_orden,
                 a.inv_transportador_id,
-                e.descripcion as nombre_transportadora,
-                e.estado as estado_transportadora,
+                e.descripcion AS nombre_transportadora,
+                e.estado AS estado_transportadora,
                 a.novedades_recepcion_id,
-                f.codigo as codigo_novedad,
-                f.descripcion as descripcion_novedad,
-                f.estado as estado_novedad,
+                f.codigo AS codigo_novedad,
+                f.descripcion AS descripcion_novedad,
+                f.estado AS estado_novedad,
                 a.numero_guia,
                 a.numero_factura,
                 a.cantidad_cajas,
@@ -50,39 +50,39 @@ class Query {
                     WHEN a.estado = '0' THEN 'Anulada'
                     WHEN a.estado = '1' THEN 'Activa'
                     WHEN a.estado = '2' THEN 'Finalizada'
-                END as descripcion_estado,
-                to_char(a.fecha_recepcion, 'dd-mm-yyyy') as fecha_recepcion,
-                to_char(a.fecha_registro, 'dd-mm-yyyy') as fecha_registro
-            from
-                recepcion_mercancia as a
-            inner join
-                empresas as b
-                    on a.empresa_id = b.empresa_id
-            inner join
-                terceros_proveedores as c
-                    on a.codigo_proveedor_id = c.codigo_proveedor_id
-            inner join
-                terceros as d
-                    on c.tipo_id_tercero = d.tipo_id_tercero
-                    and c.tercero_id = d.tercero_id
-            inner join
-                inv_transportadoras as e
-                    on a.inv_transportador_id = e.transportadora_id
-            left join
-                novedades_recepcion_mercancia as f
-                    on a.novedades_recepcion_id = f.id
+                END AS descripcion_estado,
+                TO_CHAR(a.fecha_recepcion, 'dd-mm-yyyy') AS fecha_recepcion,
+                TO_CHAR(a.fecha_registro, 'dd-mm-yyyy') AS fecha_registro
+            FROM
+                recepcion_mercancia AS a
+            INNER JOIN
+                empresas AS b
+                    ON a.empresa_id = b.empresa_id
+            INNER JOIN
+                terceros_proveedores AS c
+                    ON a.codigo_proveedor_id = c.codigo_proveedor_id
+            INNER JOIN
+                terceros AS d
+                    ON c.tipo_id_tercero = d.tipo_id_tercero
+                    AND c.tercero_id = d.tercero_id
+            INNER JOIN
+                inv_transportadoras AS e
+                    ON a.inv_transportador_id = e.transportadora_id
+            LEFT JOIN
+                novedades_recepcion_mercancia AS f
+                    ON a.novedades_recepcion_id = f.id
             WHERE
-                a.fecha_registro between :1 and :2
-                and (
+                a.fecha_registro between :1 AND :2
+                AND (
                     d.tercero_id ilike :3
-                    or d.nombre_tercero ilike :3
-                    or a.orden_pedido_id::varchar ilike :3
-                    or e.descripcion ilike :3
-                    or a.numero_guia ilike :3
-                    or a.numero_factura::varchar ilike :3
+                    OR d.nombre_tercero ilike :3
+                    OR a.orden_pedido_id::varchar ilike :3
+                    OR e.descripcion ilike :3
+                    OR a.numero_guia ilike :3
+                    OR a.numero_factura::varchar ilike :3
                 )
-            order by
-                a.fecha_registro desc limit '25'
+            ORDER BY
+                a.fecha_registro DESC LIMIT '25'
                 
         `;
         const query_0 = knex.raw(sql, {1: ""+fechaInicial+" 00:00:00", 2: ""+fechaFinal+" 23:59:00", 3: "%"+filtro+"%"});
@@ -116,7 +116,9 @@ class Query {
                 hora_recepcion,
                 observacion) 
             VALUES 
-                ( :1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11, :12, :13, :14, :15, :16 ) returning id;`;
+                ( :1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11, :12, :13, :14, :15, :16 ) 
+            RETURNING 
+                id;`;
 
         var parametros = {
             1:obj.empresaId,
@@ -148,23 +150,23 @@ class Query {
             SELECT
                 a.id,
                 a.recepcion_mercancia_id,
-                b.orden_pedido_id as numero_orden,
+                b.orden_pedido_id AS numero_orden,
                 a.codigo_producto,
-                fc_descripcion_producto(a.codigo_producto) as descripcion_producto,
-                sum(d.numero_unidades::integer) as cantidad_solicitada,
-                sum(a.cantidad_recibida) as cantidad_recibida,
+                fc_descripcion_producto(a.codigo_producto) AS descripcion_producto,
+                sum(d.numero_unidades::integer) AS cantidad_solicitada,
+                sum(a.cantidad_recibida) AS cantidad_recibida,
                 a.novedades_recepcion_id,
-                e.codigo as codigo_novedad,
-                e.descripcion as descripcion_novedad,
-                e.estado as estado_novedad,
+                e.codigo AS codigo_novedad,
+                e.descripcion AS descripcion_novedad,
+                e.estado AS estado_novedad,
                 a.usuario_id,
-                f.nombre as nombre_usuario,
+                f.nombre AS nombre_usuario,
                 a.fecha_registro,
                 (SELECT 
-                    sum(a.cantidad_pendiente) as cantidad_pendiente 
+                    sum(a.cantidad_pendiente) AS cantidad_pendiente 
                 FROM
                     (SELECT 
-                        (copd.numero_unidades::integer - sum(recd.cantidad_recibida)) as cantidad_pendiente
+                        (copd.numero_unidades::integer - sum(recd.cantidad_recibida)) AS cantidad_pendiente
                     FROM recepcion_mercancia rec
                         INNER JOIN recepcion_mercancia_detalle recd ON rec.id =  recd.recepcion_mercancia_id
                         INNER JOIN compras_ordenes_pedidos cop on rec.orden_pedido_id = cop.orden_pedido_id
@@ -173,8 +175,8 @@ class Query {
                     WHERE 
                         rec.orden_pedido_id = :2 
                         AND recd.codigo_producto = a.codigo_producto
-                    GROUP BY copd.numero_unidades, rec.orden_pedido_id, recd.codigo_producto)as a
-                    )as cantidad_pendiente
+                    GROUP BY copd.numero_unidades, rec.orden_pedido_id, recd.codigo_producto) AS a
+                    ) AS cantidad_pendiente
             FROM recepcion_mercancia_detalle a
                 INNER JOIN recepcion_mercancia b on a.recepcion_mercancia_id = b.id
                 INNER JOIN compras_ordenes_pedidos c on b.orden_pedido_id = c.orden_pedido_id
@@ -213,7 +215,9 @@ class Query {
                 cantidad_pendiente = :5
             WHERE  
                 recepcion_mercancia_id = :1
-                and codigo_producto = :2 RETURNING cantidad_pendiente`;
+                and codigo_producto = :2 
+            RETURNING 
+                cantidad_pendiente`;
 
         var novedad = (obj.novedadad === '') ? obj.novedad : null;
         var parametros = {
@@ -266,7 +270,7 @@ class Query {
                 b.codigo_proveedor_id,
                 a.tipo_id_tercero,
                 a.tercero_id,
-                a.nombre_tercero as nombre_proveedor,
+                a.nombre_tercero AS nombre_proveedor,
                 a.direccion,
                 a.telefono 
             FROM terceros a 
@@ -283,10 +287,10 @@ class Query {
     async listarTransportadoras(obj: string){
         var sql = `
             SELECT
-                a.transportadora_id as id,
+                a.transportadora_id AS id,
                 a.descripcion,
-                a.placa_vehiculo as placa,
-                COALESCE(a.sw_solicitar_guia,'') as sw_solicitar_guia,
+                a.placa_vehiculo AS placa,
+                COALESCE(a.sw_solicitar_guia,'') AS sw_solicitar_guia,
                 a.estado
             FROM inv_transportadoras a 
             WHERE a.estado =  '1' AND descripcion ILIKE '%${obj}%'
@@ -319,16 +323,16 @@ class Query {
         console.log("CodigoProveedor.....", obj.codigo_proveedor_id);
         var where = `(
                 SELECT 
-                    (copdt.total_unidades - copdt.total_unidades_recibidas) as pendientes
+                    (copdt.total_unidades - copdt.total_unidades_recibidas) AS pendientes
                 FROM (
                     SELECT 
-                        SUM(copd.numero_unidades) as total_unidades,
-                        SUM(COALESCE(copd.numero_unidades_recibidas,0)) as total_unidades_recibidas
+                        SUM(copd.numero_unidades) AS total_unidades,
+                        SUM(COALESCE(copd.numero_unidades_recibidas,0)) AS total_unidades_recibidas
                     FROM 
                         compras_ordenes_pedidos_detalle copd
                     WHERE 
                         copd.orden_pedido_id = a.orden_pedido_id
-                    ) as copdt 
+                    ) AS copdt 
                 ) > 0 
                 AND a.orden_pedido_id::varchar ILIKE '%${obj.filtro}%'`;
                 
@@ -348,17 +352,17 @@ class Query {
 
         var sql = `
             SELECT
-                a.orden_pedido_id as numero_orden,
+                a.orden_pedido_id AS numero_orden,
                 a.empresa_id,
-                d.tipo_id_tercero as tipo_id_empresa,
-                d.id as nit_empresa,
-                d.razon_social as nombre_empresa,
+                d.tipo_id_tercero AS tipo_id_empresa,
+                d.id AS nit_empresa,
+                d.razon_social AS nombre_empresa,
                 a.codigo_proveedor_id,
-                c.tipo_id_tercero as tipo_id_proveedor,
-                c.tercero_id as nit_proveedor,
-                c.nombre_tercero as nombre_proveedor,
-                c.direccion as direccion_proveedor,
-                c.telefono as telefono_proveedor,
+                c.tipo_id_tercero AS tipo_id_proveedor,
+                c.tercero_id AS nit_proveedor,
+                c.nombre_tercero AS nombre_proveedor,
+                c.direccion AS direccion_proveedor,
+                c.telefono AS telefono_proveedor,
                 a.estado,
                 CASE 
                     WHEN a.estado = '0' THEN 'Ingresada en bodega'
@@ -366,24 +370,24 @@ class Query {
                     WHEN a.estado = '2' THEN 'Anulado'
                     WHEN a.estado = '3' THEN 'Recibida en bodega'
                     WHEN a.estado = '4' THEN 'Verificada en bodega' 
-                END as descripcion_estado,
+                END AS descripcion_estado,
                 a.sw_orden_compra_finalizada,
                 CASE 
                     WHEN a.sw_orden_compra_finalizada = '0' THEN 'En Proceso ...'
                     WHEN a.sw_orden_compra_finalizada = '1' THEN 'Finalizada' 
-                END as estado_digitacion,
+                END AS estado_digitacion,
                 a.observacion,
                 f.codigo_unidad_negocio,
                 f.imagen,
-                f.descripcion as descripcion_unidad_negocio,
+                f.descripcion AS descripcion_unidad_negocio,
                 a.usuario_id,
-                e.nombre as nombre_usuario,
-                TO_CHAR(a.fecha_orden,'dd-mm-yyyy') as fecha_registro,
-                coalesce(To_char(a.fecha_recibido,'dd-mm-yyyy'),'') as fecha_recibido,
-                coalesce(To_char(a.fecha_verificado,'dd-mm-yyyy'),'') as fecha_verificado,
+                e.nombre AS nombre_usuario,
+                TO_CHAR(a.fecha_orden,'dd-mm-yyyy') AS fecha_registro,
+                coalesce(To_char(a.fecha_recibido,'dd-mm-yyyy'),'') AS fecha_recibido,
+                coalesce(To_char(a.fecha_verificado,'dd-mm-yyyy'),'') AS fecha_verificado,
                 CASE 
                     WHEN COALESCE (g.orden_pedido_id,0) = 0 then 0 else 1 
-                END as tiene_ingreso_temporal,
+                END AS tiene_ingreso_temporal,
                 a.fecha_ingreso
                 FROM 
                     compras_ordenes_pedidos a
@@ -402,7 +406,7 @@ class Query {
                             aa.orden_pedido_id 
                         FROM 
                             inv_bodegas_movimiento_tmp_ordenes_compra aa
-                        ) as g on a.orden_pedido_id = g.orden_pedido_id
+                        ) AS g on a.orden_pedido_id = g.orden_pedido_id
                 WHERE 
                     ${where} 
                     AND a.codigo_proveedor_id = :1
@@ -416,6 +420,7 @@ class Query {
     }
 
     async listarOrdenes(obj: any){
+        console.log("listarOrdenes", obj.tipoBusqueda);
         var sql = `
             SELECT
                 a.*,
@@ -441,18 +446,18 @@ class Query {
                 AS total_archivos 
             FROM
                 (SELECT
-                    "a"."orden_pedido_id" as "numero_orden",
+                    "a"."orden_pedido_id" AS "numero_orden",
                     "a"."empresa_id",
-                    TO_CHAR(fecha_ingreso, 'DD-MM-YYYY') as fecha_ingreso,
-                    "d"."tipo_id_tercero" as "tipo_id_empresa",
-                    "d"."id" as "nit_empresa",
-                    "d"."razon_social" as "nombre_empresa",
+                    TO_CHAR(fecha_ingreso, 'DD-MM-YYYY') AS fecha_ingreso,
+                    "d"."tipo_id_tercero" AS "tipo_id_empresa",
+                    "d"."id" AS "nit_empresa",
+                    "d"."razon_social" AS "nombre_empresa",
                     "a"."codigo_proveedor_id",
-                    "c"."tipo_id_tercero" as "tipo_id_proveedor",
-                    "c"."tercero_id" as "nit_proveedor",
-                    "c"."nombre_tercero" as "nombre_proveedor",
-                    "c"."direccion" as "direccion_proveedor",
-                    "c"."telefono" as "telefono_proveedor",
+                    "c"."tipo_id_tercero" AS "tipo_id_proveedor",
+                    "c"."tercero_id" AS "nit_proveedor",
+                    "c"."nombre_tercero" AS "nombre_proveedor",
+                    "c"."direccion" AS "direccion_proveedor",
+                    "c"."telefono" AS "telefono_proveedor",
                     "a"."estado",
                     CASE 
                         WHEN a.estado = '0' THEN 'Ingresada en bodega'             
@@ -462,67 +467,81 @@ class Query {
                         WHEN a.estado = '4' THEN 'Verificada en bodega'             
                         WHEN a.estado = '5' THEN 'Bloqueada'              
                         WHEN a.estado = '6' THEN 'Verificado con Pdt' 
-                    END as descripcion_estado,
+                    END AS descripcion_estado,
                     a.sw_orden_compra_finalizada,
                     CASE 
                         WHEN a.sw_orden_compra_finalizada = '0' THEN 'En Proceso ...'             
                         WHEN a.sw_orden_compra_finalizada = '1' THEN 'Finalizada' 
-                    END as estado_digitacion,
+                    END AS estado_digitacion,
                     "a"."observacion",
                     "f"."codigo_unidad_negocio",
                     "f"."imagen",
-                    "f"."descripcion" as "descripcion_unidad_negocio",
+                    "f"."descripcion" AS "descripcion_unidad_negocio",
                     "a"."usuario_id",
-                    "e"."nombre" as "nombre_usuario",
-                    TO_CHAR(a.fecha_orden, 'dd-mm-yyyy') as fecha_registro,
-                    COALESCE(TO_CHAR(a.fecha_recibido, 'dd-mm-yyyy'), '') as fecha_recibido,
-                    COALESCE(TO_CHAR(a.fecha_verificado, 'dd-mm-yyyy'), '') as fecha_verificado,
+                    "e"."nombre" AS "nombre_usuario",
+                    TO_CHAR(a.fecha_orden, 'dd-mm-yyyy') AS fecha_registro,
+                    COALESCE(TO_CHAR(a.fecha_recibido, 'dd-mm-yyyy'), '') AS fecha_recibido,
+                    COALESCE(TO_CHAR(a.fecha_verificado, 'dd-mm-yyyy'), '') AS fecha_verificado,
                     CASE 
                         WHEN COALESCE (g.orden_pedido_id, 0)=0 then 0 else 1 
-                    END as tiene_ingreso_temporal,
+                    END AS tiene_ingreso_temporal,
                     COALESCE(
                         CASE 
                             WHEN  (date_part('day', age(now(), a.fecha_orden)) > 5) AND (a.fecha_ingreso IS NULL) THEN '1' 
                         END,'0')
                     AS alerta_ingreso,
-                    "h"."descripcion" as "nombre_bodega" 
+                    "h"."descripcion" AS "nombre_bodega" 
                 FROM
-                    "compras_ordenes_pedidos" as "a" 
+                    "compras_ordenes_pedidos" AS "a" 
                     inner join
-                        "terceros_proveedores" as "b" ON "a"."codigo_proveedor_id" = "b"."codigo_proveedor_id" 
+                        "terceros_proveedores" AS "b" ON "a"."codigo_proveedor_id" = "b"."codigo_proveedor_id" 
                 INNER JOIN
-                    "terceros" as "c" ON "b"."tipo_id_tercero" = "c"."tipo_id_tercero" AND "b"."tercero_id" = "c"."tercero_id" 
+                    "terceros" AS "c" ON "b"."tipo_id_tercero" = "c"."tipo_id_tercero" AND "b"."tercero_id" = "c"."tercero_id" 
                 INNER JOIN
-                    "empresas" as "d" ON "a"."empresa_id" = "d"."empresa_id" 
+                    "empresas" AS "d" ON "a"."empresa_id" = "d"."empresa_id" 
                 INNER JOIN
-                    "system_usuarios" as "e" ON "a"."usuario_id" = "e"."usuario_id" 
+                    "system_usuarios" AS "e" ON "a"."usuario_id" = "e"."usuario_id" 
                 LEFT JOIN
-                    "unidades_negocio" as "f" ON "a"."codigo_unidad_negocio" = "f"."codigo_unidad_negocio" 
+                    "unidades_negocio" AS "f" ON "a"."codigo_unidad_negocio" = "f"."codigo_unidad_negocio" 
                 LEFT JOIN
                     (SELECT
                         "aa"."orden_pedido_id" 
                     FROM
-                        "inv_bodegas_movimiento_tmp_ordenes_compra" as "aa"
-                    )AS "g" ON "a"."orden_pedido_id" = "g"."orden_pedido_id" 
+                        "inv_bodegas_movimiento_tmp_ordenes_compra" AS "aa"
+                    ) AS "g" ON "a"."orden_pedido_id" = "g"."orden_pedido_id" 
                 LEFT JOIN
-                    "bodegas" as "h" 
+                    "bodegas" AS "h" 
                         ON "h"."empresa_id" = "a"."empresa_id_pedido" 
                         AND "h"."centro_utilidad" = "a"."centro_utilidad_pedido" 
                         AND "h"."bodega" = "a"."bodega_pedido" 
                 WHERE
                     "a"."fecha_orden" between (:1) AND (:2) 
                     AND "a"."sw_unificada" = '0' 
-                    AND (
-                        a.orden_pedido_id::varchar ilike :3 OR
-                        c.tercero_id ilike :3 OR
-                        c.nombre_tercero ilike :3 OR
-                        d.razon_social ilike :3
-                        ) 
-                ORDER BY
-                    1 DESC LIMIT '25') 
-            AS "a"`;
+                    AND (`;
+        if (obj.tipoBusqueda == 4){
+            sql +=      `date_part('day',age(now(), a.fecha_orden)) > 5 
+                        AND a.fecha_ingreso IS NULL
+                        AND (
+                            c.tercero_id ilike :3
+                            OR c.nombre_tercero ilike :3 
+                            OR d.razon_social ilike :3 
+                            OR a.orden_pedido_id::varchar ilike :3
+                        )`;
+        }
+        if (obj.tipoBusqueda == 3){
+            sql +=      `d.razon_social ilike :3`;
+        }
+        if (obj.tipoBusqueda == 2){
+            sql +=      `c.tercero_id ilike :3 
+                         OR c.nombre_tercero ilike :3`;
+        }
+        if (obj.tipoBusqueda == 1){
+            sql +=      `a.orden_pedido_id::varchar ilike :3`;
+        }
+        sql +=    `) 
+                ORDER BY 1 DESC LIMIT '25') AS "a"`;
         
-        const query_0 = knex.raw(sql, {1: ""+obj.fechaInicial+"", 2: ""+obj.fechaFinal+"", 3: "%"+obj.terminoBusqueda+"%"});
+        const query_0 = knex.raw(sql, {1: ""+obj.fechaInicial+" 00:00:00", 2: ""+obj.fechaFinal+" 23:59:00", 3: "%"+obj.terminoBusqueda+"%"});
         console.log(query_0.toString());
         const query = await query_0;
         return query;
@@ -556,7 +575,7 @@ class Query {
             FROM
                 terceros
             LIMIT 
-                '25'`;
+                '15'`;
         
         const query_0 = knex.raw(sql);
         console.log(query_0.toString());
@@ -564,7 +583,7 @@ class Query {
         return query;
     }
 
-    async listarLaboratorios(){
+    async listarLaboratorios(filtro: string){
         var sql = `
             SELECT 
                 laboratorio_id,
@@ -572,7 +591,9 @@ class Query {
             FROM 
                 inv_laboratorios 
             WHERE 
-                estado = '1'`;
+                estado = '1'
+                AND descripcion ilike '%${filtro}%'
+            LIMIT 20`;
         
         const query_0 = knex.raw(sql);
         console.log(query_0.toString());
@@ -583,12 +604,12 @@ class Query {
     async listarAllProductsOrdenes(obj: any){
         var sql = `
             SELECT
-                e.descripcion as descripcion_grupo,
-                d.descripcion as descripcion_clase,
-                c.descripcion as descripcion_subclase,
+                e.descripcion AS descripcion_grupo,
+                d.descripcion AS descripcion_clase,
+                c.descripcion AS descripcion_subclase,
                 a.codigo_producto,
-                fc_descripcion_producto(a.codigo_producto) as descripcion_producto,
-                a.porc_iva as iva,
+                fc_descripcion_producto(a.codigo_producto) AS descripcion_producto,
+                a.porc_iva AS iva,
                 e.sw_medicamento,
                 CASE 
                     WHEN COALESCE (aa.valor_pactado,
@@ -596,53 +617,54 @@ class Query {
                     0)/100)+1),
                     2) 
                     else aa.valor_pactado 
-                END as costo_ultima_compra,
+                END AS costo_ultima_compra,
                 CASE 
                     WHEN COALESCE (aa.valor_pactado,
                     0)=0 then 0 
                     else 1 
-                END as tiene_valor_pactado,
+                END AS tiene_valor_pactado,
                 a.cantidad,
-                f.descripcion as presentacion,
-                a.sw_regulado 
+                f.descripcion AS presentacion,
+                a.sw_regulado  
             FROM
-                inventarios_productos as a 
+                inventarios_productos AS a 
             INNER JOIN
-                inventarios as b 
+                inventarios AS b 
                     on a.codigo_producto = b.codigo_producto 
             INNER JOIN
-                inv_subclases_inventarios as c 
+                inv_subclases_inventarios AS c 
                     on a.subclase_id = c.subclase_id 
                     and a.clase_id = c.clase_id 
                     and a.grupo_id = c.grupo_id 
             INNER JOIN
-                inv_clases_inventarios as d 
+                inv_clases_inventarios AS d 
                     on c.clase_id = d.clase_id 
                     and c.grupo_id = d.grupo_id 
             INNER JOIN
-                inv_grupos_inventarios as e 
-                    on d.grupo_id = e.grupo_id 
+                inv_grupos_inventarios AS e 
+                    ON d.grupo_id = e.grupo_id 
             INNER JOIN
-                inv_presentacioncomercial as f 
-                    on a.presentacioncomercial_id = f.presentacioncomercial_id 
+                inv_presentacioncomercial AS f 
+                    ON a.presentacioncomercial_id = f.presentacioncomercial_id 
             LEFT JOIN
                 (
                     SELECT
                         b.codigo_producto,
                         b.valor_pactado 
                     FROM
-                        contratacion_produc_proveedor as a 
+                        contratacion_produc_proveedor AS a 
                     INNER JOIN
-                        contratacion_produc_prov_detalle as b 
-                            on a.contratacion_prod_id = b.contratacion_prod_id 
+                        contratacion_produc_prov_detalle AS b 
+                            ON a.contratacion_prod_id = b.contratacion_prod_id 
                     WHERE
                         a.empresa_id = :1 
                         and a.codigo_proveedor_id = :3
-                ) as aa 
-                    on a.codigo_producto = aa.codigo_producto 
+                ) AS aa 
+                    ON a.codigo_producto = aa.codigo_producto 
             WHERE
                 b.empresa_id = :1 
-                AND (
+                AND a.clase_id = :3
+                AND(
                     a.descripcion ilike :2 OR
                     c.descripcion ilike :2 OR
                     a.contenido_unidad_venta ilike :2 OR
@@ -653,7 +675,7 @@ class Query {
         var parametros = {
             1: ""+obj.empresaId+"",
             2: "%"+obj.terminoBusqueda+"%",
-            3: ""+obj.proveedorId+""
+            3: ""+obj.laboratorioId+""
         };
         const query_0 = knex.raw(sql, parametros);
         console.log(query_0.toString());

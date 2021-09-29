@@ -1,4 +1,4 @@
-  <mat-form-field>
+  <mat-form-field [ngStyle]="{'width': _width}">
     <mat-select [formControl]="listCtrl" [placeholder]="placeholder" #singleSelect>
       <mat-option>
         <ngx-mat-select-search [formControl]="listFilterCtrl" placeholderLabel="Buscar"></ngx-mat-select-search>

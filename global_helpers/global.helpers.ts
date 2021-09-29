@@ -1,4 +1,5 @@
 import Settings from '../lib/Settings';
+import knex from '../config/db_connection';
 
 import Libs from '../lib/Libs';
 
@@ -157,6 +158,18 @@ class Global {
                 }
             });
         })
+    }
+
+    async transaccionDecision(status: boolean) {
+        var sql = "";
+        
+        if (status) {sql = "COMMIT;\n";}
+        else {sql = "ROLLBACK;\n";}
+
+        const query_0 = knex.raw(sql);
+        console.log(query_0.toString());
+        const query = await query_0;
+        return query;
     }
 
 }

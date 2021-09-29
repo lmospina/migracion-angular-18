@@ -17,8 +17,8 @@ class Comunicaciones {
         //var parametros = { empresa_id : 'FD'/*AppHelper.usuario_id*/ };
         var url = Texto.obtenerUrlParametros(urlString, parametros);
 
-        console.log("abajo this.WsLoginService");
-        console.log(this.WsLoginService);
+        //console.log("abajo this.WsLoginService");
+        //console.log(this.WsLoginService);
     
         const responseRequest = await fetch(url, {
           credentials: 'include',
@@ -52,7 +52,7 @@ class Comunicaciones {
           return { error: true, payload:error };
         });
         
-        console.log("acá es antes de retornar desde la clase REQUEST");
+        //console.log("acá es antes de retornar desde la clase REQUEST");
         return responseRequest;    
       }
 }

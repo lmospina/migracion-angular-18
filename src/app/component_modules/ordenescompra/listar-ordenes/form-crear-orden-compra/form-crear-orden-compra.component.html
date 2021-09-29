@@ -1,0 +1,165 @@
+<div style="width: 1000px; max-width: -webkit-fill-available;">
+
+    <!-- Titulo Formulario -->
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+            <div>
+                <p></p>
+                <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                    <mat-chip style="width: max-content;
+                                    display: block;
+                                    text-align: center;
+                                    min-width: 800px;">BODEGA DUANA | OC # 0
+                    </mat-chip>
+                </mat-chip-list>
+                <p></p>
+            </div>
+        <hr style="width:100%;">
+    </div>
+
+    <div class="dft_flex dft_column dft_mr_top_10" [ngClass]="{'dsp-none': showStep === 'hide'}">
+        <div style="display: flex;justify-content: space-between;">
+            <div class="selectSearchModal">
+              <app-dft-select-search-ngx [(_width)] = "_width" [metodo] = "metodoProvedor"  [data] = "proveedores" [placeholder] = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx>
+            </div>
+
+            <div class="selectSearchModal">
+              <app-dft-select-search-ngx [(_width)] = "_width" [data] = "undNegocio" [placeholder] = "'Unidad de Negocio'" class="dft_mr_right_10" (valueChange) = "obtenerUnidadNegocio($event)" ></app-dft-select-search-ngx>
+            </div>
+
+            <div class="selectSearchModal">
+              <app-dft-select-search-ngx [(_width)] = "_width" [metodo] = "metodoBodega" [data] = "bodega" [placeholder] = "'Bodega Destino'" class="dft_mr_right_10" (valueChange) = "obtenerBodega($event)" ></app-dft-select-search-ngx>
+            </div>
+        </div>
+
+        <div style="width: 100%;">
+            <div class="dft_flex_nowrap dft_justify_between">
+              <mat-form-field appearance="fill" style="width: 49%;" class="dft_mr_top_5 dft_mr_right_10">
+                <mat-label>Observaciónes </mat-label>
+                <textarea matInput [(ngModel)]="observacion"></textarea>
+              </mat-form-field>
+              <mat-form-field appearance="fill" style="width: 49%;" class="dft_mr_top_5 dft_mr_right_10">
+                <mat-label>Observaciónes </mat-label>
+                <textarea matInput [(ngModel)]="observacion1"></textarea>
+              </mat-form-field>
+            </div>
+        </div>    
+    </div>
+
+  <div>
+  <mat-horizontal-stepper linear #stepper>
+
+    <mat-step *ngIf="showStep != 'hide'">
+        <form>
+        <ng-template matStepLabel>Productos Manual</ng-template>
+
+        <div class="dft_flex dft_column dft_mr_top_10">
+
+            <div class="dft_flex dft_justify_between dft_align_center">
+                <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+                    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="addModalStep(stepper, 'hide', $event)" [disabled]="disableButton">Agregar Productos</button>
+                </div>
+            </div>
+
+            <div style="width: 100%;">
+                <div class="dft_flex_nowrap ">
+                    <div [ngStyle]="{'width':administrarColumnasProductsOrdenes.width_tabla}" >
+                        <ngx-datatable #my_table_ class="material ejemploclase"  
+                        [rows]="productosOrdenes"
+                        [columnMode]="ColumnMode.force"
+                        [headerHeight]="50"
+                        rowHeight="36"
+                        [limit]="3"
+                        [footerHeight]="50" rowHeight="auto"
+                        [scrollbarH]="scrollH"
+                        >
+                            <ngx-datatable-column *ngFor="let col of productordenesObj.columns;" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+                                <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
+                                    <span  title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action')">{{row[col.prop]}}</span>
+                                </ng-template>        
+                            </ngx-datatable-column> 
+                        </ngx-datatable>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div>
+            <button mat-button (click)="finalizarVerifyRecepcion()">Cancelar</button>
+            <button mat-button (click)="finalizarVerifyRecepcion()">Aceptar</button>
+        </div>
+      </form>
+    </mat-step>
+
+    <mat-step *ngIf="showStep != 'show'">
+          <form>
+            <ng-template matStepLabel>Buscar Productos</ng-template>
+            <div class="dft_flex dft_column dft_mr_top_10">
+
+                <div class="dft_flex dft_justify_between dft_align_center">
+                    <div class="selectSearchModal">
+                        <app-dft-select-search-ngx [(_width)] = "_width" [metodo] = "metodoLaboratorio" [data] = "laboratorio" [placeholder] = "'Laboratorios'" class="dft_mr_right_10" (valueChange) = "obtenerLaboratorio($event)" ></app-dft-select-search-ngx>
+                    </div>
+                    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+                        <mat-label>{{placeholderBuscarProducts}}</mat-label>
+                        <input matInput placeholder="Buscar" (keypress)="buscadorProductosOrden($event)" [(ngModel)]="filtroBusquedaProduct" name="filtroBusquedaProduct">
+                        <mat-icon matSuffix (click)="buscadorProductosOrden($event, filtroBusquedaProduct)">search</mat-icon>
+                    </mat-form-field>
+                </div>
+    
+                <div style="width: 100%;">
+                    <div class="dft_flex_nowrap dft_align_center">
+                        <div [ngStyle]="{'width':administrarColumnasProductsOrdenes.width_tabla}" >
+                            <ngx-datatable #my_table_ class="material ejemploclase"  
+                            [rows]="allproducts"
+                            [columnMode]="ColumnMode.force"
+                            [headerHeight]="50"
+                            rowHeight="36"
+                            [limit]="5"
+                            [footerHeight]="50" rowHeight="auto"
+                            [scrollbarH]="scrollH"
+                            >
+                                <ngx-datatable-column *ngFor="let col of allproductsobj.columns;" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+                                    <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
+                                        <span  title="row[col.prop]" class="ng-star-inserted centrarVerticalSpanText" *ngIf="(row[col.prop] !== 'dft_action' && col.prop !== 'cantidad')">{{row[col.prop]}}</span>
+                                        <div class="dft_flex_nowrap dft_justify_between dft_align_center" *ngIf="(row[col.prop] === 'dft_action')">
+                                            <button [disabled]="disableButton" style="width: 45%;" mat-flat-button class="_bg_primary _color_white">
+                                                <mat-icon>check_circle_outline</mat-icon>
+                                            </button>
+                                            <button [disabled]="disableButton" style="width: 45%;" mat-flat-button class="_bg_primary _color_white">
+                                                <mat-icon>add_circle</mat-icon>
+                                            </button>
+                                        </div>
+                                        <mat-form-field style="width: 100%; " *ngIf="(col.prop === 'cantidad')" >
+                                            <input matInput autocomplete="off" id="recibido_{{rowIndex}}" value="{{row[col.prop]}}">
+                                        </mat-form-field>
+                                    </ng-template>        
+                                </ngx-datatable-column> 
+                            </ngx-datatable>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div>
+              <button mat-button (click)="addModalStep(stepper, 'show', $event)">Cerrar</button>
+            </div>
+          </form>
+    </mat-step>
+
+    <mat-step *ngIf="showStep == 'show'">
+        <form>
+          <ng-template matStepLabel>Cargar Archivo</ng-template>
+          <div>
+              <button mat-button>Cancelar</button>
+              <button mat-button>Aceptar</button>
+          </div>
+        </form>
+    </mat-step>
+
+</mat-horizontal-stepper>
+</div>
+
+
+
+</div>

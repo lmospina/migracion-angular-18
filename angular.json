@@ -127,5 +127,8 @@
       }
     }
   },
-  "defaultProject": "dusoftNuevo"
+  "defaultProject": "dusoftNuevo",
+  "cli": {
+    "analytics": "4c00cd38-2f48-4410-84d0-9c27a8ed9342"
+  }
 }

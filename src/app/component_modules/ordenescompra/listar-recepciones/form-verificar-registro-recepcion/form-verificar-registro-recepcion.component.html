@@ -1,0 +1,125 @@
+<div style="width: 1000px; max-width: -webkit-fill-available;">
+
+  <!-- Titulo Formulario -->
+  <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+        <div>
+            <p></p>
+                <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                    <mat-chip style="width: max-content;
+                                    display: block;
+                                    text-align: center;
+                                    min-width: 800px;">Recepción # {{recepcionId}}
+                    </mat-chip>
+                </mat-chip-list>
+            <p></p>
+        </div>
+    <hr style="width:100%;">
+  </div>
+
+        <div class="dft_flex dft_column dft_mr_top_10">
+            <div style="width: 100%;">
+                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(30% - 5px);">
+                <mat-label>Transportadora</mat-label>
+                <input matInput [(ngModel)]="transportadora" disabled>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(30% - 5px);">
+                <mat-label>No Guia</mat-label>
+                <input matInput [(ngModel)]="guiaId" disabled>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(30% - 5px);">
+                    <mat-label>No Orden</mat-label>
+                    <input matInput [(ngModel)]="ordenCompraId" disabled>
+                </mat-form-field>
+
+                <mat-checkbox color="primary" [checked]="check_M" disabled class="dft_mr_right_5">M</mat-checkbox>
+                <mat-checkbox color="primary" [checked]="check_D" disabled class="dft_mr_right_5">D</mat-checkbox>
+            </div>
+
+
+            <div style="width: 100%;">
+                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
+                    <mat-label>Factura No.</mat-label>
+                    <input matInput [(ngModel)]="facturaId" disabled>
+                </mat-form-field>
+    
+                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
+                    <mat-label>Cantidad Cajas</mat-label>
+                    <input matInput [(ngModel)]="noCajas" disabled>
+                </mat-form-field>
+    
+                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
+                    <mat-label>Cantidad Neveras</mat-label>
+                    <input matInput [(ngModel)]="noNeveras" disabled>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
+                    <mat-label>Temperatura °C</mat-label>
+                    <input matInput [(ngModel)]="temperatura" disabled>
+                </mat-form-field>
+            </div>
+
+            <div style="width: 100%;">
+                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Proveedor</mat-label>
+                <input matInput [(ngModel)]="proveedor" disabled>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Novedad</mat-label>
+                <input matInput [(ngModel)]="novedad" disabled>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(33% - 5px);">
+                    <mat-label>F Ingreso</mat-label>
+                    <input matInput [(ngModel)]="fecha" disabled>
+                </mat-form-field>
+
+            </div>
+
+            <div style="width: 100%;">
+                <div class="dft_flex_nowrap ">
+                    <div [ngStyle]="{'width':administrarColumnasProductsRecepciones.width_tabla}" >
+                        <ngx-datatable #my_table_ class="material ejemploclase"  
+                        [rows]="productosRecepciones"
+                        [columnMode]="ColumnMode.force"
+                        [headerHeight]="50"
+                        rowHeight="36"
+                        [limit]="3"
+                        [footerHeight]="50" rowHeight="auto"
+                        [scrollbarH]="scrollH"
+                        >
+                        <!-- añadir esto para el paginado [limit]="5" [scrollbarV]="true" el scrollbarV lo daña-->
+                            <ngx-datatable-column *ngFor="let col of productRecepcionesObj.columns;" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+                                <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
+                                    <span  title="row[col.prop]" class="ng-star-inserted centrarVerticalSpanText" *ngIf="(row[col.prop] !== 'dft_action' && col.prop !== 'recibida' && col.prop !== 'novedad' && col.prop !== 'pendiente')">{{row[col.prop]}}</span>
+                                    <span  title="row[col.prop]" class="ng-star-inserted centrarVerticalSpanText"*ngIf="(col.prop === 'pendiente')" id="pendiente_{{rowIndex}}">{{row[col.prop]}}</span>
+                                    <button [disabled]="disableButton" (click)="modificarProductoRecepcion(rowIndex)" style="width: 100%;" mat-flat-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white">
+                                        <mat-icon>check_circle_outline</mat-icon>
+                                    </button>
+                                    <mat-form-field style="width: 100%; " *ngIf="(col.prop === 'recibida')" >
+                                        <input matInput autocomplete="off" id="recibido_{{rowIndex}}" value="{{row[col.prop]}}">
+                                    </mat-form-field>
+                                    <div style="width: 100%; " *ngIf="(col.prop === 'novedad')">
+                                        <app-dft-select-search-ngx class="selectFormProducts" [data] = "novedades" (valueChange) = "obtenerNovedad($event)"></app-dft-select-search-ngx>
+                                    </div>
+                                </ng-template>        
+                            </ngx-datatable-column> 
+                        </ngx-datatable>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+        <!-- Finaliza formulario Información general -->
+        <div>
+            <button mat-button (click)="finalizarVerifyRecepcion()" [disabled]="disableButton">Aceptar</button>
+        </div>
+
+
+
+
+</div>

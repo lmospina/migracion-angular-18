@@ -89,6 +89,9 @@ import { DftAlertMessageOneBtnComponent } from './component_utilities/dft-alert-
 import { DftSelectSearchNgxComponent } from './component_utilities/dft-select-search-ngx/dft-select-search-ngx.component';
 import { FormActaTecnicaRecepcionProductosComponent } from './component_modules/ordenescompra/listar-actas/form-acta-tecnica-recepcion-productos/form-acta-tecnica-recepcion-productos.component';
 import { CambiarPasswordComponent } from './component_utilities/cambiar-password/cambiar-password.component';
+import { FormCrearRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-crear-registro-recepcion/form-crear-registro-recepcion.component';
+import { FormVerificarRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-verificar-registro-recepcion/form-verificar-registro-recepcion.component';
+import { FormCrearOrdenCompraComponent } from './component_modules/ordenescompra/listar-ordenes/form-crear-orden-compra/form-crear-orden-compra.component';
 
 /*const appRoutes : Routes = [
   { path: 'reportes/#/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
@@ -167,7 +170,10 @@ import { CambiarPasswordComponent } from './component_utilities/cambiar-password
     DftAlertMessageOneBtnComponent,
     DftSelectSearchNgxComponent,
     FormActaTecnicaRecepcionProductosComponent,
-    CambiarPasswordComponent
+    CambiarPasswordComponent,
+    FormCrearRegistroRecepcionComponent,
+    FormVerificarRegistroRecepcionComponent,
+    FormCrearOrdenCompraComponent
   ],
   imports: [
     BrowserModule,

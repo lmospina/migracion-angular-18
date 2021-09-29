@@ -11,6 +11,8 @@ export class DftSelectComponent implements OnInit {
 
   @Output() onValueChange = new EventEmitter();
   @Input() _width = "";
+  @Input() _lineHeight = "";
+  @Input() _block = "";
   @Input() data = [];
   @Input() label = "Seleccionar";
 
@@ -27,7 +29,6 @@ export class DftSelectComponent implements OnInit {
   }
 
   obtenerOpcionSeleccionada(opcion){
-    console.log(opcion);
     this.opcionSeleccionada = opcion;
     this.onValueChange.emit(this.opcionSeleccionada);
   }

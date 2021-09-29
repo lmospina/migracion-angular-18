@@ -3,6 +3,7 @@ import { FormControl } from '@angular/forms';
 import { MatSelect } from '@angular/material/select';
 import { ReplaySubject, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
+import { OrdenesCompraService } from '../../services/ordenescompra/ordenesCompra.service';
 import { Bank, BANKS } from './demo-data';
 
 @Component({
@@ -15,7 +16,9 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
 
   /** list of banks */
   @Input() data: any[];
+  @Input() metodo: any;
   @Input() placeholder: "Seleccionar";
+  @Input() _width: "";
   @Output() valueChange = new EventEmitter();
   selectedItem:any;
 
@@ -34,7 +37,9 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
   protected _onDestroy = new Subject<void>();
 
 
-  constructor() { }
+  constructor(
+    private OrdenesCompraService:OrdenesCompraService,
+  ) { }
 
   ngOnInit() {
     // set initial selection
@@ -85,22 +90,28 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
       });
   }
 
-  protected filterItems() {
+  async filterItems() {
+    let search = this.listFilterCtrl.value;
     if (!this.data) {
       return;
     }
-    // get the search keyword
-    let search = this.listFilterCtrl.value;
-    if (!search) {
-      this.filteredItems.next(this.data.slice());
-      return;
-    } else {
+    if (!this.metodo){
+      if (!search) {
+        this.filteredItems.next(this.data.slice());
+        return;
+      }
       search = search.toLowerCase();
+      this.filteredItems.next(
+        this.data.filter(item => item.name.toLowerCase().indexOf(search) > -1)
+      );
+    } else {
+      if (search.length < 3) {
+        return
+      }
+      this.data = (this.metodo.get === "OrdenesCompraService.obtenerOrdenesCompras") ? (this.metodo.list) ? await eval("this." + this.metodo.get + "(search, " + this.metodo.ordenId + ")") : await eval("this." + this.metodo.ordenId + "(search)") : await eval("this." + this.metodo.get + "(search)");
+      this.data= eval("this." + this.metodo.list + "(this.data)");
+      this.filteredItems.next(this.data);
     }
-    // filter the banks
-    this.filteredItems.next(
-      this.data.filter(item => item.name.toLowerCase().indexOf(search) > -1)
-    );
   }
 
   // ngOnChanges(changes: SimpleChanges) {

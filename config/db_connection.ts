@@ -5,8 +5,8 @@ const knex = require('knex')({
     version: '10.6',
     connection: {
         host : '10.90.0.7',//'devdb10duana.cosmitet.net', // 10.90.0.7',http://10.90.0.4'
-        user : 'dusoft',//'dusoft',
-        password : 'P3qRZavtsm5UBxxP',//'P3qRZavtsm5UBxxP',
+        user : 'desarrollo',//'dusoft',
+        password : 'Duana123',//'P3qRZavtsm5UBxxP',
         database : 'duana'//'duana',
         /*ssl: {
             rejectUnauthorized: false

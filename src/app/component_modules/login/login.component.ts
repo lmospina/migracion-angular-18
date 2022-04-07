@@ -16,7 +16,7 @@ export class LoginComponent implements OnInit {
   constructor(private WsLoginService: WsLoginService, private router: Router, public dialog: MatDialog) { }
 
   usuario = "mauricio.barrios";
-  password = "123456";
+  password = "Duan4SLQ43D";
 
   cambiarPasswordDesdeLogin(){
     if(this.usuario != ""){

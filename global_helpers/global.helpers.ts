@@ -172,6 +172,16 @@ class Global {
         return query;
     }
 
+    async rawSelectResponse(query: any){        
+        return await query.then((resultado: any) =>{
+            console.log('epaaaa ---', resultado);
+              return {error:false, payload:resultado.rows};
+        }).catch((err: any) => {
+            console.log('epaaaa', err);
+            return {error:true, payload:err};
+        })
+    }
+
 }
 
 export default Global;

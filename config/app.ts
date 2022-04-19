@@ -4,6 +4,7 @@ import cors from 'cors';
 import Redis from './redis';
 import {networkInterfaces} from 'os';
 import fs from 'fs';
+import Hosts from '../lib/Hosts';
 
 // Routes
 //import authenticationRoutes from '../routes/index.routes';
@@ -21,8 +22,11 @@ export class App {
         this.settings();
         this.middlewares();
         this.routes();
-        //console.log("el puerto deeel set: ",this.app);
+        //estructura lib/Hosts
+        //const Hosts = ['localhost', /*Host local a permitir*//];
+        //export default Hosts;
         this.redis_client = new Redis().redis_client;
+        //console.log("el puerto deeel set: ",this.app);
     }
 
     private settings() {
@@ -30,10 +34,11 @@ export class App {
     }
 
     private middlewares() {
+        let port = '4200';
         this.app.use(morgan('dev'));
         this.app.use(express.json());
         this.app.use(cors({
-            origin: ['http://localhost:4200', 'http://' + this.getIp() + ':4200'],
+            origin: Hosts.map(host => { return 'http://' + host + ':' + port;}),
             credentials: true,
             exposedHeaders: ['Content-Length', 'X-Foo', 'X-Bar']
         }));
@@ -55,25 +60,6 @@ export class App {
     async listen(): Promise<void> {
         await this.app.listen(this.app.get('port'));
         console.log('Server on port', this.app.get('port'));
-    }
-
-    //temporal
-    private getIp() {
-        const nets = networkInterfaces();
-        const results = Object.create(null); // Or just '{}', an empty object
-
-        for (const name of Object.keys(nets)) {
-            for (const net of nets[name]) {
-                // Skip over non-IPv4 and internal (i.e. 127.0.0.1) addresses
-                if (net.family === 'IPv4' && !net.internal) {
-                    if (!results[name]) {
-                        results[name] = [];
-                    }
-                    results[name].push(net.address);
-                }
-            }
-        }
-        return nets.eth0[0].address;
     }
 
 }

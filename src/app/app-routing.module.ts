@@ -63,6 +63,8 @@ import { BalanceCalificacionesComponent } from './component_modules/GestionTalen
 import { CargosComponent } from './component_modules/GestionTalentoHumano/cargos/cargos.component';
 import { RegistroEstadoSaludComponent } from './component_modules/GestionTalentoHumano/registro-estado-salud/registro-estado-salud.component';
 
+import { MoleculasComponent } from './component_modules/codificacionProductos/moleculas/moleculas.component';
+
 //DialogOverviewExampleDialog
 
 const routes: Routes = [
@@ -126,6 +128,8 @@ const routes: Routes = [
   { path: 'gestiontalentohumano/#/BalanceCalificaciones', canActivate: [AuthGuard], component: BalanceCalificacionesComponent, pathMatch: 'full' },
   { path: 'gestiontalentohumano/#/Cargos', canActivate: [AuthGuard], component: CargosComponent, pathMatch: 'full' },
   { path: 'gestiontalentohumano/#/RegistroDeEstadoDeSalud', canActivate: [AuthGuard], component: RegistroEstadoSaludComponent, pathMatch: 'full' },
+
+  { path: 'codificacionProductos/#/Modeculas', canActivate: [AuthGuard], component: MoleculasComponent, pathMatch: 'full' },
 
 
   //Otras rutas

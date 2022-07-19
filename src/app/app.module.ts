@@ -92,6 +92,7 @@ import { CambiarPasswordComponent } from './component_utilities/cambiar-password
 import { FormCrearRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-crear-registro-recepcion/form-crear-registro-recepcion.component';
 import { FormVerificarRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-verificar-registro-recepcion/form-verificar-registro-recepcion.component';
 import { FormCrearOrdenCompraComponent } from './component_modules/ordenescompra/listar-ordenes/form-crear-orden-compra/form-crear-orden-compra.component';
+import { MoleculasComponent } from './component_modules/codificacionProductos/moleculas/moleculas.component';
 
 /*const appRoutes : Routes = [
   { path: 'reportes/#/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
@@ -173,7 +174,8 @@ import { FormCrearOrdenCompraComponent } from './component_modules/ordenescompra
     CambiarPasswordComponent,
     FormCrearRegistroRecepcionComponent,
     FormVerificarRegistroRecepcionComponent,
-    FormCrearOrdenCompraComponent
+    FormCrearOrdenCompraComponent,
+    MoleculasComponent
   ],
   imports: [
     BrowserModule,

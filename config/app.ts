@@ -37,6 +37,7 @@ export class App {
         let port = '4200';
         this.app.use(morgan('dev'));
         this.app.use(express.json());
+        console.log('Hosts *********',Hosts, Hosts.map(host => { return 'http://' + host + ':' + port;}));
         this.app.use(cors({
             origin: Hosts.map(host => { return 'http://' + host + ':' + port;}),
             credentials: true,

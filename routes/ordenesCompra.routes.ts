@@ -41,6 +41,10 @@ router.route('/listarNovedades')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
     (req:any, res:any) => OrdenesCompra.listarNovedades(req, res));
 
+// router.route('/listaDetalleOrdenCompraProductos')
+//     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+//     (req:any, res:any) => OrdenesCompra.listaDetalleOrdenCompraProductos(req, res));
+
 router.route('/listarOrdenesCompras')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
     (req:any, res:any) => OrdenesCompra.listarOrdenesCompras(req, res));
@@ -64,6 +68,32 @@ router.route('/listarLaboratorios')
 router.route('/listarAllProductsOrdenes')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
     (req:any, res:any) => OrdenesCompra.listarAllProductsOrdenes(req, res));
+
+//-----Nuevas rutas
+
+router.route('/listaDetalleOrdenCompra')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => OrdenesCompra.listaDetalleOrdenCompra(req, res));
+
+router.route('/listaProductOrdenes')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => OrdenesCompra.listaProductOrdenes(req, res));
+
+router.route('/insertarOrdenCompraDetalle')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => OrdenesCompra.insertarOrdenCompraDetalle(req, res));
+
+router.route('/insertarProductoOrdenCompra')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => OrdenesCompra.insertarProductoOrdenCompra(req, res));
+
+router.route('/updateProductoOrdenCompra')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => OrdenesCompra.updateProductoOrdenCompra(req, res));  
+
+router.route('/eliminarProductoOrdenCompra')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => OrdenesCompra.eliminarProductoOrdenCompra(req, res));
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

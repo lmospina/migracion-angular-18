@@ -679,8 +679,8 @@ class AuthenticationHelper {
     return resultado;
   }
 
-  async obtenerBodegasEmpresaCentroUtilidad(empresa_id: any, centro_utilidad_id: any) {
-    const resultado = await this.AuthenticationQuery.obtenerBodegasEmpresaCentroUtilidad(empresa_id, centro_utilidad_id)
+  async obtenerBodegasEmpresaCentroUtilidad(empresa_id: any, centro_utilidad_id: any, login_id: any, empresa_id_perfil: any) {
+    const resultado = await this.AuthenticationQuery.obtenerBodegasEmpresaCentroUtilidad(empresa_id, centro_utilidad_id, login_id, empresa_id_perfil)
       .then(resultado => {
         if (resultado.rows.length > 0) {
           return { error: false, payload: resultado.rows };

@@ -168,11 +168,25 @@ class Query {
         return query;
     };
 
-    async obtenerBodegasEmpresaCentroUtilidad(empresa_id : any, centro_utilidad_id : any){
-        console.log("la empresa_id : ",empresa_id," y centro_utilidad : ",centro_utilidad_id," de obtenerBodegasEmpresaCentroUtilidad");
+    async obtenerBodegasEmpresaCentroUtilidad(empresa_id : any, centro_utilidad_id : any, login_id : any, empresa_id_perfil : any){
+        /*console.log("la empresa_id : ",empresa_id," y centro_utilidad : ",centro_utilidad_id," de obtenerBodegasEmpresaCentroUtilidad");
         var sql = "SELECT  bodega as bodega_id, descripcion FROM bodegas WHERE empresa_id = :1 AND centro_utilidad = :2 ; ";
         
         var query = knex.raw(sql, {1:empresa_id, 2:centro_utilidad_id});
+        return query;*/
+
+        var sql =  "SELECT a.centro_utilidad AS centro_utilidad_id, a.descripcion, a.bodega AS bodega_id, COALESCE(b.seleccionado_usuario, '0') AS seleccionado_usuario\
+                    FROM bodegas a\
+                    LEFT JOIN (\
+                        SELECT bb.estado AS seleccionado_usuario, bb.centro_utilidad_id, bb.bodega_id FROM login_empresas AS aa\
+                        INNER JOIN login_centros_utilidad_bodega bb ON bb.login_empresa_id = aa.id\
+                        WHERE aa.login_id = :1 AND aa.empresa_id = :4 GROUP BY 1,2, 3\
+                    ) AS b ON b.centro_utilidad_id = a.centro_utilidad AND a.bodega = b.bodega_id\
+                    WHERE a.centro_utilidad = :2 AND a.empresa_id = :3 and b.seleccionado_usuario = '1'";
+
+        const query = await knex.raw(sql, {1:login_id, 2:centro_utilidad_id, 3:empresa_id, 4:empresa_id_perfil})
+
+        console.log("obtenerBodegasUsuario -------------- ",query);
         return query;
     };
 

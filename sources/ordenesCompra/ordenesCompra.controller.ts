@@ -234,11 +234,32 @@ export default class OrdenesComprasController {
         }
     }
 
+
+
+//-----Nuevos controller
+
+    async listaDetalleOrdenCompra(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");        
+        var data = {
+            numeroOrden: req.query.numeroOrden
+        };
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.listaDetalleOrdenCompra(data);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
     async listarAllProductsOrdenes(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
-        console.log("listarAllProductsOrdenes  ", req.query);
         var data = {
             empresaId: req.query.empresaId,
+            tipoBusqueda: req.query.tipoBusqueda,
             terminoBusqueda: req.query.terminoBusqueda,
             laboratorioId: req.query.laboratorioId,
             proveedorId: req.query.proveedorId
@@ -254,4 +275,119 @@ export default class OrdenesComprasController {
             return false;
         }
     }
+
+    async insertarOrdenCompraDetalle(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");        
+        var data = {
+            //ordenPedidoId: req.query.orden_pedido_id,
+            codigoProveedorId: req.query.codigoProveedorId,
+            empresaId: req.query.empresaId,
+            fechaOrden: req.query.fechaOrden,
+            usuarioId: req.query.usuarioId,
+            estado: req.query.estado,
+            negocioSeleccionado: req.query.negocioSeleccionado,
+            observacion: req.query.observacion,
+            empresaIdPedido: req.query.empresaIdPedido,
+            centroUtilidadPedido: req.query.centroUtilidadPedido,
+            bodegaPedido: req.query.bodegaPedido,
+            terceroId: req.query.terceroId,
+            tipoTerceroId: req.query.tipoTerceroId
+        }
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.insertarOrdenCompraDetalle(data);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async insertarProductoOrdenCompra(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        console.log("insertarProductoOrdenCompra Controller ------------------------------ ",req.query);        
+        var data = {
+            ordenPedidoId: req.query.ordenPedidoId,
+            productoId: req.query.productoId,
+            cantidad: req.query.cantidad,
+            valor: req.query.valor,
+            iva: req.query.iva
+        }
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.insertarProductoOrdenCompra(data);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async updateProductoOrdenCompra(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");        
+        var data = {
+            itemId: req.query.itemId,
+            ordenPedidoId: req.query.ordenPedidoId,
+            codigoProducto: req.query.codigoProducto,
+            ultimaCompra: req.query.ultimaCompra,
+            cantidadSolicitada: req.query.cantidadSolicitada
+        };
+        console.log("updateProductoOrdenCompra Controller ----------------------------- ", data);        
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.updateProductoOrdenCompra(data);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async eliminarProductoOrdenCompra(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");        
+        var data = {
+            itemId: req.query.itemId,
+            ordenPedidoId: req.query.ordenPedidoId,
+            codigoProducto: req.query.codigoProducto            
+        };
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.eliminarProductoOrdenCompra(data);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async listaProductOrdenes(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        //console.log("listarAllProductsOrdenes  ", req.query);
+        var data = {
+            empresaId: req.query.empresaId,
+            // tipoBsuqueda: req.query.tipoBusqueda,
+            terminoBusqueda: req.query.terminoBusqueda,
+            laboratorioId: req.query.laboratorioId,
+            proveedorId: req.query.proveedorId
+        };
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.listaProductOrdenes(data);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
 }

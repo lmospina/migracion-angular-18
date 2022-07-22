@@ -1,0 +1,65 @@
+<div class="div_recuadro" style="width: auto; height: auto; max-width: -webkit-fill-available;">
+
+    <!-- Titulo Formulario -->
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <mat-toolbar>
+            <span>Cálculo de Valores Unitarios por Presentación</span>
+        </mat-toolbar>
+    </div>
+
+    <div class="modal-body">
+        <h2 style="margin: 0;">Producto.</h2>
+        <h4 style="margin: 0;">{{codigoProducto}}</h4>
+        <h4 style="margin-bottom: revert;">{{descripcionProducto}}</h4>
+
+        <h2 style="margin: 0;">Iva.%</h2>
+        <h4>{{iva}}</h4>
+        
+        <div class="dft_flex dft_column dft_mr_top_10">
+            <div style="display: flex;justify-content: space-between;">
+                <div class="selectSearchModal">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Cantidad.</mat-label>
+                        <input matInput [(ngModel)]="cantidad" value="{{cantidad}}" (ngModelChange)="obtenerCantidad($event)" type="number">                        
+                    </mat-form-field>
+                </div>
+    
+                <div class="selectSearchModal">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Presentación. [{{presentacion}}]</mat-label>
+                        <input matInput [(ngModel)]="cantidadPresentacion" value="{{cantidadPresentacion}}" (ngModelChange)="obtenerCantidadPresentacion($event)" type="number">                        
+                    </mat-form-field>
+                </div>
+                
+                <div class="selectSearchModal">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Vlr. Presentación..</mat-label>
+                        <input matInput [(ngModel)]="valorPresentacion" value="{{valorPresentacion}}" (ngModelChange)="obtenerValorPrestacion($event)" type="number">                        
+                    </mat-form-field>                    
+                </div>
+                <button  title="Agregar producto" [disabled]="disableButton" (click)="calcularPrecioCompra()" mat-icon-button class="_color_black">
+                    <mat-icon>done</mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <div class="dft_flex dft_column dft_mr_top_10">
+            <div style="display: flex;justify-content: space-between;">
+                <h2>No. Unidades</h2>
+
+                <h2>Precio Compra</h2>                
+            </div>
+            <div style="display: flex;justify-content: space-between;">
+                <h4>{{unidades}}</h4>
+                <h4>$ {{precioCompra | number}}</h4>
+            </div>
+        </div>
+        <hr class="style-gradient">
+        <div style="direction: rtl;">
+            <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="habilitarButton" (click)="aceptClick()">Aceptar</button>
+            <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="cancelClick()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+

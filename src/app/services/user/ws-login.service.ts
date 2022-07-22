@@ -3631,6 +3631,7 @@ export class WsLoginService {
     //Borra el token de localStorage y actualiza las variables opened y loggedIn (se encarga de mostrarte el login)
     localStorage.removeItem('userToken');
     localStorage.removeItem('usuario');
+    localStorage.removeItem('data');
     console.log("localstorage despues de logout: ", localStorage);
     this.loggedInSource.next(false);
     this.openedSource.next(false);
@@ -3795,9 +3796,9 @@ export class WsLoginService {
     return this.centrosUtilidad;
   }
 
-  async obtenerBodegasEmpresaCentroUtilidad(empresa_id : any, centro_utilidad_id : any){
+  async obtenerBodegasEmpresaCentroUtilidad(empresa_id : any, centro_utilidad_id : any, login_id : any, empresa_id_perfil : any){
     var urlString = ApiRoutes.authentication.obtenerBodegasEmpresaCentroUtilidad;
-    var parametros = { empresa_id : empresa_id, centro_utilidad_id : centro_utilidad_id };
+    var parametros = { empresa_id : empresa_id, centro_utilidad_id : centro_utilidad_id, login_id : login_id, empresa_id_perfil : empresa_id_perfil};
     //var parametros = { empresa_id : 'FD', centro_utilidad_id : '37'/*AppHelper.usuario_id*/ };
     var url = Texto.obtenerUrlParametros(urlString, parametros);
 

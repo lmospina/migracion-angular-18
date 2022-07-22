@@ -261,9 +261,11 @@ export default class AuthenticationController {
 
         const empresa_id = req.query.empresa_id;
         const centro_utilidad_id = req.query.centro_utilidad_id;
+        const login_id = req.query.login_id;
+        const empresa_id_perfil = req.query.empresa_id_perfil;
 
         try{
-            const bodegasEmpresaCentroUtilidad = await this.AuthenticationHelper.obtenerBodegasEmpresaCentroUtilidad(empresa_id, centro_utilidad_id);
+            const bodegasEmpresaCentroUtilidad = await this.AuthenticationHelper.obtenerBodegasEmpresaCentroUtilidad(empresa_id, centro_utilidad_id, login_id, empresa_id_perfil);
             console.log("respuesta de bodegasEmpresaCentroUtilidad : ", bodegasEmpresaCentroUtilidad);
             bodegasEmpresaCentroUtilidad.newToken = newToken;
             res.send(bodegasEmpresaCentroUtilidad);

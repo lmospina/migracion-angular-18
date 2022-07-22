@@ -66,11 +66,20 @@ mat-sidenav{
     display: flex !important;
     flex-wrap: wrap !important;
 }
+::ng-deep .dft_flex_2{
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 30%;
+}
 ::ng-deep .dft_flex_nowrap{
     display: flex;
     flex-wrap: nowrap;
 }
 ::ng-deep .dft_column{
+    flex-direction: column;
+}
+
+::ng-deep .dft_column_2{
     flex-direction: column;
 }
 ::ng-deep .dft_row{
@@ -242,7 +251,7 @@ mat-sidenav{
 
 /*alto de la celda*/
 ::ng-deep .ngx-datatable.material .datatable-body .datatable-body-row .datatable-body-cell{
-    padding: 0.4rem 0.8rem;    
+    padding: 0rem 0rem;
 }
 
 /* ******************************* INICIAN ESTILOS DE TEXTO ****************************** */

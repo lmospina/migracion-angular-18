@@ -25,6 +25,12 @@ import { AgGridModule } from 'ag-grid-angular';
 import { EjemploNpxDataTableComponent } from './component_utilities/ejemplo-npx-data-table/ejemplo-npx-data-table.component';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { DftDataTableNPXComponent } from './component_utilities/dft-data-table-npx/dft-data-table-npx.component';
+//--Nuevas librerias
+import { MatTooltipModule } from '@angular/material/tooltip';
+// import { NgxFileDropModule } from 'ngx-file-drop';
+import { HttpClientModule } from '@angular/common/http';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 
 
 
@@ -91,8 +97,14 @@ import { FormActaTecnicaRecepcionProductosComponent } from './component_modules/
 import { CambiarPasswordComponent } from './component_utilities/cambiar-password/cambiar-password.component';
 import { FormCrearRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-crear-registro-recepcion/form-crear-registro-recepcion.component';
 import { FormVerificarRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-verificar-registro-recepcion/form-verificar-registro-recepcion.component';
-import { FormCrearOrdenCompraComponent } from './component_modules/ordenescompra/listar-ordenes/form-crear-orden-compra/form-crear-orden-compra.component';
+import { FormCrearOrdenCompraComponent, eliminarProducto } from './component_modules/ordenescompra/listar-ordenes/form-crear-orden-compra/form-crear-orden-compra.component';
 import { MoleculasComponent } from './component_modules/codificacionProductos/moleculas/moleculas.component';
+import { FormCargaOrdenCompra } from './component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/form-cargar-orden-compra.component';
+import { FormCorreoEnvio } from './component_modules/ordenescompra/listar-ordenes/form-correo-envio/form-correo-envio.component';
+import { FormDetalleProducto } from './component_modules/ordenescompra/listar-ordenes/form-crear-orden-compra/form-detalle-producto/form-detalle-producto.component';
+import { DialogConfirmComponent } from './component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/dialog-confirm/dialog-confirm.component';
+import { FileDragNDropDirective } from './component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/file-drag-n-drop.directive';
+
 
 /*const appRoutes : Routes = [
   { path: 'reportes/#/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
@@ -175,7 +187,13 @@ import { MoleculasComponent } from './component_modules/codificacionProductos/mo
     FormCrearRegistroRecepcionComponent,
     FormVerificarRegistroRecepcionComponent,
     FormCrearOrdenCompraComponent,
-    MoleculasComponent
+    MoleculasComponent,
+    FormCargaOrdenCompra,
+    FormCorreoEnvio,
+    FormDetalleProducto,
+    eliminarProducto,
+    DialogConfirmComponent,
+    FileDragNDropDirective
   ],
   imports: [
     BrowserModule,
@@ -187,7 +205,11 @@ import { MoleculasComponent } from './component_modules/codificacionProductos/mo
     MatPaginatorModule,
     MatSortModule,
     AgGridModule.withComponents([]),
-    NgxDatatableModule/*,
+    NgxDatatableModule,
+    MatTooltipModule,
+    HttpClientModule,
+    MatSnackBarModule,
+    MatAutocompleteModule/*,
     RouterModule.forRoot(appRoutes)*/
   ],
   providers: [AuthGuard,{

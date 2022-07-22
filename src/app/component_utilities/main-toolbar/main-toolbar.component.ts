@@ -99,7 +99,13 @@ export class MainToolbarComponent implements OnInit {
 
   seleccionarCentroUtilidad(centro : any){
     //console.log("la centro +++++++++++++++++++++++++++++",centro)
-    this.WsLoginService.obtenerBodegasEmpresaCentroUtilidad(this.empresaSeleccionada, centro);
+    let empresaIdPerfil = JSON.parse(localStorage.getItem("usuario")).rol.empresa_id
+    let loginId = JSON.parse(localStorage.getItem("usuario")).rol.usuario_id
+
+    console.log("seleccionarCentroUtilidad -------------------------- ",this.empresaSeleccionada, centro, loginId, empresaIdPerfil);
+    
+
+    this.WsLoginService.obtenerBodegasEmpresaCentroUtilidad(this.empresaSeleccionada, centro, loginId, empresaIdPerfil);
 
     let nombreCentroUtilidad = this.centrosUtilidad.filter(item => { return item.centro_utilidad_id == this.centroUtilidadSeleccionado })[0].descripcion;
     this.nombreCentroUtilidad = Texto.recortarTexto(nombreCentroUtilidad);
@@ -114,6 +120,18 @@ export class MainToolbarComponent implements OnInit {
     //console.log("la bodega ++++++++++++++++++++++++++++++",bodega)
     let nombreBodega = this.bodegas.filter(item => { return item.bodega_id == this.bodegaSeleccionada })[0].descripcion;
     this.nombreBodega = Texto.recortarTexto(nombreBodega)
+
+    let data = {
+      empresa_id: this.empresaSeleccionada,
+      centro_utilidad: this.centroUtilidadSeleccionado.trim(),
+      bodega_id: this.bodegaSeleccionada
+    }
+
+    // JSON.stringify(response.usuario)
+
+    localStorage.setItem('data', JSON.stringify(data))
+
+    console.log("seleccionarBodega --------------------- ", localStorage);
   }
 
 
@@ -223,6 +241,8 @@ export class MainToolbarComponent implements OnInit {
   }
 
   ngOnInit(): void {
+
+    localStorage.removeItem('data');
 
     this.WsLoginService.opened_.subscribe(opened_ => {
       this.opened_ = opened_;

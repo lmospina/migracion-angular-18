@@ -26,8 +26,15 @@ const ApiRoutes = {
         listarOrdenes: `${Constants.BASEURLAPI}ordenesCompra/listarOrdenes`,
         listarUndNegocios: `${Constants.BASEURLAPI}ordenesCompra/listarUndNegocios`,
         listarBodegas: `${Constants.BASEURLAPI}ordenesCompra/listarBodegas`,
-        listarLaboratorios: `${Constants.BASEURLAPI}ordenesCompra/listarLaboratorios`,
-        listarAllProductsOrdenes: `${Constants.BASEURLAPI}ordenesCompra/listarAllProductsOrdenes`
+        listarLaboratorios: `${Constants.BASEURLAPI}ordenesCompra/listarLaboratorios`,        
+        listarAllProductsOrdenes: `${Constants.BASEURLAPI}ordenesCompra/listarAllProductsOrdenes`,
+        //--ingresado nuevos
+        listaDetalleOrdenCompra: `${Constants.BASEURLAPI}ordenesCompra/listaDetalleOrdenCompra`,
+        listaProductOrdenes: `${Constants.BASEURLAPI}ordenesCompra/listaProductOrdenes`,
+        insertarOrdenCompraDetalle: `${Constants.BASEURLAPI}ordenesCompra/insertarOrdenCompraDetalle`,
+        insertarProductoOrdenCompra: `${Constants.BASEURLAPI}ordenesCompra/insertarProductoOrdenCompra`,
+        updateProductoOrdenCompra: `${Constants.BASEURLAPI}ordenesCompra/updateProductoOrdenCompra`,
+        eliminarProductoOrdenCompra: `${Constants.BASEURLAPI}ordenesCompra/eliminarProductoOrdenCompra`,
     }
 
 } 

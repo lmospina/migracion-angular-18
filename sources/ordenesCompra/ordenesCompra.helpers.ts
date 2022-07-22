@@ -238,6 +238,100 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
+  //------Nuevos helpers
+
+  async listaDetalleOrdenCompra(obj: any){
+    const resultado = await this.OrdenesComprasQuery.listaDetalleOrdenCompra(obj)
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      } 
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async listaProductOrdenes(obj: any){
+    const resultado = await this.OrdenesComprasQuery.listarAllProductsOrdenes(obj)
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      } 
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async insertarOrdenCompraDetalle(obj: any){
+    const resultado = await this.OrdenesComprasQuery.insertarOrdenCompraDetalle(obj)
+    .then(resultado =>{
+      if(resultado > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async insertarProductoOrdenCompra(obj: any){
+    console.log("insertarProductoOrdenCompra Helpers -------------------------- ",obj);  
+    const resultado = await this.OrdenesComprasQuery.insertarProductoOrdenCompra(obj)
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener los productos por recepcion";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async updateProductoOrdenCompra(obj: any){
+    console.log("updateProductoOrdenCompra Helpers --------------------- ",obj);
+    const resultado = await this.OrdenesComprasQuery.updateProductoOrdenCompra(obj)
+    .then(resultado =>{
+      if(resultado.rowCount > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al eliminar producto";
+      } 
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async eliminarProductoOrdenCompra(obj: any){
+    const resultado = await this.OrdenesComprasQuery.eliminarProductoOrdenCompra(obj)
+    .then(resultado =>{
+      if(resultado.rowCount > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al eliminar producto";
+      } 
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
 }
 
 export default OrdenesComprasHelper;

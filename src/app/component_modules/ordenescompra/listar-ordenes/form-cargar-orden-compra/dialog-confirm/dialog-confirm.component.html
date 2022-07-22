@@ -1,0 +1,8 @@
+<h1 mat-dialog-title>Eliminar</h1>
+<div mat-dialog-content>
+  <p><strong>Desea quitar el archivo: </strong>{{fName}}</p>
+</div>
+<div mat-dialog-actions>
+  <button mat-button class="_bg_primary _color_white" (click)="cancel()">Cancelar</button>
+  <button mat-button class="button_danger" cdkFocusInitial (click)="confirm()">Confirmar</button>
+</div>

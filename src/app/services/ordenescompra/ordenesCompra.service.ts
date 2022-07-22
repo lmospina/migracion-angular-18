@@ -53,7 +53,6 @@ export class OrdenesCompraService {
     listAllProductsOrdenes: contiene todos los productos para una orden
   ******/
   async obtenerAllProductsOrdenes(obj: any){
-    console.log("obtenerAllProductsOrdenes", obj);
     var url = ApiRoutes.ordenesCompra.listarAllProductsOrdenes;
     const listAllProductsOrdenes = await new ComunicacionesService().getRequest(url, obj);
       try{;
@@ -138,6 +137,7 @@ export class OrdenesCompraService {
         return { error: true, payload: error };
       }
   }
+
   /******
   obtenerOrdenesCompras: obtiene las ordenes de compra
   Variables:
@@ -300,13 +300,14 @@ export class OrdenesCompraService {
       return listUndNegocio;
     for(var data of obj.payload.rows){
       listUndNegocio.push({
-        name: data.descripcion, 
+        name: data.codigo_unidad_negocio+" - "+data.descripcion, 
         id: data.codigo_unidad_negocio
       });
     }
     return listUndNegocio;
   }
 
+  //-----Se modifica 
   /******
   listarBodegas: lista los datos de las bodegas que se muestran en pantalla
   Variables:
@@ -314,12 +315,13 @@ export class OrdenesCompraService {
   ******/
   listarBodegas(obj: any){
     var listBodega = [];
-    if (obj.error)
+    if (obj.error)      
       return listBodega;
     for(var data of obj.payload.rows){
       listBodega.push({
-        name: data.nombre_tercero, 
-        id: data.tercero_id
+        name: data.nombre_tercero+" - "+data.direccion,
+        id: data.tercero_id,
+        tipoIdTercero: data.tipo_id_tercero
       });
     }
     return listBodega;
@@ -357,8 +359,12 @@ export class OrdenesCompraService {
         codigo_producto: data.codigo_producto, 
         descripcion_producto: data.descripcion_producto,
         ultima_compra: data.costo_ultima_compra,
-        cantidad: data.cantidad,
-        opciones: "dft_action"
+        cantidad: data.cantidad,        
+        opciones: "dft_action",
+        sw_regulado: data.sw_regulado,
+        tiene_valor_pactado: data.tiene_valor_pactado,
+        cantidades: data.cantidades,
+        iva: data.iva
       });
     }
     return listAllProductsOrdenes;
@@ -483,6 +489,7 @@ export class OrdenesCompraService {
     return listOrdenCompra;
   }
 
+  //--Se le realizo una modificacion para obtener mas informacion
   /******
   listarOrdenes: lista los datos de las ordenes que se muestran en pantalla
   Variables:
@@ -494,9 +501,9 @@ export class OrdenesCompraService {
     if (obj.error)
       return listOrdenes;
     for(var data of obj.payload.rows){
-      novedad = (data.total_novedades !== "0") ? data.total_novedades : "";
+      //novedad = (data.total_novedades !== "0") ? data.total_novedades : "";
       listOrdenes.push({
-        nov: novedad,
+        nov: data.alerta_ingreso,
         orden: data.numero_orden,
         proveedor: data.nombre_proveedor,
         estado: data.descripcion_estado,
@@ -507,10 +514,230 @@ export class OrdenesCompraService {
         f_recibida: data.fecha_recibido,
         f_verificacion: data.fecha_verificado,
         f_ingreso: data.fecha_ingreso,
-        opciones: "dft_action"
+        opciones: "dft_action",
+        codigo_unidad_negocio: data.codigo_unidad_negocio,
+        descripcion_unidad_negocio: data.descripcion_unidad_negocio,
+        direccion_proveedor: data.direccion_proveedor,
+        nit_proveedor: data.nit_proveedor,
+        nombre_usuario: data.nombre_usuario,
+        telefono_proveedor: data.telefono_proveedor,
+        tipo_id_proveedor: data.tipo_id_proveedor,
+        direccion_destino: data.direccion_destino,
+        nombre_destino: data.nombre_destino,
+        unidad_negocio_nit: data.nit_empresa,
+        nombre_proveedor: data.nombre_proveedor,
+        observacion_Orden: data.observacion_contrato
       });
     }
     return listOrdenes;
+  }
+
+  //-------NUEVOS SERVICIOS
+
+  /******
+  obtenerDetalleOrdenCompra: obtiene el detalle de los productos por orden de compra 
+  Variables:
+    listaDetalleOrdenCompra: contiene el detalle de los productos por orden de compra
+  ******/
+  async obtenerDetalleOrdenCompra(obj: any){
+    var url = ApiRoutes.ordenesCompra.listaDetalleOrdenCompra;
+    const listDetalleOrdenCompra = await new ComunicacionesService().getRequest(url, obj);
+      try{;
+        if(!listDetalleOrdenCompra.error){
+          return listDetalleOrdenCompra;
+        }else{
+          throw listDetalleOrdenCompra.payload;
+        }
+      }catch(error){
+        return { error: true, payload:error };
+      }
+  }
+
+  /******
+  listaDetalleOrdenCompra: lista los datos de los poductos a buscar que se muestran en pantalla
+  Variables:
+    listaDetalleOrdenCompra: contiene los datos que se muestran en pantalla de los productos a buscar
+  ******/
+  listaDetalleOrdenCompra(obj: any){
+    var listDetalleOrdenCompra = [];
+    if (obj.error)
+      return listDetalleOrdenCompra;
+    for(var data of obj.payload.rows){
+      listDetalleOrdenCompra.push({
+        codigo_producto: data.codigo_producto,
+        descripcion_producto: data.descripcion_producto,
+        politicas: "",
+        cantidad_solicitada: data.cantidad_solicitada,
+        cantidad_pendiente: data.cantidad_pendiente,
+        iva: data.porc_iva,
+        ultima_compra: data.valor,
+        opciones: "dft_action",
+        item_id: data.item_id,
+        item_id_compras: data.item_id_compras,
+        orden: data.numero_orden,
+        cantidad_recibida: data.cantidad_recibida,
+        subtotal: data.subtotal,
+        valor_iva: data.valor_iva,
+        total: data.total
+      });
+    }
+    return listDetalleOrdenCompra;
+  }
+
+  /******
+  obteneProductOrdenes: obtiene el detalle de un producto para una orden
+  Variables:
+    listaProductOrdenes: contiene el detalle de un producto para una orden
+  ******/
+  async obteneProductOrdenes(obj: any){
+    var url = ApiRoutes.ordenesCompra.listaProductOrdenes;
+    const listProductOrdenes = await new ComunicacionesService().getRequest(url, obj);
+    //console.log("Service obteneProductOrdenes ------------------------- ",obj);
+      try{;
+        if(!listProductOrdenes.error){
+          return listProductOrdenes;
+        }else{
+          throw listProductOrdenes.payload;
+        }
+      }catch(error){
+        return { error: true, payload:error };
+      }
+  }
+
+  /******
+  listaProductOrdenes: lista los datos de los poductos a buscar que se muestran en pantalla
+  Variables:
+    listaProductOrdenes: contiene los datos que se muestran en pantalla de los productos a buscar
+  ******/
+  listaProductOrdenes(obj: any){
+    var listProductOrdenes = [];
+    if (obj.error)
+      return listProductOrdenes;
+    for(var data of obj.payload.rows){
+      listProductOrdenes.push({
+        codigo_producto: data.codigo_producto, 
+        descripcion_producto: data.descripcion_producto,
+        iva: data.iva,
+        ultima_compra: data.costo_ultima_compra,
+        cantidad: data.cantidades,
+        presentacion: data.presentacion
+      });
+    }
+     return listProductOrdenes;
+  }
+
+  /******
+  insertarOrdenCompra: Inserta un nuevo codigo de orden de compra
+  Variables:
+    listInsertOrdenCompra: contiene la respuesta del insert 
+  ******/
+  async insertarOrdenCompra(obj: any){
+    var url = ApiRoutes.ordenesCompra.insertarOrdenCompraDetalle;    
+    // var data = {obj: obj};
+    console.log("insertarOrdenCompra Service ----------------------- ",obj);
+    const listInsertOrdenCompra = await new ComunicacionesService().getRequest(url, obj);
+    try{;
+      if(!listInsertOrdenCompra.error){
+        return listInsertOrdenCompra;
+      }else{
+        throw listInsertOrdenCompra.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
+  }
+
+  /******
+  insertarOrdenCompraDetalle: lista los datos de los productos de recepcion que se muestran en pantalla
+  Variables:
+    listInsertOrdenCompra: contiene los datos que se muestran en pantalla de los productos de recepcion
+  ******/
+  insertarOrdenCompraDetalle(obj: any){
+    var listInsertOrdenCompra = [];
+    if (obj.error)
+      return listInsertOrdenCompra;
+      var data = obj.payload           
+      listInsertOrdenCompra.push({
+        orden_pedido_id: data
+      });
+      return listInsertOrdenCompra;
+  }
+
+  /******
+  insertarProductoOrdenC: Inserta un nuevo codigo de orden de compra
+  Variables:
+    listinsertarProductoOrdenC: contiene la respuesta del insert 
+  ******/
+  async insertarProductoOrdenC(obj: any){
+    var url = ApiRoutes.ordenesCompra.insertarProductoOrdenCompra;    
+    // var data = {obj: obj};
+    console.log("insertarProductoOrdenC Service ----------------------- ",obj);
+    const listinsertarProductoOrdenC = await new ComunicacionesService().getRequest(url, obj);
+    try{;
+      if(!listinsertarProductoOrdenC.error){
+        return listinsertarProductoOrdenC;
+      }else{
+        throw listinsertarProductoOrdenC.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
+  }
+
+  /******
+  insertarProductoOrdenCompra: lista los datos de los productos de recepcion que se muestran en pantalla
+  Variables:
+    listInsertProductoOrdenCompra: contiene los datos que se muestran en pantalla de los productos de recepcion
+  ******/
+    insertarProductoOrdenCompra(obj: any){
+      var listInsertProductoOrdenCompra = [];
+    if (obj.error)
+      return listInsertProductoOrdenCompra;
+      var data = obj.payload           
+      listInsertProductoOrdenCompra.push({
+        orden_pedido_id: data
+      });      
+    return listInsertProductoOrdenCompra;
+  }
+
+  /******
+  updateProductoOrdenCompra: Actualiza los productos de la orden de compra
+  Variables:
+    updateProducto: Contiene el resultado si fue exitosa la ejecucion
+  ******/
+  async updateProductoOrdenCompra(obj: any){
+    console.log("updateProductoOrdenCompra Service -------------------------- ", obj);
+      
+    var url = ApiRoutes.ordenesCompra.updateProductoOrdenCompra;
+    const updateProducto = await new ComunicacionesService().getRequest(url, obj);
+    try{;
+      if(!updateProducto.error){
+        return updateProducto;
+      }else{
+        throw updateProducto.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
+  }
+
+  /******
+  eliminarProductoOrdenCompra: Eliminar producto seleccionado de orden de compra
+  Variables:
+    deleteProducto: Contiene el resultado si fue exitosa la ejecucion
+  ******/
+  async eliminarProductoOrdenCompra(obj: any){
+    var url = ApiRoutes.ordenesCompra.eliminarProductoOrdenCompra;
+    const deleteProducto = await new ComunicacionesService().getRequest(url, obj);
+    try{;
+      if(!deleteProducto.error){
+        return deleteProducto;
+      }else{
+        throw deleteProducto.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
   }
   
 }

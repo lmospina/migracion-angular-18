@@ -419,105 +419,156 @@ class Query {
         return query;
     }
 
+    //-----Se le realizan cambios
     async listarOrdenes(obj: any){
-        console.log("listarOrdenes", obj.tipoBusqueda);
         var sql = `
-            SELECT
-                a.*,
-                    (SELECT
-                        count(bbb.item_id)                    
-                    FROM
-                        compras_ordenes_pedidos_detalle aaa                    
-                    INNER JOIN
-                        novedades_ordenes_compras bbb ON aaa.item_id = bbb.item_id                    
-                    WHERE
-                        aaa.orden_pedido_id = a.numero_orden) 
-                AS total_novedades,
-                    (SELECT
-                        count(ccc.id)                    
-                    FROM
-                        compras_ordenes_pedidos_detalle aaa                        
-                    INNER JOIN
-                        novedades_ordenes_compras bbb ON aaa.item_id = bbb.item_id                    
-                    INNER JOIN
-                        archivos_novedades_ordenes_compras ccc ON bbb.id = ccc.novedad_orden_compra_id                    
-                    WHERE
-                        aaa.orden_pedido_id = a.numero_orden)
-                AS total_archivos 
-            FROM
-                (SELECT
-                    "a"."orden_pedido_id" AS "numero_orden",
-                    "a"."empresa_id",
-                    TO_CHAR(fecha_ingreso, 'DD-MM-YYYY') AS fecha_ingreso,
-                    "d"."tipo_id_tercero" AS "tipo_id_empresa",
-                    "d"."id" AS "nit_empresa",
-                    "d"."razon_social" AS "nombre_empresa",
-                    "a"."codigo_proveedor_id",
-                    "c"."tipo_id_tercero" AS "tipo_id_proveedor",
-                    "c"."tercero_id" AS "nit_proveedor",
-                    "c"."nombre_tercero" AS "nombre_proveedor",
-                    "c"."direccion" AS "direccion_proveedor",
-                    "c"."telefono" AS "telefono_proveedor",
-                    "a"."estado",
-                    CASE 
-                        WHEN a.estado = '0' THEN 'Ingresada en bodega'             
-                        WHEN a.estado = '1' THEN 'Activa'             
-                        WHEN a.estado = '2' THEN 'Anulado'             
-                        WHEN a.estado = '3' THEN 'Recibida en bodega'             
-                        WHEN a.estado = '4' THEN 'Verificada en bodega'             
-                        WHEN a.estado = '5' THEN 'Bloqueada'              
-                        WHEN a.estado = '6' THEN 'Verificado con Pdt' 
-                    END AS descripcion_estado,
-                    a.sw_orden_compra_finalizada,
-                    CASE 
-                        WHEN a.sw_orden_compra_finalizada = '0' THEN 'En Proceso ...'             
-                        WHEN a.sw_orden_compra_finalizada = '1' THEN 'Finalizada' 
-                    END AS estado_digitacion,
-                    "a"."observacion",
-                    "f"."codigo_unidad_negocio",
-                    "f"."imagen",
-                    "f"."descripcion" AS "descripcion_unidad_negocio",
-                    "a"."usuario_id",
-                    "e"."nombre" AS "nombre_usuario",
-                    TO_CHAR(a.fecha_orden, 'dd-mm-yyyy') AS fecha_registro,
-                    COALESCE(TO_CHAR(a.fecha_recibido, 'dd-mm-yyyy'), '') AS fecha_recibido,
-                    COALESCE(TO_CHAR(a.fecha_verificado, 'dd-mm-yyyy'), '') AS fecha_verificado,
-                    CASE 
-                        WHEN COALESCE (g.orden_pedido_id, 0)=0 then 0 else 1 
-                    END AS tiene_ingreso_temporal,
-                    COALESCE(
-                        CASE 
-                            WHEN  (date_part('day', age(now(), a.fecha_orden)) > 5) AND (a.fecha_ingreso IS NULL) THEN '1' 
-                        END,'0')
-                    AS alerta_ingreso,
-                    "h"."descripcion" AS "nombre_bodega" 
+        select
+        "a".*,
+        (SELECT
+            count(bbb.item_id)
+        FROM
+            compras_ordenes_pedidos_detalle aaa
+        INNER JOIN
+            novedades_ordenes_compras bbb
+                ON aaa.item_id = bbb.item_id
+        WHERE
+            aaa.orden_pedido_id = a.numero_orden) as total_novedades,
+        (SELECT
+            count(ccc.id)
+        FROM
+            compras_ordenes_pedidos_detalle aaa
+        INNER JOIN
+            novedades_ordenes_compras bbb
+                ON aaa.item_id = bbb.item_id
+        INNER JOIN
+            archivos_novedades_ordenes_compras ccc
+                ON bbb.id = ccc.novedad_orden_compra_id
+        WHERE
+            aaa.orden_pedido_id = a.numero_orden        ) as total_archivos
+    from
+        (select
+            "a"."orden_pedido_id" as "numero_orden",
+            CASE
+                WHEN COALESCE(( SELECT
+                    orden_pedido_id
                 FROM
-                    "compras_ordenes_pedidos" AS "a" 
-                    inner join
-                        "terceros_proveedores" AS "b" ON "a"."codigo_proveedor_id" = "b"."codigo_proveedor_id" 
-                INNER JOIN
-                    "terceros" AS "c" ON "b"."tipo_id_tercero" = "c"."tipo_id_tercero" AND "b"."tercero_id" = "c"."tercero_id" 
-                INNER JOIN
-                    "empresas" AS "d" ON "a"."empresa_id" = "d"."empresa_id" 
-                INNER JOIN
-                    "system_usuarios" AS "e" ON "a"."usuario_id" = "e"."usuario_id" 
-                LEFT JOIN
-                    "unidades_negocio" AS "f" ON "a"."codigo_unidad_negocio" = "f"."codigo_unidad_negocio" 
-                LEFT JOIN
-                    (SELECT
-                        "aa"."orden_pedido_id" 
-                    FROM
-                        "inv_bodegas_movimiento_tmp_ordenes_compra" AS "aa"
-                    ) AS "g" ON "a"."orden_pedido_id" = "g"."orden_pedido_id" 
-                LEFT JOIN
-                    "bodegas" AS "h" 
-                        ON "h"."empresa_id" = "a"."empresa_id_pedido" 
-                        AND "h"."centro_utilidad" = "a"."centro_utilidad_pedido" 
-                        AND "h"."bodega" = "a"."bodega_pedido" 
+                    inv_recepciones_parciales
                 WHERE
-                    "a"."fecha_orden" between (:1) AND (:2) 
-                    AND "a"."sw_unificada" = '0' 
-                    AND (`;
+                    orden_pedido_id = a.orden_pedido_id LIMIT 1),
+                0)=0 then 0
+                WHEN COALESCE(( SELECT
+                    orden_pedido_id
+                FROM
+                    inv_bodegas_movimiento_tmp_ordenes_compra
+                WHERE
+                    orden_pedido_id = a.orden_pedido_id LIMIT 1),
+                0)=0 then 0
+                else 1
+            end as estado_ingreso,
+            "a"."empresa_id",
+            to_char(fecha_ingreso,
+            'DD-MM-YYYY') as fecha_ingreso,
+            "d"."tipo_id_tercero" as "tipo_id_empresa",
+            td.direccion as direccion_destino,
+			td.nombre_tercero as nombre_destino,
+			REGEXP_REPLACE("m"."id", '', '','g') as "nit_empresa",
+			"i"."observacion_contrato",
+            "d"."razon_social" as "nombre_empresa",
+            "a"."codigo_proveedor_id",
+            "c"."tipo_id_tercero" as "tipo_id_proveedor",
+            "c"."tercero_id" as "nit_proveedor",
+            "c"."nombre_tercero" as "nombre_proveedor",
+            "c"."direccion" as "direccion_proveedor",
+            "c"."telefono" as "telefono_proveedor",
+            "a"."estado",
+            CASE
+                WHEN a.estado = '0' THEN 'INGRESADA EN BODEGA'
+                WHEN a.estado = '1' THEN 'ACTIVA'
+                WHEN a.estado = '2' THEN 'ANULADO'
+                WHEN a.estado = '3' THEN 'RECIBIDA EN BODEGA'
+                WHEN a.estado = '4' THEN 'VERIFICADA EN BODEGA'
+                WHEN a.estado = '5' THEN 'BLOQUEADA'
+                WHEN a.estado = '6' THEN 'VERIFICADO CON PDT'
+            END as descripcion_estado,
+            a.sw_orden_compra_finalizada,
+            CASE
+                WHEN a.sw_orden_compra_finalizada = '0' THEN 'En Proceso ...'
+                WHEN a.sw_orden_compra_finalizada = '1' THEN 'Finalizada'
+            END as estado_digitacion,
+            "a"."observacion",
+            "f"."codigo_unidad_negocio",
+            "f"."imagen",
+            "f"."descripcion" as "descripcion_unidad_negocio",
+            "a"."usuario_id",
+            "e"."nombre" as "nombre_usuario",
+            To_char(a.fecha_orden,
+            'dd-mm-yyyy') as fecha_registro,
+            coalesce(To_char(a.fecha_recibido,
+            'dd-mm-yyyy'),
+            '') as fecha_recibido,
+            coalesce(To_char(a.fecha_verificado,
+            'dd-mm-yyyy'),
+            '') as fecha_verificado,
+            CASE
+                WHEN COALESCE (g.orden_pedido_id,
+                0)=0 then 0
+                else 1
+            end as tiene_ingreso_temporal,
+            COALESCE(CASE
+                WHEN  (date_part('day',
+                age(now(),
+                a.fecha_orden)) > 5)
+                AND (a.fecha_ingreso IS NULL) THEN '1'
+            END ,
+            '0') as alerta_ingreso,
+            "h"."descripcion" as "nombre_bodega"
+        from
+            "compras_ordenes_pedidos" as "a"
+        inner join
+            "terceros_proveedores" as "b"
+                on "a"."codigo_proveedor_id" = "b"."codigo_proveedor_id"
+        inner join
+            "terceros" as "c"
+                on "b"."tipo_id_tercero" = "c"."tipo_id_tercero"
+                and "b"."tercero_id" = "c"."tercero_id"
+        inner join
+            "empresas" as "d"
+                on "a"."empresa_id" = "d"."empresa_id"
+        inner join
+            "system_usuarios" as "e"
+                on "a"."usuario_id" = "e"."usuario_id"
+        left join
+            "unidades_negocio" as "f"
+                on "a"."codigo_unidad_negocio" = "f"."codigo_unidad_negocio"
+		left join "terceros" AS "td"
+                        on "a"."tipo_id_tercero" = "td"."tipo_id_tercero"
+                        and "a"."tercero_id" = "td"."tercero_id"
+		left join "empresas" as "m"
+                on "f"."empresa_id" = "m"."empresa_id"
+		left join (
+                   select
+                   		"bb"."codigo_proveedor_id",
+	               		"bb"."observaciones" as "observacion_contrato"
+                   from
+                       "contratacion_produc_proveedor" as "bb" ) as "i" 
+              on "a"."codigo_proveedor_id" = "i"."codigo_proveedor_id"
+        left join
+            (
+                select
+                    "aa"."orden_pedido_id"
+                from
+                    "inv_bodegas_movimiento_tmp_ordenes_compra" as "aa"
+            ) as "g"
+                on "a"."orden_pedido_id" = "g"."orden_pedido_id"
+        left join
+            "bodegas" as "h"
+                on "h"."empresa_id" = "a"."empresa_id_pedido"
+                and "h"."centro_utilidad" = "a"."centro_utilidad_pedido"
+                and "h"."bodega" = "a"."bodega_pedido"
+        where
+            "a"."fecha_orden" between (:1) and (:2)
+            and "a"."sw_unificada" = '0'
+            and (`;
         if (obj.tipoBusqueda == 4){
             sql +=      `date_part('day',age(now(), a.fecha_orden)) > 5 
                         AND a.fecha_ingreso IS NULL
@@ -541,9 +592,9 @@ class Query {
         sql +=    `) 
                 ORDER BY 1 DESC LIMIT '25') AS "a"`;
         
-        const query_0 = knex.raw(sql, {1: ""+obj.fechaInicial+" 00:00:00", 2: ""+obj.fechaFinal+" 23:59:00", 3: "%"+obj.terminoBusqueda+"%"});
-        console.log(query_0.toString());
+        const query_0 = knex.raw(sql, {1: ""+obj.fechaInicial+" 00:00:00", 2: ""+obj.fechaFinal+" 23:59:00", 3: "%"+obj.terminoBusqueda+"%"});        
         const query = await query_0;
+        console.log("listarOrdenes Query --------------------------------------------------- "/*,query*/);
         return query;
     }
 
@@ -556,10 +607,12 @@ class Query {
             FROM 
                 unidades_negocio
             WHERE
-                estado = '1'`;
+                estado = '1'
+            ORDER BY 
+                codigo_unidad_negocio asc`;
         
         const query_0 = knex.raw(sql);
-        console.log(query_0.toString());
+        console.log("listarUndNegocios --------" /*, query_0.toString()*/);
         const query = await query_0;
         return query;
     }
@@ -601,7 +654,108 @@ class Query {
         return query;
     }
 
+
+
+
+    //------Nuevos Query
+
+    async listaDetalleOrdenCompra(obj: any){
+        var sql = `
+            select
+                *
+            from
+                (
+                select
+                    a.item_id,
+                    h.item_id_compras,
+                    a.orden_pedido_id as numero_orden,
+                    a.codigo_producto,
+                    fc_descripcion_producto(a.codigo_producto) as descripcion_producto,
+                    a.numero_unidades::integer as cantidad_solicitada,
+                    a.numero_unidades_recibidas::integer as cantidad_recibida,
+                    (a.numero_unidades - coalesce(a.numero_unidades_recibidas,0))::integer as cantidad_pendiente,
+                    a.valor,
+                    a.porc_iva,
+                    (a.numero_unidades::integer * a.valor) as subtotal,
+                    ((a.porc_iva / 100) * (a.numero_unidades::integer * a.valor) ) as valor_iva,
+                    ( (a.numero_unidades::integer * a.valor) + ((a.porc_iva / 100) * (a.numero_unidades::integer * a.valor) )) as total,
+                    a.estado,
+                    f.politicas_producto,
+                    prodfoc.sw_autorizado,
+                    e.observacion,
+                    case
+                        when coalesce (f.valor_pactado,
+                             0)= 0 then 0
+                        else 1
+                        end as tiene_valor_pactado,
+                        case
+                            when h.item_id is null then false
+                        else true
+                        end as tmp,
+                    a.numero_unidades ,
+                    numero_unidades_recibidas,
+                    a.lote_temp ,
+                    a.fecha_vencimiento_temp
+                from
+                    compras_ordenes_pedidos_detalle a
+                inner join
+                    compras_ordenes_pedidos e
+                        on
+                    a.orden_pedido_id = e.orden_pedido_id
+                left join
+                    inv_bodegas_movimiento_tmp_ordenes_compra as g
+                        on(a.orden_pedido_id = g.orden_pedido_id)
+                left join
+                    inv_bodegas_movimiento_tmp_d as h
+                        on(h.usuario_id = g.usuario_id
+                        and h.doc_tmp_id = g.doc_tmp_id
+                        and a.codigo_producto = h.codigo_producto
+                        and a.item_id = h.item_id_compras)
+                left join
+                    (select
+                        a.codigo_proveedor_id ,
+                        b.codigo_producto ,
+                        c.politica as politicas_producto,
+                        b.valor_pactado
+                    from
+                        contratacion_produc_proveedor a
+                    inner join
+                        contratacion_produc_prov_detalle b
+                            on
+                        a.contratacion_prod_id = b.contratacion_prod_id
+                    left join
+                        contratacion_produc_proveedor_politicas c
+                            on
+                        b.contrato_produc_prov_det_id = c.contrato_produc_prov_det_id) as f
+                            on
+                        e.codigo_proveedor_id = f.codigo_proveedor_id
+                        and a.codigo_producto = f.codigo_producto
+                    left join
+                        compras_ordenes_pedidos_productosfoc prodfoc 
+                        on(e.orden_pedido_id = prodfoc.orden_pedido_id
+                            and a.codigo_producto = prodfoc.codigo_producto
+                            and prodfoc.empresa_id = e.empresa_id
+                            and prodfoc.sw_autorizado = '0'
+                            and a.item_id = prodfoc.item_id)) as a
+                where
+                    a.numero_orden = :1
+                    and a.estado = '1'
+                    --and (a.codigo_producto ilike '%%' or a.descripcion_producto ilike '%%');
+                    `
+        
+        var parametros = {
+            1: ""+obj.numeroOrden+"",
+            // 1: "190190"
+        };
+
+        const query_0 = knex.raw(sql,parametros);
+        console.log("consultaDetalleOrdenCompra Query ------------------------- "/*, query_0.toString()*/);
+        const query = await query_0;
+        return query;
+    }
+    
     async listarAllProductsOrdenes(obj: any){
+
         var sql = `
             SELECT
                 e.descripcion AS descripcion_grupo,
@@ -623,7 +777,8 @@ class Query {
                     0)=0 then 0 
                     else 1 
                 END AS tiene_valor_pactado,
-                a.cantidad,
+                0 as cantidad,
+                trim(a.cantidad) as cantidades,
                 f.descripcion AS presentacion,
                 a.sw_regulado  
             FROM
@@ -658,31 +813,178 @@ class Query {
                             ON a.contratacion_prod_id = b.contratacion_prod_id 
                     WHERE
                         a.empresa_id = :1 
-                        and a.codigo_proveedor_id = :3
+                        and a.codigo_proveedor_id = :4
                 ) AS aa 
                     ON a.codigo_producto = aa.codigo_producto 
             WHERE
-                b.empresa_id = :1 
-                AND a.clase_id = :3
+                b.empresa_id = :1
+                `;
+        if (obj.laboratorioId != ""){
+            sql +=  `AND a.clase_id = :3`;
+        }if (obj.tipoBusqueda == "1" || obj.tipoBusqueda == undefined) {            
+            sql +=  `
                 AND(
                     a.descripcion ilike :2 OR
-                    c.descripcion ilike :2 OR
-                    a.contenido_unidad_venta ilike :2 OR
-                    a.codigo_producto ilike :2
-                ) 
-            LIMIT '25'`;
+                    a.codigo_producto ilike :2)
+                    LIMIT '25'`;            
+        }if (obj.tipoBusqueda == "2") {
+            sql +=  `
+                AND(
+                    c.descripcion ilike :2)
+                    LIMIT '25'`;
+        }
+        
+        
         
         var parametros = {
             1: ""+obj.empresaId+"",
             2: "%"+obj.terminoBusqueda+"%",
-            3: ""+obj.laboratorioId+""
+            3: ""+obj.laboratorioId+"",
+            4: ""+obj.proveedorId+""
         };
+
         const query_0 = knex.raw(sql, parametros);
-        console.log(query_0.toString());
+        console.log("listarAllProductsOrdenes Query --------------------------------------"/*, query_0.toString()*/);
+        const query = await query_0;
+        return query;
+    }
+
+    async insertarOrdenCompraDetalle(obj: any){
+        var sql = `select 
+                        max(orden_pedido_id) +1 as orden_pedido_id 
+                    from compras_ordenes_pedidos`;
+
+        const query_0 = knex.raw(sql)
+        const query = await query_0
+        let ordenPedidoId = query.rows[0].orden_pedido_id
+
+        var sql2 = `INSERT INTO 
+                        compras_ordenes_pedidos (
+                            orden_pedido_id, 
+                            codigo_proveedor_id, 
+                            empresa_id, 
+                            fecha_orden, 
+                            usuario_id, 
+                            estado,
+                            codigo_unidad_negocio,
+                            observacion,
+                            empresa_id_pedido,
+                            centro_utilidad_pedido,
+                            bodega_pedido`
+                        if (obj.terceroId != "" || obj.terceroId == undefined) {
+                            sql2 +=`,
+                                    tercero_id,
+                                    tipo_id_tercero)
+                                VALUES(:1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11, :12, :13)`;
+                        }else{
+                            sql2 += `)
+                                VALUES(:1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11)`
+                    }
+
+        var parametros = {
+            1:ordenPedidoId,
+            2:obj.codigoProveedorId,
+            3:obj.empresaId,
+            4:obj.fechaOrden,
+            5:obj.usuarioId,
+            6:obj.estado,
+            7:obj.negocioSeleccionado,
+            8:obj.observacion,
+            9:obj.empresaIdPedido,
+            10:obj.centroUtilidadPedido,
+            11:obj.bodegaPedido,
+            12:obj.terceroId,
+            13:obj.tipoTerceroId
+        }
+
+        const query_1 = knex.raw(sql2, parametros);
+        const query1 = await query_1;
+
+        console.log("insertarOrdenCompraDetalle Query ------------------------------------ "/*,query1*/);
+        
+        return ordenPedidoId;
+    }
+
+    async insertarProductoOrdenCompra(obj: any){
+        var sql = `INSERT INTO 
+                        compras_ordenes_pedidos_detalle ( 
+                            orden_pedido_id,
+                            codigo_producto,
+                            numero_unidades,
+                            valor,
+                            porc_iva,
+                            estado, 
+                            lote_temp, 
+                            fecha_vencimiento_temp)
+                        VALUES ( :1, :2, :3, :4, :5, 1, :6, :7 );`
+
+        var parametros = {
+            1:obj.ordenPedidoId,
+            2:obj.productoId,
+            3:obj.cantidad,
+            4:obj.valor,
+            5:obj.iva,
+            6:null,
+            7:null
+        }
+
+        const query_0 = knex.raw(sql, parametros);
+        const query = await query_0;
+
+        console.log("insertarProductoOrdenCompra Query --------------------------- "/*, parametros*/);
+        
+        return query;
+    }
+
+    async updateProductoOrdenCompra(obj: any){
+        var sql = `
+            UPDATE 
+                compras_ordenes_pedidos_detalle 
+            SET numero_unidades = :4, 
+                valor = :5 
+            where item_id = :1
+                and orden_pedido_id = :2
+                and codigo_producto = :3`;
+
+        var parametros = {
+            1: obj.itemId,
+            2: obj.ordenPedidoId,
+            // 2: "190190",
+            3: obj.codigoProducto,
+            4: obj.cantidadSolicitada,
+            5: obj.ultimaCompra            
+        }
+        
+        const query_0 = knex.raw(sql, parametros);
+        console.log("updateProductoOrdenCompra Query ------------------------- "/*, query_0.toString()*/);
+        const query = await query_0;
+
+        return query;
+    }
+
+    async eliminarProductoOrdenCompra(obj: any){
+
+        var sql = `
+            DELETE 
+            FROM compras_ordenes_pedidos_detalle 
+            WHERE item_id = :1 
+               AND orden_pedido_id = :2
+               AND codigo_producto = :3`
+
+        var parametros = {
+            1: obj.itemId,
+            2: obj.ordenPedidoId,
+            // 2: "190190",
+            3: obj.codigoProducto
+        };
+        
+        const query_0 = knex.raw(sql, parametros);
+        console.log("eliminarProductoOrdenCompra Query ------------------------- "/*, query_0.toString()*/);
         const query = await query_0;
         return query;
     }
 
 }
+
 
 export default Query;

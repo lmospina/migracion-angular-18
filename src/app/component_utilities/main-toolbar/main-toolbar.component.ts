@@ -3,6 +3,8 @@ import { WsLoginService } from '../../services/user/ws-login.service';
 import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 import {MatDialog} from '@angular/material/dialog';
 
+import { Router } from "@angular/router";
+
 import { CambiarPasswordComponent } from '../../component_utilities/cambiar-password/cambiar-password.component';
 import Constants from '../../lib/Constants';
 import Texto from '../../helpers_g/texto';
@@ -14,7 +16,9 @@ import Texto from '../../helpers_g/texto';
 })
 export class MainToolbarComponent implements OnInit {
 
-  constructor(private WsLoginService:WsLoginService, public dialog: MatDialog) { }
+  constructor(private WsLoginService:WsLoginService,
+     public dialog: MatDialog,
+     private router: Router) { }
 
   @Input() loggedIn: boolean;
   @Input() opened_:  boolean;
@@ -22,7 +26,6 @@ export class MainToolbarComponent implements OnInit {
   empresaSeleccionada = "";
   centroUtilidadSeleccionado = "";
   bodegaSeleccionada = "";
-
   empresas = [];
   centrosUtilidad = [];
   bodegas = [];
@@ -44,7 +47,7 @@ export class MainToolbarComponent implements OnInit {
     const logout = await this.WsLoginService.logout();
     const respuestaLogout = await Promise.resolve(logout);
     //oculta el loader
-    this.WsLoginService.hideLoader();
+    this.WsLoginService.hideLoader();    
     //renderiza el layout dependiendo de si la respuesta es o no exitosa
     if(!respuestaLogout.error){
       //logout exitoso, ya el layout se ha manejado desde el servicio
@@ -102,9 +105,6 @@ export class MainToolbarComponent implements OnInit {
     let empresaIdPerfil = JSON.parse(localStorage.getItem("usuario")).rol.empresa_id
     let loginId = JSON.parse(localStorage.getItem("usuario")).rol.usuario_id
 
-    console.log("seleccionarCentroUtilidad -------------------------- ",this.empresaSeleccionada, centro, loginId, empresaIdPerfil);
-    
-
     this.WsLoginService.obtenerBodegasEmpresaCentroUtilidad(this.empresaSeleccionada, centro, loginId, empresaIdPerfil);
 
     let nombreCentroUtilidad = this.centrosUtilidad.filter(item => { return item.centro_utilidad_id == this.centroUtilidadSeleccionado })[0].descripcion;
@@ -119,19 +119,19 @@ export class MainToolbarComponent implements OnInit {
   seleccionarBodega(bodega : any){
     //console.log("la bodega ++++++++++++++++++++++++++++++",bodega)
     let nombreBodega = this.bodegas.filter(item => { return item.bodega_id == this.bodegaSeleccionada })[0].descripcion;
-    this.nombreBodega = Texto.recortarTexto(nombreBodega)
+    this.nombreBodega = Texto.recortarTexto(nombreBodega);
 
     let data = {
       empresa_id: this.empresaSeleccionada,
-      centro_utilidad: this.centroUtilidadSeleccionado.trim(),
-      bodega_id: this.bodegaSeleccionada
-    }
+      empresa: this.nombreEmpresa,
+      centro_utilidad_id: this.centroUtilidadSeleccionado.trim(),
+      centro_utilidad: this.nombreCentroUtilidad,
+      bodega_id: this.bodegaSeleccionada,
+      bodega: this.nombreBodega
+    };
 
-    // JSON.stringify(response.usuario)
-
-    localStorage.setItem('data', JSON.stringify(data))
-
-    console.log("seleccionarBodega --------------------- ", localStorage);
+    localStorage.setItem('data', JSON.stringify(data));    
+    this.refresh();
   }
 
 
@@ -213,15 +213,6 @@ export class MainToolbarComponent implements OnInit {
     });
   }
 
-
-
-
-
-
-
-
-
-
   /*makeRequest(){
     console.log("DO LOGIN DESDE MAIN TOOL BAR")
     this.WsLoginService.doLogin();
@@ -229,20 +220,31 @@ export class MainToolbarComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges) {
     console.log("***************SE EJECUTA SIMPLE CHANGES EN TOOLBAR*****************", changes);
-    console.log("******LOGGEDIN.currentValue", changes.loggedIn.currentValue);
-
+    // console.log("******LOGGEDIN.currentValue", changes.loggedIn.currentValue);
     try{
       this.usuario = Constants.getUserRol().username;
       this.email = Constants.getUserRol().email;
+      console.log(" getUserRol ---------------------- ", JSON.parse(localStorage.getItem('usuario')).rol);
+      
     }catch(err){ this.usuario = ""; }
 
     
     console.log("a continuación el usuario obtenido desde sesion ******************************", this.usuario);
+
+    if (localStorage.getItem('data') != null) {
+      this.nombreEmpresa = Constants.getEmpresa().empresa;
+      this.nombreCentroUtilidad = Constants.getEmpresa().centro_utilidad;
+      this.nombreBodega = Constants.getEmpresa().bodega;
+    }
+
+  }
+
+  refresh(): void { 
+    window.location.reload(); 
   }
 
   ngOnInit(): void {
-
-    localStorage.removeItem('data');
+    // console.log("ngOnInit ------------------------- ", localStorage);
 
     this.WsLoginService.opened_.subscribe(opened_ => {
       this.opened_ = opened_;

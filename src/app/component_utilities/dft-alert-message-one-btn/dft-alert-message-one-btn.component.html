@@ -10,7 +10,7 @@
     <p style="text-align: center;">{{mensaje}}</p>
 </div>
 <div mat-dialog-actions class="dft_flex dft_justify_center">
-    <button mat-flat-button class="_bg_primary _color_white" *ngIf="buttonInfo === true" mat-dialog-close>Ok</button>
+    <button mat-flat-button class="_bg_primary _color_white" *ngIf="buttonInfo === true" (click)="refresh()" mat-dialog-close>Ok</button>
     <button mat-flat-button class="_bg_cancel _color_blue" *ngIf="buttonCancel === true" (click)="closeModal('cancel')">Cancelar</button>
     <button mat-flat-button class="_bg_primary _color_white" *ngIf="buttonConfirm === true" (click)="closeModal('confirm')">Aceptar</button>
 </div>

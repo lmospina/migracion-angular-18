@@ -147,13 +147,13 @@ export class ListarOrdenesComponent implements OnInit {
           width = '60';
           
         }if (column == 'proveedor') {
-          width = '420';
+          width = '450';
           
         }if (column == 'estado') {
-          width = '159';
+          width = '60';
           
         }if (column == 'observacion') {
-          width = '333';
+          width = '388';
           
         }if (column == 'bodega') {
           width = '151';
@@ -183,7 +183,8 @@ export class ListarOrdenesComponent implements OnInit {
       })
 
       this.autorizacionesObj.allColumns = columns;
-      columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();
+      columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();
+      columns.pop();columns.pop();
       this.autorizacionesObj.columns = columns;
       
       console.log("inicializarTabla ------------------------ ",this.listadoOrdenes);

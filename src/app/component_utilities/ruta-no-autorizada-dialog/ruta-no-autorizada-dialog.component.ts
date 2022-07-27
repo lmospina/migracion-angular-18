@@ -14,6 +14,10 @@ import { WsLoginService } from "../../services/user/ws-login.service";
 
 export class RutaNoAutorizadaDialog implements OnInit {
 
+  dialog = false;
+  // emCuBg = false;
+
+
   constructor(
     public dialogRef: MatDialogRef<RutaNoAutorizadaDialog>,
     private router: Router,
@@ -34,7 +38,9 @@ export class RutaNoAutorizadaDialog implements OnInit {
   }
 
   ngOnInit(): void {
-    
+    if (localStorage.getItem('data') != null) {
+      this.dialog = true;      
+    }    
   }
 
 }

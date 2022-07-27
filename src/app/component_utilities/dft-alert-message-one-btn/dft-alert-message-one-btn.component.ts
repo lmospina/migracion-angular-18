@@ -31,7 +31,12 @@ export class DftAlertMessageOneBtnComponent implements OnInit {
   }
 
   closeModal(status: string){
-    this.dialogRef.close(status);
+    this.refresh();
+    this.dialogRef.close(status);    
+  }
+
+  refresh(): void { 
+    window.location.reload(); 
   }
 
 }

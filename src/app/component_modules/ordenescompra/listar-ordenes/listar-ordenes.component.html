@@ -40,16 +40,16 @@
                 <span class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action' && col.name !== 'F Recibida' && col.name !== 'F Verificacion' && col.name != 'Estado' && col.name != 'Nov')">{{row[col.prop]}}</span>
                 <!--<label>{{row[col}}</label>-->
                 <div class="div_center">                  
-                  <mat-icon class="mat_icon_clock" *ngIf="(col.name == 'Nov' && row[col.prop] == '1')">access_time</mat-icon>
+                  <mat-icon class="mat_icon_clock" *ngIf="(col.name == 'Nov' && row[col.prop] == '1')" title="La orden no ha sido ingresada">access_time</mat-icon>
                 </div>
                 <div class="div_center">
-                  <button class="buttonEstdos button_primary" *ngIf="(col.name == 'Estado' && row[col.prop] == 'INGRESADA EN BODEGA')">{{row[col.prop]}}</button>
-                  <button class="buttonEstdos button_success" *ngIf="(col.name == 'Estado' && row[col.prop] == 'ACTIVA')">{{row[col.prop]}}</button>
-                  <button class="buttonEstdos button_danger" *ngIf="(col.name == 'Estado' && row[col.prop] == 'ANULADO')">{{row[col.prop]}}</button>
-                  <button class="buttonEstdos button_warning" *ngIf="(col.name == 'Estado' && row[col.prop] == 'RECIBIDA EN BODEGA')">{{row[col.prop]}}</button>
-                  <button class="buttonEstdos button_info" *ngIf="(col.name == 'Estado' && row[col.prop] == 'VERIFICADA EN BODEGA')">{{row[col.prop]}}</button>
-                  <button class="buttonEstdos button_warning" *ngIf="(col.name == 'Estado' && row[col.prop] == 'BLOQUEADA')">{{row[col.prop]}}</button>
-                  <button class="buttonEstdos button_warning" *ngIf="(col.name == 'Estado' && row[col.prop] == 'VERIFICADO CON PDT')">{{row[col.prop]}}</button>                  
+                  <button class="buttonEstdos button_primary" *ngIf="(col.name == 'Estado' && row[col.prop] == 'IB')" title="INGRESADA EN BODEGA">{{row[col.prop]}}</button>
+                  <button class="buttonEstdos button_success" *ngIf="(col.name == 'Estado' && row[col.prop] == 'AC')" title="ACTIVA">{{row[col.prop]}}</button>
+                  <button class="buttonEstdos button_danger" *ngIf="(col.name == 'Estado' && row[col.prop] == 'AN')" title="ANULADO">{{row[col.prop]}}</button>
+                  <button class="buttonEstdos button_warning" *ngIf="(col.name == 'Estado' && row[col.prop] == 'RB')" title="RECIBIDA EN BODEGA">{{row[col.prop]}}</button>
+                  <button class="buttonEstdos button_info" *ngIf="(col.name == 'Estado' && row[col.prop] == 'VB')" title="VERIFICADA EN BODEGA">{{row[col.prop]}}</button>
+                  <button class="buttonEstdos button_warning" *ngIf="(col.name == 'Estado' && row[col.prop] == 'BLQ')" title="BLOQUEADA">{{row[col.prop]}}</button>
+                  <button class="buttonEstdos button_warning" *ngIf="(col.name == 'Estado' && row[col.prop] == 'VPDT')" title="VERIFICADA CON PDT">{{row[col.prop]}}</button>                  
                 </div>                
                 <span class="box_red" *ngIf="(row[col.prop] == '' && col.name == 'F Recibida' || row[col.prop] == '' && col.name == 'F Verificacion')"></span>
                 <span class="box_green" *ngIf="(row[col.prop] !== '' && col.name == 'F Recibida' || row[col.prop] !== '' && col.name == 'F Verificacion')">{{row[col.prop]}}</span>

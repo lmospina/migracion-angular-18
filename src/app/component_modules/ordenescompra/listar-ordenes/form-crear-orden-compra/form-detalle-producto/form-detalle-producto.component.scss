@@ -15,34 +15,9 @@ div.selectSearchModal{
 table {
     width: 100%;
 }
-
-.example-form {
-    min-width: 150px;
-    max-width: 500px;
-    width: 100%;
-}
-  
-.example-full-width {
-    width: 100%;
-}
-
-.hr-totales{
-    width: 20pc;
-    float: right;
-    margin-top: 50px;
-}
-.hr-totales2{
-    width: 20pc;
-    float: right;
-    margin-top: 15px;
-}
-::ng-deep .custom_modificar{
-    opacity: 0.1;
-    background-color: #DFF0D8;
-    color: #3C763D;
-}
-::ng-deep .custom_eliminar{
-    opacity: 0.1;
-    background-color: #f0d8d8;
-    color: #763c3c;
+.div_recuadro {
+    width: auto;
+    padding: 10px;
+    border: 1px solid gray;
+    margin: 0;
 }

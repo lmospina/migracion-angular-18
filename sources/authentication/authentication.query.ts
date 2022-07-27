@@ -182,7 +182,7 @@ class Query {
                         INNER JOIN login_centros_utilidad_bodega bb ON bb.login_empresa_id = aa.id\
                         WHERE aa.login_id = :1 AND aa.empresa_id = :4 GROUP BY 1,2, 3\
                     ) AS b ON b.centro_utilidad_id = a.centro_utilidad AND a.bodega = b.bodega_id\
-                    WHERE a.centro_utilidad = :2 AND a.empresa_id = :3 and b.seleccionado_usuario = '1'";
+                    WHERE a.centro_utilidad = :2 AND a.empresa_id = :3";
 
         const query = await knex.raw(sql, {1:login_id, 2:centro_utilidad_id, 3:empresa_id, 4:empresa_id_perfil})
 

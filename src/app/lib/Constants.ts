@@ -19,6 +19,12 @@ const Constants = {
         const username = JSON.parse(localStorage.getItem('usuario')).rol;
         console.log(username);
         return username;
+    },
+
+    getEmpresa : ()=>{
+        const empresa = JSON.parse(localStorage.getItem('data'));
+        console.log(empresa);
+        return empresa;
     }
 }
 

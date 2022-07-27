@@ -302,7 +302,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
           observacion: this.observacion,
           // empresaIdPedido: "03",
           empresaIdPedido: JSON.parse(localStorage.getItem("data")).empresa_id,
-          centroUtilidadPedido: JSON.parse(localStorage.getItem("data")).centro_utilidad,
+          centroUtilidadPedido: JSON.parse(localStorage.getItem("data")).centro_utilidad_id,
           // bodegaPedido: "03",
           bodegaPedido: JSON.parse(localStorage.getItem("data")).bodega_id,
           terceroId: this.bodegaSeleccionada,
@@ -426,7 +426,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       duration: 3000,
       horizontalPosition: "center",
       verticalPosition: "top",
-      panelClass: "custom_modificar"})
+      panelClass: ["custom_modificar"]})
 
     const dataActualizarProducto = await this.OrdenesCompraService.updateProductoOrdenCompra(obj)
     this.listarDetalleOrdenCompra();    

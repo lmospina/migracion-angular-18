@@ -481,14 +481,22 @@ class Query {
             "c"."direccion" as "direccion_proveedor",
             "c"."telefono" as "telefono_proveedor",
             "a"."estado",
-            CASE
+            /*CASE
                 WHEN a.estado = '0' THEN 'INGRESADA EN BODEGA'
                 WHEN a.estado = '1' THEN 'ACTIVA'
                 WHEN a.estado = '2' THEN 'ANULADO'
                 WHEN a.estado = '3' THEN 'RECIBIDA EN BODEGA'
                 WHEN a.estado = '4' THEN 'VERIFICADA EN BODEGA'
                 WHEN a.estado = '5' THEN 'BLOQUEADA'
-                WHEN a.estado = '6' THEN 'VERIFICADO CON PDT'
+                WHEN a.estado = '6' THEN 'VERIFICADO CON PDT'*/
+            CASE
+                WHEN a.estado = '0' THEN 'IB'
+                WHEN a.estado = '1' THEN 'AC'
+                WHEN a.estado = '2' THEN 'AN'
+                WHEN a.estado = '3' THEN 'RB'
+                WHEN a.estado = '4' THEN 'VB'
+                WHEN a.estado = '5' THEN 'BL'
+                WHEN a.estado = '6' THEN 'VPDT'
             END as descripcion_estado,
             a.sw_orden_compra_finalizada,
             CASE
@@ -594,7 +602,7 @@ class Query {
         
         const query_0 = knex.raw(sql, {1: ""+obj.fechaInicial+" 00:00:00", 2: ""+obj.fechaFinal+" 23:59:00", 3: "%"+obj.terminoBusqueda+"%"});        
         const query = await query_0;
-        console.log("listarOrdenes Query --------------------------------------------------- "/*,query*/);
+        console.log("listarOrdenes Query --------------------------------------------------- "/*,query_0.toString()*/);
         return query;
     }
 
@@ -744,8 +752,8 @@ class Query {
                     `
         
         var parametros = {
-            1: ""+obj.numeroOrden+"",
-            // 1: "190190"
+            // 1: ""+obj.numeroOrden+"",
+            1: "228507"
         };
 
         const query_0 = knex.raw(sql,parametros);
@@ -948,8 +956,8 @@ class Query {
 
         var parametros = {
             1: obj.itemId,
-            2: obj.ordenPedidoId,
-            // 2: "190190",
+            // 2: obj.ordenPedidoId,
+            2: "228507",
             3: obj.codigoProducto,
             4: obj.cantidadSolicitada,
             5: obj.ultimaCompra            
@@ -973,8 +981,8 @@ class Query {
 
         var parametros = {
             1: obj.itemId,
-            2: obj.ordenPedidoId,
-            // 2: "190190",
+            // 2: obj.ordenPedidoId,
+            2: "228507",
             3: obj.codigoProducto
         };
         

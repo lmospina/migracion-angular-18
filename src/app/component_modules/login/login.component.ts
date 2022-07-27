@@ -15,7 +15,7 @@ export class LoginComponent implements OnInit {
 
   constructor(private WsLoginService: WsLoginService, private router: Router, public dialog: MatDialog) { }
 
-  usuario = "mauricio.barrios";
+  usuario = "";
   password = "";
 
   cambiarPasswordDesdeLogin(){
@@ -63,7 +63,9 @@ export class LoginComponent implements OnInit {
   }
 
   successLogin() {
-    this.irPaginaInicial("reportes/#/Sismed");
+    this.irPaginaInicial("home/#/Dashboard");
+    console.log("successLogin ------------------- ");
+    
     //Obtiene las empresas
     //this.WsLoginService.obtenerEmpresasUsuario();
     /*this.loggedIn = true;

@@ -8,6 +8,7 @@ import Texto from '../../helpers_g/texto';
 import AppHelper from '../../helpers_g/app';
 
 import { ComunicacionesService } from '../comunicaciones.service';
+import { _ } from 'ag-grid-community';
 
 @Injectable({
   providedIn: 'root'
@@ -3530,8 +3531,8 @@ export class WsLoginService {
     //guarda el objeto de usuario en localstorage
     localStorage.setItem('usuario', JSON.stringify(response.usuario));
     //renderiza la pag....
-    //console.log('Esto ya es después de la respuesta y de guardar en localstorage :', response);
-    this.renderizarPaginaInicial(response.usuario);
+    console.log('Esto ya es después de la respuesta y de guardar en localstorage :', localStorage);
+    this.renderizarPaginaInicial(response.usuario);    
   }
 
   renovarToken(tokenRefresh : any){
@@ -3636,6 +3637,10 @@ export class WsLoginService {
     this.loggedInSource.next(false);
     this.openedSource.next(false);
   }
+
+  refresh(): void { 
+    window.location.reload(); 
+  }
   
   toggleMenu(opened) {
     this.openedSource.next(opened);
@@ -3649,9 +3654,9 @@ export class WsLoginService {
   getFormatedMenu() {
     //console.log("el user object a parsear desde getFormatedMenu: ", this.userObject.modulos);
     //var modulosParsed = JSON.parse(this.userObject).modulos; this.userObject
-    var modulosParsed = this.userObject.modulos;
+    // var modulosParsed = this.userObject.modulos;
+    var modulosParsed = JSON.parse(localStorage.getItem('usuario')).modulos;
     var modulosFormated = this.formatModuleObjects(modulosParsed);
-    //console.log("formatModuleObjects ---------------------------", modulosFormated);
     var menu = this.obtenerNiveles(modulosFormated);
     return menu;
   }
@@ -3659,16 +3664,29 @@ export class WsLoginService {
   obtenerRutasPermitidas() {
     //console.log("el user object a parsear desde obtenerRutasPermitidas: ", this.userObject);
     //var modulos = JSON.parse(this.userObject).modulos;
-    console.log("entra en el lector de rutas autorizadas");
-    var modulos = this.userObject.modulos;
-    var rutas = ["", 'no_autorizado'];
-    modulos.map((item, index) => {
-      if (!(item.esPadre)) {
-        rutas.push(`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`)
+    // var modulos = this.userObject.modulos;
+
+    if (localStorage.length != 0) {
+
+      if (localStorage.getItem('data') != null) {
+        var modulos = JSON.parse(localStorage.getItem('usuario')).modulos;
+        // console.log("obtenerRutasPermitidas -------------------- ss ", localStorage.getItem('data'));
+        var rutas = ["", 'no_autorizado'];
+        if (modulos != undefined) {
+          modulos.map((item, index) => {
+            if (!(item.esPadre)) {
+              rutas.push(`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`)
+            }
+          })
+          return rutas;
+        }
+      }else {
+        var rutas = ["", 'no_autorizado', 'home/#/Dashboard'];        
+        return rutas
       }
-    })
-    //console.log(rutas);
-    return rutas;
+      
+    }
+    
   };
 
   showLoader() {
@@ -4038,6 +4056,7 @@ RESPUESTA DE ERROR
       if (_item.parent_id == modulo.modulo_id) {
         if (esRepetido.length == 0) { modulo.children.push(_item); }
         if (_item.esPadre) {
+
           this.obtenerSubniveles(_item, modulos)
         }
       }

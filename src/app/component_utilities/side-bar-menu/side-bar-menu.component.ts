@@ -3,6 +3,8 @@ import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTreeFlatDataSource, MatTreeFlattener} from '@angular/material/tree';
 import { Component, OnInit } from '@angular/core';
 import { WsLoginService } from "../../services/user/ws-login.service";
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Router } from '@angular/router'
 
 
 /**
@@ -91,22 +93,33 @@ export class SideBarMenuComponent {
 
   dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
 
-  constructor(private WsLoginService: WsLoginService) {
+  constructor(private WsLoginService: WsLoginService,    
+    private _snackBar: MatSnackBar,
+    private router: Router) {
     this.dataSource.data = this.menu;
     //console.log("esto ocurre primero");
   }
 
   hasChild = (_: number, node: ExampleFlatNode) => node.expandable;
 
-  ngOnInit(){
-    this.WsLoginService.menu.subscribe(menu => {
-      //console.log("esto debe ocurrir luego de la consulta");
-      //console.log(menu);
-      this.menu = menu;
-      this.dataSource.data = this.menu;
-      //console.log("info del menu ----------------------------------------------");
-      //console.log(this.menu);
-    })
+  ngOnInit(){    
+    // Se realiza una validacion sobre la seleccion de Empresa, CU y Bodega 
+    if (localStorage.getItem('data') != null) {
+      this.WsLoginService.menu.subscribe(menu => {
+        //console.log("esto debe ocurrir luego de la consulta");
+        //console.log(menu);
+        this.menu = menu;
+        this.dataSource.data = this.menu;
+        //console.log(this.menu);
+      })
+    }else{
+      this._snackBar.open(" Seleccionar (empresa, Centro uitlidad y bodega) para continuar ", "Cerrar",{
+        horizontalPosition: "center",
+        verticalPosition: "top"
+      })
+    }
+
+    
   }
 
 }

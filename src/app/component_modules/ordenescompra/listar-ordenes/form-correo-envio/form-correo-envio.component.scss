@@ -1,0 +1,19 @@
+.form {
+    min-width: 150px;
+    width: 100%;
+}
+  
+.width {
+    width: 88%;
+}
+
+.txtArea{
+    width: 100%;
+}
+
+.adjunto::before{
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    content: '\f0c6';    
+    font-size: 11px;
+}

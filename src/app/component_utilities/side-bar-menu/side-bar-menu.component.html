@@ -1,0 +1,42 @@
+<!--<mat-form-field appearance="outline" class="search_in_menu">
+    <mat-label>Outline form field</mat-label>
+    <input matInput placeholder="Placeholder">
+    <mat-icon matSuffix>sentiment_very_satisfied</mat-icon>
+</mat-form-field>-->
+<div class="input_search_module">
+    <input type="text" placeholder="Buscar módulo">
+    <mat-icon class="mat-icon-rtl-mirror">
+        search
+    </mat-icon>
+</div>
+
+
+<mat-tree [dataSource]="dataSource" [treeControl]="treeControl" class="container_mat_tree_menu">
+    <!-- This is the tree node template for leaf nodes -->
+    <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding matTreeNodePaddingIndent="7" class="_module_item">
+        <!-- use a disabled button to provide padding for tree leaf -->
+        <button mat-icon-button disabled></button>
+        <a class="_module_item" [routerLink]="[node.carpetaRaiz,'#',node.url]">{{node.name}}</a>
+    </mat-tree-node>
+    <!-- This is the tree node template for expandable nodes -->
+    <mat-tree-node *matTreeNodeDef="let node;when: hasChild" matTreeNodePadding matTreeNodePaddingIndent="15"
+        class="_module_father">
+        <button mat-icon-button matTreeNodeToggle [attr.aria-label]="'toggle ' + node.name">
+            <mat-icon class="mat-icon-rtl-mirror">
+                {{treeControl.isExpanded(node) ? 'chevron_right' : 'add_circle'}}
+            </mat-icon>
+            {{node.name}}
+        </button>        
+    </mat-tree-node>
+</mat-tree>
+
+
+
+
+
+
+
+
+
+
+

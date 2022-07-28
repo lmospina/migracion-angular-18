@@ -1,0 +1,90 @@
+<app-dft-titulo-modulo titulo="Listar Ordenes"></app-dft-titulo-modulo>
+
+<div class="dft_flex dft_align_flex">
+
+    <mat-form-field appearance="legacy" class="dft_mr_right_5">
+      <mat-label >Seleccionar</mat-label>
+      <mat-select>
+        <mat-option *ngFor="let opcion of opcionSelct" [value]="opcion.viewValue" [data] = "opcionSelct" (click) = "obtenerOpcionSelect(opcion)" (onValueChange) = "obtenerOpcionSelect(opcion.value)">
+          {{opcion.viewValue}}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  
+    <!--<app-dft-select [data] = "opcionSelct" [label] = "'Seleccionar'" class="dft_mr_right_10" (onValueChange) = "obtenerOpcionSelect($event)"></app-dft-select>-->
+    <app-dft-date-picker _typeFecha = "_fechaInicial" class="dft_mr_right_5" (valueChange) = "obtenerFecha('I', $event)"></app-dft-date-picker>
+    <app-dft-date-picker class="dft_mr_right_5" (valueChange) = "obtenerFecha('F', $event)"></app-dft-date-picker>
+    <app-dft-select [data] = "tiposBusqueda" [label] = "'Busqueda por...'" class="dft_mr_right_10" (onValueChange) = "obtenerTipoBusqueda($event)"></app-dft-select>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+        <mat-label>{{placeholderBuscadores}}</mat-label>
+        <input matInput placeholder="Buscar" (keypress)="buscadorOrdenes($event)" [(ngModel)]="filtroBusqueda" value="Orden">
+        <mat-icon matSuffix (click)="buscadorOrdenes($event, filtroBusqueda)">search</mat-icon>
+    </mat-form-field>
+</div>
+
+<div>
+    <div class="dft_flex_nowrap ">
+      <div [ngStyle]="{'width':administrarColumnasAutorizaciones.width_tabla}">
+        <ngx-datatable #my_table_ class="material striped"
+          [rows]="listadoOrdenes"
+          [headerHeight]="50"
+          [columnMode]="ColumnMode.Standard"
+          rowHeight="32"
+          [limit]="10"
+          [footerHeight]="50"
+          [scrollbarH]="scrollH"
+          >
+          
+          <ngx-datatable-column cellClass="getCellClass"  *ngFor="let col of autorizacionesObj.columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+              <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
+                <span class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action' && col.name !== 'F Recibida' && col.name !== 'F Verificacion' && col.name != 'Estado' && col.name != 'Nov')">{{row[col.prop]}}</span>
+                <!--<label>{{row[col}}</label>-->
+                <div class="div_center">                  
+                  <mat-icon class="mat_icon_clock" *ngIf="(col.name == 'Nov' && row[col.prop] == '1')" title="La orden no ha sido ingresada">access_time</mat-icon>
+                </div>
+                <div class="div_center">
+                  <button class="buttonEstdos button_primary" *ngIf="(col.name == 'Estado' && row[col.prop] == 'IB')" title="INGRESADA EN BODEGA">{{row[col.prop]}}</button>
+                  <button class="buttonEstdos button_success" *ngIf="(col.name == 'Estado' && row[col.prop] == 'AC')" title="ACTIVA">{{row[col.prop]}}</button>
+                  <button class="buttonEstdos button_danger" *ngIf="(col.name == 'Estado' && row[col.prop] == 'AN')" title="ANULADO">{{row[col.prop]}}</button>
+                  <button class="buttonEstdos button_warning" *ngIf="(col.name == 'Estado' && row[col.prop] == 'RB')" title="RECIBIDA EN BODEGA">{{row[col.prop]}}</button>
+                  <button class="buttonEstdos button_info" *ngIf="(col.name == 'Estado' && row[col.prop] == 'VB')" title="VERIFICADA EN BODEGA">{{row[col.prop]}}</button>
+                  <button class="buttonEstdos button_warning" *ngIf="(col.name == 'Estado' && row[col.prop] == 'BLQ')" title="BLOQUEADA">{{row[col.prop]}}</button>
+                  <button class="buttonEstdos button_warning" *ngIf="(col.name == 'Estado' && row[col.prop] == 'VPDT')" title="VERIFICADA CON PDT">{{row[col.prop]}}</button>                  
+                </div>                
+                <span class="box_red" *ngIf="(row[col.prop] == '' && col.name == 'F Recibida' || row[col.prop] == '' && col.name == 'F Verificacion')"></span>
+                <span class="box_green" *ngIf="(row[col.prop] !== '' && col.name == 'F Recibida' || row[col.prop] !== '' && col.name == 'F Verificacion')">{{row[col.prop]}}</span>
+                <!--<span *ngIf="(row[col.prop] !== '' && col.name == 'F Verificacion')" style="background-color: red;">{{row[col.prop]}}</span>-->
+                <div class="div_center">
+                    <!--<app-dft-select _lineHeight= "1.3" _block="block" *ngIf="(row[col.prop] === 'dft_action')" [data] = "tiposOpcion" [label] = "'Acción'" class="dft_mr_right_10" (onValueChange) = "obtenerOpciones($event)"></app-dft-select>-->
+                    <button class="buttonOpciones button_opcion" [matMenuTriggerFor]="menu" *ngIf="(row[col.prop] === 'dft_action')" (click)="validacionOpciones(row['f_ingreso'])">Acción</button>
+                    <mat-menu #menu="matMenu">
+                      <div *ngFor="let colOptions of tiposOpcion"> 
+                        <button  mat-menu-item (click) = "obtenerOpciones(colOptions.value, row['orden'], rowIndex)">{{colOptions.viewValue}}</button>
+                      </div>
+                    </mat-menu>
+                </div>
+              </ng-template>
+          </ngx-datatable-column> 
+        </ngx-datatable>        
+      </div>
+
+      <div class="selected-column material" style="position:relative;" >
+        <button mat-stroked-button style="width: 38px !important; min-width: unset !important;" color="primary" aria-label="Example icon button with a menu icon" class="visivility_columns_button" (click)="administrarVisibilidad(administrarColumnasAutorizaciones)">
+          <mat-icon style="margin-left: -8px; margin-top: -2px;">visibility</mat-icon>
+        </button>
+        <div [ngStyle]="{'display':administrarColumnasAutorizaciones.display_menu}"
+        style="width: 200px;
+        padding: 5px 10px;
+        display: block;
+        line-height: 24px;">
+          <h4 style="margin-bottom: 5px;">Available Columns</h4>
+          <ul>
+            <li *ngFor="let col of autorizacionesObj.allColumns">
+              <input type="checkbox" [id]="col.prop" (click)="toggle(col, autorizacionesObj)" [checked]="isChecked(col, autorizacionesObj.columns)" />
+              <label [attr.for]="col.prop">{{ col.prop }}</label>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+</div>

@@ -1,0 +1,108 @@
+.navbar{
+    justify-content: space-between;
+    align-items: center;
+    position: fixed;
+    top: 0px;
+    left: 0px;
+    right: 0px;
+    z-index: 1000;
+}
+.navbar span{
+    padding-right: 1rem;
+}
+mat-toolbar{
+    background: white !important;
+}
+.container_config_main_toolbar{
+    top:7px;
+    position: relative;
+    z-index: 999;
+    align-self: flex-start;
+    display: flex;
+    transition: all 0.3s ease-in-out;
+    left: 500px;
+}
+.mat-expansion-panel{
+    background-color: transparent;
+}
+.container_father_avatar_company{
+    background:#004FC6;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 20px;
+    overflow: hidden;
+}
+.container_child_avatar_company{
+    border: solid white 1px;
+    width: 34px;
+    height: 34px;
+    border-radius: 17px;
+}
+.ul_info_company{
+    margin: 0px;
+    padding: 0px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    list-style: none;
+}
+.container_info_text_company, .container_info_user_toolbar{
+    margin: 0px;
+    padding: 0px;
+    list-style:none;
+}
+.container_info_text_company li, .container_info_user_toolbar li{
+    padding-left: 10px;
+    line-height: 18px;
+}
+.container_info_text_company li:nth-child(1){
+    color:#004FC6;
+    font-size: 16px;
+    font-weight: 500;
+}
+.container_info_text_company li:nth-child(2), .container_info_user_toolbar li:nth-child(1){
+    color:#969696;
+    font-size: 14px;
+}
+.expansion_panel_no_shadow{
+    box-shadow: none;
+}
+.container_profile_buttons{
+    display: flex;
+    justify-content: space-between;
+}
+.container_profile_buttons button{
+    width: 48%;
+}
+._full-width-field {
+    width: 100%;
+ }
+ ::ng-deep ._bg_primary{
+    /*background-color:#004FC6;*/
+   background: #3f6ecb;
+ }
+ ::ng-deep ._color_white{
+    color:#fff;
+}
+._divider_separation_10{
+    margin:10px 0px;
+}
+._divider_separation_20{
+   margin:20px 0px;
+}
+._divider_separation_30{
+   margin:30px 0px;
+}
+.mat-expansion-panel-header{
+    padding: 0px 10px;
+}
+::ng-deep .mat-expansion-panel-body{
+    padding: 0px 10px 16px !important;
+}
+.show_toolbar_user_settings{
+    left: 0px;
+    transition: all 0.3s ease-in-out;
+}

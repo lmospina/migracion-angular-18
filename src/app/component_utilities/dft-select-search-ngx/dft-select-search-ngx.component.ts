@@ -1,0 +1,122 @@
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, Input, SimpleChanges, Output, EventEmitter } from '@angular/core';
+import { FormControl } from '@angular/forms';
+import { MatSelect } from '@angular/material/select';
+import { ReplaySubject, Subject } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
+import { OrdenesCompraService } from '../../services/ordenescompra/ordenesCompra.service';
+import { Bank, BANKS } from './demo-data';
+
+@Component({
+  selector: 'app-dft-select-search-ngx',
+  templateUrl: './dft-select-search-ngx.component.html',
+  styleUrls: ['./dft-select-search-ngx.component.scss']
+})
+
+export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDestroy {
+
+  /** list of banks */
+  @Input() data: any[];
+  @Input() metodo: any;
+  @Input() placeholder: "Seleccionar";
+  @Input() _width: "";
+  @Output() valueChange = new EventEmitter();
+  selectedItem:any;
+
+  /** control for the selected bank */
+  public listCtrl: FormControl = new FormControl();
+
+  /** control for the MatSelect filter keyword */
+  public listFilterCtrl: FormControl = new FormControl();
+
+  /** list of banks filtered by search keyword */
+  public filteredItems: ReplaySubject<any[]> = new ReplaySubject<any[]>(1);
+
+  @ViewChild('singleSelect', { static: true }) singleSelect: MatSelect;
+
+  /** Subject that emits when the component has been destroyed. */
+  protected _onDestroy = new Subject<void>();
+
+
+  constructor(
+    private OrdenesCompraService:OrdenesCompraService,
+  ) { }
+
+  ngOnInit() {
+    // set initial selection
+    this.listCtrl.setValue(this.data[10]);
+
+    // load the initial bank list
+    this.filteredItems.next(this.data.slice());
+
+    // listen for search field value changes
+    this.listFilterCtrl.valueChanges
+      .pipe(takeUntil(this._onDestroy))
+      .subscribe(() => {
+        this.filterItems();
+      });
+
+    this.listCtrl.valueChanges
+      .pipe(takeUntil(this._onDestroy))
+      .subscribe(() => {
+        this.filterItems();
+        this.selectedItem = this.listCtrl.value;
+        this.valueChange.emit(this.selectedItem);
+    });
+
+  }
+
+  ngAfterViewInit() {
+    this.setInitialValue();
+  }
+
+  ngOnDestroy() {
+    this._onDestroy.next();
+    this._onDestroy.complete();
+  }
+
+  /**
+   * Sets the initial value after the filteredItems are loaded initially
+   */
+  protected setInitialValue() {
+    this.filteredItems
+      .pipe(take(1), takeUntil(this._onDestroy))
+      .subscribe(() => {
+        // setting the compareWith property to a comparison function
+        // triggers initializing the selection according to the initial value of
+        // the form control (i.e. _initializeSelection())
+        // this needs to be done after the filteredItems are loaded initially
+        // and after the mat-option elements are available
+        this.singleSelect.compareWith = (a: Bank, b: Bank) => a && b && a.id === b.id;
+      });
+  }
+
+  async filterItems() {
+    let search = this.listFilterCtrl.value;
+    if (!this.data) {
+      return;
+    }
+    if (!this.metodo){
+      if (!search) {
+        this.filteredItems.next(this.data.slice());
+        return;
+      }
+      search = search.toLowerCase();
+      this.filteredItems.next(
+        this.data.filter(item => item.name.toLowerCase().indexOf(search) > -1)
+      );
+    } else {
+      if (search.length < 3) {
+        return
+      }
+      this.data = (this.metodo.get === "OrdenesCompraService.obtenerOrdenesCompras") ? (this.metodo.list) ? await eval("this." + this.metodo.get + "(search, " + this.metodo.ordenId + ")") : await eval("this." + this.metodo.ordenId + "(search)") : await eval("this." + this.metodo.get + "(search)");
+      this.data= eval("this." + this.metodo.list + "(this.data)");
+      this.filteredItems.next(this.data);
+    }
+  }
+
+  // ngOnChanges(changes: SimpleChanges) {
+  //   this.renderTable()
+  // }
+
+
+}

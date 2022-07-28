@@ -1,0 +1,265 @@
+._full-width-field {
+    width: 100%;
+ }
+
+button{
+    margin-right: 3rem;
+}
+
+mat-sidenav-container{
+    height: calc(100% - 64px);
+}
+
+mat-sidenav::after{
+    content: "";
+    display: block;
+    position: absolute;
+    background: linear-gradient(180deg, rgba(255,255,255,0) 100%, rgba(0,79,198,1) 10%), #4675BB;
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+    /* height: 40px; */
+    width: 6px;
+}
+
+._z-index_-1{
+    z-index: -1;
+}
+
+mat-sidenav, mat-sidenav-content{
+    padding: 16px;
+    padding-left: 10px;
+    padding-right: 6px;
+}
+
+mat-sidenav-content, .mat-drawer-container{
+    /*background-color: transparent;*/
+}
+
+.mat-drawer-container{
+    top: 64px;
+}
+
+mat-sidenav{
+    background:
+    url("../assets/img/background_lines_login.png"),
+    linear-gradient(180deg, rgba(0,79,198,1) 0%, rgba(255,255,255,0) 40%),
+    #4675BB;
+    width: 245px;
+}
+.container_login{
+    background:
+    url("../assets/img/background_lines_login.png"),
+    linear-gradient(180deg, rgba(0,79,198,1) 0%, rgba(255,255,255,0) 40%),
+    #4675BB;
+    background-repeat: repeat-x;
+    background-position: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.gray_title{
+    color:#6b6b6b;
+}
+/* ***************************** INICIA CLASES DE ALINEAMIENTO (FLEXBOX) ******************************* */
+::ng-deep .dft_flex{
+    display: flex !important;
+    flex-wrap: wrap !important;
+}
+::ng-deep .dft_flex_2{
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 30%;
+}
+::ng-deep .dft_flex_nowrap{
+    display: flex;
+    flex-wrap: nowrap;
+}
+::ng-deep .dft_column{
+    flex-direction: column;
+}
+
+::ng-deep .dft_column_2{
+    flex-direction: column;
+}
+::ng-deep .dft_row{
+    flex-direction: row;
+}
+::ng-deep .dft_justify_center{
+    justify-content: center;
+}
+::ng-deep .dft_justify_between{
+    justify-content: space-between;
+}
+::ng-deep .dft_justify_evenly{
+    justify-content: space-evenly;
+}
+::ng-deep .dft_align_center{
+    align-items: center;
+}
+::ng-deep .dft_align_flex{
+    align-items: flex-end;
+}
+/* ***************************** FINALIZA CLASES DE ALINEAMIENTO (FLEXBOX) ******************************* */
+
+/* ***************************** INICIA CLASES DE SEPARACION (FLEXBOX) ******************************* */
+
+::ng-deep .dft_pd_left_5{
+    padding-left: 5px !important;
+}
+::ng-deep .dft_pd_left_10{
+    padding-left: 10px !important;
+}
+::ng-deep .dft_pd_left_15{
+    padding-left: 15px !important;
+}
+::ng-deep .dft_pd_left_20{
+    padding-left: 20px !important;
+}
+
+::ng-deep .dft_pd_right_5{
+    padding-right: 5px !important;
+}
+::ng-deep .dft_pd_right_10{
+    padding-right: 10px !important;
+}
+::ng-deep .dft_pd_right_15{
+    padding-right: 15px !important;
+}
+::ng-deep .dft_pd_right_20{
+    padding-right: 20px !important;
+}
+
+::ng-deep .dft_pd_top_5{
+    padding-top: 5px !important;
+}
+::ng-deep .dft_pd_top_10{
+    padding-top: 10px !important;
+}
+::ng-deep .dft_pd_top_15{
+    padding-top: 15px !important;
+}
+::ng-deep .dft_pd_top_20{
+    padding-top: 20px !important;
+}
+
+::ng-deep .dft_pd_bottom_5{
+    padding-bottom: 5px !important;
+}
+::ng-deep .dft_pd_bottom_10{
+    padding-bottom: 10px !important;
+}
+::ng-deep .dft_pd_bottom_15{
+    padding-bottom: 15px !important;
+}
+::ng-deep .dft_pd_bottom_20{
+    padding-bottom: 20px !important;
+}
+
+::ng-deep .dft_mr_left_5{
+    margin-left: 5px !important;
+}
+::ng-deep .dft_mr_left_10{
+    margin-left: 10px !important;
+}
+::ng-deep .dft_mr_left_15{
+    margin-left: 15px !important;
+}
+::ng-deep .dft_mr_left_20{
+    margin-left: 20px !important;
+}
+
+::ng-deep .dft_mr_right_5{
+    margin-right: 5px !important;
+}
+::ng-deep .dft_mr_right_10{
+    margin-right: 10px !important;
+}
+::ng-deep .dft_mr_right_15{
+    margin-right: 15px !important;
+}
+::ng-deep .dft_mr_right_20{
+    margin-right: 20px !important;
+}
+
+::ng-deep .dft_mr_top_0{
+    margin-top: 0px !important;
+}
+
+::ng-deep .dft_mr_top_5{
+    margin-top: 5px !important;
+}
+::ng-deep .dft_mr_top_10{
+    margin-top: 10px !important;
+}
+::ng-deep .dft_mr_top_15{
+    margin-top: 15px !important;
+}
+::ng-deep .dft_mr_top_20{
+    margin-top: 20px !important;
+}
+
+::ng-deep .dft_mr_top_less_5{
+    margin-top: -5px !important;
+}
+::ng-deep .dft_mr_top_less_10{
+    margin-top: -10px !important;
+}
+::ng-deep .dft_mr_top_less_15{
+    margin-top: -15px !important;
+}
+::ng-deep .dft_mr_top_less_20{
+    margin-top: -20px !important;
+}
+
+::ng-deep .dft_mr_bottom_5{
+    margin-bottom: 5px !important;
+}
+::ng-deep .dft_mr_bottom_10{
+    margin-bottom: 10px !important;
+}
+::ng-deep .dft_mr_bottom_15{
+    margin-bottom: 15px !important;
+}
+::ng-deep .dft_mr_bottom_20{
+    margin-bottom: 20px !important;
+}
+
+::ng-deep .dft_mr_bottom_less_5{
+    margin-bottom: -5px !important;
+}
+::ng-deep .dft_mr_bottom_less_10{
+    margin-bottom: -10px !important;
+}
+::ng-deep .dft_mr_bottom_less_15{
+    margin-bottom: -15px !important;
+}
+::ng-deep .dft_mr_bottom_less_20{
+    margin-bottom: -20px !important;
+}
+
+::ng-deep .mat-tree-node, .mat-nested-tree-node{
+    font-size: 13px;
+}
+
+::ng-deep .mat-tree-node{
+    color:black;
+}
+
+/* ***************************** FINALIZA CLASES DE SEPARACION (FLEXBOX) ******************************* */
+/* CLASES TABLA NPX */
+
+/*alto de la celda*/
+::ng-deep .ngx-datatable.material .datatable-body .datatable-body-row .datatable-body-cell{
+    padding: 0rem 0rem;
+}
+
+/* ******************************* INICIAN ESTILOS DE TEXTO ****************************** */
+::ng-deep .dft_text_13{
+    font-size: 13px;
+}
+::ng-deep .dft_text_bold{
+    font-weight: bold;
+}
+
+/* ******************************* FINALIZAN ESTILOS DE TEXTO ****************************** */

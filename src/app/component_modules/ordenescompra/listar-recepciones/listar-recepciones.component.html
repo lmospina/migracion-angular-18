@@ -1,0 +1,58 @@
+<app-dft-titulo-modulo titulo="Recepciones de Mercancía"></app-dft-titulo-modulo>
+
+<div class="dft_flex dft_align_flex">
+    <app-dft-date-picker _typeFecha = "_fechaInicial" class="dft_mr_right_5" (valueChange) = "obtenerFecha('I', $event)"></app-dft-date-picker>
+    <app-dft-date-picker class="dft_mr_right_5" (valueChange) = "obtenerFecha('F', $event)"></app-dft-date-picker>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+        <mat-label>{{placeholderBuscadores}}</mat-label>
+        <input matInput placeholder="Buscar" (keypress)="buscadorRecepciones($event)">
+        <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+    <div style="padding-bottom: 1.34375em; margin: 0em 0.5em 0.72em 0.5em;">
+        <button mat-flat-button class="_bg_primary _color_white dft_mr_right_5" (click)="formularioCrearRecepcion()" >Crear Recepción</button>
+    </div>
+</div>
+
+<div >
+    <div class="dft_flex_nowrap ">
+      <div [ngStyle]="{'width':administrarColumnasRecepciones.width_tabla}" >
+        <ngx-datatable #my_table_ class="material ejemploclase"  
+          [rows]="listadoRecepciones"
+          [columnMode]="ColumnMode.force"
+          [headerHeight]="50"
+          rowHeight="36"
+          [limit]="13"
+          [footerHeight]="50" rowHeight="auto"
+          [scrollbarH]="scrollH"
+          >
+          <!-- añadir esto para el paginado [limit]="5" [scrollbarV]="true" el scrollbarV lo daña-->
+          <ngx-datatable-column *ngFor="let col of recepcionesObj.columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action')">{{row[col.prop]}}</span>
+              <button (click)="formularioVerificarRecepcion(row)" style="width: 100%; line-height: 27px;" mat-flat-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white" >
+                <mat-icon>check_circle_outline</mat-icon>
+              </button>
+          </ng-template>        
+        </ngx-datatable-column> 
+        </ngx-datatable>
+      </div>
+      <div class="selected-column material" style="position:relative;" >
+        <button mat-stroked-button style="width: 38px !important; min-width: unset !important;" color="primary" aria-label="Example icon button with a menu icon" class="visivility_columns_button" (click)="administrarVisibilidad(administrarColumnasRecepciones)">
+          <mat-icon style="margin-left: -8px; margin-top: -2px;">visibility</mat-icon>
+        </button>
+        <div [ngStyle]="{'display':administrarColumnasRecepciones.display_menu}"
+        style="width: 200px;
+        padding: 5px 10px;
+        display: block;
+        line-height: 24px;">
+          <h4 style="margin-bottom: 5px;">Available Columns</h4>
+          <ul>
+            <li *ngFor="let col of recepcionesObj.columns">
+              <input type="checkbox" [id]="col.prop" (click)="toggle(col, recepcionesObj)" [checked]="isChecked(col, recepcionesObj.columns)" />
+              <label [attr.for]="col.prop">{{ col.prop }}</label>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,39 @@
+<div class="_data-table mat-elevation-z8">
+  <table mat-table class="full-width-table" matSort aria-label="Elements">
+    <!-- Id Column -->
+    <!--<ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Id</th>
+      <td mat-cell *matCellDef="let row">{{row.id}}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+      <td mat-cell *matCellDef="let row">{{row.name}}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</th>
+      <td mat-cell *matCellDef="let row">{{row.nombre}}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="telefono">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>telefono</th>
+      <td mat-cell *matCellDef="let row">{{row.telefono}}</td>
+    </ng-container>-->
+
+    <ng-container *ngFor="let column of displayedColumns" matColumnDef={{column}}>
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{column}}</th> <!-- mat-sort-header -->
+      <td mat-cell *matCellDef="let row"><p class="truncated_table_cell">{{row[column]}}</p></td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns" ></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+
+   <mat-paginator #paginator
+      [length]="dataSource?.data.length"
+      [pageIndex]="0"
+      [pageSize]="7"
+      [pageSizeOptions]="[7, 11, 30, 50, 100]">
+  </mat-paginator> 
+</div>

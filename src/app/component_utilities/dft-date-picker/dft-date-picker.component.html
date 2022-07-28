@@ -1,9 +1,0 @@
-<mat-form-field [ngStyle]="{'width': _width}" class="{{_typeFecha}}">
-    <mat-label>{{_label}}</mat-label>
-    <input matInput [matDatepicker]="picker1" [formControl]="date"
-        (dateChange) = "obtenerFecha()"
-        (dateInput) = "obtenerFecha()" >
-    <mat-datepicker-toggle matSuffix [for]="picker1"></mat-datepicker-toggle>
-    <mat-datepicker #picker1></mat-datepicker>
-    
-</mat-form-field>

@@ -17,10 +17,10 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatDialogModule } from '@angular/material/dialog';
-import {MatChipsModule} from '@angular/material/chips';
-import {MatStepperModule} from '@angular/material/stepper';
-import {MatCheckboxModule} from '@angular/material/checkbox';
+import { MatStepperModule } from '@angular/material/stepper';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatMenuModule } from '@angular/material/menu';
+
 
 import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
 //import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
@@ -47,7 +47,6 @@ const MaterialComponents =[
   ReactiveFormsModule,
   MatNativeDateModule,
   MatDialogModule,
-  MatChipsModule,
   NgxMatSelectSearchModule,
   MatStepperModule,
   MatCheckboxModule,

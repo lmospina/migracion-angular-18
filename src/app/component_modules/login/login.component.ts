@@ -15,8 +15,8 @@ export class LoginComponent implements OnInit {
 
   constructor(private WsLoginService: WsLoginService, private router: Router, public dialog: MatDialog) { }
 
-  usuario = "";
-  password = "";
+  usuario = "mauricio.barrios";
+  password = "123*";
 
   cambiarPasswordDesdeLogin(){
     if(this.usuario != ""){
@@ -65,7 +65,7 @@ export class LoginComponent implements OnInit {
   successLogin() {
     this.irPaginaInicial("home/#/Dashboard");
     console.log("successLogin ------------------- ");
-    
+
     //Obtiene las empresas
     //this.WsLoginService.obtenerEmpresasUsuario();
     /*this.loggedIn = true;
@@ -83,8 +83,8 @@ export class LoginComponent implements OnInit {
           titulo: "Error!!",
           mensaje: mensajeError,
           buttons: {
-            cancel: false, 
-            confirm: false, 
+            cancel: false,
+            confirm: false,
             info: true
           }
         }
@@ -131,7 +131,7 @@ export class LoginComponent implements OnInit {
         this.openDialogCambiarPassword();
       }else{
         this.alertaGenerica("",enviarClaveTemporal.payload);
-      }   
+      }
     } else {
       console.log("respuesta de error ", enviarClaveTemporal);
       this.alertaGenerica("Error!!", enviarClaveTemporal.payload);
@@ -150,8 +150,8 @@ export class LoginComponent implements OnInit {
           titulo: titulo,
           mensaje: mensaje,
           buttons: {
-            cancel: false, 
-            confirm: false, 
+            cancel: false,
+            confirm: false,
             info: true
           }
         }

@@ -1,0 +1,48 @@
+import { Router } from 'express';
+import AuthenticationController from '../sources/authentication/authentication.controller';
+
+const router = Router();
+const Authentication:AuthenticationController = new AuthenticationController();
+
+//RUTA DEL BUILD
+router.route('/')
+    .get((req:any, res:any) => Authentication.frontEnd(req, res));
+
+router.route('/forgot-password')
+    .get((req:any, res:any) => Authentication.forgotPassword(req, res));
+
+router.route('/enviarClaveTemporal')
+    .get((req:any, res:any) => Authentication.enviarClaveTemporal(req, res));
+
+router.route('/ClaveTemporalCambiarPassword')
+    .post((req:any, res:any) => Authentication.ClaveTemporalCambiarPassword(req, res));
+
+router.route('/cambiarPassword')
+    .post((req:any, res:any) => Authentication.cambiarPassword(req, res));
+
+router.route('/login')
+    .post((req:any, res:any) => Authentication.login(req, res));
+
+router.route('/logout')
+    .get((req:any, res:any) => Authentication.logout(req, res));
+
+router.route('/register')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => Authentication.register(req, res));
+
+router.route('/obtenerEmpresas')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => Authentication.obtenerEmpresasUsuario(req, res));
+
+router.route('/obtenerCentrosUtilidadEmpresa')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => Authentication.obtenerCentrosUtilidadEmpresa(req, res));    
+
+router.route('/obtenerBodegasEmpresaCentroUtilidad')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => Authentication.obtenerBodegasEmpresaCentroUtilidad(req, res));
+
+router.route('*')
+    .get((req:any, res:any) => res.send('Ruta inexistente'));
+    
+module.exports = router;

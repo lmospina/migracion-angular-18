@@ -17,6 +17,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 
 export class FormCrearOrdenCompraComponent implements OnInit {
 
+  scrollH : boolean = false;
   proveedores : any[] = [];
   undNegocio: any[] = [];
   bodega: any[] = [];

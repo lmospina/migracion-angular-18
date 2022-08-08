@@ -18,7 +18,7 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
   @Input() data: any[];
   @Input() metodo: any;
   @Input() placeholder: "Seleccionar";
-  @Input() _width: "";
+  @Input() _width: any = "";
   @Output() valueChange = new EventEmitter();
   selectedItem:any;
 

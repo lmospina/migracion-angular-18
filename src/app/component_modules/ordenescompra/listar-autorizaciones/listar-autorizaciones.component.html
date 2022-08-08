@@ -6,7 +6,7 @@
     <div>
         <!-- poner acá los formularios -->
             <!-- Seleccionar Laboratorio -->
-    <app-dft-select-search-ngx [data] = "empresas" [placeholder] = "'Seleccionar Empresa'" class="dft_mr_right_10" (valueChange) = "obtenerEmpresa($event)" ></app-dft-select-search-ngx>
+    <app-dft-select-search-ngx [data] = "empresas" (placeholder) = "'Seleccionar Empresa'" class="dft_mr_right_10" (valueChange) = "obtenerEmpresa($event)" ></app-dft-select-search-ngx>
     <!-- Seleccionar Prefijo -->
     <!-- <app-dft-select-search-ngx [data] = "tipoBusqueda" [placeholder] = "'Busqueda por...'" class="dft_mr_right_5" (valueChange) = "obtenerTipoBusqueda($event)" ></app-dft-select-search-ngx> -->
 
@@ -43,7 +43,7 @@
           [rows]="listadoAutorizaciones"
           [columnMode]="ColumnMode.force"
           [headerHeight]="50"
-          rowHeight="36"
+          [rowHeight]="36"
           [limit]="5"
           [footerHeight]="50" rowHeight="auto"
           [scrollbarH]="scrollH"

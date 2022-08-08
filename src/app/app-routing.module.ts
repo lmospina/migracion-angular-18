@@ -8,8 +8,8 @@ import { AuthGuard } from './guards/auth.guard';
 import { RutaNoAutorizadaContenedor } from './component_utilities/ruta-no-autorizada-contenedor/ruta-no-autorizada-contenedor.component';
 
 //Importación de Módulos que van en cada ruta
-//import { DashboardComponent } from './component_modules/home/dashboard/dashboard.component';
-/*
+import { DashboardComponent } from './component_modules/home/dashboard/dashboard.component';
+
 import { ListarActasComponent } from './component_modules/ordenescompra/listar-actas/listar-actas.component';
 import { ListarPedidosFarmaciasComponent } from './component_modules/pedidos/listar-pedidos-farmacias/listar-pedidos-farmacias.component';
 import { AuditarPedidosComponent } from './component_modules/pedidos/auditar-pedidos/auditar-pedidos.component';
@@ -67,15 +67,14 @@ import { RegistroEstadoSaludComponent } from './component_modules/GestionTalento
 import { MoleculasComponent } from './component_modules/codificacionProductos/moleculas/moleculas.component';
 
 //DialogOverviewExampleDialog
-*/
+
 
 const routes: Routes = [
   //Rutas a los módulos
 
   { path: '', redirectTo: 'home/#/Dashboard', pathMatch: 'full' },
 
-  //{ path: 'home/#/Dashboard', canActivate: [AuthGuard], component: DashboardComponent, pathMatch: 'full' },
-  /*
+  { path: 'home/#/Dashboard', canActivate: [AuthGuard], component: DashboardComponent, pathMatch: 'full' },  
   { path: 'ordenescompra/#/ListarActas', canActivate: [AuthGuard], component: ListarActasComponent, pathMatch: 'full' },
   { path: 'pedidos/#/ListarPedidosFarmacias', canActivate: [AuthGuard], component: ListarPedidosFarmaciasComponent, pathMatch: 'full' },
   { path: 'pedidos/#/AuditarPedidos', canActivate: [AuthGuard], component: AuditarPedidosComponent, pathMatch: 'full' },
@@ -119,8 +118,6 @@ const routes: Routes = [
   { path: 'auditorias/#/AuditoriaContratos', canActivate: [AuthGuard], component: AuditoriaContratosComponent, pathMatch: 'full' },
   { path: 'mensajeria/#/GestionarMensajes', canActivate: [AuthGuard], component: GestionarMensajesComponent, pathMatch: 'full' },
   { path: 'chat/#/ChatDusoft', canActivate: [AuthGuard], component: ChatDusoftComponent, pathMatch: 'full' },
-
-
   { path: 'DireccionIp/#/DireccionIp', canActivate: [AuthGuard], component: EquiposIpComponent, pathMatch: 'full' },
   { path: 'GestionEquipos/#/GestionEquipos', canActivate: [AuthGuard], component: EquiposComponent, pathMatch: 'full' },
   { path: 'gestionFacturas/#/GestionFacturas', canActivate: [AuthGuard], component: FacturasComponent, pathMatch: 'full' },
@@ -134,11 +131,11 @@ const routes: Routes = [
 
   { path: 'codificacionProductos/#/Modeculas', canActivate: [AuthGuard], component: MoleculasComponent, pathMatch: 'full' },
 
-    */
+    
   //Otras rutas
 
   { path: 'no_autorizado', component: RutaNoAutorizadaContenedor, pathMatch: 'full' },
-  //{ path: '**', component: DashboardComponent },
+  { path: '**', component: DashboardComponent },
 ];
 
 @NgModule({

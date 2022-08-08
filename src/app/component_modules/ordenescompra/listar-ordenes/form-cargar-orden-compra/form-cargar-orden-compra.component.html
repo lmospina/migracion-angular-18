@@ -18,7 +18,7 @@
             <div class="dropzone" fileDragDrop (filesChangeEmiter)="onFileChange($event)">
                 <div class="text-wrapper">
                     <div class="centered">
-                        <input type="file" name="file" id="file" (change)="onFileChange($event.target.files)">
+                        <input type="file" name="file" id="file" (change)="onFileChange($any($event.target).files)">
                         <label for="file"><span class="textLink">Selecciona tu archivo</span> o arrastralo AQUI!..</label>
                     </div>
                 </div>

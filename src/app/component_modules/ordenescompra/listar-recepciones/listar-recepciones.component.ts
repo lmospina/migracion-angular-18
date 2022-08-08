@@ -143,7 +143,7 @@ export class ListarRecepcionesComponent implements OnInit {
     mes: mes de la fecha obtenida
     fecha: Guarda la fecha en formato YYYY-M-D
   ******/
-  obtenerFecha(type: String, event: any){
+  obtenerFecha(type: String, event: any){    
     var mes = event.getMonth() + 1;
     var fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
     this.fechaInicial = (type == 'I') ? fecha : this.fechaInicial;

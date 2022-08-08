@@ -39,19 +39,19 @@ max-width: -webkit-fill-available;">
 
             <div style="display: flex;justify-content: space-between;">
               <div class="selectSearchModal">
-                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "transportadores" [metodo] = "metodoTransortador" [placeholder] = "'Transportadora'" class="dft_mr_right_10" (valueChange) = "obtenerTransportador($event, i)" ></app-dft-select-search-ngx>
+                <app-dft-select-search-ngx [_width] = "_width" [data] = "transportadores" [metodo] = "metodoTransortador" (placeholder) = "'Transportadora'" class="dft_mr_right_10" (valueChange) = "obtenerTransportador($event, i)" ></app-dft-select-search-ngx>
               </div>
 
               <div class="selectSearchModal">
-                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "proveedores" [metodo] = "metodoProvedor" [placeholder] = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event, i)" ></app-dft-select-search-ngx>
+                <app-dft-select-search-ngx [_width] = "_width" [data] = "proveedores" [metodo] = "metodoProvedor" (placeholder) = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event, i)" ></app-dft-select-search-ngx>
               </div>
 
               <div class="selectSearchModal">
-                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "nOrden" [metodo] = "metodoNumeroOrden" [placeholder] = "'No. Orden'" class="dft_mr_right_10" (valueChange) = "obtenerNumeroOrden($event, i)" ></app-dft-select-search-ngx>
+                <app-dft-select-search-ngx [_width] = "_width" [data] = "nOrden" [metodo] = "metodoNumeroOrden" (placeholder) = "'No. Orden'" class="dft_mr_right_10" (valueChange) = "obtenerNumeroOrden($event, i)" ></app-dft-select-search-ngx>
               </div>
 
               <div class="selectSearchModal">
-                <app-dft-select-search-ngx [(_width)] = "_width" [data] = "novedades" [placeholder] = "'Novedad'" class="dft_mr_right_10" (valueChange) = "obtenerNovedad($event, i)" ></app-dft-select-search-ngx>
+                <app-dft-select-search-ngx [_width] = "_width" [data] = "novedades" (placeholder) = "'Novedad'" class="dft_mr_right_10" (valueChange) = "obtenerNovedad($event, i)" ></app-dft-select-search-ngx>
               </div>
             </div>
 
@@ -92,8 +92,8 @@ max-width: -webkit-fill-available;">
               <mat-checkbox color="primary" [checked]="recepciones[i].check_D" (change)="switchSelectMD('D', $event, i)" class="dft_mr_right_5">D</mat-checkbox>
             </div>
 
-            <app-dft-date-picker class="dft_mr_right_5 dft_mr_top_0" [(_width)]="_width_fecha_ingreso"
-              [(_label)]="_label_fecha_ingreso" (valueChange)="obtenerFechaIngreso($event, i)" style="display: inline-block;width: 42%;">
+            <app-dft-date-picker class="dft_mr_right_5 dft_mr_top_0" [_width]="_width_fecha_ingreso"
+              [_label]="_label_fecha_ingreso" (valueChange)="obtenerFechaIngreso($event, i)" style="display: inline-block;width: 42%;">
             </app-dft-date-picker>
           </div>
 

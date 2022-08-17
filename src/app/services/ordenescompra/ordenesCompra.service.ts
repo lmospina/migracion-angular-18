@@ -125,6 +125,8 @@ export class OrdenesCompraService {
   }
 
   async obtenerOrdenes(obj: any){
+    console.log("obtenerOrdenes ---------------------------- ",obj);
+    
     var url = ApiRoutes.ordenesCompra.listarOrdenes;
     const listOrdenes = await new ComunicacionesService().getRequest(url, obj);
       try{;
@@ -496,6 +498,8 @@ export class OrdenesCompraService {
     listOrdenCompra: contiene los datos que se muestran en pantalla de las ordenes
   ******/
   listarOrdenes(obj: any){
+    console.log("listarOrdenes Service --------------------------------------------------------", obj);
+    
     var listOrdenes = [];
     var novedad = "";
     if (obj.error)

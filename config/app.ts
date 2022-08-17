@@ -12,6 +12,8 @@ const require = createRequire(import.meta.url);
 
 // Routes
 import authenticationRoutes from '../routes/authentication.routes';
+import ordenesCompraRoutes from '../routes/ordenesCompra.routes';
+import codificacionProductosRoutes from '../routes/codificacionProductos.routes';
 
 //import PostRoutes from '../routes/post.routes'
 
@@ -54,6 +56,8 @@ export class App {
         let _this = this;
         let path = 'routes/';
         this.app.use('/authentication', authenticationRoutes);
+        this.app.use('/ordenesCompra', ordenesCompraRoutes);
+        this.app.use('/ordenesCompra', codificacionProductosRoutes);
         // fs.readdirSync(path).forEach(function(file) {
         //     let filename = file.replace('.ts','')
         //     let name = file.replace('.routes.ts','')

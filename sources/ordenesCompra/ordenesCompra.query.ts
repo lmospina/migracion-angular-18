@@ -602,7 +602,7 @@ class Query {
         
         const query_0 = knex.raw(sql, {1: ""+obj.fechaInicial+" 00:00:00", 2: ""+obj.fechaFinal+" 23:59:00", 3: "%"+obj.terminoBusqueda+"%"});        
         const query = await query_0;
-        console.log("listarOrdenes Query --------------------------------------------------- "/*,query_0.toString()*/);
+        console.log("listarOrdenes Query --------------------------------------------------- ",query_0.toString());
         return query;
     }
 

@@ -127,12 +127,10 @@ export class ListarOrdenesComponent implements OnInit {
   }
 
   obtenerFecha(type: String, event: any){
-    
-    console.log("FECHA -------------------------------",event);
-    // var mes = event.getMonth() + 1;
-    // var fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
-    // this.fechaInicial = (type == 'I') ? fecha : this.fechaInicial;
-    // this.fechaFinal = (type == 'F') ? fecha : this.fechaFinal;
+    var mes = event.getMonth() + 1;
+    var fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
+    this.fechaInicial = (type == 'I') ? fecha : this.fechaInicial;
+    this.fechaFinal = (type == 'F') ? fecha : this.fechaFinal;
   }
 
   inicializarTabla(){

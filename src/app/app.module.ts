@@ -180,7 +180,6 @@ import { FileDragNDropDirective } from './component_modules/ordenescompra/listar
     DialogConfirmComponent,
     FileDragNDropDirective,
     
-
   ],
   imports: [
     BrowserModule,

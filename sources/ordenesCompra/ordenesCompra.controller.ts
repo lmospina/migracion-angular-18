@@ -108,7 +108,7 @@ export default class OrdenesComprasController {
 
     async listarProveedores(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
-        var data = req.query.obj;
+        var data = req.query['obj'];
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.listarProveedores(data);
             registroRecepcion.newToken = newToken;
@@ -123,7 +123,7 @@ export default class OrdenesComprasController {
 
     async listarTransportadoras(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
-        var data = req.query.obj;
+        var data = req.query['obj'];
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.listarTransportadoras(data);
             registroRecepcion.newToken = newToken;
@@ -172,6 +172,7 @@ export default class OrdenesComprasController {
     }
 
     async listarOrdenes(req:Request, res:Response){
+        console.log("listarOrdenes Controller ---------------------------------------------- ", req.query);
         const newToken = res.getHeader("newToken");
         var data = {
             fechaInicial: req.query.fechaInicial,
@@ -179,6 +180,8 @@ export default class OrdenesComprasController {
             tipoBusqueda: req.query.tipoBusqueda,
             terminoBusqueda: req.query.terminoBusqueda
           };
+          console.log(" Controller ------------------------ ", data);
+          
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.listarOrdenes(data);
             registroRecepcion.newToken = newToken;
@@ -221,7 +224,7 @@ export default class OrdenesComprasController {
 
     async listarLaboratorios(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
-        var data = req.query.obj;
+        var data = req.query['obj'];
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.listarLaboratorios(data);
             registroRecepcion.newToken = newToken;

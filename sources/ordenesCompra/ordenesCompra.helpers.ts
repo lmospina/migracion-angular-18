@@ -1,7 +1,7 @@
 import OrdenesComprasQuery from './ordenesCompra.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Redis from '../../config/redis';
-const { promisify } = require('util');
+import { promisify } from 'util';
 import Global from '../../global_helpers/global.helpers';
 
 
@@ -40,9 +40,10 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
-  async registrarRecepcionMercancia(obj: any){
+  async registrarRecepcionMercancia(obj : any){
     if (obj.status === 2){
       this.Global.transaccionDecision(true);
+      // return this.Global.transaccionDecision(true);
     }else{
       const resultado = await this.OrdenesComprasQuery.registrarRecepcionMercancia(obj)
       .then(resultado =>{
@@ -164,6 +165,7 @@ class OrdenesComprasHelper {
   }
 
   async listarOrdenes(obj: any){
+    console.log("listarOrdenes Helpers ---------------------------------------------- ", obj);    
     const resultado = await this.OrdenesComprasQuery.listarOrdenes(obj)
     .then(resultado => {
       if(resultado.rows.length > 0){

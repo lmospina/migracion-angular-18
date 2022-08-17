@@ -45,4 +45,5 @@ router.route('/obtenerBodegasEmpresaCentroUtilidad')
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
     
-module.exports = router;
+// module.exports = router;
+export default router;

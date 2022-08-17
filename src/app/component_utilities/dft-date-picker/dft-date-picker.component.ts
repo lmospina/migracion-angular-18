@@ -18,7 +18,7 @@ export class DftDatePickerComponent implements OnInit {
   @Input() _width : any;
   @Input() _label : any;
   @Input() _typeFecha : string;
-  fechaSeleccionada = "";
+  fechaSeleccionada: any = "";
 
   serializedDate = new FormControl((new Date()).toISOString());
 
@@ -29,8 +29,8 @@ export class DftDatePickerComponent implements OnInit {
 
   obtenerFecha(){
     //revisar
-    //this.fechaSeleccionada = this.date.value;
-    this.fechaSeleccionada = '';
+    this.fechaSeleccionada = this.date.value;
+    // this.fechaSeleccionada = '';
     this.valueChange.emit(this.fechaSeleccionada);
   }
 

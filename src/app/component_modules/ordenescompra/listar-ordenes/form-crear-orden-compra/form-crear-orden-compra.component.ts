@@ -301,27 +301,24 @@ export class FormCrearOrdenCompraComponent implements OnInit {
           estado: "1",
           negocioSeleccionado: this.negocioSeleccionado,
           observacion: this.observacion,
-          // empresaIdPedido: "03",
           empresaIdPedido: JSON.parse(localStorage.getItem("data")  || '{}').empresa_id,
           centroUtilidadPedido: JSON.parse(localStorage.getItem("data")  || '{}').centro_utilidad_id,
-          // bodegaPedido: "03",
           bodegaPedido: JSON.parse(localStorage.getItem("data") || '{}').bodega_id,
           terceroId: this.bodegaSeleccionada,
           tipoTerceroId: this.tipoBodegaSeleccionada
         }
-        console.log("insertarOrdenCompra -------------------- ",JSON.parse(localStorage.getItem("data") || '{}'));
 
-        // const insertOrdenCompra = await this.OrdenesCompraService.insertarOrdenCompra(obj)
-        // var listOrdenCompra = this.OrdenesCompraService.insertarOrdenCompraDetalle(insertOrdenCompra)
-        // this.codigoOrdenCompra = listOrdenCompra[0].orden_pedido_id;
+        const insertOrdenCompra = await this.OrdenesCompraService.insertarOrdenCompra(obj)
+        var listOrdenCompra = this.OrdenesCompraService.insertarOrdenCompraDetalle(insertOrdenCompra)
+        this.codigoOrdenCompra = listOrdenCompra[0].orden_pedido_id;
 
-        // if (this.codigoOrdenCompra != "") {
-        //   this.miSnackBar = this._snackBar.open(" Orden de compra registrada correctamente ","Cerrar",{
-        //     duration: 3000,
-        //     horizontalPosition: "center",
-        //     verticalPosition: "top"})
-        // }
-        // this.insertarProductoOrdenC(this.codigoOrdenCompra, this.codigoProducto, cantidad, valor, iva);
+        if (this.codigoOrdenCompra != "") {
+          this.miSnackBar = this._snackBar.open(" Orden de compra registrada correctamente ","Cerrar",{
+            duration: 3000,
+            horizontalPosition: "center",
+            verticalPosition: "top"})
+        }
+        this.insertarProductoOrdenC(this.codigoOrdenCompra, this.codigoProducto, cantidad, valor, iva);
         this.eliminarFilaSeleccionada(rowIndex);
       }else{
         this.miSnackBar = this._snackBar.open(" Debe ingresar una cantidad valida ","Cerrar",{

@@ -78,6 +78,8 @@ export class FormCrearRegistroRecepcionComponent implements OnInit {
     this.recepciones[index].fechaIngreso = `${event.getFullYear()}-${mes}-${dia} ${this.formatoHora(event)}`;
   }
   obtenerProveedor(event: any, index: number){
+    console.log("obtenerProveedor --------------------- ",event);
+    
     this.recepciones[index].proveedorSeleccionado = event.id;
     this.metodoNumeroOrden.ordenId = event.id;
     this.obtenerNumeroOrdenes(index);

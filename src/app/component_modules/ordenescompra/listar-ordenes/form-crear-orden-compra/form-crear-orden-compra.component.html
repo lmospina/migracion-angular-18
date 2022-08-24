@@ -12,7 +12,7 @@
                                         text-align: center;
                                         min-width: 800px;
                                         color: white;
-                                        background: #2f5ac3;">BODEGA DUANA | OC # {{codigoOrdenCompra}}
+                                        background: hsl(223, 61%, 47%);">BODEGA DUANA | OC # {{codigoOrdenCompra}}
                         </mat-chip>
                         <mat-chip *ngIf="codigoOrdenCompra == '0' " style="width: max-content;
                                         display: block;
@@ -33,7 +33,7 @@
                 </div>
     
                 <div class="selectSearchModal">
-                  <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoProvedor"  [data] = "proveedores" [placeholder] = "'Proveedor'" class="dft_mr_right_10" 
+                  <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoProvedor" (value)="proveedores" [data] = "proveedores" [placeholder] = "'Proveedor'" class="dft_mr_right_10" 
                   (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx>
                 </div>
     

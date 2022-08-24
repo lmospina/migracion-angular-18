@@ -3708,7 +3708,9 @@ export class WsLoginService {
   async obtenerEmpresasUsuario(){
     console.log("ingresa en la función wsLogin.obtenerEmpresasUsuario");
     var urlString = ApiRoutes.authentication.obtenerEmpresasUsuario;
-    var parametros = { usuario_id : AppHelper.usuario_id };
+    // var parametros = { usuario_id : AppHelper.usuario_id };
+    var parametros = { usuario_id : JSON.parse(localStorage.getItem("usuario")  || '{}').rol.usuario_id };    
+    
     var url = Texto.obtenerUrlParametros(urlString, parametros);
     console.log("TOKEN ACTUALMENTE EN LOCALSTORAGE ", localStorage.getItem('userToken'));
     console.log("HEADERS ENVIDOS OBTENER EMPRESAS ", Constants.headerRequest());

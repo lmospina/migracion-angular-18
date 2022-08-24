@@ -649,7 +649,7 @@ class AuthenticationHelper {
     return resultado;
   }
 
-  async obtenerEmpresasUsuario(usuario_id: any) {
+  async obtenerEmpresasUsuario(usuario_id: any) {     
     const resultado = await this.AuthenticationQuery.obtenerEmpresasUsuario(usuario_id)
       .then(resultado => {
         if (resultado.rows.length > 0) {

@@ -178,8 +178,7 @@ import { FileDragNDropDirective } from './component_modules/ordenescompra/listar
     FormCorreoEnvio,
     FormDetalleProducto,
     DialogConfirmComponent,
-    FileDragNDropDirective,
-    
+    FileDragNDropDirective    
   ],
   imports: [
     BrowserModule,
@@ -192,12 +191,14 @@ import { FileDragNDropDirective } from './component_modules/ordenescompra/listar
     MatTooltipModule,
     MatAutocompleteModule,
 
-    NgxDatatableModule,
-    
-
+    NgxDatatableModule
 
   ],
-  providers: [MatSnackBar],
+  providers: [AuthGuard,{
+    provide: MatDialogRef,
+    useValue: {}
+  },
+  MatSnackBar],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

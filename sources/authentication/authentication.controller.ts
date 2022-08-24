@@ -215,6 +215,8 @@ export default class AuthenticationController {
         const newToken = res.getHeader("newToken");
         console.log("el token refresh: ",newToken);
         const usuario_id = req.query['usuario_id'];
+        console.log("obtenerEmpresasUsuario Controller ------------------------------- ",req.query);
+        
         console.log("los parametros de obtenerEmpresasUsuario: ", usuario_id);
         try{
             const empresasUsuario = await this.AuthenticationHelper.obtenerEmpresasUsuario(usuario_id);

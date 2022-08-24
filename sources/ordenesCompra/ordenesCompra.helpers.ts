@@ -195,8 +195,8 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
-  async listarBodegas(){
-    const resultado = await this.OrdenesComprasQuery.listarBodegas()
+  async listarBodegas(obj: string){
+    const resultado = await this.OrdenesComprasQuery.listarBodegas(obj)
     .then(resultado =>{
       if(resultado.rows.length > 0){
         return {error:false, payload:resultado};

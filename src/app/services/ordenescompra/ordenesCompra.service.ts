@@ -176,9 +176,9 @@ export class OrdenesCompraService {
   Variables:
     listBodegas: contiene todos las bodegas
   ******/
-  async obtenerBodegas(){
+  async obtenerBodegas(obj: string){
     var url = ApiRoutes.ordenesCompra.listarBodegas;
-    var data = {};
+    var data = {obj: obj};
     const listBodegas = await new ComunicacionesService().getRequest(url, data);
     try{;
       if(!listBodegas.error){
@@ -237,7 +237,7 @@ export class OrdenesCompraService {
     listProveedores: contiene todos los poveedores
   ******/
   async obtenerProveedores(obj: string){
-    var url = ApiRoutes.ordenesCompra.listarProveedores;
+    var url = ApiRoutes.ordenesCompra.listarProveedores;    
     var data = {obj: obj};
     const listProveedores = await new ComunicacionesService().getRequest(url, data);
     try{;
@@ -335,6 +335,8 @@ export class OrdenesCompraService {
     listProveedor: contiene los datos que se muestran en pantalla de los proveedores
   ******/
   listarproveedores(obj: any){
+    console.log("listarproveedores Service --------------------------- ", obj);
+    
     var listProveedor = [];
     if (obj.error)
       return listProveedor;

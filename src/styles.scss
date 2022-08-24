@@ -1,4 +1,282 @@
 /* You can add global styles to this file, and also import other style files */
+/* @import "../node_modules/ag-grid-community/src/styles/ag-grid.scss";
+@import "../node_modules/ag-grid-community/src/styles/ag-theme-alpine/sass/ag-theme-alpine-mixin.scss"; */
+@import '../node_modules/@swimlane/ngx-datatable/themes/material.scss';
+@import '../node_modules/@swimlane/ngx-datatable/assets/icons.css';
+
+/*.ag-theme-alpine {
+    @include ag-theme-alpine();
+}*/
 
 html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-family: 'Open Sans', sans-serif */}
+
+/* width */
+::-webkit-scrollbar {
+    width: 5px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+    box-shadow: inset 0 0 5px grey; 
+    border-radius: 10px;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+    background:#2f5ac3; 
+    border-radius: 10px;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+    background:#2a4fc6; 
+}
+
+.selected-column {
+    float: right;
+    /*width: 20%;
+    margin-right: 20px;*/
+    text-align: left;
+}
+.selected-column {
+    margin-left: 8px;
+    background: #fff;
+    -webkit-box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.24);
+    -moz-box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.24);
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.24);
+}
+.selected-column h4 {
+    text-align: center;
+    margin: 10px 0 0 0;
+    padding: 0;
+}
+.selected-column ul{
+    margin: 0px;
+    list-style: none;
+    padding: 0px;
+}
+.visivility_columns_button{
+    color: #3f6ecb !important;
+    position: absolute !important;
+    position: absolute !important;
+    left: -46px;
+    z-index: 1000;
+    top: -40px;
+    background: white;
+}
+.datatable-body-cell span{
+    text-overflow: ellipsis;
+    //width: max-content;
+    //max-width: 255px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+}
+.ngx-datatable.material .datatable-body .datatable-body-row .datatable-body-cell{
+    //font-family: 'Open Sans', sans-serif;
+    font-size:13px;
+    padding: 0.9rem 0.8rem;
+}
+.ngx-datatable.material .datatable-header .datatable-header-cell{
+    padding: 0.9rem 0.8rem;
+}
+.mat-dialog-container{
+    //margin-top:-100px;
+    margin-top: 0px;
+}
+._full-width-field {
+    width: 100%;
+ }
+ ._gray-button{
+    background: #eae5e5 !important;
+    color: #676767 !important;
+ }
+.link-style{
+    color:#3f6ecb;
+    font-size: 17px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.6s ease-in-out;
+}
+
+.link-style:hover{
+    color:#004FC6;
+    transition: all 0.6s ease-in-out;
+}
+
+.label {
+    display: inline;
+    padding: .2em .6em .3em;
+    font-size: 85%;
+    //font-weight: bold;
+    line-height: 1;
+    color: #fff;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: .25em;
+}
+.label-primary {
+    background-color: #337ab7;
+}
+.btn_primary{
+   /*background-color:#004FC6;*/
+   background: #3f6ecb;
+   color: #fff;
+}
+.label-primary[href]:hover,
+.label-primary[href]:focus {
+    background-color: #286090;
+}
+.label-danger {
+    background-color: #d9534f;
+}
+.label-danger[href]:hover,
+.label-danger[href]:focus {
+    background-color: #c9302c;
+}
+.label-success {
+    background-color: #5cb85c;
+}
+.label-success[href]:hover,
+.label-success[href]:focus {
+    background-color: #449d44;
+}
+
+.col-lg-12 {
+    width: 100%;
+}.modal-body {
+    padding: 20px;
+}
+
+
+.buttonEstdos{
+    padding: 1px 5px;
+    font-size: 11px;
+    line-height: 1.5;
+    border-radius: 3px;
+    border: 0;
+}
+.buttonOpciones {
+    cursor:pointer;
+    padding: 1px 4px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    border-radius: 4px;
+}
+.button_warning {    
+    color: #fff;
+    background-color: #f0ad4e;
+    border-color: #eea236;
+}
+.button_primary {
+    color: #fff;
+    background-color: #428bca;
+    border-color: #357ebd;
+}
+.button_success {
+    color: #fff;
+    background-color: #5cb85c;
+    border-color: #4cae4c;
+}
+.button_info {
+    color: #fff;
+    background-color: #5bc0de;
+    border-color: #46b8da;
+}
+.button_danger {
+  color: #fff;
+  background-color: #d9534f;
+  border-color: #d43f3a;
+}
+.button_opcion {
+    color: black;
+    background-color: white;
+    border-color: grey;
+}
+.button_carga{
+    cursor: pointer;
+    border: 0px;
+    background-color: transparent;
+}
+.button1 {
+    box-shadow: 0 12px 16px 0 rgba(0,0,0,0.24),0 17px 50px 0 rgba(0,0,0,0.19);
+}
+.box_green {
+    background-color: #DFFFDF;    
+    width: 87px; 
+    height: 35px;    
+}
+.box_red {
+    //background-color: #FFCFCF;
+    background-image: url(http://html-color.org/es/FFCFCF.jpg);
+    width: 87px; 
+    height: 35px;
+}
+.div_center{
+    text-align: center;
+}
+.mat_icon_clock{
+    color: red;
+    font-size: 20px;
+}
+.align_right{
+    float: right; 
+}
+.align_left{
+    float: left; 
+}
+._input[type=number] {
+    width: 100%;
+    padding: 3px 3px;    
+    box-sizing: border-box;
+    border: 2px ridge;
+    border-radius: 5px;
+}
+.form_detalle_producto{    
+    width: 100%;
+}
+.example_full_width {
+    width: 100%;
+}
+.input_group{
+    width:100%;
+    padding:2px 0px 5px 0px;
+    margin-left:2px;
+}
+.form_control{
+    width:100px;
+    height:22px
+}
+.input_group_addon {
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: normal;
+    line-height: 1;
+    color: #555;
+    text-align: center;
+    background-color: #eee;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+.col_md_4 {
+    width: 33.33333333%;
+}
+hr.style-gradient {
+    border: 0;
+    height: 2px;
+    background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+}
+
+.custom_modificar{
+    opacity: 0.1;
+    background-color: #DFF0D8;
+    color: #3C763D;
+}
+.custom_eliminar{
+    opacity: 0.1;
+    background-color: #f0d8d8;
+    color: #763c3c;
+}

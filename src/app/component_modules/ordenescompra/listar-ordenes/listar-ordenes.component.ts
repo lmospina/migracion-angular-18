@@ -1,9 +1,9 @@
-import { Component, OnInit, ViewChild, ElementRef} from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, Inject} from '@angular/core';
 import {formatDate} from '@angular/common';
 import { OrdenesCompraService } from '../../../services/ordenescompra/ordenesCompra.service';
 import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../helpers_g/texto';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { FormCrearOrdenCompraComponent } from './form-crear-orden-compra/form-crear-orden-compra.component';
 import { FormCargaOrdenCompra } from './form-cargar-orden-compra/form-cargar-orden-compra.component';
 import { FormCorreoEnvio } from './form-correo-envio/form-correo-envio.component'
@@ -119,6 +119,9 @@ export class ListarOrdenesComponent implements OnInit {
     }if (this.tipoOpcionSeleccionada == '2') {
 
     }if (this.tipoOpcionSeleccionada == '3') {
+      // const dialogRef = this.dialog.open(pruebas, {});
+      // dialogRef.afterClosed().subscribe(result => {});
+
       this.listarDetalleOrdenCompra(rowIndex);
     }if (this.tipoOpcionSeleccionada == '4') {
       const dialogRef = this.dialog.open(FormCorreoEnvio, {data: this.listadoOrdenes[rowIndex]});

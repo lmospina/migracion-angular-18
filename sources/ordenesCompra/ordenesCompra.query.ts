@@ -279,8 +279,8 @@ class Query {
             LIMIT 20`;
         
         const query_0 = knex.raw(sql);
-        console.log(query_0.toString());
         const query = await query_0;
+        console.log("listarProveedores Query ------------------- ",query);
         return query;
     }
 
@@ -625,7 +625,7 @@ class Query {
         return query;
     }
 
-    async listarBodegas(){
+    async listarBodegas(obj: string){        
         var sql = `
             SELECT
                 tipo_id_tercero,
@@ -635,6 +635,8 @@ class Query {
                 telefono
             FROM
                 terceros
+            WHERE tercero_id ILIKE '%${obj}%'
+            or nombre_tercero ILIKE '%${obj}%'
             LIMIT 
                 '15'`;
         
@@ -752,8 +754,8 @@ class Query {
                     `
         
         var parametros = {
-            // 1: ""+obj.numeroOrden+"",
-            1: "228507"
+            1: ""+obj.numeroOrden+"",
+            // 1: "228507"
         };
 
         const query_0 = knex.raw(sql,parametros);
@@ -956,8 +958,8 @@ class Query {
 
         var parametros = {
             1: obj.itemId,
-            // 2: obj.ordenPedidoId,
-            2: "228507",
+            2: obj.ordenPedidoId,
+            // 2: "228507",
             3: obj.codigoProducto,
             4: obj.cantidadSolicitada,
             5: obj.ultimaCompra            
@@ -981,8 +983,8 @@ class Query {
 
         var parametros = {
             1: obj.itemId,
-            // 2: obj.ordenPedidoId,
-            2: "228507",
+            2: obj.ordenPedidoId,
+            // 2: "228507",
             3: obj.codigoProducto
         };
         

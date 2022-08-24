@@ -17,10 +17,10 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
   /** list of banks */
   @Input() data: any[];
   @Input() metodo: any;
-  @Input() placeholder = "Seleccionar";
-  @Input() _width: any ;
+  @Input() placeholder: any = "Seleccionar";
+  @Input() _width: any = "";
   @Output() valueChange = new EventEmitter();
-  selectedItem:any;
+  selectedItem: any;
 
   /** control for the selected bank */
   public listCtrl: FormControl = new FormControl();
@@ -38,7 +38,7 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
 
 
   constructor(
-    private OrdenesCompraService:OrdenesCompraService,
+    private OrdenesCompraService: OrdenesCompraService,
   ) { }
 
   ngOnInit() {
@@ -61,7 +61,7 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
         this.filterItems();
         this.selectedItem = this.listCtrl.value;
         this.valueChange.emit(this.selectedItem);
-    });
+      });
 
   }
 
@@ -92,10 +92,11 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
 
   async filterItems() {
     let search = this.listFilterCtrl.value;
+    let _this = this;
     if (!this.data) {
       return;
     }
-    if (!this.metodo){
+    if (!this.metodo) {
       if (!search) {
         this.filteredItems.next(this.data.slice());
         return;
@@ -108,9 +109,16 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
       if (search.length < 3) {
         return
       }
-      this.data = (this.metodo.get === "OrdenesCompraService.obtenerOrdenesCompras") ? (this.metodo.list) ? await eval("this." + this.metodo.get + "(search, " + this.metodo.ordenId + ")") : await eval("this." + this.metodo.ordenId + "(search)") : await eval("this." + this.metodo.get + "(search)");
-      this.data= eval("this." + this.metodo.list + "(this.data)");
+      //Se realiza con Funcition ya que segun la Documentacion es mas segura - esto realiza la ejecucion del metodo que se utilice 
+      this.data = (this.metodo.get === "OrdenesCompraService.obtenerOrdenesCompras") ?
+      (this.metodo.list) ?
+      await (Function('_this', 'search', 'id', 'metodo','return _this.' + this.metodo.get + '(search, id)'))(_this, search, this.metodo.ordenId, this.metodo.get) :
+      await (Function('_this', 'search', 'metodo','return _this.' + this.metodo.ordenId + '(search)'))(_this, search, this.metodo.ordenId) :
+      await (Function('_this', 'search', 'metodo','return _this.' + this.metodo.get + '(search)'))(_this, search, this.metodo.get);
+
+      this.data = (Function('_this', '_data', 'metodo','return _this.' + this.metodo.list + '(_data)'))(_this, this.data, this.metodo.list);
       this.filteredItems.next(this.data);
+      
     }
   }
 

@@ -5,10 +5,12 @@ import Redis from './redis';
 import {networkInterfaces} from 'os';
 import fs from 'fs';
 import Hosts from '../lib/Hosts';
+import Global from '../global_helpers/global.helpers';
+//import {ErrorHandler} from '../global_helpers/middlewares/errorHandler';
+//import asyncHandler  from '../global_helpers/middlewares/errorHandler';
 
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
-
 
 // Routes
 import authenticationRoutes from '../routes/authentication.routes';
@@ -20,7 +22,7 @@ import codificacionProductosRoutes from '../routes/codificacionProductos.routes'
 export class App {
     app: Application;
     redis_client:any; //por ahora acá no se está usando
-
+    Global: any;
     constructor(
         private port?: number | string
     ) {
@@ -28,6 +30,7 @@ export class App {
         this.settings();
         this.middlewares();
         this.routes();
+        this.Global = new Global();
         //estructura lib/Hosts
         //const Hosts = ['localhost', /*Host local a permitir*//];
         //export default Hosts;
@@ -37,6 +40,17 @@ export class App {
 
     private settings() {
         this.app.set('port', this.port || process.env['PORT'] || 3000);
+        process.on('unhandledRejection', (reason:any, promise:any) => {
+            console.log('unhandledRejection -----------------------------------------', reason);
+            console.log('unhandledRejection -----------------------------------------', promise);
+            this.Global.registrarLog(reason, {},'general', 'e');
+        });
+        process.on('uncaughtException', (reason:any, promise:any) => {
+            console.log('uncaughtException -----------------------------------------', reason);
+            console.log('uncaughtException -----------------------------------------', promise);
+            this.Global.registrarLog(reason, {},'general', 'e');
+        });
+
     }
 
     private middlewares() {

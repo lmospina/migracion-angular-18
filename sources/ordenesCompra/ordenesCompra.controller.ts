@@ -2,18 +2,20 @@ import {Request, Response, NextFunction} from 'express';
 import OrdenesComprasHelper from './ordenesCompra.helpers';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
+import winston  from 'winston';
 
 export default class OrdenesComprasController {
     OrdenesComprasHelper: any;
     Error: any;
     Global: any;
+    logConfiguration: any;
 
     constructor () {
         this.OrdenesComprasHelper = new OrdenesComprasHelper();
         this.Error = new Error();
         this.Global = new Global();
     }
-    
+
     ejemplo(req:Request, res:Response){
         res.send({message:"funciona ************"});
     }
@@ -90,7 +92,7 @@ export default class OrdenesComprasController {
     async finalizarProductoRecepcion(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         var data = {
-            recepcionId: req.query.recepcionId, 
+            recepcionId: req.query.recepcionId,
             cantidadPendiente: req.query.cantidadPendiente,
             ordenCompraId: req.query.ordenCompraId
         };
@@ -173,6 +175,8 @@ export default class OrdenesComprasController {
 
     async listarOrdenes(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
+        let hola:any = {};
+        console.log('console', hola.yeison.mancilla);
         var data = {
             fechaInicial: req.query.fechaInicial,
             fechaFinal: req.query.fechaFinal,
@@ -239,7 +243,7 @@ export default class OrdenesComprasController {
 //-----Nuevos controller
 
     async listaDetalleOrdenCompra(req:Request, res:Response){
-        const newToken = res.getHeader("newToken");        
+        const newToken = res.getHeader("newToken");
         var data = {
             numeroOrden: req.query.numeroOrden
         };
@@ -277,7 +281,7 @@ export default class OrdenesComprasController {
     }
 
     async insertarOrdenCompraDetalle(req:Request, res:Response){
-        const newToken = res.getHeader("newToken");        
+        const newToken = res.getHeader("newToken");
         var data = {
             //ordenPedidoId: req.query.orden_pedido_id,
             codigoProveedorId: req.query.codigoProveedorId,
@@ -307,7 +311,7 @@ export default class OrdenesComprasController {
 
     async insertarProductoOrdenCompra(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
-        console.log("insertarProductoOrdenCompra Controller ------------------------------ ",req.query);        
+        console.log("insertarProductoOrdenCompra Controller ------------------------------ ",req.query);
         var data = {
             ordenPedidoId: req.query.ordenPedidoId,
             productoId: req.query.productoId,
@@ -328,7 +332,7 @@ export default class OrdenesComprasController {
     }
 
     async updateProductoOrdenCompra(req:Request, res:Response){
-        const newToken = res.getHeader("newToken");        
+        const newToken = res.getHeader("newToken");
         var data = {
             itemId: req.query.itemId,
             ordenPedidoId: req.query.ordenPedidoId,
@@ -336,7 +340,7 @@ export default class OrdenesComprasController {
             ultimaCompra: req.query.ultimaCompra,
             cantidadSolicitada: req.query.cantidadSolicitada
         };
-        console.log("updateProductoOrdenCompra Controller ----------------------------- ", data);        
+        console.log("updateProductoOrdenCompra Controller ----------------------------- ", data);
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.updateProductoOrdenCompra(data);
             registroRecepcion.newToken = newToken;
@@ -350,11 +354,11 @@ export default class OrdenesComprasController {
     }
 
     async eliminarProductoOrdenCompra(req:Request, res:Response){
-        const newToken = res.getHeader("newToken");        
+        const newToken = res.getHeader("newToken");
         var data = {
             itemId: req.query.itemId,
             ordenPedidoId: req.query.ordenPedidoId,
-            codigoProducto: req.query.codigoProducto            
+            codigoProducto: req.query.codigoProducto
         };
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.eliminarProductoOrdenCompra(data);

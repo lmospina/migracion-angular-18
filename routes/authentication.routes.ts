@@ -1,48 +1,50 @@
 import { Router } from 'express';
 import AuthenticationController from '../sources/authentication/authentication.controller';
+import tcWrapper from '../global_helpers/middlewares/errorHandler';
 
 const router = Router();
 const Authentication:AuthenticationController = new AuthenticationController();
+const wrap:object = {ctrl: Authentication, file: 'Authentication'};
 
 //RUTA DEL BUILD
 router.route('/')
-    .get((req:any, res:any) => Authentication.frontEnd(req, res));
+    .get((req:any, res:any) => tcWrapper(Authentication.frontEnd, wrap, req, res)());
 
 router.route('/forgot-password')
-    .get((req:any, res:any) => Authentication.forgotPassword(req, res));
+    .get((req:any, res:any) => tcWrapper(Authentication.forgotPassword, wrap, req, res)());
 
 router.route('/enviarClaveTemporal')
-    .get((req:any, res:any) => Authentication.enviarClaveTemporal(req, res));
+    .get((req:any, res:any) => tcWrapper(Authentication.enviarClaveTemporal, wrap, req, res)());
 
 router.route('/ClaveTemporalCambiarPassword')
-    .post((req:any, res:any) => Authentication.ClaveTemporalCambiarPassword(req, res));
+    .post((req:any, res:any) => tcWrapper(Authentication.ClaveTemporalCambiarPassword, wrap, req, res)());
 
 router.route('/cambiarPassword')
-    .post((req:any, res:any) => Authentication.cambiarPassword(req, res));
+    .post((req:any, res:any) => tcWrapper(Authentication.cambiarPassword, wrap, req, res)());
 
 router.route('/login')
-    .post((req:any, res:any) => Authentication.login(req, res));
+    .post((req:any, res:any) => tcWrapper(Authentication.login, wrap, req, res)());
 
 router.route('/logout')
-    .get((req:any, res:any) => Authentication.logout(req, res));
+    .get((req:any, res:any) => tcWrapper(Authentication.logout, wrap, req, res)());
 
 router.route('/register')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
-    (req:any, res:any) => Authentication.register(req, res));
+    (req:any, res:any) => tcWrapper(Authentication.register, wrap, req, res)());
 
 router.route('/obtenerEmpresas')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
-    (req:any, res:any) => Authentication.obtenerEmpresasUsuario(req, res));
+    (req:any, res:any) => tcWrapper(Authentication.obtenerEmpresasUsuario, wrap, req, res)());
 
 router.route('/obtenerCentrosUtilidadEmpresa')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
-    (req:any, res:any) => Authentication.obtenerCentrosUtilidadEmpresa(req, res));
+    (req:any, res:any) => tcWrapper(Authentication.obtenerCentrosUtilidadEmpresa, wrap, req, res)());
 
 router.route('/obtenerBodegasEmpresaCentroUtilidad')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
-    (req:any, res:any) => Authentication.obtenerBodegasEmpresaCentroUtilidad(req, res));
+    (req:any, res:any) => tcWrapper(Authentication.obtenerBodegasEmpresaCentroUtilidad, wrap, req, res)());
 
 router.route('*')
-    .get((req:any, res:any) => res.send('Ruta inexistente'));
+    .get((req:any, res:any) =>  res.send('Ruta inexistente'));
 
 export default router;

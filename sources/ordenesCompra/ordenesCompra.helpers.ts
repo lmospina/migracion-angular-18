@@ -25,7 +25,7 @@ class OrdenesComprasHelper {
   }
 
   async obtenerRegistrosRecepcion(fechaInicial: String, fechaFinal: String, filtro: String){
-    
+
     const resultado = await this.OrdenesComprasQuery.obtenerRegistrosRecepcion(fechaInicial, fechaFinal, filtro)
     .then(resultado =>{
       if(resultado.rows.length > 0){
@@ -58,7 +58,7 @@ class OrdenesComprasHelper {
   }
 
   async obtenerProductosRecepcion(recepcionId: any, ordenCompraId: any){
-    
+
     const resultado = await this.OrdenesComprasQuery.obtenerProductosRecepcion(recepcionId, ordenCompraId)
     .then(resultado =>{
       if(resultado.rows.length > 0){
@@ -75,7 +75,7 @@ class OrdenesComprasHelper {
 
   async modificarProductoRecepcion(obj: any){
     console.log(obj);
-    
+
     const resultado = await this.OrdenesComprasQuery.modificarProductoRecepcion(obj)
     .then(resultado =>{
       if(resultado.rows.length > 0){
@@ -92,7 +92,7 @@ class OrdenesComprasHelper {
 
   async finalizarProductoRecepcion(obj: any){
     console.log(obj);
-    
+
     const resultado = await this.OrdenesComprasQuery.finalizarProductoRecepcion(obj)
     .then(resultado =>{
       return {error:false, payload:"Actualizado de manera existosa"};
@@ -165,7 +165,7 @@ class OrdenesComprasHelper {
   }
 
   async listarOrdenes(obj: any){
-    console.log("listarOrdenes Helpers ---------------------------------------------- ", obj);    
+    console.log("listarOrdenes Helpers ---------------------------------------------- ", obj);
     const resultado = await this.OrdenesComprasQuery.listarOrdenes(obj)
     .then(resultado => {
       if(resultado.rows.length > 0){
@@ -232,7 +232,7 @@ class OrdenesComprasHelper {
         return {error:false, payload:resultado};
       }else{
         throw "Error al obtener los productos por recepcion";
-      } 
+      }
     })
     .catch(err => {
       return {error:true, payload:err};
@@ -249,7 +249,7 @@ class OrdenesComprasHelper {
         return {error:false, payload:resultado};
       }else{
         throw "Error al obtener los productos por recepcion";
-      } 
+      }
     })
     .catch(err => {
       return {error:true, payload:err};
@@ -264,7 +264,7 @@ class OrdenesComprasHelper {
         return {error:false, payload:resultado};
       }else{
         throw "Error al obtener los productos por recepcion";
-      } 
+      }
     })
     .catch(err => {
       return {error:true, payload:err};
@@ -288,7 +288,7 @@ class OrdenesComprasHelper {
   }
 
   async insertarProductoOrdenCompra(obj: any){
-    console.log("insertarProductoOrdenCompra Helpers -------------------------- ",obj);  
+    console.log("insertarProductoOrdenCompra Helpers -------------------------- ",obj);
     const resultado = await this.OrdenesComprasQuery.insertarProductoOrdenCompra(obj)
     .then(resultado =>{
       if(resultado.rows.length > 0){
@@ -311,7 +311,7 @@ class OrdenesComprasHelper {
         return {error:false, payload:resultado};
       }else{
         throw "Error al eliminar producto";
-      } 
+      }
     })
     .catch(err => {
       return {error:true, payload:err};
@@ -326,7 +326,7 @@ class OrdenesComprasHelper {
         return {error:false, payload:resultado};
       }else{
         throw "Error al eliminar producto";
-      } 
+      }
     })
     .catch(err => {
       return {error:true, payload:err};

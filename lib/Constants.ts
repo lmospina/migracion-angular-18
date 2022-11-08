@@ -1,4 +1,4 @@
-const Constants = {
+const Cnts = {
     db : { LIKE:"ilike" }
 }
-export default Constants;
+export default Cnts;

@@ -6,6 +6,7 @@ import Libs from '../lib/Libs';
 //import jsRenderTemplate from 'jsrender';
 //import htmlPdf from 'html-pdf';
 import nodemailer from 'nodemailer';
+import winston  from 'winston';
 
 class Global {
     Settings: any;
@@ -162,7 +163,7 @@ class Global {
 
     async transaccionDecision(status: boolean) {
         var sql = "";
-        
+
         if (status) {sql = "COMMIT;\n";}
         else {sql = "ROLLBACK;\n";}
 
@@ -172,7 +173,7 @@ class Global {
         return query;
     }
 
-    async rawSelectResponse(query: any){        
+    async rawSelectResponse(query: any){
         return await query.then((resultado: any) =>{
             console.log('epaaaa ---', resultado);
               return {error:false, payload:resultado.rows};
@@ -182,6 +183,41 @@ class Global {
         })
     }
 
+    registrarLog(err:any, req:any,nombre:string = 'general', tipo:string = 'i'){
+        try {
+            let config:object = tipo == 'e' ? {level: 'error', filename: `${Settings.logDir}${nombre}.erros.log`} : {filename: `${Settings.logDir}${nombre}.info.log`};
+            const request = {
+                url: req.originalUrl,
+                body: req.body,
+                query: req.query,
+                params: req.params
+            }
+            let logConfiguration:object = {
+                format: winston.format.combine(
+                    winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+                    winston.format.json(),
+                    winston.format.metadata({ fillExcept: ['message', 'level', 'timestamp'] })
+                ), transports: [
+                    new winston.transports.File(config)
+                ]
+            };
+            const logger = winston.createLogger(logConfiguration);
+            const message:string = `${new Date().getTime()} ${err}`
+            switch (tipo) {
+                case 'e':
+                    logger.error(message, err);
+                    logger.error(message, request);
+                    break;
+                case 'w':
+                    logger.warn('obj');
+                    break;
+                default:
+                    logger.info('obj');
+            }
+        } catch (err) {
+            console.log('err', err);
+        }
+    }
 }
 
 export default Global;

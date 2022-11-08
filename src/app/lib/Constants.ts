@@ -7,7 +7,7 @@ const Constants = {
     }*/
     headerRequest : ()=>{
         const token = localStorage.getItem('userToken');
-        console.log(token);
+        console.log('headerRequest',token);
         return {
             'Content-Type' : 'application/json',
             'token' : token || '{}',

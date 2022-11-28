@@ -1,5 +1,7 @@
 import Constants from './Constants';
 
+var path = "apiRoutes/";
+
 const ApiRoutes = {
 
     authentication : {
@@ -14,27 +16,27 @@ const ApiRoutes = {
     },
 
     ordenesCompra : {
-        listarRecepciones: `${Constants.BASEURLAPI}ordenesCompra/obtenerRegistrosRecepcion`,
-        listarProductosRecepciones: `${Constants.BASEURLAPI}ordenesCompra/obtenerProductosRecepcion`,
-        modificarProductoRecepcion: `${Constants.BASEURLAPI}ordenesCompra/modificarProductoRecepcion`,
-        finalizarProductoRecepcion: `${Constants.BASEURLAPI}ordenesCompra/finalizarProductoRecepcion`,
-        registrarRecepcionMercancia: `${Constants.BASEURLAPI}ordenesCompra/registrarRecepcionMercancia`,
-        listarProveedores: `${Constants.BASEURLAPI}ordenesCompra/listarProveedores`,
-        listarTransportadoras: `${Constants.BASEURLAPI}ordenesCompra/listarTransportadoras`,
-        listarNovedades: `${Constants.BASEURLAPI}ordenesCompra/listarNovedades`,
-        listarOrdenesCompras: `${Constants.BASEURLAPI}ordenesCompra/listarOrdenesCompras`,
-        listarOrdenes: `${Constants.BASEURLAPI}ordenesCompra/listarOrdenes`,
-        listarUndNegocios: `${Constants.BASEURLAPI}ordenesCompra/listarUndNegocios`,
-        listarBodegas: `${Constants.BASEURLAPI}ordenesCompra/listarBodegas`,
-        listarLaboratorios: `${Constants.BASEURLAPI}ordenesCompra/listarLaboratorios`,        
-        listarAllProductsOrdenes: `${Constants.BASEURLAPI}ordenesCompra/listarAllProductsOrdenes`,
+        listarRecepciones: `${Constants.BASEURLAPI}${path}ordenesCompra/obtenerRegistrosRecepcion`,
+        listarProductosRecepciones: `${Constants.BASEURLAPI}${path}ordenesCompra/obtenerProductosRecepcion`,
+        modificarProductoRecepcion: `${Constants.BASEURLAPI}${path}ordenesCompra/modificarProductoRecepcion`,
+        finalizarProductoRecepcion: `${Constants.BASEURLAPI}${path}ordenesCompra/finalizarProductoRecepcion`,
+        registrarRecepcionMercancia: `${Constants.BASEURLAPI}${path}ordenesCompra/registrarRecepcionMercancia`,
+        listarProveedores: `${Constants.BASEURLAPI}${path}ordenesCompra/listarProveedores`,
+        listarTransportadoras: `${Constants.BASEURLAPI}${path}ordenesCompra/listarTransportadoras`,
+        listarNovedades: `${Constants.BASEURLAPI}${path}ordenesCompra/listarNovedades`,
+        listarOrdenesCompras: `${Constants.BASEURLAPI}${path}ordenesCompra/listarOrdenesCompras`,
+        listarOrdenes: `${Constants.BASEURLAPI}${path}ordenesCompra/listarOrdenes`,
+        listarUndNegocios: `${Constants.BASEURLAPI}${path}ordenesCompra/listarUndNegocios`,
+        listarBodegas: `${Constants.BASEURLAPI}${path}ordenesCompra/listarBodegas`,
+        listarLaboratorios: `${Constants.BASEURLAPI}${path}ordenesCompra/listarLaboratorios`,        
+        listarAllProductsOrdenes: `${Constants.BASEURLAPI}${path}ordenesCompra/listarAllProductsOrdenes`,
         //--ingresado nuevos
-        listaDetalleOrdenCompra: `${Constants.BASEURLAPI}ordenesCompra/listaDetalleOrdenCompra`,
-        listaProductOrdenes: `${Constants.BASEURLAPI}ordenesCompra/listaProductOrdenes`,
-        insertarOrdenCompraDetalle: `${Constants.BASEURLAPI}ordenesCompra/insertarOrdenCompraDetalle`,
-        insertarProductoOrdenCompra: `${Constants.BASEURLAPI}ordenesCompra/insertarProductoOrdenCompra`,
-        updateProductoOrdenCompra: `${Constants.BASEURLAPI}ordenesCompra/updateProductoOrdenCompra`,
-        eliminarProductoOrdenCompra: `${Constants.BASEURLAPI}ordenesCompra/eliminarProductoOrdenCompra`,
+        listaDetalleOrdenCompra: `${Constants.BASEURLAPI}${path}ordenesCompra/listaDetalleOrdenCompra`,
+        listaProductOrdenes: `${Constants.BASEURLAPI}${path}ordenesCompra/listaProductOrdenes`,
+        insertarOrdenCompraDetalle: `${Constants.BASEURLAPI}${path}ordenesCompra/insertarOrdenCompraDetalle`,
+        insertarProductoOrdenCompra: `${Constants.BASEURLAPI}${path}ordenesCompra/insertarProductoOrdenCompra`,
+        updateProductoOrdenCompra: `${Constants.BASEURLAPI}${path}ordenesCompra/updateProductoOrdenCompra`,
+        eliminarProductoOrdenCompra: `${Constants.BASEURLAPI}${path}ordenesCompra/eliminarProductoOrdenCompra`,
     }
 
 } 

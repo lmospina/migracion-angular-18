@@ -176,7 +176,7 @@ export default class OrdenesComprasController {
     async listarOrdenes(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         let hola:any = {};
-        console.log('console', hola.yeison.mancilla);
+        // console.log('console', hola.yeison.mancilla);
         var data = {
             fechaInicial: req.query.fechaInicial,
             fechaFinal: req.query.fechaFinal,

@@ -17,6 +17,10 @@ import authenticationRoutes from '../routes/authentication.routes';
 import ordenesCompraRoutes from '../routes/ordenesCompra.routes';
 import codificacionProductosRoutes from '../routes/codificacionProductos.routes';
 
+//controller
+import AuthenticationController from '../sources/authentication/authentication.controller';
+const Authentication: AuthenticationController = new AuthenticationController();
+
 //import PostRoutes from '../routes/post.routes'
 
 export class App {
@@ -29,6 +33,7 @@ export class App {
         this.app = express();
         this.settings();
         this.middlewares();
+        this.setAuthentication();
         this.routes();
         this.Global = new Global();
         //estructura lib/Hosts
@@ -65,13 +70,19 @@ export class App {
         }));
     }
 
+    private setAuthentication(){
+        console.log(">>>>>>>>>>>>>>>>>>>>        se asigna las validaciones al API        <<<<<<<<<<<<<<<<<<<<");
+        this.app.use(setvalidarUsuario);
+    }
+
     private routes() {
         // this.app.use(IndexRoutes);
         let _this = this;
         let path = 'routes/';
+        let _path = '/apiRoutes';
         this.app.use('/authentication', authenticationRoutes);
-        this.app.use('/ordenesCompra', ordenesCompraRoutes);
-        this.app.use('/ordenesCompra', codificacionProductosRoutes);
+        this.app.use(_path+'/ordenesCompra', ordenesCompraRoutes);
+        this.app.use(_path+'/ordenesCompra', codificacionProductosRoutes);
         // fs.readdirSync(path).forEach(function(file) {
         //     let filename = file.replace('.ts','')
         //     let name = file.replace('.routes.ts','')
@@ -85,4 +96,24 @@ export class App {
         console.log('Server on port', this.app.get('port'));
     }
 
+}
+
+var setvalidarUsuario = async function(req, res, next) {
+    var url = req.originalUrl;
+    var base = "";
+    base = url.split("/");
+        
+    if (base[1] == "apiRoutes") {
+        console.log("------------------- entramos en la validacion de setvalidarUsuario  -------------------");
+        await Authentication.validarSesion(req, res, next);
+        await console.log("salimos de la valicacion *************************");       
+        // next();    
+    }
+    else if (base[1] == "authentication") {
+        next();
+    } 
+    else{
+        res.status(400).send( { error:true, payload: 'Token Inválido' } );
+        // next();
+    }
 }

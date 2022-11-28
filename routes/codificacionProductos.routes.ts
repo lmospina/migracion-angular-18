@@ -27,20 +27,16 @@ router.route('/logout')
     .get((req:any, res:any) => Authentication.logout(req, res));
 
 router.route('/register')
-    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
-    (req:any, res:any) => Authentication.register(req, res));
+    .get((req:any, res:any) => Authentication.register(req, res));
 
 router.route('/obtenerEmpresas')
-    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
-    (req:any, res:any) => Authentication.obtenerEmpresasUsuario(req, res));
+    .get((req:any, res:any) => Authentication.obtenerEmpresasUsuario(req, res));
 
 router.route('/obtenerCentrosUtilidadEmpresa')
-    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
-    (req:any, res:any) => Authentication.obtenerCentrosUtilidadEmpresa(req, res));    
+    .get((req:any, res:any) => Authentication.obtenerCentrosUtilidadEmpresa(req, res));    
 
 router.route('/obtenerBodegasEmpresaCentroUtilidad')
-    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
-    (req:any, res:any) => Authentication.obtenerBodegasEmpresaCentroUtilidad(req, res));
+    .get((req:any, res:any) => Authentication.obtenerBodegasEmpresaCentroUtilidad(req, res));
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

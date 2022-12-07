@@ -17,6 +17,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 
 export class FormCrearOrdenCompraComponent implements OnInit {
 
+  empresaId : any; 
   scrollH : boolean = false;
   proveedores : any[] = [];
   undNegocio: any[] = [];
@@ -74,6 +75,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     public dialog: MatDialog)  { }
 
   ngOnInit(){
+    this.empresaId = JSON.parse(localStorage.getItem("data")  || '{}').empresa_id;
     this.listarDetalleOrdenCompra()
     this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
     this.resizeTable(600);
@@ -117,8 +119,8 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     this.disableButton = (this.negocioSeleccionado !== "" && this.proveedorSeleccionado !== "" && this.observacion !== "" ) ? false : true;
   }
 
-  async obtenerUnidadNegocios(){
-    const listundNegocios = await this.OrdenesCompraService.obtenerUndNegocios();
+  async obtenerUnidadNegocios(){    
+    const listundNegocios = await this.OrdenesCompraService.obtenerUndNegocios(this.empresaId);
     this.undNegocio = this.OrdenesCompraService.listarUndNegocios(listundNegocios);
   }
 

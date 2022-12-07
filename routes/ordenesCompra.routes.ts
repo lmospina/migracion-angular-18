@@ -77,6 +77,15 @@ router.route('/updateProductoOrdenCompra')
 router.route('/eliminarProductoOrdenCompra')
     .get((req:any, res:any) =>tcWrapper(OrdenesCompra.eliminarProductoOrdenCompra, wrap, req, res)());
 
+router.route('/updateEstadoOrdenCompra')
+    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.updateEstadoOrdenCompra, wrap, req, res)());
+
+router.route('/insertarOrdenCompraLogs')
+    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.insertarOrdenCompraLogs, wrap, req, res)());
+
+router.route('/listarLogsOrdenesCompras')
+    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarLogsOrdenesCompras, wrap, req, res)());    
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

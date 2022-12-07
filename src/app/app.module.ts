@@ -12,7 +12,6 @@ import { FormsModule } from '@angular/forms';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 
-
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 
 // Component Utilities
@@ -46,7 +45,7 @@ import { GestionarPlanillasComponent } from './component_modules/planillasdespac
 import { OperariosBodegaComponent } from './component_modules/parametrizacion/operarios-bodega/operarios-bodega.component';
 import { ConsultarExistenciasComponent } from './component_modules/kardex/consultar-existencias/consultar-existencias.component';
 import { SeparacionPedidosComponent } from './component_modules/pedidos/separacion-pedidos/separacion-pedidos.component';
-import { ListarOrdenesComponent } from './component_modules/ordenescompra/listar-ordenes/listar-ordenes.component';
+import { ListarOrdenesComponent, mensajeEstadoOc, ventaLogOrdenCompra } from './component_modules/ordenescompra/listar-ordenes/listar-ordenes.component';
 import { DrAriasComponent } from './component_modules/reportes/dr-arias/dr-arias.component';
 import { ListarProductosComponent } from './component_modules/kardex/listar-productos/listar-productos.component';
 import { DispensacionHcComponent } from './component_modules/dispensacionHc/dispensacion-hc/dispensacion-hc.component';
@@ -114,7 +113,6 @@ import { FileDragNDropDirective } from './component_modules/ordenescompra/listar
     DftAlertMessageOneBtnComponent,
     CambiarPasswordComponent,
     DftSelectSearchNgxComponent,
-
     LoginComponent,
     SismedComponent,
     ListarRecepcionesComponent,
@@ -130,6 +128,8 @@ import { FileDragNDropDirective } from './component_modules/ordenescompra/listar
     ConsultarExistenciasComponent,
     SeparacionPedidosComponent,
     ListarOrdenesComponent,
+    mensajeEstadoOc,
+    ventaLogOrdenCompra,
     DrAriasComponent,
     ListarProductosComponent,
     DispensacionHcComponent,

@@ -125,8 +125,6 @@ export class OrdenesCompraService {
   }
 
   async obtenerOrdenes(obj: any){
-    console.log("obtenerOrdenes ---------------------------- ",obj);
-    
     var url = ApiRoutes.ordenesCompra.listarOrdenes;
     const listOrdenes = await new ComunicacionesService().getRequest(url, obj);
       try{;
@@ -149,11 +147,10 @@ export class OrdenesCompraService {
     console.log("codigo_proveedor_id", codigo_proveedor_id);
     if (codigo_proveedor_id !== null){
       var url = ApiRoutes.ordenesCompra.listarOrdenesCompras;
-      console.log("HOLAA   ", codigo_proveedor_id);
       var data = {
         bloquearestado: false,
-        empresaId: "03",
-        centroUtilidad: "1",
+        empresaId: JSON.parse(localStorage.getItem("data")  || '{}').empresa_id,
+        centroUtilidad: JSON.parse(localStorage.getItem("data")  || '{}').centro_utilidad_id,
         filtro: filtro,
         codigo_proveedor_id: codigo_proveedor_id
       };
@@ -196,9 +193,9 @@ export class OrdenesCompraService {
   Variables:
     listUndNegocios: contiene todos las las unidades de negocios
   ******/
-  async obtenerUndNegocios(){
+  async obtenerUndNegocios(obj){
     var url = ApiRoutes.ordenesCompra.listarUndNegocios;
-    var data = {};
+    var data = {empresa_id: obj};
     const listUndNegocios = await new ComunicacionesService().getRequest(url, data);
     try{;
       if(!listUndNegocios.error){
@@ -238,7 +235,8 @@ export class OrdenesCompraService {
   ******/
   async obtenerProveedores(obj: string){
     var url = ApiRoutes.ordenesCompra.listarProveedores;    
-    var data = {obj: obj};
+    var data = {obj: obj,
+                empresaId: JSON.parse(localStorage.getItem("data")  || '{}').empresa_id};
     const listProveedores = await new ComunicacionesService().getRequest(url, data);
     try{;
       if(!listProveedores.error){
@@ -335,8 +333,6 @@ export class OrdenesCompraService {
     listProveedor: contiene los datos que se muestran en pantalla de los proveedores
   ******/
   listarproveedores(obj: any){
-    console.log("listarproveedores Service --------------------------- ", obj);
-    
     var listProveedor = [];
     if (obj.error)
       return listProveedor;
@@ -500,10 +496,7 @@ export class OrdenesCompraService {
     listOrdenCompra: contiene los datos que se muestran en pantalla de las ordenes
   ******/
   listarOrdenes(obj: any){
-    console.log("listarOrdenes Service --------------------------------------------------------", obj);
-    
     var listOrdenes = [];
-    var novedad = "";
     if (obj.error)
       return listOrdenes;
     for(var data of obj.payload.rows){
@@ -532,7 +525,9 @@ export class OrdenesCompraService {
         nombre_destino: data.nombre_destino,
         unidad_negocio_nit: data.nit_empresa,
         nombre_proveedor: data.nombre_proveedor,
-        observacion_Orden: data.observacion_contrato
+        observacion_Orden: data.observacion_contrato,
+        tiene_ingreso_temporal: data.tiene_ingreso_temporal,
+        estadoOc: data.estado
       });
     }
     return listOrdenes;
@@ -598,7 +593,6 @@ export class OrdenesCompraService {
   async obteneProductOrdenes(obj: any){
     var url = ApiRoutes.ordenesCompra.listaProductOrdenes;
     const listProductOrdenes = await new ComunicacionesService().getRequest(url, obj);
-    //console.log("Service obteneProductOrdenes ------------------------- ",obj);
       try{;
         if(!listProductOrdenes.error){
           return listProductOrdenes;
@@ -638,9 +632,7 @@ export class OrdenesCompraService {
     listInsertOrdenCompra: contiene la respuesta del insert 
   ******/
   async insertarOrdenCompra(obj: any){
-    var url = ApiRoutes.ordenesCompra.insertarOrdenCompraDetalle;    
-    // var data = {obj: obj};
-    console.log("insertarOrdenCompra Service ----------------------- ",obj);
+    var url = ApiRoutes.ordenesCompra.insertarOrdenCompraDetalle;
     const listInsertOrdenCompra = await new ComunicacionesService().getRequest(url, obj);
     try{;
       if(!listInsertOrdenCompra.error){
@@ -675,9 +667,7 @@ export class OrdenesCompraService {
     listinsertarProductoOrdenC: contiene la respuesta del insert 
   ******/
   async insertarProductoOrdenC(obj: any){
-    var url = ApiRoutes.ordenesCompra.insertarProductoOrdenCompra;    
-    // var data = {obj: obj};
-    console.log("insertarProductoOrdenC Service ----------------------- ",obj);
+    var url = ApiRoutes.ordenesCompra.insertarProductoOrdenCompra;
     const listinsertarProductoOrdenC = await new ComunicacionesService().getRequest(url, obj);
     try{;
       if(!listinsertarProductoOrdenC.error){
@@ -712,8 +702,6 @@ export class OrdenesCompraService {
     updateProducto: Contiene el resultado si fue exitosa la ejecucion
   ******/
   async updateProductoOrdenCompra(obj: any){
-    console.log("updateProductoOrdenCompra Service -------------------------- ", obj);
-      
     var url = ApiRoutes.ordenesCompra.updateProductoOrdenCompra;
     const updateProducto = await new ComunicacionesService().getRequest(url, obj);
     try{;
@@ -745,5 +733,171 @@ export class OrdenesCompraService {
       return { error: true, payload: error };
     }
   }
-  
+
+  /******
+  enviarCorreo: Obtiene datos para envio de correo
+  Variables:
+    enviarCorreos: Contiene el resultado al enviar el correo
+  ******/
+  // async enviarCorreo(to: any, ruta_archivo:any, nombre_archivo: any, subject: any, mensaje: any, emailContestar: any){
+  //   var url = ApiRoutes.ordenesCompra.enviarCorreo;
+  //   var data = {to: to,
+  //               ruta_archivo: ruta_archivo,
+  //               nombre_archivo: nombre_archivo,
+  //               subject: subject,
+  //               mensaje: mensaje,
+  //               emailContestar: emailContestar};
+  //   const enviarCorreos = await new ComunicacionesService().getRequest(url, data);
+  //   try{;
+  //     if(!enviarCorreos.error){
+  //       return enviarCorreos;
+  //     }else{
+  //       throw enviarCorreos.payload;
+  //     }
+  //   }catch(error){
+  //     return { error: true, payload: error };
+  //   }    
+  // }
+
+  /******
+  updateEstadoOrdenCompra: Obtiene datos para actualizar estado orden de compra
+  Variables:
+    updateEstadoOrdenCompra: Contiene el resultado de actualizar el estado OC
+  ******/
+  async updateEstadoOrdenCompra(codigoOrdenCompra: any, estadoSeleccion: any){
+    var url = ApiRoutes.ordenesCompra.updateEstadoOrdenCompra;
+    var data = {
+      idOrdenCompra: codigoOrdenCompra,
+      estado: estadoSeleccion
+    }    
+    const updateEstadoOrdenCompra = await new ComunicacionesService().getRequest(url, data);
+    try{;
+      if(!updateEstadoOrdenCompra.error){
+        return updateEstadoOrdenCompra;
+      }else{
+        throw updateEstadoOrdenCompra.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
+  }
+
+  /******
+  insertarOrdenCompraLogs: lista los datos de los productos de recepcion que se muestran en pantalla
+  Variables:
+    insertarOrdenCompraLogs: contiene los datos que se muestran en pantalla de los productos de recepcion
+  ******/
+  async insertarOrdenCompraLogs(obj: any){
+    console.log("insertarOrdenCompraLogs Service --------------------------------- ",obj);
+    
+    var url = ApiRoutes.ordenesCompra.insertarOrdenCompraLogs;
+    const insertarOrdenCompraLogs = await new ComunicacionesService().getRequest(url, obj);
+    try{;
+      if(!insertarOrdenCompraLogs.error){
+        return insertarOrdenCompraLogs;
+      }else{
+        throw insertarOrdenCompraLogs.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
+  }
+
+  /******
+  obtenerLogsOrdenesCompras: obtiene los datos a enviar a consultar
+  Variables:
+    listarLogsOrdenesCompras: contiene el log detallado de las ordenes de compra
+  ******/
+  async obtenerLogsOrdenesCompras(obj: any){    
+    var data = {obj: obj};
+    var url = ApiRoutes.ordenesCompra.listarLogsOrdenesCompras;
+      const listarLogsOrdenesCompras = await new ComunicacionesService().getRequest(url, data);
+        try{;
+          if(!listarLogsOrdenesCompras.error){
+            return listarLogsOrdenesCompras;
+          }else{
+            throw listarLogsOrdenesCompras.payload;
+          }
+        }catch(error){
+          return { error: true, payload:error };
+        }
+  }
+
+  /******
+  listarLogsOrdenesCompras: lista los datos de los productos de recepcion que se muestran en pantalla
+  Variables:
+    listarLogsOrdenesCompras: contiene los datos que se muestran en pantalla de los productos de recepcion
+  ******/
+  async listarLogsOrdenesCompras(obj: any){
+    var listarLogsOrdenesCompras = [];
+    console.log("listarLogsOrdenesCompras Service --------------------------- ",obj.payload.rows);    
+      if (obj.error)
+        return listarLogsOrdenesCompras;
+      for(var data of obj.payload.rows){
+        listarLogsOrdenesCompras.push({
+          orden_compra_id: data.orden_compra_id,
+          usuario: data.usuario,
+          fecha: data.fecha, 
+          funcion: data.detalle,
+          codigo_producto: data.codigo_producto,
+          anterior: data.anterior,
+          actual: data.actual
+        });
+      }
+       return listarLogsOrdenesCompras;
+  }
+
+
+  // async obtenerOrdenes(obj: any){
+  //   var url = ApiRoutes.ordenesCompra.listarOrdenes;
+  //   const listOrdenes = await new ComunicacionesService().getRequest(url, obj);
+  //     try{;
+  //       if(!listOrdenes.error){
+  //         return listOrdenes;
+  //       }else{
+  //         throw listOrdenes.payload;
+  //       }
+  //     }catch(error){
+  //       return { error: true, payload: error };
+  //     }
+  // }
+
+  // listarOrdenes(obj: any){
+  //   var listOrdenes = [];
+  //   if (obj.error)
+  //     return listOrdenes;
+  //   for(var data of obj.payload.rows){
+  //     //novedad = (data.total_novedades !== "0") ? data.total_novedades : "";
+  //     listOrdenes.push({
+  //       nov: data.alerta_ingreso,
+  //       orden: data.numero_orden,
+  //       proveedor: data.nombre_proveedor,
+  //       estado: data.descripcion_estado,
+  //       observacion: data.observacion,
+  //       bodega: data.nombre_bodega,
+  //       digitacion: data.estado_digitacion,
+  //       f_registro: data.fecha_registro,
+  //       f_recibida: data.fecha_recibido,
+  //       f_verificacion: data.fecha_verificado,
+  //       f_ingreso: data.fecha_ingreso,
+  //       opciones: "dft_action",
+  //       codigo_unidad_negocio: data.codigo_unidad_negocio,
+  //       descripcion_unidad_negocio: data.descripcion_unidad_negocio,
+  //       direccion_proveedor: data.direccion_proveedor,
+  //       nit_proveedor: data.nit_proveedor,
+  //       nombre_usuario: data.nombre_usuario,
+  //       telefono_proveedor: data.telefono_proveedor,
+  //       tipo_id_proveedor: data.tipo_id_proveedor,
+  //       direccion_destino: data.direccion_destino,
+  //       nombre_destino: data.nombre_destino,
+  //       unidad_negocio_nit: data.nit_empresa,
+  //       nombre_proveedor: data.nombre_proveedor,
+  //       observacion_Orden: data.observacion_contrato,
+  //       tiene_ingreso_temporal: data.tiene_ingreso_temporal,
+  //       estadoOc: data.estado
+  //     });
+  //   }
+  //   return listOrdenes;
+  // }
+
 }

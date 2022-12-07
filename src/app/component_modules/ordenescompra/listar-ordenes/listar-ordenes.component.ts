@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild, ElementRef, Inject} from '@angular/core';
-import {formatDate} from '@angular/common';
+import { Component, OnInit, ViewChild, ElementRef, Inject } from '@angular/core';
+import { formatDate } from '@angular/common';
 import { OrdenesCompraService } from '../../../services/ordenescompra/ordenesCompra.service';
 import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../helpers_g/texto';
@@ -9,6 +9,7 @@ import { FormCargaOrdenCompra } from './form-cargar-orden-compra/form-cargar-ord
 import { FormCorreoEnvio } from './form-correo-envio/form-correo-envio.component'
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
+import { MatSnackBar } from '@angular/material/snack-bar';
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
 @Component({
@@ -18,40 +19,31 @@ pdfMake.vfs = pdfFonts.pdfMake.vfs;
 })
 export class ListarOrdenesComponent implements OnInit {
 
-
-  opened_ :  boolean;
-  listadoAutorizaciones : any[] = [];
-  listadoOrdenes : any[] = [];
-  listadoDetalleOrdenCompra : any[] = [];
-  scrollH : boolean = false;
+  miSnackBar: any;
+  opened_: boolean;
+  listadoAutorizaciones: any[] = [];
+  listadoOrdenes: any[] = [];
+  listadoDetalleOrdenCompra: any[] = [];
+  listarLogsOrdenesCompras: any[] = [];
+  scrollH: boolean = false;
   ColumnWidth = {};
   ColumnName = {};
-  fechaInicial= "";
-  fechaIngreso : any[] = [];
-  fechaFinal= "";
-  autorizacionesObj = { columns : [], allColumns : []};
+  fechaInicial = "";
+  fechaIngreso: any[] = [];
+  fechaFinal = "";
+  autorizacionesObj = { columns: [], allColumns: [] };
   ColumnMode = ColumnMode;
-  administrarColumnasAutorizaciones = { width_tabla : "100%", display_menu : "none" };
-  empresaSeleccionada= "";
+  administrarColumnasAutorizaciones = { width_tabla: "100%", display_menu: "none" };
+  empresaSeleccionada = "";
   opcionSelct = [
-    { viewValue:"Generar orden de compra", value:"1" },
-    { viewValue:"Subir archivo de ordenes", value:"2" }
+    { viewValue: "Generar orden de compra", value: "1" },
+    { viewValue: "Subir archivo de ordenes", value: "2" }
   ];
   tiposBusqueda = [
-    { viewValue:"Orden", value:"1", placeholder:"No. Orden" },
-    { viewValue:"Proveedor", value:"2", placeholder:"Proveedor" },
-    { viewValue:"Empresa", value:"3", placeholder:"Empresa" },
-    { viewValue:"Sin ingreso", value:"4", placeholder:"Sin ingresos" }
-  ];
-  tiposOpcion = [
-    { viewValue:"Vista previa", value:"1" },
-    { viewValue:"Modificar", value:"2" },
-    { viewValue:"Ver PDF", value:"3" },
-    { viewValue:"Enviar por Email", value:"4" },
-    { viewValue:"Novedades", value:"5" },
-    { viewValue:"Bloquar OC", value:"6" },
-    { viewValue:"Anular OC", value:"7" },
-    { viewValue:"Logs OC", value:"8" }
+    { viewValue: "Orden", value: "1", placeholder: "No. Orden" },
+    { viewValue: "Proveedor", value: "2", placeholder: "Proveedor" },
+    { viewValue: "Empresa", value: "3", placeholder: "Empresa" },
+    { viewValue: "Sin ingreso", value: "4", placeholder: "Sin ingresos" }
   ];
   tipoBusquedaSeleccionada = "1";
   tipoOpcionSeleccionada = "";
@@ -60,84 +52,212 @@ export class ListarOrdenesComponent implements OnInit {
   numeroOrden = "";
   imgBase64 = "";
 
-  constructor(private OrdenesCompraService:OrdenesCompraService, public dialog: MatDialog) { }
 
-  @ViewChild('content', {static: false}) el!: ElementRef;
+  constructor(private OrdenesCompraService: OrdenesCompraService,
+    // @Inject(MAT_DIALOG_DATA) public data: any,
+    public dialog: MatDialog,
+    private _snackBar: MatSnackBar
+  ) { }
 
-  async ngOnInit(){
+  @ViewChild('content', { static: false }) el!: ElementRef;
+
+  async ngOnInit() {
     //await this.listarOrdenes();
     this.inicializarTabla();
     this.resizeTable(600);
   }
 
-  async listarOrdenes(){
+  async listarOrdenes() {
     var obj = {
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
       tipoBusqueda: this.tipoBusquedaSeleccionada,
-      terminoBusqueda: this.filtroBusqueda
+      terminoBusqueda: this.filtroBusqueda,
+      empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id
     };
+
     const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
     this.listadoOrdenes = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
+
   }
 
-  validacionOpciones($event){
-    this.tiposOpcion = [
-      { viewValue:"Vista previa", value:"1" },
-      { viewValue:"Modificar", value:"2" },
-      { viewValue:"Ver PDF", value:"3" },
-      { viewValue:"Enviar por Email", value:"4" },
-      { viewValue:"Novedades", value:"5" },
-      { viewValue:"Bloquar OC", value:"6" },
-      { viewValue:"Anular OC", value:"7" },
-      { viewValue:"Logs OC", value:"8" }
-    ];
-    if ($event != null) {
-      this.tiposOpcion.splice(1,1);
-    }
-  }
-
-  obtenerOpcionSelect(event){
+  obtenerOpcionSelect(event) {
     if (event.value === "1") {
       this.formularioCrearOrden();
-    }if (event.value === "2") {
+    } if (event.value === "2") {
       this.subirArchivoOrden();
     }
   }
 
-  obtenerTipoBusqueda($event){
+  obtenerTipoBusqueda($event) {
     //event trae todo el objeto seleccionado, no solo el id
     this.tipoBusquedaSeleccionada = $event;
     this.placeholderBuscadores = this.tiposBusqueda[$event - 1].placeholder;
   }
 
-  obtenerOpciones($event, obj, rowIndex){
+  //Obtiene las opciones seleccionadas 
+  async obtenerOpciones($event, obj, rowIndex) {
+
+
+
     this.tipoOpcionSeleccionada = $event;
     this.numeroOrden = obj;
+
     if (this.tipoOpcionSeleccionada == '1') {
 
-    }if (this.tipoOpcionSeleccionada == '2') {
+    } if (this.tipoOpcionSeleccionada == '2') {
 
-    }if (this.tipoOpcionSeleccionada == '3') {
-      // const dialogRef = this.dialog.open(pruebas, {});
-      // dialogRef.afterClosed().subscribe(result => {});
+    } if (this.tipoOpcionSeleccionada == '3') {
 
       this.listarDetalleOrdenCompra(rowIndex);
-    }if (this.tipoOpcionSeleccionada == '4') {
-      const dialogRef = this.dialog.open(FormCorreoEnvio, {data: this.listadoOrdenes[rowIndex]});
-      dialogRef.afterClosed().subscribe(result => {});
+
+    } if (this.tipoOpcionSeleccionada == '4') {
+
+      if (this.listadoOrdenes[rowIndex].f_ingreso != null) {
+        const dialogRef = this.dialog.open(FormCorreoEnvio, { data: this.listadoOrdenes[rowIndex] });
+        dialogRef.afterClosed().subscribe(result => { });
+      } else {
+        this.miSnackBar = this._snackBar.open(" La orden de compra No. (" + this.listadoOrdenes[rowIndex].orden + ") no ha sido finalizada!!. ", "Cerrar", {
+          duration: 3000,
+          horizontalPosition: "center",
+          verticalPosition: "top"
+        })
+      }
+
+    } if (this.tipoOpcionSeleccionada == '6') {
+
+    let obj = {
+      fechaInicial: this.fechaInicial,
+      fechaFinal: this.fechaFinal,
+      tipoBusqueda: "1",
+      terminoBusqueda: this.listadoOrdenes[rowIndex].orden,
+      empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id
+    };
+
+    const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
+    let ordenCompra = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
+
+      let data = {
+        fechaInicial: this.fechaInicial,
+        fechaFinal: this.fechaFinal,
+        tipoBusqueda: '1',
+        terminoBusqueda: ordenCompra[0].orden,
+        empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
+        idEstado: 5,
+        ingresoTemportalOc: ordenCompra[0].tiene_ingreso_temporal,
+        estadoOc: ordenCompra[0].estadoOc,
+        estado: ordenCompra[0].estado
+      }
+
+      // this.ingresoTemportalOc = this.ordeneCompra[0].tiene_ingreso_temporal;
+      // this.estadoOc = this.ordeneCompra[0].estadoOc;
+
+      // console.log("Prueba demora ---------------------------- ", this.listadoOrdenes[rowIndex]);
+
+      console.log("this.data ---------------------------- ",data);
+      
+
+      const dialogRef = this.dialog.open(mensajeEstadoOc, { data: data });
+      dialogRef.afterClosed().subscribe(result => {
+        if (result == "1") {
+          this.listarOrdenes()
+        }
+      });
+
+    } if (this.tipoOpcionSeleccionada == '7') {
+
+      let data = {
+        fechaInicial: this.fechaInicial,
+        fechaFinal: this.fechaFinal,
+        tipoBusqueda: '1',
+        terminoBusqueda: this.listadoOrdenes[rowIndex].orden,
+        empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
+        idEstado: 2
+      }      
+
+      const dialogRef = this.dialog.open(mensajeEstadoOc, { data: data });
+      dialogRef.afterClosed().subscribe(result => {
+        if (result == "1") {
+          this.listarOrdenes()
+        }
+      });
+
+    } if (this.tipoOpcionSeleccionada == '8') {
+
+      let ordenCompra = this.listadoOrdenes[rowIndex].orden
+
+      this.obtenerLogOrdenCompra(ordenCompra);
+
+
+    } if (this.tipoOpcionSeleccionada == '9') {
+
+      let obj = {
+        fechaInicial: this.fechaInicial,
+        fechaFinal: this.fechaFinal,
+        tipoBusqueda: "1",
+        terminoBusqueda: this.listadoOrdenes[rowIndex].orden,
+        empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id
+      };
+  
+      const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
+      let ordenCompra = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
+
+      let data = {
+        fechaInicial: this.fechaInicial,
+        fechaFinal: this.fechaFinal,
+        tipoBusqueda: '1',
+        terminoBusqueda: this.listadoOrdenes[rowIndex].orden,
+        empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
+        idEstado: 1,
+        ingresoTemportalOc: ordenCompra[0].tiene_ingreso_temporal,
+        estadoOc: ordenCompra[0].estadoOc,
+        estado: ordenCompra[0].estado
+      }
+
+      const dialogRef = this.dialog.open(mensajeEstadoOc, { data: data });
+      dialogRef.afterClosed().subscribe(result => {
+        if (result == "1") {
+          this.listarOrdenes()
+        }
+      });
+
     }
   }
 
-  obtenerFecha(type: String, event: any){
+  async obtenerLogOrdenCompra(obj: any) {
+
+    const prb = await this.OrdenesCompraService.obtenerLogsOrdenesCompras(obj);
+    this.listarLogsOrdenesCompras = await this.OrdenesCompraService.listarLogsOrdenesCompras(prb);
+
+    this.convertirJson(this.listarLogsOrdenesCompras);
+
+    const dialogRef = this.dialog.open(ventaLogOrdenCompra, { data: this.listarLogsOrdenesCompras });
+    dialogRef.afterClosed().subscribe(result => { })
+  }
+
+  convertirJson(resultado) {
+
+    for (let index = 0; index < this.listarLogsOrdenesCompras.length; index++) {
+      if (!resultado[index]) {
+        (resultado);
+        return;
+      }
+      resultado[index].funcion = JSON.parse(resultado[index].funcion);
+      resultado[index].anterior = JSON.parse(resultado[index].anterior);
+      resultado[index].actual = JSON.parse(resultado[index].actual);
+    }
+  }
+
+
+  obtenerFecha(type: String, event: any) {
     var mes = event.getMonth() + 1;
     var fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
     this.fechaInicial = (type == 'I') ? fecha : this.fechaInicial;
     this.fechaFinal = (type == 'F') ? fecha : this.fechaFinal;
   }
 
-  inicializarTabla(){
-    if(this.listadoOrdenes.length > 0){
+  inicializarTabla() {
+    if (this.listadoOrdenes.length > 0) {
       var keys = Object.keys(this.listadoOrdenes[0]);
       var columns = [];
       var width = 'auto';
@@ -146,52 +266,49 @@ export class ListarOrdenesComponent implements OnInit {
         if (column == 'nov') {
           width = '46';
 
-        }if (column == 'orden') {
+        } if (column == 'orden') {
           width = '60';
 
-        }if (column == 'proveedor') {
+        } if (column == 'proveedor') {
           width = '450';
 
-        }if (column == 'estado') {
+        } if (column == 'estado') {
           width = '60';
 
-        }if (column == 'observacion') {
+        } if (column == 'observacion') {
           width = '388';
 
-        }if (column == 'bodega') {
+        } if (column == 'bodega') {
           width = '151';
 
-        }if (column == 'digitacion') {
+        } if (column == 'digitacion') {
           width = '95';
 
-        }if (column == 'f_registro') {
+        } if (column == 'f_registro') {
           width = '80';
 
-        }if (column == 'f_recibida' ) {
+        } if (column == 'f_recibida') {
           width = '87';
 
-        }if (column == 'f_verificacion') {
+        } if (column == 'f_verificacion') {
           width = '87';
 
-        }if (column == 'f_ingreso') {
+        } if (column == 'f_ingreso') {
           width = '70';
 
-        }if (column == 'opciones') {
+        } if (column == 'opciones') {
           width = '75';
         }
 
         //width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
         var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
-        columns.push({prop:column, name:name, width:width});
+        columns.push({ prop: column, name: name, width: width });
       })
 
       this.autorizacionesObj.allColumns = columns;
-      columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();
-      columns.pop();columns.pop();
+      columns.pop(); columns.pop(); columns.pop(); columns.pop(); columns.pop(); columns.pop(); columns.pop(); columns.pop(); columns.pop(); columns.pop();
+      columns.pop(); columns.pop(); columns.pop(); columns.pop();
       this.autorizacionesObj.columns = columns;
-
-      console.log("inicializarTabla ------------------------ ",this.listadoOrdenes);
-
     }
   }
 
@@ -199,7 +316,6 @@ export class ListarOrdenesComponent implements OnInit {
     const isChecked = this.isChecked(col, columnsObj.columns);
     if (isChecked) {
       columnsObj.columns = columnsObj.columns.filter(c => {
-        console.log("isChecked --------------- ",isChecked);
         return c.name !== col.name;
       });
     } else {
@@ -215,46 +331,46 @@ export class ListarOrdenesComponent implements OnInit {
     );
   }
 
-  resizeTable(time:number){
-    setTimeout(()=>window.dispatchEvent(new Event('resize')),time);
+  resizeTable(time: number) {
+    setTimeout(() => window.dispatchEvent(new Event('resize')), time);
   }
 
-  administrarVisibilidad(administrarColumnas){
-    administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%")?"calc(100% - 200px)":"100%";
-    administrarColumnas.display_menu = (administrarColumnas.display_menu == "none")?"block":"none";
+  administrarVisibilidad(administrarColumnas) {
+    administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
+    administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
     this.resizeTable(100);
   }
 
-  async buscadorOrdenes(event: any, filtro=""){
-    if (event.which === 13 || event.which === 1){
-      this.filtroBusqueda = (event.which === 13 ) ? event.target.value: filtro;
+  async buscadorOrdenes(event: any, filtro = "") {
+    if (event.which === 13 || event.which === 1) {
+      this.filtroBusqueda = (event.which === 13) ? event.target.value : filtro;
       await this.listarOrdenes();
       this.inicializarTabla();
       this.resizeTable(600);
     }
   }
 
-  formularioCrearOrden(){
+  formularioCrearOrden() {
     const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {});
-    dialogRef.afterClosed().subscribe(result => {});
+    dialogRef.afterClosed().subscribe(result => { });
   }
 
-  subirArchivoOrden(){
+  subirArchivoOrden() {
     const dialogRef = this.dialog.open(FormCargaOrdenCompra, {});
-    dialogRef.afterClosed().subscribe(result => {});
+    dialogRef.afterClosed().subscribe(result => { });
   }
 
   /*
    * Obtiene la informacion de detalle de productos por orden de compra
    */
-  async listarDetalleOrdenCompra(rowIndex){
+  async listarDetalleOrdenCompra(rowIndex) {
     var obj = {
       numeroOrden: this.numeroOrden
     };
     const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
     this.listadoDetalleOrdenCompra = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
 
-    this.downloadPDF(this.listadoDetalleOrdenCompra,rowIndex);
+    this.downloadPDF(this.listadoDetalleOrdenCompra, rowIndex);
   }
 
   /*
@@ -285,32 +401,32 @@ export class ListarOrdenesComponent implements OnInit {
 
     body.push(columns);
 
-    data.forEach(function(row) {
-        var dataRow = [];
+    data.forEach(function (row) {
+      var dataRow = [];
 
-        columns.forEach(function(column) {
-            dataRow.push(row[column].toString());
-        })
+      columns.forEach(function (column) {
+        dataRow.push(row[column].toString());
+      })
 
-        body.push(dataRow);
+      body.push(dataRow);
     });
 
     return body;
-}
+  }
 
   table(data, columns) {
     return {
-        table: {
-            headerRows: 1,
-            body: this.buildTableBody(data, columns)
-        }
+      table: {
+        headerRows: 1,
+        body: this.buildTableBody(data, columns)
+      }
     };
-}
+  }
 
   /*
    * Creacion del PDF x Orden de compra
    */
-  async downloadPDF(obj,rowIndex) {
+  async downloadPDF(obj, rowIndex) {
 
     //190068
 
@@ -330,19 +446,19 @@ export class ListarOrdenesComponent implements OnInit {
     let subtotal = '';
     let valorIvaProducto = '';
 
-    let arrayProductosDetalle: any [] = [];
+    let arrayProductosDetalle: any[] = [];
 
-    console.log("obj.length ----------------------------- ",obj.length);
+    console.log("obj.length ----------------------------- ", obj.length);
 
 
     if (obj.length > 1) {
 
       for (let index = 0; index < obj.length; index++) {
         arrayProductosDetalle.push(obj[index]);
-        console.log("for ----------------------------------- ",arrayProductosDetalle);
+        console.log("for ----------------------------------- ", arrayProductosDetalle);
       }
     }
-    else{
+    else {
       dataDetalle = obj[0];
 
       codigoProducto = dataDetalle.codigo_producto;
@@ -361,6 +477,15 @@ export class ListarOrdenesComponent implements OnInit {
     let ordenCompra = dataOrden.orden;
     let fechaRegistro = dataOrden.f_registro;
     let estadoOrden = dataOrden.estado;
+
+    //     == 'IB')" title="INGRESADA EN BODEGA">
+    // == 'AC')" title="ACTIVA">{{row[col.pro
+    // = 'AN')" title="ANULADO">{{row[col.pro
+    // == 'RB')" title="RECIBIDA EN BODEGA">{
+    // 'VB')" title="VERIFICADA EN BODEGA">{{
+    // == 'BLQ')" title="BLOQUEADA">{{row[col
+    // == 'VPDT')" title="VERIFICADA CON PDT"
+
     let observacion = dataOrden.observacion
     let descripcionUndNegocio = dataOrden.descripcion_unidad_negocio
     let direccionProveedor = dataOrden.direccion_proveedor
@@ -376,20 +501,33 @@ export class ListarOrdenesComponent implements OnInit {
     if (unidadNegocio == 4 || unidadNegocio == 5) {
       imgUnidadNegocio = await this.getBase64ImageFromURL('../../../../assets/img/OrdenesCompra/unidadNegocio4.png');
       width = 140;
-    }if (unidadNegocio == 0) {
+    } if (unidadNegocio == 0) {
       imgUnidadNegocio = await this.getBase64ImageFromURL('../../../../assets/img/OrdenesCompra/unidadNegocio0.png');
       width = 140;
-    }if (unidadNegocio != 0 && unidadNegocio != 4 && unidadNegocio != 5) {
+    } if (unidadNegocio != 0 && unidadNegocio != 4 && unidadNegocio != 5) {
       imgUnidadNegocio = await this.getBase64ImageFromURL('../../../../assets/img/OrdenesCompra/white.png')
       width = 10;
+    }
+
+
+    if (nombreDestino == null && direccion_destino == null && observacionOrden == null) {
+      nombreDestino = '';
+      direccion_destino = '';
+      observacionOrden = '';
+    } else if (nombreDestino == null) {
+      nombreDestino = '';
+    } else if (direccion_destino == null) {
+      direccion_destino = '';
+    } else if (observacionOrden == null) {
+      observacionOrden = '';
     }
 
     //---Las fuentes se configuran en node_modules/pdfmake/build/vfs_fonts
     //--se deben colocar las fuentes en base64
     pdfMake.fonts = {
       OpenSans: {
-          normal: 'OpenSans-Light.ttf',
-          bold: 'OpenSans-Bold.ttf'
+        normal: 'OpenSans-Light.ttf',
+        bold: 'OpenSans-Bold.ttf'
       }
     }
 
@@ -402,37 +540,37 @@ export class ListarOrdenesComponent implements OnInit {
         },
         {
           style: 'textUnderline',
-          text: [ 'Unidad de negocio: ', {text: descripcionUndNegocio, bold: false},' NIT: ',{text: nitUndNegocio, bold:false}]
+          text: ['Unidad de negocio: ', { text: descripcionUndNegocio, bold: false }, ' NIT: ', { text: nitUndNegocio, bold: false }]
         },
         {
           text: '________________________________________________',
-          margin: [250,-10,0,0]
+          margin: [250, -10, 0, 0]
         },
         {
           style: 'titulo',
           text: 'INFOMRACIÓN PROVEEDOR'
         },
-        {text: ' '},
+        { text: ' ' },
         {
           style: 'textSize',
-          text: ['Orden de compra: ',{text: ordenCompra + ' NIT - '+ nitProveedor + ' ' + nombreProveedor, bold:false}]
+          text: ['Orden de compra: ', { text: ordenCompra + ' NIT - ' + nitProveedor + ' ' + nombreProveedor, bold: false }]
         },
         {
           style: 'textSize',
-          text: ['Fecha registro: ',{text: fechaRegistro, bold:false}]
+          text: ['Fecha registro: ', { text: fechaRegistro, bold: false }]
         },
         {
           style: 'textSize',
-          text: ['Direccion: ',{text: direccionProveedor, bold: false},' Telefono: ',{text: telefonoProveedor, bold:false}]
+          text: ['Direccion: ', { text: direccionProveedor, bold: false }, ' Telefono: ', { text: telefonoProveedor, bold: false }]
         },
         {
           style: 'textSize',
-          text: ['Estado orden: ',{text: estadoOrden, bold: false}]
+          text: ['Estado orden: ', { text: estadoOrden, bold: false }]
         },
         {
           style: 'textSize',
-          text: ['Destino: ',{text: nombreDestino + ' ' +  direccion_destino, bold: false}]
-        },{text: ' '},
+          text: ['Destino: ', { text: nombreDestino + ' ' + direccion_destino, bold: false }]
+        }, { text: ' ' },
         {
           style: 'textPrincipal',
           text: 'ENVIAR CERTIFICADOS DE CALIDAD, FECHA DE VENCIMIENTO NO MENOR A 2 AÑOS, MARCAR USO INSTITUCIONAL PROHIBIDA SU VENTA. EN CASO DE ESTAR EL PRODUCTO AGOTADO O DESCONTINUADO ENVIAR CARTA FIRMADA POR ESTE MEDIO.'
@@ -440,27 +578,27 @@ export class ListarOrdenesComponent implements OnInit {
         {
           style: 'textPrincipal',
           text: ' ADJUNTAR FICHA U HOJA DE SEGURIDAD DEL PRODUCTO ENVIADO.'
-        },{text: ' '},
+        }, { text: ' ' },
         {
           style: 'textCenter',
           text: 'SI SU MEDICAMENTO O DISPOSITIVO MÉDICO ES REGULADO ADJUNTAR LA RESOLUCIÓN CORRESPONDIENTE.'
-        },{text: ' '},
+        }, { text: ' ' },
         {
           style: 'titulo',
           text: 'OBSERVACIONES'
         },
         {
           style: 'textSize',
-          text: [{ text: observacionOrden + ' -- '+ observacion, bold:false} ]
-        },{text: ' '},
+          text: [{ text: observacionOrden + ' -- ' + observacion, bold: false }]
+        }, { text: ' ' },
         {
           style: "tableExample",
           table: {
-            widths: [ 'auto', 300, 'auto', 'auto', 'auto', 'auto', 'auto' ],
+            widths: ['auto', 300, 'auto', 'auto', 'auto', 'auto', 'auto'],
             // body: arrayProductosDetalle
             body: [
               ["Código", "Descripcion", "Observación", "Cant", "IVA", "Valor", "Total"],
-              [codigoProducto, descripcionProducto, "", cantidadProducto, ivaProducto+"%", "$"+valorProducto, "$"+totalProducto]
+              [codigoProducto, descripcionProducto, "", cantidadProducto, ivaProducto + "%", "$" + valorProducto, "$" + totalProducto]
             ]
           }
         },
@@ -478,42 +616,42 @@ export class ListarOrdenesComponent implements OnInit {
         },
         {
           text: '________________________________________________________________________________________________________________',
-          margin: [-20,0,-20,0]
+          margin: [-20, 0, -20, 0]
         },
         {
           style: 'textSize',
-          text: ['Realiza: ', {text: nombreUsuario, bold: false}]
+          text: ['Realiza: ', { text: nombreUsuario, bold: false }]
         },
         {
           style: 'textSize',
-          text: ['Imprime: ', {text: nombreUsuario, bold: false}],
-          margin: [195,-10,0,0]
+          text: ['Imprime: ', { text: nombreUsuario, bold: false }],
+          margin: [195, -10, 0, 0]
         },
         {
           style: 'textSize',
-          text: ['Fecha Impresíon: ', {text: fechaActual, bold: false}],
-          margin: [402,-10,-25,0]
+          text: ['Fecha Impresíon: ', { text: fechaActual, bold: false }],
+          margin: [402, -10, -25, 0]
         }
       ],
       defaultStyle: {
         font: 'OpenSans'
       },
       styles: {
-        titulo:{
+        titulo: {
           fontSize: 8,
           bold: true,
           lineHeight: 1,
           margin: [-20, 0]
         },
-        textSize:{
+        textSize: {
           fontSize: 7,
           bold: true,
           margin: [-20, 0]
         },
-        textUnderline:{
+        textUnderline: {
           fontSize: 7,
           bold: true,
-          margin: [250,-10,0,0]
+          margin: [250, -10, 0, 0]
         },
         tableExample: {
           fontSize: 7,
@@ -534,7 +672,7 @@ export class ListarOrdenesComponent implements OnInit {
           fontSize: 7,
           alignment: 'right'
         },
-        total:{
+        total: {
           fontSize: 10,
           alignment: 'right',
           bold: true
@@ -543,11 +681,203 @@ export class ListarOrdenesComponent implements OnInit {
       }
     }
 
-    let prb = JSON.parse(localStorage.getItem('') || '{}')
-
-    console.log("prb -------------------------- ",localStorage);
-
-
     pdfMake.createPdf(pdfDefinition).open();
   }
+}
+
+//Componente que muestra pantalla de confirmacion al eliminar un producto
+@Component({
+  selector: 'app-listar-ordenes',
+  templateUrl: './mensaje-estado-oc.html',
+  styleUrls: ['./listar-ordenes.component.scss']
+})
+
+export class mensajeEstadoOc implements OnInit {
+
+  codigoOrdenCompra: any;
+  idEstado: any;
+  ingresoTemportalOc: any;
+  estadoOc: any;
+  mensajeEstado: any;
+  visibleButton: any = false;
+  buttonNo: any = 'No';
+  ordeneCompra: any[] = [];
+  fechaInicial: any;
+  fechaFinal: any;
+  tipoBusqueda: any = '1';
+  empresaId: any;
+  miSnackBar: any;
+  estado: any;
+
+  constructor(
+    public dialogRef: MatDialogRef<mensajeEstadoOc>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    private OrdenesCompraService: OrdenesCompraService,
+    private _snackBar: MatSnackBar) { }
+
+  ngOnInit() {
+    this.fechaInicial = this.data.fechaInicial
+    this.fechaFinal = this.data.fechaFinal
+    this.codigoOrdenCompra = this.data.terminoBusqueda
+    this.idEstado = this.data.idEstado
+    this.empresaId = this.data.empresaId
+    this.ingresoTemportalOc = this.data.ingresoTemportalOc
+    this.estadoOc = this.data.estadoOc
+    this.estado = this.data.estado
+    this.validaEstadoMensaje();    
+  }
+
+  async validaEstadoMensaje() {
+    
+    if ((this.ingresoTemportalOc === 0 && this.estadoOc === '1') || (this.idEstado === 1 && this.estadoOc === '5')) {
+
+      this.mensajeEstado = 'Desea Modificar el estado de la OC #' + this.codigoOrdenCompra + '??';
+
+    } else {
+
+      this.mensajeEstado = 'La orden de compra [OC #' + this.codigoOrdenCompra + '] no puede ser modificada !!.';
+      this.visibleButton = true;
+      this.buttonNo = 'Salir';
+
+    }
+  }
+
+  async aceptClick(seleccion) {
+
+    if ((this.ingresoTemportalOc === 0 && this.estadoOc === '1') || (this.idEstado === 1 && this.estadoOc === '5')) {
+
+      const actulizarEstadoOrdenCompra = await this.OrdenesCompraService.updateEstadoOrdenCompra(this.codigoOrdenCompra, this.idEstado)    
+
+      if (actulizarEstadoOrdenCompra.error) {
+        this.miSnackBar = this._snackBar.open(" No se logro actualizar el estado de la orden de compra  ", "Cerrar", {
+          duration: 3000,
+          horizontalPosition: "center",
+          verticalPosition: "top"
+        })
+      } else {
+        this.miSnackBar = this._snackBar.open(" Se actualizo correctamete el estado de la orden de compra  ", "Cerrar", {
+          duration: 3000,
+          horizontalPosition: "center",
+          verticalPosition: "top",
+          panelClass: ["custom_modificar"]
+        })
+        
+        let descripcionEstado = "";
+        switch (this.idEstado) {
+          case 0:            
+            descripcionEstado = "INGRESADA EN BODEGA";
+            break;
+          case 1:
+            descripcionEstado = "ACTIVA";
+            break;
+          case 2:
+            descripcionEstado = "ANULADO";
+            break;
+          case 3:
+            descripcionEstado = "RECIBIDA EN BODEGA";
+            break;
+          case 4:
+            descripcionEstado = "VERIFICADA EN BODEGA";
+            break;
+          case 5:
+            descripcionEstado = "BLOQUEADA";
+            break;
+          case 6:
+            descripcionEstado = "VERIFICADO CON PDT";
+            break;
+          default:            
+            descripcionEstado = "";
+        }
+
+        let detalle = {
+          codigoOrdenCompra: this.codigoOrdenCompra,
+          estado: this.estadoOc,
+          descripcion: 'updateEstadoOrdenCompra',
+          descripcionAccion: 'modifico estado de la orden de compra'
+        }
+
+        var parametro = {
+          orden_compra_id: this.codigoOrdenCompra,
+          usuario_id: JSON.parse(localStorage.getItem("usuario") || '{}').rol.usuario_id,
+          tabla: 'compras_ordenes_pedidos',
+          accion: '2',
+          anterior: JSON.stringify({ "estado": this.estado }),
+          actual: JSON.stringify({ "estado": descripcionEstado }),
+          detalle: JSON.stringify(detalle),
+          fecha: new Date()
+        };
+
+        const insertarOrdenCompraLogs = await this.OrdenesCompraService.insertarOrdenCompraLogs(parametro);
+
+        console.log("mensajeEstadoOc ----------------------------- ", insertarOrdenCompraLogs, " ------------------------------ ", parametro);
+
+      }
+    }
+
+    this.dialogRef.close(seleccion);
+  }
+}
+
+//
+@Component({
+  selector: 'app-listar-ordenes',
+  templateUrl: './log-ordenes-compras.html',
+  styleUrls: ['./listar-ordenes.component.scss']
+})
+
+export class ventaLogOrdenCompra implements OnInit {
+
+  administrarColumnas = { width_tabla: "100%", display_menu: "none" };
+  listarLogsOrdenesCompras: any[] = [];
+  ColumnMode = ColumnMode;
+  scrollH: boolean = false;
+  ColumnWidth = {};
+  ColumnName = {};
+  logsOrdenesCompra = { columns: [], allColumns: [] };
+
+  constructor(
+    public dialogRef: MatDialogRef<mensajeEstadoOc>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    private OrdenesCompraService: OrdenesCompraService,
+    private _snackBar: MatSnackBar) { }
+
+  ngOnInit() {
+    this.listarLogsOrdenesCompras = this.data
+    console.log("ventaLogOrdenCompra --------------------------------- ", this.listarLogsOrdenesCompras);
+    this.inicializarTabla();
+  }
+
+  inicializarTabla() {
+    if (this.listarLogsOrdenesCompras.length > 0) {
+      var keys = Object.keys(this.listarLogsOrdenesCompras[0]);
+      var columns = [];
+      var width = 'auto';
+      keys.map(column => {
+
+          if (column == 'orden_compra_id') {
+            width = '150';
+          } if (column == 'usuario') {
+            width = '150';
+          } if (column == 'fecha') {
+            width = '150';
+          } if (column == 'funcion') {
+            width = '170';
+          } if (column == 'codigo_producto') {
+            width = '150';
+          } if (column == 'anterior') {
+            width = '150';
+          } if (column == 'actual') {
+            width = '150';
+          } 
+
+        // width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
+        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
+        columns.push({ prop: column, name: name, width: width });
+      })
+
+      this.logsOrdenesCompra.allColumns = columns;
+      this.logsOrdenesCompra.columns = columns;
+    }
+  }
+
 }

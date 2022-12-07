@@ -2,7 +2,7 @@ import {Request, Response, NextFunction} from 'express';
 import OrdenesComprasHelper from './ordenesCompra.helpers';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
-import winston  from 'winston';
+// import winston  from 'winston';
 
 export default class OrdenesComprasController {
     OrdenesComprasHelper: any;
@@ -110,7 +110,12 @@ export default class OrdenesComprasController {
 
     async listarProveedores(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
-        var data = req.query['obj'];
+        console.log("listarProveedores controller ------------------------------ ",req.query);
+        
+        var data = {
+            filtro: req.query.obj,
+            empresaId: req.query.empresaId
+        }
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.listarProveedores(data);
             registroRecepcion.newToken = newToken;
@@ -181,7 +186,8 @@ export default class OrdenesComprasController {
             fechaInicial: req.query.fechaInicial,
             fechaFinal: req.query.fechaFinal,
             tipoBusqueda: req.query.tipoBusqueda,
-            terminoBusqueda: req.query.terminoBusqueda
+            terminoBusqueda: req.query.terminoBusqueda,
+            empresaId: req.query.empresaId
           };
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.listarOrdenes(data);
@@ -198,7 +204,7 @@ export default class OrdenesComprasController {
     async listarUndNegocios(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listarUndNegocios();
+            const registroRecepcion = await this.OrdenesComprasHelper.listarUndNegocios(req.query);
             registroRecepcion.newToken = newToken;
             res.send(registroRecepcion);
             return true;
@@ -311,7 +317,6 @@ export default class OrdenesComprasController {
 
     async insertarProductoOrdenCompra(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
-        console.log("insertarProductoOrdenCompra Controller ------------------------------ ",req.query);
         var data = {
             ordenPedidoId: req.query.ordenPedidoId,
             productoId: req.query.productoId,
@@ -340,7 +345,6 @@ export default class OrdenesComprasController {
             ultimaCompra: req.query.ultimaCompra,
             cantidadSolicitada: req.query.cantidadSolicitada
         };
-        console.log("updateProductoOrdenCompra Controller ----------------------------- ", data);
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.updateProductoOrdenCompra(data);
             registroRecepcion.newToken = newToken;
@@ -394,4 +398,100 @@ export default class OrdenesComprasController {
         }
     }
 
+    //Realiza la peticion enviar correo 
+    async enviarCorreo(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        let to = req.query.to;
+        let ruta_archivo = req.query.ruta_archivo;
+        let nombre_archivo = req.query.nombre_archivo;
+        let subject = req.query.subject;
+        let mensaje = req.query.mensaje;
+        let emailContestar = req.query.emailContestar;
+        // console.log("envioCorreo controller --------------------------- ", to);
+        try{
+            const envioCorreo = await this.Global.enviarCorreo(to, ruta_archivo, nombre_archivo, subject, mensaje, emailContestar);            
+            envioCorreo.newToken = newToken;
+            res.send(envioCorreo);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+
+    }
+
+    async generarPdf(req:Request, res:Response){
+        console.log('In the method "forgotPassword"');
+        const obj = {
+            name: 'Reporte',
+            html: `<h2>This test have of result of variable test.<br>{{:test}}</h2>`,
+            data: { test: 'Test27' }
+        };
+        const respuesta = await this.Global.generatePdf(obj);
+        console.log('respuesta: ', respuesta);
+        res.set('Content-Type', 'text/html');
+        res.write('<h3>Esto es una prueba!!</h3>');
+        res.end();
+    }
+
+    async updateEstadoOrdenCompra(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        const obj = {
+            idOrdenCompra: req.query.idOrdenCompra,
+            estado: req.query.estado
+        }
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.updateEstadoOrdenCompra(obj);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async insertarOrdenCompraLogs(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        var obj = {
+            accion: req.query.accion,
+            actual: req.query.actual,
+            anterior: req.query.anterior,
+            detalle: req.query.detalle,
+            fecha: req.query.fecha,
+            orden_compra_id: req.query.orden_compra_id,
+            tabla: req.query.tabla,
+            usuario_id: req.query.usuario_id
+        }        
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.insertarOrdenCompraLogs(obj);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async listarLogsOrdenesCompras(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        var data = {
+            numeroOrden: req.query.obj
+        }
+        try{
+            const registroRecepcion = await this.OrdenesComprasHelper.listarLogsOrdenesCompras(data);
+            registroRecepcion.newToken = newToken;
+            res.send(registroRecepcion);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+    
 }

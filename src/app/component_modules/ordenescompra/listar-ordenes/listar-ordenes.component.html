@@ -28,8 +28,13 @@
 <div>
   <div class="dft_flex_nowrap ">
     <div [ngStyle]="{'width':administrarColumnasAutorizaciones.width_tabla}">
-      <ngx-datatable #my_table_ class="material striped" [rows]="listadoOrdenes" [headerHeight]="50"
-        [columnMode]="ColumnMode.Standard" [rowHeight]="32" [limit]="10" [footerHeight]="50" [scrollbarH]="scrollH">
+      <ngx-datatable #my_table_ class="material striped" 
+      [rows]="listadoOrdenes" [headerHeight]="50"
+        [columnMode]="ColumnMode.Standard" 
+        [rowHeight]="32" 
+        [limit]="10" 
+        [footerHeight]="50"
+        [scrollbarH]="scrollH">
 
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of autorizacionesObj.columns"
           class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">

@@ -57,7 +57,7 @@ export class FormDetalleProducto implements OnInit{
     
     //Obtiene los datos a mostrar en ventana de detalle
     async dataDetalleProdcuto(){
-        var data = this.data;
+        let data = this.data;
 
         this.codigoProducto = data.codigo_producto;
         this.descripcionProducto = data.descripcion_producto;

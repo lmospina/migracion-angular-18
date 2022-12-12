@@ -21,10 +21,10 @@
                         N/A
                     </span>
                     <span *ngIf="(col.prop === 'anterior')">
-                        estado: {{row[col.prop].estado}}
+                        {{row[col.prop]}}
                     </span>
                     <span *ngIf="(col.prop === 'actual')">
-                        estado: {{row[col.prop].estado}}
+                        {{row[col.prop]}}
                     </span>
                 </ng-template>
             </ngx-datatable-column>

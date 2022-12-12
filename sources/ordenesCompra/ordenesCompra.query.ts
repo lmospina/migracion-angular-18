@@ -332,7 +332,7 @@ class Query {
 
         const query_0 = knex.raw(sql, { 1: "%" + obj.filtro + "%", 2: "" + obj.empresaId + "" });
         const query = await query_0;
-        console.log("listarProveedores Query ------------------- ", query_0.toString());
+        console.log("listarProveedores Query ------------------- "/*, query_0.toString()*/);
         return query;
     }
 
@@ -466,7 +466,7 @@ class Query {
                 LIMIT 10`;
 
         const query_0 = knex.raw(sql, { 1: obj.codigo_proveedor_id });
-        console.log(query_0.toString());
+        console.log("listarOrdenesCompras Query ------------------------ "/*, query_0.toString()*/);
         const query = await query_0;
         return query;
     }
@@ -666,7 +666,7 @@ class Query {
                 codigo_unidad_negocio asc`;
 
         const query_0 = knex.raw(sql, { 1: "" + obj.empresa_id + "" });
-        console.log("listarUndNegocios --------", query_0.toString());
+        console.log("listarUndNegocios --------"/*, query_0.toString()*/);
         const query = await query_0;
         return query;
     }
@@ -800,6 +800,7 @@ class Query {
 
         var parametros = {
             1: "" + obj.numeroOrden + ""
+            // 1: "234138"
         };
 
         const query_0 = knex.raw(sql, parametros);
@@ -993,7 +994,7 @@ class Query {
         return query;
     }
 
-    async updateProductoOrdenCompra(obj: any) {
+    async updateDetalleOrdenCompra(obj: any) {
         var sql = `
             UPDATE
                 compras_ordenes_pedidos_detalle
@@ -1006,13 +1007,14 @@ class Query {
         var parametros = {
             1: obj.itemId,
             2: obj.ordenPedidoId,
+            // 2: "234138",
             3: obj.codigoProducto,
             4: obj.cantidadSolicitada,
             5: obj.ultimaCompra
         }
 
         const query_0 = knex.raw(sql, parametros);
-        console.log("updateProductoOrdenCompra Query ------------------------- "/*, query_0.toString()*/);
+        console.log("updateDetalleOrdenCompra Query ------------------------- "/*, query_0.toString()*/);
         const query = await query_0;
 
         return query;
@@ -1030,6 +1032,7 @@ class Query {
         var parametros = {
             1: obj.itemId,
             2: obj.ordenPedidoId,
+            // 2: "234138",
             3: obj.codigoProducto
         };
 
@@ -1040,6 +1043,15 @@ class Query {
     }
 
     async insertarOrdenCompraLogs(obj: any) {
+
+        let codigo_producto = "";
+
+        if (obj.codigo_Producto == undefined) {
+            codigo_producto = null
+        }else{
+            codigo_producto = obj.codigo_Producto
+        }
+        
         var sql = `
             INSERT INTO
                 log_ordenes_compra(
@@ -1050,13 +1062,14 @@ class Query {
                     fecha,
                     orden_compra_id,
                     tabla,
-                    usuario_id)
-                VALUES ( :1, :2, :3, :4, current_timestamp, :6, :7, :8 )`
+                    usuario_id,
+                    codigo_producto)
+                VALUES ( :1, :2, :3, :4, current_timestamp, :6, :7, :8, :9 )`
 
-        var parametros = {1: obj.accion, 2: obj.actual, 3: obj.anterior, 4: obj.detalle, 5: obj.fecha, 6: obj.orden_compra_id, 7: obj.tabla, 8: obj.usuario_id}
+        var parametros = {1: obj.accion, 2: obj.actual, 3: obj.anterior, 4: obj.detalle, 5: obj.fecha, 6: obj.orden_compra_id, 7: obj.tabla, 8: obj.usuario_id, 9: codigo_producto}
 
         const query_0 = knex.raw(sql, parametros);
-        console.log("insertarOrdenCompraLogs Query ---------------------------------- ", query_0.toString());
+        console.log("insertarOrdenCompraLogs Query ---------------------------------- "/*, query_0.toString()*/);
         const query = await query_0        
         return query
     }
@@ -1080,8 +1093,8 @@ class Query {
                 to_char(fecha,
                     'dd-MM-yyyy HH:MI:ss')as fecha,
                 "tabla",
-                "anterior",
-                "actual",
+                replace(replace(replace(replace(anterior, '{', ''),'}', ''), '"', ''),':', ' : ') as anterior,
+                replace(replace(replace(replace(actual, '{', ''),'}', ''), '"', ''),':', ' : ') as actual,
                 (
                 select
                     su.nombre
@@ -1101,12 +1114,10 @@ class Query {
         var parametros = {1: obj.numeroOrden};
 
         const query_0 = knex.raw(sql, parametros);
-        console.log("listarLogsOrdenesCompras Query ---------------------------------- ", query_0.toString());
+        console.log("listarLogsOrdenesCompras Query ---------------------------------- "/*, query_0.toString()*/);
         const query = await query_0;        
         return query;
     }
-
-    
 
 }
 

@@ -98,7 +98,7 @@
                                             *ngIf="!editing[rowIndex + -col.prop]">
                                                 {{row[col.prop]}}
                                             </span>
-                                            <input class="_input" (keydown.enter)="updateValueProductos($event, col.prop, rowIndex)" (keydown.enter)="editing[rowIndex + -col.prop] = false" 
+                                            <input class="_input" (keydown.enter)="updateValueProductos($event, col.prop, rowIndex, '0')" (keydown.enter)="editing[rowIndex + -col.prop] = false" 
                                             *ngIf="editing[rowIndex + -col.prop]" type="number" [value]="value" />
                                         </div>
     
@@ -108,7 +108,7 @@
                                             *ngIf="!editing[rowIndex + -col.prop]">                                            
                                                 $ {{row[col.prop] | number}}
                                             </span>
-                                            <input class="_input" (keydown.enter)="updateValueProductos($event, col.prop, rowIndex)" (keydown.enter)="hiddenValue(false)" 
+                                            <input class="_input" (keydown.enter)="updateValueProductos($event, col.prop, rowIndex, '1')" (keydown.enter)="hiddenValue(false)" 
                                             (keydown.enter)="editing[rowIndex + -col.prop] = false" *ngIf="editing[rowIndex + -col.prop]" type="number" [value]="value" />
                                         </div>
     
@@ -116,7 +116,7 @@
                                             <button title="Actualizar producto" (click)="actulizarProductos(rowIndex)" mat-icon-button class="_color_black">
                                                 <mat-icon style="font-size: 20px;">check_circle</mat-icon>
                                             </button>
-                                            <button  title="Eliminar producto" (click)="eliminarProductos(rowIndex)" mat-icon-button class="_color_black">
+                                            <button  title="Eliminar producto" (click)="eliminarProductosOrdenCompra(rowIndex)" mat-icon-button class="_color_black">
                                                 <mat-icon style="font-size: 20px;">cancel</mat-icon>
                                             </button>
                                         </div>

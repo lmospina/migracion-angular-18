@@ -45,7 +45,7 @@ import { GestionarPlanillasComponent } from './component_modules/planillasdespac
 import { OperariosBodegaComponent } from './component_modules/parametrizacion/operarios-bodega/operarios-bodega.component';
 import { ConsultarExistenciasComponent } from './component_modules/kardex/consultar-existencias/consultar-existencias.component';
 import { SeparacionPedidosComponent } from './component_modules/pedidos/separacion-pedidos/separacion-pedidos.component';
-import { ListarOrdenesComponent, mensajeEstadoOc, ventaLogOrdenCompra } from './component_modules/ordenescompra/listar-ordenes/listar-ordenes.component';
+import { ListarOrdenesComponent, mensajeEstadoOc, ventanaLogOrdenCompra } from './component_modules/ordenescompra/listar-ordenes/listar-ordenes.component';
 import { DrAriasComponent } from './component_modules/reportes/dr-arias/dr-arias.component';
 import { ListarProductosComponent } from './component_modules/kardex/listar-productos/listar-productos.component';
 import { DispensacionHcComponent } from './component_modules/dispensacionHc/dispensacion-hc/dispensacion-hc.component';
@@ -129,7 +129,7 @@ import { FileDragNDropDirective } from './component_modules/ordenescompra/listar
     SeparacionPedidosComponent,
     ListarOrdenesComponent,
     mensajeEstadoOc,
-    ventaLogOrdenCompra,
+    ventanaLogOrdenCompra,
     DrAriasComponent,
     ListarProductosComponent,
     DispensacionHcComponent,

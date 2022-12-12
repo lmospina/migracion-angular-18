@@ -336,7 +336,7 @@ export default class OrdenesComprasController {
         }
     }
 
-    async updateProductoOrdenCompra(req:Request, res:Response){
+    async updateDetalleOrdenCompra(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         var data = {
             itemId: req.query.itemId,
@@ -346,7 +346,7 @@ export default class OrdenesComprasController {
             cantidadSolicitada: req.query.cantidadSolicitada
         };
         try{
-            const registroRecepcion = await this.OrdenesComprasHelper.updateProductoOrdenCompra(data);
+            const registroRecepcion = await this.OrdenesComprasHelper.updateDetalleOrdenCompra(data);
             registroRecepcion.newToken = newToken;
             res.send(registroRecepcion);
             return true;
@@ -463,7 +463,8 @@ export default class OrdenesComprasController {
             fecha: req.query.fecha,
             orden_compra_id: req.query.orden_compra_id,
             tabla: req.query.tabla,
-            usuario_id: req.query.usuario_id
+            usuario_id: req.query.usuario_id,
+            codigo_Producto: req.query.codigo_Producto
         }        
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.insertarOrdenCompraLogs(obj);

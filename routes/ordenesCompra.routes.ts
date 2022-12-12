@@ -71,8 +71,8 @@ router.route('/insertarOrdenCompraDetalle')
 router.route('/insertarProductoOrdenCompra')
     .get((req:any, res:any) =>tcWrapper(OrdenesCompra.insertarProductoOrdenCompra, wrap, req, res)());
 
-router.route('/updateProductoOrdenCompra')
-    .get((req:any, res:any) => tcWrapper(OrdenesCompra.updateProductoOrdenCompra, wrap, req, res)());
+router.route('/updateDetalleOrdenCompra')
+    .get((req:any, res:any) => tcWrapper(OrdenesCompra.updateDetalleOrdenCompra, wrap, req, res)());
 
 router.route('/eliminarProductoOrdenCompra')
     .get((req:any, res:any) =>tcWrapper(OrdenesCompra.eliminarProductoOrdenCompra, wrap, req, res)());

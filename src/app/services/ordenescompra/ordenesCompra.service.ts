@@ -697,12 +697,12 @@ export class OrdenesCompraService {
   }
 
   /******
-  updateProductoOrdenCompra: Actualiza los productos de la orden de compra
+  updateDetalleOrdenCompra: Actualiza los productos de la orden de compra
   Variables:
     updateProducto: Contiene el resultado si fue exitosa la ejecucion
   ******/
-  async updateProductoOrdenCompra(obj: any){
-    var url = ApiRoutes.ordenesCompra.updateProductoOrdenCompra;
+  async updateDetalleOrdenCompra(obj: any){
+    var url = ApiRoutes.ordenesCompra.updateDetalleOrdenCompra;
     const updateProducto = await new ComunicacionesService().getRequest(url, obj);
     try{;
       if(!updateProducto.error){

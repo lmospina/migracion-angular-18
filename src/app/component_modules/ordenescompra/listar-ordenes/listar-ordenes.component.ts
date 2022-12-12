@@ -68,7 +68,7 @@ export class ListarOrdenesComponent implements OnInit {
   }
 
   async listarOrdenes() {
-    var obj = {
+    let obj = {
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
       tipoBusqueda: this.tipoBusquedaSeleccionada,
@@ -106,6 +106,8 @@ export class ListarOrdenesComponent implements OnInit {
     if (this.tipoOpcionSeleccionada == '1') {
 
     } if (this.tipoOpcionSeleccionada == '2') {
+      // const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {});
+      // dialogRef.afterClosed().subscribe(result => { })
 
     } if (this.tipoOpcionSeleccionada == '3') {
 
@@ -149,14 +151,6 @@ export class ListarOrdenesComponent implements OnInit {
         estado: ordenCompra[0].estado
       }
 
-      // this.ingresoTemportalOc = this.ordeneCompra[0].tiene_ingreso_temporal;
-      // this.estadoOc = this.ordeneCompra[0].estadoOc;
-
-      // console.log("Prueba demora ---------------------------- ", this.listadoOrdenes[rowIndex]);
-
-      console.log("this.data ---------------------------- ",data);
-      
-
       const dialogRef = this.dialog.open(mensajeEstadoOc, { data: data });
       dialogRef.afterClosed().subscribe(result => {
         if (result == "1") {
@@ -166,14 +160,28 @@ export class ListarOrdenesComponent implements OnInit {
 
     } if (this.tipoOpcionSeleccionada == '7') {
 
+      let obj = {
+        fechaInicial: this.fechaInicial,
+        fechaFinal: this.fechaFinal,
+        tipoBusqueda: "1",
+        terminoBusqueda: this.listadoOrdenes[rowIndex].orden,
+        empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id
+      };
+  
+      const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
+      let ordenCompra = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
+
       let data = {
         fechaInicial: this.fechaInicial,
         fechaFinal: this.fechaFinal,
         tipoBusqueda: '1',
         terminoBusqueda: this.listadoOrdenes[rowIndex].orden,
         empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
-        idEstado: 2
-      }      
+        idEstado: 2,
+        ingresoTemportalOc: ordenCompra[0].tiene_ingreso_temporal,
+        estadoOc: ordenCompra[0].estadoOc,
+        estado: ordenCompra[0].estado
+      }
 
       const dialogRef = this.dialog.open(mensajeEstadoOc, { data: data });
       dialogRef.afterClosed().subscribe(result => {
@@ -231,7 +239,7 @@ export class ListarOrdenesComponent implements OnInit {
 
     this.convertirJson(this.listarLogsOrdenesCompras);
 
-    const dialogRef = this.dialog.open(ventaLogOrdenCompra, { data: this.listarLogsOrdenesCompras });
+    const dialogRef = this.dialog.open(ventanaLogOrdenCompra, { data: this.listarLogsOrdenesCompras });
     dialogRef.afterClosed().subscribe(result => { })
   }
 
@@ -243,24 +251,22 @@ export class ListarOrdenesComponent implements OnInit {
         return;
       }
       resultado[index].funcion = JSON.parse(resultado[index].funcion);
-      resultado[index].anterior = JSON.parse(resultado[index].anterior);
-      resultado[index].actual = JSON.parse(resultado[index].actual);
     }
   }
 
 
   obtenerFecha(type: String, event: any) {
-    var mes = event.getMonth() + 1;
-    var fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
+    let mes = event.getMonth() + 1;
+    let fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
     this.fechaInicial = (type == 'I') ? fecha : this.fechaInicial;
     this.fechaFinal = (type == 'F') ? fecha : this.fechaFinal;
   }
 
   inicializarTabla() {
     if (this.listadoOrdenes.length > 0) {
-      var keys = Object.keys(this.listadoOrdenes[0]);
-      var columns = [];
-      var width = 'auto';
+      let keys = Object.keys(this.listadoOrdenes[0]);
+      let columns = [];
+      let width = 'auto';
       keys.map(column => {
 
         if (column == 'nov') {
@@ -301,7 +307,7 @@ export class ListarOrdenesComponent implements OnInit {
         }
 
         //width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
+        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
         columns.push({ prop: column, name: name, width: width });
       })
 
@@ -364,7 +370,7 @@ export class ListarOrdenesComponent implements OnInit {
    * Obtiene la informacion de detalle de productos por orden de compra
    */
   async listarDetalleOrdenCompra(rowIndex) {
-    var obj = {
+    let obj = {
       numeroOrden: this.numeroOrden
     };
     const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
@@ -378,15 +384,15 @@ export class ListarOrdenesComponent implements OnInit {
    */
   getBase64ImageFromURL(url) {
     return new Promise((resolve, reject) => {
-      var img = new Image();
+      let img = new Image();
       img.setAttribute("crossOrigin", "anonymous");
       img.onload = () => {
-        var canvas = document.createElement("canvas");
+        let canvas = document.createElement("canvas");
         canvas.width = img.width;
         canvas.height = img.height;
-        var ctx = canvas.getContext("2d");
+        let ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0);
-        var dataURL = canvas.toDataURL("image/png");
+        let dataURL = canvas.toDataURL("image/png");
         resolve(dataURL);
       };
       img.onerror = error => {
@@ -397,12 +403,12 @@ export class ListarOrdenesComponent implements OnInit {
   }
 
   buildTableBody(data, columns) {
-    var body = [];
+    let body = [];
 
     body.push(columns);
 
     data.forEach(function (row) {
-      var dataRow = [];
+      let dataRow = [];
 
       columns.forEach(function (column) {
         dataRow.push(row[column].toString());
@@ -724,7 +730,7 @@ export class mensajeEstadoOc implements OnInit {
     this.ingresoTemportalOc = this.data.ingresoTemportalOc
     this.estadoOc = this.data.estadoOc
     this.estado = this.data.estado
-    this.validaEstadoMensaje();    
+    this.validaEstadoMensaje();
   }
 
   async validaEstadoMensaje() {
@@ -741,10 +747,11 @@ export class mensajeEstadoOc implements OnInit {
 
     }
   }
+  
 
   async aceptClick(seleccion) {
 
-    if ((this.ingresoTemportalOc === 0 && this.estadoOc === '1') || (this.idEstado === 1 && this.estadoOc === '5')) {
+    if ((this.ingresoTemportalOc === 0 && this.estadoOc === '1') || (this.idEstado === 1 && this.estadoOc === '5') || (this.idEstado === 2 && this.estadoOc === '1')) {
 
       const actulizarEstadoOrdenCompra = await this.OrdenesCompraService.updateEstadoOrdenCompra(this.codigoOrdenCompra, this.idEstado)    
 
@@ -796,7 +803,7 @@ export class mensajeEstadoOc implements OnInit {
           descripcionAccion: 'modifico estado de la orden de compra'
         }
 
-        var parametro = {
+        let parametro = {
           orden_compra_id: this.codigoOrdenCompra,
           usuario_id: JSON.parse(localStorage.getItem("usuario") || '{}').rol.usuario_id,
           tabla: 'compras_ordenes_pedidos',
@@ -808,8 +815,6 @@ export class mensajeEstadoOc implements OnInit {
         };
 
         const insertarOrdenCompraLogs = await this.OrdenesCompraService.insertarOrdenCompraLogs(parametro);
-
-        console.log("mensajeEstadoOc ----------------------------- ", insertarOrdenCompraLogs, " ------------------------------ ", parametro);
 
       }
     }
@@ -825,7 +830,7 @@ export class mensajeEstadoOc implements OnInit {
   styleUrls: ['./listar-ordenes.component.scss']
 })
 
-export class ventaLogOrdenCompra implements OnInit {
+export class ventanaLogOrdenCompra implements OnInit {
 
   administrarColumnas = { width_tabla: "100%", display_menu: "none" };
   listarLogsOrdenesCompras: any[] = [];
@@ -837,21 +842,18 @@ export class ventaLogOrdenCompra implements OnInit {
 
   constructor(
     public dialogRef: MatDialogRef<mensajeEstadoOc>,
-    @Inject(MAT_DIALOG_DATA) public data: any,
-    private OrdenesCompraService: OrdenesCompraService,
-    private _snackBar: MatSnackBar) { }
+    @Inject(MAT_DIALOG_DATA) public data: any) { }
 
-  ngOnInit() {
-    this.listarLogsOrdenesCompras = this.data
-    console.log("ventaLogOrdenCompra --------------------------------- ", this.listarLogsOrdenesCompras);
+  ngOnInit() {    
+    this.listarLogsOrdenesCompras = this.data    
     this.inicializarTabla();
   }
 
   inicializarTabla() {
     if (this.listarLogsOrdenesCompras.length > 0) {
-      var keys = Object.keys(this.listarLogsOrdenesCompras[0]);
-      var columns = [];
-      var width = 'auto';
+      let keys = Object.keys(this.listarLogsOrdenesCompras[0]);
+      let columns = [];
+      let width = 'auto';
       keys.map(column => {
 
           if (column == 'orden_compra_id') {
@@ -871,7 +873,7 @@ export class ventaLogOrdenCompra implements OnInit {
           } 
 
         // width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
+        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
         columns.push({ prop: column, name: name, width: width });
       })
 

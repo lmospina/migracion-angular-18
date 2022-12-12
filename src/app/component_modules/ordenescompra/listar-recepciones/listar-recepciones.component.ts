@@ -43,14 +43,14 @@ export class ListarRecepcionesComponent implements OnInit {
     listadoRecepciones: Guarda los datos de las recepciones que se muestran en la tabla
   ******/
   async listarRecepciones(){
-    var obj = {
+    let obj = {
       fechaini: this.fechaInicial,
       fechafin: this.fechaFinal,
       filtro: this.filtroBusqueda
     }
     const dataListRecepciones = await this.OrdenesCompraService.obtenerRecepciones(obj);
     if (!dataListRecepciones.error){
-      for(var data of dataListRecepciones.payload){
+      for(let data of dataListRecepciones.payload){
         this.datasListVerificar.push({
           temperatura: data.temperatura_neveras,
           proveedor: data.direccion_proveedor,
@@ -80,11 +80,11 @@ export class ListarRecepcionesComponent implements OnInit {
   ******/
   inicializarTabla(){
     if(this.listadoRecepciones.length > 0){
-      var keys = Object.keys(this.listadoRecepciones[0]);
-      var columns = [];
+      let keys = Object.keys(this.listadoRecepciones[0]);
+      let columns = [];
       keys.map(column => {
-        var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
+        let width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
+        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
         columns.push({prop:column, name:name, width:width});
       })
       this.recepcionesObj.columns = columns;
@@ -144,8 +144,8 @@ export class ListarRecepcionesComponent implements OnInit {
     fecha: Guarda la fecha en formato YYYY-M-D
   ******/
   obtenerFecha(type: String, event: any){    
-    var mes = event.getMonth() + 1;
-    var fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
+    let mes = event.getMonth() + 1;
+    let fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
     this.fechaInicial = (type == 'I') ? fecha : this.fechaInicial;
     this.fechaFinal = (type == 'F') ? fecha : this.fechaFinal;
   }
@@ -184,8 +184,8 @@ export class ListarRecepcionesComponent implements OnInit {
     datasListVerificar: Datos adicionales necesarios para verificar una recepcion
   ******/
   formularioVerificarRecepcion(col: any){
-    var index = 0;
-    for(var data of this.datasListVerificar){
+    let index = 0;
+    for(let data of this.datasListVerificar){
       if (col.No_Guia === data.No_Guia){
         break;
       }

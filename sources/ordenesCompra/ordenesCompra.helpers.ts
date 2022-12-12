@@ -296,8 +296,8 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
-  async updateProductoOrdenCompra(obj: any){
-    const resultado = await this.OrdenesComprasQuery.updateProductoOrdenCompra(obj)
+  async updateDetalleOrdenCompra(obj: any){
+    const resultado = await this.OrdenesComprasQuery.updateDetalleOrdenCompra(obj)
     .then(resultado =>{
       if(resultado.rowCount > 0){
         return {error:false, payload:resultado};
@@ -342,7 +342,6 @@ class OrdenesComprasHelper {
   }
 
   async insertarOrdenCompraLogs(obj: any){
-    console.log("insertarOrdenCompraLogs Helpers 1 -------------------- ",obj);
     const resultado = await this.OrdenesComprasQuery.insertarOrdenCompraLogs(obj)
     .then(resultado =>{            
       if(resultado.rowCount > 0){

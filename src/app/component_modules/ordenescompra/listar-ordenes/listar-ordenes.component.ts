@@ -106,8 +106,10 @@ export class ListarOrdenesComponent implements OnInit {
     if (this.tipoOpcionSeleccionada == '1') {
 
     } if (this.tipoOpcionSeleccionada == '2') {
-      // const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {});
-      // dialogRef.afterClosed().subscribe(result => { })
+
+
+      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: this.listadoOrdenes[rowIndex].orden});
+      dialogRef.afterClosed().subscribe(result => { })
 
     } if (this.tipoOpcionSeleccionada == '3') {
 

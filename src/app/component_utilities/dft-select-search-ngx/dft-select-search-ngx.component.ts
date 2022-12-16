@@ -42,6 +42,9 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
   ) { }
 
   ngOnInit() {
+
+    console.log("DftSelectSearchNgxComponent ------------------------ ", this.data);
+    
     // set initial selection
     this.listCtrl.setValue(this.data[10]);
 
@@ -61,6 +64,9 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
         this.filterItems();
         this.selectedItem = this.listCtrl.value;
         this.valueChange.emit(this.selectedItem);
+
+        console.log("this.selectedItem ------------------------ ",this.selectedItem);
+        
       });
 
   }
@@ -93,6 +99,9 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
   async filterItems() {
     let search = this.listFilterCtrl.value;
     let _this = this;
+
+    console.log("filterItems -------------------------- ", search);
+    
     if (!this.data) {
       return;
     }

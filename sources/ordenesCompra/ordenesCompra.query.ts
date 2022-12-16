@@ -738,25 +738,36 @@ class Query {
                     f.politicas_producto,
                     prodfoc.sw_autorizado,
                     e.observacion,
-                    case
-                        when coalesce (f.valor_pactado,
-                             0)= 0 then 0
-                        else 1
-                        end as tiene_valor_pactado,
-                        case
-                            when h.item_id is null then false
-                        else true
-                        end as tmp,
                     a.numero_unidades ,
                     numero_unidades_recibidas,
                     a.lote_temp ,
-                    a.fecha_vencimiento_temp
+                    a.fecha_vencimiento_temp,
+                    e.empresa_id_pedido,
+					e.centro_utilidad_pedido,
+					e.bodega_pedido,
+					e.codigo_unidad_negocio,
+					un.descripcion,
+					e.codigo_unidad_negocio || ' - ' || un.descripcion as descripcion_un,
+					e.tipo_id_tercero,
+					e.tercero_id,
+					tt.nombre_tercero || ' - ' || tt.direccion as descripcion_bdga,
+					e.codigo_proveedor_id,
+					t.nombre_tercero					
                 from
                     compras_ordenes_pedidos_detalle a
                 inner join
                     compras_ordenes_pedidos e
                         on
                     a.orden_pedido_id = e.orden_pedido_id
+                inner join unidades_negocio as un 
+                	on e.codigo_unidad_negocio = un.codigo_unidad_negocio 
+                inner join terceros_proveedores as tp 
+                	on tp.codigo_proveedor_id = e.codigo_proveedor_id
+                inner join terceros as t
+                	on t.tercero_id = tp.tercero_id
+                left join terceros as tt
+                	on tt.tipo_id_tercero = e.tipo_id_tercero 
+                	and tt.tercero_id = e.tercero_id 
                 left join
                     inv_bodegas_movimiento_tmp_ordenes_compra as g
                         on(a.orden_pedido_id = g.orden_pedido_id)
@@ -804,7 +815,7 @@ class Query {
         };
 
         const query_0 = knex.raw(sql, parametros);
-        console.log("consultaDetalleOrdenCompra Query ------------------------- "/*, query_0.toString()*/);
+        console.log("consultaDetalleOrdenCompra Query ------------------------- ", query_0.toString());
         const query = await query_0;
         return query;
     }
@@ -958,7 +969,7 @@ class Query {
         const query_1 = knex.raw(sql2, parametros);
         const query1 = await query_1;
 
-        console.log("insertarOrdenCompraDetalle Query ------------------------------------ "/*,query1*/);
+        console.log("insertarOrdenCompraDetalle Query ------------------------------------ ",query1);
 
         return ordenPedidoId;
     }

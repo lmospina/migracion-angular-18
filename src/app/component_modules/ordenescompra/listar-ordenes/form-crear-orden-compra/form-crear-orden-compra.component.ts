@@ -26,6 +26,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   allproducts : any[] = [];
   productoDetalle : any [] = [];
   laboratorio : any[] = [];
+  listadoDetalleOrdenCompra: any[] = [];
   subtotal: number = 0.000;
   iva: number = 0.000;
   total: number = 0.000;
@@ -78,7 +79,21 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     private _snackBar: MatSnackBar,
     public dialog: MatDialog)  { }
 
-  ngOnInit(){
+  async ngOnInit(){
+
+    if (this.data != null) {
+      this.codigoOrdenCompra = this.data
+
+      let obj = {
+        numeroOrden: this.codigoOrdenCompra
+      };
+      const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
+      this.listadoDetalleOrdenCompra = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
+  
+      console.log("FormCrearOrdenCompraComponent ---------------------- ", this.listadoDetalleOrdenCompra);
+    }
+    
+
     this.empresaId = JSON.parse(localStorage.getItem("data")  || '{}').empresa_id;
     this.listarDetalleOrdenCompra()
     this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
@@ -354,13 +369,22 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     const insertProductoOrdenC = await this.OrdenesCompraService.insertarProductoOrdenC(obj)
     let listProductoOrdenC = this.OrdenesCompraService.insertarProductoOrdenCompra(insertProductoOrdenC)
 
-    this.miSnackBar.afterDismissed().subscribe(() => {
-      this._snackBar.open(" Producto registrado correctamente ", "Cerrar",{
-        duration: 3000,
-        horizontalPosition: "center",
-        verticalPosition: "top"
-      })
-    });
+    try {
+      this.miSnackBar.afterDismissed().subscribe(() => {
+        this._snackBar.open(" Producto registrado correctamente ", "Cerrar",{
+          duration: 3000,
+          horizontalPosition: "center",
+          verticalPosition: "top"
+        })
+      });      
+    } catch (error) {
+      console.log("Esto es una prueba ----------------------- ");
+      // this.miSnackBar = this._snackBar.open(" Producto registrado correctamente ","Cerrar",{
+      //   duration: 3000,
+      //   horizontalPosition: "center",
+      //   verticalPosition: "top"})
+    }
+    
   }
 
   async listarDetalleOrdenCompra(){

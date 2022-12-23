@@ -126,6 +126,8 @@ export class OrdenesCompraService {
 
   async obtenerOrdenes(obj: any){
     var url = ApiRoutes.ordenesCompra.listarOrdenes;
+    console.log("obtenerOrdenes service ------------------ ",url);
+    
     const listOrdenes = await new ComunicacionesService().getRequest(url, obj);
       try{;
         if(!listOrdenes.error){
@@ -579,7 +581,9 @@ export class OrdenesCompraService {
         cantidad_recibida: data.cantidad_recibida,
         subtotal: data.subtotal,
         valor_iva: data.valor_iva,
-        total: data.total
+        total: data.total,
+        observacion: data.observacion,
+        nombre_tercero: data.nombre_tercero
       });
     }
     return listDetalleOrdenCompra;
@@ -739,25 +743,56 @@ export class OrdenesCompraService {
   Variables:
     enviarCorreos: Contiene el resultado al enviar el correo
   ******/
-  // async enviarCorreo(to: any, ruta_archivo:any, nombre_archivo: any, subject: any, mensaje: any, emailContestar: any){
-  //   var url = ApiRoutes.ordenesCompra.enviarCorreo;
-  //   var data = {to: to,
-  //               ruta_archivo: ruta_archivo,
-  //               nombre_archivo: nombre_archivo,
-  //               subject: subject,
-  //               mensaje: mensaje,
-  //               emailContestar: emailContestar};
-  //   const enviarCorreos = await new ComunicacionesService().getRequest(url, data);
-  //   try{;
-  //     if(!enviarCorreos.error){
-  //       return enviarCorreos;
-  //     }else{
-  //       throw enviarCorreos.payload;
-  //     }
-  //   }catch(error){
-  //     return { error: true, payload: error };
-  //   }    
-  // }
+  async enviarCorreo(to: any, ruta_archivo:any, nombre_archivo: any, subject: any, mensaje: any, emailContestar: any){
+    var url = ApiRoutes.ordenesCompra.enviarCorreo;
+    var data = {to: to,
+                ruta_archivo: ruta_archivo,
+                nombre_archivo: nombre_archivo,
+                subject: subject,
+                mensaje: mensaje,
+                emailContestar: emailContestar};
+    const enviarCorreos = await new ComunicacionesService().getRequest(url, data);
+    try{;
+      if(!enviarCorreos.error){
+        return enviarCorreos;
+      }else{
+        throw enviarCorreos.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }    
+  }
+
+  /*****
+   * Esto es una prueba de PDF
+   * ----
+   * ---
+   * --
+   * -
+   *****/
+
+  async generarPdf(){
+    var url = ApiRoutes.ordenesCompra.generarPdf;
+    console.log("generarPdf url Service ----------------------- ",url);
+    
+    var data = {}
+    const pdfCreat = await new ComunicacionesService().getRequest(url, data)
+
+    console.log("generarPdf Service ----------------------- ", pdfCreat);
+    
+
+    try{;
+      if(!pdfCreat.error){
+        return pdfCreat;
+      }else{
+        throw pdfCreat.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
+  }
+
+  /** Finaliza la prueba **/   
 
   /******
   updateEstadoOrdenCompra: Obtiene datos para actualizar estado orden de compra

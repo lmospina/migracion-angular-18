@@ -35,10 +35,6 @@ router.route('/listarTransportadoras')
 router.route('/listarNovedades')
     .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarNovedades, wrap, req, res)());
 
-// router.route('/listaDetalleOrdenCompraProductos')
-//     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
-//     (req:any, res:any) => OrdenesCompra.listaDetalleOrdenCompraProductos(req, res));
-
 router.route('/listarOrdenesCompras')
     .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarOrdenesCompras, wrap, req, res)());
 
@@ -85,6 +81,9 @@ router.route('/insertarOrdenCompraLogs')
 
 router.route('/listarLogsOrdenesCompras')
     .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarLogsOrdenesCompras, wrap, req, res)());    
+
+router.route('/generarPdf')
+    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.generarPdf, wrap, req, res)());
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

@@ -68,9 +68,9 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     { viewValue:"Codigo/Descripcion", value:"1", placeholder:"Codigo/Descripcion" },
     { viewValue:"Molecula", value:"2", placeholder:"Molecula" }
   ];
-  detalleProductos: any[] = []
-
+  detalleProductos: any[] = [];
   productosSeleccionados : any[] = [];
+  vistaDisable : boolean = false;
 
   constructor(
     public dialogRef: MatDialogRef<ListarOrdenesComponent>,
@@ -81,14 +81,21 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   async ngOnInit(){
 
-    if (this.data != null) {
-      this.codigoOrdenCompra = this.data
+    if (this.data.vista != 0) {
+
+      if (this.data.vista == 1) {
+        this.vistaDisable = true
+      }
+
+      this.codigoOrdenCompra = this.data.orden
 
       let obj = {
         numeroOrden: this.codigoOrdenCompra
       };
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
       this.listadoDetalleOrdenCompra = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
+
+      this.observacion = this.listadoDetalleOrdenCompra[0].observacion
   
       console.log("FormCrearOrdenCompraComponent ---------------------- ", this.listadoDetalleOrdenCompra);
     }
@@ -100,6 +107,10 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     this.resizeTable(600);
     this.obtenerUnidadNegocios();
     this.obtenerLaboratorios("");
+  }
+
+  validaVista(){
+    return false
   }
 
   obtenerProveedor(event: any){

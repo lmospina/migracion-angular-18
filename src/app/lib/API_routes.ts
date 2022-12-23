@@ -39,7 +39,9 @@ const ApiRoutes = {
         eliminarProductoOrdenCompra: `${Constants.BASEURLAPI}${path}ordenesCompra/eliminarProductoOrdenCompra`,
         updateEstadoOrdenCompra: `${Constants.BASEURLAPI}${path}ordenesCompra/updateEstadoOrdenCompra`,
         insertarOrdenCompraLogs: `${Constants.BASEURLAPI}${path}ordenesCompra/insertarOrdenCompraLogs`,
-        listarLogsOrdenesCompras: `${Constants.BASEURLAPI}${path}ordenesCompra/listarLogsOrdenesCompras`
+        listarLogsOrdenesCompras: `${Constants.BASEURLAPI}${path}ordenesCompra/listarLogsOrdenesCompras`,
+        generarPdf: `${Constants.BASEURLAPI}${path}ordenesCompra/generarPdf`,
+        enviarCorreo: `${Constants.BASEURLAPI}${path}ordenesCompra/enviarCorreo`
     }
 
 } 

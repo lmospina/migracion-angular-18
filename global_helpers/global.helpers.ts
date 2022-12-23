@@ -3,48 +3,76 @@ import knex from '../config/db_connection';
 
 import Libs from '../lib/Libs';
 
-//import jsRenderTemplate from 'jsrender';
-//import htmlPdf from 'html-pdf';
+import jsRenderTemplate from 'jsrender';
+import htmlPdf from 'html-pdf';
 import nodemailer from 'nodemailer';
 import winston  from 'winston';
+import * as fs from 'fs';
+import * as pdf from 'html-pdf';
 
 class Global {
     Settings: any;
     htmlPdf: any;
-    jsrender: any;
+    jsrender: any = ()=>{ require('jsrender');};
     nodemailer: any;
     Libs: any;
     fs: any;
 
+    prbData = {}
+
     constructor() {
         this.Libs = new Libs();
         this.Settings = Settings;
-        this.jsrender = this.Libs.jsRenderTemplate();
+        // this.jsrender = this.Libs.jsRenderTemplate();
+        this.jsrender = ()=>{ require('jsrender');}        
         this.htmlPdf = this.Libs.htmlPdf();
         //this.nodemailer = this.Libs.nodemailer();
         this.nodemailer = nodemailer;
         this.fs = this.Libs.fs();
-    }
+    } 
 
     async generatePdf(obj: any = {}) {
-        console.log('Test');
-        if (!obj.html) { obj.html = 'Sin Html!'; }
-        if (!obj.name) { obj.name = 'Reporte'; }
-        if (!obj.directory) { obj.directory = '../../src/assets/documents_generated/generals'; }
 
-        obj.name += '_' + (new Date()).getTime() + ".pdf";
-        obj.addressPdf = obj.directory + '/' + obj.name;
-        //console.log('before');
-        const html = (this.jsrender.templates(obj.html)).render(obj.data);
-        //console.log('obj.addressPdf: ', obj.addressPdf);
-        //console.log('html: ', html);
+        // this.pruebasGH( obj.html);
 
-        return await (this.htmlPdf.create(html).toFile(obj.addressPdf, function (err: any, res: any) {
-            //console.log('Error: ', err);
-            if (err) throw err;
-            //console.log('res: ', res.filename);
-            return res.filename.toString();
-        }));
+        console.log("generatePdf ----------- ",obj);
+        
+
+        var html = fs.readFileSync('/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/src/app/component_modules/ordenescompra/listar-ordenes/prb.html', 'utf8');
+        // var html = fs.readFileSync('/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/global_helpers/prueba.html', 'utf8');
+        // var html = fs.readFileSync('./', 'utf8');
+        
+        var options: pdf.CreateOptions = { format: 'Letter', localUrlAccess: true, timeout: 100000};
+        
+        pdf.create(html, options).toFile('/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/src/assets/documents_generated/generals/prb.pdf', (err: Error, res: pdf.FileInfo) => {
+            if (err) return console.log(err);
+            console.log(res); // { filename: '/app/businesscard.pdf' }
+        });
+
+        // console.log('generarPdf GH Test ----------------------------- ',obj);
+        // if (!obj.html) { obj.html = 'Sin Html!'; console.log("IF SIN HTML -----------------"); }
+        // if (!obj.name) { obj.name = 'Reporte'; console.log("IF SIN NAME -----------------"); }
+        // // if (!obj.directory) { obj.directory = '../files'; console.log("IF SIN DIRECTORY ----------------- ", obj.directory); }
+        // if (!obj.directory) { obj.directory = '../../src/assets/documents_generated/generals'; }
+
+        // obj.name += '_' + (new Date()).getTime() + ".pdf";
+        // console.log("generatePdf GH Name ------------------ ", obj.name);
+        
+        // obj.addressPdf = obj.directory + '/' + obj.name;
+
+        // console.log("generatePdf GH addressPdf ------------------ ", obj.addressPdf);
+        // //console.log('before');
+        // // const html = (this.jsrender.templates(obj.html)).render(obj.data);
+        // const html = obj.html
+        // //console.log('obj.addressPdf: ', obj.addressPdf);
+        // console.log('html: ------------------------ ', html);
+
+        // return await (this.htmlPdf.create(html).toFile(obj.addressPdf, function (err: any, res: any) {
+        //     console.log('Error: ', err);
+        //     if (err) throw err;
+        //     console.log('res: ', res.filename);
+        //     return res.filename.toString();
+        // }));
     }
 
     validarPasswordString(obj: any) {

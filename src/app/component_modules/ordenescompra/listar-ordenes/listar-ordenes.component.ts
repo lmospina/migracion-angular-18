@@ -67,6 +67,12 @@ export class ListarOrdenesComponent implements OnInit {
     this.resizeTable(600);
   }
 
+  async prbPdfCreate(){
+    let prb = await this.OrdenesCompraService.generarPdf()
+
+    console.log("Opcion PDF prb -------------------- ", prb);
+  }
+
   async listarOrdenes() {
     let obj = {
       fechaInicial: this.fechaInicial,
@@ -105,15 +111,32 @@ export class ListarOrdenesComponent implements OnInit {
 
     if (this.tipoOpcionSeleccionada == '1') {
 
+      let data = {
+        vista: 1,
+        orden: this.listadoOrdenes[rowIndex].orden
+      }
+
+      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data});
+      dialogRef.afterClosed().subscribe(result => { })
+
     } if (this.tipoOpcionSeleccionada == '2') {
 
+      let data = {
+        vista: 2,
+        orden: this.listadoOrdenes[rowIndex].orden
+      }
 
-      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: this.listadoOrdenes[rowIndex].orden});
+      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data});
       dialogRef.afterClosed().subscribe(result => { })
 
     } if (this.tipoOpcionSeleccionada == '3') {
 
-      this.listarDetalleOrdenCompra(rowIndex);
+      // this.listarDetalleOrdenCompra(rowIndex);
+
+      // let prb = await this.OrdenesCompraService.generarPdf()
+
+      // console.log("Opcion PDF prb -------------------- ", prb);
+      
 
     } if (this.tipoOpcionSeleccionada == '4') {
 
@@ -359,7 +382,11 @@ export class ListarOrdenesComponent implements OnInit {
   }
 
   formularioCrearOrden() {
-    const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {});
+    let data = {
+      vista: 0      
+    }
+    
+    const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data});
     dialogRef.afterClosed().subscribe(result => { });
   }
 

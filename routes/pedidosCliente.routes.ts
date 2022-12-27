@@ -1,0 +1,17 @@
+import { Router } from 'express';
+import PedidosClienteController from '../sources/pedidosCliente/pedidosCliente.controller';
+import tcWrapper from '../global_helpers/middlewares/errorHandler';
+
+const router = Router();
+const PedidosCliente:PedidosClienteController = new PedidosClienteController();
+const wrap:object = {ctrl: PedidosCliente, file: 'PedidosCliente'};
+
+
+router.route('/listarCotizaciones')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.listarCotizaciones, wrap, req, res)());
+
+router.route('*')
+    .get((req:any, res:any) => res.send('Ruta inexistente'));
+
+// module.exports = router;
+    export default router;

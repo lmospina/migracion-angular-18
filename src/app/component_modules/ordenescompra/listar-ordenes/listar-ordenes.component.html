@@ -33,11 +33,11 @@
 <div>
   <div class="dft_flex_nowrap ">
     <div [ngStyle]="{'width':administrarColumnasAutorizaciones.width_tabla}">
-      <ngx-datatable #my_table_ class="material striped" 
-      [rows]="listadoOrdenes" [headerHeight]="50"
-        [columnMode]="ColumnMode.Standard" 
-        [rowHeight]="32" 
-        [limit]="10" 
+      <ngx-datatable #my_table_ class="material striped"
+        [rows]="listadoOrdenes" [headerHeight]="50"
+        [columnMode]="ColumnMode.Standard"
+        [rowHeight]="32"
+        [limit]="10"
         [footerHeight]="50"
         [scrollbarH]="scrollH">
 
@@ -108,7 +108,7 @@
                   <span>Logs OC</span>
                 </button>
               </mat-menu>
-              
+
               <!-- <button class="buttonOpciones button_opcion" [matMenuTriggerFor]="menu"
                 *ngIf="(row[col.prop] === 'dft_action')" (click)="validacionOpciones(row['f_ingreso'])">Acción</button>
               <mat-menu #menu="matMenu">

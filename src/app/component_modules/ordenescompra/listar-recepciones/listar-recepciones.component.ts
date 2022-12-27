@@ -55,9 +55,9 @@ export class ListarRecepcionesComponent implements OnInit {
           temperatura: data.temperatura_neveras,
           proveedor: data.direccion_proveedor,
           facturaId: data.numero_factura,
-          recepcionId: data.id, 
+          recepcionId: data.id,
           dispositivosUd: data.contiene_dispositivos,
-          No_Guia: data.numero_guia, 
+          No_Guia: data.numero_guia,
           Transportador: data.nombre_transportadora,
           Orden_Compra: data.numero_orden,
           Cajas: data.cantidad_cajas,
@@ -143,9 +143,10 @@ export class ListarRecepcionesComponent implements OnInit {
     mes: mes de la fecha obtenida
     fecha: Guarda la fecha en formato YYYY-M-D
   ******/
-  obtenerFecha(type: String, event: any){    
-    let mes = event.getMonth() + 1;
-    let fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
+  obtenerFecha(type: String, event: any){
+    //let mes = event.getMonth() + 1;
+    //let fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
+    let fecha = event;
     this.fechaInicial = (type == 'I') ? fecha : this.fechaInicial;
     this.fechaFinal = (type == 'F') ? fecha : this.fechaFinal;
   }

@@ -101,7 +101,7 @@ export class ListarOrdenesComponent implements OnInit {
     this.placeholderBuscadores = this.tiposBusqueda[$event - 1].placeholder;
   }
 
-  //Obtiene las opciones seleccionadas 
+  //Obtiene las opciones seleccionadas
   async obtenerOpciones($event, obj, rowIndex) {
 
 
@@ -192,7 +192,7 @@ export class ListarOrdenesComponent implements OnInit {
         terminoBusqueda: this.listadoOrdenes[rowIndex].orden,
         empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id
       };
-  
+
       const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
       let ordenCompra = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
 
@@ -231,7 +231,7 @@ export class ListarOrdenesComponent implements OnInit {
         terminoBusqueda: this.listadoOrdenes[rowIndex].orden,
         empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id
       };
-  
+
       const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
       let ordenCompra = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
 
@@ -281,8 +281,9 @@ export class ListarOrdenesComponent implements OnInit {
 
 
   obtenerFecha(type: String, event: any) {
-    let mes = event.getMonth() + 1;
-    let fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
+    //let mes = event.getMonth() + 1;
+    //let fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
+    let fecha = event;
     this.fechaInicial = (type == 'I') ? fecha : this.fechaInicial;
     this.fechaFinal = (type == 'F') ? fecha : this.fechaFinal;
   }
@@ -763,7 +764,7 @@ export class mensajeEstadoOc implements OnInit {
   }
 
   async validaEstadoMensaje() {
-    
+
     if ((this.ingresoTemportalOc === 0 && this.estadoOc === '1') || (this.idEstado === 1 && this.estadoOc === '5')) {
 
       this.mensajeEstado = 'Desea Modificar el estado de la OC #' + this.codigoOrdenCompra + '??';
@@ -776,13 +777,13 @@ export class mensajeEstadoOc implements OnInit {
 
     }
   }
-  
+
 
   async aceptClick(seleccion) {
 
     if ((this.ingresoTemportalOc === 0 && this.estadoOc === '1') || (this.idEstado === 1 && this.estadoOc === '5') || (this.idEstado === 2 && this.estadoOc === '1')) {
 
-      const actulizarEstadoOrdenCompra = await this.OrdenesCompraService.updateEstadoOrdenCompra(this.codigoOrdenCompra, this.idEstado)    
+      const actulizarEstadoOrdenCompra = await this.OrdenesCompraService.updateEstadoOrdenCompra(this.codigoOrdenCompra, this.idEstado)
 
       if (actulizarEstadoOrdenCompra.error) {
         this.miSnackBar = this._snackBar.open(" No se logro actualizar el estado de la orden de compra  ", "Cerrar", {
@@ -797,10 +798,10 @@ export class mensajeEstadoOc implements OnInit {
           verticalPosition: "top",
           panelClass: ["custom_modificar"]
         })
-        
+
         let descripcionEstado = "";
         switch (this.idEstado) {
-          case 0:            
+          case 0:
             descripcionEstado = "INGRESADA EN BODEGA";
             break;
           case 1:
@@ -821,7 +822,7 @@ export class mensajeEstadoOc implements OnInit {
           case 6:
             descripcionEstado = "VERIFICADO CON PDT";
             break;
-          default:            
+          default:
             descripcionEstado = "";
         }
 
@@ -873,8 +874,8 @@ export class ventanaLogOrdenCompra implements OnInit {
     public dialogRef: MatDialogRef<mensajeEstadoOc>,
     @Inject(MAT_DIALOG_DATA) public data: any) { }
 
-  ngOnInit() {    
-    this.listarLogsOrdenesCompras = this.data    
+  ngOnInit() {
+    this.listarLogsOrdenesCompras = this.data
     this.inicializarTabla();
   }
 
@@ -899,7 +900,7 @@ export class ventanaLogOrdenCompra implements OnInit {
             width = '150';
           } if (column == 'actual') {
             width = '150';
-          } 
+          }
 
         // width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
         let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));

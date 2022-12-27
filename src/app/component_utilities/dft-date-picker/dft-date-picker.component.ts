@@ -1,6 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDatepickerModule } from '@angular/material/datepicker';
+import {Fecha} from '../../helpers_g/fecha';
 
 @Component({
   selector: 'app-dft-date-picker',
@@ -22,16 +23,37 @@ export class DftDatePickerComponent implements OnInit {
 
   serializedDate = new FormControl((new Date()).toISOString());
 
-  ngOnInit(): void {
-    this.date = (this._typeFecha === "_fechaInicial") ? new FormControl(new Date(new Date().getFullYear(), 0)) : new FormControl(new Date());
-    this.obtenerFecha();
-  }
+    ngOnInit(): void {
+        let _date:Date;
+        console.log('this._typeFecha', this._typeFecha);
+        let fechas = {
+            '_fechaInicial': Fecha.getFechaIncial(),
+            'I': Fecha.getFechaIncial(),
+            'T': Fecha.getFechaMenosMeses(),
+        };
+        _date = fechas[this._typeFecha];
+
+        // if(this._typeFecha === "_fechaInicial")
+        //     _date = new Date(new Date().getFullYear(), 0);
+        // if(this._typeFecha === "I")
+        //     _date = new Date(new Date().getFullYear(), 0);
+        // if(this._typeFecha === "T")
+        //     _date = new Date(new Date().getFullYear(), 0);
+        // else
+        //     _date = new Date();
+        //this.date = new FormControl(_date);
+
+        this.date = new FormControl(_date || new Date());
+        this.obtenerFecha();
+    }
 
   obtenerFecha(){
     //revisar
     this.fechaSeleccionada = this.date.value;
+    let mes = this.fechaSeleccionada.getMonth() + 1;
+    let fecha = (this.fechaSeleccionada.getFullYear() + '-' + mes + '-' + this.fechaSeleccionada.getDate()).toString();
     // this.fechaSeleccionada = '';
-    this.valueChange.emit(this.fechaSeleccionada);
+    this.valueChange.emit(fecha);
   }
 
 }

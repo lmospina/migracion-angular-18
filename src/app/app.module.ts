@@ -95,6 +95,8 @@ import { FormCorreoEnvio } from './component_modules/ordenescompra/listar-ordene
 import { FormDetalleProducto } from './component_modules/ordenescompra/listar-ordenes/form-crear-orden-compra/form-detalle-producto/form-detalle-producto.component';
 import { DialogConfirmComponent } from './component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/dialog-confirm/dialog-confirm.component';
 import { FileDragNDropDirective } from './component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/file-drag-n-drop.directive';
+import { AdministracionPedidosComponent } from './component_modules/pedidos/administracion-pedidos/administracion-pedidos.component';
+import { DftSelectDataComponent } from './component_utilities/dft-select-data/dft-select-data.component';
 
 @NgModule({
   declarations: [
@@ -178,7 +180,9 @@ import { FileDragNDropDirective } from './component_modules/ordenescompra/listar
     FormCorreoEnvio,
     FormDetalleProducto,
     DialogConfirmComponent,
-    FileDragNDropDirective    
+    FileDragNDropDirective,
+    AdministracionPedidosComponent,
+    DftSelectDataComponent    
   ],
   imports: [
     BrowserModule,

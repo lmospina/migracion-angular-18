@@ -2,6 +2,7 @@ import Settings from '../lib/Settings';
 import knex from '../config/db_connection';
 
 import Libs from '../lib/Libs';
+import { glob } from './glob';
 
 import jsRenderTemplate from 'jsrender';
 import htmlPdf from 'html-pdf';
@@ -211,6 +212,14 @@ class Global {
         })
     }
 
+    /**
+        * Descripcion: Se encarga de registrar el log en el archivo
+        * @param {any} err : el obj de error ya sea generado por el sistema o por un throw - para guardarlo
+        * @param {any} req : el objeto de la request - para obtener la url y la información en ella
+        * @param {string} nombre : nombre del archivo en el cual se va a guardar
+        * @param {string} tipo : string con el tipo de log que se va a registrar
+        * @returns {void}
+    */
     registrarLog(err:any, req:any,nombre:string = 'general', tipo:string = 'i'){
         try {
             let config:object = tipo == 'e' ? {level: 'error', filename: `${Settings.logDir}${nombre}.erros.log`} : {filename: `${Settings.logDir}${nombre}.info.log`};
@@ -246,6 +255,46 @@ class Global {
             console.log('err', err);
         }
     }
+
+    /**
+        * +Descripcion: agrega valores al objecto del response
+        * @param {any} obj : el obj original
+        * @returns {Object} el objeto con los campos agregados
+    */
+    r(obj:any){
+        obj.newToken = glob.newToken;
+        return obj;
+    }
+
+    /**
+        * +Descripcion: verifica en el valor que llega como parametro se este vacio
+        * @param {any} param : el valor a verificar
+        * @param {boolean} strict : verifica si es es estricto con los casos de 0 y false;
+        * @returns {boolean} dependiendo de las validaciones
+    */
+    isEmpty(param:any, strict:boolean = false) {
+        if(typeof param == 'string')
+            param = param.trim();
+         return param || ((param === 0 || param === false || param === '0') && !strict) ? false : true
+    }
+
+    /**
+        * +Descripcion: verifica que los campos enviados no esten vacios en el objecto
+        * @param {Object} data : el obj a verificar
+        * @param {any[]} campos : campos del objecto los cuales se van a verificar
+        * @returns {string} un string o vacio (no hay ninguno vacio) o con el texto del campo el cual se encuentra vacio
+    */
+    validarCampos(data:any,campos:any[]){
+        let resp = '';
+        campos.forEach(item => {
+            if('strict' in item ?  this.isEmpty(data[item.op], item.strict) : this.isEmpty(data[item.op])){
+                resp = `El campo '${item.txt}' es requerido`;
+                return resp;
+            }
+        });
+        return resp;
+    }
+
 }
 
 export default Global;

@@ -43,3 +43,6 @@ Thumbs.db
 
 # Dusoft Files
 /lib/Hosts.ts
+
+# Logs
+/files/logs/

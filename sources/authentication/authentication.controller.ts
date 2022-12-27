@@ -4,6 +4,7 @@ import { IPayload } from './authentication.interface';
 import jwt from 'jsonwebtoken';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
+import { glob } from '../../global_helpers/glob';
 
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -216,7 +217,7 @@ export default class AuthenticationController {
         console.log("el token refresh: ",newToken);
         const usuario_id = req.query['usuario_id'];
         console.log("obtenerEmpresasUsuario Controller ------------------------------- ",req.query);
-        
+
         console.log("los parametros de obtenerEmpresasUsuario: ", usuario_id);
         try{
             const empresasUsuario = await this.AuthenticationHelper.obtenerEmpresasUsuario(usuario_id);
@@ -323,6 +324,7 @@ export default class AuthenticationController {
                 const tokenRefresh = await this.AuthenticationHelper.generarTokenRefresh(token, verificarToken._id);
                 console.log("resultado de tokenRefresh antes del next: ",tokenRefresh);
                 res.setHeader("newToken", tokenRefresh.payload);
+                glob.newToken = tokenRefresh.payload;
                 console.log("el header traido desde el middleware : ",res.getHeader("newToken"));
                 next();
             } else {

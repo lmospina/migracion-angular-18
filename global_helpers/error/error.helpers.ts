@@ -19,7 +19,7 @@ class ErrorHelpers {
             error.status  = err.status  || errorBase.status;
             error.details = err.details || errorBase.details;
         }
-
+        error.error = true;
         throw error;
     }
     format(err:any) {

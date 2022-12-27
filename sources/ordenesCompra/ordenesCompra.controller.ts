@@ -111,7 +111,7 @@ export default class OrdenesComprasController {
     async listarProveedores(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         console.log("listarProveedores controller ------------------------------ ",req.query);
-        
+
         var data = {
             filtro: req.query.obj,
             empresaId: req.query.empresaId
@@ -398,7 +398,7 @@ export default class OrdenesComprasController {
         }
     }
 
-    //Realiza la peticion enviar correo 
+    //Realiza la peticion enviar correo
     async enviarCorreo(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         let to = req.query.to;
@@ -409,7 +409,7 @@ export default class OrdenesComprasController {
         let emailContestar = req.query.emailContestar;
         // console.log("envioCorreo controller --------------------------- ", to);
         try{
-            const envioCorreo = await this.Global.enviarCorreo(to, ruta_archivo, nombre_archivo, subject, mensaje, emailContestar);            
+            const envioCorreo = await this.Global.enviarCorreo(to, ruta_archivo, nombre_archivo, subject, mensaje, emailContestar);
             envioCorreo.newToken = newToken;
             res.send(envioCorreo);
             return true;
@@ -465,7 +465,7 @@ export default class OrdenesComprasController {
             tabla: req.query.tabla,
             usuario_id: req.query.usuario_id,
             codigo_Producto: req.query.codigo_Producto
-        }        
+        }
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.insertarOrdenCompraLogs(obj);
             registroRecepcion.newToken = newToken;
@@ -494,5 +494,5 @@ export default class OrdenesComprasController {
             return false;
         }
     }
-    
+
 }

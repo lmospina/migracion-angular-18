@@ -1,0 +1,8 @@
+<mat-form-field [ngStyle]="{'width': _width, 'display': _block}">
+    <mat-label>{{label}}</mat-label>
+    <mat-select (selectionChange) = "obtenerOpcionSeleccionada($event.value)" [ngStyle]="{'line-height': _lineHeight}" [(ngModel)]="value">
+        <mat-option *ngFor="let item of data" [value]="item">
+            {{item.text}}
+        </mat-option>
+    </mat-select>
+</mat-form-field>

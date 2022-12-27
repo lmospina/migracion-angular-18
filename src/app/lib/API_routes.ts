@@ -1,49 +1,66 @@
 import Constants from './Constants';
 
-var path = "apiRoutes/";
+let path = "apiRoutes/";
+let ordenesC = 'ordenesCompra';
+let pedClientes = 'pedidosCliente';
+let auth = 'authentication';
+//Funcion que retorna la ruta
+//patam: api - para saber si se le debe incluir el 'path' o no
+//patam: api - para saber si se le debe incluir el 'path' o no
+function ruta(ruta:string, controlador: string = '',api:boolean = true) {
+    //eric riascos
+    controlador += controlador ? '/' : '';
+    return `${Constants.BASEURLAPI}${api ? path : ''}${controlador}${ruta}`;
+}
 
 const ApiRoutes = {
-
     authentication : {
-        login: `${Constants.BASEURLAPI}authentication/login`,
-        logout: `${Constants.BASEURLAPI}authentication/logout`,
-        obtenerEmpresasUsuario: `${Constants.BASEURLAPI}authentication/obtenerEmpresas`,
-        obtenerCentrosUtilidadEmpresa: `${Constants.BASEURLAPI}authentication/obtenerCentrosUtilidadEmpresa`,
-        obtenerBodegasEmpresaCentroUtilidad: `${Constants.BASEURLAPI}authentication/obtenerBodegasEmpresaCentroUtilidad`,
-        enviarClaveTemporal: `${Constants.BASEURLAPI}authentication/enviarClaveTemporal`,
-        ClaveTemporalCambiarPassword: `${Constants.BASEURLAPI}authentication/ClaveTemporalCambiarPassword`,
-        cambiarPassword: `${Constants.BASEURLAPI}authentication/cambiarPassword`
+        login: ruta('login', auth, false),
+        logout: ruta('logout', auth, false),
+        obtenerEmpresasUsuario: ruta('obtenerEmpresas', auth, false),
+        obtenerCentrosUtilidadEmpresa: ruta('obtenerCentrosUtilidadEmpresa', auth, false),
+        obtenerBodegasEmpresaCentroUtilidad: ruta('obtenerBodegasEmpresaCentroUtilidad', auth, false),
+        enviarClaveTemporal: ruta('enviarClaveTemporal', auth, false),
+        ClaveTemporalCambiarPassword: ruta('ClaveTemporalCambiarPassword', auth, false),
+        cambiarPassword: ruta('cambiarPassword', auth, false)
     },
 
     ordenesCompra : {
-        listarRecepciones: `${Constants.BASEURLAPI}${path}ordenesCompra/obtenerRegistrosRecepcion`,
-        listarProductosRecepciones: `${Constants.BASEURLAPI}${path}ordenesCompra/obtenerProductosRecepcion`,
-        modificarProductoRecepcion: `${Constants.BASEURLAPI}${path}ordenesCompra/modificarProductoRecepcion`,
-        finalizarProductoRecepcion: `${Constants.BASEURLAPI}${path}ordenesCompra/finalizarProductoRecepcion`,
-        registrarRecepcionMercancia: `${Constants.BASEURLAPI}${path}ordenesCompra/registrarRecepcionMercancia`,
-        listarProveedores: `${Constants.BASEURLAPI}${path}ordenesCompra/listarProveedores`,
-        listarTransportadoras: `${Constants.BASEURLAPI}${path}ordenesCompra/listarTransportadoras`,
-        listarNovedades: `${Constants.BASEURLAPI}${path}ordenesCompra/listarNovedades`,
-        listarOrdenesCompras: `${Constants.BASEURLAPI}${path}ordenesCompra/listarOrdenesCompras`,
-        listarOrdenes: `${Constants.BASEURLAPI}${path}ordenesCompra/listarOrdenes`,
-        listarUndNegocios: `${Constants.BASEURLAPI}${path}ordenesCompra/listarUndNegocios`,
-        listarBodegas: `${Constants.BASEURLAPI}${path}ordenesCompra/listarBodegas`,
-        listarLaboratorios: `${Constants.BASEURLAPI}${path}ordenesCompra/listarLaboratorios`,        
-        listarAllProductsOrdenes: `${Constants.BASEURLAPI}${path}ordenesCompra/listarAllProductsOrdenes`,
+        listarRecepciones: ruta('obtenerRegistrosRecepcion'),
+        listarProductosRecepciones: ruta('obtenerProductosRecepcion'),
+        modificarProductoRecepcion: ruta('modificarProductoRecepcion', ordenesC),
+        finalizarProductoRecepcion: ruta('finalizarProductoRecepcion', ordenesC),
+        registrarRecepcionMercancia: ruta('registrarRecepcionMercancia', ordenesC),
+        listarProveedores: ruta('listarProveedores', ordenesC),
+        listarTransportadoras: ruta('listarTransportadoras', ordenesC),
+        listarNovedades: ruta('listarNovedades', ordenesC),
+        listarOrdenesCompras: ruta('listarOrdenesCompras', ordenesC),
+        listarOrdenes: ruta('listarOrdenes', ordenesC),
+        listarUndNegocios: ruta('listarUndNegocios', ordenesC),
+        listarBodegas: ruta('listarBodegas', ordenesC),
+        listarLaboratorios: ruta('listarLaboratorios', ordenesC),
+        listarAllProductsOrdenes: ruta('listarAllProductsOrdenes', ordenesC),
+        listaDetalleOrdenCompra: ruta('listaDetalleOrdenCompra', ordenesC),
+        listaProductOrdenes: ruta('listaProductOrdenes', ordenesC),
+        insertarOrdenCompraDetalle: ruta('insertarOrdenCompraDetalle', ordenesC),
+        insertarProductoOrdenCompra: ruta('insertarProductoOrdenCompra', ordenesC),
+        updateDetalleOrdenCompra: ruta('updateDetalleOrdenCompra', ordenesC),
+        eliminarProductoOrdenCompra: ruta('eliminarProductoOrdenCompra', ordenesC),
+        updateEstadoOrdenCompra: ruta('updateEstadoOrdenCompra', ordenesC),
+        insertarOrdenCompraLogs: ruta('insertarOrdenCompraLogs', ordenesC),
+        listarLogsOrdenesCompras: ruta('listarLogsOrdenesCompras', ordenesC),
         //--ingresado nuevos
-        listaDetalleOrdenCompra: `${Constants.BASEURLAPI}${path}ordenesCompra/listaDetalleOrdenCompra`,
-        listaProductOrdenes: `${Constants.BASEURLAPI}${path}ordenesCompra/listaProductOrdenes`,
-        insertarOrdenCompraDetalle: `${Constants.BASEURLAPI}${path}ordenesCompra/insertarOrdenCompraDetalle`,
-        insertarProductoOrdenCompra: `${Constants.BASEURLAPI}${path}ordenesCompra/insertarProductoOrdenCompra`,
-        updateDetalleOrdenCompra: `${Constants.BASEURLAPI}${path}ordenesCompra/updateDetalleOrdenCompra`,
-        eliminarProductoOrdenCompra: `${Constants.BASEURLAPI}${path}ordenesCompra/eliminarProductoOrdenCompra`,
-        updateEstadoOrdenCompra: `${Constants.BASEURLAPI}${path}ordenesCompra/updateEstadoOrdenCompra`,
-        insertarOrdenCompraLogs: `${Constants.BASEURLAPI}${path}ordenesCompra/insertarOrdenCompraLogs`,
-        listarLogsOrdenesCompras: `${Constants.BASEURLAPI}${path}ordenesCompra/listarLogsOrdenesCompras`,
         generarPdf: `${Constants.BASEURLAPI}${path}ordenesCompra/generarPdf`,
         enviarCorreo: `${Constants.BASEURLAPI}${path}ordenesCompra/enviarCorreo`
+    },
+
+    pedidosCliente : {
+        listarCotizaciones: ruta('listarCotizaciones',pedClientes),
     }
 
-} 
+
+
+
+}
 
 export default ApiRoutes;

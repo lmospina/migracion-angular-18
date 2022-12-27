@@ -34,7 +34,7 @@ import { TutorialesComponent } from './component_modules/tutoriales/tutoriales/t
 import { DocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/documentos-bodegas.component';
 import { DespachoComponent } from './component_modules/FacturacionDespachos/despacho/despacho.component';
 import { FacturacionProveedoresComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/facturacion-proveedores.component';
-import { ListarPedidosClientesComponent } from './component_modules/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.component';
+import { AdministracionPedidosComponent } from './component_modules/pedidos/administracion-pedidos/administracion-pedidos.component';
 import { ListarAutorizacionesComponent } from './component_modules/ordenescompra/listar-autorizaciones/listar-autorizaciones.component';
 import { CajaGeneralComponent } from './component_modules/FacturacionDespachos/caja-general/caja-general.component';
 import { LogsComponent } from './component_modules/sistema/logs/logs.component';
@@ -74,7 +74,7 @@ const routes: Routes = [
 
   { path: '', redirectTo: 'home/#/Dashboard', pathMatch: 'full' },
 
-  { path: 'home/#/Dashboard', canActivate: [AuthGuard], component: DashboardComponent, pathMatch: 'full' },  
+  { path: 'home/#/Dashboard', canActivate: [AuthGuard], component: DashboardComponent, pathMatch: 'full' },
   { path: 'ordenescompra/#/ListarActas', canActivate: [AuthGuard], component: ListarActasComponent, pathMatch: 'full' },
   { path: 'pedidos/#/ListarPedidosFarmacias', canActivate: [AuthGuard], component: ListarPedidosFarmaciasComponent, pathMatch: 'full' },
   { path: 'pedidos/#/AuditarPedidos', canActivate: [AuthGuard], component: AuditarPedidosComponent, pathMatch: 'full' },
@@ -100,7 +100,7 @@ const routes: Routes = [
   { path: 'documentosbodegas/#/DocumentosBodegas', canActivate: [AuthGuard], component: DocumentosBodegasComponent, pathMatch: 'full' },
   { path: 'FacturacionDespachos/#/Despacho', canActivate: [AuthGuard], component: DespachoComponent, pathMatch: 'full' },
   { path: 'FacturacionDespachos/#/FacturacionProveedores', canActivate: [AuthGuard], component: FacturacionProveedoresComponent, pathMatch: 'full' },
-  { path: 'pedidos/#/ListarPedidosClientes', canActivate: [AuthGuard], component: ListarPedidosClientesComponent, pathMatch: 'full' },
+  { path: 'pedidos/#/ListarPedidosClientes', canActivate: [AuthGuard], component: AdministracionPedidosComponent, pathMatch: 'full' },
   { path: 'ordenescompra/#/ListarAutorizaciones', canActivate: [AuthGuard], component: ListarAutorizacionesComponent, pathMatch: 'full' },
   { path: 'FacturacionDespachos/#/CajaGeneral', canActivate: [AuthGuard], component: CajaGeneralComponent, pathMatch: 'full' },
   { path: 'sistema/#/Logs', canActivate: [AuthGuard], component: LogsComponent, pathMatch: 'full' },
@@ -131,7 +131,7 @@ const routes: Routes = [
 
   { path: 'codificacionProductos/#/Modeculas', canActivate: [AuthGuard], component: MoleculasComponent, pathMatch: 'full' },
 
-    
+
   //Otras rutas
 
   { path: 'no_autorizado', component: RutaNoAutorizadaContenedor, pathMatch: 'full' },

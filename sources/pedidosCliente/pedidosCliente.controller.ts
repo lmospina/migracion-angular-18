@@ -1,23 +1,26 @@
 import {Request, Response, NextFunction} from 'express';
 import PedidosClienteHelper from './pedidosCliente.helpers';
+import PedidosClienteQuery from './pedidosCliente.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import { glob } from '../../global_helpers/glob';
 
 export default class PedidosClienteController {
-    PedidosClienteHelper: any;
-    Error: any;
-    Global: any;
+    PedidosClienteHelper: PedidosClienteHelper;
+    PedidosClienteQuery: PedidosClienteQuery;
+    Error: Error;
+    Global: Global;
 
     constructor () {
         this.PedidosClienteHelper = new PedidosClienteHelper();
+        this.PedidosClienteQuery = new PedidosClienteQuery();
         this.Error = new Error();
         this.Global = new Global();
     }
 
     async listarCotizaciones(req:Request, res:Response){
         let data:any = req.query;
-        console.log(data);
+        console.log('listarCotizaciones ==========>', data);
         let campos = [
             {op: 'empresaId', txt: 'empresa'},
             {op: 'fechaInicial', txt: 'fecha inicial'},
@@ -30,11 +33,10 @@ export default class PedidosClienteController {
             res.status(402).send({error:true, payload: {msg: validacion}});
             return;
         }
-        console.log('PASSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSO');
 
-
-        res.send(this.Global.r({}));
-        return true;
+        let response = await this.PedidosClienteHelper.listarCotizaciones(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, 1);
+        console.log('response', response);
+        res.send(this.Global.r(response));
     }
 
 

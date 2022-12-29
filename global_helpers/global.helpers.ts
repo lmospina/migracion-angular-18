@@ -3,6 +3,7 @@ import knex from '../config/db_connection';
 
 import Libs from '../lib/Libs';
 import { glob } from './glob';
+import { format } from 'sql-formatter';
 
 import jsRenderTemplate from 'jsrender';
 import htmlPdf from 'html-pdf';
@@ -25,26 +26,26 @@ class Global {
         this.Libs = new Libs();
         this.Settings = Settings;
         // this.jsrender = this.Libs.jsRenderTemplate();
-        this.jsrender = ()=>{ require('jsrender');}        
+        this.jsrender = ()=>{ require('jsrender');}
         this.htmlPdf = this.Libs.htmlPdf();
         //this.nodemailer = this.Libs.nodemailer();
         this.nodemailer = nodemailer;
         this.fs = this.Libs.fs();
-    } 
+    }
 
     async generatePdf(obj: any = {}) {
 
         // this.pruebasGH( obj.html);
 
         console.log("generatePdf ----------- ",obj);
-        
+
 
         var html = fs.readFileSync('/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/src/app/component_modules/ordenescompra/listar-ordenes/prb.html', 'utf8');
         // var html = fs.readFileSync('/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/global_helpers/prueba.html', 'utf8');
         // var html = fs.readFileSync('./', 'utf8');
-        
+
         var options: pdf.CreateOptions = { format: 'Letter', localUrlAccess: true, timeout: 100000};
-        
+
         pdf.create(html, options).toFile('/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/src/assets/documents_generated/generals/prb.pdf', (err: Error, res: pdf.FileInfo) => {
             if (err) return console.log(err);
             console.log(res); // { filename: '/app/businesscard.pdf' }
@@ -58,7 +59,7 @@ class Global {
 
         // obj.name += '_' + (new Date()).getTime() + ".pdf";
         // console.log("generatePdf GH Name ------------------ ", obj.name);
-        
+
         // obj.addressPdf = obj.directory + '/' + obj.name;
 
         // console.log("generatePdf GH addressPdf ------------------ ", obj.addressPdf);
@@ -190,6 +191,7 @@ class Global {
         })
     }
 
+    //Por Dcoumentar
     async transaccionDecision(status: boolean) {
         var sql = "";
 
@@ -202,10 +204,14 @@ class Global {
         return query;
     }
 
+    /**
+        * Descripcion: Funcion generica para ejecutar consultas
+        * @param {any} query : el obj del query a ejecutar
+        * @returns {obj} objeto segun la respuesta de la ejecucion, en donde segun el campo error se puede identificar si fue satisfactorio o no
+    */
     async rawSelectResponse(query: any){
         return await query.then((resultado: any) =>{
-            console.log('epaaaa ---', resultado);
-              return {error:false, payload:resultado.rows};
+              return {error:false, payload: 'rows' in resultado ? resultado.rows : resultado};
         }).catch((err: any) => {
             console.log('epaaaa', err);
             return {error:true, payload:err};
@@ -293,6 +299,17 @@ class Global {
             }
         });
         return resp;
+    }
+
+
+    //FORMAT
+    /**
+        * +Descripcion: fomatea la consulta con la libreria sql-formatter
+        * @param {Object} query : el obj del query a ejecutar
+        * @returns {string} un string con la consulta formateada
+    */
+    sql(query: any){
+        return format(query.toString(), {language: 'postgresql'});
     }
 
 }

@@ -25,17 +25,20 @@
 <div>
     <ngx-datatable [ngStyle]="{'width':Tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"
-        [rows]="rows"
+        [rows]="listadoCotizaciones"
         [headerHeight]="50"
         [columnMode]="Tabla.ColumnMode.Standard"
         [rowHeight]="32"
-        [limit]="10"
+        [limit]="Tabla.limit"
         [footerHeight]="50"
         [scrollbarH]="Tabla.scrollH"
     >
       <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-          <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+            <div *ngIf="(col.name == 'Estado Actual')" class="div_center">
+                <button [class]="Tabla.getDescripcionEstadoCotizacion(row.estado)">{{ row.descripcion_estado }}</button>
+            </div>
+            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
         </ng-template>
       </ngx-datatable-column>
     </ngx-datatable>

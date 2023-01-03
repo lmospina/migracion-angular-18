@@ -422,14 +422,14 @@ export default class OrdenesComprasController {
     }
 
     async generarPdf(req:Request, res:Response){
-        console.log('generarPdf Controller ------------------ ', req.query.info);
+        console.log('generarPdf Controller ------------------ ', req.query.data);
         const obj = {
             name: 'PruebaPdfHtml',
             html: `<h2>Esto es una prueba de texto</h2>`,
             data: { info: req.query.info }
         };
         const respuesta = await this.Global.generatePdf(obj);
-        console.log('respuesta generarPdf : -------------- ', respuesta);
+        // console.log('respuesta generarPdf : -------------- ', respuesta);
         res.set('Content-Type', 'text/html');
         res.write('<h3>Esto es una prueba!!</h3>');
         res.end();

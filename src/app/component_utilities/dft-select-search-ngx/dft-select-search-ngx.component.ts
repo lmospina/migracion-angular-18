@@ -19,6 +19,8 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
   @Input() metodo: any;
   @Input() placeholder: any = "Seleccionar";
   @Input() _width: any = "";
+  @Input() value: any = null;
+  @Input() activo: any = false;
   @Output() valueChange = new EventEmitter();
   selectedItem: any;
 
@@ -100,7 +102,7 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
     let search = this.listFilterCtrl.value;
     let _this = this;
 
-    console.log("filterItems -------------------------- ", search);
+    console.log("filterItems -------------------------- ", this.metodo);
     
     if (!this.data) {
       return;

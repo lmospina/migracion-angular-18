@@ -948,7 +948,7 @@ export class OrdenesCompraService {
     var data = {
       info: obj
     }
-    const pdfCreat = await new ComunicacionesService().getRequest(url, data)
+    const pdfCreat = await new ComunicacionesService().getRequest(url, obj)
 
     console.log("generarPdf Service ----------------------- ", pdfCreat);
     

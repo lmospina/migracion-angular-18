@@ -29,22 +29,22 @@
             <div style="display: flex;justify-content: space-between;">
 
                 <div class="selectSearchModal">
-                    <app-dft-select-search-ngx [_width] = "_width" [data] = "undNegocio" [placeholder] = "'Unidad de Negocio'" class="dft_mr_right_10" 
-                    (valueChange) = "obtenerUnidadNegocio($event)" ></app-dft-select-search-ngx>
+                    <app-dft-select-search-ngx [_width] = "_width" [data] = "undNegocio" [value]="undNegocioVista" [placeholder] = "'Unidad de Negocio'" class="dft_mr_right_10" 
+                    (valueChange) = "obtenerUnidadNegocio($event)" [activo]="vistaDisable" ></app-dft-select-search-ngx>
                 </div>
     
                 <div class="selectSearchModal">
-                  <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoProvedor" (value)="proveedores" [data] = "proveedores" [placeholder] = "'Proveedor'" class="dft_mr_right_10" 
-                  (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx>
+                  <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoProvedor" [data] = "proveedores"  [value]="proveedorVista"  [placeholder] = "'Proveedor'" class="dft_mr_right_10" 
+                  (valueChange) = "obtenerProveedor($event)" [activo]="vistaDisable" ></app-dft-select-search-ngx>
                 </div>
     
                 <div class="selectSearchModal">
-                  <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoBodega" [data] = "bodega" [placeholder] = "'Bodega Destino'" class="dft_mr_right_10" 
-                  (valueChange) = "obtenerBodega($event)" ></app-dft-select-search-ngx>
+                  <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoBodega" [data] = "bodega" [value]="bodegaVista" [placeholder] = "'Bodega Destino'" class="dft_mr_right_10" 
+                  (valueChange) = "obtenerBodega($event)" [activo]="vistaDisable"></app-dft-select-search-ngx>
                 </div>
             </div>
     
-            <button class="btn_primary" style="place-self: end;" mat-button [disabled]="vistaDisable">Remover bodega</button>
+            <button class="btn_primary" style="place-self: end;" mat-button [disabled]="vistaDisable" (click)="removerBodega()">Remover bodega</button>
     
             <div style="width: 100%;">
                 <div class="dft_flex_nowrap dft_justify_between">
@@ -110,7 +110,7 @@
                                                 $ {{row[col.prop] | number}}
                                             </span>
                                             <input class="_input" (keydown.enter)="updateValueProductos($event, col.prop, rowIndex, '1')" (keydown.enter)="hiddenValue(false)" 
-                                            (keydown.enter)="editing[rowIndex + -col.prop] = false" *ngIf="editing[rowIndex + -col.prop]" type="number" [value]="value" />
+                                            (keydown.enter)="editing[rowIndex + -col.prop] = false" *ngIf="editing[rowIndex + -col.prop]" type="number" [value]="value"/>
                                         </div>
 
                                         <div *ngIf="data.vista === 2 || data.vista === 0">

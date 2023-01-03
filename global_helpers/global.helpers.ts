@@ -36,20 +36,21 @@ class Global {
     async generatePdf(obj: any = {}) {
 
         // this.pruebasGH( obj.html);
+        // console.log("generatePdf ----------- ",obj.data.info);
 
-        console.log("generatePdf ----------- ",obj);
 
-
-        var html = fs.readFileSync('/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/src/app/component_modules/ordenescompra/listar-ordenes/prb.html', 'utf8');
+        var html2 = fs.readFileSync('/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/src/app/component_modules/ordenescompra/listar-ordenes/prb.html', 'utf8');
         // var html = fs.readFileSync('/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/global_helpers/prueba.html', 'utf8');
         // var html = fs.readFileSync('./', 'utf8');
 
-        var options: pdf.CreateOptions = { format: 'Letter', localUrlAccess: true, timeout: 100000};
+        // ----------------
+        // var options: pdf.CreateOptions = { format: 'Letter', localUrlAccess: true, timeout: 100000};
 
-        pdf.create(html, options).toFile('/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/src/assets/documents_generated/generals/prb.pdf', (err: Error, res: pdf.FileInfo) => {
-            if (err) return console.log(err);
-            console.log(res); // { filename: '/app/businesscard.pdf' }
-        });
+        // pdf.create(html, options).toFile('/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/src/assets/documents_generated/generals/prb.pdf', (err: Error, res: pdf.FileInfo) => {
+        //     if (err) return console.log(err);
+        //     console.log(res); // { filename: '/app/businesscard.pdf' }
+        // });
+        // ---------------
 
         // console.log('generarPdf GH Test ----------------------------- ',obj);
         // if (!obj.html) { obj.html = 'Sin Html!'; console.log("IF SIN HTML -----------------"); }
@@ -64,7 +65,7 @@ class Global {
 
         // console.log("generatePdf GH addressPdf ------------------ ", obj.addressPdf);
         // //console.log('before');
-        // // const html = (this.jsrender.templates(obj.html)).render(obj.data);
+        const html = (jsRenderTemplate.templates(html2)).render(obj.data);
         // const html = obj.html
         // //console.log('obj.addressPdf: ', obj.addressPdf);
         // console.log('html: ------------------------ ', html);

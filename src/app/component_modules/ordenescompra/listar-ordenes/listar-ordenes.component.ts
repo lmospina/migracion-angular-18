@@ -110,19 +110,64 @@ export class ListarOrdenesComponent implements OnInit {
 
     if (this.tipoOpcionSeleccionada == '1') {
 
+      let obj = {
+        numeroOrden: this.listadoOrdenes[rowIndex].orden
+      };
+      
+      const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
+      let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload.rows//this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
+      
+      let observacion = listadoDetalleOrdenCompra[0].observacion
+      
+      let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
+      // this.proveedores.push(proveedorVista)
+      
+      let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
+      // this.undNegocioVista.push(undNegocioVista)
+
+      let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
+      
+      
       let data = {
         vista: 1,
-        orden: this.listadoOrdenes[rowIndex].orden
+        orden: this.listadoOrdenes[rowIndex].orden,
+        observacion: observacion,
+        proveedorVista: proveedorVista,
+        undNegocioVista: undNegocioVista,
+        bodegaVista: bodegaVista
       }
-
+      
+      console.log("undNegocioVista ------------------- ", data);
       const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data});
       dialogRef.afterClosed().subscribe(result => { })
 
-    } if (this.tipoOpcionSeleccionada == '2') {
+    } if (this.tipoOpcionSeleccionada == '2') {      
 
+      let obj = {
+        numeroOrden: this.listadoOrdenes[rowIndex].orden
+      };
+      
+      const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
+      let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload.rows//this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
+      
+      let observacion = listadoDetalleOrdenCompra[0].observacion
+      
+      let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
+      // this.proveedores.push(proveedorVista)
+      
+      let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
+      // this.undNegocioVista.push(undNegocioVista)
+
+      let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
+      
+      
       let data = {
         vista: 2,
-        orden: this.listadoOrdenes[rowIndex].orden
+        orden: this.listadoOrdenes[rowIndex].orden,
+        observacion: observacion,
+        proveedorVista: proveedorVista,
+        undNegocioVista: undNegocioVista,
+        bodegaVista: bodegaVista
       }
 
       const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data});
@@ -474,6 +519,10 @@ export class ListarOrdenesComponent implements OnInit {
         }
       }
 
+      // const data = JSON.parse(options)
+
+      // console.log("data ---------------- ", data);
+      
       this.generarPdf(options)
 
       }

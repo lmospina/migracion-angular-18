@@ -36,7 +36,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   codigoProducto: string = "";
   codigoOrdenCompra = "0";
   observacion = "";
-  observacion1 = "";
   _width = "100%";
   proveedorSeleccionado = "";
   negocioSeleccionado = "";
@@ -71,6 +70,9 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   detalleProductos: any[] = [];
   productosSeleccionados : any[] = [];
   vistaDisable : boolean = false;
+  proveedorVista: any[] = [];
+  undNegocioVista: any[] = [];
+  bodegaVista: any[] = [];
 
   constructor(
     public dialogRef: MatDialogRef<ListarOrdenesComponent>,
@@ -86,20 +88,18 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       if (this.data.vista == 1) {
         this.vistaDisable = true
       }
-
+      
       this.codigoOrdenCompra = this.data.orden
-
+      
       let obj = {
         numeroOrden: this.codigoOrdenCompra
       };
-      const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
-      this.listadoDetalleOrdenCompra = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
 
-      this.observacion = this.listadoDetalleOrdenCompra[0].observacion
-  
-      console.log("FormCrearOrdenCompraComponent ---------------------- ", this.listadoDetalleOrdenCompra);
+      this.undNegocio.push(this.data.undNegocioVista)
+      this.proveedores.push(this.data.proveedorVista)
+      this.bodega.push(this.data.bodegaVista)
+      this.observacion = this.data.observacion
     }
-    
 
     this.empresaId = JSON.parse(localStorage.getItem("data")  || '{}').empresa_id;
     this.listarDetalleOrdenCompra()
@@ -109,8 +109,19 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     this.obtenerLaboratorios("");
   }
 
-  validaVista(){
-    return false
+
+
+  removerBodega(){
+    console.log("removerBodega --------------- ", this.bodega);
+    
+    let prb = {}
+    
+    this.bodega.push(prb)
+
+    console.log("this.bodega ------------- ",this.bodega);
+    
+
+    
   }
 
   obtenerProveedor(event: any){
@@ -142,13 +153,14 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   }
 
   validarDatos(event){
-    //this.disableButton = (this.negocioSeleccionado !== "" && this.proveedorSeleccionado !== "" && this.observacion !== "" && this.observacion1 !== "") ? true : false;
-    this.disableButton = (this.negocioSeleccionado !== "" && this.proveedorSeleccionado !== "" && this.observacion !== "" ) ? false : true;
+    this.disableButton = (this.negocioSeleccionado !== "" && this.proveedorSeleccionado !== "" && this.observacion !== ""  && this.data.vista !== 1) ? false : true;
   }
 
   async obtenerUnidadNegocios(){    
     const listundNegocios = await this.OrdenesCompraService.obtenerUndNegocios(this.empresaId);
     this.undNegocio = this.OrdenesCompraService.listarUndNegocios(listundNegocios);
+    console.log("this.undNegocio ------------------- ", this.undNegocio);
+    
   }
 
   async obtenerLaboratorios(event){

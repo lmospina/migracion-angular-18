@@ -25,7 +25,7 @@
   </mat-form-field>
 </div>
 
-<button (click)="prb()">PRB -- </button>
+<!-- <button (click)="prb()">PRB -- </button> -->
 
 <div>
   <div class="dft_flex_nowrap ">
@@ -105,16 +105,6 @@
                   <span>Logs OC</span>
                 </button>
               </mat-menu>
-
-              <!-- <button class="buttonOpciones button_opcion" [matMenuTriggerFor]="menu"
-                *ngIf="(row[col.prop] === 'dft_action')" (click)="validacionOpciones(row['f_ingreso'])">Acción</button>
-              <mat-menu #menu="matMenu">
-                <div *ngFor="let colOptions of tiposOpcion">
-                  <button mat-menu-item
-                    (click)="obtenerOpciones(colOptions.value, row['orden'], rowIndex)">{{colOptions.viewValue}}
-                  </button>
-                </div>
-              </mat-menu> -->
             </div>
           </ng-template>
         </ngx-datatable-column>

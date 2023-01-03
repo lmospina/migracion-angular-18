@@ -18,6 +18,7 @@ const ApiRoutes = {
         login: ruta('login', auth, false),
         logout: ruta('logout', auth, false),
         obtenerEmpresasUsuario: ruta('obtenerEmpresas', auth, false),
+        obtenerParametrizacionUsuario: ruta('obtenerParametrizacionUsuario', auth, false),
         obtenerCentrosUtilidadEmpresa: ruta('obtenerCentrosUtilidadEmpresa', auth, false),
         obtenerBodegasEmpresaCentroUtilidad: ruta('obtenerBodegasEmpresaCentroUtilidad', auth, false),
         enviarClaveTemporal: ruta('enviarClaveTemporal', auth, false),

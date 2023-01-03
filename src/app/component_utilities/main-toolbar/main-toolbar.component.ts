@@ -116,7 +116,7 @@ export class MainToolbarComponent implements OnInit {
     this.nombreBodega = "Bodega";
   }
 
-  seleccionarBodega(bodega : any){
+  async seleccionarBodega(bodega : any){
     //console.log("la bodega ++++++++++++++++++++++++++++++",bodega)
     let nombreBodega = this.bodegas.filter(item => { return item.bodega_id == this.bodegaSeleccionada })[0].descripcion;
     this.nombreBodega = Texto.recortarTexto(nombreBodega);
@@ -131,6 +131,12 @@ export class MainToolbarComponent implements OnInit {
     };
 
     localStorage.setItem('data', JSON.stringify(data));
+    let usuario_id = JSON.parse(localStorage.getItem("usuario") || '{}').rol.usuario_id;
+    localStorage.removeItem('usuario');
+    let patametrizacion = await this.WsLoginService.obtenerParametrizacionUsuario(this.empresaSeleccionada, usuario_id);
+    localStorage.setItem('usuario', JSON.stringify(patametrizacion.payload));
+
+
     this.refresh();
   }
 

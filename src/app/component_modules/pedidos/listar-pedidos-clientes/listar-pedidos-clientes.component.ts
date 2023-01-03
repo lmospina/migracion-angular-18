@@ -9,6 +9,8 @@ import Texto from '../../../helpers_g/texto';
 import {Tabla} from '../../../helpers_g/tabla';
 import {Form} from '../../../helpers_g/form';
 
+import { Router } from "@angular/router";
+
 @Component({
   selector: 'app-listar-pedidos-clientes',
   templateUrl: './listar-pedidos-clientes.component.html',
@@ -68,12 +70,14 @@ export class ListarPedidosClientesComponent implements OnInit {
     constructor(private ListarPedidosClientesService: ListarPedidosClientesService,
     // @Inject(MAT_DIALOG_DATA) public data: any,
     public dialog: MatDialog,
+    private router: Router,
     private _snackBar: MatSnackBar) { }
 
     ngOnInit(): void {
         console.log('Tabla.administrarColumnas.width_tabla ---------------------------------->', Tabla.administrarColumnas.width_tabla);
         this.inicializarTabla();
         this.resizeTable(600);
+        this.buscadorCotizaciones({which : 13})
     }
 
 
@@ -83,11 +87,11 @@ export class ListarPedidosClientesComponent implements OnInit {
 
     obtenerOpcionSelect(event) {
         console.log('ENTRO', new Date() , this.tipoOpcion);
-        console.log('');
-        if (event.value === "1") {
-        //this.formularioCrearOrden();
-        } if (event.value === "2") {
-        //this.subirArchivoOrden();
+        console.log('private route:ActivatedRoute');
+        if (event.value === 0) {
+            this.router.navigate(['/pedidos/#/CrearCotizacion']);
+        } if (event.value === 1) {
+            this.router.navigate(['/pedidos/#/CrearCotizaciones']);
         }
     }
 
@@ -101,7 +105,7 @@ export class ListarPedidosClientesComponent implements OnInit {
         * @returns {void}
     */
     async buscadorCotizaciones(event: any) {
-        console.log('event ============================================', this.filtroBusqueda);
+        console.log('event ============================================', event );
 
         if (Form.enterOrNoButton(event.which)) {
             await this.listarCotizaciones();
@@ -119,8 +123,10 @@ export class ListarPedidosClientesComponent implements OnInit {
     async listarCotizaciones() {
         console.log('localStorage.getItem("data")', localStorage.getItem("data"));
         let obj = {
-            fechaInicial: this.fechaInicial,
-            fechaFinal: this.fechaFinal,
+            fechaInicial: '2022-9-1',
+            //fechaInicial: this.fechaInicial,
+            //fechaFinal: this.fechaFinal,
+            fechaFinal: '2022-12-29',
             tipoBusqueda: this.tipoBusqueda.value,
             terminoBusqueda: this.filtroBusqueda,
             empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
@@ -172,30 +178,21 @@ export class ListarPedidosClientesComponent implements OnInit {
     }
 
 
+    async obtenerOpciones($event, obj, rowIndex) {
 
-    // obtenerFecha(type: String, event: any) {
-    //     let mes = event.getMonth() + 1;
-    //     let fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
-    //     this.fechaInicial = (type == 'I') ? fecha : this.fechaInicial;
-    //     this.fechaFinal = (type == 'F') ? fecha : this.fechaFinal;
-    // }
+    }
 
   inicializarTabla() {
-    //if (this.listadoOrdenes.length > 0) {
-    // {name: 'No. Cotización', width , val: (row)=>{
-    //     return row.name;
-    // }},
         let width = 150;
         let columns:any = [
-            {name: 'Estado Actual', width: 100},
+            {name: 'Estado Actual', width: 90},
             {name: 'No. Cotización', prop: 'numero_cotizacion', width: 100},
-            {name: 'Multiple', width: 400 , val: (row)=>{
-                return (row.es_pedido_destino) ? row.es_pedido_destino : (row.es_pedido_final) ? row.es_pedido_final : (row.es_pedido_origen) ? row.es_pedido_origen : 'No Multiple';
-            }},
-            {name: 'No. Cotización', prop: 'numero_pedido', width: 100},
-            {name: 'Cliente', prop: 'nombre_tercero', width: 200},
-            {name: 'Vendedor', prop: 'nombre_vendendor', width: 200},
-            {name: 'Cliente', prop: 'nombre_tercero', width: 200},
+            {name: 'Multiple', width: 450 , val: (row)=> (row.es_pedido_destino) ? row.es_pedido_destino : (row.es_pedido_final) ? row.es_pedido_final : (row.es_pedido_origen) ? row.es_pedido_origen : 'No Multiple'},
+            {name: 'No. Pedido', prop: 'numero_pedido', width: 100},
+            {name: 'Cliente', prop: 'nombre_tercero', width: 380},
+            {name: 'Vendedor', prop: 'nombre_vendendor', width: 250},
+            {name: 'Fecha', width: 200, val: (row) => Fecha.frmt2(row.fecha_registro) },
+            {name: 'Opciones', width: 100},
         ];
         this.columnas.cols = columns;
     //}

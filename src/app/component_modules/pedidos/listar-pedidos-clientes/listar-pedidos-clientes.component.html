@@ -27,7 +27,7 @@
         #my_table_ class="material striped"
         [rows]="listadoCotizaciones"
         [headerHeight]="50"
-        [columnMode]="Tabla.ColumnMode.Standard"
+        [columnMode]="Tabla.ColumnMode.force"
         [rowHeight]="32"
         [limit]="Tabla.limit"
         [footerHeight]="50"
@@ -38,6 +38,34 @@
             <div *ngIf="(col.name == 'Estado Actual')" class="div_center">
                 <button [class]="Tabla.getDescripcionEstadoCotizacion(row.estado)">{{ row.descripcion_estado }}</button>
             </div>
+            <div class="div_center">
+                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opciones')" title="Opciones">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  <button mat-menu-item *ngIf="(row.estado == '0' || row.estado == '2')" (click)="obtenerOpciones(1, row['orden'], rowIndex)">
+                    <span>Activar</span>
+                  </button>
+                  <button mat-menu-item *ngIf="(row.estado == '0')" (click)="obtenerOpciones(2, row['orden'], rowIndex)">
+                    <span>Visualizar</span>
+                  </button>
+                  <button mat-menu-item *ngIf="(row.estado != '0')" (click)="obtenerOpciones(4, row['orden'], rowIndex)">
+                    <span>Modificar</span>
+                  </button>
+                  <button mat-menu-item *ngIf="(row.estado != '0')" (click)="obtenerOpciones(5, row['orden'], rowIndex)">
+                    <span>Solicitar autorizacion</span>
+                  </button>
+                  <button mat-menu-item (click)="obtenerOpciones(6, row['orden'], rowIndex)">
+                    <span>Cartera</span>
+                  </button>
+                  <button mat-menu-item (click)="obtenerOpciones(9, row['orden'], rowIndex)">
+                    <span>Ver PDF</span>
+                  </button>
+                  <button mat-menu-item (click)="obtenerOpciones(7, row['orden'], rowIndex)">
+                    <span>Enviar por Email</span>
+                  </button>
+                </mat-menu>
+              </div>
             <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
         </ng-template>
       </ngx-datatable-column>

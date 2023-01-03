@@ -85,6 +85,9 @@ router.route('/listarLogsOrdenesCompras')
 router.route('/generarPdf')
     .get((req:any, res:any) =>tcWrapper(OrdenesCompra.generarPdf, wrap, req, res)());
 
+router.route('/listarOrdenCompra')
+    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarOrdenCompra, wrap, req, res)());
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

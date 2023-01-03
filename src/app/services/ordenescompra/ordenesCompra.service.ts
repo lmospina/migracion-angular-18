@@ -1,13 +1,21 @@
 import { Injectable } from '@angular/core';
 import ApiRoutes from '../../lib/API_routes';
 import { ComunicacionesService } from '../comunicaciones.service';
+import {
+  HttpClient,
+  HttpEvent,
+  HttpParams,
+  HttpResponse,
+} from '@angular/common/http';
+// import { User, UserInfo } from './user';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class OrdenesCompraService {
 
-  constructor() { }
+  constructor(private http: HttpClient) { }
 
   /******
   obtenerRecepciones: obtiene todas las recepciones
@@ -762,37 +770,7 @@ export class OrdenesCompraService {
       return { error: true, payload: error };
     }    
   }
-
-  /*****
-   * Esto es una prueba de PDF
-   * ----
-   * ---
-   * --
-   * -
-   *****/
-
-  async generarPdf(){
-    var url = ApiRoutes.ordenesCompra.generarPdf;
-    console.log("generarPdf url Service ----------------------- ",url);
-    
-    var data = {}
-    const pdfCreat = await new ComunicacionesService().getRequest(url, data)
-
-    console.log("generarPdf Service ----------------------- ", pdfCreat);
-    
-
-    try{;
-      if(!pdfCreat.error){
-        return pdfCreat;
-      }else{
-        throw pdfCreat.payload;
-      }
-    }catch(error){
-      return { error: true, payload: error };
-    }
-  }
-
-  /** Finaliza la prueba **/   
+ 
 
   /******
   updateEstadoOrdenCompra: Obtiene datos para actualizar estado orden de compra
@@ -865,7 +843,6 @@ export class OrdenesCompraService {
   ******/
   async listarLogsOrdenesCompras(obj: any){
     var listarLogsOrdenesCompras = [];
-    console.log("listarLogsOrdenesCompras Service --------------------------- ",obj.payload.rows);    
       if (obj.error)
         return listarLogsOrdenesCompras;
       for(var data of obj.payload.rows){
@@ -882,57 +859,111 @@ export class OrdenesCompraService {
        return listarLogsOrdenesCompras;
   }
 
+  /******
+  obtenerOrdenCompra: obtiene los datos para enviar a la consulta
+  Variables:
+    listarOrdenCompra: contiene la orden compra consultada
+  ******/
+  async listarOrdenCompra(obj: any){
+    var url = ApiRoutes.ordenesCompra.listarOrdenCompra;
+    console.log();
+    
+      const listarOrdenCompra = await new ComunicacionesService().getRequest(url, obj);
+        try{;
+          if(!listarOrdenCompra.error){
+            return listarOrdenCompra;
+          }else{
+            throw listarOrdenCompra.payload;
+          }
+        }catch(error){
+          return { error: true, payload:error };
+        }
+  }
 
-  // async obtenerOrdenes(obj: any){
-  //   var url = ApiRoutes.ordenesCompra.listarOrdenes;
-  //   const listOrdenes = await new ComunicacionesService().getRequest(url, obj);
-  //     try{;
-  //       if(!listOrdenes.error){
-  //         return listOrdenes;
-  //       }else{
-  //         throw listOrdenes.payload;
-  //       }
-  //     }catch(error){
-  //       return { error: true, payload: error };
+  // /******
+  // listarOrdenCompra: lista los datos de una orden de compra
+  // Variables:
+  //   listarOrdenCompra: contiene los datos que se muestran en pantalla
+  // ******/
+  // async listarOrdenCompra(obj: any){
+  //   var listarOrdenCompra = [];    
+  //     if (obj.error)
+  //       return listarOrdenCompra;
+  //     for(var data of obj.payload.rows){
+  //       listarOrdenCompra.push({
+  //         numero_orden: data.numero_orden,
+  //         empresa_id: data.empresa_id,
+  //         codigo_proveedor_id: data.codigo_proveedor_id, 
+  //         tipo_id_destino: data.tipo_id_destino,
+  //         id_destino: data.id_destino,
+  //         direccion_destino: data.direccion_destino,
+  //         nombre_destino: data.nombre_destino,
+  //         tipo_id_tercero: data.tipo_id_tercero,
+  //         tercero_id: data.tercero_id,
+  //         nombre_tercero: data.nombre_tercero,
+  //         direccion: data.direccion,
+  //         telefono: data.telefono,
+  //         codigo_unidad_negocio: data.codigo_unidad_negocio,
+  //         descripcion: data.descripcion,
+  //         imagen: data.imagen,
+  //         estado: data.estado,
+  //         nit: data.nit,
+  //         descripcion_estado: data.descripcion_estado,
+  //         sw_orden_compra_finalizada: data.sw_orden_compra_finalizada,
+  //         estado_digitacion: data.estado_digitacion,
+  //         observacion_contrato: data.observacion_contrato,
+  //         observacion: data.observacion,
+  //         usuario_id: data.usuario_id,
+  //         nombre: data.nombre,
+  //         subtotal: data.subtotal,
+  //         valor_iva: data.valor_iva,
+  //         total: data.total,
+  //         fecha_registro: data.fecha_registro,
+  //         fecha_recibido: data.fecha_recibido,
+  //         fecha_verificado: data.fecha_verificado,
+  //         tiene_ingreso_temporal: data.tiene_ingreso_temporal,
+  //         bodega_destino: data.bodega_destino,
+  //         empresa_destino: data.empresa_destino,
+  //         centro_utilidad_destino: data.centro_utilidad_destino,
+  //         descripcion_bodega_destino: data.descripcion_bodega_destino,
+  //         ubicacion_bodega_destino: data.ubicacion_bodega_destino,
+  //         unidad_negocio_nit: data.unidad_negocio_nit
+  //       });
   //     }
+  //       return listarOrdenCompra;
   // }
 
-  // listarOrdenes(obj: any){
-  //   var listOrdenes = [];
-  //   if (obj.error)
-  //     return listOrdenes;
-  //   for(var data of obj.payload.rows){
-  //     //novedad = (data.total_novedades !== "0") ? data.total_novedades : "";
-  //     listOrdenes.push({
-  //       nov: data.alerta_ingreso,
-  //       orden: data.numero_orden,
-  //       proveedor: data.nombre_proveedor,
-  //       estado: data.descripcion_estado,
-  //       observacion: data.observacion,
-  //       bodega: data.nombre_bodega,
-  //       digitacion: data.estado_digitacion,
-  //       f_registro: data.fecha_registro,
-  //       f_recibida: data.fecha_recibido,
-  //       f_verificacion: data.fecha_verificado,
-  //       f_ingreso: data.fecha_ingreso,
-  //       opciones: "dft_action",
-  //       codigo_unidad_negocio: data.codigo_unidad_negocio,
-  //       descripcion_unidad_negocio: data.descripcion_unidad_negocio,
-  //       direccion_proveedor: data.direccion_proveedor,
-  //       nit_proveedor: data.nit_proveedor,
-  //       nombre_usuario: data.nombre_usuario,
-  //       telefono_proveedor: data.telefono_proveedor,
-  //       tipo_id_proveedor: data.tipo_id_proveedor,
-  //       direccion_destino: data.direccion_destino,
-  //       nombre_destino: data.nombre_destino,
-  //       unidad_negocio_nit: data.nit_empresa,
-  //       nombre_proveedor: data.nombre_proveedor,
-  //       observacion_Orden: data.observacion_contrato,
-  //       tiene_ingreso_temporal: data.tiene_ingreso_temporal,
-  //       estadoOc: data.estado
-  //     });
-  //   }
-  //   return listOrdenes;
-  // }
+  /*****
+   * Esto es una prueba de PDF
+   * ----
+   * ---
+   * --
+   * -
+   *****/
+
+  async generarPdf(obj){
+    var url = ApiRoutes.ordenesCompra.generarPdf;
+    console.log("generarPdf url Service ----------------------- ",obj);
+    
+    var data = {
+      info: obj
+    }
+    const pdfCreat = await new ComunicacionesService().getRequest(url, data)
+
+    console.log("generarPdf Service ----------------------- ", pdfCreat);
+    
+
+    try{;
+      if(!pdfCreat.error){
+        return pdfCreat;
+      }else{
+        throw pdfCreat.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
+  }
+
+  /** Finaliza la prueba **/ 
 
 }

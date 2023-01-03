@@ -13,6 +13,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
+import { HttpClientModule } from '@angular/common/http';
 
 // Component Utilities
 
@@ -195,7 +196,8 @@ import { DftSelectDataComponent } from './component_utilities/dft-select-data/df
     MatTooltipModule,
     MatAutocompleteModule,
 
-    NgxDatatableModule
+    NgxDatatableModule,
+    HttpClientModule
 
   ],
   providers: [AuthGuard,{

@@ -3,6 +3,7 @@ import { formatDate } from '@angular/common';
 import { OrdenesCompraService } from '../../../services/ordenescompra/ordenesCompra.service';
 import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../helpers_g/texto';
+import Ramdom from '../../../helpers_g/random'
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { FormCrearOrdenCompraComponent } from './form-crear-orden-compra/form-crear-orden-compra.component';
 import { FormCargaOrdenCompra } from './form-cargar-orden-compra/form-cargar-orden-compra.component';
@@ -10,6 +11,7 @@ import { FormCorreoEnvio } from './form-correo-envio/form-correo-envio.component
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
 import { MatSnackBar } from '@angular/material/snack-bar';
+
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
 @Component({
@@ -25,6 +27,7 @@ export class ListarOrdenesComponent implements OnInit {
   listadoOrdenes: any[] = [];
   listadoDetalleOrdenCompra: any[] = [];
   listarLogsOrdenesCompras: any[] = [];
+  ordenCompraData: any[] = []
   scrollH: boolean = false;
   ColumnWidth = {};
   ColumnName = {};
@@ -67,11 +70,7 @@ export class ListarOrdenesComponent implements OnInit {
     this.resizeTable(600);
   }
 
-  async prbPdfCreate(){
-    let prb = await this.OrdenesCompraService.generarPdf()
-
-    console.log("Opcion PDF prb -------------------- ", prb);
-  }
+  
 
   async listarOrdenes() {
     let obj = {
@@ -131,11 +130,11 @@ export class ListarOrdenesComponent implements OnInit {
 
     } if (this.tipoOpcionSeleccionada == '3') {
 
-      // this.listarDetalleOrdenCompra(rowIndex);
+      this.listarDetalleOrdenCompra(rowIndex);
 
       // let prb = await this.OrdenesCompraService.generarPdf()
 
-      // console.log("Opcion PDF prb -------------------- ", prb);
+
       
 
     } if (this.tipoOpcionSeleccionada == '4') {
@@ -259,8 +258,8 @@ export class ListarOrdenesComponent implements OnInit {
 
   async obtenerLogOrdenCompra(obj: any) {
 
-    const prb = await this.OrdenesCompraService.obtenerLogsOrdenesCompras(obj);
-    this.listarLogsOrdenesCompras = await this.OrdenesCompraService.listarLogsOrdenesCompras(prb);
+    const logsOrdenesCompras = await this.OrdenesCompraService.obtenerLogsOrdenesCompras(obj);
+    this.listarLogsOrdenesCompras = await this.OrdenesCompraService.listarLogsOrdenesCompras(logsOrdenesCompras);
 
     this.convertirJson(this.listarLogsOrdenesCompras);
 
@@ -400,14 +399,114 @@ export class ListarOrdenesComponent implements OnInit {
    * Obtiene la informacion de detalle de productos por orden de compra
    */
   async listarDetalleOrdenCompra(rowIndex) {
+
+    console.log("randomString.makeid(5) ---------- ",Ramdom.string(10)+"_"+formatDate(new Date(), 'dd-MM-yyyy', 'en'));
+    
+    // async prbPdfCreate(){
+
+    //   let info = "Esto es una prueba muestra data "
+  
+    //   let obj = {
+    //     data: info
+    //   }
+  
+    //   let prb = await this.OrdenesCompraService.generarPdf(obj)
+  
+    //   console.log("Opcion PDF prb -------------------- ", localStorage);
+    // }
+
+    this.numeroOrden = "234139"
+
     let obj = {
+      numeroOrden: this.numeroOrden,
+      empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id
+    }
+
+    let obj2 = {
       numeroOrden: this.numeroOrden
     };
-    const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
-    this.listadoDetalleOrdenCompra = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
 
-    this.downloadPDF(this.listadoDetalleOrdenCompra, rowIndex);
+    const listarOrdenCompra = await this.OrdenesCompraService.listarOrdenCompra(obj);
+
+    if (listarOrdenCompra.error) {
+      console.log("entro por error");      
+    }else{
+
+      this.ordenCompraData = listarOrdenCompra.payload.rows[0];
+      
+      const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj2);
+      this.listadoDetalleOrdenCompra = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
+
+      console.log("Opcion PDF listadoOrdenes -------------------- ", this.ordenCompraData);
+      console.log("Opcion PDF listadoDetalleOrdenCompra -------------------- ", this.listadoDetalleOrdenCompra);
+      // return this.listadoDetalleOrdenCompra
+      // this.downloadPDF(this.listadoDetalleOrdenCompra, rowIndex);
+
+      const urlPdf = './app_modules/PedidosFarmacias/reports/pedido.html';
+      const nombrePDf = Ramdom.string(10)+"_"+formatDate(new Date(), 'dd-MM-yyyy', 'en');
+      const helpers_class = "s";
+
+
+      console.log("localstorage- --------------------- ", JSON.parse(localStorage.getItem("usuario") || '{}').rol.nombre.toString());
+      
+
+      const datos = {
+        style: "prb",
+        orden_compra: this.ordenCompraData,
+        lista_productos: this.listadoDetalleOrdenCompra,
+        fecha_actual: formatDate(new Date(), 'dd/MM/yyyy HH:mm:ss', 'en'),
+        usuario_imprime: JSON.parse(localStorage.getItem("usuario") || '{}').rol.nombre.toString(),
+        serverUrl: "prb server url"
+      }
+
+      const options = {
+        name: nombrePDf,
+        // htmlUrl: "/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/src/app/component_modules/ordenescompra/listar-ordenes/prb.html"
+        htmlUrl: "./src/app/component_modules/ordenescompra/listar-ordenes/prb.html",
+        makeHtml: true,
+        data: datos,
+        helpers: "s",
+        margin: "100px",
+        footer: {
+          contents: {
+            default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+          }
+        }
+      }
+
+      this.generarPdf(options)
+
+      }
+    
   }
+
+  async generarPdf(obj){
+
+    console.log("generarPdf ------------------ ", obj);
+    
+
+    const generarPdf = await this.OrdenesCompraService.generarPdf(obj);
+
+  }
+
+  prb(){
+    this.listarDetalleOrdenCompra(1);
+  }
+
+  
+  // saveUser() {
+  //   let obj = {
+  //     numeroOrden: "234139",
+  //     empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id
+  //   }
+
+  //   console.log('saveUser component ------------ ', obj);
+  //   this.OrdenesCompraService.saveUser(obj).subscribe((response: any) => {
+  //     console.log("Prb saveUser post --------------------- ",response);
+
+  //     // this.users.push({ name: response.name, job: response.job });
+  //   });
+  // }
 
   /*
    * Convierte las imagenes en base64

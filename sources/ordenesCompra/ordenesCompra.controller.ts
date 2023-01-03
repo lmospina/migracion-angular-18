@@ -2,7 +2,7 @@ import {Request, Response, NextFunction} from 'express';
 import OrdenesComprasHelper from './ordenesCompra.helpers';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
-// import winston  from 'winston';
+import winston  from 'winston';
 
 export default class OrdenesComprasController {
     OrdenesComprasHelper: any;
@@ -422,11 +422,11 @@ export default class OrdenesComprasController {
     }
 
     async generarPdf(req:Request, res:Response){
-        console.log('generarPdf Controller ------------------ ');
+        console.log('generarPdf Controller ------------------ ', req.query.info);
         const obj = {
             name: 'PruebaPdfHtml',
             html: `<h2>Esto es una prueba de texto</h2>`,
-            data: { test: 'Test27' }
+            data: { info: req.query.info }
         };
         const respuesta = await this.Global.generatePdf(obj);
         console.log('respuesta generarPdf : -------------- ', respuesta);
@@ -442,9 +442,9 @@ export default class OrdenesComprasController {
             estado: req.query.estado
         }
         try{
-            const registroRecepcion = await this.OrdenesComprasHelper.updateEstadoOrdenCompra(obj);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
+            const updateEstadoOC = await this.OrdenesComprasHelper.updateEstadoOrdenCompra(obj);
+            updateEstadoOC.newToken = newToken;
+            res.send(updateEstadoOC);
             return true;
         }catch(err){
             const response = { error: true, payload:err, newToken: newToken};
@@ -467,9 +467,9 @@ export default class OrdenesComprasController {
             codigo_Producto: req.query.codigo_Producto
         }
         try{
-            const registroRecepcion = await this.OrdenesComprasHelper.insertarOrdenCompraLogs(obj);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
+            const insertOCLogs = await this.OrdenesComprasHelper.insertarOrdenCompraLogs(obj);
+            insertOCLogs.newToken = newToken;
+            res.send(insertOCLogs);
             return true;
         }catch(err){
             const response = { error: true, payload:err, newToken: newToken};
@@ -484,9 +484,27 @@ export default class OrdenesComprasController {
             numeroOrden: req.query.obj
         }
         try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listarLogsOrdenesCompras(data);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
+            const listarLogsOC = await this.OrdenesComprasHelper.listarLogsOrdenesCompras(data);
+            listarLogsOC.newToken = newToken;
+            res.send(listarLogsOC);
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    async listarOrdenCompra(req:Request, res:Response){
+        const newToken = res.getHeader("newToken");
+        var data = {
+            numeroOrden: req.query.numeroOrden,
+            empresaId: req.query.empresaId
+        }
+        try{
+            const ListarOC = await this.OrdenesComprasHelper.listarOrdenCompra(data);
+            ListarOC.newToken = newToken;
+            res.send(ListarOC);
             return true;
         }catch(err){
             const response = { error: true, payload:err, newToken: newToken};

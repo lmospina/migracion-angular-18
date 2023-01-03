@@ -371,6 +371,21 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
+  async listarOrdenCompra(obj: any){
+    const resultado = await this.OrdenesComprasQuery.listarOrdenCompra(obj)
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener la cabecera de la orden de compra";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
 }
 
 export default OrdenesComprasHelper;

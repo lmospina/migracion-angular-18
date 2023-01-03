@@ -140,21 +140,21 @@
                     </div>
                     <div>
                         <b>Subtotal</b>
-                        <span style="margin-left: 78px;">$ {{subtotal | number}}</span>
+                        <span style="margin-left: 78px;">{{subtotal | currency}}</span>
                     </div>
                     <div>
                         <hr class="hr-totales2">
                     </div>
                     <div>
                         <b>I.V.A</b>
-                        <span style="margin-left: 101px;">$ {{iva | number}}</span>
+                        <span style="margin-left: 101px;">{{iva | currency}}</span>
                     </div>
                     <div>
                         <hr class="hr-totales2">
                     </div>
                     <div>
                         <b>Total</b>
-                        <span style="margin-left: 100px;">$ {{total | number}}</span>
+                        <span style="margin-left: 100px;">{{total | currency}}</span>
                     </div>
                 </div>
             </div>
@@ -227,7 +227,7 @@
                                                 <span class="align_right" title="Doble click para editar" (dblclick)="editing[rowIndex + -col.prop] = true"  
                                                 *ngIf="!editing[rowIndex + -col.prop] && col.prop === 'ultima_compra'">
                                                     <span (dblclick)="hiddenValue(true)">
-                                                        $ {{row[col.prop] | number}}
+                                                        {{row[col.prop] | currency}}
                                                     </span>
                                                 </span>
                                                 <input class="_input" (keydown.enter)="updateValue($event, col.prop, rowIndex)" (keydown.enter)="hiddenValue(false)" 

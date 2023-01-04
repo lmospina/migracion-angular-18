@@ -64,6 +64,8 @@ import { BalanceCalificacionesComponent } from './component_modules/GestionTalen
 import { CargosComponent } from './component_modules/GestionTalentoHumano/cargos/cargos.component';
 import { RegistroEstadoSaludComponent } from './component_modules/GestionTalentoHumano/registro-estado-salud/registro-estado-salud.component';
 
+import { CrearCotizacionesComponent } from './component_modules/pedidos/listar-pedidos-clientes/crear-cotizaciones/crear-cotizaciones.component';
+
 import { MoleculasComponent } from './component_modules/codificacionProductos/moleculas/moleculas.component';
 
 //DialogOverviewExampleDialog
@@ -131,6 +133,8 @@ const routes: Routes = [
 
   { path: 'codificacionProductos/#/Modeculas', canActivate: [AuthGuard], component: MoleculasComponent, pathMatch: 'full' },
 
+  { path: 'pedidos/#/CrearCotizacion', canActivate: [AuthGuard], component: CrearCotizacionesComponent, pathMatch: 'full', data: {tipoPedido: 0}},
+  { path: 'pedidos/#/CrearCotizaciones', canActivate: [AuthGuard], component: CrearCotizacionesComponent, pathMatch: 'full', data: {tipoPedido: 1}},
 
   //Otras rutas
 

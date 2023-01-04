@@ -98,6 +98,7 @@ import { DialogConfirmComponent } from './component_modules/ordenescompra/listar
 import { FileDragNDropDirective } from './component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/file-drag-n-drop.directive';
 import { AdministracionPedidosComponent } from './component_modules/pedidos/administracion-pedidos/administracion-pedidos.component';
 import { DftSelectDataComponent } from './component_utilities/dft-select-data/dft-select-data.component';
+import { CrearCotizacionesComponent } from './component_modules/pedidos/listar-pedidos-clientes/crear-cotizaciones/crear-cotizaciones.component';
 
 @NgModule({
   declarations: [
@@ -183,7 +184,8 @@ import { DftSelectDataComponent } from './component_utilities/dft-select-data/df
     DialogConfirmComponent,
     FileDragNDropDirective,
     AdministracionPedidosComponent,
-    DftSelectDataComponent    
+    DftSelectDataComponent,
+    CrearCotizacionesComponent,
   ],
   imports: [
     BrowserModule,

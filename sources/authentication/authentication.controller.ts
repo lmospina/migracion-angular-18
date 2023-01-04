@@ -132,6 +132,27 @@ export default class AuthenticationController {
         }
     }
 
+    async obtenerParametrizacionUsuario(req:Request, res:Response) {
+
+        let data:any = req.query;
+        console.log('obtenerParametrizacionUsuario ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'usuarioId', txt: 'usuario'},
+        ];
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion){ res.status(402).send({error:true, payload: {msg: validacion}}); return;}
+
+        const parametrizacionUsuario = await this.AuthenticationHelper.generarObjParametrizacionUsuario({usuario_id:data.usuarioId, empresa_id:data.empresaId, modulos:[]});
+        if(parametrizacionUsuario.error){ throw parametrizacionUsuario };
+
+        res.send(this.Global.r({
+            error:false,
+            payload: parametrizacionUsuario.payload
+        }));
+    }
+
+
     async logout(req:Request, res:Response) {
         const token = req.header('token');
         //this.AuthenticationHelper.logout(token);
@@ -214,14 +235,14 @@ export default class AuthenticationController {
         //si llega acá es porque paso la validación del token
         //si es así, genere nuevo token y devuelvalo al usuario
         const newToken = res.getHeader("newToken");
-        console.log("el token refresh: ",newToken);
+        //console.log("el token refresh: ",newToken);
         const usuario_id = req.query['usuario_id'];
-        console.log("obtenerEmpresasUsuario Controller ------------------------------- ",req.query);
+        //console.log("obtenerEmpresasUsuario Controller ------------------------------- ",req.query);
 
-        console.log("los parametros de obtenerEmpresasUsuario: ", usuario_id);
+        //console.log("los parametros de obtenerEmpresasUsuario: ", usuario_id);
         try{
             const empresasUsuario = await this.AuthenticationHelper.obtenerEmpresasUsuario(usuario_id);
-            console.log("respuesta de empresasUsuario : ", empresasUsuario);
+            //console.log("respuesta de empresasUsuario : ", empresasUsuario);
             empresasUsuario.newToken = newToken;
             res.send(empresasUsuario);
             return true;
@@ -243,7 +264,7 @@ export default class AuthenticationController {
         console.log("los parametros de obtenerCentroUtilidadEmpresa: ", empresa_id);
         try{
             const centrosUtilidadEmpresa = await this.AuthenticationHelper.obtenerCentrosUtilidadEmpresa(empresa_id);
-            console.log("respuesta de centrosUtilidadEmpresa : ", centrosUtilidadEmpresa);
+            //console.log("respuesta de centrosUtilidadEmpresa : ", centrosUtilidadEmpresa);
             centrosUtilidadEmpresa.newToken = newToken;
             res.send(centrosUtilidadEmpresa);
             return true;
@@ -262,7 +283,6 @@ export default class AuthenticationController {
         const newToken = res.getHeader("newToken");
 
         const token = req.header('token');
-        console.log("el header desde la verificacion: ",res.getHeader("newToken"));
 
 
         const empresa_id = req.query['empresa_id'];
@@ -272,7 +292,7 @@ export default class AuthenticationController {
 
         try{
             const bodegasEmpresaCentroUtilidad = await this.AuthenticationHelper.obtenerBodegasEmpresaCentroUtilidad(empresa_id, centro_utilidad_id, login_id, empresa_id_perfil);
-            console.log("respuesta de bodegasEmpresaCentroUtilidad : ", bodegasEmpresaCentroUtilidad);
+            //console.log("respuesta de bodegasEmpresaCentroUtilidad : ", bodegasEmpresaCentroUtilidad);
             bodegasEmpresaCentroUtilidad.newToken = newToken;
             res.send(bodegasEmpresaCentroUtilidad);
             return true;
@@ -300,11 +320,11 @@ export default class AuthenticationController {
 
     //middleware que valida el token de usuario en cada petición
     async validarSesion(req:Request, res:Response, next: NextFunction): Promise<void> {
-        console.log("VALIDACION DE TOKEN ---------------------");
+        //console.log("VALIDACION DE TOKEN ---------------------");
         //verifica si el token es válido (si no ha expirado)
         try {
             const token = req.header('token');
-            console.log("enviado: ",token);
+            //console.log("enviado: ",token);
 
             //verifica que el si se haya enviado un token en la petición
             if (!token) {
@@ -322,10 +342,10 @@ export default class AuthenticationController {
                 //Se verifico el token, se genera uno nuevo, actuliza sesión de usuario y se añade al header para ser leido por
                 //el siguiente controlador
                 const tokenRefresh = await this.AuthenticationHelper.generarTokenRefresh(token, verificarToken._id);
-                console.log("resultado de tokenRefresh antes del next: ",tokenRefresh);
+                //console.log("resultado de tokenRefresh antes del next: ",tokenRefresh);
                 res.setHeader("newToken", tokenRefresh.payload);
                 glob.newToken = tokenRefresh.payload;
-                console.log("el header traido desde el middleware : ",res.getHeader("newToken"));
+                //console.log("el header traido desde el middleware : ",res.getHeader("newToken"));
                 next();
             } else {
                 //No se pudo verificar el token

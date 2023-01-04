@@ -66,7 +66,7 @@ class AuthenticationHelper {
   //Esta función guarda en el token el usuario_id si se loguean con usuario y contraseña
   //Si el login se hace con una contraseña temporal, el valor guardado no será usuario_id sino el nombre de usuario
   async generarToken(usuario_id: any) {
-    console.log("usuario id: ", usuario_id, " TOKEN_SECRET: ", process.env['TOKEN_SECRET']);
+    //console.log("usuario id: ", usuario_id, " TOKEN_SECRET: ", process.env['TOKEN_SECRET']);
     const token: string = jwt.sign({ _id: usuario_id, /*userInfo: JSON.stringify(JSON.parse(userObject))*/ }, process.env['TOKEN_SECRET'] || '', {
       expiresIn: this.token_expiration// valor en segundos 60 * 60 * 24
     });
@@ -147,13 +147,13 @@ class AuthenticationHelper {
       if (sesionUsuario == null) { return { error: true, payload: "Error al obtener la sesion de usuario" } };
       //obtener parametrizacion
       const parametrizacion = JSON.parse(sesionUsuario.parametrizacion);
-      console.log("parametrizacion de usuario recuperada de tokenRefresh ", parametrizacion.fecha_login);
+      //console.log("parametrizacion de usuario recuperada de tokenRefresh ", parametrizacion.fecha_login);
       //registrar nuevo token y actualizar sesion
       const registrarEnRedis = await this.registrarEnRedis(tokenRefresh, usuario_id, parametrizacion);
       if (registrarEnRedis.error) { return { error: true, payload: "Error al actualizar sesion en redis" } };
       //borrar antiguo token (tal vez sea mejor dejar que expire, por ahora comentado)
       //const eliminaToken = await this.redis_client.del(tokenActual);
-      console.log("el antiguo token era: ", tokenActual, " el que se acaba de generar es: ", tokenRefresh);
+      //console.log("el antiguo token era: ", tokenActual, " el que se acaba de generar es: ", tokenRefresh);
       return { error: false, payload: tokenRefresh };
     } catch (err) {
       console.log("el error generado en generartokenRefresh es: ", err);
@@ -187,7 +187,7 @@ class AuthenticationHelper {
   }
 
   async guardarTokenCache(token: string, usuario_id: any, tiempo_expiracion: any) {
-    console.log("token: ", token, " usuario_id : ", usuario_id, " tiempo_expiracion : ", tiempo_expiracion);
+    //console.log("token: ", token, " usuario_id : ", usuario_id, " tiempo_expiracion : ", tiempo_expiracion);
     try {
       const guardarTokenCache = await this.redis_client.setex(token, tiempo_expiracion, usuario_id);
     } catch (err) {
@@ -200,14 +200,14 @@ class AuthenticationHelper {
 
   async verificarTokenCache(token: string) {
     //función usada tanto para verificar que se haya guardado el token en redis, como que se haya guardado la clave temporal
-    console.log("EL DATO QUE VERIFICA ", token);
+    //console.log("EL DATO QUE VERIFICA ", token);
     //const remaingTime = await this.ttl(token) || 0;
     //console.log("tiempo que le queda al token antes de expirar: ", remaingTime);
     //verifica que el token se encuentre registrado en el redis y retorna su valor (usuario_id)
     const obtenerValorToken = await this.redis_client.get(token)
       .then((usuario_id: any) => {
         if (usuario_id !== null) {
-          console.log("Clave encontrada en Redis, su valor almacenado es: ", usuario_id)
+          //console.log("Clave encontrada en Redis, su valor almacenado es: ", usuario_id)
           //retorna el usuario_id correspondiente a ese token
           return { error: false, status: 1, payload: usuario_id };
         } else {
@@ -218,7 +218,7 @@ class AuthenticationHelper {
       .catch((err: any) => {
         return { error: true, status: 3, payload: err }
       });
-    console.log("resultado retornado desde verificarTokenCache: ", obtenerValorToken);
+    //console.log("resultado retornado desde verificarTokenCache: ", obtenerValorToken);
     return obtenerValorToken;
   }
 
@@ -249,7 +249,7 @@ class AuthenticationHelper {
   }
 
   async obtenerSesionUsuario(usuario_id: any) {
-    console.log("el usuario_id que llega: ", usuario_id);
+    //console.log("el usuario_id que llega: ", usuario_id);
     const sesionUsuario = await this.redis_client.hgetall(usuario_id)
       .then((_sesionUsuario: any) => {
         if (_sesionUsuario != null) {
@@ -262,7 +262,7 @@ class AuthenticationHelper {
         console.log("si entra en error: ", err);
         return { error: true, payload: err };
       });
-    console.log("sesion usuario antes de retornar, error = ", sesionUsuario.error);
+    //console.log("sesion usuario antes de retornar, error = ", sesionUsuario.error);
     return sesionUsuario;
   }
 
@@ -273,7 +273,8 @@ class AuthenticationHelper {
     const rol = await this.obtenerRolUsuarioPorEmpresa(params.empresa_id, params.usuario_id);
     //asignar el rol de usuario o retornar parametrizacion (a este punto, objeto vacío)
     //si da error, va a retornar la respuesta, que tendrá el detalle del error en su payload, sino, seguirá con los demás procesos
-    if (rol.error) { return rol } else { parametrizacion.rol = rol.payload; };
+    //----- Se setea el valor de rol.usuario_id ya que la consulta por defecto lo trae en 1350
+    if (rol.error) { return rol } else { rol.payload.usuario_id = params.usuario_id; parametrizacion.rol = rol.payload; };
 
     //obtiene los modulos del usuario
     const listarModulosUsuario = await this.listarModulosUsuario(rol.payload.id, params.empresa_id, params.usuario_id, params.modulos);
@@ -649,7 +650,7 @@ class AuthenticationHelper {
     return resultado;
   }
 
-  async obtenerEmpresasUsuario(usuario_id: any) {     
+  async obtenerEmpresasUsuario(usuario_id: any) {
     const resultado = await this.AuthenticationQuery.obtenerEmpresasUsuario(usuario_id)
       .then(resultado => {
         if (resultado.rows.length > 0) {

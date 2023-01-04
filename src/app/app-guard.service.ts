@@ -17,7 +17,7 @@ export class AuthGuard implements CanActivate{
 
     canActivate(route: ActivatedRouteSnapshot,
                 state: RouterStateSnapshot):Observable<any> | Promise<any> | any {
-        console.log("entra en el lector de rutas (acá obtiene getLoggedIn())");            
+        console.log("entra en el lector de rutas (acá obtiene getLoggedIn())");
         var logged_In = this.WsLoginService.getLoggedIn();
         var rutasPermitidas = this.WsLoginService.obtenerRutasPermitidas();
         if (rutasPermitidas != undefined) {
@@ -25,10 +25,10 @@ export class AuthGuard implements CanActivate{
             //console.log(totalArray);
             //rutasPermitidas.splice(totalArray, 1);
             rutasPermitidas = rutasPermitidas.filter(item => {
-                return item != "gestiontalentohumano/#/Calificaciones"; 
+                return item != "gestiontalentohumano/#/Calificaciones";
             });
             //console.log("resultado del filter que excluye ruta calificaciones ***************************** ");
-            
+
             //acabas de borrar la ultima ruta, que es chat/#/ChatDusoft
             //esto ejemplificaria una ruta existente en el app, pero sin permiso de acceso
             //console.log("--------------------- rutas permitidas, ya con una eliminada",rutasPermitidas);
@@ -45,6 +45,6 @@ export class AuthGuard implements CanActivate{
                 //console.log("la ruta de la que esperas match es: ",rutasPermitidas[0])
                 this.router.navigate(['no_autorizado']);
             }
-        }  
+        }
     }
 }

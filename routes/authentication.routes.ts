@@ -36,6 +36,11 @@ router.route('/obtenerEmpresas')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
     (req:any, res:any) => tcWrapper(Authentication.obtenerEmpresasUsuario, wrap, req, res)());
 
+
+router.route('/obtenerParametrizacionUsuario')
+    .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
+    (req:any, res:any) => tcWrapper(Authentication.obtenerParametrizacionUsuario, wrap, req, res)());
+
 router.route('/obtenerCentrosUtilidadEmpresa')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),
     (req:any, res:any) => tcWrapper(Authentication.obtenerCentrosUtilidadEmpresa, wrap, req, res)());

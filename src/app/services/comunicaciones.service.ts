@@ -35,6 +35,7 @@ export class ComunicacionesService {
       })
       .then(async (res) => {
         const JSONResponse = await res.json();
+        console.log('JSONResponse  ===============================> ' + url , JSONResponse.payload);
           if (res.status >= 200 && res.status < 400){
             return JSONResponse;
           }else{
@@ -52,6 +53,7 @@ export class ComunicacionesService {
         }
       })
       .catch(error => {
+        console.log('JSONerror  ===============================> ' + url , error);
         //Borra los datos de sesión de localStorage y lleva al usuario de nuevo al login
         if(error.payload == 'Token Inválido'){
           this.WsLoginService.logoutExitoso();

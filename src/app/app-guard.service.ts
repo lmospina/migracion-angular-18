@@ -17,7 +17,7 @@ export class AuthGuard implements CanActivate{
 
     canActivate(route: ActivatedRouteSnapshot,
                 state: RouterStateSnapshot):Observable<any> | Promise<any> | any {
-        console.log("entra en el lector de rutas (acá obtiene getLoggedIn())");
+        console.log("entra en el lector de rutas (acá obtiene getLoggedIn()) app");
         var logged_In = this.WsLoginService.getLoggedIn();
         var rutasPermitidas = this.WsLoginService.obtenerRutasPermitidas();
         if (rutasPermitidas != undefined) {

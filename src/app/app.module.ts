@@ -202,7 +202,7 @@ import { CrearCotizacionesComponent } from './component_modules/pedidos/listar-p
     HttpClientModule
 
   ],
-  providers: [AuthGuard,{
+  providers: [{
     provide: MatDialogRef,
     useValue: {}
   },

@@ -244,6 +244,46 @@ export class WsLoginService {
 
   };
 
+
+  obtenerObjRutasPermitidas() {
+    //console.log("el user object a parsear desde obtenerRutasPermitidas: ", this.userObject);
+    //var modulos = JSON.parse(this.userObject).modulos;
+    // var modulos = this.userObject.modulos;
+
+    let rutas: {} = {};
+    rutas['no_autorizado'] = {};
+
+    if (localStorage.length != 0) {
+
+      if (localStorage.getItem('data') != null) {
+        let modulos = JSON.parse(localStorage.getItem('usuario') || '{}').modulos;
+        // console.log("obtenerRutasPermitidas -------------------- ss ", localStorage.getItem('data'));
+
+        rutas[''] = {};
+
+        if (modulos != undefined) {
+          modulos.map((item, index) => {
+            if (!(item.esPadre)) {
+              rutas[`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`] = item;
+              item.opciones.map((row) => {
+                if(row.ruta && row.rol_id)
+                    rutas[`${item.carpeta_raiz}/#/${(row.ruta[0] == "/") ? (row.ruta).substr(1) : row.ruta}`] = item;
+              })
+            }
+          })
+          console.log('rutas ====================================>', rutas);
+          return rutas;
+        }
+      }else {
+        rutas[''] = {};
+        rutas['home/#/Dashboard'] = {};
+      }
+
+    }
+    return rutas
+
+  };
+
   showLoader() {
     this.loaderSource.next(true);
   }

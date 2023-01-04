@@ -3,6 +3,8 @@ import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, RouterStateSnapshot, UrlTree, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { WsLoginService } from "./../services/user/ws-login.service";
+import { global } from './../helpers_g/global';
+
 
 @Injectable({
   providedIn: 'root'
@@ -17,16 +19,19 @@ export class AuthGuard implements CanActivate {
   canActivate(
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-      console.log("entra en el lector de rutas (acá obtiene getLoggedIn())");
+      console.log("entra en el lector de rutas (acá obtiene getLoggedIn()) auth");
       var logged_In = this.WsLoginService.getLoggedIn();
-      var rutasPermitidas = this.WsLoginService.obtenerRutasPermitidas();
-      if (rutasPermitidas != undefined) {
-          var totalArray = rutasPermitidas.length - 1;
+      var rutasPermitidas = this.WsLoginService.obtenerObjRutasPermitidas();
+      if (rutasPermitidas) {
+          //var totalArray = rutasPermitidas.length - 1;
           //console.log(totalArray);
           //rutasPermitidas.splice(totalArray, 1);
-          rutasPermitidas = rutasPermitidas.filter(item => {
-              return item != "gestiontalentohumano/#/Calificaciones";
-          });
+
+             // Se comenta por que no se sabe para que es
+            //   rutasPermitidas = rutasPermitidas.filter(item => {
+            //       return item != "gestiontalentohumano/#/Calificaciones";
+            //   });
+
           //console.log("resultado del filter que excluye ruta calificaciones ***************************** ");
 
           //acabas de borrar la ultima ruta, que es chat/#/ChatDusoft
@@ -41,9 +46,12 @@ export class AuthGuard implements CanActivate {
           else
           rutaActual =  rutaActual.trim();
           console.log('rutaActual ===================================>', rutaActual);
-          var rutaEncontrada = !!(rutasPermitidas.find(ruta => { return ruta == rutaActual }));
-
-          if(rutaEncontrada){
+            //Anates de la modificacion
+            // var rutaEncontrada = !!(rutasPermitidas.find(ruta => { return ruta == rutaActual }));
+            // if(rutaEncontrada){
+          var rutaEncontrada = rutasPermitidas[rutaActual];
+          global.modulo = rutaEncontrada;
+          if(rutaEncontrada != undefined){
               //console.log("Ruta autorizada -------------------");
               //console.log("digitaste ruta: ",rutaActual);
               //console.log("la ruta de la que esperas match es: ",rutasPermitidas[0])

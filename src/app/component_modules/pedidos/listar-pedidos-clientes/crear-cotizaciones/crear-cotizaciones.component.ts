@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from "@angular/router";
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import { global } from '../../../../helpers_g/global';
 
 
 @Component({
@@ -17,8 +18,10 @@ export class CrearCotizacionesComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
+        console.log('esta es la informacion del modulo', global.modulo)
         this.route.data.subscribe((data) => {
             this.tipoCotizacion = data.tipoPedido;
+            console.log('this.tipoCotizacion', this.tipoCotizacion);
         });
     }
 

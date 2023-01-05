@@ -1,8 +1,11 @@
 import { Component, Inject} from '@angular/core';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
-import {FormBuilder} from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { DialogConfirmComponent } from './dialog-confirm/dialog-confirm.component';
+import upload from '../../../../helpers_g/global'
+import * as XLSX from 'xlsx';
+
+type AOA = any[][];
 
 @Component({
     selector: 'app-form-cargar-orden-compra',
@@ -14,24 +17,37 @@ export class FormCargaOrdenCompra{
 
     public files: any[] = [];
     disableButton: boolean = true;
+    fileContent: any;
+    respuestaUpload: any;
 
     constructor(
         public dialogRef: MatDialogRef<FormCargaOrdenCompra>,
         @Inject(MAT_DIALOG_DATA) public data: any,
         private _snackBar: MatSnackBar,
-        public dialog: MatDialog,
-        private _formBuilder: FormBuilder)  { }
+        public dialog: MatDialog)  { }
 
 
-    onFileChange(pFileList: File[]){
+    onFileChange(fileList: any){
+      
+      // const target: DataTransfer = <DataTransfer>fileList.target;
+      let fileReader: FileReader = new FileReader();
+      // console.log("onFileChange -------------------- ", fileReader);
+
+      fileReader.onloadend = (e: any) =>{
+        console.log("onFileChange -------------------- ", e);
+      }
+
+      
+      let pFileList = fileList.target.files[0]
+      
       if (pFileList.length != 0) {
         this.files = Object.keys(pFileList).map(key => pFileList[key]);      
         let extension = this.files[0].name.split('.').pop();
-        if (extension == 'pdf') {
+        if (extension == 'xls') {
           this.validarDatos();
         }else{
           this.files = [];
-          this._snackBar.open("Solo se permiten archivos .PDF", 'Cerrar', {
+          this._snackBar.open("Solo se permiten archivos .xls", 'Cerrar', {
             duration: 5000,
           });
         }
@@ -42,9 +58,85 @@ export class FormCargaOrdenCompra{
       }
       
     }
+
+    onChange(fileList: any){
+
+      let file;
+      this.respuestaUpload = upload.fileList(fileList, 'xls')
+      
+      if (this.respuestaUpload.valida == 1) {
+        this.files = this.respuestaUpload.files;
+        file = this.files[0];
+        this.validarDatos();
+      }else{
+        this.files = this.respuestaUpload.files;
+        this._snackBar.open("Solo se permiten archivos .xls", 'Cerrar', {
+          duration: 5000,
+        });
+      }
+
+      const target: DataTransfer = <DataTransfer>fileList.target;
+      const reader: FileReader = new FileReader();
+
+      reader.onloadend = (e: any) => {
+
+        const bstr: string = e.target.result;
+        const wb: XLSX.WorkBook = XLSX.read(bstr, { type: 'binary' });
+
+        /* grab first sheet */
+        const wsname: string = wb.SheetNames[0];
+        const ws: XLSX.WorkSheet = wb.Sheets[wsname];
+
+        /* save data */
+        this.data = <AOA>XLSX.utils.sheet_to_json(ws, { header: 1 });
+        console.log('data:', this.data);
+        this.data.map((res) => {
+          if (res[0] === 'no') {
+            console.log(res[0]);
+          } else {
+            console.log(res[0]);
+          }
+        });
+        
+      }
+      reader.readAsBinaryString(target.files[0]);
+
+      // console.log("prb -------------- ",this.data);
+      
+
+    }
+
+    validaCargueArchivo(fileList, formato){
+
+      let file: any;
+      
+      if (fileList.length == undefined ) {
+        file = fileList.target.files;
+      }else{
+        file = fileList;
+      }
+
+      if (fileList.length != 0 || fileList.length == undefined) {
+        this.files = Object.keys(file).map(key => file[key]);
+        let extension = this.files[0].name.split('.').pop();
+        if (extension == formato) {
+          this.validarDatos();
+        }else{
+          this.files = [];
+          this._snackBar.open("Solo se permiten archivos .xls", 'Cerrar', {
+            duration: 5000,
+          });
+        }
+      }else{
+        this._snackBar.open("No se selecciono ningun archivo", 'Cerrar', {
+          duration: 5000,
+        });
+      }
+    }
   
     deleteFile(f){
       this.files = this.files.filter(function(w){ return w.name != f.name });
+      console.log("deleteFile -------------- ",this.files );
       this.disableButton = true;
     }
   
@@ -68,10 +160,13 @@ export class FormCargaOrdenCompra{
 
     validarDatos(){
       this.disableButton = (this.files.length == 0) ? true : false;
+
+
     }
 
     ngOnInit(){
-        
+      // console.log("excel.string(50) --- ",excel.string(50));
+      
     }
 
     //Cierra ventana sin hacer ningun cambio
@@ -80,7 +175,8 @@ export class FormCargaOrdenCompra{
     }
 
     //Cierra ventana y envia los datos ajustados
-    aceptClick():void {
-        this.dialogRef.close();
+    aceptClick(event):void {
+      console.log("prb -------------- ",this.data);
+        // this.dialogRef.close();
     }
 }

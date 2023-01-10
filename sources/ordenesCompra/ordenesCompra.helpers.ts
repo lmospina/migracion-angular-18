@@ -386,6 +386,40 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
+  async listarBodegasPedidos(obj: any){
+    // console.log("listarBodegasPedidos Helpers ------------------ ", obj);
+    
+    const resultado = await this.OrdenesComprasQuery.listarBodegasPedidos(obj)
+    .then(resultado =>{
+      if(resultado.rows.length > 0){
+        return {error:false, payload:resultado};
+      }else{
+        throw "Error al obtener la cabecera de la orden de compra";
+      }
+    })
+    .catch(err => {
+      return {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async gestionarOrdenesAgrupadas(obj: any){
+    // console.log("gestionarOrdenesAgrupadas Helpers ------------------------- ", obj);
+    
+    const resultado = await this.OrdenesComprasQuery.gestionarOrdenesAgrupadas(obj)
+    // .then(resultado =>{
+    //   if(resultado.rows.length > 0){
+    //     return {error:false, payload:resultado};
+    //   }else{
+    //     throw "Error al agrupar las ordenes de compra";
+    //   }
+    // })
+    // .catch(err => {
+    //   return {error:true, payload:err};
+    // })
+    return resultado;
+  }
+
 }
 
 export default OrdenesComprasHelper;

@@ -943,15 +943,11 @@ export class OrdenesCompraService {
 
   async generarPdf(obj){
     var url = ApiRoutes.ordenesCompra.generarPdf;
-    console.log("generarPdf url Service ----------------------- ",obj);
     
     var data = {
       info: obj
     }
     const pdfCreat = await new ComunicacionesService().getRequest(url, obj)
-
-    console.log("generarPdf Service ----------------------- ", pdfCreat);
-    
 
     try{;
       if(!pdfCreat.error){
@@ -966,4 +962,35 @@ export class OrdenesCompraService {
 
   /** Finaliza la prueba **/ 
 
+  async subirArchivoOrdenes(obj){
+    var url = ApiRoutes.ordenesCompra.subirArchivoOrdenes;
+    console.log("subirArchivoOrdenes service ------------------------ ", obj);
+    
+    const subirArchivoOrdenes = await new ComunicacionesService().postRequest(url, obj);
+    try{;
+      if(!subirArchivoOrdenes.error){
+        return subirArchivoOrdenes;
+      }else{
+        throw subirArchivoOrdenes.payload;
+      }
+    }catch(error){
+      return { error: true, payload:error };
+    }
+  }
+
+  // async listarOrdenCompra(obj: any){
+  //   var url = ApiRoutes.ordenesCompra.listarOrdenCompra;
+  //   console.log();
+    
+  //     const listarOrdenCompra = await new ComunicacionesService().getRequest(url, obj);
+  //       try{;
+  //         if(!listarOrdenCompra.error){
+  //           return listarOrdenCompra;
+  //         }else{
+  //           throw listarOrdenCompra.payload;
+  //         }
+  //       }catch(error){
+  //         return { error: true, payload:error };
+  //       }
+  // }
 }

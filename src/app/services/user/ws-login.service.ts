@@ -531,7 +531,7 @@ export class WsLoginService {
     //ejemplo de obj {username:mauricio.barrios,clave_temporal:992538}
     console.log("console verificarClaveTemporal");
     var url = ApiRoutes.authentication.ClaveTemporalCambiarPassword;
-    console.log(obj);
+    console.log("verificarClaveTemporal ---------------- ",obj);
 
     const verificarClaveTemporalRequest = await fetch(url, {
       credentials: 'include',
@@ -573,7 +573,7 @@ export class WsLoginService {
     //ejemplo de obj {"username":"mauricio.barrios","passNueva": "Duanasystem.2020","confirmarPassNueva":"Duanasystem.2020"}
     console.log("console cambiar la contraseña");
     var url = ApiRoutes.authentication.cambiarPassword;
-    console.log(obj);
+    console.log("verificarClaveTemporal ---------------- ",obj);
 
     const cambiarPasswordRequest = await fetch(url, {
       credentials: 'include',

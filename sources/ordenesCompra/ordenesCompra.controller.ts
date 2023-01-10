@@ -513,4 +513,42 @@ export default class OrdenesComprasController {
         }
     }
 
+    async subirArchivoOrdenes(req:Request, res:Response){
+        
+        const newToken = res.getHeader("newToken");
+        try{
+            const listarBodegasPedidos = await this.OrdenesComprasHelper.listarBodegasPedidos({sw_modulo: '1'});
+            listarBodegasPedidos.newToken = newToken;
+            // res.send(listarBodegasPedidos);
+            // console.log("listarBodegasPedidos Controlles respuesta ------------ ",listarBodegasPedidos.payload.rows );
+            
+            let parametros = {cabecera: req.body.cabecera, ordenes: req.body.datos, empresa_id: req.body.empresa_id, usuario_id: req.body.usuario_id,
+                bodegasPedidos: listarBodegasPedidos.payload.rows, index:0}
+            const gestionarOrdenesAgrupadas = await this.OrdenesComprasHelper.gestionarOrdenesAgrupadas(parametros)
+            gestionarOrdenesAgrupadas.newToken = newToken;
+            res.send(gestionarOrdenesAgrupadas);
+
+            return true;
+        }catch(err){
+            const response = { error: true, payload:err, newToken: newToken};
+            res.send(response);
+            return false;
+        }
+    }
+
+    // async generarPdf(req:Request, res:Response){
+    //     console.log('generarPdf Controller ------------------ ', req.query.data);
+    //     const obj = {
+    //         name: 'PruebaPdfHtml',
+    //         html: `<h2>Esto es una prueba de texto</h2>`,
+    //         data: { info: req.query.info }
+    //     };
+    //     const respuesta = await this.Global.generatePdf(obj);
+    //     // console.log('respuesta generarPdf : -------------- ', respuesta);
+    //     res.set('Content-Type', 'text/html');
+    //     res.write('<h3>Esto es una prueba!!</h3>');
+    //     res.end();
+    // }
+
 }
+

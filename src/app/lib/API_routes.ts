@@ -51,9 +51,10 @@ const ApiRoutes = {
         insertarOrdenCompraLogs: ruta('insertarOrdenCompraLogs', ordenesC),
         listarLogsOrdenesCompras: ruta('listarLogsOrdenesCompras', ordenesC),
         //--ingresado nuevos
-        generarPdf: `${Constants.BASEURLAPI}${path}ordenesCompra/generarPdf`,
-        enviarCorreo: `${Constants.BASEURLAPI}${path}ordenesCompra/enviarCorreo`,
-        listarOrdenCompra: `${Constants.BASEURLAPI}${path}ordenesCompra/listarOrdenCompra`
+        generarPdf: ruta('generarPdf', ordenesC),
+        enviarCorreo: ruta('enviarCorreo', ordenesC),
+        listarOrdenCompra: ruta('listarOrdenCompra', ordenesC),
+        subirArchivoOrdenes: ruta('subirArchivoOrdenes', ordenesC)
     },
 
     pedidosCliente : {

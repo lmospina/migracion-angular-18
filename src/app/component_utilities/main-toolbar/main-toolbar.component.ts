@@ -132,11 +132,16 @@ export class MainToolbarComponent implements OnInit {
 
     localStorage.setItem('data', JSON.stringify(data));
     let usuario_id = JSON.parse(localStorage.getItem("usuario") || '{}').rol.usuario_id;
-    localStorage.removeItem('usuario');
+
     let patametrizacion = await this.WsLoginService.obtenerParametrizacionUsuario(this.empresaSeleccionada, usuario_id);
-    localStorage.setItem('usuario', JSON.stringify(patametrizacion.payload));
-
-
+    if(patametrizacion.error){
+        localStorage.removeItem('data');
+        alert('Se ha presentado un error intentelo de nuevo por favor');
+    } else{
+        localStorage.removeItem('usuario');
+        localStorage.setItem('usuario', JSON.stringify(patametrizacion.payload));
+    }
+    await this.router.navigate(['/home']);
     this.refresh();
   }
 
@@ -258,32 +263,39 @@ export class MainToolbarComponent implements OnInit {
 
     //this.WsLoginService.obtenerEmpresasUsuario();
     this.WsLoginService.loggedIn.subscribe(loggedIn => {
-      console.log("************************************** logged In Cambia desde prueeeebaaaa ", loggedIn);
-      //console.log("COMPONENTE MAINTOOLBAR loggedIn && this.empresas.length == 0", (loggedIn && this.empresas.length == 0));
-      //Se setea el nombre del usuario
-      //console.log("antes de continuación el usuario obtenido desde sesion ******************************", this.usuario);
-      //this.usuario = Constants.getUserRol().username;
-      //console.log("a continuación el usuario obtenido desde sesion ******************************", this.usuario);
-      if(loggedIn && this.empresas.length == 0){
-        console.log("COMPONENTE MAINTOOLBAR  entra en que esta logueado y empresas.lenght == 0")
-        this.WsLoginService.obtenerEmpresasUsuario();
-      }
-      if(loggedIn == false && this.empresas.length > 0){
-        console.log("COMPONENTE MAINTOOLBAR  entra en el else, no logueado")
-        this.empresaSeleccionada = "";
-        this.centroUtilidadSeleccionado = "";
-        this.bodegaSeleccionada = "";
-        this.empresas = [];
-        this.centrosUtilidad = [];
-        this.bodegas = [];
-      }
+        console.log("************************************** logged In Cambia desde prueeeebaaaa ", loggedIn);
+        //console.log("COMPONENTE MAINTOOLBAR loggedIn && this.empresas.length == 0", (loggedIn && this.empresas.length == 0));
+        //Se setea el nombre del usuario
+        //console.log("antes de continuación el usuario obtenido desde sesion ******************************", this.usuario);
+        //this.usuario = Constants.getUserRol().username;
+        //console.log("a continuación el usuario obtenido desde sesion ******************************", this.usuario);
+        console.log('this.empresa **************************************>', this.empresas);
+        if(localStorage.getItem("empresas"))
+            this.empresas = JSON.parse(localStorage.getItem("empresas"))
+        console.log('this.empresa **************************************>', this.empresas);
+        if(loggedIn && this.empresas.length == 0){
+            console.log("COMPONENTE MAINTOOLBAR  entra en que esta logueado y empresas.lenght == 0")
+            this.WsLoginService.obtenerEmpresasUsuario();
+        }
+        if(loggedIn == false && this.empresas.length > 0){
+            console.log("COMPONENTE MAINTOOLBAR  entra en el else, no logueado")
+            this.empresaSeleccionada = "";
+            this.centroUtilidadSeleccionado = "";
+            this.bodegaSeleccionada = "";
+            this.empresas = [];
+            this.centrosUtilidad = [];
+            this.bodegas = [];
+        }
+        console.log('this.empresa **************************************>', this.empresas);
     })
 
     //definir en servicio, empresaSeleccionada, centroseleccionado, bodega.... y adiciionar observers
 
     this.WsLoginService.empresas.subscribe(empresas => {
+        console.log('pues yo no se', empresas);
       //console.log("aca entra al listener de empresssaaaasss******************")
-      this.empresas = empresas;
+      if(empresas.lenght)
+        this.empresas = empresas;
       //console.log("acaba de detonarse el observer de obtener empresas ********************************************");
       //console.log("este es this.empresas = ", this.empresas);
       //en cuanto obtiene empresas, debe buscar los centros de utilidad

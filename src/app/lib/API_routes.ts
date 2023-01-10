@@ -1,8 +1,8 @@
 import Constants from './Constants';
 
 let path = "apiRoutes/";
-let ordenesC = 'ordenesCompra';
-let pedClientes = 'pedidosCliente';
+let ordenesC = 'ListarOrdenes';
+let pedClientes = 'ListarPedidosClientes';
 let auth = 'authentication';
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -15,7 +15,7 @@ function ruta(ruta:string, controlador: string = '',api:boolean = true) {
 
 const ApiRoutes = {
     authentication : {
-        login: ruta('login', auth, false),
+        login: ruta('login', auth, false) ,
         logout: ruta('logout', auth, false),
         obtenerEmpresasUsuario: ruta('obtenerEmpresas', auth, false),
         obtenerParametrizacionUsuario: ruta('obtenerParametrizacionUsuario', auth, false),

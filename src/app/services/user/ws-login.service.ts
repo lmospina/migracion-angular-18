@@ -334,6 +334,7 @@ export class WsLoginService {
         console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
         console.log("cambia el token cuando es exitoso obtenerEmpresasUsuario() ", response.newToken);
         this.renovarToken(response.newToken);
+        localStorage.setItem('empresas', JSON.stringify(response.payload));
         return { error: false, payload:response.payload };
       }else{
         console.log("obtener empresas no cae en el error pero no es exitoso");

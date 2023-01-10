@@ -35,7 +35,6 @@ export default class PedidosClienteController {
         }
 
         let response = await this.PedidosClienteHelper.listarCotizaciones(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, 1);
-        console.log('response', response);
         res.send(this.Global.r(response));
     }
 

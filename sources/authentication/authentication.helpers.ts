@@ -222,6 +222,9 @@ class AuthenticationHelper {
     return obtenerValorToken;
   }
 
+
+
+
   async verificarToken(token: string) {
     //verifica la validez del token con la libreria jwt
     try {
@@ -266,7 +269,7 @@ class AuthenticationHelper {
     return sesionUsuario;
   }
 
-  async generarObjParametrizacionUsuario(params: any) {
+  async generarObjParametrizacionUsuario(params: any, adicional = false) {
     var parametrizacion: any = {};
 
     //obtiene el rol del usuario por empresa
@@ -277,7 +280,7 @@ class AuthenticationHelper {
     if (rol.error) { return rol } else { rol.payload.usuario_id = params.usuario_id; parametrizacion.rol = rol.payload; };
 
     //obtiene los modulos del usuario
-    const listarModulosUsuario = await this.listarModulosUsuario(rol.payload.id, params.empresa_id, params.usuario_id, params.modulos);
+    const listarModulosUsuario = await this.listarModulosUsuario(rol.payload.id, params.empresa_id, params.usuario_id, params.modulos, adicional);
     //si da error, va a retornar la respuesta, que tendrá el detalle del error en su payload, sino, seguirá con los demás procesos
     if (listarModulosUsuario.error) { return listarModulosUsuario };
 
@@ -595,8 +598,21 @@ class AuthenticationHelper {
     return resultado;
   }
 
-  async listarModulosUsuario(rol_id: any, empresa_id: any, login_id: any, aliasModulos: any/*, query: any*/) {
-    const resultado = await this.AuthenticationQuery.listarModulosUsuario(rol_id, empresa_id, login_id, aliasModulos)
+  async listarModulosUsuario(rol_id: any, empresa_id: any, login_id: any, aliasModulos: any, adicional = false/*, query: any*/) {
+    console.log('Adicional 3', adicional);
+    const resultado = await this.AuthenticationQuery.listarModulosUsuario(rol_id, empresa_id, login_id, aliasModulos, adicional)
+      .then(function (resultado: any) {
+        return { error: false, payload: resultado.rows };
+      })
+      .catch(function (err: any) {
+        return { error: true, payload: err };
+      });
+    return resultado;
+  }
+
+
+  async validarModuloUsuario(usuario_id: any, empresa_id: any, modulo_id) {
+    const resultado = await this.AuthenticationQuery.listarModulosUsuario(usuario_id, usuario_id, usuario_id, usuario_id)
       .then(function (resultado: any) {
         return { error: false, payload: resultado.rows };
       })
@@ -696,6 +712,11 @@ class AuthenticationHelper {
   }
 
   /* ************************** */
+  /**
+        * Descripcion: con el array array de modulos, serializa los modulos en un objeto
+        * @param {[]any} modulos : Un arreglo con los modulos del usuario
+        * @returns {obj} el objeto serializado
+    */
   serializarJson(modulos: any) {
     var _modulos: any = {};
     for (var i in modulos) {
@@ -712,6 +733,29 @@ class AuthenticationHelper {
     }
     return _modulos;
   }
+
+    /**
+        * Descripcion: con el array array de modulos, guarda las rutas (de los modulos que tengan) en un objeto
+        * @param {[]any} modulos : Un arreglo con los modulos del usuario
+        * @returns {obj} un objeto con las rutas como  key y la empresa como valor
+    */
+    serializarJsonRutas(modulos: any) {
+        var _modulos: any = {};
+        for (var i in modulos) {
+        var modulo = modulos[i];
+            if(modulo.api)
+                _modulos[`${modulo.url}${modulo.api}`] = modulo.empresa_id;
+            //Opciones del modulo
+
+            for (var ii in modulo.opciones) {
+                    var opcion = modulo.opciones[ii];
+                if(Boolean(parseInt(opcion.estado_opcion_rol)) && opcion.api)
+                    _modulos[`/${modulo.url}/${modulo.api}`] = true;
+            }
+        }
+        return _modulos;
+    }
+
 
   generarCodigoAleatorio() {
     //Genera un código aleatorio de 6 dígitos

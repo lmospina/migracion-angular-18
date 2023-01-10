@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import { glob } from '../../global_helpers/glob';
+import  Cnts  from '../../lib/Constants';
 
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -143,13 +144,18 @@ export default class AuthenticationController {
         let validacion = this.Global.validarCampos(data, campos);
         if(validacion){ res.status(402).send({error:true, payload: {msg: validacion}}); return;}
 
-        const parametrizacionUsuario = await this.AuthenticationHelper.generarObjParametrizacionUsuario({usuario_id:data.usuarioId, empresa_id:data.empresaId, modulos:[]});
+        const parametrizacionUsuario = await this.AuthenticationHelper.generarObjParametrizacionUsuario({usuario_id:data.usuarioId, empresa_id:data.empresaId, modulos:[]}, true);
         if(parametrizacionUsuario.error){ throw parametrizacionUsuario };
+        let parametrizacion = parametrizacionUsuario.payload;
 
-        res.send(this.Global.r({
-            error:false,
-            payload: parametrizacionUsuario.payload
-        }));
+        if(await this.Global.setRds(`param-${data.usuarioId}` , JSON.stringify(this.AuthenticationHelper.serializarJsonRutas(parametrizacion.modulos)))){
+            parametrizacion.modulos = parametrizacion.modulos.map((item) => {
+                delete item.api;
+                return item;
+            })
+            res.send(this.Global.r({error:false,payload: parametrizacion}));
+        } else
+            res.status(500).send(this.Global.r({error:true,msg: 'Error al obtener la parametrizacion del usuario'}));
     }
 
 
@@ -322,6 +328,9 @@ export default class AuthenticationController {
     async validarSesion(req:Request, res:Response, next: NextFunction): Promise<void> {
         //console.log("VALIDACION DE TOKEN ---------------------");
         //verifica si el token es válido (si no ha expirado)
+
+        let url: string = req.originalUrl;
+        let base = url.split("/");
         try {
             const token = req.header('token');
             //console.log("enviado: ",token);
@@ -334,7 +343,7 @@ export default class AuthenticationController {
 
             //verifica que el token sea válido y obtiene la información de su payload (si no lo es, esto entrará en el catch)
             const verificarToken = await this.AuthenticationHelper.verificarToken(token);
-
+            console.log('Este es el token', verificarToken);
             //verifica que el token esté registrado en el redis y su valor sea el _id que viene en el token decodificado
             const verificarTokenCache = await this.AuthenticationHelper.verificarTokenCache(token);
             if(!(verificarTokenCache.error) && verificarToken._id == verificarTokenCache.payload) {
@@ -346,7 +355,29 @@ export default class AuthenticationController {
                 res.setHeader("newToken", tokenRefresh.payload);
                 glob.newToken = tokenRefresh.payload;
                 //console.log("el header traido desde el middleware : ",res.getHeader("newToken"));
-                next();
+
+                if(base[1] == Cnts.api){
+                    let empresa = req.query.empresaId || req.body.empresaId || null;
+                    let param = await this.Global.getRds(`param-${verificarToken._id}`);
+                    // como viene en string  se le hace un parse y se le hace la validaciòn en caso de que no lo encuentre
+                    let parametrizacion = JSON.parse(param ? param : null);
+                    let rutaACtual =this.Global.getRuta(url);
+                    let empresaId = (parametrizacion ? parametrizacion[rutaACtual] : 0);
+                    console.log('empresaId ==================================0<', parametrizacion)
+                    console.log('empresaId ==================================0<', rutaACtual)
+                    console.log('empresaId ==================================0<', empresa)
+                    if(empresaId){
+                        if(empresaId === empresa)
+                            next();
+                        else
+                            res.status(400).send( this.Global.r({ error:true, payload: 'la empresa no esta definida' }) );
+                    } else {
+                        //QUITAR: cuando todo este terminado quitar this.Global.r para en caso de que entre a este caso se le cierre la sesion
+                        res.status(400).send( this.Global.r({ error:true, payload: 'Error al obtener la parametrizacion' }) );
+                    }
+
+                } else
+                    next();
             } else {
                 //No se pudo verificar el token
                 res.status(400).send( { error:true, payload: 'Token Inválido' } );
@@ -354,7 +385,9 @@ export default class AuthenticationController {
 
         } catch (err) {
             console.log(err);
-            res.status(400).send( { error:true, payload: 'Token Inválido' } );
+            //res.status(400).send( { error:true, payload: 'Token Inválido' } );
+            //Se cambia para que en caso de que el error sea de codigo no haga que el susuario inicie sesio de nuevo
+            res.status(500).send( this.Global.r({ error:true, payload: 'Internal Error' }) );
         }
     }
 

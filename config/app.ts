@@ -83,9 +83,9 @@ export class App {
         let path = 'routes/';
         let _path = '/apiRoutes';
         this.app.use('/authentication', authenticationRoutes);
-        this.app.use(_path+'/ordenesCompra', ordenesCompraRoutes);
+        this.app.use(_path+'/ListarOrdenes', ordenesCompraRoutes);
         this.app.use(_path+'/ordenesCompra', codificacionProductosRoutes);
-        this.app.use(_path+'/pedidosCliente', pedidosCliente);
+        this.app.use(_path+'/ListarPedidosClientes', pedidosCliente);
         console.log('rutaaaaaaaaaaaaaaaaaaaaaaaaaaaa', _path+'/pedidosCliente');
         // fs.readdirSync(path).forEach(function(file) {
         //     let filename = file.replace('.ts','')
@@ -111,7 +111,6 @@ var setvalidarUsuario = async function(req, res, next) {
         console.log("------------------- entramos en la validacion de setvalidarUsuario  -------------------");
         await Authentication.validarSesion(req, res, next);
         await console.log("salimos de la valicacion *************************");
-        // next();
     }
     else if (base[1] == "authentication") {
         next();

@@ -3,6 +3,7 @@ import { WsLoginService } from './user/ws-login.service';
 import Constants from '../lib/Constants';
 import ApiRoutes from '../lib/API_routes';
 import Texto from '../helpers_g/texto';
+import { global } from '../helpers_g/global';
 
 
 
@@ -23,9 +24,14 @@ export class ComunicacionesService {
       //var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadEmpresa;
       //var parametros = { empresa_id : empresa_id/*AppHelper.usuario_id*/ };
       //var parametros = { empresa_id : 'FD'/*AppHelper.usuario_id*/ };
-      var url = Texto.obtenerUrlParametros(urlString, parametros);
-
+      let params:any = {... parametros};
+      params.empresaId = JSON.parse(localStorage.getItem("data") || '{}').empresa_id;
+      var url = Texto.obtenerUrlParametros(urlString, params);
+      console.log('EPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaa', global.empId)
       console.log("getRequest -------------- ", url);
+      console.log('EPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaa', JSON.parse(localStorage.getItem("data") || '{}').empresa_id)
+      if(global.empId != JSON.parse(localStorage.getItem("data") || '{}').empresa_id && urlString.includes('apiRoutes'))
+        return { error: true, payload: 'La empresa ha cambiado' };
       //console.log(this.WsLoginService);
 
       const responseRequest = await fetch(url, {
@@ -55,9 +61,11 @@ export class ComunicacionesService {
       .catch(error => {
         console.log('JSONerror  ===============================> ' + url , error);
         //Borra los datos de sesión de localStorage y lleva al usuario de nuevo al login
+
         if(error.payload == 'Token Inválido'){
           this.WsLoginService.logoutExitoso();
-        };
+        } else
+            this.WsLoginService.renovarToken(error.newToken);
 
         return { error: true, payload:error };
       });
@@ -68,7 +76,7 @@ export class ComunicacionesService {
 
     async postRequest(urlString : string, parametros : object = {}){
         // var url = Texto.obtenerUrlParametros(urlString, parametros);
-  
+
         const responseRequest = await fetch(urlString, {
           credentials: 'include',
           method: 'POST',
@@ -99,7 +107,7 @@ export class ComunicacionesService {
           if(error.payload == 'Token Inválido'){
             this.WsLoginService.logoutExitoso();
           };
-  
+
           return { error: true, payload:error };
         });
 

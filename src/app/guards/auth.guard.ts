@@ -51,6 +51,7 @@ export class AuthGuard implements CanActivate {
             // if(rutaEncontrada){
           var rutaEncontrada = rutasPermitidas[rutaActual];
           global.modulo = rutaEncontrada;
+          global.empId = JSON.parse(localStorage.getItem("data") || '{}').empresa_id;
           if(rutaEncontrada != undefined){
               //console.log("Ruta autorizada -------------------");
               //console.log("digitaste ruta: ",rutaActual);

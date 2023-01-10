@@ -64,7 +64,34 @@ class Query {
         return query;
     };
 
-    async listarModulosUsuario(rol_id: any, empresa_id: any, login_id: any, aliasModulos: any) {
+    async listarModulosUsuario(rol_id: any, empresa_id: any, login_id: any, aliasModulos: any, adicional = false) {
+        let sqlAux = "";
+        let sqlAdc = "";
+
+        if(aliasModulos.length > 0){
+            aliasModulos  = "'" + aliasModulos.join("','") + "'";
+            sqlAux = " AND c.alias IN (" + aliasModulos + ")";
+        }
+        if(adicional)
+            sqlAdc = `,(select STRING_AGG(ruta, ',') from rutas_api ra where ra.modulo_id = b.modulo_id) as api`;
+
+        var sql = ` SELECT a.*, c.parent, b.modulo_id, b.estado as estado_modulo_usuario, c.nombre, c.state, c.url, c.icon, c.carpeta_raiz, c.alias,
+                    b.id as login_modulos_empresas_id,
+                    CASE WHEN COALESCE(( SELECT bb.id FROM modulos aa
+                                         INNER join modulos bb on aa.id = bb.parent
+                                         WHERE aa.id = b.modulo_id limit 1 ), 0) > 0 THEN '1' ELSE '0' END as es_padre
+                                         ${sqlAdc}
+                    FROM login_empresas a
+                    INNER JOIN login_modulos_empresas b ON b.login_empresas_id = a.id
+                    INNER JOIN modulos c ON b.modulo_id = c.id and c.estado = '1'
+                    WHERE a.rol_id = :1 AND a.empresa_id = :2 AND a.login_id = :3 and (c.app_token is null or c.app_token = 'dusoft-web') ${sqlAux}  ORDER BY id`;
+        const query = knex.raw(sql, {1:rol_id, 2:empresa_id, 3:login_id});
+        console.log('query *************************************************', this.Global.sql(query));
+        return  await query;
+    };
+
+
+    async validarModuloUsuario(rol_id: any, empresa_id: any, login_id: any, aliasModulos: any) {
         var sqlAux = "";
 
         if(aliasModulos.length > 0){
@@ -86,12 +113,14 @@ class Query {
     };
 
     async listarUsuarioModuloOpciones(modulo_id: any, rol_id: any, empresa_id: any, usuario_id: any, opcion_id: any) {
-        var sqlAux = "";
+        let sqlAux = "";
+        let sqlAdc = "";
 
         if(opcion_id && opcion_id !== ""){
             sqlAux = " and a.id = "+opcion_id;
         }
-        var sql = "SELECT a.*, b.rol_id, b.rol_opcion_id, b.estado_opcion_rol FROM modulos_opciones as a\
+
+        var sql = "SELECT a.*, b.rol_id, b.rol_opcion_id, b.estado_opcion_rol"+sqlAdc+" FROM modulos_opciones as a\
                 LEFT JOIN (\
                         SELECT cc.id as rol_opcion_id, bb.modulo_id, cc.modulos_opcion_id, cc.estado as estado_opcion_rol, aa.rol_id FROM login_empresas as aa\
                         INNER JOIN login_modulos_empresas bb ON aa.id = bb.login_empresas_id AND bb.modulo_id = :1 \

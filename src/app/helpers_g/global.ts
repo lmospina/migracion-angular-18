@@ -1,5 +1,6 @@
 export const global = {
-    modulo: ''
+    modulo: '',
+    empId: ''
 };
 
 

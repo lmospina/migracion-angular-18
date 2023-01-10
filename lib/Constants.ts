@@ -3,5 +3,6 @@ const Cnts = {
         LIKE:"ilike",
         limit: 25
     },
+    api : 'apiRoutes'
 }
 export default Cnts;

@@ -2,8 +2,10 @@ import Settings from '../lib/Settings';
 import knex from '../config/db_connection';
 
 import Libs from '../lib/Libs';
+import  Cnts  from '../lib/Constants';
 import { glob } from './glob';
 import { format } from 'sql-formatter';
+import Redis from '../config/redis';
 
 import jsRenderTemplate from 'jsrender';
 import htmlPdf from 'html-pdf';
@@ -19,7 +21,7 @@ class Global {
     nodemailer: any;
     Libs: any;
     fs: any;
-
+    redis_client: any;
     prbData = {}
 
     constructor() {
@@ -31,6 +33,7 @@ class Global {
         //this.nodemailer = this.Libs.nodemailer();
         this.nodemailer = nodemailer;
         this.fs = this.Libs.fs();
+        this.redis_client = new Redis().redis_client;
     }
 
     async generatePdf(obj: any = {}) {
@@ -303,6 +306,84 @@ class Global {
     }
 
 
+
+    /**
+        * Descripcion: Permite guardar un valor en el redos
+        * @param {string} key : key para el registro que se va a guardar en redis
+        * @param {string} value : value para el registro que se va a guardar en redis
+        * @returns {{}any}}
+    */
+     async setRds(key: string, value: string) {
+        //console.log("token: ", token, " usuario_id : ", usuario_id, " tiempo_expiracion : ", tiempo_expiracion);
+        try {
+            const guardarTokenCache = await this.redis_client.set(key, value);
+        } catch (err) {
+            return false;
+        }
+        if(await this.getRds(key))
+            return true;
+        else
+            return false;
+    }
+
+    /**
+        * Descripcion: Permite obtener un valor en el redos
+        * @param {string} key : key para el registro que se va a obtener del redis
+        * @returns {{}any} el valor si lo encuentra o vacio sino
+    */
+    async getRds(key: string) {
+        let obj = await this.redis_client.get(key)
+            .then((value: any) => {
+                return value;
+            })
+            .catch((err: any) => {
+                return '';
+            });
+        return obj;
+    }
+
+
+    /**
+        * Descripcion: veriifica si es un numero
+        * @param {string} value : valor a verificar
+        * @returns {boolean}
+    */
+    isInt(value: any) {
+        return value != '' && !isNaN(value)
+    }
+
+
+    /**
+        * Descripcion: obtener la ultima (api/pedidos/{esta parte})  parte de una ruta
+        * @param {string} url : valor a verificar
+        * @returns {boolean}
+    */
+    getRutaFinal(url: string) {
+        // se le hace un split por '?' para quitar los parametros en caso de que sea hey
+        url = url.split('?')[0];
+        let spt = url.split('/');
+        //Esto para verifcar que la url no tenga algun id (ej: listar/1), por esp verifica que no sea un numero
+        let idx = spt.length - (this.isInt(spt[spt.length-1]) ? 2 : 1);
+        return spt[idx];
+    }
+
+
+    /**
+        * Descripcion: obtener la ultima (api/pedidos/{esta parte})  parte de una ruta
+        * @param {string} url : valor a verificar
+        * @returns {boolean}
+    */
+     getRuta(url: string) {
+        url = url.split('?')[0];
+        let spt = url.split('/');
+        let str:string = url.replace(`/${Cnts.api}`, '');
+        return this.isInt(spt[spt.length-1]) ? str.replace(`/${spt[spt.length-1]}`, '') : str;
+    }
+
+
+
+
+
     //FORMAT
     /**
         * +Descripcion: fomatea la consulta con la libreria sql-formatter
@@ -312,6 +393,7 @@ class Global {
     sql(query: any){
         return format(query.toString(), {language: 'postgresql'});
     }
+
 
 }
 

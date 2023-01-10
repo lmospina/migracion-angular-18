@@ -189,7 +189,7 @@ class Query {
                     .on(knex.raw("j.estado = '1'"));
         }).orderBy(knex.raw("to_char(a.fechaReg,'yyyy-mm-dd hh24:mi:ss AM')"), "DESC");
 
-        console.log("Query de listar_cotizaciones", this.Global.sql(queryPrincipal));
+        //console.log("Query de listar_cotizaciones", this.Global.sql(queryPrincipal));
 
 
 

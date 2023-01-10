@@ -27,9 +27,9 @@ class PedidosClienteHelper {
   }
 
   async listarCotizaciones(empresaId: string,bodegaId: string, fechaInicial:string, fechaFinal:string, terminoBusqueda: string, tipoBusqueda: number,pagina:number, estadoCotizacion?:number){
+      console.log('ttl ==============================================================>', this.ttl);
     const result = await this.PedidosClienteQuery.listarCotizaciones(empresaId, bodegaId, fechaInicial, fechaFinal, terminoBusqueda, tipoBusqueda, pagina, estadoCotizacion)
     .then(resultado =>{
-        console.log('result', resultado);
         return resultado;
     }).catch(err => {
         throw {error:true, payload:err};

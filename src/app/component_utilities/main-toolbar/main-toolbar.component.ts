@@ -294,7 +294,7 @@ export class MainToolbarComponent implements OnInit {
     this.WsLoginService.empresas.subscribe(empresas => {
         console.log('pues yo no se', empresas);
       //console.log("aca entra al listener de empresssaaaasss******************")
-      if(empresas.lenght)
+      if(empresas.length)
         this.empresas = empresas;
       //console.log("acaba de detonarse el observer de obtener empresas ********************************************");
       //console.log("este es this.empresas = ", this.empresas);

@@ -29,6 +29,7 @@ export default class PedidosClienteController {
             {op: 'bodegaId', txt: 'bodega'},
         ];
         let validacion = this.Global.validarCampos(data, campos);
+        throw {msj: 'Vamos a  ver que pasa'};
         if(validacion){
             res.status(402).send({error:true, payload: {msg: validacion}});
             return;

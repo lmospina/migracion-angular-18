@@ -28,9 +28,7 @@ export class ComunicacionesService {
       let params:any = {... parametros};
       params.empresaId = JSON.parse(localStorage.getItem("data") || '{}').empresa_id;
       var url = Texto.obtenerUrlParametros(urlString, params);
-      console.log('EPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaa', global.empId)
-      console.log("getRequest -------------- ", url);
-      console.log('EPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaa', JSON.parse(localStorage.getItem("data") || '{}').empresa_id)
+      //Valida que la empresa no haya cambiado
       if(global.empId != JSON.parse(localStorage.getItem("data") || '{}').empresa_id && urlString.includes('apiRoutes'))
         return { error: true, payload: 'La empresa ha cambiado' };
       //console.log(this.WsLoginService);

@@ -39,8 +39,7 @@ export class SnackBarService {
         * @param {string} obj: objeto de error
         * @returns {bool}
     */
-    ValError(obj : any){
-        console.log('Estos ValError', obj);
+    valError(obj : any){
         if(!obj.error)
             return false;
         else {

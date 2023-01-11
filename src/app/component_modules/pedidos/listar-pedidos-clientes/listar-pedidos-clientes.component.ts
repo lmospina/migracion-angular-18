@@ -131,7 +131,7 @@ export class ListarPedidosClientesComponent implements OnInit {
         console.log('obj ????????????????????????????', obj);
         const listado = await this.ListarPedidosClientesService.obtenerCotizaciones(obj);
 
-        if(this._snackBar.ValError(listado)) return;
+        if(this._snackBar.valError(listado)) return;
         this.listadoCotizaciones = listado.payload;
         console.log('listadoCotizaciones ', this.listadoCotizaciones);
 

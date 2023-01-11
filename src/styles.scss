@@ -18,19 +18,19 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
 
 /* Track */
 ::-webkit-scrollbar-track {
-    box-shadow: inset 0 0 5px grey; 
+    box-shadow: inset 0 0 5px grey;
     border-radius: 10px;
 }
 
 /* Handle */
 ::-webkit-scrollbar-thumb {
-    background:#2f5ac3; 
+    background:#2f5ac3;
     border-radius: 10px;
 }
 
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
-    background:#2a4fc6; 
+    background:#2a4fc6;
 }
 
 .selected-column {
@@ -166,7 +166,7 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
     line-height: 1.5;
     border-radius: 4px;
 }
-.button_warning {    
+.button_warning {
     color: #fff;
     background-color: #f0ad4e;
     border-color: #eea236;
@@ -205,14 +205,14 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
     box-shadow: 0 12px 16px 0 rgba(0,0,0,0.24),0 17px 50px 0 rgba(0,0,0,0.19);
 }
 .box_green {
-    background-color: #DFFFDF;    
-    width: 87px; 
-    height: 35px;    
+    background-color: #DFFFDF;
+    width: 87px;
+    height: 35px;
 }
 .box_red {
     //background-color: #FFCFCF;
     background-image: url(http://html-color.org/es/FFCFCF.jpg);
-    width: 87px; 
+    width: 87px;
     height: 35px;
 }
 .div_center{
@@ -223,19 +223,19 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
     font-size: 20px;
 }
 .align_right{
-    float: right; 
+    float: right;
 }
 .align_left{
-    float: left; 
+    float: left;
 }
 ._input[type=number] {
     width: 100%;
-    padding: 3px 3px;    
+    padding: 3px 3px;
     box-sizing: border-box;
     border: 2px ridge;
     border-radius: 5px;
 }
-.form_detalle_producto{    
+.form_detalle_producto{
     width: 100%;
 }
 .example_full_width {
@@ -274,7 +274,45 @@ hr.style-gradient {
     opacity: 0.1;
     background-color: #DFF0D8;
     color: #3C763D;
+    .mat-simple-snackbar-action {
+        color: black !important;
+    }
 }
+
+
+.sb_succes{
+    opacity: 0.1;
+    background-color: #DFF0D8;
+    color: #3C763D;
+    .mat-simple-snackbar-action {
+        color: gray !important;
+    }
+}
+
+
+.sb_error{
+    opacity: 0.1;
+    background-color: #f0d8d8;
+    color: #763c3c;
+    .mat-simple-snackbar-action {
+        color: gray !important;
+    }
+}
+
+
+.sb_warning{
+    opacity: 0.1;
+    background-color: #f0ad4e;
+    color: #763c3c;
+    .mat-simple-snackbar-action {
+        color: gray !important;
+    }
+}
+
+
+
+
+
 .custom_eliminar{
     opacity: 0.1;
     background-color: #f0d8d8;

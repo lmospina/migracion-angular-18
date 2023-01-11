@@ -99,6 +99,7 @@ import { FileDragNDropDirective } from './component_modules/ordenescompra/listar
 import { AdministracionPedidosComponent } from './component_modules/pedidos/administracion-pedidos/administracion-pedidos.component';
 import { DftSelectDataComponent } from './component_utilities/dft-select-data/dft-select-data.component';
 import { CrearCotizacionesComponent } from './component_modules/pedidos/listar-pedidos-clientes/crear-cotizaciones/crear-cotizaciones.component';
+import {MatSnackBarModule} from '@angular/material/snack-bar';
 
 @NgModule({
   declarations: [
@@ -199,7 +200,8 @@ import { CrearCotizacionesComponent } from './component_modules/pedidos/listar-p
     MatAutocompleteModule,
 
     NgxDatatableModule,
-    HttpClientModule
+    HttpClientModule,
+    MatSnackBarModule
 
   ],
   providers: [{

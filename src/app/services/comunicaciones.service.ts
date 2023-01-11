@@ -4,6 +4,7 @@ import Constants from '../lib/Constants';
 import ApiRoutes from '../lib/API_routes';
 import Texto from '../helpers_g/texto';
 import { global } from '../helpers_g/global';
+import  AppHelper  from '../helpers_g/app';
 
 
 
@@ -41,7 +42,7 @@ export class ComunicacionesService {
       })
       .then(async (res) => {
         const JSONResponse = await res.json();
-        console.log('JSONResponse  ===============================> ' + url , JSONResponse.payload);
+        console.log('JSONResponse  ===============================> ' + url , JSONResponse);
           if (res.status >= 200 && res.status < 400){
             return JSONResponse;
           }else{
@@ -59,15 +60,14 @@ export class ComunicacionesService {
         }
       })
       .catch(error => {
-        console.log('JSONerror  ===============================> ' + url , error);
+
         //Borra los datos de sesión de localStorage y lleva al usuario de nuevo al login
 
         if(error.payload == 'Token Inválido'){
           this.WsLoginService.logoutExitoso();
         } else
             this.WsLoginService.renovarToken(error.newToken);
-
-        return { error: true, payload:error };
+        return error.error == true ? error : { error: true, payload:error };
       });
 
       //console.log("acá es antes de retornar desde la clase REQUEST");

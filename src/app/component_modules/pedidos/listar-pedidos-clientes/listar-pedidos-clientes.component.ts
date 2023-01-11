@@ -8,6 +8,7 @@ import {Fecha} from '../../../helpers_g/fecha';
 import Texto from '../../../helpers_g/texto';
 import {Tabla} from '../../../helpers_g/tabla';
 import {Form} from '../../../helpers_g/form';
+import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 
 import { Router } from "@angular/router";
 
@@ -71,18 +72,13 @@ export class ListarPedidosClientesComponent implements OnInit {
     // @Inject(MAT_DIALOG_DATA) public data: any,
     public dialog: MatDialog,
     private router: Router,
-    private _snackBar: MatSnackBar) { }
+    private _snackBar: SnackBarService) { }
 
     ngOnInit(): void {
         console.log('Tabla.administrarColumnas.width_tabla ---------------------------------->', Tabla.administrarColumnas.width_tabla);
         this.inicializarTabla();
-        this.resizeTable(600);
+        Tabla.resizeTable(600);
         this.buscadorCotizaciones({which : 13})
-    }
-
-
-    resizeTable(time: number) {
-        setTimeout(() => window.dispatchEvent(new Event('resize')), time);
     }
 
     obtenerOpcionSelect(event) {
@@ -134,8 +130,9 @@ export class ListarPedidosClientesComponent implements OnInit {
         };
         console.log('obj ????????????????????????????', obj);
         const listado = await this.ListarPedidosClientesService.obtenerCotizaciones(obj);
-        if(!listado.error)
-            this.listadoCotizaciones = listado.payload;
+
+        if(this._snackBar.ValError(listado)) return;
+        this.listadoCotizaciones = listado.payload;
         console.log('listadoCotizaciones ', this.listadoCotizaciones);
 
 

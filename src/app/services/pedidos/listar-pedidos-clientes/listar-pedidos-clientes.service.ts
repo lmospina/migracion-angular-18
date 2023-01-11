@@ -13,6 +13,8 @@ export class ListarPedidosClientesService {
   async obtenerCotizaciones(obj: any){
     var url = ApiRoutes.pedidosCliente.listarCotizaciones;
     const listOrdenes = await new ComunicacionesService().getRequest(url, obj);
+    return listOrdenes;
+    /*
       try{;
         if(!listOrdenes.error){
           return listOrdenes;
@@ -22,5 +24,6 @@ export class ListarPedidosClientesService {
       }catch(error){
         return { error: true, payload: error };
       }
+    */
   }
 }

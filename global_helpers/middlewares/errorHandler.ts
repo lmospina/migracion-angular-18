@@ -9,9 +9,9 @@ const tcWrapper = function(f, wrap,req:any, res:any) {
             //se hace un con un  await para que "espere" la ejecucinn y en coso de que e error entre al carch, ya que de lo contrario no lo hace
             await f.apply(wrap.ctrl, [req, res]);
         } catch(err:any) {
-            console.log('err ----------------------------------------------');
+            console.log('err ----------------------------------------------', err.msg);
             console.log(err);
-            console.log('err ----------------------------------------------');
+            console.log('err ----------------------------------------------', !err.msg);
             let status = req.status ? req.status : 500;
             if(!err.msg)
                 global.registrarLog(err, req,wrap.file, 'e');

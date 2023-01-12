@@ -403,21 +403,26 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
-  async gestionarOrdenesAgrupadas(obj: any){
+  async gestionarOrdenesAgrupadas(params: any){
     // console.log("gestionarOrdenesAgrupadas Helpers ------------------------- ", obj);
+
+    var that = this;
+    var ordenesAgrupadas = {};
+
+    const resultado = await this.OrdenesComprasQuery.agruparOrdenes(params);
     
-    const resultado = await this.OrdenesComprasQuery.gestionarOrdenesAgrupadas(obj)
-    // .then(resultado =>{
-    //   if(resultado.rows.length > 0){
-    //     return {error:false, payload:resultado};
-    //   }else{
-    //     throw "Error al agrupar las ordenes de compra";
-    //   }
+    var parametros = {contexto : that, ordenes:resultado, index:0, notificacion:params.notificacion, bodegasPedidos : params.bodegasPedidos};
+    const __gestionarOrdenesAgrupadas = await this.OrdenesComprasQuery.__gestionarOrdenesAgrupadas(parametros)
+    console.log("__gestionarOrdenesAgrupadas Helpers /----------------//*****/// ", __gestionarOrdenesAgrupadas);
+
+    // await this.OrdenesComprasQuery.agruparOrdenes(params).then(async resultado =>{
+      
+    //   var parametros = {contexto : that, ordenes:resultado, index:0, notificacion:params.notificacion, bodegasPedidos : params.bodegasPedidos};
+    //   const __gestionarOrdenesAgrupadas = await this.OrdenesComprasQuery.__gestionarOrdenesAgrupadas(parametros)
+    //   console.log("__gestionarOrdenesAgrupadas Helpers /----------------//*****/// ", __gestionarOrdenesAgrupadas);
+      
     // })
-    // .catch(err => {
-    //   return {error:true, payload:err};
-    // })
-    return resultado;
+    return "resultado";
   }
 
 }

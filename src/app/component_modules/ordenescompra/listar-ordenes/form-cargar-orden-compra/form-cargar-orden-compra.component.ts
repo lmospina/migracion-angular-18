@@ -21,6 +21,8 @@ export class FormCargaOrdenCompra{
     fileContent: any;
     respuestaUpload: any;
     cabecera: any
+    prb: any
+    
 
     constructor(
         public dialogRef: MatDialogRef<FormCargaOrdenCompra>,

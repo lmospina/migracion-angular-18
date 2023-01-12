@@ -3,6 +3,9 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import Settings from '../../lib/Settings';
 import Constants from '../../lib/Constants';
+import { parameter } from 'sql-formatter/lib/src/lexer/regexFactory';
+import { callbackify } from 'util';
+import { promise } from 'protractor';
 
 class Query {
 
@@ -16,6 +19,7 @@ class Query {
         this.Constants = Constants;
     }
 
+    
     async obtenerRegistrosRecepcion(fechaInicial: String, fechaFinal: String, filtro: String) {
         var sql = `
             SELECT
@@ -316,19 +320,6 @@ class Query {
                     order by
                         "ter"."nombre_tercero" asc`;
 
-
-        var sql2 = `
-            SELECT 
-                b.codigo_proveedor_id,
-                a.tipo_id_tercero,
-                a.tercero_id,
-                a.nombre_tercero AS nombre_proveedor,
-                a.direccion,
-                a.telefono
-            FROM terceros a
-            INNER JOIN terceros_proveedores b on a.tipo_id_tercero = b.tipo_id_tercero and a.tercero_id = b.tercero_id
-            WHERE a.nombre_tercero ILIKE '%${obj}%' 
-            LIMIT 25`;
 
         const query_0 = knex.raw(sql, { 1: "%" + obj.filtro + "%", 2: "" + obj.empresaId + "" });
         const query = await query_0;
@@ -653,30 +644,30 @@ class Query {
 
     async listarUndNegocios(obj: any) {
 
-        let unidad_negocio = ``;
+        let filtro = ``;
 
-        console.log("obj ------ unidad ------ ", obj.unidad_negocio);
         
-
+        
         if (obj.unidad_negocio != undefined) {
-            unidad_negocio = `and codigo_unidad_negocio = :2`
+            filtro = `and codigo_unidad_negocio = :2`
+        }else{
+            filtro = `and empresa_id = :1`
         }
         var sql = `
-            SELECT
-                codigo_unidad_negocio,
-                descripcion,
-                imagen
-            FROM
-                unidades_negocio
-            WHERE
-                estado = '1'
-                and empresa_id = :1
-               ${unidad_negocio} 
-            ORDER BY 
-                codigo_unidad_negocio asc`;
-
+        SELECT
+        codigo_unidad_negocio,
+        descripcion,
+        imagen
+        FROM
+        unidades_negocio
+        WHERE
+        estado = '1'
+        ${filtro} 
+        ORDER BY 
+        codigo_unidad_negocio asc`;
+        
         const query_0 = knex.raw(sql, { 1: "" + obj.empresa_id + "" , 2: obj.unidad_negocio});
-        console.log("listarUndNegocios --------", query_0.toString());
+        console.log("listarUndNegocios --------"/*, query_0.toString()*/);
         const query = await query_0;
         return query;
     }
@@ -979,7 +970,7 @@ class Query {
         const query_1 = knex.raw(sql2, parametros);
         const query1 = await query_1;
 
-        console.log("insertarOrdenCompraDetalle Query ------------------------------------ ",query1);
+        console.log("insertarOrdenCompraDetalle Query ------------------------------------ ",ordenPedidoId);
 
         return ordenPedidoId;
     }
@@ -1311,200 +1302,324 @@ class Query {
         return query;
     }
 
+    async obtenerProveedorPorCodigo(obj:any){
+        var sql = ` select 
+            a.codigo_proveedor_id,
+            b.tipo_id_tercero,
+            b.tercero_id,
+            b.nombre_tercero as nombre_proveedor,
+            b.direccion,
+            b.telefono 
+            from terceros_proveedores a 
+            inner join terceros b on a.tipo_id_tercero = b.tipo_id_tercero and a.tercero_id = b.tercero_id
+            where a.codigo_proveedor_id = :1
+            and a.empresa_id = :2` ;
 
-    async gestionarOrdenesAgrupadas(params:any){
+        var parametros = {
+            1: obj.codigo_proveedor_id,
+            2: obj.empresa_id
+        }
 
+        const query_0 = knex.raw(sql, parametros);
+        console.log("obtenerProveedorPorCodigo Query ------------------------- "/*, query_0.toString()*/);
+        const query = await query_0
+        return query;
         
+    }
+
+
+    async agruparOrdenes(params:any){
+
         var that = this;
         var ordenes = {};
         var obj = {datos:params.ordenes, ordenes:ordenes, empresa_id:params.empresa_id, usuario_id:params.usuario_id};
-        // var def = G.Q.defer();
-
-        // console.log("gestionarOrdenesAgrupadas Query ------------------- ", obj);
-        this.__agruparOrdenes(obj);
         
-        // let estado = '1';
+        const ordenesAgrupadas =  await this.__agruparOrdenes(obj)
 
-        // let sql = `select
-        //         "a"."empresa_id",
-        //         "a"."centro_utilidad" as "centro_utilidad_id",
-        //         "a"."bodega" as "bodega_id",
-        //         "a"."orden",
-        //         "a"."tercero_id",
-        //         "a"."codigo_unidad_negocio",
-        //         "a"."codigo_proveedor_id",
-        //         "a"."bodegas_doc_id"
-        //     from
-        //         "bodegas_pedidos" as "a"
-        //     where
-        //         "a"."estado" = :1
-        //         and "a"."sw_modulo" = :2
-        //     order by
-        //         orden desc`;
-
-        // var parametros = {
-        //     1: estado,
-        //     2: obj.sw_modulo
-        // }
-
-        // const query_0 = knex.raw(sql, parametros);
-        // // console.log("listarBodegasPedidos Query ------------------------- "/*, query_0.toString()*/);
-        // const query = await query_0;
-        // return query;
+        return ordenesAgrupadas;
+        
     }
 
     async __agruparOrdenes(params:any){
 
-        
-        params.orden = params.datos[0];
-        // var def = G.Q.defer();
-        
-        if(!params.orden){
-            // callback(false, params.ordenes);
-            return (params.ordenes);
-        } 
-        
-        params.orden.__rownum__ = params.datos.indexOf(params.orden);
-        params.orden.empresa_id = params.empresa_id;
-        
-        console.log("__agruparOrdenes Query ---------------- ", params);
+        let lengthDatos = params.datos.length
+        let count = 0
 
-        this.__validarFilaOrden(params);
+        while (count => lengthDatos) {
+            
+            count++
+
+            params.orden = params.datos[0];
+
+            params.orden.__rownum__ = params.datos.indexOf(params.orden);
+            params.orden.empresa_id = params.empresa_id;
+
+            let ordenValidada = await this.__validarFilaOrden(params);
+
+            var _orden = params.ordenes[params.orden.codigo_proveedor + "_" + params.orden.unidad_negocio];
+            params.orden = ordenValidada;
+
+
+            //Valida si no existe el grupo de codigo_proveedor y unidad de negocio, para crearlo
+            if(!_orden){
+                _orden= {};
+                _orden.detalle = [];
+                _orden.proveedor_id = ordenValidada.proveedor_id;
+                _orden.proveedor_tipo_id = ordenValidada.proveedor_tipo_id;
+                _orden.codigo_unidad_negocio = ordenValidada.codigo_unidad;
+                _orden.empresa_id = params.empresa_id;
+                _orden.usuario_id = params.usuario_id;
+                _orden.observacion = params.orden.observacion;
+                _orden.codigo_proveedor = params.orden.codigo_proveedor;
+                _orden.nombre_proveedor = params.orden.nombre_proveedor;
+                    
+                params.ordenes[params.orden.codigo_proveedor + "_" + params.orden.unidad_negocio] = _orden;
+            }
+
+            params.ordenes[params.orden.codigo_proveedor + "_" + params.orden.unidad_negocio].detalle.push(params.orden);
+            params.datos.splice(0, 1);
+            
+            if (count == lengthDatos) {
+                return params.ordenes
+            }
+        }
     }
+
+   
 
     async __validarFilaOrden(params:any){
         if(!params.orden.codigo_proveedor || params.orden.unidad_negocio === undefined || params.orden.unidad_negocio === null || !params.orden.codigo_producto ||
                    !params.orden.costo || !params.orden.cantidad || !params.orden.observacion){
-                    // callback({error:true, msj:"Los campos son requeridos para todas las filas, producto " + params.orden.codigo_producto }) ;
                     return {error: true, msj:"Los campos son requeridos para todas las filas, producto " + params.orden.codigo_producto }; 
                 }
                 
-            var error = " Codigo producto: " + params.orden.codigo_producto + " y codigo proveedor: "+params.orden.codigo_proveedor;
+        var error = " Codigo producto: " + params.orden.codigo_producto + " y codigo proveedor: "+params.orden.codigo_proveedor;
             
-            var costo = params.orden.costo;
-            var cantidad = params.orden.cantidad;
-            var reg = /^-?\d+\.?,?\d*$/;
+        var costo = params.orden.costo;
+        var cantidad = params.orden.cantidad;
+        var reg = /^-?\d+\.?,?\d*$/;
+            
+        if(!reg.test(costo) || !reg.test(cantidad) || parseInt(costo) <= 0 || parseInt(cantidad) <= 0){
+            return {error:true, msj:"La cantidad o costo no son validos." + error};
+        }
+            
+        const obj = {
+            empresa_id: params.orden.empresa_id,
+            unidad_negocio: params.orden.unidad_negocio
+        }
+            
+        let uniada_negocio = await this.listarUndNegocios(obj);
+        uniada_negocio = uniada_negocio.rows
+
+        if(uniada_negocio.length === 0){
+            throw "No se encontro la unidad de negocio" + error;
+        } else {
+            params.orden.codigo_unidad = uniada_negocio[0].codigo_unidad_negocio;
+            const obj2 = {
+                codigo_proveedor_id: params.orden.codigo_proveedor,
+                empresa_id: params.empresa_id
+            }
+            let obtenerProveedor = await this.obtenerProveedorPorCodigo(obj2);
+            obtenerProveedor = obtenerProveedor.rows
+            if(obtenerProveedor.length === 0){
+                throw "No se encontro el proveedor" + error;
+            } else {
+                params.orden.proveedor_id = obtenerProveedor[0].tercero_id;
+                params.orden.proveedor_tipo_id = obtenerProveedor[0].tipo_id_tercero;
+                params.orden.nombre_proveedor = obtenerProveedor[0].nombre_proveedor;
+                // console.log("__validarFilaOrden Query -------------------- ", params.orden);
+                return params.orden
+            }
+        }
+            
+    }
+
+    async __gestionarOrdenesAgrupadas(params:any){
+
+        let lengthParams = Object.keys(params.ordenes).length
+        let encabezado;
+        let count = 0
+        // let ordenCompraId;
+        
+        while (count => lengthParams) {
+            
+            
+            let ordenes = params.ordenes;
+            
+            let llave = Object.keys(ordenes)[count];
+            encabezado = ordenes[llave];
+            // var def = G.Q.defer();
+            let empresaPedido = null;
+            let centroPedido = null;
+            let bodegaPedido = null;
+            
+            if(params.bodegasPedidos.map((item) => {return item.empresa_id}).includes(encabezado.empresa_id)){
+                let obj = params.bodegasPedidos.filter(item => item.empresa_id == encabezado.empresa_id);
+                empresaPedido = encabezado.empresa_id;
+                centroPedido = obj[0].centro_utilidad_id;
+                bodegaPedido = obj[0].bodega_id;
+            }
+            
+            let parametros = {
+                negocioSeleccionado: encabezado.codigo_unidad_negocio,
+                codigoProveedorId: encabezado.codigo_proveedor,
+                empresaId: encabezado.empresa_id,
+                observacion: encabezado.observacion,
+                usuarioId: encabezado.usuario_id,
+                estado: '1',
+                fechaOrden: 'now()',
+                empresaIdPedido: empresaPedido,
+                centroUtilidadPedido: centroPedido,
+                bodegaPedido: bodegaPedido,
+                terminar_orden: false
+            }
+            
+
+            const ordenCompraId = await this.insertarOrdenCompra(parametros)
+            encabezado.ordenId = ordenCompraId;
+            var detalle = {encabezado:encabezado};
+
+            const __gestionarDetalleOrdenesAgrupadas = await this.__gestionarDetalleOrdenesAgrupadas(detalle)
+            if(count == lengthParams){
+                return ordenes;
+            }
+            
+            // console.log("encabezado -------------- ", encabezado);
+            count++
+        }
+        
+    }
+
+    async __gestionarDetalleOrdenesAgrupadas(params:any){
+
+        let lengthParams = Object.keys(params.encabezado.detalle).length
+        let count = 0; 
+        
+        
+        while (count => lengthParams) {
+            
+            let producto = params.encabezado.detalle[count];
 
             
-            if(!reg.test(costo) || !reg.test(cantidad) || parseInt(costo) <= 0 || parseInt(cantidad) <= 0){
-                // callback({error:true, msj:"La cantidad o costo no son validos." + error}) ;
-                return {error:true, msj:"La cantidad o costo no son validos." + error};
+            let parametros = {
+                empresaId: params.encabezado.empresa_id, proveedorId: params.encabezado.codigo_proveedor, laboratorioId: "", terminoBusqueda: producto.codigo_producto,
+                tipoBusqueda: 1
+            }
+                
+            const _producto = await this.listarAllProductsOrdenes(parametros);
+
+            let _productoLength = _producto.rows.length
+
+            if(_productoLength === 0){
+                throw "El producto no pudo ser registrado " + producto.codigo_producto + "-"+(producto.__rownum__ + 1);
+            } else {
+                producto.iva = _producto.rows[0].iva;
+
+                let parametros2 = {
+                    ordenPedidoId: params.encabezado.ordenId, 
+                    productoId: producto.codigo_producto, 
+                    cantidad: producto.cantidad,
+                    valor: producto.costo || producto.valor_unitario, 
+                    iva: producto.iva,
+                }
+
+                const insertarProductoOrdenCompra = this.insertarProductoOrdenCompra(parametros2)
+
+                console.log("insertarProductoOrdenCompra ------------------ ", insertarProductoOrdenCompra);
+                
+
             }
             
-            const obj = {
-                empresa_id: params.orden.empresa_id,
-                unidad_negocio: params.orden.unidad_negocio
+            count++
+
+            if(count == lengthParams){
+                return _producto.rows
             }
             
-            const uniada_negocio = this.listarUndNegocios(obj);
-            
-            console.log("__validarFilaOrden ------------ ", uniada_negocio);
+        }
+
+        
+        
+        
 
     }
+
+    // function __gestionarDetalleOrdenesAgrupadas(params, callback){
     
-    /*
-     * @Author: Eduar
-     * @param {Object} params
-     * @param {function} callback
-     * +Descripcion: Permite validar el registro en cada fila del archivo sea valido, (unidad de negocio, proveedor, producto etc);
-     */ 
-        // function __validarFilaOrden(params, callback){
-        //     if(!params.orden.codigo_proveedor || params.orden.unidad_negocio === undefined || params.orden.unidad_negocio === null || !params.orden.codigo_producto ||
-        //        !params.orden.costo || !params.orden.cantidad || !params.orden.observacion){
-        //         callback({error:true, msj:"Los campos son requeridos para todas las filas, producto " + params.orden.codigo_producto }) ;
-        //         return;
-        //     } 
-            
-        //     var error = " Codigo producto: " + params.orden.codigo_producto + " y codigo proveedor: "+params.orden.codigo_proveedor;
-            
-        //     var costo = params.orden.costo;
-        //     var cantidad = params.orden.cantidad;
-        //     var reg = /^-?\d+\.?,?\d*$/;
-                
-        //     if(!reg.test(costo) || !reg.test(cantidad) || parseInt(costo) <= 0 || parseInt(cantidad) <= 0){
-        
-        //         callback({error:true, msj:"La cantidad o costo no son validos." + error}) ;
-        //         return;
-        //     }
-            
-        //     var def = G.Q.defer();
-            
-        //     G.Q.ninvoke(params.contexto.m_unidad_negocio, 'obtenerUnidadNegocioPorEmpresa', params.orden.empresa_id, params.orden.unidad_negocio).then(function(resultado){
-                
-        //         if(resultado.length === 0){
-        //             throw "No se encontro la unidad de negocio" + error;
-        //         } else {
-        //             params.orden.codigo_unidad = resultado[0].codigo_unidad_negocio;
-        //             return G.Q.ninvoke(params.contexto.m_proveedores, 'obtenerProveedorPorCodigo', params.orden.codigo_proveedor, params.empresa_id);
-        //         }
-        //     }).then(function(resultado){
-        //         if(resultado.length === 0){
-        //             throw "No se encontro el proveedor" + error;
-        //         } else {
-        //             params.orden.proveedor_id = resultado[0].tercero_id;
-        //             params.orden.proveedor_tipo_id = resultado[0].tipo_id_tercero;
-        //             params.orden.nombre_proveedor = resultado[0].nombre_proveedor;
-        //             callback(false, params.orden);
-        //             def.resolve();
-        //         }
-        //     }).fail(function(err){
-        //         callback(err);
-        //     });
-
-
-    /*
- * @Author: Eduar
- * @param {Object} params
- * @param {function} callback
- * +Descripcion: Agrupa las ordenes que estan en el archivo de excel por codigo proveedor y unidad de negocio
- */
-    // function  __agruparOrdenes(params, callback ){
-    //     params.orden = params.datos[0];
+    
+    //     var producto = params.encabezado.detalle[0];
     //     var def = G.Q.defer();
-        
-    //     if(!params.orden){
-    //         callback(false, params.ordenes);
+    //     if(!producto){
+    //         callback(false);
     //         return;
-    //     } 
-        
-    //     params.orden.__rownum__ = params.datos.indexOf(params.orden);
-    //     params.orden.empresa_id = params.empresa_id;
-        
-    //     G.Q.nfcall(__validarFilaOrden, params).then(function(ordenValidada){
-    //         var _orden = params.ordenes[params.orden.codigo_proveedor + "_" + params.orden.unidad_negocio];
-    //         params.orden = ordenValidada;
-            
-    //         //Valida si no existe el grupo de codigo_proveedor y unidad de negocio, para crearlo
-    //         if(!_orden){
-    //             _orden= {};
-    //             _orden.detalle = [];
-    //             _orden.proveedor_id = ordenValidada.proveedor_id;
-    //             _orden.proveedor_tipo_id = ordenValidada.proveedor_tipo_id;
-    //             _orden.codigo_unidad_negocio = ordenValidada.codigo_unidad;
-    //             _orden.empresa_id = params.empresa_id;
-    //             _orden.usuario_id = params.usuario_id;
-    //             _orden.observacion = params.orden.observacion;
-    //             _orden.codigo_proveedor = params.orden.codigo_proveedor;
-    //             _orden.nombre_proveedor = params.orden.nombre_proveedor;
-                
-    //             params.ordenes[params.orden.codigo_proveedor + "_" + params.orden.unidad_negocio] = _orden;
-    //         }
-            
-    //         params.ordenes[params.orden.codigo_proveedor + "_" + params.orden.unidad_negocio].detalle.push(params.orden);
-    //         params.datos.splice(0, 1);
+    //     }
+           
+    //     G.Q.ninvoke(params.contexto, "listar_productos", params.encabezado.empresa_id, params.encabezado.codigo_proveedor, params.encabezado.ordenId,
+    //                 producto.codigo_producto, null, 1, params.filtro || null).then(function(_producto){
+                 
+    //        if(_producto.length === 0){
+    //           throw "El producto no pudo ser registrado " + producto.codigo_producto + "-"+(producto.__rownum__ + 1);
+    //        } else {
+    //            producto.iva = _producto[0].iva;
+               
+    //            return G.Q.ninvoke(params.contexto, "insertar_detalle_orden_compra", params.encabezado.ordenId, 
+    //                               producto.codigo_producto, 
+    //                               producto.cantidad,
+    //                               producto.costo || producto.valor_unitario, 
+    //                               producto.iva, 
+    //                               producto.lote,
+    //                               producto.fecha_vencimiento_producto || producto.fecha_vencimiento,
+    //                               params.transaccion);
+    //        }
+                        
+    //     }).then(function(resultado){
             
     //         setTimeout(function(){
-    //             __agruparOrdenes(params, callback);
-    //             def.resolve();
+    //              params.encabezado.detalle.splice(0,1);
+    //              __gestionarDetalleOrdenesAgrupadas(params,callback);
+    //              def.resolve();
     //         },0);
-    
+            
     //     }).fail(function(err){
+    //        console.log("err (/fail) [__gestionarDetalleOrdenesAgrupadas]: ", err);
     //         callback(err);
     //     });
-    // }+
+    //  }
 
+    async insertarOrdenCompra(params: any) {
+        var sql = `select 
+                        max(orden_pedido_id) +1 as orden_pedido_id 
+                    from compras_ordenes_pedidos`;
 
+        const query_0 = knex.raw(sql)
+        const query = await query_0
+        let ordenPedidoId = query.rows[0].orden_pedido_id
 
+        var sql2 = `INSERT INTO
+                        compras_ordenes_pedidos (
+                            orden_pedido_id,
+                            codigo_proveedor_id,
+                            empresa_id,
+                            fecha_orden,
+                            usuario_id,
+                            estado,
+                            codigo_unidad_negocio,
+                            observacion,
+                            empresa_id_pedido,
+                            centro_utilidad_pedido,
+                            bodega_pedido)
+                        VALUES(:1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11)`
+
+        var parametros = {1: ordenPedidoId, 2: params.codigoProveedorId, 3: params.empresaId, 4: params.fechaOrden, 5: params.usuarioId, 6: params.estado, 
+            7: params.negocioSeleccionado, 8: params.observacion, 9: params.empresaIdPedido, 10: params.centroUtilidadPedido, 11: params.bodegaPedido
+        }
+
+        const query_1 = knex.raw(sql2, parametros);
+        console.log("insertarOrdenCompraDetalle Query ------------------------------------ "/*,query_1.toString()*/);
+        const query1 = await query_1;
+
+        return ordenPedidoId;
+    }
 
 }
 

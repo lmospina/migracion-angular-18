@@ -12,10 +12,12 @@ import Form from '../../../../helpers_g/form';
 export class CrearCotizacionesComponent implements OnInit {
 
     tipoCotizacion: number;
-    form: Form;
+    bloquear : boolean = false;
+
 
     constructor(
         private route: ActivatedRoute,
+        public form: Form,
     ) { }
 
     ngOnInit(): void {

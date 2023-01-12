@@ -744,7 +744,7 @@ class AuthenticationHelper {
         for (var i in modulos) {
         var modulo = modulos[i];
             if(modulo.api)
-                _modulos[`${modulo.carpeta_raiz ? modulo.carpeta_raiz : ''}${modulo.url}${modulo.api}`] = modulo.empresa_id;
+                modulo.api.split(',').forEach((api) => _modulos[`${modulo.carpeta_raiz ? modulo.carpeta_raiz : ''}${modulo.url}${api}`] = modulo.empresa_id);
                 //Opciones del modulo
 
             for (var ii in modulo.opciones) {

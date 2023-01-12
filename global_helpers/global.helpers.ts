@@ -376,7 +376,7 @@ class Global {
      getRuta(url: string) {
         url = url.split('?')[0];
         let spt = url.split('/');
-        let str:string = url.replace(`/${Cnts.api}`, '');
+        let str:string = url.replace(`/${Cnts.api}/`, '');
         return this.isInt(spt[spt.length-1]) ? str.replace(`/${spt[spt.length-1]}`, '') : str;
     }
 

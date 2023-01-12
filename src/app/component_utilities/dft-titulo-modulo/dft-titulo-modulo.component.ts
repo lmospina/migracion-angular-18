@@ -10,8 +10,10 @@ export class DftTituloModuloComponent implements OnInit {
   constructor() { }
 
   @Input() titulo : string;
+  @Input() centered : boolean = false;
 
   ngOnInit(): void {
+
   }
 
 }

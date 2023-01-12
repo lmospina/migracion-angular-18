@@ -29,11 +29,7 @@ export default class PedidosClienteController {
             {op: 'bodegaId', txt: 'bodega'},
         ];
         let validacion = this.Global.validarCampos(data, campos);
-        throw {msg: 'Vamos a  ver que pasa'};
-        if(validacion){
-            res.status(402).send({error:true, payload: {msg: validacion}});
-            return;
-        }
+        if(validacion) throw {msg: validacion};
 
         let response = await this.PedidosClienteHelper.listarCotizaciones(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, 1);
         res.send(this.Global.r(response));

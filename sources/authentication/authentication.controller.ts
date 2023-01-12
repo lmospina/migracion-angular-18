@@ -361,7 +361,7 @@ export default class AuthenticationController {
                     let param = await this.Global.getRds(`param-${verificarToken._id}`);
                     // como viene en string  se le hace un parse y se le hace la validaciòn en caso de que no lo encuentre
                     let parametrizacion = JSON.parse(param ? param : null);
-                    let rutaACtual =this.Global.getRuta(url);
+                    let rutaACtual = this.Global.getRuta(url);
                     let empresaId = (parametrizacion ? parametrizacion[rutaACtual] : 0);
                     console.log('empresaId ==================================0<', parametrizacion)
                     console.log('empresaId ==================================0<', rutaACtual)

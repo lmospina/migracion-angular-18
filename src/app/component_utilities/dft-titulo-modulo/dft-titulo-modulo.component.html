@@ -1,6 +1,6 @@
-<div layout="row" style="padding-bottom: 5px;">
+<div layout="row" [style]="'padding-bottom: 5px;' + centered ? 'text-align: center;' :  ''">
     <h1 class="mat-headline gray_title" style="margin-bottom:5px;">{{titulo}}</h1>
-    <hr style="width: 50%;" align="left" />
+    <hr [style]="centered ? 'width: 100%;' :  'width: 50%;'" align="left" />
     <!-- <mat-divider style="width: 50%;"></mat-divider> -->
 </div>
 

@@ -23,20 +23,20 @@
 </div>
 
 <div>
-    <ngx-datatable [ngStyle]="{'width':Tabla.administrarColumnas.width_tabla}"
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"
         [rows]="listadoCotizaciones"
         [headerHeight]="50"
-        [columnMode]="Tabla.ColumnMode.force"
+        [columnMode]="tabla.ColumnMode.force"
         [rowHeight]="32"
-        [limit]="Tabla.limit"
+        [limit]="tabla.limit"
         [footerHeight]="50"
-        [scrollbarH]="Tabla.scrollH"
+        [scrollbarH]="tabla.scrollH"
     >
       <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
             <div *ngIf="(col.name == 'Estado Actual')" class="div_center">
-                <button [class]="Tabla.getDescripcionEstadoCotizacion(row.estado)">{{ row.descripcion_estado }}</button>
+                <button [class]="tabla.getDescripcionEstadoCotizacion(row.estado)">{{ row.descripcion_estado }}</button>
             </div>
             <div class="div_center">
                 <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opciones')" title="Opciones">

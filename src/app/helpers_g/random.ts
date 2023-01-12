@@ -1,10 +1,18 @@
-/**
-    * Descripcion: Se encarga de registrar el log en el archivo
-    * @param {any} length : el objeto numerico que dice la cantidad de  
-    * @returns {String} result :  objeto con string generado de forma aleatoria
-*/
-const Random:any = {    
-    string: (length: any) => {
+import { Injectable } from '@angular/core';
+
+@Injectable({
+    providedIn: 'root'
+})
+export default class Random {
+
+
+   /**
+        * Descripcion: Se encarga de registrar el log en el archivo
+        * @param {any} length : el objeto numerico que dice la cantidad de
+        * @returns {String} result :  objeto con string generado de forma aleatoria
+    */
+
+    public string(length: any) {
         let result           = '';
         let characters       = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
         let charactersLength = characters.length;
@@ -13,5 +21,5 @@ const Random:any = {
         }
         return result;
     }
+
 }
-export default Random;

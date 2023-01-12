@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { WsLoginService } from '../../services/user/ws-login.service';
+import  ComunicacionesService  from '../../services/comunicaciones.service';
 import { Router } from "@angular/router";
 import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 import { MatDialog } from '@angular/material/dialog';
@@ -13,7 +13,7 @@ import { CambiarPasswordComponent } from '../../component_utilities/cambiar-pass
 })
 export class LoginComponent implements OnInit {
 
-  constructor(private WsLoginService: WsLoginService, private router: Router, public dialog: MatDialog) { }
+  constructor(private comunicacionesService: ComunicacionesService, private router: Router, public dialog: MatDialog) { }
 
   usuario = "mauricio.barrios";
   password = "123*";
@@ -45,13 +45,13 @@ export class LoginComponent implements OnInit {
 
   async doLogin() {
     //muestra el loader
-    this.WsLoginService.showLoader();
+    this.comunicacionesService.showLoader();
     //realiza la petición
-    const login = await this.WsLoginService.doLogin(this.usuario, this.password);
+    const login = await this.comunicacionesService.doLogin(this.usuario, this.password);
     const respuestaLogin = await Promise.resolve(login);
     //oculta el loader
     console.log("No entro", this.usuario);
-    this.WsLoginService.hideLoader();
+    this.comunicacionesService.hideLoader();
 
     //renderiza el layout dependiendo de si la respuesta es o no exitosa
     if (!respuestaLogin.error) {
@@ -118,11 +118,11 @@ export class LoginComponent implements OnInit {
   async enviarClaveTemporal(cambiarPassword: boolean = false) {
     //genera una contraseña temporal de acceso y la envía al usuario a su correo electronico
     //muestra el loader
-    this.WsLoginService.showLoader();
+    this.comunicacionesService.showLoader();
     //realiza la petición
-    const enviarClaveTemporal = await this.WsLoginService.enviarClaveTemporal(this.usuario);
+    const enviarClaveTemporal = await this.comunicacionesService.enviarClaveTemporal(this.usuario);
      //oculta el loader
-    this.WsLoginService.hideLoader();
+    this.comunicacionesService.hideLoader();
 
     //renderiza el layout dependiendo de si la respuesta es o no exitosa
     if (!enviarClaveTemporal.error) {

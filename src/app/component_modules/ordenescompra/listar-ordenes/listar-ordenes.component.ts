@@ -59,7 +59,9 @@ export class ListarOrdenesComponent implements OnInit {
   constructor(private OrdenesCompraService: OrdenesCompraService,
     // @Inject(MAT_DIALOG_DATA) public data: any,
     public dialog: MatDialog,
-    private _snackBar: MatSnackBar
+    private _snackBar: MatSnackBar,
+    private texto: Texto,
+    private ramdom: Ramdom
   ) { }
 
   @ViewChild('content', { static: false }) el!: ElementRef;
@@ -70,7 +72,7 @@ export class ListarOrdenesComponent implements OnInit {
     this.resizeTable(600);
   }
 
-  
+
 
   async listarOrdenes() {
     let obj = {
@@ -113,21 +115,21 @@ export class ListarOrdenesComponent implements OnInit {
       let obj = {
         numeroOrden: this.listadoOrdenes[rowIndex].orden
       };
-      
+
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
       let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload.rows//this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
-      
+
       let observacion = listadoDetalleOrdenCompra[0].observacion
-      
+
       let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
       // this.proveedores.push(proveedorVista)
-      
+
       let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
       // this.undNegocioVista.push(undNegocioVista)
 
       let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
-      
-      
+
+
       let data = {
         vista: 1,
         orden: this.listadoOrdenes[rowIndex].orden,
@@ -136,31 +138,31 @@ export class ListarOrdenesComponent implements OnInit {
         undNegocioVista: undNegocioVista,
         bodegaVista: bodegaVista
       }
-      
+
       console.log("undNegocioVista ------------------- ", data);
       const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data});
       dialogRef.afterClosed().subscribe(result => { })
 
-    } if (this.tipoOpcionSeleccionada == '2') {      
+    } if (this.tipoOpcionSeleccionada == '2') {
 
       let obj = {
         numeroOrden: this.listadoOrdenes[rowIndex].orden
       };
-      
+
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
       let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload.rows//this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
-      
+
       let observacion = listadoDetalleOrdenCompra[0].observacion
-      
+
       let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
       // this.proveedores.push(proveedorVista)
-      
+
       let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
       // this.undNegocioVista.push(undNegocioVista)
 
       let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
-      
-      
+
+
       let data = {
         vista: 2,
         orden: this.listadoOrdenes[rowIndex].orden,
@@ -180,7 +182,7 @@ export class ListarOrdenesComponent implements OnInit {
       // let prb = await this.OrdenesCompraService.generarPdf()
 
 
-      
+
 
     } if (this.tipoOpcionSeleccionada == '4') {
 
@@ -377,7 +379,7 @@ export class ListarOrdenesComponent implements OnInit {
         }
 
         //width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
+        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
         columns.push({ prop: column, name: name, width: width });
       })
 
@@ -428,9 +430,9 @@ export class ListarOrdenesComponent implements OnInit {
 
   formularioCrearOrden() {
     let data = {
-      vista: 0      
+      vista: 0
     }
-    
+
     const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data});
     dialogRef.afterClosed().subscribe(result => { });
   }
@@ -445,18 +447,18 @@ export class ListarOrdenesComponent implements OnInit {
    */
   async listarDetalleOrdenCompra(rowIndex) {
 
-    console.log("randomString.makeid(5) ---------- ",Ramdom.string(10)+"_"+formatDate(new Date(), 'dd-MM-yyyy', 'en'));
-    
+    console.log("randomString.makeid(5) ---------- ",this.ramdom.string(10)+"_"+formatDate(new Date(), 'dd-MM-yyyy', 'en'));
+
     // async prbPdfCreate(){
 
     //   let info = "Esto es una prueba muestra data "
-  
+
     //   let obj = {
     //     data: info
     //   }
-  
+
     //   let prb = await this.OrdenesCompraService.generarPdf(obj)
-  
+
     //   console.log("Opcion PDF prb -------------------- ", localStorage);
     // }
 
@@ -474,11 +476,11 @@ export class ListarOrdenesComponent implements OnInit {
     const listarOrdenCompra = await this.OrdenesCompraService.listarOrdenCompra(obj);
 
     if (listarOrdenCompra.error) {
-      console.log("entro por error");      
+      console.log("entro por error");
     }else{
 
       this.ordenCompraData = listarOrdenCompra.payload.rows[0];
-      
+
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj2);
       this.listadoDetalleOrdenCompra = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
 
@@ -488,12 +490,12 @@ export class ListarOrdenesComponent implements OnInit {
       // this.downloadPDF(this.listadoDetalleOrdenCompra, rowIndex);
 
       const urlPdf = './app_modules/PedidosFarmacias/reports/pedido.html';
-      const nombrePDf = Ramdom.string(10)+"_"+formatDate(new Date(), 'dd-MM-yyyy', 'en');
+      const nombrePDf = this.ramdom.string(10)+"_"+formatDate(new Date(), 'dd-MM-yyyy', 'en');
       const helpers_class = "s";
 
 
       console.log("localstorage- --------------------- ", JSON.parse(localStorage.getItem("usuario") || '{}').rol.nombre.toString());
-      
+
 
       const datos = {
         style: "prb",
@@ -522,17 +524,17 @@ export class ListarOrdenesComponent implements OnInit {
       // const data = JSON.parse(options)
 
       // console.log("data ---------------- ", data);
-      
+
       this.generarPdf(options)
 
       }
-    
+
   }
 
   async generarPdf(obj){
 
     console.log("generarPdf ------------------ ", obj);
-    
+
 
     const generarPdf = await this.OrdenesCompraService.generarPdf(obj);
 
@@ -542,7 +544,7 @@ export class ListarOrdenesComponent implements OnInit {
     this.listarDetalleOrdenCompra(1);
   }
 
-  
+
   // saveUser() {
   //   let obj = {
   //     numeroOrden: "234139",
@@ -1020,7 +1022,8 @@ export class ventanaLogOrdenCompra implements OnInit {
 
   constructor(
     public dialogRef: MatDialogRef<mensajeEstadoOc>,
-    @Inject(MAT_DIALOG_DATA) public data: any) { }
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    public texto: Texto) { }
 
   ngOnInit() {
     this.listarLogsOrdenesCompras = this.data
@@ -1028,6 +1031,7 @@ export class ventanaLogOrdenCompra implements OnInit {
   }
 
   inicializarTabla() {
+
     if (this.listarLogsOrdenesCompras.length > 0) {
       let keys = Object.keys(this.listarLogsOrdenesCompras[0]);
       let columns = [];
@@ -1051,7 +1055,7 @@ export class ventanaLogOrdenCompra implements OnInit {
           }
 
         // width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
+        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
         columns.push({ prop: column, name: name, width: width });
       })
 

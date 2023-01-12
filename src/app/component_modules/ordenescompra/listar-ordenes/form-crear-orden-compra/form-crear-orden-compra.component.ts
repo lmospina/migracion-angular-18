@@ -17,7 +17,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 
 export class FormCrearOrdenCompraComponent implements OnInit {
 
-  empresaId : any; 
+  empresaId : any;
   scrollH : boolean = false;
   proveedores : any[] = [];
   undNegocio: any[] = [];
@@ -79,7 +79,8 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) public data: any,
     private OrdenesCompraService:OrdenesCompraService,
     private _snackBar: MatSnackBar,
-    public dialog: MatDialog)  { }
+    public dialog: MatDialog,
+    private texto:Texto)  { }
 
   async ngOnInit(){
 
@@ -88,9 +89,9 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       if (this.data.vista == 1) {
         this.vistaDisable = true
       }
-      
+
       this.codigoOrdenCompra = this.data.orden
-      
+
       let obj = {
         numeroOrden: this.codigoOrdenCompra
       };
@@ -113,15 +114,15 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   removerBodega(){
     console.log("removerBodega --------------- ", this.bodega);
-    
+
     let prb = {}
-    
+
     this.bodega.push(prb)
 
     console.log("this.bodega ------------- ",this.bodega);
-    
 
-    
+
+
   }
 
   obtenerProveedor(event: any){
@@ -156,11 +157,11 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     this.disableButton = (this.negocioSeleccionado !== "" && this.proveedorSeleccionado !== "" && this.observacion !== ""  && this.data.vista !== 1) ? false : true;
   }
 
-  async obtenerUnidadNegocios(){    
+  async obtenerUnidadNegocios(){
     const listundNegocios = await this.OrdenesCompraService.obtenerUndNegocios(this.empresaId);
     this.undNegocio = this.OrdenesCompraService.listarUndNegocios(listundNegocios);
     console.log("this.undNegocio ------------------- ", this.undNegocio);
-    
+
   }
 
   async obtenerLaboratorios(event){
@@ -186,7 +187,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
         }if (column == 'opciones') {
           width = '82';
         }
-        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
+        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
         columns.push({prop:column, name:name, width:width});
       })
       columns.pop();columns.pop();columns.pop();columns.pop();
@@ -220,7 +221,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
           width = '98';
         }
 
-        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
+        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
         columns.push({prop:column, name:name, width:width});
       })
       columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();
@@ -399,7 +400,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
           horizontalPosition: "center",
           verticalPosition: "top"
         })
-      });      
+      });
     } catch (error) {
       console.log("Esto es una prueba ----------------------- ");
       // this.miSnackBar = this._snackBar.open(" Producto registrado correctamente ","Cerrar",{
@@ -407,7 +408,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       //   horizontalPosition: "center",
       //   verticalPosition: "top"})
     }
-    
+
   }
 
   async listarDetalleOrdenCompra(){
@@ -421,7 +422,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       this.calculoPantallaOrdenCompra();
       this.inicializarTablaProductos(this.productordenesObj, this.productosOrdenes)
     }
-    
+
   }
 
   calculoPantallaOrdenCompra(){
@@ -489,7 +490,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     }
 
     const dataActualizarProducto = await this.OrdenesCompraService.updateDetalleOrdenCompra(obj)
-    
+
     if (dataActualizarProducto.error == false) {
 
       this.miSnackBar = this._snackBar.open(" Modificación realizada con exito ","Cerrar",{
@@ -497,7 +498,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
         horizontalPosition: "center",
         verticalPosition: "top",
         panelClass: ["custom_modificar"]})
-      
+
       let detalle = {
         codigoOrdenCompra: this.codigoOrdenCompra,
         // codigoOrdenCompra: 234138,
@@ -532,7 +533,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       const insertarOrdenCompraLogs = await this.OrdenesCompraService.insertarOrdenCompraLogs(parametro);
 
       console.log("insertarOrdenCompraLogs ---------------------- ",parametro);
-      
+
     }else {
       this.miSnackBar = this._snackBar.open(" No se pudo realizar la modificacion ","Cerrar",{
         duration: 3000,
@@ -557,7 +558,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
         try {
           if (result.eliminar = '1') {
             if (result.error == false) {
-  
+
               let detalle = {
                 codigoOrdenCompra: this.codigoOrdenCompra,
                 // codigoOrdenCompra: 234138,
@@ -565,7 +566,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
                 descripcion: "eliminarProductosOrdenCompra",
                 descripcionAccion: "elimino producto"
               }
-        
+
               let parametro = {
                 orden_compra_id: this.codigoOrdenCompra,
                 // orden_compra_id: 234138,
@@ -578,9 +579,9 @@ export class FormCrearOrdenCompraComponent implements OnInit {
                 detalle: JSON.stringify(detalle),
                 fecha: new Date()
               };
-        
+
               const insertarOrdenCompraLogs = await this.OrdenesCompraService.insertarOrdenCompraLogs(parametro);
-    
+
               this.miSnackBar = this._snackBar.open(" Producto eliminado correctamente ","Cerrar",{
                   duration: 3000,
                   horizontalPosition: "center",
@@ -596,10 +597,10 @@ export class FormCrearOrdenCompraComponent implements OnInit {
             }
           }
         } catch (error) {
-          console.log("Eliminar producto fallido");          
+          console.log("Eliminar producto fallido");
         }
-        
-        
+
+
       });
   }
 }
@@ -632,14 +633,14 @@ export class eliminarProducto implements OnInit {
         ordenPedidoId: this.data.ordenPedidoId,
         codigoProducto: this.data.codigoProducto
       }
-      const dataEliminarProducto = await this.OrdenesCompraService.eliminarProductoOrdenCompra(obj);  
-      
+      const dataEliminarProducto = await this.OrdenesCompraService.eliminarProductoOrdenCompra(obj);
+
       let datosEliminar ={
         error: dataEliminarProducto.error,
         eliminar: eliminar
-      } 
-      
+      }
+
       this.dialogRef.close(datosEliminar);
   }
-  
+
 }

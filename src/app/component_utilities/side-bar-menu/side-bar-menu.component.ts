@@ -2,7 +2,7 @@ import {FlatTreeControl} from '@angular/cdk/tree';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTreeFlatDataSource, MatTreeFlattener} from '@angular/material/tree';
 import { Component, OnInit } from '@angular/core';
-import { WsLoginService } from "../../services/user/ws-login.service";
+import  ComunicacionesService  from '../../services/comunicaciones.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router'
 
@@ -93,7 +93,7 @@ export class SideBarMenuComponent {
 
   dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
 
-  constructor(private WsLoginService: WsLoginService,    
+  constructor(private comunicacionesService: ComunicacionesService,
     private _snackBar: MatSnackBar,
     private router: Router) {
     this.dataSource.data = this.menu;
@@ -102,10 +102,10 @@ export class SideBarMenuComponent {
 
   hasChild = (_: number, node: ExampleFlatNode) => node.expandable;
 
-  ngOnInit(){    
-    // Se realiza una validacion sobre la seleccion de Empresa, CU y Bodega 
+  ngOnInit(){
+    // Se realiza una validacion sobre la seleccion de Empresa, CU y Bodega
     if (localStorage.getItem('data') != null) {
-      this.WsLoginService.menu.subscribe(menu => {
+      this.comunicacionesService.menu.subscribe(menu => {
         //console.log("esto debe ocurrir luego de la consulta");
         //console.log(menu);
         this.menu = menu;
@@ -119,7 +119,7 @@ export class SideBarMenuComponent {
       })
     }
 
-    
+
   }
 
 }

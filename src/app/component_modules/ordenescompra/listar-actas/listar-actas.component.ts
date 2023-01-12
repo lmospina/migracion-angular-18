@@ -2,7 +2,8 @@ import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ReplaySubject, Subject } from 'rxjs';
 
-import { WsLoginService } from '../../../services/user/ws-login.service';
+
+import  ComunicacionesService  from '../../../services/comunicaciones.service';
 import { ListarActasService } from '../../../services/ordenescompra/listar-actas/listar-actas.service';
 import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../helpers_g/texto';
@@ -22,10 +23,10 @@ export class ListarActasComponent implements OnInit {
   listadoOrdenes : any = [];
   proveedorSeleccionado = "";
 
-  constructor(private WsLoginService:WsLoginService, private WslistarActasService:ListarActasService, public dialog: MatDialog) { }
+  constructor(private comunicacionesService:ComunicacionesService, private WslistarActasService:ListarActasService, public dialog: MatDialog, private texto: Texto) { }
 
   subscribeOpenedMenu(){
-    this.WsLoginService.opened_.subscribe(opened_ => {
+    this.comunicacionesService.opened_.subscribe(opened_ => {
       this.opened_ = opened_;
       console.log("cambió opened");
       this.resizeTable(600);
@@ -74,8 +75,8 @@ export class ListarActasComponent implements OnInit {
   @Input() opened_:boolean;
   /*@Input()*/ rows:any[] = [];
   /*@Input()*/ scrollH:boolean = false;
-  //@Input() ColumnWidth:object; 
-  //@Input() ColumnName:object; 
+  //@Input() ColumnWidth:object;
+  //@Input() ColumnName:object;
   ColumnWidth = { /*orden:80*/ };
   ColumnName = {};
   detalleOrdenObj = { columns : [], allColumns : [] };
@@ -95,7 +96,7 @@ export class ListarActasComponent implements OnInit {
       var columns = [];
       keys.map(column => {
         var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
+        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
         columns.push({prop:column, name:name, width:width});
       })
       return columns

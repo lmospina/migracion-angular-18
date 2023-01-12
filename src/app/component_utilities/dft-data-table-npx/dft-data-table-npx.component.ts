@@ -9,7 +9,7 @@ import Texto from '../../helpers_g/texto';
 })
 export class DftDataTableNPXComponent implements OnInit {
 
-  constructor() { }
+  constructor(private texto: Texto) { }
 
   ngOnInit(): void {
     this.inicializarTabla();
@@ -23,8 +23,8 @@ export class DftDataTableNPXComponent implements OnInit {
   @Input() opened_:boolean;
   @Input() rows:any[] = [];
   @Input() scrollH:boolean;
-  @Input() ColumnWidth:object; 
-  @Input() ColumnName:object; 
+  @Input() ColumnWidth:object;
+  @Input() ColumnName:object;
 
   columns = [];
 
@@ -43,7 +43,7 @@ export class DftDataTableNPXComponent implements OnInit {
       var columns = [];
       keys.map(column => {
         var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
+        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
         columns.push({prop:column, name:name, width:width});
       })
       return columns

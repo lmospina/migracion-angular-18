@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { WsLoginService } from './ws-login.service';
+import  WsLoginService  from './ws-login.service';
 
 describe('WsLoginService', () => {
   let service: WsLoginService;

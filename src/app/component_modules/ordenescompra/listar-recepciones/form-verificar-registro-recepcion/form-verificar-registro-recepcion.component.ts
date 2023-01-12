@@ -45,10 +45,11 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
 
   constructor(
     public dialogRef: MatDialogRef<ListarRecepcionesComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any, 
-    private OrdenesCompraService:OrdenesCompraService, 
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    private OrdenesCompraService:OrdenesCompraService,
     public dialog: MatDialog,
-    private _formBuilder: FormBuilder) 
+    private _formBuilder: FormBuilder,
+    private texto: Texto)
     {
       this.transportadora = (data.obj.Transportador) ? data.obj.Transportador : '';
       this.guiaId = (data.obj.No_Guia) ? data.obj.No_Guia : '';
@@ -97,7 +98,7 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
       var columns = [];
       keys.map(column => {
         var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 120;
-        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
+        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
         columns.push({prop:column, name:name, width:width});
       })
       this.productRecepcionesObj.columns = columns;

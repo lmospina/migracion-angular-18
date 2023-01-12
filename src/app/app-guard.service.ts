@@ -6,20 +6,20 @@ import {
 } from '@angular/router';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { WsLoginService } from "./services/user/ws-login.service";
+import  ComunicacionesService  from './services/comunicaciones.service';
 //import { truncateSync } from 'fs';
 
 @Injectable()
 export class AuthGuard implements CanActivate{
-    constructor(private WsLoginService: WsLoginService, private router: Router){
+    constructor(private comunicacionesService: ComunicacionesService, private router: Router){
 
     };
 
     canActivate(route: ActivatedRouteSnapshot,
                 state: RouterStateSnapshot):Observable<any> | Promise<any> | any {
         console.log("entra en el lector de rutas (acá obtiene getLoggedIn()) app");
-        var logged_In = this.WsLoginService.getLoggedIn();
-        var rutasPermitidas = this.WsLoginService.obtenerRutasPermitidas();
+        var logged_In = this.comunicacionesService.getLoggedIn();
+        var rutasPermitidas = this.comunicacionesService.obtenerRutasPermitidas();
         if (rutasPermitidas != undefined) {
             var totalArray = rutasPermitidas.length - 1;
             //console.log(totalArray);

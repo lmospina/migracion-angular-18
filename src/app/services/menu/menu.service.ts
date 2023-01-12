@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { WsLoginService } from '../user/ws-login.service';
+import  WsLoginService  from '../user/ws-login.service';
+import  ComunicacionesService  from '../comunicaciones.service';
 
 @Injectable({
   providedIn: 'root'
@@ -7,10 +8,10 @@ import { WsLoginService } from '../user/ws-login.service';
 export class MenuService {
   opened_:  boolean;
 
-  constructor(private WsLoginService:WsLoginService) { }
+  constructor(private comunicacionesService:ComunicacionesService) { }
 
   subscribeOpenedMenu(){
-    this.WsLoginService.opened_.subscribe(opened_ => {
+    this.comunicacionesService.opened_.subscribe(opened_ => {
       console.log('I am the king always');
       this.opened_ = opened_;
       this.resizeTable(600);

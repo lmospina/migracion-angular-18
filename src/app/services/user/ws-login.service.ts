@@ -1,737 +1,761 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, throwError } from 'rxjs';
-import { Observable } from 'rxjs';
-import * as jwt_decode from 'jwt-decode';
-import ApiRoutes from '../../lib/API_routes';
-import Constants from '../../lib/Constants';
-import Texto from '../../helpers_g/texto';
-import AppHelper from '../../helpers_g/app';
 
-import { ComunicacionesService } from '../comunicaciones.service';
+
+import { Injectable } from '@angular/core';
 
 @Injectable({
   providedIn: 'root'
 })
-export class WsLoginService {
 
-  private loggedInSource = new BehaviorSubject<boolean>(false);
-  private openedSource = new BehaviorSubject<boolean>(false);
-  private loaderSource = new BehaviorSubject<boolean>(false);
-  private menuSource = new BehaviorSubject<any>([]);
+export default class WsLoginService {
 
-  private empresasSource = new BehaviorSubject<any>([]);
-  private centrosUtilidadSource = new BehaviorSubject<any>([]);
-  private bodegasSource = new BehaviorSubject<any>([]);
-
-  private empresaSeleccionadaSource = new BehaviorSubject<any>("");
-  private centroUtilidadSeleccionadoSource = new BehaviorSubject<any>("");
-  private bodegaSeleccionadaSource = new BehaviorSubject<any>("");
-
-  loggedIn = this.loggedInSource.asObservable();
-  opened_ = this.openedSource.asObservable();
-  menu = this.menuSource.asObservable();
-  loader = this.loaderSource.asObservable();
-
-  empresaSeleccionada = this.empresaSeleccionadaSource.asObservable();
-  centroUtilidadSeleccionado = this.centroUtilidadSeleccionadoSource.asObservable();
-  bodegaSeleccionada = this.bodegaSeleccionadaSource.asObservable();
-
-  empresas = this.empresasSource.asObservable();
-  centrosUtilidad = this.centrosUtilidadSource.asObservable();
-  bodegas = this.bodegasSource.asObservable();
-
-  userObject : any = ``;
-  token = "";
 
 
   constructor() {
 
   }
 
-  verificarLogin() {
-    //si hay un token, trata de loguear al usuario. Mmm es porque en esa funcion se define que login es true y el app
-    //va a mostrarse como debe...
-    //sino, se efectua la funcion del logout, por las mismas razones...
-    //como hace el login, por eso obtiene los modulos
-    //separar cambio de interfaz de peticion, crear funcion paginaDeInicio y que si ya esta logueado
-    //tome la info de los modulos ahi. Sino, pues irá siempre al login, porque
-    //se ejecutara el logout
-    console.log("verificarLogin() / hay token en localStorage? = ", localStorage.getItem('userToken'));
-    if (!!(localStorage.getItem('userToken'))) {
-      //hay un token en ls. si no lo hubiera, undefined es false por esto !!
-      //console.log("VERIFICAR LOGIN OCURRE ACA TAMBIEN");
-      //tomar el objeto usuario de local storage
-      //this.doLogin();
-      console.log("es que localStorage.getItem(usuario) parseado es = ",JSON.parse(localStorage.getItem("usuario") || '{}'));
-      this.renderizarPaginaInicial(JSON.parse(localStorage.getItem("usuario") || '{}'));
 
-    } else {
-      //no hay un token en local storage
-      //console.log("no hay un token en local storage");
-      this.logoutExitoso();
-    }
-  }
-
-  loginExitoso(response : any){
-    //console.log("así es la respuesta..............................");
-    //console.log(response);
-    //guarda el token de usuario en localstorage
-    localStorage.setItem('userToken', response.token);
-    //guarda el objeto de usuario en localstorage
-    localStorage.setItem('usuario', JSON.stringify(response.usuario));
-    //renderiza la pag....
-    console.log('Esto ya es después de la respuesta y de guardar en localstorage :', localStorage);
-    this.renderizarPaginaInicial(response.usuario);
-  }
-
-  renovarToken(tokenRefresh : any){
-    //guarda el token de usuario en localstorage
-    console.log("el token que había es:  _________________________",localStorage.getItem("userToken"))
-    localStorage.setItem('userToken', tokenRefresh);
-    console.log("se acaba de renovar el token, el nuevo token es _____________________ ");
-    console.log(localStorage.getItem("userToken"));
-  }
-
-  renderizarPaginaInicial(objetoUsuario: any){
-    //por ahora, esto actualiza el objeto de usuario en la aplicacion
-    this.userObject = objetoUsuario;//.modulos;
-
-    console.log("RENDERIZARPAGINA INICIAL. ENTRA EN LOGGEDIN SOURCE, DEBERIA DISPARAR EL LISTENER")
-    //datos seteados para que la interfaz muestre lo que deba mostrar
-    this.loggedInSource.next(true);
-    this.openedSource.next(true);
-
-    //formatea el menu, usando como base el objeto usuario (directamente, sus modulos);
-    var formatedMenu = this.getFormatedMenu();
-    //actualiza la propiedad menu, para que quienes la esten observando, realicen los cambios
-    //correspondientes del lado de la interfaz (reflejar el menu, entre otros...)
-    this.menuSource.next(formatedMenu);
-  }
-
-  async doLogin( userName: string, password : string ) {
-    console.log("DO LOGIN DESDE EL SERVICIO");
-    var url = ApiRoutes.authentication.login;
-    var data = { userName, password };
-    console.log(data);
-
-    const loginRequest = await fetch(url, {
-      credentials: 'include',
-      method: 'POST', // or 'PUT'
-      body: JSON.stringify(data), // data can be `string` or {object}!
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-    .then((res) => {
-      console.log("este es res.status ", res.status)
-        if (res.status >= 200 && res.status < 400){
-          return res.json();
-        }else{
-          throw res;
-        }
-    })
-    .then(response => {
-      console.log("el response del api ruta LOGIN",response);
-      if(!!response.token){
-        this.loginExitoso(response);
-        return { error: false, payload:"login exitoso!" };
-      }else{
-        throw response.msg;
-      }
-    })
-    .catch(error => {
-      console.log('Error --------------------------- test API Login:', error);
-      return { error: true, payload:error };
-    });
-
-    return loginRequest;
-  }
-
-  async logout() {
-    var url = ApiRoutes.authentication.logout;
-
-    const logoutRequest = await fetch(url, {
-      credentials: 'include',
-      method: 'GET', // or 'PUT'
-      headers: Constants.headerRequest()
-    })
-    .then((res) => {
-        if (res.status >= 200 && res.status < 400){
-          return res.json();
-        }else{
-          throw res;
-        }
-    })
-    .then(response => {
-      if(!response.error){
-        this.logoutExitoso();
-        return { error: false, payload:response.payload };
-      }else{
-        throw response.payload;
-      }
-    })
-    .catch(error => {
-      return { error: true, payload:error };
-    });
-
-    return logoutRequest;
-  }
-
-  logoutExitoso(){
-    //Borra el token de localStorage y actualiza las variables opened y loggedIn (se encarga de mostrarte el login)
-    localStorage.removeItem('userToken');
-    localStorage.removeItem('usuario');
-    localStorage.removeItem('data');
-    localStorage.removeItem('empresas');
-    console.log("localstorage despues de logout: ", localStorage);
-    this.loggedInSource.next(false);
-    this.openedSource.next(false);
-  }
-
-  refresh(): void {
-    window.location.reload();
-  }
-
-  toggleMenu(opened) {
-    this.openedSource.next(opened);
-  }
-
-  getLoggedIn() {
-    this.verificarLogin();
-    return this.loggedIn;
-  }
-
-  getFormatedMenu() {
-    //console.log("el user object a parsear desde getFormatedMenu: ", this.userObject.modulos);
-    //var modulosParsed = JSON.parse(this.userObject).modulos; this.userObject
-    // var modulosParsed = this.userObject.modulos;
-    var modulosParsed = JSON.parse(localStorage.getItem('usuario') || '{}').modulos;
-    var modulosFormated = this.formatModuleObjects(modulosParsed);
-    var menu = this.obtenerNiveles(modulosFormated);
-    return menu;
-  }
-
-  obtenerRutasPermitidas() {
-    //console.log("el user object a parsear desde obtenerRutasPermitidas: ", this.userObject);
-    //var modulos = JSON.parse(this.userObject).modulos;
-    // var modulos = this.userObject.modulos;
-
-    if (localStorage.length != 0) {
-
-      if (localStorage.getItem('data') != null) {
-        var modulos = JSON.parse(localStorage.getItem('usuario') || '{}').modulos;
-        // console.log("obtenerRutasPermitidas -------------------- ss ", localStorage.getItem('data'));
-        var rutas = ["", 'no_autorizado'];
-        if (modulos != undefined) {
-          modulos.map((item, index) => {
-            if (!(item.esPadre)) {
-              rutas.push(`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`)
-              item.opciones.map((row) => {
-                if(row.ruta && row.rol_id)
-                    rutas.push(`${item.carpeta_raiz}/#/${(row.ruta[0] == "/") ? (row.ruta).substr(1) : row.ruta}`)
-              })
-            }
-          })
-          console.log('rutas ====================================>', rutas);
-          return rutas;
-        }
-      }else {
-        var rutas = ["", 'no_autorizado', 'home/#/Dashboard'];
-        return rutas
-      }
-
-    }
-    return ['no_autorizado']
-
-  };
-
-
-  obtenerObjRutasPermitidas() {
-    //console.log("el user object a parsear desde obtenerRutasPermitidas: ", this.userObject);
-    //var modulos = JSON.parse(this.userObject).modulos;
-    // var modulos = this.userObject.modulos;
-
-    let rutas: {} = {};
-    rutas['no_autorizado'] = {};
-
-    if (localStorage.length != 0) {
-
-      if (localStorage.getItem('data') != null) {
-        let modulos = JSON.parse(localStorage.getItem('usuario') || '{}').modulos;
-        // console.log("obtenerRutasPermitidas -------------------- ss ", localStorage.getItem('data'));
-
-        rutas[''] = {};
-
-        if (modulos != undefined) {
-          modulos.map((item, index) => {
-            if (!(item.esPadre)) {
-              rutas[`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`] = item;
-              item.opciones.map((row) => {
-                if(row.ruta && row.rol_id)
-                    rutas[`${item.carpeta_raiz}/#/${(row.ruta[0] == "/") ? (row.ruta).substr(1) : row.ruta}`] = item;
-              })
-            }
-          })
-          console.log('rutas ====================================>', rutas);
-          return rutas;
-        }
-      }else {
-        rutas[''] = {};
-        rutas['home/#/Dashboard'] = {};
-      }
-
-    }
-    return rutas
-
-  };
-
-  showLoader() {
-    this.loaderSource.next(true);
-  }
-
-  hideLoader() {
-    this.loaderSource.next(false);
-  }
-
-  //funcion actualmente no usada, posiblemente util luego
-  decodificarToken(){
-    //console.log();
-    //console.log("abajo el token decodificado: ");
-    //console.log(JSON.parse(jwt_decode(this.token).userInfo));
-    //console.log("arriba el token decodificado ");
-  }
-
-  async obtenerEmpresasUsuario(){
-    console.log("ingresa en la función wsLogin.obtenerEmpresasUsuario", JSON.parse(localStorage.getItem("usuario")  || '{}'));
-    var urlString = ApiRoutes.authentication.obtenerEmpresasUsuario;
-    // var parametros = { usuario_id : AppHelper.usuario_id };
-    var parametros = { usuario_id : JSON.parse(localStorage.getItem("usuario")  || '{}').rol.usuario_id };
-
-    var url = Texto.obtenerUrlParametros(urlString, parametros);
-    console.log("TOKEN ACTUALMENTE EN LOCALSTORAGE ", localStorage.getItem('userToken'));
-    console.log("HEADERS ENVIDOS OBTENER EMPRESAS ", Constants.headerRequest());
-
-    const obtenerEmpresasUsuario = await fetch(url, {
-      credentials: 'include',
-      method: 'GET',
-      headers: Constants.headerRequest()
-    })
-    .then(async (res) => {
-      console.log("respuesta obtener empresas antes de parsear");
-      const JSONResponse = await res.json();
-        if (res.status >= 200 && res.status < 400){
-          return JSONResponse;
-        }else{
-          throw JSONResponse;
-        }
-    })
-    .then(response => {
-
-      console.log("RESPUESTA OBTENER obtenerEmpresasUsuario NO ENTRA EN CATCH ",response);
-
-      if(!response.error){
-        console.log("obtener empresas exitoso : ", response);
-        this.obtenerEmpresasUsuarioExitoso(response.payload);
-        console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
-        console.log("cambia el token cuando es exitoso obtenerEmpresasUsuario() ", response.newToken);
-        this.renovarToken(response.newToken);
-        localStorage.setItem('empresas', JSON.stringify(response.payload));
-        return { error: false, payload:response.payload };
-      }else{
-        console.log("obtener empresas no cae en el error pero no es exitoso");
-
-        //CODIGO PARA ARREGLO DE LOGOUT
-        throw response;
-
-       throw response.payload;
-      }
-    })
-    .catch(error => {
-
-      //CODIGO PARA ARREGLO DE LOGOUT
-      console.log("lo que llega a error es = ", error);
-      console.log("error.payload = ", error.payload);
-      if(error.payload == 'Token Inválido'){
-        console.log("entra en el logout exitoso");
-        this.logoutExitoso();
-      };
-      console.log("obtener empresas cae en el error, \n", error);
-      return { error: true, payload:error };
-    });
-
-    return obtenerEmpresasUsuario;
-  }
-
-  obtenerEmpresasUsuarioExitoso(empresas : any){
-    //guarda las empresas del usuario y notifica a los observers
-    this.empresasSource.next(empresas);
-    return this.empresas;
-  }
-
-  seleccionarEmpresa(){
-    const empresas = this.empresasSource.getValue();
-    console.log(empresas);
-    console.log(empresas[0])
-    console.log("cambiando empresa WS ", empresas[0].empresa_id);
-    this.empresaSeleccionadaSource.next(empresas[0].empresa_id);
-  }
-
-  async obtenerCentrosUtilidadEmpresa(empresa_id : any){
-
-    var parametros = { empresa_id : empresa_id };
-    var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadEmpresa;
-
-    console.log("Inicia la petición");
-
-    const obtenerCentrosUtilidadEmpresa = await new ComunicacionesService().getRequest(urlString, parametros);
-
-    console.log("está esperando...");
-
-    try{
-      console.log("RESPONSE EN EL OTRO .THEN ", obtenerCentrosUtilidadEmpresa);
-      if(!obtenerCentrosUtilidadEmpresa.error){
-        console.log("obtenerCentrosUtilidadEmpresa exitoso");
-        this.obtenerCentrosUtilidadEmpresaExitoso(obtenerCentrosUtilidadEmpresa.payload);
-        console.log("obtenerCentrosUtilidadEmpresa LA RESPUESTA EXITOSA QUE DE CLASE REQUEST = ",obtenerCentrosUtilidadEmpresa);
-        //this.renovarToken(obtenerCentrosUtilidadEmpresa.newToken);
-        return obtenerCentrosUtilidadEmpresa;
-      }else{
-        console.log("entró en el segundo throw res");
-        throw obtenerCentrosUtilidadEmpresa.payload;
-      }
-    }catch(error){
-      console.log("Error en la Prueba");
-      return { error: true, payload:error };
-    }
-
-    return obtenerCentrosUtilidadEmpresa;
-  }
-
-
-  async obtenerParametrizacionUsuario(empresaId : any, usuarioId: any){
-
-    let parametros = { empresaId, usuarioId };
-    let url = ApiRoutes.authentication.obtenerParametrizacionUsuario;
-
-    console.log("Inicia la petición", parametros);
-
-    const obtenerParametrizacionUsuario = await new ComunicacionesService().getRequest(url, parametros);
-
-    console.log("está esperando...  -------------", obtenerParametrizacionUsuario);
-
-
-    return obtenerParametrizacionUsuario;
-
-    // if(!obtenerParametrizacionUsuario.error){
-    //     console.log("obtenerCentrosUtilidadEmpresa exitoso");
-    //     return obtenerParametrizacionUsuario;
-    // }else{
-    //     console.log("entró en el segundo throw res");
-    //     throw obtenerParametrizacionUsuario.payload;
-    // }
-
-    // return obtenerParametrizacionUsuario;
-  }
-
-  obtenerCentrosUtilidadEmpresaExitoso(centrosUtilidad : any){
-    this.centrosUtilidadSource.next(centrosUtilidad);
-    //this.centrosUtilidadSource.next(centrosUtilidad[0].centro_utilidad_id);
-    return this.centrosUtilidad;
-  }
-
-  async obtenerBodegasEmpresaCentroUtilidad(empresa_id : any, centro_utilidad_id : any, login_id : any, empresa_id_perfil : any){
-    var urlString = ApiRoutes.authentication.obtenerBodegasEmpresaCentroUtilidad;
-    var parametros = { empresa_id : empresa_id, centro_utilidad_id : centro_utilidad_id, login_id : login_id, empresa_id_perfil : empresa_id_perfil};
-    //var parametros = { empresa_id : 'FD', centro_utilidad_id : '37'/*AppHelper.usuario_id*/ };
-    var url = Texto.obtenerUrlParametros(urlString, parametros);
-
-    const obtenerBodegasEmpresaCentroUtilidad = await fetch(url, {
-      credentials: 'include',
-      method: 'GET',
-      headers: Constants.headerRequest()
-    })
-    .then(async (res) => {
-      console.log("RESPUESTA OBTENER obtenerBodegasEmpresaCentroUtilidad NO ENTRA EN CATCH ",res);
-      const JSONResponse = await res.json();
-        if (res.status >= 200 && res.status < 400){
-          //console.log("headers :", res.headers);
-          //console.log("los headers antes son res.headers.get(newToken): ", res.headers.get("Access-Control-Allow-Origin"));
-          return JSONResponse;
-        }else{
-          throw JSONResponse;
-        }
-    })
-    .then(response => {
-      if(!response.error){
-        console.log("obtenerBodegasEmpresaCentroUtilidadExitoso exitoso");
-        this.obtenerBodegasEmpresaCentroUtilidadExitoso(response.payload);
-        console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
-        this.renovarToken(response.newToken);
-        return { error: false, payload:response.payload };
-      }else{
-        throw response.payload;
-      }
-    })
-    .catch(error => {
-
-      //CODIGO PARA ARREGLO DE LOGOUT
-      if(error.payload == 'Token Inválido'){
-        this.logoutExitoso();
-      };
-
-      console.log("Error al obtener bodegas : ", error);
-      return { error: true, payload:error };
-    });
-
-    return obtenerBodegasEmpresaCentroUtilidad;
-  }
-
-  obtenerBodegasEmpresaCentroUtilidadExitoso(bodegas : any){
-    console.log("_______________ las bodegas observer ", bodegas);
-    this.bodegasSource.next(bodegas);
-    //this.bodegaSeleccionadaSource.next(bodegas[0].bodega_id);
-    return this.bodegas;
-  }
-
-  async enviarClaveTemporal(username: any){
-    var urlString = ApiRoutes.authentication.enviarClaveTemporal;
-    var parametros = { username : username };
-    var url = Texto.obtenerUrlParametros(urlString, parametros);
-
-    const enviarClaveTemporal = await fetch(url, {
-      credentials: 'include',
-      method: 'GET',
-      headers: Constants.headerRequest()
-    })
-    .then(async (res) => {
-      console.log("RESPUESTA enviarClaveTemporal ",res);
-      const JSONResponse = await res.json();
-        if (res.status >= 200 && res.status < 400){
-          return JSONResponse;
-        }else{
-          throw JSONResponse;
-        }
-    })
-    .then(response => {
-      if(!response.error){
-        console.log("enviarClaveTemporal exitoso");
-        return { error: false, payload:response.payload };
-      }else{
-        throw response.payload;
-      }
-    })
-    .catch(error => {
-      console.log("Error en enviarClaveTemporal : ", error);
-      return { error: true, payload:error };
-    });
-
-    return enviarClaveTemporal;
-  }
-
-  async verificarClaveTemporal(obj){
-    //Acá vas a crear el método que verifica la clave para ver si cambia o no la contraseña
-    //ejemplo de obj {username:mauricio.barrios,clave_temporal:992538}
-    console.log("console verificarClaveTemporal");
-    var url = ApiRoutes.authentication.ClaveTemporalCambiarPassword;
-    console.log("verificarClaveTemporal ---------------- ",obj);
-
-    const verificarClaveTemporalRequest = await fetch(url, {
-      credentials: 'include',
-      method: 'POST',
-      body: JSON.stringify(obj),
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-    .then((res) => {
-      console.log("este es res.status ", res.status)
-        if (res.status >= 200 && res.status < 400){
-          return res.json();
-        }else{
-          throw res;
-        }
-    })
-    .then(response => {
-      console.log("el response del api verificar clave temporal",response);
-      if(!response.error){
-        //this.loginExitoso(response);
-        return { error: false, payload:"clave temporal verificada!" };
-      }else{
-        throw response.msg;
-      }
-    })
-    .catch(error => {
-      console.log('Error --------------------------- test API verificarClaveTemporal:', error);
-      return { error: true, payload:error };
-    });
-
-    return verificarClaveTemporalRequest;
-  }
-
-
-
-  async cambiarPassword(obj){
-    //Acá vas a crear el método que verifica la clave para ver si cambia o no la contraseña
-    //ejemplo de obj {"username":"mauricio.barrios","passNueva": "Duanasystem.2020","confirmarPassNueva":"Duanasystem.2020"}
-    console.log("console cambiar la contraseña");
-    var url = ApiRoutes.authentication.cambiarPassword;
-    console.log("verificarClaveTemporal ---------------- ",obj);
-
-    const cambiarPasswordRequest = await fetch(url, {
-      credentials: 'include',
-      method: 'POST',
-      body: JSON.stringify(obj),
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-    .then((res) => {
-      console.log("este es res.status ", res.status)
-        if (res.status >= 200 && res.status < 400){
-          return res.json();
-        }else{
-          throw res;
-        }
-    })
-    .then(response => {
-      console.log("el response del api ruta cambiarPassword",response);
-      if(!response.error && response.error != null){
-        //this.loginExitoso(response);
-        this.logout();
-        return { error: false, payload:"Contraseña actualizada exitosamente!" };
-      }else{
-        throw response.mensaje;
-      }
-    })
-    .catch(error => {
-      console.log('Error --------------------------- test API cambiarPassword:', error);
-      return { error: true, payload:error };
-    });
-
-    return cambiarPasswordRequest;
-
-
-
-
-
-
-/*
-RESPUESTA EXITOSA AL ACTUALIZAR LA PASS
-{
-    "error": false,
-    "payload": {
-        "usuario": "mauricio.barrios"
-    }
-}
-
-RESPUESTA DE ERROR
-{
-    "valido": false,
-    "mensaje": "La clave debe tener al menos una letra en mayuscula"
-}
-
-
-*/
-
-
-
-
-
-
-
-
-
-
-  }
-
-  /* ******************************** INICIA HELPERS ********************************** */
-
-  formatModuleObjects(modulos : any) {
-    var _modulos: any = [];
-    modulos.forEach((item: any)  => {
-      var obj = {
-        name: item.nombre,
-        url: (item.url[0] == "/") ? (item.url).substr(1) : item.url,
-        parent_id: item.parent,
-        modulo_id: item.modulo_id,
-        carpetaRaiz: item.carpeta_raiz,
-        esPadre: (item.es_padre == "1") ? true : false,
-        children: []
-      };
-      _modulos.push(obj);
-    })
-    return _modulos;
-  }
-
-  obtenerNiveles(modulos) {
-    modulos.forEach((_item : any) => {
-      this.obtenerSubniveles(_item, modulos)
-    });
-    //console.log("antes de que los borre esto es lo que hay: ", modulos);
-    modulos = this.eliminarRepetidos(modulos);
-    return modulos;
-  }
-
-  obtenerSubniveles(modulo, modulos) {
-    modulos.forEach((_item : any) => {
-      var objPadre = _item;
-      var esRepetido = modulo.children.filter(e => {
-        return e.modulo_id == _item.modulo_id
-      })
-      if (_item.parent_id == modulo.modulo_id) {
-        if (esRepetido.length == 0) { modulo.children.push(_item); }
-        if (_item.esPadre) {
-
-          this.obtenerSubniveles(_item, modulos)
-        }
-      }
-    })
-  }
-
-  eliminarRepetidos(modulos) {
-    var modulos = modulos.filter(item => {
-      return item.parent_id == null;
-    })
-    return modulos
-  }
-
-
-  /* ******************************** FINALIZA HELPERS ********************************** */
-
-
-  /* ************************** INICIA GLOBAL HELPERS DEL FRONTEND ****************************** */
-
-validarPasswordString(obj: any){
-  //eje de parametros recibidos {passNueva:"",userName:"",confirmarPassNueva:""}
-  //Esta validación se realiza también en el backend
-  const tieneClave = (obj.passNueva) && (obj.passNueva.length);
-  let response = {
-      valido: true,
-      mensaje: (!tieneClave) ? 'Es obligatorio asignar una contraseña, ': ''
-  };
-
-  const validaciones = {
-      re_numeros:/[0-9]/,
-      re_minusculas:/[a-z]/,
-      re_mayusculas:/[A-Z]/
-  };
-
-  if (tieneClave) {
-      if(obj.passNueva.length < 6){ response.mensaje += "La contraseña debe tener al menos 6 caracteres, "; }
-      if(obj.passNueva === obj.userName){ response.mensaje += "La contraseña debe ser diferente al nombre de usuario, "; }
-      if(!validaciones.re_numeros.test(obj.passNueva)) { response.mensaje += "La clave debe contener por lo menos un número, "; }
-      if(!validaciones.re_minusculas.test(obj.passNueva)) { response.mensaje += "La clave debe tener al menos una letra en minuscula, "; }
-      if(!validaciones.re_mayusculas.test(obj.passNueva)) { response.mensaje += "La clave debe tener al menos una letra en mayuscula, "; }
-      if(obj.passNueva != obj.confirmarPassNueva) { response.mensaje += "La clave y la confirmación deben coincidir, "; }
-  }
-
-  if(response.mensaje.length) response.valido = false;
-
-  response.mensaje = response.mensaje.substring(0, response.mensaje.length-2);
-
-  return response;
-}
 
 /* ************************** FINALIZA GLOBAL HELPERS DEL FRONTEND ****************************** */
 
 }
+
+
+// import { Injectable } from '@angular/core';
+// import { BehaviorSubject, throwError } from 'rxjs';
+// import { Observable } from 'rxjs';
+// import * as jwt_decode from 'jwt-decode';
+// import ApiRoutes from '../../lib/API_routes';
+// import Constants from '../../lib/Constants';
+// import Texto from '../../helpers_g/texto';
+// import AppHelper from '../../helpers_g/app';
+
+// import  ComunicacionesService  from '../comunicaciones.service';
+
+// @Injectable({
+//   providedIn: 'root'
+// })
+
+// export default class WsLoginService {
+
+//   private loggedInSource = new BehaviorSubject<boolean>(false);
+//   private openedSource = new BehaviorSubject<boolean>(false);
+//   private loaderSource = new BehaviorSubject<boolean>(false);
+//   private menuSource = new BehaviorSubject<any>([]);
+
+//   private empresasSource = new BehaviorSubject<any>([]);
+//   private centrosUtilidadSource = new BehaviorSubject<any>([]);
+//   private bodegasSource = new BehaviorSubject<any>([]);
+
+//   private empresaSeleccionadaSource = new BehaviorSubject<any>("");
+//   private centroUtilidadSeleccionadoSource = new BehaviorSubject<any>("");
+//   private bodegaSeleccionadaSource = new BehaviorSubject<any>("");
+
+//   loggedIn = this.loggedInSource.asObservable();
+//   opened_ = this.openedSource.asObservable();
+//   menu = this.menuSource.asObservable();
+//   loader = this.loaderSource.asObservable();
+
+//   empresaSeleccionada = this.empresaSeleccionadaSource.asObservable();
+//   centroUtilidadSeleccionado = this.centroUtilidadSeleccionadoSource.asObservable();
+//   bodegaSeleccionada = this.bodegaSeleccionadaSource.asObservable();
+
+//   empresas = this.empresasSource.asObservable();
+//   centrosUtilidad = this.centrosUtilidadSource.asObservable();
+//   bodegas = this.bodegasSource.asObservable();
+
+//   userObject : any = ``;
+//   token = "";
+
+
+//   constructor(private texto: Texto, private comunicacionesService: ComunicacionesService) {
+
+//   }
+
+//   verificarLogin() {
+//     //si hay un token, trata de loguear al usuario. Mmm es porque en esa funcion se define que login es true y el app
+//     //va a mostrarse como debe...
+//     //sino, se efectua la funcion del logout, por las mismas razones...
+//     //como hace el login, por eso obtiene los modulos
+//     //separar cambio de interfaz de peticion, crear funcion paginaDeInicio y que si ya esta logueado
+//     //tome la info de los modulos ahi. Sino, pues irá siempre al login, porque
+//     //se ejecutara el logout
+//     console.log("verificarLogin() / hay token en localStorage? = ", localStorage.getItem('userToken'));
+//     if (!!(localStorage.getItem('userToken'))) {
+//       //hay un token en ls. si no lo hubiera, undefined es false por esto !!
+//       //console.log("VERIFICAR LOGIN OCURRE ACA TAMBIEN");
+//       //tomar el objeto usuario de local storage
+//       //this.doLogin();
+//       console.log("es que localStorage.getItem(usuario) parseado es = ",JSON.parse(localStorage.getItem("usuario") || '{}'));
+//       this.renderizarPaginaInicial(JSON.parse(localStorage.getItem("usuario") || '{}'));
+
+//     } else {
+//       //no hay un token en local storage
+//       //console.log("no hay un token en local storage");
+//       this.logoutExitoso();
+//     }
+//   }
+
+//   loginExitoso(response : any){
+//     //console.log("así es la respuesta..............................");
+//     //console.log(response);
+//     //guarda el token de usuario en localstorage
+//     localStorage.setItem('userToken', response.token);
+//     //guarda el objeto de usuario en localstorage
+//     localStorage.setItem('usuario', JSON.stringify(response.usuario));
+//     //renderiza la pag....
+//     console.log('Esto ya es después de la respuesta y de guardar en localstorage :', localStorage);
+//     this.renderizarPaginaInicial(response.usuario);
+//   }
+
+//   renovarToken(tokenRefresh : any){
+//     //guarda el token de usuario en localstorage
+//     console.log("el token que había es:  _________________________",localStorage.getItem("userToken"))
+//     localStorage.setItem('userToken', tokenRefresh);
+//     console.log("se acaba de renovar el token, el nuevo token es _____________________ ");
+//     console.log(localStorage.getItem("userToken"));
+//   }
+
+//   renderizarPaginaInicial(objetoUsuario: any){
+//     //por ahora, esto actualiza el objeto de usuario en la aplicacion
+//     this.userObject = objetoUsuario;//.modulos;
+
+//     console.log("RENDERIZARPAGINA INICIAL. ENTRA EN LOGGEDIN SOURCE, DEBERIA DISPARAR EL LISTENER")
+//     //datos seteados para que la interfaz muestre lo que deba mostrar
+//     this.loggedInSource.next(true);
+//     this.openedSource.next(true);
+
+//     //formatea el menu, usando como base el objeto usuario (directamente, sus modulos);
+//     var formatedMenu = this.getFormatedMenu();
+//     //actualiza la propiedad menu, para que quienes la esten observando, realicen los cambios
+//     //correspondientes del lado de la interfaz (reflejar el menu, entre otros...)
+//     this.menuSource.next(formatedMenu);
+//   }
+
+//   async doLogin( userName: string, password : string ) {
+//     console.log("DO LOGIN DESDE EL SERVICIO");
+//     var url = ApiRoutes.authentication.login;
+//     var data = { userName, password };
+//     console.log(data);
+
+//     const loginRequest = await fetch(url, {
+//       credentials: 'include',
+//       method: 'POST', // or 'PUT'
+//       body: JSON.stringify(data), // data can be `string` or {object}!
+//       headers: {
+//         'Content-Type': 'application/json'
+//       }
+//     })
+//     .then((res) => {
+//       console.log("este es res.status ", res.status)
+//         if (res.status >= 200 && res.status < 400){
+//           return res.json();
+//         }else{
+//           throw res;
+//         }
+//     })
+//     .then(response => {
+//       console.log("el response del api ruta LOGIN",response);
+//       if(!!response.token){
+//         this.loginExitoso(response);
+//         return { error: false, payload:"login exitoso!" };
+//       }else{
+//         throw response.msg;
+//       }
+//     })
+//     .catch(error => {
+//       console.log('Error --------------------------- test API Login:', error);
+//       return { error: true, payload:error };
+//     });
+
+//     return loginRequest;
+//   }
+
+//   async logout() {
+//     var url = ApiRoutes.authentication.logout;
+
+//     const logoutRequest = await fetch(url, {
+//       credentials: 'include',
+//       method: 'GET', // or 'PUT'
+//       headers: Constants.headerRequest()
+//     })
+//     .then((res) => {
+//         if (res.status >= 200 && res.status < 400){
+//           return res.json();
+//         }else{
+//           throw res;
+//         }
+//     })
+//     .then(response => {
+//       if(!response.error){
+//         this.logoutExitoso();
+//         return { error: false, payload:response.payload };
+//       }else{
+//         throw response.payload;
+//       }
+//     })
+//     .catch(error => {
+//       return { error: true, payload:error };
+//     });
+
+//     return logoutRequest;
+//   }
+
+//   logoutExitoso(){
+//     //Borra el token de localStorage y actualiza las variables opened y loggedIn (se encarga de mostrarte el login)
+//     localStorage.removeItem('userToken');
+//     localStorage.removeItem('usuario');
+//     localStorage.removeItem('data');
+//     localStorage.removeItem('empresas');
+//     console.log("localstorage despues de logout: ", localStorage);
+//     this.loggedInSource.next(false);
+//     this.openedSource.next(false);
+//   }
+
+//   refresh(): void {
+//     window.location.reload();
+//   }
+
+//   toggleMenu(opened) {
+//     this.openedSource.next(opened);
+//   }
+
+//   getLoggedIn() {
+//     this.verificarLogin();
+//     return this.loggedIn;
+//   }
+
+//   getFormatedMenu() {
+//     //console.log("el user object a parsear desde getFormatedMenu: ", this.userObject.modulos);
+//     //var modulosParsed = JSON.parse(this.userObject).modulos; this.userObject
+//     // var modulosParsed = this.userObject.modulos;
+//     var modulosParsed = JSON.parse(localStorage.getItem('usuario') || '{}').modulos;
+//     var modulosFormated = this.formatModuleObjects(modulosParsed);
+//     var menu = this.obtenerNiveles(modulosFormated);
+//     return menu;
+//   }
+
+//   obtenerRutasPermitidas() {
+//     //console.log("el user object a parsear desde obtenerRutasPermitidas: ", this.userObject);
+//     //var modulos = JSON.parse(this.userObject).modulos;
+//     // var modulos = this.userObject.modulos;
+
+//     if (localStorage.length != 0) {
+
+//       if (localStorage.getItem('data') != null) {
+//         var modulos = JSON.parse(localStorage.getItem('usuario') || '{}').modulos;
+//         // console.log("obtenerRutasPermitidas -------------------- ss ", localStorage.getItem('data'));
+//         var rutas = ["", 'no_autorizado'];
+//         if (modulos != undefined) {
+//           modulos.map((item, index) => {
+//             if (!(item.esPadre)) {
+//               rutas.push(`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`)
+//               item.opciones.map((row) => {
+//                 if(row.ruta && row.rol_id)
+//                     rutas.push(`${item.carpeta_raiz}/#/${(row.ruta[0] == "/") ? (row.ruta).substr(1) : row.ruta}`)
+//               })
+//             }
+//           })
+//           console.log('rutas ====================================>', rutas);
+//           return rutas;
+//         }
+//       }else {
+//         var rutas = ["", 'no_autorizado', 'home/#/Dashboard'];
+//         return rutas
+//       }
+
+//     }
+//     return ['no_autorizado']
+
+//   };
+
+
+//   obtenerObjRutasPermitidas() {
+//     //console.log("el user object a parsear desde obtenerRutasPermitidas: ", this.userObject);
+//     //var modulos = JSON.parse(this.userObject).modulos;
+//     // var modulos = this.userObject.modulos;
+
+//     let rutas: {} = {};
+//     rutas['no_autorizado'] = {};
+
+//     if (localStorage.length != 0) {
+
+//       if (localStorage.getItem('data') != null) {
+//         let modulos = JSON.parse(localStorage.getItem('usuario') || '{}').modulos;
+//         // console.log("obtenerRutasPermitidas -------------------- ss ", localStorage.getItem('data'));
+
+//         rutas[''] = {};
+
+//         if (modulos != undefined) {
+//           modulos.map((item, index) => {
+//             if (!(item.esPadre)) {
+//               rutas[`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`] = item;
+//               item.opciones.map((row) => {
+//                 if(row.ruta && row.rol_id)
+//                     rutas[`${item.carpeta_raiz}/#/${(row.ruta[0] == "/") ? (row.ruta).substr(1) : row.ruta}`] = item;
+//               })
+//             }
+//           })
+//           console.log('rutas ====================================>', rutas);
+//           return rutas;
+//         }
+//       }else {
+//         rutas[''] = {};
+//         rutas['home/#/Dashboard'] = {};
+//       }
+
+//     }
+//     return rutas
+
+//   };
+
+//   showLoader() {
+//     this.loaderSource.next(true);
+//   }
+
+//   hideLoader() {
+//     this.loaderSource.next(false);
+//   }
+
+//   //funcion actualmente no usada, posiblemente util luego
+//   decodificarToken(){
+//     //console.log();
+//     //console.log("abajo el token decodificado: ");
+//     //console.log(JSON.parse(jwt_decode(this.token).userInfo));
+//     //console.log("arriba el token decodificado ");
+//   }
+
+//   async obtenerEmpresasUsuario(){
+//     console.log("ingresa en la función wsLogin.obtenerEmpresasUsuario", JSON.parse(localStorage.getItem("usuario")  || '{}'));
+//     var urlString = ApiRoutes.authentication.obtenerEmpresasUsuario;
+//     // var parametros = { usuario_id : AppHelper.usuario_id };
+//     var parametros = { usuario_id : JSON.parse(localStorage.getItem("usuario")  || '{}').rol.usuario_id };
+
+//     var url = this.texto.obtenerUrlParametros(urlString, parametros);
+//     console.log("TOKEN ACTUALMENTE EN LOCALSTORAGE ", localStorage.getItem('userToken'));
+//     console.log("HEADERS ENVIDOS OBTENER EMPRESAS ", Constants.headerRequest());
+
+//     const obtenerEmpresasUsuario = await fetch(url, {
+//       credentials: 'include',
+//       method: 'GET',
+//       headers: Constants.headerRequest()
+//     })
+//     .then(async (res) => {
+//       console.log("respuesta obtener empresas antes de parsear");
+//       const JSONResponse = await res.json();
+//         if (res.status >= 200 && res.status < 400){
+//           return JSONResponse;
+//         }else{
+//           throw JSONResponse;
+//         }
+//     })
+//     .then(response => {
+
+//       console.log("RESPUESTA OBTENER obtenerEmpresasUsuario NO ENTRA EN CATCH ",response);
+
+//       if(!response.error){
+//         console.log("obtener empresas exitoso : ", response);
+//         this.obtenerEmpresasUsuarioExitoso(response.payload);
+//         console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
+//         console.log("cambia el token cuando es exitoso obtenerEmpresasUsuario() ", response.newToken);
+//         this.renovarToken(response.newToken);
+//         localStorage.setItem('empresas', JSON.stringify(response.payload));
+//         return { error: false, payload:response.payload };
+//       }else{
+//         console.log("obtener empresas no cae en el error pero no es exitoso");
+
+//         //CODIGO PARA ARREGLO DE LOGOUT
+//         throw response;
+
+//        throw response.payload;
+//       }
+//     })
+//     .catch(error => {
+
+//       //CODIGO PARA ARREGLO DE LOGOUT
+//       console.log("lo que llega a error es = ", error);
+//       console.log("error.payload = ", error.payload);
+//       if(error.payload == 'Token Inválido'){
+//         console.log("entra en el logout exitoso");
+//         this.logoutExitoso();
+//       };
+//       console.log("obtener empresas cae en el error, \n", error);
+//       return { error: true, payload:error };
+//     });
+
+//     return obtenerEmpresasUsuario;
+//   }
+
+//   obtenerEmpresasUsuarioExitoso(empresas : any){
+//     //guarda las empresas del usuario y notifica a los observers
+//     this.empresasSource.next(empresas);
+//     return this.empresas;
+//   }
+
+//   seleccionarEmpresa(){
+//     const empresas = this.empresasSource.getValue();
+//     console.log(empresas);
+//     console.log(empresas[0])
+//     console.log("cambiando empresa WS ", empresas[0].empresa_id);
+//     this.empresaSeleccionadaSource.next(empresas[0].empresa_id);
+//   }
+
+//   async obtenerCentrosUtilidadEmpresa(empresa_id : any){
+
+//     var parametros = { empresa_id : empresa_id };
+//     var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadEmpresa;
+
+//     console.log("Inicia la petición");
+
+//     const obtenerCentrosUtilidadEmpresa = await this.comunicacionesService.getRequest(urlString, parametros);
+
+//     console.log("está esperando...");
+
+//     try{
+//       console.log("RESPONSE EN EL OTRO .THEN ", obtenerCentrosUtilidadEmpresa);
+//       if(!obtenerCentrosUtilidadEmpresa.error){
+//         console.log("obtenerCentrosUtilidadEmpresa exitoso");
+//         this.obtenerCentrosUtilidadEmpresaExitoso(obtenerCentrosUtilidadEmpresa.payload);
+//         console.log("obtenerCentrosUtilidadEmpresa LA RESPUESTA EXITOSA QUE DE CLASE REQUEST = ",obtenerCentrosUtilidadEmpresa);
+//         //this.renovarToken(obtenerCentrosUtilidadEmpresa.newToken);
+//         return obtenerCentrosUtilidadEmpresa;
+//       }else{
+//         console.log("entró en el segundo throw res");
+//         throw obtenerCentrosUtilidadEmpresa.payload;
+//       }
+//     }catch(error){
+//       console.log("Error en la Prueba");
+//       return { error: true, payload:error };
+//     }
+
+//     return obtenerCentrosUtilidadEmpresa;
+//   }
+
+
+//   async obtenerParametrizacionUsuario(empresaId : any, usuarioId: any){
+
+//     let parametros = { empresaId, usuarioId };
+//     let url = ApiRoutes.authentication.obtenerParametrizacionUsuario;
+
+//     console.log("Inicia la petición", parametros);
+
+//     const obtenerParametrizacionUsuario = await this.comunicacionesService.getRequest(url, parametros);
+
+//     console.log("está esperando...  -------------", obtenerParametrizacionUsuario);
+
+
+//     return obtenerParametrizacionUsuario;
+
+//     // if(!obtenerParametrizacionUsuario.error){
+//     //     console.log("obtenerCentrosUtilidadEmpresa exitoso");
+//     //     return obtenerParametrizacionUsuario;
+//     // }else{
+//     //     console.log("entró en el segundo throw res");
+//     //     throw obtenerParametrizacionUsuario.payload;
+//     // }
+
+//     // return obtenerParametrizacionUsuario;
+//   }
+
+//   obtenerCentrosUtilidadEmpresaExitoso(centrosUtilidad : any){
+//     this.centrosUtilidadSource.next(centrosUtilidad);
+//     //this.centrosUtilidadSource.next(centrosUtilidad[0].centro_utilidad_id);
+//     return this.centrosUtilidad;
+//   }
+
+//   async obtenerBodegasEmpresaCentroUtilidad(empresa_id : any, centro_utilidad_id : any, login_id : any, empresa_id_perfil : any){
+//     var urlString = ApiRoutes.authentication.obtenerBodegasEmpresaCentroUtilidad;
+//     var parametros = { empresa_id : empresa_id, centro_utilidad_id : centro_utilidad_id, login_id : login_id, empresa_id_perfil : empresa_id_perfil};
+//     //var parametros = { empresa_id : 'FD', centro_utilidad_id : '37'/*AppHelper.usuario_id*/ };
+//     var url = this.texto.obtenerUrlParametros(urlString, parametros);
+
+//     const obtenerBodegasEmpresaCentroUtilidad = await fetch(url, {
+//       credentials: 'include',
+//       method: 'GET',
+//       headers: Constants.headerRequest()
+//     })
+//     .then(async (res) => {
+//       console.log("RESPUESTA OBTENER obtenerBodegasEmpresaCentroUtilidad NO ENTRA EN CATCH ",res);
+//       const JSONResponse = await res.json();
+//         if (res.status >= 200 && res.status < 400){
+//           //console.log("headers :", res.headers);
+//           //console.log("los headers antes son res.headers.get(newToken): ", res.headers.get("Access-Control-Allow-Origin"));
+//           return JSONResponse;
+//         }else{
+//           throw JSONResponse;
+//         }
+//     })
+//     .then(response => {
+//       if(!response.error){
+//         console.log("obtenerBodegasEmpresaCentroUtilidadExitoso exitoso");
+//         this.obtenerBodegasEmpresaCentroUtilidadExitoso(response.payload);
+//         console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
+//         this.renovarToken(response.newToken);
+//         return { error: false, payload:response.payload };
+//       }else{
+//         throw response.payload;
+//       }
+//     })
+//     .catch(error => {
+
+//       //CODIGO PARA ARREGLO DE LOGOUT
+//       if(error.payload == 'Token Inválido'){
+//         this.logoutExitoso();
+//       };
+
+//       console.log("Error al obtener bodegas : ", error);
+//       return { error: true, payload:error };
+//     });
+
+//     return obtenerBodegasEmpresaCentroUtilidad;
+//   }
+
+//   obtenerBodegasEmpresaCentroUtilidadExitoso(bodegas : any){
+//     console.log("_______________ las bodegas observer ", bodegas);
+//     this.bodegasSource.next(bodegas);
+//     //this.bodegaSeleccionadaSource.next(bodegas[0].bodega_id);
+//     return this.bodegas;
+//   }
+
+//   async enviarClaveTemporal(username: any){
+//     var urlString = ApiRoutes.authentication.enviarClaveTemporal;
+//     var parametros = { username : username };
+//     var url = this.texto.obtenerUrlParametros(urlString, parametros);
+
+//     const enviarClaveTemporal = await fetch(url, {
+//       credentials: 'include',
+//       method: 'GET',
+//       headers: Constants.headerRequest()
+//     })
+//     .then(async (res) => {
+//       console.log("RESPUESTA enviarClaveTemporal ",res);
+//       const JSONResponse = await res.json();
+//         if (res.status >= 200 && res.status < 400){
+//           return JSONResponse;
+//         }else{
+//           throw JSONResponse;
+//         }
+//     })
+//     .then(response => {
+//       if(!response.error){
+//         console.log("enviarClaveTemporal exitoso");
+//         return { error: false, payload:response.payload };
+//       }else{
+//         throw response.payload;
+//       }
+//     })
+//     .catch(error => {
+//       console.log("Error en enviarClaveTemporal : ", error);
+//       return { error: true, payload:error };
+//     });
+
+//     return enviarClaveTemporal;
+//   }
+
+//   async verificarClaveTemporal(obj){
+//     //Acá vas a crear el método que verifica la clave para ver si cambia o no la contraseña
+//     //ejemplo de obj {username:mauricio.barrios,clave_temporal:992538}
+//     console.log("console verificarClaveTemporal");
+//     var url = ApiRoutes.authentication.ClaveTemporalCambiarPassword;
+//     console.log("verificarClaveTemporal ---------------- ",obj);
+
+//     const verificarClaveTemporalRequest = await fetch(url, {
+//       credentials: 'include',
+//       method: 'POST',
+//       body: JSON.stringify(obj),
+//       headers: {
+//         'Content-Type': 'application/json'
+//       }
+//     })
+//     .then((res) => {
+//       console.log("este es res.status ", res.status)
+//         if (res.status >= 200 && res.status < 400){
+//           return res.json();
+//         }else{
+//           throw res;
+//         }
+//     })
+//     .then(response => {
+//       console.log("el response del api verificar clave temporal",response);
+//       if(!response.error){
+//         //this.loginExitoso(response);
+//         return { error: false, payload:"clave temporal verificada!" };
+//       }else{
+//         throw response.msg;
+//       }
+//     })
+//     .catch(error => {
+//       console.log('Error --------------------------- test API verificarClaveTemporal:', error);
+//       return { error: true, payload:error };
+//     });
+
+//     return verificarClaveTemporalRequest;
+//   }
+
+
+
+//   async cambiarPassword(obj){
+//     //Acá vas a crear el método que verifica la clave para ver si cambia o no la contraseña
+//     //ejemplo de obj {"username":"mauricio.barrios","passNueva": "Duanasystem.2020","confirmarPassNueva":"Duanasystem.2020"}
+//     console.log("console cambiar la contraseña");
+//     var url = ApiRoutes.authentication.cambiarPassword;
+//     console.log("verificarClaveTemporal ---------------- ",obj);
+
+//     const cambiarPasswordRequest = await fetch(url, {
+//       credentials: 'include',
+//       method: 'POST',
+//       body: JSON.stringify(obj),
+//       headers: {
+//         'Content-Type': 'application/json'
+//       }
+//     })
+//     .then((res) => {
+//       console.log("este es res.status ", res.status)
+//         if (res.status >= 200 && res.status < 400){
+//           return res.json();
+//         }else{
+//           throw res;
+//         }
+//     })
+//     .then(response => {
+//       console.log("el response del api ruta cambiarPassword",response);
+//       if(!response.error && response.error != null){
+//         //this.loginExitoso(response);
+//         this.logout();
+//         return { error: false, payload:"Contraseña actualizada exitosamente!" };
+//       }else{
+//         throw response.mensaje;
+//       }
+//     })
+//     .catch(error => {
+//       console.log('Error --------------------------- test API cambiarPassword:', error);
+//       return { error: true, payload:error };
+//     });
+
+//     return cambiarPasswordRequest;
+
+
+
+
+
+
+// /*
+// RESPUESTA EXITOSA AL ACTUALIZAR LA PASS
+// {
+//     "error": false,
+//     "payload": {
+//         "usuario": "mauricio.barrios"
+//     }
+// }
+
+// RESPUESTA DE ERROR
+// {
+//     "valido": false,
+//     "mensaje": "La clave debe tener al menos una letra en mayuscula"
+// }
+
+
+// */
+
+
+
+
+
+
+
+
+
+
+//   }
+
+//   /* ******************************** INICIA HELPERS ********************************** */
+
+//   formatModuleObjects(modulos : any) {
+//     var _modulos: any = [];
+//     modulos.forEach((item: any)  => {
+//       var obj = {
+//         name: item.nombre,
+//         url: (item.url[0] == "/") ? (item.url).substr(1) : item.url,
+//         parent_id: item.parent,
+//         modulo_id: item.modulo_id,
+//         carpetaRaiz: item.carpeta_raiz,
+//         esPadre: (item.es_padre == "1") ? true : false,
+//         children: []
+//       };
+//       _modulos.push(obj);
+//     })
+//     return _modulos;
+//   }
+
+//   obtenerNiveles(modulos) {
+//     modulos.forEach((_item : any) => {
+//       this.obtenerSubniveles(_item, modulos)
+//     });
+//     //console.log("antes de que los borre esto es lo que hay: ", modulos);
+//     modulos = this.eliminarRepetidos(modulos);
+//     return modulos;
+//   }
+
+//   obtenerSubniveles(modulo, modulos) {
+//     modulos.forEach((_item : any) => {
+//       var objPadre = _item;
+//       var esRepetido = modulo.children.filter(e => {
+//         return e.modulo_id == _item.modulo_id
+//       })
+//       if (_item.parent_id == modulo.modulo_id) {
+//         if (esRepetido.length == 0) { modulo.children.push(_item); }
+//         if (_item.esPadre) {
+
+//           this.obtenerSubniveles(_item, modulos)
+//         }
+//       }
+//     })
+//   }
+
+//   eliminarRepetidos(modulos) {
+//     var modulos = modulos.filter(item => {
+//       return item.parent_id == null;
+//     })
+//     return modulos
+//   }
+
+
+//   /* ******************************** FINALIZA HELPERS ********************************** */
+
+
+//   /* ************************** INICIA GLOBAL HELPERS DEL FRONTEND ****************************** */
+
+// validarPasswordString(obj: any){
+//   //eje de parametros recibidos {passNueva:"",userName:"",confirmarPassNueva:""}
+//   //Esta validación se realiza también en el backend
+//   const tieneClave = (obj.passNueva) && (obj.passNueva.length);
+//   let response = {
+//       valido: true,
+//       mensaje: (!tieneClave) ? 'Es obligatorio asignar una contraseña, ': ''
+//   };
+
+//   const validaciones = {
+//       re_numeros:/[0-9]/,
+//       re_minusculas:/[a-z]/,
+//       re_mayusculas:/[A-Z]/
+//   };
+
+//   if (tieneClave) {
+//       if(obj.passNueva.length < 6){ response.mensaje += "La contraseña debe tener al menos 6 caracteres, "; }
+//       if(obj.passNueva === obj.userName){ response.mensaje += "La contraseña debe ser diferente al nombre de usuario, "; }
+//       if(!validaciones.re_numeros.test(obj.passNueva)) { response.mensaje += "La clave debe contener por lo menos un número, "; }
+//       if(!validaciones.re_minusculas.test(obj.passNueva)) { response.mensaje += "La clave debe tener al menos una letra en minuscula, "; }
+//       if(!validaciones.re_mayusculas.test(obj.passNueva)) { response.mensaje += "La clave debe tener al menos una letra en mayuscula, "; }
+//       if(obj.passNueva != obj.confirmarPassNueva) { response.mensaje += "La clave y la confirmación deben coincidir, "; }
+//   }
+
+//   if(response.mensaje.length) response.valido = false;
+
+//   response.mensaje = response.mensaje.substring(0, response.mensaje.length-2);
+
+//   return response;
+// }
+
+// /* ************************** FINALIZA GLOBAL HELPERS DEL FRONTEND ****************************** */
+
+// }

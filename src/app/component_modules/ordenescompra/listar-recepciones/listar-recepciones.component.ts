@@ -27,7 +27,7 @@ export class ListarRecepcionesComponent implements OnInit {
   ColumnMode = ColumnMode;
   administrarColumnasRecepciones = { width_tabla : "100%", display_menu : "none" };
 
-  constructor(private OrdenesCompraService:OrdenesCompraService, public dialog: MatDialog){ }
+  constructor(private OrdenesCompraService:OrdenesCompraService, public dialog: MatDialog, private texto: Texto){ }
 
   async ngOnInit(){
     await this.listarRecepciones();
@@ -84,7 +84,7 @@ export class ListarRecepcionesComponent implements OnInit {
       let columns = [];
       keys.map(column => {
         let width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
+        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
         columns.push({prop:column, name:name, width:width});
       })
       this.recepcionesObj.columns = columns;

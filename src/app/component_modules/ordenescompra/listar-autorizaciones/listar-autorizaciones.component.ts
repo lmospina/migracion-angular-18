@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
-import { WsLoginService } from '../../../services/user/ws-login.service';
+
+import  ComunicacionesService  from '../../../services/comunicaciones.service';
 import { ListarActasService } from '../../../services/ordenescompra/listar-actas/listar-actas.service';
 
 import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
@@ -35,10 +36,10 @@ export class ListarAutorizacionesComponent implements OnInit {
   tipoBusquedaSeleccionada = "";
   placeholderBuscadores = "Buscar";
 
-  constructor(private WsLoginService:WsLoginService, private ListarActasService:ListarActasService) { }
+  constructor(private comunicacionesService:ComunicacionesService, private ListarActasService:ListarActasService, private texto: Texto) { }
 
   subscribeOpenedMenu(){
-    this.WsLoginService.opened_.subscribe(opened_ => {
+    this.comunicacionesService.opened_.subscribe(opened_ => {
       this.opened_ = opened_;
       this.resizeTable(600);
     })
@@ -89,7 +90,7 @@ export class ListarAutorizacionesComponent implements OnInit {
       var columns = [];
       keys.map(column => {
         var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : Texto.capitalize(column.replace(/_/g, " "));
+        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
         columns.push({prop:column, name:name, width:width});
       })
       return columns

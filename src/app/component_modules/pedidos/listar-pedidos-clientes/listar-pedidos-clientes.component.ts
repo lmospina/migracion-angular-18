@@ -4,10 +4,10 @@ import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/
 
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import {Fecha} from '../../../helpers_g/fecha';
+import Fecha from '../../../helpers_g/fecha';
 import Texto from '../../../helpers_g/texto';
-import {Tabla} from '../../../helpers_g/tabla';
-import {Form} from '../../../helpers_g/form';
+import Tabla from '../../../helpers_g/tabla';
+import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 
 import { Router } from "@angular/router";
@@ -30,9 +30,7 @@ export class ListarPedidosClientesComponent implements OnInit {
     ];
 
     //------------------------ General ------------------------
-    //instacio del helper fecha, para poderla utiliza en la vista
-    Fecha:any = Fecha;
-    Tabla:typeof Tabla = Tabla;
+
     opcionesPedido:any[] = [
         { text: "Crear Individual", value: 0 },
         { text: "Crear Multiple", value: 1 }
@@ -50,7 +48,7 @@ export class ListarPedidosClientesComponent implements OnInit {
 
     tipoOpcionSeleccionada = "";
     placeholderBuscadores = "Buscar";
-    columnas:any = Tabla.columnas;
+    columnas:any = this.tabla.columnas;
 
 
     filtros: [
@@ -72,12 +70,15 @@ export class ListarPedidosClientesComponent implements OnInit {
     // @Inject(MAT_DIALOG_DATA) public data: any,
     public dialog: MatDialog,
     private router: Router,
-    private _snackBar: SnackBarService) { }
+    private _snackBar: SnackBarService,
+    public form: Form,
+    public fecha: Fecha,
+    public tabla: Tabla) { }
 
     ngOnInit(): void {
-        console.log('Tabla.administrarColumnas.width_tabla ---------------------------------->', Tabla.administrarColumnas.width_tabla);
+        console.log('Tabla.administrarColumnas.width_tabla ---------------------------------->', this.tabla.administrarColumnas.width_tabla);
         this.inicializarTabla();
-        Tabla.resizeTable(600);
+        this.tabla.resizeTable(600);
         this.buscadorCotizaciones({which : 13})
     }
 
@@ -103,10 +104,10 @@ export class ListarPedidosClientesComponent implements OnInit {
     async buscadorCotizaciones(event: any) {
         console.log('event ============================================', event );
 
-        if (Form.enterOrNoButton(event.which)) {
+        if (this.form.enterOrNoButton(event.which)) {
             await this.listarCotizaciones();
             this.inicializarTabla();
-            Tabla.resizeTable(600);
+            this.tabla.resizeTable(600);
         }
     }
 
@@ -143,7 +144,7 @@ export class ListarPedidosClientesComponent implements OnInit {
     administrarVisibilidad(administrarColumnas) {
         administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
         administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
-        Tabla.resizeTable(100);
+        this.tabla.resizeTable(100);
     }
 
     toggle(col, columnsObj) {
@@ -188,7 +189,7 @@ export class ListarPedidosClientesComponent implements OnInit {
             {name: 'No. Pedido', prop: 'numero_pedido', width: 100},
             {name: 'Cliente', prop: 'nombre_tercero', width: 380},
             {name: 'Vendedor', prop: 'nombre_vendendor', width: 250},
-            {name: 'Fecha', width: 200, val: (row) => Fecha.frmt2(row.fecha_registro) },
+            {name: 'Fecha', width: 200, val: (row) => this.fecha.frmt2(row.fecha_registro) },
             {name: 'Opciones', width: 100},
         ];
         this.columnas.cols = columns;

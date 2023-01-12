@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ComunicacionesService } from '../comunicaciones.service';
+import  ComunicacionesService  from '../comunicaciones.service';
 
 @Injectable({
   providedIn: 'root'

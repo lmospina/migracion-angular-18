@@ -1,7 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import {Fecha} from '../../helpers_g/fecha';
+import Fecha from '../../helpers_g/fecha';
 
 @Component({
   selector: 'app-dft-date-picker',
@@ -11,7 +11,7 @@ import {Fecha} from '../../helpers_g/fecha';
 
 export class DftDatePickerComponent implements OnInit {
 
-  constructor() { }
+  constructor(private fecha: Fecha) { }
 
   date = new FormControl(new Date());
 
@@ -27,9 +27,9 @@ export class DftDatePickerComponent implements OnInit {
         let _date:Date;
         console.log('this._typeFecha', this._typeFecha);
         let fechas = {
-            '_fechaInicial': Fecha.getFechaIncial(),
-            'I': Fecha.getFechaIncial(),
-            'T': Fecha.getFechaMenosMeses(),
+            '_fechaInicial': this.fecha.getFechaIncial(),
+            'I': this.fecha.getFechaIncial(),
+            'T': this.fecha.getFechaMenosMeses(),
         };
         _date = fechas[this._typeFecha];
 

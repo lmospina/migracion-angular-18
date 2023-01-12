@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
-import { WsLoginService } from '../../services/user/ws-login.service';
+import  ComunicacionesService  from '../../services/comunicaciones.service';
 import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 import {MatDialog} from '@angular/material/dialog';
 
@@ -16,9 +16,10 @@ import Texto from '../../helpers_g/texto';
 })
 export class MainToolbarComponent implements OnInit {
 
-  constructor(private WsLoginService:WsLoginService,
+  constructor(private comunicacionesService:ComunicacionesService,
      public dialog: MatDialog,
-     private router: Router) { }
+     private router: Router,
+     private texto: Texto) { }
 
   @Input() loggedIn: boolean;
   @Input() opened_:  boolean;
@@ -42,12 +43,12 @@ export class MainToolbarComponent implements OnInit {
 
   async logout(){
     //muestra el loader
-    this.WsLoginService.showLoader();
+    this.comunicacionesService.showLoader();
     //realiza la petición
-    const logout = await this.WsLoginService.logout();
+    const logout = await this.comunicacionesService.logout();
     const respuestaLogout = await Promise.resolve(logout);
     //oculta el loader
-    this.WsLoginService.hideLoader();
+    this.comunicacionesService.hideLoader();
     //renderiza el layout dependiendo de si la respuesta es o no exitosa
     if(!respuestaLogout.error){
       //logout exitoso, ya el layout se ha manejado desde el servicio
@@ -60,7 +61,7 @@ export class MainToolbarComponent implements OnInit {
   }
 
   toggleMenu(){
-    this.WsLoginService.toggleMenu(!(this.opened_))
+    this.comunicacionesService.toggleMenu(!(this.opened_))
   }
 
   errorLogout(mensajeError : any){
@@ -84,13 +85,13 @@ export class MainToolbarComponent implements OnInit {
 
   seleccionarEmpresa(empresa : any){
     //console.log("la empresa ++++++++++++++++++++++++",empresa);
-    //this.WsLoginService.seleccionarEmpresa();
+    //this.comunicacionesService.seleccionarEmpresa();
     //console.log("acaba de seleccionar la empresa")
-    //this.WsLoginService.obtenerCentrosUtilidadEmpresa('FD');
+    //this.comunicacionesService.obtenerCentrosUtilidadEmpresa('FD');
     let nombreEmpresa = this.empresas.filter(item => { return item.empresa_id == this.empresaSeleccionada })[0].razon_social;
-    this.nombreEmpresa = Texto.recortarTexto(nombreEmpresa);
+    this.nombreEmpresa = this.texto.recortarTexto(nombreEmpresa);
 
-    this.WsLoginService.obtenerCentrosUtilidadEmpresa(empresa);
+    this.comunicacionesService.obtenerCentrosUtilidadEmpresa(empresa);
     this.centrosUtilidad = [];
     this.bodegas = [];
     this.centroUtilidadSeleccionado = "";
@@ -105,10 +106,10 @@ export class MainToolbarComponent implements OnInit {
     let empresaIdPerfil = JSON.parse(localStorage.getItem("usuario") || '{}').rol.empresa_id
     let loginId = JSON.parse(localStorage.getItem("usuario") || '{}').rol.usuario_id
 
-    this.WsLoginService.obtenerBodegasEmpresaCentroUtilidad(this.empresaSeleccionada, centro, loginId, empresaIdPerfil);
+    this.comunicacionesService.obtenerBodegasEmpresaCentroUtilidad(this.empresaSeleccionada, centro, loginId, empresaIdPerfil);
 
     let nombreCentroUtilidad = this.centrosUtilidad.filter(item => { return item.centro_utilidad_id == this.centroUtilidadSeleccionado })[0].descripcion;
-    this.nombreCentroUtilidad = Texto.recortarTexto(nombreCentroUtilidad);
+    this.nombreCentroUtilidad = this.texto.recortarTexto(nombreCentroUtilidad);
 
     this.bodegas = [];
     this.bodegaSeleccionada = "";
@@ -119,7 +120,7 @@ export class MainToolbarComponent implements OnInit {
   async seleccionarBodega(bodega : any){
     //console.log("la bodega ++++++++++++++++++++++++++++++",bodega)
     let nombreBodega = this.bodegas.filter(item => { return item.bodega_id == this.bodegaSeleccionada })[0].descripcion;
-    this.nombreBodega = Texto.recortarTexto(nombreBodega);
+    this.nombreBodega = this.texto.recortarTexto(nombreBodega);
 
     let data = {
       empresa_id: this.empresaSeleccionada,
@@ -133,7 +134,7 @@ export class MainToolbarComponent implements OnInit {
     localStorage.setItem('data', JSON.stringify(data));
     let usuario_id = JSON.parse(localStorage.getItem("usuario") || '{}').rol.usuario_id;
 
-    let patametrizacion = await this.WsLoginService.obtenerParametrizacionUsuario(this.empresaSeleccionada, usuario_id);
+    let patametrizacion = await this.comunicacionesService.obtenerParametrizacionUsuario(this.empresaSeleccionada, usuario_id);
     if(patametrizacion.error){
         localStorage.removeItem('data');
         alert('Se ha presentado un error intentelo de nuevo por favor');
@@ -177,11 +178,11 @@ export class MainToolbarComponent implements OnInit {
   async enviarClaveTemporal(cambiarPassword: boolean = false) {
     //genera una contraseña temporal de acceso y la envía al usuario a su correo electronico
     //muestra el loader
-    this.WsLoginService.showLoader();
+    this.comunicacionesService.showLoader();
     //realiza la petición
-    const enviarClaveTemporal = await this.WsLoginService.enviarClaveTemporal(this.usuario);
+    const enviarClaveTemporal = await this.comunicacionesService.enviarClaveTemporal(this.usuario);
      //oculta el loader
-    this.WsLoginService.hideLoader();
+    this.comunicacionesService.hideLoader();
 
     //renderiza el layout dependiendo de si la respuesta es o no exitosa
     if (!enviarClaveTemporal.error) {
@@ -226,7 +227,7 @@ export class MainToolbarComponent implements OnInit {
 
   /*makeRequest(){
     console.log("DO LOGIN DESDE MAIN TOOL BAR")
-    this.WsLoginService.doLogin();
+    this.comunicacionesService.doLogin();
   }*/
 
   ngOnChanges(changes: SimpleChanges) {
@@ -256,13 +257,13 @@ export class MainToolbarComponent implements OnInit {
   ngOnInit(): void {
     // console.log("ngOnInit ------------------------- ", localStorage);
 
-    this.WsLoginService.opened_.subscribe(opened_ => {
+    this.comunicacionesService.opened_.subscribe(opened_ => {
       this.opened_ = opened_;
       console.log("se activa al cambiar opened. LOGGEDIN ES: **************************************",this.loggedIn);
     });
 
-    //this.WsLoginService.obtenerEmpresasUsuario();
-    this.WsLoginService.loggedIn.subscribe(loggedIn => {
+    //this.comunicacionesService.obtenerEmpresasUsuario();
+    this.comunicacionesService.loggedIn.subscribe(loggedIn => {
         console.log("************************************** logged In Cambia desde prueeeebaaaa ", loggedIn);
         //console.log("COMPONENTE MAINTOOLBAR loggedIn && this.empresas.length == 0", (loggedIn && this.empresas.length == 0));
         //Se setea el nombre del usuario
@@ -275,7 +276,7 @@ export class MainToolbarComponent implements OnInit {
         console.log('this.empresa **************************************>', this.empresas);
         if(loggedIn && this.empresas.length == 0){
             console.log("COMPONENTE MAINTOOLBAR  entra en que esta logueado y empresas.lenght == 0")
-            this.WsLoginService.obtenerEmpresasUsuario();
+            this.comunicacionesService.obtenerEmpresasUsuario();
         }
         if(loggedIn == false && this.empresas.length > 0){
             console.log("COMPONENTE MAINTOOLBAR  entra en el else, no logueado")
@@ -291,7 +292,7 @@ export class MainToolbarComponent implements OnInit {
 
     //definir en servicio, empresaSeleccionada, centroseleccionado, bodega.... y adiciionar observers
 
-    this.WsLoginService.empresas.subscribe(empresas => {
+    this.comunicacionesService.empresas.subscribe(empresas => {
         console.log('pues yo no se', empresas);
       //console.log("aca entra al listener de empresssaaaasss******************")
       if(empresas.length)
@@ -305,37 +306,37 @@ export class MainToolbarComponent implements OnInit {
       this.bodegaSeleccionada = "";
       console.log("la bodega seleccionada es: ", this.bodegaSeleccionada)
       this.bodegas = [];*/
-      //this.WsLoginService.obtenerCentrosUtilidadEmpresa('FD');
+      //this.comunicacionesService.obtenerCentrosUtilidadEmpresa('FD');
       //console.log("hace peticion de los centros");
     });
 
-    this.WsLoginService.centrosUtilidad.subscribe(centrosUtilidad => {
+    this.comunicacionesService.centrosUtilidad.subscribe(centrosUtilidad => {
       this.centrosUtilidad = centrosUtilidad;
       //console.log("resultado de los centros de utilidad *****************************************************: ", centrosUtilidad);
       //en cuanto obtiene centros de utilidad, debe buscar bodegas
-      //this.WsLoginService.obtenerBodegasEmpresaCentroUtilidad('FD', '37');
+      //this.comunicacionesService.obtenerBodegasEmpresaCentroUtilidad('FD', '37');
       //console.log("hace peticion de las bodegas");
       /*this.bodegaSeleccionada = "";
       this.bodegas = [];*/
     });
 
-    this.WsLoginService.bodegas.subscribe(bodegas => {
+    this.comunicacionesService.bodegas.subscribe(bodegas => {
       //console.log("acaban de actualizarse las bodegas *************************************************************************", bodegas)
       this.bodegas = bodegas;
       //console.log("resultado de las bodegas : ", bodegas);
     })
 
-    /*this.WsLoginService.empresaSeleccionada.subscribe(empresaSeleccionada => {
+    /*this.comunicacionesService.empresaSeleccionada.subscribe(empresaSeleccionada => {
       console.log("cabiando la empresa seleccionada desde listener: ****************", empresaSeleccionada);
       //this.empresaSeleccionada = empresaSeleccionada;
     })*/
 
-    /*this.WsLoginService.centroUtilidadSeleccionado.subscribe(centroUtilidadSeleccionado => {
+    /*this.comunicacionesService.centroUtilidadSeleccionado.subscribe(centroUtilidadSeleccionado => {
       console.log("cambiando centros desde listener ********************************", centroUtilidadSeleccionado);
       //this.centroUtilidadSeleccionado = centroUtilidadSeleccionado;
     })*/
 
-    /*this.WsLoginService.bodegaSeleccionada.subscribe(bodegaSeleccionada => {
+    /*this.comunicacionesService.bodegaSeleccionada.subscribe(bodegaSeleccionada => {
       console.log("cambiar bodega desde listener **********************************", bodegaSeleccionada);
       //this.bodegaSeleccionada = bodegaSeleccionada;
     })*/

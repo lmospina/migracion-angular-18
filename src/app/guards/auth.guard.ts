@@ -2,7 +2,8 @@ import { getLocaleNumberSymbol } from '@angular/common';
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, RouterStateSnapshot, UrlTree, Router } from '@angular/router';
 import { Observable } from 'rxjs';
-import { WsLoginService } from "./../services/user/ws-login.service";
+import  WsLoginService  from "./../services/user/ws-login.service";
+import  ComunicacionesService  from '../services/comunicaciones.service';
 import { global } from './../helpers_g/global';
 
 
@@ -11,7 +12,7 @@ import { global } from './../helpers_g/global';
 })
 export class AuthGuard implements CanActivate {
 
-  constructor(private WsLoginService: WsLoginService, private router: Router){
+  constructor(private comunicacionesService: ComunicacionesService, private router: Router){
 
   };
 
@@ -20,8 +21,8 @@ export class AuthGuard implements CanActivate {
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
       console.log("entra en el lector de rutas (acá obtiene getLoggedIn()) auth");
-      var logged_In = this.WsLoginService.getLoggedIn();
-      var rutasPermitidas = this.WsLoginService.obtenerObjRutasPermitidas();
+      var logged_In = this.comunicacionesService.getLoggedIn();
+      var rutasPermitidas = this.comunicacionesService.obtenerObjRutasPermitidas();
       if (rutasPermitidas) {
           //var totalArray = rutasPermitidas.length - 1;
           //console.log(totalArray);

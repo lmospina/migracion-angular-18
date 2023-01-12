@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from "@angular/router";
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import { global } from '../../../../helpers_g/global';
-
+import Form from '../../../../helpers_g/form';
 
 @Component({
   selector: 'app-crear-cotizaciones',
@@ -12,6 +12,7 @@ import { global } from '../../../../helpers_g/global';
 export class CrearCotizacionesComponent implements OnInit {
 
     tipoCotizacion: number;
+    form: Form;
 
     constructor(
         private route: ActivatedRoute,

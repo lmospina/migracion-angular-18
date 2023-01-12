@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { WsLoginService } from "./services/user/ws-login.service";
+import  ComunicacionesService  from "./services/comunicaciones.service";
 
 @Component({
   selector: 'app-root',
@@ -14,7 +14,7 @@ export class AppComponent {
   loggedIn = false;
   loader = false;
 
-  constructor(private WsLoginService: WsLoginService){}
+  constructor(private comunicacionesService: ComunicacionesService){}
 
   loadData(){
     this.showSpinner = true;
@@ -25,16 +25,16 @@ export class AppComponent {
 
   ngOnInit(){
     console.log("Se detonan listener desde APP (loggedIn,opened_,loader,getLoggedIn())");
-    this.WsLoginService.loggedIn.subscribe(loggedIn => {
+    this.comunicacionesService.loggedIn.subscribe(loggedIn => {
       this.loggedIn = loggedIn;
     });
-    this.WsLoginService.opened_.subscribe(opened_ => {
+    this.comunicacionesService.opened_.subscribe(opened_ => {
       this.opened_ = opened_;
     });
-    this.WsLoginService.loader.subscribe(loader => {
+    this.comunicacionesService.loader.subscribe(loader => {
       this.loader = loader;
     });
-    this.WsLoginService.getLoggedIn();
+    this.comunicacionesService.getLoggedIn();
     /*this.WsLoginService.menu.subscribe(menu => {
       this.menu = menu;
     })*/

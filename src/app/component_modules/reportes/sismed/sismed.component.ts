@@ -1,5 +1,5 @@
 import { Component, OnInit} from '@angular/core';
-import { WsLoginService } from '../../../services/user/ws-login.service';
+import  ComunicacionesService  from '../../../services/comunicaciones.service';
 import { SismedService } from '../../../services/reportes/sismed.service';
 import { ActivatedRoute } from "@angular/router";
 
@@ -23,10 +23,10 @@ export class SismedComponent implements OnInit {
     descripcion_producto: "Desc Prod",
   };
 
-  fechaInicial = ""; 
+  fechaInicial = "";
   fechaFinal = "";
 
-  constructor(private sismedService: SismedService, private WsLoginService:WsLoginService, private route:ActivatedRoute) { }
+  constructor(private sismedService: SismedService, private comunicacionesService:ComunicacionesService, private route:ActivatedRoute) { }
 
   ngOnInit(): void {
     //console.log("información de la ruta ------------------");
@@ -35,11 +35,11 @@ export class SismedComponent implements OnInit {
   }
 
   subscribeOpenedMenu(){
-    this.WsLoginService.opened_.subscribe(opened_ => {
+    this.comunicacionesService.opened_.subscribe(opened_ => {
       this.opened_ = opened_;
     })
   }
-  
+
   obtenerFechaInicial($event){
     this.fechaInicial = $event;
   }
@@ -54,7 +54,7 @@ export class SismedComponent implements OnInit {
   }
 
   toggleMenu(){
-    this.WsLoginService.toggleMenu(false);
+    this.comunicacionesService.toggleMenu(false);
   }
 
 }

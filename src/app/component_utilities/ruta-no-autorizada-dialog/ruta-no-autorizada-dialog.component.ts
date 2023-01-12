@@ -2,7 +2,8 @@ import { Component, OnInit, Inject } from '@angular/core';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 import { DialogData } from './DialogDataInterface';
 import { Router } from '@angular/router';
-import { WsLoginService } from "../../services/user/ws-login.service";
+import  ComunicacionesService  from '../../services/comunicaciones.service';
+
 
 
 @Component({
@@ -21,7 +22,7 @@ export class RutaNoAutorizadaDialog implements OnInit {
   constructor(
     public dialogRef: MatDialogRef<RutaNoAutorizadaDialog>,
     private router: Router,
-    private WsLoginService: WsLoginService,
+    private comunicacionesService: ComunicacionesService,
     @Inject(MAT_DIALOG_DATA) public data: DialogData) {}
 
   irAlDashboard(){
@@ -33,14 +34,14 @@ export class RutaNoAutorizadaDialog implements OnInit {
 
   cambiarDeUsuario(){
     this.dialogRef.close();
-    this.WsLoginService.logoutExitoso();
+    this.comunicacionesService.logoutExitoso();
     //console.log("logout done!!!");
   }
 
   ngOnInit(): void {
     if (localStorage.getItem('data') != null) {
-      this.dialog = true;      
-    }    
+      this.dialog = true;
+    }
   }
 
 }

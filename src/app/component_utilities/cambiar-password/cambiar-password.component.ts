@@ -2,7 +2,7 @@ import { Component, OnInit, Inject } from '@angular/core';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 //import { DialogData } from './DialogDataInterface';
 import { Router } from '@angular/router';
-import { WsLoginService } from "../../services/user/ws-login.service";
+import  ComunicacionesService  from '../../services/comunicaciones.service';
 import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 
 @Component({
@@ -15,7 +15,7 @@ export class CambiarPasswordComponent implements OnInit {
   constructor(
     public dialogRef: MatDialogRef<CambiarPasswordComponent>,
     private router: Router,
-    private WsLoginService: WsLoginService,
+    private comunicacionesService: ComunicacionesService,
     @Inject(MAT_DIALOG_DATA) public data: any,
     public dialog: MatDialog) {}
 
@@ -26,7 +26,7 @@ export class CambiarPasswordComponent implements OnInit {
   mensajeActualizarPassword: string = "Actualice su contraseña antes de ingresar";
   //1 = vista de ingresar código verificación || 2 = vista cambio de contraseña
   vistaActual: number = 1;
-  textoAccion: string = "Siguiente"; 
+  textoAccion: string = "Siguiente";
   username:string = "";
   password: string = "";
 
@@ -56,11 +56,11 @@ export class CambiarPasswordComponent implements OnInit {
       if(!verificarClaveTemporalRequest.error){
         //validó exitosamente la clave temporal
         //Muestra la vista 2 y/o define el aspecto del botón
-        console.log("verificación exitosa de la clave temporal"); 
+        console.log("verificación exitosa de la clave temporal");
         this.vistaActual = 2
       }else{
         //clave no encontrada
-        console.log("clave no encontrada"); 
+        console.log("clave no encontrada");
         this.alertaGenerica("Error", "La clave temporal no corresponde con la enviada a su correo");
       }
     }else{
@@ -74,7 +74,7 @@ export class CambiarPasswordComponent implements OnInit {
         //no pudo cambiar la contraseña
         //this.alertaGenerica("Error!", cambiarPasswordRequest.payload );
       }
-      
+
       console.log("cambia la contraseña")
     }
     this.textoAccion = (this.vistaActual == 1) ? "Siguiente" : "Aceptar";
@@ -98,11 +98,11 @@ export class CambiarPasswordComponent implements OnInit {
   async enviarClaveTemporal() {
     //genera una contraseña temporal de acceso y la envía al usuario a su correo electronico
     //muestra el loader
-    this.WsLoginService.showLoader();
+    this.comunicacionesService.showLoader();
     //realiza la petición
-    const enviarClaveTemporal = await this.WsLoginService.enviarClaveTemporal(this.username);
+    const enviarClaveTemporal = await this.comunicacionesService.enviarClaveTemporal(this.username);
      //oculta el loader
-    this.WsLoginService.hideLoader();
+    this.comunicacionesService.hideLoader();
 
     //renderiza el layout dependiendo de si la respuesta es o no exitosa
     if (!enviarClaveTemporal.error) {
@@ -131,7 +131,7 @@ export class CambiarPasswordComponent implements OnInit {
         //this.openDialogCambiarPassword()
       }else{
         //this.alertaGenerica("",enviarClaveTemporal.payload);
-      }   
+      }
     } else {
       console.log("respuesta de error ", enviarClaveTemporal);
       //this.alertaGenerica("Error!!", enviarClaveTemporal.payload);
@@ -144,10 +144,10 @@ export class CambiarPasswordComponent implements OnInit {
       clave_temporal:this.codigoVerificacion
     }
     //muestra el loader
-    this.WsLoginService.showLoader();
-    const verificarClaveTemporalRequest = await this.WsLoginService.verificarClaveTemporal(obj);
+    this.comunicacionesService.showLoader();
+    const verificarClaveTemporalRequest = await this.comunicacionesService.verificarClaveTemporal(obj);
     //oculta el loader
-   this.WsLoginService.hideLoader();
+   this.comunicacionesService.hideLoader();
    console.log("acaba de terminar la petición y su resultado es: ",verificarClaveTemporalRequest);
    return verificarClaveTemporalRequest;
   }
@@ -162,8 +162,8 @@ export class CambiarPasswordComponent implements OnInit {
           titulo: titulo,
           mensaje: mensaje,
           buttons: {
-            cancel: false, 
-            confirm: false, 
+            cancel: false,
+            confirm: false,
             info: true
           }
         }
@@ -178,7 +178,7 @@ export class CambiarPasswordComponent implements OnInit {
       confirmarPassNueva:this.confirmarNuevaPassword
     }
 
-    const validarNuevaPassword = this.WsLoginService.validarPasswordString(obj);
+    const validarNuevaPassword = this.comunicacionesService.validarPasswordString(obj);
     console.log("VALIDACIÓN NUEVA CONTRASEÑA FRONTEND ************",validarNuevaPassword);
 
     //leer propiedad valido (es boolean) y leer mensaje (string)
@@ -187,10 +187,10 @@ export class CambiarPasswordComponent implements OnInit {
 
       //muestra el loader
       console.log("Objeto enviado para cambiar la contraseña ***********************",obj);
-      this.WsLoginService.showLoader();
-      const cambiarPasswordRequest = await this.WsLoginService.cambiarPassword(obj);
+      this.comunicacionesService.showLoader();
+      const cambiarPasswordRequest = await this.comunicacionesService.cambiarPassword(obj);
       //oculta el loader
-      this.WsLoginService.hideLoader();
+      this.comunicacionesService.hideLoader();
       console.log("acaba de terminar la petición y su resultado es: ",cambiarPasswordRequest);
       return cambiarPasswordRequest;
 
@@ -201,7 +201,7 @@ export class CambiarPasswordComponent implements OnInit {
     }
 
   }
-  
+
 
 
 

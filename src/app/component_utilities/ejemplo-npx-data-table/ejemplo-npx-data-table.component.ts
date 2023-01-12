@@ -10,7 +10,7 @@ import Texto from '../../helpers_g/texto';
 })
 export class EjemploNpxDataTableComponent implements OnInit {
 
-  constructor() { }
+  constructor(private texto: Texto) { }
 
   ngOnInit(): void {
 
@@ -28,7 +28,7 @@ export class EjemploNpxDataTableComponent implements OnInit {
     width_tabla : "100%",
     display_menu : "none"
   }
-  
+
   width = 0;
 
   rows = [
@@ -324,7 +324,7 @@ export class EjemploNpxDataTableComponent implements OnInit {
       var columns = [];
       keys.map(column => {
         var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 120;
-        columns.push({prop:column, name:Texto.capitalize(column.replace(/_/g, " ")), width:width});
+        columns.push({prop:column, name:this.texto.capitalize(column.replace(/_/g, " ")), width:width});
       })
       return columns
     }
@@ -357,5 +357,5 @@ export class EjemploNpxDataTableComponent implements OnInit {
     setTimeout(()=>window.dispatchEvent(new Event('resize')),100);
   }
 
-  
+
 }

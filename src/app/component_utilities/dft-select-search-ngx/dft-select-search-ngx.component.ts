@@ -57,6 +57,7 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
     this.listFilterCtrl.valueChanges
       .pipe(takeUntil(this._onDestroy))
       .subscribe(() => {
+        console.log('Avancennnnnnnnnnn-1241');
         this.filterItems();
       });
 
@@ -64,6 +65,7 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
     this.listCtrl.valueChanges
       .pipe(takeUntil(this._onDestroy))
       .subscribe(() => {
+        console.log('Avancennnnnnnnnnn-123');
         this.filterItems();
         this.selectedItem = this.listCtrl.value;
         this.valueChange.emit(this.selectedItem);

@@ -16,7 +16,7 @@ const tcWrapper = function(f, wrap,req:any, res:any) {
             if(!err.msg)
                 global.registrarLog(err, req,wrap.file, 'e');
             //res.status(err.status || 500).send( err.message || 'Se ha presentado un error');
-            res.status(status).send(global.r({error: true, status, msg: 'msg' in err ? err.msg : 'Se ha presentado un error'}));
+            res.status(status).send(global.r({error: true, status, msg: 'msg' in err ? err.msg : ('mssg' in err ? err.mssg : 'Se ha presentado un error')}));
         }
     }
 }

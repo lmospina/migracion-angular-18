@@ -12,7 +12,10 @@ import Form from '../../../../helpers_g/form';
 export class CrearCotizacionesComponent implements OnInit {
 
     tipoCotizacion: number;
+    clientes: any[];
+    clienteSeleccionado: {};
     bloquear : boolean = false;
+    metodoClientes: {} = {get: "OrdenesCompraService.obtenerProveedores", list: "OrdenesCompraService.listarproveedores"};
 
 
     constructor(
@@ -26,6 +29,12 @@ export class CrearCotizacionesComponent implements OnInit {
             this.tipoCotizacion = data.tipoPedido;
             console.log('this.tipoCotizacion', this.tipoCotizacion);
         });
+    }
+
+
+    obtenerClienteSeleccionado($event){
+        //event trae todo el objeto seleccionado, no solo el id
+        this.clienteSeleccionado = $event;
     }
 
 

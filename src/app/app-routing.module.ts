@@ -64,7 +64,7 @@ import { BalanceCalificacionesComponent } from './component_modules/GestionTalen
 import { CargosComponent } from './component_modules/GestionTalentoHumano/cargos/cargos.component';
 import { RegistroEstadoSaludComponent } from './component_modules/GestionTalentoHumano/registro-estado-salud/registro-estado-salud.component';
 
-import { CrearCotizacionesComponent } from './component_modules/pedidos/listar-pedidos-clientes/crear-cotizaciones/crear-cotizaciones.component';
+import { CrearCotizacionesComponent } from './component_modules/pedidos/listar-cotizaciones-clientes/crear-cotizaciones/crear-cotizaciones.component';
 
 import { MoleculasComponent } from './component_modules/codificacionProductos/moleculas/moleculas.component';
 

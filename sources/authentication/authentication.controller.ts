@@ -359,7 +359,7 @@ export default class AuthenticationController {
                 if(base[1] == Cnts.api){
                     let empresa = req.query.empresaId || req.body.empresaId || null;
                     let param = await this.Global.getRds(`param-${verificarToken._id}`);
-                    // como viene en string  se le hace un parse y se le hace la validaciòn en caso de que no lo encuentre
+                    //como viene en string  se le hace un parse y se le hace la validaciòn en caso de que no lo encuentre
                     let parametrizacion = JSON.parse(param ? param : null);
                     let rutaACtual = this.Global.getRuta(url);
                     let empresaId = (parametrizacion ? parametrizacion[rutaACtual] : 0);

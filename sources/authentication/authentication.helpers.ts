@@ -285,7 +285,7 @@ class AuthenticationHelper {
     if (listarModulosUsuario.error) { return listarModulosUsuario };
 
     //obtiene las opciones correspondientes de cada modulo
-    const asignarOpcionesModulo = await this.asignarOpcionesModulo(listarModulosUsuario.payload, rol.payload.id, params.empresa_id, params.usuario_id);
+    const asignarOpcionesModulo = await this.asignarOpcionesModulo(listarModulosUsuario.payload, rol.payload.id, params.empresa_id, params.usuario_id, adicional);
     //si da error ...
     if (asignarOpcionesModulo.error) { return asignarOpcionesModulo };
 
@@ -450,25 +450,29 @@ class AuthenticationHelper {
 
   /* ******************************************** HELPERS SECUNDARIOS ***************************************************** */
 
-  async asignarOpcionesModulo(modulos: any, rol_id: any, empresa_id: any, usuario_id: any) {
-    var opcionesObtenidas = true;
+  async asignarOpcionesModulo(modulos: any, rol_id: any, empresa_id: any, usuario_id: any, adicional = false) {
+    let opcionesObtenidas = true;
+    let error;
     //Itera en el array de modulos, asigna a cada modulo sus opciones o indica un error en la variable "opcionesObtenidas"
     var p_opcionesModulos = modulos.map(async (modulo: any) => {
-      const opcionesModulo = await this.listarUsuarioModuloOpciones(modulo.modulo_id, rol_id, empresa_id, usuario_id, null);
-      if (opcionesModulo.error) {
-        opcionesObtenidas = false;
-        return "Error"
-      } else {
-        modulo.opciones = opcionesModulo.payload;
-        return modulo;
-      }
+        if(!opcionesObtenidas) return null;
+        const opcionesModulo = await this.listarUsuarioModuloOpciones(modulo.modulo_id, rol_id, empresa_id, usuario_id, null, adicional);
+        if (opcionesModulo.error) {
+            opcionesObtenidas = false;
+            error = opcionesModulo;
+            //console.log('este es el error', error);
+            return opcionesModulo;
+        } else {
+            modulo.opciones = opcionesModulo.payload;
+            return modulo;
+        }
     });
     //resuelve el array de promesas retornado por "p_opcionesModulos"
     var opcionesModulos = await Promise.all(p_opcionesModulos);
     //Define el objeto respuesta dependiendo del éxito de todas las transacciones
     const respuesta = (opcionesObtenidas)
       ? { error: false, payload: modulos }
-      : { error: true, payload: "Error al obtener las opciones de usuario" }
+      : error
 
     return respuesta;
   }
@@ -622,8 +626,8 @@ class AuthenticationHelper {
     return resultado;
   }
 
-  async listarUsuarioModuloOpciones(modulo_id: any, rol_id: any, empresa_id: any, usuario_id: any, opcion_id: any) {
-    const resultado = await this.AuthenticationQuery.listarUsuarioModuloOpciones(modulo_id, rol_id, empresa_id, usuario_id, opcion_id)
+  async listarUsuarioModuloOpciones(modulo_id: any, rol_id: any, empresa_id: any, usuario_id: any, opcion_id: any, adicional = false) {
+    const resultado = await this.AuthenticationQuery.listarUsuarioModuloOpciones(modulo_id, rol_id, empresa_id, usuario_id, opcion_id, adicional)
       .then(function (resultado: any) {
         return { error: false, payload: resultado.rows };
       })
@@ -748,9 +752,10 @@ class AuthenticationHelper {
                 //Opciones del modulo
 
             for (var ii in modulo.opciones) {
-                    var opcion = modulo.opciones[ii];
+                var opcion = modulo.opciones[ii];
                 if(Boolean(parseInt(opcion.estado_opcion_rol)) && opcion.api)
-                    _modulos[`/${modulo.url}/${modulo.api}`] = true;
+                    opcion.api.split(',').forEach((api) => _modulos[`${modulo.carpeta_raiz ? modulo.carpeta_raiz : ''}${modulo.url}${api}`] = modulo.empresa_id);
+
             }
         }
         return _modulos;

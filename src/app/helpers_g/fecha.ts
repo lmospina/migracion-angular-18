@@ -25,6 +25,10 @@ export default class Fecha {
         return format(new Date(date), this.format1)
     }
 
+    public dateFrmt1(date: any){
+        return format(date, this.format1)
+    }
+
     public frmt2(date: string){
         return format(new Date(date), this.format2)
     }

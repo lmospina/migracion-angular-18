@@ -3,6 +3,7 @@ import { ActivatedRoute } from "@angular/router";
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import { global } from '../../../../helpers_g/global';
 import Form from '../../../../helpers_g/form';
+import Fecha from '../../../../helpers_g/fecha';
 import { CrearCotizacionesService } from '../../../../services/pedidos/listar-cotizaciones-clientes/crear-cotizaciones/crear-cotizaciones.service';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 
@@ -15,23 +16,23 @@ export class CrearCotizacionesComponent implements OnInit {
 
     tipoCotizacion: number;
     clientes: any[] = [];
-    clienteSeleccionado: {};
+    clienteSeleccionado: any;
     bloquear : boolean = false;
     config  = {ctrl: this};
+    fechaActual = this.fecha.getFechaIncial();
 
 
     constructor(
         private route: ActivatedRoute,
         public form: Form,
+        public fecha: Fecha,
         private crearCotizacionesService: CrearCotizacionesService,
         private _snackBar: SnackBarService
     ) { }
 
     ngOnInit(): void {
-        console.log('esta es la informacion del modulo', global.modulo)
         this.route.data.subscribe((data) => {
-            this.tipoCotizacion = data.tipoPedido;
-            console.log('this.tipoCotizacion', this.tipoCotizacion);
+            this.tipoCotizacion = data.tipoCotizacion;
         });
     }
 

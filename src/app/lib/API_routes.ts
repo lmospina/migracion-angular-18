@@ -2,7 +2,7 @@ import Constants from './Constants';
 
 let path = "apiRoutes/";
 let ordenesC = 'ListarOrdenes';
-let pedClientes = 'pedidos/ListarPedidosClientes';
+let pedClientes = 'ListarPedidosClientes';
 let auth = 'authentication';
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no

@@ -748,13 +748,13 @@ class AuthenticationHelper {
         for (var i in modulos) {
         var modulo = modulos[i];
             if(modulo.api)
-                modulo.api.split(',').forEach((api) => _modulos[`${modulo.carpeta_raiz ? modulo.carpeta_raiz : ''}${modulo.url}${api}`] = modulo.empresa_id);
+                modulo.api.split(',').forEach((api) => _modulos[`${modulo.url}${api}`] = modulo.empresa_id);
                 //Opciones del modulo
 
             for (var ii in modulo.opciones) {
                 var opcion = modulo.opciones[ii];
                 if(Boolean(parseInt(opcion.estado_opcion_rol)) && opcion.api)
-                    opcion.api.split(',').forEach((api) => _modulos[`${modulo.carpeta_raiz ? modulo.carpeta_raiz : ''}${modulo.url}${api}`] = modulo.empresa_id);
+                    opcion.api.split(',').forEach((api) => _modulos[`${modulo.url}${api}`] = modulo.empresa_id);
 
             }
         }

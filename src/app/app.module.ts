@@ -29,6 +29,7 @@ import { RutaNoAutorizadaContenedor } from './component_utilities/ruta-no-autori
 import { RutaNoAutorizadaDialog } from './component_utilities/ruta-no-autorizada-dialog/ruta-no-autorizada-dialog.component';
 import { DftAlertMessageOneBtnComponent } from './component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 import { DftSelectSearchNgxComponent } from './component_utilities/dft-select-search-ngx/dft-select-search-ngx.component';
+import { DftSelectSrchNgxComponent } from './component_utilities/dft-select-srch-ngx/dft-select-srch-ngx.component';
 import { CambiarPasswordComponent } from './component_utilities/cambiar-password/cambiar-password.component';
 import { AuthGuard } from './app-guard.service';
 
@@ -98,8 +99,9 @@ import { DialogConfirmComponent } from './component_modules/ordenescompra/listar
 import { FileDragNDropDirective } from './component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/file-drag-n-drop.directive';
 import { AdministracionPedidosComponent } from './component_modules/pedidos/administracion-pedidos/administracion-pedidos.component';
 import { DftSelectDataComponent } from './component_utilities/dft-select-data/dft-select-data.component';
-import { CrearCotizacionesComponent } from './component_modules/pedidos/listar-pedidos-clientes/crear-cotizaciones/crear-cotizaciones.component';
+import { CrearCotizacionesComponent } from './component_modules/pedidos/listar-cotizaciones-clientes/crear-cotizaciones/crear-cotizaciones.component';
 import {MatSnackBarModule} from '@angular/material/snack-bar';
+import { ListarCotizacionesClientesComponent } from './component_modules/pedidos/listar-cotizaciones-clientes/listar-cotizaciones-clientes.component';
 
 @NgModule({
   declarations: [
@@ -118,6 +120,7 @@ import {MatSnackBarModule} from '@angular/material/snack-bar';
     DftAlertMessageOneBtnComponent,
     CambiarPasswordComponent,
     DftSelectSearchNgxComponent,
+    DftSelectSrchNgxComponent,
     LoginComponent,
     SismedComponent,
     ListarRecepcionesComponent,
@@ -188,6 +191,7 @@ import {MatSnackBarModule} from '@angular/material/snack-bar';
     AdministracionPedidosComponent,
     DftSelectDataComponent,
     CrearCotizacionesComponent,
+    ListarCotizacionesClientesComponent,
   ],
   imports: [
     BrowserModule,

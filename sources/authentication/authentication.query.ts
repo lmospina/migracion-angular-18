@@ -112,13 +112,14 @@ class Query {
         return query;
     };
 
-    async listarUsuarioModuloOpciones(modulo_id: any, rol_id: any, empresa_id: any, usuario_id: any, opcion_id: any) {
+    async listarUsuarioModuloOpciones(modulo_id: any, rol_id: any, empresa_id: any, usuario_id: any, opcion_id: any, adicional = false) {
         let sqlAux = "";
         let sqlAdc = "";
 
-        if(opcion_id && opcion_id !== ""){
+        if(opcion_id && opcion_id !== "")
             sqlAux = " and a.id = "+opcion_id;
-        }
+        if(adicional)
+            sqlAdc = `,(select STRING_AGG(ruta, ',') from rutas_api ra where ra.modulo_opcion_id = a.id) as api`;
 
         var sql = "SELECT a.*, b.rol_id, b.rol_opcion_id, b.estado_opcion_rol"+sqlAdc+" FROM modulos_opciones as a\
                 LEFT JOIN (\
@@ -129,7 +130,6 @@ class Query {
                 ) as b ON b.modulo_id = a.modulo_id AND b.modulos_opcion_id = a.id\
                 WHERE a.modulo_id =  :1 "+sqlAux+" ORDER BY a.id DESC";
         const query = await knex.raw(sql, {1:modulo_id, 2:rol_id, 3:empresa_id, 4:usuario_id});
-
         return query;
     };
 

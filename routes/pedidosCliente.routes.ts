@@ -10,6 +10,9 @@ const wrap:object = {ctrl: PedidosCliente, file: 'PedidosCliente'};
 router.route('/listarCotizaciones')
     .get((req:any, res:any) => tcWrapper(PedidosCliente.listarCotizaciones, wrap, req, res)());
 
+router.route('/listarClientes')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.listarClientes, wrap, req, res)());
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

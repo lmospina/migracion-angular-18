@@ -249,11 +249,11 @@ class Global {
                 ]
             };
             const logger = winston.createLogger(logConfiguration);
-            const message:string = `${new Date().getTime()} ${err}`
+            const message:string = `${new Date().getTime()} ${typeof err === 'object' ? JSON.stringify(err) : err}`
             switch (tipo) {
                 case 'e':
                     logger.error(message, err);
-                    logger.error(message, request);
+                    logger.error(request);
                     break;
                 case 'w':
                     logger.warn('obj');
@@ -262,7 +262,7 @@ class Global {
                     logger.info('obj');
             }
         } catch (err) {
-            console.log('err', err);
+            console.log('err xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', err);
         }
     }
 
@@ -376,7 +376,7 @@ class Global {
      getRuta(url: string) {
         url = url.split('?')[0];
         let spt = url.split('/');
-        let str:string = url.replace(`/${Cnts.api}/`, '');
+        let str:string = url.replace(`/${Cnts.api}`, '');
         return this.isInt(spt[spt.length-1]) ? str.replace(`/${spt[spt.length-1]}`, '') : str;
     }
 

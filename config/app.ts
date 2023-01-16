@@ -86,7 +86,7 @@ export class App {
         this.app.use('/authentication', authenticationRoutes);
         this.app.use(_path+'/ListarOrdenes', ordenesCompraRoutes);
         this.app.use(_path+'/ordenesCompra/', codificacionProductosRoutes);
-        this.app.use(_path+'/pedidos/ListarPedidosClientes', pedidosCliente);
+        this.app.use(_path+'/ListarPedidosClientes', pedidosCliente);
         this.app.use(_path+'/ParametrizacionProductosClientes/ParametrizacionProductosClientes', parametrizacionProductos);
         // fs.readdirSync(path).forEach(function(file) {
         //     let filename = file.replace('.ts','')

@@ -262,6 +262,47 @@ export class MainToolbarComponent implements OnInit {
       console.log("se activa al cambiar opened. LOGGEDIN ES: **************************************",this.loggedIn);
     });
 
+
+    console.log('epaaaaaaaaaaaaaaaaaaa');
+    if(!localStorage.getItem("data")){
+        this.empresaSeleccionada = '03';
+        this.nombreEmpresa = 'DUANA & CIA LTDA';
+        this.centroUtilidadSeleccionado = '1';
+        this.nombreCentroUtilidad = 'DUANA';
+        this.bodegaSeleccionada = '03';
+        this.nombreBodega = 'BODEGA DUANA';
+        this.bodegas = [
+            {
+                "centro_utilidad_id": "1 ",
+                "descripcion": "BODEGA DUANA",
+                "bodega_id": "03",
+                "seleccionado_usuario": "1"
+            },
+            {
+                "centro_utilidad_id": "1 ",
+                "descripcion": "BOD VTO DUANA",
+                "bodega_id": "04",
+                "seleccionado_usuario": "0"
+            },
+            {
+                "centro_utilidad_id": "1 ",
+                "descripcion": "BODEGA AJUSTES",
+                "bodega_id": "05",
+                "seleccionado_usuario": "0"
+            },
+            {
+                "centro_utilidad_id": "1 ",
+                "descripcion": "BOD VTO COSMITET",
+                "bodega_id": "07",
+                "seleccionado_usuario": "0"
+            }
+        ];
+        this.seleccionarBodega(null);
+    }
+
+
+
+
     //this.comunicacionesService.obtenerEmpresasUsuario();
     this.comunicacionesService.loggedIn.subscribe(loggedIn => {
         console.log("************************************** logged In Cambia desde prueeeebaaaa ", loggedIn);

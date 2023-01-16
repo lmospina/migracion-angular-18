@@ -2,8 +2,12 @@ import Constants from './Constants';
 
 let path = "apiRoutes/";
 let ordenesC = 'ListarOrdenes';
+<<<<<<< HEAD
 let pedClientes = 'pedidos/ListarPedidosClientes';
 let paramProductos = 'ParametrizacionProductosClientes/ParametrizacionProductosClientes';
+=======
+let pedClientes = 'ListarPedidosClientes';
+>>>>>>> a5aee4533a553f52827a5d38bdb9041ecc0c9cce
 let auth = 'authentication';
 
 //Funcion que retorna la ruta
@@ -59,9 +63,12 @@ const ApiRoutes = {
         subirArchivoOrdenes: ruta('subirArchivoOrdenes', ordenesC)
     },
 
-    pedidosCliente : {
+    cotizacionesCliente : {
         listarCotizaciones: ruta('listarCotizaciones',pedClientes),
+        listarClientes: ruta('listarClientes',pedClientes),
     },
+
+
 
     parametrizacionProductos : {
         listarContratos: ruta('listarContratos', paramProductos),

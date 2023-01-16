@@ -64,6 +64,7 @@ export default class ComunicacionesService {
       //var parametros = { empresa_id : 'FD'/*AppHelper.usuario_id*/ };
       let params:any = {... parametros};
       params.empresaId = JSON.parse(localStorage.getItem("data") || '{}').empresa_id;
+      params.usuarioId = JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id;
       var url = this.texto.obtenerUrlParametros(urlString, params);
       //Valida que la empresa no haya cambiado
       if(global.empId != JSON.parse(localStorage.getItem("data") || '{}').empresa_id && urlString.includes('apiRoutes'))

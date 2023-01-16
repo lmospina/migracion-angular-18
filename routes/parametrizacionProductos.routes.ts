@@ -7,9 +7,7 @@ const ParametrizacionProductos:ParametrizacionProductosController = new Parametr
 const wrap:object = {ctrl: ParametrizacionProductos, file: 'ParametrizacionProductos'};
 
 router.route('/listarContratos')
-    .get((req:any, res:any) => {
-        console.log('eoaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
-    });
+    .get((req:any, res:any) => res.send('Ruta inexistente'));
 
 
 router.route('*')

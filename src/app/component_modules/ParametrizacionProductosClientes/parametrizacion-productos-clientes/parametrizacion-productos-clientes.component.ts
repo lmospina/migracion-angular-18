@@ -52,7 +52,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit {
 
   async buscarContrato(event: any) {
     if (this.form.enterOrNoButton(event.which)) {
-      await  this.listarContratos();
+      await this.listarContratos();
       this.inicializarTabla();
       this.tabla.resizeTable(600);
     }

@@ -19,9 +19,26 @@
 
 <app-dft-titulo-modulo [centered]='true' titulo="Gestionar Cotizaciones"></app-dft-titulo-modulo>
 
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%;">
+        <app-dft-select-srch-ngx _width="32%" [metodo]="obtenerClientes" [config]="config" [data]="clientes" [placeholder]="'Proveedor'" [deshabilitar]="deshabilitar" class="dft_mr_right_10"
+            (valueChange) = "obtenerClienteSeleccionado($event)" [activo]="bloquear" ></app-dft-select-srch-ngx>
 
-<div class="selectSearchModal">
-    <app-dft-select-srch-ngx [_width]="form._width" [metodo]="obtenerClientes" [config]="config" [data]="clientes" [placeholder]="'Proveedor'" [deshabilitar]="deshabilitar" class="dft_mr_right_10"
-        (valueChange) = "obtenerClienteSeleccionado($event)" [activo]="bloquear" ></app-dft-select-srch-ngx>
-  </div>
+        <mat-form-field class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(32% - 5px);">
+            <mat-label>Dirección</mat-label>
+            <input matInput [value]="clienteSeleccionado?.direccion ? clienteSeleccionado?.direccion : '' ">
+        </mat-form-field>
+        <mat-form-field class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(15% - 5px);">
+            <mat-label>Tipo Pedido</mat-label>
+            <input matInput [value]="tipoCotizacion == 0 ? 'Individual' : (tipoCotizacion == 1 ? 'Multiple' : '')" disabled="true">
+        </mat-form-field>
+        <mat-form-field class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(15% - 5px);">
+            <mat-label>Fecha</mat-label>
+            <input matInput [value]="fecha.dateFrmt1(fechaActual)" disabled="true">
+        </mat-form-field>
+    </div>
+</div>
+
+
+
 

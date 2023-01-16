@@ -57,8 +57,9 @@ const ApiRoutes = {
         subirArchivoOrdenes: ruta('subirArchivoOrdenes', ordenesC)
     },
 
-    pedidosCliente : {
+    cotizacionesCliente : {
         listarCotizaciones: ruta('listarCotizaciones',pedClientes),
+        listarClientes: ruta('listarClientes',pedClientes),
     }
 
 

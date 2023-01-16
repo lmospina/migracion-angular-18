@@ -45,13 +45,12 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
 
   ngOnInit() {
 
-    console.log("DftSelectSearchNgxComponent ------------------------ ", this.data, this.data[10]);
-
     // set initial selection
     //this.listCtrl.setValue(this.data[10]);
 
     // load the initial bank list
-    this.filteredItems.next(this.data.slice());
+    //this.filteredItems.next(this.data.slice());
+    this.filteredItems.next(this.data);
 
     // Escucha los cambios en el campo de bisqueda0
     this.listFilterCtrl.valueChanges

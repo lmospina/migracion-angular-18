@@ -21,7 +21,7 @@
 
 
 <div class="selectSearchModal">
-    <app-dft-select-search-ngx [_width] = "form._width" [metodo] = "metodoClientes" [data] = "clientes"    [placeholder] = "'Proveedor'" class="dft_mr_right_10"
-    (valueChange) = "obtenerClienteSeleccionado($event)" [activo]="bloquear" ></app-dft-select-search-ngx>
+    <app-dft-select-srch-ngx [_width]="form._width" [metodo]="obtenerClientes" [config]="config" [data]="clientes" [placeholder]="'Proveedor'" [deshabilitar]="deshabilitar" class="dft_mr_right_10"
+        (valueChange) = "obtenerClienteSeleccionado($event)" [activo]="bloquear" ></app-dft-select-srch-ngx>
   </div>
 

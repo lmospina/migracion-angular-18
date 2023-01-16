@@ -1,0 +1,62 @@
+import knex from '../../config/db_connection';
+import Error from '../../global_helpers/error/error.helpers';
+import Global from '../../global_helpers/global.helpers';
+import Settings from '../../lib/Settings';
+import Cnts from '../../lib/Constants';
+
+class Query {
+
+    Error: Error;
+    Settings: any;
+    Cnts: any;
+    Glb: any;
+
+    constructor() {
+        this.Error = new Error();
+        this.Settings = Settings;
+        this.Cnts = Cnts;
+        this.Glb = new Global();
+    }
+
+    async listaClientes(empresaId: string, terminoBusqueda: string){
+
+        var sql = " SELECT\
+                a.tipo_id_tercero,\
+                a.tercero_id,\
+                a.direccion,\
+                a.telefono,\
+                a.email,\
+                a.nombre_tercero,\
+                a.tipo_id_tercero || ' ' || a.tercero_id || ' - ' || a.nombre_tercero as descripcion,\
+                a.tipo_bloqueo_id,\
+                c.descripcion as bloqueo,\
+                COALESCE(d.contrato_cliente_id,(SELECT contrato_cliente_id FROM vnts_contratos_clientes WHERE estado = '1' and contrato_generico = '1')) as contrato_cliente_id,\
+                g.pais,\
+                f.departamento,\
+                e.municipio,\
+                d.estado as estado_contrato,\
+                CASE when d.fecha_final >= CURRENT_TIMESTAMP THEN true ELSE false END as contrato_vigente,\
+                b.sw_tipo_producto,\
+                b.sw_unidad_medida\
+                FROM terceros as a\
+                JOIN terceros_clientes b ON a.tipo_id_tercero = b.tipo_id_tercero AND a.tercero_id = b.tercero_id AND b.empresa_id = :1 \
+                LEFT JOIN inv_tipos_bloqueos c ON a.tipo_bloqueo_id = c.tipo_bloqueo_id\
+                LEFT JOIN vnts_contratos_clientes as d ON a.tipo_id_tercero = d.tipo_id_tercero AND a.tercero_id = d.tercero_id AND d.empresa_id = :1 AND d.estado='1'\
+                LEFT JOIN tipo_mpios e ON a.tipo_pais_id = e.tipo_pais_id AND a.tipo_dpto_id = e.tipo_dpto_id AND a.tipo_mpio_id = e.tipo_mpio_id\
+                LEFT JOIN tipo_dptos f ON e.tipo_pais_id = f.tipo_pais_id AND e.tipo_dpto_id = f.tipo_dpto_id\
+                LEFT JOIN tipo_pais g ON f.tipo_pais_id = g.tipo_pais_id\
+                WHERE \
+                (   a.tercero_id "+Cnts.db.LIKE+" :2 OR \
+                    a.nombre_tercero "+Cnts.db.LIKE+" :2 \
+                )";
+
+
+
+        let query = knex.raw(sql, {1:empresaId, 2:"%" + terminoBusqueda + "%"});
+        console.log('Glb', this.Glb.sql(query));
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+}
+
+export default Query;

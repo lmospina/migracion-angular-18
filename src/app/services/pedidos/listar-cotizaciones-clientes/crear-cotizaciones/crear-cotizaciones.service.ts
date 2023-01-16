@@ -9,9 +9,10 @@ export class CrearCotizacionesService {
 
   constructor(private comunicacionesService: ComunicacionesService) { }
 
-  async obtenerProveedores(obj: {}){
-    var url = ApiRoutes.ordenesCompra.listarProveedores;
-    const listProveedores = await this.comunicacionesService.getRequest(url, obj);
+  async obtenerClientes(obj: {}){
+    var url = ApiRoutes.cotizacionesCliente.listarClientes;
+    const listClientes = await this.comunicacionesService.getRequest(url, obj);
+    return listClientes;
 
   }
 }

@@ -29,6 +29,7 @@ import { RutaNoAutorizadaContenedor } from './component_utilities/ruta-no-autori
 import { RutaNoAutorizadaDialog } from './component_utilities/ruta-no-autorizada-dialog/ruta-no-autorizada-dialog.component';
 import { DftAlertMessageOneBtnComponent } from './component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 import { DftSelectSearchNgxComponent } from './component_utilities/dft-select-search-ngx/dft-select-search-ngx.component';
+import { DftSelectSrchNgxComponent } from './component_utilities/dft-select-srch-ngx/dft-select-srch-ngx.component';
 import { CambiarPasswordComponent } from './component_utilities/cambiar-password/cambiar-password.component';
 import { AuthGuard } from './app-guard.service';
 
@@ -119,6 +120,7 @@ import { ListarCotizacionesClientesComponent } from './component_modules/pedidos
     DftAlertMessageOneBtnComponent,
     CambiarPasswordComponent,
     DftSelectSearchNgxComponent,
+    DftSelectSrchNgxComponent,
     LoginComponent,
     SismedComponent,
     ListarRecepcionesComponent,

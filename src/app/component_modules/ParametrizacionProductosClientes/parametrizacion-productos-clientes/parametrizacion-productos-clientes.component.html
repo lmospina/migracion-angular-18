@@ -2,7 +2,7 @@
 
 <div class="dft_flex dft_align_flex">
     <p>
-        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
             <mat-label>Tercero o cliente</mat-label>
             <input matInput placeholder="Nombre tercero" [(ngModel)]="filtroBusqueda">
             <mat-icon matSuffix (click)="buscarContrato($event)">search</mat-icon>
@@ -10,18 +10,12 @@
     </p>
 </div>
 <div>
-    <h4>Contratos encontrados</h4>
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="listadoContratos"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="32"
-        [limit]="tabla.limit"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-    >
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width" >
+    <h2>Contratos encontrados</h2>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
+        [rows]="listadoContratos" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
+        [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
+        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
+            [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                 <div class="div_center" *ngIf="(col.name == 'Estado Actual')" class="div_center">
                     <button mat-icon-button aria-label="Example icon-button with a menu" title="Opciones">
@@ -32,7 +26,73 @@
         </ngx-datatable-column>
     </ngx-datatable>
 </div>
+<br><br>
 <div>
-    <h4>Crear Contrato Nuevo</h4>
-    
+    <h2>Crear Contrato Nuevo</h2>
+    <h4>Información del cliente</h4>
+    <app-dft-select-data [data]="tiposBusqueda" [label]="'Tipo de contrato'" class="dft_mr_right_10"
+        [value]="tipoBusqueda" (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
+    <app-dft-select-data [data]="tiposBusqueda" [label]="'Documento'" class="dft_mr_right_10" [value]="tipoBusqueda"
+        (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
+        <mat-form-field class="example-full-width">
+            <mat-label>Nombre</mat-label>
+            <textarea matInput placeholder="Nombre"></textarea>
+          </mat-form-field>
+          <mat-form-field class="example-full-width">
+            <mat-label>Direccion</mat-label>
+            <textarea matInput placeholder="Direccion"></textarea>
+          </mat-form-field>
+          <mat-form-field class="example-full-width">
+            <mat-label>Telefono</mat-label>
+            <textarea matInput placeholder="Telefono"></textarea>
+          </mat-form-field>
+          <mat-form-field class="example-full-width">
+            <mat-label>Correo</mat-label>
+            <textarea matInput placeholder="Correo"></textarea>
+          </mat-form-field>
+</div>
+<br>
+<div>
+    <h4>Detalle del contrato</h4>
+    <app-dft-select-data [data]="tiposBusqueda" [label]="'Unidad de negocio'" class="dft_mr_right_10"
+        [value]="tipoBusqueda" (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
+    <app-dft-select-data [data]="tiposBusqueda" [label]="'Vendedor'" class="dft_mr_right_10"
+        [value]="tipoBusqueda" (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
+    <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" ></app-dft-date-picker>
+    <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" ></app-dft-date-picker>
+    <br>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+        <mat-label>Valor contrato</mat-label>
+        <input matInput placeholder="Valor contrato">
+    </mat-form-field>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+        <mat-label>Dias plazo</mat-label>
+        <input matInput placeholder="Ingrese Dias plazo del contrato">
+    </mat-form-field>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+        <mat-label>Porc. Genericos</mat-label>
+        <input matInput placeholder="Porc. Genericos">
+    </mat-form-field>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+        <mat-label>Porc. Marca</mat-label>
+        <input matInput placeholder="Ingrese valor del contrato">
+    </mat-form-field>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+        <mat-label>Porc. Insumos</mat-label>
+        <input matInput placeholder="Porc. Insumos">
+    </mat-form-field>
+    <br>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+        <mat-label>Descripcion contrato</mat-label>
+        <input matInput placeholder="Indique la descripcion del contrato">
+    </mat-form-field>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+        <mat-label>Condiciones cliente</mat-label>
+        <input matInput placeholder="Indique la descripcion del contrato">
+    </mat-form-field>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+        <mat-label>Observaciones</mat-label>
+        <input matInput placeholder="Indique la descripcion del contrato">
+    </mat-form-field>
+    <br>
 </div>

@@ -693,22 +693,6 @@ export class OrdenesCompraService {
   }
 
   /******
-  insertarProductoOrdenCompra: lista los datos de los productos de recepcion que se muestran en pantalla
-  Variables:
-    listInsertProductoOrdenCompra: contiene los datos que se muestran en pantalla de los productos de recepcion
-  ******/
-    insertarProductoOrdenCompra(obj: any){
-      var listInsertProductoOrdenCompra = [];
-    if (obj.error)
-      return listInsertProductoOrdenCompra;
-      var data = obj.payload
-      listInsertProductoOrdenCompra.push({
-        orden_pedido_id: data
-      });
-    return listInsertProductoOrdenCompra;
-  }
-
-  /******
   updateDetalleOrdenCompra: Actualiza los productos de la orden de compra
   Variables:
     updateProducto: Contiene el resultado si fue exitosa la ejecucion
@@ -845,7 +829,7 @@ export class OrdenesCompraService {
     var listarLogsOrdenesCompras = [];
       if (obj.error)
         return listarLogsOrdenesCompras;
-      for(var data of obj.payload.rows){
+      for(var data of obj.payload){
         listarLogsOrdenesCompras.push({
           orden_compra_id: data.orden_compra_id,
           usuario: data.usuario,
@@ -964,8 +948,6 @@ export class OrdenesCompraService {
 
   async subirArchivoOrdenes(obj){
     var url = ApiRoutes.ordenesCompra.subirArchivoOrdenes;
-    console.log("subirArchivoOrdenes service ------------------------ ", obj);
-
     const subirArchivoOrdenes = await this.comunicacionesService.postRequest(url, obj);
     try{;
       if(!subirArchivoOrdenes.error){

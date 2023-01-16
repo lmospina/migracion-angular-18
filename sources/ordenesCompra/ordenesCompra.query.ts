@@ -12,11 +12,13 @@ class Query {
     Error: Error;
     Settings: any;
     Constants: any;
+    Global: Global;
 
     constructor() {
         this.Error = new Error();
         this.Settings = Settings;
         this.Constants = Constants;
+        this.Global = new Global();
     }
 
     
@@ -920,13 +922,15 @@ class Query {
     }
 
     async insertarOrdenCompraDetalle(obj: any) {
-        var sql = `select 
-                        max(orden_pedido_id) +1 as orden_pedido_id 
-                    from compras_ordenes_pedidos`;
 
+        var sql = `select 
+        max(orden_pedido_id) +1 as orden_pedido_id 
+        from compras_ordenes_pedidos`;
+        
         const query_0 = knex.raw(sql)
         const query = await query_0
         let ordenPedidoId = query.rows[0].orden_pedido_id
+        
 
         var sql2 = `INSERT INTO
                         compras_ordenes_pedidos (
@@ -941,7 +945,7 @@ class Query {
                             empresa_id_pedido,
                             centro_utilidad_pedido,
                             bodega_pedido`
-        if (obj.terceroId != "" || obj.terceroId == undefined) {
+        if (obj.terceroId != undefined) {
             sql2 += `,
                                     tercero_id,
                                     tipo_id_tercero)
@@ -968,14 +972,15 @@ class Query {
         }
 
         const query_1 = knex.raw(sql2, parametros);
+        console.log("insertarOrdenCompraDetalle Query ------------------------------------ ", query_1.toString());;
         const query1 = await query_1;
 
-        console.log("insertarOrdenCompraDetalle Query ------------------------------------ ",ordenPedidoId);
 
         return ordenPedidoId;
     }
 
     async insertarProductoOrdenCompra(obj: any) {
+        
         var sql = `INSERT INTO 
                         compras_ordenes_pedidos_detalle ( 
                             orden_pedido_id,
@@ -1001,7 +1006,7 @@ class Query {
         const query_0 = knex.raw(sql, parametros);
         const query = await query_0;
 
-        console.log("insertarProductoOrdenCompra Query --------------------------- "/*, parametros*/);
+        console.log("insertarProductoOrdenCompra Query --------------------------- "/*, query_0.toString()*/);
 
         return query;
     }
@@ -1127,8 +1132,8 @@ class Query {
 
         const query_0 = knex.raw(sql, parametros);
         console.log("listarLogsOrdenesCompras Query ---------------------------------- "/*, query_0.toString()*/);
-        const query = await query_0;        
-        return query;
+
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     async listarOrdenCompra (obj: any){
@@ -1427,7 +1432,6 @@ class Query {
                 params.orden.proveedor_id = obtenerProveedor[0].tercero_id;
                 params.orden.proveedor_tipo_id = obtenerProveedor[0].tipo_id_tercero;
                 params.orden.nombre_proveedor = obtenerProveedor[0].nombre_proveedor;
-                // console.log("__validarFilaOrden Query -------------------- ", params.orden);
                 return params.orden
             }
         }
@@ -1439,7 +1443,6 @@ class Query {
         let lengthParams = Object.keys(params.ordenes).length
         let encabezado;
         let count = 0
-        // let ordenCompraId;
         
         while (count => lengthParams) {
             
@@ -1448,7 +1451,6 @@ class Query {
             
             let llave = Object.keys(ordenes)[count];
             encabezado = ordenes[llave];
-            // var def = G.Q.defer();
             let empresaPedido = null;
             let centroPedido = null;
             let bodegaPedido = null;
@@ -1480,12 +1482,10 @@ class Query {
             var detalle = {encabezado:encabezado};
 
             const __gestionarDetalleOrdenesAgrupadas = await this.__gestionarDetalleOrdenesAgrupadas(detalle)
-            if(count == lengthParams){
-                return ordenes;
-            }
-            
-            // console.log("encabezado -------------- ", encabezado);
             count++
+            if(count == lengthParams){
+                return __gestionarDetalleOrdenesAgrupadas;
+            }
         }
         
     }
@@ -1499,7 +1499,7 @@ class Query {
         while (count => lengthParams) {
             
             let producto = params.encabezado.detalle[count];
-
+            let respuestaInsert: any;
             
             let parametros = {
                 empresaId: params.encabezado.empresa_id, proveedorId: params.encabezado.codigo_proveedor, laboratorioId: "", terminoBusqueda: producto.codigo_producto,
@@ -1523,17 +1523,13 @@ class Query {
                     iva: producto.iva,
                 }
 
-                const insertarProductoOrdenCompra = this.insertarProductoOrdenCompra(parametros2)
-
-                console.log("insertarProductoOrdenCompra ------------------ ", insertarProductoOrdenCompra);
-                
-
+                respuestaInsert = await this.insertarProductoOrdenCompra(parametros2)
             }
             
             count++
 
             if(count == lengthParams){
-                return _producto.rows
+                return respuestaInsert
             }
             
         }
@@ -1543,48 +1539,6 @@ class Query {
         
 
     }
-
-    // function __gestionarDetalleOrdenesAgrupadas(params, callback){
-    
-    
-    //     var producto = params.encabezado.detalle[0];
-    //     var def = G.Q.defer();
-    //     if(!producto){
-    //         callback(false);
-    //         return;
-    //     }
-           
-    //     G.Q.ninvoke(params.contexto, "listar_productos", params.encabezado.empresa_id, params.encabezado.codigo_proveedor, params.encabezado.ordenId,
-    //                 producto.codigo_producto, null, 1, params.filtro || null).then(function(_producto){
-                 
-    //        if(_producto.length === 0){
-    //           throw "El producto no pudo ser registrado " + producto.codigo_producto + "-"+(producto.__rownum__ + 1);
-    //        } else {
-    //            producto.iva = _producto[0].iva;
-               
-    //            return G.Q.ninvoke(params.contexto, "insertar_detalle_orden_compra", params.encabezado.ordenId, 
-    //                               producto.codigo_producto, 
-    //                               producto.cantidad,
-    //                               producto.costo || producto.valor_unitario, 
-    //                               producto.iva, 
-    //                               producto.lote,
-    //                               producto.fecha_vencimiento_producto || producto.fecha_vencimiento,
-    //                               params.transaccion);
-    //        }
-                        
-    //     }).then(function(resultado){
-            
-    //         setTimeout(function(){
-    //              params.encabezado.detalle.splice(0,1);
-    //              __gestionarDetalleOrdenesAgrupadas(params,callback);
-    //              def.resolve();
-    //         },0);
-            
-    //     }).fail(function(err){
-    //        console.log("err (/fail) [__gestionarDetalleOrdenesAgrupadas]: ", err);
-    //         callback(err);
-    //     });
-    //  }
 
     async insertarOrdenCompra(params: any) {
         var sql = `select 

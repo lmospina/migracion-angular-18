@@ -5,6 +5,7 @@ import { DialogConfirmComponent } from './dialog-confirm/dialog-confirm.componen
 import { OrdenesCompraService } from '../../../../services/ordenescompra/ordenesCompra.service';
 import upload from '../../../../helpers_g/global'
 import * as XLSX from 'xlsx';
+import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 
 type AOA = any[][];
 
@@ -27,9 +28,10 @@ export class FormCargaOrdenCompra{
     constructor(
         public dialogRef: MatDialogRef<FormCargaOrdenCompra>,
         @Inject(MAT_DIALOG_DATA) public data: any,
-        private _snackBar: MatSnackBar,
+        // private _snackBar: MatSnackBar,
         private OrdenesCompraService:OrdenesCompraService,
-        public dialog: MatDialog)  { }
+        public dialog: MatDialog,
+        private _snackBar: SnackBarService)  { }
 
 
     // onFileChange(fileList: any){
@@ -75,9 +77,7 @@ export class FormCargaOrdenCompra{
         this.validarDatos();
       }else{
         this.files = this.respuestaUpload.files;
-        this._snackBar.open("Solo se permiten archivos .xls", 'Cerrar', {
-          duration: 5000,
-        });
+        this._snackBar.open("Solo se permiten archivos .xls", 'w');
       }
 
       const target: DataTransfer = <DataTransfer>fileList.target;
@@ -124,14 +124,10 @@ export class FormCargaOrdenCompra{
           this.validarDatos();
         }else{
           this.files = [];
-          this._snackBar.open("Solo se permiten archivos .xls", 'Cerrar', {
-            duration: 5000,
-          });
+          this._snackBar.open("Solo se permiten archivos .xls", 'w');
         }
       }else{
-        this._snackBar.open("No se selecciono ningun archivo", 'Cerrar', {
-          duration: 5000,
-        });
+        this._snackBar.open("No se selecciono ningun archivo", 'w');
       }
     }
   
@@ -165,10 +161,7 @@ export class FormCargaOrdenCompra{
 
     }
 
-    ngOnInit(){
-      // console.log("excel.string(50) --- ",excel.string(50));
-      
-    }
+    ngOnInit(){}
 
     //Cierra ventana sin hacer ningun cambio
     cancelClick() {
@@ -177,14 +170,11 @@ export class FormCargaOrdenCompra{
 
     //Cierra ventana y envia los datos ajustados
     async aceptClick(event) {
+
+      console.log("aceptClick ---------- ", event);
       
 
       let infoExcel: any[] = [];
-      // var obj = JSON.parse(json);
-
-      var list = {
-        'datos' :[]
-      };
 
       this.cabecera = this.data[0]
       console.log("this.cabecera ------------ ", this.cabecera);
@@ -204,37 +194,22 @@ export class FormCargaOrdenCompra{
           observacion: info[5]})
       }
 
-
-
-      // let prb = JSON.parse(this.data);
-      let prb = {};
-
-      // prb.datos=
-
-      var json = JSON.stringify(list); // aqui tienes la lista de objetos en Json
-      var obj = JSON.parse(json); //Parsea el Json al objeto anterior.
-
-      console.log("prb --------------1 ",obj);
-
-      console.log("JSON.parse(localStorage.getItem()) ------- ", JSON.parse(localStorage.getItem("usuario")).rol);
-
-      // let usuario_id = JSON.parse(localStorage.getItem("usuario")).rol.usuario_id;
-      // let empresa_id = JSON.parse(localStorage.getItem("data")).rol.empresa_id;
-      // let bodega_id = JSON.parse(localStorage.getItem("data")).rol.bodega_id;
-      // let centro_utilidad_id = JSON.parse(localStorage.getItem("data")).rol.centro_utilidad_id;
-      // let bodega_id = JSON.parse(localStorage.getItem("data")).rol.bodega_id;
       let parametros ={
-        // datos: JSON.stringify(infoExcel),
-        // datos: Object.assign({}, infoExcel),
         cabecera: this.cabecera,
         datos: infoExcel,
         empresa_id: JSON.parse(localStorage.getItem("data")).empresa_id,
         usuario_id: JSON.parse(localStorage.getItem("usuario")).rol.usuario_id
       }
-
-      console.log("infoExcel ---------------------- ", infoExcel);
-      
       
       const subirArchivoOrdenes = await this.OrdenesCompraService.subirArchivoOrdenes(parametros)
+      console.log("subirArchivoOrdenes ---------------------- ", subirArchivoOrdenes);
+      
+      if (subirArchivoOrdenes.error == false) {
+        this._snackBar.open("Se cargo correctamente la platilla de Excel!", "s")
+      }
+
+      if(this._snackBar.valError(subirArchivoOrdenes)) return;
+
+      this.dialogRef.close();
     }
 }

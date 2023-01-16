@@ -3,14 +3,17 @@ import { formatDate } from '@angular/common';
 import { OrdenesCompraService } from '../../../services/ordenescompra/ordenesCompra.service';
 import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../helpers_g/texto';
-import Ramdom from '../../../helpers_g/random'
+import Ramdom from '../../../helpers_g/random';
+import Tabla from '../../../helpers_g/tabla';
+import Fecha from '../../../helpers_g/fecha';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { FormCrearOrdenCompraComponent } from './form-crear-orden-compra/form-crear-orden-compra.component';
 import { FormCargaOrdenCompra } from './form-cargar-orden-compra/form-cargar-orden-compra.component';
 import { FormCorreoEnvio } from './form-correo-envio/form-correo-envio.component'
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
-import { MatSnackBar } from '@angular/material/snack-bar';
+// import { SnackBarService } from '@angular/material/snack-bar';
+import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
@@ -20,8 +23,7 @@ pdfMake.vfs = pdfFonts.pdfMake.vfs;
   styleUrls: ['./listar-ordenes.component.scss']
 })
 export class ListarOrdenesComponent implements OnInit {
-
-  miSnackBar: any;
+  
   opened_: boolean;
   listadoAutorizaciones: any[] = [];
   listadoOrdenes: any[] = [];
@@ -54,14 +56,17 @@ export class ListarOrdenesComponent implements OnInit {
   filtroBusqueda = "";
   numeroOrden = "";
   imgBase64 = "";
+  columnas:any = this.tabla.columnas;
 
 
   constructor(private OrdenesCompraService: OrdenesCompraService,
     // @Inject(MAT_DIALOG_DATA) public data: any,
     public dialog: MatDialog,
-    private _snackBar: MatSnackBar,
+    private _snackBar: SnackBarService,
     private texto: Texto,
-    private ramdom: Ramdom
+    private ramdom: Ramdom,
+    public tabla: Tabla,
+    public fecha: Fecha,
   ) { }
 
   @ViewChild('content', { static: false }) el!: ElementRef;
@@ -69,7 +74,7 @@ export class ListarOrdenesComponent implements OnInit {
   async ngOnInit() {
     //await this.listarOrdenes();
     this.inicializarTabla();
-    this.resizeTable(600);
+    this.tabla.resizeTable(600);
   }
 
 
@@ -85,6 +90,8 @@ export class ListarOrdenesComponent implements OnInit {
 
     const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
     this.listadoOrdenes = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
+    console.log("this.listadoOrdenes ---- ", this.listadoOrdenes);
+    
 
   }
 
@@ -104,8 +111,6 @@ export class ListarOrdenesComponent implements OnInit {
 
   //Obtiene las opciones seleccionadas
   async obtenerOpciones($event, obj, rowIndex) {
-
-
 
     this.tipoOpcionSeleccionada = $event;
     this.numeroOrden = obj;
@@ -140,7 +145,7 @@ export class ListarOrdenesComponent implements OnInit {
       }
 
       console.log("undNegocioVista ------------------- ", data);
-      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data});
+      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data, disableClose: true});
       dialogRef.afterClosed().subscribe(result => { })
 
     } if (this.tipoOpcionSeleccionada == '2') {
@@ -152,24 +157,30 @@ export class ListarOrdenesComponent implements OnInit {
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
       let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload.rows//this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
 
+      console.log("listadoDetalleOrdenCompra ---------------- ", listadoDetalleOrdenCompra);
+      
+
       let observacion = listadoDetalleOrdenCompra[0].observacion
 
       let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
-      // this.proveedores.push(proveedorVista)
+      let proveedorId = listadoDetalleOrdenCompra[0].codigo_proveedor_id
 
       let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
-      // this.undNegocioVista.push(undNegocioVista)
+      let undNegocioId = listadoDetalleOrdenCompra[0].codigo_unidad_negocio
 
       let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
-
+      let bodegaId = listadoDetalleOrdenCompra[0].tercero_id
 
       let data = {
         vista: 2,
         orden: this.listadoOrdenes[rowIndex].orden,
         observacion: observacion,
         proveedorVista: proveedorVista,
+        proveedorId: proveedorId,
         undNegocioVista: undNegocioVista,
-        bodegaVista: bodegaVista
+        undNegocioId: undNegocioId,
+        bodegaVista: bodegaVista,
+        bodegaId: bodegaId
       }
 
       const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data});
@@ -190,11 +201,7 @@ export class ListarOrdenesComponent implements OnInit {
         const dialogRef = this.dialog.open(FormCorreoEnvio, { data: this.listadoOrdenes[rowIndex] });
         dialogRef.afterClosed().subscribe(result => { });
       } else {
-        this.miSnackBar = this._snackBar.open(" La orden de compra No. (" + this.listadoOrdenes[rowIndex].orden + ") no ha sido finalizada!!. ", "Cerrar", {
-          duration: 3000,
-          horizontalPosition: "center",
-          verticalPosition: "top"
-        })
+        this._snackBar.open(" La orden de compra No. (" + this.listadoOrdenes[rowIndex].orden + ") no ha sido finalizada!!. ", "w")
       }
 
     } if (this.tipoOpcionSeleccionada == '6') {
@@ -307,11 +314,19 @@ export class ListarOrdenesComponent implements OnInit {
 
     const logsOrdenesCompras = await this.OrdenesCompraService.obtenerLogsOrdenesCompras(obj);
     this.listarLogsOrdenesCompras = await this.OrdenesCompraService.listarLogsOrdenesCompras(logsOrdenesCompras);
+    
+    console.log("this.listarLogsOrdenesCompras ---------------------- ", this.listarLogsOrdenesCompras);
+    
+    if (this.listarLogsOrdenesCompras.length > 0) {
+      this.convertirJson(this.listarLogsOrdenesCompras);
 
-    this.convertirJson(this.listarLogsOrdenesCompras);
+      const dialogRef = this.dialog.open(ventanaLogOrdenCompra, { data: this.listarLogsOrdenesCompras });
+      dialogRef.afterClosed().subscribe(result => { })
+    }else{
+      this._snackBar.open("No se encontraron logs para la orden de compra #"+this.numeroOrden, "w")
+    }
 
-    const dialogRef = this.dialog.open(ventanaLogOrdenCompra, { data: this.listarLogsOrdenesCompras });
-    dialogRef.afterClosed().subscribe(result => { })
+    
   }
 
   convertirJson(resultado) {
@@ -335,59 +350,22 @@ export class ListarOrdenesComponent implements OnInit {
   }
 
   inicializarTabla() {
-    if (this.listadoOrdenes.length > 0) {
-      let keys = Object.keys(this.listadoOrdenes[0]);
-      let columns = [];
-      let width = 'auto';
-      keys.map(column => {
-
-        if (column == 'nov') {
-          width = '46';
-
-        } if (column == 'orden') {
-          width = '60';
-
-        } if (column == 'proveedor') {
-          width = '450';
-
-        } if (column == 'estado') {
-          width = '60';
-
-        } if (column == 'observacion') {
-          width = '388';
-
-        } if (column == 'bodega') {
-          width = '151';
-
-        } if (column == 'digitacion') {
-          width = '95';
-
-        } if (column == 'f_registro') {
-          width = '80';
-
-        } if (column == 'f_recibida') {
-          width = '87';
-
-        } if (column == 'f_verificacion') {
-          width = '87';
-
-        } if (column == 'f_ingreso') {
-          width = '70';
-
-        } if (column == 'opciones') {
-          width = '75';
-        }
-
-        //width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
-        columns.push({ prop: column, name: name, width: width });
-      })
-
-      this.autorizacionesObj.allColumns = columns;
-      columns.pop(); columns.pop(); columns.pop(); columns.pop(); columns.pop(); columns.pop(); columns.pop(); columns.pop(); columns.pop(); columns.pop();
-      columns.pop(); columns.pop(); columns.pop(); columns.pop();
-      this.autorizacionesObj.columns = columns;
-    }
+    let width = 150;
+    let columns:any = [
+      {name: 'Nov', prop: 'nov', width: 46},
+      {name: 'Orden', prop: 'orden', width: 60},
+      {name: 'Proveedor', prop: 'proveedor', width: 450},
+      {name: 'Estado', prop: 'estado', width: 60},
+      {name: 'Observacion', prop: 'observacion', width: 388},
+      {name: 'Bodega', prop: 'bodega', width: 151},
+      {name: 'Digitacion', prop: 'digitacion', width: 95},
+      {name: 'F Registro', prop: 'f_registro', width: 80},
+      {name: 'F Recibida', prop: 'f_recibida', width: 87},
+      {name: 'F Verificacion', prop: 'f_verificacion', width: 87},
+      {name: 'F Ingreso', prop: 'f_ingreso', width: 70},
+      {name: 'Opciones', prop: 'opciones', width: 75},
+    ];
+    this.autorizacionesObj.columns = columns;
   }
 
   toggle(col, columnsObj) {
@@ -409,14 +387,10 @@ export class ListarOrdenesComponent implements OnInit {
     );
   }
 
-  resizeTable(time: number) {
-    setTimeout(() => window.dispatchEvent(new Event('resize')), time);
-  }
-
   administrarVisibilidad(administrarColumnas) {
     administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
     administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
-    this.resizeTable(100);
+    this.tabla.resizeTable(100);
   }
 
   async buscadorOrdenes(event: any, filtro = "") {
@@ -424,7 +398,7 @@ export class ListarOrdenesComponent implements OnInit {
       this.filtroBusqueda = (event.which === 13) ? event.target.value : filtro;
       await this.listarOrdenes();
       this.inicializarTabla();
-      this.resizeTable(600);
+      this.tabla.resizeTable(600);
     }
   }
 
@@ -439,7 +413,9 @@ export class ListarOrdenesComponent implements OnInit {
 
   subirArchivoOrden() {
     const dialogRef = this.dialog.open(FormCargaOrdenCompra, {});
-    dialogRef.afterClosed().subscribe(result => { });
+    dialogRef.afterClosed().subscribe(async result => { 
+      await this.listarOrdenes();
+    });
   }
 
   /*
@@ -892,14 +868,13 @@ export class mensajeEstadoOc implements OnInit {
   fechaFinal: any;
   tipoBusqueda: any = '1';
   empresaId: any;
-  miSnackBar: any;
   estado: any;
 
   constructor(
     public dialogRef: MatDialogRef<mensajeEstadoOc>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     private OrdenesCompraService: OrdenesCompraService,
-    private _snackBar: MatSnackBar) { }
+    private _snackBar: SnackBarService) { }
 
   ngOnInit() {
     this.fechaInicial = this.data.fechaInicial
@@ -936,18 +911,9 @@ export class mensajeEstadoOc implements OnInit {
       const actulizarEstadoOrdenCompra = await this.OrdenesCompraService.updateEstadoOrdenCompra(this.codigoOrdenCompra, this.idEstado)
 
       if (actulizarEstadoOrdenCompra.error) {
-        this.miSnackBar = this._snackBar.open(" No se logro actualizar el estado de la orden de compra  ", "Cerrar", {
-          duration: 3000,
-          horizontalPosition: "center",
-          verticalPosition: "top"
-        })
+        this._snackBar.open(" No se logro actualizar el estado de la orden de compra  ", "e")
       } else {
-        this.miSnackBar = this._snackBar.open(" Se actualizo correctamete el estado de la orden de compra  ", "Cerrar", {
-          duration: 3000,
-          horizontalPosition: "center",
-          verticalPosition: "top",
-          panelClass: ["custom_modificar"]
-        })
+        this._snackBar.open(" Se actualizo correctamete el estado de la orden de compra  ", "s")
 
         let descripcionEstado = "";
         switch (this.idEstado) {
@@ -1003,7 +969,9 @@ export class mensajeEstadoOc implements OnInit {
   }
 }
 
-//
+/**
+ * Descripcion: Ventana que muestra tabla con informacion de logs x orden de compra
+ */
 @Component({
   selector: 'app-listar-ordenes',
   templateUrl: './log-ordenes-compras.html',

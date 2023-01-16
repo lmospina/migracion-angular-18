@@ -288,6 +288,15 @@ export default class OrdenesComprasController {
 
     async insertarOrdenCompraDetalle(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
+        let terceroId;
+        let tipoTerceroId;
+        if (req.query.tercero_id == undefined) {
+            terceroId = null
+            tipoTerceroId = null
+        }else{
+            terceroId = req.query.terceroId
+            tipoTerceroId = req.query.tipoTerceroId
+        }
         var data = {
             //ordenPedidoId: req.query.orden_pedido_id,
             codigoProveedorId: req.query.codigoProveedorId,
@@ -300,8 +309,8 @@ export default class OrdenesComprasController {
             empresaIdPedido: req.query.empresaIdPedido,
             centroUtilidadPedido: req.query.centroUtilidadPedido,
             bodegaPedido: req.query.bodegaPedido,
-            terceroId: req.query.terceroId,
-            tipoTerceroId: req.query.tipoTerceroId
+            terceroId: terceroId,
+            tipoTerceroId: tipoTerceroId
         }
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.insertarOrdenCompraDetalle(data);
@@ -483,16 +492,11 @@ export default class OrdenesComprasController {
         var data = {
             numeroOrden: req.query.obj
         }
-        try{
-            const listarLogsOC = await this.OrdenesComprasHelper.listarLogsOrdenesCompras(data);
-            listarLogsOC.newToken = newToken;
-            res.send(listarLogsOC);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        
+        const response = await this.OrdenesComprasHelper.listarLogsOrdenesCompras(data);
+        console.log("listarLogsOrdenesCompras Controller prb ---------------------- ", response);
+        
+        res.send(this.Global.r(response));
     }
 
     async listarOrdenCompra(req:Request, res:Response){
@@ -516,24 +520,25 @@ export default class OrdenesComprasController {
     async subirArchivoOrdenes(req:Request, res:Response){
         
         const newToken = res.getHeader("newToken");
-        try{
-            const listarBodegasPedidos = await this.OrdenesComprasHelper.listarBodegasPedidos({sw_modulo: '1'});
-            listarBodegasPedidos.newToken = newToken;
-            // res.send(listarBodegasPedidos);
-            // console.log("listarBodegasPedidos Controlles respuesta ------------ ",listarBodegasPedidos.payload.rows );
+        const listarBodegasPedidos = await this.OrdenesComprasHelper.listarBodegasPedidos({sw_modulo: '1'});
+        listarBodegasPedidos.newToken = newToken;
             
-            let parametros = {cabecera: req.body.cabecera, ordenes: req.body.datos, empresa_id: req.body.empresa_id, usuario_id: req.body.usuario_id,
-                bodegasPedidos: listarBodegasPedidos.payload.rows, index:0}
+        let parametros = {cabecera: req.body.cabecera, ordenes: req.body.datos, empresa_id: req.body.empresa_id, usuario_id: req.body.usuario_id,
+            bodegasPedidos: listarBodegasPedidos.payload.rows, index:0}
+
+        try {
             const gestionarOrdenesAgrupadas = await this.OrdenesComprasHelper.gestionarOrdenesAgrupadas(parametros)
             gestionarOrdenesAgrupadas.newToken = newToken;
             res.send(gestionarOrdenesAgrupadas);
-
             return true;
-        }catch(err){
+        } catch (err) {
             const response = { error: true, payload:err, newToken: newToken};
             res.send(response);
             return false;
         }
+        
+
+        
     }
 
     // async generarPdf(req:Request, res:Response){

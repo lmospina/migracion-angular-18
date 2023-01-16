@@ -80,7 +80,9 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     private OrdenesCompraService:OrdenesCompraService,
     private _snackBar: MatSnackBar,
     public dialog: MatDialog,
-    private texto:Texto)  { }
+    private texto:Texto)  { 
+      dialogRef.disableClose = true;
+    }
 
   async ngOnInit(){
 
@@ -197,6 +199,19 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   inicializarTablaProductos(obj: any, data: any){
 
+    // let width = 150;
+    // let columns:any = [
+    //   {name: 'Codigo Producto', prop: 'codigo_producto', width: 130},
+    //   {name: 'Descripcion Producto', prop: 'descripcion_producto', width: 575},
+    //   {name: 'Politicas', prop: 'politicas', width: 120},
+    //   {name: 'Cantidad Solicitada', prop: 'cantidad_solicitada', width: 150},
+    //   {name: 'Cantidad Pendiente', prop: 'observacion', width: 150},
+    //   {name: 'Iva', prop: 'iva', width: 100},
+    //   {name: 'Ultima Compra', prop: 'ultima_compra', width: 120}
+    //   {name: 'Opciones', prop: 'ultima_compra', width: 98}
+    // ];
+    // this.autorizacionesObj.columns = columns;
+
     if(data.length > 0){
       let keys = Object.keys(data[0]);
       let columns = [];
@@ -234,6 +249,8 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   }
 
   addModalStep(stepper: MatStepper, value: string, event: any){
+    console.log("");
+    
     if (event.screenX !== 0){
       this.showStep = "temporal";
       (value === "hide") ? stepper.next() : stepper.previous();
@@ -251,18 +268,20 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     this.resizeTable(600);
   }
 
-  async initProductoDetalle(){
-    await this.listarAllProducts();
-    this.inicializarTabla(this.allproductsobj, this.allproducts);
-    this.resizeTable(600);
-  }
-
   async listarAllProducts(){
+    let proveedorId: any;
+
+    if (this.data.vista == '2') {
+      proveedorId = this.data.proveedorId
+    }else {
+      proveedorId = this.proveedorSeleccionado
+    }
+
     let obj = {
       empresaId: JSON.parse(localStorage.getItem("usuario") || '{}').rol.empresa_id.toString(),
       tipoBusqueda: this.tipoBusquedaSeleccionada,
       terminoBusqueda: this.filtroBusquedaProduct,
-      proveedorId: this.proveedorSeleccionado,
+      proveedorId: proveedorId,
       laboratorioId: this.laboratorioSeleccionado
     };
 
@@ -391,7 +410,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     }
 
     const insertProductoOrdenC = await this.OrdenesCompraService.insertarProductoOrdenC(obj)
-    let listProductoOrdenC = this.OrdenesCompraService.insertarProductoOrdenCompra(insertProductoOrdenC)
 
     try {
       this.miSnackBar.afterDismissed().subscribe(() => {
@@ -412,11 +430,13 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   }
 
   async listarDetalleOrdenCompra(){
-    let obj = {
-      numeroOrden: this.codigoOrdenCompra
-    };
-    const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
-    this.productosOrdenes = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
+    if (this.codigoOrdenCompra != '0') {
+      let obj = {
+        numeroOrden: this.codigoOrdenCompra
+      };
+      const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
+      this.productosOrdenes = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
+    }
 
     if (this.productosOrdenes.length >= 1) {
       this.calculoPantallaOrdenCompra();
@@ -471,78 +491,79 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     let detalleAnterior;
     let detalleActual;
 
-    let data = {
-      numeroOrden: this.codigoOrdenCompra
-    };
-
-    const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(data);
-    this.detalleProductos = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
-
-    let cantidadAnterior = this.detalleProductos[rowIndex].cantidad_solicitada
-    let valorAnterior = this.detalleProductos[rowIndex].ultima_compra
-
-    let obj = {
-      itemId: this.productosOrdenes[rowIndex].item_id,
-      ordenPedidoId: this.codigoOrdenCompra,
-      codigoProducto: this.productosOrdenes[rowIndex].codigo_producto,
-      ultimaCompra: ultimaCompra,
-      cantidadSolicitada: cantidadSolicitada
-    }
-
-    const dataActualizarProducto = await this.OrdenesCompraService.updateDetalleOrdenCompra(obj)
-
-    if (dataActualizarProducto.error == false) {
-
-      this.miSnackBar = this._snackBar.open(" Modificación realizada con exito ","Cerrar",{
-        duration: 3000,
-        horizontalPosition: "center",
-        verticalPosition: "top",
-        panelClass: ["custom_modificar"]})
-
-      let detalle = {
-        codigoOrdenCompra: this.codigoOrdenCompra,
-        // codigoOrdenCompra: 234138,
-        codigoProducto: this.productosOrdenes[rowIndex].codigo_producto,
-        cantidadSolicitada: this.productosOrdenes[rowIndex].cantidad_solicitada,
-        valor: this.productosOrdenes[rowIndex].ultima_compra,
-        descripcion: "updateDetalleOrdenCompra",
-        descripcionAccion: "modifico (unidad y/o valor)"
-      }
-
-      if (this.validaProductoUpdate == '0') {
-        detalleAnterior = JSON.stringify({ "cantidad_solicitada": cantidadAnterior });
-        detalleActual = JSON.stringify({ "cantidad_solicitada": this.productosOrdenes[rowIndex].cantidad_solicitada });
-      }else if (this.validaProductoUpdate == '1') {
-        detalleAnterior = JSON.stringify({ "valor": valorAnterior });
-        detalleActual = JSON.stringify({ "valor": this.productosOrdenes[rowIndex].ultima_compra });
-      }
-
-      let parametro = {
-        orden_compra_id: this.codigoOrdenCompra,
-        // orden_compra_id: 234138,
-        codigo_Producto: this.productosOrdenes[rowIndex].codigo_producto,
-        usuario_id: JSON.parse(localStorage.getItem("usuario") || '{}').rol.usuario_id,
-        tabla: 'compras_ordenes_pedidos_detalle',
-        accion: '2',
-        anterior: detalleAnterior,
-        actual: detalleActual,
-        detalle: JSON.stringify(detalle),
-        fecha: new Date()
+    if (this.codigoOrdenCompra != '0') {
+      let data = {
+        numeroOrden: this.codigoOrdenCompra
       };
-
-      const insertarOrdenCompraLogs = await this.OrdenesCompraService.insertarOrdenCompraLogs(parametro);
-
-      console.log("insertarOrdenCompraLogs ---------------------- ",parametro);
-
-    }else {
-      this.miSnackBar = this._snackBar.open(" No se pudo realizar la modificacion ","Cerrar",{
-        duration: 3000,
-        horizontalPosition: "center",
-        verticalPosition: "top",
-        panelClass: ["custom_eliminar"]})
+  
+      const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(data);
+      this.detalleProductos = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
+  
+      let cantidadAnterior = this.detalleProductos[rowIndex].cantidad_solicitada
+      let valorAnterior = this.detalleProductos[rowIndex].ultima_compra
+  
+      let obj = {
+        itemId: this.productosOrdenes[rowIndex].item_id,
+        ordenPedidoId: this.codigoOrdenCompra,
+        codigoProducto: this.productosOrdenes[rowIndex].codigo_producto,
+        ultimaCompra: ultimaCompra,
+        cantidadSolicitada: cantidadSolicitada
+      }
+  
+      const dataActualizarProducto = await this.OrdenesCompraService.updateDetalleOrdenCompra(obj)
+  
+      if (dataActualizarProducto.error == false) {
+  
+        this.miSnackBar = this._snackBar.open(" Modificación realizada con exito ","Cerrar",{
+          duration: 3000,
+          horizontalPosition: "center",
+          verticalPosition: "top",
+          panelClass: ["custom_modificar"]})
+  
+        let detalle = {
+          codigoOrdenCompra: this.codigoOrdenCompra,
+          // codigoOrdenCompra: 234138,
+          codigoProducto: this.productosOrdenes[rowIndex].codigo_producto,
+          cantidadSolicitada: this.productosOrdenes[rowIndex].cantidad_solicitada,
+          valor: this.productosOrdenes[rowIndex].ultima_compra,
+          descripcion: "updateDetalleOrdenCompra",
+          descripcionAccion: "modifico (unidad y/o valor)"
+        }
+  
+        if (this.validaProductoUpdate == '0') {
+          detalleAnterior = JSON.stringify({ "cantidad_solicitada": cantidadAnterior });
+          detalleActual = JSON.stringify({ "cantidad_solicitada": this.productosOrdenes[rowIndex].cantidad_solicitada });
+        }else if (this.validaProductoUpdate == '1') {
+          detalleAnterior = JSON.stringify({ "valor": valorAnterior });
+          detalleActual = JSON.stringify({ "valor": this.productosOrdenes[rowIndex].ultima_compra });
+        }
+  
+        let parametro = {
+          orden_compra_id: this.codigoOrdenCompra,
+          // orden_compra_id: 234138,
+          codigo_Producto: this.productosOrdenes[rowIndex].codigo_producto,
+          usuario_id: JSON.parse(localStorage.getItem("usuario") || '{}').rol.usuario_id,
+          tabla: 'compras_ordenes_pedidos_detalle',
+          accion: '2',
+          anterior: detalleAnterior,
+          actual: detalleActual,
+          detalle: JSON.stringify(detalle),
+          fecha: new Date()
+        };
+  
+        const insertarOrdenCompraLogs = await this.OrdenesCompraService.insertarOrdenCompraLogs(parametro);
+  
+      }else {
+        this.miSnackBar = this._snackBar.open(" No se pudo realizar la modificacion ","Cerrar",{
+          duration: 3000,
+          horizontalPosition: "center",
+          verticalPosition: "top",
+          panelClass: ["custom_eliminar"]})
+      }
+  
+      this.listarDetalleOrdenCompra();
     }
-
-    this.listarDetalleOrdenCompra();
+    
   }
 
   async eliminarProductosOrdenCompra(rowIndex){

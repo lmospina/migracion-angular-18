@@ -80,8 +80,7 @@
                             [rowHeight]="36"
                             [limit]="3"
                             [footerHeight]="50" rowHeight="auto"
-                            [scrollbarH]="scrollH"
-                            >
+                            [scrollbarH]="scrollH">
                                 <ngx-datatable-column *ngFor="let col of productordenesObj.columns;" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
                                     <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
                                         <span  title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action' && col.prop !== 'cantidad_solicitada'
@@ -160,12 +159,6 @@
             </div>
             
             <hr class="style-gradient dft_mr_top_20">
-
-            <!-- <div *ngIf="data.vista === 1">    
-                <div class="dft_flex_nowrap dft_align_center" *ngIf="(row[col.prop] === 'dft_action')">
-                    Vista Previa
-                </div>
-            </div> -->
             <div *ngIf="data.vista === 2 || data.vista === 0">
                 <div style="direction: rtl;">
                     <button mat-button class="_bg_primary _color_white dft_mr_top_10 dft_mr_left_10" (click)="aceptClick()">Aceptar</button>
@@ -174,7 +167,6 @@
             </div>
             <div *ngIf="data.vista === 1">
                 <div style="direction: rtl;">
-                    <!-- <button mat-button class="_bg_primary _color_white dft_mr_top_10 dft_mr_left_10" (click)="aceptClick()">Aceptar</button> -->
                     <button mat-button class="_bg_primary _color_white dft_mr_top_10" (click)="cancelClick()">Volver</button>
                 </div>
             </div>            
@@ -188,7 +180,6 @@
                     <div class="col-lg-12">
                         <h2 style="margin: 0;">Convenciones</h2>
                         <div class="label label-primary dft_mr_right_5" style="position: relative;">Regulado</div>
-                        <!-- <div class="label label-primary" style="position: relative; background-color: gray !important;">Sin Contrato</div> -->
                         <div class="label label-success dft_mr_right_5" style="position: relative;">Con Contrato</div>
                     </div>
                     <div class="dft_flex dft_justify_between dft_align_center">                    

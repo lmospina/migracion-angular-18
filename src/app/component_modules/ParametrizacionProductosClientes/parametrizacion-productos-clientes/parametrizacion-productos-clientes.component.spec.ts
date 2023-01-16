@@ -1,5 +1,4 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { ParametrizacionProductosClientesComponent } from './parametrizacion-productos-clientes.component';
 
 describe('ParametrizacionProductosClientesComponent', () => {
@@ -23,3 +22,7 @@ describe('ParametrizacionProductosClientesComponent', () => {
     expect(component).toBeTruthy();
   });
 });
+
+
+
+

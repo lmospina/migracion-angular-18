@@ -3,7 +3,9 @@ import Constants from './Constants';
 let path = "apiRoutes/";
 let ordenesC = 'ListarOrdenes';
 let pedClientes = 'pedidos/ListarPedidosClientes';
+let paramProductos = 'ParametrizacionProductosClientes/ParametrizacionProductosClientes';
 let auth = 'authentication';
+
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -59,10 +61,11 @@ const ApiRoutes = {
 
     pedidosCliente : {
         listarCotizaciones: ruta('listarCotizaciones',pedClientes),
+    },
+
+    parametrizacionProductos : {
+        listarContratos: ruta('listarContratos', paramProductos),
     }
-
-
-
 
 }
 

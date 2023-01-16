@@ -69,7 +69,6 @@ export default class ComunicacionesService {
       if(global.empId != JSON.parse(localStorage.getItem("data") || '{}').empresa_id && urlString.includes('apiRoutes'))
         return { error: true, payload: 'La empresa ha cambiado' };
       //console.log(this.WsLoginService);
-
       const responseRequest = await fetch(url, {
         credentials: 'include',
         method: 'GET',

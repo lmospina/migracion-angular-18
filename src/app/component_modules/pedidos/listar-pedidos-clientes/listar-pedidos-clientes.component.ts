@@ -135,8 +135,6 @@ export class ListarPedidosClientesComponent implements OnInit {
         if(this._snackBar.valError(listado)) return;
         this.listadoCotizaciones = listado.payload;
         console.log('listadoCotizaciones ', this.listadoCotizaciones);
-
-
     }
 
 

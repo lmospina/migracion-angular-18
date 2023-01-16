@@ -59,6 +59,7 @@ import { DocumentosBodegasComponent } from './component_modules/documentosbodega
 import { DespachoComponent } from './component_modules/FacturacionDespachos/despacho/despacho.component';
 import { FacturacionProveedoresComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/facturacion-proveedores.component';
 import { ListarPedidosClientesComponent } from './component_modules/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.component';
+import { ParametrizacionProductosClientesComponent } from './component_modules/ParametrizacionProductosClientes/parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
 import { ListarAutorizacionesComponent } from './component_modules/ordenescompra/listar-autorizaciones/listar-autorizaciones.component';
 import { CajaGeneralComponent } from './component_modules/FacturacionDespachos/caja-general/caja-general.component';
 import { LogsComponent } from './component_modules/sistema/logs/logs.component';
@@ -72,7 +73,6 @@ import { SincronizacionDocumentosComponent } from './component_modules/sincroniz
 import { AsignacionCuentasComponent } from './component_modules/sincronizacion/asignacion-cuentas/asignacion-cuentas.component';
 import { ValidacionEgresosComponent } from './component_modules/validaciondespachos/validacion-egresos/validacion-egresos.component';
 import { EntradaSalidaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida.component';
-import { ParametrizacionProductosClientesComponent } from './component_modules/ParametrizacionProductosClientes/parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
 import { AuditoriaContratosComponent } from './component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
 import { GestionarMensajesComponent } from './component_modules/mensajeria/gestionar-mensajes/gestionar-mensajes.component';
 import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-dusoft.component';
@@ -147,6 +147,7 @@ import {MatSnackBarModule} from '@angular/material/snack-bar';
     DespachoComponent,
     FacturacionProveedoresComponent,
     ListarPedidosClientesComponent,
+    ParametrizacionProductosClientesComponent,
     ListarAutorizacionesComponent,
     CajaGeneralComponent,
     LogsComponent,

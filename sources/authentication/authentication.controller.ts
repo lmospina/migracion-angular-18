@@ -355,7 +355,7 @@ export default class AuthenticationController {
                 res.setHeader("newToken", tokenRefresh.payload);
                 glob.newToken = tokenRefresh.payload;
                 //console.log("el header traido desde el middleware : ",res.getHeader("newToken"));
-
+                console.log('Epa **************************************************************************', this.Global.getRuta(url));
                 if(base[1] == Cnts.api){
                     let empresa = req.query.empresaId || req.body.empresaId || null;
                     let param = await this.Global.getRds(`param-${verificarToken._id}`);

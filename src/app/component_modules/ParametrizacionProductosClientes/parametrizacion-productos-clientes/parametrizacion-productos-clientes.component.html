@@ -1,1 +1,38 @@
-<p>parametrizacion-productos-clientes works!</p>
+<app-dft-titulo-modulo titulo="Buscador de Contratos"></app-dft-titulo-modulo>
+
+<div class="dft_flex dft_align_flex">
+    <p>
+        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+            <mat-label>Tercero o cliente</mat-label>
+            <input matInput placeholder="Nombre tercero" [(ngModel)]="filtroBusqueda">
+            <mat-icon matSuffix (click)="buscarContrato($event)">search</mat-icon>
+        </mat-form-field>
+    </p>
+</div>
+<div>
+    <h4>Contratos encontrados</h4>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="listadoContratos"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="32"
+        [limit]="tabla.limit"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width" >
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <div class="div_center" *ngIf="(col.name == 'Estado Actual')" class="div_center">
+                    <button mat-icon-button aria-label="Example icon-button with a menu" title="Opciones">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                </div>
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>
+<div>
+    <h4>Crear Contrato Nuevo</h4>
+    
+</div>

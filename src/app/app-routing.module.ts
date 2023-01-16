@@ -103,6 +103,7 @@ const routes: Routes = [
   { path: 'FacturacionDespachos/#/Despacho', canActivate: [AuthGuard], component: DespachoComponent, pathMatch: 'full' },
   { path: 'FacturacionDespachos/#/FacturacionProveedores', canActivate: [AuthGuard], component: FacturacionProveedoresComponent, pathMatch: 'full' },
   { path: 'pedidos/#/ListarPedidosClientes', canActivate: [AuthGuard], component: AdministracionPedidosComponent, pathMatch: 'full' },
+  { path: 'parametrizacion/#/ParametrizacionProductosClientes', canActivate: [AuthGuard], component: ParametrizacionProductosClientesComponent, pathMatch: 'full' },
   { path: 'ordenescompra/#/ListarAutorizaciones', canActivate: [AuthGuard], component: ListarAutorizacionesComponent, pathMatch: 'full' },
   { path: 'FacturacionDespachos/#/CajaGeneral', canActivate: [AuthGuard], component: CajaGeneralComponent, pathMatch: 'full' },
   { path: 'sistema/#/Logs', canActivate: [AuthGuard], component: LogsComponent, pathMatch: 'full' },

@@ -41,11 +41,26 @@
 
   <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of autorizacionesObj.columns" class="dft_row_width" [name]="col.name" [width]="col.width">
     <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
-      <span class="ng-star-inserted"
-        *ngIf="(row[col.prop] !== 'dft_action' && col.name !== 'F Recibida' && col.name !== 'F Verificacion' && col.name != 'Estado' && col.name != 'Nov')">{{row[col.prop]}}</span>
+      <div *ngIf="col.name == 'Nov' && row.total_novedades == 1 && row[col.prop] == '1'">
+        <div *ngIf="(col.name == 'Nov' && row.total_novedades > 0)">
+          <mat-icon style="text-align: initial; position: relative;" class="error" title="La orden tiene novedades">error</mat-icon>
+        </div>
+        <div *ngIf="(col.name == 'Nov' && row[col.prop] == '1')">
+          <mat-icon style="text-align: end; position: relative; top: -30px; right: -20px;" class="mat_icon_clock" title="La orden no ha sido ingresada">access_time</mat-icon>
+        </div>
+      </div>
+
+      <div *ngIf="(col.name == 'Nov' && row.total_novedades > 0)" class="div_center">
+        <mat-icon class="error" title="La orden tiene novedades">error</mat-icon>
+      </div>
+
       <div *ngIf="(col.name == 'Nov' && row[col.prop] == '1')" class="div_center">
         <mat-icon class="mat_icon_clock" title="La orden no ha sido ingresada">access_time</mat-icon>
       </div>
+      
+      <span class="ng-star-inserted"
+        *ngIf="(row[col.prop] !== 'dft_action' && col.name !== 'F Recibida' && col.name !== 'F Verificacion' && col.name != 'Estado' && col.name != 'Nov')">{{row[col.prop]}}</span>
+      <!-- <span>{{row.total_novedades}}</span> -->
       <div class="div_center">
         <button class="buttonEstdos button_primary"
             *ngIf="(col.name == 'Estado' && row[col.prop] == 'INGRESADA EN BODEGA')"

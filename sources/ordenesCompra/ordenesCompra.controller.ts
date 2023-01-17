@@ -110,22 +110,12 @@ export default class OrdenesComprasController {
 
     async listarProveedores(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
-        console.log("listarProveedores controller ------------------------------ ",req.query);
-
         var data = {
             filtro: req.query.obj,
             empresaId: req.query.empresaId
         }
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listarProveedores(data);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        const response = await this.OrdenesComprasHelper.listarProveedores(data);
+        res.send(this.Global.r(response));
     }
 
     async listarTransportadoras(req:Request, res:Response){
@@ -145,16 +135,8 @@ export default class OrdenesComprasController {
 
     async listarNovedades(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listarNovedades();
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        const registroRecepcion = await this.OrdenesComprasHelper.listarNovedades();
+        res.send(this.Global.r(registroRecepcion));
     }
 
     async listarOrdenesCompras(req:Request, res:Response){
@@ -165,83 +147,41 @@ export default class OrdenesComprasController {
             centroUtilidad: req.query.centroUtilidad,
             filtro: req.query.filtro,
             codigo_proveedor_id: req.query.codigo_proveedor_id
-          };
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listarOrdenesCompras(data);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        };
+        const response = await this.OrdenesComprasHelper.listarOrdenesCompras(data);
+        res.send(this.Global.r(response));
     }
 
     async listarOrdenes(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
-        let hola:any = {};
-        // console.log('console', hola.yeison.mancilla);
         var data = {
             fechaInicial: req.query.fechaInicial,
             fechaFinal: req.query.fechaFinal,
             tipoBusqueda: req.query.tipoBusqueda,
             terminoBusqueda: req.query.terminoBusqueda,
             empresaId: req.query.empresaId
-          };
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listarOrdenes(data);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        }        
+        const response = await this.OrdenesComprasHelper.listarOrdenes(data);
+        res.send(this.Global.r(response));
     }
 
     async listarUndNegocios(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listarUndNegocios(req.query);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        const response = await this.OrdenesComprasHelper.listarUndNegocios(req.query);
+        res.send(this.Global.r(response));
     }
 
     async listarBodegas(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listarBodegas(req.query.obj);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        const response = await this.OrdenesComprasHelper.listarBodegas(req.query.obj);
+        res.send(this.Global.r(response));
     }
 
     async listarLaboratorios(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         var data = req.query['obj'];
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listarLaboratorios(data);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        const response = await this.OrdenesComprasHelper.listarLaboratorios(data);
+        res.send(this.Global.r(response));
     }
 
 
@@ -253,16 +193,8 @@ export default class OrdenesComprasController {
         var data = {
             numeroOrden: req.query.numeroOrden
         };
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listaDetalleOrdenCompra(data);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        const response = await this.OrdenesComprasHelper.listaDetalleOrdenCompra(data);
+        res.send(this.Global.r(response));
     }
 
     async listarAllProductsOrdenes(req:Request, res:Response){
@@ -274,41 +206,34 @@ export default class OrdenesComprasController {
             laboratorioId: req.query.laboratorioId,
             proveedorId: req.query.proveedorId
         };
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listarAllProductsOrdenes(data);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        const response = await this.OrdenesComprasHelper.listarAllProductsOrdenes(data);
+        res.send(this.Global.r(response));
     }
 
     async insertarOrdenCompraDetalle(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         let terceroId;
         let tipoTerceroId;
-        if (req.query.tercero_id == undefined) {
+        if (req.body.tercero_id == undefined) {
             terceroId = null
             tipoTerceroId = null
         }else{
-            terceroId = req.query.terceroId
-            tipoTerceroId = req.query.tipoTerceroId
+            terceroId = req.body.terceroId
+            tipoTerceroId = req.body.tipoTerceroId
         }
+        
         var data = {
             //ordenPedidoId: req.query.orden_pedido_id,
-            codigoProveedorId: req.query.codigoProveedorId,
-            empresaId: req.query.empresaId,
-            fechaOrden: req.query.fechaOrden,
-            usuarioId: req.query.usuarioId,
-            estado: req.query.estado,
-            negocioSeleccionado: req.query.negocioSeleccionado,
-            observacion: req.query.observacion,
-            empresaIdPedido: req.query.empresaIdPedido,
-            centroUtilidadPedido: req.query.centroUtilidadPedido,
-            bodegaPedido: req.query.bodegaPedido,
+            codigoProveedorId: req.body.codigoProveedorId,
+            empresaId: req.body.empresaId,
+            fechaOrden: req.body.fechaOrden,
+            usuarioId: req.body.usuarioId,
+            estado: req.body.estado,
+            negocioSeleccionado: req.body.negocioSeleccionado,
+            observacion: req.body.observacion,
+            empresaIdPedido: req.body.empresaIdPedido,
+            centroUtilidadPedido: req.body.centroUtilidadPedido,
+            bodegaPedido: req.body.bodegaPedido,
             terceroId: terceroId,
             tipoTerceroId: tipoTerceroId
         }
@@ -327,32 +252,25 @@ export default class OrdenesComprasController {
     async insertarProductoOrdenCompra(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         var data = {
-            ordenPedidoId: req.query.ordenPedidoId,
-            productoId: req.query.productoId,
-            cantidad: req.query.cantidad,
-            valor: req.query.valor,
-            iva: req.query.iva
+            ordenPedidoId: req.body.ordenPedidoId,
+            productoId: req.body.productoId,
+            cantidad: req.body.cantidad,
+            valor: req.body.valor,
+            iva: req.body.iva
         }
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.insertarProductoOrdenCompra(data);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        const response = await this.OrdenesComprasHelper.insertarProductoOrdenCompra(data);
+        res.send(this.Global.r(response));
     }
 
     async updateDetalleOrdenCompra(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         var data = {
-            itemId: req.query.itemId,
-            ordenPedidoId: req.query.ordenPedidoId,
-            codigoProducto: req.query.codigoProducto,
-            ultimaCompra: req.query.ultimaCompra,
-            cantidadSolicitada: req.query.cantidadSolicitada
+            itemId: req.body.itemId,
+            ordenPedidoId: req.body.ordenPedidoId,
+            codigoProducto: req.body.codigoProducto,
+            ultimaCompra: req.body.ultimaCompra,
+            cantidadSolicitada: req.body.cantidadSolicitada,
+            vista: req.body.vista
         };
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.updateDetalleOrdenCompra(data);
@@ -369,9 +287,9 @@ export default class OrdenesComprasController {
     async eliminarProductoOrdenCompra(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         var data = {
-            itemId: req.query.itemId,
-            ordenPedidoId: req.query.ordenPedidoId,
-            codigoProducto: req.query.codigoProducto
+            itemId: req.body.itemId,
+            ordenPedidoId: req.body.ordenPedidoId,
+            codigoProducto: req.body.codigoProducto
         };
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.eliminarProductoOrdenCompra(data);
@@ -387,7 +305,6 @@ export default class OrdenesComprasController {
 
     async listaProductOrdenes(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
-        //console.log("listarAllProductsOrdenes  ", req.query);
         var data = {
             empresaId: req.query.empresaId,
             // tipoBsuqueda: req.query.tipoBusqueda,
@@ -395,16 +312,8 @@ export default class OrdenesComprasController {
             laboratorioId: req.query.laboratorioId,
             proveedorId: req.query.proveedorId
         };
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.listaProductOrdenes(data);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        const response = await this.OrdenesComprasHelper.listaProductOrdenes(data);
+        res.send(this.Global.r(response));
     }
 
     //Realiza la peticion enviar correo
@@ -447,8 +356,8 @@ export default class OrdenesComprasController {
     async updateEstadoOrdenCompra(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         const obj = {
-            idOrdenCompra: req.query.idOrdenCompra,
-            estado: req.query.estado
+            idOrdenCompra: req.body.idOrdenCompra,
+            estado: req.body.estado
         }
         try{
             const updateEstadoOC = await this.OrdenesComprasHelper.updateEstadoOrdenCompra(obj);
@@ -465,26 +374,18 @@ export default class OrdenesComprasController {
     async insertarOrdenCompraLogs(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         var obj = {
-            accion: req.query.accion,
-            actual: req.query.actual,
-            anterior: req.query.anterior,
-            detalle: req.query.detalle,
-            fecha: req.query.fecha,
-            orden_compra_id: req.query.orden_compra_id,
-            tabla: req.query.tabla,
-            usuario_id: req.query.usuario_id,
-            codigo_Producto: req.query.codigo_Producto
+            accion: req.body.accion,
+            actual: req.body.actual,
+            anterior: req.body.anterior,
+            detalle: req.body.detalle,
+            fecha: req.body.fecha,
+            orden_compra_id: req.body.orden_compra_id,
+            tabla: req.body.tabla,
+            usuario_id: req.body.usuario_id,
+            codigo_Producto: req.body.codigo_Producto
         }
-        try{
-            const insertOCLogs = await this.OrdenesComprasHelper.insertarOrdenCompraLogs(obj);
-            insertOCLogs.newToken = newToken;
-            res.send(insertOCLogs);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        const response = await this.OrdenesComprasHelper.insertarOrdenCompraLogs(obj);
+        res.send(this.Global.r(response));
     }
 
     async listarLogsOrdenesCompras(req:Request, res:Response){
@@ -492,10 +393,7 @@ export default class OrdenesComprasController {
         var data = {
             numeroOrden: req.query.obj
         }
-        
         const response = await this.OrdenesComprasHelper.listarLogsOrdenesCompras(data);
-        console.log("listarLogsOrdenesCompras Controller prb ---------------------- ", response);
-        
         res.send(this.Global.r(response));
     }
 
@@ -505,16 +403,8 @@ export default class OrdenesComprasController {
             numeroOrden: req.query.numeroOrden,
             empresaId: req.query.empresaId
         }
-        try{
-            const ListarOC = await this.OrdenesComprasHelper.listarOrdenCompra(data);
-            ListarOC.newToken = newToken;
-            res.send(ListarOC);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        const response = await this.OrdenesComprasHelper.listarOrdenCompra(data);
+        res.send(this.Global.r(response));
     }
 
     async subirArchivoOrdenes(req:Request, res:Response){

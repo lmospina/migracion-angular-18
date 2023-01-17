@@ -324,9 +324,8 @@ class Query {
 
 
         const query_0 = knex.raw(sql, { 1: "%" + obj.filtro + "%", 2: "" + obj.empresaId + "" });
-        const query = await query_0;
         console.log("listarProveedores Query ------------------- "/*, query_0.toString()*/);
-        return query;
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     async listarTransportadoras(obj: string) {
@@ -359,9 +358,10 @@ class Query {
             WHERE a.estado='1'`;
 
         const query_0 = knex.raw(sql);
-        console.log(query_0.toString());
-        const query = await query_0;
-        return query;
+        console.log("listarNovedades Query -------------------- "/*,query_0.toString()*/);
+        // const query = await query_0;
+        // return query;
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     async listarOrdenesCompras(obj: any) {
@@ -460,8 +460,7 @@ class Query {
 
         const query_0 = knex.raw(sql, { 1: obj.codigo_proveedor_id });
         console.log("listarOrdenesCompras Query ------------------------ "/*, query_0.toString()*/);
-        const query = await query_0;
-        return query;
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     //-----Se le realizan cambios
@@ -639,9 +638,9 @@ class Query {
                 ORDER BY 1 DESC LIMIT '25') AS "a"`;
 
         const query_0 = knex.raw(sql, { 1: "" + obj.fechaInicial + " 00:00:00", 2: "" + obj.fechaFinal + " 23:59:00", 3: "%" + obj.terminoBusqueda + "%", 4: "" + obj.empresaId + "" });
-        const query = await query_0;
-        console.log("listarOrdenes Query --------------------------------------------------- "/*, query_0.toString()*/);
-        return query;
+        // const query = await query_0;
+        console.log("listarOrdenes Query --------------------------------------------------- ", query_0.toString());
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     async listarUndNegocios(obj: any) {
@@ -670,8 +669,7 @@ class Query {
         
         const query_0 = knex.raw(sql, { 1: "" + obj.empresa_id + "" , 2: obj.unidad_negocio});
         console.log("listarUndNegocios --------"/*, query_0.toString()*/);
-        const query = await query_0;
-        return query;
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     async listarBodegas(obj: string) {
@@ -690,9 +688,8 @@ class Query {
                 '25'`;
 
         const query_0 = knex.raw(sql);
-        console.log(query_0.toString());
-        const query = await query_0;
-        return query;
+        console.log("listarBodegas Query ---------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     async listarLaboratorios(filtro: string) {
@@ -708,8 +705,7 @@ class Query {
 
         const query_0 = knex.raw(sql);
         console.log("listarLaboratorios query ----------------------- "/*,query_0.toString()*/);
-        const query = await query_0;
-        return query;
+        return await this.Global.rawSelectResponse(query_0);
     }
 
 
@@ -723,51 +719,50 @@ class Query {
                 *
             from
                 (
-                select
+                    select
                     a.item_id,
                     h.item_id_compras,
-                    a.orden_pedido_id as numero_orden,
+                    e.orden_pedido_id as numero_orden,
                     a.codigo_producto,
                     fc_descripcion_producto(a.codigo_producto) as descripcion_producto,
-                    a.numero_unidades::integer as cantidad_solicitada,
-                    a.numero_unidades_recibidas::integer as cantidad_recibida,
-                    (a.numero_unidades - coalesce(a.numero_unidades_recibidas,0))::integer as cantidad_pendiente,
+                    a.numero_unidades :: integer as cantidad_solicitada,
+                    a.numero_unidades_recibidas :: integer as cantidad_recibida,
+                    (a.numero_unidades - coalesce(a.numero_unidades_recibidas, 0)) :: integer as cantidad_pendiente,
                     a.valor,
                     a.porc_iva,
-                    (a.numero_unidades::integer * a.valor) as subtotal,
-                    ((a.porc_iva / 100) * (a.numero_unidades::integer * a.valor) ) as valor_iva,
-                    ( (a.numero_unidades::integer * a.valor) + ((a.porc_iva / 100) * (a.numero_unidades::integer * a.valor) )) as total,
-                    a.estado,
+                    (a.numero_unidades :: integer * a.valor) as subtotal,
+                    ((a.porc_iva / 100) * (a.numero_unidades :: integer * a.valor)) as valor_iva,
+                    ((a.numero_unidades :: integer * a.valor) + ((a.porc_iva / 100) * (a.numero_unidades :: integer * a.valor))) as total,
+                    e.estado,
                     f.politicas_producto,
                     prodfoc.sw_autorizado,
                     e.observacion,
-                    a.numero_unidades ,
+                    a.numero_unidades,
                     numero_unidades_recibidas,
-                    a.lote_temp ,
+                    a.lote_temp,
                     a.fecha_vencimiento_temp,
                     e.empresa_id_pedido,
-					e.centro_utilidad_pedido,
-					e.bodega_pedido,
-					e.codigo_unidad_negocio,
-					un.descripcion,
-					e.codigo_unidad_negocio || ' - ' || un.descripcion as descripcion_un,
-					e.tipo_id_tercero,
-					e.tercero_id,
-					tt.nombre_tercero || ' - ' || tt.direccion as descripcion_bdga,
-					e.codigo_proveedor_id,
-					t.nombre_tercero					
+                    e.centro_utilidad_pedido,
+                    e.bodega_pedido,
+                    e.codigo_unidad_negocio,
+                    un.descripcion,
+                    e.codigo_unidad_negocio || ' - ' || un.descripcion as descripcion_un,
+                    e.tipo_id_tercero,
+                    e.tercero_id,
+                    tt.nombre_tercero || ' - ' || tt.direccion as descripcion_bdga,
+                    e.codigo_proveedor_id,
+                    t.nombre_tercero
                 from
-                    compras_ordenes_pedidos_detalle a
-                inner join
                     compras_ordenes_pedidos e
-                        on
-                    a.orden_pedido_id = e.orden_pedido_id
                 inner join unidades_negocio as un 
-                	on e.codigo_unidad_negocio = un.codigo_unidad_negocio 
+                    on e.codigo_unidad_negocio = un.codigo_unidad_negocio
                 inner join terceros_proveedores as tp 
-                	on tp.codigo_proveedor_id = e.codigo_proveedor_id
-                inner join terceros as t
-                	on t.tercero_id = tp.tercero_id
+                    on tp.codigo_proveedor_id = e.codigo_proveedor_id
+                inner join terceros as t 
+                    on t.tercero_id = tp.tercero_id
+                left join compras_ordenes_pedidos_detalle a 
+                    on a.orden_pedido_id = e.orden_pedido_id
+                    and a.estado = '1'
                 left join terceros as tt
                 	on tt.tipo_id_tercero = e.tipo_id_tercero 
                 	and tt.tercero_id = e.tercero_id 
@@ -808,7 +803,6 @@ class Query {
                             and a.item_id = prodfoc.item_id)) as a
                 where
                     a.numero_orden = :1
-                    and a.estado = '1'
                     --and (a.codigo_producto ilike '%%' or a.descripcion_producto ilike '%%');
                     `
 
@@ -819,8 +813,7 @@ class Query {
 
         const query_0 = knex.raw(sql, parametros);
         console.log("consultaDetalleOrdenCompra Query ------------------------- "/*, query_0.toString()*/);
-        const query = await query_0;
-        return query;
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     async listarAllProductsOrdenes(obj: any) {
@@ -916,13 +909,11 @@ class Query {
         };
 
         const query_0 = knex.raw(sql, parametros);
-        console.log("listarAllProductsOrdenes Query --------------------------------------"/*, query_0.toString()*/);
-        const query = await query_0;
-        return query;
+        console.log("listarAllProductsOrdenes Query ---------------------------"/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     async insertarOrdenCompraDetalle(obj: any) {
-
         var sql = `select 
         max(orden_pedido_id) +1 as orden_pedido_id 
         from compras_ordenes_pedidos`;
@@ -972,7 +963,7 @@ class Query {
         }
 
         const query_1 = knex.raw(sql2, parametros);
-        console.log("insertarOrdenCompraDetalle Query ------------------------------------ ", query_1.toString());;
+        console.log("insertarOrdenCompraDetalle Query ------------------------------------ "/*, query_1.toString()*/);;
         const query1 = await query_1;
 
 
@@ -1004,11 +995,10 @@ class Query {
         }
 
         const query_0 = knex.raw(sql, parametros);
-        const query = await query_0;
-
         console.log("insertarProductoOrdenCompra Query --------------------------- "/*, query_0.toString()*/);
-
-        return query;
+        return await this.Global.rawSelectResponse(query_0);
+        // const query = await query_0;
+        // return query;
     }
 
     async updateDetalleOrdenCompra(obj: any) {
@@ -1087,8 +1077,7 @@ class Query {
 
         const query_0 = knex.raw(sql, parametros);
         console.log("insertarOrdenCompraLogs Query ---------------------------------- "/*, query_0.toString()*/);
-        const query = await query_0        
-        return query
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     async listarLogsOrdenesCompras(obj: any){
@@ -1271,8 +1260,7 @@ class Query {
 
             const query_0 = knex.raw(sql, parametros);
             console.log("listarOrdenCompra Query ---------------------------------- "/*, query_0.toString()*/);
-            const query = await query_0;
-            return query;
+            return await this.Global.rawSelectResponse(query_0);
     }
   
     async listarBodegasPedidos(obj:any){

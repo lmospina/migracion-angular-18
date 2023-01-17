@@ -102,14 +102,10 @@ class OrdenesComprasHelper {
   async listarProveedores(obj: any){
     const resultado = await this.OrdenesComprasQuery.listarProveedores(obj)
     .then(resultado =>{
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado};
-      }else{
-        throw "Error al obtener los productos por recepcion";
-      }
+      return resultado;
     })
     .catch(err => {
-      return {error:true, payload:err};
+      throw {error:true, payload:err};
     })
     return resultado;
   }
@@ -132,14 +128,10 @@ class OrdenesComprasHelper {
   async listarNovedades(){
     const resultado = await this.OrdenesComprasQuery.listarNovedades()
     .then(resultado =>{
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado};
-      }else{
-        throw "Error al obtener los productos por recepcion";
-      }
+      return resultado;
     })
     .catch(err => {
-      return {error:true, payload:err};
+      throw {error:true, payload:err};
     })
     return resultado;
   }
@@ -147,14 +139,10 @@ class OrdenesComprasHelper {
   async listarOrdenesCompras(obj: any){
     const resultado = await this.OrdenesComprasQuery.listarOrdenesCompras(obj)
     .then(resultado => {
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado};
-      }else{
-        throw "Error al obtener los productos por recepcion";
-      }
+      return resultado;
     })
     .catch(err => {
-      return {error:true, payload:err};
+      throw {error:true, payload:err};
     })
     return resultado;
   }
@@ -162,14 +150,10 @@ class OrdenesComprasHelper {
   async listarOrdenes(obj: any){
     const resultado = await this.OrdenesComprasQuery.listarOrdenes(obj)
     .then(resultado => {
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado};
-      }else{
-        throw "Error al obtener los productos por recepcion";
-      }
+      return resultado;
     })
     .catch(err => {
-      return {error:true, payload:err};
+      throw {error:true, payload:err};
     })
     return resultado;
   }
@@ -177,14 +161,10 @@ class OrdenesComprasHelper {
   async listarUndNegocios(obj: any){
     const resultado = await this.OrdenesComprasQuery.listarUndNegocios(obj)
     .then(resultado =>{
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado};
-      }else{
-        throw "Error al obtener los productos por recepcion";
-      }
+      return resultado;
     })
     .catch(err => {
-      return {error:true, payload:err};
+      throw {error:true, payload:err};
     })
     return resultado;
   }
@@ -192,14 +172,10 @@ class OrdenesComprasHelper {
   async listarBodegas(obj: string){
     const resultado = await this.OrdenesComprasQuery.listarBodegas(obj)
     .then(resultado =>{
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado};
-      }else{
-        throw "Error al obtener los productos por recepcion";
-      }
+      return resultado
     })
     .catch(err => {
-      return {error:true, payload:err};
+      throw {error:true, payload:err};
     })
     return resultado;
   }
@@ -207,14 +183,10 @@ class OrdenesComprasHelper {
   async listarLaboratorios(obj: string){
     const resultado = await this.OrdenesComprasQuery.listarLaboratorios(obj)
     .then(resultado =>{
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado};
-      }else{
-        throw "Error al obtener los productos por recepcion";
-      }
+      return resultado
     })
     .catch(err => {
-      return {error:true, payload:err};
+      throw {error:true, payload:err};
     })
     return resultado;
   }
@@ -222,14 +194,10 @@ class OrdenesComprasHelper {
   async listarAllProductsOrdenes(obj: any){
     const resultado = await this.OrdenesComprasQuery.listarAllProductsOrdenes(obj)
     .then(resultado =>{
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado};
-      }else{
-        throw "Error al obtener los productos por recepcion";
-      }
+      return resultado
     })
     .catch(err => {
-      return {error:true, payload:err};
+      throw {error:true, payload:err};
     })
     return resultado;
   }
@@ -239,15 +207,10 @@ class OrdenesComprasHelper {
   async listaDetalleOrdenCompra(obj: any){
     const resultado = await this.OrdenesComprasQuery.listaDetalleOrdenCompra(obj)
     .then(resultado =>{
-      // console.log("resultado.rows --------- ", resultado.rows);
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado};
-      }else{
-        throw "Error al obtener los productos por recepcion";
-      }
+      return resultado
     })
     .catch(err => {
-      return {error:true, payload:err};
+      throw {error:true, payload:err};
     })
     return resultado;
   }
@@ -255,14 +218,10 @@ class OrdenesComprasHelper {
   async listaProductOrdenes(obj: any){
     const resultado = await this.OrdenesComprasQuery.listarAllProductsOrdenes(obj)
     .then(resultado =>{
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado};
-      }else{
-        throw "Error al obtener los productos por recepcion";
-      }
+      return resultado
     })
     .catch(err => {
-      return {error:true, payload:err};
+      throw {error:true, payload:err};
     })
     return resultado;
   }
@@ -285,14 +244,10 @@ class OrdenesComprasHelper {
   async insertarProductoOrdenCompra(obj: any){
     const resultado = await this.OrdenesComprasQuery.insertarProductoOrdenCompra(obj)
     .then(resultado =>{
-      if(resultado.rowCount > 0){
-        return {error:false, payload:resultado};
-      }else{
-        throw "Error al obtener los productos por recepcion";
-      }
+      return resultado
     })
     .catch(err => {
-      return {error:true, payload:err};
+      throw {error:true, payload:err};
     })
     return resultado;
   }
@@ -345,14 +300,10 @@ class OrdenesComprasHelper {
   async insertarOrdenCompraLogs(obj: any){
     const resultado = await this.OrdenesComprasQuery.insertarOrdenCompraLogs(obj)
     .then(resultado =>{            
-      if(resultado.rowCount > 0){
-        return {error:false, payload:resultado};
-      }else{
-        throw "Error al obtener los productos por recepcion";
-      }
+      return resultado
     })
     .catch(err => {
-      return {error:true, payload:err};
+      throw {error:true, payload:err};
     })
     return resultado;
   }
@@ -372,14 +323,10 @@ class OrdenesComprasHelper {
   async listarOrdenCompra(obj: any){
     const resultado = await this.OrdenesComprasQuery.listarOrdenCompra(obj)
     .then(resultado =>{
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado};
-      }else{
-        throw "Error al obtener la cabecera de la orden de compra";
-      }
+      return resultado
     })
     .catch(err => {
-      return {error:true, payload:err};
+      throw {error:true, payload:err};
     })
     return resultado;
   }

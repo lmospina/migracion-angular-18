@@ -72,7 +72,6 @@ export class ListarOrdenesComponent implements OnInit {
   @ViewChild('content', { static: false }) el!: ElementRef;
 
   async ngOnInit() {
-    //await this.listarOrdenes();
     this.inicializarTabla();
     this.tabla.resizeTable(600);
   }
@@ -90,9 +89,6 @@ export class ListarOrdenesComponent implements OnInit {
 
     const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
     this.listadoOrdenes = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
-    console.log("this.listadoOrdenes ---- ", this.listadoOrdenes);
-    
-
   }
 
   obtenerOpcionSelect(event) {
@@ -122,16 +118,11 @@ export class ListarOrdenesComponent implements OnInit {
       };
 
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
-      let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload.rows//this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
+      let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload
 
       let observacion = listadoDetalleOrdenCompra[0].observacion
-
       let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
-      // this.proveedores.push(proveedorVista)
-
       let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
-      // this.undNegocioVista.push(undNegocioVista)
-
       let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
 
 
@@ -144,7 +135,6 @@ export class ListarOrdenesComponent implements OnInit {
         bodegaVista: bodegaVista
       }
 
-      console.log("undNegocioVista ------------------- ", data);
       const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data, disableClose: true});
       dialogRef.afterClosed().subscribe(result => { })
 
@@ -155,19 +145,14 @@ export class ListarOrdenesComponent implements OnInit {
       };
 
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
-      let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload.rows//this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
-
-      console.log("listadoDetalleOrdenCompra ---------------- ", listadoDetalleOrdenCompra);
-      
+      let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload
 
       let observacion = listadoDetalleOrdenCompra[0].observacion
 
       let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
       let proveedorId = listadoDetalleOrdenCompra[0].codigo_proveedor_id
-
       let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
       let undNegocioId = listadoDetalleOrdenCompra[0].codigo_unidad_negocio
-
       let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
       let bodegaId = listadoDetalleOrdenCompra[0].tercero_id
 
@@ -315,8 +300,6 @@ export class ListarOrdenesComponent implements OnInit {
     const logsOrdenesCompras = await this.OrdenesCompraService.obtenerLogsOrdenesCompras(obj);
     this.listarLogsOrdenesCompras = await this.OrdenesCompraService.listarLogsOrdenesCompras(logsOrdenesCompras);
     
-    console.log("this.listarLogsOrdenesCompras ---------------------- ", this.listarLogsOrdenesCompras);
-    
     if (this.listarLogsOrdenesCompras.length > 0) {
       this.convertirJson(this.listarLogsOrdenesCompras);
 
@@ -325,8 +308,6 @@ export class ListarOrdenesComponent implements OnInit {
     }else{
       this._snackBar.open("No se encontraron logs para la orden de compra #"+this.numeroOrden, "w")
     }
-
-    
   }
 
   convertirJson(resultado) {
@@ -342,8 +323,6 @@ export class ListarOrdenesComponent implements OnInit {
 
 
   obtenerFecha(type: String, event: any) {
-    //let mes = event.getMonth() + 1;
-    //let fecha = (event.getFullYear() + '-' + mes + '-' + event.getDate()).toString();
     let fecha = event;
     this.fechaInicial = (type == 'I') ? fecha : this.fechaInicial;
     this.fechaFinal = (type == 'F') ? fecha : this.fechaFinal;
@@ -408,7 +387,11 @@ export class ListarOrdenesComponent implements OnInit {
     }
 
     const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data});
-    dialogRef.afterClosed().subscribe(result => { });
+    dialogRef.afterClosed().subscribe(async result => { 
+      if (result == '1') {
+        await this.listarOrdenes();
+      }
+    });
   }
 
   subirArchivoOrden() {
@@ -455,7 +438,7 @@ export class ListarOrdenesComponent implements OnInit {
       console.log("entro por error");
     }else{
 
-      this.ordenCompraData = listarOrdenCompra.payload.rows[0];
+      this.ordenCompraData = listarOrdenCompra.payload[0];
 
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj2);
       this.listadoDetalleOrdenCompra = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);

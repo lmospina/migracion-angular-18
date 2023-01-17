@@ -62,22 +62,22 @@ router.route('/listaProductOrdenes')
     .get((req:any, res:any) => tcWrapper(OrdenesCompra.listaProductOrdenes, wrap, req, res)());
 
 router.route('/insertarOrdenCompraDetalle')
-    .get((req:any, res:any) => tcWrapper(OrdenesCompra.insertarOrdenCompraDetalle, wrap, req, res)());
+    .post((req:any, res:any) => tcWrapper(OrdenesCompra.insertarOrdenCompraDetalle, wrap, req, res)());
 
 router.route('/insertarProductoOrdenCompra')
-    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.insertarProductoOrdenCompra, wrap, req, res)());
+    .post((req:any, res:any) =>tcWrapper(OrdenesCompra.insertarProductoOrdenCompra, wrap, req, res)());
 
 router.route('/updateDetalleOrdenCompra')
-    .get((req:any, res:any) => tcWrapper(OrdenesCompra.updateDetalleOrdenCompra, wrap, req, res)());
+    .post((req:any, res:any) => tcWrapper(OrdenesCompra.updateDetalleOrdenCompra, wrap, req, res)());
 
 router.route('/eliminarProductoOrdenCompra')
-    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.eliminarProductoOrdenCompra, wrap, req, res)());
+    .post((req:any, res:any) =>tcWrapper(OrdenesCompra.eliminarProductoOrdenCompra, wrap, req, res)());
 
 router.route('/updateEstadoOrdenCompra')
-    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.updateEstadoOrdenCompra, wrap, req, res)());
+    .post((req:any, res:any) =>tcWrapper(OrdenesCompra.updateEstadoOrdenCompra, wrap, req, res)());
 
 router.route('/insertarOrdenCompraLogs')
-    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.insertarOrdenCompraLogs, wrap, req, res)());
+    .post((req:any, res:any) =>tcWrapper(OrdenesCompra.insertarOrdenCompraLogs, wrap, req, res)());
 
 router.route('/listarLogsOrdenesCompras')
     .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarLogsOrdenesCompras, wrap, req, res)());

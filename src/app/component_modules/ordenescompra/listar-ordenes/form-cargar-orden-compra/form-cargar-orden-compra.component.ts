@@ -133,7 +133,6 @@ export class FormCargaOrdenCompra{
   
     deleteFile(f){
       this.files = this.files.filter(function(w){ return w.name != f.name });
-      console.log("deleteFile -------------- ",this.files );
       this.disableButton = true;
     }
   
@@ -170,16 +169,9 @@ export class FormCargaOrdenCompra{
 
     //Cierra ventana y envia los datos ajustados
     async aceptClick(event) {
-
-      console.log("aceptClick ---------- ", event);
-      
-
       let infoExcel: any[] = [];
 
       this.cabecera = this.data[0]
-      console.log("this.cabecera ------------ ", this.cabecera);
-      
-      
       this.data.shift()
       
       for (let index = 0; index < this.data.length; index++) {
@@ -202,7 +194,6 @@ export class FormCargaOrdenCompra{
       }
       
       const subirArchivoOrdenes = await this.OrdenesCompraService.subirArchivoOrdenes(parametros)
-      console.log("subirArchivoOrdenes ---------------------- ", subirArchivoOrdenes);
       
       if (subirArchivoOrdenes.error == false) {
         this._snackBar.open("Se cargo correctamente la platilla de Excel!", "s")

@@ -201,6 +201,9 @@ export class FormCargaOrdenCompra{
 
       if(this._snackBar.valError(subirArchivoOrdenes)) return;
 
-      this.dialogRef.close();
+      setTimeout(() => {
+        this.dialogRef.close();
+      }, 2000);
+      
     }
 }

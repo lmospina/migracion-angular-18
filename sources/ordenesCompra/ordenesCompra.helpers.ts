@@ -311,7 +311,6 @@ class OrdenesComprasHelper {
   async listarLogsOrdenesCompras(obj: any){
     const resultado = await this.OrdenesComprasQuery.listarLogsOrdenesCompras(obj)
     .then(resultado =>{
-      console.log("listarLogsOrdenesCompras Controller prb ---------------------- ", resultado);
       return resultado;
     })
     .catch(err => {
@@ -334,14 +333,10 @@ class OrdenesComprasHelper {
   async listarBodegasPedidos(obj: any){
     const resultado = await this.OrdenesComprasQuery.listarBodegasPedidos(obj)
     .then(resultado =>{
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado};
-      }else{
-        throw "Error al obtener la cabecera de la orden de compra";
-      }
+      return resultado
     })
     .catch(err => {
-      return {error:true, payload:err};
+      throw {error:true, payload:err};
     })
     return resultado;
   }
@@ -352,18 +347,14 @@ class OrdenesComprasHelper {
     var ordenesAgrupadas = {};
 
     const agruparOrdenes = await this.OrdenesComprasQuery.agruparOrdenes(params);
-    
+
     var parametros = {contexto : that, ordenes:agruparOrdenes, index:0, notificacion:params.notificacion, bodegasPedidos : params.bodegasPedidos};
     const __gestionarOrdenesAgrupadas = await this.OrdenesComprasQuery.__gestionarOrdenesAgrupadas(parametros)
-    .then(resultado => {
-      if (resultado.rowCount > 0) {
-        return {error: false, payload:resultado}
-      }else{
-        throw "Error al insertar orden de compra de forma masiva";
-      }
+    .then(resultado =>{
+      return {error:false, payload:resultado}
     })
-    .catch(err => {
-      return {error:true, payload:err};
+    .catch(err =>{
+      throw {error:true, payload:err};
     })
     return __gestionarOrdenesAgrupadas
   }

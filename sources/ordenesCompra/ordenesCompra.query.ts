@@ -639,7 +639,7 @@ class Query {
 
         const query_0 = knex.raw(sql, { 1: "" + obj.fechaInicial + " 00:00:00", 2: "" + obj.fechaFinal + " 23:59:00", 3: "%" + obj.terminoBusqueda + "%", 4: "" + obj.empresaId + "" });
         // const query = await query_0;
-        console.log("listarOrdenes Query --------------------------------------------------- ", query_0.toString());
+        console.log("listarOrdenes Query --------------------------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
@@ -996,9 +996,9 @@ class Query {
 
         const query_0 = knex.raw(sql, parametros);
         console.log("insertarProductoOrdenCompra Query --------------------------- "/*, query_0.toString()*/);
-        return await this.Global.rawSelectResponse(query_0);
-        // const query = await query_0;
-        // return query;
+        // return await this.Global.rawSelectResponse(query_0);
+        const query = await query_0;
+        return query;
     }
 
     async updateDetalleOrdenCompra(obj: any) {
@@ -1290,9 +1290,8 @@ class Query {
         }    
 
         const query_0 = knex.raw(sql, parametros);
-        console.log("listarBodegasPedidos Query ------------------------- "/*, query_0.toString()*/);
-        const query = await query_0;
-        return query;
+        console.log("listarBodegasPedidos Query ------------------------- ", query_0.toString());
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     async obtenerProveedorPorCodigo(obj:any){
@@ -1402,7 +1401,7 @@ class Query {
         }
             
         let uniada_negocio = await this.listarUndNegocios(obj);
-        uniada_negocio = uniada_negocio.rows
+        uniada_negocio = uniada_negocio.payload
 
         if(uniada_negocio.length === 0){
             throw "No se encontro la unidad de negocio" + error;
@@ -1496,12 +1495,12 @@ class Query {
                 
             const _producto = await this.listarAllProductsOrdenes(parametros);
 
-            let _productoLength = _producto.rows.length
+            let _productoLength = _producto.payload.length
 
             if(_productoLength === 0){
                 throw "El producto no pudo ser registrado " + producto.codigo_producto + "-"+(producto.__rownum__ + 1);
             } else {
-                producto.iva = _producto.rows[0].iva;
+                producto.iva = _producto.payload[0].iva;
 
                 let parametros2 = {
                     ordenPedidoId: params.encabezado.ordenId, 

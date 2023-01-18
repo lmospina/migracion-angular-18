@@ -410,6 +410,8 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
     const insertProductoOrdenC = await this.OrdenesCompraService.insertarProductoOrdenC(obj)
 
+    if(this._snackBar.valError(insertProductoOrdenC)) return;
+
     try {
       if (this.data.vista == '2') {
         this._snackBar.open(" Producto registrado correctamente ", "s")

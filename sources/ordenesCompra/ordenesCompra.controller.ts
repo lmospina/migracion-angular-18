@@ -161,7 +161,7 @@ export default class OrdenesComprasController {
             terminoBusqueda: req.query.terminoBusqueda,
             empresaId: req.query.empresaId
         }        
-        const response = await this.OrdenesComprasHelper.listarOrdenes(data);
+        const response = await this.OrdenesComprasHelper.listarOrdenes(data); 
         res.send(this.Global.r(response));
     }
 
@@ -411,39 +411,15 @@ export default class OrdenesComprasController {
         
         const newToken = res.getHeader("newToken");
         const listarBodegasPedidos = await this.OrdenesComprasHelper.listarBodegasPedidos({sw_modulo: '1'});
-        listarBodegasPedidos.newToken = newToken;
+        // res.send(this.Global.r(listarBodegasPedidos));
             
         let parametros = {cabecera: req.body.cabecera, ordenes: req.body.datos, empresa_id: req.body.empresa_id, usuario_id: req.body.usuario_id,
-            bodegasPedidos: listarBodegasPedidos.payload.rows, index:0}
-
-        try {
-            const gestionarOrdenesAgrupadas = await this.OrdenesComprasHelper.gestionarOrdenesAgrupadas(parametros)
-            gestionarOrdenesAgrupadas.newToken = newToken;
-            res.send(gestionarOrdenesAgrupadas);
-            return true;
-        } catch (err) {
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
-        
+            bodegasPedidos: listarBodegasPedidos.payload, index:0}
 
         
+        const gestionarOrdenesAgrupadas = await this.OrdenesComprasHelper.gestionarOrdenesAgrupadas(parametros)
+        res.send(this.Global.r(gestionarOrdenesAgrupadas));
     }
-
-    // async generarPdf(req:Request, res:Response){
-    //     console.log('generarPdf Controller ------------------ ', req.query.data);
-    //     const obj = {
-    //         name: 'PruebaPdfHtml',
-    //         html: `<h2>Esto es una prueba de texto</h2>`,
-    //         data: { info: req.query.info }
-    //     };
-    //     const respuesta = await this.Global.generatePdf(obj);
-    //     // console.log('respuesta generarPdf : -------------- ', respuesta);
-    //     res.set('Content-Type', 'text/html');
-    //     res.write('<h3>Esto es una prueba!!</h3>');
-    //     res.end();
-    // }
 
 }
 

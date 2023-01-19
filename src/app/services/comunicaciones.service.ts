@@ -65,7 +65,10 @@ export default class ComunicacionesService {
       //var parametros = { empresa_id : empresa_id/*AppHelper.usuario_id*/ };
       //var parametros = { empresa_id : 'FD'/*AppHelper.usuario_id*/ };
       let params:any = {... parametros};
-      params.empresaId = JSON.parse(localStorage.getItem("data") || '{}').empresa_id;
+      let data = JSON.parse(localStorage.getItem("data") || '{}');
+      params.empresaId = data?.empresa_id;
+      params.centroUtilidadId = data?.centro_utilidad_id;
+      params.bodegaId = data?.bodega_id;
       params.usuarioId = JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id;
       var url = this.texto.obtenerUrlParametros(urlString, params);
       //Valida que la empresa no haya cambiado
@@ -111,9 +114,14 @@ export default class ComunicacionesService {
       return responseRequest;
     }
 
-    async postRequest(urlString : string, parametros : object = {}, empresa = undefined){
+    async postRequest(urlString : string, parametros : any = {}, empresa = undefined){
         // var url = Texto.obtenerUrlParametros(urlString, parametros);
+        let data = JSON.parse(localStorage.getItem("data") || '{}');
+        parametros.empresaId = data?.empresa_id;
+        parametros.centroUtilidadId = data?.centro_utilidad_id;
+        parametros.bodegaId = data?.bodega_id;
 
+        parametros.usuarioId = JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id;
         if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
             return { error: true, msg: 'La empresa ha cambiado', payload: {}};
 

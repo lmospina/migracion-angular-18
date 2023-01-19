@@ -10,12 +10,8 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 import { FormCrearOrdenCompraComponent } from './form-crear-orden-compra/form-crear-orden-compra.component';
 import { FormCargaOrdenCompra } from './form-cargar-orden-compra/form-cargar-orden-compra.component';
 import { FormCorreoEnvio } from './form-correo-envio/form-correo-envio.component'
-import pdfMake from "pdfmake/build/pdfmake";
-import pdfFonts from "pdfmake/build/vfs_fonts";
-// import { SnackBarService } from '@angular/material/snack-bar';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
-
-pdfMake.vfs = pdfFonts.pdfMake.vfs;
+import Constants from '../../../lib/Constants';
 
 @Component({
   selector: 'app-listar-ordenes',
@@ -111,7 +107,7 @@ export class ListarOrdenesComponent implements OnInit {
     this.tipoOpcionSeleccionada = $event;
     this.numeroOrden = obj;
 
-    if (this.tipoOpcionSeleccionada == '1') {
+    if (this.tipoOpcionSeleccionada == '1') { // Vistas previa
 
       let obj = {
         numeroOrden: this.listadoOrdenes[rowIndex].orden
@@ -138,7 +134,7 @@ export class ListarOrdenesComponent implements OnInit {
       const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data, disableClose: true});
       dialogRef.afterClosed().subscribe(result => { })
 
-    } if (this.tipoOpcionSeleccionada == '2') {
+    } if (this.tipoOpcionSeleccionada == '2') { // Modificar
 
       let obj = {
         numeroOrden: this.listadoOrdenes[rowIndex].orden
@@ -171,16 +167,11 @@ export class ListarOrdenesComponent implements OnInit {
       const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data});
       dialogRef.afterClosed().subscribe(result => { })
 
-    } if (this.tipoOpcionSeleccionada == '3') {
+    } if (this.tipoOpcionSeleccionada == '3') { //Ver PDF
 
-      this.listarDetalleOrdenCompra(rowIndex);
-
-      // let prb = await this.OrdenesCompraService.generarPdf()
-
-
-
-
-    } if (this.tipoOpcionSeleccionada == '4') {
+      this.listarDetalleOrdenCompra();
+      
+    } if (this.tipoOpcionSeleccionada == '4') { //Envio por email
 
       if (this.listadoOrdenes[rowIndex].f_ingreso != null) {
         const dialogRef = this.dialog.open(FormCorreoEnvio, { data: this.listadoOrdenes[rowIndex] });
@@ -189,7 +180,11 @@ export class ListarOrdenesComponent implements OnInit {
         this._snackBar.open(" La orden de compra No. (" + this.listadoOrdenes[rowIndex].orden + ") no ha sido finalizada!!. ", "w")
       }
 
-    } if (this.tipoOpcionSeleccionada == '6') {
+    } if (this.tipoOpcionSeleccionada == '5') { //Novedades
+
+      console.log("FALTA POR VALIDAR");
+      
+    } if (this.tipoOpcionSeleccionada == '6') { //Bloquear OC
 
     let obj = {
       fechaInicial: this.fechaInicial,
@@ -221,7 +216,7 @@ export class ListarOrdenesComponent implements OnInit {
         }
       });
 
-    } if (this.tipoOpcionSeleccionada == '7') {
+    } if (this.tipoOpcionSeleccionada == '7') { //Anular OC
 
       let obj = {
         fechaInicial: this.fechaInicial,
@@ -253,14 +248,14 @@ export class ListarOrdenesComponent implements OnInit {
         }
       });
 
-    } if (this.tipoOpcionSeleccionada == '8') {
+    } if (this.tipoOpcionSeleccionada == '8') { //Logs OC
 
       let ordenCompra = this.listadoOrdenes[rowIndex].orden
 
       this.obtenerLogOrdenCompra(ordenCompra);
 
 
-    } if (this.tipoOpcionSeleccionada == '9') {
+    } if (this.tipoOpcionSeleccionada == '9') { //Desbloquear OC
 
       let obj = {
         fechaInicial: this.fechaInicial,
@@ -404,24 +399,7 @@ export class ListarOrdenesComponent implements OnInit {
   /*
    * Obtiene la informacion de detalle de productos por orden de compra
    */
-  async listarDetalleOrdenCompra(rowIndex) {
-
-    console.log("randomString.makeid(5) ---------- ",this.ramdom.string(10)+"_"+formatDate(new Date(), 'dd-MM-yyyy', 'en'));
-
-    // async prbPdfCreate(){
-
-    //   let info = "Esto es una prueba muestra data "
-
-    //   let obj = {
-    //     data: info
-    //   }
-
-    //   let prb = await this.OrdenesCompraService.generarPdf(obj)
-
-    //   console.log("Opcion PDF prb -------------------- ", localStorage);
-    // }
-
-    this.numeroOrden = "234139"
+  async listarDetalleOrdenCompra() {
 
     let obj = {
       numeroOrden: this.numeroOrden,
@@ -437,41 +415,40 @@ export class ListarOrdenesComponent implements OnInit {
     if (listarOrdenCompra.error) {
       console.log("entro por error");
     }else{
-
       this.ordenCompraData = listarOrdenCompra.payload[0];
-
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj2);
       this.listadoDetalleOrdenCompra = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
+      let unidadNegocio = listarOrdenCompra.payload[0].codigo_unidad_negocio
+      let imgUnidadNegocio: any
 
-      console.log("Opcion PDF listadoOrdenes -------------------- ", this.ordenCompraData);
-      console.log("Opcion PDF listadoDetalleOrdenCompra -------------------- ", this.listadoDetalleOrdenCompra);
-      // return this.listadoDetalleOrdenCompra
-      // this.downloadPDF(this.listadoDetalleOrdenCompra, rowIndex);
-
+      if (unidadNegocio == 4 || unidadNegocio == 5) {
+        imgUnidadNegocio = await this.getBase64ImageFromURL('../../../../assets/img/OrdenesCompra/unidadNegocio4.png');
+      } if (unidadNegocio == 0) {
+        imgUnidadNegocio = await this.getBase64ImageFromURL('../../../../assets/img/OrdenesCompra/unidadNegocio0.png');
+      } if (unidadNegocio != 0 && unidadNegocio != 4 && unidadNegocio != 5) {
+        imgUnidadNegocio = await this.getBase64ImageFromURL('../../../../assets/img/OrdenesCompra/white.png')
+      }
+      
       const urlPdf = './app_modules/PedidosFarmacias/reports/pedido.html';
       const nombrePDf = this.ramdom.string(10)+"_"+formatDate(new Date(), 'dd-MM-yyyy', 'en');
-      const helpers_class = "s";
-
-
-      console.log("localstorage- --------------------- ", JSON.parse(localStorage.getItem("usuario") || '{}').rol.nombre.toString());
-
+      const helpers_class = '';
 
       const datos = {
-        style: "prb",
+        style: "N/A",
         orden_compra: this.ordenCompraData,
         lista_productos: this.listadoDetalleOrdenCompra,
         fecha_actual: formatDate(new Date(), 'dd/MM/yyyy HH:mm:ss', 'en'),
         usuario_imprime: JSON.parse(localStorage.getItem("usuario") || '{}').rol.nombre.toString(),
-        serverUrl: "prb server url"
+        serverUrl: Constants.BASEURLAPI,
+        imagen: imgUnidadNegocio
       }
 
       const options = {
         name: nombrePDf,
-        // htmlUrl: "/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/src/app/component_modules/ordenescompra/listar-ordenes/prb.html"
-        htmlUrl: "./src/app/component_modules/ordenescompra/listar-ordenes/prb.html",
+        htmlUrl: "./src/app/component_modules/ordenescompra/listar-ordenes/reportes/orden_compra.html",
         makeHtml: true,
         data: datos,
-        helpers: "s",
+        helpers: helpers_class,
         margin: "100px",
         footer: {
           contents: {
@@ -479,44 +456,20 @@ export class ListarOrdenesComponent implements OnInit {
           }
         }
       }
-
-      // const data = JSON.parse(options)
-
-      // console.log("data ---------------- ", data);
-
       this.generarPdf(options)
-
-      }
-
+    }
   }
 
   async generarPdf(obj){
-
-    console.log("generarPdf ------------------ ", obj);
-
-
-    const generarPdf = await this.OrdenesCompraService.generarPdf(obj);
-
+    let tipo = '_blank'
+    const generarPdf = await this.OrdenesCompraService.generarPdf(obj);    
+    if (generarPdf.error) {
+      if(this._snackBar.valError(generarPdf)) return;
+    }else {
+      let namePdf = '../../../../assets/documents_generated/generals/'+generarPdf.payload.namePdf
+      window.open(namePdf, tipo)
+    }    
   }
-
-  prb(){
-    this.listarDetalleOrdenCompra(1);
-  }
-
-
-  // saveUser() {
-  //   let obj = {
-  //     numeroOrden: "234139",
-  //     empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id
-  //   }
-
-  //   console.log('saveUser component ------------ ', obj);
-  //   this.OrdenesCompraService.saveUser(obj).subscribe((response: any) => {
-  //     console.log("Prb saveUser post --------------------- ",response);
-
-  //     // this.users.push({ name: response.name, job: response.job });
-  //   });
-  // }
 
   /*
    * Convierte las imagenes en base64
@@ -540,295 +493,9 @@ export class ListarOrdenesComponent implements OnInit {
       img.src = url;
     });
   }
-
-  buildTableBody(data, columns) {
-    let body = [];
-
-    body.push(columns);
-
-    data.forEach(function (row) {
-      let dataRow = [];
-
-      columns.forEach(function (column) {
-        dataRow.push(row[column].toString());
-      })
-
-      body.push(dataRow);
-    });
-
-    return body;
-  }
-
-  table(data, columns) {
-    return {
-      table: {
-        headerRows: 1,
-        body: this.buildTableBody(data, columns)
-      }
-    };
-  }
-
-  /*
-   * Creacion del PDF x Orden de compra
-   */
-  async downloadPDF(obj, rowIndex) {
-
-    //190068
-
-
-
-    let dataOrden = this.listadoOrdenes[rowIndex];
-    let dataDetalle: any;
-    let imgUnidadNegocio: any;
-    let width = 0;
-    let codigoProducto = '';
-    let descripcionProducto = '';
-    let observacionProducto = '';
-    let cantidadProducto = '';
-    let ivaProducto = '';
-    let valorProducto = '';
-    let totalProducto = '';
-    let subtotal = '';
-    let valorIvaProducto = '';
-
-    let arrayProductosDetalle: any[] = [];
-
-    console.log("obj.length ----------------------------- ", obj.length);
-
-
-    if (obj.length > 1) {
-
-      for (let index = 0; index < obj.length; index++) {
-        arrayProductosDetalle.push(obj[index]);
-        console.log("for ----------------------------------- ", arrayProductosDetalle);
-      }
-    }
-    else {
-      dataDetalle = obj[0];
-
-      codigoProducto = dataDetalle.codigo_producto;
-      descripcionProducto = dataDetalle.descripcion_producto;
-      observacionProducto = dataDetalle.observacion
-      cantidadProducto = dataDetalle.cantidad_solicitada;
-      ivaProducto = dataDetalle.iva;
-      valorProducto = dataDetalle.ultima_compra;
-      totalProducto = dataDetalle.total;
-      subtotal = dataDetalle.subtotal;
-      valorIvaProducto = dataDetalle.valor_iva;
-    }
-
-    let unidadNegocio = dataOrden.codigo_unidad_negocio
-    let nitUndNegocio = dataOrden.unidad_negocio_nit
-    let ordenCompra = dataOrden.orden;
-    let fechaRegistro = dataOrden.f_registro;
-    let estadoOrden = dataOrden.estado;
-
-    //     == 'IB')" title="INGRESADA EN BODEGA">
-    // == 'AC')" title="ACTIVA">{{row[col.pro
-    // = 'AN')" title="ANULADO">{{row[col.pro
-    // == 'RB')" title="RECIBIDA EN BODEGA">{
-    // 'VB')" title="VERIFICADA EN BODEGA">{{
-    // == 'BLQ')" title="BLOQUEADA">{{row[col
-    // == 'VPDT')" title="VERIFICADA CON PDT"
-
-    let observacion = dataOrden.observacion
-    let descripcionUndNegocio = dataOrden.descripcion_unidad_negocio
-    let direccionProveedor = dataOrden.direccion_proveedor
-    let nitProveedor = dataOrden.nit_proveedor
-    let telefonoProveedor = dataOrden.telefono_proveedor
-    let nombreUsuario = dataOrden.nombre_usuario
-    let nombreDestino = dataOrden.nombre_destino
-    let direccion_destino = dataOrden.direccion_destino
-    let nombreProveedor = dataOrden.nombre_proveedor
-    let observacionOrden = dataOrden.observacion_Orden;
-    let fechaActual = formatDate(new Date(), 'dd/MM/yyyy HH:mm:ss', 'en');
-
-    if (unidadNegocio == 4 || unidadNegocio == 5) {
-      imgUnidadNegocio = await this.getBase64ImageFromURL('../../../../assets/img/OrdenesCompra/unidadNegocio4.png');
-      width = 140;
-    } if (unidadNegocio == 0) {
-      imgUnidadNegocio = await this.getBase64ImageFromURL('../../../../assets/img/OrdenesCompra/unidadNegocio0.png');
-      width = 140;
-    } if (unidadNegocio != 0 && unidadNegocio != 4 && unidadNegocio != 5) {
-      imgUnidadNegocio = await this.getBase64ImageFromURL('../../../../assets/img/OrdenesCompra/white.png')
-      width = 10;
-    }
-
-
-    if (nombreDestino == null && direccion_destino == null && observacionOrden == null) {
-      nombreDestino = '';
-      direccion_destino = '';
-      observacionOrden = '';
-    } else if (nombreDestino == null) {
-      nombreDestino = '';
-    } else if (direccion_destino == null) {
-      direccion_destino = '';
-    } else if (observacionOrden == null) {
-      observacionOrden = '';
-    }
-
-    //---Las fuentes se configuran en node_modules/pdfmake/build/vfs_fonts
-    //--se deben colocar las fuentes en base64
-    pdfMake.fonts = {
-      OpenSans: {
-        normal: 'OpenSans-Light.ttf',
-        bold: 'OpenSans-Bold.ttf'
-      }
-    }
-
-    const pdfDefinition: any = {
-      content: [
-        {
-          image: imgUnidadNegocio,
-          width: width,
-          margin: [-20, -30, 0, 0]
-        },
-        {
-          style: 'textUnderline',
-          text: ['Unidad de negocio: ', { text: descripcionUndNegocio, bold: false }, ' NIT: ', { text: nitUndNegocio, bold: false }]
-        },
-        {
-          text: '________________________________________________',
-          margin: [250, -10, 0, 0]
-        },
-        {
-          style: 'titulo',
-          text: 'INFOMRACIÓN PROVEEDOR'
-        },
-        { text: ' ' },
-        {
-          style: 'textSize',
-          text: ['Orden de compra: ', { text: ordenCompra + ' NIT - ' + nitProveedor + ' ' + nombreProveedor, bold: false }]
-        },
-        {
-          style: 'textSize',
-          text: ['Fecha registro: ', { text: fechaRegistro, bold: false }]
-        },
-        {
-          style: 'textSize',
-          text: ['Direccion: ', { text: direccionProveedor, bold: false }, ' Telefono: ', { text: telefonoProveedor, bold: false }]
-        },
-        {
-          style: 'textSize',
-          text: ['Estado orden: ', { text: estadoOrden, bold: false }]
-        },
-        {
-          style: 'textSize',
-          text: ['Destino: ', { text: nombreDestino + ' ' + direccion_destino, bold: false }]
-        }, { text: ' ' },
-        {
-          style: 'textPrincipal',
-          text: 'ENVIAR CERTIFICADOS DE CALIDAD, FECHA DE VENCIMIENTO NO MENOR A 2 AÑOS, MARCAR USO INSTITUCIONAL PROHIBIDA SU VENTA. EN CASO DE ESTAR EL PRODUCTO AGOTADO O DESCONTINUADO ENVIAR CARTA FIRMADA POR ESTE MEDIO.'
-        },
-        {
-          style: 'textPrincipal',
-          text: ' ADJUNTAR FICHA U HOJA DE SEGURIDAD DEL PRODUCTO ENVIADO.'
-        }, { text: ' ' },
-        {
-          style: 'textCenter',
-          text: 'SI SU MEDICAMENTO O DISPOSITIVO MÉDICO ES REGULADO ADJUNTAR LA RESOLUCIÓN CORRESPONDIENTE.'
-        }, { text: ' ' },
-        {
-          style: 'titulo',
-          text: 'OBSERVACIONES'
-        },
-        {
-          style: 'textSize',
-          text: [{ text: observacionOrden + ' -- ' + observacion, bold: false }]
-        }, { text: ' ' },
-        {
-          style: "tableExample",
-          table: {
-            widths: ['auto', 300, 'auto', 'auto', 'auto', 'auto', 'auto'],
-            // body: arrayProductosDetalle
-            body: [
-              ["Código", "Descripcion", "Observación", "Cant", "IVA", "Valor", "Total"],
-              [codigoProducto, descripcionProducto, "", cantidadProducto, ivaProducto + "%", "$" + valorProducto, "$" + totalProducto]
-            ]
-          }
-        },
-        {
-          style: 'totales',
-          text: 'Subtotal: $' + subtotal
-        },
-        {
-          style: 'totales',
-          text: 'IVA: $' + valorIvaProducto
-        },
-        {
-          style: 'total',
-          text: 'Total: $' + totalProducto
-        },
-        {
-          text: '________________________________________________________________________________________________________________',
-          margin: [-20, 0, -20, 0]
-        },
-        {
-          style: 'textSize',
-          text: ['Realiza: ', { text: nombreUsuario, bold: false }]
-        },
-        {
-          style: 'textSize',
-          text: ['Imprime: ', { text: nombreUsuario, bold: false }],
-          margin: [195, -10, 0, 0]
-        },
-        {
-          style: 'textSize',
-          text: ['Fecha Impresíon: ', { text: fechaActual, bold: false }],
-          margin: [402, -10, -25, 0]
-        }
-      ],
-      defaultStyle: {
-        font: 'OpenSans'
-      },
-      styles: {
-        titulo: {
-          fontSize: 8,
-          bold: true,
-          lineHeight: 1,
-          margin: [-20, 0]
-        },
-        textSize: {
-          fontSize: 7,
-          bold: true,
-          margin: [-20, 0]
-        },
-        textUnderline: {
-          fontSize: 7,
-          bold: true,
-          margin: [250, -10, 0, 0]
-        },
-        tableExample: {
-          fontSize: 7,
-          margin: [-20, 0, -20, 0]
-        },
-        textPrincipal: {
-          fontSize: 7,
-          bold: true,
-          margin: [-20, 0]
-        },
-        textCenter: {
-          fontSize: 6,
-          alignment: 'center',
-          bold: true,
-          margin: [-20, 0]
-        },
-        totales: {
-          fontSize: 7,
-          alignment: 'right'
-        },
-        total: {
-          fontSize: 10,
-          alignment: 'right',
-          bold: true
-        }
-
-      }
-    }
-
-    pdfMake.createPdf(pdfDefinition).open();
-  }
 }
+
+
 
 //Componente que muestra pantalla de confirmacion al eliminar un producto
 @Component({
@@ -900,29 +567,14 @@ export class mensajeEstadoOc implements OnInit {
 
         let descripcionEstado = "";
         switch (this.idEstado) {
-          case 0:
-            descripcionEstado = "INGRESADA EN BODEGA";
-            break;
-          case 1:
-            descripcionEstado = "ACTIVA";
-            break;
-          case 2:
-            descripcionEstado = "ANULADO";
-            break;
-          case 3:
-            descripcionEstado = "RECIBIDA EN BODEGA";
-            break;
-          case 4:
-            descripcionEstado = "VERIFICADA EN BODEGA";
-            break;
-          case 5:
-            descripcionEstado = "BLOQUEADA";
-            break;
-          case 6:
-            descripcionEstado = "VERIFICADO CON PDT";
-            break;
-          default:
-            descripcionEstado = "";
+          case 0: descripcionEstado = "INGRESADA EN BODEGA"; break;
+          case 1: descripcionEstado = "ACTIVA"; break;
+          case 2: descripcionEstado = "ANULADO"; break;
+          case 3: descripcionEstado = "RECIBIDA EN BODEGA"; break;
+          case 4: descripcionEstado = "VERIFICADA EN BODEGA"; break;
+          case 5: descripcionEstado = "BLOQUEADA"; break;
+          case 6: descripcionEstado = "VERIFICADO CON PDT"; break;
+          default: descripcionEstado = "";
         }
 
         let detalle = {
@@ -942,12 +594,9 @@ export class mensajeEstadoOc implements OnInit {
           detalle: JSON.stringify(detalle),
           fecha: new Date()
         };
-
         const insertarOrdenCompraLogs = await this.OrdenesCompraService.insertarOrdenCompraLogs(parametro);
-
       }
     }
-
     this.dialogRef.close(seleccion);
   }
 }

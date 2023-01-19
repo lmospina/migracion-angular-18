@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+        <!--[if IE]>
+            <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+            <![endif]-->
+        <title>Orden Compra</title>        
+        <!-- <link rel="stylesheet" href="{{:style}}" />        -->
+        <link href='http://fonts.googleapis.com/css?family=Open+Sans:400,700,300' rel='stylesheet' type='text/css' />
+        <style>            
+
+            body {
+                font-family: 'Open Sans', sans-serif;
+                font-size:7px;
+                line-height:10px;
+                margin: 20px;
+            }
+            .pad-top-botm {
+                padding-bottom:0px;
+                padding-top:10px;
+            }
+            h4 {
+                text-transform:uppercase;
+            }
+            .contact-info span {
+                /*font-size:10px;*/
+                padding:0px 50px 0px 50px;
+            }
+            .contact-info hr {
+                margin-top: 0px;
+                margin-bottom: 0px;
+            }            
+            .footer-info {
+                font-size:6px;
+            }
+            .ttl-amts {
+                text-align:right;
+                padding-right:50px;
+            }
+            .box {
+                /*float: left;*/
+                height: 100%;
+                width: 40%;
+                display: inline-block;
+                /*height: 50px;*/
+                /*margin: 1em;*/
+            }
+            table, th, td {
+                border: 1px solid black;                
+                border-collapse: collapse;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <!-- <img src="{{:imagen}}" alt="" style="width: 140px;"> -->
+            <div class="row pad-top-botm" style="height: 35px; display: flex; justify-content: space-between; align-items: center;">
+                <!--div class="col-lg-6 col-md-6 col-sm-6 "-->                
+                <div class="box">
+                    <div style="height: 100%;">
+                        <!-- <img src="{{:serverUrl}}assets/img/OrdenesCompra/unidadNegocio{{:orden_compra.codigo_unidad_negocio}}.png" style="padding-bottom:0px; height: 100%;"/>  -->
+                        <img src="{{:imagen}}" style="padding-bottom:0px; height: 100%;"/> 
+                    </div>                    
+                </div>
+                <div class="col-lg-6 col-md-6 col-sm-6" style="display: inline-block; width: 40%; padding: 0; margin: 0;">                   
+
+                    <strong> <b>Unidad de negocio :</b> {{:orden_compra.descripcion}}.</strong>
+                    <strong> NIT: {{:orden_compra.nit}} </strong>
+                    <br />
+                    <hr />
+                </div>                
+            </div>
+            <div class="row  pad-top-botm client-info"><br>
+                <div class="col-lg-6 col-md-6 col-sm-6" style="line-height: 10px;">
+                    <h4>  <strong style="text-align: left;">Información Proveedor</strong></h4>
+                        <b>Orden compra :</b> {{:orden_compra.numero_orden }} {{:orden_compra.tipo_id_tercero}} - {{:orden_compra.tercero_id}} {{:orden_compra.nombre_tercero}}
+                        <br />            
+                        <b>Fecha Registro :</b> {{:orden_compra.fecha_registro}}
+                        <br />            
+                        <b>Dirección :</b> {{:orden_compra.direccion}} <b>Telefono :</b> {{:orden_compra.telefono}}
+                        <br />
+                        <b>Estado orden :</b> {{:orden_compra.descripcion_estado}}
+                        <br />
+                        <!--<b>Destino :</b> {{:orden_compra.descripcion_bodega_destino}}  {{:orden_compra.ubicacion_bodega_destino}}-->
+                        <b>Destino :</b> {{:orden_compra.nombre_destino}}  {{:orden_compra.direccion_destino}}
+                        <br /> 
+                        <br />
+                        <b>ENVIAR CERTIFICADOS DE CALIDAD, FECHA DE VENCIMIENTO NO MENOR A 2 AÑOS, MARCAR USO INSTITUCIONAL PROHIBIDA SU
+                                VENTA. EN CASO DE ESTAR EL PRODUCTO AGOTADO O DESCONTINUADO ENVIAR CARTA FIRMADA POR ESTE MEDIO.<br>
+                            ADJUNTAR FICHA U HOJA DE SEGURIDAD DEL PRODUCTO ENVIADO. </b> 
+
+                        <br /> 
+                        <br />
+                        <br />
+                        
+                        <center>
+                            <b> SI SU MEDICAMENTO O DISPOSITIVO MÉDICO ES REGULADO ADJUNTAR LA RESOLUCIÓN CORRESPONDIENTE.</b>
+                        </center>
+                        <br/>
+                </div>
+                <div class="col-lg-6 col-md-6 col-sm-6 ">            
+                    <h4>  <strong>Observaciones</strong></h4>
+                    {{:orden_compra.observacion_contrato}} -- {{:orden_compra.observacion}}                     
+                </div>
+            </div>
+            <div class="row pad-top-botm">
+                <div class="col-lg-12 col-md-12 col-sm-12">
+                    <div class="">
+                        <table class="table table-striped" width='100%'>
+                            <thead>
+                                <tr>
+                                    <th width='10%'>Código</th>
+                                    <th width='30%'>Descripcion</th>
+                                    <th width='15%'>Observación</th>
+                                    <th width='10%'>Cant</th>
+                                    <th width='10%'>IVA</th>
+                                    <th width='10%'>Valor</th>
+                                    <th width='15%'>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{for lista_productos}}
+                                <tr>
+                                    <td>{{:codigo_producto}}</td>
+                                    <td>{{:descripcion_producto}}</td>
+                                    <td>{{:politicas_producto}}</td>
+                                    <td>{{:cantidad_solicitada}}</td>
+                                    <td>{{:iva}}%</td>
+                                    <td>{{:~formatMoney(ultima_compra)}}</td>
+                                    <td>{{:~formatMoney(total)}}</td>
+                                </tr>
+                                {{/for}}
+
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="ttl-amts">
+                        Subtotal : {{:~formatMoney(orden_compra.subtotal)}}
+                    </div>
+                    <div class="ttl-amts">
+                        IVA : {{:~formatMoney(orden_compra.valor_iva)}}
+                    </div>
+                    <div class="ttl-amts">
+                        <strong style="font-size: 12px">Total : {{:~formatMoney(orden_compra.total)}}</strong> 
+                    </div>
+                </div>            
+            </div>
+            <div  class="row contact-info pad-top-botm footer-info">
+                <div class="col-md-12">
+                    <hr />
+                    <span>
+                        <strong>Realiza : </strong>  {{:orden_compra.nombre}} 
+                    </span>
+                    <span>
+                        <strong>Imprime : </strong>  {{:usuario_imprime}} 
+                    </span>                    
+                    <span>
+                        <strong>Fecha Impresión : </strong>{{:fecha_actual}}                        
+                    </span>
+                </div>
+            </div>
+        </div>        
+    </body>
+</html>

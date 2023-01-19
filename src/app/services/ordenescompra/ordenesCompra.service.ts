@@ -1,13 +1,7 @@
 import { Injectable } from '@angular/core';
 import ApiRoutes from '../../lib/API_routes';
 import  ComunicacionesService  from '../comunicaciones.service';
-import {
-  HttpClient,
-  HttpEvent,
-  HttpParams,
-  HttpResponse,
-} from '@angular/common/http';
-// import { User, UserInfo } from './user';
+
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -15,7 +9,7 @@ import { Observable } from 'rxjs';
 })
 export class OrdenesCompraService {
 
-  constructor(private http: HttpClient, private comunicacionesService: ComunicacionesService) { }
+  constructor(private comunicacionesService: ComunicacionesService) { }
 
   /******
   obtenerRecepciones: obtiene todas las recepciones
@@ -781,13 +775,11 @@ export class OrdenesCompraService {
   }
 
   /******
-  insertarOrdenCompraLogs: lista los datos de los productos de recepcion que se muestran en pantalla
+  insertarOrdenCompraLogs: obtiene los datos que se insertaran como logs de la OC
   Variables:
     insertarOrdenCompraLogs: contiene los datos que se muestran en pantalla de los productos de recepcion
   ******/
   async insertarOrdenCompraLogs(obj: any){
-    console.log("insertarOrdenCompraLogs Service --------------------------------- ",obj);
-
     var url = ApiRoutes.ordenesCompra.insertarOrdenCompraLogs;
     const insertarOrdenCompraLogs = await this.comunicacionesService.postRequest(url, obj);
     try{;
@@ -822,7 +814,7 @@ export class OrdenesCompraService {
   }
 
   /******
-  listarLogsOrdenesCompras: lista los datos de los productos de recepcion que se muestran en pantalla
+  listarLogsOrdenesCompras: obtiene la respuesta de los datos consultados
   Variables:
     listarLogsOrdenesCompras: contiene los datos que se muestran en pantalla de los productos de recepcion
   ******/
@@ -845,7 +837,7 @@ export class OrdenesCompraService {
   }
 
   /******
-  obtenerOrdenCompra: obtiene los datos para enviar a la consulta
+  listarOrdenCompra: obtiene los datos para enviar a la consulta
   Variables:
     listarOrdenCompra: contiene la orden compra consultada
   ******/
@@ -865,75 +857,14 @@ export class OrdenesCompraService {
         }
   }
 
-  // /******
-  // listarOrdenCompra: lista los datos de una orden de compra
-  // Variables:
-  //   listarOrdenCompra: contiene los datos que se muestran en pantalla
-  // ******/
-  // async listarOrdenCompra(obj: any){
-  //   var listarOrdenCompra = [];
-  //     if (obj.error)
-  //       return listarOrdenCompra;
-  //     for(var data of obj.payload.rows){
-  //       listarOrdenCompra.push({
-  //         numero_orden: data.numero_orden,
-  //         empresa_id: data.empresa_id,
-  //         codigo_proveedor_id: data.codigo_proveedor_id,
-  //         tipo_id_destino: data.tipo_id_destino,
-  //         id_destino: data.id_destino,
-  //         direccion_destino: data.direccion_destino,
-  //         nombre_destino: data.nombre_destino,
-  //         tipo_id_tercero: data.tipo_id_tercero,
-  //         tercero_id: data.tercero_id,
-  //         nombre_tercero: data.nombre_tercero,
-  //         direccion: data.direccion,
-  //         telefono: data.telefono,
-  //         codigo_unidad_negocio: data.codigo_unidad_negocio,
-  //         descripcion: data.descripcion,
-  //         imagen: data.imagen,
-  //         estado: data.estado,
-  //         nit: data.nit,
-  //         descripcion_estado: data.descripcion_estado,
-  //         sw_orden_compra_finalizada: data.sw_orden_compra_finalizada,
-  //         estado_digitacion: data.estado_digitacion,
-  //         observacion_contrato: data.observacion_contrato,
-  //         observacion: data.observacion,
-  //         usuario_id: data.usuario_id,
-  //         nombre: data.nombre,
-  //         subtotal: data.subtotal,
-  //         valor_iva: data.valor_iva,
-  //         total: data.total,
-  //         fecha_registro: data.fecha_registro,
-  //         fecha_recibido: data.fecha_recibido,
-  //         fecha_verificado: data.fecha_verificado,
-  //         tiene_ingreso_temporal: data.tiene_ingreso_temporal,
-  //         bodega_destino: data.bodega_destino,
-  //         empresa_destino: data.empresa_destino,
-  //         centro_utilidad_destino: data.centro_utilidad_destino,
-  //         descripcion_bodega_destino: data.descripcion_bodega_destino,
-  //         ubicacion_bodega_destino: data.ubicacion_bodega_destino,
-  //         unidad_negocio_nit: data.unidad_negocio_nit
-  //       });
-  //     }
-  //       return listarOrdenCompra;
-  // }
-
-  /*****
-   * Esto es una prueba de PDF
-   * ----
-   * ---
-   * --
-   * -
-   *****/
-
+  /******
+  generarPdf: obtiene los datos para iniciar con la creacion del PDF
+  Variables:
+    pdfCreat: contiene la respuesta de la creacion del pdf mas el nomrbre de este
+  ******/
   async generarPdf(obj){
     var url = ApiRoutes.ordenesCompra.generarPdf;
-
-    var data = {
-      info: obj
-    }
-    const pdfCreat = await this.comunicacionesService.getRequest(url, obj)
-
+    const pdfCreat = await this.comunicacionesService.postRequest(url, obj)
     try{;
       if(!pdfCreat.error){
         return pdfCreat;
@@ -941,12 +872,15 @@ export class OrdenesCompraService {
         throw pdfCreat.payload;
       }
     }catch(error){
-      return { error: true, payload: error };
+      return { error: true, payload:error };
     }
   }
 
-  /** Finaliza la prueba **/
-
+  /******
+  subirArchivoOrdenes: obtiene los datos del archivo cargado al sistema
+  Variables:
+    subirArchivoOrdenes: contiene la respuesta de la insersion de informacion proveniente del archivo cargado
+  ******/
   async subirArchivoOrdenes(obj){
     var url = ApiRoutes.ordenesCompra.subirArchivoOrdenes;
     const subirArchivoOrdenes = await this.comunicacionesService.postRequest(url, obj);
@@ -960,20 +894,4 @@ export class OrdenesCompraService {
       return { error: true, payload:error };
     }
   }
-
-  // async listarOrdenCompra(obj: any){
-  //   var url = ApiRoutes.ordenesCompra.listarOrdenCompra;
-  //   console.log();
-
-  //     const listarOrdenCompra = await this.comunicacionesService.getRequest(url, obj);
-  //       try{;
-  //         if(!listarOrdenCompra.error){
-  //           return listarOrdenCompra;
-  //         }else{
-  //           throw listarOrdenCompra.payload;
-  //         }
-  //       }catch(error){
-  //         return { error: true, payload:error };
-  //       }
-  // }
 }

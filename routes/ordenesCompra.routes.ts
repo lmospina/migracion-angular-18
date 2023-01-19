@@ -83,7 +83,7 @@ router.route('/listarLogsOrdenesCompras')
     .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarLogsOrdenesCompras, wrap, req, res)());
 
 router.route('/generarPdf')
-    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.generarPdf, wrap, req, res)());
+    .post((req:any, res:any) =>tcWrapper(OrdenesCompra.generarPdf, wrap, req, res)());
 
 router.route('/listarOrdenCompra')
     .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarOrdenCompra, wrap, req, res)());

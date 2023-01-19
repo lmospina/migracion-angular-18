@@ -356,27 +356,27 @@ export default class AuthenticationController {
                 glob.newToken = tokenRefresh.payload;
                 //console.log("el header traido desde el middleware : ",res.getHeader("newToken"));
                 console.log('Epa **************************************************************************', this.Global.getRuta(url));
-                if(base[1] == Cnts.api){
-                    let empresa = req.query.empresaId || req.body.empresaId || null;
-                    let param = await this.Global.getRds(`param-${verificarToken._id}`);
-                    //como viene en string  se le hace un parse y se le hace la validaciòn en caso de que no lo encuentre
-                    let parametrizacion = JSON.parse(param ? param : null);
-                    let rutaACtual = this.Global.getRuta(url);
-                    let empresaId = (parametrizacion ? parametrizacion[rutaACtual] : 0);
-                    console.log('empresaId ==================================0<', parametrizacion)
-                    console.log('empresaId ==================================0<', rutaACtual)
-                    console.log('empresaId ==================================0<', empresa)
-                    if(empresaId){
-                        if(empresaId === empresa)
-                            next();
-                        else
-                            res.status(400).send( this.Global.r({ error:true, payload: 'la empresa no esta definida' }) );
-                    } else {
-                        //QUITAR: cuando todo este terminado quitar this.Global.r para en caso de que entre a este caso se le cierre la sesion
-                        res.status(400).send( this.Global.r({ error:true, payload: 'Error al obtener la parametrizacion' }) );
-                    }
+                // if(base[1] == Cnts.api){
+                //     let empresa = req.query.empresaId || req.body.empresaId || null;
+                //     let param = await this.Global.getRds(`param-${verificarToken._id}`);
+                //     //como viene en string  se le hace un parse y se le hace la validaciòn en caso de que no lo encuentre
+                //     let parametrizacion = JSON.parse(param ? param : null);
+                //     let rutaACtual = this.Global.getRuta(url);
+                //     let empresaId = (parametrizacion ? parametrizacion[rutaACtual] : 0);
+                //     console.log('empresaId ==================================0<', parametrizacion)
+                //     console.log('empresaId ==================================0<', rutaACtual)
+                //     console.log('empresaId ==================================0<', empresa)
+                //     if(empresaId){
+                //         if(empresaId === empresa)
+                //             next();
+                //         else
+                //             res.status(400).send( this.Global.r({ error:true, payload: 'la empresa no esta definida' }) );
+                //     } else {
+                //         //QUITAR: cuando todo este terminado quitar this.Global.r para en caso de que entre a este caso se le cierre la sesion
+                //         res.status(400).send( this.Global.r({ error:true, payload: 'Error al obtener la parametrizacion' }) );
+                //     }
 
-                } else
+                // } else
                     next();
             } else {
                 //No se pudo verificar el token

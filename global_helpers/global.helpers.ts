@@ -11,12 +11,14 @@ import jsRenderTemplate from 'jsrender';
 import htmlPdf from 'html-pdf';
 import nodemailer from 'nodemailer';
 import winston  from 'winston';
-import * as fs from 'fs';
-import * as pdf from 'html-pdf';
+import { promise } from 'protractor';
+import { rejects } from 'assert';
+import fs from 'fs';
+
 
 class Global {
     Settings: any;
-    htmlPdf: any;
+    // htmlPdf: any;
     jsrender: any = ()=>{ require('jsrender');};
     nodemailer: any;
     Libs: any;
@@ -28,57 +30,76 @@ class Global {
         this.Libs = new Libs();
         this.Settings = Settings;
         // this.jsrender = this.Libs.jsRenderTemplate();
-        this.jsrender = ()=>{ require('jsrender');}
-        this.htmlPdf = this.Libs.htmlPdf();
+        this.jsrender = jsRenderTemplate
+        // this.htmlPdf = htmlPdf;
         //this.nodemailer = this.Libs.nodemailer();
         this.nodemailer = nodemailer;
         this.fs = this.Libs.fs();
         this.redis_client = new Redis().redis_client;
     }
 
-    async generatePdf(obj: any = {}) {
+    formatMoney(num) {
+        var numero = num || 0;
+        return "$" + numero.toFixed(2).replace(".", ",").replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
+    }
+    
+    /**
+     * 
+     * @param obj 
+     * @returns 
+     */
+    async generatePdf(obj: any) {
 
-        // this.pruebasGH( obj.html);
-        // console.log("generatePdf ----------- ",obj.data.info);
+        return Promise.resolve().then(() => {
+            let data = obj.data.info
+            let htmlUrl = obj.html
+            let namePdf = obj.name
+            let helpers = obj.helpers
+            let respuesta:any;
+            let promesa_1;
+            let promesa_2;
 
+            const html = this.jsrender.templates(htmlUrl).render(data, helpers);
 
-        var html2 = fs.readFileSync('/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/src/app/component_modules/ordenescompra/listar-ordenes/prb.html', 'utf8');
-        // var html = fs.readFileSync('/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/global_helpers/prueba.html', 'utf8');
-        // var html = fs.readFileSync('./', 'utf8');
+            if (obj.makeHtml) {
+                promesa_1 = new Promise ((resolve, reject) => {
+    
+                    fs.writeFile(`./src/assets/documents_generated/generals/${namePdf}`+'.html', html, (err) => {
+                        if (err) {
+                            console.log("promesa_2 ---------------- ", err);
+                            reject(err); return;
+                        }
+            
+                        console.log(`\nHtml creado correctamente! ${namePdf}`+'.html');
+                        resolve(namePdf);
+                    });
+    
+                })
+            }
 
-        // ----------------
-        // var options: pdf.CreateOptions = { format: 'Letter', localUrlAccess: true, timeout: 100000};
+            promesa_2 = new Promise(function(resolve, reject){
 
-        // pdf.create(html, options).toFile('/home/desarrollo2/projets/dusoft_nuevo/dusoft_angular_limpio/src/assets/documents_generated/generals/prb.pdf', (err: Error, res: pdf.FileInfo) => {
-        //     if (err) return console.log(err);
-        //     console.log(res); // { filename: '/app/businesscard.pdf' }
-        // });
-        // ---------------
+                htmlPdf.create(html).toFile('./src/assets/documents_generated/generals/'+namePdf+'.pdf', (err, res) => {
+                    if (err){
+                        respuesta = {error: true, payload: err}
+                        reject(respuesta)
+                    }else {
+                        respuesta = {error: false, payload: {namePdf: namePdf+'.pdf'}}
+                        console.log(`\nPDF creado correctamente! ${namePdf}`+'.pdf');
+                        resolve(respuesta)
+                    };
+                })
 
-        // console.log('generarPdf GH Test ----------------------------- ',obj);
-        // if (!obj.html) { obj.html = 'Sin Html!'; console.log("IF SIN HTML -----------------"); }
-        // if (!obj.name) { obj.name = 'Reporte'; console.log("IF SIN NAME -----------------"); }
-        // // if (!obj.directory) { obj.directory = '../files'; console.log("IF SIN DIRECTORY ----------------- ", obj.directory); }
-        // if (!obj.directory) { obj.directory = '../../src/assets/documents_generated/generals'; }
+            });
 
-        // obj.name += '_' + (new Date()).getTime() + ".pdf";
-        // console.log("generatePdf GH Name ------------------ ", obj.name);
+            return Promise.all([promesa_1, promesa_2])
+        }).then(response => {
+            return response[1];
+        }).catch(err => {
+            console.log('Error es: ', err);
+            throw err;
+        });
 
-        // obj.addressPdf = obj.directory + '/' + obj.name;
-
-        // console.log("generatePdf GH addressPdf ------------------ ", obj.addressPdf);
-        // //console.log('before');
-        const html = (jsRenderTemplate.templates(html2)).render(obj.data);
-        // const html = obj.html
-        // //console.log('obj.addressPdf: ', obj.addressPdf);
-        // console.log('html: ------------------------ ', html);
-
-        // return await (this.htmlPdf.create(html).toFile(obj.addressPdf, function (err: any, res: any) {
-        //     console.log('Error: ', err);
-        //     if (err) throw err;
-        //     console.log('res: ', res.filename);
-        //     return res.filename.toString();
-        // }));
     }
 
     validarPasswordString(obj: any) {

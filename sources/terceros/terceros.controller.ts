@@ -24,4 +24,10 @@ export default class TercerosController {
         return clientes;
 
     }
+
+    async listaVendedores(){
+        let  clientes = this.TercerosHelper.listarVendedores();
+        return clientes;
+
+    }
 }

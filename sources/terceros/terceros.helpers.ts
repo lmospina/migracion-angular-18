@@ -29,6 +29,16 @@ class OrdenesComprasHelper {
     return result;
   }
 
+  async listarVendedores(){
+    const result = await this.TercerosQuery.listarVendedores()
+    .then(resultado =>{
+      return resultado;
+    }).catch(err => {
+      throw {error:true, payload:err};
+    })
+    return result;
+  }
+
 }
 
 export default OrdenesComprasHelper;

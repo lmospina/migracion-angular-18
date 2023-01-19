@@ -1,0 +1,15 @@
+
+<h1 mat-dialog-title>Hi {{data.clienteSeleccionado.descripcion}}</h1>
+
+<div mat-dialog-content >
+  <p>What's your favorite animal?</p>
+  <mat-form-field appearance="fill" style="width: calc(100% - 53px); margin-right: 5px;">
+    <mat-label>Favorite Animal</mat-label>
+    <input matInput [(ngModel)]="info.texto">
+  </mat-form-field>
+</div>
+<div mat-dialog-actions>
+  <button mat-button (click)="onNoClick()">No Thanks</button>
+  <button mat-button [mat-dialog-close]="info" cdkFocusInitial>Ok</button>
+</div>
+

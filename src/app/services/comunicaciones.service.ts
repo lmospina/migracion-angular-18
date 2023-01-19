@@ -57,9 +57,11 @@ export default class ComunicacionesService {
 
   }
 
-  async getRequest(urlString : string, parametros : object = {}){
+  async getRequest(urlString : string, parametros : object = {}, empresa = undefined){
+    if (typeof empresa === 'undefined')
+        empresa = {};
     //console.log("si entra ac{a");
-      //var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadEmpresa;
+        //var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadEmpresa;
       //var parametros = { empresa_id : empresa_id/*AppHelper.usuario_id*/ };
       //var parametros = { empresa_id : 'FD'/*AppHelper.usuario_id*/ };
       let params:any = {... parametros};
@@ -67,8 +69,8 @@ export default class ComunicacionesService {
       params.usuarioId = JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id;
       var url = this.texto.obtenerUrlParametros(urlString, params);
       //Valida que la empresa no haya cambiado
-      if(global.empId != JSON.parse(localStorage.getItem("data") || '{}').empresa_id && urlString.includes('apiRoutes'))
-        return { error: true, payload: 'La empresa ha cambiado' };
+      if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
+        return { error: true, msg: 'La empresa ha cambiado' };
       //console.log(this.WsLoginService);
       const responseRequest = await fetch(url, {
         credentials: 'include',
@@ -109,8 +111,11 @@ export default class ComunicacionesService {
       return responseRequest;
     }
 
-    async postRequest(urlString : string, parametros : object = {}){
+    async postRequest(urlString : string, parametros : object = {}, empresa = undefined){
         // var url = Texto.obtenerUrlParametros(urlString, parametros);
+
+        if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
+            return { error: true, msg: 'La empresa ha cambiado', payload: {}};
 
         const responseRequest = await fetch(urlString, {
           credentials: 'include',

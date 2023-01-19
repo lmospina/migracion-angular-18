@@ -102,6 +102,8 @@ import { DftSelectDataComponent } from './component_utilities/dft-select-data/df
 import { CrearCotizacionesComponent } from './component_modules/pedidos/listar-cotizaciones-clientes/crear-cotizaciones/crear-cotizaciones.component';
 import {MatSnackBarModule} from '@angular/material/snack-bar';
 import { ListarCotizacionesClientesComponent } from './component_modules/pedidos/listar-cotizaciones-clientes/listar-cotizaciones-clientes.component';
+import { GestionarPedidosClientesComponent } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
+import { ListarProductosClientesComponent } from './component_modules/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.component';
 
 @NgModule({
   declarations: [
@@ -192,6 +194,8 @@ import { ListarCotizacionesClientesComponent } from './component_modules/pedidos
     DftSelectDataComponent,
     CrearCotizacionesComponent,
     ListarCotizacionesClientesComponent,
+    GestionarPedidosClientesComponent,
+    ListarProductosClientesComponent,
   ],
   imports: [
     BrowserModule,

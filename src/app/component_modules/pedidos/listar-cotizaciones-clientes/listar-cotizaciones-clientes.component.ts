@@ -63,6 +63,9 @@ export class ListarCotizacionesClientesComponent implements OnInit {
     ];
 
 
+    emp: any = JSON.parse(localStorage.getItem('data') || '{}');
+
+
 
     ColumnMode = ColumnMode;
     editing = {};
@@ -80,11 +83,12 @@ export class ListarCotizacionesClientesComponent implements OnInit {
     public fecha: Fecha,
     public tabla: Tabla) { }
 
+
     ngOnInit(): void {
         console.log('Tabla.administrarColumnas.width_tabla ---------------------------------->', this.tabla.administrarColumnas.width_tabla);
         this.inicializarTabla();
         this.tabla.resizeTable(600);
-        this.buscadorCotizaciones({which : 13})
+        this.buscadorCotizaciones({which : 13});
     }
 
     obtenerOpcionSelect(event) {
@@ -125,6 +129,7 @@ export class ListarCotizacionesClientesComponent implements OnInit {
     async listarCotizaciones() {
         console.log('localStorage.getItem("data")', localStorage.getItem("data"));
         let obj = {
+            emp: '',
             fechaInicial: '2022-9-1',
             //fechaInicial: this.fechaInicial,
             //fechaFinal: this.fechaFinal,
@@ -134,7 +139,6 @@ export class ListarCotizacionesClientesComponent implements OnInit {
             empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
             bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id
         };
-        console.log('obj ????????????????????????????', obj);
         const listado = await this.listarCotizacionesClientesService.obtenerCotizaciones(obj);
 
         if(this._snackBar.valError(listado)) return;

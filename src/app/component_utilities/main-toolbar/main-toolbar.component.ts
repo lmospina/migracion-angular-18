@@ -132,7 +132,7 @@ export class MainToolbarComponent implements OnInit {
     };
 
     localStorage.setItem('data', JSON.stringify(data));
-    let usuario_id = JSON.parse(localStorage.getItem("usuario") || '{}').rol.usuario_id;
+    let usuario_id = JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id;
 
     let patametrizacion = await this.comunicacionesService.obtenerParametrizacionUsuario(this.empresaSeleccionada, usuario_id);
     if(patametrizacion.error){
@@ -263,8 +263,7 @@ export class MainToolbarComponent implements OnInit {
     });
 
 
-    console.log('epaaaaaaaaaaaaaaaaaaa');
-    if(!localStorage.getItem("data")){
+    if(!localStorage.getItem("data") && JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id){
         this.empresaSeleccionada = '03';
         this.nombreEmpresa = 'DUANA & CIA LTDA';
         this.centroUtilidadSeleccionado = '1';

@@ -57,6 +57,21 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
+
+    async listarVendedores(){
+
+        var sql = `select
+            a.tipo_id_vendedor,
+            a.vendedor_id,
+            a.nombre as descripcion,
+            a.telefono
+            from vnts_vendedores as a
+            WHERE a.estado = '1'`;
+
+        let query = knex.raw(sql);
+        return await this.Glb.rawSelectResponse(query);
+    }
+
 }
 
 export default Query;

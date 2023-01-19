@@ -64,7 +64,7 @@ import { BalanceCalificacionesComponent } from './component_modules/GestionTalen
 import { CargosComponent } from './component_modules/GestionTalentoHumano/cargos/cargos.component';
 import { RegistroEstadoSaludComponent } from './component_modules/GestionTalentoHumano/registro-estado-salud/registro-estado-salud.component';
 
-import { CrearCotizacionesComponent } from './component_modules/pedidos/listar-cotizaciones-clientes/crear-cotizaciones/crear-cotizaciones.component';
+import { GestionarPedidosClientesComponent } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 
 import { MoleculasComponent } from './component_modules/codificacionProductos/moleculas/moleculas.component';
 
@@ -134,8 +134,8 @@ const routes: Routes = [
 
   { path: 'codificacionProductos/#/Modeculas', canActivate: [AuthGuard], component: MoleculasComponent, pathMatch: 'full' },
 
-  { path: 'pedidos/#/CrearCotizacion', canActivate: [AuthGuard], component: CrearCotizacionesComponent, pathMatch: 'full', data: {tipoCotizacion: 0}},
-  { path: 'pedidos/#/CrearCotizaciones', canActivate: [AuthGuard], component: CrearCotizacionesComponent, pathMatch: 'full', data: {tipoCotizacion: 1}},
+  { path: 'pedidos/#/CrearCotizacion', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {tipo: 0}},
+  { path: 'pedidos/#/CrearCotizaciones', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {tipo: 1}},
 
   //Otras rutas
 

@@ -45,7 +45,7 @@ export class AuthGuard implements CanActivate {
           if(!rutaActual)
             return false;
           else
-          rutaActual =  rutaActual.trim();
+            rutaActual =  rutaActual.trim();
           console.log('rutaActual ===================================>', rutaActual);
             //Anates de la modificacion
             // var rutaEncontrada = !!(rutasPermitidas.find(ruta => { return ruta == rutaActual }));

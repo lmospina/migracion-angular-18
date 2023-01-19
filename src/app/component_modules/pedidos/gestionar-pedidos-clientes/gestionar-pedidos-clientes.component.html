@@ -1,0 +1,81 @@
+
+<div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+        <div>
+            <p></p>
+            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip  style="width: max-content;
+                                display: block;
+                                text-align: center;
+                                min-width: 800px;
+                                color: white;
+                                background: hsl(223, 61%, 47%);">BODEGA DUANA
+                </mat-chip>
+            </mat-chip-list>
+            <p></p>
+        </div>
+    <hr style="width:100%;">
+</div>
+
+
+<app-dft-titulo-modulo [centered]='true' titulo="Gestionar Cotizaciones"></app-dft-titulo-modulo>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%;">
+        <app-dft-select-srch-ngx _width="32%" [metodo]="obtenerClientes" [config]="config" [data]="clientes" placeholder="Cliente" [deshabilitar]="deshabilitar" class="dft_mr_right_10"
+            (valueChange) = "asignar('clienteSeleccionado', $event)" [activo]="bloquear" ></app-dft-select-srch-ngx>
+
+        <mat-form-field class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(32% - 5px);">
+            <mat-label>Dirección</mat-label>
+            <input matInput [value]="clienteSeleccionado?.direccion ? clienteSeleccionado?.direccion : '' ">
+        </mat-form-field>
+        <mat-form-field class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(15% - 5px);">
+            <mat-label>Tipo Pedido</mat-label>
+            <input matInput [value]="tipo == 0 ? 'Individual' : (tipo == 1 ? 'Multiple' : 'No identidicado')" disabled="true">
+        </mat-form-field>
+        <mat-form-field class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(15% - 5px);">
+            <mat-label>Fecha</mat-label>
+            <input matInput [value]="fechaCreacion" disabled="true">
+        </mat-form-field>
+    </div>
+    <div style="width: 100%;">
+        <app-dft-select-srch-ngx _width="32%" [metodo]="obtenerClientes" [config]="config" [data]="sedes" placeholder="Sede" [deshabilitar]="deshabilitar" class="dft_mr_right_10"
+        (valueChange) = "asignar('sedeSeleccionada', $event)" [activo]="bloquear" ></app-dft-select-srch-ngx>
+    </div>
+    <div style="width: 100%;">
+        <app-dft-select-srch-ngx _width="32%" [data]="vendedores" placeholder="Vendedores" class="dft_mr_right_10"
+        (valueChange) = "asignar('vendedorSelecionado', $event)" [activo]="bloquear" ></app-dft-select-srch-ngx>
+        <mat-form-field style="width: 32%; height: 50%;" class="dft_mr_top_15 ">
+            <mat-label>Observaciónes</mat-label>
+            <textarea matInput [(ngModel)]="observacion" [disabled]="bloquear"></textarea>
+        </mat-form-field>
+    </div>
+    <div class="dft_flex dft_justify_between dft_align_center">
+        <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+            <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="openDialog()"  >Buscar Productos</button>
+        </div>
+    </div>
+    <div>
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="productos"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="32"
+        [limit]="tabla.limit"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+      <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+        </ng-template>
+      </ngx-datatable-column>
+    </ngx-datatable>
+    </div>
+
+</div>
+
+
+
+

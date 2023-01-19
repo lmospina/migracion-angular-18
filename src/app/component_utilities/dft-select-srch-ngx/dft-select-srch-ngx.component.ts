@@ -62,7 +62,6 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     this.listFilterCtrl.valueChanges
       .pipe(takeUntil(this._onDestroy))
       .subscribe(() => {
-        console.log('Avancennnnnnnnnnn-1241');
         this.filterItems();
       });
 
@@ -70,12 +69,10 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     this.listCtrl.valueChanges
       .pipe(takeUntil(this._onDestroy))
       .subscribe(() => {
-        console.log('Avancennnnnnnnnnn-123');
-        this.filterItems();
+        //this.filterItems();
         this.selectedItem = this.listCtrl.value;
         this.valueChange.emit(this.selectedItem);
 
-        console.log("this.selectedItem ------------------------ ",this.selectedItem);
 
       });
 
@@ -88,6 +85,14 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
   ngOnDestroy() {
     this._onDestroy.next();
     this._onDestroy.complete();
+  }
+
+  //Se utiliza esta funcion para el caos en que data ya esta lista, entonces actualice la información
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!this.metodo && changes?.data?.currentValue?.length) {
+      this.data = changes?.data?.currentValue;
+      this.filteredItems.next(this.data);
+    }
   }
 
   /**
@@ -110,22 +115,19 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     let search = this.listFilterCtrl.value || '';
     let _this = this;
 
-    console.log("filterItems -------------------------- ", search);
-    console.log("data -------------------------- ", this.data);
-
+    if (!this.data) {
+      return;
+    }
     if (!this.metodo) {
-      if (!search) {
-        this.filteredItems.next(this.data.slice());
-        return;
-      }
-      search = search.toLowerCase();
-      this.filteredItems.next(
-        this.data.filter(item => item.name.toLowerCase().indexOf(search) > -1)
-      );
+        if(search){
+            search = search.toLowerCase();
+            this.filteredItems.next(
+                this.data.filter(item => item.descripcion.toLowerCase().indexOf(search) > -1)
+            );
+        }
     } else {
       if (search.length > 3) {
         this.data = await this.metodo.apply(this.config.ctrl, [search]);
-        console.log( 'data *********************************************', this.data);
         this.filteredItems.next(this.data);
       }
 

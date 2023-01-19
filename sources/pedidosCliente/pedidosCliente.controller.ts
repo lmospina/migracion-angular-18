@@ -42,11 +42,15 @@ export default class PedidosClienteController {
     async listarClientes(req:Request, res:Response){
         console.log('req.query', req.query);
         let response = await this.tercerosController.listaClientes(req.query);
-        console.log('listarClientes', response);
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }
 
 
+    async listarVendedores(req:Request, res:Response){
+        let response = await this.tercerosController.listaVendedores();
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
 
 }

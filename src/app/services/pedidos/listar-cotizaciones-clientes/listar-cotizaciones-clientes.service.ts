@@ -10,9 +10,12 @@ export class ListarCotizacionesClientesService {
     constructor(private comunicacionesService: ComunicacionesService) { }
 
 
+    emp: any = JSON.parse(localStorage.getItem('data') || '{}');
+
+
     async obtenerCotizaciones(obj: any){
       var url = ApiRoutes.cotizacionesCliente.listarCotizaciones;
-      const listOrdenes = await this.comunicacionesService.getRequest(url, obj);
+      const listOrdenes = await this.comunicacionesService.getRequest(url, obj, this.emp);
       return listOrdenes;
       /*
         try{;

@@ -476,7 +476,7 @@ class Query {
             novedades_ordenes_compras bbb
                 ON aaa.item_id = bbb.item_id
         WHERE
-            aaa.orden_pedido_id = a.numero_orden) as total_novedades,
+            aaa.orden_pedido_id = a.numero_orden)::integer as total_novedades,
         (SELECT
             count(ccc.id)
         FROM
@@ -488,7 +488,7 @@ class Query {
             archivos_novedades_ordenes_compras ccc
                 ON bbb.id = ccc.novedad_orden_compra_id
         WHERE
-            aaa.orden_pedido_id = a.numero_orden        ) as total_archivos
+            aaa.orden_pedido_id = a.numero_orden        )::integer as total_archivos
     from
         (select
             "a"."orden_pedido_id" as "numero_orden",
@@ -565,7 +565,8 @@ class Query {
             "h"."descripcion" as "nombre_bodega",
             td.direccion as direccion_destino,
             td.nombre_tercero as nombre_destino,		
-            "i"."observacion_contrato"
+            "i"."observacion_contrato",
+            'dft_action' as opciones
         from
             "compras_ordenes_pedidos" as "a"
         inner join
@@ -639,7 +640,7 @@ class Query {
 
         const query_0 = knex.raw(sql, { 1: "" + obj.fechaInicial + " 00:00:00", 2: "" + obj.fechaFinal + " 23:59:00", 3: "%" + obj.terminoBusqueda + "%", 4: "" + obj.empresaId + "" });
         // const query = await query_0;
-        console.log("listarOrdenes Query --------------------------------------------------- "/*, query_0.toString()*/);
+        console.log("listarOrdenes Query --------------------------------------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 
@@ -1560,6 +1561,109 @@ class Query {
         const query1 = await query_1;
 
         return ordenPedidoId;
+    }
+
+    async listarObservaciones(obj: any){
+        var sql = ` select * from observaciones_ordenes_compras ; `;
+
+            const query_0 = knex.raw(sql);
+            console.log("listarObservaciones Query ---------------------------------- "/*, query_0.toString()*/);
+            return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async listarDetalleOrdenCompraConNovedades(obj:any){
+        var sql = `
+                select
+                *
+                from
+                    (                    select
+                    a.item_id,
+                    a.orden_pedido_id as numero_orden,
+                    a.codigo_producto,
+                    fc_descripcion_producto(a.codigo_producto) as descripcion_producto,
+                    a.numero_unidades::integer as cantidad_solicitada,
+                    a.valor,
+                    a.porc_iva,
+                    (a.numero_unidades::integer * a.valor) as subtotal,
+                    ((a.porc_iva/100) * (a.numero_unidades::integer * a.valor) ) as valor_iva,
+                    ( (a.numero_unidades::integer * a.valor) +  ((a.porc_iva/100) * (a.numero_unidades::integer * a.valor) )) as total,
+                    a.estado,
+                    f.politicas_producto,
+                    b.id as novedad_id,
+                    b.descripcion as descripcion_novedad,
+                    c.id as id_observacion,
+                    c.codigo as codigo_observacion,
+                    c.descripcion as descripcion_observacion,
+                    d.cantidad_archivos,
+                    coalesce(g.total_novedades,
+                    0) as total_novedades,
+                    b.descripcion_entrada
+                from
+                    compras_ordenes_pedidos_detalle a
+                inner join
+                    compras_ordenes_pedidos e
+                        on a.orden_pedido_id  = e.orden_pedido_id
+                left join
+                    novedades_ordenes_compras b
+                        on a.item_id = b.item_id
+                left join
+                    observaciones_ordenes_compras c
+                        on b.observacion_orden_compra_id = c.id
+                left join
+                    (
+                        select
+                            a.novedad_orden_compra_id,
+                            count(a.*) as cantidad_archivos
+                        from
+                            archivos_novedades_ordenes_compras a
+                        group by
+                            1
+                    ) as d
+                        on b.id = d.novedad_orden_compra_id
+                left join
+                    (
+                        select
+                            a.codigo_proveedor_id ,
+                            b.codigo_producto ,
+                            c.politica as politicas_producto
+                        from
+                            contratacion_produc_proveedor a
+                        inner join
+                            contratacion_produc_prov_detalle b
+                                on a.contratacion_prod_id = b.contratacion_prod_id
+                        left join
+                            contratacion_produc_proveedor_politicas c
+                                on b.contrato_produc_prov_det_id = c.contrato_produc_prov_det_id
+                        ) as f
+                            on e.codigo_proveedor_id = f.codigo_proveedor_id
+                            and a.codigo_producto = f.codigo_producto
+                    left join
+                        (
+                            select
+                                count(a.item_id) as total_novedades,
+                                a.item_id
+                            from
+                                novedades_ordenes_compras a
+                            group by
+                                2
+                        ) as g
+                            on g.item_id = a.item_id
+                        ) AS a
+                where
+                    a.numero_orden = :1
+                    and a.estado = '1'
+                    and (
+                        a.codigo_producto ilike :2
+                        or                  a.descripcion_producto ilike :2
+                    )
+                order by
+                    19 desc`;
+
+        var parametros = {1: obj.numero_orden, 2:"%"+ obj.termino_busqueda +"%", }
+
+        const query_0 = knex.raw(sql, parametros);
+        console.log("listarDetalleOrdenCompraConNovedades Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
     }
 
 }

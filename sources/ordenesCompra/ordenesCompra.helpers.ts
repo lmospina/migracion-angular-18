@@ -359,6 +359,28 @@ class OrdenesComprasHelper {
     return __gestionarOrdenesAgrupadas
   }
 
+  async listarObservaciones(obj: any){
+    const resultado = await this.OrdenesComprasQuery.listarObservaciones(obj)
+    .then(resultado =>{
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;    
+  }
+
+  async listarDetalleOrdenCompraConNovedades(obj: any){
+    const resultado = await this.OrdenesComprasQuery.listarDetalleOrdenCompraConNovedades(obj)
+    .then(resultado =>{
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado; 
+  }
+
 }
 
 export default OrdenesComprasHelper;

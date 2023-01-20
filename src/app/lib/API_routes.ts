@@ -56,7 +56,9 @@ const ApiRoutes = {
         generarPdf: ruta('generarPdf', ordenesC),
         enviarCorreo: ruta('enviarCorreo', ordenesC),
         listarOrdenCompra: ruta('listarOrdenCompra', ordenesC),
-        subirArchivoOrdenes: ruta('subirArchivoOrdenes', ordenesC)
+        subirArchivoOrdenes: ruta('subirArchivoOrdenes', ordenesC),
+        listarObservaciones: ruta('listarObservaciones', ordenesC),
+        listarDetalleOrdenCompraConNovedades: ruta('listarDetalleOrdenCompraConNovedades', ordenesC)
     },
 
     getionarPedidosClientes : {

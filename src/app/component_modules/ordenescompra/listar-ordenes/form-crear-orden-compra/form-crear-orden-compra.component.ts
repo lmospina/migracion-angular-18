@@ -195,20 +195,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   }
 
   inicializarTablaProductos(obj: any, data: any){
-
-    // let width = 150;
-    // let columns:any = [
-    //   {name: 'Codigo Producto', prop: 'codigo_producto', width: 130},
-    //   {name: 'Descripcion Producto', prop: 'descripcion_producto', width: 575},
-    //   {name: 'Politicas', prop: 'politicas', width: 120},
-    //   {name: 'Cantidad Solicitada', prop: 'cantidad_solicitada', width: 150},
-    //   {name: 'Cantidad Pendiente', prop: 'observacion', width: 150},
-    //   {name: 'Iva', prop: 'iva', width: 100},
-    //   {name: 'Ultima Compra', prop: 'ultima_compra', width: 120}
-    //   {name: 'Opciones', prop: 'ultima_compra', width: 98}
-    // ];
-    // this.autorizacionesObj.columns = columns;
-
     if(data.length > 0){
       let keys = Object.keys(data[0]);
       let columns = [];

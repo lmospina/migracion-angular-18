@@ -420,5 +420,19 @@ export default class OrdenesComprasController {
         res.send(this.Global.r(gestionarOrdenesAgrupadas));
     }
 
+    async listarObservaciones(req:Request, res:Response){        
+        const response = await this.OrdenesComprasHelper.listarObservaciones();
+        res.send(this.Global.r(response));
+    }
+
+    async listarDetalleOrdenCompraConNovedades(req:Request, res:Response){        
+        var data = {
+            numero_orden: req.query.numeroOrden,
+            termino_busqueda: req.query.empresaId
+        }
+        const response = await this.OrdenesComprasHelper.listarDetalleOrdenCompraConNovedades(data);
+        res.send(this.Global.r(response));
+    }
+
 }
 

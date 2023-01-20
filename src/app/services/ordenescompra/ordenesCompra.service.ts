@@ -9,6 +9,8 @@ import { Observable } from 'rxjs';
 })
 export class OrdenesCompraService {
 
+  emp: any = JSON.parse(localStorage.getItem('data') || '{}');
+
   constructor(private comunicacionesService: ComunicacionesService) { }
 
   /******
@@ -18,7 +20,7 @@ export class OrdenesCompraService {
   ******/
   async obtenerRecepciones(obj: any){
     var url = ApiRoutes.ordenesCompra.listarRecepciones;
-    const listRecepcion = await this.comunicacionesService.getRequest(url, obj);
+    const listRecepcion = await this.comunicacionesService.getRequest(url, obj, this.emp);
       try{;
         if(!listRecepcion.error){
           return listRecepcion;
@@ -37,7 +39,7 @@ export class OrdenesCompraService {
   ******/
   async obtenerProductosRecepciones(obj: any){
     var url = ApiRoutes.ordenesCompra.listarProductosRecepciones;
-    const listProductsRecepcion = await this.comunicacionesService.getRequest(url, obj);
+    const listProductsRecepcion = await this.comunicacionesService.getRequest(url, obj, this.emp);
       try{;
         if(!listProductsRecepcion.error){
           return listProductsRecepcion;
@@ -56,7 +58,7 @@ export class OrdenesCompraService {
   ******/
   async obtenerAllProductsOrdenes(obj: any){
     var url = ApiRoutes.ordenesCompra.listarAllProductsOrdenes;
-    const listAllProductsOrdenes = await this.comunicacionesService.getRequest(url, obj);
+    const listAllProductsOrdenes = await this.comunicacionesService.getRequest(url, obj, this.emp);
       try{;
         if(!listAllProductsOrdenes.error){
           return listAllProductsOrdenes;
@@ -75,7 +77,7 @@ export class OrdenesCompraService {
   ******/
   async registrarRecepcionMercancia(obj: any){
     var url = ApiRoutes.ordenesCompra.registrarRecepcionMercancia;
-    const listProductsRecepcion = await this.comunicacionesService.getRequest(url, obj);
+    const listProductsRecepcion = await this.comunicacionesService.getRequest(url, obj, this.emp);
     try{;
       if(!listProductsRecepcion.error){
         return listProductsRecepcion;
@@ -94,7 +96,7 @@ export class OrdenesCompraService {
   ******/
   async modificarProductoRecepcion(obj: any){
     var url = ApiRoutes.ordenesCompra.modificarProductoRecepcion;
-    const modifyproductRecepcion = await this.comunicacionesService.getRequest(url, obj);
+    const modifyproductRecepcion = await this.comunicacionesService.getRequest(url, obj, this.emp);
     //console.log("modificar_producto_recepcion", modifyproductRecepcion);
     try{
       if(!modifyproductRecepcion.error){
@@ -114,7 +116,7 @@ export class OrdenesCompraService {
   ******/
   async finalizarVerifyRecepcion(obj: any){
     var url = ApiRoutes.ordenesCompra.finalizarProductoRecepcion;
-    const finalVerifyRecep = await this.comunicacionesService.getRequest(url, obj);
+    const finalVerifyRecep = await this.comunicacionesService.getRequest(url, obj, this.emp);
     try{
       if(!finalVerifyRecep.error){
         return finalVerifyRecep;
@@ -128,9 +130,7 @@ export class OrdenesCompraService {
 
   async obtenerOrdenes(obj: any){
     var url = ApiRoutes.ordenesCompra.listarOrdenes;
-    console.log("obtenerOrdenes service ------------------ ",url);
-
-    const listOrdenes = await this.comunicacionesService.getRequest(url, obj);
+    const listOrdenes = await this.comunicacionesService.getRequest(url, obj, this.emp);
       try{;
         if(!listOrdenes.error){
           return listOrdenes;
@@ -151,14 +151,14 @@ export class OrdenesCompraService {
     console.log("codigo_proveedor_id", codigo_proveedor_id);
     if (codigo_proveedor_id !== null){
       var url = ApiRoutes.ordenesCompra.listarOrdenesCompras;
-      var data = {
+      var obj = {
         bloquearestado: false,
         empresaId: JSON.parse(localStorage.getItem("data")  || '{}').empresa_id,
         centroUtilidad: JSON.parse(localStorage.getItem("data")  || '{}').centro_utilidad_id,
         filtro: filtro,
         codigo_proveedor_id: codigo_proveedor_id
       };
-      const listOrdenesCompras = await this.comunicacionesService.getRequest(url, data);
+      const listOrdenesCompras = await this.comunicacionesService.getRequest(url, obj, this.emp);
       try{
         if(!listOrdenesCompras.error){
           return listOrdenesCompras;
@@ -180,7 +180,7 @@ export class OrdenesCompraService {
   async obtenerBodegas(obj: string){
     var url = ApiRoutes.ordenesCompra.listarBodegas;
     var data = {obj: obj};
-    const listBodegas = await this.comunicacionesService.getRequest(url, data);
+    const listBodegas = await this.comunicacionesService.getRequest(url, data, this.emp);
     try{;
       if(!listBodegas.error){
         return listBodegas;
@@ -200,7 +200,7 @@ export class OrdenesCompraService {
   async obtenerUndNegocios(obj){
     var url = ApiRoutes.ordenesCompra.listarUndNegocios;
     var data = {empresa_id: obj};
-    const listUndNegocios = await this.comunicacionesService.getRequest(url, data);
+    const listUndNegocios = await this.comunicacionesService.getRequest(url, data, this.emp);
     try{;
       if(!listUndNegocios.error){
         return listUndNegocios;
@@ -220,7 +220,7 @@ export class OrdenesCompraService {
   async obtenerLaboratorios(obj: string){
     var url = ApiRoutes.ordenesCompra.listarLaboratorios;
     var data = {obj: obj};
-    const listLaboratorio = await this.comunicacionesService.getRequest(url, data);
+    const listLaboratorio = await this.comunicacionesService.getRequest(url, data, this.emp);
     try{;
       if(!listLaboratorio.error){
         return listLaboratorio;
@@ -241,7 +241,7 @@ export class OrdenesCompraService {
     var url = ApiRoutes.ordenesCompra.listarProveedores;
     var data = {obj: obj,
                 empresaId: JSON.parse(localStorage.getItem("data")  || '{}').empresa_id};
-    const listProveedores = await this.comunicacionesService.getRequest(url, data);
+    const listProveedores = await this.comunicacionesService.getRequest(url, data, this.emp);
     try{;
       if(!listProveedores.error){
         return listProveedores;
@@ -261,7 +261,7 @@ export class OrdenesCompraService {
   async obtenerTransportadores(obj: string){
     var url = ApiRoutes.ordenesCompra.listarTransportadoras;
     var data = {obj: obj};
-    const listTransportadoras = await this.comunicacionesService.getRequest(url, data);
+    const listTransportadoras = await this.comunicacionesService.getRequest(url, data, this.emp);
     try{;
       if(!listTransportadoras.error){
         return listTransportadoras;
@@ -281,7 +281,7 @@ export class OrdenesCompraService {
   async obtenerNovedades(){
     var url = ApiRoutes.ordenesCompra.listarNovedades;
     var data = {};
-    const listNovedades = await this.comunicacionesService.getRequest(url, data);
+    const listNovedades = await this.comunicacionesService.getRequest(url, data, this.emp);
     try{;
       if(!listNovedades.error){
         return listNovedades;
@@ -492,52 +492,7 @@ export class OrdenesCompraService {
     }
     return listOrdenCompra;
   }
-
-  //--Se le realizo una modificacion para obtener mas informacion
-  /******
-  listarOrdenes: lista los datos de las ordenes que se muestran en pantalla
-  Variables:
-    listOrdenCompra: contiene los datos que se muestran en pantalla de las ordenes
-  ******/
-  listarOrdenes(obj: any){
-    var listOrdenes = [];
-    if (obj.error)
-      return listOrdenes;
-    for(var data of obj.payload){
-      //novedad = (data.total_novedades !== "0") ? data.total_novedades : "";
-      listOrdenes.push({
-        nov: data.alerta_ingreso,
-        orden: data.numero_orden,
-        proveedor: data.nombre_proveedor,
-        estado: data.descripcion_estado,
-        observacion: data.observacion,
-        bodega: data.nombre_bodega,
-        digitacion: data.estado_digitacion,
-        f_registro: data.fecha_registro,
-        f_recibida: data.fecha_recibido,
-        f_verificacion: data.fecha_verificado,
-        f_ingreso: data.fecha_ingreso,
-        opciones: "dft_action",
-        codigo_unidad_negocio: data.codigo_unidad_negocio,
-        descripcion_unidad_negocio: data.descripcion_unidad_negocio,
-        direccion_proveedor: data.direccion_proveedor,
-        nit_proveedor: data.nit_proveedor,
-        nombre_usuario: data.nombre_usuario,
-        telefono_proveedor: data.telefono_proveedor,
-        tipo_id_proveedor: data.tipo_id_proveedor,
-        direccion_destino: data.direccion_destino,
-        nombre_destino: data.nombre_destino,
-        unidad_negocio_nit: data.nit_empresa,
-        nombre_proveedor: data.nombre_proveedor,
-        observacion_Orden: data.observacion_contrato,
-        tiene_ingreso_temporal: data.tiene_ingreso_temporal,
-        estadoOc: data.estado,
-        total_novedades: parseInt(data.total_novedades)
-      });
-    }
-    return listOrdenes;
-  }
-
+  
   //-------NUEVOS SERVICIOS
 
   /******
@@ -547,7 +502,7 @@ export class OrdenesCompraService {
   ******/
   async obtenerDetalleOrdenCompra(obj: any){
     var url = ApiRoutes.ordenesCompra.listaDetalleOrdenCompra;
-    const listDetalleOrdenCompra = await this.comunicacionesService.getRequest(url, obj);
+    const listDetalleOrdenCompra = await this.comunicacionesService.getRequest(url, obj, this.emp);
       try{;
         if(!listDetalleOrdenCompra.error){
           return listDetalleOrdenCompra;
@@ -599,7 +554,7 @@ export class OrdenesCompraService {
   ******/
   async obteneProductOrdenes(obj: any){
     var url = ApiRoutes.ordenesCompra.listaProductOrdenes;
-    const listProductOrdenes = await this.comunicacionesService.getRequest(url, obj);
+    const listProductOrdenes = await this.comunicacionesService.getRequest(url, obj, this.emp);
       try{;
         if(!listProductOrdenes.error){
           return listProductOrdenes;
@@ -640,7 +595,7 @@ export class OrdenesCompraService {
   ******/
   async insertarOrdenCompra(obj: any){
     var url = ApiRoutes.ordenesCompra.insertarOrdenCompraDetalle;
-    const listInsertOrdenCompra = await this.comunicacionesService.postRequest(url, obj);
+    const listInsertOrdenCompra = await this.comunicacionesService.postRequest(url, obj, this.emp);
     try{;
       if(!listInsertOrdenCompra.error){
         return listInsertOrdenCompra;
@@ -675,7 +630,7 @@ export class OrdenesCompraService {
   ******/
   async insertarProductoOrdenC(obj: any){
     var url = ApiRoutes.ordenesCompra.insertarProductoOrdenCompra;
-    const listinsertarProductoOrdenC = await this.comunicacionesService.postRequest(url, obj);
+    const listinsertarProductoOrdenC = await this.comunicacionesService.postRequest(url, obj, this.emp);
     try{;
       if(!listinsertarProductoOrdenC.error){
         return listinsertarProductoOrdenC;
@@ -694,7 +649,7 @@ export class OrdenesCompraService {
   ******/
   async updateDetalleOrdenCompra(obj: any){
     var url = ApiRoutes.ordenesCompra.updateDetalleOrdenCompra;
-    const updateProducto = await this.comunicacionesService.postRequest(url, obj);
+    const updateProducto = await this.comunicacionesService.postRequest(url, obj, this.emp);
     try{;
       if(!updateProducto.error){
         return updateProducto;
@@ -713,7 +668,7 @@ export class OrdenesCompraService {
   ******/
   async eliminarProductoOrdenCompra(obj: any){
     var url = ApiRoutes.ordenesCompra.eliminarProductoOrdenCompra;
-    const deleteProducto = await this.comunicacionesService.postRequest(url, obj);
+    const deleteProducto = await this.comunicacionesService.postRequest(url, obj, this.emp);
     try{;
       if(!deleteProducto.error){
         return deleteProducto;
@@ -738,7 +693,7 @@ export class OrdenesCompraService {
                 subject: subject,
                 mensaje: mensaje,
                 emailContestar: emailContestar};
-    const enviarCorreos = await this.comunicacionesService.getRequest(url, data);
+    const enviarCorreos = await this.comunicacionesService.getRequest(url, data, this.emp);
     try{;
       if(!enviarCorreos.error){
         return enviarCorreos;
@@ -762,7 +717,7 @@ export class OrdenesCompraService {
       idOrdenCompra: codigoOrdenCompra,
       estado: estadoSeleccion
     }
-    const updateEstadoOrdenCompra = await this.comunicacionesService.postRequest(url, data);
+    const updateEstadoOrdenCompra = await this.comunicacionesService.postRequest(url, data, this.emp);
     try{;
       if(!updateEstadoOrdenCompra.error){
         return updateEstadoOrdenCompra;
@@ -781,7 +736,7 @@ export class OrdenesCompraService {
   ******/
   async insertarOrdenCompraLogs(obj: any){
     var url = ApiRoutes.ordenesCompra.insertarOrdenCompraLogs;
-    const insertarOrdenCompraLogs = await this.comunicacionesService.postRequest(url, obj);
+    const insertarOrdenCompraLogs = await this.comunicacionesService.postRequest(url, obj, this.emp);
     try{;
       if(!insertarOrdenCompraLogs.error){
         return insertarOrdenCompraLogs;
@@ -801,7 +756,7 @@ export class OrdenesCompraService {
   async obtenerLogsOrdenesCompras(obj: any){
     var data = {obj: obj};
     var url = ApiRoutes.ordenesCompra.listarLogsOrdenesCompras;
-      const listarLogsOrdenesCompras = await this.comunicacionesService.getRequest(url, data);
+      const listarLogsOrdenesCompras = await this.comunicacionesService.getRequest(url, data, this.emp);
         try{;
           if(!listarLogsOrdenesCompras.error){
             return listarLogsOrdenesCompras;
@@ -845,7 +800,7 @@ export class OrdenesCompraService {
     var url = ApiRoutes.ordenesCompra.listarOrdenCompra;
     console.log();
 
-      const listarOrdenCompra = await this.comunicacionesService.getRequest(url, obj);
+      const listarOrdenCompra = await this.comunicacionesService.getRequest(url, obj, this.emp);
         try{;
           if(!listarOrdenCompra.error){
             return listarOrdenCompra;
@@ -862,9 +817,9 @@ export class OrdenesCompraService {
   Variables:
     pdfCreat: contiene la respuesta de la creacion del pdf mas el nomrbre de este
   ******/
-  async generarPdf(obj){
+  async generarPdf(obj: any){
     var url = ApiRoutes.ordenesCompra.generarPdf;
-    const pdfCreat = await this.comunicacionesService.postRequest(url, obj)
+    const pdfCreat = await this.comunicacionesService.postRequest(url, obj, this.emp)
     try{;
       if(!pdfCreat.error){
         return pdfCreat;
@@ -881,14 +836,52 @@ export class OrdenesCompraService {
   Variables:
     subirArchivoOrdenes: contiene la respuesta de la insersion de informacion proveniente del archivo cargado
   ******/
-  async subirArchivoOrdenes(obj){
+  async subirArchivoOrdenes(obj: any){
     var url = ApiRoutes.ordenesCompra.subirArchivoOrdenes;
-    const subirArchivoOrdenes = await this.comunicacionesService.postRequest(url, obj);
+    const subirArchivoOrdenes = await this.comunicacionesService.postRequest(url, obj, this.emp);
     try{;
       if(!subirArchivoOrdenes.error){
         return subirArchivoOrdenes;
       }else{
         throw subirArchivoOrdenes.payload;
+      }
+    }catch(error){
+      return { error: true, payload:error };
+    }
+  }
+
+  /******
+  listarObservaciones: Obtiene los datos a enviar en la consulta
+  Variables:
+    listarObservaciones: contiene la respuesta de la insersion de informacion proveniente del archivo cargado
+  ******/
+  async listarObservaciones(obj: any){
+    var url = ApiRoutes.ordenesCompra.listarObservaciones;
+    const listarObservaciones = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    try{;
+      if(!listarObservaciones.error){
+        return listarObservaciones;
+      }else{
+        throw listarObservaciones.payload;
+      }
+    }catch(error){
+      return { error: true, payload:error };
+    }
+  }
+
+  /******
+  listarObservaciones: Obtiene los datos a enviar en la consulta
+  Variables:
+    subirArchivoOrdenes: contiene la respuesta de la insersion de informacion proveniente del archivo cargado
+  ******/
+  async listarDetalleOrdenCompraConNovedades(obj: any){
+    var url = ApiRoutes.ordenesCompra.listarDetalleOrdenCompraConNovedades;
+    const listarDetalleOrdenCompraConNovedades = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    try{;
+      if(!listarDetalleOrdenCompraConNovedades.error){
+        return listarDetalleOrdenCompraConNovedades;
+      }else{
+        throw listarDetalleOrdenCompraConNovedades.payload;
       }
     }catch(error){
       return { error: true, payload:error };

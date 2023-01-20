@@ -84,7 +84,8 @@ export class ListarOrdenesComponent implements OnInit {
     };
 
     const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
-    this.listadoOrdenes = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
+    // this.listadoOrdenes = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
+    this.listadoOrdenes = dataListOrdenes.payload
   }
 
   obtenerOpcionSelect(event) {
@@ -110,7 +111,7 @@ export class ListarOrdenesComponent implements OnInit {
     if (this.tipoOpcionSeleccionada == '1') { // Vistas previa
 
       let obj = {
-        numeroOrden: this.listadoOrdenes[rowIndex].orden
+        numeroOrden: this.listadoOrdenes[rowIndex].numero_orden
       };
 
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
@@ -124,7 +125,7 @@ export class ListarOrdenesComponent implements OnInit {
 
       let data = {
         vista: 1,
-        orden: this.listadoOrdenes[rowIndex].orden,
+        orden: this.listadoOrdenes[rowIndex].numero_orden,
         observacion: observacion,
         proveedorVista: proveedorVista,
         undNegocioVista: undNegocioVista,
@@ -137,7 +138,7 @@ export class ListarOrdenesComponent implements OnInit {
     } if (this.tipoOpcionSeleccionada == '2') { // Modificar
 
       let obj = {
-        numeroOrden: this.listadoOrdenes[rowIndex].orden
+        numeroOrden: this.listadoOrdenes[rowIndex].numero_orden
       };
 
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
@@ -154,7 +155,7 @@ export class ListarOrdenesComponent implements OnInit {
 
       let data = {
         vista: 2,
-        orden: this.listadoOrdenes[rowIndex].orden,
+        orden: this.listadoOrdenes[rowIndex].numero_orden,
         observacion: observacion,
         proveedorVista: proveedorVista,
         proveedorId: proveedorId,
@@ -173,16 +174,19 @@ export class ListarOrdenesComponent implements OnInit {
       
     } if (this.tipoOpcionSeleccionada == '4') { //Envio por email
 
-      if (this.listadoOrdenes[rowIndex].f_ingreso != null) {
+      if (this.listadoOrdenes[rowIndex].fecha_ingreso != null) {
         const dialogRef = this.dialog.open(FormCorreoEnvio, { data: this.listadoOrdenes[rowIndex] });
         dialogRef.afterClosed().subscribe(result => { });
       } else {
-        this._snackBar.open(" La orden de compra No. (" + this.listadoOrdenes[rowIndex].orden + ") no ha sido finalizada!!. ", "w")
+        this._snackBar.open(" La orden de compra No. (" + this.listadoOrdenes[rowIndex].numero_orden + ") no ha sido finalizada!!. ", "w")
       }
 
     } if (this.tipoOpcionSeleccionada == '5') { //Novedades
 
       console.log("FALTA POR VALIDAR");
+
+      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {});
+      dialogRef.afterClosed().subscribe(result => { })
       
     } if (this.tipoOpcionSeleccionada == '6') { //Bloquear OC
 
@@ -190,23 +194,24 @@ export class ListarOrdenesComponent implements OnInit {
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
       tipoBusqueda: "1",
-      terminoBusqueda: this.listadoOrdenes[rowIndex].orden,
+      terminoBusqueda: this.listadoOrdenes[rowIndex].numero_orden,
       empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id
     };
 
     const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
-    let ordenCompra = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
+    // let ordenCompra = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
+    let ordenCompra = dataListOrdenes.payload;
 
       let data = {
         fechaInicial: this.fechaInicial,
         fechaFinal: this.fechaFinal,
         tipoBusqueda: '1',
-        terminoBusqueda: ordenCompra[0].orden,
+        terminoBusqueda: ordenCompra[0].numero_orden,
         empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
         idEstado: 5,
         ingresoTemportalOc: ordenCompra[0].tiene_ingreso_temporal,
-        estadoOc: ordenCompra[0].estadoOc,
-        estado: ordenCompra[0].estado
+        estadoOc: ordenCompra[0].estado,
+        estado: ordenCompra[0].descripcion_estado
       }
 
       const dialogRef = this.dialog.open(mensajeEstadoOc, { data: data });
@@ -222,23 +227,24 @@ export class ListarOrdenesComponent implements OnInit {
         fechaInicial: this.fechaInicial,
         fechaFinal: this.fechaFinal,
         tipoBusqueda: "1",
-        terminoBusqueda: this.listadoOrdenes[rowIndex].orden,
+        terminoBusqueda: this.listadoOrdenes[rowIndex].numero_orden,
         empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id
       };
 
       const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
-      let ordenCompra = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
+      // let ordenCompra = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
+      let ordenCompra = dataListOrdenes.payload;
 
       let data = {
         fechaInicial: this.fechaInicial,
         fechaFinal: this.fechaFinal,
         tipoBusqueda: '1',
-        terminoBusqueda: this.listadoOrdenes[rowIndex].orden,
+        terminoBusqueda: this.listadoOrdenes[rowIndex].numero_orden,
         empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
         idEstado: 2,
         ingresoTemportalOc: ordenCompra[0].tiene_ingreso_temporal,
-        estadoOc: ordenCompra[0].estadoOc,
-        estado: ordenCompra[0].estado
+        estadoOc: ordenCompra[0].estado,
+        estado: ordenCompra[0].descripcion_estado
       }
 
       const dialogRef = this.dialog.open(mensajeEstadoOc, { data: data });
@@ -250,7 +256,7 @@ export class ListarOrdenesComponent implements OnInit {
 
     } if (this.tipoOpcionSeleccionada == '8') { //Logs OC
 
-      let ordenCompra = this.listadoOrdenes[rowIndex].orden
+      let ordenCompra = this.listadoOrdenes[rowIndex].numero_orden
 
       this.obtenerLogOrdenCompra(ordenCompra);
 
@@ -261,23 +267,24 @@ export class ListarOrdenesComponent implements OnInit {
         fechaInicial: this.fechaInicial,
         fechaFinal: this.fechaFinal,
         tipoBusqueda: "1",
-        terminoBusqueda: this.listadoOrdenes[rowIndex].orden,
+        terminoBusqueda: this.listadoOrdenes[rowIndex].numero_orden,
         empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id
       };
 
       const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
-      let ordenCompra = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
+      // const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
+      let ordenCompra = dataListOrdenes.payload;
 
       let data = {
         fechaInicial: this.fechaInicial,
         fechaFinal: this.fechaFinal,
         tipoBusqueda: '1',
-        terminoBusqueda: this.listadoOrdenes[rowIndex].orden,
+        terminoBusqueda: this.listadoOrdenes[rowIndex].numero_orden,
         empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
         idEstado: 1,
         ingresoTemportalOc: ordenCompra[0].tiene_ingreso_temporal,
-        estadoOc: ordenCompra[0].estadoOc,
-        estado: ordenCompra[0].estado
+        estadoOc: ordenCompra[0].estado,
+        estado: ordenCompra[0].descripcion_estado
       }
 
       const dialogRef = this.dialog.open(mensajeEstadoOc, { data: data });
@@ -326,17 +333,17 @@ export class ListarOrdenesComponent implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns:any = [
-      {name: 'Nov', prop: 'nov', width: 46},
-      {name: 'Orden', prop: 'orden', width: 60},
-      {name: 'Proveedor', prop: 'proveedor', width: 450},
-      {name: 'Estado', prop: 'estado', width: 60},
+      {name: 'Nov', prop: 'alerta_ingreso', width: 46},
+      {name: 'Orden', prop: 'numero_orden', width: 60},
+      {name: 'Proveedor', prop: 'nombre_proveedor', width: 450},
+      {name: 'Estado', prop: 'descripcion_estado', width: 60},
       {name: 'Observacion', prop: 'observacion', width: 388},
-      {name: 'Bodega', prop: 'bodega', width: 151},
-      {name: 'Digitacion', prop: 'digitacion', width: 95},
-      {name: 'F Registro', prop: 'f_registro', width: 80},
-      {name: 'F Recibida', prop: 'f_recibida', width: 87},
-      {name: 'F Verificacion', prop: 'f_verificacion', width: 87},
-      {name: 'F Ingreso', prop: 'f_ingreso', width: 70},
+      {name: 'Bodega', prop: 'nombre_bodega', width: 151},
+      {name: 'Digitacion', prop: 'estado_digitacion', width: 95},
+      {name: 'F Registro', prop: 'fecha_registro', width: 80},
+      {name: 'F Recibida', prop: 'fecha_recibido', width: 87},
+      {name: 'F Verificacion', prop: 'fecha_verificado', width: 87},
+      {name: 'F Ingreso', prop: 'fecha_ingreso', width: 70},
       {name: 'Opciones', prop: 'opciones', width: 75},
     ];
     this.autorizacionesObj.columns = columns;

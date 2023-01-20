@@ -42,11 +42,11 @@ class Global {
         var numero = num || 0;
         return "$" + numero.toFixed(2).replace(".", ",").replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
     }
-    
+
     /**
-     * 
-     * @param obj 
-     * @returns 
+     *
+     * @param obj
+     * @returns
      */
     async generatePdf(obj: any) {
 
@@ -63,17 +63,17 @@ class Global {
 
             if (obj.makeHtml) {
                 promesa_1 = new Promise ((resolve, reject) => {
-    
+
                     fs.writeFile(`./src/assets/documents_generated/generals/${namePdf}`+'.html', html, (err) => {
                         if (err) {
                             console.log("promesa_2 ---------------- ", err);
                             reject(err); return;
                         }
-            
+
                         console.log(`\nHtml creado correctamente! ${namePdf}`+'.html');
                         resolve(namePdf);
                     });
-    
+
                 })
             }
 
@@ -318,9 +318,11 @@ class Global {
     validarCampos(data:any,campos:any[]){
         let resp = '';
         campos.forEach(item => {
-            if('strict' in item ?  this.isEmpty(data[item.op], item.strict) : this.isEmpty(data[item.op])){
-                resp = `El campo '${item.txt}' es requerido`;
-                return resp;
+            if(item.op){
+                if('strict' in item ?  this.isEmpty(data[item.op], item.strict) : this.isEmpty(data[item.op])){
+                    resp = `El campo '${item.txt}' es requerido`;
+                    return resp;
+                }
             }
         });
         return resp;

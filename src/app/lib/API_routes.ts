@@ -59,10 +59,13 @@ const ApiRoutes = {
         subirArchivoOrdenes: ruta('subirArchivoOrdenes', ordenesC)
     },
 
-    cotizacionesCliente : {
+    getionarPedidosClientes : {
         listarCotizaciones: ruta('listarCotizaciones',pedClientes),
         listarClientes: ruta('listarClientes',pedClientes),
         listarVendedores: ruta('listarVendedores',pedClientes),
+        listarLaboratorios: ruta('listarLaboratorios',pedClientes),
+        listarProductosClientes: ruta('listarProductosClientes',pedClientes),
+
     },
 
 

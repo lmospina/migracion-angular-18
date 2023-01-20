@@ -15,19 +15,20 @@ export default class TercerosController {
     }
 
     async listaClientes(data:any){
-        console.log('data ***********************+++', data);
         let campos = [{op: 'empresaId', txt: 'empresa'},];
         let validacion = this.Global.validarCampos(data, campos);
         if(validacion) throw {error: true, msg: validacion};
-
         let  clientes = this.TercerosHelper.listaClientes(data.empresaId, data.terminoBusqueda);
         return clientes;
-
     }
 
     async listaVendedores(){
         let  clientes = this.TercerosHelper.listarVendedores();
         return clientes;
+    }
 
+    async listarLaboratorios(){
+        let  clientes = this.TercerosHelper.listarLaboratorios();
+        return clientes;
     }
 }

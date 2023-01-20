@@ -39,6 +39,16 @@ class OrdenesComprasHelper {
     return result;
   }
 
+  async listarLaboratorios(){
+    const result = await this.TercerosQuery.listarLaboratorios()
+    .then(resultado =>{
+      return resultado;
+    }).catch(err => {
+      throw {error:true, payload:err};
+    })
+    return result;
+  }
+
 }
 
 export default OrdenesComprasHelper;

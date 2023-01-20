@@ -18,16 +18,20 @@ import { ListarProductosClientesComponent } from './listar-productos-clientes/li
 })
 export class GestionarPedidosClientesComponent implements OnInit {
 
-    tipo: number;
-    vendedorSelecionado: any = {};
-    clienteSeleccionado: any = {};
-    sedeSeleccionada: any;
-    observacion:string;
-    fechaCreacion = this.fecha.dateFrmt1(this.fecha.getFechaIncial());
+
+    pedido: any = {
+        tipo: undefined,
+        vendedorSelecionado: {},
+        clienteSeleccionado: {},
+        sedeSeleccionada: {},
+        observacion: undefined,
+        fechaCreacion: this.fecha.dateFrmt1(this.fecha.getFechaIncial()),
+    }
 
     clientes: any[] = [];
     sedes: any[] = [];
     vendedores: any = [];
+    laboratorios: any = [];
     productos: any = [];
     config  = {ctrl: this};
     bloquear : boolean = false;
@@ -49,9 +53,10 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
     ngOnInit(): void {
         this.route.data.subscribe((data) => {
-            this.tipo = data.tipo;
+            this.pedido.tipo = data.tipo;
         });
         this.listarVendedores();
+        this.listarLaboratorios();
         this.inicializarTabla();
         this.tabla.resizeTable(600);
     }
@@ -81,11 +86,17 @@ export class GestionarPedidosClientesComponent implements OnInit {
         this.vendedores = response.payload;
     }
 
+    async listarLaboratorios(){
+        let response = await this.service.listarLaboratorios({});
+        if(this._snackBar.valError(response)) return [];
+        this.laboratorios = response.payload;
+    }
+
     deshabilitar(item){
         return item.tipo_bloqueo_id != '1' || item.estado_contrato != '1';
     }
 
-    asignar(campo:string, $event){
+    asignar(campo:string, $event, padre = undefined){
         if(campo == 'clienteSeleccionado'){
             $event = {
                 "tipo_id_tercero": "CC",
@@ -107,12 +118,15 @@ export class GestionarPedidosClientesComponent implements OnInit {
                 "sw_unidad_medida": "0"
             };
         }
-        this[campo] = $event;
+        if(padre)
+            this[padre][campo] = $event;
+        else
+            this[campo] = $event;
     }
 
     openDialog(): void {
         const dialogRef = this.dialog.open(ListarProductosClientesComponent, {
-            data: {clienteSeleccionado: this.clienteSeleccionado, vendedorSelecionado: this.vendedorSelecionado},
+            data: {...this.pedido, laboratorios: this.laboratorios}, width: '100%', maxWidth: '95vw', maxHeight: '90vh', height: '100%',
         });
 
         dialogRef.afterClosed().subscribe(result => {
@@ -125,15 +139,15 @@ export class GestionarPedidosClientesComponent implements OnInit {
     validacionBuscarProductos(){
         let disabled = false;
         // Validaciones Generales
-        if (!this.clienteSeleccionado?.descripcion)
+        if (!this.pedido.clienteSeleccionado?.descripcion)
             disabled = true;
-        if (!this.vendedorSelecionado?.descripcion)
+        if (!this.pedido.vendedorSelecionado?.descripcion)
             disabled = true;
-        if (this.texto.isEmpty(this.observacion))
+        if (this.texto.isEmpty(this.pedido.observacion))
             disabled = true;
-        if (this.clienteSeleccionado?.tercero_id === '805027743' && !this.sedeSeleccionada.descripcion)
+        if (this.pedido.clienteSeleccionado?.tercero_id === '805027743' && !this.pedido.sedeSeleccionada.descripcion)
             disabled = true;
-        if (this.clienteSeleccionado?.tercero_id === '830080649' || this.clienteSeleccionado?.tercero_id === '830023202')
+        if (this.pedido.clienteSeleccionado?.tercero_id === '830080649' || this.pedido.clienteSeleccionado?.tercero_id === '830023202')
             disabled = true;
 
         // if ($scope.datos_view.cartera)

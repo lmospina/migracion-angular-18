@@ -56,6 +56,12 @@
    /*background-color:#004FC6;*/
    background: #3f6ecb;
 }
+
+
+._bg_success{
+    /*background-color:#004FC6;*/
+    background: #28a745;
+ }
 ._color_white{
     color:#fff;
 }

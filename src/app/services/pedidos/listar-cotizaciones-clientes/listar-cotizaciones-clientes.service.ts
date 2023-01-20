@@ -14,7 +14,7 @@ export class ListarCotizacionesClientesService {
 
 
     async obtenerCotizaciones(obj: any){
-      var url = ApiRoutes.cotizacionesCliente.listarCotizaciones;
+      var url = ApiRoutes.getionarPedidosClientes.listarCotizaciones;
       const listOrdenes = await this.comunicacionesService.getRequest(url, obj, this.emp);
       return listOrdenes;
       /*

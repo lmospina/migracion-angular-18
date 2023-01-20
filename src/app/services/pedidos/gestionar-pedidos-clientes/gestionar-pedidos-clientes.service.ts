@@ -13,15 +13,20 @@ export class GestionarPedidosClientesService {
   constructor(private comunicacionesService: ComunicacionesService) { }
 
   async obtenerClientes(obj: {}){
-    var url = ApiRoutes.cotizacionesCliente.listarClientes;
+    var url = ApiRoutes.getionarPedidosClientes.listarClientes;
     const listClientes = await this.comunicacionesService.getRequest(url, obj, this.emp);
     return listClientes;
 
   }
 
-
   listarVendedores(obj: {}){
-    var url = ApiRoutes.cotizacionesCliente.listarVendedores;
+    var url = ApiRoutes.getionarPedidosClientes.listarVendedores;
+    const listClientes = this.comunicacionesService.getRequest(url, obj);
+    return listClientes;
+  }
+
+  listarLaboratorios(obj: {}){
+    var url = ApiRoutes.getionarPedidosClientes.listarLaboratorios;
     const listClientes = this.comunicacionesService.getRequest(url, obj);
     return listClientes;
   }

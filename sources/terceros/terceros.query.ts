@@ -20,7 +20,7 @@ class Query {
 
     async listaClientes(empresaId: string, terminoBusqueda: string){
 
-        var sql = " SELECT\
+        let sql = " SELECT\
                 a.tipo_id_tercero,\
                 a.tercero_id,\
                 a.direccion,\
@@ -57,10 +57,9 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
-
     async listarVendedores(){
 
-        var sql = `select
+        let sql = `select
             a.tipo_id_vendedor,
             a.vendedor_id,
             a.nombre as descripcion,
@@ -68,6 +67,12 @@ class Query {
             from vnts_vendedores as a
             WHERE a.estado = '1'`;
 
+        let query = knex.raw(sql);
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+    async listarLaboratorios(){
+        let sql = `SELECT laboratorio_id, descripcion  FROM inv_laboratorios WHERE estado = '1'`;
         let query = knex.raw(sql);
         return await this.Glb.rawSelectResponse(query);
     }

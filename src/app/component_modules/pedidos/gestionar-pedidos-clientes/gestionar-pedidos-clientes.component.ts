@@ -89,6 +89,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
     async listarLaboratorios(){
         let response = await this.service.listarLaboratorios({});
         if(this._snackBar.valError(response)) return [];
+        response.payload.unshift({descripcion: 'Todos', laboratorio_id: ''});
         this.laboratorios = response.payload;
     }
 

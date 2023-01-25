@@ -303,7 +303,7 @@ class Global {
         * @param {boolean} strict : verifica si es es estricto con los casos de 0 y false;
         * @returns {boolean} dependiendo de las validaciones
     */
-    isEmpty(param:any, strict:boolean = false) {
+    isEmpty(param:any, strict:boolean = true) {
         if(typeof param == 'string')
             param = param.trim();
          return param || ((param === 0 || param === false || param === '0') && !strict) ? false : true
@@ -320,7 +320,13 @@ class Global {
         campos.forEach(item => {
             if(item.op){
                 if('strict' in item ?  this.isEmpty(data[item.op], item.strict) : this.isEmpty(data[item.op])){
-                    resp = `El campo '${item.txt}' es requerido`;
+                    resp = 'val' in item ? `${item.txt}` : `El campo '${item.txt}' es requerido`;
+                    return resp;
+                }
+            }
+            if('val' in item){
+                if(item.val(data)){
+                    resp = `${item.txt}`;
                     return resp;
                 }
             }

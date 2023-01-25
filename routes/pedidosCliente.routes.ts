@@ -19,8 +19,8 @@ router.route('/listarVendedores')
 router.route('/listarLaboratorios')
     .get((req:any, res:any) => tcWrapper(PedidosCliente.listarLaboratorios, wrap, req, res)());
 
-router.route('/listarLaboratorios')
-    .get((req:any, res:any) => tcWrapper(PedidosCliente.listarLaboratorios, wrap, req, res)());
+router.route('/listarProductosClientes')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.listarProductosClientes, wrap, req, res)());
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

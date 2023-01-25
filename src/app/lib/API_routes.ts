@@ -4,6 +4,7 @@ let path = "apiRoutes/";
 let ordenesC = 'ListarOrdenes';
 let pedClientes = 'ListarPedidosClientes';
 let paramProductos = 'ParametrizacionProductosClientes';
+let actasTecnicas = 'ListarActas';
 let auth = 'authentication';
 
 //Funcion que retorna la ruta
@@ -68,6 +69,14 @@ const ApiRoutes = {
         listarLaboratorios: ruta('listarLaboratorios',pedClientes),
         listarProductosClientes: ruta('listarProductosClientes',pedClientes),
 
+    },
+
+    actasTecnicas:{
+        listarProveedores: ruta('listarProveedores', actasTecnicas),
+        listarActasTecnicas: ruta('listarActasTecnicas', actasTecnicas),
+        listarDetalleOrden: ruta('listarDetalleOrden', actasTecnicas),
+        listarProducto: ruta('listarProducto', actasTecnicas),
+        guardarActa: ruta('guardarActa', actasTecnicas),
     },
 
 

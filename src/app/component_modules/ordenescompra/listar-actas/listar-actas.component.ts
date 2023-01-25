@@ -22,6 +22,8 @@ export class ListarActasComponent implements OnInit {
   detalleOrden : any = [];
   listadoOrdenes : any = [];
   proveedorSeleccionado = "";
+  metodoProvedor = {get: "ListarActasService.obtenerProveedores", list: "ListarActasService.listarproveedores"};
+  _width = "100%";
 
   constructor(private comunicacionesService:ComunicacionesService, private WslistarActasService:ListarActasService, public dialog: MatDialog, private texto: Texto) { }
 
@@ -33,16 +35,51 @@ export class ListarActasComponent implements OnInit {
     })
   }
 
-  obtenerProveedores(){
-    this.proveedores = this.WslistarActasService.obtenerProveedores();
+  async obtenerProveedores(prove){
+
+    var local_empresa= [JSON.parse(localStorage.getItem('data'))];
+    
+    var obj = {
+      proveedor: null,
+      empresa_info:  JSON.stringify(local_empresa[0])
+    }
+    const listaproveedores = await this.WslistarActasService.obtenerProveedores(obj);
+    this.proveedores=this.WslistarActasService.listarProveedores(listaproveedores);
   }
 
-  listarOrdenes(){
-    this.listadoOrdenes = this.WslistarActasService.listarOrdenes();
+  async listarOrdenes(campos){
+
+    console.log("esto estaria bien >>> ", campos);
+    var obj ={};
+
+    if (campos == null) {
+      obj =  {
+        codigoProveedor: null,
+        termino: null
+      }
+    }else{
+      obj = {
+        codigoProveedor: null,
+        termino: 234139
+      }
+    }
+    
+    console.log("esto estaria bien >>> ", obj);
+
+    
+    const listaActas =  await this.WslistarActasService.obtenerOrdenes(obj);
+    this.listadoOrdenes = this.WslistarActasService.listarOrdenes(listaActas);
   }
 
-  obtenerDetalleOrden(){
-    this.detalleOrden = this.WslistarActasService.obtenerDetalleOrden();
+  async obtenerDetalleOrden(data){
+
+    var obj = {
+        ordenPedido: data.orden
+    };
+    this.ordenDetalle = data.orden;
+    this.proveedorDetalle = data.proveedor;    
+    this.detalleOrden = await  this.WslistarActasService.obtenerDetalleOrden(obj);    
+    this.inicializarTabla(this.detalleOrdenObj, this.detalleOrden);
   }
 
   obtenerProveedor($event){
@@ -50,10 +87,11 @@ export class ListarActasComponent implements OnInit {
     this.proveedorSeleccionado = $event.id;
   }
 
-  verFormularioActaTecnica(){
+  verFormularioActaTecnica(codigo_producto){
+    
     const dialogRef = this.dialog.open(FormActaTecnicaRecepcionProductosComponent, {
       //width: '250px',
-      data: {name: "ejemplo nombre", lastName: "ejemplo"}
+      data: {name: "ejemplo nombre", lastName: "ejemplo", ordenDetalle: this.ordenDetalle, codigo_producto: codigo_producto}
     });
 
     dialogRef.afterClosed().subscribe(result => {
@@ -61,10 +99,19 @@ export class ListarActasComponent implements OnInit {
     });
   }
 
-  ngOnInit(): void {
-    this.obtenerProveedores();
-    this.listarOrdenes();
-    this.obtenerDetalleOrden();
+  habilitar_botton_producto_Acta(valor){
+
+    if (valor.generar_acta_tecnica == 'dft_action') {
+      return true;
+    } else {
+      return false;
+    }    
+  }
+
+  async ngOnInit(): Promise<void> {
+    this.obtenerProveedores(null);
+    await this.listarOrdenes(null);
+    // await this.obtenerDetalleOrden("228636");
     this.subscribeOpenedMenu();
     this.inicializarTabla(this.ordenesObj, this.listadoOrdenes);
     this.inicializarTabla(this.detalleOrdenObj, this.detalleOrden);
@@ -79,6 +126,8 @@ export class ListarActasComponent implements OnInit {
   //@Input() ColumnName:object;
   ColumnWidth = { /*orden:80*/ };
   ColumnName = {};
+  ordenDetalle = "";
+  proveedorDetalle = "";
   detalleOrdenObj = { columns : [], allColumns : [] };
   ordenesObj = { columns : [], allColumns : [] };
   ColumnMode = ColumnMode;

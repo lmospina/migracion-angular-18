@@ -90,7 +90,7 @@ import { RegistroEstadoSaludComponent } from './component_modules/GestionTalento
 import { FormActaTecnicaRecepcionProductosComponent } from './component_modules/ordenescompra/listar-actas/form-acta-tecnica-recepcion-productos/form-acta-tecnica-recepcion-productos.component';
 import { FormCrearRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-crear-registro-recepcion/form-crear-registro-recepcion.component';
 import { FormVerificarRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-verificar-registro-recepcion/form-verificar-registro-recepcion.component';
-import { FormCrearOrdenCompraComponent, eliminarProducto } from './component_modules/ordenescompra/listar-ordenes/form-crear-orden-compra/form-crear-orden-compra.component';
+import { FormCrearOrdenCompraComponent, eliminarProducto, novedadesProductos } from './component_modules/ordenescompra/listar-ordenes/form-crear-orden-compra/form-crear-orden-compra.component';
 import { MoleculasComponent } from './component_modules/codificacionProductos/moleculas/moleculas.component';
 import { FormCargaOrdenCompra } from './component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/form-cargar-orden-compra.component';
 import { FormCorreoEnvio } from './component_modules/ordenescompra/listar-ordenes/form-correo-envio/form-correo-envio.component';
@@ -182,7 +182,7 @@ import { ListarProductosClientesComponent } from './component_modules/pedidos/ge
     FormActaTecnicaRecepcionProductosComponent,
     FormCrearRegistroRecepcionComponent,
     FormVerificarRegistroRecepcionComponent,
-    FormCrearOrdenCompraComponent, eliminarProducto,
+    FormCrearOrdenCompraComponent, eliminarProducto, novedadesProductos,
     MoleculasComponent,
     FormCargaOrdenCompra,
     FormCorreoEnvio,
@@ -208,7 +208,7 @@ import { ListarProductosClientesComponent } from './component_modules/pedidos/ge
 
     NgxDatatableModule,
     HttpClientModule,
-    MatSnackBarModule
+    MatSnackBarModule,
 
   ],
   providers: [{

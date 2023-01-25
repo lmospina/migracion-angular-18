@@ -183,10 +183,68 @@ export class ListarOrdenesComponent implements OnInit {
 
     } if (this.tipoOpcionSeleccionada == '5') { //Novedades
 
-      console.log("FALTA POR VALIDAR");
+      let estado = this.listadoOrdenes[rowIndex].estado
 
-      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {});
-      dialogRef.afterClosed().subscribe(result => { })
+      if (estado != 0 && estado != 5 && estado != 2) {
+        let obj = {
+          numeroOrden: this.listadoOrdenes[rowIndex].numero_orden
+        };
+  
+        const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
+        let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload
+  
+        let observacion = listadoDetalleOrdenCompra[0].observacion
+        let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
+        let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
+        let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
+  
+        const observaciones = await this.OrdenesCompraService.listarObservaciones()
+  
+        let data = {
+          vista: 3,
+          orden: this.listadoOrdenes[rowIndex].numero_orden,
+          observacionesNovedades: observaciones.payload,
+          observacion: observacion,
+          proveedorVista: proveedorVista,
+          undNegocioVista: undNegocioVista,
+          bodegaVista: bodegaVista
+        }
+  
+        const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
+          maxWidth: '80vw',
+          maxHeight: '97vh',
+          height: '100%',
+          width: '100%',
+        });
+        dialogRef.afterClosed().subscribe(result => { })
+      }else{
+
+        let mnsj:string;
+
+        if (estado == 0) {
+          mnsj = 'La Orden de Compra [ OC #'+this.listadoOrdenes[rowIndex].numero_orden+' ] ya fue Ingresada en bodega'
+        }else if(estado == 2){
+          mnsj = 'La Orden de Compra [ OC #'+this.listadoOrdenes[rowIndex].numero_orden+' ] está anulada.'
+        } 
+
+        let data = {
+          vista: 1,
+          numeroOrden: this.listadoOrdenes[rowIndex].numero_orden,
+          mnsj: mnsj
+        }
+
+        const dialogRef = this.dialog.open(mensajeEstadoOc, { data: data });
+        dialogRef.afterClosed().subscribe(result => {
+          if (result == "1") {
+            this.listarOrdenes()
+          }
+        });
+
+        console.log("entra el else ya que esta bloqueada, anulada o recibida en bodega ---------");
+        
+      }
+
+      
       
     } if (this.tipoOpcionSeleccionada == '6') { //Bloquear OC
 
@@ -388,7 +446,12 @@ export class ListarOrdenesComponent implements OnInit {
       vista: 0
     }
 
-    const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data});
+    const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
+      maxWidth: '80vw',
+      maxHeight: '90vh',
+      height: '100%',
+      width: '100%',
+    });
     dialogRef.afterClosed().subscribe(async result => { 
       if (result == '1') {
         await this.listarOrdenes();
@@ -534,15 +597,21 @@ export class mensajeEstadoOc implements OnInit {
     private _snackBar: SnackBarService) { }
 
   ngOnInit() {
-    this.fechaInicial = this.data.fechaInicial
-    this.fechaFinal = this.data.fechaFinal
-    this.codigoOrdenCompra = this.data.terminoBusqueda
-    this.idEstado = this.data.idEstado
-    this.empresaId = this.data.empresaId
-    this.ingresoTemportalOc = this.data.ingresoTemportalOc
-    this.estadoOc = this.data.estadoOc
-    this.estado = this.data.estado
-    this.validaEstadoMensaje();
+    if (this.data.mnsj != undefined) {
+      this.mensajeEstado = this.data.mnsj;
+      this.visibleButton = true;
+      this.buttonNo = 'Salir';
+    }else{
+      this.fechaInicial = this.data.fechaInicial
+      this.fechaFinal = this.data.fechaFinal
+      this.codigoOrdenCompra = this.data.terminoBusqueda
+      this.idEstado = this.data.idEstado
+      this.empresaId = this.data.empresaId
+      this.ingresoTemportalOc = this.data.ingresoTemportalOc
+      this.estadoOc = this.data.estadoOc
+      this.estado = this.data.estado
+      this.validaEstadoMensaje();
+    }    
   }
 
   async validaEstadoMensaje() {
@@ -556,7 +625,6 @@ export class mensajeEstadoOc implements OnInit {
       this.mensajeEstado = 'La orden de compra [OC #' + this.codigoOrdenCompra + '] no puede ser modificada !!.';
       this.visibleButton = true;
       this.buttonNo = 'Salir';
-
     }
   }
 

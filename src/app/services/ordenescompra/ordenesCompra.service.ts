@@ -855,9 +855,9 @@ export class OrdenesCompraService {
   Variables:
     listarObservaciones: contiene la respuesta de la insersion de informacion proveniente del archivo cargado
   ******/
-  async listarObservaciones(obj: any){
+  async listarObservaciones(){
     var url = ApiRoutes.ordenesCompra.listarObservaciones;
-    const listarObservaciones = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    const listarObservaciones = await this.comunicacionesService.getRequest(url, this.emp);
     try{;
       if(!listarObservaciones.error){
         return listarObservaciones;
@@ -870,9 +870,9 @@ export class OrdenesCompraService {
   }
 
   /******
-  listarObservaciones: Obtiene los datos a enviar en la consulta
+  listarDetalleOrdenCompraConNovedades: Obtiene los datos a enviar en la consulta
   Variables:
-    subirArchivoOrdenes: contiene la respuesta de la insersion de informacion proveniente del archivo cargado
+    listarDetalleOrdenCompraConNovedades: contiene el detalle de las novedades x Orden de compra
   ******/
   async listarDetalleOrdenCompraConNovedades(obj: any){
     var url = ApiRoutes.ordenesCompra.listarDetalleOrdenCompraConNovedades;
@@ -882,6 +882,25 @@ export class OrdenesCompraService {
         return listarDetalleOrdenCompraConNovedades;
       }else{
         throw listarDetalleOrdenCompraConNovedades.payload;
+      }
+    }catch(error){
+      return { error: true, payload:error };
+    }
+  }
+
+  /******
+  listarArchivosNovedadProducto: Obtiene los datos a enviar en la consulta
+  Variables:
+    listarArchivosNovedadProducto: contiene la respuesta de la insersion de informacion proveniente del archivo cargado
+  ******/
+  async listarArchivosNovedadProducto(obj: any){
+    var url = ApiRoutes.ordenesCompra.listarArchivosNovedadProducto;
+    const listarArchivosNovedadProducto = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    try{;
+      if(!listarArchivosNovedadProducto.error){
+        return listarArchivosNovedadProducto;
+      }else{
+        throw listarArchivosNovedadProducto.payload;
       }
     }catch(error){
       return { error: true, payload:error };

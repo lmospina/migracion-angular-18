@@ -4,6 +4,8 @@ import { ListarOrdenesComponent } from '../listar-ordenes.component';
 import { OrdenesCompraService } from '../../../../services/ordenescompra/ordenesCompra.service';
 import { ColumnMode } from '../../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../../helpers_g/texto';
+import Tabla from '../../../../helpers_g/tabla';
+import Fecha from '../../../../helpers_g/fecha';
 import { MatStepper } from '@angular/material/stepper';
 import { FormDetalleProducto } from './form-detalle-producto/form-detalle-producto.component';
 import { formatDate } from '@angular/common';
@@ -72,6 +74,8 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   proveedorVista: any[] = [];
   undNegocioVista: any[] = [];
   bodegaVista: any[] = [];
+  listarDetalleOCConNovedad: any[] = []
+  columnas:any = this.tabla.columnas;
 
   constructor(
     public dialogRef: MatDialogRef<ListarOrdenesComponent>,
@@ -79,24 +83,18 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     private OrdenesCompraService:OrdenesCompraService,
     private _snackBar: SnackBarService,
     public dialog: MatDialog,
-    private texto:Texto)  { 
+    private texto:Texto,
+    public tabla: Tabla,)  { 
       dialogRef.disableClose = true;
     }
 
   async ngOnInit(){
-
     if (this.data.vista != 0) {
-
-      if (this.data.vista == 1) {
+      if (this.data.vista == 1 || this.data.vista == 3) {
         this.vistaDisable = true
+        this.disableButton = true
       }
-
-      this.codigoOrdenCompra = this.data.orden
-
-      let obj = {
-        numeroOrden: this.codigoOrdenCompra
-      };
-
+      this.codigoOrdenCompra = this.data.orden      
       this.undNegocio.push(this.data.undNegocioVista)
       this.proveedores.push(this.data.proveedorVista)
       this.bodega.push(this.data.bodegaVista)
@@ -104,11 +102,17 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     }
 
     this.empresaId = JSON.parse(localStorage.getItem("data")  || '{}').empresa_id;
-    this.listarDetalleOrdenCompra()
-    this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
-    this.resizeTable(600);
-    this.obtenerUnidadNegocios();
-    this.obtenerLaboratorios("");
+    if (this.data.vista != 3) {
+      this.listarDetalleOrdenCompra()
+      this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
+      this.resizeTable(600);
+      this.obtenerUnidadNegocios();
+      this.obtenerLaboratorios("");
+    }else {
+      this.inicializarTablaNovedades()
+      this.tabla.resizeTable(300)
+    }
+    
   }
 
 
@@ -126,6 +130,62 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   }
 
+  async buscadorDetalleOCConNovedad(event: any){
+    if (event.which === 13 || event.which === 1){
+      this.filtroBusquedaProduct = event.target.value      
+      await this.obtenerDetalleOCConNovedad();
+      this.inicializarTablaNovedades()
+      this.tabla.resizeTable(300)
+    }
+  }
+
+  async obtenerDetalleOCConNovedad(){
+    let obj = {
+      numeroOrden: this.codigoOrdenCompra,
+      terminoBusqueda: this.filtroBusquedaProduct
+    }
+    const listarDetalleOCConNovedad = await this.OrdenesCompraService.listarDetalleOrdenCompraConNovedades(obj)
+    this.listarDetalleOCConNovedad = listarDetalleOCConNovedad.payload    
+  }
+
+  opcionesNovedades(item, codigoProducto, rowIndex){
+
+    console.log("opcionesNovedades ------------- ", this.data.observacionesNovedades);
+    
+
+    let data = {
+      item: item,
+      codigoProducto: codigoProducto,
+      observacionesNovedades: this.data.observacionesNovedades,
+      novedadProducto: this.listarDetalleOCConNovedad[rowIndex]
+    }
+
+    const dialogRef = this.dialog.open(novedadesProductos, {data: data, 
+      maxWidth: '35vw',
+      // maxHeight: '60vh',
+      height: '100%',
+      width: '100%',});
+      dialogRef.afterClosed().subscribe(async result => {
+
+      })
+
+    console.log("opcionesNovedades --------------------- ", item, " ++++++++++++++++++++++ ", codigoProducto, " ................... ", rowIndex);
+
+  }
+
+  inicializarTablaNovedades() {
+    let columns:any = [
+      {name: 'Codigo Producto', prop: 'codigo_producto', width: 100},
+      {name: 'Descripcion', prop: 'descripcion_producto', width: 600},
+      {name: 'Novedad', prop: 'novedad', width: 90},
+      {name: 'F/Disponible', prop: '', width: 90},
+      {name: 'Observacion', prop: 'descripcion_novedad', width: 150},
+      {name: 'Archivos', prop: 'cantidad_archivos', width: 60},
+      {name: 'Opciones', prop: 'opciones', width: 90},
+    ];
+    this.columnas.cols = columns;
+  }
+
   obtenerProveedor(event: any){
     this.proveedorSeleccionado = event.id;
     this.validarDatos(event);
@@ -138,8 +198,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     this.bodegaSeleccionada = event.id;
     this.tipoBodegaSeleccionada = event.tipoIdTercero;
   }
-
-
   obtenerLaboratorio(event: any){
     this.laboratorioSeleccionado = event.id;
     this.initProductosOrdenes();
@@ -148,14 +206,13 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     this.observacion = event;
     this.validarDatos(event);
   }
-
-  obtenerTipoBusqueda($event){
-    //event trae todo el objeto seleccionado, no solo el id
+  obtenerTipoBusqueda($event){//event trae todo el objeto seleccionado, no solo el id    
     this.tipoBusquedaSeleccionada = $event;
   }
-
   validarDatos(event){
-    this.disableButton = (this.negocioSeleccionado !== "" && this.proveedorSeleccionado !== "" && this.observacion !== ""  && this.data.vista !== 1) ? false : true;
+    if (this.data.vista != 3) {
+      this.disableButton = (this.negocioSeleccionado !== "" && this.proveedorSeleccionado !== "" && this.observacion !== ""  && this.data.vista !== 1) ? false : true;  
+    }
   }
 
   async obtenerUnidadNegocios(){
@@ -174,7 +231,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       let columns = [];
       let width = '';
       keys.map(column => {
-        //let width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 120;
         if (column == 'codigo_producto') {
           width = '200';
         }if (column == 'descripcion_producto') {
@@ -200,7 +256,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       let columns = [];
       let width = '';
       keys.map(column => {
-        // let width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 120;
         if (column == 'codigo_producto') {
           width = '130';
         }if (column == 'descripcion_producto') {
@@ -218,7 +273,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
         }if (column == 'opciones') {
           width = '98';
         }
-
         let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
         columns.push({prop:column, name:name, width:width});
       })
@@ -232,8 +286,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   }
 
   addModalStep(stepper: MatStepper, value: string, event: any){
-    console.log("");
-    
     if (event.screenX !== 0){
       this.showStep = "temporal";
       (value === "hide") ? stepper.next() : stepper.previous();
@@ -253,7 +305,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   async listarAllProducts(){
     let proveedorId: any;
-
     if (this.data.vista == '2') {
       proveedorId = this.data.proveedorId
     }else {
@@ -531,7 +582,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   
         let detalle = {
           codigoOrdenCompra: this.codigoOrdenCompra,
-          // codigoOrdenCompra: 234138,
           codigoProducto: this.productosOrdenes[rowIndex].codigo_producto,
           cantidadSolicitada: this.productosOrdenes[rowIndex].cantidad_solicitada,
           valor: this.productosOrdenes[rowIndex].ultima_compra,
@@ -549,7 +599,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   
         let parametro = {
           orden_compra_id: this.codigoOrdenCompra,
-          // orden_compra_id: 234138,
           codigo_Producto: this.productosOrdenes[rowIndex].codigo_producto,
           usuario_id: JSON.parse(localStorage.getItem("usuario") || '{}').rol.usuario_id,
           tabla: 'compras_ordenes_pedidos_detalle',
@@ -658,6 +707,95 @@ export class eliminarProducto implements OnInit {
       }
 
       this.dialogRef.close(datosEliminar);
+  }  
+
+}
+
+
+//Componente que muestra pantalla de novedades
+@Component({
+  selector: 'app-form-crear-orden-compra',
+  templateUrl: './form-novedades.html',
+  styleUrls: ['./form-crear-orden-compra.component.scss']
+})
+
+export class novedadesProductos implements OnInit {
+
+  item: any
+  codigoProducto: any
+  observacionesNovedades: any
+  observacion: any
+  vistaDisable: any = false
+  _width = "100%"
+  listarArchivosNovedadProducto: any
+  novedadProducto: any
+
+  datos = {
+    tipo: undefined,
+    novedadSelecionada: {},
+    observacion: undefined,
+    fechaCreacion: this.fecha.dateFrmt1(this.fecha.getFechaIncial()),
+  }  
+
+  constructor(
+    public dialogRef: MatDialogRef<novedadesProductos>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    private OrdenesCompraService:OrdenesCompraService,
+    public fecha: Fecha,
+    ) {}
+
+  ngOnInit(){
+    this.observacionesNovedades = this.data.observacionesNovedades
+    this.item = this.data.item
+    this.codigoProducto = this.data.codigoProducto
+    this.novedadProducto = this.data.novedadProducto
+
+    if (this.item == 2) {      
+      this.obtenerArchivosNovedades({novedadOCId: this.novedadProducto.novedad_id})  
+    }    
   }
 
+  async obtenerArchivosNovedades(obj){
+    const listarArchivosNovedadProducto = await this.OrdenesCompraService.listarArchivosNovedadProducto(obj)
+    this.listarArchivosNovedadProducto = listarArchivosNovedadProducto.payload
+
+  }
+
+  async gestionarNovedades(){
+    console.log("novedadProducto --------------- ", this.novedadProducto);
+
+    let novedad_id:any
+
+    if (this.novedadProducto.novedad_id == null) {
+      novedad_id = 0
+    }else{
+      novedad_id = this.novedadProducto.novedad_id
+    }
+
+    let obj = {
+      ordenes_compras: {
+        novedad_id: novedad_id,
+        
+      }
+    }
+  //   data: {
+  //     ordenes_compras: {                            
+  //         novedad_id: $scope.producto.get_novedad().get_id() || 0,
+  //        // item_id: $scope.producto.get_id(),
+  //         observacion_id: $scope.producto.get_novedad().get_observacion().get_id(),
+  //         descripcion: $scope.producto.get_novedad().get_descripcion(),
+  //         descripcionEntrada:entrada,//esto va "vacio"
+  //         todosLosProductos: $scope.todosLosProductos,//esto no va
+  //         productos:($scope.todosLosProductos) ? productos : [$scope.producto]
+  //     }
+  // }
+  }
+
+  asignar(campo:string, $event, padre = undefined){        
+    if(padre){
+      this[padre][campo] = $event;
+  }else
+      this[campo] = $event;
+}
+  
 }

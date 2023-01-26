@@ -1,0 +1,44 @@
+<!-- <div style="width: auto;"> -->
+<div>
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
+        <mat-toolbar>
+            <span style="margin-inline: auto;">Novedades Productos</span>
+        </mat-toolbar>
+    </div>
+    <h2 style="border-bottom: groove;">Producto</h2>
+    <span>{{codigoProducto}} - {{novedadProducto.descripcion_producto}}</span>
+    
+    <div class="dft_flex dft_column dft_mr_top_10">
+        <div style="display: flex; justify-content: space-between; align-items: start;">
+            <h2 style="border-bottom: groove; width: 45%;">Novedad</h2>
+            <h2 style="border-bottom: groove; width: 45%;">Observación Novedad</h2>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div style="width: 45%;">
+                <!-- <app-dft-select-search-ngx [_width] = "_width" [data] = "observacionesNovedades" [placeholder] = "'Seleccionar observacion'" class="dft_mr_right_10"
+                (valueChange)="obtenerNovedades($event)"></app-dft-select-search-ngx> -->
+                <app-dft-select-srch-ngx _width="100%" [data]="observacionesNovedades" placeholder="Seleccionar observacion" class="dft_mr_right_10"
+                (valueChange) = "asignar('novedadSelecionada', $event,'datos')"  ></app-dft-select-srch-ngx>
+                <!-- [activo]="bloquear" -->
+            </div>
+            <div style="width: 45%;">
+                <mat-form-field appearance="legacy" style="width: 100%; margin-top: -15px;">
+                    <mat-label>Observaciónes</mat-label>
+                    <textarea matInput [(ngModel)]="datos.observacion" [disabled]="vistaDisable"></textarea>
+                </mat-form-field>                
+            </div>
+        </div>
+        <br>
+        <div>
+            <mat-tab-group animationDuration="1000ms">
+                <!-- #enddocregion slow-animation-duration -->
+                  <mat-tab label="Archivos Adjuntos">
+                      <h2>Archivos</h2>
+
+                      <hr class="style-gradient">
+                  </mat-tab>
+                  <mat-tab label="Subir Archivo">Content 2</mat-tab>
+            </mat-tab-group>
+        </div>
+    </div>
+</div>

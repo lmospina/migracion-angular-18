@@ -359,8 +359,8 @@ class OrdenesComprasHelper {
     return __gestionarOrdenesAgrupadas
   }
 
-  async listarObservaciones(obj: any){
-    const resultado = await this.OrdenesComprasQuery.listarObservaciones(obj)
+  async listarObservaciones(){
+    const resultado = await this.OrdenesComprasQuery.listarObservaciones()
     .then(resultado =>{
       return resultado
     })
@@ -379,6 +379,17 @@ class OrdenesComprasHelper {
       throw {error:true, payload:err};
     })
     return resultado; 
+  }
+
+  async listarArchivosNovedadProducto(obj: any){
+    const resultado = await this.OrdenesComprasQuery.listarArchivosNovedadProducto(obj)
+    .then(resultado =>{
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
   }
 
 }

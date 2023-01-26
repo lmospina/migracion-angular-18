@@ -420,7 +420,7 @@ export default class OrdenesComprasController {
         res.send(this.Global.r(gestionarOrdenesAgrupadas));
     }
 
-    async listarObservaciones(req:Request, res:Response){        
+    async listarObservaciones(req:Request, res:Response){
         const response = await this.OrdenesComprasHelper.listarObservaciones();
         res.send(this.Global.r(response));
     }
@@ -428,9 +428,17 @@ export default class OrdenesComprasController {
     async listarDetalleOrdenCompraConNovedades(req:Request, res:Response){        
         var data = {
             numero_orden: req.query.numeroOrden,
-            termino_busqueda: req.query.empresaId
+            termino_busqueda: req.query.terminoBusqueda
         }
         const response = await this.OrdenesComprasHelper.listarDetalleOrdenCompraConNovedades(data);
+        res.send(this.Global.r(response));
+    }
+
+    async listarArchivosNovedadProducto(req:Request, res:Response){
+        var data = {
+            novedadOCId: req.query.novedadOCId
+        }
+        const response = await this.OrdenesComprasHelper.listarArchivosNovedadProducto(data);
         res.send(this.Global.r(response));
     }
 

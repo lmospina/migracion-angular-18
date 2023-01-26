@@ -1,11 +1,16 @@
 import { Injectable } from '@angular/core';
+import ApiRoutes from 'src/app/lib/API_routes';
+import  ComunicacionesService  from '../../comunicaciones.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ListarActasService {
 
-  constructor() { }
+  emp: any = JSON.parse(localStorage.getItem('data') || '{}');
+
+
+  constructor(private comunicacionesService: ComunicacionesService) { }
 
   proveedores = [
     { name:"LABORATORIOS BAXTER SA", id:"1" },
@@ -79,22 +84,179 @@ export class ListarActasService {
     { No_Orden : "01", f_ingreso : "2020-06-24", codigo_producto : "168A0010029", producto : "ACETAMINOFEN JARABE 150mg/5ml SOLUCION ORAL | FRASCO X 60ML. GEN-FAR S.A", lote : "PRDIEG", f_vencimiento : "2022-05-28", cantidad : "100", valor_compra : "598.00", valor_factura : "25000", autorizacion : "dft_action" }
   ]
 
+  listaProductos = [];
+
   /* ***************** INICIO MÉTODOS DE LISTAR ACTAS ***************** */
 
-  obtenerProveedores(){
-    return this.proveedores;
+  async obtenerProveedores(obj:any){
+
+    var url = ApiRoutes.actasTecnicas.listarProveedores;    
+    const listarProveedores = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    
+    try{
+      if(!listarProveedores.error){
+
+        return listarProveedores;
+        ;
+      }else{
+        throw listarProveedores.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
   }
 
-  listarOrdenes(){
-    return this.listadoOrdenes;
+  listarProveedores(obj: any){   
+       
+      this.proveedores = [];
+      if (obj.error)
+      {
+        return this.proveedores;
+      }
+      else{
+        for(var data of obj.payload.rows){
+          this.proveedores.push({
+            name: data.nombre_proveedor,
+            id: data.codigo_proveedor_id
+          });
+        }
+        return this.proveedores;
+      }      
+    }
+
+  async obtenerOrdenes(obj)
+  {    
+    var url = ApiRoutes.actasTecnicas.listarActasTecnicas;
+    const listarActasTecnicas = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    
+      try{
+        if(!listarActasTecnicas.error){
+          return listarActasTecnicas;
+        }else{
+          throw listarActasTecnicas.payload;
+        }
+      }catch(error){
+        return { error: true, payload: error };
+      }
   }
+
+   //--Se le realizo una modificacion para obtener mas informacion
+  /******
+  listarOrdenes: lista los datos de las ordenes que se muestran en pantalla
+  Variables:
+    listOrdenCompra: contiene los datos que se muestran en pantalla de las ordenes
+  ******/
+    listarOrdenes(obj: any){
+      
+      this.listadoOrdenes = [];
+      if (obj.error)
+      {
+        return this.listadoOrdenes;
+      }
+      else{
+        for(var data of obj.payload.rows){
+          this.listadoOrdenes.push({
+            orden : data.numero_orden, 
+            f_ingreso : data.fecha_registro,
+            proveedor : data.nombre_tercero,
+            nit : data.tercero_id,
+            observacion : data.observaciones,
+            detalle : "dft_action" 
+          });
+        }
+        return this.listadoOrdenes;
+      }      
+    }
   
   listarOrdenesCompra2(){
     return this.OrdenesCompra2;
   }
   
-  obtenerDetalleOrden(){
-    return this.detalleOrden;
+  async obtenerDetalleOrden(obj){
+    // return this.detalleOrden;
+
+    
+    var url = ApiRoutes.actasTecnicas.listarDetalleOrden;
+
+    const detallesOrdenes = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    console.log("consulta en listarDetalleOrden XDXDXD>> ", detallesOrdenes);
+    
+    
+      try{
+        if(!detallesOrdenes.error){
+          // return detallesOrdenes;
+          return this.listarDetalleOrden(detallesOrdenes)
+        }else{
+          throw detallesOrdenes.payload;
+        }
+      }catch(error){
+        return { error: true, payload: error };
+      }
+  }
+
+  
+  listarDetalleOrden(detallesOrdenes)
+  {
+    this.detalleOrden =[];
+    if (detallesOrdenes.error)
+      {
+        return this.detalleOrden;
+      }
+      else{
+        for(var data of detallesOrdenes.payload.rows){
+          this.detalleOrden.push({
+            codigo : data.codigo_producto,
+            descripcion : data.descripcion,
+            cantidad : data.numero_unidades,
+            generar_acta_tecnica : (data.estado_acta == '0' ? "dft_action": "dft_inaction")
+          });
+        }
+
+    console.log("detalleOrden >>> ", this.detalleOrden);
+
+        return this.detalleOrden;
+      }      
+
+  }
+ 
+async obtenerListarProducto(obj){
+    // return this.detalleOrden;   
+   
+    var url = ApiRoutes.actasTecnicas.listarProducto;
+
+    const listaProducto = await this.comunicacionesService.getRequest(url, obj, this.emp);
+   
+      try{
+        if(!listaProducto.error){
+          return listaProducto.payload.rows;
+          // return this.listarDetalleOrden(listaProducto)
+        }else{
+          throw listaProducto.payload;
+        }
+      }catch(error){
+        return { error: true, payload: error };
+      }
+  }
+
+  async guardarActa(obj){
+    // return this.detalleOrden;
+   
+    var url = ApiRoutes.actasTecnicas.guardarActa;
+
+    const actaGuardada = await this.comunicacionesService.postRequest(url, obj, this.emp);
+    console.log("actaGuardada en servicio >>> ", actaGuardada);
+    
+   
+      try{
+        if(!actaGuardada.error){
+          return actaGuardada;
+          // return this.listarDetalleOrden(listaProducto)
+        }else{
+          throw actaGuardada.payload;
+        }
+      }catch(error){
+        return { error: true, payload: error };
+      }
   }
 
   /* ***************** FIN MÉTODOS DE LISTAR ACTAS ***************** */

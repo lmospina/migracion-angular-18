@@ -113,31 +113,31 @@
         <mat-icon>more_vert</mat-icon>
         </button>
         <mat-menu #menu="matMenu">
-          <button mat-menu-item *ngIf="row.estadoOc != 5" (click)="obtenerOpciones(1, row['orden'], rowIndex)">
+          <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(1, row.numero_orden, rowIndex)">
             <span>Vista previa</span>
           </button>
-          <button mat-menu-item *ngIf="!row.f_ingreso" (click)="obtenerOpciones(2, row['orden'], rowIndex)">
+          <button mat-menu-item *ngIf="!row.fecha_ingreso" (click)="obtenerOpciones(2, row.numero_orden, rowIndex)">
             <span>Modificar</span>
           </button>
-          <button mat-menu-item *ngIf="row.estadoOc != 5" (click)="obtenerOpciones(3, row['orden'], rowIndex)">
+          <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(3, row.numero_orden, rowIndex)">
             <span>Ver PDF</span>
           </button>
-          <button mat-menu-item *ngIf="row.estadoOc != 5" (click)="obtenerOpciones(4, row['orden'], rowIndex)">
+          <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(4, row.numero_orden, rowIndex)">
             <span>Enviar por Email</span>
           </button>
-          <button mat-menu-item *ngIf="row.estadoOc != 5" (click)="obtenerOpciones(5, row['orden'], rowIndex)">
+          <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(5, row.numero_orden, rowIndex)">
             <span>Novedades</span>
           </button>
-          <button mat-menu-item *ngIf="row.estadoOc != 5" (click)="obtenerOpciones(6, row['orden'], rowIndex)">
+          <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(6, row.numero_orden, rowIndex)">
             <span>Bloquar OC</span>
           </button>
-          <button mat-menu-item *ngIf="row.estadoOc == 5" (click)="obtenerOpciones(9, row['orden'], rowIndex)">
+          <button mat-menu-item *ngIf="row.estado == 5" (click)="obtenerOpciones(9, row.numero_orden, rowIndex)">
             <span>Desbloquear OC</span>
           </button>
-          <button mat-menu-item *ngIf="row.estadoOc != 5" (click)="obtenerOpciones(7, row['orden'], rowIndex)">
+          <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(7, row.numero_orden, rowIndex)">
             <span>Anular OC</span>
           </button>
-          <button mat-menu-item (click)="obtenerOpciones(8, row['orden'], rowIndex)">
+          <button mat-menu-item (click)="obtenerOpciones(8, row.numero_orden, rowIndex)">
             <span>Logs OC</span>
           </button>
         </mat-menu>

@@ -1,60 +1,62 @@
 <!-- <div style="width: 1600px; height: 900px; max-width: -webkit-fill-available;"> -->
-    <div style="width: auto; height: auto; max-width: -webkit-fill-available;">
+<!-- <div style="width: auto; height: auto; max-width: -webkit-fill-available;"> -->
     <!-- <div style="width: ´90pc;"> -->
         <!-- Titulo Formulario -->
-        <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-            <hr style="width:100%;">
-                <div>
-                    <p></p>
-                    <mat-chip-list aria-label="Fish selection" style="width: 100%;">
-                        <mat-chip *ngIf="codigoOrdenCompra != '0' " style="width: max-content;
-                                        display: block;
-                                        text-align: center;
-                                        min-width: 800px;
-                                        color: white;
-                                        background: hsl(223, 61%, 47%);">BODEGA DUANA | OC # {{codigoOrdenCompra}}
-                        </mat-chip>
-                        <mat-chip *ngIf="codigoOrdenCompra == '0' " style="width: max-content;
-                                        display: block;
-                                        text-align: center;
-                                        min-width: 800px;">BODEGA DUANA | OC # {{codigoOrdenCompra}}
-                        </mat-chip>
-                    </mat-chip-list>
-                    <p></p>
-                </div>
-            <hr style="width:100%;">
-        </div>
-    
-        <div class="dft_flex dft_column dft_mr_top_10" [ngClass]="{'dsp-none': showStep === 'hide'}">
-            <div style="display: flex;justify-content: space-between;">
 
-                <div class="selectSearchModal">
-                    <app-dft-select-search-ngx [_width] = "_width" [data] = "undNegocio" [value]="undNegocioVista" [placeholder] = "'Unidad de Negocio'" class="dft_mr_right_10" 
-                    (valueChange) = "obtenerUnidadNegocio($event)" [activo]="vistaDisable" ></app-dft-select-search-ngx>
-                </div>
-    
-                <div class="selectSearchModal">
-                  <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoProvedor" [data] = "proveedores"  [value]="proveedorVista"  [placeholder] = "'Proveedor'" class="dft_mr_right_10" 
-                  (valueChange) = "obtenerProveedor($event)" [activo]="vistaDisable" ></app-dft-select-search-ngx>
-                </div>
-    
-                <div class="selectSearchModal">
-                  <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoBodega" [data] = "bodega" [value]="bodegaVista" [placeholder] = "'Bodega Destino'" class="dft_mr_right_10" 
-                  (valueChange) = "obtenerBodega($event)" [activo]="vistaDisable"></app-dft-select-search-ngx>
-                </div>
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+            <div>                
+                <p></p>
+                <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                    <mat-chip *ngIf="codigoOrdenCompra != '0' " style="width: max-content;
+                                    display: block;
+                                    text-align: center;
+                                    min-width: 800px;
+                                    color: white;
+                                    background: hsl(223, 61%, 47%);">BODEGA DUANA | OC # {{codigoOrdenCompra}}
+                    </mat-chip>
+                    <mat-chip *ngIf="codigoOrdenCompra == '0' " style="width: max-content;
+                                    display: block;
+                                    text-align: center;
+                                    min-width: 800px;">BODEGA DUANA | OC # {{codigoOrdenCompra}}
+                    </mat-chip>
+                </mat-chip-list>
+                <p></p>
             </div>
-    
-            <button class="btn_primary" style="place-self: end;" mat-button [disabled]="vistaDisable" (click)="removerBodega()">Remover bodega</button>
-    
-            <div style="width: 100%;">
-                <div class="dft_flex_nowrap dft_justify_between">
-                  <mat-form-field appearance="fill" style="width: 110%; height: 50%;" class="dft_mr_top_15 ">
-                    <mat-label>Observaciónes</mat-label>
-                    <textarea matInput [(ngModel)]="observacion" (ngModelChange)="obtenerObservacion($event)" [disabled]="vistaDisable"></textarea>
-                  </mat-form-field>
-                </div>
-            </div>    
+        <hr style="width:100%;">
+    </div>
+
+    <div class="dft_flex dft_column dft_mr_top_10" [ngClass]="{'dsp-none': showStep === 'hide'}">
+        <div style="display: flex;justify-content: space-between;">
+
+            <div class="selectSearchModal">
+                <app-dft-select-search-ngx [_width] = "_width" [data] = "undNegocio" [value]="undNegocioVista" [placeholder] = "'Unidad de Negocio'" class="dft_mr_right_10" 
+                (valueChange) = "obtenerUnidadNegocio($event)" [activo]="vistaDisable" ></app-dft-select-search-ngx>
+            </div>
+
+            <div class="selectSearchModal">
+                <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoProvedor" [data] = "proveedores"  [value]="proveedorVista"  [placeholder] = "'Proveedor'" class="dft_mr_right_10" 
+                (valueChange) = "obtenerProveedor($event)" [activo]="vistaDisable" ></app-dft-select-search-ngx>
+            </div>
+
+            <div class="selectSearchModal">
+                <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoBodega" [data] = "bodega" [value]="bodegaVista" [placeholder] = "'Bodega Destino'" class="dft_mr_right_10" 
+                (valueChange) = "obtenerBodega($event)" [activo]="vistaDisable"></app-dft-select-search-ngx>
+            </div>
         </div>
+
+        <button class="btn_primary" style="place-self: end;" mat-button [disabled]="vistaDisable" (click)="removerBodega()">Remover bodega</button>
+
+        <div style="width: 100%;">
+            <div class="dft_flex_nowrap dft_justify_between">
+                <mat-form-field appearance="fill" style="width: 110%; height: 50%;" class="dft_mr_top_15 ">
+                <mat-label>Observaciónes</mat-label>
+                <textarea matInput [(ngModel)]="observacion" (ngModelChange)="obtenerObservacion($event)" [disabled]="vistaDisable"></textarea>
+                </mat-form-field>
+            </div>
+        </div>    
+    </div>
+
     <div>
     <mat-horizontal-stepper linear #stepper>
     
@@ -64,13 +66,28 @@
     
             <div class="dft_flex dft_column dft_mr_top_10">
     
-                <div class="dft_flex dft_justify_between dft_align_center">
+                <!-- <div class="dft_flex dft_justify_between dft_align_center">
                     <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
                         <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="addModalStep(stepper, 'hide', $event)" [disabled]="disableButton" >Buscar Productos</button>
                     </div>
+                </div> -->
+
+                <div class="dft_flex dft_justify_between dft_align_center">                    
+                    <div class="selectSearchModal dft_mr_top_5">
+                        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="addModalStep(stepper, 'hide', $event)" [disabled]="disableButton" >Buscar Productos</button>
+                    </div>
+                    <div style="margin-bottom: 0px !important;">
+                        <mat-form-field appearance="outline"  *ngIf="data.vista == 3">
+                            <mat-label>{{placeholderBuscarProducts}}</mat-label>
+                            <input matInput placeholder="Buscar" (keypress)="buscadorDetalleOCConNovedad($event)" [(ngModel)]="filtroBusquedaProduct" 
+                            name="filtroBusquedaProduct">
+                                <mat-icon matSuffix (click)="buscadorDetalleOCConNovedad($event)">search</mat-icon>
+                        </mat-form-field>
+                    </div>
+                    
                 </div>
     
-                <div style="width: 100%;">
+                <div style="width: 100%;" *ngIf="data.vista != 3">
                     <div class="dft_flex_nowrap ">
                         <div [ngStyle]="{'width':administrarColumnasProductsOrdenes.width_tabla}" >
                             <ngx-datatable #my_table_ class="material striped"  
@@ -133,6 +150,40 @@
                         </div>
                     </div>
                 </div>
+            
+                <div *ngIf="data.vista == 3">
+                    <ngx-datatable #my_table_ class="material striped" [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}"
+                    [rows]="listarDetalleOCConNovedad"
+                    [columnMode]="tabla.ColumnMode.force"
+                    [headerHeight]="50"
+                    [rowHeight]="36"
+                    [limit]="3"
+                    [footerHeight]="50"
+                    [scrollbarH]="tabla.scrollH">                    
+                    <ngx-datatable-column *ngFor="let col of columnas.cols;" class="dft_row_width" [name]="col.name" [width]="col.width">
+                        <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
+                            <span *ngIf="row[col.prop] !== 'dft_action'">{{row[col.prop]}}</span>
+                            <div class="div_center" *ngIf="col.name == 'Opciones'">
+                                <button mat-icon-button [matMenuTriggerFor]="menu" *ngIf="(row[col.prop] === 'dft_action')" title="Opciones">
+                                    <mat-icon>more_vert</mat-icon>
+                                </button>
+                                <mat-menu #menu="matMenu">
+                                    <button mat-menu-item (click)="opcionesNovedades(1, row.codigo_producto, rowIndex)">
+                                        <span>Agregar Novedad</span>
+                                    </button>
+                                    <button mat-menu-item *ngIf="row.total_novedades > 0" (click)="opcionesNovedades(2, row.codigo_producto, rowIndex)">
+                                        <span>Modificar</span>
+                                    </button>
+                                    <button mat-menu-item *ngIf="row.total_novedades > 0" (click)="opcionesNovedades(3, row.codigo_producto, rowIndex)">
+                                        <span>Eliminar</span>
+                                    </button>
+                                </mat-menu>
+                            </div>                            
+                        </ng-template>        
+                    </ngx-datatable-column> 
+                    </ngx-datatable>
+                </div>
+
                 <div style="place-self: end;" class="dft_mr_top_20">
                     <div>
                         <hr class="hr-totales">
@@ -169,7 +220,12 @@
                 <div style="direction: rtl;">
                     <button mat-button class="_bg_primary _color_white dft_mr_top_10" (click)="cancelClick()">Volver</button>
                 </div>
-            </div>            
+            </div> 
+            <div *ngIf="data.vista === 3">
+                <div style="direction: rtl;">
+                    <button mat-button class="_bg_primary _color_white dft_mr_top_10" (click)="cancelClick()">Cancelar</button>
+                </div>
+            </div>           
           </form>
         </mat-step>
     
@@ -277,4 +333,4 @@
         <!-- <button mat-stroked-button (click)="addModalStep(stepper, 'show', $event)">Cerrar</button> -->
         </mat-horizontal-stepper>
     </div>
-    </div>
+<!-- </div> -->

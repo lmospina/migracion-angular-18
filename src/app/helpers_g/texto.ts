@@ -32,9 +32,52 @@ export default class Texto {
         * @param {boolean} strict : verifica si es es estricto con los casos de 0 y false;
         * @returns {boolean} dependiendo de las validaciones
     */
-     isEmpty(param:any, strict:boolean = false) {
+     public isEmpty(param:any, strict:boolean = false) {
         if(typeof param == 'string')
             param = param.trim();
          return param || ((param === 0 || param === false || param === '0') && !strict) ? false : true
     }
+
+
+    public decimals(number, decimalsNeeded = 2) {
+        if (!number || !number.toString()) number = 0;
+
+        number = number.toString();
+        if (number.lastIndexOf('.') === -1) { number += '.'; }
+
+        for (let i = 0; i < decimalsNeeded; i++) { number += '0'; }
+
+        return number.substring(0, (number.lastIndexOf('.') + (decimalsNeeded + 1)));
+    }
+
+
+    public price(numberComplete) {
+        const formatterPeso = new Intl.NumberFormat('es-CO', {
+            style: 'currency',
+            currency: 'COP',
+            minimumFractionDigits: 0
+          })
+         return numberComplete ? formatterPeso.format(numberComplete) : '0.00';
+    }
+
+    public valNum(e, adicional = true): boolean {
+        const charCode = e.which ? e.which : e.keyCode;
+        if (charCode > 31 && (charCode < 48 || charCode > 57) && !(charCode == 46 && adicional == true)) {
+          return false
+        }
+        return true
+    }
+    /*
+    moneyPunto(numberComplete, decimalsNeeded = 2) {
+        numberComplete = G.format.decimals(numberComplete, decimalsNeeded);
+        valorEntero = numberComplete.split('.')[0];
+        valorDecimal = numberComplete.split('.')[1];
+        regexp = /(\d+)(\d{3})/;
+
+        while (regexp.test(valorEntero))
+            valorEntero = valorEntero.replace(regexp, '$1' + '.' + '$2');
+
+        return valorEntero + '.' + valorDecimal;
+    }
+    */
 }

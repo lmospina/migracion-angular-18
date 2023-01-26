@@ -4,6 +4,7 @@ import Form from '../../../../helpers_g/form';
 import { ListarProductosClientesService } from '../../../../services/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.service';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import Tabla from '../../../../helpers_g/tabla';
+import Texto from '../../../../helpers_g/texto';
 
 export interface DialogData {
     clienteSeleccionado: any;
@@ -35,7 +36,7 @@ export class ListarProductosClientesComponent implements OnInit {
     ];
     laboratorio: any = {};
     tipoProducto: any = this.tiposProducto[0];
-    terminoBusqueda: string = 'Levotiroxina';
+    terminoBusqueda: string = 'EFAVIRENZ';
     convencion: boolean = false;
     codigo: string = '';
     descripcion: string = '';
@@ -50,6 +51,9 @@ export class ListarProductosClientesComponent implements OnInit {
         { text: "Molecula", value: 1, placeholder: "Molecula", divide: true },
         { text: "Busqueda Avanzada", value: null, placeholder: "" }
     ];
+
+    bods:any = {DUA: '_bg_primary',COS: '_bg_success',BAR: '_bg_warning'}
+
     tipoBusqueda:any = this.tiposBusqueda[0];
 
 
@@ -62,6 +66,7 @@ export class ListarProductosClientesComponent implements OnInit {
         private _snackBar: SnackBarService,
         public form: Form,
         public tabla: Tabla,
+        public texto: Texto,
     ) {
         console.log('data ****************************************', data);
         this.laboratorio = this.data.laboratorios[0];
@@ -69,6 +74,7 @@ export class ListarProductosClientesComponent implements OnInit {
 
     ngOnInit(): void {
         this.inicializarTabla();
+        this.tabla.resizeTable(600);
     }
 
     asignar(campo:string, $event){
@@ -119,16 +125,42 @@ export class ListarProductosClientesComponent implements OnInit {
         this.dialogRef.close();
     }
 
+
+
+
+    validarNumeroProductos () {
+
+        //if (get_productos().length >= 60)
+        //    return true;
+        return false;
+
+    };
+
+    validaExistenciaCodigo(data) {
+        let emp: any = JSON.parse(localStorage.getItem('data') || '{}');
+        if (data.bodega !== emp.bodega_id && data.existe_producto_bodega_actual === 0) {
+            data.cantidad_solicitada = "NE";//no existe en bodega
+            return false;
+        } else
+            return true;
+    };
+
     inicializarTabla() {
         let width = 90;
         this.columnas.cols = [
-            {name: 'Código', width: 200},
-            {name: 'No. Cotización', prop: 'numero_cotizacion', width: 100},
-            {name: 'Multiple', width: 450 , val: (row)=> (row.es_pedido_destino) ? row.es_pedido_destino : (row.es_pedido_final) ? row.es_pedido_final : (row.es_pedido_origen) ? row.es_pedido_origen : 'No Multiple'},
-            {name: 'No. Pedido', prop: 'numero_pedido', width: 100},
-            {name: 'Cliente', prop: 'nombre_tercero', width: 380},
-            {name: 'Vendedor', prop: 'nombre_vendendor', width: 250},
-            {name: 'Opciones', width: 100},
+            {name: 'Código', width: 150},
+            {name: 'Nombre', prop: 'descripcion_producto', width: 500},
+            {name: 'Bods', width: 20},
+            {name: 'Cum', prop: 'codigo_cum', width: 50},
+            {name: '#Cod.invima/F.Ven', width: 150, val: (row) => `${row.codigo_invima} / ${row.vencimiento_codigo_invima}` },
+            {name: '$ Regulado', width: 89},
+            {name: '$ Venta', width: 50},
+            {name: 'Iva', prop: 'precio_producto', width: 50},
+            {name: 'Stock', prop: 'existencia', width: 30},
+            {name: 'Dispo.', prop: 'cantidad_disponible', width: 30},
+            {name: 'Cantidad', width: 50},
+            {name: 'Opcion', width: 50},
+
         ];
     //}
     }

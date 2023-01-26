@@ -37,8 +37,28 @@
 >
   <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
     <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value"  >
-        <div *ngIf="(col.name == 'Código')" style="padding-left: 10px;">
-            <button class="buttonEstdos button_primary">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>  {{ row.codigo_producto }}
+        <div *ngIf="(col.name == 'Código')">
+            <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.class)?.cod }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
+            {{ row.codigo_producto }}
+            <mat-icon  style="height: 12px;color: #A93A42;" *ngIf="(row.estado == '0')">lock</mat-icon>
+        </div>
+        <div *ngIf="(col.name == 'Bods')">
+            <button class="buttonEstdos _color_white {{ bods[row.nombre_bodega] ?  bods[row.nombre_bodega] : '_bg_info' }}">{{ row.nombre_bodega }}</button>
+        </div>
+        <div *ngIf="(col.name == '$ Regulado')" class="div_right">
+            <button  *ngIf="(row.sw_regulado == '1')" class="buttonEstdos _color_white label-red" style="float: left;">R</button>  {{  texto.price(row.precio_regulado) }}
+        </div>
+        <div *ngIf="(col.name == '$ Venta')">
+            <input class="_input" *ngIf="!row.tiene_precio_pactado" type="number" (keypress)="texto.valNum($event)" [(ngModel)]="row.precio"/>
+            <div *ngIf="row.tiene_precio_pactado" class="div_center">
+                <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.class)?.cod }}">PP</button> {{  texto.price(row.precio_producto) }}
+            </div>
+        </div>
+        <div *ngIf="(col.name == 'Cantidad')">
+            <input step="any" class="_input"  type="text" [(ngModel)]="row.cantidad_solicitada" (keypress)="texto.valNum($event, false)" />
+        </div>
+        <div *ngIf="(col.name == 'Opcion')" class="div_center">
+            <button class="bbtn _bg_default" [disabled]="validarNumeroProductos() || validaExistenciaCodigo(row)"><mat-icon style="width: auto;height: auto;">check</mat-icon></button>
         </div>
         <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
     </ng-template>

@@ -8,6 +8,19 @@
     @include ag-theme-alpine();
 }*/
 
+
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-family: 'Open Sans', sans-serif */}
 
@@ -218,6 +231,11 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
 .div_center{
     text-align: center;
 }
+
+
+.div_right{
+    text-align: right;
+}
 .mat_icon_clock{
     color: red;
     font-size: 20px;
@@ -320,6 +338,36 @@ hr.style-gradient {
  }
 
 
+  .bbtn {
+    display: inline-block;
+    margin-bottom: 0;
+    font-weight: 400;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    -ms-touch-action: manipulation;
+    touch-action: manipulation;
+    cursor: pointer;
+    background-image: none;
+    border: 1px solid transparent;
+    padding: 6px 12px;
+    font-size: 14px;
+    line-height: 1.42857143;
+    border-radius: 4px;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+
+ ._bg_default{
+    /*background-color:#004FC6;*/
+    color: #333;
+    background-color: #fff;
+    border-color: #ccc;
+ }
+
+
  ._bg_success{
      /*background-color:#004FC6;*/
      background: #5cb85c;
@@ -360,4 +408,9 @@ hr.style-gradient {
     opacity: 0.1;
     background-color: #f0d8d8;
     color: #763c3c;
+}
+
+
+.label-red {
+    background: #FF6961;
 }

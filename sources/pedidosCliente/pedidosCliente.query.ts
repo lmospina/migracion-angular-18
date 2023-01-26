@@ -344,6 +344,7 @@ class Query {
                     else false
                 end as tiene_precio_pactado,
                 round(split_part(coalesce(fc_precio_producto_contrato_cliente( :4, a.codigo_producto, :1 ),'0'), '@', 1)::numeric * (case when g.precio_pactado > 0 then 1 else ${porcentaje} end), 4) as precio_producto,
+                round(split_part(coalesce(fc_precio_producto_contrato_cliente( :4, a.codigo_producto, :1 ),'0'), '@', 1)::numeric * (case when g.precio_pactado > 0 then 1 else ${porcentaje} end), 4)::double precision as precio,
                 b.sw_regulado,
                 c.precio_regulado,
                 b.estado,

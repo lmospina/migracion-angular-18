@@ -59,6 +59,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
         this.listarLaboratorios();
         this.inicializarTabla();
         this.tabla.resizeTable(600);
+        this.asignar('clienteSeleccionado', null, 'pedido')
     }
 
 
@@ -131,7 +132,6 @@ export class GestionarPedidosClientesComponent implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe(result => {
-            console.log('The dialog was closed');
             console.log('Termineeeeeeeeeeeeeeeeeeeeeeeeeeeee ***********************************',result);
         });
     }

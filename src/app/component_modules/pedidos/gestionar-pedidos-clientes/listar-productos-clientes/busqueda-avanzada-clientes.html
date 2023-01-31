@@ -1,0 +1,31 @@
+<app-dft-titulo-modulo titulo="Busqueda Avanzada"></app-dft-titulo-modulo>
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%;">
+        <mat-form-field class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(49% - 5px);">
+            <mat-label>Codigo</mat-label>
+            <input matInput [(ngModel)]="info.codigo">
+        </mat-form-field>
+        <mat-form-field class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(49% - 5px);">
+            <mat-label>Descripción</mat-label>
+            <input matInput [(ngModel)]="info.descripcion">
+        </mat-form-field>
+    </div>
+    <div style="width: 100%;">
+        <mat-form-field class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(49% - 5px);">
+            <mat-label>Concentración</mat-label>
+        <input matInput [(ngModel)]="info.concentracion">
+        </mat-form-field>
+        <mat-form-field class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(49% - 5px);">
+            <mat-label>Molecula</mat-label>
+            <input matInput [(ngModel)]="info.molecula">
+        </mat-form-field>
+    </div>
+    <div style="width: 100%;">
+        <app-dft-select-srch-ngx _width="48%" [data]="data.laboratorios" placeholder="Laborarios" class="dft_mr_right_10" [value]="info.laboratorio" (valueChange)="selLaboratorio
+        ($event)"></app-dft-select-srch-ngx>
+    </div>
+</div>
+<div mat-dialog-actions>
+    <button mat-button (click)="onNoClick()">Cerrar</button>
+    <button mat-button [mat-dialog-close]="info" cdkFocusInitial>Buscar</button>
+  </div>

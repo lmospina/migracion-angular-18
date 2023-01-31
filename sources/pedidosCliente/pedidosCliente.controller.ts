@@ -81,6 +81,7 @@ export default class PedidosClienteController {
             descripcion: data.descripcion,
             molecula: data.molecula,
             concentracion: data.concentracion,
+            convencion: data.convencion
         };
 
         let response = await this.PedidosClienteHelper.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProducto, data.tipoPedido, data.tipoBusqueda ,data.tipoFiltro, data.terminoBusqueda, filtroAvanzado, data.pagina, data.numeroCotizacion);

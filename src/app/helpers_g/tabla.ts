@@ -61,12 +61,17 @@
 
 import { ColumnMode } from '../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import { Injectable } from '@angular/core';
+import Texto from './texto';
+import Fecha from './fecha';
 
 @Injectable({
     providedIn: 'root'
 })
 export default class AppHelper {
     //contiene  la lista de las clases de los estados de los cotizaciones, cada clase esta en la posición segun el "id" estado
+    texto: Texto;
+    fecha: Fecha;
+
     public estados_cotizaciones: string[] =  [
         "buttonEstdos button_danger",
         "buttonEstdos button_success",
@@ -103,6 +108,11 @@ export default class AppHelper {
      //Objeto incial para tabla
      public columnas:any = { cols: [], allColumns: [] };
 
+     constructor(texto: Texto, fecha: Fecha){
+        this.texto = texto;
+        this.fecha = fecha;
+     }
+
      // Por documentar
      public resizeTable(time: number) {
          setTimeout(() => window.dispatchEvent(new Event('resize')), time);
@@ -112,7 +122,32 @@ export default class AppHelper {
          * @param {number} idx : indice del array
          * @returns {string} la clase segun el indive
      */
-     public getDescripcionEstadoCotizacion(idx: number) {
+    public getDescripcionEstadoCotizacion(idx: number) {
          return this.estados_cotizaciones[0];
-     };
+    }
+
+
+
+    public obtenerValor(value: any, type?: string) {
+        let response = value;
+        if(type == 'currency')
+            response = this.texto.price(value);
+        else if(type == 'date')
+            response = this.fecha.frmt1(value);
+        else if(type == 'date2')
+            response = this.fecha.frmt2(value);
+        return response;
+    }
+
+    public obtenerClase(type?: string) {
+        let clase = '';
+        if(type == 'currency' || type == 'number')
+            clase = 'div_right';
+        if(type == 'center')
+            clase = 'div_center';
+        return clase;
+    }
+
+
+
 }

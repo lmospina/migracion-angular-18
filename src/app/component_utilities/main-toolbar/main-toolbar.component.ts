@@ -310,10 +310,8 @@ export class MainToolbarComponent implements OnInit {
         //console.log("antes de continuación el usuario obtenido desde sesion ******************************", this.usuario);
         //this.usuario = Constants.getUserRol().username;
         //console.log("a continuación el usuario obtenido desde sesion ******************************", this.usuario);
-        console.log('this.empresa **************************************>', this.empresas);
         if(localStorage.getItem("empresas"))
             this.empresas = JSON.parse(localStorage.getItem("empresas"))
-        console.log('this.empresa **************************************>', this.empresas);
         if(loggedIn && this.empresas.length == 0){
             console.log("COMPONENTE MAINTOOLBAR  entra en que esta logueado y empresas.lenght == 0")
             this.comunicacionesService.obtenerEmpresasUsuario();
@@ -327,7 +325,6 @@ export class MainToolbarComponent implements OnInit {
             this.centrosUtilidad = [];
             this.bodegas = [];
         }
-        console.log('this.empresa **************************************>', this.empresas);
     })
 
     //definir en servicio, empresaSeleccionada, centroseleccionado, bodega.... y adiciionar observers

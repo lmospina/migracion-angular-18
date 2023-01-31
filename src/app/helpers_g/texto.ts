@@ -52,12 +52,13 @@ export default class Texto {
 
 
     public price(numberComplete) {
-        const formatterPeso = new Intl.NumberFormat('es-CO', {
-            style: 'currency',
-            currency: 'COP',
-            minimumFractionDigits: 0
-          })
-         return numberComplete ? formatterPeso.format(numberComplete) : '0.00';
+        // const formatterPeso = new Intl.NumberFormat('es-CO', {
+        //     style: 'currency',
+        //     currency: 'COP',
+        //     minimumFractionDigits: 0
+        //   })
+        const numberFormat = new Intl.NumberFormat("en-US");
+        return (numberComplete ? `$ ${numberFormat.format(numberComplete)}` : '$ 0.00');
     }
 
     public valNum(e, adicional = true): boolean {

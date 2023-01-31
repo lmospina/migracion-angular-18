@@ -7,13 +7,13 @@ import  ComunicacionesService  from '../../../comunicaciones.service';
 })
 export class ListarProductosClientesService {
 
-    constructor(private comunicacionesService: ComunicacionesService) { }
+    constructor(public cService: ComunicacionesService) { }
 
     emp: any = JSON.parse(localStorage.getItem('data') || '{}');
 
     async listarProductosClientes(obj: any){
         var url = ApiRoutes.getionarPedidosClientes.listarProductosClientes;
-        const listaProductos = await this.comunicacionesService.getRequest(url, obj, this.emp);
+        const listaProductos = await this.cService.getRequest(url, obj, this.emp);
         return listaProductos;
     }
 

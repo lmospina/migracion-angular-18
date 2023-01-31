@@ -16,7 +16,19 @@
     <app-dft-select-srch-ngx _width="30%" [data]="data.laboratorios" placeholder="Laborarios" class="dft_mr_right_10" [value]="laboratorio"
     (valueChange) = "asignar('laboratorio', $event)" ></app-dft-select-srch-ngx>
     <span style="float: right;align-content: flex-end;">
-        <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="tipoBusqueda"  (onValueChange)="obtenerTipoBusqueda($event)"></app-dft-select-data>
+        <!-- <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="tipoBusqueda"  (onValueChange)="obtenerTipoBusqueda($event)"></app-dft-select-data> -->
+        <mat-form-field appearance="legacy" class="dft_mr_right_5">
+            <mat-label>Seleccionar</mat-label>
+            <mat-select [(ngModel)]="tipoBusqueda">
+              <mat-option *ngFor="let opcion of tiposBusqueda" [value]="opcion" (data)="opcion" (onValueChange)="asignar('tipoBusqueda', opcion)">
+                {{opcion.text}}
+              </mat-option>
+              <mat-divider></mat-divider>
+              <mat-option (click)="busquedaAvanzada()" [value]="avanzada">
+                Busqueda Avanzada
+              </mat-option>
+            </mat-select>
+        </mat-form-field>
         <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
             <mat-label>{{tipoBusqueda?.placeholder || 'Buscar ...'}}</mat-label>
             <input matInput placeholder="Buscar" (keypress)="buscarProductos($event)" [(ngModel)]="terminoBusqueda">
@@ -38,7 +50,7 @@
   <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
     <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value"  >
         <div *ngIf="(col.name == 'Código')">
-            <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.class)?.cod }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
+            <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
             {{ row.codigo_producto }}
             <mat-icon  style="height: 12px;color: #A93A42;" *ngIf="(row.estado == '0')">lock</mat-icon>
         </div>
@@ -49,9 +61,9 @@
             <button  *ngIf="(row.sw_regulado == '1')" class="buttonEstdos _color_white label-red" style="float: left;">R</button>  {{  texto.price(row.precio_regulado) }}
         </div>
         <div *ngIf="(col.name == '$ Venta')">
-            <input class="_input" *ngIf="!row.tiene_precio_pactado" type="number" (keypress)="texto.valNum($event)" [(ngModel)]="row.precio"/>
+            <input class="_input" *ngIf="!row.tiene_precio_pactado" type="text" (keypress)="texto.valNum($event)" [(ngModel)]="row.precio"/>
             <div *ngIf="row.tiene_precio_pactado" class="div_center">
-                <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.class)?.cod }}">PP</button> {{  texto.price(row.precio_producto) }}
+                <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">PP</button> {{  texto.price(row.precio_producto) }}
             </div>
         </div>
         <div *ngIf="(col.name == 'Cantidad')">
@@ -60,7 +72,7 @@
         <div *ngIf="(col.name == 'Opcion')" class="div_center">
             <button class="bbtn _bg_default" [disabled]="validarNumeroProductos() || validaExistenciaCodigo(row)"><mat-icon style="width: auto;height: auto;">check</mat-icon></button>
         </div>
-        <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+        <span class="{{ col.type ?  tabla.obtenerClase(col.type) : '' }}">  {{ col.type ? tabla.obtenerValor((col.val ? col.val(row) : row[col.prop]), col.type) : (col.val ? col.val(row) : row[col.prop])}}  </span>
     </ng-template>
   </ngx-datatable-column>
 </ngx-datatable>

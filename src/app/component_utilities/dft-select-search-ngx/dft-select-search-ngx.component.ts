@@ -93,7 +93,7 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
         // the form control (i.e. _initializeSelection())
         // this needs to be done after the filteredItems are loaded initially
         // and after the mat-option elements are available
-        this.singleSelect.compareWith = (a: Bank, b: Bank) => a && b && a.id === b.id;
+        //this.singleSelect.compareWith = (a: any, b: any) => a && b && a.descripcion === b.descripcion;
       });
   }
 

@@ -103,6 +103,7 @@ import {MatSnackBarModule} from '@angular/material/snack-bar';
 import { ListarCotizacionesClientesComponent } from './component_modules/pedidos/listar-cotizaciones-clientes/listar-cotizaciones-clientes.component';
 import { GestionarPedidosClientesComponent } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListarProductosClientesComponent } from './component_modules/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.component';
+import { BusquedaAvanzadaClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.component';
 
 @NgModule({
   declarations: [
@@ -194,6 +195,7 @@ import { ListarProductosClientesComponent } from './component_modules/pedidos/ge
     ListarCotizacionesClientesComponent,
     GestionarPedidosClientesComponent,
     ListarProductosClientesComponent,
+    BusquedaAvanzadaClientes,
   ],
   imports: [
     BrowserModule,

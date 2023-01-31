@@ -85,7 +85,8 @@ class PedidosClienteHelper {
 
         return Promise.all(reponse).then(async proms => {
             await proms.forEach((resultado) => {
-                productos = [...productos, ...resultado.payload];
+                if(!resultado.error)
+                    productos = [...productos, ...resultado.payload];
             })
             console.log(' ************', productos[0]);
             return {error: false, payload: productos}

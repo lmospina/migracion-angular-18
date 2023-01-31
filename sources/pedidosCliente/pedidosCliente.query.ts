@@ -241,29 +241,30 @@ class Query {
         let parametros = {1: bodega.empresa_id, 2: bodega.centro_utilidad_id, 3: bodega.bodega_id, 4: contratoClienteId};
 
         //caso busqueda normal
-        if (tipoFiltro === '0') {
+        if (tipoBusqueda === '0') {
 
             if (!this.Glb.isEmpty(tipoProducto)) {
                 sql_aux = " and b.tipo_producto_id = '" + tipoProducto + "'";
             }
             if (!this.Glb.isEmpty(filtroAvanzado.laboratorioId)) {
-                sql_aux += " and f.clase_id = '" + filtroAvanzado.laboratorioId + "'";
+                // sql_aux += " and f.clase_id = '" + filtroAvanzado.laboratorioId + "'";
+                sql_aux += " and f.laboratorio_id = '" + filtroAvanzado.laboratorioId + "'";
             }
 
             //Este bloque es para en caso de sea busqueda normal identificar el tipo de busquda
-            if (tipoBusqueda === '0') {
+            if (tipoFiltro === '0') {
                 filtroProducto = "AND (b.descripcion " + Cnts.db.LIKE + " :5)";
                 sql_filtro_2 = "AND (xa.descripcion " + Cnts.db.LIKE + " :5)";
                 parametros["5"] = '%' + terminoBusqueda + '%';
             }
 
-            if (tipoBusqueda === '1') {
+            if (tipoFiltro === '1') {
                 filtroProducto = "AND (e.descripcion " + Cnts.db.LIKE + " :5)";
                 sql_filtro_2 = "AND (xa.descripcion " + Cnts.db.LIKE + " :5)";
                 parametros["5"] = '%' + terminoBusqueda + '%';
             }
 
-            if (tipoBusqueda === '2') {
+            if (tipoFiltro === '2') {
                 //Para saber si la busque es por = o con ilike
                 if (filtroAvanzado.filtroProducto === 0) {
                     filtroProducto = "AND (a.codigo_producto " + Cnts.db.LIKE + " :5)";
@@ -291,7 +292,7 @@ class Query {
             }
 
             //En caso de que tipoBusqueda este vacio
-            if (tipoBusqueda === '') {
+            if (tipoFiltro === '') {
                 filtroProducto = "AND (a.codigo_producto " + Cnts.db.LIKE + " :5)";
                 sql_filtro_2 = "AND (xa.codigo_producto " + Cnts.db.LIKE + " :5)";
                 parametros["5"] = '%' + terminoBusqueda + '%';
@@ -301,22 +302,36 @@ class Query {
         }
 
         //Caso busqueda avanzada
-        if (tipoFiltro === '1') {
-            parametros["5"] = '%' + filtroAvanzado.molecula + '%';
-            parametros["6"] = '%' + filtroAvanzado.descripcionProducto + '%';
-            parametros["7"] = '%' + filtroAvanzado.concentracion + '%';
-            parametros["8"] = '%' + filtroAvanzado.codigoProducto + '%';
-            parametros["9"] = '%' + filtroAvanzado.laboratorio_id + '%';
-
-            sql_aux = "AND a.codigo_producto " + Cnts.db.LIKE + " :8\
-                       AND b.contenido_unidad_venta " + Cnts.db.LIKE + " :7\
-                       AND fc_descripcion_producto(b.codigo_producto) " + Cnts.db.LIKE + " :6\
-                       AND e.descripcion " + Cnts.db.LIKE + " :5\
-                       AND f.clase_id " + Cnts.db.LIKE + " :9 and b.tipo_producto_id  " + Cnts.db.LIKE + " '%" + filtroAvanzado.tipo_producto + "%' ";
+        if (tipoBusqueda === '1') {
+            sql_aux = '';
+            if(!this.Glb.isEmpty(filtroAvanzado.molecula)){
+                parametros["5"] = '%' + filtroAvanzado.molecula + '%';
+                sql_aux += "AND e.descripcion " + Cnts.db.LIKE + " :5 ";
+            }
+            if(!this.Glb.isEmpty(filtroAvanzado.descripcion)){
+                parametros["6"] = '%' + filtroAvanzado.descripcion + '%';
+                sql_aux += "AND fc_descripcion_producto(b.codigo_producto) " + Cnts.db.LIKE + " :6 ";
+            }
+            if(!this.Glb.isEmpty(filtroAvanzado.concentracion)){
+                parametros["7"] = '%' + filtroAvanzado.concentracion + '%';
+                sql_aux += "AND b.contenido_unidad_venta " + Cnts.db.LIKE + " :7 ";
+            }
+            if(!this.Glb.isEmpty(filtroAvanzado.codigo)){
+                parametros["8"] = '%' + filtroAvanzado.codigo + '%';
+                sql_aux += "AND a.codigo_producto " + Cnts.db.LIKE + " :8 ";
+            }
+            if(!this.Glb.isEmpty(filtroAvanzado.laboratorioId)){
+                parametros["9"] = '%' + filtroAvanzado.laboratorioId + '%';
+                // sql_aux += "AND f.clase_id " + Cnts.db.LIKE + " :9 ";
+                sql_aux += "AND f.laboratorio_id " + Cnts.db.LIKE + " :9 ";
+            }
+            if(!this.Glb.isEmpty(tipoProducto)){
+                sql_aux += "and b.tipo_producto_id  " + Cnts.db.LIKE + " '%" + tipoProducto + "%' ";
+            }
         }
 
         //Caso especial para buquueda de productos cuando se esta subiendo un archivo plano
-        if (tipoFiltro === '5') {
+        if (tipoBusqueda === '5') {
             sql_aux = terminoBusqueda;
             sql_limit = '';
             sql_order = 'a.codigo_producto ,';
@@ -356,8 +371,8 @@ class Query {
                 a.centro_utilidad,
                 a.bodega,
                 (select alias from bodegas where bodega = a.bodega and empresa_id = a.empresa_id and centro_utilidad = a.centro_utilidad) as nombre_bodega,
-                case when exists(select * from existencias_bodegas where empresa_id='${empresaId}' and centro_utilidad='${centroUtilidadId}' and bodega='${bodegaId}' and codigo_producto=a.codigo_producto) then 1 else 0 end as existe_producto_bodega_actual
-
+                case when exists(select * from existencias_bodegas where empresa_id='${empresaId}' and centro_utilidad='${centroUtilidadId}' and bodega='${bodegaId}' and codigo_producto=a.codigo_producto) then 1 else 0 end as existe_producto_bodega_actual,
+                0 as cantidad_solicitada
             from inventarios_productos as b
             inner join existencias_bodegas as a
                     on a.codigo_producto = b.codigo_producto
@@ -382,7 +397,7 @@ class Query {
             left join
             estados_invima ei
                 ON b.estado_invima = ei.id
-            left join
+            ${filtroAvanzado.convencion == '1' ? 'inner' : 'left'} join
             (
                 select
                     b.codigo_producto, coalesce(b.precio_pactado, 0) as precio_pactado

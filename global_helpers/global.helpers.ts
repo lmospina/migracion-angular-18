@@ -239,7 +239,8 @@ class Global {
               return {error:false, payload: 'rows' in resultado ? resultado.rows : resultado};
         }).catch((err: any) => {
             console.log('epaaaa', err);
-            return {error:true, payload:err};
+            throw {error:true, payload:err};
+            //return {error:true, payload:err};
         })
     }
 

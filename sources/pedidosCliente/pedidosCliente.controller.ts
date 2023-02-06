@@ -18,6 +18,10 @@ export default class PedidosClienteController {
         this.Glb = new Global();
     }
 
+    /**
+        * +Descripcion: Lista las cotizaciones por empresa y se le pueden eviar una serie de filtros
+        * @returns {response {error: bool, payload: any[]}}
+    */
     async listarCotizaciones(req:Request, res:Response){
         let data:any = req.query;
         console.log('listarCotizaciones ==========>', data);
@@ -36,26 +40,40 @@ export default class PedidosClienteController {
     }
 
 
+    /**
+        * +Descripcion: permite listar los clientes de acuerdo a un termino de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
     async listarClientes(req:Request, res:Response){
-        console.log('req.query', req.query);
         let response = await this.pcHelper.tercerosController.listaClientes(req.query);
         if(response.error) throw response;
         else res.send(this.Glb.r(response));
     }
 
-
+    /**
+        * +Descripcion: obtiene la lista de vendedores
+        * @returns {response {error: bool, payload: any[]}}
+    */
     async listarVendedores(req:Request, res:Response){
         let response = await this.pcHelper.tercerosController.listaVendedores();
         if(response.error) throw response;
         else res.send(this.Glb.r(response));
     }
 
+    /**
+        * +Descripcion: obtiene la lista de labtoratorios
+        * @returns {response {error: bool, payload: any[]}}
+    */
     async listarLaboratorios(req:Request, res:Response){
         let response = await this.pcHelper.tercerosController.listarLaboratorios();
         if(response.error) throw response;
         else res.send(this.Glb.r(response));
     }
 
+    /**
+        * +Descripcion: permite listar productos para la cotizacion cliente de acuerdo a una serio de filrtros
+        * @returns {response {error: bool, payload: any[]}}
+    */
     async listarProductosClientes(req:Request, res:Response){
         let data:any = req.query;
         console.log('listarProductosClientes ==========>', data);
@@ -86,6 +104,10 @@ export default class PedidosClienteController {
     }
 
 
+    /**
+        * +Descripcion: valida si un prodcto cumple con todas las validaciones
+        * @returns {response {error: bool, payload: boolean}}
+    */
     async validacionViabilidadProducto(req:Request, res:Response){
         let data:any = req.query;
         console.log('validacionViabilidadProducto ==========>', data);
@@ -114,6 +136,10 @@ export default class PedidosClienteController {
         res.send(this.Glb.r(response));
     }
 
+    /**
+        * +Descripcion: Permite insertar una cotizacion
+        * @returns {response {error: bool, payload: any{}}}
+    */
     async insertarCaberceraCotizacion(req:Request, res:Response){
         let data:any = req.body;
         console.log('insertarCaberceraCotizacion ==========>', data);

@@ -18,6 +18,18 @@ class Query {
         this.Glb = new Global();
     }
 
+    /**
+        * +Descripcion: consulta del listado de cotizaicones segun el criterio de busqueda,
+        * @param {empresaId} string : empresa en la cual se encuentra el usuario
+        * @param {bodegaId} string : bodega en la cual se encuentra el usuario
+        * @param {fechaInicial} string : fecha inicial de la busqueda
+        * @param {fechaFinal} string : fecha final de la busqueda
+        * @param {terminoBusqueda} string : cirterio de busqueda
+        * @param {tipoBusqueda} number : tipo del criterio de busqueda 0=No. Pedido, 1=Cliente, 2=Vendedor
+        * @param {estadoCotizacion} number : nmero del estado de la cotizacion en caso de que se desee ahrehar este filtro
+        * @returns {response {error: bool, payload: any[]}}
+    */
+
     async listarCotizaciones(empresaId: string,bodegaId: string, fechaInicial:string, fechaFinal:string, terminoBusqueda: string, tipoBusqueda: number,pagina:number, estadoCotizacion?:number){
 
 
@@ -196,7 +208,11 @@ class Query {
         return await this.Glb.rawSelectResponse(queryPrincipal);
     }
 
-
+     /**
+        * +Descripcion: consulta para verificar si la cotizacion es el origen en caso de sea multiple
+        * @param {numeroCotizacion} stringnumber : numero de cotizacion a verificar
+        * @returns {response {error: bool, payload: any[]}}
+    */
     async generadoEnCosmitet(numeroCotizacion:string|number){
         var query = knex.select('id_orden_cotizacion_origen')
         .from('ventas_ordenes_pedido_multiple_clientes')
@@ -205,7 +221,11 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
-
+    /**
+        * +Descripcion: consulta del listado de empresas (o bodegas) que son las permitidas para pedidos multiple
+        * @param {obj} {}any : {sw_modulo: '0-modulo farmacia 1-modulo cliente'}
+        * @returns {response {error: bool, payload: any[]}}
+    */
     async listarBodegasPedidos(obj:any){
         var estado = '1';
         let columnas = [
@@ -227,7 +247,22 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
-
+    /**
+        * +Descripcion: consulta del listado de productos para la seleccion en una cotizacion o en un pedido de cliente.
+        * @param {empresaId} string : empresa en la cual se encuentra el usuario
+        * @param {centroUtilidadId} string :centro de u en elcual se encuentra el usuario
+        * @param {bodegaId} string : bodega en la cual se encuentra el usuario
+        * @param {contratoClienteId} string : contrato del cliente, bajo ek cual se va a realizar la busqueda
+        * @param {tipoProducto} string : id del tipo producto
+        * @param {tipoPedido} string : 0=Individual 1=Multiple
+        * @param {tipoBusqueda} string : 0=Descripcion, 2=Codigo, 1=Molecula
+        * @param {tipoFiltro} string : 0=normal 1=avanzada
+        * @param {terminoBusqueda} string : criterio de busqeda en caso de que el tipo tipoFiltro sea 1
+        * @param {filtroAvanzado} {}any informacion busquda avanzada y adicional { laboratorioId: 'id laboratorio ya sea tipoFiltro 1 o 2', filtroProducto: 'Para saber si la busque es por =(0) o con ilike(1), tipo: 'pues no se sabe', codigo: 'cod en caso de que sea avamzada', descripcion: 'des en caso de que sea avanzada', molecula: 'mol en caso de que sea avanzada', concentracion: 'con en caso de que sea avanzada', convencion: true (en caos de que sea true valida los que tengan contrato) }
+        * @param {pagina} stringnumber : pagina actual para paginado
+        * @param {bodega} []any : informacion de la bodega en la cual se va a realizar la busqueda { empresa_id: empresaId, centro_utilidad_id: centroUtilidadId, bodega_id: bodegaId, orden: 1 }
+        * @returns {response {error: bool, payload: any[]}}
+    */
     async listarProductosClientes(empresaId:string, centroUtilidadId:string, bodegaId:string, contratoClienteId:string, tipoProducto:string,tipoPedido: string,tipoBusqueda:string, tipoFiltro:string, terminoBusqueda:string, filtroAvanzado: any, pagina:string|number, bodega:any){
 
         let filtroProducto = "";
@@ -562,7 +597,21 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
-
+    /**
+        * +Descripcion: realiza las validadicones e inserta la cotizacio
+        * @param {cotizacion} any{} : obj de la cotizacion
+        * @param {empresaId} string : empresa en la cual se encuentra el usuario
+        * @param {centroUtilidadId} string :centro de u en elcual se encuentra el usuario
+        * @param {bodegaId} string : bodega en la cual se encuentra el usuario
+        * @param {clienteSeleccionado} any{} : obj del cliente
+        * @param {observacion} string : observacion de la cotizacion
+        * @param {sedeSeleccionada} any{} : obj de la sede seleccionada
+        * @param {tipo} string : cotizacion 0=individual 1=multiple
+        * @param {tipoProductoId} string : id del tipo producto
+        * @param {usuarioId} string :centro de u en elcual se encuentra el usuario
+        * @param {vendedorSelecionado} any{} : obj del vendedor
+        * @return {response {error: bool, payload: any[]}}
+    */
     async insertarCaberceraCotizacion(cotizacion: any){
         console.log('cotizacion.clienteSeleccionado *********************+', cotizacion.clienteSeleccionado);
         var inserts = {

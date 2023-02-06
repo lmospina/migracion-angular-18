@@ -18,6 +18,12 @@ class Query {
         this.Glb = new Global();
     }
 
+    /**
+        * +Descripcion: consulta del listado de clientes segun el criterio de busqueda,
+        * @param {empresaId} string : empresa en la cual se encuentra el usuario
+        * @param {terminoBusqueda} string : criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
     async listaClientes(empresaId: string, terminoBusqueda: string){
 
         let sql = " SELECT\
@@ -57,6 +63,10 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
+     /**
+        * +Descripcion: consulta del listado de vendedores
+        * @returns {response {error: bool, payload: any[]}}
+    */
     async listarVendedores(){
 
         let sql = `select
@@ -71,14 +81,23 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
+    /**
+        * +Descripcion: consulta del listado de laboratorios
+        * @returns {response {error: bool, payload: any[]}}
+    */
     async listarLaboratorios(){
         let sql = `SELECT laboratorio_id, descripcion  FROM inv_laboratorios WHERE estado = '1'`;
         let query = knex.raw(sql);
         return await this.Glb.rawSelectResponse(query);
     }
 
-
-    async obtenterClientePorId(tipo_id_tercero:string, tercero_id:string){
+    /**
+        * Descripcion: obtiene tercero de acuerdos a sus llaves primarias
+        * @param {empresaId} string : empresa en la cual se encuentra el usuario
+        * @param {terminoBusqueda} string : criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async obtenterClientePorId(tipoIdTercero:string, terceroId:string){
         let sql = ` SELECT
                 a.tipo_id_tercero,
                 a.tercero_id,
@@ -93,7 +112,7 @@ class Query {
                     a.tercero_id = :1  AND
                     a.tipo_id_tercero = :2`;
 
-        let query = knex.raw(sql, {1:tercero_id, 2:tipo_id_tercero});
+        let query = knex.raw(sql, {1:terceroId, 2:tipoIdTercero});
         return await this.Glb.rawSelectResponse(query);
     }
 

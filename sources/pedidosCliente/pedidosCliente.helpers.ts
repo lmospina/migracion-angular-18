@@ -57,6 +57,21 @@ class PedidosClienteHelper {
         return result;
     }
 
+    /**
+        * +Descripcion: helper del listado de productos el cual
+        * @param {empresaId} string : empresa en la cual se encuentra el usuario
+        * @param {centroUtilidadId} string :centro de u en elcual se encuentra el usuario
+        * @param {bodegaId} string : bodega en la cual se encuentra el usuario
+        * @param {contratoClienteId} string : contrato del cliente, bajo ek cual se va a realizar la busqueda
+        * @param {tipoProducto} string : id del tipo producto
+        * @param {tipoPedido} string : 0=Individual 1=Multiple
+        * @param {tipoBusqueda} string : 0=Descripcion, 2=Codigo, 1=Molecula
+        * @param {tipoFiltro} string : 0=normal 1=avanzada
+        * @param {terminoBusqueda} string : criterio de busqeda en caso de que el tipo tipoFiltro sea 1
+        * @param {filtroAvanzado} {}any informacion busquda avanzada y adicional { laboratorioId: 'id laboratorio ya sea tipoFiltro 1 o 2', filtroProducto: 'Para saber si la busque es por =(0) o con ilike(1), tipo: 'pues no se sabe', codigo: 'cod en caso de que sea avamzada', descripcion: 'des en caso de que sea avanzada', molecula: 'mol en caso de que sea avanzada', concentracion: 'con en caso de que sea avanzada', convencion: true (en caos de que sea true valida los que tengan contrato) }
+        * @param {numeroCotizacion} stringnumber : numero de cotizacion en caso de que tenga
+        * @returns {response {error: bool, payload: any[]}}
+    */
     async listarProductosClientes(empresaId:string, centroUtilidadId:string, bodegaId:string, contratoClienteId:string, tipoProducto:string,tipoPedido: string,tipoBusqueda:string, tipoFiltro:string, terminoBusqueda:string, filtroAvanzado: any, pagina:string|number, numeroCotizacion?:string|number){
         let generadoEnOtraBodega: boolean = false;
         let productos = [];
@@ -104,6 +119,25 @@ class PedidosClienteHelper {
 
     }
 
+    /**
+        * +Descripcion: Hace todas las vadiciones para verificar si un pedido cumple y puede ser agregado a
+        * @param {data} string : objeto con la informacion necesaria
+        * @param {codigoProducto} string : el codigo del producto a verificar
+        * @param {contratoClienteId} string : contrto del cliente
+        * @param {cantidadSolicitada} string : cantidad solicitada
+        * @param {iva} string : procentaje de iva del producto
+        * @param {tipoIdTercero} string : tipo id tercero
+        * @param {swUnidadMedida} string : Especifica si se valida la unidad medida 0=no 1=si
+        * @param {tipoPedido} string : 0=individual 1=multiple
+        * @param {tipoProductoId} string : id del tipo del producto
+        * @param {terceroId} {}any i identificacion  del tercero
+        * @param {empresa} stringnumber : empresa del producto
+        * @param {centro} stringnumber : centro de utlidad del producto
+        * @param {bodega} stringnumber : bodega del producto
+        * @param {precioProducto} stringnumber : el precio del producto sin iva
+        * @param {precioVentaIva} stringnumber : el precio del producto con iva (en caso de que tenga)
+        * @returns {response {error: bool, payload: any[]}}
+    */
     async validarViabilidadProducto(data:any){
         //datos codigoProducto, empresaId, contratoId usuario_id tipo_id_tercero tercero_id
 
@@ -167,6 +201,17 @@ class PedidosClienteHelper {
 
     }
 
+    /**
+        * +Descripcion: Hace todas las vadiciones para verificar si un pedido cumple y puede ser agregado a
+        * @param {precioVentaIva} string : el precio del producto con iva
+        * @param {precioProducto} string : el precio del producto sin iva
+        * @param {swRegulado} string : 0=no 1=si'
+        * @param {precioRegulado} string : precio regulado en caso  de que tenga
+        * @param {costoCompra} string : costo ultuma compra
+        * @param {tipo} string : 0=precioVentaIva 1=precioProducto(sin iva)
+        * @param {validarCosto} boolean : indica si aplica las validaciones
+        * @return {response {error: bool, payload: any[]}}
+    */
     __validarPrecioVenta(precioVentaIva, precioProducto, swRegulado, precioRegulado, costoCompra, tipo, validarCosto = true) {
         //precioVentaIva precio_producto sw_regulado  precioRegulado precioPactado costoCompra1
         var precioVenta;
@@ -212,7 +257,21 @@ class PedidosClienteHelper {
         return {valido: valido, msj: msj}
     }
 
-
+    /**
+        * +Descripcion: realiza las validadicones e inserta la cotizacio
+        * @param {cotizacion} any{} : obj de la cotizacion
+        * @param {empresaId} string : empresa en la cual se encuentra el usuario
+        * @param {centroUtilidadId} string :centro de u en elcual se encuentra el usuario
+        * @param {bodegaId} string : bodega en la cual se encuentra el usuario
+        * @param {clienteSeleccionado} any{} : obj del cliente
+        * @param {observacion} string : observacion de la cotizacion
+        * @param {sedeSeleccionada} any{} : obj de la sede seleccionada
+        * @param {tipo} string : cotizacion 0=individual 1=multiple
+        * @param {tipoProductoId} string : id del tipo producto
+        * @param {usuarioId} string :centro de u en elcual se encuentra el usuario
+        * @param {vendedorSelecionado} any{} : obj del vendedor
+        * @return {response {error: bool, payload: any[]}}
+    */
     async insertarCaberceraCotizacion(cotizacion: any){
         let tercero = await this.tercerosController.obtenterClientePorId(cotizacion.clienteSeleccionado.tipo_id_tercero, cotizacion.clienteSeleccionado.tercero_id);
         if(tercero.error) throw tercero;

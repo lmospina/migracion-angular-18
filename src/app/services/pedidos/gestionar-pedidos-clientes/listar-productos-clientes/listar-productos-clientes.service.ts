@@ -17,5 +17,19 @@ export class ListarProductosClientesService {
         return listaProductos;
     }
 
+
+    async validacionViabilidadProducto(obj: any){
+        var url = ApiRoutes.getionarPedidosClientes.validacionViabilidadProducto;
+        const listaProductos = await this.cService.getRequest(url, obj, this.emp);
+        return listaProductos;
+    }
+
+
+    async insertarCaberceraCotizacion(obj: any){
+        var url = ApiRoutes.getionarPedidosClientes.insertarCotizacion;
+        const listaProductos = await this.cService.postRequests(url, obj, this.emp);
+        return listaProductos;
+    }
+
 }
 

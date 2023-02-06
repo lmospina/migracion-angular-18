@@ -312,25 +312,31 @@ class Global {
 
     /**
         * +Descripcion: verifica que los campos enviados no esten vacios en el objecto
-        * @param {Object} data : el obj a verificar
-        * @param {any[]} campos : campos del objecto los cuales se van a verificar
+        * @param {Object} data : el obj a verificar (en la mayoria de ocasiones el que llega en el request)
+        * @param {any[]} campos : campos del objecto los cuales se van a verificar {op: 'nombre campo', txt: 'nombre del campo o texto', json: true (en caso de que sea true es para indicar que es un objecto y verificar que no este vacio), parent: 'se pasa el nombre del objecto en caso de que la propiedad este dentro de un objeto', val : (function: se envia un funcion en caso de que se requiera hacer una validacion en especiifico)}
         * @returns {string} un string o vacio (no hay ninguno vacio) o con el texto del campo el cual se encuentra vacio
     */
     validarCampos(data:any,campos:any[]){
         let resp = '';
         campos.forEach(item => {
-            if(item.op){
-                if('strict' in item ?  this.isEmpty(data[item.op], item.strict) : this.isEmpty(data[item.op])){
-                    resp = 'val' in item ? `${item.txt}` : `El campo '${item.txt}' es requerido`;
-                    return resp;
-                }
-            }
+            resp = 'val' in item ? `${item.txt}` : `El campo '${item.txt}' es requerido`;
             if('val' in item){
-                if(item.val(data)){
-                    resp = `${item.txt}`;
+                if(item.val(data))
                     return resp;
-                }
             }
+            if(item.obj == true){
+                if(!data[item.op])
+                    return resp;
+                if(JSON.stringify(data[item.op]) === '{}')
+                    return resp;
+            }
+            if(item.op && !(item.obj == true)){
+                let value = item.parent ? data[item.parent][item.op] : data[item.op];
+                if('strict' in item ?  this.isEmpty(value, item.strict) : this.isEmpty(value))
+                    return resp;
+            }
+            resp = '';
+
         });
         return resp;
     }

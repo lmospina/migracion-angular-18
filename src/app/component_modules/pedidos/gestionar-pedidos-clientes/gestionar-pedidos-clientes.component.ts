@@ -24,7 +24,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
         vendedorSelecionado: {},
         clienteSeleccionado: {},
         sedeSeleccionada: {},
-        observacion: undefined,
+        observacion: 'Cotizacion Dusoft nuevo :)',
         fechaCreacion: this.fecha.dateFrmt1(this.fecha.getFechaIncial()),
     }
 
@@ -99,7 +99,14 @@ export class GestionarPedidosClientesComponent implements OnInit {
     }
 
     asignar(campo:string, $event, padre = undefined){
+        console.log('$event', $event);
         if(campo == 'clienteSeleccionado'){
+            this.pedido.vendedorSelecionado = {
+                "tipo_id_vendedor": "CC ",
+                "vendedor_id": "67039648",
+                "descripcion": "CAICEDO CASTAÑO TATIANA",
+                "telefono": "3104680998"
+            };
             $event = {
                 "tipo_id_tercero": "CC",
                 "tercero_id": "1144192826",

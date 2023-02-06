@@ -23,12 +23,17 @@ export default class TercerosController {
     }
 
     async listaVendedores(){
-        let  clientes = this.TercerosHelper.listarVendedores();
+        let  clientes = await this.TercerosHelper.listarVendedores();
         return clientes;
     }
 
+    async obtenterClientePorId(tipo_id_tercero:string, tercero_id:string){
+        let  tercero = await this.TercerosHelper.obtenterClientePorId(tipo_id_tercero, tercero_id);
+        return tercero;
+    }
+
     async listarLaboratorios(){
-        let  clientes = this.TercerosHelper.listarLaboratorios();
+        let  clientes = await this.TercerosHelper.listarLaboratorios();
         return clientes;
     }
 }

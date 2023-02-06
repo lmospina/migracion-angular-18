@@ -39,6 +39,17 @@ class OrdenesComprasHelper {
     return result;
   }
 
+  async obtenterClientePorId(tipo_id_tercero:string, tercero_id:string){
+    const result = await this.TercerosQuery.obtenterClientePorId(tipo_id_tercero, tercero_id)
+    .then(resultado =>{
+      return resultado;
+    }).catch(err => {
+      throw {error:true, payload:err};
+    })
+    return result;
+  }
+
+
   async listarLaboratorios(){
     const result = await this.TercerosQuery.listarLaboratorios()
     .then(resultado =>{

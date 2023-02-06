@@ -47,8 +47,8 @@
     [footerHeight]="50"
     [scrollbarH]="tabla.scrollH"
 >
-  <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-    <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value"  >
+  <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width" >
+    <ng-template ngx-datatable-cell-template let-row="row" let-value="value">
         <div *ngIf="(col.name == 'Código')">
             <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
             {{ row.codigo_producto }}
@@ -70,7 +70,7 @@
             <input step="any" class="_input"  type="text" [(ngModel)]="row.cantidad_solicitada" (keypress)="texto.valNum($event, false)" />
         </div>
         <div *ngIf="(col.name == 'Opcion')" class="div_center">
-            <button class="bbtn _bg_default" [disabled]="validarNumeroProductos() || validaExistenciaCodigo(row)"><mat-icon style="width: auto;height: auto;">check</mat-icon></button>
+            <button class="bbtn _bg_default" [disabled]="validarNumeroProductos() || validaExistenciaCodigo(row)"><mat-icon style="width: auto;height: auto;" (click)="solicitarProducto(row)">check</mat-icon></button>
         </div>
         <span class="{{ col.type ?  tabla.obtenerClase(col.type) : '' }}">  {{ col.type ? tabla.obtenerValor((col.val ? col.val(row) : row[col.prop]), col.type) : (col.val ? col.val(row) : row[col.prop])}}  </span>
     </ng-template>

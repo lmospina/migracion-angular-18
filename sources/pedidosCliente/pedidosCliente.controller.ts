@@ -1,24 +1,21 @@
 import {Request, Response, NextFunction} from 'express';
-import PedidosClienteHelper from './pedidosCliente.helpers';
-import TercerosController from '../terceros/terceros.controller';
+import pcHelper from './pedidosCliente.helpers';
 import PedidosClienteQuery from './pedidosCliente.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import { glob } from '../../global_helpers/glob';
 
 export default class PedidosClienteController {
-    PedidosClienteHelper: PedidosClienteHelper;
+    pcHelper: pcHelper;
     PedidosClienteQuery: PedidosClienteQuery;
-    tercerosController : TercerosController;
     Error: Error;
     Glb: Global;
 
     constructor () {
-        this.PedidosClienteHelper = new PedidosClienteHelper();
+        this.pcHelper = new pcHelper();
         this.PedidosClienteQuery = new PedidosClienteQuery();
         this.Error = new Error();
         this.Glb = new Global();
-        this.tercerosController = new TercerosController();
     }
 
     async listarCotizaciones(req:Request, res:Response){
@@ -34,27 +31,27 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.PedidosClienteHelper.listarCotizaciones(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, 1);
+        let response = await this.pcHelper.listarCotizaciones(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, 1);
         res.send(this.Glb.r(response));
     }
 
 
     async listarClientes(req:Request, res:Response){
         console.log('req.query', req.query);
-        let response = await this.tercerosController.listaClientes(req.query);
+        let response = await this.pcHelper.tercerosController.listaClientes(req.query);
         if(response.error) throw response;
         else res.send(this.Glb.r(response));
     }
 
 
     async listarVendedores(req:Request, res:Response){
-        let response = await this.tercerosController.listaVendedores();
+        let response = await this.pcHelper.tercerosController.listaVendedores();
         if(response.error) throw response;
         else res.send(this.Glb.r(response));
     }
 
     async listarLaboratorios(req:Request, res:Response){
-        let response = await this.tercerosController.listarLaboratorios();
+        let response = await this.pcHelper.tercerosController.listarLaboratorios();
         if(response.error) throw response;
         else res.send(this.Glb.r(response));
     }
@@ -68,7 +65,7 @@ export default class PedidosClienteController {
             {op: 'bodegaId', txt: 'bodega'},
             {op: 'contratoClienteId', txt: 'contrato'},
             {op: 'pagina', txt: 'pagina'},
-            {op: 'terminoBusqueda', txt: 'debes ingresar un termino de busqueda valido', val: (row)=> row.terminoBusqueda.lenght < 3 && (!row.codigo && !row.descripcion && !row.molecula && !row.concentracion)},
+            {txt: 'debes ingresar un termino de busqueda valido', val: (row)=> row.terminoBusqueda.lenght < 3 && (!row.codigo && !row.descripcion && !row.molecula && !row.concentracion)},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
@@ -84,8 +81,64 @@ export default class PedidosClienteController {
             convencion: data.convencion
         };
 
-        let response = await this.PedidosClienteHelper.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProducto, data.tipoPedido, data.tipoBusqueda ,data.tipoFiltro, data.terminoBusqueda, filtroAvanzado, data.pagina, data.numeroCotizacion);
+        let response = await this.pcHelper.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProducto, data.tipoPedido, data.tipoBusqueda ,data.tipoFiltro, data.terminoBusqueda, filtroAvanzado, data.pagina, data.numeroCotizacion);
         res.send(this.Glb.r(response));
     }
+
+
+    async validacionViabilidadProducto(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('validacionViabilidadProducto ==========>', data);
+
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'codigoProducto', txt: 'codigo producto'},
+            {op: 'cantidadSolicitada', txt: 'cantidad solicitada'},
+            {op: 'swUnidadMedida', txt: 'swtich unidad de medida'},
+            {op: 'iva', txt: 'iva'},
+            {op: 'empresa', txt: 'empresa producto'},
+            {op: 'centro', txt: 'centro producto'},
+            {op: 'bodega', txt: 'bodega producto'},
+            {op: 'terceroId', txt: 'tercero'},
+            {op: 'tipoIdTercero', txt: 'tipo tercero'},
+            {txt: 'El valor del precio de venta no puede ser cero (0)', op: 'precioVentaIva', val: (row)=> parseFloat(row.precioVentaIva) <= 0},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        data.cantidadSolicitada = parseFloat(data.cantidadSolicitada);
+        data.precioVentaIva = parseFloat(data.precioVentaIva);
+        data.iva = parseFloat(data.precioVenivataIva);
+        console.log('Si por que');
+        let response = await this.pcHelper.validarViabilidadProducto(data);
+        console.log('Claro que yes por que');
+        res.send(this.Glb.r(response));
+    }
+
+    async insertarCaberceraCotizacion(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('insertarCaberceraCotizacion ==========>', data);
+
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'centroUtilidadId', txt: 'centro utilidad'},
+            {op: 'bodegaId', txt: 'bodega'},
+            {op: 'tipo', txt: 'tipo'},
+            {op: 'tipoProductoId', txt: 'tipoProductoId'},
+            {op: 'usuarioId', txt: 'usuarioId'},
+            {op: 'clienteSeleccionado', txt: 'cliente', obj: true},
+            {op: 'vendedorSelecionado', txt: 'vendedor', obj: true},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let insercion = await this.pcHelper.insertarCaberceraCotizacion(data);
+        console.log('eoa *********************************+', insercion);
+        res.send(this.Glb.r(insercion));
+
+
+    }
+
+
+
 
 }

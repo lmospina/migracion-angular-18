@@ -77,6 +77,26 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
+
+    async obtenterClientePorId(tipo_id_tercero:string, tercero_id:string){
+        let sql = ` SELECT
+                a.tipo_id_tercero,
+                a.tercero_id,
+                a.direccion,
+                a.telefono,
+                a.email,
+                a.nombre_tercero,
+                a.tipo_bloqueo_id
+                FROM terceros as a
+                LEFT JOIN inv_tipos_bloqueos b ON a.tipo_bloqueo_id = b.tipo_bloqueo_id
+                WHERE
+                    a.tercero_id = :1  AND
+                    a.tipo_id_tercero = :2`;
+
+        let query = knex.raw(sql, {1:tercero_id, 2:tipo_id_tercero});
+        return await this.Glb.rawSelectResponse(query);
+    }
+
 }
 
 export default Query;

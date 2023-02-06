@@ -1,4 +1,6 @@
 import PedidosClienteQuery from './pedidosCliente.query';
+import ProductosController from './../productos/productos.controller';
+import TercerosController from '../terceros/terceros.controller';
 import Error from '../../global_helpers/error/error.helpers';
 import Redis from '../../config/redis';
 import { createRequire } from "module";
@@ -9,6 +11,8 @@ import Global from '../../global_helpers/global.helpers';
 
 class PedidosClienteHelper {
     pcQuery: PedidosClienteQuery;
+    productosController: ProductosController;
+    tercerosController : TercerosController;
     Error: Error;
     redis_client:any;
     token_expiration:any;
@@ -18,6 +22,8 @@ class PedidosClienteHelper {
 
     constructor() {
         this.pcQuery = new PedidosClienteQuery();
+        this.productosController = new ProductosController();
+        this.tercerosController = new TercerosController();
         this.Error = new Error();
         this.redis_client = new Redis().redis_client;
         this.token_expiration = 60 * 60; //(1 hora (el valor es en segundos))
@@ -96,6 +102,131 @@ class PedidosClienteHelper {
 
 
 
+    }
+
+    async validarViabilidadProducto(data:any){
+        //datos codigoProducto, empresaId, contratoId usuario_id tipo_id_tercero tercero_id
+
+        //let data:any = req.query;
+
+        let bodegasPedidos = await this.listarBodegasPedidos({sw_modulo: '1'});
+        if(bodegasPedidos.error) throw bodegasPedidos;
+        bodegasPedidos = bodegasPedidos.payload;
+
+
+        let valUnidadMedidaProducto = await this.productosController.validarUnidadMedidaProducto(data.codigoProducto, data.cantidadSolicitada);
+        if(valUnidadMedidaProducto.error) throw valUnidadMedidaProducto;
+        if(valUnidadMedidaProducto.payload.lenght < 0 || (valUnidadMedidaProducto.payload.lenght > 0 && (valUnidadMedidaProducto.payload[0].valido === '1' || data.swUnidadMedida === '1')))
+            throw {msg: 'La cantidad no corresponde a la unidad de medida'};
+
+        let filtroAvanzado:any = {
+            filtroProducto: 0,
+            tipo: 2,
+            codigo: data.codigo,
+            descripcion: data.descripcion,
+            molecula: data.molecula,
+            concentracion: data.concentracion,
+            convencion: data.convencion
+        };
+
+        let bodega = {
+            empresa_id: data.empresa,
+            centro_utilidad_id: data.centro,
+            bodega_id: data.bodega,
+        };
+
+        let producto = await this.pcQuery.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProductoId, data.tipoPedido, '0', '2', data.codigoProducto, filtroAvanzado, '1', bodega);
+        if(producto.error) throw producto;
+        if(producto.payload.length <= 0)
+            throw {msg: 'El producto no fue encontrado'};
+        if(data.cantidadSolicitada > producto.payload[0]?.cantidad_disponible)
+            throw {msg: 'Ya no hay disponibilidad para este producto'};
+        if(producto.tiene_precio_pactado && parseFloat(data.precioProducto) > parseFloat(producto.precio_producto))
+            throw {msg: 'Supera el precio pactado'};
+
+        let tercero = await this.tercerosController.obtenterClientePorId(data.tipoIdTercero, data.terceroId);
+        if(tercero.error) throw tercero;
+        if(tercero.payload.length <= 0)
+            throw {msg: 'tercero no encontrado'};
+        if(tercero.payload[0].tipo_bloqueo_id !== '1')
+            throw {msg: 'El cliente seleccionado se encuentra bloqueado o inactivo'};
+
+        // let infoProducto = await this.productosController.pHelper.consultarPrecioReguladoProducto(data.empresa, data.codigoProducto, data.contratoClienteId);
+        // if(infoProducto.error) throw infoProducto;
+
+        let valiidarCosto = true;
+        if(bodegasPedidos.map((item) => item.empresa_id).includes(data.empresaId) && bodegasPedidos.map((item) => item.empresa_id).includes(data.empresa) && data.empresa != data.empresaId){
+            valiidarCosto = false;
+        }
+
+        let validacion = this.__validarPrecioVenta(data.precioVentaIva, data.precioProducto, producto.sw_regulado, data.precio_regulado, data.costo_ultima_compra, 1, valiidarCosto);
+        if(validacion.valido != true)
+            throw {msg: validacion.msj || 'Error al validar el precio venta'};
+
+        return {error: false, payload: true};
+
+    }
+
+    __validarPrecioVenta(precioVentaIva, precioProducto, swRegulado, precioRegulado, costoCompra, tipo, validarCosto = true) {
+        //precioVentaIva precio_producto sw_regulado  precioRegulado precioPactado costoCompra1
+        var precioVenta;
+        if (tipo === 0) {
+            precioVenta = Number(precioVentaIva);
+        } else {
+            precioVenta = Number(precioProducto);
+        }
+
+        var valido = true;
+        // var contrato = resultado[0].contrato_cliente_id;
+        precioRegulado = Number(precioRegulado);
+        costoCompra = Number(costoCompra);
+        var msj = "";
+    //    console.log("resultado[0]", resultado[0]);
+        /**
+         * +Descripcion: Valida si el producto es regulado
+         */
+        if (swRegulado === '1') {
+            if (precioVenta > precioRegulado) {
+                valido = false;
+                msj = 'El precio venta esta por encima del regulado';
+            }
+        }
+
+
+        if (precioVenta < costoCompra && validarCosto) {
+
+            valido = false;
+            msj = "El precio de venta esta por debajo del costo";
+        }
+
+        if (costoCompra <= 0) {
+            valido = false;
+            msj = "El costo ultima compra debe ser mayor a cero (0)";
+        }
+
+        if (precioVenta === 0) {
+            valido = false;
+            msj = "El precio de venta debe ser mayor a cero (0)";
+        }
+
+        return {valido: valido, msj: msj}
+    }
+
+
+    async insertarCaberceraCotizacion(cotizacion: any){
+        let tercero = await this.tercerosController.obtenterClientePorId(cotizacion.clienteSeleccionado.tipo_id_tercero, cotizacion.clienteSeleccionado.tercero_id);
+        if(tercero.error) throw tercero;
+        if(tercero.payload.length <= 0)
+            throw {msg: 'tercero no encontrado'};
+        if(tercero.payload[0].tipo_bloqueo_id !== '1')
+            throw {msg: 'El cliente seleccionado se encuentra bloqueado o inactivo'};
+
+
+        let insercion = await this.pcQuery.insertarCaberceraCotizacion(cotizacion);
+        if(tercero.payload.length != 1)
+            throw {msg: 'Se presento un error al crear la cotizacion'};
+        insercion.payload = insercion.payload[0];
+        return insercion;
     }
 
 }

@@ -239,6 +239,7 @@ class Query {
         let sql_order = '';
         let porcentaje = empresaId && empresaId != bodega.empresa_id ? 1.07 : 1;
         let parametros = {1: bodega.empresa_id, 2: bodega.centro_utilidad_id, 3: bodega.bodega_id, 4: contratoClienteId};
+        let validacion = Cnts.db.LIKE;
 
         //caso busqueda normal
         if (tipoBusqueda === '0') {
@@ -253,22 +254,22 @@ class Query {
 
             //Este bloque es para en caso de sea busqueda normal identificar el tipo de busquda
             if (tipoFiltro === '0') {
-                filtroProducto = "AND (b.descripcion " + Cnts.db.LIKE + " :5)";
-                sql_filtro_2 = "AND (xa.descripcion " + Cnts.db.LIKE + " :5)";
+                filtroProducto = "AND (b.descripcion " + validacion + " :5)";
+                sql_filtro_2 = "AND (xa.descripcion " + validacion + " :5)";
                 parametros["5"] = '%' + terminoBusqueda + '%';
             }
 
             if (tipoFiltro === '1') {
-                filtroProducto = "AND (e.descripcion " + Cnts.db.LIKE + " :5)";
-                sql_filtro_2 = "AND (xa.descripcion " + Cnts.db.LIKE + " :5)";
+                filtroProducto = "AND (e.descripcion " + validacion + " :5)";
+                sql_filtro_2 = "AND (xa.descripcion " + validacion + " :5)";
                 parametros["5"] = '%' + terminoBusqueda + '%';
             }
 
             if (tipoFiltro === '2') {
                 //Para saber si la busque es por = o con ilike
                 if (filtroAvanzado.filtroProducto === 0) {
-                    filtroProducto = "AND (a.codigo_producto " + Cnts.db.LIKE + " :5)";
-                    sql_filtro_2 = "AND (xa.codigo_producto " + Cnts.db.LIKE + " :5)";
+                    filtroProducto = "AND (a.codigo_producto " + validacion + " :5)";
+                    sql_filtro_2 = "AND (xa.codigo_producto " + validacion + " :5)";
                     parametros["5"] = '%' + terminoBusqueda + '%';
 
                 } else {
@@ -293,8 +294,8 @@ class Query {
 
             //En caso de que tipoBusqueda este vacio
             if (tipoFiltro === '') {
-                filtroProducto = "AND (a.codigo_producto " + Cnts.db.LIKE + " :5)";
-                sql_filtro_2 = "AND (xa.codigo_producto " + Cnts.db.LIKE + " :5)";
+                filtroProducto = "AND (a.codigo_producto " + validacion + " :5)";
+                sql_filtro_2 = "AND (xa.codigo_producto " + validacion + " :5)";
                 parametros["5"] = '%' + terminoBusqueda + '%';
             }
 
@@ -306,27 +307,27 @@ class Query {
             sql_aux = '';
             if(!this.Glb.isEmpty(filtroAvanzado.molecula)){
                 parametros["5"] = '%' + filtroAvanzado.molecula + '%';
-                sql_aux += "AND e.descripcion " + Cnts.db.LIKE + " :5 ";
+                sql_aux += "AND e.descripcion " + validacion + " :5 ";
             }
             if(!this.Glb.isEmpty(filtroAvanzado.descripcion)){
                 parametros["6"] = '%' + filtroAvanzado.descripcion + '%';
-                sql_aux += "AND fc_descripcion_producto(b.codigo_producto) " + Cnts.db.LIKE + " :6 ";
+                sql_aux += "AND fc_descripcion_producto(b.codigo_producto) " + validacion + " :6 ";
             }
             if(!this.Glb.isEmpty(filtroAvanzado.concentracion)){
                 parametros["7"] = '%' + filtroAvanzado.concentracion + '%';
-                sql_aux += "AND b.contenido_unidad_venta " + Cnts.db.LIKE + " :7 ";
+                sql_aux += "AND b.contenido_unidad_venta " + validacion + " :7 ";
             }
             if(!this.Glb.isEmpty(filtroAvanzado.codigo)){
                 parametros["8"] = '%' + filtroAvanzado.codigo + '%';
-                sql_aux += "AND a.codigo_producto " + Cnts.db.LIKE + " :8 ";
+                sql_aux += "AND a.codigo_producto " + validacion + " :8 ";
             }
             if(!this.Glb.isEmpty(filtroAvanzado.laboratorioId)){
                 parametros["9"] = '%' + filtroAvanzado.laboratorioId + '%';
-                // sql_aux += "AND f.clase_id " + Cnts.db.LIKE + " :9 ";
-                sql_aux += "AND f.laboratorio_id " + Cnts.db.LIKE + " :9 ";
+                // sql_aux += "AND f.clase_id " + validacion + " :9 ";
+                sql_aux += "AND f.laboratorio_id " + validacion + " :9 ";
             }
             if(!this.Glb.isEmpty(tipoProducto)){
-                sql_aux += "and b.tipo_producto_id  " + Cnts.db.LIKE + " '%" + tipoProducto + "%' ";
+                sql_aux += "and b.tipo_producto_id  " + validacion + " '%" + tipoProducto + "%' ";
             }
         }
 
@@ -397,7 +398,7 @@ class Query {
             left join
             estados_invima ei
                 ON b.estado_invima = ei.id
-            ${filtroAvanzado.convencion == '1' ? 'inner' : 'left'} join
+            ${filtroAvanzado.convencion === '1' ? 'inner' : 'left'} join
             (
                 select
                     b.codigo_producto, coalesce(b.precio_pactado, 0) as precio_pactado
@@ -557,9 +558,45 @@ class Query {
 
 
         let query = knex.raw(sql, parametros);
+        //console.log('Glb', this.Glb.sql(query));
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+
+    async insertarCaberceraCotizacion(cotizacion: any){
+        console.log('cotizacion.clienteSeleccionado *********************+', cotizacion.clienteSeleccionado);
+        var inserts = {
+            empresa_id: cotizacion.empresaId,
+            tipo_id_tercero: cotizacion.clienteSeleccionado.tipo_id_tercero,
+            tercero_id: cotizacion.clienteSeleccionado.tercero_id,
+            usuario_id: cotizacion.usuarioId,
+            fecha_envio: null,
+            estado_multiple_pedido: cotizacion.tipo,
+            tipo_id_vendedor: cotizacion.vendedorSelecionado.tipo_id_vendedor,
+            vendedor_id: cotizacion.vendedorSelecionado.vendedor_id,
+            estado: '1',
+            observaciones: cotizacion.observacion,
+            tipo_producto: cotizacion.tipoProductoId,
+            centro_utilidad_id: cotizacion.centroUtilidadId,
+            bodega_id: cotizacion.bodegaId,
+            observacion_cartera: '',
+            sw_aprobado_cartera: '0',
+            centro_destino: cotizacion.centroUtilidadId,
+            bodega_destino: cotizacion.bodegaId,
+            urgencia_id: 0
+        };
+
+        if (cotizacion.sede) {
+            //inserts.sede_id = cotizacion.sede.id;
+            //inserts.tipo_id_sede = cotizacion.sede.tipo_id_tercero;
+        }
+        console.log('inserts ******************************************', inserts );
+
+        let query = knex("ventas_ordenes_pedidos_tmp").returning('pedido_cliente_id_tmp').insert(inserts);
         console.log('Glb', this.Glb.sql(query));
         return await this.Glb.rawSelectResponse(query);
     }
+
 
 }
 

@@ -69,7 +69,8 @@ const ApiRoutes = {
         listarVendedores: ruta('listarVendedores',pedClientes),
         listarLaboratorios: ruta('listarLaboratorios',pedClientes),
         listarProductosClientes: ruta('listarProductosClientes',pedClientes),
-
+        validacionViabilidadProducto: ruta('validacionViabilidadProducto',pedClientes),
+        insertarCotizacion: ruta('insertarCotizacion',pedClientes),
     },
 
     actasTecnicas:{

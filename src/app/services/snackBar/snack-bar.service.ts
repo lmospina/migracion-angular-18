@@ -43,7 +43,7 @@ export class SnackBarService {
         if(!obj.error)
             return false;
         else {
-            this.open(obj.msg ? obj.msg : 'Se ha presentado un Error, por favot intentelo de nuevo', 'e');
+            this.open(obj.msg ? obj.msg : 'Se ha presentado un Error, por favor intentelo de nuevo', 'e');
             return true;
         }
     }

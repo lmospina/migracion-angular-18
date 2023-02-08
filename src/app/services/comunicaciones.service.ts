@@ -168,14 +168,20 @@ export default class ComunicacionesService {
 
     async postRequest(urlString : string, parametros : any = {}, empresa = undefined){
         // var url = Texto.obtenerUrlParametros(urlString, parametros);
-        let data = JSON.parse(localStorage.getItem("data") || '{}');
-        parametros.empresaId = data?.empresa_id;
-        parametros.centroUtilidadId = data?.centro_utilidad_id;
-        parametros.bodegaId = data?.bodega_id;
+        let prb = parametros
+        console.log(" pruebas ------------------ ", parametros);
+        
+        // let data = JSON.parse(localStorage.getItem("data") || '{}');
+        // parametros.empresaId = data?.empresa_id;
+        // parametros.centroUtilidadId = data?.centro_utilidad_id;
+        // parametros.bodegaId = data?.bodega_id;
 
-        parametros.usuarioId = JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id;
-        if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
-            return { error: true, msg: 'La empresa ha cambiado', payload: {}};
+        // parametros.usuarioId = JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id;
+        // // if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
+        // //     return { error: true, msg: 'La empresa ha cambiado', payload: {}};
+
+        // console.log(" pruebas ------------------ ", parametros);
+
 
         const responseRequest = await fetch(urlString, {
           credentials: 'include',

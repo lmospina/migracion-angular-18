@@ -3,6 +3,8 @@ import ApiRoutes from '../../lib/API_routes';
 import  ComunicacionesService  from '../comunicaciones.service';
 
 import { Observable } from 'rxjs';
+import { HttpClient, HttpEvent, HttpRequest } from '@angular/common/http';
+import Constants from 'src/app/lib/Constants';
 
 @Injectable({
   providedIn: 'root'
@@ -11,7 +13,7 @@ export class OrdenesCompraService {
 
   emp: any = JSON.parse(localStorage.getItem('data') || '{}');
 
-  constructor(private comunicacionesService: ComunicacionesService) { }
+  constructor(private comunicacionesService: ComunicacionesService, private httpClient: HttpClient) { }
 
   /******
   obtenerRecepciones: obtiene todas las recepciones
@@ -906,4 +908,98 @@ export class OrdenesCompraService {
       return { error: true, payload:error };
     }
   }
+
+    /******
+  eliminarProductoOrdenCompra: Eliminar producto seleccionado de orden de compra
+  Variables:
+    deleteProducto: Contiene el resultado si fue exitosa la ejecucion
+  ******/
+  async eliminarNovedad(obj: any){
+    var url = ApiRoutes.ordenesCompra.eliminarNovedad;
+    const deleteProducto = await this.comunicacionesService.postRequest(url, obj, this.emp);
+    try{;
+      if(!deleteProducto.error){
+        return deleteProducto;
+      }else{
+        throw deleteProducto.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
+  }
+
+  // upload(file: File): Observable<HttpEvent<any>> {
+
+  //   let baseUrl = 'http://localhost:4005/'
+  //   const formData: FormData = new FormData();
+
+  //   formData.append('file', file);
+
+  //   const req = new HttpRequest('POST', `${baseUrl}/files`, formData, {
+  //     reportProgress: true,
+  //     responseType: 'json'
+  //   });
+
+  //   return this.httpClient.request(req);
+  // }
+
+  
+  async cargarArchivoNovedades(file: any){
+
+    const formData: FormData = new FormData();
+    formData.append('myFile', file, file.name);
+
+    const token = localStorage.getItem('userToken');
+
+    // let prb = {      
+    //   credentials: 'include',      
+    //   headers: Constants.headerRequest()      
+    // }
+
+
+    const options = {
+      headers: Constants.headerRequest(),
+      // params: params,
+      reportProgress: true,
+      // withCredentials: true,
+      credentials: 'include',
+  }
+  
+  // this.http.post('http://localhost:3000/api/FileUploads/fileupload', formData, options)
+  // .subscribe(
+  //     data => {
+  //         console.log("Subscribe data", data);
+  //     }
+
+    var url = ApiRoutes.ordenesCompra.cargarArchivoNovedades;
+    console.log("cargarArchivoNovedades service --------------------- ", formData, " ------------- file -------------- ", file.name, " --------- url ---------- ",url);
+    // const cargarArchivoNovedades = await this.comunicacionesService.postRequest(url, formData);
+
+
+
+    this.httpClient.post(url, JSON.stringify(formData), options).subscribe(
+      (res) => {
+        console.log('response', res)
+      })
+
+    // let baseUrl = 'http://localhost:4005/'
+
+    // const req = new HttpRequest('POST', `${baseUrl}/files`, formData, {
+    //     reportProgress: true,
+    //     responseType: 'json'
+    //   });
+  
+    //   return this.httpClient.request(req);
+
+    // try{;
+    //   if(!cargarArchivoNovedades.error){
+    //     return cargarArchivoNovedades;
+    //   }else{
+    //     throw cargarArchivoNovedades.payload;
+    //   }
+    // }catch(error){
+    //   return { error: true, payload: error };
+    // }
+  }
+
 }

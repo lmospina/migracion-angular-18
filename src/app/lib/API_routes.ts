@@ -60,7 +60,9 @@ const ApiRoutes = {
         subirArchivoOrdenes: ruta('subirArchivoOrdenes', ordenesC),
         listarObservaciones: ruta('listarObservaciones', ordenesC),
         listarDetalleOrdenCompraConNovedades: ruta('listarDetalleOrdenCompraConNovedades', ordenesC),
-        listarArchivosNovedadProducto: ruta('listarArchivosNovedadProducto', ordenesC)
+        listarArchivosNovedadProducto: ruta('listarArchivosNovedadProducto', ordenesC),
+        eliminarNovedad: ruta('eliminarNovedad', ordenesC),
+        cargarArchivoNovedades: ruta('cargarArchivoNovedades', ordenesC),
     },
 
     getionarPedidosClientes : {

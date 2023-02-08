@@ -442,5 +442,23 @@ export default class OrdenesComprasController {
         res.send(this.Global.r(response));
     }
 
+    async eliminarNovedad(req:Request, res:Response){
+        let data = {
+            novedadId: req.body.novedadId
+        }
+        const response = await this.OrdenesComprasHelper.eliminarNovedad(data)
+        res.send(this.Global.r(response))
+    }
+
+    async cargarArchivoNovedades(req:Request, res:Response){
+        // const formData = new FormData();
+        // let prb = req.body
+        console.log("cargarArchivoNovedades Controller ---------------- ",req['files']);
+
+        // console.log("esto es prueba -------------- ", JSON.parse(req.body));
+        
+
+    }
+
 }
 

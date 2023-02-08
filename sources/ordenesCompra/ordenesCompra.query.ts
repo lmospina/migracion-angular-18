@@ -885,7 +885,7 @@ class Query {
             WHERE
                 b.empresa_id = :1
                 `;
-        if (obj.laboratorioId != "") {
+        if (obj.laboratorioId != "" && obj.laboratorioId != undefined) {
             sql += `AND a.clase_id = :3`;
         } if (obj.tipoBusqueda == "1" || obj.tipoBusqueda == undefined) {
             sql += `
@@ -910,7 +910,7 @@ class Query {
         };
 
         const query_0 = knex.raw(sql, parametros);
-        console.log("listarAllProductsOrdenes Query ---------------------------"/*, query_0.toString()*/);
+        console.log("listarAllProductsOrdenes Query ---------------------------", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 
@@ -1521,11 +1521,6 @@ class Query {
             }
             
         }
-
-        
-        
-        
-
     }
 
     async insertarOrdenCompra(params: any) {
@@ -1572,6 +1567,13 @@ class Query {
     }
 
     async listarDetalleOrdenCompraConNovedades(obj:any){
+        let busqueda: any = ''
+        if (obj.termino_busqueda == 'undefined') {
+            busqueda = ''
+        }else{
+            busqueda = obj.termino_busqueda
+        }
+
         let sql = `
                 select
                 *
@@ -1661,7 +1663,7 @@ class Query {
                 order by
                     19 desc`;
 
-        let parametros = {1: obj.numero_orden, 2:"%"+ obj.termino_busqueda +"%", }
+        let parametros = {1: obj.numero_orden, 2:"%"+ busqueda +"%", }
 
         const query_0 = knex.raw(sql, parametros);
         console.log("listarDetalleOrdenCompraConNovedades Query ---------------------------------- "/*, query_0.toString()*/);
@@ -1669,12 +1671,214 @@ class Query {
     }
 
     async listarArchivosNovedadProducto(obj: any){
-        let sql = "  SELECT * FROM archivos_novedades_ordenes_compras a WHERE a.novedad_orden_compra_id = :1 ; ";
+        let sql = `  SELECT * FROM archivos_novedades_ordenes_compras a WHERE a.novedad_orden_compra_id = :1 ; `;
 
         let parametros = {1: obj.novedadOCId}
         const query_0 = knex.raw(sql, parametros);
         return await this.Global.rawSelectResponse(query_0);
     }
+
+    async listarNovedadPorObservacion(obj: any){
+        let sql = ` SELECT  * FROM novedades_ordenes_compras a WHERE a.id = :1 and observacion_orden_compra_id = :2 `
+
+        let parametros = {1: obj.novedadId, 2:obj.observacionId}
+        const query_0 = knex.raw(sql, parametros);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    
+    async guardarNovedades(obj: any){
+
+        let data = {
+
+        }
+
+        const listarNovedadPorObservacion = await this.listarNovedadPorObservacion(data)
+        if (listarNovedadPorObservacion.payload.length === 0) {
+            const insertarNovedadProducto = await this.insertarNovedadProducto(data)
+        }else{
+            const updateNovedadProducto = await this.updateNovedadProducto(data)
+            "update novedad producto"
+        }
+
+        
+
+
+    }
+
+    async insertarNovedadProducto(obj: any){
+        let sql = `INSERT INTO novedades_ordenes_compras (item_id, observacion_orden_compra_id, descripcion, usuario_id, descripcion_entrada) 
+                    VALUES ( :1, :2, :3, :4, :5 ) RETURNING id as novedad_id`;
+
+        let parametros = {}
+
+        const query_0 = knex.raw(sql, parametros);
+        console.log("insertarNovedadProducto Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async updateNovedadProducto(obj: any){
+        let sql = `UPDATE novedades_ordenes_compras SET 
+                    observacion_orden_compra_id = :2, descripcion = :3, usuario_id = :4, descripcion_entrada = :5  WHERE id = :1 returning id as novedad_id `;
+
+        let parametros = {}
+        const query_0 = knex.raw(sql, parametros)
+        console.log("updateNovedadProducto Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async eliminarRegistroNovedad(obj: any){
+        if (obj.novedadId != 0 && obj.novedadId != null) {
+            const archivos = await this.consultarArchivoNovedadProducto(obj)
+            if (archivos.payload.length > 0) {
+                const result = await this.eliminarArchivosNovedad(archivos.payload)
+            }
+            const result = await this.eliminarNovedad(obj)
+            return result
+        }
+        
+    }
+
+    async consultarArchivoNovedadProducto(obj: any){
+        let sql = `SELECT * FROM archivos_novedades_ordenes_compras a WHERE a.novedad_orden_compra_id = :1 `
+
+        let parametros = {1: obj.novedadId}
+
+        const query_0 = knex.raw(sql, parametros)
+        console.log("consultarArchivoNovedadProducto Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+
+    async eliminarArchivosNovedad(obj: any){
+        obj.forEach(async (item)=> {
+            let sql = `DELETE FROM archivos_novedades_ordenes_compras WHERE id = :1 and novedad_orden_compra_id = :2`;
+            let parametros = {1: item.id, 2:item.novedad_orden_compra_id}
+            const query_0 = knex.raw(sql, parametros)
+            console.log("eliminarArchivosNovedad Query ---------------------------------- "/*, query_0.toString()*/);
+            return await this.Global.rawSelectResponse(query_0)
+        })
+    }
+
+    async eliminarNovedad(obj: any){
+        let sql = `DELETE FROM novedades_ordenes_compras WHERE id = :1`
+
+        let parametros = {1: obj.novedadId}
+
+        const query_0 = knex.raw(sql, parametros)
+        console.log("eliminarNovedad Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+
+
+// OrdenesCompraModel.prototype.eliminarArchivosNovedad = function(archivos, callback){
+
+//     var archivo =  archivos[0];
+//     var that = this;
+//     if(!archivo){
+//         callback(false);
+//         return;
+//     }
+    
+//     var sql = "DELETE FROM archivos_novedades_ordenes_compras WHERE id = :1";
+    
+//     G.knex.raw(sql, {1:archivo.id}).then(function(resultado){
+//        G.fs.unlinkSync(G.dirname + G.settings.carpeta_ordenes_compra + 'Novedades/' + archivo.nombre_archivo);
+//        archivos.splice(0,1);
+//        that.eliminarArchivosNovedad(archivos, callback);
+//     }).catch(function(err){
+//         console.log("err (/catch) [eliminarArchivosNovedad]: ", err);
+//        callback(err);
+//     });
+    
+// };
+
+
+
+// OrdenesCompraModel.prototype.eliminarRegistroNovedad = function(parametros, callback){
+//     var that = this;
+    
+//     G.Q.ninvoke(that, 'consultar_archivo_novedad_producto', parametros.novedadId).then(function(archivos){
+//         return G.Q.ninvoke(that, 'eliminarArchivosNovedad', archivos);
+//     }).then(function(){
+//         return G.Q.ninvoke(that, 'eliminarNovedad', parametros);
+//     }).then(function(){
+//         callback(false);
+//     }).fail(function(err){
+//         console.log("err (/fail) [eliminarRegistroNovedad]: ", err);
+//         callback(err);
+//     });
+   
+// };
+
+
+
+    // OrdenesCompraModel.prototype.guardarNovedades = function(productos, novedad_id, observacion_id, descripcion_novedad, usuario_id, descripcionEntrada, novedadesGuardadas, callback){
+    //     var that = this;
+        
+    //     var producto = productos[0];
+    //     var that = this;
+        
+    //     if(!producto){
+    //         callback(false, novedadesGuardadas);
+    //         return;
+    //     }
+        
+    //     G.Q.ninvoke(that, "consultarNovedadPorObservacion", novedad_id, observacion_id).
+    //     spread(function(novedades){
+    
+    //         if (novedades.length === 0) {
+    //             return G.Q.ninvoke(that, "insertar_novedad_producto", producto.id, observacion_id, descripcion_novedad, usuario_id, descripcionEntrada);
+    //         } else {
+    //             return G.Q.ninvoke(that, "modificar_novedad_producto", novedad_id, observacion_id, descripcion_novedad, usuario_id, descripcionEntrada);
+    //         }
+    
+    //     }).spread(function(rows, result){
+    //         if (result.rowCount === 0) {
+    //             throw {msj:"Error guardando la novedad", status:500};
+    //         } else {
+    //             novedadesGuardadas.push(rows[0]);
+    //             productos.splice(0, 1);
+    //             var timer = setTimeout(function(){
+    //                 G.Q.ninvoke(that, "guardarNovedades", productos, novedad_id, observacion_id, descripcion_novedad, usuario_id, descripcionEntrada, novedadesGuardadas, callback);
+    //                 clearTimeout(timer);
+    //             }, 0);
+    //         }
+    //     }).fail(function(err){
+    //         callback(err);
+    //     }).done();
+        
+    // };
+
+
+    
+// Registrar Novedad Producto Orden de Compra
+// OrdenesCompraModel.prototype.insertar_novedad_producto = function(item_id, observacion_id, descripcion_novedad, usuario_id, descripcionEntrada, callback) {
+
+//     var sql = "  INSERT INTO novedades_ordenes_compras (item_id, observacion_orden_compra_id, descripcion, usuario_id, descripcion_entrada) \
+//                  VALUES ( :1, :2, :3, :4, :5 ) RETURNING id as novedad_id ; ";
+
+//     G.knex.raw(sql, {1:item_id, 2:observacion_id, 3:descripcion_novedad, 4:usuario_id, 5:descripcionEntrada}).then(function(resultado){
+//        callback(false, resultado.rows, resultado);
+//     }).catch(function(err){
+//        console.log("err (/catch) [insertar_novedad_producto]: ", err);
+//        callback(err);
+//     });
+// };
+
+// Modificar Novedad Producto Orden de Compra 
+// OrdenesCompraModel.prototype.modificar_novedad_producto = function(novedad_id, observacion_id, descripcion_novedad, usuario_id, descripcionEntrada, callback) {
+
+//     var sql = " UPDATE novedades_ordenes_compras SET  observacion_orden_compra_id = :2 , descripcion = :3 , usuario_id = :4 , descripcion_entrada = :5  WHERE id = :1 returning id as novedad_id; ";
+    
+//     G.knex.raw(sql, {1:novedad_id, 2:observacion_id, 3:descripcion_novedad, 4:usuario_id, 5:descripcionEntrada}).then(function(resultado){
+//        callback(false, resultado.rows, resultado);
+//     }).catch(function(err){
+//        callback(err);
+//     });
+    
+// };
 
 }
 

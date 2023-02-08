@@ -30,17 +30,22 @@
         <div style="display: flex;justify-content: space-between;">
 
             <div class="selectSearchModal">
-                <app-dft-select-search-ngx [_width] = "_width" [data] = "undNegocio" [value]="undNegocioVista" [placeholder] = "'Unidad de Negocio'" class="dft_mr_right_10" 
+                <app-dft-select-search-ngx [_width] = "_width" [data] = "undNegocio" [value]="undNegocio" [placeholder] = "'Unidad de Negocio'" class="dft_mr_right_10" 
                 (valueChange) = "obtenerUnidadNegocio($event)" [activo]="vistaDisable" ></app-dft-select-search-ngx>
             </div>
 
+            <!-- <div class="selectSearchModal">
+                <app-dft-select-srch-ngx _width="100%" [metodo]="obtenerProveedores" [config]="config" [data]="proveedores" placeholder="Proveedor" class="dft_mr_right_10"
+                (valueChange) = "asignar('proveedorSeleccionado', $event,'pedido')" [activo]="vistaDisable" ></app-dft-select-srch-ngx>
+            </div> -->
+
             <div class="selectSearchModal">
-                <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoProvedor" [data] = "proveedores"  [value]="proveedorVista"  [placeholder] = "'Proveedor'" class="dft_mr_right_10" 
+                <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoProvedor" [data] = "proveedores"  [value]="proveedores"  [placeholder] = "'Proveedor'" class="dft_mr_right_10" 
                 (valueChange) = "obtenerProveedor($event)" [activo]="vistaDisable" ></app-dft-select-search-ngx>
             </div>
 
             <div class="selectSearchModal">
-                <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoBodega" [data] = "bodega" [value]="bodegaVista" [placeholder] = "'Bodega Destino'" class="dft_mr_right_10" 
+                <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoBodega" [data] = "bodega" [value]="bodega" [placeholder] = "'Bodega Destino'" class="dft_mr_right_10" 
                 (valueChange) = "obtenerBodega($event)" [activo]="vistaDisable"></app-dft-select-search-ngx>
             </div>
         </div>
@@ -72,16 +77,19 @@
                     </div>
                 </div> -->
 
-                <div class="dft_flex dft_justify_between dft_align_center">                    
+                <div class="dft_flex dft_justify_between dft_align_center">
                     <div class="selectSearchModal dft_mr_top_5">
-                        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="addModalStep(stepper, 'hide', $event)" [disabled]="disableButton" >Buscar Productos</button>
+                        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="addModalStep(stepper, 'hide', $event)" [disabled]="disableButton" 
+                        *ngIf="data.vista != 3">Buscar Productos</button>
                     </div>
+                    
                     <div style="margin-bottom: 0px !important;">
-                        <mat-form-field appearance="outline"  *ngIf="data.vista == 3">
+                        <button *ngIf="data.vista == 3" mat-raised-button>Crear novedad para todos los productos</button>
+                        <mat-form-field appearance="outline" *ngIf="data.vista == 3">
                             <mat-label>{{placeholderBuscarProducts}}</mat-label>
                             <input matInput placeholder="Buscar" (keypress)="buscadorDetalleOCConNovedad($event)" [(ngModel)]="filtroBusquedaProduct" 
                             name="filtroBusquedaProduct">
-                                <mat-icon matSuffix (click)="buscadorDetalleOCConNovedad($event)">search</mat-icon>
+                                <mat-icon matSuffix (click)="buscadorDetalleOCConNovedad({value: filtroBusquedaProduct, which: 0})">search</mat-icon>
                         </mat-form-field>
                     </div>
                     
@@ -240,7 +248,7 @@
                     </div>
                     <div class="dft_flex dft_justify_between dft_align_center">                    
                         <div class="selectSearchModal dft_mr_top_5">
-                            <app-dft-select-search-ngx [_width] = "_width" [data] = "laboratorio" [placeholder] = "'Laboratorios'" class="dft_mr_right_10" 
+                            <app-dft-select-search-ngx [_width] = "_width" [data] = "laboratorio" [placeholder] = "'Laboratorios'" class="dft_mr_right_10" [value]="[]"
                             (valueChange)="obtenerLaboratorio($event)"></app-dft-select-search-ngx>
                         </div>
                         <app-dft-select [data] = "tiposBusqueda" [label] = "placeholderBuscadores" class="dft_mr_right_10" style="margin-inline-start: auto;" 

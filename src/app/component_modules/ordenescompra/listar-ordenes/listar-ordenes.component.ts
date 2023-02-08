@@ -132,7 +132,13 @@ export class ListarOrdenesComponent implements OnInit {
         bodegaVista: bodegaVista
       }
 
-      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data, disableClose: true});
+      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data, 
+        maxWidth: '80vw',
+        maxHeight: '97vh',
+        height: '100%',
+        width: '100%',
+        disableClose: true
+      });
       dialogRef.afterClosed().subscribe(result => { })
 
     } if (this.tipoOpcionSeleccionada == '2') { // Modificar
@@ -165,7 +171,12 @@ export class ListarOrdenesComponent implements OnInit {
         bodegaId: bodegaId
       }
 
-      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data});
+      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
+        maxWidth: '80vw',
+        maxHeight: '97vh',
+        height: '100%',
+        width: '100%',
+      });
       dialogRef.afterClosed().subscribe(result => { })
 
     } if (this.tipoOpcionSeleccionada == '3') { //Ver PDF

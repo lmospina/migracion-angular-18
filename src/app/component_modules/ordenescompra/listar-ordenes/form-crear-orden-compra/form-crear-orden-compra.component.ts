@@ -10,6 +10,11 @@ import { MatStepper } from '@angular/material/stepper';
 import { FormDetalleProducto } from './form-detalle-producto/form-detalle-producto.component';
 import { formatDate } from '@angular/common';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
+import upload from 'src/app/helpers_g/global';
+import * as XLSX from 'xlsx';
+import { DialogConfirmComponent } from '../form-cargar-orden-compra/dialog-confirm/dialog-confirm.component';
+
+type AOA = any[][];
 
 @Component({
   selector: 'app-form-crear-orden-compra',
@@ -71,9 +76,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   detalleProductos: any[] = [];
   productosSeleccionados : any[] = [];
   vistaDisable : boolean = false;
-  proveedorVista: any[] = [];
-  undNegocioVista: any[] = [];
-  bodegaVista: any[] = [];
+  config  = {ctrl: this};
   listarDetalleOCConNovedad: any[] = []
   columnas:any = this.tabla.columnas;
 
@@ -94,6 +97,9 @@ export class FormCrearOrdenCompraComponent implements OnInit {
         this.vistaDisable = true
         this.disableButton = true
       }
+
+      console.log("this.data ------------------ ", this.data);
+
       this.codigoOrdenCompra = this.data.orden      
       this.undNegocio.push(this.data.undNegocioVista)
       this.proveedores.push(this.data.proveedorVista)
@@ -131,8 +137,12 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   }
 
   async buscadorDetalleOCConNovedad(event: any){
-    if (event.which === 13 || event.which === 1){
-      this.filtroBusquedaProduct = event.target.value      
+    if (event.which === 13 || event.which === 1 || event.which === 0){
+      if (event.which === 0) {
+        this.filtroBusquedaProduct = event.value
+      }else{
+        this.filtroBusquedaProduct = event.target.value
+      }
       await this.obtenerDetalleOCConNovedad();
       this.inicializarTablaNovedades()
       this.tabla.resizeTable(300)
@@ -145,31 +155,43 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       terminoBusqueda: this.filtroBusquedaProduct
     }
     const listarDetalleOCConNovedad = await this.OrdenesCompraService.listarDetalleOrdenCompraConNovedades(obj)
-    this.listarDetalleOCConNovedad = listarDetalleOCConNovedad.payload    
+    this.listarDetalleOCConNovedad = listarDetalleOCConNovedad.payload 
+    console.log("this.listarDetalleOCConNovedad ------------------------- ", this.listarDetalleOCConNovedad);
+    this.productosOrdenes = this.listarDetalleOCConNovedad
+    this.calculoPantallaOrdenCompra()
   }
 
   opcionesNovedades(item, codigoProducto, rowIndex){
 
-    console.log("opcionesNovedades ------------- ", this.data.observacionesNovedades);
-    
-
     let data = {
       item: item,
+      ordenCompraId: this.codigoOrdenCompra,
       codigoProducto: codigoProducto,
       observacionesNovedades: this.data.observacionesNovedades,
-      novedadProducto: this.listarDetalleOCConNovedad[rowIndex]
+      novedadProducto: this.listarDetalleOCConNovedad[rowIndex],
+      mnsj: ''
+    }
+    
+    if (item != 3) {
+      console.log("opcionesNovedades ------------- ", data);
+      const dialogRef = this.dialog.open(novedadesProductos, {data: data, 
+        maxWidth: '35vw',
+        maxHeight: '80vh',
+        height: '100%',
+        width: '100%',});
+      dialogRef.afterClosed().subscribe(async result => {
+      })
+    }else{
+      data.mnsj = "Desea eliminar la novedad?"
+      const dialogRef = this.dialog.open(mensajeAlerta, {data: data, height: '100%', width: '100%', maxWidth: '25vw', maxHeight: '30vh',})
+      dialogRef.afterClosed().subscribe(async result => {
+        if (result.aceptClick) {
+          this.buscadorDetalleOCConNovedad({which: 0, value: ''})
+        }
+      })
     }
 
-    const dialogRef = this.dialog.open(novedadesProductos, {data: data, 
-      maxWidth: '35vw',
-      // maxHeight: '60vh',
-      height: '100%',
-      width: '100%',});
-      dialogRef.afterClosed().subscribe(async result => {
-
-      })
-
-    console.log("opcionesNovedades --------------------- ", item, " ++++++++++++++++++++++ ", codigoProducto, " ................... ", rowIndex);
+    // console.log("opcionesNovedades --------------------- ", item, " ++++++++++++++++++++++ ", codigoProducto, " ................... ", rowIndex);
 
   }
 
@@ -200,7 +222,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   }
   obtenerLaboratorio(event: any){
     this.laboratorioSeleccionado = event.id;
-    this.initProductosOrdenes();
+    // this.initProductosOrdenes();
   }
   obtenerObservacion(event: any){
     this.observacion = event;
@@ -541,9 +563,9 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       this.dialogRef.close();
   }
 
-  @HostListener('window:keyup.esc') onKeyUp() {
-    this.dialogRef.close('1');
-  }
+  // @HostListener('window:keyup.esc') onKeyUp() {
+  //   this.dialogRef.close('1');
+  // }
 
   aceptClick(parametro):void {
       this.dialogRef.close(parametro);
@@ -725,10 +747,11 @@ export class novedadesProductos implements OnInit {
   codigoProducto: any
   observacionesNovedades: any
   observacion: any
-  vistaDisable: any = false
+  vistaDisable: boolean = false
   _width = "100%"
   listarArchivosNovedadProducto: any
   novedadProducto: any
+  disableButton: boolean = true
 
   datos = {
     tipo: undefined,
@@ -736,13 +759,16 @@ export class novedadesProductos implements OnInit {
     observacion: undefined,
     fechaCreacion: this.fecha.dateFrmt1(this.fecha.getFechaIncial()),
   }  
+  respuestaUpload: any;
+  files: any;
 
   constructor(
     public dialogRef: MatDialogRef<novedadesProductos>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     private OrdenesCompraService:OrdenesCompraService,
     public fecha: Fecha,
-    ) {}
+    private _snackBar: SnackBarService,
+    public dialog: MatDialog) {}
 
   ngOnInit(){
     this.observacionesNovedades = this.data.observacionesNovedades
@@ -762,33 +788,26 @@ export class novedadesProductos implements OnInit {
   }
 
   async gestionarNovedades(){
-    console.log("novedadProducto --------------- ", this.novedadProducto);
-
+    
     let novedad_id:any
-
+    
     if (this.novedadProducto.novedad_id == null) {
       novedad_id = 0
     }else{
       novedad_id = this.novedadProducto.novedad_id
     }
-
+    
     let obj = {
       ordenes_compras: {
         novedad_id: novedad_id,
-        
+        observacion_id: this.datos.novedadSelecionada['id'],
+        descripcion: this.datos.observacion,
+        descripcionEntrada: "",
+        todosLosProductos: "",
+        productos: "falta por llenar esta info"
       }
     }
-  //   data: {
-  //     ordenes_compras: {                            
-  //         novedad_id: $scope.producto.get_novedad().get_id() || 0,
-  //        // item_id: $scope.producto.get_id(),
-  //         observacion_id: $scope.producto.get_novedad().get_observacion().get_id(),
-  //         descripcion: $scope.producto.get_novedad().get_descripcion(),
-  //         descripcionEntrada:entrada,//esto va "vacio"
-  //         todosLosProductos: $scope.todosLosProductos,//esto no va
-  //         productos:($scope.todosLosProductos) ? productos : [$scope.producto]
-  //     }
-  // }
+    console.log("novedadProducto --------------- ", obj);
   }
 
   asignar(campo:string, $event, padre = undefined){        
@@ -796,6 +815,131 @@ export class novedadesProductos implements OnInit {
       this[padre][campo] = $event;
   }else
       this[campo] = $event;
-}
+  }
+
+  onChange(fileList: any){
+
+    console.log("fileList ---------------------- ", fileList);
+    let file;
+    this.respuestaUpload = upload.fileList(fileList, 'pdf')
+    
+    if (this.respuestaUpload.valida == 1) {
+      this.files = this.respuestaUpload.files;
+      file = this.files[0];
+      console.log("file --------------- ", this.files[0]);
+      this.disableButton = false
+      // this.validarDatos();
+    }else{
+      this.files = this.respuestaUpload.files;
+      this._snackBar.open("Solo se permiten archivos .pdf", 'w');
+    }
+
+    // const target: DataTransfer = <DataTransfer>fileList.target;
+    
+    // const reader: FileReader = new FileReader();
+
+    // reader.onloadend = (e: any) => {
+
+    //   const bstr: string = e.target.result;
+    //   const wb: XLSX.WorkBook = XLSX.read(bstr, { type: 'binary' });
+
+    //   const wsname: string = wb.SheetNames[0];
+    //   const ws: XLSX.WorkSheet = wb.Sheets[wsname];
+
+    //   this.data = <AOA>XLSX.utils.sheet_to_json(ws, { header: 1 });
+    //   // console.log('data:', this.data);
+    //   this.data.map((res) => {
+    //     if (res[0] === 'no') {
+    //       // console.log(res[0]);
+    //     } else {
+    //       // console.log(res[0]);
+    //     }
+    //   });
+      
+    // }
+    // reader.readAsBinaryString(target.files[0]);
+
+
+
+  }
+
+  upload(){
+    console.log("upload 1 ------------- ",this.files);
+    const prb = this.OrdenesCompraService.cargarArchivoNovedades(this.files[0])
+    // const prb = this.OrdenesCompraService.upload(this.files[0])
+    
+    
+    console.log("upload 2 ------------- ",prb);
+  }
+
+  openConfirmDialog(pIndex): void {
+    const dialogRef = this.dialog.open(DialogConfirmComponent, {
+      panelClass: 'modal-xs'
+    });
+    dialogRef.componentInstance.fName = this.files[pIndex].name;
+    dialogRef.componentInstance.fIndex = pIndex;
+    dialogRef.afterClosed().subscribe(result => {
+      if (result !== undefined) {
+        this.deleteFromArray(result);
+        this.disableButton = true;
+      }
+    });
+  }
+
+  deleteFromArray(index) {      
+    this.files.splice(index, 1);
+  }
   
+}
+
+//Componente que muestra pantalla de confirmacion al eliminar un producto
+@Component({
+  selector: 'app-form-crear-orden-compra',
+  templateUrl: './form-mensaje-alerta.html',
+  styleUrls: ['./form-crear-orden-compra.component.scss']
+})
+
+export class mensajeAlerta implements OnInit {
+
+  codigoProducto: any = ''
+  mensajeAlerta: any = ''
+  visibleButton: boolean = false
+  buttonNo: any = ''
+  
+
+  constructor(
+    public dialogRef: MatDialogRef<mensajeAlerta>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    private OrdenesCompraService:OrdenesCompraService,
+    private _snackBar: SnackBarService,) {}
+
+  ngOnInit(){
+    this.codigoProducto = this.data.codigoProducto
+    this.mensajeAlerta = this.data.mnsj
+    if (this.data.item == 3) {
+      this.buttonNo = 'Cancelar'
+    }
+  }
+
+  async eliminarNovedad(obj){
+    let data = {
+      ordenCompraId: obj.ordenCompraId,
+      codigoProducto: this.codigoProducto,
+      novedadId: obj.novedadProducto.novedad_id      
+    }
+    const eliminarNovedad = await this.OrdenesCompraService.eliminarNovedad(data)
+    if(this._snackBar.valError(eliminarNovedad)) return;
+
+    if (eliminarNovedad.error == false) {
+      this._snackBar.open('Se elimino la novedad correctamente ', 's')
+    }
+  }
+
+  async aceptClick(obj) {
+    if (this.data.item == 3) {
+      this.eliminarNovedad(this.data) 
+    }
+    this.dialogRef.close(obj)
+  }  
+
 }

@@ -392,6 +392,17 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
+  async eliminarNovedad(obj: any){
+    const resultado = await this.OrdenesComprasQuery.eliminarRegistroNovedad(obj)
+    .then(resultado =>{
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
+  }
+
 }
 
 export default OrdenesComprasHelper;

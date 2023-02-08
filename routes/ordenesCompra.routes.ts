@@ -100,6 +100,12 @@ router.route('/listarDetalleOrdenCompraConNovedades')
 router.route('/listarArchivosNovedadProducto')
     .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarArchivosNovedadProducto, wrap, req, res)())
 
+router.route('/eliminarNovedad')
+    .post((req:any, res:any) =>tcWrapper(OrdenesCompra.eliminarNovedad, wrap, req, res)())
+
+router.route('/cargarArchivoNovedades')
+    .post((req:any, res:any) =>tcWrapper(OrdenesCompra.cargarArchivoNovedades, wrap, req, res)())
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

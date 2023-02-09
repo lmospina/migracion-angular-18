@@ -18,15 +18,6 @@ class Query {
 
     async listarProveedores(obj) {
 
-        obj.empresa_info = JSON.parse(obj.empresa_info);
-        var subQuery = "true";
-        if (obj.proveedor != null && obj.proveedor != undefined) {
-            subQuery = `a.tipo_id_tercero ilike :2
-            or a.tercero_id ilike :2
-            or a.nombre_tercero ilike :2
-            or a.direccion ilike :2
-            or a.telefono ilike :2`
-        }
         var sql = `select
         b.codigo_proveedor_id,
         a.tipo_id_tercero,
@@ -56,7 +47,7 @@ class Query {
         sql += ` order by 4
     LIMIT 30
     `
-        const query_0 = knex.raw(sql, { 1: obj.empresa_info.empresa_id, 2: obj.proveedor });
+        const query_0 = knex.raw(sql, { 1: obj.empresaId, 2: '%'+obj.proveedor+'%' });
         console.log("consulta en listarProveedores -->>>> ---->>>>", query_0.toString());
         const query = await query_0;
         return query;
@@ -462,7 +453,6 @@ class Query {
                         evaluacion_visual_id: obj.evaluacion_visual_id,
                         observaciones: obj.observacionEvaluacion,
                         sw_cumple: obj.sw_cumple ? 1 : 0  
-
                     });
 
             // const query = knex.raw(sql);

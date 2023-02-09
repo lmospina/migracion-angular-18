@@ -25,7 +25,7 @@ router.route('/listarDetalleOrden')
 router.route('/listarProducto')
     .get((req: any, res: any) => tcWrapper(ActasTecnicas.listarProducto, wrap, req, res)());
 
-    router.route('/guardarActa')
+router.route('/guardarActa')
     .post((req: any, res: any) => tcWrapper(ActasTecnicas.guardarActa, wrap, req, res)());
 
 

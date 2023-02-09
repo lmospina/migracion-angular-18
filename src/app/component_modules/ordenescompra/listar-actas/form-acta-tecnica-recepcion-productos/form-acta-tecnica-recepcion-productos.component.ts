@@ -55,10 +55,10 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
   miSnackBar : any;
 
   iten_evalucionVisual ={
-    aparienciaC: {evaluacion_visual_id: 1, sw_cumple: false},
-    rotuloC: {evaluacion_visual_id: 2, sw_cumple: false},
-    empaqueC: {evaluacion_visual_id: 3, sw_cumple: false},
-    otroC: {evaluacion_visual_id: 4, sw_cumple: false}
+    aparienciaC: {evaluacion_visual_id: 1, sw_cumple: true},
+    rotuloC: {evaluacion_visual_id: 2, sw_cumple: true},
+    empaqueC: {evaluacion_visual_id: 3, sw_cumple: true},
+    otroC: {evaluacion_visual_id: 4, sw_cumple: true}
   }
     
 
@@ -106,6 +106,7 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
     if(this._snackBar.valError(insertActaTecnica)) {return}
     else
     {
+      this.dialogRef.close();
       this._snackBar.open("Se registro exitosamente",'s')
     };
 
@@ -113,13 +114,11 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
 
   evaluacion_Visual(index, valor)
   {
+      this.iten_evalucionVisual[index].sw_cumple = valor;
     
-    if (valor == true) {
-      this.iten_evalucionVisual[index].sw_cumple = true;
-    }
-
     console.log("this.iten_evalucionVisual >> ", this.iten_evalucionVisual);
   }
+
 
 
 

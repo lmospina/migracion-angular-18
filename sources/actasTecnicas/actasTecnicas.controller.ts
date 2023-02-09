@@ -23,11 +23,7 @@ export default class ActasTecnicasController {
 
         const newToken = res.getHeader("newToken");
         var empresa_info = req.query.empresa_info
-        var data = {
-            proveedor: req.query.proveedor,
-            empresa_info: empresa_info
-            // ordenPedido: '228636'
-        };
+        var data = req.query;
 
         try {
             const registroslDetalleOrden = await this.ActasTecnicasHelper.listarProveedores(data);
@@ -60,16 +56,11 @@ export default class ActasTecnicasController {
 
     async listarActasTecnicas(req: Request, res: Response) {
         const newToken = res.getHeader("newToken");
-
-        console.log("campos en  req.query >> ",  req);
         
         var data = {
             codigoProveedor: req.query.codigoProveedor,
             terminoBusqueda: req.query.termino
-        };
-
-        console.log("venga mi data *-*-*-*-*-*-*-*-*-*-*-*-*-*- ", data);
-        
+        };        
 
         try {
             const registrosActasTecnicas = await this.ActasTecnicasHelper.listarActasTecnicas(data);
@@ -177,13 +168,10 @@ export default class ActasTecnicasController {
             const insert_acta_tecnica = await that.ActasTecnicasHelper.guardarActa(parametros).then(function (data) {
 
                 console.log("data >>> ", data);
-                // console.log("insert_acta_tecnica >>> ", insert_acta_tecnica);
 
                 parametros['acta_tecnica_id'] = data['acta_tecnica_id'];
                 parametros['visual'] = obj.iten_evalucionVisual;
                 parametros['oservacionVisualOtro'] = obj.secondFormGroup['oservacionVisualOtro'];
-
-
                 respuesta['data']= data;
                 return parametros;
 
@@ -194,12 +182,8 @@ export default class ActasTecnicasController {
 
                 const evaluacionVisual = await that.__insertarEvaluacionVisual(that, parametros, 0, function (params) {
                 });
-
-
-                
+    
                 return evaluacionVisual;
-
-
                 
             });
 
@@ -217,24 +201,6 @@ export default class ActasTecnicasController {
         }
     }
 
-    //  __insertarEvaluacionVisual(that, parametros = {}, index, callback) {
-
-    //     var evaluacion = parametros["visual"][index];
-
-    //     if (!evaluacion) {
-    //         callback(false);
-    //         return;
-    //     }
-
-    //     evaluacion.acta_tecnica_id = parametros["acta_tecnica_id"];
-    //     evaluacion.observacionEvaluacion = "";
-
-        
-
-
-    //     that.ActasTecnicasHelper.evalucacionVisual()
-        
-    // }
 
     async __insertarEvaluacionVisual(that, parametros = {}, index, callback) {
 
@@ -247,7 +213,6 @@ export default class ActasTecnicasController {
             for (const index in evaluacion ) {
 
                 var visual = evaluacion[index];
-                console.log("############### ",  visual);
 
     
                 visual.acta_tecnica_id = parametros["acta_tecnica_id"];
@@ -265,12 +230,7 @@ export default class ActasTecnicasController {
         } catch (error) {
             console.log("error >>>>>>>>>>>>>>>>>>>> ", error);
             
-        }
-
-       
-      
-
-                
+        }      
     }
 
 

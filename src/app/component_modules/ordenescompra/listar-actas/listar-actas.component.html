@@ -4,7 +4,10 @@
 <div class="dft_mr_bottom_less_10">
     <!-- Seleccionar Laboratorio -->
     <!-- <app-dft-select-search-ngx [data] = "proveedores" (placeholder) = "'Proveedor'" [metodo] = "metodoProvedor"  class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx> -->
-    <app-dft-select-search-ngx [_width] = "_width" [metodo] = "obtenerProveedores" (value)="proveedores" [data] = "proveedores" [placeholder] = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" ></app-dft-select-search-ngx>
+    <!-- <app-dft-select-search-ngx [_width] = "_width" [metodo] = "obtenerProveedores" [value]="proveedores" [data] = "proveedores" (placeholder) = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" (keydown)="Prueba()"></app-dft-select-search-ngx> -->
+    <!-- <app-dft-select-search-ngx [metodo] = "metodoProvedor" [value]="proveedores" [data] = "proveedores" (placeholder) = "'Proveedor'" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)" (onkeydown)="Prueba()"></app-dft-select-search-ngx> -->
+
+    <app-dft-select-srch-ngx [metodo] = "obtenerProveedores" [config]="config" [data] = "proveedores"  placeholder = "Proveedor" class="dft_mr_right_10" (valueChange) = "obtenerProveedor($event)"></app-dft-select-srch-ngx>
 
     <!-- Buscar Orden -->
     <mat-form-field appearance="outline">
@@ -90,7 +93,8 @@
           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template style="padding:0px;">
             <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action' && row[col.prop] !== 'dft_inaction')">{{row[col.prop]}}</span>
               <button style="width: 100%; line-height: 27px;" mat-flat-button *ngIf="(row[col.prop] === 'dft_action' || row[col.prop] === 'dft_inaction' )" class=" _color_white" [ngClass]="{'_bg_primary' : habilitar_botton_producto_Acta(row), '_bg_primary2' :  !habilitar_botton_producto_Acta(row) }" (click)="verFormularioActaTecnica(row.codigo)" [disabled]=" !habilitar_botton_producto_Acta(row)">
-                <mat-icon>add_circle</mat-icon>
+                <mat-icon *ngIf="habilitar_botton_producto_Acta(row)" >add_circle</mat-icon>
+                <mat-icon *ngIf="!habilitar_botton_producto_Acta(row)" style="color:white;">check_circle</mat-icon>
               </button>
           </ng-template>    
         </ngx-datatable-column> 

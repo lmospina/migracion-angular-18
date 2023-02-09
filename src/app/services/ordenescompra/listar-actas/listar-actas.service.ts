@@ -13,16 +13,16 @@ export class ListarActasService {
   constructor(private comunicacionesService: ComunicacionesService) { }
 
   proveedores = [
-    { name:"LABORATORIOS BAXTER SA", id:"1" },
-    { name:"DIMAS SA", id:"2" },
-    { name:"LABORATORIOS MANUAS SA", id:"3" },
-    { name:"TECNOQUIMICAS", id:"4" },
-    { name:"ACTIVE MEDICINE", id:"5" },
-    { name:"LABORATORIOS BAXTER SA", id:"6" },
-    { name:"DIMAS SA", id:"7" },
-    { name:"LABORATORIOS MANUAS SA", id:"8" },
-    { name:"TECNOQUIMICAS", id:"9" },
-    { name:"ZNA", id:"10" }
+    { descripcion:"LABORATORIOS BAXTER SA", id:"1" },
+    { descripcion:"DIMAS SA", id:"2" },
+    { descripcion:"LABORATORIOS MANUAS SA", id:"3" },
+    { descripcion:"TECNOQUIMICAS", id:"4" },
+    { descripcion:"ACTIVE MEDICINE", id:"5" },
+    { descripcion:"LABORATORIOS BAXTER SA", id:"6" },
+    { descripcion:"DIMAS SA", id:"7" },
+    { descripcion:"LABORATORIOS MANUAS SA", id:"8" },
+    { descripcion:"TECNOQUIMICAS", id:"9" },
+    { descripcion:"ZNA", id:"10" }
   ];
   
 
@@ -97,7 +97,6 @@ export class ListarActasService {
       if(!listarProveedores.error){
 
         return listarProveedores;
-        ;
       }else{
         throw listarProveedores.payload;
       }
@@ -108,7 +107,9 @@ export class ListarActasService {
 
   listarProveedores(obj: any){   
        
-      this.proveedores = [];
+      this.proveedores = [
+        { descripcion:"Seleccionar...", id:null },
+      ];
       if (obj.error)
       {
         return this.proveedores;
@@ -116,7 +117,7 @@ export class ListarActasService {
       else{
         for(var data of obj.payload.rows){
           this.proveedores.push({
-            name: data.nombre_proveedor,
+            descripcion: data.nombre_proveedor,
             id: data.codigo_proveedor_id
           });
         }

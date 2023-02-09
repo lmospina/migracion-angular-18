@@ -18,12 +18,13 @@ import { FormActaTecnicaRecepcionProductosComponent } from './form-acta-tecnica-
 })
 export class ListarActasComponent implements OnInit {
 
-  proveedores = [];
+  proveedores: any[] = [];
   detalleOrden : any = [];
   listadoOrdenes : any = [];
   proveedorSeleccionado = "";
   metodoProvedor = {get: "ListarActasService.obtenerProveedores", list: "ListarActasService.listarproveedores"};
   _width = "100%";
+  config  = {ctrl: this};
 
   constructor(private comunicacionesService:ComunicacionesService, private WslistarActasService:ListarActasService, public dialog: MatDialog, private texto: Texto) { }
 
@@ -36,43 +37,43 @@ export class ListarActasComponent implements OnInit {
   }
 
   async obtenerProveedores(prove){
-
-    var local_empresa= [JSON.parse(localStorage.getItem('data'))];
-    
+   
     var obj = {
-      proveedor: null,
-      empresa_info:  JSON.stringify(local_empresa[0])
+      proveedor: (prove != null || prove != '' )? prove: null
     }
     const listaproveedores = await this.WslistarActasService.obtenerProveedores(obj);
     this.proveedores=this.WslistarActasService.listarProveedores(listaproveedores);
+    let data= this.proveedores;
+    return  data;
+  }
+
+  obtenerProveedor($event){
+    //event trae todo el objeto seleccionado, no solo el id
+    this.proveedorSeleccionado = $event.id;
+    this.listarOrdenes(null);
   }
 
   async listarOrdenes(campos){
 
-    console.log("esto estaria bien >>> ", campos);
-    var obj ={};
-
-    if (campos == null) {
-      obj =  {
+    var campoFiltro = (campos != null) ? ((campos.which === 13) ? campos.target.value:null) :null;
+    campoFiltro = (campoFiltro == '' || campoFiltro == null)? null : campoFiltro;
+    var obj ={
         codigoProveedor: null,
         termino: null
-      }
-    }else{
-      obj = {
-        codigoProveedor: null,
-        termino: 234139
-      }
+    };
+    if (campoFiltro != null) {
+      obj.termino =  campoFiltro;
     }
-    
-    console.log("esto estaria bien >>> ", obj);
-
+    if (this.proveedorSeleccionado != null && this.proveedorSeleccionado != '') {
+      obj.codigoProveedor = this.proveedorSeleccionado;
+    }
     
     const listaActas =  await this.WslistarActasService.obtenerOrdenes(obj);
     this.listadoOrdenes = this.WslistarActasService.listarOrdenes(listaActas);
   }
 
   async obtenerDetalleOrden(data){
-
+    
     var obj = {
         ordenPedido: data.orden
     };
@@ -80,11 +81,6 @@ export class ListarActasComponent implements OnInit {
     this.proveedorDetalle = data.proveedor;    
     this.detalleOrden = await  this.WslistarActasService.obtenerDetalleOrden(obj);    
     this.inicializarTabla(this.detalleOrdenObj, this.detalleOrden);
-  }
-
-  obtenerProveedor($event){
-    //event trae todo el objeto seleccionado, no solo el id
-    this.proveedorSeleccionado = $event.id;
   }
 
   verFormularioActaTecnica(codigo_producto){
@@ -96,6 +92,7 @@ export class ListarActasComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(result => {
       console.log('The dialog was closed');
+      this.obtenerDetalleOrden({'orden':this.ordenDetalle, 'proveedor': this.proveedorDetalle})
     });
   }
 
@@ -109,7 +106,7 @@ export class ListarActasComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-    this.obtenerProveedores(null);
+    // this.obtenerProveedores(null);
     await this.listarOrdenes(null);
     // await this.obtenerDetalleOrden("228636");
     this.subscribeOpenedMenu();

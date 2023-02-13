@@ -31,5 +31,11 @@ export class ListarProductosClientesService {
         return listaProductos;
     }
 
+    async insertarDetalleCotizacion(obj: any){
+        var url = ApiRoutes.getionarPedidosClientes.insertarDetalleCotizacion;
+        const listaProductos = await this.cService.postRequests(url, obj, this.emp);
+        return listaProductos;
+    }
+
 }
 

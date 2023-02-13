@@ -105,6 +105,7 @@ import { GestionarPedidosClientesComponent } from './component_modules/pedidos/g
 import { ListarProductosClientesComponent } from './component_modules/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.component';
 import { BusquedaAvanzadaClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.component';
 import { ConfirmAgregarProductoCLiente } from './component_modules/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.component';
+import { ConfirmModificarProductoCLiente } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 
 @NgModule({
   declarations: [
@@ -198,6 +199,7 @@ import { ConfirmAgregarProductoCLiente } from './component_modules/pedidos/gesti
     ListarProductosClientesComponent,
     BusquedaAvanzadaClientes,
     ConfirmAgregarProductoCLiente,
+    ConfirmModificarProductoCLiente,
   ],
   imports: [
     BrowserModule,

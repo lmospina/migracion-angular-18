@@ -40,6 +40,8 @@ export default class PedidosClienteController {
     }
 
 
+
+
     /**
         * +Descripcion: permite listar los clientes de acuerdo a un termino de busqueda
         * @returns {response {error: bool, payload: any[]}}
@@ -129,7 +131,7 @@ export default class PedidosClienteController {
         if(validacion) throw {msg: validacion};
         data.cantidadSolicitada = parseFloat(data.cantidadSolicitada);
         data.precioVentaIva = parseFloat(data.precioVentaIva);
-        data.iva = parseFloat(data.precioVenivataIva);
+        data.iva = parseFloat(data.iva);
         console.log('Si por que');
         let response = await this.pcHelper.validarViabilidadProducto(data);
         console.log('Claro que yes por que');
@@ -165,6 +167,118 @@ export default class PedidosClienteController {
     }
 
 
+    /**
+        * +Descripcion: valida si un prodcto cumple con todas las validaciones
+        * @returns {response {error: bool, payload: boolean}}
+    */
+     async insertarDetalleCotizacion(req:Request, res:Response){
+        let data:any = req.body;
+
+
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'codigoProducto', txt: 'codigo producto'},
+            {op: 'cantidadSolicitada', txt: 'cantidad solicitada'},
+            {op: 'swUnidadMedida', txt: 'swtich unidad de medida'},
+            {op: 'iva', txt: 'iva', strict: false},
+            {op: 'empresa', txt: 'empresa producto'},
+            {op: 'centro', txt: 'centro producto'},
+            {op: 'bodega', txt: 'bodega producto'},
+            {op: 'terceroId', txt: 'tercero'},
+            {op: 'tipoIdTercero', txt: 'tipo tercero'},
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+            {txt: 'El valor del precio de venta no puede ser cero (0)', op: 'precioVentaIva', val: (row)=> parseFloat(row.precioVentaIva) <= 0},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        data.cantidadSolicitada = parseFloat(data.cantidadSolicitada);
+        data.precioVentaIva = parseFloat(data.precioVentaIva);
+        data.iva = parseFloat(data.iva);
+        console.log('validacionViabilidadProducto ==========>', data);
+        console.log('Si por que');
+        let response = await this.pcHelper.insertarDetalleCotizacion(data);
+        console.log('Claro que yes por que', response);
+        res.send(this.Glb.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista  el detalle de una cotiacion
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarDetalleCotizacion(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('consultarDetalleCotizacion ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.consultarDetalleCotizacion(data.numeroCotizacion, data.bodegaId, data.terminoBusquda, data.bodegaOrigenId);
+        res.send(this.Glb.r(response));
+    }
+
+
+
+    /**
+        * +Descripcion: Metodo encargado de validar la disponibilidad de un producto
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async validarDisponibilidad(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('validarDisponibilidad ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'codigoProducto', txt: 'codigo producto'},
+            {op: 'empresa', txt: 'empresa producto'},
+            {op: 'centro', txt: 'centro utilidad producto'},
+            {op: 'bodega', txt: 'bodega producto'},
+            {op: 'contratoClienteId', txt: 'contrato'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+
+        data.cantidadSolicitada = parseFloat(data.cantidadSolicitada);
+        data.cantidad =  parseFloat(data.cantidad);
+
+        let response = await this.pcHelper.validarDisponibilidad(data);
+        if(response)
+            throw { msg: response };
+        res.send(this.Glb.r({error: false, payload: true}));
+    }
+
+
+    /**
+        * +Descripcion:  Modificar detalle cotizacion
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async modificarDetalleCotizacion(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('modificarDetalleCotizacion ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'codigoProducto', txt: 'codigo producto'},
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+            {op: 'cantidadSolicitada', txt: 'cantidad solicitada'},
+            {op: 'precioProducto', txt: 'precio producto'},
+            {op: 'empresa', txt: 'empresa producto'},
+            {op: 'centro', txt: 'centro utilidad producto'},
+            {op: 'bodega', txt: 'bodega producto'},
+            {op: 'contratoClienteId', txt: 'contrato'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+
+        data.cantidadSolicitada = parseFloat(data.cantidadSolicitada);
+        data.cantidad =  parseFloat(data.cantidad);
+        data.precioProducto = parseFloat(data.precioProducto);
+
+        let response = await this.pcHelper.modificarDetalleCotizacion(data);
+        res.send(this.Glb.r({error: false, payload: true}));
+    }
 
 
 }

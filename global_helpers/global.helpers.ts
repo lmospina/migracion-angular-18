@@ -234,9 +234,9 @@ class Global {
         * @param {any} query : el obj del query a ejecutar
         * @returns {obj} objeto segun la respuesta de la ejecucion, en donde segun el campo error se puede identificar si fue satisfactorio o no
     */
-    async rawSelectResponse(query: any){
-        return await query.then((resultado: any) =>{
-              return {error:false, payload: 'rows' in resultado ? resultado.rows : resultado};
+    async rawSelectResponse(query: any, raw = false){
+        return await query.then((resultado: any) => {
+              return raw == true ? resultado : {error:false, payload: 'rows' in resultado ? resultado.rows : resultado};
         }).catch((err: any) => {
             console.log('epaaaa', err);
             throw {error:true, payload:err};
@@ -319,23 +319,22 @@ class Global {
     validarCampos(data:any,campos:any[]){
         let resp = '';
         campos.forEach(item => {
-            resp = 'val' in item ? `${item.txt}` : `El campo '${item.txt}' es requerido`;
+            let text = 'val' in item ? `${item.txt}` : `El campo '${item.txt}' es requerido`;
             if('val' in item){
                 if(item.val(data))
-                    return resp;
+                    resp = text;
             }
             if(item.obj == true){
                 if(!data[item.op])
-                    return resp;
+                    resp = text;
                 if(JSON.stringify(data[item.op]) === '{}')
-                    return resp;
+                    resp = text;
             }
             if(item.op && !(item.obj == true)){
                 let value = item.parent ? data[item.parent][item.op] : data[item.op];
                 if('strict' in item ?  this.isEmpty(value, item.strict) : this.isEmpty(value))
-                    return resp;
+                    resp = text;
             }
-            resp = '';
 
         });
         return resp;

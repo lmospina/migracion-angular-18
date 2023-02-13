@@ -214,10 +214,10 @@ class Query {
         * @returns {response {error: bool, payload: any[]}}
     */
     async generadoEnCosmitet(numeroCotizacion:string|number){
-        var query = knex.select('id_orden_cotizacion_origen')
-        .from('ventas_ordenes_pedido_multiple_clientes')
-        .where('id_orden_cotizacion_origen', numeroCotizacion)
-        .andWhere('sw_tipo_pedido', '1');
+        let query = knex.select('id_orden_cotizacion_origen')
+            .from('ventas_ordenes_pedido_multiple_clientes')
+            .where('id_orden_cotizacion_origen', numeroCotizacion)
+            .andWhere('sw_tipo_pedido', '1');
         return await this.Glb.rawSelectResponse(query);
     }
 
@@ -227,7 +227,7 @@ class Query {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarBodegasPedidos(obj:any){
-        var estado = '1';
+        let estado = '1';
         let columnas = [
             "a.empresa_id",
             "a.centro_utilidad as centro_utilidad_id",
@@ -593,7 +593,7 @@ class Query {
 
 
         let query = knex.raw(sql, parametros);
-        //console.log('Glb', this.Glb.sql(query));
+        // console.log('Glb', this.Glb.sql(query));
         return await this.Glb.rawSelectResponse(query);
     }
 
@@ -645,6 +645,313 @@ class Query {
         console.log('Glb', this.Glb.sql(query));
         return await this.Glb.rawSelectResponse(query);
     }
+
+
+
+    /**
+        * +Descripcion: consulta encargada de consultar el total de productos de un pedido
+        * @param {numeroCotizacion} stringnumber : numero de cotizacion a verificar
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarTotalProductosCotizacion(numeroCotizacion:string|number){
+
+        let query = knex('ventas_ordenes_pedidos_d_tmp')
+                    .where({pedido_cliente_id_tmp: numeroCotizacion})
+                    .count('pedido_cliente_id_tmp as total');
+
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+    /**
+        * +Descripcion: consulta encargada de consultar el estado de una cotizacion
+        * @param {numeroCotizacion} stringnumber : numero de cotizacion a verificar
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarEstadoCotizacion(numeroCotizacion:string|number){
+
+        let query = knex('ventas_ordenes_pedidos_tmp').where({
+            pedido_cliente_id_tmp: numeroCotizacion
+        }).select('estado', 'usuario_id', 'estado_multiple_pedido',  knex.raw(`(select count(*) from ventas_ordenes_pedidos where observacion_cartera ilike '%Aprobado automatico de ` + numeroCotizacion + `%' or pedido_cliente_id_tmp = ` + numeroCotizacion + `)::int as pedidos   `));
+
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+    /**
+        * +Descripcion: consulta encargada de consultar ela existencia de un producto en
+        * @param {numeroCotizacion} stringnumber : numero de cotizacion a verificar
+        * @param {obj} {}any : obj
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarProductoDetalleCotizacion(numeroCotizacion: string|number, cotizacion: any){
+
+        let query = knex('ventas_ordenes_pedidos_d_tmp').where({
+            pedido_cliente_id_tmp: numeroCotizacion,
+            codigo_producto: cotizacion.codigoProducto,
+            empresa_origen_producto: cotizacion.empresa,
+            centro_utilidad_origen_producto: cotizacion.centro,
+            bodega_origen_producto: cotizacion.bodega
+        });
+
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+
+    /**
+        * +Descripcion: realiza las validadicones e inserta la cotizacio
+        * @param {cotizacion} any{} : obj de la cotizacion
+        * @param {empresaId} string : empresa en la cual se encuentra el usuario
+        * @param {centroUtilidadId} string :centro de u en elcual se encuentra el usuario
+        * @param {bodegaId} string : bodega en la cual se encuentra el usuario
+        * @param {clienteSeleccionado} any{} : obj del cliente
+        * @param {observacion} string : observacion de la cotizacion
+        * @param {sedeSeleccionada} any{} : obj de la sede seleccionada
+        * @param {tipo} string : cotizacion 0=individual 1=multiple
+        * @param {tipoProductoId} string : id del tipo producto
+        * @param {usuarioId} string :centro de u en elcual se encuentra el usuario
+        * @param {vendedorSelecionado} any{} : obj del vendedor
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async insercionDetalleCotizacion(cotizacion: any){
+        console.log('cotizacion.clienteSeleccionado *********************+', cotizacion.clienteSeleccionado);
+        var sql = `INSERT INTO ventas_ordenes_pedidos_d_tmp (pedido_cliente_id_tmp,
+                    codigo_producto,
+                    porc_iva,
+                    numero_unidades,
+                    valor_unitario,
+                    usuario_id,
+                    fecha_registro,
+                    empresa_origen_producto,
+                    centro_utilidad_origen_producto,
+                    bodega_origen_producto,
+                    costo_unitario)
+                    VALUES ( :1, :2, :3, :4, :5, :6, NOW(), :7, :8, :9, :10 ) ; `;
+
+        let query = knex.raw(sql, {1: cotizacion.numeroCotizacion,
+            2: cotizacion.codigoProducto,
+            3: cotizacion.iva,
+            4: cotizacion.cantidadSolicitada,
+            5: cotizacion.precioVentaIva,
+            6: cotizacion.usuarioId,
+            7: cotizacion.empresa,
+            8: cotizacion.centro,
+            9: cotizacion.bodega,
+            10: cotizacion.costoUnitario || 0})
+
+
+        //console.log('Glb', this.Glb.sql(query));
+        return await this.Glb.rawSelectResponse(query , true);
+    }
+
+    /**
+        * +Descripcion: consulta encargada de obterner el detakke de una cotizacion segun el criterio de busqueda
+        * @param {numeroCotizacion} stringnumber : numero de cotizacion a verificar
+        * @param {bodegaId} stringn : id de la bodega
+        * @param {terminoBusquda} stringn : indica el tipo de busqueda a realizar
+        * @param {bodegaOrigenId} stringn :
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarDetalleCotizacion(numeroCotizacion: string|number, bodegaId: string, terminoBusquda = '', bodegaOrigenId = ''){
+
+        console.log("PASO 1. ACÁ CONSULTA DETALLE DE LA COTIZACION ORIGEN, PARA CREAR DETALLE DE DESTINO")
+        let objParametrosBusqueda = "";
+        let parametros;
+        let andSql = "";
+        let campos = "";
+        let sw_modulo = '1';
+
+        console.log('\n\nTermino_busqueda: ', terminoBusquda);
+        console.log('\nCotizacion: ', bodegaId);
+
+        bodegaOrigenId = bodegaOrigenId || '';
+
+        //Este es el caso  genral
+        if (this.Glb.isEmpty(terminoBusquda)) {
+            objParametrosBusqueda = '';
+            parametros = {1: numeroCotizacion, 2: '%' + objParametrosBusqueda + '%'};
+            andSql = "";
+            campos = "a.codigo_producto,a.numero_unidades as cantidad_solicitada,";
+        }
+        if(terminoBusquda === '1') {
+            objParametrosBusqueda = '';
+            parametros = {1: numeroCotizacion,
+                2: '%' + objParametrosBusqueda + '%',
+                3: bodegaOrigenId
+            };
+            andSql = "  a.bodega_origen_producto != :3 AND pedido_farmacia != '1' AND "; //a.empresa_origen_producto = :3 AND a.centro_utilidad_origen_producto = :4 AND
+            campos = "a.codigo_producto as codigo,a.numero_unidades as cantidad,";
+        }
+        if(terminoBusquda === '2') {
+            objParametrosBusqueda = '';
+            parametros = {1: numeroCotizacion,
+                2: '%' + objParametrosBusqueda + '%',
+                3: bodegaOrigenId
+            };
+            andSql = " pedido_farmacia != '1' AND "; //  a.bodega_origen_producto = :3 AND --   a.empresa_origen_producto = :3 AND a.centro_utilidad_origen_producto = :4 AND
+            campos = "a.codigo_producto,a.numero_unidades as cantidad_solicitada,";
+        }
+        if(terminoBusquda === '3') {
+
+            objParametrosBusqueda = '';
+            parametros = {1: numeroCotizacion,
+                2: '%' + objParametrosBusqueda + '%',
+                3: bodegaOrigenId
+            };
+            andSql = "  a.bodega_origen_producto = :3 AND pedido_farmacia = '0' AND "; //a.empresa_origen_producto = :3 AND a.centro_utilidad_origen_producto = :4 AND
+            campos = "a.codigo_producto as codigo,a.numero_unidades as cantidad,";
+        }
+        const sql = `
+            SELECT
+                a.pedido_cliente_id_tmp as numero_cotizacion,
+                a.codigo_producto,
+                a.numero_unidades as cantidad_solicitada,
+                a.numero_unidades as cantidad,
+                fc_descripcion_producto(a.codigo_producto) as descripcion_producto,
+                a.porc_iva as iva,
+                coalesce(exis_bod.existencia, 0)::numeric as existencia,
+                a.valor_unitario,
+                (a.valor_unitario + (a.valor_unitario * (a.porc_iva/100))) as precio_venta_iva,
+                (a.valor_unitario + (a.valor_unitario * (a.porc_iva/100)))::double precision as valor_venta_iva,
+                (a.numero_unidades * a.valor_unitario) as subtotal,
+                (a.numero_unidades * (a.valor_unitario * (a.porc_iva/100))) as valor_iva,
+                ((a.valor_unitario+(a.valor_unitario*(a.porc_iva/100))) * a.numero_unidades) as total,
+                c.costo_ultima_compra,
+                z.codigo_cum,
+                (a.numero_unidades * (c.costo_ultima_compra * (a.porc_iva/100))) as iva_costo,
+                (c.costo_ultima_compra* a.numero_unidades) as total_costo,
+                a.empresa_origen_producto,
+                a.centro_utilidad_origen_producto,
+                a.bodega_origen_producto,
+                (SELECT descripcion FROM bodegas WHERE empresa_id = a.empresa_origen_producto AND centro_utilidad = a.centro_utilidad_origen_producto AND bodega = a.bodega_origen_producto) as nombre_bodega,
+                b.estado_multiple_pedido,
+                (SELECT alias FROM bodegas WHERE empresa_id = a.empresa_origen_producto AND centro_utilidad = a.centro_utilidad_origen_producto AND bodega = a.bodega_origen_producto) as alias_bodega,
+                (SELECT vcc.contrato_cliente_id FROM vnts_contratos_clientes as vcc WHERE vcc.tipo_id_tercero = b.tipo_id_tercero AND vcc.tercero_id = b.tercero_id AND vcc.estado = '1' LIMIT 1) as contrato_cliente_id,
+                (SELECT tercero_id from bodegas_pedidos where empresa_id = a.empresa_origen_producto and centro_utilidad = a.centro_utilidad_origen_producto and bodega = a.bodega_origen_producto and sw_modulo = '${sw_modulo}') as tercero_pedido_id
+
+
+            FROM ventas_ordenes_pedidos_tmp as b
+
+
+
+
+            INNER JOIN ventas_ordenes_pedidos_d_tmp AS a ON b.pedido_cliente_id_tmp = a.pedido_cliente_id_tmp
+            INNER JOIN inventarios_productos z on a.codigo_producto = z.codigo_producto
+            INNER JOIN inventarios AS c ON a.codigo_producto = c.codigo_producto and b.empresa_id = c.empresa_id
+            INNER JOIN existencias_bodegas as exis_bod ON
+                exis_bod.empresa_id = a.empresa_origen_producto AND
+                exis_bod.centro_utilidad = a.centro_utilidad_origen_producto AND
+                exis_bod.bodega = a.bodega_origen_producto AND
+                exis_bod.codigo_producto = a.codigo_producto
+            LEFT JOIN
+                (
+                    SELECT
+                        aa.empresa_id,
+                        aa.codigo_producto,
+                        sum(aa.cantidad_total_pendiente) AS cantidad_total_pendiente
+                    FROM
+                    (
+                        SELECT
+                            a.empresa_destino AS empresa_id,
+                            b.codigo_producto,
+                            SUM(b.cantidad_pendiente) AS cantidad_total_pendiente
+                        FROM
+                            solicitud_productos_a_bodega_principal AS a
+                        INNER JOIN
+                            solicitud_productos_a_bodega_principal_detalle AS b
+                                ON a.solicitud_prod_a_bod_ppal_id = b.solicitud_prod_a_bod_ppal_id
+                        WHERE
+                            b.cantidad_pendiente > 0
+                            AND a.bodega_destino = '${bodegaId}'
+                        GROUP BY
+                            a.empresa_destino,
+                            b.codigo_producto
+
+                        UNION ALL
+
+                        SELECT a.empresa_id,
+                            b.codigo_producto,
+                            SUM((b.numero_unidades - b.cantidad_despachada)) AS cantidad_total_pendiente
+                        FROM
+                            ventas_ordenes_pedidos AS a
+                        INNER JOIN
+                            ventas_ordenes_pedidos_d AS b
+                                ON a.pedido_cliente_id = b.pedido_cliente_id
+                        WHERE
+                            (b.numero_unidades - b.cantidad_despachada) > 0
+                            AND a.estado = '1'
+                            AND a.bodega_destino = '${bodegaId}'
+                        GROUP BY
+                            a.empresa_id,
+                            b.codigo_producto
+                    ) AS aa
+                    GROUP BY
+                        aa.empresa_id,
+                        aa.codigo_producto
+                ) AS h
+                    ON (exis_bod.empresa_id = h.empresa_id)
+                    AND c.codigo_producto = h.codigo_producto
+                LEFT JOIN
+                (
+                    SELECT
+                        aa.empresa_id,
+                        aa.codigo_producto,
+                        SUM(aa.total_reservado) AS total_solicitado
+                    FROM
+                    (
+                        SELECT
+                            b.codigo_producto,
+                            a.empresa_destino AS empresa_id,
+                            SUM(cantidad_solic)::integer AS total_reservado
+                        FROM
+                            solicitud_bodega_principal_aux AS a
+                        INNER JOIN
+                            solicitud_pro_a_bod_prpal_tmp AS b
+                                ON a.farmacia_id = b.farmacia_id
+                                AND a.centro_utilidad = b.centro_utilidad
+                                AND a.bodega = b.bodega
+                                AND a.usuario_id = b.usuario_id
+                        WHERE
+                            b.bodega = '${bodegaId}'
+                        GROUP BY
+                            b.codigo_producto,
+                            a.empresa_destino
+
+                        UNION ALL
+
+                        SELECT
+                            b.codigo_producto,
+                            a.empresa_id,
+                            sum(b.numero_unidades)::integer AS total_reservado
+                        FROM
+                            ventas_ordenes_pedidos_tmp AS a
+                        LEFT JOIN
+                            ventas_ordenes_pedidos_d_tmp AS b
+                                ON b.pedido_cliente_id_tmp = a.pedido_cliente_id_tmp
+                        WHERE
+                            a.estado NOT IN ('0','2','5')
+                            AND a.bodega_destino = '${bodegaId}'
+                        GROUP BY
+                            b.codigo_producto,
+                            a.empresa_id
+                    ) AS aa
+                    GROUP BY
+                        aa.empresa_id,
+                        aa.codigo_producto
+                ) AS i
+                    ON (exis_bod.empresa_id = i.empresa_id)
+                    AND i.codigo_producto = c.codigo_producto
+            WHERE
+                a.pedido_cliente_id_tmp = :1 and
+                (a.codigo_producto ilike :2 or fc_descripcion_producto(a.codigo_producto) ilike :2)
+        `;
+
+        let query = knex.raw(sql, parametros);
+        console.log('Glb', this.Glb.sql(query));
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+
+
+
 
 
 }

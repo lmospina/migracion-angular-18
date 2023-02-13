@@ -28,6 +28,19 @@ router.route('/validacionViabilidadProducto')
 router.route('/insertarCotizacion')
     .post((req:any, res:any) => tcWrapper(PedidosCliente.insertarCaberceraCotizacion, wrap, req, res)());
 
+router.route('/insertarDetalleCotizacion')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.insertarDetalleCotizacion, wrap, req, res)());
+
+router.route('/consultarDetalleCotizacion')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.consultarDetalleCotizacion, wrap, req, res)());
+
+router.route('/validarDisponibilidad')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.validarDisponibilidad, wrap, req, res)());
+
+router.route('/validarDisponibilidad')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.validarDisponibilidad, wrap, req, res)());
+
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

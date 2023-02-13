@@ -40,7 +40,7 @@ export class SnackBarService {
         * @returns {bool}
     */
     valError(obj : any){
-        if(!obj.error)
+        if(!obj?.error)
             return false;
         else {
             this.open(obj.msg ? obj.msg : 'Se ha presentado un Error, por favor intentelo de nuevo', 'e');

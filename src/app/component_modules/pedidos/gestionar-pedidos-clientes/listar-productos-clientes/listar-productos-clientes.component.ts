@@ -13,6 +13,8 @@ export interface DialogData {
     tipo: number;
     tipoProductoId: string;
     numeroCotizacion: number;
+    numeroPedido:  number;
+    change: boolean;
 }
 
 
@@ -37,9 +39,10 @@ export class ListarProductosClientesComponent implements OnInit {
         {name: 'Gerencia',class: '_bg_info', id: '9', cod: 'Ge'},
     ];
     laboratorio: any = {};
-    tipoProducto: any = this.tiposProducto[0];
+    tipoProducto: any = this.tiposProducto[2];
     terminoBusqueda: string = 'EFAVIRENZ';
     convencion: boolean = false;
+    loading: boolean = false;
     busqAvanzada:any = {
         codigo: '',
         descripcion: '',
@@ -58,7 +61,7 @@ export class ListarProductosClientesComponent implements OnInit {
 
     avanzada =  { text: "Busqueda Avanzada", value: null, placeholder: "" };
 
-    bods:any = {DUA: '_bg_primary',COS: '_bg_success',BAR: '_bg_warning'}
+    bods:any = this.tabla.bods;
 
     tipoBusqueda:any = this.tiposBusqueda[0];
 
@@ -78,11 +81,33 @@ export class ListarProductosClientesComponent implements OnInit {
         console.log('data ****************************************', data);
         console.log('window.tabId **********************************' )
         this.laboratorio = this.data.laboratorios[0];
+        this.data.numeroCotizacion = 295757;
+        this.data.change = true;
     }
 
     ngOnInit(): void {
         this.inicializarTabla();
         this.tabla.resizeTable(600);
+    }
+
+    inicializarTabla() {
+        let width = 90;
+        this.columnas.cols = [
+            {name: 'Código', width: 150},
+            {name: 'Nombre', prop: 'descripcion_producto', width: 530},
+            {name: 'Bods', width: 20},
+            {name: 'Cum', prop: 'codigo_cum', width: 50},
+            {name: '#Cod.invima/F.Ven', width: 150, val: (row) => `${row.codigo_invima} / ${row.vencimiento_codigo_invima}` },
+            {name: '$ Regulado', width: 89},
+            {name: '$ Venta', width: 50},
+            {name: 'Iva', width: 50, val: (row) => `${parseInt(row.iva)} %`,  type: 'numbers'},
+            {name: 'Stock', prop: 'existencia', width: 30, type: 'number'},
+            {name: 'Dispo.', prop: 'cantidad_disponible', width: 30,  type: 'number'},
+            {name: 'Cantidad', width: 50},
+            {name: 'Opcion', width: 20},
+
+        ];
+    //}
     }
 
     asignar(campo:string, $event){
@@ -98,11 +123,13 @@ export class ListarProductosClientesComponent implements OnInit {
     }
 
     async busquedaProductos(tipoBusqueda = 0) {
-        this.service.cService.showLoader();
+        //this.service.cService.showLoader();
+        this.loading = true;
         this.listaProductos = [];
         let obj = this.obtenerObjeto(tipoBusqueda);
         let productosCLientes = await this.service.listarProductosClientes(obj);
-        this.service.cService.hideLoader();
+        this.loading = false;
+        //this.service.cService.hideLoader();
         if(this._snackBar.valError(productosCLientes)) {return;}
         this.listaProductos = productosCLientes.payload;
         if(this.listaProductos.length == 0)
@@ -158,8 +185,8 @@ export class ListarProductosClientesComponent implements OnInit {
 
 
     onNoClick(): void {
-        console.log('Epaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
-        this.dialogRef.close();
+        console.log('se cerrrooooooo this.data', this.data)
+        this.dialogRef.close(this.data);
     }
 
 
@@ -183,45 +210,42 @@ export class ListarProductosClientesComponent implements OnInit {
     };
 
 
+    async solicitudProducto(producto: any) {
+        console.log('producto **************************************************', producto);
+
+    }
+
 
     async solicitarProducto(producto: any) {
 
         //estadoInvima !== null Antes de entrar aqui debe hacer la validacion del codigo invima
         let tipo_producto = this.tiposProducto.find(item => item.id == producto.tipo_producto_id);
-        console.log('producto', producto);
-        console.log('this.data.tipo', this.data.tipo);
         if (this.texto.isEmpty(this.data.tipo)) {
             this._snackBar.open('Error al obtener el tipo cotizacion, por favor vuelve a intentar.', 'w');
             return false;
         }else{
 
-            console.log(producto);
-            if (parseInt(producto.cantidad_solicitada) > parseInt(producto.cantidad_disponible)) {
-                this._snackBar.open("LA CANTIDAD INGRESADA " + producto.cantidad_solicitada + " ES MAYOR A LA DISPONIBLE " + producto.cantidad_disponible , 'w');
-            }else if(parseInt(producto.cantidad_solicitada) === 0){
-                this._snackBar.open("La cantidad solicitada debe ser mayor a cero (0)", 'w');
+            console.log('validacion :',parseInt(producto.cantidad_disponible) <= 0);
+            if(parseInt(producto.cantidad_solicitada) === 0 || this.texto.isEmpty(producto.cantidad_solicitada)){
+                this._snackBar.open("La cantidad solicitada debe ser mayor a cero (0)", 'w'); return;
+            }else if (parseInt(producto.cantidad_solicitada) > parseInt(producto.cantidad_disponible) || parseInt(producto.cantidad_disponible) <= 0) {
+                this._snackBar.open("LA CANTIDAD INGRESADA " + producto.cantidad_solicitada + " ES MAYOR A LA DISPONIBLE " + producto.cantidad_disponible , 'w'); return;
             }else if(producto.sw_regulado == '1' && parseFloat(producto.precio_regulado) <= 1){
-                this._snackBar.open("Esta marcado como regulado pero no tiene precio regulado", 'w');
+                this._snackBar.open("Esta marcado como regulado pero no tiene precio regulado", 'w'); return;
             }else if(producto.sw_regulado != '1' && parseFloat(producto.precio_regulado) > 0){
-                this._snackBar.open("Tiene precio regulado pero no esta marcado como regulado", 'w');
+                this._snackBar.open("Tiene precio regulado pero no esta marcado como regulado", 'w'); return;
             }else if(parseFloat(producto.precio_regulado) > 0 && parseFloat(producto.precio) > parseFloat(producto.precio_regulado)){
-                this._snackBar.open("El preio producto supera el regulado", 'w');;
+                this._snackBar.open("El preio producto supera el regulado", 'w'); return;
             }else if(!tipo_producto?.cod){
-                this._snackBar.open("No se pudo identificar el tipo de producto del producto", 'w');;
+                this._snackBar.open("No se pudo identificar el tipo de producto del producto", 'w'); return;
             }
-            /*
-            else{
-                $scope.Pedido.limpiar_productos();
+            //Esto se necisia?
+            // else{
+            //     $scope.Pedido.limpiar_productos();
+
+       /*
 
 
-
-                const dialogRef = this.dialog.open(ConfirmAgregarProductoCLiente, {
-                    data: producto, width: '100%', maxWidth: '35vw', maxHeight: '42vh', height: '100%',
-                });
-                    console.log('Lo  voy a abir ******************')
-                    await dialogRef.afterClosed().subscribe(result => {
-                        console.log('este es el resultado ******************', result)
-                    });
 
 
                     //mensaje a mostrar cuando el producto tiene asociado un estado invima
@@ -245,34 +269,26 @@ export class ListarProductosClientesComponent implements OnInit {
             if (producto.precio > 0) {
 
                 //Hay que dar el tipo producto
-
-
-
-
                 /*
-                if ($scope.Pedido.get_numero_pedido() > 0) {
-
-                //OJO VOLVER A PONER
-                    if (producto.get_cantidad_solicitada() > producto.get_cantidad_disponible() || producto.get_cantidad_disponible() === 0) {
-                        AlertService.mostrarVentanaAlerta("Mensaje del sistema", "No hay disponibilidad suficiente para el producto");
-                    } else {
-                    //valida si el producto tiene asociado estado invima y muestra alerta {aceptar | cancelar}
-                        if (estadoInvima !== null) {
-                            AlertService.mostrarVentanaAlerta("Mensaje del sistema", mensaje, function (respuesta) {
-                                if (respuesta) {
-                                    that.gestionar_pedidos();
-                                }
-                            });
-                        } else {
-                            that.gestionar_pedidos();
+                if(producto.estado_invima !== null){
+                    const dialogRef = this.dialog.open(ConfirmAgregarProductoCLiente, {
+                        data: producto, width: '100%', maxWidth: '35vw', maxHeight: '42vh', height: '100%',
+                    });
+                    await dialogRef.afterClosed().subscribe(result => {
+                        console.log('epa', result);
+                        if(result){
+                            if(!this.texto.isEmpty(this.data.numeroPedido))
+                                this.gestionarPedidos(producto);
+                            else
+                                this.gestionarCotizaciones(producto);
                         }
-                    }
+                    });
                 } else {
+                    if(!this.texto.isEmpty(this.data.numeroPedido))
+                        this.gestionarPedidos(producto);
+                    else
                 */
-                //valida si el producto tiene asociado estado invima y muestra alerta {aceptar | cancelar}
-
-                    this.gestionarCotizaciones(producto);
-
+                        this.gestionarCotizaciones(producto);
                 //}
 
 
@@ -317,28 +333,37 @@ export class ListarProductosClientesComponent implements OnInit {
 
     async gestionarCotizaciones(producto) {
 
-
+        this.loading = true;
 
         if(!this.data.numeroCotizacion){
             //Crear Cotizacion y Agregar Productos
             let viabilidad = await this.validarViabilidadProducto(producto);
-            if(this._snackBar.valError(viabilidad)) return;
+            if(this._snackBar.valError(viabilidad)) {this.loading = false; return;}
             this.data.tipoProductoId = producto.tipo_producto_id;
             let insercion = await this.insertarCaberceraCotizacion();
-            if(this._snackBar.valError(insercion)) return;
+            if(this._snackBar.valError(insercion)) {this.loading = false; return;}
             if(!insercion.payload?.pedido_cliente_id_tmp){
                 this._snackBar.open('Se presento un error al crear la cotización', 'e');
+                this.loading = false;
                 return false;
             }
             this.data.numeroCotizacion = insercion.payload?.pedido_cliente_id_tmp;
-            console.log('insercion ****************************', insercion);
-            console.log('epa' , this.data.numeroCotizacion);
-
+            this._snackBar.open('Se creo la cotizacion correctamente');
+            this.data.change = true;
         }
 
         if(this.data.numeroCotizacion){
-            console.log('Ya tengo todo');
+            let detalle = await this.insertarDetalleCotizacion(producto);
+            console.log('detalle *************************************', detalle);
+            if(this._snackBar.valError(detalle)) {this.loading = false; return;}
+            if(detalle.payload)
+                this._snackBar.open('Producto agregado correctamente');
+            this.data.change = true;
+            //Que cuando termine actualice?
         }
+
+
+        this.loading = false;
 
 
             /*
@@ -353,6 +378,10 @@ export class ListarProductosClientesComponent implements OnInit {
 
     }
 
+    async gestionarPedidos(producto) {
+        console.log('gestionar pedidos ')
+    }
+
 
     async insertarCaberceraCotizacion(){
         let obj = {... this.data};
@@ -362,33 +391,15 @@ export class ListarProductosClientesComponent implements OnInit {
         return insertar;
     }
 
-    async insertarDetalleCotizacion(){
-        let obj = {... this.data};
-        delete obj.laboratorios;
-        let insertar = await this.service.insertarCaberceraCotizacion(obj);
-        console.log('insertarCaberceraCotizacion **********************', insertar);
-        return insertar;
+
+    async insertarDetalleCotizacion(producto) {
+        let obj: any = this.obtenerObjProducto(producto);
+        obj.numeroCotizacion = this.data.numeroCotizacion;
+        let response = await this.service.insertarDetalleCotizacion(obj);
+        return response;
     }
 
-    inicializarTabla() {
-        let width = 90;
-        this.columnas.cols = [
-            {name: 'Código', width: 150},
-            {name: 'Nombre', prop: 'descripcion_producto', width: 500},
-            {name: 'Bods', width: 20},
-            {name: 'Cum', prop: 'codigo_cum', width: 50},
-            {name: '#Cod.invima/F.Ven', width: 150, val: (row) => `${row.codigo_invima} / ${row.vencimiento_codigo_invima}` },
-            {name: '$ Regulado', width: 89},
-            {name: '$ Venta', width: 50},
-            {name: 'Iva', width: 50, val: (row) => `${parseInt(row.iva)} %`,  type: 'number'},
-            {name: 'Stock', prop: 'existencia', width: 30, type: 'number'},
-            {name: 'Dispo.', prop: 'cantidad_disponible', width: 30,  type: 'number'},
-            {name: 'Cantidad', width: 50},
-            {name: 'Opcion', width: 50},
 
-        ];
-    //}
-    }
 
 }
 
@@ -408,8 +419,8 @@ export class ListarProductosClientesComponent implements OnInit {
                 </div>
             </div>
             <div mat-dialog-actions style="direction: rtl;">
-                <button mat-button class="_bg_primary _color_white dft_mr_right_5">Subir</button>
-                <button mat-button class="_bg_primary _color_white dft_mr_right_5">Cancelar</button>
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="true">Si</button>
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="onNoClick()">No</button>
             </div>`,
 })
 export class ConfirmAgregarProductoCLiente {

@@ -97,6 +97,8 @@ export default class AppHelper {
         "buttonEstdos button_warning"
     ];
 
+    public bods: any =  {DUA: '_bg_primary',COS: '_bg_success',BAR: '_bg_warning'};
+
      //Objeto predeterminado
      public ColumnMode =  ColumnMode;
      //Valor predetermibado
@@ -136,12 +138,14 @@ export default class AppHelper {
             response = this.fecha.frmt1(value);
         else if(type == 'date2')
             response = this.fecha.frmt2(value);
+        else if(type == 'number')
+            response = parseFloat(value);
         return response;
     }
 
     public obtenerClase(type?: string) {
         let clase = '';
-        if(type == 'currency' || type == 'number')
+        if(type == 'currency' || type == 'number' || type == 'numbers')
             clase = 'div_right';
         if(type == 'center')
             clase = 'div_center';

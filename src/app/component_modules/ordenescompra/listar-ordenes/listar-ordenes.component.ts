@@ -544,7 +544,7 @@ export class ListarOrdenesComponent implements OnInit {
     if (generarPdf.error) {
       if(this._snackBar.valError(generarPdf)) return;
     }else {
-      let namePdf = '../../../../assets/documents_generated/generals/'+generarPdf.payload.namePdf
+      let namePdf = '../../../assets/documents_generated/generals/'+generarPdf.payload.namePdf
       window.open(namePdf, tipo)
     }    
   }

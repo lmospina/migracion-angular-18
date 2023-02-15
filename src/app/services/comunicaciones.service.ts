@@ -170,16 +170,21 @@ export default class ComunicacionesService {
       if (typeof empresa === 'undefined')
         empresa = {};
         let data = JSON.parse(localStorage.getItem("data") || '{}');
+        const token = localStorage.getItem('userToken');
         parametros.append('empresaId', data?.empresa_id)// = data?.empresa_id;
         parametros.append('centroUtilidadId', data?.centro_utilidad_id)
         parametros.append('bodegaId', data?.bodega_id);
         parametros.append('usuarioId', JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id)
         if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
             return { error: true, msg: 'La empresa ha cambiado', payload: {}};
+        let headers = {
+            'token' : token || '{}'
+        }
         const responseRequest = await fetch(urlString, {
             credentials: 'include',
             method: 'POST',
             body: parametros,
+            headers: headers
         })
         .then(async (res) => {
             const JSONResponse = await res.json();

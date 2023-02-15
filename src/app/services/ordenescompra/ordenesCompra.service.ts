@@ -3,8 +3,9 @@ import ApiRoutes from '../../lib/API_routes';
 import  ComunicacionesService  from '../comunicaciones.service';
 
 import { Observable } from 'rxjs';
-import { HttpClient, HttpEvent, HttpRequest } from '@angular/common/http';
+import { HttpClient, HttpEvent, HttpHeaders, HttpRequest } from '@angular/common/http';
 import Constants from 'src/app/lib/Constants';
+import Ramdom from '../../helpers_g/random';
 
 @Injectable({
   providedIn: 'root'
@@ -13,7 +14,7 @@ export class OrdenesCompraService {
 
   emp: any = JSON.parse(localStorage.getItem('data') || '{}');
 
-  constructor(private comunicacionesService: ComunicacionesService, private httpClient: HttpClient) { }
+  constructor(private comunicacionesService: ComunicacionesService, private ramdom: Ramdom) { }
 
   /******
   obtenerRecepciones: obtiene todas las recepciones
@@ -687,15 +688,10 @@ export class OrdenesCompraService {
   Variables:
     enviarCorreos: Contiene el resultado al enviar el correo
   ******/
-  async enviarCorreo(to: any, ruta_archivo:any, nombre_archivo: any, subject: any, mensaje: any, emailContestar: any){
+  // async enviarCorreo(to: any, ruta_archivo:any, nombre_archivo: any, subject: any, mensaje: any, emailContestar: any){
+  async enviarCorreo(obj: any){
     var url = ApiRoutes.ordenesCompra.enviarCorreo;
-    var data = {to: to,
-                ruta_archivo: ruta_archivo,
-                nombre_archivo: nombre_archivo,
-                subject: subject,
-                mensaje: mensaje,
-                emailContestar: emailContestar};
-    const enviarCorreos = await this.comunicacionesService.getRequest(url, data, this.emp);
+    const enviarCorreos = await this.comunicacionesService.postRequest(url, obj, this.emp);
     try{;
       if(!enviarCorreos.error){
         return enviarCorreos;
@@ -909,97 +905,86 @@ export class OrdenesCompraService {
     }
   }
 
-    /******
-  eliminarProductoOrdenCompra: Eliminar producto seleccionado de orden de compra
+  /******
+  eliminarNovedad: Obtiene los datos para realizar el delete
   Variables:
-    deleteProducto: Contiene el resultado si fue exitosa la ejecucion
+    deleteNovedad: Contiene la respuesta del delete de la novedad x producto
   ******/
   async eliminarNovedad(obj: any){
     var url = ApiRoutes.ordenesCompra.eliminarNovedad;
-    const deleteProducto = await this.comunicacionesService.postRequest(url, obj, this.emp);
+    const deleteNovedad = await this.comunicacionesService.postRequest(url, obj, this.emp);
     try{;
-      if(!deleteProducto.error){
-        return deleteProducto;
+      if(!deleteNovedad.error){
+        return deleteNovedad;
       }else{
-        throw deleteProducto.payload;
+        throw deleteNovedad.payload;
       }
     }catch(error){
       return { error: true, payload: error };
     }
   }
 
-  // upload(file: File): Observable<HttpEvent<any>> {
-
-  //   let baseUrl = 'http://localhost:4005/'
-  //   const formData: FormData = new FormData();
-
-  //   formData.append('file', file);
-
-  //   const req = new HttpRequest('POST', `${baseUrl}/files`, formData, {
-  //     reportProgress: true,
-  //     responseType: 'json'
-  //   });
-
-  //   return this.httpClient.request(req);
-  // }
-
-  
-  async cargarArchivoNovedades(file: any){
-
-    const formData: FormData = new FormData();
-    formData.append('myFile', file, file.name);
-
-    const token = localStorage.getItem('userToken');
-
-    // let prb = {      
-    //   credentials: 'include',      
-    //   headers: Constants.headerRequest()      
-    // }
-
-
-    const options = {
-      headers: Constants.headerRequest(),
-      // params: params,
-      reportProgress: true,
-      // withCredentials: true,
-      credentials: 'include',
+  /******
+  gestionarNovedades: Obtiene los datos para realizar creacion o modificacion de las novedades
+  Variables:
+    gestionarNovedades: Contiene la respuesta de la creacion o modificacion de las novedades
+  ******/
+  async gestionarNovedades(obj: any){
+    var url = ApiRoutes.ordenesCompra.gestionarNovedades;
+    const gestionarNovedades = await this.comunicacionesService.postRequest(url, obj, this.emp)
+    try{;
+      if(!gestionarNovedades.error){
+        return gestionarNovedades;
+      }else{
+        throw gestionarNovedades.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
   }
-  
-  // this.http.post('http://localhost:3000/api/FileUploads/fileupload', formData, options)
-  // .subscribe(
-  //     data => {
-  //         console.log("Subscribe data", data);
-  //     }
 
-    var url = ApiRoutes.ordenesCompra.cargarArchivoNovedades;
-    console.log("cargarArchivoNovedades service --------------------- ", formData, " ------------- file -------------- ", file.name, " --------- url ---------- ",url);
-    // const cargarArchivoNovedades = await this.comunicacionesService.postRequest(url, formData);
+  /******
+  cargarArchivoNovedades: Obtiene los datos en formulario para cargar archivos al servidor 
+  Variables:
+    cargarArchivoNovedades: Contiene la respuesta de la creacion o modificacion de las novedades
+  ******/
+  async cargarArchivoNovedades(obj){
+    const formData = new FormData();
+    let url = ApiRoutes.ordenesCompra.cargarArchivoNovedades;    
+    
+    for(let i = 0; i < obj.archivo.length; i++) {
+      let nombreArchivo = 'NOC_'+this.ramdom.string(3)+'-'+this.ramdom.string(3)+'-'+this.ramdom.string(3)+obj.formato
 
-
-
-    this.httpClient.post(url, JSON.stringify(formData), options).subscribe(
-      (res) => {
-        console.log('response', res)
-      })
-
-    // let baseUrl = 'http://localhost:4005/'
-
-    // const req = new HttpRequest('POST', `${baseUrl}/files`, formData, {
-    //     reportProgress: true,
-    //     responseType: 'json'
-    //   });
-  
-    //   return this.httpClient.request(req);
-
-    // try{;
-    //   if(!cargarArchivoNovedades.error){
-    //     return cargarArchivoNovedades;
-    //   }else{
-    //     throw cargarArchivoNovedades.payload;
-    //   }
-    // }catch(error){
-    //   return { error: true, payload: error };
-    // }
+      formData.append('files', obj.archivo[i], nombreArchivo);
+      formData.append('nameFile', nombreArchivo)
+      formData.append('novedadId', obj.novedadId)
+    }
+          
+    const cargarArchivoNovedades = await this.comunicacionesService.uploadRequest(url, formData, this.emp);
+    try{;
+      if(!cargarArchivoNovedades.error){
+        return cargarArchivoNovedades;
+      }else{
+        throw cargarArchivoNovedades.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }    
   }
+
+
+  async listarArchivoNovedadProducto(obj: any){
+    var url = ApiRoutes.ordenesCompra.listarArchivoNovedadProducto;
+    const gestionarNovedades = await this.comunicacionesService.getRequest(url, obj, this.emp)
+    try{;
+      if(!gestionarNovedades.error){
+        return gestionarNovedades;
+      }else{
+        throw gestionarNovedades.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
+  }  
 
 }

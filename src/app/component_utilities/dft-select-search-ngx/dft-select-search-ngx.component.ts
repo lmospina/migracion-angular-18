@@ -4,8 +4,6 @@ import { MatSelect } from '@angular/material/select';
 import { ReplaySubject, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { OrdenesCompraService } from '../../services/ordenescompra/ordenesCompra.service';
-import { Bank, BANKS } from './demo-data';
-
 @Component({
   selector: 'app-dft-select-search-ngx',
   templateUrl: './dft-select-search-ngx.component.html',
@@ -19,9 +17,9 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
   @Input() metodo: any;
   @Input() placeholder: any = "Seleccionar";
   @Input() _width: any = "";
-  @Input() value: any = null;
   @Input() activo: any = false;
   @Output() valueChange = new EventEmitter();
+  @Input() value: any[]
   selectedItem: any;
 
   /** control for the selected bank */
@@ -43,8 +41,7 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
     private OrdenesCompraService: OrdenesCompraService,
   ) { }
 
-  ngOnInit() {
-
+  ngOnInit() {    
     // set initial selection
     //this.listCtrl.setValue(this.data[10]);
 
@@ -53,23 +50,11 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
     this.filteredItems.next(this.data);
 
     // Escucha los cambios en el campo de bisqueda0
-    this.listFilterCtrl.valueChanges
+      this.listFilterCtrl.valueChanges
       .pipe(takeUntil(this._onDestroy))
       .subscribe(() => {
-        console.log('Avancennnnnnnnnnn-1241');
         this.filterItems();
       });
-
-    //Evento que se ejecuta cuando cambia el valor del select
-    this.listCtrl.valueChanges
-      .pipe(takeUntil(this._onDestroy))
-      .subscribe(() => {
-        console.log('Avancennnnnnnnnnn-123');
-        this.filterItems();
-        this.selectedItem = this.listCtrl.value;
-        this.valueChange.emit(this.selectedItem);
-      });
-
   }
 
   ngAfterViewInit() {
@@ -126,13 +111,13 @@ export class DftSelectSearchNgxComponent implements OnInit, AfterViewInit, OnDes
 
       this.data = (Function('_this', '_data', 'metodo','return _this.' + this.metodo.list + '(_data)'))(_this, this.data, this.metodo.list);
       this.filteredItems.next(this.data);
-
     }
   }
 
-  // ngOnChanges(changes: SimpleChanges) {
-  //   this.renderTable()
-  // }
+  itemSeleccionado($event){
+    this.selectedItem = $event.name;
+    this.valueChange.emit($event);
+  }
 
 
 }

@@ -1,10 +1,10 @@
   <mat-form-field [ngStyle]="{'width': _width}">
-    <mat-select [formControl]="listCtrl" [placeholder]="placeholder" [(ngModel)]="value" #singleSelect [disabled]="activo">
+    <mat-select [(value)]="data[0]" (click)="itemSeleccionado(data[0])" [placeholder]="placeholder" #singleSelect [disabled]="activo">
       <mat-option>
         <ngx-mat-select-search [formControl]="listFilterCtrl" placeholderLabel="Buscar"></ngx-mat-select-search>
       </mat-option>
 
-      <mat-option *ngFor="let item of filteredItems | async" [value]="item">
+      <mat-option *ngFor="let item of filteredItems | async" [value]="item" (click)="itemSeleccionado(item)">
         {{item.name}}
       </mat-option>
     </mat-select>

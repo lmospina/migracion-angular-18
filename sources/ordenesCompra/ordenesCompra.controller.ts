@@ -1,4 +1,4 @@
-import {Request, Response, NextFunction} from 'express';
+import {Request, Response, NextFunction, Application} from 'express';
 import OrdenesComprasHelper from './ordenesCompra.helpers';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
@@ -318,28 +318,21 @@ export default class OrdenesComprasController {
 
     //Realiza la peticion enviar correo
     async enviarCorreo(req:Request, res:Response){
-        const newToken = res.getHeader("newToken");
-        let to = req.query.to;
-        let ruta_archivo = req.query.ruta_archivo;
-        let nombre_archivo = req.query.nombre_archivo;
-        let subject = req.query.subject;
-        let mensaje = req.query.mensaje;
-        let emailContestar = req.query.emailContestar;
-        // console.log("envioCorreo controller --------------------------- ", to);
-        try{
-            const envioCorreo = await this.Global.enviarCorreo(to, ruta_archivo, nombre_archivo, subject, mensaje, emailContestar);
-            envioCorreo.newToken = newToken;
-            res.send(envioCorreo);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        let to = req.body.to;
+        let ruta_archivo = req.body.ruta_archivo;
+        let nombre_archivo = req.body.nombre_archivo;
+        let subject = req.body.subject;
+        let mensaje = req.body.mensaje;
+        let emailContestar = req.body.emailContestar;    
 
+        const response = await this.Global.enviarCorreo(to, ruta_archivo, nombre_archivo, subject, mensaje, emailContestar);
+        res.send(this.Global.r(response));
     }
 
+
     async generarPdf(req:Request, res:Response){
+        console.log("pruebas --------------------- ");
+        
         req.body.helpers = {formatMoney: this.Global.formatMoney}
         const obj = {
             name: req.body.name,
@@ -451,14 +444,29 @@ export default class OrdenesComprasController {
     }
 
     async cargarArchivoNovedades(req:Request, res:Response){
-        // const formData = new FormData();
-        // let prb = req.body
-        console.log("cargarArchivoNovedades Controller ---------------- ",req['files']);
-
-        // console.log("esto es prueba -------------- ", JSON.parse(req.body));
+        console.log("cargarArchivoNovedades Controller ----------- ", req.body);
         
-
+        const response = await this.OrdenesComprasHelper.insertarArchivoNovedadProducto(req.body);
+        res.send(this.Global.r(response));
     }
 
+    async guardarNovedades(req:Request, res:Response){
+        let data = {
+            novedadId: req.body.ordenes_compras.novedad_id,
+            observacionId: req.body.ordenes_compras.observacion_id,
+            descripcionNovedad: req.body.ordenes_compras.descripcion,
+            usuarioId: req.body.usuarioId,
+            descripcionEntrada: req.body.ordenes_compras.descripcionEntrada,
+            productos: req.body.ordenes_compras.productos,
+            guardarNovedades: []
+        }
+        const response = await this.OrdenesComprasHelper.guardarNovedades(data)
+        res.send(this.Global.r(response))
+    }
+
+    async listarArchivoNovedadProducto(req:Request, res:Response){
+        const response = await this.OrdenesComprasHelper.listarArchivoNovedadProducto(req.query);
+        res.send(this.Global.r(response)); 
+    }
 }
 

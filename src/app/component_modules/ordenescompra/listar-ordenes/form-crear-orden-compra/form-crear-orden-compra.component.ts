@@ -6,13 +6,16 @@ import { ColumnMode } from '../../../../../../node_modules/@swimlane/ngx-datatab
 import Texto from '../../../../helpers_g/texto';
 import Tabla from '../../../../helpers_g/tabla';
 import Fecha from '../../../../helpers_g/fecha';
+import Ramdom from '../../../../helpers_g/random';
 import { MatStepper } from '@angular/material/stepper';
 import { FormDetalleProducto } from './form-detalle-producto/form-detalle-producto.component';
 import { formatDate } from '@angular/common';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import upload from 'src/app/helpers_g/global';
-import * as XLSX from 'xlsx';
 import { DialogConfirmComponent } from '../form-cargar-orden-compra/dialog-confirm/dialog-confirm.component';
+import { COMMA, ENTER } from '@angular/cdk/keycodes';
+import { MatChipInputEvent } from '@angular/material/chips';
+import { Observable, Subscriber } from 'rxjs';
 
 type AOA = any[][];
 
@@ -98,8 +101,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
         this.disableButton = true
       }
 
-      console.log("this.data ------------------ ", this.data);
-
       this.codigoOrdenCompra = this.data.orden      
       this.undNegocio.push(this.data.undNegocioVista)
       this.proveedores.push(this.data.proveedorVista)
@@ -108,15 +109,20 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     }
 
     this.empresaId = JSON.parse(localStorage.getItem("data")  || '{}').empresa_id;
-    if (this.data.vista != 3) {
+    if (this.data.vista != 3 && this.data.vista == 0) {
       this.listarDetalleOrdenCompra()
       this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
       this.resizeTable(600);
       this.obtenerUnidadNegocios();
       this.obtenerLaboratorios("");
-    }else {
+    }else if (this.data.vista == 3 ) {
       this.inicializarTablaNovedades()
       this.tabla.resizeTable(300)
+    }else if (this.data.vista != 3 && this.data.vista != 0){
+      this.listarDetalleOrdenCompra()
+      this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
+      this.resizeTable(600);
+      this.obtenerLaboratorios("");
     }
     
   }
@@ -155,8 +161,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       terminoBusqueda: this.filtroBusquedaProduct
     }
     const listarDetalleOCConNovedad = await this.OrdenesCompraService.listarDetalleOrdenCompraConNovedades(obj)
-    this.listarDetalleOCConNovedad = listarDetalleOCConNovedad.payload 
-    console.log("this.listarDetalleOCConNovedad ------------------------- ", this.listarDetalleOCConNovedad);
+    this.listarDetalleOCConNovedad = listarDetalleOCConNovedad.payload
     this.productosOrdenes = this.listarDetalleOCConNovedad
     this.calculoPantallaOrdenCompra()
   }
@@ -168,18 +173,28 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       ordenCompraId: this.codigoOrdenCompra,
       codigoProducto: codigoProducto,
       observacionesNovedades: this.data.observacionesNovedades,
-      novedadProducto: this.listarDetalleOCConNovedad[rowIndex],
-      mnsj: ''
+      novedadProducto: this.listarDetalleOCConNovedad,
+      mnsj: '',
+      rowIndex: rowIndex
     }
     
     if (item != 3) {
-      console.log("opcionesNovedades ------------- ", data);
+
+      let maxWidth = '35vw'
+      let maxHeight = '80vh'
+
+      if (item == 0) {
+        maxWidth = '35vw'
+        maxHeight = '31vh'
+      }
+
       const dialogRef = this.dialog.open(novedadesProductos, {data: data, 
-        maxWidth: '35vw',
-        maxHeight: '80vh',
+        maxWidth: maxWidth,
+        maxHeight: maxHeight,
         height: '100%',
         width: '100%',});
       dialogRef.afterClosed().subscribe(async result => {
+          this.buscadorDetalleOCConNovedad({which: 0, value: ''})
       })
     }else{
       data.mnsj = "Desea eliminar la novedad?"
@@ -190,8 +205,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
         }
       })
     }
-
-    // console.log("opcionesNovedades --------------------- ", item, " ++++++++++++++++++++++ ", codigoProducto, " ................... ", rowIndex);
 
   }
 
@@ -733,6 +746,10 @@ export class eliminarProducto implements OnInit {
 
 }
 
+export interface Email {
+  value: string;
+}
+
 
 //Componente que muestra pantalla de novedades
 @Component({
@@ -751,16 +768,24 @@ export class novedadesProductos implements OnInit {
   _width = "100%"
   listarArchivosNovedadProducto: any
   novedadProducto: any
-  disableButton: boolean = true
-
+  disableButton: boolean 
+  novedadXDefecto: any
+  rowIndex: any
+  addOnBlur = true;
+  readonly separatorKeysCodes = [COMMA, ENTER] as const;
+  emails: Email[] = [{value: 'desarrollo2@duanaltda.com'}]
   datos = {
     tipo: undefined,
     novedadSelecionada: {},
-    observacion: undefined,
+    observacion: '',
     fechaCreacion: this.fecha.dateFrmt1(this.fecha.getFechaIncial()),
   }  
   respuestaUpload: any;
   files: any;
+  novedadId: any
+  cargarArchivoNovedades: any
+  correos: any
+  columnas:any = this.tabla.columnas;
 
   constructor(
     public dialogRef: MatDialogRef<novedadesProductos>,
@@ -768,33 +793,104 @@ export class novedadesProductos implements OnInit {
     private OrdenesCompraService:OrdenesCompraService,
     public fecha: Fecha,
     private _snackBar: SnackBarService,
-    public dialog: MatDialog) {}
+    public dialog: MatDialog,
+    public tabla: Tabla,) {}
 
   ngOnInit(){
-    this.observacionesNovedades = this.data.observacionesNovedades
+    this.inicializarTablaArchivoNov()
+    this.tabla.resizeTable(300)
     this.item = this.data.item
-    this.codigoProducto = this.data.codigoProducto
-    this.novedadProducto = this.data.novedadProducto
+    this.rowIndex = this.data.rowIndex
 
+    if (this.item == 0) {
+      this.novedadProducto = this.data.novedadProducto
+    }else{
+      this.novedadProducto = this.data.novedadProducto[this.rowIndex]
+    }
+    this.observacionesNovedades = this.data.observacionesNovedades
+    this.codigoProducto = this.data.codigoProducto
+    this.rowIndex = this.data.rowIndex
+    
     if (this.item == 2) {      
+      this.novedadXDefecto = this.observacionesNovedades.filter(novedad => novedad.id === this.novedadProducto.id_observacion)
+      this.novedadXDefecto = this.novedadXDefecto[0]
+      this.datos.observacion = this.novedadProducto.descripcion_novedad
       this.obtenerArchivosNovedades({novedadOCId: this.novedadProducto.novedad_id})  
     }    
+  }
+
+  add(event: MatChipInputEvent): void {
+    const value = (event.value || '').trim();
+    if (value) {
+      this.emails.push({ value: value });
+      this.correos
+    }
+    event.chipInput!.clear();
+  }
+
+  remove(email: Email): void {
+    const index = this.emails.indexOf(email);
+
+    if (index >= 0) {
+      this.emails.splice(index, 1);      
+    }
+  }
+
+  validarDatos(){
+    this.disableButton = (this.datos.observacion != '' && Object.entries(this.datos.novedadSelecionada).length > 0 && this.emails.length > 0) ? false : true;
+    return this.disableButton
   }
 
   async obtenerArchivosNovedades(obj){
     const listarArchivosNovedadProducto = await this.OrdenesCompraService.listarArchivosNovedadProducto(obj)
     this.listarArchivosNovedadProducto = listarArchivosNovedadProducto.payload
+    console.log("obtenerArchivosNovedades ---------------- ", this.listarArchivosNovedadProducto);
+    this.inicializarTablaArchivoNov()
+    this.tabla.resizeTable(300)
+  }
 
+  inicializarTablaArchivoNov() {
+    let columns:any = [
+      {name: 'Archivo', prop: 'nombre_archivo', width: 300},
+      {name: 'Opciones', prop: 'opciones', width: 20},
+    ];
+    this.columnas.cols = columns;
+  }
+
+  validaNovedadSeleccionada(){
+    let vacio = Object.entries(this.datos.novedadSelecionada).length
+    if (vacio > 0) {
+      let novedadSeleccionada = this.datos.novedadSelecionada
+      if (novedadSeleccionada['id'] == 1 && this.item != 0) {
+        return true        
+      }
+    }else {
+      return false
+    }
+  }
+
+  descargarPDF(){
+    let tipo = '_blank'
+    let nombrePdf = this.listarArchivosNovedadProducto[0].nombre_archivo
+    let namePdf = '../../../../../assets/documents_uploaded/ocNovedades/'+nombrePdf    
+    window.open(namePdf, tipo)
   }
 
   async gestionarNovedades(){
-    
-    let novedad_id:any
-    
-    if (this.novedadProducto.novedad_id == null) {
+
+    let novedad_id: any
+    let productos: any[] = []
+
+    if (this.item == 0) {
+      productos = this.novedadProducto
       novedad_id = 0
     }else{
-      novedad_id = this.novedadProducto.novedad_id
+      productos.push(this.novedadProducto) 
+      if (this.novedadProducto.novedad_id == null) {
+        novedad_id = 0
+      }else{
+        novedad_id = this.novedadProducto.novedad_id
+      }
     }
     
     let obj = {
@@ -804,72 +900,106 @@ export class novedadesProductos implements OnInit {
         descripcion: this.datos.observacion,
         descripcionEntrada: "",
         todosLosProductos: "",
-        productos: "falta por llenar esta info"
+        productos: productos
       }
     }
-    console.log("novedadProducto --------------- ", obj);
+    const gestionarNovedades = await this.OrdenesCompraService.gestionarNovedades(obj)
+    
+    if(this._snackBar.valError(gestionarNovedades)) return;
+
+    if (gestionarNovedades.error == false) {
+      this.novedadId = gestionarNovedades.payload      
+      this._snackBar.open('Se creo la novedad correctamente ', 's')      
+      if (this.files != undefined && this.datos.novedadSelecionada['id'] == 1) {
+        this.novedadId = this.novedadId[0]
+        await this.cargarArchivo()
+      }
+    }
+    this.dialogRef.close({gestionarNovedades: gestionarNovedades.error, cargarArchivoNovedades: this.cargarArchivoNovedades.error})
   }
 
   asignar(campo:string, $event, padre = undefined){        
     if(padre){
       this[padre][campo] = $event;
-  }else
+    }else {
       this[campo] = $event;
+    }
   }
 
   onChange(fileList: any){
-
-    console.log("fileList ---------------------- ", fileList);
     let file;
     this.respuestaUpload = upload.fileList(fileList, 'pdf')
     
     if (this.respuestaUpload.valida == 1) {
       this.files = this.respuestaUpload.files;
-      file = this.files[0];
-      console.log("file --------------- ", this.files[0]);
-      this.disableButton = false
-      // this.validarDatos();
+      file = this.files[0];      
+      this.validarDatos();
     }else{
       this.files = this.respuestaUpload.files;
       this._snackBar.open("Solo se permiten archivos .pdf", 'w');
     }
 
-    // const target: DataTransfer = <DataTransfer>fileList.target;
-    
-    // const reader: FileReader = new FileReader();
-
-    // reader.onloadend = (e: any) => {
-
-    //   const bstr: string = e.target.result;
-    //   const wb: XLSX.WorkBook = XLSX.read(bstr, { type: 'binary' });
-
-    //   const wsname: string = wb.SheetNames[0];
-    //   const ws: XLSX.WorkSheet = wb.Sheets[wsname];
-
-    //   this.data = <AOA>XLSX.utils.sheet_to_json(ws, { header: 1 });
-    //   // console.log('data:', this.data);
-    //   this.data.map((res) => {
-    //     if (res[0] === 'no') {
-    //       // console.log(res[0]);
-    //     } else {
-    //       // console.log(res[0]);
-    //     }
-    //   });
-      
-    // }
-    // reader.readAsBinaryString(target.files[0]);
-
-
-
   }
 
-  upload(){
-    console.log("upload 1 ------------- ",this.files);
-    const prb = this.OrdenesCompraService.cargarArchivoNovedades(this.files[0])
-    // const prb = this.OrdenesCompraService.upload(this.files[0])
+  async cargarArchivo(){
+
+    let data = {
+      archivo: this.files,
+      formato: '.pdf',
+      novedadId: this.novedadId.novedad_id
+    }
     
+    this.cargarArchivoNovedades = await this.OrdenesCompraService.cargarArchivoNovedades(data)
     
-    console.log("upload 2 ------------- ",prb);
+    if(this._snackBar.valError(this.cargarArchivoNovedades)) return;
+
+    if (this.cargarArchivoNovedades.error == false) {
+      setTimeout(async () => {
+        this._snackBar.open('Se cargo correctame el archivo '+this.files[0].name, 's')
+        await this.enviarCorreo()
+      }, 3000);
+    }
+  }
+
+  async enviarCorreo(){
+
+    const listarArchivoNovedadProducto = await this.OrdenesCompraService.listarArchivoNovedadProducto({novedadId: this.novedadId.novedad_id})
+    if (listarArchivoNovedadProducto) {
+      
+    }
+    let novedadSeleccionada = this.datos.novedadSelecionada
+
+    let archivosNovedades = listarArchivoNovedadProducto.payload[0]
+    let asunto = 'Novedad creada para la OC #'+this.data.ordenCompraId
+    let mensaje = `Se creo una novedad para la Orden de compra #${this.data.ordenCompraId} del producto ${this.novedadProducto.descripcion_producto}, novedad seleccionada: ${novedadSeleccionada['id']} - ${novedadSeleccionada['descripcion']} y descripcion de la novedad "${this.datos.observacion}". \n Se adjunta la carta cargada...`
+    let ruta_archivo = './src/assets/documents_uploaded/ocNovedades/'
+
+    if (this.emails.length > 1) {
+      this.correos = this.emails[0].value
+      for (let index = 1; index < this.emails.length; index++) {
+        this.correos += "; "+this.emails[index].value
+      }
+    }else{
+      this.correos = this.emails[0].value
+    }
+
+    let data = {
+      to: this.correos,
+      ruta_archivo: ruta_archivo+archivosNovedades.nombre_archivo,
+      nombre_archivo: archivosNovedades.nombre_archivo,
+      subject: asunto,
+      mensaje: mensaje,
+      emailContestar: ''
+    }
+
+    const enviarCorreo = await this.OrdenesCompraService.enviarCorreo(data)
+    
+    if(this._snackBar.valError(enviarCorreo)) return;
+
+    if (enviarCorreo.error == false) {
+      this._snackBar.open('Correo enviado correctamente ', 's')
+    }
+
   }
 
   openConfirmDialog(pIndex): void {
@@ -905,7 +1035,7 @@ export class mensajeAlerta implements OnInit {
   mensajeAlerta: any = ''
   visibleButton: boolean = false
   buttonNo: any = ''
-  
+  rowIndex: any
 
   constructor(
     public dialogRef: MatDialogRef<mensajeAlerta>,
@@ -916,6 +1046,7 @@ export class mensajeAlerta implements OnInit {
   ngOnInit(){
     this.codigoProducto = this.data.codigoProducto
     this.mensajeAlerta = this.data.mnsj
+    this.rowIndex = this.data.rowIndex
     if (this.data.item == 3) {
       this.buttonNo = 'Cancelar'
     }
@@ -925,7 +1056,7 @@ export class mensajeAlerta implements OnInit {
     let data = {
       ordenCompraId: obj.ordenCompraId,
       codigoProducto: this.codigoProducto,
-      novedadId: obj.novedadProducto.novedad_id      
+      novedadId: obj.novedadProducto[this.rowIndex].novedad_id      
     }
     const eliminarNovedad = await this.OrdenesCompraService.eliminarNovedad(data)
     if(this._snackBar.valError(eliminarNovedad)) return;

@@ -185,7 +185,10 @@ export class ListarOrdenesComponent implements OnInit {
       
     } if (this.tipoOpcionSeleccionada == '4') { //Envio por email
 
+      console.log("Enviar por mail --------------- ", this.listadoOrdenes[rowIndex]);      
+
       if (this.listadoOrdenes[rowIndex].fecha_ingreso != null) {
+
         const dialogRef = this.dialog.open(FormCorreoEnvio, { data: this.listadoOrdenes[rowIndex] });
         dialogRef.afterClosed().subscribe(result => { });
       } else {

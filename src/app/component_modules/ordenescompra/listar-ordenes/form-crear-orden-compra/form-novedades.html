@@ -7,11 +7,12 @@
         </mat-toolbar>
     </div>
     <!-- <mat-divider></mat-divider> -->
-    <h2>Producto</h2>
-    <mat-divider style="margin-top: -20px; margin-bottom: 30px;"></mat-divider>
-    <!-- <hr> -->
-    <span>{{codigoProducto}} - {{novedadProducto.descripcion_producto}}</span>
-    
+    <div *ngIf="item != 0">
+        <h2>Producto</h2>
+        <mat-divider style="margin-top: -20px; margin-bottom: 30px;"></mat-divider>
+        <!-- <hr> -->
+        <span>{{codigoProducto}} - {{novedadProducto.descripcion_producto}}</span>
+    </div>
     <div class="dft_flex dft_column dft_mr_top_20">
         <div style="display: flex; justify-content: space-between; align-items: start;">
             <h2>Novedad</h2>
@@ -22,9 +23,7 @@
         <mat-divider style="place-self: self-end; width: 45%; margin-top: -16px; margin-bottom: 20px;"></mat-divider>
         <div style="display: flex; justify-content: space-between; align-items: start;">
             <div style="width: 45%;">
-                <!-- <app-dft-select-search-ngx [_width] = "_width" [data] = "observacionesNovedades" [placeholder] = "'Seleccionar observacion'" class="dft_mr_right_10"
-                (valueChange)="obtenerNovedades($event)"></app-dft-select-search-ngx> -->
-                <app-dft-select-srch-ngx _width="100%" [data]="observacionesNovedades" placeholder="Seleccionar observacion" class="dft_mr_right_10"
+                <app-dft-select-srch-ngx _width="100%" [data]="observacionesNovedades" [value]="novedadXDefecto" placeholder="Seleccionar observacion" class="dft_mr_right_10"
                 (valueChange) = "asignar('novedadSelecionada', $event,'datos')"  ></app-dft-select-srch-ngx>
                 <!-- [activo]="bloquear" -->
             </div>
@@ -37,19 +36,48 @@
         </div>
         <br>
         <div>
-            <mat-tab-group animationDuration="1000ms">
+            <mat-tab-group animationDuration="1000ms" *ngIf="item != 0">
                 <!-- #enddocregion slow-animation-duration -->
-                <mat-tab label="Archivos Adjuntos">
+                <mat-tab label="Archivos Adjuntos" >
                     <h2>Archivos</h2>
                     <mat-divider style="margin-top: -20; margin-bottom: 50px;"></mat-divider>
-
-                    
-                      <!-- <hr class="style-gradient"> -->
+                    <div style="padding-left: 10px; padding-right: 10px; padding-bottom: 20px;">
+                        <ngx-datatable #my_table_ class="material striped" [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}"
+                        [rows]="listarArchivosNovedadProducto"
+                        [columnMode]="tabla.ColumnMode.force"
+                        [headerHeight]="40"
+                        [rowHeight]="36"
+                        [limit]="3"
+                        [footerHeight]="50"
+                        [scrollbarH]="tabla.scrollH">                    
+                        <ngx-datatable-column *ngFor="let col of columnas.cols;" class="dft_row_width" [name]="col.name" [width]="col.width">
+                            <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
+                                <span *ngIf="row[col.prop] !== 'dft_action'">{{row[col.prop]}}</span>
+                                <div class="div_center" *ngIf="col.name == 'Opciones'">
+                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')" title="Opciones" (click)="descargarPDF()">
+                                        <mat-icon>cloud_download</mat-icon>
+                                    </button>
+                                    <!-- <mat-menu #menu="matMenu">
+                                        <button mat-menu-item (click)="opcionesNovedades(1, row.codigo_producto, rowIndex)">
+                                            <span>Agregar Novedad</span>
+                                        </button>
+                                        <button mat-menu-item *ngIf="row.total_novedades > 0" (click)="opcionesNovedades(2, row.codigo_producto, rowIndex)">
+                                            <span>Modificar</span>
+                                        </button>
+                                        <button mat-menu-item *ngIf="row.total_novedades > 0" (click)="opcionesNovedades(3, row.codigo_producto, rowIndex)">
+                                            <span>Eliminar</span>
+                                        </button>
+                                    </mat-menu> -->
+                                </div>                            
+                            </ng-template>        
+                        </ngx-datatable-column> 
+                        </ngx-datatable>
+                    </div>
                 </mat-tab>
-                <mat-tab label="Subir Archivo">
+                <mat-tab label="Subir Archivo" [disabled]="datos.novedadSelecionada['id'] == 1 ? false: true">
 
                     <div class="container" appDnd (fileDropped)="onChange($event)" style="margin-top: 20px;">
-                        <input type="file" #fileDropRef id="fileDropRef" (change)="onChange($event)" />
+                        <input type="file" #fileDropRef id="fileDropRef" (change)="onChange($event)"/>
                         <svg xmlns="http://www.w3.org/2000/svg" width="63" height="64" viewBox="0 0 63 64">
                             <g fill="#3B454F" fill-rule="nonzero">
                                 <path
@@ -83,12 +111,31 @@
                     </div>
 
                 </mat-tab>
-                <mat-tab label="Notificacion Correo">
-                    
+                <mat-tab label="Notificacion Correo" *ngIf="validaNovedadSeleccionada()">
+                    <h2>Correos</h2>
+                    <mat-divider style="margin-top: -20; margin-bottom: 50px;"></mat-divider>
+                    <!-- <input type="email" matInput> -->
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label>Correos</mat-label>
+                        <mat-chip-list #chipList aria-label="Correos seleccionados">
+                          <mat-chip *ngFor="let email of emails" (removed)="remove(email)">
+                            {{email.value}}
+                            <button matChipRemove>
+                              <mat-icon>cancel</mat-icon>
+                            </button>
+                          </mat-chip>
+                          <input placeholder="Correo electronico"
+                                 [matChipInputFor]="chipList"
+                                 [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                                 [matChipInputAddOnBlur]="addOnBlur"
+                                 (matChipInputTokenEnd)="add($event)">
+                        </mat-chip-list>
+                    </mat-form-field>
                 </mat-tab>
             </mat-tab-group>
             <div style="direction: rtl;">
-                <button mat-button class="btn_primary dft_mr_left_5" (click)="this.upload()" [disabled]="disableButton" tabindex="1">Aceptar</button>
+                <!-- <button mat-button class="btn_primary dft_mr_left_5" (click)="this.upload()" [disabled]="validarDatos()" tabindex="1">Aceptar</button> -->
+                <button mat-button class="btn_primary dft_mr_left_5" (click)="gestionarNovedades()" [disabled]="validarDatos()" tabindex="1">Aceptar</button>
                 <button mat-button class="btn_primary" mat-dialog-close tabindex="-1">Cancelar</button>
             </div>
         </div>

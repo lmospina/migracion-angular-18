@@ -31,40 +31,10 @@ export class FormCargaOrdenCompra{
         // private _snackBar: MatSnackBar,
         private OrdenesCompraService:OrdenesCompraService,
         public dialog: MatDialog,
-        private _snackBar: SnackBarService)  { }
+        private _snackBar: SnackBarService)
+      { }
 
 
-    // onFileChange(fileList: any){
-      
-    //   // const target: DataTransfer = <DataTransfer>fileList.target;
-    //   let fileReader: FileReader = new FileReader();
-    //   // console.log("onFileChange -------------------- ", fileReader);
-
-    //   fileReader.onloadend = (e: any) =>{
-    //     console.log("onFileChange -------------------- ", e);
-    //   }
-
-      
-    //   let pFileList = fileList.target.files[0]
-      
-    //   if (pFileList.length != 0) {
-    //     this.files = Object.keys(pFileList).map(key => pFileList[key]);      
-    //     let extension = this.files[0].name.split('.').pop();
-    //     if (extension == 'xls') {
-    //       this.validarDatos();
-    //     }else{
-    //       this.files = [];
-    //       this._snackBar.open("Solo se permiten archivos .xls", 'Cerrar', {
-    //         duration: 5000,
-    //       });
-    //     }
-    //   }else{
-    //     this._snackBar.open("No se selecciono ningun archivo", 'Cerrar', {
-    //       duration: 5000,
-    //     });
-    //   }
-      
-    // }
 
     onChange(fileList: any){
 
@@ -85,7 +55,7 @@ export class FormCargaOrdenCompra{
       const reader: FileReader = new FileReader();
 
       reader.onloadend = (e: any) => {
-
+        
         const bstr: string = e.target.result;
         const wb: XLSX.WorkBook = XLSX.read(bstr, { type: 'binary' });
 

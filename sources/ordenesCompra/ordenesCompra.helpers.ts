@@ -403,6 +403,39 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
+  async guardarNovedades(obj: any){
+    const resultado = await this.OrdenesComprasQuery.guardarNovedades(obj)
+    .then(resultado =>{
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async insertarArchivoNovedadProducto(obj: any){
+    const resultado = await this.OrdenesComprasQuery.insertarArchivoNovedadProducto(obj)
+    .then(resultado =>{
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async listarArchivoNovedadProducto(obj: any){
+    const resultado = await this.OrdenesComprasQuery.listarArchivoNovedadProducto(obj)
+    .then(resultado =>{
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
+  }
+
 }
 
 export default OrdenesComprasHelper;

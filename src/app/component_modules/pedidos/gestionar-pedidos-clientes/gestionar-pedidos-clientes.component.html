@@ -17,8 +17,12 @@
     <hr style="width:100%;">
 </div>
 
-
-<app-dft-titulo-modulo [centered]='true' titulo="Gestionar Cotizaciones"></app-dft-titulo-modulo>
+<div layout="row" [style]="'padding-bottom: 5px;' +'text-align: center;position: relative;'">
+    <h1 class="mat-headline gray_title" style="margin-bottom:5px; display: inline;">Gestionar Cotizaciones</h1>
+    <div style=" float: right;"><strong> Cotizacion #295757 </strong></div>
+    <hr [style]="'width: 100%;'" align="left" />
+    <!-- <mat-divider style="width: 50%;"></mat-divider> -->
+</div>
 
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%;">
@@ -47,38 +51,68 @@
     </div>
     <div>
         <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="detalle"
-        [headerHeight]="50"
-        [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="32"
-        [limit]="tabla.limit"
-        [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
-    >
-      <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of misColumnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-            <div *ngIf="(col.name == 'Bodega')">
-                <button class="buttonEstdos _color_white {{ bods[row.alias_bodega] ?  bods[row.alias_bodega] : '_bg_info' }}">{{ row.alias_bodega }}</button>
+            #my_table_ class="material striped"
+            [rows]="detalle"
+            [headerHeight]="50"
+            [columnMode]="tabla.ColumnMode.force"
+            [rowHeight]="32"
+            [limit]="tabla.limit"
+            [footerHeight]="50"
+            [scrollbarH]="tabla.scrollH"
+        >
+            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of misColumnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+                <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                    <div *ngIf="(col.name == 'Bodega')">
+                        <button class="buttonEstdos _color_white {{ bods[row.alias_bodega] ?  bods[row.alias_bodega] : '_bg_info' }}">{{ row.alias_bodega }}</button>
+                    </div>
+                    <div *ngIf="(col.name == 'Cantidad')">
+                        <input step="any" class="_input" [disabled]="habilitarEliminacionProducto() || this.pedido.estado == '5' || ['5', '8', '9'].includes(this.pedido.estadoPedido)"  type="text" [(ngModel)]="row.cantidad_solicitada" (keypress)="texto.valNum($event, false)" />
+                    </div>
+                    <div *ngIf="(col.name == 'Vlr. Unit')">
+                        <input class="_input" type="text" (keypress)="texto.valNum($event)" [(ngModel)]="row.valor_venta_iva"/>
+                    </div>
+                    <div class="dft_flex_nowrap dft_align_center" *ngIf="(col.name == 'Opciones')">
+                        <button  title="Agregar producto" (click)="modificarProducto(row)" mat-icon-button class="_color_black">
+                            <mat-icon>check_circle</mat-icon>
+                        </button>
+                        <button  title="Eliminar Producto" (click)="eliminarProducto(row)" mat-icon-button class="_color_black">
+                            <mat-icon>cancel</mat-icon>
+                        </button>
+                    </div>
+                    <span class="{{ col.type ?  tabla.obtenerClase(col.type) : '' }}">  {{ col.type ? tabla.obtenerValor((col.val ? col.val(row) : row[col.prop]), col.type) : (col.val ? col.val(row) : row[col.prop])}}  </span>
+                </ng-template>
+            </ngx-datatable-column>
+        </ngx-datatable>
+        <div style="place-self: end;" class="dft_mr_top_20">
+            <div>
+                <hr class="hr-totales">
             </div>
-            <div *ngIf="(col.name == 'Cantidad')">
-                <input step="any" class="_input" [disabled]="habilitarEliminacionProducto() || this.pedido.estado == '5' || ['5', '8', '9'].includes(this.pedido.estadoPedido)"  type="text" [(ngModel)]="row.cantidad_solicitada" (keypress)="texto.valNum($event, false)" />
+            <div>
+                <b>Cnt. Productos</b>
+                <span style="margin-left: 40px;">{{actualizarValores().cantidad}}</span>
             </div>
-            <div *ngIf="(col.name == 'Vlr. Unit')">
-                <input class="_input" type="text" (keypress)="texto.valNum($event)" [(ngModel)]="row.valor_venta_iva"/>
+            <div>
+                <hr class="hr-totales2">
             </div>
-            <div class="dft_flex_nowrap dft_align_center" *ngIf="(col.name == 'Opciones')">
-                <button  title="Agregar producto" (click)="modificarProducto(row)" mat-icon-button class="_color_black">
-                    <mat-icon>check_circle</mat-icon>
-                </button>
-                <button  title="Agregar producto"  mat-icon-button class="_color_black">
-                    <mat-icon>cancel</mat-icon>
-                </button>
+            <div>
+                <b>Subtotal</b>
+                <span style="margin-left: 78px;">{{actualizarValores().subtotal | currency}}</span>
             </div>
-            <span class="{{ col.type ?  tabla.obtenerClase(col.type) : '' }}">  {{ col.type ? tabla.obtenerValor((col.val ? col.val(row) : row[col.prop]), col.type) : (col.val ? col.val(row) : row[col.prop])}}  </span>
-        </ng-template>
-      </ngx-datatable-column>
-    </ngx-datatable>
+            <div>
+                <hr class="hr-totales2">
+            </div>
+            <div>
+                <b>I.V.A</b>
+                <span style="margin-left: 101px;">{{actualizarValores().iva | currency}}</span>
+            </div>
+            <div>
+                <hr class="hr-totales2">
+            </div>
+            <div>
+                <b>Total</b>
+                <span style="margin-left: 100px;">{{actualizarValores().total | currency}}</span>
+            </div>
+        </div>
     </div>
 
 </div>

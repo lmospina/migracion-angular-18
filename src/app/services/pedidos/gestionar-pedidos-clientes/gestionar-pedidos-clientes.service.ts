@@ -12,24 +12,24 @@ export class GestionarPedidosClientesService {
 
   constructor(private cService: ComunicacionesService) { }
 
-  async obtenerClientes(obj: {}){
-    var url = ApiRoutes.getionarPedidosClientes.listarClientes;
-    const listClientes = await this.cService.getRequest(url, obj, this.emp);
-    return listClientes;
+    async obtenerClientes(obj: {}){
+        var url = ApiRoutes.getionarPedidosClientes.listarClientes;
+        const listClientes = await this.cService.getRequest(url, obj, this.emp);
+        return listClientes;
 
-  }
+    }
 
-  listarVendedores(obj: {}){
-    var url = ApiRoutes.getionarPedidosClientes.listarVendedores;
-    const listClientes = this.cService.getRequest(url, obj);
-    return listClientes;
-  }
+    listarVendedores(obj: {}){
+        var url = ApiRoutes.getionarPedidosClientes.listarVendedores;
+        const listClientes = this.cService.getRequest(url, obj);
+        return listClientes;
+    }
 
-  listarLaboratorios(obj: {}){
-    var url = ApiRoutes.getionarPedidosClientes.listarLaboratorios;
-    const listClientes = this.cService.getRequest(url, obj);
-    return listClientes;
-  }
+    listarLaboratorios(obj: {}){
+        var url = ApiRoutes.getionarPedidosClientes.listarLaboratorios;
+        const listClientes = this.cService.getRequest(url, obj);
+        return listClientes;
+    }
 
 
     async consultarDetalleCotizacion(obj: any){
@@ -41,6 +41,20 @@ export class GestionarPedidosClientesService {
     async validarDisponibilidad(obj: any){
         var url = ApiRoutes.getionarPedidosClientes.validarDisponibilidad;
         const listaProductos = await this.cService.getRequest(url, obj, this.emp);
+        return listaProductos;
+    }
+
+    async modificarDetalleCotizacion(obj: any){
+        var url = ApiRoutes.getionarPedidosClientes.modificarDetalleCotizacion;
+        const listaProductos = await this.cService.postRequests(url, obj, this.emp);
+        return listaProductos;
+    }
+
+
+
+    async eliminarProductoCotizacion(obj: any){
+        var url = ApiRoutes.getionarPedidosClientes.eliminarProductoCotizacion;
+        const listaProductos = await this.cService.postRequests(url, obj, this.emp);
         return listaProductos;
     }
 

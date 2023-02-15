@@ -184,7 +184,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
             }
             if(result.change){
                 console.log('result *************************++', this.misColumnas);
-                let consultarDetalleCotizacion = await this.consultarDetalleCotizacion();
+                await this.consultarDetalleCotizacion();
             }
 
 
@@ -234,8 +234,44 @@ export class GestionarPedidosClientesComponent implements OnInit {
     }
 
 
+    async eliminarProducto(producto){
+        const dialogRef = this.dialog.open(ConfirmEliminarProductoCLiente, {
+            data: producto, width: '100%', maxWidth: '55vw', maxHeight: '32vh', height: '100%',
+        });
+
+        dialogRef.afterClosed().subscribe(async result => {
+            console.log('EPaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', result);
+            if(result)
+                await this.eliminarProductoCotizacion(producto);
+        });
+    }
+
+    async eliminarProductoCotizacion(producto){
+        let obj = {
+            codigoProducto: producto.codigo_producto,
+            numeroCotizacion: this.pedido.numeroCotizacion,
+            empresa: producto.empresa_origen_producto,
+            centro: producto.centro_utilidad_origen_producto,
+            bodega: producto.bodega_origen_producto,
+        };
+        let result = await this.service.eliminarProductoCotizacion(obj);
+        if(this._snackBar.valError(result)) return;
+        this._snackBar.open('El producto se ha eliminado correctamente.');
+        await this.consultarDetalleCotizacion();
+    }
+
+
     async modificarDetalleCotizacion(producto){
-        console.log('obviooooo', producto);
+        let obj:any = this.obtenerObjetoModificacion(producto);
+        let valores = this.actualizarValores();
+        obj.total = valores.total;
+        obj.items = valores.items;
+        obj.numeroCotizacion = this.pedido.numeroCotizacion;
+        let mod = await this.service.modificarDetalleCotizacion(obj);
+        if(this._snackBar.valError(mod)) return;
+        this._snackBar.open('El producto se ha modificado correctamente.');
+        await this.consultarDetalleCotizacion();
+
     }
 
 
@@ -281,6 +317,19 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
         console.log('response ************************', response);
         this.detalle = response.payload;
+    }
+
+
+    actualizarValores(){
+        let obj:any = {cantidad: 0, subtotal: 0, iva: 0, total: 0, items: 0}
+        this.detalle.forEach((prod) => {
+            obj.cantidad += parseInt(prod.cantidad_solicitada);
+            obj.subtotal += parseFloat(prod.subtotal);
+            obj.iva += parseFloat(prod.valor_iva);
+            obj.total += parseFloat(prod.total);
+            obj.items++;
+        });
+        return obj;
     }
 
 
@@ -331,3 +380,39 @@ export class ConfirmModificarProductoCLiente {
         this.dialogRef.close();
     }
 }
+
+
+
+@Component({
+    selector: 'elimianar-producto-cotizacion',
+    template: `
+            <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+                <mat-toolbar>
+                    <span style="margin-inline: auto;">Desea eliminar el producto?</span>
+                </mat-toolbar>
+            </div>
+            <div mat-dialog-content>
+                <h4>Codigo.</h4>\
+                <h5> {{ producto.codigo_producto }}</h5>
+                <h4>Descripcion.</h4>
+                <h5> {{ producto.descripcion_producto }} </h5>
+            </div>
+            <div mat-dialog-actions style="direction: rtl;">
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="true">Si</button>
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="onNoClick()">No</button>
+            </div>`,
+})
+export class ConfirmEliminarProductoCLiente {
+
+    info:any = {};
+
+    constructor(
+    public dialogRef: MatDialogRef<ConfirmEliminarProductoCLiente>,
+    @Inject(MAT_DIALOG_DATA) public producto: any,
+    ) { }
+
+    onNoClick(): void {
+        this.dialogRef.close();
+    }
+}
+

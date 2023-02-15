@@ -230,19 +230,37 @@ class Global {
     }
 
     /**
-        * Descripcion: Funcion generica para ejecutar consultas
+        * Descripcion: Funcion generica para ejecutar consultas en raw
         * @param {any} query : el obj del query a ejecutar
         * @returns {obj} objeto segun la respuesta de la ejecucion, en donde segun el campo error se puede identificar si fue satisfactorio o no
     */
     async rawSelectResponse(query: any, raw = false){
         return await query.then((resultado: any) => {
-              return raw == true ? resultado : {error:false, payload: 'rows' in resultado ? resultado.rows : resultado};
+            return raw == true ? resultado : {error:false, payload: 'rows' in resultado ? resultado.rows : resultado};
         }).catch((err: any) => {
-            console.log('epaaaa', err);
+            console.log('[rawSelectResponse ERRROR]', err);
             throw {error:true, payload:err};
             //return {error:true, payload:err};
         })
     }
+
+
+    /**
+        * Descripcion: Funcion generica para ejecutar consultas en builder
+        * @param {any} query : el obj del query a ejecutar
+        * @returns {obj} objeto segun la respuesta de la ejecucion, en donde segun el campo error se puede identificar si fue satisfactorio o no
+    */
+     async builderSelectResponse(query: any, raw = false){
+        return await query.then((resultado: any) => {
+            return {error:false, payload:resultado};
+        }).catch((err: any) => {
+            console.log('[rawSelectResponse ERRROR]', err);
+            throw {error:true, payload:err};
+            //return {error:true, payload:err};
+        })
+    }
+
+
 
     /**
         * Descripcion: Se encarga de registrar el log en el archivo

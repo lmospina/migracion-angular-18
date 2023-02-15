@@ -37,8 +37,12 @@ router.route('/consultarDetalleCotizacion')
 router.route('/validarDisponibilidad')
     .get((req:any, res:any) => tcWrapper(PedidosCliente.validarDisponibilidad, wrap, req, res)());
 
-router.route('/validarDisponibilidad')
-    .get((req:any, res:any) => tcWrapper(PedidosCliente.validarDisponibilidad, wrap, req, res)());
+router.route('/modificarDetalleCotizacion')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.modificarDetalleCotizacion, wrap, req, res)());
+
+router.route('/eliminarProductoCotizacion')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.eliminarProductoCotizacion, wrap, req, res)());
+
 
 
 router.route('*')

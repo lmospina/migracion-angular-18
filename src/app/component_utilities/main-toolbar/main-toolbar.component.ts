@@ -313,7 +313,7 @@ export class MainToolbarComponent implements OnInit {
         if(localStorage.getItem("empresas"))
             this.empresas = JSON.parse(localStorage.getItem("empresas"))
         if(loggedIn && this.empresas.length == 0){
-            console.log("COMPONENTE MAINTOOLBAR  entra en que esta logueado y empresas.lenght == 0")
+            console.log("COMPONENTE MAINTOOLBAR  entra en que esta logueado y empresas.length == 0")
             this.comunicacionesService.obtenerEmpresasUsuario();
         }
         if(loggedIn == false && this.empresas.length > 0){

@@ -85,7 +85,7 @@ export default class PedidosClienteController {
             {op: 'bodegaId', txt: 'bodega'},
             {op: 'contratoClienteId', txt: 'contrato'},
             {op: 'pagina', txt: 'pagina'},
-            {txt: 'debes ingresar un termino de busqueda valido', val: (row)=> row.terminoBusqueda.lenght < 3 && (!row.codigo && !row.descripcion && !row.molecula && !row.concentracion)},
+            {txt: 'debes ingresar un termino de busqueda valido', val: (row)=> row.terminoBusqueda.length < 3 && (!row.codigo && !row.descripcion && !row.molecula && !row.concentracion)},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
@@ -243,7 +243,8 @@ export default class PedidosClienteController {
         data.cantidadSolicitada = parseFloat(data.cantidadSolicitada);
         data.cantidad =  parseFloat(data.cantidad);
 
-        let response = await this.pcHelper.validarDisponibilidad(data);
+        let response:any = await this.pcHelper.validarDisponibilidad(data);
+        response = response[0];
         if(response)
             throw { msg: response };
         res.send(this.Glb.r({error: false, payload: true}));
@@ -254,8 +255,8 @@ export default class PedidosClienteController {
         * +Descripcion:  Modificar detalle cotizacion
         * @returns {response {error: bool, payload: any[]}}
     */
-     async modificarDetalleCotizacion(req:Request, res:Response){
-        let data:any = req.query;
+     async modificarDetalleCotizacion(req:any, res:Response){
+        let data:any = req.body;
         console.log('modificarDetalleCotizacion ==========>', data);
         let campos = [
             {op: 'empresaId', txt: 'empresa'},
@@ -276,8 +277,34 @@ export default class PedidosClienteController {
         data.cantidad =  parseFloat(data.cantidad);
         data.precioProducto = parseFloat(data.precioProducto);
 
-        let response = await this.pcHelper.modificarDetalleCotizacion(data);
+        let response = await this.pcHelper.modificacionDetalleCotizacion(data);
         res.send(this.Glb.r({error: false, payload: true}));
+    }
+
+
+    /**
+        * +Descripcion: Permite insertar una cotizacion
+        * @returns {response {error: bool, payload: any{}}}
+    */
+     async eliminarProductoCotizacion(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('eliminarProductoCotizacion ==========>', data);
+
+        let campos = [
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+            {op: 'codigoProducto', txt: 'codigo producto'},
+            {op: 'empresa', txt: 'empresa producto'},
+            {op: 'centro', txt: 'centro utilidad producto'},
+            {op: 'bodega', txt: 'bodega producto'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let insercion = await this.pcHelper.eliminarProductoCotizacion(data);
+        console.log('eoa *********************************+', insercion);
+        res.send(this.Glb.r(insercion));
+
+
     }
 
 

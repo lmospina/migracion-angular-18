@@ -195,7 +195,7 @@ class PedidosClienteHelper {
             valiidarCosto = false;
         }
 
-        let validacion = this.__validarPrecioVenta(data.precioVentaIva, data.precioProducto, producto.sw_regulado, data.precio_regulado, data.costo_ultima_compra, 1, valiidarCosto);
+        let validacion = this.__validarPrecioVenta(data.precioVentaIva, producto.sw_regulado, data.precio_regulado, data.costo_ultima_compra, valiidarCosto);
         if(validacion.valido != true)
             throw {msg: validacion.msj || 'Error al validar el precio venta'};
 
@@ -219,14 +219,14 @@ class PedidosClienteHelper {
         * @param {validarCosto} boolean : indica si aplica las validaciones
         * @return {response {error: bool, payload: any[]}}
     */
-    __validarPrecioVenta(precioVentaIva, precioProducto, swRegulado, precioRegulado, costoCompra, tipo, validarCosto = true) {
+    __validarPrecioVenta(precioVenta, swRegulado, precioRegulado, costoCompra, validarCosto = true) {
         //precioVentaIva precio_producto sw_regulado  precioRegulado precioPactado costoCompra1
-        var precioVenta;
-        if (tipo === 0) {
-            precioVenta = Number(precioVentaIva);
-        } else {
-            precioVenta = Number(precioProducto);
-        }
+        // var precioVenta;
+        // if (tipo === 0) {
+        //     precioVenta = Number(precioVentaIva);
+        // } else {
+        //     precioVenta = Number(precioProducto);
+        // }
 
         var valido = true;
         // var contrato = resultado[0].contrato_cliente_id;
@@ -300,7 +300,7 @@ class PedidosClienteHelper {
         console.log('valUnidadMedidaProducto', valUnidadMedidaProducto);
         if(valUnidadMedidaProducto.error) return 'Error al consultar la unidad de medida';
         //creo que se le debe de hacer un ajuste, ya qye en caso de que swUnidadMedida sea    no debe validar la unidad de medida
-        if(valUnidadMedidaProducto.payload.lenght <= 0 || !(valUnidadMedidaProducto.payload[0].valido === '1' || swUnidadMedida === '1'))
+        if(valUnidadMedidaProducto.payload.length <= 0 || !(valUnidadMedidaProducto.payload[0].valido === '1' || swUnidadMedida === '1'))
             return 'La cantidad no corresponde a la unidad de medida';
         else
             return '';
@@ -321,20 +321,14 @@ class PedidosClienteHelper {
         console.log('validacio ***************************************************************************', validacion);
 
         let consultarEstadoCotizacion = await this.consultarEstadoCotizacion(data.numeroCotizacion);
-        if(consultarEstadoCotizacion.error) throw consultarEstadoCotizacion;
         if(!(consultarEstadoCotizacion.payload.estado === '1' || consultarEstadoCotizacion.payload.estado === '4')) throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
 
 
         let productoDetalle = await this.consultarProductoDetalleCotizacion(data.numeroCotizacion, data);
-        if(productoDetalle.error) throw productoDetalle;
         console.log('insercionDetalle', productoDetalle.payload.length, productoDetalle);
         if(productoDetalle.payload.length > 0) throw {msg: 'El producto ya aparece registrado en la cotizacion'};
 
-
-
-
-        let insercionDetalle = await this.insercionDetalleCotizacion(data);
-        if(productoDetalle.error) throw insercionDetalle;
+        await this.insercionDetalleCotizacion(data);
         return {error: false, payload: true};
 
     }
@@ -395,7 +389,7 @@ class PedidosClienteHelper {
         * @param {valor} boolean : especifica si cambio el precio
         * @returns {response {error: bool, payload: any[]}}
     */
-     async validarDisponibilidad(data:any){
+     async validarDisponibilidad(data:any, adicional = false){
         //datos codigoProducto, empresaId, contratoId usuario_id tipo_id_tercero tercero_id
 
         //let data:any = req.query;
@@ -415,22 +409,27 @@ class PedidosClienteHelper {
         let producto = await this.pcQuery.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProductoId, data.tipoPedido, '0', '2', data.codigoProducto, filtroAvanzado, '1', bodega);
         if(producto.error) throw producto;
         if(producto.payload.length != 1)
-            return 'El producto no fue encontrado';
+            return ['El producto no fue encontrado'];
         producto = producto.payload[0];
         if ((data.cantidadSolicitada > (data.cantidad + producto.cantidad_disponible)) ||
         //las dos lineas pretenden funcionar tanto en cotizaciones como en pedidos
         ((data.hasOwnProperty('cantidadPendiente') && data.cantidadPendiente > 0 && (data.cantidadPendiente + data.cantidadSolicitada) > producto.cantidad_disponible) || (data.hasOwnProperty('cantidadPendiente') && data.cantidadPendienteDespachar == 0)) ||
         (data.cantidad_solicitada > producto.cantidad_disponible || producto.cantidad_disponible === 0))
-            return 'Ya no hay disponibilidad para este producto';
+            return ['Ya no hay disponibilidad para este producto'];
 
         let valUnidadMedidaProducto = await this.validarUnidadMedida(data.codigoProducto, data.cantidadSolicitada, data.swUnidadMedida);
         if(valUnidadMedidaProducto)
-            return valUnidadMedidaProducto;
+            return [valUnidadMedidaProducto];
 
         if(data.valor == true || data.valor == 'true'){
             if(producto.tiene_precio_pactado)
-                return 'No se puede modidicar el precio debido a que tiene precio pactado';
+                return ['No se puede modidicar el precio debido a que tiene precio pactado'];
         }
+        if(adicional)
+            return ['', producto];
+        else
+            return [''];
+
     }
 
     /**
@@ -450,42 +449,134 @@ class PedidosClienteHelper {
         * @param {valor} boolean : especifica si cambio el precio
         * @returns {response {error: bool, payload: any[]}}
     */
-     async modificarDetalleCotizacion(data:any){
+     async  modificacionDetalleCotizacion(data:any){
         //datos codigoProducto, empresaId, contratoId usuario_id tipo_id_tercero tercero_id
 
-        //let data:any = req.query;
+        let validacion = await this.validarDisponibilidad(data, true);
+        if(validacion[0])
+            throw { msg: validacion[0] };
 
-        let filtroAvanzado:any = {
-            filtroProducto: 1,
-            tipo: 2,
-            convencion: false
-        };
+        let producto = validacion[1];
+        if(!producto) throw {msg: 'Error al obtener el producto'};
+        if(!(producto.estado === '1' || producto.estado === '4')) throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
 
-        let bodega = {
-            empresa_id: data.empresa,
-            centro_utilidad_id: data.centro,
-            bodega_id: data.bodega,
-        };
+        //CAMBIAR
+        data.observacion_cartera = '';
 
-        let producto = await this.pcQuery.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProductoId, data.tipoPedido, '0', '2', data.codigoProducto, filtroAvanzado, '1', bodega);
-        if(producto.error) throw producto;
-        if(producto.payload.length != 1)
-            return 'El producto no fue encontrado';
-        producto = producto.payload[0];
-        if ((data.cantidadSolicitada > (data.cantidad + producto.cantidad_disponible)) ||
-        //las dos lineas pretenden funcionar tanto en cotizaciones como en pedidos
-        ((data.hasOwnProperty('cantidadPendiente') && data.cantidadPendiente > 0 && (data.cantidadPendiente + data.cantidadSolicitada) > producto.cantidad_disponible) || (data.hasOwnProperty('cantidadPendiente') && data.cantidadPendienteDespachar == 0)) ||
-        (data.cantidad_solicitada > producto.cantidad_disponible || producto.cantidad_disponible === 0))
-            return 'Ya no hay disponibilidad para este producto';
+        let infoProducto = await this.productosController.pHelper.consultarPrecioReguladoProducto(data.empresa, data.codigoProducto, data.contratoClienteId);
+        if(infoProducto.error) throw infoProducto;
 
-        let valUnidadMedidaProducto = await this.validarUnidadMedida(data.codigoProducto, data.cantidadSolicitada, data.swUnidadMedida);
-        if(valUnidadMedidaProducto)
-            return valUnidadMedidaProducto;
 
-        if(data.valor == true || data.valor == 'true'){
-            if(producto.tiene_precio_pactado)
-                return 'No se puede modidicar el precio debido a que tiene precio pactado';
+        let validacionPrecio = this.__validarPrecioVenta(data.precioProducto, producto.sw_regulado, data.precio_regulado, data.costo_ultima_compra);
+        if(validacionPrecio.valido != true)
+            throw {msg: validacionPrecio.msj || 'Error al validar el precio venta'};
+
+        data.precioVenta = producto.precio;
+
+        await this.modificarDetalleCotizacion(data);
+        let consultaLogs = await this.logConsultarExistenciaNumero(data.numeroCotizacion, 0, 0);
+        if(consultaLogs.payload.length > 0){
+            let log = this.__parametrosLogs(data.numeroCotizacion, data.items, data.usuarioId, data.observacion_cartera, data.total, 0, 0);
+            await this.logActualizarSolicitudProducto(log);
         }
+
+
+        return {error: false, payload: true};
+    }
+
+
+    async logActualizarSolicitudProducto(log){
+        let result = await this.pcQuery.logActualizarSolicitudProducto(log);
+        if(result.error) throw result;
+        if(result.payload < 1) throw {error:true,  msg: 'No se realizo la actualizacion del log'};
+        if(result.payload > 1) throw {error:true,  msg: 'Se realizo mas de una actualizacion del log'};
+        return result;
+    }
+
+
+    async modificarDetalleCotizacion(data: any){
+        const result = await this.pcQuery.modificarDetalleCotizacion(data);
+        if(result.error) throw result;
+        if(result.rowCount < 1) throw {error:true,  msg: 'Error al modificar el producto'};
+        if(result.rowCount > 1) throw {error:true,  msg: 'Se presento un error ya que se actulizo mas de un producto'};
+        return result;
+    }
+
+    async logConsultarExistenciaNumero(numero:any, tipo:any, pendiente:any){
+        const result = await this.pcQuery.logConsultarExistenciaNumero(numero, tipo, pendiente);
+        if(result.error) throw result;
+        return result;
+    }
+
+    /**
+        * +Descripcion: Metodo el cual se encarga de ordenar los parametros para los logs de trazabilidad de ventas
+        * @param {numero} string : el numero de pedido o de cotizacion
+        * @param {productos} string : numero de productos
+        * @param {usuario} string : id del usuario
+        * @param {observacion} string : que identifique el log o observacion
+        * @param {total} string : total valor productos
+        * @param {tipo} string : determina si es una cotizacion un producto
+        * @param {accion} string : Incia el tipo de log
+        * @returns any{}
+    */
+    __parametrosLogs(numero, productos, usuario, observacion, total, tipo, accion) {
+
+
+        var detalle = [];
+        detalle.push("Detalle (  Cantidad de items: " + productos + " productos, Total: " + total + ")");
+        let paramLogCliente: any = {
+            detalle: {tipo: tipo, pendiente: accion, numero: numero, aprobacion: observacion}
+        };
+
+        if (accion === 1 || accion === 2) {
+            paramLogCliente.detalle.solicitud = detalle.toString();
+            paramLogCliente.detalle.fecha_aprobacion = 'now()';
+            paramLogCliente.detalle.usuario_aprobacion = usuario;
+        } else if (accion === 0) {
+            paramLogCliente.detalle.solicitud = detalle.toString();
+            paramLogCliente.detalle.fecha_solicitud = 'now()';
+            paramLogCliente.detalle.fecha_aprobacion = null;
+            paramLogCliente.detalle.usuario_id = usuario;
+        } else if (accion === 0) {
+            paramLogCliente.detalle.solicitud = null;
+            paramLogCliente.detalle.fecha_solicitud = 'now()';
+            paramLogCliente.detalle.fecha_aprobacion = null;
+            paramLogCliente.detalle.usuario_id = usuario;
+        }
+        return paramLogCliente;
+    }
+
+
+
+    async eliminacionProductoCotizacion(data: any) {
+        const result = await this.pcQuery.eliminarProductoCotizacion(data);
+        console.log('result ---- ***********************', result);
+        if(result < 1) throw {msg: 'El producto no fue eliminado de la cotización'};
+        if(result > 1) throw {msg: 'Se elimino mas de un producto de la cotización'};
+        return {error: false, payload: true};
+    }
+
+
+
+    /**
+        * +Descripcion: Eliminar Producto Cotizacion
+        * @param {data} string : objeto con la informacion necesaria
+        * @param {numeroCotizacion} string : numero de cotizacion de la cual se va a eliminar el producto
+        * @param {contratoClienteId} string : contrto del cliente
+        * @param {empresa} string : empresa del producto
+        * @param {centro} string : centro de utlidad del producto
+        * @param {bodega} string : bodega del producto
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async  eliminarProductoCotizacion(data:any){
+        let totalProductos = await this.consultarTotalProductosCotizacion(data.numeroCotizacion);
+        if (totalProductos.payload == 1) throw {msg: "La cotización no puede quedar sin productos"};
+
+        let consultarEstadoCotizacion = await this.consultarEstadoCotizacion(data.numeroCotizacion);
+        if(!(consultarEstadoCotizacion.payload.estado === '1' || consultarEstadoCotizacion.payload.estado === '4')) throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
+
+        let result = await this.eliminacionProductoCotizacion(data);
+        return result;
     }
 
 

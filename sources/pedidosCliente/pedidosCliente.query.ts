@@ -677,7 +677,7 @@ class Query {
     }
 
     /**
-        * +Descripcion: consulta encargada de consultar ela existencia de un producto en
+        * +Descripcion: consulta encargada de consultar un producto en espcifico del detalle una cotizacion
         * @param {numeroCotizacion} stringnumber : numero de cotizacion a verificar
         * @param {obj} {}any : obj
         * @returns {response {error: bool, payload: any[]}}
@@ -697,7 +697,7 @@ class Query {
 
 
     /**
-        * +Descripcion: realiza las validadicones e inserta la cotizacio
+        * +Descripcion: consulta para insertar la cotizacion
         * @param {cotizacion} any{} : obj de la cotizacion
         * @param {empresaId} string : empresa en la cual se encuentra el usuario
         * @param {centroUtilidadId} string :centro de u en elcual se encuentra el usuario
@@ -743,11 +743,11 @@ class Query {
     }
 
     /**
-        * +Descripcion: consulta encargada de obterner el detakke de una cotizacion segun el criterio de busqueda
+        * +Descripcion: consulta encargada de obterner el detalle de una cotizacion segun el criterio de busqueda
         * @param {numeroCotizacion} stringnumber : numero de cotizacion a verificar
         * @param {bodegaId} stringn : id de la bodega
-        * @param {terminoBusquda} stringn : indica el tipo de busqueda a realizar
-        * @param {bodegaOrigenId} stringn :
+        * @param {terminoBusquda} string : indica el tipo de busqueda a realizar
+        * @param {bodegaOrigenId} string :
         * @returns {response {error: bool, payload: any[]}}
     */
      async consultarDetalleCotizacion(numeroCotizacion: string|number, bodegaId: string, terminoBusquda = '', bodegaOrigenId = ''){
@@ -951,6 +951,100 @@ class Query {
 
 
 
+     /**
+        * +Descripcion: consulta para modificar el detalle de la cotizacion
+        * @param {cotizacion} any{} : obj de la cotizacion
+        * @param {numeroCotizacion} string : num de la cotizacion a modificar
+        * @param {empresa} string : empresa del producto a modificar
+        * @param {centro} string : centro de utilidad del producto a modificar
+        * @param {bodega} any{} : bodega del producto a modificar
+        * @param {iva} string : porcentaje de iva del prodyucto
+        * @param {cantidadSolicitada} any{} : cantidad solicitada del producto (puede ser la amodificada)
+        * @param {precioProducto} string : precio con iva del producto (puede ser el amodificado)
+        * @param {precioVenta} string : precio calculado por el sistema
+        * @param {usuarioId} string : id del usuario que modifica
+        * @return {response {error: bool, payload: any[]}}
+    */
+    async modificarDetalleCotizacion(cotizacion: any){
+        console.log('cotizacion.clienteSeleccionado *********************+', cotizacion);
+        let query = knex('ventas_ordenes_pedidos_d_tmp')
+            .where('pedido_cliente_id_tmp', cotizacion.numeroCotizacion)
+            .andWhere('codigo_producto', cotizacion.codigoProducto)
+            .andWhere('empresa_origen_producto', cotizacion.empresa)
+            .andWhere('centro_utilidad_origen_producto', cotizacion.centro)
+            .andWhere('bodega_origen_producto', cotizacion.bodega)
+            .update({
+                numero_unidades: cotizacion.cantidadSolicitada,
+                valor_unitario: (Number(cotizacion.precioProducto > 0)) ? Number(cotizacion.precioProducto) : cotizacion.precioVenta,
+                usuario_id: cotizacion.usuarioId,
+                fecha_registro: 'NOW()'
+            });
+        return await this.Glb.rawSelectResponse(query , true);
+    }
+
+
+    /**
+        * +Descripcion: se encarga de consultar el estado de una cotizacion
+        * @param {numero} any{} : numero de pedido o de cotizacion
+        * @param {tipo} string : determina si es una cotizacion un producto
+        * @param {pendiente} string :  cotizacion o pedido, pendiente =0, terminado =1
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async logConsultarExistenciaNumero(numero:any, tipo:any, pendiente:any){
+        var obj: any = { numero: numero, tipo: tipo,}
+        if(pendiente === 0)
+            obj.pendiente = pendiente;
+        let query = knex('ventas_trazabilidad').where(obj).select('pendiente')
+        console.log('logConsultarExistenciaNumero', this.Glb.sql(query));
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+    /**
+        * +Descripcion: se encarga de consultar el estado de una cotizacion
+        * @param {data} any{} : numero de pedido o de cotizacion
+    */
+     async logActualizarSolicitudProducto(data:any){
+        let query = knex('ventas_trazabilidad')
+        .where('numero', data.detalle.numero)
+        .andWhere('pendiente',data.detalle.pendiente)
+        .andWhere('tipo',data.detalle.tipo)
+        .update({
+                tipo: data.detalle.tipo,
+                pendiente:data.detalle.pendiente,
+                numero:data.detalle.numero,
+                solicitud:data.detalle.solicitud,
+                fecha_solicitud: data.detalle.fecha_solicitud,
+                usuario_id:data.detalle.usuario_id
+        })
+        return await this.Glb.builderSelectResponse(query);
+    }
+
+
+
+    /**
+        * +Descripcion: consulta para eliminar un producto de la cotizacion
+        * @param {cotizacion} any{} : obj de la cotizacion
+        * @param {numeroCotizacion} string : num de la cotizacion a modificar
+        * @param {empresa} string : empresa del producto a modificar
+        * @param {centro} string : centro de utilidad del producto a modificar
+        * @param {bodega} any{} : bodega del producto a modificar
+        * @param {iva} string : porcentaje de iva del prodyucto
+        * @param {cantidadSolicitada} any{} : cantidad solicitada del producto (puede ser la amodificada)
+        * @param {precioProducto} string : precio con iva del producto (puede ser el amodificado)
+        * @param {precioVenta} string : precio calculado por el sistema
+        * @param {usuarioId} string : id del usuario que modifica
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async eliminarProductoCotizacion(cotizacion: any){
+        let query = knex('ventas_ordenes_pedidos_d_tmp')
+            .where('pedido_cliente_id_tmp', cotizacion.numeroCotizacion)
+            .andWhere('codigo_producto', cotizacion.codigoProducto)
+            .andWhere('empresa_origen_producto', cotizacion.empresa)
+            .andWhere('centro_utilidad_origen_producto', cotizacion.centro)
+            .andWhere('bodega_origen_producto', cotizacion.bodega)
+            .del();
+        return await this.Glb.rawSelectResponse(query , true);
+    }
 
 
 

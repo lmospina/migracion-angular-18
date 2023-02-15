@@ -76,6 +76,8 @@ const ApiRoutes = {
         insertarDetalleCotizacion: ruta('insertarDetalleCotizacion',pedClientes),
         consultarDetalleCotizacion: ruta('consultarDetalleCotizacion',pedClientes),
         validarDisponibilidad: ruta('validarDisponibilidad',pedClientes),
+        modificarDetalleCotizacion: ruta('modificarDetalleCotizacion',pedClientes),
+        eliminarProductoCotizacion: ruta('eliminarProductoCotizacion',pedClientes),
 
     },
 

@@ -178,28 +178,45 @@ class Global {
 
         console.log("entra en función de envío del email ********************************");
 
-        var smtpTransport: any = this.nodemailer.createTransport({
-            host: Settings.email_host, // hostname
-            secureConnection: true, // use SSL
-            port: Settings.email_port, // port for secure SMTP
+        // Este se utiliza con el colombiahosting pero no funciona validar con el inge
+        // var smtpTransport: any = this.nodemailer.createTransport({
+        //     host: Settings.email_host, // hostname
+        //     secureConnection: true, // use SSL
+        //     port: Settings.email_port, // port for secure SMTP
+        //     auth: {
+        //         user: Settings.email_sistema,
+        //         pass: Settings.email_sistema_pass
+        //     }
+        // });
+
+        let smtpTransport = this.nodemailer.createTransport({
+            host: Settings.email_host,
+            port: 465,
+            secure: true,
             auth: {
-                user: Settings.email_sistema,
-                pass: Settings.email_sistema_pass
+              user: Settings.email_sistema,
+              pass: Settings.email_sistema_pass
             }
-        });
+          });
 
         var settings: any = {
             from: Settings.email_sistema,
             to: to,
-            //cc: Settings.email_sistema_copia,
             subject: subject,
             html: this.saludo(fecha.getHours()) + "<br>" + mensaje + '<br><br><p style="color: red;">Si desea contestar este correo escribir a:<br><a href="#">' + emailContestar + "</a></p>"
         };
 
-        if (ruta_archivo !== "") {
-            settings.attachments = [{ 'filename': nombre_archivo, 'contents': this.fs.readFileSync(ruta_archivo) }];
+        if (nombre_archivo !== null) {
+            nombre_archivo = nombre_archivo
+            ruta_archivo = ruta_archivo
+            settings.attachments = [{
+                filename: nombre_archivo,
+                path: ruta_archivo,
+                contentType: 'application/pdf'
+            }]
+            
         }
-        console.log("va a iniciar el envío del email");
+        console.log("va a iniciar el envío del email -------------- ", settings);
 
         return new Promise((resolve, reject) => {
             const respuestaEnvioEmail = smtpTransport.sendMail(settings, function (error: any, response: any) {

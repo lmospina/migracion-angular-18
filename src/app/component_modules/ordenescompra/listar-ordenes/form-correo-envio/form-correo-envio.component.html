@@ -13,7 +13,7 @@
         <form class="form">
             <mat-label class="dft_mr_right_20">Para: &nbsp;&nbsp;&nbsp;</mat-label>
             <mat-form-field class="width" appearance="legacy">
-                <mat-label>Correo *</mat-label>
+                <mat-label>Correo</mat-label>
                 <input type="email" (ngModelChange)="disable(emailFormControl.status)" matInput [formControl]="emailFormControl" [errorStateMatcher]="matcher" placeholder="Ej. pat@ejemplo.com">
                 <mat-error *ngIf="emailFormControl.hasError('email') && !emailFormControl.hasError('required')">
                     Ingresa una direccion de correo electrónico válida
@@ -26,16 +26,15 @@
 
         <form class="form">
             <mat-label class="dft_mr_right_5">Asunto: </mat-label>
-                <mat-form-field class="dft_mr_left_10 width" appearance="legacy">
-                
-                <input type="text" matInput value="Orden de Compra de DUANA Y CIA LTDA - COSMITET LTDA No-{{numeroOrden}}">
+                <mat-form-field class="dft_mr_left_10 width" appearance="legacy">                
+                <input type="text" matInput (ngModelChange)="obtenerAsunto($event)" [(ngModel)]="asunto" [ngModelOptions]="{standalone: true}">
             </mat-form-field>
         </form>
         <br>
         <mat-label>Mensaje:</mat-label>
         <form class="dft_mr_top_10">
             <mat-form-field class="txtArea" appearance="fill">
-                <textarea matInput value="{{proveedor}}" style="height: 200px;"></textarea>
+                <textarea matInput (ngModelChange)="obtenerMensaje($event)" [(ngModel)]="mensaje" ng style="height: 200px;" [ngModelOptions]="{standalone: true}"></textarea>
             </mat-form-field>
         </form>
     </div>

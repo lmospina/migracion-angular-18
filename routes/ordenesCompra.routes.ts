@@ -2,8 +2,20 @@ import { Router } from 'express';
 import OrdenesCompraController from '../sources/ordenesCompra/ordenesCompra.controller';
 import AuthenticationController from '../sources/authentication/authentication.controller';
 import tcWrapper from '../global_helpers/middlewares/errorHandler';
+import multer from 'multer'
+import mimeTypes from 'mime-types'
+
+const storage = multer.diskStorage({
+    destination: 'src/assets/documents_uploaded/ocNovedades/',    
+    filename: function(req: Request, file: any, cb: any){
+        // cb("", Date.now()+"."+mimeTypes.extension(file.mimetype))
+        cb(null, file.originalname)
+        // cb(null, req.body.nameFile)
+    }
+})
 
 const router = Router();
+const upload = multer({storage: storage})
 const OrdenesCompra:OrdenesCompraController = new OrdenesCompraController();
 const wrap:object = {ctrl: OrdenesCompra, file: 'OrdenesCompra'};
 const Authentication:AuthenticationController = new AuthenticationController();
@@ -103,8 +115,17 @@ router.route('/listarArchivosNovedadProducto')
 router.route('/eliminarNovedad')
     .post((req:any, res:any) =>tcWrapper(OrdenesCompra.eliminarNovedad, wrap, req, res)())
 
+router.route('/gestionarNovedades')
+    .post((req:any, res:any) =>tcWrapper(OrdenesCompra.guardarNovedades, wrap, req, res)())
+
 router.route('/cargarArchivoNovedades')
-    .post((req:any, res:any) =>tcWrapper(OrdenesCompra.cargarArchivoNovedades, wrap, req, res)())
+    .post( upload.array('files'), (req:any, res:any) =>tcWrapper(OrdenesCompra.cargarArchivoNovedades, wrap, req, res)())
+
+router.route('/listarArchivoNovedadProducto')
+    .get( upload.array('files'), (req:any, res:any) =>tcWrapper(OrdenesCompra.listarArchivoNovedadProducto, wrap, req, res)())
+
+router.route('/enviarCorreo')
+    .post((req:any, res:any) =>tcWrapper(OrdenesCompra.enviarCorreo, wrap, req, res)())
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

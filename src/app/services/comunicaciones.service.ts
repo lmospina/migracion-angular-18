@@ -166,22 +166,66 @@ export default class ComunicacionesService {
           return responseRequest;
         }
 
+    async uploadRequest(urlString : string, parametros : any, empresa = undefined){
+      if (typeof empresa === 'undefined')
+        empresa = {};
+        let data = JSON.parse(localStorage.getItem("data") || '{}');
+        parametros.append('empresaId', data?.empresa_id)// = data?.empresa_id;
+        parametros.append('centroUtilidadId', data?.centro_utilidad_id)
+        parametros.append('bodegaId', data?.bodega_id);
+        parametros.append('usuarioId', JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id)
+        if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
+            return { error: true, msg: 'La empresa ha cambiado', payload: {}};
+        const responseRequest = await fetch(urlString, {
+            credentials: 'include',
+            method: 'POST',
+            body: parametros,
+        })
+        .then(async (res) => {
+            const JSONResponse = await res.json();
+            console.log('JSONResponse  ===============================> ' + urlString , JSONResponse);
+            if (res.status >= 200 && res.status < 400){
+                return JSONResponse;
+            }else{
+                throw JSONResponse;
+            }
+        })
+        .then(response => {
+            if(!response.error){
+            //Actualiza el token refresh en el localStorage
+            console.log("RESPUESTA DESCE COM ", response);
+            this.renovarToken(response.newToken);
+            return { error: false, payload:response.payload };
+            }else{
+            throw response.payload;
+            }
+        })
+        .catch(error => {
+
+            //Borra los datos de sesión de localStorage y lleva al usuario de nuevo al login
+
+            if(error.payload == 'Token Inválido'){
+            this.logoutExitoso();
+            } else
+                this.renovarToken(error.newToken);
+            return error.error == true ? error : { error: true, payload:error };
+        });
+
+      //console.log("acá es antes de retornar desde la clase REQUEST");
+      return responseRequest;
+    }
+
     async postRequest(urlString : string, parametros : any = {}, empresa = undefined){
         // var url = Texto.obtenerUrlParametros(urlString, parametros);
-        let prb = parametros
-        console.log(" pruebas ------------------ ", parametros);
         
-        // let data = JSON.parse(localStorage.getItem("data") || '{}');
-        // parametros.empresaId = data?.empresa_id;
-        // parametros.centroUtilidadId = data?.centro_utilidad_id;
-        // parametros.bodegaId = data?.bodega_id;
+        let data = JSON.parse(localStorage.getItem("data") || '{}');
+        parametros.empresaId = data?.empresa_id;
+        parametros.centroUtilidadId = data?.centro_utilidad_id;
+        parametros.bodegaId = data?.bodega_id;
 
-        // parametros.usuarioId = JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id;
-        // // if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
-        // //     return { error: true, msg: 'La empresa ha cambiado', payload: {}};
-
-        // console.log(" pruebas ------------------ ", parametros);
-
+        parametros.usuarioId = JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id;
+        if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
+            return { error: true, msg: 'La empresa ha cambiado', payload: {}};
 
         const responseRequest = await fetch(urlString, {
           credentials: 'include',

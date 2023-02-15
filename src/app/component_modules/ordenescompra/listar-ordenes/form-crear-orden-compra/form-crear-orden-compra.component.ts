@@ -106,6 +106,8 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       this.proveedores.push(this.data.proveedorVista)
       this.bodega.push(this.data.bodegaVista)
       this.observacion = this.data.observacion
+      console.log("this.data.bodegaVista --------- ", this.data.bodegaVista);
+      
     }
 
     this.empresaId = JSON.parse(localStorage.getItem("data")  || '{}').empresa_id;
@@ -130,15 +132,19 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
 
   removerBodega(){
-    console.log("removerBodega --------------- ", this.bodega);
 
-    let prb = {}
+    // this.bodegaSeleccionada
+    // this.tipoBodegaSeleccionada
+
+    // console.log("removerBodega --------------- ", this.bodega);
+
+    let prb = {name: ''}
 
     this.bodega.push(prb)
 
     console.log("this.bodega ------------- ",this.bodega);
 
-
+    console.log("this.bodegaSeleccionada ------------- ",this.bodegaSeleccionada);
 
   }
 
@@ -576,10 +582,6 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       this.dialogRef.close();
   }
 
-  // @HostListener('window:keyup.esc') onKeyUp() {
-  //   this.dialogRef.close('1');
-  // }
-
   aceptClick(parametro):void {
       this.dialogRef.close(parametro);
   }
@@ -915,7 +917,7 @@ export class novedadesProductos implements OnInit {
         await this.cargarArchivo()
       }
     }
-    this.dialogRef.close({gestionarNovedades: gestionarNovedades.error, cargarArchivoNovedades: this.cargarArchivoNovedades.error})
+    this.dialogRef.close()
   }
 
   asignar(campo:string, $event, padre = undefined){        

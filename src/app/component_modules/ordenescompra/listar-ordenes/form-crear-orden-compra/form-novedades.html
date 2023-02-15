@@ -1,4 +1,3 @@
-<!-- <div style="width: auto;"> -->
 <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css" integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous">
 <div>
     <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
@@ -6,11 +5,9 @@
             <span style="margin-inline: auto;">Novedades Productos</span>
         </mat-toolbar>
     </div>
-    <!-- <mat-divider></mat-divider> -->
     <div *ngIf="item != 0">
         <h2>Producto</h2>
         <mat-divider style="margin-top: -20px; margin-bottom: 30px;"></mat-divider>
-        <!-- <hr> -->
         <span>{{codigoProducto}} - {{novedadProducto.descripcion_producto}}</span>
     </div>
     <div class="dft_flex dft_column dft_mr_top_20">
@@ -25,7 +22,6 @@
             <div style="width: 45%;">
                 <app-dft-select-srch-ngx _width="100%" [data]="observacionesNovedades" [value]="novedadXDefecto" placeholder="Seleccionar observacion" class="dft_mr_right_10"
                 (valueChange) = "asignar('novedadSelecionada', $event,'datos')"  ></app-dft-select-srch-ngx>
-                <!-- [activo]="bloquear" -->
             </div>
             <div style="width: 45%;">
                 <mat-form-field appearance="legacy" style="width: 100%; margin-top: -15px;">
@@ -37,7 +33,6 @@
         <br>
         <div>
             <mat-tab-group animationDuration="1000ms" *ngIf="item != 0">
-                <!-- #enddocregion slow-animation-duration -->
                 <mat-tab label="Archivos Adjuntos" >
                     <h2>Archivos</h2>
                     <mat-divider style="margin-top: -20; margin-bottom: 50px;"></mat-divider>
@@ -57,17 +52,6 @@
                                     <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')" title="Opciones" (click)="descargarPDF()">
                                         <mat-icon>cloud_download</mat-icon>
                                     </button>
-                                    <!-- <mat-menu #menu="matMenu">
-                                        <button mat-menu-item (click)="opcionesNovedades(1, row.codigo_producto, rowIndex)">
-                                            <span>Agregar Novedad</span>
-                                        </button>
-                                        <button mat-menu-item *ngIf="row.total_novedades > 0" (click)="opcionesNovedades(2, row.codigo_producto, rowIndex)">
-                                            <span>Modificar</span>
-                                        </button>
-                                        <button mat-menu-item *ngIf="row.total_novedades > 0" (click)="opcionesNovedades(3, row.codigo_producto, rowIndex)">
-                                            <span>Eliminar</span>
-                                        </button>
-                                    </mat-menu> -->
                                 </div>                            
                             </ng-template>        
                         </ngx-datatable-column> 
@@ -105,16 +89,12 @@
                                 <span>{{f.name}}</span>
                             </div>
                         </div>
-                        <!-- <div style="text-align: center;" *ngIf="files.length > 0">
-                            <button mat-button class="btn_primary" (click)="this.upload()">Upload</button>
-                        </div> -->
                     </div>
 
                 </mat-tab>
                 <mat-tab label="Notificacion Correo" *ngIf="validaNovedadSeleccionada()">
                     <h2>Correos</h2>
                     <mat-divider style="margin-top: -20; margin-bottom: 50px;"></mat-divider>
-                    <!-- <input type="email" matInput> -->
                     <mat-form-field appearance="fill" style="width: 100%;">
                         <mat-label>Correos</mat-label>
                         <mat-chip-list #chipList aria-label="Correos seleccionados">
@@ -134,7 +114,6 @@
                 </mat-tab>
             </mat-tab-group>
             <div style="direction: rtl;">
-                <!-- <button mat-button class="btn_primary dft_mr_left_5" (click)="this.upload()" [disabled]="validarDatos()" tabindex="1">Aceptar</button> -->
                 <button mat-button class="btn_primary dft_mr_left_5" (click)="gestionarNovedades()" [disabled]="validarDatos()" tabindex="1">Aceptar</button>
                 <button mat-button class="btn_primary" mat-dialog-close tabindex="-1">Cancelar</button>
             </div>

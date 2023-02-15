@@ -214,7 +214,7 @@ export default class OrdenesComprasController {
         const newToken = res.getHeader("newToken");
         let terceroId;
         let tipoTerceroId;
-        if (req.body.tercero_id == undefined) {
+        if (req.body.terceroId == undefined) {
             terceroId = null
             tipoTerceroId = null
         }else{

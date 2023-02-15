@@ -146,6 +146,23 @@ class ActasTecnicasHelper {
       })
     return resultado;
   }
+  async getProductoActaTecnica(obj: any) {
+
+    const resultado = await this.ActasTecnicaQuery.getProductoActaTecnica(obj)
+      .then(resultado => {
+        console.log("resultado en getProductoActaTecnica >>  ", resultado.rows[0]);
+        
+        if (resultado.rows != undefined && resultado.rows.length > 0) {
+          return { error: false, payload: resultado };
+        } else {
+          throw "Error al obtener el detalle del acta tecnica para imprimir.";
+        }
+      })
+      .catch(err => {
+        return { error: true, payload: err };
+      })
+    return resultado;
+  }
 
 }
 

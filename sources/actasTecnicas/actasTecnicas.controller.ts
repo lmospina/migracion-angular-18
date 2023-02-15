@@ -232,6 +232,43 @@ export default class ActasTecnicasController {
             
         }      
     }
+    async getProductoActaTecnica(req: Request, res: Response) {
+
+        const newToken = res.getHeader("newToken");
+        var data = {
+            orden_compra: req.query.ordenPedido,
+            codigo_Producto: req.query.codigoProducto
+        };
+        console.log(" Controller de a listar detalle de acta tecnica ------------------------ ", data);
+
+        try {
+            const getProductoActaTecnica = await this.ActasTecnicasHelper.getProductoActaTecnica(data);
+            getProductoActaTecnica.newToken = newToken;            
+            res.send(getProductoActaTecnica);
+            return true;
+        } catch (err) {
+            const response = { error: true, payload: err, newToken: newToken };
+            res.send(response);
+            return false;
+        } 
+    }
+
+    
+
+    async generarPdf(req: Request, res: Response) {
+        req.body.helpers = {formatMoney: this.Global.formatMoney}
+        const obj = {
+            name: req.body.name,
+            html: req.body.htmlUrl,
+            data: { info: req.body.data },
+            helpers: req.body.helpers,
+            makeHtml: req.body.makeHtml
+        };
+        const response = await this.Global.generatePdf(obj)
+        res.send(this.Global.r(response));
+        
+        
+    }
 
 
 }

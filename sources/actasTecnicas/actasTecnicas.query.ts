@@ -468,6 +468,116 @@ class Query {
     }
 
 
+    async getProductoActaTecnica (obj)
+    {
+
+        var sql = `select
+                orden_pedido_id,
+                b.descripcion as nombre_bodega,
+                fc_descripcion_producto_alterno(a.codigo_producto) as descripcion_producto,
+                d.descripcion || ' x ' || a.cantidad as presentacion_comercial,
+                f.descripcion as origen,
+                e.descripcion as nombre_generico,
+                g.tipo_id_tercero,
+                g.id,
+                g.razon_social,
+                a.*,
+                case
+                    WHEN a.relacion_defectos is null
+                    or a.relacion_defectos = '' THEN 'N/A'
+                    else a.relacion_defectos
+                end as relacion_defectos2,
+                (
+                    SELECT
+                        sw_cumple
+                    FROM
+                        esm_acta_tecnica_evaluacion_visual as b
+                    where
+                        b.acta_tecnica_id = a.acta_tecnica_id
+                        AND evaluacion_visual_id = 1
+                    limit
+                        1
+                ) as uno,
+                (
+                    SELECT
+                        sw_cumple
+                    FROM
+                        esm_acta_tecnica_evaluacion_visual as b
+                    where
+                        b.acta_tecnica_id = a.acta_tecnica_id
+                        AND evaluacion_visual_id = 2
+                    limit
+                        1
+                ) as dos,
+                (
+                    SELECT
+                        sw_cumple
+                    FROM
+                        esm_acta_tecnica_evaluacion_visual as b
+                    where
+                        b.acta_tecnica_id = a.acta_tecnica_id
+                        AND evaluacion_visual_id = 3
+                    limit
+                        1
+                ) as tres,
+                (
+                    SELECT
+                        sw_cumple
+                    FROM
+                        esm_acta_tecnica_evaluacion_visual as b
+                    where
+                        b.acta_tecnica_id = a.acta_tecnica_id
+                        AND evaluacion_visual_id = 4
+                    limit
+                        1
+                ) as cuatro,
+                (
+                    SELECT
+                        observaciones
+                    FROM
+                        esm_acta_tecnica_evaluacion_visual as b
+                    where
+                        b.acta_tecnica_id = a.acta_tecnica_id
+                        AND observaciones <> ''
+                    limit
+                        1
+                ) as observacion_visual
+            from
+                esm_acta_tecnica as a
+                inner join bodegas as b on (
+                    a.empresa_id = b.empresa_id
+                    and a.centro_utilidad = b.centro_utilidad
+                    and a.bodega = b.bodega
+                )
+                INNER JOIN inventarios_productos as c on (a.codigo_producto = c.codigo_producto)
+                inner join inv_presentacioncomercial as d on (
+                    c.presentacioncomercial_id = d.presentacioncomercial_id
+                )
+                inner join inv_subclases_inventarios as e on (
+                    e.grupo_id = c.grupo_id
+                    and e.clase_id = c.clase_id
+                    and e.subclase_id = c.subclase_id
+                )
+                INNER JOIN inv_fabricantes as f on (f.fabricante_id = c.fabricante_id)
+                left join empresas as g on g.empresa_id = a.empresa_id
+            WHERE
+                true
+                and a.orden_pedido_id = :1
+                and a.codigo_producto :: text = :2
+            order by
+                a.acta_tecnica_id`;
+
+
+        const query = knex.raw(sql, { 1: obj.orden_compra, 2: obj.codigo_Producto });
+
+        console.log("consulta en guardarActa ---->>>> ***", query.toString());
+        const query1 = await query;
+
+        return query1;
+    
+    }
+
+
 
 }
 

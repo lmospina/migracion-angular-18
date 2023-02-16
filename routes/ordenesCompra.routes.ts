@@ -122,7 +122,7 @@ router.route('/cargarArchivoNovedades')
     .post( upload.array('files'), (req:any, res:any) =>tcWrapper(OrdenesCompra.cargarArchivoNovedades, wrap, req, res)())
 
 router.route('/listarArchivoNovedadProducto')
-    .get( upload.array('files'), (req:any, res:any) =>tcWrapper(OrdenesCompra.listarArchivoNovedadProducto, wrap, req, res)())
+    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarArchivoNovedadProducto, wrap, req, res)())
 
 router.route('/enviarCorreo')
     .post((req:any, res:any) =>tcWrapper(OrdenesCompra.enviarCorreo, wrap, req, res)())

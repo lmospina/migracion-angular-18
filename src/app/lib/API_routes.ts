@@ -91,6 +91,8 @@ const ApiRoutes = {
         listarDetalleOrden: ruta('listarDetalleOrden', actasTecnicas),
         listarProducto: ruta('listarProducto', actasTecnicas),
         guardarActa: ruta('guardarActa', actasTecnicas),
+        getProductoActaTecnica: ruta('getProductoActaTecnica', actasTecnicas),
+        generarPdf: ruta('generarPdf', actasTecnicas),
     },
 
 

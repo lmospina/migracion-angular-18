@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+    <!--[if IE]>
+            <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+            <![endif]-->
+    <title>Acta Tecnica</title>
+    <!-- <link rel="stylesheet" href="{{:style}}" />        -->
+    <link href='http://fonts.googleapis.com/css?family=Open+Sans:400,700,300' rel='stylesheet' type='text/css' />
+    <style>
+        body {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 7px;
+            line-height: 10px;
+            margin: 20px;
+        }
+
+        .pad-top-botm {
+            padding-bottom: 0px;
+            padding-top: 10px;
+        }
+
+        h4 {
+            text-transform: uppercase;
+        }
+
+        .contact-info span {
+            /*font-size:10px;*/
+            padding: 0px 50px 0px 50px;
+        }
+
+        .contact-info hr {
+            margin-top: 0px;
+            margin-bottom: 0px;
+        }
+
+        .footer-info {
+            font-size: 6px;
+        }
+
+        .ttl-amts {
+            text-align: right;
+            padding-right: 50px;
+        }
+
+        .box {
+            /*float: left;*/
+            height: 100%;
+            width: 40%;
+            display: inline-block;
+            /*height: 50px;*/
+            /*margin: 1em;*/
+        }
+
+        table,
+        th,
+        td {
+            border: 1px solid black;
+            border-collapse: collapse;
+        }
+
+        .ht_style {
+            text-align: left;
+            width: 50%
+        }
+
+        .td_style {
+            text-align: left;
+            width: 50%
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="row pad-top-botm"
+            style="height: 35px; display: flex; justify-content: space-between; align-items: center;">
+            <div class="box">
+                <div style="height: 100%;">
+                    <img src="{{:imagen}}" style="padding-bottom:0px; height: 100%;" />
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-6 col-sm-6" style="display: inline-block; width: 40%; padding: 0; margin: 0;">
+
+                <strong> <b>Unidad de negocio :</b> {{:detalleProductoActaTecnica.razon_social}}.</strong>
+                <br>
+                 {{:detalleProductoActaTecnica.tipo_id_tercero}} - {{:detalleProductoActaTecnica.id}}
+                <br />
+                <hr />
+            </div>
+        </div>
+
+        <div class="row  pad-top-botm client-info"><br>
+            <div class="col-lg-6 col-md-6 col-sm-6" style="line-height: 10px;">
+                <h4> <strong style="text-align: left;">Información producto - Acta ternica</strong></h4>
+                <b>Orden compra: </b> {{:detalleProductoActaTecnica.orden_pedido_id }} 
+                <br />            
+                <b>Codigo Producto: </b> {{:detalleProductoActaTecnica.codigo_producto }} 
+                <br />           
+                <b>Descripcion Producto: </b> {{:detalleProductoActaTecnica.descripcion_producto }} 
+
+
+
+            </div>
+        </div>
+
+        <div class="row pad-top-botm">
+                <div class="col-lg-12 col-md-12 col-sm-12">
+                    <div class="">
+
+                        <table class="table table-striped" width='100%'>
+                            <tr>
+                                <th class = "ht_style"> Acta No. </th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.acta_tecnica_id}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Orden Pedido</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.orden_pedido_id}}</td>
+                            </tr>
+
+                            <tr>
+                                <th class = "ht_style"> Bodega</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.bodega}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Producto</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.descripcion_producto}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Codigo Producto</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.codigo_producto}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Generico</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.nombre_generico}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Presentacion</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.presentacion_comercial}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Lote</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.lote}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> C/NC</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.c_nc_lote}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Fecha Vencimiento</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.fecha_vencimiento}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> C/NC</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.c_nc_vencimiento}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Fabricante</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.fabricante}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Registro</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.registro_sanitario}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Origen</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.origen}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Prefijo</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.prefijo}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Numero</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.numero}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Numero factura</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.numero_factura}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> numero remision</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.numero_remision}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Cantidad</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.cantidad}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Total Corrugadas</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.total_corrugadas}}</td>
+                            </tr>
+
+                            <tr>
+                                <th class = "ht_style"> Unidad Corrugadas</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.unidad_corrugadas}}</td>
+                            </tr>
+
+                            <tr>
+                                <th class = "ht_style"> Corrugadas a Mst</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.corrugadas_a_muestrear}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> unidad corrugada a mst</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.unidad_corrugadas_a_muestrear}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Unidades a Mst</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.unidades_a_muestrear}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> unidades adicionales a Mst</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.unidades_adicionales_a_muestrear}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Argumentacion doble Muestreo</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.argumentacion_doble_muestreo}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> APARIENCIA</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.uno}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> PRESENCIA DE ROTULO EXTERNO CON INFORMACION BASICA DEL PRODUCTO</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.dos}} </td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> EMPAQUE EXTERIOR: TIPO/MATERIAL ADECUADO PARA EL PRODUCTO</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.tres}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> OTRO</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.cuatro}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Observacion Visual</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.observacion_visual}}</td>
+                            <tr>
+                                <th class = "ht_style"> Tipo Relacion de Defectos</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.relacion_defectos2}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Cantidad Defectuosos</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.cantidad_defectusos}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Maximo Permitido</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.maximo_permitido}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Observacion Defectuosos</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.observacion_defectuosos}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> APROBACIO</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.sw_concepto_calidad}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Observacion calidad</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.observacion_calidad}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Observacion</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.observacion}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Responsable Realiza</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.responsable_realiza}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Responsable verifica</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.responsable_verifica}}</td>
+                            </tr>
+                            <tr>
+                                <th class = "ht_style"> Fecha Registro</th>
+                                <td class="td_style" >{{:detalleProductoActaTecnica.fecha_registro}}</td>
+                            </tr>
+
+                        </table>
+                    </div>                    
+                </div> 
+                <br>
+                <br>
+                <br>
+                <div  class="row contact-info pad-top-botm footer-info">
+                    <div class="col-md-12">
+                        <hr />
+                        <span>
+                            <strong>Realiza : </strong>  {{:detalleProductoActaTecnica.responsable_realiza}} 
+                        </span>
+                        <span>
+                            <strong>Imprime : </strong>  {{:usuario_imprime}} 
+                        </span>                    
+                        <span>
+                            <strong>Fecha Impresión : </strong>{{:fecha_actual}}                        
+                        </span>
+                    </div>
+                </div>           
+            </div>
+
+    </div>
+</body>
+
+</html>

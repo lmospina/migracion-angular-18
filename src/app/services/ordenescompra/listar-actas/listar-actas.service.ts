@@ -66,9 +66,9 @@ export class ListarActasService {
   ]
 
   detalleOrden = [
-    { codigo : "1001", descripcion : "CLORURO DE SODIO REF:ARB1323 BOLSA 0.9% - (CLORURO DE SODIO) - 500ml- SOLUCION INYECTABLE- BAXTER", cantidad : "4000.0", generar_acta_tecnica : "dft_action" },
-    { codigo : "1002", descripcion : "SOLUCION HARTMAN BOLSA REF: ARB2323 - (LACTATO RINGER (SOLUCION HARTMAN)) - 500ml- SOLUCION INYECTABLE- BAXTER", cantidad : "1000.0", generar_acta_tecnica : "dft_action" },
-    { codigo : "1003", descripcion : "CLORURO DE SODIO REF:ARB1323 BOLSA 0.9% - (CLORURO DE SODIO) - 500ml- SOLUCION INYECTABLE- BAXTER", cantidad : "3000.0", generar_acta_tecnica : "dft_action" }
+    // { codigo : "1001", descripcion : "CLORURO DE SODIO REF:ARB1323 BOLSA 0.9% - (CLORURO DE SODIO) - 500ml- SOLUCION INYECTABLE- BAXTER", cantidad : "4000.0", generar_acta_tecnica : "dft_action" },
+    // { codigo : "1002", descripcion : "SOLUCION HARTMAN BOLSA REF: ARB2323 - (LACTATO RINGER (SOLUCION HARTMAN)) - 500ml- SOLUCION INYECTABLE- BAXTER", cantidad : "1000.0", generar_acta_tecnica : "dft_action" },
+    // { codigo : "1003", descripcion : "CLORURO DE SODIO REF:ARB1323 BOLSA 0.9% - (CLORURO DE SODIO) - 500ml- SOLUCION INYECTABLE- BAXTER", cantidad : "3000.0", generar_acta_tecnica : "dft_action" }
   ]
 
   listadoAutorizaciones = [
@@ -209,7 +209,8 @@ export class ListarActasService {
             codigo : data.codigo_producto,
             descripcion : data.descripcion,
             cantidad : data.numero_unidades,
-            generar_acta_tecnica : (data.estado_acta == '0' ? "dft_action": "dft_inaction")
+            generar_acta_tecnica : (data.estado_acta == '0' ? "dft_action": "dft_inaction"),
+            Generar_PDF:  (data.estado_acta == '0' ? "PDF_inaction": "PDF_action")
           });
         }
 
@@ -254,6 +255,43 @@ async obtenerListarProducto(obj){
           // return this.listarDetalleOrden(listaProducto)
         }else{
           throw actaGuardada.payload;
+        }
+      }catch(error){
+        return { error: true, payload: error };
+      }
+  }
+
+  async getProductoActaTecnica(obj){
+    // return this.detalleOrden;
+   
+    var url = ApiRoutes.actasTecnicas.getProductoActaTecnica;
+    
+
+    const getProductoActaTecnica = await this.comunicacionesService.getRequest(url, obj, this.emp);   
+      try{
+        if(!getProductoActaTecnica.error){
+          return getProductoActaTecnica;
+        }else{
+          throw getProductoActaTecnica.payload;
+        }
+      }catch(error){
+        return { error: true, payload: error };
+      }
+  }
+
+
+  async generarPdf(obj){
+    // return this.detalleOrden;
+   
+    var url = ApiRoutes.actasTecnicas.generarPdf;
+
+    const generarPdf = await this.comunicacionesService.postRequest(url, obj, this.emp);    
+   
+      try{
+        if(!generarPdf.error){
+          return generarPdf;
+        }else{
+          throw generarPdf.payload;
         }
       }catch(error){
         return { error: true, payload: error };

@@ -1,6 +1,10 @@
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ReplaySubject, Subject } from 'rxjs';
+import Ramdom from '../../../helpers_g/random';
+import { formatDate } from '@angular/common';
+import Constants from '../../../lib/Constants';
+import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 
 
 import  ComunicacionesService  from '../../../services/comunicaciones.service';
@@ -26,7 +30,7 @@ export class ListarActasComponent implements OnInit {
   _width = "100%";
   config  = {ctrl: this};
 
-  constructor(private comunicacionesService:ComunicacionesService, private WslistarActasService:ListarActasService, public dialog: MatDialog, private texto: Texto) { }
+  constructor(private comunicacionesService:ComunicacionesService, private WslistarActasService:ListarActasService, public dialog: MatDialog, private texto: Texto, private ramdom: Ramdom, private _snackBar: SnackBarService) { }
 
   subscribeOpenedMenu(){
     this.comunicacionesService.opened_.subscribe(opened_ => {
@@ -93,6 +97,7 @@ export class ListarActasComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       console.log('The dialog was closed');
       this.obtenerDetalleOrden({'orden':this.ordenDetalle, 'proveedor': this.proveedorDetalle})
+      this.generarPdf(codigo_producto)
     });
   }
 
@@ -104,6 +109,97 @@ export class ListarActasComponent implements OnInit {
       return false;
     }    
   }
+
+  habilitar_botton_PDF_producto_Acta(valor){
+
+    if (valor.Generar_PDF == 'PDF_action') {
+      return true;
+    } else {
+      return false;
+    }    
+  }
+  async generarPdf(codigo){
+
+    var obj = {
+      ordenPedido: this.ordenDetalle,
+      codigoProducto: codigo
+    };
+
+    const detalleProductoActaTecnica = await this.WslistarActasService.getProductoActaTecnica(obj);
+    var imgUnidadNegocio = await this.getBase64ImageFromURL('../../../../assets/img/OrdenesCompra/unidadNegocio0.png');
+    const nombrePDf = this.ramdom.string(10)+"_"+formatDate(new Date(), 'dd-MM-yyyy', 'en');  
+
+    var detalleActaProduto = detalleProductoActaTecnica.payload.rows[0];
+
+    detalleActaProduto['sw_concepto_calidad'] = detalleActaProduto['sw_concepto_calidad'] == 1? 'APROBADO': detalleActaProduto['sw_concepto_calidad'] == 2 ? 'RECHAZADO' : detalleActaProduto['sw_concepto_calidad'] == 3 ? 'RETENIDO EN CUARENTENA' : 'N/A';
+    detalleActaProduto['relacion_defectos2'] = detalleActaProduto['relacion_defectos2'] == 1? 'CRITICO': detalleActaProduto['relacion_defectos2'] == 2 ? 'MAYOR' : detalleActaProduto['relacion_defectos2'] == 3 ? 'MENOR' : 'N/A';
+    detalleActaProduto['c_nc_lote'] = detalleActaProduto['c_nc_lote'] == 1? 'Si': 'NO';
+    detalleActaProduto['c_nc_vencimiento'] = detalleActaProduto['c_nc_vencimiento'] == 1? 'Si': 'NO';
+    detalleActaProduto['uno'] = detalleActaProduto['uno'] == 1? 'C': 'NC';
+    detalleActaProduto['dos'] = detalleActaProduto['dos'] == 1? 'C': 'NC';
+    detalleActaProduto['tres'] = detalleActaProduto['tres'] == 1? 'C': 'NC';
+    detalleActaProduto['cuatro'] = detalleActaProduto['cuatro'] == 1? 'C': 'NC';
+
+    const datos = {
+      style: "N/A",
+      detalleProductoActaTecnica: detalleActaProduto,
+      fecha_actual: formatDate(new Date(), 'dd/MM/yyyy HH:mm:ss', 'en'),
+      usuario_imprime: JSON.parse(localStorage.getItem("usuario") || '{}').rol.nombre.toString(),
+      serverUrl: Constants.BASEURLAPI,
+      imagen: imgUnidadNegocio
+    }
+
+    const options = {
+      name: nombrePDf,
+      htmlUrl: "./src/app/component_modules/ordenescompra/listar-actas/reportes/acta_tecnica_detalle.html",
+      makeHtml: true,
+      data: datos,
+      helpers: '',
+      margin: "100px",
+      footer: {
+        contents: {
+          default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+        }
+      }
+    }
+    
+    
+    const generarPdf =  await this.WslistarActasService.generarPdf(options);  
+    let tipo = '_blank';
+    console.log("generarPdf >> ", generarPdf);
+    if (generarPdf.error) {
+      if(this._snackBar.valError(generarPdf)) return;
+    }else {
+      console.log("generarPdf >> ", generarPdf);
+      
+      let namePdf = '../../../../assets/documents_generated/generals/'+generarPdf.payload.namePdf
+      window.open(namePdf, tipo)
+    }    
+    
+  }
+
+  getBase64ImageFromURL(url) {
+    return new Promise((resolve, reject) => {
+      let img = new Image();
+      img.setAttribute("crossOrigin", "anonymous");
+      img.onload = () => {
+        let canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        let ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        let dataURL = canvas.toDataURL("image/png");
+        resolve(dataURL);
+      };
+      img.onerror = error => {
+        reject(error);
+      };
+      img.src = url;
+    });
+  }
+
+
+  
 
   async ngOnInit(): Promise<void> {
     // this.obtenerProveedores(null);

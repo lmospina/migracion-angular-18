@@ -185,8 +185,6 @@ export class ListarOrdenesComponent implements OnInit {
       
     } if (this.tipoOpcionSeleccionada == '4') { //Envio por email
 
-      console.log("Enviar por mail --------------- ", this.listadoOrdenes[rowIndex]);      
-
       if (this.listadoOrdenes[rowIndex].fecha_ingreso != null) {
 
         const dialogRef = this.dialog.open(FormCorreoEnvio, { data: this.listadoOrdenes[rowIndex] });
@@ -230,7 +228,9 @@ export class ListarOrdenesComponent implements OnInit {
           height: '100%',
           width: '100%',
         });
-        dialogRef.afterClosed().subscribe(result => { })
+        dialogRef.afterClosed().subscribe(async result => {
+          await this.listarOrdenes();
+        })
       }else{
 
         let mnsj:string;
@@ -253,9 +253,6 @@ export class ListarOrdenesComponent implements OnInit {
             this.listarOrdenes()
           }
         });
-
-        console.log("entra el else ya que esta bloqueada, anulada o recibida en bodega ---------");
-        
       }
 
       
@@ -271,7 +268,6 @@ export class ListarOrdenesComponent implements OnInit {
     };
 
     const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
-    // let ordenCompra = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
     let ordenCompra = dataListOrdenes.payload;
 
       let data = {
@@ -304,7 +300,6 @@ export class ListarOrdenesComponent implements OnInit {
       };
 
       const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
-      // let ordenCompra = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
       let ordenCompra = dataListOrdenes.payload;
 
       let data = {
@@ -344,7 +339,6 @@ export class ListarOrdenesComponent implements OnInit {
       };
 
       const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
-      // const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
       let ordenCompra = dataListOrdenes.payload;
 
       let data = {
@@ -550,7 +544,7 @@ export class ListarOrdenesComponent implements OnInit {
     if (generarPdf.error) {
       if(this._snackBar.valError(generarPdf)) return;
     }else {
-      let namePdf = '../../../../assets/documents_generated/generals/'+generarPdf.payload.namePdf
+      let namePdf = '../../../assets/documents_generated/generals/'+generarPdf.payload.namePdf
       window.open(namePdf, tipo)
     }    
   }

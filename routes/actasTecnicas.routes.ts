@@ -28,6 +28,12 @@ router.route('/listarProducto')
 router.route('/guardarActa')
     .post((req: any, res: any) => tcWrapper(ActasTecnicas.guardarActa, wrap, req, res)());
 
+router.route('/getProductoActaTecnica')
+    .get((req: any, res: any) => tcWrapper(ActasTecnicas.getProductoActaTecnica, wrap, req, res)());
+
+router.route('/generarPdf')
+    .post((req: any, res: any) => tcWrapper(ActasTecnicas.generarPdf, wrap, req, res)());
+
 
 // module.exports = router;
 export default router;

@@ -214,7 +214,7 @@ class Global {
                 path: ruta_archivo,
                 contentType: 'application/pdf'
             }]
-            
+
         }
         console.log("va a iniciar el envío del email -------------- ", settings);
 

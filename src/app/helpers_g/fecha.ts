@@ -1,4 +1,4 @@
-import format from 'date-fns/format';
+import { format, parseISO  } from 'date-fns'
 import { Injectable } from '@angular/core';
 
 @Injectable({
@@ -30,7 +30,7 @@ export default class Fecha {
     }
 
     public frmt2(date: string){
-        return format(new Date(date), this.format2)
+        return format(parseISO(date), this.format2)
     }
 
 }

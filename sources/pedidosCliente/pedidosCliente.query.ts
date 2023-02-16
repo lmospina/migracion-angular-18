@@ -1,7 +1,7 @@
 import knex from '../../config/db_connection';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
-import Settings from '../../lib/Settings';
+import Stns from '../../lib/Settings';
 import Cnts from '../../lib/Constants';
 
 class Query {
@@ -13,7 +13,6 @@ class Query {
 
     constructor() {
         this.Error = new Error();
-        this.Settings = Settings;
         this.Cnts = Cnts;
         this.Glb = new Global();
     }
@@ -30,7 +29,7 @@ class Query {
         * @returns {response {error: bool, payload: any[]}}
     */
 
-    async listarCotizaciones(empresaId: string,bodegaId: string, fechaInicial:string, fechaFinal:string, terminoBusqueda: string, tipoBusqueda: number,pagina:number, estadoCotizacion?:number){
+    async listarCotizaciones(empresaId: string,bodegaId: string, fechaInicial:string, fechaFinal:string, terminoBusqueda: string, tipoBusqueda: string,pagina:number, estadoCotizacion?:number){
 
 
         let filtroCotizacion = "", filtroEstadoCotizacion = "";
@@ -50,17 +49,18 @@ class Query {
 
 
         //Descripcion El criterio de busqueda para una cotizacion sera dependiento el tipo de busqueda numero Cotizacion=0, Cliente =1, Vendedor =2 añadiendo al vector de parametros el criterio de busqueda
-        if (tipoBusqueda === 0) {
+        console.log('tipoBusqueda', tipoBusqueda)
+        if (tipoBusqueda === '0') {
             filtroCotizacion = ` AND (a.pedido_cliente_id_tmp::varchar  ${Cnts.db.LIKE} :5) `;
             parametros["5"] = '%' + terminoBusqueda + '%';
         }
 
-        if (tipoBusqueda === 1) {
+        if (tipoBusqueda === '1') {
             filtroCotizacion = ` AND (b.nombre_tercero  ${Cnts.db.LIKE} :5 OR a.tercero_id  ${Cnts.db.LIKE} :5)`;
             parametros["5"] = '%' + terminoBusqueda + '%';
         }
 
-        if (tipoBusqueda === 2) {
+        if (tipoBusqueda === '2') {
             filtroCotizacion = ` AND (f.nombre  ${Cnts.db.LIKE} :5 OR f.vendedor_id  ${Cnts.db.LIKE} :5)`;
             parametros["5"] = '%' + terminoBusqueda + '%';
 
@@ -114,7 +114,7 @@ class Query {
 
 
         let queryPrincipal = knex.column([
-            knex.raw("to_char(a.fechaReg,'yyyy-mm-dd hh12:mi:ss AM') AS  fecha_registro"),
+            knex.raw("to_char(a.fechaReg,'yyyy-mm-dd hh24:mi:ss') AS  fecha_registro"),
             "a.*",
             "h.pedido_cliente_id as numero_pedido",
             "j.sw_autorizacion",
@@ -199,9 +199,286 @@ class Query {
                     .on("a.empresa_id", "j.empresa_id")
                     .on(knex.raw("a.bodega_id = '" + parametros[4] + "'"))
                     .on(knex.raw("j.estado = '1'"));
-        }).orderBy(knex.raw("to_char(a.fechaReg,'yyyy-mm-dd hh24:mi:ss AM')"), "DESC");
+        }).orderBy(knex.raw("to_char(a.fechaReg,'yyyy-mm-dd hh24:mi:ss')"), "DESC");
 
         //console.log("Query de listar_cotizaciones", this.Global.sql(queryPrincipal));
+
+        return await this.Glb.rawSelectResponse(queryPrincipal);
+    }
+
+    /**
+        * +Descripcion: consulta del listado de cotizaicones segun el criterio de busqueda,
+        * @param {empresaId} string : empresa en la cual se encuentra el usuario
+        * @param {bodegaId} string : bodega en la cual se encuentra el usuario
+        * @param {fechaInicial} string : fecha inicial de la busqueda
+        * @param {fechaFinal} string : fecha final de la busqueda
+        * @param {terminoBusqueda} string : cirterio de busqueda
+        * @param {tipoBusqueda} number : tipo del criterio de busqueda 0=No. Pedido, 1=Cliente, 2=Vendedor
+        * @param {estadoCotizacion} number : nmero del estado de la cotizacion en caso de que se desee ahrehar este filtro
+        * @returns {response {error: bool, payload: any[]}}
+    */
+
+     async listarPedidosClientes(empresaId: string,bodegaId: string, fechaInicial:string, fechaFinal:string, terminoBusqueda: string, tipoBusqueda: number,pagina:number, estadoCotizacion?:number){
+        let _this = this;
+        let estado = "";
+        let estadoPedido = '';
+
+        let facturaFiscal =knex.raw("CASE WHEN e.factura_gener = '1' THEN 'FACTURADO' ELSE 'NO FACTURADO' END as factura_fiscal ");
+        let estadoFacturaFiscal = "estado_factura_fiscal";
+
+        //Query para traer el ultimo separador del pedido
+        var subQuery = knex.column([
+            "bb.nombre as nombre_separador"
+        ]).from("ventas_ordenes_pedidos_estado as aa").
+                leftJoin("operarios_bodega as bb", "aa.responsable_id", "bb.operario_id").
+                where("aa.estado", "1").
+                andWhere("aa.pedido_cliente_id", "=",knex.raw("a.numero_pedido::integer"))
+                subQuery.orderBy("aa.fecha_registro", "desc").limit(1).as("nombre_separador");
+
+        let strEstado = "case when a.estado = '0' then 'Inactivo '\
+            when a.estado = '1' then 'Activo'\
+            when a.estado = '2' then 'Anulado'\
+            when a.estado = '3' then 'Entregado'\
+            when a.estado = '4' then 'Autorizar cartera'\
+            when a.estado = '5' then 'Denegado cartera' end";
+        var columns = [
+            estadoFacturaFiscal,
+            "a.empresa_id",
+            "a.centro_destino as centro_utilidad_id",
+            "a.bodega_destino as bodega_id",
+            "a.pedido_cliente_id as numero_pedido",
+            "a.urgencia_id",
+            "taburg.descripcion as descripcion_urgencia",
+            "b.tipo_id_tercero as tipo_id_cliente",
+            "b.tercero_id as identificacion_cliente",
+            "b.nombre_tercero as nombre_cliente",
+            "b.direccion as direccion_cliente",
+            "b.telefono as telefono_cliente",
+            "c.tipo_id_vendedor",
+            "c.vendedor_id as idetificacion_vendedor",
+            "c.nombre as nombre_vendedor",
+            "a.estado",
+            knex.raw('(select count(*) from ventas_ordenes_pedidos_d d where d.pedido_cliente_id = a.pedido_cliente_id) as num_productos'),
+            knex.raw(strEstado + ' as descripcion_estado'),
+            "a.estado_pedido as estado_actual_pedido",
+            knex.raw("case when a.estado_pedido = '0' AND a.estado = '1' then 'No Asignado'\
+                        when a.estado_pedido = '1' then 'Asignado'\
+                        when a.estado_pedido = '2' then 'Auditado'\
+                        when a.estado_pedido = '3' then 'En Zona Despacho'\
+                        when a.estado_pedido = '4' then 'Despachado'\
+                        when a.estado_pedido = '5' then 'Despachado con Pendientes'\
+                        when a.estado_pedido = '6' then 'Separacion Finalizada'\
+                        when a.estado_pedido = '7' then 'En Auditoria'\
+                        when a.estado_pedido = '8' then 'Auditado con pdtes'\
+                        when a.estado_pedido = '9' then 'En zona con pdtes'\
+                        when a.estado = '4' then 'Autorizar cartera'\
+                        when a.estado_pedido = '10' then 'Por Autorizar' when a.estado_pedido = '11' then 'Denegado'\
+                        when a.estado <> '1' then ("+ strEstado +") end as descripcion_estado_actual_pedido"),
+            "d.estado as estado_separacion",
+            knex.raw("to_char(a.fecha_registro, 'yyyy-mm-dd hh24:mi:ss') as fecha_registro"),
+            "f.descripcion as descripcion_tipo_producto",
+            knex.raw("'1' as tipo_pedido"),
+            "a.observacion"
+        ];
+
+
+        var query = knex.column(columns).from("ventas_ordenes_pedidos as a")
+        .innerJoin("solicitud_productos_a_bodega_principal_urgencia as taburg", function(){
+            this.on("a.urgencia_id","taburg.urgencia_id")
+        })
+
+        .innerJoin("terceros as b", function () {
+            this.on("a.tipo_id_tercero", "b.tipo_id_tercero").on("a.tercero_id", "b.tercero_id");
+        }).innerJoin("vnts_vendedores as c", function () {
+            this.on("a.tipo_id_vendedor", "c.tipo_id_vendedor").on("a.vendedor_id", "c.vendedor_id");
+        }).leftJoin("inv_bodegas_movimiento_tmp_despachos_clientes as d", "a.pedido_cliente_id", "d.pedido_cliente_id").where(function () {
+            this.where("a.empresa_id", empresaId).andWhere("a.bodega_destino", bodegaId);
+            if (!(_this.Glb.isEmpty(fechaFinal)))
+                this.where(knex.raw("a.fecha_registro between '" + fechaInicial + "' and '" + fechaFinal + "'"));
+        }).innerJoin("inv_tipo_producto as f", "a.tipo_producto", "f.tipo_producto_id")
+        .andWhere(function () {
+            //` AND (a.estado ${Cnts.db.LIKE} :7)`
+            if (tipoBusqueda === 0)
+                this.where(knex.raw("a.pedido_cliente_id::varchar"), Cnts.db.LIKE, "%" + terminoBusqueda + "%");
+            if (tipoBusqueda === 1)
+                this.where("b.tercero_id", Cnts.db.LIKE, "%" + terminoBusqueda + "%").orWhere("b.nombre_tercero", Cnts.db.LIKE, "%" + terminoBusqueda + "%");
+            if (tipoBusqueda === 2)
+                this.where("c.nombre", Cnts.db.LIKE, "%" + terminoBusqueda + "%").orWhere("c.vendedor_id", Cnts.db.LIKE, "%" + terminoBusqueda + "%");
+
+
+        });
+
+
+        if (estado)
+            query.andWhere('a.estado', Cnts.db.LIKE, "%" + estado + "%");
+
+        /*
+        if (estado !== "") {
+            if (estado === '11') {
+                query.where("a.estado", '2')
+            }else if (estado != '11' && filtro.no_asignados) {
+                query.where("a.estado_pedido", estado).andWhere("a.estado", '=', '1')
+            }else
+            {
+                query.where("a.estado_pedido", estado).andWhere("a.estado", '!=', '2')
+            }
+        }
+        */
+
+        if (estadoPedido) {
+            query.andWhere('a.estado_pedido', Cnts.db.LIKE, "%" + estadoPedido + "%");
+        }
+
+        query.orderByRaw("6 DESC, 5 DESC").limit(Cnts.db.limit).offset((pagina - 1) * Cnts.db.limit).as("a");
+
+
+        // Es debido a que cuado busca en la tabla _multiple por pedido ayuda a identificar si es cliente o farmacia
+        let numeroConsecutivo =  (Stns.prod) ? 45000 : 45000;//18000 : 18000//20;se comenta porque interpreta que no es prod
+
+
+        var queryPrincipal =knex.column([
+            "a.*",
+            "e.empresa_id as despacho_empresa_id",
+            "e.prefijo as despacho_prefijo",
+            "e.numero as despacho_numero",
+            facturaFiscal,
+           knex.raw("CASE WHEN e.numero IS NOT NULL THEN true ELSE false END as tiene_despacho"),
+
+
+
+           knex.raw(
+                `(select
+                    CASE WHEN id_orden_pedido_origen IS NULL THEN (select 'CT' || cast(id_orden_cotizacion_origen as text)  from ventas_ordenes_pedido_multiple_clientes
+                        where  id_orden_pedido_origen = a.numero_pedido and sw_tipo_pedido = '1'
+
+
+
+
+
+                        and ventas_ordenes_pedido_multiple_clientes_id >   ${numeroConsecutivo}  and vopmc.sw_tipo_pedido = '1'
+
+
+
+
+
+
+
+                    ORDER BY ventas_ordenes_pedido_multiple_clientes_id DESC limit 1)
+                        ELSE cast(id_orden_pedido_origen as text)
+                    END   || ' - ' ||
+                                CASE
+                        WHEN id_orden_pedido_destino IS NULL THEN 'PP'
+                        ELSE cast(id_orden_pedido_destino as text)
+                    END  || ' - ' ||
+                    CASE
+                        WHEN id_orden_pedido_final IS NULL OR id_orden_pedido_final = 0 THEN 'PP'
+                        ELSE cast(id_orden_pedido_final as text)
+                                END || ' - ' || cast(coalesce(t.nombre_tercero, '') as text) || '' || cast(coalesce(b.descripcion, '') as text) as destino
+                    from
+                        ventas_ordenes_pedido_multiple_clientes as vopmc
+                                            left join ventas_ordenes_pedidos_tmp vopt on (vopmc.id_orden_cotizacion_origen = vopt.pedido_cliente_id_tmp)
+                                            left join terceros t on (vopt.tercero_id = t.tercero_id and vopt.tipo_id_tercero = t.tipo_id_tercero)
+                                            left join bodegas b on (vopmc.farmacia_id = b.empresa_id and vopmc.centro_utilidad = b.centro_utilidad and vopmc.bodega = b.bodega)
+                    where
+
+
+
+
+                        id_orden_pedido_origen = a.numero_pedido and vopmc.ventas_ordenes_pedido_multiple_clientes_id >  ${numeroConsecutivo}  and vopmc.sw_tipo_pedido = '1'
+
+
+
+
+
+
+
+                        ORDER BY vopmc.ventas_ordenes_pedido_multiple_clientes_id DESC limit 1
+                    ) as es_pedido_origen`
+            ),
+
+
+
+
+
+
+
+           knex.raw(
+                `(SELECT
+                    CASE
+                        WHEN id_orden_pedido_origen IS NULL and id_orden_cotizacion_origen IS NOT NULL  THEN  (
+                                                select
+                                                        'CT' || cast(id_orden_cotizacion_origen as text)
+                                                from
+                                                        ventas_ordenes_pedido_multiple_clientes
+                                                where
+                                                        id_orden_pedido_destino = a.numero_pedido and ventas_ordenes_pedido_multiple_clientes_id > ${numeroConsecutivo} and vopmc.sw_tipo_pedido = '1'
+                                                        ORDER BY ventas_ordenes_pedido_multiple_clientes_id DESC limit 1)
+                    WHEN id_orden_pedido_origen IS NULL and id_orden_cotizacion_origen IS NULL  THEN
+                        'PF'
+                        ELSE cast(id_orden_pedido_origen as text)
+                    END   || ' - ' || CASE
+                        WHEN id_orden_pedido_destino IS NULL THEN 'PP'
+                        ELSE cast(id_orden_pedido_destino as text)
+                    END  || ' - ' || CASE
+                        WHEN id_orden_pedido_final IS NULL OR id_orden_pedido_final = 0 THEN 'PP'
+                        ELSE cast(id_orden_pedido_final as text)
+                    END || ' - ' || cast(coalesce(t.nombre_tercero, '') as text) || '' || cast(coalesce(b.descripcion, '') as text) as destino
+                from
+                    ventas_ordenes_pedido_multiple_clientes as vopmc
+                                    left join ventas_ordenes_pedidos_tmp vopt on (vopmc.id_orden_cotizacion_origen = vopt.pedido_cliente_id_tmp)
+                                    left join terceros t on (vopt.tercero_id = t.tercero_id and vopt.tipo_id_tercero = t.tipo_id_tercero)
+                                    left join bodegas b on (vopmc.farmacia_id = b.empresa_id and vopmc.centro_utilidad = b.centro_utilidad and vopmc.bodega = b.bodega)
+                where
+                    id_orden_pedido_destino = a.numero_pedido and vopmc.ventas_ordenes_pedido_multiple_clientes_id > ${numeroConsecutivo}  and vopmc.sw_tipo_pedido = '1'
+                    ORDER BY vopmc.ventas_ordenes_pedido_multiple_clientes_id DESC limit 1
+                ) as es_pedido_destino`
+            ),
+
+
+
+
+
+
+
+           knex.raw(
+                `(
+                    select
+                        CASE
+                            WHEN id_orden_pedido_origen IS NULL THEN (select
+                                'CT' || cast(id_orden_cotizacion_origen as text)
+                            from
+                                ventas_ordenes_pedido_multiple_clientes
+                            where
+                                id_orden_pedido_final = a.numero_pedido and ventas_ordenes_pedido_multiple_clientes_id > ${numeroConsecutivo}  and vopmc.sw_tipo_pedido = '1'
+                                ORDER BY ventas_ordenes_pedido_multiple_clientes_id DESC limit 1)
+                            ELSE cast(id_orden_pedido_origen as text)
+                        END   || ' - ' || CASE
+                            WHEN id_orden_pedido_destino IS NULL THEN 'PP'
+                            ELSE cast(id_orden_pedido_destino as text)
+                        END  || ' - ' || CASE
+                            WHEN id_orden_pedido_final IS NULL OR id_orden_pedido_final = 0 THEN 'PP'
+                            ELSE cast(id_orden_pedido_final as text)
+                        END || ' - ' || cast(coalesce(t.nombre_tercero, '') as text) || '' || cast(coalesce(b.descripcion, '') as text) as destino
+                    from
+                        ventas_ordenes_pedido_multiple_clientes as vopmc
+                                    left join ventas_ordenes_pedidos_tmp vopt on (vopmc.id_orden_cotizacion_origen = vopt.pedido_cliente_id_tmp)
+                                    left join terceros t on (vopt.tercero_id = t.tercero_id and vopt.tipo_id_tercero = t.tipo_id_tercero)
+                                    left join bodegas b on (vopmc.farmacia_id = b.empresa_id and vopmc.centro_utilidad = b.centro_utilidad and vopmc.bodega = b.bodega)
+                    where
+                        id_orden_pedido_final = a.numero_pedido and vopmc.ventas_ordenes_pedido_multiple_clientes_id > ${numeroConsecutivo} and vopmc.sw_tipo_pedido = '1'
+                        ORDER BY vopmc.ventas_ordenes_pedido_multiple_clientes_id DESC limit 1
+                    ) as es_pedido_final`
+                ),
+
+
+
+
+
+
+
+            subQuery
+        ]).from(query).
+                leftJoin("inv_bodegas_movimiento_despachos_clientes as e", "a.numero_pedido", "e.pedido_cliente_id");
 
 
 

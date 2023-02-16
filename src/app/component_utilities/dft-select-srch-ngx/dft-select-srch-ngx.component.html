@@ -3,10 +3,12 @@
         <mat-option>
             <ngx-mat-select-search [formControl]="listFilterCtrl" placeholderLabel="Buscar"></ngx-mat-select-search>
         </mat-option>
-
-        <mat-option *ngFor="let item of filteredItems | async" [value]="item.descripcion" (data)="item.descripcion" (click)="itemSeleccionado(item)" [disabled]="deshabilitar ? deshabilitar(item) : false">
-            <mat-icon *ngIf="deshabilitar ? deshabilitar(item) : false">highlight_off</mat-icon> {{item.descripcion}}
-        </mat-option>
+        <ng-container *ngFor="let item of filteredItems | async">
+            <mat-option  [value]="item.descripcion" (data)="item.descripcion" (click)="itemSeleccionado(item)" [disabled]="deshabilitar ? deshabilitar(item) : false">
+                <mat-icon *ngIf="deshabilitar ? deshabilitar(item) : false">highlight_off</mat-icon> {{item.descripcion}}
+            </mat-option>
+            <mat-divider *ngIf="item.divide"></mat-divider>
+        </ng-container>
       </mat-select>
   </mat-form-field>
   <!-- Selected Bank: {{listCtrl.value?.name}} -->

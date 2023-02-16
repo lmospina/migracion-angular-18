@@ -28,7 +28,7 @@ export class ListarCotizacionesClientesComponent implements OnInit {
     fechaInicial:string = "";
     fechaFinal:string = "";
     tiposBusqueda:Array<any> = [
-        { text: "Numero", value: 0, placeholder: "No. Pedido" },
+        { text: "Numero", value: 0, placeholder: "No. Cotizacion" },
         { text: "Cliente", value: 1, placeholder: "Cliente" },
         { text: "Vendedor", value: 2, placeholder: "Vendedor" }
     ];
@@ -108,7 +108,7 @@ export class ListarCotizacionesClientesComponent implements OnInit {
             fechaInicial: '2022-9-1',
             //fechaInicial: this.fechaInicial,
             //fechaFinal: this.fechaFinal,
-            fechaFinal: '2022-12-29',
+            fechaFinal: '2023-12-29',
             tipoBusqueda: this.tipoBusqueda.value,
             terminoBusqueda: this.filtroBusqueda,
             empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,

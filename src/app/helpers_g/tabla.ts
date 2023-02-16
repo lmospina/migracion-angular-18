@@ -73,28 +73,28 @@ export default class AppHelper {
     fecha: Fecha;
 
     public estados_cotizaciones: string[] =  [
-        "buttonEstdos button_danger",
-        "buttonEstdos button_success",
-        "tibuttonEstdos button_danger",
-        "buttonEstdos button_info",
-        "buttonEstdos button_warning",
-        "btn btn-success btn-xs",
-        "buttonEstdos button_warning"
+        "buttonEstdos _color_white _bg_danger",
+        "buttonEstdos _color_white _bg_success",
+        "buttonEstdos _color_white _bg_danger",
+        "buttonEstdos _color_white _bg_info",
+        "buttonEstdos _color_white _bg_warning",
+        "buttonEstdos _color_white _bg_danger btn-xs",
+        "buttonEstdos _color_white _bg_warning"
     ];
     //contiene  la lista de las clases de los estados de los pedidos, cada clase esta en la posición segun el "id" estado
     public estados_pedidos: string[] =  [
-        "tibuttonEstdos button_danger",
-        "buttonEstdos button_warning",
-        "buttonEstdos button_success",
-        "buttonEstdos button_info",
-        "btn btn-success btn-xs",
-        "tibuttonEstdos button_danger",
-        "buttonEstdos button_warning",
-        "buttonEstdos button_success",
-        "buttonEstdos button_success",
-        "buttonEstdos button_info",
-        "buttonEstdos button_warning",
-        "buttonEstdos button_warning"
+        "buttonEstdos _color_white _bg_danger",
+        "buttonEstdos _color_white _bg_warning",
+        "buttonEstdos _color_white _bg_success",
+        "buttonEstdos _color_white _bg_info",
+        "buttonEstdos _color_white _bg_danger btn-xs",
+        "buttonEstdos _color_white _bg_danger",
+        "buttonEstdos _color_white _bg_warning",
+        "buttonEstdos _color_white _bg_success",
+        "buttonEstdos _color_white _bg_success",
+        "buttonEstdos _color_white _bg_info",
+        "buttonEstdos _color_white _bg_warning",
+        "buttonEstdos _color_white _bg_warning"
     ];
 
     public bods: any =  {DUA: '_bg_primary',COS: '_bg_success',BAR: '_bg_warning'};
@@ -125,8 +125,17 @@ export default class AppHelper {
          * @returns {string} la clase segun el indive
      */
     public getDescripcionEstadoCotizacion(idx: number) {
-         return this.estados_cotizaciones[0];
+         return this.estados_cotizaciones[idx];
     }
+
+    /**
+         * +Descripcion: Devuelve la clase segun en indice que recibe
+         * @param {number} idx : indice del array
+         * @returns {string} la clase segun el indive
+     */
+     public getDescripcionEstadoPedido(idx: number) {
+        return this.estados_pedidos[idx];
+   }
 
 
 

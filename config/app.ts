@@ -5,7 +5,9 @@ import Redis from './redis';
 import {networkInterfaces} from 'os';
 import fs from 'fs';
 import Hosts from '../lib/Hosts';
+import Settings from '../lib/Settings';
 import Global from '../global_helpers/global.helpers';
+//import { Command } from 'commander';
 //import {ErrorHandler} from '../global_helpers/middlewares/errorHandler';
 //import asyncHandler  from '../global_helpers/middlewares/errorHandler';
 
@@ -30,16 +32,18 @@ export class App {
     app: Application;
     redis_client:any; //por ahora acá no se está usando
     Global: any;
+    program: any;
     constructor(
         private port?: number | string
     ) {
+        this.Global = new Global();
+        //this.program = new Command();
         this.app = express();
         this.settings();
         this.middlewares();
         this.setAuthentication();
         this.routes();
 
-        this.Global = new Global();
         //estructura lib/Hosts
         //const Hosts = ['localhost', /*Host local a permitir*//];
         //export default Hosts;
@@ -59,6 +63,54 @@ export class App {
             console.log('uncaughtException -----------------------------------------', promise);
             this.Global.registrarLog(reason, {},'general', 'e');
         });
+
+        //No se pudo identificar la razon por la cual no funciona el commander, ya que no obtiene los parametros
+        //PEro TAMBIEN SE ESTabLECE QUE POR HAORA EL UNICO ARGUMENTO QUE SE USA ES EL -P; POR LO CUAL SE VA ENCONTRAR UNA FORMA SENCILLA DE HACERLOS
+        //ESTE ES EL CODIGO DEL DUSOFT ANTERIOR PARA OBTENER LOS ARGUMAENTOS
+        /*
+        this.program
+            .version(Settings.version)
+            .option('-P, --prod', 'Run server in Production mode')
+            .option('-p, --port <n>', 'Run server on provided port', parseInt);
+
+            //.option('-d, --dev', 'Run server in Development mode General')
+            //.option('--d', 'Run server in Development mode')
+            //.option('--d1', 'Run server in Development 1 mode')
+            //.option('--d2', 'Run server in Development 2 mode')
+            //.option('--d3', 'Run server in Development 3 mode')
+            //.option('-t, --test', 'Run server in Testing mode')
+            //.option('-e, --eco', 'Run server in Testing mode in ecodev')
+            //.option('-P2, --prod2', 'Run server in Production mode')
+            //.option('-P1, --prod1', 'Run server in Production mode')
+            //.option('-P3, --prod3', 'Run server in Production mode')
+            //.option('-Z, --dev170', 'Run server in base de datos 170')
+            //.option('-c, --config', 'Output settings');
+
+        console.log('process.argv',  process.argv)
+        //se comenta este parametro unknown option '--unhandled-rejections=strict', debibo a que con el this.program.parse genraba error
+        this.program.parse(process.argv);
+
+
+        console.log('G.program.port', this.program.port)
+        console.log('G.program.prod', this.program.prod)
+        if (this.program.prod){
+            Settings.prod = true;
+        } if (this.program.port){
+            //Setea el puertos
+        }
+        */
+
+        //Por alguna razon si se pone en mayuscula no funciona por lo cual se hara en minuscula
+        if(process.argv.find((txt) => txt === '-prod'))
+            Settings.prod = true;
+
+
+        if(Settings.prod)
+            console.log('PRODUCCION ***********************************************')
+        else
+            console.log('DESARROLLOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO')
+
+
 
     }
 

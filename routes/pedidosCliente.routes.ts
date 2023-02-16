@@ -43,6 +43,11 @@ router.route('/modificarDetalleCotizacion')
 router.route('/eliminarProductoCotizacion')
     .post((req:any, res:any) => tcWrapper(PedidosCliente.eliminarProductoCotizacion, wrap, req, res)());
 
+router.route('/listarPedidos')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.listarPedidosClientes, wrap, req, res)());
+
+
+
 
 
 router.route('*')

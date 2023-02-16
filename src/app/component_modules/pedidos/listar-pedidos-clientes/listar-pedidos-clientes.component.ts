@@ -1,5 +1,13 @@
 import { Component, OnInit } from '@angular/core';
-
+import { ListarPedidosClientesService } from '../../../services/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.service';
+import { Router } from "@angular/router";
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import Fecha from '../../../helpers_g/fecha';
+import Texto from '../../../helpers_g/texto';
+import Tabla from '../../../helpers_g/tabla';
+import Form from '../../../helpers_g/form';
+import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 @Component({
     selector: 'app-listar-pedidos-clientes',
     templateUrl: './listar-pedidos-clientes.component.html',
@@ -9,9 +17,160 @@ import { Component, OnInit } from '@angular/core';
 
 export class ListarPedidosClientesComponent implements OnInit {
 
-  constructor() { }
+  //------------------------ Filtro ------------------------
+    fechaInicial:string = "";
+    fechaFinal:string = "";
+    tiposBusqueda:Array<any> = [
+        { text: "Numero", value: 0, placeholder: "No. Pedido"},
+        { text: "Cliente", value: 1, placeholder: "Cliente" },
+        { text: "Vendedor", value: 2, placeholder: "Vendedor" }
+    ];
+
+
+    estados:Array<any> = [
+        { descripcion: 'Inactivo', value: '0', estado: true },
+        { descripcion: 'Activo', value: '1', estado: true },
+        { descripcion: 'Anulado', value: '2', estado: true },
+        { descripcion: 'Entregado', value: '3', estado: true },
+        { descripcion: 'Autorizar cartera', value: '4', estado: true },
+        { descripcion: 'Denegado cartera', value: '5', estado: true , divide: true},
+        { descripcion: 'No Asignado', value: '0', estado: false },
+        { descripcion: 'Asignado', value: '1', estado: false },
+        { descripcion: 'Auditado', value: '2', estado: false },
+        { descripcion: 'En Zona Despacho', value: '3', estado: false },
+        { descripcion: 'Despachado', value: '4', estado: false },
+        { descripcion: 'Despachado con Pendientes', value: '5', estado: false },
+        { descripcion: 'Separacion Finalizada', value: '6', estado: false },
+        { descripcion: 'En Auditoria', value: '7', estado: false },
+        { descripcion: 'Auditado con pdtes', value: '8', estado: false },
+        { descripcion: 'En zona con pdtes', value: '9', estado: false },
+        { descripcion: 'Por Autorizar' , value: '10', estado: false },
+        { descripcion: 'Denegado', value: '11', estado: false },
+    ];
+
+    estado: any;
+
+  //------------------------ General ------------------------
+
+  opcionesPedido:any[] = [
+      { text: "Crear Individual", value: 0 },
+      { text: "Crear Multiple", value: 1 }
+  ];
+  //model del input del flttro
+  filtroBusqueda:string = '';
+  tipoOpcion = null;
+  tipoBusqueda:any = this.tiposBusqueda[0];
+  listadoPedidos: any[] = [];
+
+
+  colums:any = this.tabla.columnas;
+
+
+  constructor(private service: ListarPedidosClientesService,
+  // @Inject(MAT_DIALOG_DATA) public data: any,
+  public dialog: MatDialog,
+  private router: Router,
+  private _snackBar: SnackBarService,
+  public form: Form,
+  public fecha: Fecha,
+  public tabla: Tabla) { }
+
 
   ngOnInit(): void {
+      console.log('Tabla.administrarColumnas.width_tabla ---------------------------------->', this.tabla.administrarColumnas.width_tabla);
+      this.inicializarTabla();
+      this.tabla.resizeTable(600);
+      this.buscadorPedidos({which : 13});
   }
+
+  obtenerOpcionSelect(event) {
+      console.log('ENTRO', new Date() , this.tipoOpcion);
+      console.log('private route:ActivatedRoute');
+      if (event.value === 0) {
+          this.router.navigate(['/pedidos/#/CrearCotizacion']);
+      } if (event.value === 1) {
+          this.router.navigate(['/pedidos/#/CrearCotizaciones']);
+      }
+  }
+
+  asignar(model: string, event: any) {
+      this[model] = event;
+  }
+
+  /**
+      * +Descripcion: funcion que es llamada al buscar cotizaciones ya sea mediante enter o click en el icono de buscar
+      * @param {event} event : el evento para poder identificar si es which que se requiere y obtener el valor
+      * @returns {void}
+  */
+  async buscadorPedidos(event: any) {
+      console.log('event ============================================', event );
+
+      if (this.form.enterOrNoButton(event.which)) {
+          await this.listarPedidos();
+          this.inicializarTabla();
+          this.tabla.resizeTable(600);
+      }
+  }
+
+
+  /**
+      * +Descripcion: Funcion encargada de consultar la lista de cotizaciones
+      * @param {type} estado
+      * @returns {void}
+  */
+  async listarPedidos() {
+      console.log('localStorage.getItem("data")', localStorage.getItem("data"));
+      let obj = {
+          emp: '',
+          fechaInicial: '2022-9-1',
+          //fechaInicial: this.fechaInicial,
+          //fechaFinal: this.fechaFinal,
+          fechaFinal: '2023-12-29',
+          tipoBusqueda: this.tipoBusqueda.value,
+          terminoBusqueda: this.filtroBusqueda,
+          empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
+          bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id
+      };
+      const listado = await this.service.obtenerPedidos(obj);
+
+      if(this._snackBar.valError(listado)) return;
+      this.listadoPedidos = listado.payload;
+      this.inicializarTabla();
+      console.log('obtenerPedidos ', this.listadoPedidos);
+
+
+  }
+
+
+
+  administrarVisibilidad(administrarColumnas) {
+      administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
+      administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
+      this.tabla.resizeTable(100);
+  }
+
+
+
+
+  async obtenerOpciones($event, obj, rowIndex) {
+
+  }
+
+inicializarTabla() {
+      let width = 150;
+      let columns:any = [
+          {name: 'Estado Actual', width: 120},
+          {name: 'No. Pedido', prop: 'numero_pedido', width: 100},
+          {name: 'Multiple', width: 450 , val: (data)=> (data.es_pedido_destino) ? data.es_pedido_destino : (data.es_pedido_final) ? data.es_pedido_final : (data.es_pedido_origen) ? data.es_pedido_origen : 'No Multiple'},
+          {name: 'Factura', prop: 'factura_fiscal', width: 100},
+          {name: 'Cliente', prop: 'nombre_cliente', width: 380},
+          {name: 'Vendedor', prop: 'nombre_vendedor', width: 250},
+          {name: 'Fecha', width: 200, val: (row) => row.fecha_registro },
+          {name: 'Opciones', width: 100},
+      ];
+      this.colums.cols = columns;
+      console.log('this.colums.cols', this.colums.cols)
+  //}
+}
 
 }

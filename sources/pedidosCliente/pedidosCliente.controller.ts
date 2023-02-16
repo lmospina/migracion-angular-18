@@ -40,6 +40,28 @@ export default class PedidosClienteController {
     }
 
 
+    /**
+        * +Descripcion: Lista las cotizaciones por empresa y se le pueden eviar una serie de filtros
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarPedidosClientes(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarCotizaciones ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'fechaInicial', txt: 'fecha inicial'},
+            {op: 'fechaFinal', txt: 'fecha final'},
+            {op: 'tipoBusqueda', txt: 'tipo busqueda'},
+            {op: 'bodegaId', txt: 'bodega'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.listarPedidosClientes(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, 1);
+        res.send(this.Glb.r(response));
+    }
+
+
 
 
     /**

@@ -6,7 +6,9 @@ const Settings = {
     email_sistema: /*"rotaciones@duanaltda.net","info@duanaltda.net"*/"desarrollo2@duanaltda.com",
     email_sistema_pass: /*"Duana2020.","duana123456","Duana2022""duana301206"*/"snkeoqrnharpjgig",
     email_sistema_copia: "desarrollo2@duanaltda.com",
-    logDir: 'files/logs/'
+    logDir: 'files/logs/',
+    version: '0.0.1',
+    prod: false
 }
 
 export default Settings;

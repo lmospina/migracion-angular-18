@@ -6,6 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "dev": "TOKEN_SECRET=123456789 nodemon index.ts --exec ts-node  --unhandled-rejections=strict",
+    "prod": "TOKEN_SECRET=123456789 nodemon index.ts --exec ts-node  --unhandled-rejections=strict -prod",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

@@ -23,6 +23,7 @@ import { FormActaTecnicaRecepcionProductosComponent } from './form-acta-tecnica-
 export class ListarActasComponent implements OnInit {
 
   proveedores: any[] = [];
+  numeroOrden = "";
   detalleOrden : any = [];
   listadoOrdenes : any = [];
   proveedorSeleccionado = "";
@@ -59,7 +60,11 @@ export class ListarActasComponent implements OnInit {
 
   async listarOrdenes(campos){
 
+
+    console.log("campos >",campos );
+    
     var campoFiltro = (campos != null) ? ((campos.which === 13) ? campos.target.value:null) :null;
+    var campoFiltro = (campos != null) ? ((campos.which === 0) ? campos.value : campoFiltro) :campoFiltro;
     campoFiltro = (campoFiltro == '' || campoFiltro == null)? null : campoFiltro;
     var obj ={
         codigoProveedor: null,

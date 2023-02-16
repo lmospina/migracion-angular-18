@@ -186,12 +186,12 @@ export class ListarActasService {
       try{
         if(!detallesOrdenes.error){
           // return detallesOrdenes;
-          return this.listarDetalleOrden(detallesOrdenes)
+          return this.listarDetalleOrden(detallesOrdenes);
         }else{
           throw detallesOrdenes.payload;
         }
       }catch(error){
-        return { error: true, payload: error };
+        return [];
       }
   }
 

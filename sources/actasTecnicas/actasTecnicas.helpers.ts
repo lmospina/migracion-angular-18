@@ -32,7 +32,7 @@ class ActasTecnicasHelper {
     if(resultado.rows.length > 0){
       return {error:false, payload:resultado};
     }else{
-      throw "Error al obtener las detalle de las actas tecnicas.";
+      throw "Error al obtener la lista de proveedores.";
     }
   })
   .catch(err => {

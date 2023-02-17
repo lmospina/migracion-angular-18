@@ -168,6 +168,8 @@ export default class OrdenesComprasController {
     async listarUndNegocios(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         const response = await this.OrdenesComprasHelper.listarUndNegocios(req.query);
+        console.log("controller --------------------- ", req.query);
+        
         res.send(this.Global.r(response));
     }
 
@@ -424,14 +426,6 @@ export default class OrdenesComprasController {
             termino_busqueda: req.query.terminoBusqueda
         }
         const response = await this.OrdenesComprasHelper.listarDetalleOrdenCompraConNovedades(data);
-        res.send(this.Global.r(response));
-    }
-
-    async listarArchivosNovedadProducto(req:Request, res:Response){
-        var data = {
-            novedadOCId: req.query.novedadOCId
-        }
-        const response = await this.OrdenesComprasHelper.listarArchivosNovedadProducto(data);
         res.send(this.Global.r(response));
     }
 

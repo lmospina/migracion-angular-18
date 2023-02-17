@@ -173,7 +173,7 @@ class Global {
     }
 
     // Funcion para enviar correos electronicos usando nodemailer
-    async enviarCorreo(to: any, ruta_archivo: any, nombre_archivo: any, subject: any, mensaje: any, emailContestar: any = "mauricio.barrios@duanaltda.com") {
+    async enviarCorreo(to: any, ruta_archivo: any, nombre_archivo: any, subject: any, mensaje: any, emailContestar: any = "mauricio.barrios@duanaltda.com", type = {p: 'pdf'}) {
         var fecha: any = new Date();
 
         console.log("entra en función de envío del email ********************************");
@@ -206,13 +206,13 @@ class Global {
             html: this.saludo(fecha.getHours()) + "<br>" + mensaje + '<br><br><p style="color: red;">Si desea contestar este correo escribir a:<br><a href="#">' + emailContestar + "</a></p>"
         };
 
-        if (nombre_archivo !== null) {
+        if (!this.isEmpty(nombre_archivo)) {
             nombre_archivo = nombre_archivo
             ruta_archivo = ruta_archivo
             settings.attachments = [{
                 filename: nombre_archivo,
                 path: ruta_archivo,
-                contentType: 'application/pdf'
+                contentType: 'application/'+type.p
             }]
 
         }

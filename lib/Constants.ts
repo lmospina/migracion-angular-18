@@ -3,6 +3,7 @@ const Cnts = {
         LIKE:"ilike",
         limit: 25
     },
-    api : 'apiRoutes'
+    api : 'apiRoutes',
+    rutaUploadNovedadesOc: 'src/assets/documents_uploaded/ocNovedades/'
 }
 export default Cnts;

@@ -92,7 +92,7 @@ class Query {
 
         `;
         const query_0 = knex.raw(sql, { 1: "" + fechaInicial + " 00:00:00", 2: "" + fechaFinal + " 23:59:00", 3: "%" + filtro + "%" });
-        console.log(query_0.toString());
+        // console.log(query_0.toString());
         const query = await query_0;
         return query;
     }
@@ -145,7 +145,7 @@ class Query {
             16: obj.observaciones
         };
         const query_0 = knex.raw(sql, parametros);
-        console.log(query_0.toString());
+        // console.log(query_0.toString());
         const query = await query_0;
 
         let parametrosOc = {
@@ -211,7 +211,7 @@ class Query {
                 a.fecha_registro`;
 
         const query_0 = knex.raw(sql, { 1: recepcionId, 2: ordenCompraId });
-        console.log(query_0.toString());
+        // console.log(query_0.toString());
         const query = await query_0;
         return query;
     }
@@ -239,7 +239,7 @@ class Query {
             5: cantidadRecibida
         };
         const query_0 = knex.raw(sql, parametros);
-        console.log(query_0.toString());
+        // console.log(query_0.toString());
         const query = await query_0;
         return query;
     }
@@ -252,7 +252,7 @@ class Query {
             WHERE  id = :1`;
 
         const query_0 = knex.raw(sql, { 1: obj.recepcionId });
-        console.log(query_0.toString());
+        // console.log(query_0.toString());
         const query = await query_0;
 
 
@@ -341,7 +341,7 @@ class Query {
             LIMIT 20`;
 
         const query_0 = knex.raw(sql);
-        console.log(query_0.toString());
+        // console.log(query_0.toString());
         const query = await query_0;
         return query;
     }
@@ -668,7 +668,7 @@ class Query {
         ORDER BY 
         codigo_unidad_negocio asc`;
         
-        const query_0 = knex.raw(sql, { 1: "" + obj.empresa_id + "" , 2: obj.unidad_negocio});
+        const query_0 = knex.raw(sql, { 1: "" + obj.empresaId + "" , 2: obj.unidad_negocio});
         console.log("listarUndNegocios --------"/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
@@ -697,7 +697,7 @@ class Query {
         let sql = `
             SELECT
                 laboratorio_id,
-                descripcion AS descripcion_laboratorio
+                descripcion
             FROM
                 inv_laboratorios
             WHERE
@@ -840,7 +840,7 @@ class Query {
                     0)=0 then 0
                     else 1
                 END AS tiene_valor_pactado,
-                0 as cantidad,
+                null as cantidad,
                 trim(a.cantidad) as cantidades,
                 f.descripcion AS presentacion,
                 a.sw_regulado,
@@ -885,7 +885,7 @@ class Query {
             WHERE
                 b.empresa_id = :1
                 `;
-        if (obj.laboratorioId != "" && obj.laboratorioId != undefined) {
+        if (obj.laboratorioId != "" && obj.laboratorioId != undefined && obj.laboratorioId != null) {
             sql += `AND a.clase_id = :3`;
         } if (obj.tipoBusqueda == "1" || obj.tipoBusqueda == undefined) {
             sql += `
@@ -910,7 +910,7 @@ class Query {
         };
 
         const query_0 = knex.raw(sql, parametros);
-        console.log("listarAllProductsOrdenes Query ---------------------------", query_0.toString());
+        console.log("listarAllProductsOrdenes Query ---------------------------"/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
@@ -1291,7 +1291,7 @@ class Query {
         }    
 
         const query_0 = knex.raw(sql, parametros);
-        console.log("listarBodegasPedidos Query ------------------------- ", query_0.toString());
+        console.log("listarBodegasPedidos Query ------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
@@ -1670,14 +1670,6 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    async listarArchivosNovedadProducto(obj: any){
-        let sql = `  SELECT *, 'dft_action' as opciones FROM archivos_novedades_ordenes_compras a WHERE a.novedad_orden_compra_id = :1`;
-
-        let parametros = {1: obj.novedadOCId}
-        const query_0 = knex.raw(sql, parametros);
-        return await this.Global.rawSelectResponse(query_0);
-    }
-
     async listarNovedadPorObservacion(obj: any){
         let sql = ` SELECT  * FROM novedades_ordenes_compras a WHERE a.id = :1 and observacion_orden_compra_id = :2 `
 
@@ -1746,7 +1738,6 @@ class Query {
                     VALUES ( :1, :2, :3, :4, now())`
 
         let parametros = {1: obj.novedadId, 2: obj.nameFile, 3: obj.nameFile, 4: obj.usuarioId}
-        console.log("prb ------------- ", parametros);
         
         const query_0 = knex.raw(sql, parametros)
         console.log("insertarArchivoNovedadProducto Query ---------------------------------- "/*, query_0.toString()*/);
@@ -1777,12 +1768,12 @@ class Query {
 
     async listarArchivoNovedadProducto(obj: any){
         console.log("\n\nlistarArchivoNovedadProducto Query ---------------------------- ", obj);
-        let sql = `SELECT * FROM archivos_novedades_ordenes_compras a WHERE a.novedad_orden_compra_id = :1 `
+        let sql = `SELECT *, 'dft_action' as opciones FROM archivos_novedades_ordenes_compras a WHERE a.novedad_orden_compra_id = :1 `
 
         let parametros = {1: obj.novedadId}
 
         const query_0 = knex.raw(sql, parametros)
-        console.log("listarArchivoNovedadProducto Query ---------------------------------- ", query_0.toString());
+        console.log("listarArchivoNovedadProducto Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 

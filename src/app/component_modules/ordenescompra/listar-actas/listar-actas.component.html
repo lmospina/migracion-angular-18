@@ -13,7 +13,7 @@
     <mat-form-field appearance="outline">
       <mat-label>No. Orden</mat-label>
       <input matInput placeholder="Buscar" (keydown.enter)="listarOrdenes($event)" [(ngModel)]="numeroOrden">
-      <mat-icon matSuffix (click)="listarOrdenes({value: numeroOrden, which: 0})" style="cursor: pointer;">search</mat-icon>
+      <mat-icon class="cursor-pointer" matSuffix (click)="listarOrdenes({value: numeroOrden, which: 0})">search</mat-icon>
     </mat-form-field>
 
 </div>

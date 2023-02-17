@@ -178,7 +178,9 @@ export default class ComunicacionesService {
         if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
             return { error: true, msg: 'La empresa ha cambiado', payload: {}};
         let headers = {
-            'token' : token || '{}'
+            'token' : token || '{}',
+            'empresaId': data?.empresa_id,
+            'rutaCargue': parametros.get('rutaCargue')
         }
         const responseRequest = await fetch(urlString, {
             credentials: 'include',

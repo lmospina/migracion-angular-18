@@ -21,7 +21,7 @@
     <mat-label>{{placeholderBuscadores}}</mat-label>
     <input matInput placeholder="Buscar" (keypress)="buscadorOrdenes($event)" [(ngModel)]="filtroBusqueda"
       value="Orden">
-    <mat-icon matSuffix (click)="buscadorOrdenes($event, filtroBusqueda)">search</mat-icon>
+    <mat-icon class="cursor-pointer" matSuffix (click)="buscadorOrdenes($event, filtroBusqueda)">search</mat-icon>
   </mat-form-field>
 </div>
 

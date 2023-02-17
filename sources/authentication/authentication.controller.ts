@@ -357,7 +357,7 @@ export default class AuthenticationController {
                 //console.log("el header traido desde el middleware : ",res.getHeader("newToken"));
                 console.log('Epa **************************************************************************', this.Global.getRuta(url));
                 if(base[1] == Cnts.api){
-                    let empresa = req.query.empresaId || req.body.empresaId || null;
+                    let empresa = req.query.empresaId || req.body.empresaId || req.header('empresaId') || null;
                     let param = await this.Global.getRds(`param-${verificarToken._id}`);
                     //como viene en string  se le hace un parse y se le hace la validaciòn en caso de que no lo encuentre
                     let parametrizacion = JSON.parse(param ? param : null);

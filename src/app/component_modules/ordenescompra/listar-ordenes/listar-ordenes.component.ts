@@ -53,7 +53,7 @@ export class ListarOrdenesComponent implements OnInit {
   numeroOrden = "";
   imgBase64 = "";
   columnas:any = this.tabla.columnas;
-
+  laboratorios: any
 
   constructor(private OrdenesCompraService: OrdenesCompraService,
     // @Inject(MAT_DIALOG_DATA) public data: any,
@@ -70,9 +70,15 @@ export class ListarOrdenesComponent implements OnInit {
   async ngOnInit() {
     this.inicializarTabla();
     this.tabla.resizeTable(600);
+    this.obtenerLaboratorios()
   }
 
-
+  async obtenerLaboratorios(){
+    const listLaboratorio = await this.OrdenesCompraService.obtenerLaboratorios("");
+    if(this._snackBar.valError(listLaboratorio)) return [];    
+    listLaboratorio.payload.unshift({descripcion: 'Todos', laboratorio_id: ''});
+    this.laboratorios = listLaboratorio.payload
+  }
 
   async listarOrdenes() {
     let obj = {
@@ -118,9 +124,9 @@ export class ListarOrdenesComponent implements OnInit {
       let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload
 
       let observacion = listadoDetalleOrdenCompra[0].observacion
-      let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
-      let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
-      let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
+      let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero, id: listadoDetalleOrdenCompra[0].codigo_proveedor_id};
+      let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un, id: listadoDetalleOrdenCompra[0].codigo_unidad_negocio}
+      let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga, id: listadoDetalleOrdenCompra[0].tercero_id}
 
 
       let data = {
@@ -129,7 +135,8 @@ export class ListarOrdenesComponent implements OnInit {
         observacion: observacion,
         proveedorVista: proveedorVista,
         undNegocioVista: undNegocioVista,
-        bodegaVista: bodegaVista
+        bodegaVista: bodegaVista,
+        laboratorios: this.laboratorios
       }
 
       const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data, 
@@ -168,7 +175,8 @@ export class ListarOrdenesComponent implements OnInit {
         undNegocioVista: undNegocioVista,
         undNegocioId: undNegocioId,
         bodegaVista: bodegaVista,
-        bodegaId: bodegaId
+        bodegaId: bodegaId,
+        laboratorios: this.laboratorios
       }
 
       const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
@@ -219,7 +227,8 @@ export class ListarOrdenesComponent implements OnInit {
           observacion: observacion,
           proveedorVista: proveedorVista,
           undNegocioVista: undNegocioVista,
-          bodegaVista: bodegaVista
+          bodegaVista: bodegaVista,
+          laboratorios: this.laboratorios
         }
   
         const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
@@ -449,9 +458,15 @@ export class ListarOrdenesComponent implements OnInit {
     }
   }
 
-  formularioCrearOrden() {
+  async formularioCrearOrden() {
+    
+    const listundNegocios = await this.OrdenesCompraService.obtenerUndNegocios(JSON.parse(localStorage.getItem("data") || '{}').empresa_id);
+    let undNegocio = this.OrdenesCompraService.listarUndNegocios(listundNegocios);
+
     let data = {
-      vista: 0
+      vista: 0,
+      undNegocioVista: undNegocio[0],
+      laboratorios: this.laboratorios
     }
 
     const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,

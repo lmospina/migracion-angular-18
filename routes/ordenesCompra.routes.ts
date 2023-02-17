@@ -3,22 +3,23 @@ import OrdenesCompraController from '../sources/ordenesCompra/ordenesCompra.cont
 import AuthenticationController from '../sources/authentication/authentication.controller';
 import tcWrapper from '../global_helpers/middlewares/errorHandler';
 import multer from 'multer'
-import mimeTypes from 'mime-types'
+import cnst from '../lib/Constants'
 
-const storage = multer.diskStorage({
-    destination: 'src/assets/documents_uploaded/ocNovedades/',    
+const uploadFileNovedaOc = multer.diskStorage({
+    destination: function (req: Request, file: any, cb: any) {
+        cb(null, cnst.rutaUploadNovedadesOc)
+    },
     filename: function(req: Request, file: any, cb: any){
-        // cb("", Date.now()+"."+mimeTypes.extension(file.mimetype))
         cb(null, file.originalname)
-        // cb(null, req.body.nameFile)
     }
 })
 
 const router = Router();
-const upload = multer({storage: storage})
 const OrdenesCompra:OrdenesCompraController = new OrdenesCompraController();
 const wrap:object = {ctrl: OrdenesCompra, file: 'OrdenesCompra'};
 const Authentication:AuthenticationController = new AuthenticationController();
+// const uploadFileNovedaOc = multer({storage: storage})
+const novedadOc = multer({storage: uploadFileNovedaOc})
 
 router.route('/ejemplo')
     .get((req:any, res:any) => tcWrapper(OrdenesCompra.ejemplo, wrap, req, res)());
@@ -109,9 +110,6 @@ router.route('/listarObservaciones')
 router.route('/listarDetalleOrdenCompraConNovedades')
     .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarDetalleOrdenCompraConNovedades, wrap, req, res)())
 
-router.route('/listarArchivosNovedadProducto')
-    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarArchivosNovedadProducto, wrap, req, res)())
-
 router.route('/eliminarNovedad')
     .post((req:any, res:any) =>tcWrapper(OrdenesCompra.eliminarNovedad, wrap, req, res)())
 
@@ -119,7 +117,7 @@ router.route('/gestionarNovedades')
     .post((req:any, res:any) =>tcWrapper(OrdenesCompra.guardarNovedades, wrap, req, res)())
 
 router.route('/cargarArchivoNovedades')
-    .post( upload.array('files'), (req:any, res:any) =>tcWrapper(OrdenesCompra.cargarArchivoNovedades, wrap, req, res)())
+    .post( novedadOc.array('files'), (req:any, res:any) =>tcWrapper(OrdenesCompra.cargarArchivoNovedades, wrap, req, res)())
 
 router.route('/listarArchivoNovedadProducto')
     .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarArchivoNovedadProducto, wrap, req, res)())

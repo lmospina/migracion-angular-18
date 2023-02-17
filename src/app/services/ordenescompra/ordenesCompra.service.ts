@@ -887,25 +887,6 @@ export class OrdenesCompraService {
   }
 
   /******
-  listarArchivosNovedadProducto: Obtiene los datos a enviar en la consulta
-  Variables:
-    listarArchivosNovedadProducto: contiene la respuesta de la insersion de informacion proveniente del archivo cargado
-  ******/
-  async listarArchivosNovedadProducto(obj: any){
-    var url = ApiRoutes.ordenesCompra.listarArchivosNovedadProducto;
-    const listarArchivosNovedadProducto = await this.comunicacionesService.getRequest(url, obj, this.emp);
-    try{;
-      if(!listarArchivosNovedadProducto.error){
-        return listarArchivosNovedadProducto;
-      }else{
-        throw listarArchivosNovedadProducto.payload;
-      }
-    }catch(error){
-      return { error: true, payload:error };
-    }
-  }
-
-  /******
   eliminarNovedad: Obtiene los datos para realizar el delete
   Variables:
     deleteNovedad: Contiene la respuesta del delete de la novedad x producto
@@ -958,6 +939,7 @@ export class OrdenesCompraService {
       formData.append('files', obj.archivo[i], nombreArchivo);
       formData.append('nameFile', nombreArchivo)
       formData.append('novedadId', obj.novedadId)
+      formData.append('rutaCargue', obj.rutaCargue)
     }
           
     const cargarArchivoNovedades = await this.comunicacionesService.uploadRequest(url, formData, this.emp);
@@ -972,7 +954,11 @@ export class OrdenesCompraService {
     }    
   }
 
-
+  /*******
+  listarArchivoNovedadProducto: Obtiene los datos a enviar en la consulta
+  Variables:
+    listarArchivoNovedadProducto: contiene la respuesta de la insersion de informacion proveniente del archivo cargado
+  ******/
   async listarArchivoNovedadProducto(obj: any){
     var url = ApiRoutes.ordenesCompra.listarArchivoNovedadProducto;
     const gestionarNovedades = await this.comunicacionesService.getRequest(url, obj, this.emp)

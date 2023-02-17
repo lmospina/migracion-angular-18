@@ -150,42 +150,58 @@ export class ListarOrdenesComponent implements OnInit {
 
     } if (this.tipoOpcionSeleccionada == '2') { // Modificar
 
-      let obj = {
-        numeroOrden: this.listadoOrdenes[rowIndex].numero_orden
-      };
+      if (this.listadoOrdenes[rowIndex].estado != 2) {
+        let obj = {
+          numeroOrden: this.listadoOrdenes[rowIndex].numero_orden
+        };
+  
+        const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
+        let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload
+  
+        let observacion = listadoDetalleOrdenCompra[0].observacion
+  
+        let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
+        let proveedorId = listadoDetalleOrdenCompra[0].codigo_proveedor_id
+        let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
+        let undNegocioId = listadoDetalleOrdenCompra[0].codigo_unidad_negocio
+        let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
+        let bodegaId = listadoDetalleOrdenCompra[0].tercero_id
+  
+        let data = {
+          vista: 2,
+          orden: this.listadoOrdenes[rowIndex].numero_orden,
+          observacion: observacion,
+          proveedorVista: proveedorVista,
+          proveedorId: proveedorId,
+          undNegocioVista: undNegocioVista,
+          undNegocioId: undNegocioId,
+          bodegaVista: bodegaVista,
+          bodegaId: bodegaId,
+          laboratorios: this.laboratorios
+        }
+  
+        const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
+          maxWidth: '80vw',
+          maxHeight: '97vh',
+          height: '100%',
+          width: '100%',
+        });
+        dialogRef.afterClosed().subscribe(result => { })
+      }else {
+        let mnsj = 'La Orden de Compra [ OC #'+this.listadoOrdenes[rowIndex].numero_orden+' ] está anulada.'
+        let data = {
+          vista: 1,
+          numeroOrden: this.listadoOrdenes[rowIndex].numero_orden,
+          mnsj: mnsj
+        }
 
-      const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
-      let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload
-
-      let observacion = listadoDetalleOrdenCompra[0].observacion
-
-      let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
-      let proveedorId = listadoDetalleOrdenCompra[0].codigo_proveedor_id
-      let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
-      let undNegocioId = listadoDetalleOrdenCompra[0].codigo_unidad_negocio
-      let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
-      let bodegaId = listadoDetalleOrdenCompra[0].tercero_id
-
-      let data = {
-        vista: 2,
-        orden: this.listadoOrdenes[rowIndex].numero_orden,
-        observacion: observacion,
-        proveedorVista: proveedorVista,
-        proveedorId: proveedorId,
-        undNegocioVista: undNegocioVista,
-        undNegocioId: undNegocioId,
-        bodegaVista: bodegaVista,
-        bodegaId: bodegaId,
-        laboratorios: this.laboratorios
+        const dialogRef = this.dialog.open(mensajeEstadoOc, { data: data });
+        dialogRef.afterClosed().subscribe(result => {
+          if (result == "1") {
+            this.listarOrdenes()
+          }
+        });
       }
-
-      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
-        maxWidth: '80vw',
-        maxHeight: '97vh',
-        height: '100%',
-        width: '100%',
-      });
-      dialogRef.afterClosed().subscribe(result => { })
 
     } if (this.tipoOpcionSeleccionada == '3') { //Ver PDF
 

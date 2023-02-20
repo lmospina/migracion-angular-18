@@ -123,8 +123,9 @@
                                         <div *ngIf="col.prop === 'cantidad_solicitada'">
                                             <span title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
                                                 <!-- {{row[col.prop]}} -->
+                                                <span *ngIf="data.vista == 1">{{row[col.prop]}}</span>
                                                 <input style="padding-left: 20px; padding-right: 20px;" matInput type="number" [ngModel]="value" [ngModelOptions]="{standalone: true}"
-                                                (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" (ngModelChange)="editing[rowIndex + -col.prop] = false"/>
+                                                (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" (ngModelChange)="editing[rowIndex + -col.prop] = false" *ngIf="data.vista != 1"/>
                                             </span>
                                         </div>
     
@@ -134,9 +135,10 @@
                                                 <!-- $ {{row[col.prop] | number}} -->
                                                 <span [hidden]="hidden" class="label label-primary" style="width: auto; display: inline; margin-right: 3px;" *ngIf="(row['sw_regulado'] == 1)">Reg</span>
                                                 <span [hidden]="hidden" class="label label-success" style="width: auto; display: inline; margin-right: 3px;" *ngIf="(row['tiene_valor_pactado'] == 1)">C.C</span>
-                                                <span style="display: inline; margin-right: 3px;">$</span>
+                                                <span style="display: inline; margin-right: 3px;" *ngIf="data.vista != 1">$</span>
+                                                <span style="display: inline; margin-right: 3px;" *ngIf="data.vista == 1">$ {{row[col.prop]}}</span>
                                                 <input style="padding-left: 20px; padding-right: 20px;" matInput type="number" [ngModel]="value" [ngModelOptions]="{standalone: true}"
-                                                (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '1')" (ngModelChange)="editing[rowIndex + -col.prop] = false"/>
+                                                (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '1')" (ngModelChange)="editing[rowIndex + -col.prop] = false" *ngIf="data.vista != 1"/>
                                             </span>
                                         </div>
 

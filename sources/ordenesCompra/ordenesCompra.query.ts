@@ -636,7 +636,7 @@ class Query {
             sql += `a.orden_pedido_id::varchar ilike :3`;
         }
         sql += `) 
-                ORDER BY 1 DESC LIMIT '25') AS "a"`;
+                ORDER BY 1 DESC LIMIT '50') AS "a"`;
 
         const query_0 = knex.raw(sql, { 1: "" + obj.fechaInicial + " 00:00:00", 2: "" + obj.fechaFinal + " 23:59:00", 3: "%" + obj.terminoBusqueda + "%", 4: "" + obj.empresaId + "" });
         // const query = await query_0;

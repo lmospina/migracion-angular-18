@@ -26,7 +26,20 @@
     >
         <ngx-datatable-column *ngFor="let col of productos.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                {{row[col.prop]}}
+                <div *ngIf="(col.prop != 'codigo_producto' && col.prop != 'existencia')">
+                    {{row[col.prop]}}
+                </div>                
+                <div *ngIf="(col.prop == 'codigo_producto')">
+                    <span class="label label-success" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 1">N</span>
+                    <span class="label label-danger" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 2">A</span>
+                    <span class="label label-warning" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 3">C</span>
+                    <span class="label label-primary" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 4">I</span>
+                    <span class="label label-info" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 5">Ne</span>
+                    <span style="display: inline; margin-right: 3px;">{{row[col.prop]}}</span>
+                </div>
+                <div *ngIf="(col.prop == 'existencia')" style="text-align: right; margin-right: 10px;">
+                    {{row[col.prop]}}
+                </div>
             </ng-template>
         </ngx-datatable-column>
     </ngx-datatable>

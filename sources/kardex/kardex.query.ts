@@ -48,7 +48,8 @@ class Query {
                     "d"."descripcion" as "centro",
                     "e"."descripcion" as "bodega",
                     fc_descripcion_producto(b.codigo_producto) as descripcion_producto,
-                    "b"."tipo_producto_id"
+                    "b"."tipo_producto_id",
+                    "f"."descripcion"
                 from
                     "existencias_bodegas" as "a"
                 inner join
@@ -66,6 +67,9 @@ class Query {
                         on "e"."centro_utilidad" = "d"."centro_utilidad"
                         and "e"."empresa_id" = "d"."empresa_id"
                         and "e"."bodega" = "a"."bodega"
+                inner join 
+                    "inv_tipo_producto" as "f"
+                        on "f"."tipo_producto_id" = "b"."tipo_producto_id"
                 where
                     (
                         "a"."estado" = '1'
@@ -80,7 +84,33 @@ class Query {
         let parametros = {1: obj.empresaSeleccionada, 2: obj.filtroBusqueda+"%", 3: "%"+obj.filtroBusqueda+"%"}
 
         const query_0 = knex.raw(sql, parametros)
-        console.log("listarExistenciasProducto Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("listarExistenciasProducto Query ---------------------------------- ", query_0.toString());
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+
+    async listarHomologacionProductos(obj: any){
+        let sql = `select
+                    "a".*,
+                    "b"."torre"
+                from
+                    "homologacion_medipol" as "a"
+                inner join
+                    "param_torreproducto" as "b"
+                        on "b"."codigo_producto" = "a"."codigo_duana"
+                where
+                    "b"."empresa_id" = :1
+                    and (
+                        "a"."codigo_medipol" ilike :2
+                        or "a"."descripcion_medipol" ilike :2
+                        or "a"."codigo_duana" ilike :2
+                        or a.descripcion_duana ilike :2
+                    ) limit '25'`
+
+        let parametros = {1: obj.empresaId, 2: "%"+obj.filtroBusqueda+"%"}
+
+        const query_0 = knex.raw(sql, parametros)
+        console.log("listarHomologacionProductos Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 

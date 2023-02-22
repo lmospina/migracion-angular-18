@@ -13,6 +13,8 @@ router.route('/listarEmpresas')
     .get((req: any, res: any) => tcWrapper(Kardex.listarEmpresas, wrap, req, res)());
 
 router.route('/listarExistenciasProducto')
-    .get((req: any, res: any) => tcWrapper(Kardex.listarExistenciasProducto, wrap, req, res)());    
+    .get((req: any, res: any) => tcWrapper(Kardex.listarExistenciasProducto, wrap, req, res)());
     
+router.route('/listarHomologacionProductos')
+    .get((req: any, res: any) => tcWrapper(Kardex.listarHomologacionProductos, wrap, req, res)());
 export default router;

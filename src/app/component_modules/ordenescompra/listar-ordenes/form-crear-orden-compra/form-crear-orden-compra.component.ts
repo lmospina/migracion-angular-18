@@ -141,6 +141,10 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   }
 
+  // select(){
+
+  // }
+
   validaTitulo(producto){
     if (producto.sw_regulado == 1) {
       if (producto.sw_regulado == 1 && parseFloat(producto.ultima_compra) > parseFloat(producto.precio_regulado)) {

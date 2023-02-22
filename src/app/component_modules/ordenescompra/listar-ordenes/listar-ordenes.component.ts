@@ -209,13 +209,12 @@ export class ListarOrdenesComponent implements OnInit {
       
     } if (this.tipoOpcionSeleccionada == '4') { //Envio por email
 
-      if (this.listadoOrdenes[rowIndex].fecha_ingreso != null) {
-
-        const dialogRef = this.dialog.open(FormCorreoEnvio, { data: this.listadoOrdenes[rowIndex] });
-        dialogRef.afterClosed().subscribe(result => { });
-      } else {
-        this._snackBar.open(" La orden de compra No. (" + this.listadoOrdenes[rowIndex].numero_orden + ") no ha sido finalizada!!. ", "w")
-      }
+      // if (this.listadoOrdenes[rowIndex].fecha_ingreso != null) {
+      const dialogRef = this.dialog.open(FormCorreoEnvio, { data: this.listadoOrdenes[rowIndex] });
+      dialogRef.afterClosed().subscribe(result => { });
+      // } else {
+      //   this._snackBar.open(" La orden de compra No. (" + this.listadoOrdenes[rowIndex].numero_orden + ") no ha sido finalizada!!. ", "w")
+      // }
 
     } if (this.tipoOpcionSeleccionada == '5') { //Novedades
 

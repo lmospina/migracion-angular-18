@@ -62,10 +62,10 @@ export class ConsultarExistenciasComponent implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns:any = [
-        {name: 'Empresa', prop: 'razon_social', width: 150},
-        {name: 'Centro Utilidad', prop: 'centro', width: 100},
-        {name: 'Farmacia', prop: 'bodega', width: 150},
-        {name: 'Código', prop: 'codigo_producto', width: 150},
+        {name: 'Empresa', prop: 'razon_social', width: 230},
+        {name: 'Centro Utilidad', prop: 'centro', width: 170},
+        {name: 'Farmacia', prop: 'bodega', width: 190},
+        {name: 'Código', prop: 'codigo_producto', width: 110},
         {name: 'Nombre', prop: 'descripcion_producto', width: 650},
         {name: 'Existencia', prop: 'existencia', width: 100}
     ];

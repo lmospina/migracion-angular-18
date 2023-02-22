@@ -34,4 +34,14 @@ export default class KardexController {
         else res.send(this.Global.r(response));
     }
 
+    /**
+        * +Descripcion: permite listar las homologaciones productos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarHomologacionProductos(req:Request, res:Response){
+        let response = await this.KardexHelper.listarHomologacionProductos(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
 }

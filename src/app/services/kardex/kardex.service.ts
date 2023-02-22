@@ -23,4 +23,10 @@ export class kardexService {
         return listarExistenciasProducto;
     }
 
+    listarHomologacionProductos(obj: any){
+        let url = ApiRoutes.kardex.listarHomologacionProductos;
+        const listarHomologacionProductos = this.comunicacionesService.getRequest(url, obj, this.emp);
+        return listarHomologacionProductos;
+    }
+
 }

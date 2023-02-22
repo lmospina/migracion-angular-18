@@ -1,0 +1,37 @@
+import {Request, Response, NextFunction} from 'express';
+import Error from '../../global_helpers/error/error.helpers';
+import Global from '../../global_helpers/global.helpers';
+import KardexHelper from './kardex.helpers'
+
+export default class KardexController {
+    Error: Error;
+    Global: Global;
+    KardexHelper: any
+
+    constructor () {
+        this.Error = new Error();
+        this.Global = new Global();
+        this.KardexHelper = new KardexHelper()
+    }
+
+    /**
+        * +Descripcion: permite listar las empresas
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarEmpresas(req:Request, res:Response){
+        let response = await this.KardexHelper.listarEmpresas();
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: permite listar las existencias de los prodcutos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarExistenciasProducto(req:Request, res:Response){
+        let response = await this.KardexHelper.listarExistenciasProducto(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+}

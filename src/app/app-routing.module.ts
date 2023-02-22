@@ -20,7 +20,7 @@ import { ListarUsuariosComponent } from './component_modules/parametrizacion/lis
 import { GestionarPlanillasComponent } from './component_modules/planillasdespacho/gestionar-planillas/gestionar-planillas.component';
 import { ListarRecepcionesComponent } from './component_modules/ordenescompra/listar-recepciones/listar-recepciones.component';
 import { OperariosBodegaComponent } from './component_modules/parametrizacion/operarios-bodega/operarios-bodega.component';
-import { ConsultarExistenciasComponent } from './component_modules/kardex/consultar-existencias/consultar-existencias.component';
+// import { ConsultarExistenciasComponent } from './component_modules/kardex/consultar-existencias/consultar-existencias.component';
 import { SeparacionPedidosComponent } from './component_modules/pedidos/separacion-pedidos/separacion-pedidos.component';
 import { ListarOrdenesComponent } from './component_modules/ordenescompra/listar-ordenes/listar-ordenes.component';
 import { DrAriasComponent } from './component_modules/reportes/dr-arias/dr-arias.component';
@@ -28,7 +28,7 @@ import { ListarProductosComponent } from './component_modules/kardex/listar-prod
 import { DispensacionHcComponent } from './component_modules/dispensacionHc/dispensacion-hc/dispensacion-hc.component';
 import { AutorizacionesProductosComponent } from './component_modules/autorizaciones/autorizaciones-productos/autorizaciones-productos.component';
 import { AsignarPedidosComponent } from './component_modules/pedidos/asignar-pedidos/asignar-pedidos.component';
-import { HomologacionProductosComponent } from './component_modules/kardex/homologacion-productos/homologacion-productos.component';
+// import { HomologacionProductosComponent } from './component_modules/kardex/homologacion-productos/homologacion-productos.component';
 import { RotacionesComponent } from './component_modules/reportes/rotaciones/rotaciones.component';
 import { TutorialesComponent } from './component_modules/tutoriales/tutoriales/tutoriales.component';
 import { DocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/documentos-bodegas.component';
@@ -87,7 +87,7 @@ const routes: Routes = [
   { path: 'planillasdespacho/#/GestionarPlanillas', canActivate: [AuthGuard], component: GestionarPlanillasComponent, pathMatch: 'full' },
   { path: 'ordenescompra/#/ListarRecepciones', canActivate: [AuthGuard], component: ListarRecepcionesComponent, pathMatch: 'full' },
   { path: 'parametrizacion/#/OperariosBodega', canActivate: [AuthGuard], component: OperariosBodegaComponent, pathMatch: 'full' },
-  { path: 'kardex/#/ConsultarExistencias', canActivate: [AuthGuard], component: ConsultarExistenciasComponent, pathMatch: 'full' },
+  // { path: 'kardex/#/ConsultarExistencias', canActivate: [AuthGuard], component: ConsultarExistenciasComponent, pathMatch: 'full' },
   { path: 'pedidos/#/SeparacionPedidos', canActivate: [AuthGuard], component: SeparacionPedidosComponent, pathMatch: 'full' },
   { path: 'ordenescompra/#/ListarOrdenes', canActivate: [AuthGuard], component: ListarOrdenesComponent, pathMatch: 'full' },
   { path: 'reportes/#/DrArias', canActivate: [AuthGuard], component: DrAriasComponent, pathMatch: 'full' },
@@ -96,7 +96,7 @@ const routes: Routes = [
   { path: 'autorizaciones/#/AutorizacionesProductos', canActivate: [AuthGuard], component: AutorizacionesProductosComponent, pathMatch: 'full' },
   { path: 'pedidos/#/AsignarPedidos', canActivate: [AuthGuard], component: AsignarPedidosComponent, pathMatch: 'full' },
   { path: 'reportes/#/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },
-  { path: 'kardex/#/HomologacionProductos', canActivate: [AuthGuard], component: HomologacionProductosComponent, pathMatch: 'full' },
+  // { path: 'kardex/#/HomologacionProductos', canActivate: [AuthGuard], component: HomologacionProductosComponent, pathMatch: 'full' },
   { path: 'reportes/#/Rotaciones', canActivate: [AuthGuard], component: RotacionesComponent, pathMatch: 'full' },
   { path: 'tutoriales/#/Tutoriales', canActivate: [AuthGuard], component: TutorialesComponent, pathMatch: 'full' },
   { path: 'documentosbodegas/#/DocumentosBodegas', canActivate: [AuthGuard], component: DocumentosBodegasComponent, pathMatch: 'full' },

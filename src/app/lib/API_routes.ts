@@ -5,6 +5,7 @@ let ordenesC = 'ListarOrdenes';
 let pedClientes = 'ListarPedidosClientes';
 let paramProductos = 'ParametrizacionProductosClientes';
 let actasTecnicas = 'ListarActas';
+let kardex = 'ListarProductos'
 let auth = 'authentication';
 
 //Funcion que retorna la ruta
@@ -94,6 +95,10 @@ const ApiRoutes = {
         generarPdf: ruta('generarPdf', actasTecnicas),
     },
 
+    kardex:{
+        listarEmpresas: ruta('listarEmpresas', kardex),
+        listarExistenciasProducto: ruta('listarExistenciasProducto', kardex)
+    },
 
 
     parametrizacionProductos : {

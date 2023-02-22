@@ -115,3 +115,5 @@ table {
     margin-top:10px;
     height: 40px;
 }
+
+:host ::ng-deep .mat-horizontal-stepper-header-container { display: none !important; }

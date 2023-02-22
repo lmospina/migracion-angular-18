@@ -371,7 +371,10 @@ export class OrdenesCompraService {
         sw_regulado: data.sw_regulado,
         tiene_valor_pactado: data.tiene_valor_pactado,
         cantidades: data.cantidades,
-        iva: data.iva
+        iva: data.iva,
+        precio_regulado: data.precio_regulado,
+        estado_invima: data.estado_invima,
+        codigo_invima: data.codigo_invima
       });
     }
     return listAllProductsOrdenes;

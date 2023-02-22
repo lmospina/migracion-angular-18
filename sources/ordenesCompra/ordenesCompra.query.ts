@@ -832,8 +832,8 @@ class Query {
                     WHEN COALESCE (aa.valor_pactado,
                     0)=0 then round((b.costo_ultima_compra)/((COALESCE(a.porc_iva,
                     0)/100)+1),
-                    2)
-                    else aa.valor_pactado
+                    2)::FLOAT
+                    else aa.valor_pactado::FLOAT
                 END AS costo_ultima_compra,
                 CASE
                     WHEN COALESCE (aa.valor_pactado,
@@ -846,7 +846,9 @@ class Query {
                 a.sw_regulado,
                 b.precio_regulado,
                 to_char(b.precio_regulado,
-                    'LFM9,999,999,999.00') as precio_regulado_str  
+                    'LFM9,999,999,999.00') as precio_regulado_str,
+                a.estado_invima as codigo_invima,
+                ei.estado as estado_invima
             FROM
                 inventarios_productos AS a
             INNER JOIN
@@ -881,7 +883,10 @@ class Query {
                         a.empresa_id = :1
                         and a.codigo_proveedor_id = :4
                 ) AS aa
-                    ON a.codigo_producto = aa.codigo_producto
+                ON a.codigo_producto = aa.codigo_producto
+            LEFT JOIN 
+                estados_invima as ei
+                on ei.id = a.estado_invima
             WHERE
                 b.empresa_id = :1
                 `;

@@ -140,6 +140,44 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   }
 
+  validaCostoMayor(producto){
+    if (producto.tiene_valor_pactado == 1) {
+      if (parseFloat(producto.ultima_compra) > parseFloat(producto.precio_regulado)) {
+        return false
+      }
+      return false
+    }else {
+      if (parseFloat(producto.ultima_compra) > parseFloat(producto.precio_regulado)) {
+        return false
+      }
+      return true
+    }
+  }
+
+  validaVista(producto){
+    if (producto.tiene_valor_pactado == 1) {
+      if (parseFloat(producto.ultima_compra) > parseFloat(producto.precio_regulado)) {
+        return true
+      }
+      return true
+    }else {
+      if (parseFloat(producto.ultima_compra) > parseFloat(producto.precio_regulado)) {
+        return true
+      }
+      return false
+    }
+  }
+
+  validaConvenciones(producto){
+    if (parseFloat(producto.ultima_compra) > parseFloat(producto.precio_regulado)) {
+      this._snackBar.open("Error costo ultima compra es mayor al precio regulado ($ "+producto.precio_regulado+") ","e")
+      return true
+    }else {
+      return false
+    }
+
+  }
+
   asignar(campo:string, $event){
     this[campo] = $event;
   }
@@ -248,31 +286,18 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     }
   }
 
-  
-
   inicializarTabla(obj: any, data: any){
-    if(data.length > 0){
-      let keys = Object.keys(data[0]);
-      let columns = [];
-      let width = '';
-      keys.map(column => {
-        if (column == 'codigo_producto') {
-          width = '200';
-        }if (column == 'descripcion_producto') {
-          width = '838';
-        }if (column == 'ultima_compra') {
-          width = '170';
-        }if (column == 'cantidad') {
-          width = '150';
-        }if (column == 'opciones') {
-          width = '82';
-        }
-        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
-        columns.push({prop:column, name:name, width:width});
-      })
-      columns.pop();columns.pop();columns.pop();columns.pop();
-      obj.columns = columns;
-    }
+
+    let columns:any = [
+      {name: 'Codigo Producto', prop: 'codigo_producto', width: 120},
+      {name: 'Descripcion', prop: 'descripcion_producto', width: 700},
+      {name: 'Estado Invima', prop: 'estado_invima', width: 153},
+      {name: 'Precio Regulado', prop: 'precio_regulado', width: 120},
+      {name: 'Ultima Compra', prop: 'ultima_compra', width: 120},
+      {name: 'Cantidad', prop: 'cantidad', width: 140},
+      {name: 'Opciones', prop: 'opciones', width: 82},
+    ];
+    obj.columns = columns;
   }
 
   inicializarTablaProductos(obj: any, data: any){
@@ -364,9 +389,16 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   //Funcion la cual actualiza el los datos de ciertos campos con lo que se digite
   updateValue(event, cell, rowIndex) {
-    this.editing[rowIndex + '-' + cell] = false;
-    this.allproducts[rowIndex][cell] = event;
-    this.allproducts = [...this.allproducts];
+    console.log("cell ----------------------- ", cell)
+    // if (this.allproducts[rowIndex].tiene_valor_pactado != 1 && cell == 'cantidad') {
+      this.editing[rowIndex + '-' + cell] = false;
+      this.allproducts[rowIndex][cell] = event;
+      this.allproducts = [...this.allproducts];
+    // }else{
+    //   this._snackBar.open(" No se puede modificar el costo ultima de un producto con CONTRATO... ","e")
+    // }
+
+    
     // console.log('UPDATED!', this.allproducts[rowIndex][cell]);
   }
 
@@ -431,43 +463,45 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   //Inserta orden de compra y detalle sobre esta orden
   async insertarOrdenCompra(rowIndex, producto){
 
-    this.codigoProducto = producto.codigo_producto;
-    let cantidad = producto.cantidad;
-    let valor = producto.ultima_compra;
-    let iva = producto.iva;
+    if (!this.validaConvenciones(producto)) {
+      this.codigoProducto = producto.codigo_producto;
+      let cantidad = producto.cantidad;
+      let valor = producto.ultima_compra;
+      let iva = producto.iva;
 
-    if (this.codigoOrdenCompra == "0") {
-      if (producto.cantidad > 0) {
-        let obj = {
-          codigoProveedorId: this.proveedorSeleccionado,
-          empresaId: JSON.parse(localStorage.getItem("usuario")  || '{}').rol.empresa_id.toString(),
-          fechaOrden: formatDate(new Date(), "yyyy/MM/dd", "en"),
-          usuarioId: JSON.parse(localStorage.getItem("usuario")  || '{}').rol.usuario_id,
-          estado: "1",
-          negocioSeleccionado: this.negocioSeleccionado,
-          observacion: this.observacion,
-          empresaIdPedido: JSON.parse(localStorage.getItem("data")  || '{}').empresa_id,
-          centroUtilidadPedido: JSON.parse(localStorage.getItem("data")  || '{}').centro_utilidad_id,
-          bodegaPedido: JSON.parse(localStorage.getItem("data") || '{}').bodega_id,
-          terceroId: this.bodegaSeleccionada,
-          tipoTerceroId: this.tipoBodegaSeleccionada
+      if (this.codigoOrdenCompra == "0") {
+        if (producto.cantidad > 0) {
+          let obj = {
+            codigoProveedorId: this.proveedorSeleccionado,
+            empresaId: JSON.parse(localStorage.getItem("usuario")  || '{}').rol.empresa_id.toString(),
+            fechaOrden: formatDate(new Date(), "yyyy/MM/dd", "en"),
+            usuarioId: JSON.parse(localStorage.getItem("usuario")  || '{}').rol.usuario_id,
+            estado: "1",
+            negocioSeleccionado: this.negocioSeleccionado,
+            observacion: this.observacion,
+            empresaIdPedido: JSON.parse(localStorage.getItem("data")  || '{}').empresa_id,
+            centroUtilidadPedido: JSON.parse(localStorage.getItem("data")  || '{}').centro_utilidad_id,
+            bodegaPedido: JSON.parse(localStorage.getItem("data") || '{}').bodega_id,
+            terceroId: this.bodegaSeleccionada,
+            tipoTerceroId: this.tipoBodegaSeleccionada
+          }
+
+          const insertOrdenCompra = await this.OrdenesCompraService.insertarOrdenCompra(obj)
+          let listOrdenCompra = this.OrdenesCompraService.insertarOrdenCompraDetalle(insertOrdenCompra)
+          this.codigoOrdenCompra = listOrdenCompra[0].orden_pedido_id;
+
+          if (this.codigoOrdenCompra != "") {
+            this._snackBar.open(" Orden de compra registrada correctamente ","s")
+          }
+          this.insertarProductoOrdenC(this.codigoOrdenCompra, this.codigoProducto, cantidad, valor, iva);
+          this.eliminarFilaSeleccionada(rowIndex);
+        }else{
+          this._snackBar.open(" Debe ingresar una cantidad valida ","w")
         }
-
-        const insertOrdenCompra = await this.OrdenesCompraService.insertarOrdenCompra(obj)
-        let listOrdenCompra = this.OrdenesCompraService.insertarOrdenCompraDetalle(insertOrdenCompra)
-        this.codigoOrdenCompra = listOrdenCompra[0].orden_pedido_id;
-
-        if (this.codigoOrdenCompra != "") {
-          this._snackBar.open(" Orden de compra registrada correctamente ","s")
-        }
+      }else{
         this.insertarProductoOrdenC(this.codigoOrdenCompra, this.codigoProducto, cantidad, valor, iva);
         this.eliminarFilaSeleccionada(rowIndex);
-      }else{
-        this._snackBar.open(" Debe ingresar una cantidad valida ","w")
       }
-    }else{
-      this.insertarProductoOrdenC(this.codigoOrdenCompra, this.codigoProducto, cantidad, valor, iva);
-      this.eliminarFilaSeleccionada(rowIndex);
     }
 
   }

@@ -22,6 +22,7 @@ import pedidosCliente from '../routes/pedidosCliente.routes';
 import parametrizacionProductos from '../routes/parametrizacionProductos.routes';
 import actasTecnicasRoutes from '../routes/actasTecnicas.routes';
 import kardexRoutes from '../routes/kardex.routes'
+import documentosBodegasRoutes from '../routes/documentosbodegas.routes';
 
 //controller
 import AuthenticationController from '../sources/authentication/authentication.controller';
@@ -144,6 +145,7 @@ export class App {
         this.app.use(_path+'/ParametrizacionProductosClientes', parametrizacionProductos);
         this.app.use(_path+'/ListarActas', actasTecnicasRoutes);
         this.app.use(_path+'/ListarProductos', kardexRoutes);
+        this.app.use(_path+'/documentosBodegas', documentosBodegasRoutes);
         // fs.readdirSync(path).forEach(function(file) {
         //     let filename = file.replace('.ts','')
         //     let name = file.replace('.routes.ts','')

@@ -1,0 +1,33 @@
+.contenedor_principal
+{
+    width:100%; 
+    height:1000%;
+    margin-bottom: 100px;
+    // overflow: hidden;
+}
+
+.contenedor_horizontal
+{
+    width:100%; 
+    height:370px;
+}
+
+.panel
+{
+    float:left; 
+    width: 45%; 
+    height: 100%;
+    padding-left: 15px;
+    padding-right: 15px;
+    margin-bottom: 20px ;
+    overflow: hidden;
+}
+
+.tittles {
+    color: white;
+    text-align: center;
+    padding:10px 15px;
+    border-bottom:1px 
+    solid transparent;border-top-right-radius:3px;border-top-left-radius:3px
+    
+  }

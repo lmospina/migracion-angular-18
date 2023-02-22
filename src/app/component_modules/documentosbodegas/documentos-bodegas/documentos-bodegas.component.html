@@ -1,1 +1,36 @@
-<p>documentos-bodegas works!</p>
+<app-dft-titulo-modulo titulo="Administración Documentos de Bodega"></app-dft-titulo-modulo>
+
+<mat-tab-group>
+    <!-- <mat-tab label="Documentos bodegas"> 
+        <mat-icon style="align-content: center;">apps</mat-icon> <app-lista-documentos-bodegas></app-lista-documentos-bodegas> </mat-tab> -->
+    <!-- <mat-tab label="Buscador Temporales"> Content 2 </mat-tab>
+    <mat-tab label="Buscador Documentos"> Content 3 </mat-tab> -->
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">apps</mat-icon>
+            Documentos bodegas
+        </ng-template>
+        <app-lista-documentos-bodegas></app-lista-documentos-bodegas>
+    </mat-tab>
+
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">access_time</mat-icon>
+            Buscador Temporales
+        </ng-template>
+        <h1>Coming soon!</h1>
+        <!-- <app-lista-documentos-bodegas></app-lista-documentos-bodegas> -->
+    </mat-tab>
+
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">search</mat-icon>
+            Buscador Documentos
+        </ng-template>
+        <h1>Coming soon!</h1>
+        <!-- <app-lista-documentos-bodegas></app-lista-documentos-bodegas> -->
+    </mat-tab>
+
+
+
+</mat-tab-group>

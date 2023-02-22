@@ -4,6 +4,7 @@ let path = "apiRoutes/";
 let ordenesC = 'ListarOrdenes';
 let pedClientes = 'ListarPedidosClientes';
 let paramProductos = 'ParametrizacionProductosClientes';
+let bodegas = 'DocumentosBodegas';
 let actasTecnicas = 'ListarActas';
 let kardex = 'ListarProductos'
 let auth = 'authentication';
@@ -99,6 +100,10 @@ const ApiRoutes = {
         listarEmpresas: ruta('listarEmpresas', kardex),
         listarExistenciasProducto: ruta('listarExistenciasProducto', kardex)
     },
+    bodegas : {
+        consultarDocumentosUsuario: ruta('consultarDocumentosUsuario', bodegas),
+    },
+
 
 
     parametrizacionProductos : {

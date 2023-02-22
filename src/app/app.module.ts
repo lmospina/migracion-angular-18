@@ -107,6 +107,8 @@ import { BusquedaAvanzadaClientes } from './component_modules/pedidos/gestionar-
 import { ConfirmAgregarProductoCLiente } from './component_modules/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.component';
 import { ConfirmModificarProductoCLiente } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ConfirmEliminarProductoCLiente } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
+import { ListaDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/lista-documentos-bodegas/lista-documentos-bodegas.component';
+import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
 
 @NgModule({
   declarations: [
@@ -202,6 +204,8 @@ import { ConfirmEliminarProductoCLiente } from './component_modules/pedidos/gest
     ConfirmAgregarProductoCLiente,
     ConfirmModificarProductoCLiente,
     ConfirmEliminarProductoCLiente,
+    ListaDocumentosBodegasComponent,
+    E007Component,
   ],
   imports: [
     BrowserModule,

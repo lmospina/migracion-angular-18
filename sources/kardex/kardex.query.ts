@@ -29,6 +29,13 @@ class Query {
     }
 
     async listarExistenciasProducto(obj: any){
+
+        let filtro = ''
+
+        if (obj.empresaSeleccionada != '') {
+            filtro = 'and "c"."empresa_id" = :1'
+        }
+
         let sql = `select
                     "a"."existencia",
                     "b"."codigo_producto",
@@ -63,7 +70,7 @@ class Query {
                     (
                         "a"."estado" = '1'
                         and "a"."existencia" > '0'
-                        and "c"."empresa_id" = :1
+                        ${filtro}
                     )
                     and (
                         fc_descripcion_producto(b.codigo_producto) ilike :2

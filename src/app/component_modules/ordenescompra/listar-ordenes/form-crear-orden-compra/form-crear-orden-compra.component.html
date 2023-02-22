@@ -110,7 +110,8 @@
                                                 <!-- {{row[col.prop]}} -->
                                                 <span *ngIf="data.vista == 1">{{row[col.prop]}}</span>
                                                 <input style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="value" [ngModelOptions]="{standalone: true}"
-                                                (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" (ngModelChange)="editing[rowIndex + -col.prop] = false" *ngIf="data.vista != 1"/>
+                                                (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" (ngModelChange)="editing[rowIndex + -col.prop] = false" *ngIf="data.vista != 1"
+                                                onkeypress="return event.charCode >= 48"/>
                                             </span>
                                         </div>
     
@@ -123,7 +124,8 @@
                                                 <span style="display: inline; margin-right: 3px;" *ngIf="data.vista != 1">$</span>
                                                 <span style="display: inline; margin-right: 3px;" *ngIf="data.vista == 1">$ {{row[col.prop]}}</span>
                                                 <input style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="value" [ngModelOptions]="{standalone: true}"
-                                                (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '1')" (ngModelChange)="editing[rowIndex + -col.prop] = false" *ngIf="data.vista != 1"/>
+                                                (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '1')" (ngModelChange)="editing[rowIndex + -col.prop] = false" *ngIf="data.vista != 1"
+                                                onkeypress="return event.charCode >= 48"/>
                                             </span>
                                         </div>
 
@@ -281,14 +283,14 @@
                                                 </button>
                                             </div>
                                             <div *ngIf="col.prop === 'ultima_compra'" style="margin-top: 1.1em;">
-                                                <span style="display: table;" title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
+                                                <span style="display: table;" [title]="validaTitulo(allproducts[rowIndex])" (click)="editing[rowIndex + -col.prop] = true">
                                                     <span [hidden]="hidden" class="label label-primary" style="width: auto; display: inline; margin-right: 3px;" *ngIf="(row['sw_regulado'] == 1)">Reg</span>
                                                     <span [hidden]="hidden" class="label label-success" style="width: auto; display: inline; margin-right: 3px;" *ngIf="(row['tiene_valor_pactado'] == 1)">C.C</span>
                                                     <span style="display: inline; margin-right: 3px;" *ngIf="validaCostoMayor(allproducts[rowIndex])">$</span>
                                                     <span style="display: inline; margin-right: 3px;" *ngIf="validaVista(allproducts[rowIndex])">$ {{row[col.prop]}}</span>
                                                     <input style="padding-right: 20px; padding-left: auto;" matInput type="number" min="0" [ngModel]="value" 
                                                     (ngModelChange)="updateValue($event, col.prop, rowIndex)" (ngModelChange)="editing[rowIndex + -col.prop] = false" [ngModelOptions]="{standalone: true}" 
-                                                    *ngIf="validaCostoMayor(allproducts[rowIndex])">
+                                                    *ngIf="validaCostoMayor(allproducts[rowIndex])" onkeypress="return event.charCode >= 48">
                                                 </span>
                                             </div>
                                             <!-- campo cantiada editable -->
@@ -296,7 +298,7 @@
                                                 <span title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
                                                     <input class="centrarVerticalSpanText" style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="value" 
                                                     (ngModelChange)="updateValue($event, col.prop, rowIndex)" (ngModelChange)="editing[rowIndex + -col.prop] = false" placeholder="Ingrese cantidad" 
-                                                    [ngModelOptions]="{standalone: true}">
+                                                    [ngModelOptions]="{standalone: true}" onkeypress="return event.charCode >= 48">
                                                 </span>
                                             </div>                                            
                                             <div class="dft_flex_nowrap dft_align_center" *ngIf="(row[col.prop] === 'dft_action' || col.pro === 'codigo_producto')">

@@ -79,6 +79,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   listarDetalleOCConNovedad: any[] = []
   columnas:any = this.tabla.columnas;
   laboratorio: any;
+  tituloClick: String = 'Click para editar'
 
   constructor(
     public dialogRef: MatDialogRef<ListarOrdenesComponent>,
@@ -140,39 +141,73 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   }
 
+  validaTitulo(producto){
+    if (producto.sw_regulado == 1) {
+      if (producto.sw_regulado == 1 && parseFloat(producto.ultima_compra) > parseFloat(producto.precio_regulado)) {
+        this.tituloClick = 'Costo mayor al precio regulado'
+        return this.tituloClick
+      }else{
+        this.tituloClick = 'Click para editar'
+        return this.tituloClick
+      }
+    }else{
+      this.tituloClick = 'Click para editar'
+      return this.tituloClick
+    }
+  }
+
   validaCostoMayor(producto){
-    if (producto.tiene_valor_pactado == 1) {
+    if (producto.tiene_valor_pactado == 1 || producto.sw_regulado == 1) {
       if (parseFloat(producto.ultima_compra) > parseFloat(producto.precio_regulado)) {
         return false
+      }else if(producto.sw_regulado == 1) {
+        return true
       }
       return false
+      // if (producto.sw_regulado == 1){
+      //   return true
+      // }else{
+      //   return false
+      // }
     }else {
-      if (parseFloat(producto.ultima_compra) > parseFloat(producto.precio_regulado)) {
-        return false
+      if (producto.sw_regulado != 1) {
+        return true
       }
       return true
+      
     }
   }
 
   validaVista(producto){
-    if (producto.tiene_valor_pactado == 1) {
+    if (producto.tiene_valor_pactado == 1 || producto.sw_regulado == 1) {
       if (parseFloat(producto.ultima_compra) > parseFloat(producto.precio_regulado)) {
         return true
+      }else if(producto.sw_regulado == 1) {
+        return false
       }
       return true
+      // if (producto.sw_regulado == 1){
+      //   return false
+      // }else{
+      //   return true
+      // }
     }else {
-      if (parseFloat(producto.ultima_compra) > parseFloat(producto.precio_regulado)) {
-        return true
+      if (producto.sw_regulado != 1) {
+        return false
       }
       return false
     }
   }
 
   validaConvenciones(producto){
-    if (parseFloat(producto.ultima_compra) > parseFloat(producto.precio_regulado)) {
-      this._snackBar.open("Error costo ultima compra es mayor al precio regulado ($ "+producto.precio_regulado+") ","e")
-      return true
-    }else {
+    if (producto.sw_regulado == 1) {      
+      if (parseFloat(producto.ultima_compra) > parseFloat(producto.precio_regulado)) {
+        this._snackBar.open("Error costo ultima compra es mayor al precio regulado ($ "+producto.precio_regulado+") ","e")
+        return true
+      }else {
+        return false
+      }
+    }else{
       return false
     }
 
@@ -389,17 +424,10 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   //Funcion la cual actualiza el los datos de ciertos campos con lo que se digite
   updateValue(event, cell, rowIndex) {
-    console.log("cell ----------------------- ", cell)
-    // if (this.allproducts[rowIndex].tiene_valor_pactado != 1 && cell == 'cantidad') {
+    console.log("cell ----------------------- ", event)
       this.editing[rowIndex + '-' + cell] = false;
       this.allproducts[rowIndex][cell] = event;
       this.allproducts = [...this.allproducts];
-    // }else{
-    //   this._snackBar.open(" No se puede modificar el costo ultima de un producto con CONTRATO... ","e")
-    // }
-
-    
-    // console.log('UPDATED!', this.allproducts[rowIndex][cell]);
   }
 
   //Funcion donde se realiza el cambio visual de cantidad de unidades y el valor del producto
@@ -499,8 +527,12 @@ export class FormCrearOrdenCompraComponent implements OnInit {
           this._snackBar.open(" Debe ingresar una cantidad valida ","w")
         }
       }else{
-        this.insertarProductoOrdenC(this.codigoOrdenCompra, this.codigoProducto, cantidad, valor, iva);
-        this.eliminarFilaSeleccionada(rowIndex);
+        if (producto.cantidad > 0) {
+          this.insertarProductoOrdenC(this.codigoOrdenCompra, this.codigoProducto, cantidad, valor, iva);
+          this.eliminarFilaSeleccionada(rowIndex);
+        }else{
+          this._snackBar.open(" Debe ingresar una cantidad valida ","w")
+        }        
       }
     }
 

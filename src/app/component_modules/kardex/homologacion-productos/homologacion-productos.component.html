@@ -9,14 +9,14 @@
     </div>
 </div>
 
-<div>
+<div style="margin-bottom: 20px;">
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"
-        [rows]="listadoProductos"
+        [rows]="listadoProductosHmlgcion"
         [headerHeight]="50"
         [columnMode]="tabla.ColumnMode.force"
         [rowHeight]="32"
-        [limit]="tabla.limit"
+        [limit]="20"
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
     >

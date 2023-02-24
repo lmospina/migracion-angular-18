@@ -27,143 +27,143 @@
 
 <!-- <button (click)="prb()">PRB -- </button> -->
 
+<div class="dft_flex_nowrap ">
+  <div [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}">
+    <ngx-datatable  #my_table_ class="material striped"
+    [rows]="listadoOrdenes" 
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="32"
+    [limit]="25"
+    [footerHeight]="50"
+    [scrollbarH]="tabla.scrollH">
 
-<div>
-  <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-  #my_table_ class="material striped"
-  [rows]="listadoOrdenes" 
-  [headerHeight]="50"
-  [columnMode]="tabla.ColumnMode.force"
-  [rowHeight]="32"
-  [limit]="25"
-  [footerHeight]="50"
-  [scrollbarH]="tabla.scrollH">
+      <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of autorizacionesObj.columns" class="dft_row_width" [name]="col.name" [width]="col.width">
+        <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
 
-  <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of autorizacionesObj.columns" class="dft_row_width" [name]="col.name" [width]="col.width">
-    <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
+          <div *ngIf="col.name == 'Nov' && row.total_novedades > 0 && row.alerta_ingreso == '1' && row.total_archivos > 0">
+            <div>
+              <mat-icon style="text-align: initial; position: relative; font-size: 17px;" class="error" title="La orden tiene novedades">error</mat-icon>
+            </div>
+            <div>
+              <mat-icon style="text-align: initial; position: absolute; font-size: 17px; top: 0px; left: 13.5px; color: gray;" title="La orden tiene novedades con archivo">insert_drive_file</mat-icon>
+            </div>
+            <div>
+              <mat-icon style="text-align: end; position: relative; top: -30px; right: -20px; font-size: 17px;" class="mat_icon_clock" title="La orden no ha sido ingresada">access_time</mat-icon>
+            </div>
+          </div>
 
-      <div *ngIf="col.name == 'Nov' && row.total_novedades > 0 && row.alerta_ingreso == '1' && row.total_archivos > 0">
-        <div>
-          <mat-icon style="text-align: initial; position: relative; font-size: 17px;" class="error" title="La orden tiene novedades">error</mat-icon>
-        </div>
-        <div>
-          <mat-icon style="text-align: initial; position: absolute; font-size: 17px; top: 0px; left: 13.5px; color: gray;" title="La orden tiene novedades con archivo">insert_drive_file</mat-icon>
-        </div>
-        <div>
-          <mat-icon style="text-align: end; position: relative; top: -30px; right: -20px; font-size: 17px;" class="mat_icon_clock" title="La orden no ha sido ingresada">access_time</mat-icon>
-        </div>
-      </div>
+          <div *ngIf="col.name == 'Nov' && row.total_novedades == 1 && row.alerta_ingreso == '1' && row.total_archivos == 0">
+            <div>
+              <mat-icon style="text-align: initial; position: relative;" class="error" title="La orden tiene novedades">error</mat-icon>
+            </div>
+            <div>
+              <mat-icon style="text-align: end; position: relative; top: -30px; right: -20px;" class="mat_icon_clock" title="La orden no ha sido ingresada">access_time</mat-icon>
+            </div>
+          </div>
 
-      <div *ngIf="col.name == 'Nov' && row.total_novedades == 1 && row.alerta_ingreso == '1' && row.total_archivos == 0">
-        <div>
-          <mat-icon style="text-align: initial; position: relative;" class="error" title="La orden tiene novedades">error</mat-icon>
-        </div>
-        <div>
-          <mat-icon style="text-align: end; position: relative; top: -30px; right: -20px;" class="mat_icon_clock" title="La orden no ha sido ingresada">access_time</mat-icon>
-        </div>
-      </div>
+          <div *ngIf="(col.name == 'Nov' && row.total_novedades > 0 && row.total_archivos > 0 && row.alerta_ingreso == '0')">
+            <div>
+              <mat-icon style="text-align: initial; position: relative;" class="error" title="La orden tiene novedades">error</mat-icon>
+            </div>
+            <div>
+              <mat-icon style="text-align: end; position: relative; top: -30px; right: -20px; font-size: 20px; color: gray;" title="La orden tiene novedades con archivo">insert_drive_file</mat-icon>
+            </div>
+          </div>
 
-      <div *ngIf="(col.name == 'Nov' && row.total_novedades > 0 && row.total_archivos > 0 && row.alerta_ingreso == '0')">
-        <div>
-          <mat-icon style="text-align: initial; position: relative;" class="error" title="La orden tiene novedades">error</mat-icon>
-        </div>
-        <div>
-          <mat-icon style="text-align: end; position: relative; top: -30px; right: -20px; font-size: 20px; color: gray;" title="La orden tiene novedades con archivo">insert_drive_file</mat-icon>
-        </div>
-      </div>
+          <div *ngIf="(col.name == 'Nov' && row.total_novedades > 0)" class="div_center">
+            <mat-icon class="error" title="La orden tiene novedades">error</mat-icon>
+          </div>
 
-      <div *ngIf="(col.name == 'Nov' && row.total_novedades > 0)" class="div_center">
-        <mat-icon class="error" title="La orden tiene novedades">error</mat-icon>
-      </div>
+          <div *ngIf="(col.name == 'Nov' && row.alerta_ingreso == '1')" class="div_center">
+            <mat-icon class="mat_icon_clock" title="La orden no ha sido ingresada">access_time</mat-icon>
+          </div>
+          
+          <span class="ng-star-inserted"
+            *ngIf="(row[col.prop] !== 'dft_action' && col.name !== 'F Recibida' && col.name !== 'F Verificacion' && col.name != 'Estado' && col.name != 'Nov')">{{row[col.prop]}}</span>
+          <!-- <span>{{row.total_novedades}}</span> -->
+          <div class="div_center">
+            <button class="buttonEstdos button_primary"
+                *ngIf="(col.name == 'Estado' && row[col.prop] == 'INGRESADA EN BODEGA')"
+                title="INGRESADA EN BODEGA">IB</button>
+              <button class="buttonEstdos button_success" *ngIf="(col.name == 'Estado' && row[col.prop] == 'ACTIVA')"
+                title="ACTIVA">AC</button>
+              <button class="buttonEstdos button_danger" *ngIf="(col.name == 'Estado' && row[col.prop] == 'ANULADO')"
+                title="ANULADO">AN</button>
+              <button class="buttonEstdos button_warning"
+                *ngIf="(col.name == 'Estado' && row[col.prop] == 'RECIBIDA EN BODEGA')"
+                title="RECIBIDA EN BODEGA">RB</button>
+              <button class="buttonEstdos button_info"
+                *ngIf="(col.name == 'Estado' && row[col.prop] == 'VERIFICADA EN BODEGA')"
+                title="VERIFICADA EN BODEGA">VB</button>
+              <button class="buttonEstdos button_warning" *ngIf="(col.name == 'Estado' && row[col.prop] == 'BLOQUEADA')"
+                title="BLOQUEADA">BL</button>
+              <button class="buttonEstdos button_warning"
+                *ngIf="(col.name == 'Estado' && row[col.prop] == 'VERIFICADA CON PDT')"
+                title="VERIFICADA CON PDT">VPDT</button>
+          </div>
+          <!-- <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span> -->
+          <span class="box_red"
+            *ngIf="(row[col.prop] == '' && col.name == 'F Recibida' || row[col.prop] == '' && col.name == 'F Verificacion')"></span>
+          <span class="box_green"
+            *ngIf="(row[col.prop] !== '' && col.name == 'F Recibida' || row[col.prop] !== '' && col.name == 'F Verificacion')">{{row[col.prop]}}</span>
+          <div class="div_center" *ngIf="col.name == 'Opciones'">
+            <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(row[col.prop] === 'dft_action')" title="Opciones">
+            <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu">
+              <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(1, row.numero_orden, rowIndex)">
+                <span>Vista previa</span>
+              </button>
+              <button mat-menu-item *ngIf="!row.fecha_ingreso" (click)="obtenerOpciones(2, row.numero_orden, rowIndex)">
+                <span>Modificar</span>
+              </button>
+              <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(3, row.numero_orden, rowIndex)">
+                <span>Ver PDF</span>
+              </button>
+              <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(4, row.numero_orden, rowIndex)">
+                <span>Enviar por Email</span>
+              </button>
+              <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(5, row.numero_orden, rowIndex)">
+                <span>Novedades</span>
+              </button>
+              <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(6, row.numero_orden, rowIndex)">
+                <span>Bloquar OC</span>
+              </button>
+              <button mat-menu-item *ngIf="row.estado == 5" (click)="obtenerOpciones(9, row.numero_orden, rowIndex)">
+                <span>Desbloquear OC</span>
+              </button>
+              <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(7, row.numero_orden, rowIndex)">
+                <span>Anular OC</span>
+              </button>
+              <button mat-menu-item (click)="obtenerOpciones(8, row.numero_orden, rowIndex)">
+                <span>Logs OC</span>
+              </button>
+            </mat-menu>
+          </div>
+        </ng-template>
+      </ngx-datatable-column>
+    </ngx-datatable>
+  </div>
+</div>
 
-      <div *ngIf="(col.name == 'Nov' && row.alerta_ingreso == '1')" class="div_center">
-        <mat-icon class="mat_icon_clock" title="La orden no ha sido ingresada">access_time</mat-icon>
-      </div>
-      
-      <span class="ng-star-inserted"
-        *ngIf="(row[col.prop] !== 'dft_action' && col.name !== 'F Recibida' && col.name !== 'F Verificacion' && col.name != 'Estado' && col.name != 'Nov')">{{row[col.prop]}}</span>
-      <!-- <span>{{row.total_novedades}}</span> -->
-      <div class="div_center">
-        <button class="buttonEstdos button_primary"
-            *ngIf="(col.name == 'Estado' && row[col.prop] == 'INGRESADA EN BODEGA')"
-            title="INGRESADA EN BODEGA">IB</button>
-          <button class="buttonEstdos button_success" *ngIf="(col.name == 'Estado' && row[col.prop] == 'ACTIVA')"
-            title="ACTIVA">AC</button>
-          <button class="buttonEstdos button_danger" *ngIf="(col.name == 'Estado' && row[col.prop] == 'ANULADO')"
-            title="ANULADO">AN</button>
-          <button class="buttonEstdos button_warning"
-            *ngIf="(col.name == 'Estado' && row[col.prop] == 'RECIBIDA EN BODEGA')"
-            title="RECIBIDA EN BODEGA">RB</button>
-          <button class="buttonEstdos button_info"
-            *ngIf="(col.name == 'Estado' && row[col.prop] == 'VERIFICADA EN BODEGA')"
-            title="VERIFICADA EN BODEGA">VB</button>
-          <button class="buttonEstdos button_warning" *ngIf="(col.name == 'Estado' && row[col.prop] == 'BLOQUEADA')"
-            title="BLOQUEADA">BL</button>
-          <button class="buttonEstdos button_warning"
-            *ngIf="(col.name == 'Estado' && row[col.prop] == 'VERIFICADA CON PDT')"
-            title="VERIFICADA CON PDT">VPDT</button>
-      </div>
-      <!-- <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span> -->
-      <span class="box_red"
-        *ngIf="(row[col.prop] == '' && col.name == 'F Recibida' || row[col.prop] == '' && col.name == 'F Verificacion')"></span>
-      <span class="box_green"
-        *ngIf="(row[col.prop] !== '' && col.name == 'F Recibida' || row[col.prop] !== '' && col.name == 'F Verificacion')">{{row[col.prop]}}</span>
-      <div class="div_center" *ngIf="col.name == 'Opciones'">
-        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(row[col.prop] === 'dft_action')" title="Opciones">
-        <mat-icon>more_vert</mat-icon>
-        </button>
-        <mat-menu #menu="matMenu">
-          <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(1, row.numero_orden, rowIndex)">
-            <span>Vista previa</span>
-          </button>
-          <button mat-menu-item *ngIf="!row.fecha_ingreso" (click)="obtenerOpciones(2, row.numero_orden, rowIndex)">
-            <span>Modificar</span>
-          </button>
-          <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(3, row.numero_orden, rowIndex)">
-            <span>Ver PDF</span>
-          </button>
-          <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(4, row.numero_orden, rowIndex)">
-            <span>Enviar por Email</span>
-          </button>
-          <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(5, row.numero_orden, rowIndex)">
-            <span>Novedades</span>
-          </button>
-          <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(6, row.numero_orden, rowIndex)">
-            <span>Bloquar OC</span>
-          </button>
-          <button mat-menu-item *ngIf="row.estado == 5" (click)="obtenerOpciones(9, row.numero_orden, rowIndex)">
-            <span>Desbloquear OC</span>
-          </button>
-          <button mat-menu-item *ngIf="row.estado != 5" (click)="obtenerOpciones(7, row.numero_orden, rowIndex)">
-            <span>Anular OC</span>
-          </button>
-          <button mat-menu-item (click)="obtenerOpciones(8, row.numero_orden, rowIndex)">
-            <span>Logs OC</span>
-          </button>
-        </mat-menu>
-      </div>
-    </ng-template>
-  </ngx-datatable-column>
-      </ngx-datatable>
-    </div>
-
-    <!-- <div class="selected-column material" style="position:relative;">
-      <button mat-stroked-button style="width: 38px !important; min-width: unset !important;" color="primary"
-  aria-label="Example icon button with a menu icon" class="visivility_columns_button"
-  (click)="administrarVisibilidad(administrarColumnasAutorizaciones)">
-  <mat-icon style="margin-left: -8px; margin-top: -2px;">visibility</mat-icon>
-      </button>
-      <div [ngStyle]="{'display':administrarColumnasAutorizaciones.display_menu}" style="width: 200px;
-  padding: 5px 10px;
-  display: block;
-  line-height: 24px;">
-  <h4 style="margin-bottom: 5px;">Available Columns</h4>
-  <ul>
-    <li *ngFor="let col of autorizacionesObj.allColumns">
-      <input type="checkbox" [id]="col.prop" (click)="toggle(col, autorizacionesObj)"
-        [checked]="isChecked(col, autorizacionesObj.columns)" />
-      <label [attr.for]="col.prop">{{ col.prop }}</label>
-    </li>
-  </ul>
-      </div>
-    </div> -->
+<!-- <div class="selected-column material" style="position:relative;">
+  <button mat-stroked-button style="width: 38px !important; min-width: unset !important;" color="primary"
+    aria-label="Example icon button with a menu icon" class="visivility_columns_button"
+    (click)="administrarVisibilidad(administrarColumnasAutorizaciones)">
+    <mat-icon style="margin-left: -8px; margin-top: -2px;">visibility</mat-icon>
+  </button>
+  <div [ngStyle]="{'display':administrarColumnasAutorizaciones.display_menu}" style="width: 200px;
+    padding: 5px 10px;
+    display: block;
+    line-height: 24px;">
+    <h4 style="margin-bottom: 5px;">Available Columns</h4>
+    <ul>
+      <li *ngFor="let col of autorizacionesObj.allColumns">
+        <input type="checkbox" [id]="col.prop" (click)="toggle(col, autorizacionesObj)"
+          [checked]="isChecked(col, autorizacionesObj.columns)" />
+        <label [attr.for]="col.prop">{{ col.prop }}</label>
+      </li>
+    </ul>
+  </div>
+</div> -->

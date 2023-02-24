@@ -12,9 +12,19 @@ const Authentication: AuthenticationController = new AuthenticationController();
 router.route('/listarEmpresas')
     .get((req: any, res: any) => tcWrapper(Kardex.listarEmpresas, wrap, req, res)());
 
+router.route('/listarCentrosUtilidadEmpresa')
+    .get((req: any, res: any) => tcWrapper(Kardex.listarCentrosUtilidadEmpresa, wrap, req, res)());
+
+router.route('/listarBodegasEmpresa')
+    .get((req: any, res: any) => tcWrapper(Kardex.listarBodegasEmpresa, wrap, req, res)());
+
 router.route('/listarExistenciasProducto')
     .get((req: any, res: any) => tcWrapper(Kardex.listarExistenciasProducto, wrap, req, res)());
     
 router.route('/listarHomologacionProductos')
     .get((req: any, res: any) => tcWrapper(Kardex.listarHomologacionProductos, wrap, req, res)());
+
+router.route('/listarProductosMovimientos')
+    .get((req: any, res: any) => tcWrapper(Kardex.listarProductosMovimientos, wrap, req, res)());
+
 export default router;

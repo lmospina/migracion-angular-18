@@ -98,9 +98,13 @@ const ApiRoutes = {
 
     kardex:{
         listarEmpresas: ruta('listarEmpresas', kardex),
+        listarCentrosUtilidadEmpresa: ruta('listarCentrosUtilidadEmpresa', kardex),
+        listarBodegasEmpresa: ruta('listarBodegasEmpresa', kardex),
         listarExistenciasProducto: ruta('listarExistenciasProducto', kardex),
-        listarHomologacionProductos: ruta('listarHomologacionProductos', kardex)
+        listarHomologacionProductos: ruta('listarHomologacionProductos', kardex),
+        listarProductosMovimientos: ruta('listarProductosMovimientos', kardex)
     },
+
     bodegas : {
         consultarDocumentosUsuario: ruta('consultarDocumentosUsuario', bodegas),
     },

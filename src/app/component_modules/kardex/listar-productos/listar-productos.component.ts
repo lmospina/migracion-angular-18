@@ -8,22 +8,21 @@ import { FormControl } from '@angular/forms';
 })
 export class ListarProductosComponent implements OnInit {
 
-  step: number = 0;
-  // titulos = {
-  //   mvmientos: 'Movimientos',
-  //   hmlgcion_Prdctos: 'Homologacion productos',
-  //   cnsltar_Exstncias: 'Consultar Existencias'
-  // }
   titulos = ['Movimientos', 'Homologacion productos', 'Consultar Existencias']
-
-  selected = new FormControl(0);
+  index: any = 0;
+  tabs: any[] = [];
 
   constructor() { }
 
   ngOnInit(): void {
-    this.selected.setValue(this.titulos.length - 1);
-    console.log("Step -------------------- ", this.selected.value);
-    
+    this.tabs.push({ index: 0, title: 'Movimientos', tabKey: 'step1' });
+    this.tabs.push({ index: 1, title: 'Homologacion productos', tabKey: 'step2' });
+    this.tabs.push({ index: 2, title: 'Consultar Existencias', tabKey: 'step3' });
+  }
+
+  tabChange(event) {
+    const tab = this.tabs[event.index];
+    this.index = event.index
   }
 
 }

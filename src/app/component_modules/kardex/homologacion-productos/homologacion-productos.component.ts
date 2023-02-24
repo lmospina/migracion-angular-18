@@ -3,6 +3,7 @@ import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { kardexService } from '../../../services/kardex/kardex.service'
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
+import  ComunicacionesService  from '../../../services/comunicaciones.service';
 
 @Component({
   selector: 'app-homologacion-productos',
@@ -12,34 +13,46 @@ import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 export class HomologacionProductosComponent implements OnInit {
 
   productosH: any = {cols: [], allColumns: [] }
-  listadoProductos: any
-  filtroBusqueda:string = '';
+  listadoProductosHmlgcion: any
+  filtroBusqueda:string = ''
+  opened_: boolean;
 
   constructor(private kardexService: kardexService,
     private _snackBar: SnackBarService,
     public tabla: Tabla,
-    public form: Form,) { }
+    public form: Form,
+    private comunicacionesService:ComunicacionesService) { }
 
   async ngOnInit(): Promise<void> {
     await this.listarHomologacionProductos()
+    this.subscribeOpenedMenu()
     this.inicializarTabla()
     this.tabla.resizeTable(600);
+  }
+
+  subscribeOpenedMenu(){
+    this.comunicacionesService.opened_.subscribe(opened_ => {
+      this.opened_ = opened_;
+      console.log("cambió opened");
+      this.tabla.resizeTable(600);
+    })
   }
 
   async listarHomologacionProductos(){
     let obj = {
       filtroBusqueda: this.filtroBusqueda
     }
-    const result = await this.kardexService.listarHomologacionProductos(obj)
-    this.listadoProductos = result.payload
+    const response = await this.kardexService.listarHomologacionProductos(obj)
+    if(this._snackBar.valError(response)) return;
+    this.listadoProductosHmlgcion = response.payload
   }
 
   inicializarTabla() {
     let width = 100
     let columns:any = [
-        {name: 'Producto Medipol', prop: 'descripcion_medipol', width: 130},
-        {name: 'Producto Duana', prop: 'descripcion_duana', width: 90},
-        {name: 'Ubicación', prop: 'torre', width: 365}
+        {name: 'Producto Medipol', prop: 'descripcion_medipol', width: 330},
+        {name: 'Producto Duana', prop: 'descripcion_duana', width: 330},
+        {name: 'Ubicación', prop: 'torre', width: 90}
     ];
     this.productosH.cols = columns;
   }
@@ -51,5 +64,7 @@ export class HomologacionProductosComponent implements OnInit {
       this.tabla.resizeTable(600);
     }
   }
+
+  ngOnDestroy() {}
 
 }

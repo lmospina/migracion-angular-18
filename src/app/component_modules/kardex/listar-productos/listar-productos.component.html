@@ -1,25 +1,11 @@
-<app-dft-titulo-modulo [titulo]="titulos[selected.value]"></app-dft-titulo-modulo>
-<mat-tab-group [selectedIndex]="selected.value"  (selectedIndexChange)="selected.setValue($event)">
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-            {{titulos[0]}}
+<app-dft-titulo-modulo [titulo]="titulos[index]"></app-dft-titulo-modulo>
+<mat-tab-group disableRipple (selectedTabChange)="tabChange($event)">
+    <mat-tab *ngFor="let info of tabs" [label]="info.title">
+        <ng-template matTabContent>
+            <app-movimientos *ngIf="info.tabKey == 'step1'"></app-movimientos>            
+            <app-homologacion-productos *ngIf="info.tabKey == 'step2'"></app-homologacion-productos>
+            <app-consultar-existencias *ngIf="info.tabKey == 'step3'"></app-consultar-existencias>
         </ng-template>
-        Content 1
-        <!-- <app-listar-cotizaciones-clientes *ngIf="step == 0"></app-listar-cotizaciones-clientes> -->
-    </mat-tab>
-    <mat-tab>
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-            {{titulos[1]}}
-        </ng-template>
-        <app-homologacion-productos> </app-homologacion-productos>
-    </mat-tab>
-    <mat-tab >
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">list</mat-icon>
-            {{titulos[2]}}
-        </ng-template>
-        <app-consultar-existencias> </app-consultar-existencias>        
     </mat-tab>
 </mat-tab-group>
+  

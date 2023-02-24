@@ -3,6 +3,7 @@ import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { kardexService } from '../../../services/kardex/kardex.service'
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
+import  ComunicacionesService  from '../../../services/comunicaciones.service';
 
 @Component({
   selector: 'app-consultar-existencias',
@@ -12,21 +13,32 @@ import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 export class ConsultarExistenciasComponent implements OnInit {
 
   productos: any = {cols: [], allColumns: [] }
-  listadoProductos: any
+  listadoProductosExstncias: any
   empresas: any
   valueEmpresa: any = {descripcion: 'Todos', id: ''}
-  filtroBusqueda:string = '';
+  filtroBusqueda:string = ''
+  opened_: boolean
 
   constructor(private kardexService: kardexService,
     private _snackBar: SnackBarService,
     public tabla: Tabla,
-    public form: Form,) { }
+    public form: Form,
+    private comunicacionesService:ComunicacionesService) { }
 
   async ngOnInit(): Promise<void> {
     await this.listarEmpresas()
     await this.listarExistenciasProducto();
+    this.subscribeOpenedMenu()
     this.inicializarTabla()
     this.tabla.resizeTable(600);
+  }
+
+  subscribeOpenedMenu(){
+    this.comunicacionesService.opened_.subscribe(opened_ => {
+      this.opened_ = opened_;
+      console.log("cambió opened");
+      this.tabla.resizeTable(600);
+    })
   }
 
   async listarEmpresas(){
@@ -44,7 +56,7 @@ export class ConsultarExistenciasComponent implements OnInit {
 
     const response = await this.kardexService.listarExistenciasProducto(obj)
     if(this._snackBar.valError(response)) return;
-    this.listadoProductos = response.payload
+    this.listadoProductosExstncias = response.payload
   }
 
   async buscadorExistencias(event){
@@ -70,6 +82,8 @@ export class ConsultarExistenciasComponent implements OnInit {
         {name: 'Existencia', prop: 'existencia', width: 100}
     ];
     this.productos.cols = columns;
-}
+  }
+
+  ngOnDestroy() {}
 
 }

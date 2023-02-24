@@ -12,6 +12,7 @@ import { FormCargaOrdenCompra } from './form-cargar-orden-compra/form-cargar-ord
 import { FormCorreoEnvio } from './form-correo-envio/form-correo-envio.component'
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import Constants from '../../../lib/Constants';
+import  ComunicacionesService  from '../../../services/comunicaciones.service';
 
 @Component({
   selector: 'app-listar-ordenes',
@@ -63,14 +64,24 @@ export class ListarOrdenesComponent implements OnInit {
     private ramdom: Ramdom,
     public tabla: Tabla,
     public fecha: Fecha,
+    private comunicacionesService:ComunicacionesService
   ) { }
 
   @ViewChild('content', { static: false }) el!: ElementRef;
 
   async ngOnInit() {
+    this.subscribeOpenedMenu()
     this.inicializarTabla();
-    this.tabla.resizeTable(600);
+    this.tabla.resizeTable(100);
     this.obtenerLaboratorios()
+  }
+
+  subscribeOpenedMenu(){
+    this.comunicacionesService.opened_.subscribe(opened_ => {
+      this.opened_ = opened_;
+      console.log("cambió opened");
+      this.tabla.resizeTable(600);
+    })
   }
 
   async obtenerLaboratorios(){
@@ -469,7 +480,7 @@ export class ListarOrdenesComponent implements OnInit {
       this.filtroBusqueda = (event.which === 13) ? event.target.value : filtro;
       await this.listarOrdenes();
       this.inicializarTabla();
-      this.tabla.resizeTable(600);
+      this.tabla.resizeTable(100);
     }
   }
 

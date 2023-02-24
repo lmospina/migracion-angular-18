@@ -21,6 +21,20 @@ class KardexHelper {
         return result;
     }
 
+    async listarCentrosUtilidadEmpresa(obj:any){
+        const result = await this.KardexQuery.listarCentrosUtilidadEmpresa(obj);
+        if(result.error) throw result;
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No hay centros de utilidad para la empresa seleccionada'}
+        return result;
+    }
+
+    async listarBodegasEmpresa(obj:any){
+        const result = await this.KardexQuery.listarBodegasEmpresa(obj);
+        if(result.error) throw result;
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No hay bodegas para la empresa y centro de utilidad seleccionado '}
+        return result;
+    }
+
     async listarExistenciasProducto(obj:any){
         const result = await this.KardexQuery.listarExistenciasProducto(obj);
         if(result.error) throw result;
@@ -32,6 +46,13 @@ class KardexHelper {
         const result = await this.KardexQuery.listarHomologacionProductos(obj);
         if(result.error) throw result;
         if(result.payload.length <= 0) throw {error:true,  msg: 'No hay homologacion productos'}
+        return result;
+    }
+
+    async listarProductosMovimientos(obj:any){
+        const result = await this.KardexQuery.listarProductosMovimientos(obj);
+        if(result.error) throw result;
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No hay movimientos productos'}
         return result;
     }
 

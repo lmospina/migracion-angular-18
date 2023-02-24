@@ -1,0 +1,240 @@
+import { Component, Inject, OnInit } from '@angular/core';
+import Tabla from '../../../../helpers_g/tabla';
+import Form from '../../../../helpers_g/form';
+import { kardexService } from '../../../../services/kardex/kardex.service'
+import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import  ComunicacionesService  from '../../../../services/comunicaciones.service';
+
+@Component({
+    selector: 'app-movimientos',
+    templateUrl: './movimientos.component.html',
+    styleUrls: ['./movimientos.component.scss']
+})
+
+export class movimientos implements OnInit {
+
+    productosM: any = {cols: [], allColumns: [] }
+    listadoProductosMvmientos: any
+    empresaId: any
+    centroUtilidadId: any
+    bodegaId: any
+    filtroBusqueda: string = ''
+    tiposBusqueda = [
+        { viewValue: 'Descripcion', value: '1', placeholder: 'Descripcion' },
+        { viewValue: 'Molecula', value: '2', placeholder: 'Molecula' },
+        { viewValue: 'Codigo', value: '3', placeholder: 'Codigo' }
+    ]
+    busquedaSeleccionada: any = '1'
+    fechaInicial: string = "";
+    fechaFinal: string = "";
+    opened_: boolean;
+    administrarColumnasAutorizaciones = { width_tabla: "100%", display_menu: "none" };
+
+    constructor(private kardexService: kardexService,
+        private _snackBar: SnackBarService,
+        public tabla: Tabla,
+        public form: Form,
+        public dialog: MatDialog,
+        private comunicacionesService:ComunicacionesService) { }
+
+    async ngOnInit(): Promise<void> {
+        this.subscribeOpenedMenu()
+        let data = JSON.parse(localStorage.getItem("data") || '{}');
+        this.empresaId = data?.empresa_id;
+        this.centroUtilidadId = data?.centro_utilidad_id;
+        this.bodegaId = data?.bodega_id;
+
+    }
+
+    subscribeOpenedMenu(){
+        this.comunicacionesService.opened_.subscribe(opened_ => {
+          this.opened_ = opened_;
+          this.tabla.resizeTable(600);
+        })
+    }
+
+    toggle(col) {
+        const isChecked = this.isChecked(col);
+
+        if (isChecked) {
+            this.productosM.cols = this.productosM.cols.filter(c => {
+            return c.name !== col.name;
+            });
+        } else {
+            this.productosM.cols = [...this.productosM.cols, col];
+        }
+    }
+
+    isChecked(col) {
+        return (
+          this.productosM.cols.find(c => {
+            return c.name === col.name;
+          }) !== undefined
+        );
+    }
+    
+    administrarVisibilidad(administrarColumnas) {
+        administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
+        administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
+        this.tabla.resizeTable(100);
+    }
+
+    async listarProductosMovimientos(){
+        let obj = {
+            empresa_Id: this.empresaId,
+            centroUtilidad_Id: this.centroUtilidadId,
+            bodega_Id: this.bodegaId,
+            filtroBusqueda: this.filtroBusqueda,
+            tipoBusqueda: this.busquedaSeleccionada
+        }
+        const response = await this.kardexService.listarProductosMovimientos(obj)
+        if(this._snackBar.valError(response)) return;
+        this.listadoProductosMvmientos = response.payload
+    }
+
+    async buscadorMovimientos(event){
+        if (this.form.enterOrNoButton(event.which)) {
+            await this.listarProductosMovimientos()
+            this.inicializarTabla()
+            this.tabla.resizeTable(600);
+        }
+    }
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'Codigo', prop: 'codigo_producto', width: 130},
+            {name: 'Nombre', prop: 'descripcion_producto', width: 700},
+            {name: 'Cum', prop: 'codigo_cum', width: 100},
+            {name: 'Stock', prop: 'existencia', width: 100},
+            {name: 'P.Reg', prop: 'precio_regulado', width: 100},
+            {name: 'Costo', prop: 'costo', width: 100},
+            {name: 'C.U.C', prop: 'costo_ultima_compra', width: 100},
+            {name: 'Invima', prop: 'codigo_invima', width: 150},
+            {name: 'Iva', prop: 'porc_iva', width: 50},
+            {name: '', prop: 'opciones', width: 50}
+        ];
+        this.productosM.cols = columns;
+        this.productosM.allColumns = columns;
+    }
+
+    asignar(model: string, event: any) {
+        this[model] = event;
+    }
+
+    seleccionEmpresaCuBg(){
+        let data = {
+            empresaId: this.empresaId,
+            centroUtilidadId: this.centroUtilidadId,
+            bodegaId: this.bodegaId
+        }
+
+        const dialogRef = this.dialog.open(seleccionEmpresaCuBg, {data: data,maxWidth: '70vw',maxHeight: '35vh',height: '100%',width: '100%',});        
+        dialogRef.afterClosed().subscribe(async result => { 
+            if (result.event == 'Aceptar') {
+                this.empresaId = result.empresaSeleccionada
+                this.centroUtilidadId = result.centroUtilidadSeleccionado
+                this.bodegaId = result.bodegaSeleccionada
+                await this.listarProductosMovimientos()
+            }else{
+                console.log("NO!! Actualiza lista -----------");
+            }
+        })
+    }
+
+    async obtenerOpciones(opcion, obj) {
+        if (opcion == 1) {
+            
+        }else if (opcion == 2){
+
+        }
+        console.log("obtenerOpciones opcion ------------- ", opcion);
+        console.log("obtenerOpciones obj ------------- ", obj);
+    }
+    
+    ngOnDestroy() {}   
+
+}
+
+
+@Component({
+    selector: 'app-movimientos-seleccion',
+    templateUrl: './seleccion-empresa-cu-bg.html',
+    styleUrls: ['./movimientos.component.scss']
+})
+
+export class seleccionEmpresaCuBg implements OnInit {
+
+    empresas: any
+    centrosUtilidad: any
+    bodegas: any
+    valueEmpresa: any
+    valueCentroUtilidad: any
+    valueBodega: any
+    datos = JSON.parse(localStorage.getItem("data") || '{}');
+
+    constructor(public dialogRef: MatDialogRef<seleccionEmpresaCuBg>,
+        @Inject(MAT_DIALOG_DATA) public data: any,
+        private kardexService: kardexService,
+        private _snackBar: SnackBarService,
+        public form: Form,){}
+
+    async ngOnInit(){
+        this.valueEmpresa = {descripcion: this.datos.empresa_nombre, id: this.datos.empresa_id}
+        this.valueCentroUtilidad = {descripcion: this.datos.centro_utilidad_nombre, id: this.datos.centro_utilidad_id}
+        this.valueBodega = {descripcion: this.datos.bodega_nombre, id: this.datos.bodega_id}
+        await this.listarEmpresas()
+        await this.listarCentrosUtilidadEmpresa()
+        await this.listarBodegasEmpresa()
+    }
+
+    async asignar(campo:string, $event){
+        this[campo] = $event;
+        
+        if (campo == 'valueEmpresa') {
+            await this.listarCentrosUtilidadEmpresa()
+        }else if (campo == 'valueCentroUtilidad'){
+            await this.listarBodegasEmpresa()
+        }
+    }
+
+    async listarEmpresas(){
+        const response = await this.kardexService.listarEmpresas({})
+        if(this._snackBar.valError(response)) return; 
+        this.empresas = response.payload
+    }
+
+    async listarCentrosUtilidadEmpresa(){
+        let obj = {
+            empresaSeleccionada: this.valueEmpresa.id
+        }
+        const response = await this.kardexService.listarCentrosUtilidadEmpresa(obj)
+        if(this._snackBar.valError(response)) return; 
+        this.centrosUtilidad = response.payload
+    }
+
+    async listarBodegasEmpresa(){
+        let obj = {
+            empresaSeleccionada: this.valueEmpresa.id,
+            centroUtilidadSeleccionado: this.valueCentroUtilidad.id
+        }
+        const response = await this.kardexService.listarBodegasEmpresa(obj)
+        if(this._snackBar.valError(response)) return; 
+        this.bodegas = response.payload
+    }
+
+    async aceptClick(event) {
+        let obj = {
+            event: event.target.textContent, 
+            empresaSeleccionada: this.valueEmpresa.id,
+            centroUtilidadSeleccionado: this.valueCentroUtilidad.id,
+            bodegaSeleccionada: this.valueBodega.id
+        }
+        this.dialogRef.close(obj);
+    }
+
+    cancelClick(event) {
+        let obj = {event: event.target.textContent}
+        this.dialogRef.close(obj);
+    }
+}

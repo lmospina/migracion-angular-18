@@ -879,6 +879,8 @@ export class novedadesProductos implements OnInit {
     if (this.item == 2) {      
       this.novedadXDefecto = this.observacionesNovedades.filter(novedad => novedad.id === this.novedadProducto.id_observacion)
       this.novedadXDefecto = this.novedadXDefecto[0]
+      console.log("novedadXDefecto -------------- ", this.novedadXDefecto);
+      
       this.datos.novedadSelecionada = this.novedadXDefecto
       this.datos.observacion = this.novedadProducto.descripcion_novedad      
       this.obtenerArchivosNovedades({novedadId: this.novedadProducto.novedad_id})  

@@ -25,6 +25,26 @@ export default class KardexController {
     }
 
     /**
+        * +Descripcion: permite listar los centros de utilidad x empresa
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarCentrosUtilidadEmpresa(req:Request, res:Response){
+        let response = await this.KardexHelper.listarCentrosUtilidadEmpresa(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: permite listar las bodegas x empresa y centro de utilidad
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarBodegasEmpresa(req:Request, res:Response){
+        let response = await this.KardexHelper.listarBodegasEmpresa(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
         * +Descripcion: permite listar las existencias de los prodcutos
         * @returns {response {error: bool, payload: any[]}}
     */
@@ -40,6 +60,16 @@ export default class KardexController {
     */
      async listarHomologacionProductos(req:Request, res:Response){
         let response = await this.KardexHelper.listarHomologacionProductos(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: permite listar las homologaciones productos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarProductosMovimientos(req:Request, res:Response){
+        let response = await this.KardexHelper.listarProductosMovimientos(req.query);
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }

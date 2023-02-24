@@ -21,6 +21,12 @@ export default class Fecha {
         return date;
     }
 
+    public getFechaMenos3Meses(meses:number = 3){
+        let date = new Date();
+        date.setMonth(date.getMonth() - meses);
+        return date;
+    }
+
     public frmt1(date: string){
         return format(new Date(date), this.format1)
     }

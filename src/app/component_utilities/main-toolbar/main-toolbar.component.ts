@@ -34,6 +34,9 @@ export class MainToolbarComponent implements OnInit {
   nombreEmpresa = "Seleccionar Empresa";
   nombreCentroUtilidad = "Centro Utilidad";
   nombreBodega = "Bodega";
+  nombreEmpresaFull = ''
+  nombreCentroUtilidadFull
+  nombreBodegaFull
   //nombreEmpresa:any = ()=> { console.log("Què devuelve esto?",this.empresas.filter(item => { return item.empresa_id == this.empresaSeleccionada })) }
 
   usuario = "";
@@ -89,6 +92,7 @@ export class MainToolbarComponent implements OnInit {
     //console.log("acaba de seleccionar la empresa")
     //this.comunicacionesService.obtenerCentrosUtilidadEmpresa('FD');
     let nombreEmpresa = this.empresas.filter(item => { return item.empresa_id == this.empresaSeleccionada })[0].razon_social;
+    this.nombreEmpresaFull = nombreEmpresa;
     this.nombreEmpresa = this.texto.recortarTexto(nombreEmpresa);
 
     this.comunicacionesService.obtenerCentrosUtilidadEmpresa(empresa);
@@ -109,6 +113,7 @@ export class MainToolbarComponent implements OnInit {
     this.comunicacionesService.obtenerBodegasEmpresaCentroUtilidad(this.empresaSeleccionada, centro, loginId, empresaIdPerfil);
 
     let nombreCentroUtilidad = this.centrosUtilidad.filter(item => { return item.centro_utilidad_id == this.centroUtilidadSeleccionado })[0].descripcion;
+    this.nombreCentroUtilidadFull = nombreCentroUtilidad
     this.nombreCentroUtilidad = this.texto.recortarTexto(nombreCentroUtilidad);
 
     this.bodegas = [];
@@ -120,15 +125,19 @@ export class MainToolbarComponent implements OnInit {
   async seleccionarBodega(bodega : any){
     //console.log("la bodega ++++++++++++++++++++++++++++++",bodega)
     let nombreBodega = this.bodegas.filter(item => { return item.bodega_id == this.bodegaSeleccionada })[0].descripcion;
+    this.nombreBodegaFull = nombreBodega
     this.nombreBodega = this.texto.recortarTexto(nombreBodega);
 
     let data = {
       empresa_id: this.empresaSeleccionada,
       empresa: this.nombreEmpresa,
+      empresa_nombre: this.nombreEmpresaFull,
       centro_utilidad_id: this.centroUtilidadSeleccionado.trim(),
       centro_utilidad: this.nombreCentroUtilidad,
+      centro_utilidad_nombre: this.nombreCentroUtilidadFull,
       bodega_id: this.bodegaSeleccionada,
-      bodega: this.nombreBodega
+      bodega: this.nombreBodega,
+      bodega_nombre: this.nombreBodegaFull
     };
 
     localStorage.setItem('data', JSON.stringify(data));
@@ -266,10 +275,13 @@ export class MainToolbarComponent implements OnInit {
     if(!localStorage.getItem("data") && JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id){
         this.empresaSeleccionada = '03';
         this.nombreEmpresa = 'DUANA & CIA LTDA';
+        this.nombreEmpresaFull = 'DUANA & CIA LTDA';
         this.centroUtilidadSeleccionado = '1';
         this.nombreCentroUtilidad = 'DUANA';
+        this.nombreCentroUtilidadFull = 'DUANA';
         this.bodegaSeleccionada = '03';
         this.nombreBodega = 'BODEGA DUANA';
+        this.nombreBodegaFull = 'BODEGA DUANA'
         this.bodegas = [
             {
                 "centro_utilidad_id": "1 ",

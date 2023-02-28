@@ -27,8 +27,8 @@ export default class TercerosController {
         return clientes;
     }
 
-    async obtenterClientePorId(tipo_id_tercero:string, tercero_id:string){
-        let  tercero = await this.TercerosHelper.obtenterClientePorId(tipo_id_tercero, tercero_id);
+    async obtenerClientePorId(tipo_id_tercero:string, tercero_id:string){
+        let  tercero = await this.TercerosHelper.obtenerClientePorId(tipo_id_tercero, tercero_id);
         return tercero;
     }
 

@@ -82,6 +82,17 @@ const ApiRoutes = {
         modificarDetalleCotizacion: ruta('modificarDetalleCotizacion',pedClientes),
         eliminarProductoCotizacion: ruta('eliminarProductoCotizacion',pedClientes),
         listarPedidos: ruta('listarPedidos',pedClientes),
+        modificarEstadoCotizacion: ruta('modificarEstadoCotizacion',pedClientes),
+        validarDetalleCotizacion: ruta('validarDetalleCotizacion',pedClientes),
+        solicitarAutorizacion: ruta('solicitarAutorizacion',pedClientes),
+        consultarEstadoCotizacion: ruta('consultarEstadoCotizacion',pedClientes),
+        consultarCotizacion: ruta('consultarCotizacion',pedClientes),
+        consultarPedidoMultipleCliente: ruta('consultarPedidoMultipleCliente',pedClientes),
+        observacionCarteraCotizacion: ruta('observacionCarteraCotizacion',pedClientes),
+        confirmacionExistenciaPedido: ruta('confirmacionExistenciaPedido',pedClientes),
+
+
+
 
 
     },

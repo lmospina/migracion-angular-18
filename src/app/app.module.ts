@@ -110,6 +110,8 @@ import { ConfirmModificarProductoCLiente } from './component_modules/pedidos/ges
 import { ConfirmEliminarProductoCLiente } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListaDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/lista-documentos-bodegas/lista-documentos-bodegas.component';
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
+import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
+
 
 @NgModule({
   declarations: [
@@ -208,6 +210,7 @@ import { E007Component } from './component_modules/documentosbodegas/documentos-
     ConfirmEliminarProductoCLiente,
     ListaDocumentosBodegasComponent,
     E007Component,
+    confirmAprobarCotizacion,
   ],
   imports: [
     BrowserModule,

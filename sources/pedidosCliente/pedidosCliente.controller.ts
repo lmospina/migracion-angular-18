@@ -57,7 +57,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.listarPedidosClientes(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, 1);
+        let response = await this.pcHelper.listarPedidosClientes(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, data.estado, data.estado_pedido, 1);
         res.send(this.Glb.r(response));
     }
 
@@ -123,7 +123,11 @@ export default class PedidosClienteController {
             convencion: data.convencion
         };
 
-        let response = await this.pcHelper.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProducto, data.tipoPedido, data.tipoBusqueda ,data.tipoFiltro, data.terminoBusqueda, filtroAvanzado, data.pagina, data.numeroCotizacion);
+
+        let bodegasPedidos = await this.pcHelper.listarBodegasPedidos({sw_modulo: '0'});
+        if(bodegasPedidos.error) throw bodegasPedidos;
+
+        let response = await this.pcHelper.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProducto, data.tipoPedido, data.tipoBusqueda ,data.tipoFiltro, data.terminoBusqueda, filtroAvanzado, data.pagina, bodegasPedidos.payload,data.numeroCotizacion);
         res.send(this.Glb.r(response));
     }
 
@@ -172,7 +176,7 @@ export default class PedidosClienteController {
             {op: 'empresaId', txt: 'empresa'},
             {op: 'centroUtilidadId', txt: 'centro utilidad'},
             {op: 'bodegaId', txt: 'bodega'},
-            {op: 'tipo', txt: 'tipo'},
+            {op: 'tipo', txt: 'tipo', strict:false},
             {op: 'tipoProductoId', txt: 'tipoProductoId'},
             {op: 'usuarioId', txt: 'usuarioId'},
             {op: 'clienteSeleccionado', txt: 'cliente', obj: true},
@@ -272,6 +276,32 @@ export default class PedidosClienteController {
         res.send(this.Glb.r({error: false, payload: true}));
     }
 
+    /**
+        * +Descripcion: Metodo encargado de validar la disponibilidad de un producto
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async validarDisponibilidadCotizacion(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('validarDisponibilidadCotizacion ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+            {op: 'contratoClienteId', txt: 'contrato'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+
+        data.cantidadSolicitada = parseFloat(data.cantidadSolicitada);
+        data.cantidad =  parseFloat(data.cantidad);
+
+        let response:any = await this.pcHelper.validarDisponibilidad(data);
+        response = response[0];
+        if(response)
+            throw { msg: response };
+        res.send(this.Glb.r({error: false, payload: true}));
+    }
+
 
     /**
         * +Descripcion:  Modificar detalle cotizacion
@@ -323,11 +353,202 @@ export default class PedidosClienteController {
         if(validacion) throw {msg: validacion};
 
         let insercion = await this.pcHelper.eliminarProductoCotizacion(data);
-        console.log('eoa *********************************+', insercion);
+        console.log('eoa *********************************', insercion);
         res.send(this.Glb.r(insercion));
 
 
     }
+
+
+    /**
+        * +Descripcion: Lista  el detalle de una cotiacion
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async modificarEstadoCotizacion(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('modificarEstadoCotizacion ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'bodegaId', txt: 'bodega'},
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+            {op: 'estado', txt: 'estado'},
+            {op: 'terceroId', txt: 'tercero'},
+            {op: 'tipoIdTercero', txt: 'tipo tercero'},
+            {op: 'tipoProducto', txt: 'tipo pedido'},
+            {op: 'tipoPedido', txt: 'tipo pedido'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.modificarEstadoCotizacion(data);
+        res.send(this.Glb.r(response));
+    }
+
+
+    /**
+        * +Descripcion: Lista  el detalle de una cotiacion
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async validarDetalleCotizacion(req:Request, res:Response){
+        let data:any = req.query;
+        let response: any;
+        console.log('validarDetalleCotizacion ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'bodegaId', txt: 'bodega'},
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+            {op: 'terceroId', txt: 'tercero'},
+            {op: 'tipoIdTercero', txt: 'tipo tercero'},
+            {op: 'tipoProducto', txt: 'tipo pedido'},
+            {op: 'tipoPedido', txt: 'tipo pedido'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let obj = await this.pcHelper.validarDetalleCotizacion(data);
+        let noDisponiblles: any[] = obj.noDisponiblles;
+        if(noDisponiblles.length > 0)
+            response = {error: true, msg: 'No puedieron se identificados los siguiente productos: ' + noDisponiblles.map(itm => `${itm.codigo_producto}`).join(', ')};
+        else
+            response = {error: false, payload: true}
+        res.send(this.Glb.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista  el detalle de una cotiacion
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async solicitarAutorizacion(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('modificarEstadoCotizacion ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'bodegaId', txt: 'bodega'},
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+            {op: 'estado', txt: 'estado'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.solicitarAutorizacion(data);
+        res.send(this.Glb.r(response));
+    }
+
+
+    /**
+        * +Descripcion: Devuelve el estado de una cotizacion
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarEstadoCotizacion(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('consultarEstadoCotizacion ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.consultarEstadoCotizacion(data.numeroCotizacion);
+        res.send(this.Glb.r(response));
+    }
+
+    /**
+        * +Descripcion: Devuelve el estado de una cotizacion
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarCabeceraCotizacion(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('consultarEstadoCotizacion ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.consultarCabeceraCotizacion(data.numeroCotizacion, data.empresaId);
+        res.send(this.Glb.r(response));
+    }
+
+    /**
+        * +Descripcion: Devuelve la cabecera de una cotizacion
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarCotizacion(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('consultarCotizacion ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.consultarCotizacion(data);
+        res.send(this.Glb.r(response));
+    }
+
+    /**
+        * +Descripcion: Servicio encargado de consultar los pedidos clientes que se hacen desde otra bodega
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarPedidoMultipleCliente(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('consultarCotizacion ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.consultarPedidoMultipleCliente(data);
+        res.send(this.Glb.r(response));
+    }
+
+
+    /**
+        * +Descripcion: Generar las observaciones ingresadas por el area de cartera
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async observacionCarteraCotizacion(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('observacionCarteraCotizacion ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+            {op: 'aprobadoCartera', txt: 'aprobado cartera'},
+            {op: 'terceroId', txt: 'identificacion tercero'},
+            {op: 'tipoIdTercero', txt: 'tipo identificacion tercero'},
+            {op: 'observacionCartera', txt: 'observacion cartera'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.observacionCarteraCotizacion(data);
+        res.send(this.Glb.r(response));
+    }
+
+    /**
+        * +Descripcion: Confirma que una cotizacion no tenga ya pedidos creados
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async confirmacionExistenciaPedido(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('observacionCarteraCotizacion ==========>', data);
+        let campos = [ {op: 'numeroCotizacion', txt: 'numero cotizacion'}, ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.confirmacionExistenciaPedido(data.numeroCotizacion);
+        res.send(this.Glb.r(response));
+    }
+
+
+
+
+
 
 
 }

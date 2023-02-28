@@ -28,27 +28,28 @@ export class ListarPedidosClientesComponent implements OnInit {
 
 
     estados:Array<any> = [
-        { descripcion: 'Inactivo', value: '0', estado: true },
-        { descripcion: 'Activo', value: '1', estado: true },
-        { descripcion: 'Anulado', value: '2', estado: true },
-        { descripcion: 'Entregado', value: '3', estado: true },
-        { descripcion: 'Autorizar cartera', value: '4', estado: true },
-        { descripcion: 'Denegado cartera', value: '5', estado: true , divide: true},
-        { descripcion: 'No Asignado', value: '0', estado: false },
-        { descripcion: 'Asignado', value: '1', estado: false },
-        { descripcion: 'Auditado', value: '2', estado: false },
-        { descripcion: 'En Zona Despacho', value: '3', estado: false },
-        { descripcion: 'Despachado', value: '4', estado: false },
-        { descripcion: 'Despachado con Pendientes', value: '5', estado: false },
-        { descripcion: 'Separacion Finalizada', value: '6', estado: false },
-        { descripcion: 'En Auditoria', value: '7', estado: false },
-        { descripcion: 'Auditado con pdtes', value: '8', estado: false },
-        { descripcion: 'En zona con pdtes', value: '9', estado: false },
-        { descripcion: 'Por Autorizar' , value: '10', estado: false },
-        { descripcion: 'Denegado', value: '11', estado: false },
+        { descripcion: 'Todos', value: ''},
+        { descripcion: 'Inactivo', value: 0, estado: true },
+        { descripcion: 'Activo', value: 1, estado: true },
+        { descripcion: 'Anulado', value: 2, estado: true },
+        { descripcion: 'Entregado', value: 3, estado: true },
+        { descripcion: 'Autorizar cartera', value: 4, estado: true },
+        { descripcion: 'Denegado cartera', value: '5', estado: true, divide: true},
+        { descripcion: 'No Asignado', value: 0, estado: false },
+        { descripcion: 'Asignado', value: 1, estado: false },
+        { descripcion: 'Auditado', value: 2, estado: false },
+        { descripcion: 'En Zona Despacho', value: 3, estado: false },
+        { descripcion: 'Despachado', value: 4, estado: false },
+        { descripcion: 'Despachado con Pendientes', value: 5, estado: false },
+        { descripcion: 'Separacion Finalizada', value: 6, estado: false },
+        { descripcion: 'En Auditoria', value: 7, estado: false },
+        { descripcion: 'Auditado con pdtes', value: 8, estado: false },
+        { descripcion: 'En zona con pdtes', value: 9, estado: false },
+        { descripcion: 'Por Autorizar' , value: 10, estado: false },
+        { descripcion: 'Denegado', value: 11, estado: false },
     ];
 
-    estado: any;
+    estado: any = this.estados[0];
 
   //------------------------ General ------------------------
 
@@ -78,9 +79,10 @@ export class ListarPedidosClientesComponent implements OnInit {
 
   ngOnInit(): void {
       console.log('Tabla.administrarColumnas.width_tabla ---------------------------------->', this.tabla.administrarColumnas.width_tabla);
-      this.inicializarTabla();
+      this.initTable();
       this.tabla.resizeTable(600);
       this.buscadorPedidos({which : 13});
+      console.log('global *************', this.service.modulo);
   }
 
   obtenerOpcionSelect(event) {
@@ -107,8 +109,7 @@ export class ListarPedidosClientesComponent implements OnInit {
 
       if (this.form.enterOrNoButton(event.which)) {
           await this.listarPedidos();
-          this.inicializarTabla();
-          this.tabla.resizeTable(600);
+          //this.tabla.resizeTable(600);
       }
   }
 
@@ -118,28 +119,30 @@ export class ListarPedidosClientesComponent implements OnInit {
       * @param {type} estado
       * @returns {void}
   */
-  async listarPedidos() {
-      console.log('localStorage.getItem("data")', localStorage.getItem("data"));
-      let obj = {
-          emp: '',
-          fechaInicial: '2022-9-1',
-          //fechaInicial: this.fechaInicial,
-          //fechaFinal: this.fechaFinal,
-          fechaFinal: '2023-12-29',
-          tipoBusqueda: this.tipoBusqueda.value,
-          terminoBusqueda: this.filtroBusqueda,
-          empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
-          bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id
-      };
-      const listado = await this.service.obtenerPedidos(obj);
+    async listarPedidos() {
+        console.log('localStorage.getItem("data")', localStorage.getItem("data"));
+        let obj = {
+            emp: '',
+            fechaInicial: '2022-5-1',
+            //fechaInicial: this.fechaInicial,
+            //fechaFinal: this.fechaFinal,
+            fechaFinal: '2023-12-29',
+            tipoBusqueda: this.tipoBusqueda.value,
+            terminoBusqueda: this.filtroBusqueda,
+            estado: this.estado.value >= 0 && this.estado.estado == true ? this.estado.value : '',
+            estado_pedido: this.estado.value >= 0 && this.estado.estado == false ? this.estado.value : '',
+            empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
+            bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id
+        };
+        const listado = await this.service.obtenerPedidos(obj);
 
-      if(this._snackBar.valError(listado)) return;
-      this.listadoPedidos = listado.payload;
-      this.inicializarTabla();
-      console.log('obtenerPedidos ', this.listadoPedidos);
+        if(this._snackBar.valError(listado)) return;
+        this.listadoPedidos = listado.payload;
+        await this.initTable();
+        console.log('obtenerPedidos ', this.listadoPedidos);
 
 
-  }
+    }
 
 
 
@@ -156,16 +159,16 @@ export class ListarPedidosClientesComponent implements OnInit {
 
   }
 
-inicializarTabla() {
+initTable() {
       let width = 150;
       let columns:any = [
-          {name: 'Estado Actual', width: 120},
+          {name: 'Estado Actual', width: 140},
           {name: 'No. Pedido', prop: 'numero_pedido', width: 100},
           {name: 'Multiple', width: 450 , val: (data)=> (data.es_pedido_destino) ? data.es_pedido_destino : (data.es_pedido_final) ? data.es_pedido_final : (data.es_pedido_origen) ? data.es_pedido_origen : 'No Multiple'},
-          {name: 'Factura', prop: 'factura_fiscal', width: 100},
+          {name: 'Factura', prop: 'factura_fiscal', width: 110},
           {name: 'Cliente', prop: 'nombre_cliente', width: 380},
-          {name: 'Vendedor', prop: 'nombre_vendedor', width: 250},
-          {name: 'Fecha', width: 200, val: (row) => row.fecha_registro },
+          {name: 'Vendedor', prop: 'nombre_vendedor', width: 240},
+          {name: 'Fecha', width: 180, val: (row) => row.fecha_registro },
           {name: 'Opciones', width: 100},
       ];
       this.colums.cols = columns;

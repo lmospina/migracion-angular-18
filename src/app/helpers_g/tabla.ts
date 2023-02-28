@@ -74,24 +74,24 @@ export default class AppHelper {
 
     public estados_cotizaciones: string[] =  [
         "buttonEstdos _color_white _bg_danger",
-        "buttonEstdos _color_white _bg_success",
+        "buttonEstdos _color_white _bg_primary",
         "buttonEstdos _color_white _bg_danger",
         "buttonEstdos _color_white _bg_info",
         "buttonEstdos _color_white _bg_warning",
-        "buttonEstdos _color_white _bg_danger btn-xs",
+        "buttonEstdos _color_white _bg_success btn-xs",
         "buttonEstdos _color_white _bg_warning"
     ];
     //contiene  la lista de las clases de los estados de los pedidos, cada clase esta en la posición segun el "id" estado
     public estados_pedidos: string[] =  [
         "buttonEstdos _color_white _bg_danger",
         "buttonEstdos _color_white _bg_warning",
-        "buttonEstdos _color_white _bg_success",
+        "buttonEstdos _color_white _bg_primary",
         "buttonEstdos _color_white _bg_info",
-        "buttonEstdos _color_white _bg_danger btn-xs",
+        "buttonEstdos _color_white _bg_success btn-xs",
         "buttonEstdos _color_white _bg_danger",
         "buttonEstdos _color_white _bg_warning",
-        "buttonEstdos _color_white _bg_success",
-        "buttonEstdos _color_white _bg_success",
+        "buttonEstdos _color_white _bg_primary",
+        "buttonEstdos _color_white _bg_primary",
         "buttonEstdos _color_white _bg_info",
         "buttonEstdos _color_white _bg_warning",
         "buttonEstdos _color_white _bg_warning"

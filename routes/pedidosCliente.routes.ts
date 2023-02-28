@@ -46,6 +46,35 @@ router.route('/eliminarProductoCotizacion')
 router.route('/listarPedidos')
     .get((req:any, res:any) => tcWrapper(PedidosCliente.listarPedidosClientes, wrap, req, res)());
 
+router.route('/modificarEstadoCotizacion')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.modificarEstadoCotizacion, wrap, req, res)());
+
+router.route('/validarDetalleCotizacion')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.validarDetalleCotizacion, wrap, req, res)());
+
+router.route('/solicitarAutorizacion')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.solicitarAutorizacion, wrap, req, res)());
+
+router.route('/consultarEstadoCotizacion')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.consultarEstadoCotizacion, wrap, req, res)());
+
+router.route('/consultarCabeceraCotizacion')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.consultarCabeceraCotizacion, wrap, req, res)());
+
+router.route('/consultarCotizacion')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.consultarCotizacion, wrap, req, res)());
+
+router.route('/consultarPedidoMultipleCliente')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.consultarPedidoMultipleCliente, wrap, req, res)());
+
+router.route('/observacionCarteraCotizacion')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.observacionCarteraCotizacion, wrap, req, res)());
+
+
+router.route('/confirmacionExistenciaPedido')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.confirmacionExistenciaPedido, wrap, req, res)());
+
+
 
 
 

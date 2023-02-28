@@ -1,18 +1,22 @@
 export const global = {
-    modulo: '',
-    empId: ''
+    modulo: {},
+    empId: '',
+    obtenerPermiso(opciones: any, opcion: string) {
+        let opc = opciones.find(item => item.alias == opcion && item.estado_opcion_rol === '1');
+        return opc ? true : false;
+    }
 };
 
 
 /**
-    * Descripcion: Se encarga de validar el archivo cargado es el correcto 
+    * Descripcion: Se encarga de validar el archivo cargado es el correcto
     * @param {any} fileList : el objeto con la informacion del archivo que se cargo al sistema
     * @param {string} formato : el fomato del archivo que se carga al sistema
     * @returns {Obj} respuesta : retorna un objeto con la informacion del archivo y la validacion de si es el correcto
 */
-const upload:any = {    
+const upload:any = {
 
-    
+
     fileList: (fileList: any, formato: string) => {
         let file;
         let respuesta;
@@ -34,18 +38,18 @@ function validaCargueArchivo(fileList, formato){
 
     let files: any;
     let file: any;
-      
+
     if (fileList.length == undefined ) {
       file = fileList.target.files;
     }else{
       file = fileList;
     }
 
-    
+
     if (fileList.length != 0 || fileList.length == undefined) {
         files = Object.keys(file).map(key => file[key]);
         let extension = files[0].name.split('.').pop();
-        if (extension == formato) {            
+        if (extension == formato) {
             let obj = {
                 files: files,
                 valida: 1

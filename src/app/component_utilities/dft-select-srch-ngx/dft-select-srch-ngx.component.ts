@@ -32,6 +32,7 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     @Input() activo: any = false;
     @Output() valueChange = new EventEmitter();
     selectedItem: any;
+    objData: any;
 
     /** control for the selected bank */
     public listCtrl: FormControl = new FormControl();
@@ -134,6 +135,12 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
         } else {
         if (search.length > 3) {
             this.data = await this.metodo.apply(this.config.ctrl, [search]);
+            let obj = {};
+            this.data.forEach(itm => {
+                obj[itm.descripcion] = itm;
+            });
+            this.objData = obj;
+            console.log('this.objData *******************************', this.objData);
             this.filteredItems.next(this.data);
         }
 
@@ -144,9 +151,11 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     }
 
     itemSeleccionado($event){
-        this.selectedItem = $event.descripcion;
-        this.valueChange.emit($event);
+        this.selectedItem = $event.value;
+        if(this.objData[$event.value])
+            this.valueChange.emit(this.objData[$event.value]);
     }
+    //La solcion va a ser convertiala en un objeto
 
 
 //   public objectComparisonFunction = function( option, value ) : boolean {

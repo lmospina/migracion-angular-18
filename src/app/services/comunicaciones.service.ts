@@ -70,6 +70,7 @@ export default class ComunicacionesService {
       params.centroUtilidadId = data?.centro_utilidad_id;
       params.bodegaId = data?.bodega_id;
       params.usuarioId = JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id;
+
       var url = this.texto.obtenerUrlParametros(urlString, params);
       //Valida que la empresa no haya cambiado
       if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
@@ -103,7 +104,7 @@ export default class ComunicacionesService {
 
         //Borra los datos de sesión de localStorage y lleva al usuario de nuevo al login
 
-        if(error.payload == 'Token Inválido'){
+        if(error?.payload == 'Token Inválido'){
           this.logoutExitoso();
         } else
             this.renovarToken(error.newToken);
@@ -119,11 +120,14 @@ export default class ComunicacionesService {
         if (typeof empresa === 'undefined')
             empresa = {};
             let data = JSON.parse(localStorage.getItem("data") || '{}');
+            let usuario = JSON.parse(localStorage.getItem("usuario")  || '{}');
             parametros.empresaId = data?.empresa_id;
             parametros.centroUtilidadId = data?.centro_utilidad_id;
             parametros.bodegaId = data?.bodega_id;
+            console.log('localStorage.getItem("usuario")', JSON.parse(localStorage.getItem("usuario")  || '{}'));
 
-            parametros.usuarioId = JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id;
+            parametros.usuarioId = usuario.rol?.usuario_id;
+            parametros.nombreUsuario = usuario.rol?.nombre;
             if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
                 return { error: true, msg: 'La empresa ha cambiado', payload: {}};
             const responseRequest = await fetch(urlString, {
@@ -224,7 +228,7 @@ export default class ComunicacionesService {
 
     async postRequest(urlString : string, parametros : any = {}, empresa = undefined){
         // var url = Texto.obtenerUrlParametros(urlString, parametros);
-        
+
         let data = JSON.parse(localStorage.getItem("data") || '{}');
         parametros.empresaId = data?.empresa_id;
         parametros.centroUtilidadId = data?.centro_utilidad_id;

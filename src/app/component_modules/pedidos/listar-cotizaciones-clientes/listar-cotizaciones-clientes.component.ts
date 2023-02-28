@@ -3,6 +3,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { ListarCotizacionesClientesService } from '../../../services/pedidos/listar-cotizaciones-clientes/listar-cotizaciones-clientes.service';
+import { global } from '../../../helpers_g/global';
 
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -48,15 +49,20 @@ export class ListarCotizacionesClientesComponent implements OnInit {
 
     columnas:any = this.tabla.columnas;
 
+    permisos:any = {
+        modificarEstado: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_estado_cotizacion')
+    };
 
-    constructor(private listarCotizacionesClientesService: ListarCotizacionesClientesService,
+
+    constructor(private service: ListarCotizacionesClientesService,
     // @Inject(MAT_DIALOG_DATA) public data: any,
     public dialog: MatDialog,
     private router: Router,
     private _snackBar: SnackBarService,
     public form: Form,
     public fecha: Fecha,
-    public tabla: Tabla) { }
+    public tabla: Tabla,
+    public texto: Texto) { }
 
 
     ngOnInit(): void {
@@ -64,15 +70,17 @@ export class ListarCotizacionesClientesComponent implements OnInit {
         this.inicializarTabla();
         this.tabla.resizeTable(600);
         this.buscadorCotizaciones({which : 13});
+        console.log('global *************', this.service.modulo);
+        console.log('modificarEstado', this.permisos)
     }
 
     obtenerOpcionSelect(event) {
         console.log('ENTRO', new Date() , this.tipoOpcion);
         console.log('private route:ActivatedRoute');
         if (event.value === 0) {
-            this.router.navigate(['/pedidos/#/CrearCotizacion']);
+            this.router.navigate(['/pedidos/#/Cotizacion']);
         } if (event.value === 1) {
-            this.router.navigate(['/pedidos/#/CrearCotizaciones']);
+            this.router.navigate(['/pedidos/#/Cotizaciones']);
         }
     }
 
@@ -114,7 +122,7 @@ export class ListarCotizacionesClientesComponent implements OnInit {
             empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
             bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id
         };
-        const listado = await this.listarCotizacionesClientesService.obtenerCotizaciones(obj);
+        const listado = await this.service.obtenerCotizaciones(obj);
 
         if(this._snackBar.valError(listado)) return;
         this.listadoCotizaciones = listado.payload;
@@ -138,21 +146,72 @@ export class ListarCotizacionesClientesComponent implements OnInit {
 
     }
 
-  inicializarTabla() {
+    async activarCotizacion(cotizacion){
+        console.log('console.log', cotizacion)
+        let cambio = await this.cambiarEstadoCotizacion(cotizacion.numero_cotizacion, '1', cotizacion.tipo_id_tercero, cotizacion.tercero_id, cotizacion.tipo_producto, cotizacion.estado_multiple_pedido);
+        if(this._snackBar.valError(cambio)) return;
+        this._snackBar.open(cambio.payload);
+        this.listarCotizaciones();
+
+    }
+
+    async cambiarEstadoCotizacion(numeroCotizacion, estado, tipoIdTercero, terceroId, tipoProducto, tipoPedido){
+        let result = await this.service.cambiarEstadoCotizacion({numeroCotizacion, estado, tipoIdTercero, terceroId, tipoProducto, tipoPedido});
+        console.log('cambiarEstadoCotizacion ******************************', result);
+        return result;
+
+    }
+
+    async solicitarAutorizacion(cotizacion){
+        console.log('cotizacion ******************************', cotizacion);
+        if (cotizacion.estado === '6' || cotizacion.estado === '3' || cotizacion.estado === '5')
+        this._snackBar.open('Accion no permitida','w');
+         else
+            this.cambiarEstadoCotizacionAutorizacion(cotizacion);
+    }
+
+
+    async generarObservacionCartera(cotizacion){
+        if(cotizacion.numero_pedido > 0)
+            this._snackBar.open('La cotizacion ya finalizo su proceso', 'e');
+        else if(cotizacion.numero_pedido > 0)
+            this._snackBar.open('Debe enviar la solicitud a cartera', 'e');
+        else {
+            //En el dusoft viejo consultaba el
+            // const estado = this.service.consultarEstadoCotizacion({numeroCotizacion: cotizacion.numero_cotizacion});
+            // if(this._snackBar.valError(estado)) return;
+            // console.log('Yeison Mancilla', estado);
+            //this.router.navigate([`/pedidos/#/${cotizacion.estado_multiple_pedido == '1' ? 'Cotizaciones': 'Cotizacion'}`, {numeroCotizacion: cotizacion.numero_cotizacion, cartera: true}]);
+            this.router.navigateByUrl(`/pedidos/%23/${cotizacion.estado_multiple_pedido == '1' ? 'Cotizaciones': 'Cotizacion'}`, { state: {numeroCotizacion: cotizacion.numero_cotizacion, cartera: true} });
+
+        }
+    }
+
+    async cambiarEstadoCotizacionAutorizacion(cotizacion){
+        console.log('Vamonos');
+        let validcion = await this.service.validarDetalleCotizacion({numeroCotizacion:cotizacion.numero_cotizacion, tipoIdTercero: cotizacion.tipo_id_tercero, terceroId: cotizacion.tercero_id, tipoProducto: cotizacion.tipo_producto, tipoPedido: cotizacion.estado_multiple_pedido});
+        if(this._snackBar.valError(validcion)) return;
+        if(validcion.payload){
+            await this.service.solicitarAutorizacion({numeroCotizacion:cotizacion.numero_cotizacion, estado: '6'});
+            this._snackBar.open('Cotización enviada a autorización');
+            this.listarCotizaciones();
+        }
+    }
+
+    inicializarTabla() {
         let width = 150;
         let columns:any = [
-            {name: 'Estado Actual', width: 90},
+            {name: 'Estado Actual', width: 130},
             {name: 'No. Cotización', prop: 'numero_cotizacion', width: 100},
-            {name: 'Multiple', width: 450 , val: (row)=> (row.es_pedido_destino) ? row.es_pedido_destino : (row.es_pedido_final) ? row.es_pedido_final : (row.es_pedido_origen) ? row.es_pedido_origen : 'No Multiple'},
+            {name: 'Multiple', width: 450 , val: (row)=> (row.es_pedido_destino) ? row.es_pedido_destino : (row.es_pedido_final) ? row.es_pedido_final : (row.es_pedido_origen) ? row.es_pedido_origen : (row.estado_multiple_pedido  == '1' ? 'Multiple' : 'No Multiple')},
             {name: 'No. Pedido', prop: 'numero_pedido', width: 100},
             {name: 'Cliente', prop: 'nombre_tercero', width: 380},
             {name: 'Vendedor', prop: 'nombre_vendendor', width: 250},
-            {name: 'Fecha', width: 200, val: (row) => this.fecha.frmt2(row.fecha_registro) },
+            {name: 'Fecha', width: 160, val: (row) => this.fecha.frmt2(row.fecha_registro) },
             {name: 'Opciones', width: 100},
         ];
         this.columnas.cols = columns;
-    //}
-  }
+    }
 
 }
 

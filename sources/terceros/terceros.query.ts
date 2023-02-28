@@ -59,7 +59,7 @@ class Query {
 
 
         let query = knex.raw(sql, {1:empresaId, 2:"%" + terminoBusqueda + "%"});
-        console.log('Glb', this.Glb.sql(query));
+        console.log('listaClientes', this.Glb.sql(query));
         return await this.Glb.rawSelectResponse(query);
     }
 
@@ -97,7 +97,7 @@ class Query {
         * @param {terminoBusqueda} string : criterio de busqueda
         * @returns {response {error: bool, payload: any[]}}
     */
-    async obtenterClientePorId(tipoIdTercero:string, terceroId:string){
+    async obtenerClientePorId(tipoIdTercero:string, terceroId:string, empresaId = ''){
         let sql = ` SELECT
                 a.tipo_id_tercero,
                 a.tercero_id,
@@ -106,8 +106,10 @@ class Query {
                 a.email,
                 a.nombre_tercero,
                 a.tipo_bloqueo_id
+                ${empresaId ? ", COALESCE(g.contrato_cliente_id,(SELECT contrato_cliente_id FROM vnts_contratos_clientes WHERE estado = '1' and contrato_generico = '1')) as contrato_cliente_id" : ""}
                 FROM terceros as a
                 LEFT JOIN inv_tipos_bloqueos b ON a.tipo_bloqueo_id = b.tipo_bloqueo_id
+                ${empresaId ? `LEFT JOIN vnts_contratos_clientes as g ON a.tipo_id_tercero = g.tipo_id_tercero AND a.tercero_id = g.tercero_id AND g.empresa_id = '${empresaId}' AND g.estado='1'` : ""}
                 WHERE
                     a.tercero_id = :1  AND
                     a.tipo_id_tercero = :2`;

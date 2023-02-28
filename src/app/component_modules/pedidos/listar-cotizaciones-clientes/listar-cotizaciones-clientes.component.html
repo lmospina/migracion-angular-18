@@ -43,7 +43,7 @@
                   <mat-icon>more_vert</mat-icon>
                 </button>
                 <mat-menu #menu="matMenu">
-                  <button mat-menu-item *ngIf="(row.estado == '0' || row.estado == '2')" (click)="obtenerOpciones(1, row['orden'], rowIndex)">
+                  <button mat-menu-item *ngIf="(row.estado == '0' || row.estado == '2' && permisos.modificarEstado)" (click)="activarCotizacion(row)">
                     <span>Activar</span>
                   </button>
                   <button mat-menu-item *ngIf="(row.estado == '0')" (click)="obtenerOpciones(2, row['orden'], rowIndex)">
@@ -52,10 +52,10 @@
                   <button mat-menu-item *ngIf="(row.estado != '0')" (click)="obtenerOpciones(4, row['orden'], rowIndex)">
                     <span>Modificar</span>
                   </button>
-                  <button mat-menu-item *ngIf="(row.estado != '0')" (click)="obtenerOpciones(5, row['orden'], rowIndex)">
+                  <button mat-menu-item *ngIf="(row.estado != '0') && !(row.estado === '6' || row.estado === '3' || row.estado === '5')" (click)="solicitarAutorizacion(row)">
                     <span>Solicitar autorizacion</span>
                   </button>
-                  <button mat-menu-item (click)="obtenerOpciones(6, row['orden'], rowIndex)">
+                  <button mat-menu-item *ngIf="(texto.isEmpty(row.numero_pedido) && row.estado != '1' && row.estado != '0')" (click)="generarObservacionCartera(row)">
                     <span>Cartera</span>
                   </button>
                   <button mat-menu-item (click)="obtenerOpciones(9, row['orden'], rowIndex)">

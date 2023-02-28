@@ -9,6 +9,7 @@ import Texto from '../../../../helpers_g/texto';
 export interface DialogData {
     clienteSeleccionado: any;
     vendedorSelecionado: any;
+    sedeSeleccionada: any;
     laboratorios: any;
     tipo: number;
     tipoProductoId: string;
@@ -39,7 +40,7 @@ export class ListarProductosClientesComponent implements OnInit {
         {name: 'Gerencia',class: '_bg_info', id: '9', cod: 'Ge'},
     ];
     laboratorio: any = {};
-    tipoProducto: any = this.tiposProducto[2];
+    tipoProducto: any = {};
     terminoBusqueda: string = 'EFAVIRENZ';
     convencion: boolean = false;
     loading: boolean = false;
@@ -79,9 +80,10 @@ export class ListarProductosClientesComponent implements OnInit {
         public dialog: MatDialog,
     ) {
         console.log('data ****************************************', data);
+        console.log('sedeSeleccionada ****************************************', data.sedeSeleccionada);
         console.log('window.tabId **********************************' )
         this.laboratorio = this.data.laboratorios[0];
-        this.data.numeroCotizacion = 295757;
+        // this.data.numeroCotizacion = 295757;
         this.data.change = true;
     }
 

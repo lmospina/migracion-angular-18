@@ -40,8 +40,8 @@ class PedidosClienteHelper {
     }
 
 
-    async listarPedidosClientes(empresaId: string,bodegaId: string, fechaInicial:string, fechaFinal:string, terminoBusqueda: string, tipoBusqueda: number,pagina:number, estadoCotizacion?:number){
-        const result = await this.pcQuery.listarPedidosClientes(empresaId, bodegaId, fechaInicial, fechaFinal, terminoBusqueda, tipoBusqueda, pagina, estadoCotizacion);
+    async listarPedidosClientes(empresaId: string,bodegaId: string, fechaInicial:string, fechaFinal:string, terminoBusqueda: string, tipoBusqueda: number, estado: string, estadoPedido: string, pagina:number, estadoCotizacion?:number){
+        const result = await this.pcQuery.listarPedidosClientes(empresaId, bodegaId, fechaInicial, fechaFinal, terminoBusqueda, tipoBusqueda, estado, estadoPedido, pagina, estadoCotizacion);
         if(result.error) throw result;
         return result;
     }
@@ -78,51 +78,61 @@ class PedidosClienteHelper {
         * @param {numeroCotizacion} stringnumber : numero de cotizacion en caso de que tenga
         * @returns {response {error: bool, payload: any[]}}
     */
-    async listarProductosClientes(empresaId:string, centroUtilidadId:string, bodegaId:string, contratoClienteId:string, tipoProducto:string,tipoPedido: string,tipoBusqueda:string, tipoFiltro:string, terminoBusqueda:string, filtroAvanzado: any, pagina:string|number, numeroCotizacion?:string|number){
+    async listarProductosClientes(empresaId:string, centroUtilidadId:string, bodegaId:string, contratoClienteId:string, tipoProducto:string,tipoPedido: string,tipoBusqueda:string, tipoFiltro:string, terminoBusqueda:string, filtroAvanzado: any, pagina:string|number, bodegasPedidos ,numeroCotizacion?:string|number){
         let generadoEnOtraBodega: boolean = false;
-        let productos = [];
 
+        console.log('bodegasPedidos', bodegasPedidos);
         if(numeroCotizacion){
             const generadoCosmitet = await this.generadoEnCosmitet(numeroCotizacion);
             if(generadoCosmitet.error) throw generadoCosmitet;
             generadoEnOtraBodega = generadoCosmitet.payload;
         }
 
-        let bodegasPedidos = await this.listarBodegasPedidos({sw_modulo: '0'});
-        if(bodegasPedidos.error) throw bodegasPedidos;
-        bodegasPedidos = bodegasPedidos.payload;
 
-        if(tipoPedido === '0' || generadoEnOtraBodega){
-            bodegasPedidos = [];
-            bodegasPedidos [0] = {
+
+        if(tipoPedido === '0' || (generadoEnOtraBodega)){
+            let bod = {
                 empresa_id: empresaId,
                 centro_utilidad_id: centroUtilidadId,
                 bodega_id: bodegaId,
+                terminoBusqueda: bodegasPedidos.length > 0 ? bodegasPedidos[0].terminoBusqueda : '',
                 orden: 1
             };
+            bodegasPedidos = [];
+            bodegasPedidos [0] = bod;
 
         }
+        // Se separa por que desde otras partes del sistema se va a necesitar buscar producto si las validaciones de arriba
+        let response = await this.listarProductosClientesbodega(empresaId, centroUtilidadId, bodegaId, contratoClienteId, tipoProducto, tipoPedido, tipoBusqueda, tipoFiltro, terminoBusqueda, filtroAvanzado, pagina, bodegasPedidos)
+        return response;
 
+    }
+
+    /**
+        * +Descripcion: ejecuta la consulta de busqueda de productos de acuerdo a bodegasPedidos;
+        * @param {numeroCotizacion} stringnumber : numero de cotizacion en caso de que tenga
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarProductosClientesbodega(empresaId:string, centroUtilidadId:string, bodegaId:string, contratoClienteId:string, tipoProducto:string,tipoPedido: string,tipoBusqueda:string, tipoFiltro:string, terminoBusqueda:string, filtroAvanzado: any, pagina:string|number, bodegasPedidos:any){
+        let productos = [];
         let reponse = bodegasPedidos.map(async bodega => {
+            console.log('bodegasPedido', bodega);
             //const response = await this.pcQuery.listarProductosClientes(empresaId, centroUtilidadId, bodegaId, contratoClienteId, tipoProducto, tipoPedido, tipoBusqueda, tipoFiltro, terminoBusqueda, filtroAvanzado, pagina, bodega);
-            return await this.pcQuery.listarProductosClientes(empresaId, centroUtilidadId, bodegaId, contratoClienteId, tipoProducto, tipoPedido, tipoBusqueda, tipoFiltro, terminoBusqueda, filtroAvanzado, pagina, bodega);
+            let termino =  bodega.terminoBusqueda || terminoBusqueda;
+            return await this.pcQuery.listarProductosClientes(empresaId, centroUtilidadId, bodegaId, contratoClienteId, tipoProducto, tipoPedido, tipoBusqueda, tipoFiltro, termino, filtroAvanzado, pagina, bodega);
         });
 
-        console.log('response **************************************************************************************************', reponse);
+        //console.log('response **************************************************************************************************', reponse);
 
         return Promise.all(reponse).then(async proms => {
             await proms.forEach((resultado) => {
                 if(!resultado.error)
                     productos = [...productos, ...resultado.payload];
             })
-            console.log(' ************', productos[0]);
             return {error: false, payload: productos}
-          }).catch(err => {
+        }).catch(err => {
                 throw 'error' in err ? err : {error:  true, payload: err};
-          });
-
-
-
+        });
     }
 
     /**
@@ -184,8 +194,7 @@ class PedidosClienteHelper {
         if(producto.tiene_precio_pactado && parseFloat(data.precioProducto) > parseFloat(producto.precio_producto))
             throw {msg: 'Supera el precio pactado'};
 
-        let tercero = await this.tercerosController.obtenterClientePorId(data.tipoIdTercero, data.terceroId);
-        if(tercero.error) throw tercero;
+        let tercero = await this.tercerosController.obtenerClientePorId(data.tipoIdTercero, data.terceroId);
         if(tercero.payload.length <= 0)
             throw {msg: 'tercero no encontrado'};
         if(tercero.payload[0].tipo_bloqueo_id !== '1')
@@ -284,7 +293,7 @@ class PedidosClienteHelper {
         * @return {response {error: bool, payload: any[]}}
     */
     async insertarCaberceraCotizacion(cotizacion: any){
-        let tercero = await this.tercerosController.obtenterClientePorId(cotizacion.clienteSeleccionado.tipo_id_tercero, cotizacion.clienteSeleccionado.tercero_id);
+        let tercero = await this.tercerosController.obtenerClientePorId(cotizacion.clienteSeleccionado.tipo_id_tercero, cotizacion.clienteSeleccionado.tercero_id);
         if(tercero.error) throw tercero;
         if(tercero.payload.length <= 0)
             throw {msg: 'tercero no encontrado'};
@@ -346,11 +355,69 @@ class PedidosClienteHelper {
         return result;
     }
 
+
+    async consultarCabeceraCotizacion(numeroCotizacion:string|number, empresaId = ''){
+        const result = await this.pcQuery.consultarCabeceraCotizacion(numeroCotizacion, empresaId);
+        if(result.error) throw result;
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro la cotizacion'};
+        result.payload = result.payload[0];
+        return result;
+    }
+
+    async consultarCotizacion(data: any){
+        let cabecera:any = await this.consultarCabeceraCotizacion(data.numeroCotizacion, data.empresaId);
+        const detalle:any = await this.pcQuery.consultarDetalleCotizacion(data.numeroCotizacion, data.bodegaId);
+        cabecera = cabecera.payload;
+        cabecera.detalle = detalle.payload;
+        return {error: false, payload: cabecera};
+    }
+
+
+
+
     async consultarEstadoCotizacion(numeroCotizacion:string|number){
         const result = await this.pcQuery.consultarEstadoCotizacion(numeroCotizacion);
         if(result.error) throw result;
         if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro la cotizacion'};
         result.payload = result.payload[0];
+        return result;
+    }
+
+
+    async confirmacionExistenciaPedido(numeroCotizacion:string|number){
+        const result = await this.pcQuery.confirmacionExistenciaPedido(numeroCotizacion);
+        if(result.error) throw result;
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro la cotizacion'};
+        let resultado = result.payload[0];
+        console.log('confirmacionExistenciaPedido ***************', resultado);
+        if ((resultado.observacion_cartera === '' || resultado.sw_aprobado_cartera === '4') && !resultado.pedido_cliente_id)
+            return {error: false, payload: true}
+        else
+            return {error: false, payload: false}
+
+
+    }
+
+
+
+    async tipoPedido(data:any){
+        const result = await this.pcQuery.tipoPedido(data);
+        if(result.error) throw result;
+        result.payload = result.payload.length > 0 ? result.payload[0].sw_tipo_pedido : '';
+        return result;
+    }
+
+    async consultaPedidoMultipleCliente(data:any){
+        const result = await this.pcQuery.consultarPedidoMultipleCliente(data);
+        if(result.error) throw result;
+        return result;
+    }
+
+
+    async consultarPedidoMultipleCliente(data:any){
+        const tipoPedido = await this.tipoPedido(data);
+        data.swTipoPedido = tipoPedido.payload;
+        const result = await this.consultaPedidoMultipleCliente(data);
         return result;
     }
 
@@ -369,8 +436,14 @@ class PedidosClienteHelper {
     }
 
 
-    async consultarDetalleCotizacion(numeroCotizacion: string|number, bodegaId: string, terminoBusquda = '', bodegaOrigenId = '') {
-        const result = await this.pcQuery.consultarDetalleCotizacion(numeroCotizacion, bodegaId, terminoBusquda, bodegaOrigenId);
+    async consultarDetalleCotizacion(numeroCotizacion: string|number, bodegaId: string, terminoBusqueda = '', bodegaOrigenId = '') {
+        const result = await this.pcQuery.consultarDetalleCotizacion(numeroCotizacion, bodegaId, terminoBusqueda, bodegaOrigenId);
+        if(result.error) throw result;
+        return result;
+    }
+
+    async verificacionExistenciaPedido(numeroCotizacion: string|number) {
+        const result = await this.pcQuery.verificacionExistenciaPedido(numeroCotizacion);
         if(result.error) throw result;
         return result;
     }
@@ -394,32 +467,37 @@ class PedidosClienteHelper {
         * @returns {response {error: bool, payload: any[]}}
     */
      async validarDisponibilidad(data:any, adicional = false){
-        //datos codigoProducto, empresaId, contratoId usuario_id tipo_id_tercero tercero_id
 
-        //let data:any = req.query;
+        let filtroAvanzado:any = {filtroProducto: 1, tipo: 2, convencion: false};
 
-        let filtroAvanzado:any = {
-            filtroProducto: 1,
-            tipo: 2,
-            convencion: false
-        };
-
-        let bodega = {
-            empresa_id: data.empresa,
-            centro_utilidad_id: data.centro,
-            bodega_id: data.bodega,
-        };
+        let bodega = { empresa_id: data.empresa, centro_utilidad_id: data.centro, bodega_id: data.bodega };
 
         let producto = await this.pcQuery.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProductoId, data.tipoPedido, '0', '2', data.codigoProducto, filtroAvanzado, '1', bodega);
         if(producto.error) throw producto;
         if(producto.payload.length != 1)
             return ['El producto no fue encontrado'];
         producto = producto.payload[0];
+        let response = this.validarDisponibilidadProducto(data, producto);
+        if(adicional)
+            return [response, producto];
+        else
+            return [response];
+
+    }
+
+
+    async validarDisponibilidadProducto(data:any, producto:any){
+        //datos codigoProducto, empresaId, contratoId usuario_id tipo_id_tercero tercero_id
+
+
+        if(producto.payload.length != 1)
+            return 'El producto no fue encontrado';
+        producto = producto.payload[0];
         if ((data.cantidadSolicitada > (data.cantidad + producto.cantidad_disponible)) ||
         //las dos lineas pretenden funcionar tanto en cotizaciones como en pedidos
         ((data.hasOwnProperty('cantidadPendiente') && data.cantidadPendiente > 0 && (data.cantidadPendiente + data.cantidadSolicitada) > producto.cantidad_disponible) || (data.hasOwnProperty('cantidadPendiente') && data.cantidadPendienteDespachar == 0)) ||
         (data.cantidad_solicitada > producto.cantidad_disponible || producto.cantidad_disponible === 0))
-            return ['Ya no hay disponibilidad para este producto'];
+            return 'Ya no hay disponibilidad para este producto';
 
         let valUnidadMedidaProducto = await this.validarUnidadMedida(data.codigoProducto, data.cantidadSolicitada, data.swUnidadMedida);
         if(valUnidadMedidaProducto)
@@ -427,12 +505,9 @@ class PedidosClienteHelper {
 
         if(data.valor == true || data.valor == 'true'){
             if(producto.tiene_precio_pactado)
-                return ['No se puede modidicar el precio debido a que tiene precio pactado'];
+                return 'No se puede modidicar el precio debido a que tiene precio pactado';
         }
-        if(adicional)
-            return ['', producto];
-        else
-            return [''];
+        return '';
 
     }
 
@@ -497,6 +572,14 @@ class PedidosClienteHelper {
         return result;
     }
 
+    async logAprobacionCotizacion(log){
+        let result = await this.pcQuery.logAprobacionCotizacion(log);
+        if(result.error) throw result;
+        if(result.payload < 1) throw {error:true,  msg: 'No se realizo la actualizacion del log'};
+        if(result.payload > 1) throw {error:true,  msg: 'Se realizo mas de una actualizacion del log'};
+        return result;
+    }
+
 
     async modificarDetalleCotizacion(data: any){
         const result = await this.pcQuery.modificarDetalleCotizacion(data);
@@ -509,6 +592,13 @@ class PedidosClienteHelper {
     async logConsultarExistenciaNumero(numero:any, tipo:any, pendiente:any){
         const result = await this.pcQuery.logConsultarExistenciaNumero(numero, tipo, pendiente);
         if(result.error) throw result;
+        return result;
+    }
+
+    async logTrazabilidadVentas(log){
+        let result = await this.pcQuery.logTrazabilidadVentas(log);
+        if(result.error) throw result;
+        if(result.payload < 1) throw {error:true,  msg: 'No se realizo el registro del log'};
         return result;
     }
 
@@ -555,9 +645,59 @@ class PedidosClienteHelper {
     async eliminacionProductoCotizacion(data: any) {
         const result = await this.pcQuery.eliminarProductoCotizacion(data);
         console.log('result ---- ***********************', result);
-        if(result < 1) throw {msg: 'El producto no fue eliminado de la cotización'};
+        if(result.error) throw result;
+        if(result < 1) throw {msg: 'El producto ' + data.codigoProducto + ' no fue eliminado de la cotización'};
         if(result > 1) throw {msg: 'Se elimino mas de un producto de la cotización'};
         return {error: false, payload: true};
+    }
+
+    async updateObservacionCarteraCotizacion(cotizacion) {
+        const result = await this.pcQuery.observacionCarteraCotizacion(cotizacion);
+        if(result.error) throw result;
+        if(result < 1) throw {msg: 'La observación cartera cotización ' + cotizacion.numeroCotizacion + ' no fue actulizada'};
+        if(result > 1) throw {msg: 'Se actulizo mas de una observación'};
+        return {error: false, payload: true};
+    }
+
+    async updateEstadoCotizacion(numeroCotizacion, estado) {
+        const result = await this.pcQuery.modificarEstadoCotizacion(numeroCotizacion, estado);
+        if(result.error) throw result;
+        if(result < 1) throw {msg: 'La cotización ' + numeroCotizacion + ' no fue actulizada'};
+        if(result > 1) throw {msg: 'Se actulizo mas de una cotización'};
+        return {error: false, payload: true};
+    }
+
+
+    async validacionReguladoProductoCotizacion(data){
+        const result = await this.pcQuery.validacionReguladoProductoCotizacion(data);
+        console.log('result *************', result);
+        if(result.payload.length <= 0) throw {msg: 'La lista de productos esta vacia'};
+        let resp = [];
+        result.payload.forEach( item => {
+            resp = [...resp, ...this.validacionesRegulados(item, true)];
+        })
+        let texto = resp.join(', ');
+        if(texto) throw {msg: texto};
+        return {error: false, payload: texto};
+    }
+
+
+    validacionesRegulados(item, esCotizacion){
+        let resp = [];
+        let bis = `el producto ${item.codigo_producto}` + (esCotizacion ? ` en el ${item.empresa_id != item.empresa_origen_producto ? 'Destino' : 'Origen'},` : ``);
+        let texto = '';
+        let valor_unitario = parseFloat(item.valor_unitario);
+        let precio_regulado = parseFloat(item.precio_regulado);
+        if(item.sw_regulado == '1' && precio_regulado <= 1)
+            texto = `${bis} esta marcado como regulado pero no tiene precio regulado`;
+        else if(item.sw_regulado == '0' && precio_regulado > 0)
+            texto = `${bis} no sta marcado como regulado pero tiene precio regulado`;
+        else if(precio_regulado > 0 && valor_unitario > precio_regulado)
+            texto = `${bis} supera el precio regulado`;
+
+        if(texto)
+            resp.push(texto);
+        return resp;
     }
 
 
@@ -583,6 +723,184 @@ class PedidosClienteHelper {
         return result;
     }
 
+
+    //Pues que hayan varios metodos que utlicen este bloque de codigo por lo cual se separa para su reutilizacion
+    async validarDetalleCotizacion(data:any, validar = true){
+        let noDisponiblles: any[] = [];
+        let noEncontrados: any[] = [];
+        let productos: any = [];
+        let detalle = await this.consultarDetalleCotizacion(data.numeroCotizacion, data.bodegaId);
+        if(detalle.payload.length < 1) throw {msg: "La cotización no tiene productos"};
+        detalle = detalle.payload;
+        let bods = [];
+        detalle.forEach(item => {
+            let idx = bods.findIndex(row => row.empresa == item.empresa_origen_producto && row.centro == item.centro_utilidad_origen_producto && row.bodega == item.bodega_origen_producto)
+            if(idx >= 0)
+                bods[idx].productos.push(item.codigo_producto);
+            else
+                bods.push({empresa_id: item.empresa_origen_producto, centro_utilidad_id: item.centro_utilidad_origen_producto, bodega_id: item.bodega_origen_producto, productos: [item.codigo_producto]})
+        });
+        bods.forEach(item =>  {
+            item.terminoBusqueda  = "AND (a.codigo_producto = '" +  item.productos.join("' OR a.codigo_producto = '") + "')"
+        })
+        console.log('bods ***************************************', bods);
+        if(validar){
+            let tercero = await this.tercerosController.TercerosHelper.obtenerClientePorId(data.tipoIdTercero, data.terceroId, data.empresaId);
+            if(tercero.payload.length <= 0) throw {msg: 'tercero no encontrado'};
+
+            let filtroAvanzado:any = { };
+            productos = await this.listarProductosClientesbodega(data.empresaId, data.centroUtilidadId, data.bodegaId, tercero.payload[0].contrato_cliente_id, data.tipoProducto, data.tipoPedido, '5' , '', '', filtroAvanzado, 1, bods);
+            productos = productos.payload;
+
+            // console.log('detalle ***************************************', detalle)
+            // console.log('productos ***************************************', productos)
+
+            detalle.forEach(item => {
+                let prod = productos.find(itm => item.codigo_producto == itm.codigo_producto && item.empresa_origen_producto == itm.empresa_id  && item.centro_utilidad_origen_producto == itm.centro_utilidad  && item.bodega_origen_producto == itm.bodega)
+                if(prod){
+                    if(prod.cantidad_disponible < item.cantidad_solicitada) noDisponiblles.push(item);
+                } else noEncontrados.push(item);
+            });
+
+            if(noEncontrados.length > 0)
+                throw {msg: 'No puedieron se identificados los siguiente productos: ' + noEncontrados.map(itm => `${itm.codigo_producto}`).join(', ')};
+        }
+
+        return {detalle, productos, noDisponiblles};
+    }
+
+
+    /**
+        * +Descripcion: Eliminar Producto Cotizacion
+        * @param {data} string : objeto con la informacion necesaria
+        * @param {numeroCotizacion} string : numero de cotizacion de la cual se va a eliminar el producto
+        * @param {contratoClienteId} string : contrto del cliente
+        * @param {empresa} string : empresa del producto
+        * @param {centro} string : centro de utlidad del producto
+        * @param {bodega} string : bodega del producto
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async modificarEstadoCotizacion(data:any){
+        let cumple = data.estado == 1 || data.estado == 3;
+        let obj:any = await this.validarDetalleCotizacion(data, cumple);
+        console.log('obj', obj);
+        let noDisponiblles: any[] = obj.noDisponiblles;
+        let detalle: any = obj.detalle;
+        if(cumple){
+            //noDisponiblles.push(detalle[0]);
+            if(noDisponiblles.length > 0){
+                if(noDisponiblles.length < detalle.length){
+                    noDisponiblles.forEach(async itm => {
+                        console.log('epaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',{numeroCotizacion: data.numeroCotizacion, codigoProducto: itm.codigo_producto, empresa: itm.empresa_origen_producto, centro: itm.centro_utilidad_origen_producto, bodega: itm.bodega_origen_producto});
+                        await  this.eliminacionProductoCotizacion({numeroCotizacion: data.numeroCotizacion, codigoProducto: itm.codigo_producto, empresa: itm.empresa_origen_producto, centro: itm.centro_utilidad_origen_producto, bodega: itm.bodega_origen_producto});
+                    })
+                } else throw {msg: 'No hay disponibilidad para los productos de la cotizacion seleccionada'};
+            }
+        }
+
+        if(data.estado == 1){
+            let pedidos = await this.verificacionExistenciaPedido(data.numeroCotizacion);
+            if(pedidos.payload.length) throw {msg: 'La cotizacion ya tiene peididos.'};
+        }
+
+        const result = await this.pcQuery.modificarEstadoCotizacion(data.numeroCotizacion, data.estado);
+        let text = noDisponiblles.length ? ' ademas se le eliminaron los sgts productos por falta de dispobibilidad : ' + noDisponiblles.map(itm => itm.codigo_producto).join(', ') : '';
+        if(result.error) throw {...result, msg: 'Se ha presentado un error al actulizar la cotizacion' + text};
+        if(result.rowCount < 1) throw {error:true,  msg: 'Error al modificar el producto' + text};
+        if(result.rowCount > 1) throw {error:true,  msg: 'Se presento un error ya que se actulizo mas de un producto'  + text};
+
+
+
+        return {error: false, payload: 'Se actulizo correctamente el estado la de la cotizacion' + text};
+    }
+
+    /**
+        * +Descripcion: Eliminar Producto Cotizacion
+        * @param {data} string : objeto con la informacion necesaria
+        * @param {numeroCotizacion} string : numero de cotizacion de la cual se va a eliminar el producto
+        * @param {contratoClienteId} string : contrto del cliente
+        * @param {empresa} string : empresa del producto
+        * @param {centro} string : centro de utlidad del producto
+        * @param {bodega} string : bodega del producto
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async solicitarAutorizacion(data:any){
+        let detalle = await this.consultarDetalleCotizacion(data.numeroCotizacion, data.bodegaId);
+        if(detalle.payload.length < 1) throw {msg: "La cotización no tiene productos"};
+        detalle = detalle.payload;
+        let totalValorProductos = detalle.reduce((accumulator, row) =>  accumulator + parseFloat(row.total), 0);
+        let log = this.__parametrosLogs(data.numeroCotizacion, detalle.length, data.usuarioId, "Se solicita aprobacion", totalValorProductos, 0, 0);
+
+        await this.updateEstadoCotizacion(data.numeroCotizacion, data.estado);
+        await this.logTrazabilidadVentas(log);
+
+        return {error: false, payload: true};
+
+    }
+
+    /**
+        * +Descripcion: Generar las observaciones ingresadas por el area de cartera
+        * @param {data} string : objeto con la informacion necesaria
+        * @param {numeroCotizacion} string : numero de cotizacion de la cual se va a eliminar el producto
+        * @param {contratoClienteId} string : contrto del cliente
+        * @param {empresa} string : empresa del producto
+        * @param {centro} string : centro de utlidad del producto
+        * @param {bodega} string : bodega del producto
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async observacionCarteraCotizacion(cotizacion:any){
+        let paramLogExistencia = { numero: cotizacion.numeroCotizacion, tipo: '0', pendiente: 1};
+
+        const ValidacionValorRegulado = await this.validacionReguladoProductoCotizacion(cotizacion);
+        /*Se invoca la funcion encargada de traer los parametros para actualizar el estado de la corizacion a aprobado o denegado por cartera*/
+
+        console.log('ValidacionValorRegulado', ValidacionValorRegulado);
+
+        let tercero = await this.tercerosController.obtenerClientePorId(cotizacion.tipoIdTercero, cotizacion.terceroId);
+        if(tercero.payload.length <= 0) throw {msg: 'tercero no encontrado'}
+        if(tercero.payload[0].tipo_bloqueo_id !== '1') throw {msg: 'El cliente seleccionado se encuentra bloqueado o inactivo'};
+
+        this.updateObservacionCarteraCotizacion(cotizacion);
+
+
+        let consultaLogs = await this.logConsultarExistenciaNumero(cotizacion.numeroCotizacion, 0, 1);
+        console.log('consultaLogs' , consultaLogs);
+        if(consultaLogs.payload.length > 0){
+            let log = this.__parametrosLogs(cotizacion.numeroCotizacion, cotizacion.productos, cotizacion.usuarioId, cotizacion.observacionCartera, cotizacion.total, 0, cotizacion.aprobado_cartera === 1 ? 1 : 2);
+            await this.logAprobacionCotizacion(log);
+        }
+
+        console.log('Salgo');
+
+
+
+        /*
+        var obj = {
+            "tipo_id_tercero": cotizacion.cliente.tipo_id_tercero,
+            "tercero_id": cotizacion.cliente.id
+        };
+
+
+        obtenterClientePorId
+        if (tercero[0].tipo_bloqueo_id !== '1') {
+            throw {msj: "El cliente seleccionado se encuentra bloqueado o inactivo", status: 403};
+        } else {
+
+        }
+
+        if (resultado.rowCount === 0) {
+            throw 'Error actualizando la observacion de cartera';
+        } else {
+            return G.Q.ninvoke(that.m_pedidos_clientes_log, 'logConsultarExistenciaNumero', paramLogExistencia);
+        }
+
+        return G.Q.ninvoke(that.m_pedidos_clientes_log, 'logAprobacionCotizacion', paramLogCliente);
+        */
+
+
+
+        return {error: false, payload: true};
+    }
 
 
 

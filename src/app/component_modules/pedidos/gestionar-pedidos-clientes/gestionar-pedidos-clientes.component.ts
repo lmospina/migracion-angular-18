@@ -1,8 +1,9 @@
 import { Component, OnInit, Inject } from '@angular/core';
-import { ActivatedRoute } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import { global } from '../../../helpers_g/global';
 import Form from '../../../helpers_g/form';
+import { Location } from '@angular/common';
 import Fecha from '../../../helpers_g/fecha';
 import Tabla from '../../../helpers_g/tabla';
 import Texto from '../../../helpers_g/texto';
@@ -22,10 +23,12 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
     pedido: any = {
         tipo: undefined,
+        numeroCotizacion: undefined,
         vendedorSelecionado: {},
         clienteSeleccionado: {},
         sedeSeleccionada: {},
         tipoProductoId: '',
+        observacionCartera: 'Aprobado',
         observacion: 'Cotizacion Dusoft nuevo :)',
         fechaCreacion: this.fecha.dateFrmt1(this.fecha.getFechaIncial()),
     }
@@ -39,6 +42,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
     bloquear : boolean = false;
     cartera: boolean = false;
     visualizacion: boolean = false;
+    modificacion: boolean = false;
 
     bods:any = this.tabla.bods;
     misColumnas:any = this.tabla.columnas;
@@ -46,6 +50,8 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
     constructor(
         private route: ActivatedRoute,
+        private router: Router,
+        private location: Location,
         public form: Form,
         public fecha: Fecha,
         public tabla: Tabla,
@@ -56,14 +62,30 @@ export class GestionarPedidosClientesComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
+        const state:any = this.location.getState();
+        if(state.cartera)
+            this.cartera = state.cartera;
+        this.cartera = true;
+         if(true){
+        //if(!this.texto.isEmpty(state.numeroCotizacion)){
+            this.pedido.numeroCotizacion = state.numeroCotizacion;
+            this.pedido.numeroCotizacion = 295769;
+            this.consultarCotizacion();
+        }
+        console.log('A ver puesssssssssssssssssssssss **************', this.location.getState());
         this.route.data.subscribe((data) => {
+            console.log('data *******************', data)
             this.pedido.tipo = data.tipo;
         });
-        this.listarVendedores();
-        this.listarLaboratorios();
+        if(this.esCreacion())
+            this.listarVendedores();
+        if(this.esCreacion(true))
+            this.listarLaboratorios();
         this.inicializarTabla();
         this.tabla.resizeTable(600);
-        this.asignar('clienteSeleccionado', null , 'pedido')
+        //Quitar
+        // if(this.esCreacion())
+        //     this.asignar('clienteSeleccionado', null , 'pedido')
     }
 
     inicializarTabla() {
@@ -127,7 +149,9 @@ export class GestionarPedidosClientesComponent implements OnInit {
         let response = await this.service.listarVendedores({});
         if(this._snackBar.valError(response)) return [];
         this.vendedores = response.payload;
-        this.pedido.vendedorSelecionado = this.vendedores[0];
+        //Quitar
+        if(!this.cartera && !this.visualizacion)
+            this.pedido.vendedorSelecionado = this.vendedores[0];
     }
 
     async listarLaboratorios(){
@@ -142,27 +166,27 @@ export class GestionarPedidosClientesComponent implements OnInit {
     }
 
     asignar(campo:string, $event, padre = undefined){
-        if(campo == 'clienteSeleccionado'){
-            $event = {
-                "tipo_id_tercero": "CC",
-                "tercero_id": "1144192826",
-                "direccion": "DG 26 E # 73- 11 MARROQUIN II",
-                "telefono": "3218827482",
-                "email": "yeison.mancilla.0294@gmail.com",
-                "nombre_tercero": "YEISON STIVEN MANCILLA ORDOÑEZ",
-                "descripcion": "CC 1144192826 - YEISON STIVEN MANCILLA ORDOÑEZ",
-                "tipo_bloqueo_id": "1",
-                "bloqueo": "ACTIVO",
-                "contrato_cliente_id": 2250,
-                "pais": "COLOMBIA",
-                "departamento": "VALLE DEL CAUCA",
-                "municipio": "CALI",
-                "estado_contrato": "1",
-                "contrato_vigente": false,
-                "sw_tipo_producto": "0",
-                "sw_unidad_medida": "0"
-            };
-        }
+        // if(campo == 'clienteSeleccionado' && $event == null){
+        //     $event = {
+        //         "tipo_id_tercero": "CC",
+        //         "tercero_id": "1144192826",
+        //         "direccion": "DG 26 E # 73- 11 MARROQUIN II",
+        //         "telefono": "3218827482",
+        //         "email": "yeison.mancilla.0294@gmail.com",
+        //         "nombre_tercero": "YEISON STIVEN MANCILLA ORDOÑEZ",
+        //         "descripcion": "CC 1144192826 - YEISON STIVEN MANCILLA ORDOÑEZ",
+        //         "tipo_bloqueo_id": "1",
+        //         "bloqueo": "ACTIVO",
+        //         "contrato_cliente_id": 2250,
+        //         "pais": "COLOMBIA",
+        //         "departamento": "VALLE DEL CAUCA",
+        //         "municipio": "CALI",
+        //         "estado_contrato": "1",
+        //         "contrato_vigente": false,
+        //         "sw_tipo_producto": "0",
+        //         "sw_unidad_medida": "0"
+        //     };
+        // }
         if(padre)
             this[padre][campo] = $event;
         else
@@ -240,7 +264,6 @@ export class GestionarPedidosClientesComponent implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe(async result => {
-            console.log('EPaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', result);
             if(result)
                 await this.eliminarProductoCotizacion(producto);
         });
@@ -319,6 +342,52 @@ export class GestionarPedidosClientesComponent implements OnInit {
         this.detalle = response.payload;
     }
 
+    async consultarCotizacion(){
+        let response = await this.service.consultarCotizacion({numeroCotizacion: this.pedido.numeroCotizacion});
+        if(this._snackBar.valError(response)) return [];
+        console.log('consultarCotizacion ************************', response);
+        let cotizacion = response.payload;
+        this.detalle = cotizacion.detalle;
+
+        this.pedido.tipo = parseInt(cotizacion.estado_multiple_pedido);
+        // this.pedido.vendedorSelecionado = cotizacion.
+        this.clientes = [{
+            tipo_id_tercero: cotizacion.tipo_id_tercero,
+            tercero_id: cotizacion.tercero_id,
+            telefono: cotizacion.telefono,
+            direccion: cotizacion.direccion,
+            email: cotizacion.email,
+            nombre_tercero: cotizacion.nombre_tercero,
+            descripcion: cotizacion.descripcion,
+            contrato_cliente_id: cotizacion.contrato_cliente_id,
+            sw_unidad_medida: cotizacion.sw_unidad_medida,
+        }];
+        this.vendedores = [{
+            tipo_id_vendedor: cotizacion.tipo_id_vendedor,
+            vendedor_id: cotizacion.vendedor_id,
+            descripcion: cotizacion.nombre_vendendor,
+            telefono: cotizacion.telefono_vendedor
+        }];
+        if(cotizacion.sede_id){
+            console.log('si entro a sede');
+            this.sedes = [{
+                tipo_id_tercero: cotizacion.tipo_id_sede,
+                tercero_id: cotizacion.sede_id,
+                descripcion: cotizacion.nombre_sede
+            }];
+            this.pedido.sedeSeleccionada = this.sedes[0];
+
+        }
+        this.pedido.clienteSeleccionado = this.clientes[0];
+        this.pedido.vendedorSelecionado = this.vendedores[0];
+        // this.pedido.sedeSeleccionada = cotizacion.
+
+        this.pedido.tipoProductoId = cotizacion.tipo_producto;
+        this.pedido.observacionCartera = cotizacion.observacion_cartera || this.pedido.observacionCartera;
+        this.pedido.observacion = cotizacion.observaciones;
+        this.pedido.fechaCreacion = this.fecha.dateFrmt1(new Date(cotizacion.fecha_registro));
+    }
+
 
     actualizarValores(){
         let obj:any = {cantidad: 0, subtotal: 0, iva: 0, total: 0, items: 0}
@@ -330,6 +399,85 @@ export class GestionarPedidosClientesComponent implements OnInit {
             obj.items++;
         });
         return obj;
+    }
+
+    esCreacion(modificacion = false){
+        if(modificacion)
+            return !(this.cartera || this.visualizacion)
+        else
+            return !(this.cartera || this.modificacion || this.visualizacion)
+    }
+
+
+    async gestionCartera(aprobado, denegar){
+        //let response = await this.service.consultarPedidoMultipleCliente({numeroCotizacion: this.pedido.numeroCotizacion});
+        //if(this._snackBar.valError(response)) return [];
+        const dialogRef = this.dialog.open(confirmAprobarCotizacion, {
+            data: {descripcion: this.pedido.clienteSeleccionado.descripcion}, width: '100%', maxWidth: '32vw', maxHeight: '22vh', height: '100%',
+        });
+
+        dialogRef.afterClosed().subscribe(async result => {
+            if(result === true || result === false)
+                this.autorizarCotizacionCartera(aprobado, denegar);
+        });
+
+    }
+
+
+
+    async autorizarCotizacionCartera(aprobado, denegar){
+        console.log('aprobado **********************************', aprobado, aprobado === 4)
+        console.log('denegar **********************************', denegar)
+        //let response = await this.service.consultarPedidoMultipleCliente({numeroCotizacion: this.pedido.numeroCotizacion});
+        //if(this._snackBar.valError(response)) return [];
+        if(aprobado === 4)
+            await this.generarObservacionCartera(aprobado);
+        else if(aprobado === 1){
+            let sinPedido = await this.service.get('confirmacionExistenciaPedido', {numeroCotizacion: this.pedido.numeroCotizacion});
+            console.log('sinPedido', sinPedido);
+            if(sinPedido.payload){
+                console.log('sinPedido', sinPedido);
+            }
+            else{
+                this._snackBar.open('La cotizacion ya fue aprobada', 'e');
+                this.volver();
+            }
+
+        }
+
+    }
+
+
+    async generarObservacionCartera(aprobadoCartera) {
+        console.log('observacionCarteta ***************************', aprobadoCartera, this.pedido.observacionCartera);
+        // Observacion cartera para cotizacion
+        if(this.pedido.numeroCotizacion > 0) {
+            //url = API.PEDIDOS.CLIENTES.OBSERVACION_CARTERA_COTIZACION;
+            let valores = this.actualizarValores();
+            let observacionCarteta = await this.service.observacionCarteraCotizacion({numeroCotizacion: this.pedido.numeroCotizacion, observacionCartera: this.pedido.observacionCartera, aprobadoCartera, total: valores.total, productos: valores.cantidad, tipoIdTercero: this.pedido.clienteSeleccionado.tipo_id_tercero, terceroId: this.pedido.clienteSeleccionado.tercero_id});
+            console.log('observacionCarteta ***************************', observacionCarteta);
+            if(this._snackBar.valError(observacionCarteta)) return;
+
+            if(aprobadoCartera === 1)
+                console.log('epa');
+            else {
+                this._snackBar.open('La cotizacion no fue aprobada', 'w');
+                this.volver();
+            }
+                //$scope.generar_pedido_cliente();
+
+        }
+        // Observacion cartera para pedido
+        if (this.pedido.numeroPedido > 0) {
+            //url = API.PEDIDOS.CLIENTES.OBSERVACION_CARTERA_PEDIDO;
+            //lo devulve al listar ya sea pedido o cotizacion
+            //$scope.volver_cotizacion();
+        }
+
+    };
+
+    volver(){
+        this.router.navigate(['/pedidos/#/ListarPedidosClientes']);
     }
 
 
@@ -409,6 +557,38 @@ export class ConfirmEliminarProductoCLiente {
     constructor(
     public dialogRef: MatDialogRef<ConfirmEliminarProductoCLiente>,
     @Inject(MAT_DIALOG_DATA) public producto: any,
+    ) { }
+
+    onNoClick(): void {
+        this.dialogRef.close();
+    }
+}
+
+
+
+
+@Component({
+    selector: 'confirm-aprobar-cotizacion',
+    template: `
+            <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+                <mat-toolbar>
+                    <span style="margin-inline: auto;">Desea Denegar la cotizacion?</span>
+                </mat-toolbar>
+            </div>
+            <div mat-dialog-content>
+                <h4>{{ data.descripcion }}?</h4>
+            </div>
+            <div mat-dialog-actions style="direction: rtl;">
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="true">Si</button>
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="false">No</button>
+            </div>`,
+})
+export class confirmAprobarCotizacion {
+
+
+    constructor(
+    public dialogRef: MatDialogRef<confirmAprobarCotizacion>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
     ) { }
 
     onNoClick(): void {

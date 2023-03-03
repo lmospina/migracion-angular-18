@@ -27,4 +27,16 @@ router.route('/listarHomologacionProductos')
 router.route('/listarProductosMovimientos')
     .get((req: any, res: any) => tcWrapper(Kardex.listarProductosMovimientos, wrap, req, res)());
 
+router.route('/consultarExistenciasProducto')
+    .post((req: any, res: any) => tcWrapper(Kardex.consultarExistenciasProducto, wrap, req, res)());
+
+router.route('/actualizarExistenciasProductos')
+    .post((req: any, res: any) => tcWrapper(Kardex.actualizarExistenciasProductos, wrap, req, res)());
+
+router.route('/listarMovimientosLogs')
+    .get((req: any, res: any) => tcWrapper(Kardex.listarMovimientosLogs, wrap, req, res)());
+
+router.route('/guardarExistenciaBodega')
+    .post((req: any, res: any) => tcWrapper(Kardex.guardarExistenciaBodega, wrap, req, res)());
+
 export default router;

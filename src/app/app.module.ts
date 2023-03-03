@@ -50,7 +50,9 @@ import { SeparacionPedidosComponent } from './component_modules/pedidos/separaci
 import { ListarOrdenesComponent, mensajeEstadoOc, ventanaLogOrdenCompra } from './component_modules/ordenescompra/listar-ordenes/listar-ordenes.component';
 import { DrAriasComponent } from './component_modules/reportes/dr-arias/dr-arias.component';
 import { ListarProductosComponent } from './component_modules/kardex/listar-productos/listar-productos.component';
-import { movimientos, seleccionEmpresaCuBg } from './component_modules/kardex/listar-productos/movimientos/movimientos.component';
+import { movimientos, seleccionEmpresaCuBg, movimientosLogs } from './component_modules/kardex/listar-productos/movimientos/movimientos.component';
+import { verMovimientos } from './component_modules/kardex/listar-productos/movimientos/ver-movimientos/ver-movimientos.component';
+import { modificarLotes } from './component_modules/kardex/listar-productos/movimientos/modificar-lotes/modificar-lotes.component';
 import { DispensacionHcComponent } from './component_modules/dispensacionHc/dispensacion-hc/dispensacion-hc.component';
 import { AutorizacionesProductosComponent } from './component_modules/autorizaciones/autorizaciones-productos/autorizaciones-productos.component';
 import { AsignarPedidosComponent } from './component_modules/pedidos/asignar-pedidos/asignar-pedidos.component';
@@ -150,7 +152,9 @@ import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-
     ventanaLogOrdenCompra,
     DrAriasComponent,
     ListarProductosComponent,
-    movimientos, seleccionEmpresaCuBg,
+    movimientos, seleccionEmpresaCuBg, movimientosLogs,
+    verMovimientos,
+    modificarLotes,
     DispensacionHcComponent,
     AutorizacionesProductosComponent,
     AsignarPedidosComponent,

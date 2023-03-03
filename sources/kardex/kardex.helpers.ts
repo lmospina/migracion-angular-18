@@ -56,6 +56,37 @@ class KardexHelper {
         return result;
     }
 
+    async consultarExistenciasProducto(obj:any){
+        const result = await this.KardexQuery.consultarExistenciasProducto(obj);
+        if(result.error) throw result;
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No existen lotes para el producto seleccionado'}
+        return result;
+    }
+
+    async actualizarExistenciasProductos(obj:any){
+        const result = await this.KardexQuery.actualizarExistenciasProductos(obj);
+        if (result.error) {
+            return result
+        }else{
+            return result
+        }
+    }
+    
+    async listarMovimientosLogs(obj:any){
+        const result = await this.KardexQuery.listarMovimientosLogs(obj);
+        if(result.error) throw result;
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No existen logs para el productos seleccionado'}
+        return result;
+    }
+
+    async guardarExistenciaBodega(obj:any){
+        const result = await this.KardexQuery.guardarExistenciaBodega(obj);
+        if (result.error) {
+            return result
+        }else{
+            return result
+        }
+    }
 }
 
 export default KardexHelper;

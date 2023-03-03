@@ -1,0 +1,71 @@
+<div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
+    <mat-toolbar >
+        <span style="margin-inline: auto; font-size: small;">Modificar lotes del producto: {{data.dataProducto.nombre_producto}}</span>
+    </mat-toolbar>
+</div>
+
+<mat-divider></mat-divider>
+
+<div style="margin-bottom: 20px; padding-top: 20px;">
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="listarlotesProducto"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="10"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+        <ngx-datatable-column *ngFor="let col of productosML.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <div *ngIf="(col.prop != 'cantidad_restar' && col.prop != 'cantidad_nueva')">
+                    {{row[col.prop]}}
+                </div>
+
+                <div *ngIf="col.prop == 'cantidad_restar'">
+                    <span style="display: table;" [title]="validaMultiple('tituloSpan' ,listarlotesProducto[rowIndex])" (click)="editing[rowIndex + -col.prop] = true">
+                        <input #inputRef3 (click)="inputRef3.select()" style="padding-right: 20px;" [style]="validaMultiple('cursorInput', listarlotesProducto[rowIndex])" matInput type="number" min="0" [ngModel]="value" 
+                        [ngModelOptions]="{standalone: true}" placeholder="0" [disabled]="row['existencia_actual'] == 0" onkeypress="return event.charCode >= 48"
+                        (ngModelChange)="updateValue($event, col.prop, rowIndex)" (ngModelChange)="editing[rowIndex + -col.prop] = false">  
+                    </span>
+                </div>
+
+                <div *ngIf="col.prop == 'cantidad_nueva'">
+                    <span style="display: table;" title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
+                        <input #inputRef3 (click)="inputRef3.select()" style="padding-right: 20px;" matInput type="number" min="0" [ngModel]="value" 
+                        [ngModelOptions]="{standalone: true}" placeholder="0" onkeypress="return event.charCode >= 48" (ngModelChange)="updateValue($event, col.prop, rowIndex)" 
+                        (ngModelChange)="editing[rowIndex + -col.prop] = false">
+                    </span>
+                </div>                
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>
+
+<div style="display: flow-root;"> 
+    <h2 style="float: right !important">Total: {{cantidadTotal}}</h2>
+</div>
+
+<div class="dft_flex dft_justify_between dft_align_center">
+    <div>        
+        <h3>Crear Lote:</h3>
+        <mat-form-field class="dft_mr_right_10">
+            <input matInput placeholder="Código Lote" [(ngModel)]="codigoLote">
+        </mat-form-field>
+
+        <app-dft-date-picker [_label]="'Fecha Vencimiento'" class="dft_mr_right_10" (valueChange)="asignar('fechaCrearLote', $event)"></app-dft-date-picker>
+
+        <button class="btn_primary" mat-raised-button (click)="guardarExistenciaBodega()">
+            <mat-icon>save</mat-icon>
+            Guardar
+        </button>
+    </div>    
+</div>
+
+<mat-divider></mat-divider>
+
+<div style="direction: rtl; padding-top: 20px;">
+    <button mat-button class="_bg_warning _color_white dft_mr_left_10" [mat-dialog-close]="true">Cancelar</button>
+    <button mat-button class="_bg_primary _color_white" (click)="actualizarExistenciasProductos()">Actualizar Lotes</button>
+</div>

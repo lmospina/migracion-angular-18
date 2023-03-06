@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { verMovimientos } from './ver-movimientos.component';
+import { verMovimientosAdministrador } from './ver-movimientos-administrador.component';
 
-describe('verMovimientos', () => {
-  let component: verMovimientos;
-  let fixture: ComponentFixture<verMovimientos>;
+describe('verMovimientosAdministrador', () => {
+  let component: verMovimientosAdministrador;
+  let fixture: ComponentFixture<verMovimientosAdministrador>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ verMovimientos ]
+      declarations: [ verMovimientosAdministrador ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(verMovimientos);
+    fixture = TestBed.createComponent(verMovimientosAdministrador);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

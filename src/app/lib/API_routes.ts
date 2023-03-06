@@ -118,6 +118,7 @@ const ApiRoutes = {
         actualizarExistenciasProductos: ruta('actualizarExistenciasProductos', kardex),
         listarMovimientosLogs: ruta('listarMovimientosLogs', kardex),
         guardarExistenciaBodega: ruta('guardarExistenciaBodega', kardex),
+        obtenerMovimientosProductos: ruta('obtenerMovimientosProductos', kardex),
     },
 
     bodegas : {

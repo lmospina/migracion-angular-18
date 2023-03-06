@@ -75,7 +75,7 @@ class KardexHelper {
     async listarMovimientosLogs(obj:any){
         const result = await this.KardexQuery.listarMovimientosLogs(obj);
         if(result.error) throw result;
-        if(result.payload.length <= 0) throw {error:true,  msg: 'No existen logs para el productos seleccionado'}
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No existen logs para el producto seleccionado'}
         return result;
     }
 
@@ -86,6 +86,13 @@ class KardexHelper {
         }else{
             return result
         }
+    }
+
+    async obtenerMovimientosProductos(obj:any){
+        const result = await this.KardexQuery.obtenerMovimientosProductos(obj);
+        if(result.error) throw result;
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No existen logs para el producto seleccionado'}
+        return result;
     }
 }
 

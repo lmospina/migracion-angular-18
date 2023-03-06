@@ -51,7 +51,7 @@ import { ListarOrdenesComponent, mensajeEstadoOc, ventanaLogOrdenCompra } from '
 import { DrAriasComponent } from './component_modules/reportes/dr-arias/dr-arias.component';
 import { ListarProductosComponent } from './component_modules/kardex/listar-productos/listar-productos.component';
 import { movimientos, seleccionEmpresaCuBg, movimientosLogs } from './component_modules/kardex/listar-productos/movimientos/movimientos.component';
-import { verMovimientos } from './component_modules/kardex/listar-productos/movimientos/ver-movimientos/ver-movimientos.component';
+import { verMovimientosAdministrador, verMovimientosProductos, verPendientesFarmacias, verPendientesClientes, verPendientesOc } from './component_modules/kardex/listar-productos/movimientos/ver-movimientos/ver-movimientos-administrador.component';
 import { modificarLotes } from './component_modules/kardex/listar-productos/movimientos/modificar-lotes/modificar-lotes.component';
 import { DispensacionHcComponent } from './component_modules/dispensacionHc/dispensacion-hc/dispensacion-hc.component';
 import { AutorizacionesProductosComponent } from './component_modules/autorizaciones/autorizaciones-productos/autorizaciones-productos.component';
@@ -153,7 +153,7 @@ import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-
     DrAriasComponent,
     ListarProductosComponent,
     movimientos, seleccionEmpresaCuBg, movimientosLogs,
-    verMovimientos,
+    verMovimientosAdministrador, verMovimientosProductos, verPendientesFarmacias, verPendientesClientes, verPendientesOc,
     modificarLotes,
     DispensacionHcComponent,
     AutorizacionesProductosComponent,

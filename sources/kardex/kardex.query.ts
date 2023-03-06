@@ -621,6 +621,20 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
+
+
+    async obtenerMovimientosProductos(obj: any){
+
+        let sql = ``
+
+        let parametros = {}
+
+        const query_0 = knex.raw(sql, parametros)
+        console.log("obtenerMovimientosProductos Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+
+    }
+
 }
 
 export default Query;

@@ -6,7 +6,7 @@ import { SnackBarService } from '../../../../services/snackBar/snack-bar.service
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import  ComunicacionesService  from '../../../../services/comunicaciones.service';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
-import { verMovimientos } from './ver-movimientos/ver-movimientos.component';
+import { verMovimientosAdministrador } from './ver-movimientos/ver-movimientos-administrador.component';
 import { modificarLotes } from './modificar-lotes/modificar-lotes.component';
 
 @Component({
@@ -47,7 +47,7 @@ export class movimientos implements OnInit {
         this.empresaId = data?.empresa_id;
         this.centroUtilidadId = data?.centro_utilidad_id;
         this.bodegaId = data?.bodega_id;
-        await this.listarProductosMovimientos()
+        // await this.listarProductosMovimientos()
         this.inicializarTabla()
         this.tabla.resizeTable(600);
     }
@@ -153,12 +153,12 @@ export class movimientos implements OnInit {
 
         if (opcion == 1) {
 
-            const dialogRef = this.dialog.open(verMovimientos, {
+            const dialogRef = this.dialog.open(verMovimientosAdministrador, {
                 data: data,maxWidth: '97vw',
                 maxHeight: '95vh',
                 height: '100%',
                 width: '100%',
-                direction: 'rtl',
+                // direction: 'rtl',
                 animation: { to: 'left' }});
             dialogRef.afterClosed().subscribe(async result => { })
 

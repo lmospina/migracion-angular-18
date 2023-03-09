@@ -5,6 +5,9 @@ import { kardexService } from '../../../../services/kardex/kardex.service'
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import  ComunicacionesService  from '../../../../services/comunicaciones.service';
+import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
+import { verMovimientosAdministrador } from './ver-movimientos/ver-movimientos-administrador.component';
+import { modificarLotes } from './modificar-lotes/modificar-lotes.component';
 
 @Component({
     selector: 'app-movimientos',
@@ -35,7 +38,7 @@ export class movimientos implements OnInit {
         private _snackBar: SnackBarService,
         public tabla: Tabla,
         public form: Form,
-        public dialog: MatDialog,
+        public dialog: NgDialogAnimationService,
         private comunicacionesService:ComunicacionesService) { }
 
     async ngOnInit(): Promise<void> {
@@ -44,7 +47,9 @@ export class movimientos implements OnInit {
         this.empresaId = data?.empresa_id;
         this.centroUtilidadId = data?.centro_utilidad_id;
         this.bodegaId = data?.bodega_id;
-
+        // await this.listarProductosMovimientos()
+        this.inicializarTabla()
+        this.tabla.resizeTable(600);
     }
 
     subscribeOpenedMenu(){
@@ -129,7 +134,7 @@ export class movimientos implements OnInit {
             bodegaId: this.bodegaId
         }
 
-        const dialogRef = this.dialog.open(seleccionEmpresaCuBg, {data: data,maxWidth: '70vw',maxHeight: '35vh',height: '100%',width: '100%',});        
+        const dialogRef = this.dialog.open(seleccionEmpresaCuBg, {data: data,maxWidth: '70vw',maxHeight: '35vh',height: '100%',width: '100%', animation: { to: 'bottom' }});
         dialogRef.afterClosed().subscribe(async result => { 
             if (result.event == 'Aceptar') {
                 this.empresaId = result.empresaSeleccionada
@@ -143,13 +148,44 @@ export class movimientos implements OnInit {
     }
 
     async obtenerOpciones(opcion, obj) {
+
+        let data = { dataProducto: obj, fechaInicial: this.fechaInicial, fechaFinal: this.fechaFinal }
+
         if (opcion == 1) {
-            
+
+            const dialogRef = this.dialog.open(verMovimientosAdministrador, {
+                data: data,maxWidth: '97vw',
+                maxHeight: '95vh',
+                height: '100%',
+                width: '100%',
+                // direction: 'rtl',
+                animation: { to: 'left' }});
+            dialogRef.afterClosed().subscribe(async result => { })
+
         }else if (opcion == 2){
 
+            const dialogRef = this.dialog.open(modificarLotes, {
+                data: data,
+                maxWidth: '55vw',
+                width: '100%',
+                disableClose: true,
+                panelClass:'icon-outside',
+                animation: { to: 'bottom' }});
+            dialogRef.afterClosed().subscribe(async result => { })
+
+        }else if (opcion == 3){
+            
+            const dialogRef = this.dialog.open(movimientosLogs, {
+                data: data,
+                maxWidth: '60vw',
+                // maxHeight: '50vh',
+                // height: '100%',
+                width: '100%',
+                panelClass:'icon-outside',
+                animation: { to: 'bottom' }});
+            dialogRef.afterClosed().subscribe(async result => { })
+
         }
-        console.log("obtenerOpciones opcion ------------- ", opcion);
-        console.log("obtenerOpciones obj ------------- ", obj);
     }
     
     ngOnDestroy() {}   
@@ -237,4 +273,71 @@ export class seleccionEmpresaCuBg implements OnInit {
         let obj = {event: event.target.textContent}
         this.dialogRef.close(obj);
     }
+}
+
+
+@Component({
+    selector: 'app-movimientos-logs',
+    templateUrl: './movimientos-logs.html',
+    styleUrls: ['./movimientos.component.scss']
+})
+
+export class movimientosLogs implements OnInit {
+
+    movimientosLogs: any = {cols: [], allColumns: [] }
+    listarMovimientosLogs: any
+    codigoProducto: any
+    empresaId: any
+    centroUtilidadId: any
+    bodegaId: any
+
+
+    constructor(public dialogRef: MatDialogRef<movimientosLogs>,
+        @Inject(MAT_DIALOG_DATA) public data: any,
+        public tabla: Tabla,
+        public dialog: MatDialog,
+        private kardexService: kardexService,
+        private _snackBar: SnackBarService,
+        public form: Form,){}
+
+    async ngOnInit(){
+        this.codigoProducto = this.data.dataProducto.codigo_producto
+        this.empresaId = this.data.dataProducto.empresa_id
+        this.centroUtilidadId = this.data.dataProducto.centro_utilidad
+        this.bodegaId = this.data.dataProducto.bodega
+        
+        await this.consultarMovimientosLogs()
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
+    }
+
+    async consultarMovimientosLogs(){
+        let obj = {
+            codigoProducto: this.codigoProducto,
+            empresaSeleccionada: this.empresaId,
+            centroUtilidadSeleccionado: this.centroUtilidadId,
+            bodegaSeleccionada: this.bodegaId,
+        }
+
+        const response = await this.kardexService.get('listarMovimientosLogs', obj)
+        if(this._snackBar.valError(response)) return;
+        this.listarMovimientosLogs = response.payload
+        
+    }
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'CODIGO', prop: 'codigo_producto', width: 100},
+            {name: 'LOTE', prop: 'lote', width: 100},
+            {name: 'USUARIO', prop: 'nombre', width: 150},
+            {name: 'FECHA', prop: 'fecha_registro', width: 130},
+            {name: 'FUNCION', prop: 'accion_id', width: 200},
+            {name: 'ANTES', prop: 'cantidad_antes', width: 100},
+            {name: 'ACTUAL', prop: 'actual', width: 100},
+            {name: 'FECHA VENCIMIENTO', prop: 'fecha_vencimiento', width: 150}
+        ];
+        this.movimientosLogs.cols = columns;
+        this.movimientosLogs.allColumns = columns;
+    }
+
 }

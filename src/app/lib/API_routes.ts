@@ -116,7 +116,12 @@ const ApiRoutes = {
         listarBodegasEmpresa: ruta('listarBodegasEmpresa', kardex),
         listarExistenciasProducto: ruta('listarExistenciasProducto', kardex),
         listarHomologacionProductos: ruta('listarHomologacionProductos', kardex),
-        listarProductosMovimientos: ruta('listarProductosMovimientos', kardex)
+        listarProductosMovimientos: ruta('listarProductosMovimientos', kardex),        
+        consultarExistenciasProducto: ruta('consultarExistenciasProducto', kardex),
+        actualizarExistenciasProductos: ruta('actualizarExistenciasProductos', kardex),
+        listarMovimientosLogs: ruta('listarMovimientosLogs', kardex),
+        guardarExistenciaBodega: ruta('guardarExistenciaBodega', kardex),
+        obtenerMovimientosProductos: ruta('obtenerMovimientosProductos', kardex),
     },
 
     bodegas : {

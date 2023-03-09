@@ -47,4 +47,39 @@ export class kardexService {
         return listarProductosMovimientos;
     }
 
+    consultarExistenciasProducto(obj: any){
+        let url = ApiRoutes.kardex.consultarExistenciasProducto;
+        const consultarExistenciasProducto = this.comunicacionesService.postRequests(url, obj, this.emp);
+        return consultarExistenciasProducto;
+    }
+
+    actualizarExistenciasProductos(obj: any){
+        let url = ApiRoutes.kardex.actualizarExistenciasProductos;
+        const actualizarExistenciasProductos = this.comunicacionesService.postRequests(url, obj, this.emp);
+        return actualizarExistenciasProductos;
+    }
+
+    listarMovimientosLogs(obj: any){
+        let url = ApiRoutes.kardex.listarMovimientosLogs;
+        const listarMovimientosLogs = this.comunicacionesService.getRequest(url, obj, this.emp);
+        return listarMovimientosLogs;
+    }
+
+
+    //Nueva forma de consumir las api para Get y Post
+    //tener en cuenta que esto se utilizara siempre y cuando sea una api de la misma linea en caso de utilizar 
+    //una api de otro service utilizar la forma convencional
+
+    async get(api, obj: any){
+        var url = ApiRoutes.kardex[api];
+        const listaProductos = await this.comunicacionesService.getRequest(url, obj, this.emp);
+        return listaProductos;
+    }
+
+    async post(api, obj: any){
+        var url = ApiRoutes.kardex[api];
+        const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp);
+        return listaProductos;
+    }
+
 }

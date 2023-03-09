@@ -46,10 +46,10 @@
                   <button mat-menu-item *ngIf="(row.estado == '0' || row.estado == '2' && permisos.modificarEstado)" (click)="activarCotizacion(row)">
                     <span>Activar</span>
                   </button>
-                  <button mat-menu-item *ngIf="(row.estado == '0')" (click)="obtenerOpciones(2, row['orden'], rowIndex)">
+                  <button mat-menu-item *ngIf="(row.estado == '0')" (click)="visualizarCotizacion(row)">
                     <span>Visualizar</span>
                   </button>
-                  <button mat-menu-item *ngIf="(row.estado != '0')" (click)="obtenerOpciones(4, row['orden'], rowIndex)">
+                  <button mat-menu-item *ngIf="(row.estado != '0')" (click)="modificarCotizacionCliente(row)">
                     <span>Modificar</span>
                   </button>
                   <button mat-menu-item *ngIf="(row.estado != '0') && !(row.estado === '6' || row.estado === '3' || row.estado === '5')" (click)="solicitarAutorizacion(row)">

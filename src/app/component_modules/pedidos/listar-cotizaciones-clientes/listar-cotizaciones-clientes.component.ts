@@ -148,15 +148,15 @@ export class ListarCotizacionesClientesComponent implements OnInit {
 
     async activarCotizacion(cotizacion){
         console.log('console.log', cotizacion)
-        let cambio = await this.cambiarEstadoCotizacion(cotizacion.numero_cotizacion, '1', cotizacion.tipo_id_tercero, cotizacion.tercero_id, cotizacion.tipo_producto, cotizacion.estado_multiple_pedido);
+        let cambio = await this.cambiarEstadoCotizacion(cotizacion.numero_cotizacion, '1', cotizacion.tipo_id_tercero, cotizacion.tercero_id, cotizacion.tipo_producto, cotizacion.estado_multiple_pedido, cotizacion.estado);
         if(this._snackBar.valError(cambio)) return;
         this._snackBar.open(cambio.payload);
         this.listarCotizaciones();
 
     }
 
-    async cambiarEstadoCotizacion(numeroCotizacion, estado, tipoIdTercero, terceroId, tipoProducto, tipoPedido){
-        let result = await this.service.cambiarEstadoCotizacion({numeroCotizacion, estado, tipoIdTercero, terceroId, tipoProducto, tipoPedido});
+    async cambiarEstadoCotizacion(numeroCotizacion, estado, tipoIdTercero, terceroId, tipoProducto, tipoPedido, estadoActual = ''){
+        let result = await this.service.cambiarEstadoCotizacion({numeroCotizacion, estado, tipoIdTercero, terceroId, tipoProducto, tipoPedido, estadoActual});
         console.log('cambiarEstadoCotizacion ******************************', result);
         return result;
 
@@ -187,9 +187,29 @@ export class ListarCotizacionesClientesComponent implements OnInit {
         }
     }
 
+
+    async visualizarCotizacion(cotizacion){
+        // Visualizar cotizacion
+        if (cotizacion.numero_pedido > 0) {
+
+        }
+
+        // Visualizar pedido
+        if (cotizacion.numero_cotizacion > 0) {
+            this.router.navigateByUrl(`/pedidos/%23/${cotizacion.estado_multiple_pedido == '1' ? 'Cotizaciones': 'Cotizacion'}`, { state: {numeroCotizacion: cotizacion.numero_cotizacion, visualizacion: true} });
+        }
+    }
+
+    async modificarCotizacionCliente(cotizacion){
+        this.router.navigateByUrl(`/pedidos/%23/${cotizacion.estado_multiple_pedido == '1' ? 'Cotizaciones': 'Cotizacion'}`, { state: {numeroCotizacion: cotizacion.numero_cotizacion, modificacion: true} });
+    }
+
+
+
+
     async cambiarEstadoCotizacionAutorizacion(cotizacion){
-        console.log('Vamonos');
         let validcion = await this.service.validarDetalleCotizacion({numeroCotizacion:cotizacion.numero_cotizacion, tipoIdTercero: cotizacion.tipo_id_tercero, terceroId: cotizacion.tercero_id, tipoProducto: cotizacion.tipo_producto, tipoPedido: cotizacion.estado_multiple_pedido});
+        console.log('Vamonos', validcion);
         if(this._snackBar.valError(validcion)) return;
         if(validcion.payload){
             await this.service.solicitarAutorizacion({numeroCotizacion:cotizacion.numero_cotizacion, estado: '6'});

@@ -251,10 +251,14 @@ class Global {
         * @param {any} query : el obj del query a ejecutar
         * @returns {obj} objeto segun la respuesta de la ejecucion, en donde segun el campo error se puede identificar si fue satisfactorio o no
     */
-    async rawSelectResponse(query: any, raw = false){
+    async rawSelectResponse(query: any, raw = false, transaccion = null){
         return await query.then((resultado: any) => {
-            return raw == true ? resultado : {error:false, payload: 'rows' in resultado ? resultado.rows : resultado};
+            return raw == true ? {error:false, payload: resultado} : {error:false, payload: 'rows' in resultado ? resultado.rows : resultado};
         }).catch((err: any) => {
+            if(transaccion){
+                console.log('Voy ha hacer el roolback');
+                transaccion.rollback();
+            }
             console.log('[rawSelectResponse ERRROR]', err);
             throw {error:true, payload:err};
             //return {error:true, payload:err};

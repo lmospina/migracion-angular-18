@@ -193,6 +193,8 @@ export default class PedidosClienteController {
     }
 
 
+
+
     /**
         * +Descripcion: valida si un prodcto cumple con todas las validaciones
         * @returns {response {error: bool, payload: boolean}}
@@ -287,6 +289,9 @@ export default class PedidosClienteController {
             {op: 'empresaId', txt: 'empresa'},
             {op: 'numeroCotizacion', txt: 'numero cotizacion'},
             {op: 'contratoClienteId', txt: 'contrato'},
+            {op: 'tipoProducto', txt: 'tipo producto'},
+            {op: 'tipoPedido', txt: 'tipo pedido'},
+            {op: 'swUnidadMedida', txt: 'swtich unidad de medida'},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
@@ -294,11 +299,8 @@ export default class PedidosClienteController {
 
         data.cantidadSolicitada = parseFloat(data.cantidadSolicitada);
         data.cantidad =  parseFloat(data.cantidad);
-
-        let response:any = await this.pcHelper.validarDisponibilidad(data);
-        response = response[0];
-        if(response)
-            throw { msg: response };
+        let response:any = await this.pcHelper.validarDisponibilidadCotizacion(data);
+        console.log('response ********************', response);
         res.send(this.Glb.r({error: false, payload: true}));
     }
 
@@ -320,6 +322,7 @@ export default class PedidosClienteController {
             {op: 'centro', txt: 'centro utilidad producto'},
             {op: 'bodega', txt: 'bodega producto'},
             {op: 'contratoClienteId', txt: 'contrato'},
+            {op: 'iva', txt: 'iva', strict:false},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
@@ -372,6 +375,7 @@ export default class PedidosClienteController {
             {op: 'bodegaId', txt: 'bodega'},
             {op: 'numeroCotizacion', txt: 'numero cotizacion'},
             {op: 'estado', txt: 'estado'},
+            {op: 'estadoActual', txt: 'estado actual'},
             {op: 'terceroId', txt: 'tercero'},
             {op: 'tipoIdTercero', txt: 'tipo tercero'},
             {op: 'tipoProducto', txt: 'tipo pedido'},
@@ -408,7 +412,7 @@ export default class PedidosClienteController {
         let obj = await this.pcHelper.validarDetalleCotizacion(data);
         let noDisponiblles: any[] = obj.noDisponiblles;
         if(noDisponiblles.length > 0)
-            response = {error: true, msg: 'No puedieron se identificados los siguiente productos: ' + noDisponiblles.map(itm => `${itm.codigo_producto}`).join(', ')};
+            response = {error: true, msg: 'No hay disponibilidad los siguiente(s) producto(s): ' + noDisponiblles.map(itm => `${itm.codigo_producto}`).join(', ')};
         else
             response = {error: false, payload: true}
         res.send(this.Glb.r(response));
@@ -495,7 +499,7 @@ export default class PedidosClienteController {
     */
      async consultarPedidoMultipleCliente(req:Request, res:Response){
         let data:any = req.query;
-        console.log('consultarCotizacion ==========>', data);
+        console.log('consultarPedidoMultipleCliente ==========>', data);
         let campos = [
             {op: 'empresaId', txt: 'empresa'},
             {op: 'numeroCotizacion', txt: 'numero cotizacion'},
@@ -544,6 +548,32 @@ export default class PedidosClienteController {
         let response = await this.pcHelper.confirmacionExistenciaPedido(data.numeroCotizacion);
         res.send(this.Glb.r(response));
     }
+
+
+    /**
+        * +Descripcion: Permite insertar una cotizacion
+        * @returns {response {error: bool, payload: any{}}}
+    */
+     async generarPedido(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('generarPedido ==========>', data);
+
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+            {op: 'usuarioId', txt: 'usuario'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let insercion = await this.pcHelper.generarPedido(data);
+        console.log('eoa *********************************+', insercion);
+        res.send(this.Glb.r(insercion));
+
+
+    }
+
+
 
 
 

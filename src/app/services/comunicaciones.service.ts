@@ -97,18 +97,18 @@ export default class ComunicacionesService {
           this.renovarToken(response.newToken);
           return { error: false, payload:response.payload };
         }else{
-          throw response.payload;
+          throw response;
         }
       })
       .catch(error => {
 
         //Borra los datos de sesión de localStorage y lleva al usuario de nuevo al login
-
+        console.log('error ****************', error);
         if(error?.payload == 'Token Inválido'){
           this.logoutExitoso();
         } else
-            this.renovarToken(error.newToken);
-        return error.error == true ? error : { error: true, payload:error };
+            this.renovarToken(error?.newToken);
+        return error?.error == true ? error : { error: true, payload:error };
       });
 
       //console.log("acá es antes de retornar desde la clase REQUEST");

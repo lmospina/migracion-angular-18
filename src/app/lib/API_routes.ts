@@ -90,6 +90,9 @@ const ApiRoutes = {
         consultarPedidoMultipleCliente: ruta('consultarPedidoMultipleCliente',pedClientes),
         observacionCarteraCotizacion: ruta('observacionCarteraCotizacion',pedClientes),
         confirmacionExistenciaPedido: ruta('confirmacionExistenciaPedido',pedClientes),
+        validarDisponibilidadCotizacion: ruta('validarDisponibilidadCotizacion',pedClientes),
+        generarPedido: ruta('generarPedido',pedClientes),
+
 
 
 

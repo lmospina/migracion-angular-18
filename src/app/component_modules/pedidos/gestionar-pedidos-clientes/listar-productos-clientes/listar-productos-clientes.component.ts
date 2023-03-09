@@ -41,7 +41,7 @@ export class ListarProductosClientesComponent implements OnInit {
     ];
     laboratorio: any = {};
     tipoProducto: any = {};
-    terminoBusqueda: string = 'EFAVIRENZ';
+    terminoBusqueda: string = '2M004M001611183';
     convencion: boolean = false;
     loading: boolean = false;
     busqAvanzada:any = {
@@ -64,7 +64,7 @@ export class ListarProductosClientesComponent implements OnInit {
 
     bods:any = this.tabla.bods;
 
-    tipoBusqueda:any = this.tiposBusqueda[0];
+    tipoBusqueda:any = this.tiposBusqueda[1];
 
 
 
@@ -305,15 +305,15 @@ export class ListarProductosClientesComponent implements OnInit {
     async validarViabilidadProducto(producto) {
         let obj = this.obtenerObjProducto(producto);
         let response = await this.service.validacionViabilidadProducto(obj);
-        console.log('response *****************************', response);
-        if(this._snackBar.valError(response)) return;
         return response;
     }
 
     obtenerObjProducto(producto: any){
         let cliente:any = this.data.clienteSeleccionado;
         let valorTotalIva = (Number(producto.precio_producto) * Number(producto.iva)) / 100;
-        let precioVentaIva = Number(producto.precio_producto) + valorTotalIva;
+        //se comenta debido a que el valor se debe gardar sin iva
+        //let precioVentaIva = Number(producto.precio_producto) + valorTotalIva;
+        let precioVentaIva = Number(producto.precio)
         return {
             codigoProducto: producto.codigo_producto,
             contratoClienteId: cliente.contrato_cliente_id,

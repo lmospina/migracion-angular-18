@@ -74,7 +74,12 @@ router.route('/observacionCarteraCotizacion')
 router.route('/confirmacionExistenciaPedido')
     .get((req:any, res:any) => tcWrapper(PedidosCliente.confirmacionExistenciaPedido, wrap, req, res)());
 
+router.route('/validarDisponibilidadCotizacion')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.validarDisponibilidadCotizacion, wrap, req, res)());
 
+
+router.route('/generarPedido')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.generarPedido, wrap, req, res)());
 
 
 

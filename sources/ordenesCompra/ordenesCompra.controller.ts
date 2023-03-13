@@ -462,5 +462,11 @@ export default class OrdenesComprasController {
         const response = await this.OrdenesComprasHelper.listarArchivoNovedadProducto(req.query);
         res.send(this.Global.r(response)); 
     }
+
+
+    async listarOrdenesCompraPendientesByProducto(req:Request, res:Response){
+        const response = await this.OrdenesComprasHelper.listarOrdenesCompraPendientesByProducto(req.query);
+        res.send(this.Global.r(response)); 
+    }
 }
 

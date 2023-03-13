@@ -574,8 +574,24 @@ export default class PedidosClienteController {
     }
 
 
+    /**
+        * +Descripcion: Lista los pedidos pendientes x cliente
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarPedidosPendientesByProducto(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarPedidosPendientesByProducto ==========>', data);
+        let campos = [ 
+            {op: 'empresaSeleccionada', txt: 'empresa'},
+            {op: 'codigoProducto', txt: 'codigo producto'},            
+            {op: 'bodegaSeleccionada', txt: 'bodega'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
 
-
+        let response = await this.pcHelper.listarPedidosPendientesByProducto(data);
+        res.send(this.Glb.r(response));
+    }
 
 
 

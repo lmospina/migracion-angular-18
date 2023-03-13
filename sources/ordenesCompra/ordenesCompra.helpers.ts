@@ -425,6 +425,13 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
+  async listarOrdenesCompraPendientesByProducto(obj: any){
+    const resultado = await this.OrdenesComprasQuery.listarOrdenesCompraPendientesByProducto(obj)
+    if(resultado.error) throw resultado;
+    if(resultado.payload.length <= 0) throw {error:true,  msg: 'No se encontraron pedidos pendientes, clientes'}
+    return resultado;
+  }
+
 }
 
 export default OrdenesComprasHelper;

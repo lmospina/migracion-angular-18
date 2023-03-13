@@ -1772,7 +1772,7 @@ class Query {
     }
 
     async listarArchivoNovedadProducto(obj: any){
-        console.log("\n\nlistarArchivoNovedadProducto Query ---------------------------- ", obj);
+        // console.log("\n\nlistarArchivoNovedadProducto Query ---------------------------- ", obj);
         let sql = `SELECT *, 'dft_action' as opciones FROM archivos_novedades_ordenes_compras a WHERE a.novedad_orden_compra_id = :1 `
 
         let parametros = {1: obj.novedadId}
@@ -1800,6 +1800,43 @@ class Query {
 
         const query_0 = knex.raw(sql, parametros)
         console.log("eliminarNovedad Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+
+    async listarOrdenesCompraPendientesByProducto(obj: any){
+        let sql = `select
+                    a.codigo_proveedor_id,
+                    a.orden_pedido_id as numero_orden_compra,
+                    b.numero_unidades::bigint as cantidad_solicitada,
+                    ((b.numero_unidades)-coalesce(b.numero_unidades_recibidas, 0))::bigint as cantidad_pendiente,
+                    d.tipo_id_tercero,
+                    d.tercero_id,
+                    d.nombre_tercero,
+                    e.usuario,
+                    a.fecha_registro
+                from
+                    compras_ordenes_pedidos a
+                inner join compras_ordenes_pedidos_detalle b on
+                    a.orden_pedido_id = b.orden_pedido_id
+                inner join terceros_proveedores c on
+                    a.codigo_proveedor_id = c.codigo_proveedor_id
+                    and c.empresa_id = :1
+                inner join terceros d on
+                    c.tipo_id_tercero = d.tipo_id_tercero
+                    and c.tercero_id = d.tercero_id
+                inner join system_usuarios e on
+                    a.usuario_id = e.usuario_id
+                where
+                    a.empresa_id = :1
+                    and a.codigo_proveedor_id not in (1685, 55)
+                    and b.codigo_producto = :2
+                    and b.numero_unidades <> coalesce(b.numero_unidades_recibidas, 0)
+                    and a.estado in('1', '6', '3')`
+
+        let parametros = {1: obj.empresaSeleccionada, 2: obj.codigoProducto}
+        const query_0 = knex.raw(sql, parametros)
+        console.log("listarOrdenesCompraPendientesByProducto Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 

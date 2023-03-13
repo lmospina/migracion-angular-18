@@ -31,6 +31,7 @@ export class DftDatePickerComponent implements OnInit {
             'I': this.fecha.getFechaIncial(),
             'T': this.fecha.getFechaMenosMeses(),
             '3M': this.fecha.getFechaMenos3Meses(),
+            'A': this.fecha.getFechaActual()
         };
         _date = fechas[this._typeFecha];
 

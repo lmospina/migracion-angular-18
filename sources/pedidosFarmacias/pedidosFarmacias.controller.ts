@@ -1,0 +1,40 @@
+import {Request, Response, NextFunction} from 'express';
+import pfHelper from './pedidosFarmacias.helpers';
+// import PedidosClienteQuery from './pedidosCliente.query';
+import Error from '../../global_helpers/error/error.helpers';
+import Global from '../../global_helpers/global.helpers';
+import { glob } from '../../global_helpers/glob';
+
+
+export default class PedidosFarmaciasController {
+    pfHelper: pfHelper;
+    Error: Error;
+    Glb: Global;
+
+    constructor () {
+        this.pfHelper = new pfHelper();
+        this.Error = new Error();
+        this.Glb = new Global();
+    }
+
+    /**
+        * +Descripcion: Lista los pedidos pendientes x Farmacia
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarPedidosPendientesByProducto(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarPedidosPendientesByProducto Farmacias ==========>', data);
+        let campos = [ 
+            {op: 'empresaSeleccionada', txt: 'empresa'},
+            {op: 'codigoProducto', txt: 'codigo producto'},            
+            {op: 'bodegaSeleccionada', txt: 'bodega'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pfHelper.listarPedidosPendientesByProducto(data);
+        res.send(this.Glb.r(response));
+    }
+
+
+}

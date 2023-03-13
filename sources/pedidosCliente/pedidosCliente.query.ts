@@ -1917,6 +1917,92 @@ class Query {
     }
 
 
+    /**
+        * +Descripcion: Funcion encargada de verificar si es pedido final
+        * @param {numeroPedido} stringnumber : Numero del pedido a asignar
+        * @param {estadoPedido} string : Estado del pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+   async listarPedidosPendientesByProducto(data: any){
+       let sql = `select
+                    a.pedido_cliente_id as numero_pedido,
+                    b.numero_unidades as cantidad_solicitada,
+                    ((b.numero_unidades - b.cantidad_despachada)) as cantidad_pendiente,
+                    a.tipo_id_tercero,
+                    a.tercero_id,
+                    c.nombre_tercero,
+                    d.usuario,
+                    to_char(a.fecha_registro, 'dd-mm-yyyy') as fecha_registro,
+                    e.justificacion_separador,
+                    e.justificacion_auditor,
+                    (
+                    select
+                        bb.nombre as nombre_responsable
+                    from
+                        ventas_ordenes_pedidos_estado as aa
+                    inner join operarios_bodega as bb on
+                        aa.responsable_id = bb.operario_id
+                    where
+                        aa.estado in('8')
+                        and a.pedido_cliente_id = aa.pedido_cliente_id
+                    order by
+                        aa.fecha_registro desc
+                    limit 1 ) as nombre_auditor,
+                    (
+                    select
+                        bb.nombre as nombre_responsable
+                    from
+                        ventas_ordenes_pedidos_estado as aa
+                    inner join operarios_bodega as bb on
+                        aa.responsable_id = bb.operario_id
+                    where
+                        aa.estado in('1')
+                            and a.pedido_cliente_id = aa.pedido_cliente_id
+                        order by
+                            aa.fecha_registro desc
+                        limit 1 ) as nombre_separador
+                from
+                    ventas_ordenes_pedidos a
+                inner join ventas_ordenes_pedidos_d as b on
+                    a.pedido_cliente_id = b.pedido_cliente_id
+                inner join terceros as c on
+                    (a.tipo_id_tercero = c.tipo_id_tercero)
+                    and (a.tercero_id = c.tercero_id)
+                join system_usuarios as d on
+                    (a.usuario_id = d.usuario_id)
+                left join(
+                    select
+                        bb.observacion as justificacion_separador,
+                        bb.justificacion_auditor,
+                        aa.pedido_cliente_id,
+                        bb.codigo_producto
+                    from
+                        inv_bodegas_movimiento_despachos_clientes aa
+                    inner join inv_bodegas_movimiento_justificaciones_pendientes bb on
+                        aa.numero = bb.numero
+                        and aa.prefijo = bb.prefijo ) e on
+                    e.pedido_cliente_id = a.pedido_cliente_id
+                    and e.codigo_producto = b.codigo_producto
+                where
+                    a.estado <> '11'
+                    and a.empresa_id = :1
+                    and b.codigo_producto = :2
+                    and a.estado = '1'
+                    and b.numero_unidades <> b.cantidad_despachada
+                    and a.bodega_destino = :3
+                order by
+                    a.pedido_cliente_id`
+
+        let parametros = {1: data.empresaSeleccionada, 2: data.codigoProducto, 3: data.bodegaSeleccionada}
+
+        const query_0 = knex.raw(sql, parametros)
+        console.log("listarPedidosPendientesByProducto Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Glb.rawSelectResponse(query_0);
+
+
+   }
+
+
 
 
 

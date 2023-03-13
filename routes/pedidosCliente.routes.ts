@@ -81,6 +81,9 @@ router.route('/validarDisponibilidadCotizacion')
 router.route('/generarPedido')
     .post((req:any, res:any) => tcWrapper(PedidosCliente.generarPedido, wrap, req, res)());
 
+router.route('/listarPedidosPendientesByProducto')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.listarPedidosPendientesByProducto, wrap, req, res)());
+
 
 
 

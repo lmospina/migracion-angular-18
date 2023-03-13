@@ -39,7 +39,7 @@ router.route('/listarMovimientosLogs')
 router.route('/guardarExistenciaBodega')
     .post((req: any, res: any) => tcWrapper(Kardex.guardarExistenciaBodega, wrap, req, res)());
 
-router.route('/obtenerMovimientosProductos')
-    .post((req: any, res: any) => tcWrapper(Kardex.obtenerMovimientosProductos, wrap, req, res)());
+router.route('/listarMovimientosProductos')
+    .get((req: any, res: any) => tcWrapper(Kardex.listarMovimientosProductos, wrap, req, res)());
 
 export default router;

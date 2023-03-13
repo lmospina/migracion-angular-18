@@ -307,6 +307,14 @@ class PedidosClienteHelper {
     }
 
 
+    async listarPedidosPendientesByProducto(data: any) {
+        const result = await this.pcQuery.listarPedidosPendientesByProducto(data)
+        if(result.error) throw result;
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontraron pedidos pendientes, clientes'}
+        return result;
+    }
+
+
     //-------------------------------------------------------------------------------
     //ZONA DE METODOS
     //-------------------------------------------------------------------------------

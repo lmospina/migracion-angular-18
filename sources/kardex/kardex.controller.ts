@@ -97,9 +97,8 @@ export default class KardexController {
             data: req.body,
             fechaVencimiento: fechaVencimiento
         }
-        let response = await this.KardexHelper.actualizarExistenciasProductos(obj);
-        console.log("actualizarExistenciasProductos Controller ------------ ", response);
-        
+
+        let response = await this.KardexHelper.actualizarExistenciasProductos(obj);        
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }
@@ -129,19 +128,10 @@ export default class KardexController {
         * +Descripcion: permite listar los logs de los cambios realizados x producto
         * @returns {response {error: bool, payload: any[]}}
     */
-    async obtenerMovimientosProductos(req:Request, res:Response){
-        let movimientos_producto = await this.KardexHelper.obtenerMovimientosProductos(req.body);
-
-        // var empresa_id = args.kardex.empresa_id;
-        // var centro_utilidad_id = args.kardex.centro_utilidad;
-        // var bodega_id = args.kardex.bodega_id;
-        // var codigo_producto = args.kardex.codigo_producto;
-        // var fecha_inicial = args.kardex.fecha_inicial;
-        // var fecha_final = args.kardex.fecha_final;
-
-        
-        // if(response.error) throw response;
-        // else res.send(this.Global.r(response));
+    async listarMovimientosProductos(req:Request, res:Response){        
+        let movimientos_producto = await this.KardexHelper.listarMovimientosProductos(req.query);
+        if(movimientos_producto.error) throw movimientos_producto;
+        else res.send(this.Global.r(movimientos_producto));
     }
 
 

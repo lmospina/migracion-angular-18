@@ -47,7 +47,7 @@ export class movimientos implements OnInit {
         this.empresaId = data?.empresa_id;
         this.centroUtilidadId = data?.centro_utilidad_id;
         this.bodegaId = data?.bodega_id;
-        // await this.listarProductosMovimientos()
+        await this.listarProductosMovimientos()
         this.inicializarTabla()
         this.tabla.resizeTable(600);
     }
@@ -135,7 +135,8 @@ export class movimientos implements OnInit {
         }
 
         const dialogRef = this.dialog.open(seleccionEmpresaCuBg, {data: data,maxWidth: '70vw',maxHeight: '35vh',height: '100%',width: '100%', animation: { to: 'bottom' }});
-        dialogRef.afterClosed().subscribe(async result => { 
+        
+        dialogRef.afterClosed().subscribe(async result => {
             if (result.event == 'Aceptar') {
                 this.empresaId = result.empresaSeleccionada
                 this.centroUtilidadId = result.centroUtilidadSeleccionado
@@ -149,7 +150,16 @@ export class movimientos implements OnInit {
 
     async obtenerOpciones(opcion, obj) {
 
-        let data = { dataProducto: obj, fechaInicial: this.fechaInicial, fechaFinal: this.fechaFinal }
+        let data = { 
+            dataProducto: obj, 
+            fechaInicial: this.fechaInicial, 
+            fechaFinal: this.fechaFinal, 
+            listarMovimientosProductos: '', 
+            datosMovimientosProductos: '',
+            listarPendientesFarmacias: '',
+            listarPendientesClientes: '',
+            listarPendientesOrdenCompra: ''
+        }
 
         if (opcion == 1) {
 
@@ -158,7 +168,6 @@ export class movimientos implements OnInit {
                 maxHeight: '95vh',
                 height: '100%',
                 width: '100%',
-                // direction: 'rtl',
                 animation: { to: 'left' }});
             dialogRef.afterClosed().subscribe(async result => { })
 

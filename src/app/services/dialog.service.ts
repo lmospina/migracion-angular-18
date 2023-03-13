@@ -99,7 +99,7 @@ export class NgDialogAnimationService {
             }
             animate(incomeKeyFrames, incomingOptions.keyframeAnimationOptions);
             const closeHandler = (dialogResult?: R) => {
-                // _afterClosed.next();
+                _afterClosed.next(dialogResult)
                 const animation = animate(outgoingKeyFrames, outgoingOptions.keyframeAnimationOptions);
                 animation.onfinish = () => {
                     (wrapper as HTMLElement).style.display = 'none';

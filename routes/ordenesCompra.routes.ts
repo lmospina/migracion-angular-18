@@ -125,6 +125,9 @@ router.route('/listarArchivoNovedadProducto')
 router.route('/enviarCorreo')
     .post((req:any, res:any) =>tcWrapper(OrdenesCompra.enviarCorreo, wrap, req, res)())
 
+router.route('/listarOrdenesCompraPendientesByProducto')
+    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarOrdenesCompraPendientesByProducto, wrap, req, res)())
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

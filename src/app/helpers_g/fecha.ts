@@ -14,6 +14,10 @@ export default class Fecha {
         return new Date(new Date().getFullYear(), 0);
     }
 
+    public getFechaActual(){
+        return new Date();
+    }
+
     public getFechaMenosMeses(meses:number = 3){
         let date = new Date();
         date.setMonth(date.getMonth() - meses);

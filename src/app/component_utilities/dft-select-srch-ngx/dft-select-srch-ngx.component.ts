@@ -95,11 +95,20 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     }
 
     //Se utiliza esta funcion para el caos en que data ya esta lista, entonces actualice la información
-    ngOnChanges(changes: SimpleChanges): void {
+    async ngOnChanges(changes: SimpleChanges): Promise<void> {
         if (!this.metodo && changes?.data?.currentValue?.length) {
             this.data = changes?.data?.currentValue;
             this.filteredItems.next(this.data);
         }
+
+        if(this.data){
+            let obj = {};
+            this.data.forEach(itm => {
+                obj[itm.descripcion] = itm;
+            });
+            this.objData = obj;
+        }
+        
     }
 
     /**
@@ -151,7 +160,7 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     }
 
     itemSeleccionado($event){
-        this.selectedItem = $event.value;
+        this.selectedItem = $event.value;         
         if(this.objData[$event.value])
             this.valueChange.emit(this.objData[$event.value]);
     }

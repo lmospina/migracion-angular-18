@@ -3,6 +3,7 @@ import Constants from './Constants';
 let path = "apiRoutes/";
 let ordenesC = 'ListarOrdenes';
 let pedClientes = 'ListarPedidosClientes';
+let pedFarmacias = 'ListarPedidosFarmacias';
 let paramProductos = 'ParametrizacionProductosClientes';
 let bodegas = 'DocumentosBodegas';
 let actasTecnicas = 'ListarActas';
@@ -65,7 +66,9 @@ const ApiRoutes = {
         eliminarNovedad: ruta('eliminarNovedad', ordenesC),
         cargarArchivoNovedades: ruta('cargarArchivoNovedades', ordenesC),
         gestionarNovedades: ruta('gestionarNovedades', ordenesC),
-        listarArchivoNovedadProducto: ruta('listarArchivoNovedadProducto', ordenesC)
+        listarArchivoNovedadProducto: ruta('listarArchivoNovedadProducto', ordenesC),
+        listarOrdenesCompraPendientesByProducto: ruta('listarOrdenesCompraPendientesByProducto', ordenesC),
+        
     },
 
     getionarPedidosClientes : {
@@ -92,12 +95,17 @@ const ApiRoutes = {
         confirmacionExistenciaPedido: ruta('confirmacionExistenciaPedido',pedClientes),
         validarDisponibilidadCotizacion: ruta('validarDisponibilidadCotizacion',pedClientes),
         generarPedido: ruta('generarPedido',pedClientes),
+        listarPedidosPendientesByProducto: ruta('listarPedidosPendientesByProducto',pedClientes),
 
 
 
 
 
 
+    },
+
+    gestionarPedidosFarmacias : {
+        listarPedidosPendientesByProducto: ruta('listarPedidosPendientesByProducto',pedFarmacias),
     },
 
     actasTecnicas:{
@@ -121,7 +129,7 @@ const ApiRoutes = {
         actualizarExistenciasProductos: ruta('actualizarExistenciasProductos', kardex),
         listarMovimientosLogs: ruta('listarMovimientosLogs', kardex),
         guardarExistenciaBodega: ruta('guardarExistenciaBodega', kardex),
-        obtenerMovimientosProductos: ruta('obtenerMovimientosProductos', kardex),
+        listarMovimientosProductos: ruta('listarMovimientosProductos', kardex),
     },
 
     bodegas : {

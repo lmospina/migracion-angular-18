@@ -1,3 +1,20 @@
-<div>
-    <h1>pruebas Farmacias</h1>
+<div style="padding-left: 10px; padding-right: 10px; margin-bottom: 20px; padding-top: 20px;">
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="listadoPendientesFarmacias"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="20"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+        <ngx-datatable-column *ngFor="let col of pendientesFarmacias.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <div>
+                    {{row[col.prop]}}
+                </div>
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
 </div>

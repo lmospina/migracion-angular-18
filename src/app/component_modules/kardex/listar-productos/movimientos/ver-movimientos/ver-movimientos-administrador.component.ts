@@ -4,7 +4,6 @@ import Form from '../../../../../helpers_g/form';
 import { kardexService } from '../../../../../services/kardex/kardex.service'
 import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import  ComunicacionesService  from '../../../../../services/comunicaciones.service';
 
 @Component({
     selector: 'app-ver-movimientos-administrador',
@@ -19,16 +18,24 @@ export class verMovimientosAdministrador implements OnInit {
     tabs: any[] = [];
     datos: any
 
+    totalEntradas: any = 0
+    totalSalidas: any = 0
+    existencias: any = 0
+    descuadre: any = 0
+
     constructor(private kardexService: kardexService,
         private _snackBar: SnackBarService,
         public tabla: Tabla,
         public form: Form,
         public dialog: MatDialog,
-        private comunicacionesService:ComunicacionesService,
         @Inject(MAT_DIALOG_DATA) public data: any,
         public dialogRef: MatDialogRef<verMovimientosAdministrador>) { }
 
-    ngOnInit(): void {
+    async ngOnInit(): Promise<void> {
+        await this.listarMovimientosProductos()
+        await this.listarPedidosPendientesClientes()
+        await this.listarPedidosPendientesFarmacias()
+        await this.listarPedidosPendientesOC()
         this.tabs.push({ index: 0, title: 'Movimientos', tabKey: 'step1'});
         this.tabs.push({ index: 1, title: 'Pendientes Farmacias', tabKey: 'step2' });
         this.tabs.push({ index: 2, title: 'Pendientes Clientes', tabKey: 'step3' });
@@ -39,6 +46,82 @@ export class verMovimientosAdministrador implements OnInit {
     tabChange(event) {
         const tab = this.tabs[event.index];
         this.index = event.index
+    }
+
+    async listarMovimientosProductos(){
+        let obj = {
+            empresaSeleccionada: this.data.dataProducto.empresa_id,
+            centroUtilidadSeleccionado: this.data.dataProducto.centro_utilidad,
+            bodegaSeleccionada: this.data.dataProducto.bodega,
+            codigoProducto: this.data.dataProducto.codigo_producto,
+            fechaInicial: this.data.fechaInicial,
+            fechaFinal: this.data.fechaFinal
+        }
+
+        const response = await this.kardexService.get('listarMovimientosProductos', obj)
+        if(this._snackBar.valError(response)) return;
+
+        if (!response.error) {
+            response.payload.forEach(item =>{
+                item.cantidad = parseInt(item.cantidad)
+
+                if (item.tipo_movimiento == 'E' || item.tipo_movimiento == 'T') {
+                    item.cantidad_salidas = item.cantidad
+                }else{
+                    item.cantidad_entradas = item.cantidad
+                }
+
+                this.totalEntradas += item.cantidad_entradas
+                this.totalSalidas += item.cantidad_salidas           
+            })
+            this.data.listadoMovimientosProductos = response.payload
+            this.data.datosMovimientosProductos = {totalEntradas: this.totalEntradas, totalSalidas: this.totalSalidas, descuadre: this.descuadre}
+        }
+    }
+
+
+    async listarPedidosPendientesClientes(){
+        let obj = {
+            empresaSeleccionada: this.data.dataProducto.empresa_id,
+            bodegaSeleccionada: this.data.dataProducto.bodega,
+            codigoProducto: this.data.dataProducto.codigo_producto
+        }
+
+        const response = await this.kardexService.listarPedidosPendientesClientes(obj)
+        if(await this._snackBar.valError(response)) return;
+
+        if (!response.error) {
+            this.data.listarPendientesClientes = response.payload
+        }
+    }
+
+    async listarPedidosPendientesOC(){
+        let obj = {
+            empresaSeleccionada: this.data.dataProducto.empresa_id,
+            codigoProducto: this.data.dataProducto.codigo_producto
+        }
+
+        const response = await this.kardexService.listarPedidosPendientesOC(obj)
+        if(await this._snackBar.valError(response)) return;
+
+        if (!response.error) {
+            this.data.listarPendientesOrdenCompra = response.payload
+        }
+    }
+
+    async listarPedidosPendientesFarmacias(){
+        let obj = {
+            empresaSeleccionada: this.data.dataProducto.empresa_id,
+            bodegaSeleccionada: this.data.dataProducto.bodega,
+            codigoProducto: this.data.dataProducto.codigo_producto
+        }
+
+        const response = await this.kardexService.listarPedidosPendientesFarmacias(obj)
+        if(await this._snackBar.valError(response)) return;
+
+        if (!response.error) {
+            this.data.listarPendientesFarmacias = response.payload
+        }
     }
 
 }
@@ -54,15 +137,66 @@ export class verMovimientosAdministrador implements OnInit {
 
 export class verMovimientosProductos implements OnInit {
 
-    constructor(private kardexService: kardexService,
+    movimientosProductos: any = {cols: [], allColumns: [] }
+    listadoMovimientosProductos: any
+    datosFiltrados: any
+    tiposBusqueda = [
+        { viewValue: 'Todos', value: '0', placeholder: 'Todos' },
+        { viewValue: 'E - Egreso', value: 'E', placeholder: 'E - Egreso' },
+        { viewValue: 'I - Ingreso', value: 'I', placeholder: 'I - Ingreso' }
+    ]
+    busquedaSeleccionada: any
+    totalEntradas: any = 0
+    totalSalidas: any = 0
+    existencias: any = 0
+    descuadre: any = 0
+
+    constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
         private _snackBar: SnackBarService,
         public tabla: Tabla,
-        public form: Form,){ }    
+        public form: Form,){ }
 
-    ngOnInit(): void {
-        console.log("verMovimientos ------------------- ", this.data);
-        
+    async ngOnInit(): Promise<void> {
+        this.existencias = this.data.dataProducto.existencia
+        this.datosFiltrados = this.data.listadoMovimientosProductos
+        this.totalEntradas = this.data.datosMovimientosProductos.totalEntradas
+        this.totalSalidas = this.data.datosMovimientosProductos.totalSalidas
+        this.descuadre = this.data.datosMovimientosProductos.descuadre
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
+    }
+
+    filtrerTable(){
+        this.datosFiltrados = this.data.listadoMovimientosProductos
+        if (this.busquedaSeleccionada != '0') {
+            this.datosFiltrados = this.datosFiltrados.filter(filtro => filtro.tipo_movimiento == this.busquedaSeleccionada)            
+        }else{
+            this.datosFiltrados = this.data.listadoMovimientosProductos
+        }
+    }
+
+    async asignar(campo:string, $event){
+        this[campo] = $event;
+    }
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'T M', prop: 'tipo_movimiento', width: 20},
+            {name: 'Fecha', prop: 'fecha', width: 100},
+            {name: 'Numero', width: 70},
+            {name: 'Terceros', prop: 'detalle', width: 350},
+            {name: 'Entradas', prop: 'cantidad_entradas', width: 40},
+            {name: 'Salidas', prop: 'cantidad_salidas', width: 40},
+            {name: 'Existencias', prop: 'stock_actual', width: 40},
+            {name: 'Costo', prop: 'costo', width: 50},
+            {name: 'P. Venta', prop: 'valor', width: 50},
+            {name: 'Lote', prop: 'lote', width: 70},
+            {name: 'Fecha V', prop: 'fecha_vencimiento', width: 50},
+            {name: 'Usuario', prop: 'nombre', width: 120}
+        ];
+        this.movimientosProductos.cols = columns;
+        this.movimientosProductos.allColumns = columns;
     }
 
     ngOnDestroy() {}
@@ -80,6 +214,9 @@ export class verMovimientosProductos implements OnInit {
 
 export class verPendientesFarmacias implements OnInit {
 
+    pendientesFarmacias: any = {cols: [], allColumns: [] }
+    listadoPendientesFarmacias: any
+
     constructor(private kardexService: kardexService,
         @Inject(MAT_DIALOG_DATA) public data: any,
         private _snackBar: SnackBarService,
@@ -87,7 +224,26 @@ export class verPendientesFarmacias implements OnInit {
         public form: Form,){ }
 
     ngOnInit(): void {
-        console.log("farmacias ------------------- ", this.data);
+        this.listadoPendientesFarmacias = this.data.listarPendientesFarmacias
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
+    }
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'Solicitud', prop: 'numero_pedido', width: 20},
+            {name: 'Cant Solicitada', prop: 'cantidad_solicitada', width: 50},
+            {name: 'Cant Pendiente', prop: 'cantidad_pendiente', width: 50},
+            {name: 'Farmacia destino', prop: 'destino', width: 250},
+            {name: 'Fecha pedido', prop: 'fecha_registro', width: 50},
+            {name: 'Usuario', prop: 'usuario', width: 50},
+            {name: 'Separador', prop: 'nombre_separador', width: 100},
+            {name: 'Auditor', prop: 'nombre_auditor', width: 100},
+            {name: 'Justificación separador', prop: 'justificacion_separador', width: 100},
+            {name: 'Justificación auditor', prop: 'justificacion_auditor', width: 100},
+        ];
+        this.pendientesFarmacias.cols = columns;
+        this.pendientesFarmacias.allColumns = columns;
     }
 
     ngOnDestroy() {}
@@ -105,6 +261,9 @@ export class verPendientesFarmacias implements OnInit {
 
 export class verPendientesClientes implements OnInit {
 
+    pendientesClientes: any = {cols: [], allColumns: [] }
+    listadoPendientesClientes: any
+
     constructor(private kardexService: kardexService,
         @Inject(MAT_DIALOG_DATA) public data: any,
         private _snackBar: SnackBarService,
@@ -112,7 +271,26 @@ export class verPendientesClientes implements OnInit {
         public form: Form,){ }
 
     ngOnInit(): void {
-        console.log("clientes ------------------- ", this.data);
+        this.listadoPendientesClientes = this.data.listarPendientesClientes
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
+    }
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'Pedido', prop: 'numero_pedido', width: 20},
+            {name: 'Cant Solicitada', prop: 'cantidad_solicitada', width: 50},
+            {name: 'Cant Pendiente', prop: 'cantidad_pendiente', width: 50},
+            {name: 'Cliente', prop: 'nombre_tercero', width: 250},
+            {name: 'Fecha', prop: 'fecha_registro', width: 50},
+            {name: 'Usuario', prop: 'usuario', width: 50},
+            {name: 'Separador', prop: 'nombre_separador', width: 100},
+            {name: 'Auditor', prop: 'nombre_auditor', width: 100},
+            {name: 'Justificación separador', prop: 'justificacionSeparador', width: 100},
+            {name: 'Justificación auditor', prop: 'justificacionAuditor', width: 100},
+        ];
+        this.pendientesClientes.cols = columns;
+        this.pendientesClientes.allColumns = columns;
     }
 
     ngOnDestroy() {}
@@ -130,6 +308,9 @@ export class verPendientesClientes implements OnInit {
 
 export class verPendientesOc implements OnInit {
 
+    pendientesOC: any = {cols: [], allColumns: [] }
+    listadoPendientesOC: any
+
     constructor(private kardexService: kardexService,
         @Inject(MAT_DIALOG_DATA) public data: any,
         private _snackBar: SnackBarService,
@@ -137,7 +318,21 @@ export class verPendientesOc implements OnInit {
         public form: Form,){ }
 
     ngOnInit(): void {
-        console.log("oc ------------------- ", this.data);
+        this.listadoPendientesOC = this.data.listarPendientesOrdenCompra
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
+    }
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'Orden De Compra', prop: 'numero_orden_compra', width: 50},
+            {name: 'Cant Solicitada', prop: 'cantidad_solicitada', width: 50},
+            {name: 'Proveedor', prop: 'nombre_tercero', width: 250},
+            {name: 'Fecha', prop: 'fecha_registro', width: 50},
+            {name: 'Usuario', prop: 'usuario', width: 50},
+        ];
+        this.pendientesOC.cols = columns;
+        this.pendientesOC.allColumns = columns;
     }
 
     ngOnDestroy() {}

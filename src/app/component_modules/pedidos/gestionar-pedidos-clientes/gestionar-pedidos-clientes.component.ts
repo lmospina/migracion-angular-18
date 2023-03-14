@@ -391,6 +391,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
         this.pedido.tipoProductoId = cotizacion.tipo_producto;
         this.pedido.observacionCartera = cotizacion.observacion_cartera || this.pedido.observacionCartera;
         this.pedido.observacion = cotizacion.observaciones;
+        this.pedido.observacionAnterior = cotizacion.observaciones;
         this.pedido.fechaCreacion = this.fecha.dateFrmt1(new Date(cotizacion.fecha_registro));
     }
 
@@ -497,16 +498,33 @@ export class GestionarPedidosClientesComponent implements OnInit {
         console.log('this.pedido.tipo', this.pedido.tipo);
         if(validacion.payload == true){
             if(this.pedido.tipo === 1){
-                console.log('caso pedido muktile')
-
+                await this.generarPedidoMultipleCliente();
             } else if (this.pedido.tipo === 0)
                 this.generarObservacionCartera(aprobado)
         }
     }
 
+    async actualizarObservacion(){
+        if(this.pedido.observacion != this.pedido.observacionAnterior){
+            let observacion = this.service.post('actualizarCabeceraCotizacion', {observacion: this.pedido.observacion, numeroCotizacion: this.pedido.numeroCotizacion})
+            if(this._snackBar.valError(observacion)) return;
+        }
+        this._snackBar.open('Se actualizo correctamente la observación.');
+    }
+
     async generarPedidoCliente(){
         if(this.pedido.tipo === 0){
             let generarPedido = await this.service.post('generarPedido', {numeroCotizacion: this.pedido.numeroCotizacion})
+            if(this._snackBar.valError(generarPedido)) return;
+            this._snackBar.open('Se ha registrdo el pedido correctamente.');
+            this.volver();
+        }
+    }
+
+    async generarPedidoMultipleCliente(){
+        if(this.pedido.tipo === 1){
+            let generarPedido = await this.service.post('generarPedidoMultiple', {numeroCotizacion: this.pedido.numeroCotizacion})
+            //generarPedido.error = true;
             if(this._snackBar.valError(generarPedido)) return;
             this._snackBar.open('Se ha registrdo el pedido correctamente.');
             this.volver();

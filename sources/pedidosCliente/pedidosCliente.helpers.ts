@@ -72,7 +72,7 @@ class PedidosClienteHelper {
     async consultarTotalProductosCotizacion(numeroCotizacion:string|number){
         const result = await this.pcQuery.consultarTotalProductosCotizacion(numeroCotizacion);
         if(result.error) throw result;
-        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro la cotizacion'};
+        if(result.payload.length <= 0) throw {error:true,  msg: 'La cotización no fue encontrada.'};
         result.payload = result.payload[0].total;
         return result;
     }
@@ -91,7 +91,7 @@ class PedidosClienteHelper {
     async consultarCabeceraCotizacion(numeroCotizacion:string|number, empresaId = ''){
         const result = await this.pcQuery.consultarCabeceraCotizacion(numeroCotizacion, empresaId);
         if(result.error) throw result;
-        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro la cotizacion'};
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro la cotización.'};
         result.payload = result.payload[0];
         return result;
     }
@@ -110,7 +110,7 @@ class PedidosClienteHelper {
     async consultarEstadoCotizacion(numeroCotizacion:string|number){
         const result = await this.pcQuery.consultarEstadoCotizacion(numeroCotizacion);
         if(result.error) throw result;
-        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro la cotizacion'};
+        if(result.payload.length <= 0) throw {error:true,  msg: 'La cotización no fue encontrada'};
         result.payload = result.payload[0];
         return result;
     }
@@ -118,8 +118,9 @@ class PedidosClienteHelper {
 
     async confirmacionExistenciaPedido(numeroCotizacion:string|number){
         const result = await this.pcQuery.confirmacionExistenciaPedido(numeroCotizacion);
+        console.log('result *********************', result);
         if(result.error) throw result;
-        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro la cotizacion'};
+        if(result.payload.length <= 0) throw {error:true,  msg: 'no se encontro la cotizacion'};
         let resultado = result.payload[0];
         console.log('confirmacionExistenciaPedido ***************', resultado);
         if ((resultado.observacion_cartera === '' || resultado.sw_aprobado_cartera === '4') && !resultado.pedido_cliente_id)
@@ -192,6 +193,19 @@ class PedidosClienteHelper {
     }
 
 
+    async verificarExistenciaCotAutomatica(data:any){
+        if (data.control === false)
+            return {error: false, payload: true};
+        else {
+            let result = await this.pcQuery.verificarExistenciaCotAutomatica(data);
+            if(result.error) throw result;
+            console.log('result', result);
+            return {error: false, payload: (!(result.payload.length > 0))};
+        }
+
+
+
+    }
 
 
 
@@ -201,6 +215,55 @@ class PedidosClienteHelper {
         if(result.error) throw result;
         if(result.payload.rowCount != 1) throw {error:true,  msg: 'Error al registrar el producto'};;
         return result;
+    }
+
+    async insertarEncabezadoCotizacionCliente(cotizacion) {
+        if(cotizacion.control == true){
+            const result = await this.pcQuery.insertarEncabezadoCotizacionCliente(cotizacion);
+            console.log('insertarEncabezadoCotizacionCliente ---- ***********************', result);
+            return this.checkRawInsert(result, 'La cotización automatica no pudo ser creada', 'numero_cotizacion', 'Se inserto mas de una cotización automatica.');
+        } else
+            return {error: false, payload: null};
+    }
+
+
+    async insertarDetalleCotizacionCliente(cotizacion) {
+        const result = await this.pcQuery.insertarDetalleCotizacionCliente(cotizacion);
+        console.log('insertarDetalleCotizacionCliente ---- ***********************', result);
+        return this.checkRawInsert(result, 'No se inserto ningun producto en el detalle');
+    }
+
+    async insertarVentasOrdenesPedidoMultipleClientes(obj) {
+        const result = await this.pcQuery.insertarVentasOrdenesPedidoMultipleClientes(obj);
+        console.log('insertarDetalleCotizacionCliente ---- ***********************', result);
+        return this.checkInsert(result, 'No se inserto el registro en la tabla multiples');
+    }
+
+
+    async checkRawInsert(result:any, cero:string, value = null, dos = null){
+        if(result.error) throw result;
+        if(result.payload.rowCount < 1) throw {msg: cero};
+        if(dos)
+            if(result.payload.rowCount > 1) throw {msg: dos};
+        console.log('result ---- ***********************', value ,(value ? result.payload.rows[0] : result.payload.rows),  result.payload.rows);
+        return {error: false, payload: value ? result.payload.rows[0][value] : result.payload.rows};
+    }
+
+    async checkInsert(result:any, cero:string, value = null, dos = null){
+        if(result.error) throw result;
+        if(result.payload < 1) throw {msg: cero};
+        if(dos)
+            if(result.payload > 1) throw {msg: dos};
+        return {error: false, payload: value ? [] : []};
+    }
+
+
+    async insertResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId) {
+        const result = await this.pcQuery.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId);
+        if(result.error) throw result;
+        if(result.payload.rowCount < 1) throw {msg: 'El responsable del pedido ' + numeroPedido + ' no fue actualizado'};
+        if(result.payload.rowCount > 1) throw {msg: 'Se actualizaron mas de dos responsables del pedido.'};
+        return {error: false, payload: result.payload.rows[0].venta_orden_pedido_estado_id};
     }
 
     async logTrazabilidadVentas(log){
@@ -249,16 +312,6 @@ class PedidosClienteHelper {
     }
 
 
-    async insertResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId) {
-        const result = await this.pcQuery.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId);
-        console.log('result ---- ***********************', result);
-        if(result.error) throw result;
-        if(result.payload.rowCount < 1) throw {msg: 'El responsable del pedido ' + numeroPedido + ' no fue actualizado'};
-        if(result.payload.rowCount > 1) throw {msg: 'Se actualizaron mas de dos responsables del pedido.'};
-        return {error: false, payload: result.payload.rows[0].venta_orden_pedido_estado_id};
-    }
-
-
 
     async updateObservacionCarteraCotizacion(cotizacion) {
         const result = await this.pcQuery.observacionCarteraCotizacion(cotizacion);
@@ -283,6 +336,15 @@ class PedidosClienteHelper {
         const result = await this.pcQuery.modificarEstadoCotizacion(numeroCotizacion, estado);
         if(result.error) throw result;
         if(result < 1) throw {msg: 'La cotización ' + numeroCotizacion + ' no fue actulizada'};
+        if(result > 1) throw {msg: 'Se actulizo mas de una cotización'};
+        return {error: false, payload: true};
+    }
+
+    async actualizarCabeceraCotizacion(cotizacion) {
+        const result = await this.pcQuery.actualizarCabeceraCotizacion(cotizacion);
+        console.log('actualizarCabeceraCotizacion', result);
+        if(result.error) throw result;
+        if(result < 1) throw {msg: 'La cotización ' + cotizacion.numeroCotizacion + ' no fue actulizada'};
         if(result > 1) throw {msg: 'Se actulizo mas de una cotización'};
         return {error: false, payload: true};
     }
@@ -1007,11 +1069,12 @@ class PedidosClienteHelper {
     /**
         * +Descripcion: Generar las observaciones ingresadas por el area de cartera
         * @param {data} string : objeto con la informacion necesaria
-        * @param {numeroCotizacion} string : numero de cotizacion de la cual se va a eliminar el producto
-        * @param {contratoClienteId} string : contrto del cliente
-        * @param {empresa} string : empresa del producto
-        * @param {centro} string : centro de utlidad del producto
-        * @param {bodega} string : bodega del producto
+        * @param {numeroCotizacion} string : numero de cotizacion
+        * @param {aprobadoCartera} string : estado aprobado cartera
+        * @param {terceroId} string : tercero id de la cotización
+        * @param {tipoIdTercero} string : tipo tercero id de la cotización
+        * @param {observacionCartera} string : observación realizada por cartera
+        * @param {empresaId} string : empresa en la cual se encuentra el usuario
         * @returns {response {error: bool, payload: any[]}}
     */
      async observacionCarteraCotizacion(cotizacion:any){
@@ -1095,6 +1158,16 @@ class PedidosClienteHelper {
 
     }
 
+    /**
+        * +Descripcion: encargado de generar un pedido cliente con base en una cotizacion
+        * @param {data} string :
+        * @param {numeroCotizacion} string :
+        * @param {empresaId} string : empresa en la cual se va a crear el producto
+        * @param {centroUtilidadId} string : centro u en el cual se va a crear el producto
+        * @param {bodegaId} string : total valor productos
+        * @param {total} string : determina si es una cotizacion un producto
+        * @returns any{}
+    */
     async __generarPedidoCliente(data:any){
         console.log('__generarPedidoCliente *********************', data);
         const trx = await this.pcQuery.knex.transaction();
@@ -1253,6 +1326,112 @@ class PedidosClienteHelper {
         return responsable;
 
     }
+
+    async generarPedidoMultiple(data:any){
+        await this.validacionReguladoProductoCotizacion(data);
+        let insercion = await this.__insertarCabeceraDetalleBodegasMultiple(data);
+        return insercion;
+    }
+
+    async __insertarCabeceraDetalleBodegasMultiple(data:any){
+        let cotizacion:any = await this.consultarCotizacion(data);
+        cotizacion = cotizacion.payload;
+        //console.log('cotizacion *****************', cotizacion);
+        let agrupado = await this.__agruparProductosPorBodega(cotizacion.detalle);
+        console.log('agrupado *****************', agrupado);
+
+        let insertarCabecera = await this.__insertarCabecerasClientesCotizacion(agrupado, data);
+        this.insertarVentasOrdenesPedidoMultipleClientes({...insertarCabecera.payload, swOrigenDestino: data.bodegaId === '03' ? '0' : '1', swTipoPedido: '1'})
+        return {error: false, payload: true};
+
+    }
+
+
+    async __agruparProductosPorBodega(data:any) {
+        var agrupacion = [];
+
+        data.forEach(function (item) {
+            let str = item.empresa_origen_producto + '-' + item.centro_utilidad_origen_producto + '-' + item.bodega_origen_producto;
+
+            if (Array.isArray(agrupacion[str])) {
+                agrupacion[str].push(item);
+            } else {
+                agrupacion[str] = [];
+                agrupacion[str].push(item);
+            }
+
+        });
+        return agrupacion;
+    }
+
+    async __insertarCabecerasClientesCotizacion(grupos:any, data:any) {
+        let idsPedidos = {numeroCotizacionDestino: '', numeroPedidoDestino: '', numeroCotizacionOrigen: '', numeroPedidoOrigen: ''};
+        //En caso de que necesitaInsertarse sea false hace un throw, pero no entiendo la razon por lo cual se hace la valicación antes para si por alguna razon da false verficaar por que
+        //Tambien es por que como se va a hacer una iteración es probale que el false este en la segunda, lo cual generaria que el proceso se detenga
+        //Quitar
+        let existeCot = await Object.keys(grupos).map(async key => {
+            let obj = this.__obtenerObjetoBodega(grupos[key][0], data);
+            return await this.verificarExistenciaCotAutomatica(obj);
+        })
+        await Promise.all(existeCot).then(async proms => {
+            console.log('proms *************************', proms);
+            await proms.forEach((necesitaInsertarse) => { if(necesitaInsertarse.payload == false) throw {msg: 'Por favor verifique que la cotización ya no tenga pedidos registrados'} })
+        }).catch(err => { throw 'msg' in err ? err : {error:  true, payload: err};});
+
+        //el mismo procedimiento pero con un loop
+        // for (let i = 0; i < Object.keys(grupos).length; i++) {
+        //     let key = Object.keys(grupos)[i];
+        //     let obj = this.__obtenerObjetoBodega(grupos[key][0], data);
+        //     let necesitaInsertarse = await this.verificarExistenciaCotAutomatica(obj);
+        //     if(necesitaInsertarse.payload == false) throw {msg: 'Por favor verifique que la cotización ya no tenga pedidos registrados'}
+        // }
+
+        for (let i = 0; i < Object.keys(grupos).length; i++) {
+            console.log('Entrooooooooooooooooooooooooooooooooooooooooooooo')
+            let key:string = Object.keys(grupos)[i];
+            let obj:any = this.__obtenerObjetoBodega(grupos[key][0], data);
+            obj.nombreUsuario = data.nombreUsuario;
+            let todo = await this.insertarEncabezadoCotizacionCliente(obj);
+            obj.numeroCotizacionOrigen = data.numeroCotizacion;
+            if (data.bodegaId !== obj.bodega) {
+                obj.numeroCotizacionAutomatica = todo.payload;
+                obj.porcentaje = 0.07;
+                await this.insertarDetalleCotizacionCliente(obj);
+            } else {
+                obj.numeroCotizacionAutomatica = data.numeroCotizacion;
+
+            }
+            let total = grupos[key].map(item => item.total).reduce((value, current) => current + value ,0);
+            console.log('todo ****************************',  total, todo);
+            let pedido:any = await this.__generarPedidoCliente({numeroCotizacion: obj.numeroCotizacionAutomatica, empresaId: obj.empresa, centroUtilidadId: obj.centroUtilidad, bodegaId: obj.bodega, total});
+            pedido = pedido.payload;
+            console.log('pedido *************************************', pedido);
+
+            if (data.bodegaId !== obj.bodega) {//validar
+                idsPedidos.numeroCotizacionDestino = obj.numeroCotizacionAutomatica;
+                idsPedidos.numeroPedidoDestino = pedido.numeroPedido;
+            } else {
+                idsPedidos.numeroCotizacionOrigen = obj.numeroCotizacionOrigen  ;
+                idsPedidos.numeroPedidoOrigen = pedido.numeroPedido;
+            }
+        }
+
+        return {error: false, payload: idsPedidos};
+
+    }
+
+    __obtenerObjetoBodega(item:any, data:any){
+        return {
+            bodega: item.bodega_origen_producto,
+            centroUtilidad: item.centro_utilidad_origen_producto,
+            empresa: item.empresa_origen_producto,
+            numeroCotizacion: item.numero_cotizacion,
+            control: data.bodegaId !== item.bodega_origen_producto,
+            nit: item.tercero_pedido_id, //si la bodega actual es duana se crea el pedido con el nit de cosmitet y viceversa
+            usuario_name: data.nombreUsuario
+        };
+    }
+
 
 
 

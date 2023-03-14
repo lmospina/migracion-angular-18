@@ -41,7 +41,7 @@ export default class PedidosClienteController {
 
 
     /**
-        * +Descripcion: Lista las cotizaciones por empresa y se le pueden eviar una serie de filtros
+        * +Descripcion: Lista los pedidos por empresa y se le pueden eviar una serie de filtros
         * @returns {response {error: bool, payload: any[]}}
     */
      async listarPedidosClientes(req:Request, res:Response){
@@ -196,7 +196,7 @@ export default class PedidosClienteController {
 
 
     /**
-        * +Descripcion: valida si un prodcto cumple con todas las validaciones
+        * +Descripcion: Si cumple con las validaciones insertar un producto en una cotización
         * @returns {response {error: bool, payload: boolean}}
     */
      async insertarDetalleCotizacion(req:Request, res:Response){
@@ -338,7 +338,7 @@ export default class PedidosClienteController {
 
 
     /**
-        * +Descripcion: Permite insertar una cotizacion
+        * +Descripcion: Permite eliminar un producto de una cotización
         * @returns {response {error: bool, payload: any{}}}
     */
      async eliminarProductoCotizacion(req:Request, res:Response){
@@ -364,7 +364,7 @@ export default class PedidosClienteController {
 
 
     /**
-        * +Descripcion: Lista  el detalle de una cotiacion
+        * +Descripcion: Permite cambiar de estado una cotización
         * @returns {response {error: bool, payload: any[]}}
     */
      async modificarEstadoCotizacion(req:Request, res:Response){
@@ -390,7 +390,7 @@ export default class PedidosClienteController {
 
 
     /**
-        * +Descripcion: Lista  el detalle de una cotiacion
+        * +Descripcion: Valida la disponibilidad de todo el detalle una cotización
         * @returns {response {error: bool, payload: any[]}}
     */
      async validarDetalleCotizacion(req:Request, res:Response){
@@ -419,7 +419,7 @@ export default class PedidosClienteController {
     }
 
     /**
-        * +Descripcion: Lista  el detalle de una cotiacion
+        * +Descripcion: Hace las validaciones necesarias para enviar una cotizaci+on a autorización
         * @returns {response {error: bool, payload: any[]}}
     */
      async solicitarAutorizacion(req:Request, res:Response){
@@ -476,7 +476,7 @@ export default class PedidosClienteController {
     }
 
     /**
-        * +Descripcion: Devuelve la cabecera de una cotizacion
+        * +Descripcion: Devuelve la cabecera y el detalle de una cotizacion
         * @returns {response {error: bool, payload: any[]}}
     */
      async consultarCotizacion(req:Request, res:Response){
@@ -540,7 +540,7 @@ export default class PedidosClienteController {
     */
      async confirmacionExistenciaPedido(req:Request, res:Response){
         let data:any = req.query;
-        console.log('observacionCarteraCotizacion ==========>', data);
+        console.log('confirmacionExistenciaPedido ==========>', data);
         let campos = [ {op: 'numeroCotizacion', txt: 'numero cotizacion'}, ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
@@ -551,7 +551,7 @@ export default class PedidosClienteController {
 
 
     /**
-        * +Descripcion: Permite insertar una cotizacion
+        * +Descripcion: Permite generar un pedido individual
         * @returns {response {error: bool, payload: any{}}}
     */
      async generarPedido(req:Request, res:Response){
@@ -573,6 +573,57 @@ export default class PedidosClienteController {
 
     }
 
+    /**
+        * +Descripcion: Permite generar un pedido individual
+        * @returns {response {error: bool, payload: any{}}}
+    */
+     async actualizarCabeceraCotizacion(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('actualizarCabeceraCotizacion ==========>', data);
+
+        let campos = [
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+            {op: 'observacion', txt: 'observación'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let insercion = await this.pcHelper.actualizarCabeceraCotizacion(data);
+        console.log('eoa *********************************+', insercion);
+        res.send(this.Glb.r(insercion));
+
+
+    }
+
+
+    /**
+        * +Descripcion: Permite generar un pedido individual
+        * @returns {response {error: bool, payload: any{}}}
+    */
+     async generarPedidoMultiple(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('generarPedidoMultiple ==========>', data);
+
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+            {op: 'usuarioId', txt: 'usuario'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let insercion = await this.pcHelper.generarPedidoMultiple(data);
+        console.log('generarPedidoMultiple *********************************+', insercion);
+        res.send(this.Glb.r(insercion));
+
+
+    }
+
+
+
+
+
+
 
     /**
         * +Descripcion: Lista los pedidos pendientes x cliente
@@ -581,9 +632,9 @@ export default class PedidosClienteController {
      async listarPedidosPendientesByProducto(req:Request, res:Response){
         let data:any = req.query;
         console.log('listarPedidosPendientesByProducto ==========>', data);
-        let campos = [ 
+        let campos = [
             {op: 'empresaSeleccionada', txt: 'empresa'},
-            {op: 'codigoProducto', txt: 'codigo producto'},            
+            {op: 'codigoProducto', txt: 'codigo producto'},
             {op: 'bodegaSeleccionada', txt: 'bodega'},
         ];
         let validacion = this.Glb.validarCampos(data, campos);

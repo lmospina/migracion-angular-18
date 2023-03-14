@@ -39,6 +39,7 @@ export class ListarProductosClientesComponent implements OnInit {
         {name: 'Nutricional',class: '_bg_info', id: '8', cod: 'Nu'},
         {name: 'Gerencia',class: '_bg_info', id: '9', cod: 'Ge'},
     ];
+    busqueda: number = 0;
     laboratorio: any = {};
     tipoProducto: any = {};
     terminoBusqueda: string = '2M004M001611183';
@@ -125,6 +126,7 @@ export class ListarProductosClientesComponent implements OnInit {
     }
 
     async busquedaProductos(tipoBusqueda = 0) {
+        this.busqueda = tipoBusqueda;
         //this.service.cService.showLoader();
         this.loading = true;
         this.listaProductos = [];
@@ -358,8 +360,11 @@ export class ListarProductosClientesComponent implements OnInit {
             let detalle = await this.insertarDetalleCotizacion(producto);
             console.log('detalle *************************************', detalle);
             if(this._snackBar.valError(detalle)) {this.loading = false; return;}
-            if(detalle.payload)
+            if(detalle.payload){
+                this.busquedaProductos(this.busqueda);
                 this._snackBar.open('Producto agregado correctamente');
+            }
+
             this.data.change = true;
             //Que cuando termine actualice?
         }

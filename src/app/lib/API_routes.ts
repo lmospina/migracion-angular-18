@@ -68,7 +68,7 @@ const ApiRoutes = {
         gestionarNovedades: ruta('gestionarNovedades', ordenesC),
         listarArchivoNovedadProducto: ruta('listarArchivoNovedadProducto', ordenesC),
         listarOrdenesCompraPendientesByProducto: ruta('listarOrdenesCompraPendientesByProducto', ordenesC),
-        
+
     },
 
     getionarPedidosClientes : {
@@ -96,8 +96,8 @@ const ApiRoutes = {
         validarDisponibilidadCotizacion: ruta('validarDisponibilidadCotizacion',pedClientes),
         generarPedido: ruta('generarPedido',pedClientes),
         listarPedidosPendientesByProducto: ruta('listarPedidosPendientesByProducto',pedClientes),
-
-
+        actualizarCabeceraCotizacion: ruta('actualizarCabeceraCotizacion',pedClientes),
+        generarPedidoMultiple: ruta('generarPedidoMultiple',pedClientes),
 
 
 
@@ -124,7 +124,7 @@ const ApiRoutes = {
         listarBodegasEmpresa: ruta('listarBodegasEmpresa', kardex),
         listarExistenciasProducto: ruta('listarExistenciasProducto', kardex),
         listarHomologacionProductos: ruta('listarHomologacionProductos', kardex),
-        listarProductosMovimientos: ruta('listarProductosMovimientos', kardex),        
+        listarProductosMovimientos: ruta('listarProductosMovimientos', kardex),
         consultarExistenciasProducto: ruta('consultarExistenciasProducto', kardex),
         actualizarExistenciasProductos: ruta('actualizarExistenciasProductos', kardex),
         listarMovimientosLogs: ruta('listarMovimientosLogs', kardex),

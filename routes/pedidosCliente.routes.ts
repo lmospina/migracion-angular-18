@@ -84,6 +84,12 @@ router.route('/generarPedido')
 router.route('/listarPedidosPendientesByProducto')
     .get((req:any, res:any) => tcWrapper(PedidosCliente.listarPedidosPendientesByProducto, wrap, req, res)());
 
+router.route('/actualizarCabeceraCotizacion')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.actualizarCabeceraCotizacion, wrap, req, res)());
+
+router.route('/generarPedidoMultiple')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.generarPedidoMultiple, wrap, req, res)());
+
 
 
 

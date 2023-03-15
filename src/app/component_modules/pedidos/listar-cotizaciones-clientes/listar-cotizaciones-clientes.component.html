@@ -58,7 +58,7 @@
                   <button mat-menu-item *ngIf="(texto.isEmpty(row.numero_pedido) && row.estado != '1' && row.estado != '0')" (click)="generarObservacionCartera(row)">
                     <span>Cartera</span>
                   </button>
-                  <button mat-menu-item (click)="obtenerOpciones(9, row['orden'], rowIndex)">
+                  <button mat-menu-item (click)="generarPdfCotizacion(row)">
                     <span>Ver PDF</span>
                   </button>
                   <button mat-menu-item (click)="obtenerOpciones(7, row['orden'], rowIndex)">

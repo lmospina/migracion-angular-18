@@ -217,18 +217,18 @@ class PedidosClienteHelper {
         return result;
     }
 
-    async insertarEncabezadoCotizacionCliente(cotizacion) {
+    async insertarEncabezadoCotizacionCliente(cotizacion, trx = null) {
         if(cotizacion.control == true){
-            const result = await this.pcQuery.insertarEncabezadoCotizacionCliente(cotizacion);
+            const result = await this.pcQuery.insertarEncabezadoCotizacionCliente(cotizacion, trx);
             console.log('insertarEncabezadoCotizacionCliente ---- ***********************', result);
-            return this.checkRawInsert(result, 'La cotización automatica no pudo ser creada', 'numero_cotizacion', 'Se inserto mas de una cotización automatica.');
+            return this.checkRawInsert(result, 'La cotización automatica no pudo ser creada', 'numero_cotizacion', 'Se inserto mas de una cotización automatica.', trx);
         } else
             return {error: false, payload: null};
     }
 
 
-    async insertarDetalleCotizacionCliente(cotizacion) {
-        const result = await this.pcQuery.insertarDetalleCotizacionCliente(cotizacion);
+    async insertarDetalleCotizacionCliente(cotizacion, trx = null) {
+        const result = await this.pcQuery.insertarDetalleCotizacionCliente(cotizacion, trx);
         console.log('insertarDetalleCotizacionCliente ---- ***********************', result);
         return this.checkRawInsert(result, 'No se inserto ningun producto en el detalle');
     }
@@ -240,20 +240,23 @@ class PedidosClienteHelper {
     }
 
 
-    async checkRawInsert(result:any, cero:string, value = null, dos = null){
+    async checkRawInsert(result:any, cero:string, value = null, dos = null, trx = null){
         if(result.error) throw result;
-        if(result.payload.rowCount < 1) throw {msg: cero};
+        if(result.payload.rowCount < 1)
+            if(trx) { trx.rollback(); throw  {msg: cero} } else throw {msg: cero};
         if(dos)
-            if(result.payload.rowCount > 1) throw {msg: dos};
-        console.log('result ---- ***********************', value ,(value ? result.payload.rows[0] : result.payload.rows),  result.payload.rows);
+            if(result.payload.rowCount > 1)
+                if(trx) { trx.rollback(); throw  {msg: dos} } else throw {msg: dos};
         return {error: false, payload: value ? result.payload.rows[0][value] : result.payload.rows};
     }
 
-    async checkInsert(result:any, cero:string, value = null, dos = null){
+    async checkInsert(result:any, cero:string, value = null, dos = null, trx = null){
         if(result.error) throw result;
-        if(result.payload < 1) throw {msg: cero};
+        if(result.payload < 1)
+            if(trx) { trx.rollback(); throw  {msg: cero} } else throw {msg: cero};
         if(dos)
-            if(result.payload > 1) throw {msg: dos};
+            if(result.payload > 1)
+                if(trx) { trx.rollback(); throw  {msg: dos} } else throw {msg: dos};
         return {error: false, payload: value ? [] : []};
     }
 
@@ -1168,9 +1171,13 @@ class PedidosClienteHelper {
         * @param {total} string : determina si es una cotizacion un producto
         * @returns any{}
     */
-    async __generarPedidoCliente(data:any){
+    async __generarPedidoCliente(data:any, transaction = null){
         console.log('__generarPedidoCliente *********************', data);
-        const trx = await this.pcQuery.knex.transaction();
+        let trx;
+        if(transaction)
+             trx = transaction;
+        else
+             trx = await this.pcQuery.knex.transaction();
 
         const cabecera = await this.pcQuery.__insertarEncabezadoPedidoCliente(data, trx);
         console.log('cabecera *****************', cabecera);
@@ -1186,7 +1193,8 @@ class PedidosClienteHelper {
         console.log('cambioEstado *****************', cambioEstado);
         if(cambioEstado.error) { trx.rollback(); throw cambioEstado };
         if(deltalle.payload.rowCount <= 0) { trx.rollback(); throw {msg: 'No se puedo actualizar el estado del pedido'} };
-        trx.commit();
+        if(!transaction)
+            trx.commit();
         return {error: false, payload: {numeroPedido: data.numeroPedido, estado: 0}};
     }
 
@@ -1385,25 +1393,25 @@ class PedidosClienteHelper {
         //     let necesitaInsertarse = await this.verificarExistenciaCotAutomatica(obj);
         //     if(necesitaInsertarse.payload == false) throw {msg: 'Por favor verifique que la cotización ya no tenga pedidos registrados'}
         // }
-
+        const trx = await this.pcQuery.knex.transaction();
         for (let i = 0; i < Object.keys(grupos).length; i++) {
             console.log('Entrooooooooooooooooooooooooooooooooooooooooooooo')
             let key:string = Object.keys(grupos)[i];
             let obj:any = this.__obtenerObjetoBodega(grupos[key][0], data);
             obj.nombreUsuario = data.nombreUsuario;
-            let todo = await this.insertarEncabezadoCotizacionCliente(obj);
+            let todo = await this.insertarEncabezadoCotizacionCliente(obj, trx);
             obj.numeroCotizacionOrigen = data.numeroCotizacion;
             if (data.bodegaId !== obj.bodega) {
                 obj.numeroCotizacionAutomatica = todo.payload;
                 obj.porcentaje = 0.07;
-                await this.insertarDetalleCotizacionCliente(obj);
+                await this.insertarDetalleCotizacionCliente(obj, trx);
             } else {
                 obj.numeroCotizacionAutomatica = data.numeroCotizacion;
 
             }
             let total = grupos[key].map(item => item.total).reduce((value, current) => current + value ,0);
             console.log('todo ****************************',  total, todo);
-            let pedido:any = await this.__generarPedidoCliente({numeroCotizacion: obj.numeroCotizacionAutomatica, empresaId: obj.empresa, centroUtilidadId: obj.centroUtilidad, bodegaId: obj.bodega, total});
+            let pedido:any = await this.__generarPedidoCliente({numeroCotizacion: obj.numeroCotizacionAutomatica, empresaId: obj.empresa, centroUtilidadId: obj.centroUtilidad, bodegaId: obj.bodega, total}, trx);
             pedido = pedido.payload;
             console.log('pedido *************************************', pedido);
 
@@ -1415,7 +1423,7 @@ class PedidosClienteHelper {
                 idsPedidos.numeroPedidoOrigen = pedido.numeroPedido;
             }
         }
-
+        trx.commit();
         return {error: false, payload: idsPedidos};
 
     }
@@ -1430,6 +1438,53 @@ class PedidosClienteHelper {
             nit: item.tercero_pedido_id, //si la bodega actual es duana se crea el pedido con el nit de cosmitet y viceversa
             usuario_name: data.nombreUsuario
         };
+    }
+
+
+    async generarPdfCotizacion(data:any){
+        console.log('data **********************************',data);
+        let cotizacion:any = await this.consultarCotizacion(data);
+        cotizacion = cotizacion.payload;
+        let totalSinIva = 0;
+        let totalConIva = 0;
+        cotizacion.detalle.forEach(item => {
+            //item.subtotal = parseFloat(item.subtotal)
+            //item.total = parseFloat(item.total)
+            totalSinIva += parseFloat(item.subtotal);
+            totalConIva += parseFloat(item.total);
+        })
+        console.log('cotizacion ******************', cotizacion);
+        let info = {
+            name: this.Global.ramdom(10)+"_"+this.Global.dateFrmt1(new Date()),
+            htmlUrl: './sources/pedidosCliente/reports/cotizacion.html',
+            helpers: {formatMoney: this.Global.formatMoney},
+            fechaActual: this.Global.dateFrmt2(new Date()),
+            totalSinIva,
+            totalConIva,
+            cotizacion,
+            makeHtml: true,
+            nombreUsuario: data.nombreUsuario,
+            serverUrl: data.serverUrl,
+            margin: "100px",
+            footer: {
+                contents: {
+                default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+                }
+            },
+        };
+
+        const obj = {
+            name: info.name,
+            html: info.htmlUrl,
+            data: { info },
+            helpers: info.helpers,
+            makeHtml: info.makeHtml
+        };
+
+        const response = await this.Global.generatePdf(obj);
+        console.log('response **********************************',response);
+        return response;
+
     }
 
 

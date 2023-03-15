@@ -85,7 +85,6 @@ export class ListarProductosClientesComponent implements OnInit {
         console.log('window.tabId **********************************' )
         this.laboratorio = this.data.laboratorios[0];
         // this.data.numeroCotizacion = 295757;
-        this.data.change = true;
     }
 
     ngOnInit(): void {

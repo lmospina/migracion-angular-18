@@ -67,7 +67,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
         if(state.cartera)
             this.cartera = state.cartera;
         if(state.visualizacion)
-            this.cartera = state.visualizacion;
+            this.visualizacion = state.visualizacion;
         //this.cartera = true;
         // if(true){
         if(!this.texto.isEmpty(state.numeroCotizacion)){

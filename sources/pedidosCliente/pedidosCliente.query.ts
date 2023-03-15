@@ -1091,6 +1091,7 @@ class Query {
                 a.numero_unidades as cantidad,
                 fc_descripcion_producto(a.codigo_producto) as descripcion_producto,
                 a.porc_iva as iva,
+                a.porc_iva::integer as porcentaje_iva,
                 coalesce(exis_bod.existencia, 0)::numeric as existencia,
                 a.valor_unitario,
                 (a.valor_unitario + (a.valor_unitario * (a.porc_iva/100))) as precio_venta_iva,
@@ -1425,7 +1426,7 @@ class Query {
                         when a.estado = '5' then 'Tiene un pedido'
                         when a.estado = '6' then 'Se solicita autorizacion'
                         when a.estado = '4' then 'Desaprobado por cartera' end as descripcion_estado,
-                    a.fecha_registro,
+                    to_char(a.fecha_registro, 'dd-mm-yyyy') as fecha_registro,
                     j.razon_social,
                     k.nombre as usuario_cotizacion,
                     a.estado_multiple_pedido,
@@ -1969,7 +1970,7 @@ class Query {
         * @param {bodega} string : bodega
         * @returns {response {error: bool, payload: any[]}}
     */
-     async insertarEncabezadoCotizacionCliente(cotizacion){
+     async insertarEncabezadoCotizacionCliente(cotizacion: any, transaccion = null){
 
         if(cotizacion.control == true){
             let observacionCartera = 'Aprobado automatico de ' + cotizacion.numeroCotizacion + ' - ' + cotizacion.nombreUsuario;
@@ -2022,6 +2023,10 @@ class Query {
             ) returning pedido_cliente_id_tmp as numero_cotizacion`;
             let query = knex.raw(sql, {1: cotizacion.numeroCotizacion});
             console.log('insertarEncabezadoCotizacionCliente', this.Glb.sql(query));
+
+            if (transaccion)
+                query.transacting(transaccion);
+
             return await this.Glb.rawSelectResponse(query, true);
         } else
             return {error: false, payload: []};
@@ -2036,7 +2041,7 @@ class Query {
         * @param {bodega} string : bodega
         * @returns {response {error: bool, payload: any[]}}
     */
-     async insertarDetalleCotizacionCliente(cotizacion){
+     async insertarDetalleCotizacionCliente(cotizacion:any, transaccion = null){
 
         if(cotizacion.control == true){
             let observacionCartera = 'Aprobado automatico de ' + cotizacion.numeroCotizacion + ' - ' + cotizacion.nombreUsuario;
@@ -2078,6 +2083,9 @@ class Query {
                 AND a.bodega_origen_producto = :2
             );`;
             let query = knex.raw(sql, {1: cotizacion.numeroCotizacionOrigen, 2: cotizacion.bodega});
+
+            if (transaccion)
+                query.transacting(transaccion);
             console.log('insertarDetalleCotizacionCliente', this.Glb.sql(query));
             return await this.Glb.rawSelectResponse(query, true);
         } else

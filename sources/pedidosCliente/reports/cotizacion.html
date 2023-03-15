@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+    <head>
+        <style>
+            body {
+                font-family: 'Open Sans', sans-serif;
+                font-size:7px;
+                line-height:10px;
+                margin: 40px;
+            }
+            .pad-top-botm {
+                padding-bottom: 0;
+                padding-top: 0;
+            }
+            h4 {
+                text-transform:uppercase;
+            }
+
+            .contact-info span {
+                /*font-size:10px;*/
+                padding:0px 50px 0px 50px;
+            }
+
+            .contact-info hr {
+                margin-top: 0px;
+                margin-bottom: 0px;
+            }
+
+            .client-info {
+                /*font-size:10px;*/
+            }
+
+            .footer-info {
+                font-size:5px;
+            }
+
+            .ttl-amts {
+                text-align:right;
+                padding-right:50px;
+            }
+            .box {
+                display: inline-block;
+                width: 40%;
+                height: auto;
+                padding: 0 !important;
+                margin: 0 !important;
+                /*margin: 1em;*/
+            }
+            table, th, td {
+                border: 1px solid black;
+                border-collapse: collapse;
+            }
+            td {
+                /*font-size: 8px;*/
+            }
+
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="row pad-top-botm" style="height: 45px; display: flex; justify-content: space-between; align-items: center;">
+                <!--div class="col-lg-6 col-md-6 col-sm-6 "-->
+                <div class="box">
+                    <div style="height: 100% !important;">
+                    <!--<img src="{{:serverUrl}}images/logo.png" style="padding-bottom:20px;"  width="200px" height="50px"/>-->
+                        <img src="{{: serverUrl }}assets/img/logocliente.png" style="padding-bottom:0px !important; height: 100% !important;"/>
+                    </div>
+                </div>
+                <div class="col-lg-6 col-md-6 col-sm-6" style="display: inline-block !important; width: 40% !important; padding: 0 !important; margin: 0 !important;">
+
+                    <strong> NIT - 830080649-2  Duana LTDA & CIA. </strong>
+                    <br />
+                    Calle 9A No. 42 - 115 Valle del Cauca, Cali, Colombia.
+                    <hr/>
+                </div>
+            </div>
+
+
+            <div  class="row  pad-top-botm client-info">
+                <h1>cotizaciòn No {{:cotizacion.numero_cotizacion}}</h1>
+
+                <table class="table table-striped" width='100%'>
+                    <tr>
+                        <th></th>
+                        <th>Empresa</th>
+                    </tr>
+                    <tr>
+                        <th style='border-style:solid'>Origen</th>
+                        <td><center>{{:cotizacion.razon_social}}</center></td>
+                    </tr>
+
+                </table>
+                <br>
+                    <table class="table table-striped" width='100%'>
+                        <tr>
+                            <th></th>
+                            <th>Descripcion</th>
+                            <th>Direcci&oacute;n</th>
+                        </tr>
+                        <tr>
+                            <th style='border-style:solid'>Cliente</th>
+                            <td><center>{{:cotizacion.nombre_tercero}}</center></td>
+                            <td><center>{{:cotizacion.municipio}} . {{:cotizacion.direccion}}</center></td>
+                        </tr>
+
+                    </table>
+
+            </div>
+            </br>
+
+            <div  class="row  pad-top-botm client-info">
+                <table class="table table-striped" width='100%'>
+                    <tr>
+                        <th width='14%'>Observaci&oacute;n:</th>
+                        <td width='86%'>{{:cotizacion.observaciones}}</td>
+                    </tr>
+                </table>
+            </div>
+
+            </br>
+            <div class="row pad-top-botm">
+                <div class="col-lg-12 col-md-12 col-sm-12">
+                    <table class="table table-striped" width='100%'>
+                        <thead>
+                            <tr>
+                                <th width='14%'>C&oacute;digo Producto</th>
+                                <th>Descripci&oacute;n</th>
+                                <th width='14%'>codigo Cum</th>
+                                <th>Cantidad</th>
+                                <th>Iva</th>
+                                <th>Precio</th>
+                                <th>Tot-Sin-Iva</th>
+                                <th>Tot-Con-Iva</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{for cotizacion.detalle}}
+                            <tr>
+                                <td>{{:codigo_producto}}</td>
+                                <td>{{:descripcion_producto}}</td>
+                                <td>{{:codigo_cum}}</td>
+                                <td>{{:cantidad_solicitada}}</td>
+                                <td>{{:porcentaje_iva}}%</td>
+                                <td>{{:~formatMoney(valor_unitario)}}</td>
+                                <td>{{:~formatMoney(subtotal)}}</td>
+                                <td>{{:~formatMoney(total)}}</td>
+
+                            </tr>
+                            {{/for}}
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <th>TOTAL</th>
+                                <td>{{:~formatMoney(totalSinIva)}}</td>
+                                <td>{{:~formatMoney(totalConIva)}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="">
+                <br/>
+                <br/>
+                ______________________________________<br/>
+                FIRMA Y SELLO AUTORIZADO
+            </div><br>
+            <div  class="row contact-info pad-top-botm footer-info">
+                    <hr />
+                    <table style="width: 100%;border: none;">
+                        <tr >
+                            <td align="center" style="width: 25%;border: none;"><strong>Realiza: </strong>  {{:cotizacion.nombre_vendendor}}</td>
+                            <td align="center" style="width: 25%;border: none;"><strong>Imprime: </strong> {{:nombreUsuario}}</td>
+                            <td align="center" style="width: 25%;border: none;"><strong>Fecha Impresi&oacuten: </strong>{{:fechaActual}}</td>
+                            <td align="center" style="width: 25%;border: none;"><strong>Fecha Pedido: </strong>{{:cotizacion.fecha_registro}}</td>
+
+                        </tr>
+                    </table>
+            </div>
+        </div>
+    </body>
+</html>

@@ -629,7 +629,7 @@ export default class PedidosClienteController {
         * +Descripcion: Lista los pedidos pendientes x cliente
         * @returns {response {error: bool, payload: any[]}}
     */
-     async listarPedidosPendientesByProducto(req:Request, res:Response){
+    async listarPedidosPendientesByProducto(req:Request, res:Response){
         let data:any = req.query;
         console.log('listarPedidosPendientesByProducto ==========>', data);
         let campos = [
@@ -644,8 +644,19 @@ export default class PedidosClienteController {
         res.send(this.Glb.r(response));
     }
 
-
-
-
-
+    /**
+        * +Descripcion: Permite generar el pdf de una cotizacion
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async generarPdfCotizacion(req: Request, res: Response) {
+        let data:any = req.body;
+        console.log('req ************************', req);
+        let campos = [{op: 'numeroCotizacion', txt: 'numero cotizacion'}, {op: 'nombreUsuario', txt: 'usuario'}];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        data.serverUrl = this.Glb.getReqReferer(req);
+        console.log('data.serverUrl', data.serverUrl);
+        let response = await this.pcHelper.generarPdfCotizacion(data);
+        res.send(this.Glb.r(response));
+    }
 }

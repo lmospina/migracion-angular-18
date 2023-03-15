@@ -73,8 +73,16 @@ export default class ComunicacionesService {
 
       var url = this.texto.obtenerUrlParametros(urlString, params);
       //Valida que la empresa no haya cambiado
-      if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
-        return { error: true, msg: 'La empresa ha cambiado' };
+      if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id){
+        console.log("global.empId", global.empId);
+        console.log("empresa.empresa_id", empresa.empresa_id);
+        console.log("global.empId != empresa.empresa_id", global.empId != empresa.empresa_id);
+        console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id);
+        console.log("empresa.empresa_id", empresa.empresa_id);
+        console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id);
+        return { error: true, msg: 'la empresa ha cambiado' };
+    }
+
       //console.log(this.WsLoginService);
       const responseRequest = await fetch(url, {
         credentials: 'include',
@@ -128,8 +136,15 @@ export default class ComunicacionesService {
 
             parametros.usuarioId = usuario.rol?.usuario_id;
             parametros.nombreUsuario = usuario.rol?.nombre;
-            if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
-                return { error: true, msg: 'La empresa ha cambiado', payload: {}};
+            if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id){
+                console.log("global.empId", global.empId);
+                console.log("empresa.empresa_id", empresa.empresa_id);
+                console.log("global.empId != empresa.empresa_id", global.empId != empresa.empresa_id);
+                console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id);
+                console.log("empresa.empresa_id", empresa.empresa_id);
+                console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id);
+                return { error: true, msg: 'La Empresa ha cambiado', payload: {}};
+            }
             const responseRequest = await fetch(urlString, {
                 credentials: 'include',
                 method: 'POST',
@@ -179,8 +194,16 @@ export default class ComunicacionesService {
         parametros.append('centroUtilidadId', data?.centro_utilidad_id)
         parametros.append('bodegaId', data?.bodega_id);
         parametros.append('usuarioId', JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id)
-        if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
+        if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id){
+            console.log("global.empId", global.empId);
+            console.log("empresa.empresa_id", empresa.empresa_id);
+            console.log("global.empId != empresa.empresa_id", global.empId != empresa.empresa_id);
+            console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id);
+            console.log("empresa.empresa_id", empresa.empresa_id);
+            console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id);
             return { error: true, msg: 'La empresa ha cambiado', payload: {}};
+        }
+
         let headers = {
             'token' : token || '{}',
             'empresaId': data?.empresa_id,
@@ -235,8 +258,16 @@ export default class ComunicacionesService {
         parametros.bodegaId = data?.bodega_id;
 
         parametros.usuarioId = JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id;
-        if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
-            return { error: true, msg: 'La empresa ha cambiado', payload: {}};
+        if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id){
+            console.log("global.empId", global.empId);
+            console.log("empresa.empresa_id", empresa.empresa_id);
+            console.log("global.empId != empresa.empresa_id", global.empId != empresa.empresa_id);
+            console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id);
+            console.log("empresa.empresa_id", empresa.empresa_id);
+            console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id);
+            return { error: true, msg: 'La empresa ha Cambiado', payload: {}};
+        }
+
 
         const responseRequest = await fetch(urlString, {
           credentials: 'include',

@@ -1,5 +1,6 @@
 const Settings = {
     //Paginacion
+    frontendPort : '4200',
     limit : 25,
     email_host : /*"exodo.colombiahosting.com.co"*/ "smtp.gmail.com",
     email_port : 465,
@@ -8,7 +9,7 @@ const Settings = {
     email_sistema_copia: "desarrollo2@duanaltda.com",
     logDir: 'files/logs/',
     version: '0.0.1',
-    prod: false
+    prod: false,
 }
 
 export default Settings;

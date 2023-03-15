@@ -118,7 +118,7 @@ export class App {
     }
 
     private middlewares() {
-        let port = '4200';
+        let port = Settings.frontendPort;
         this.app.use(morgan('dev'));
         this.app.use(express.json());
         console.log('Hosts *********',Hosts, Hosts.map(host => { return 'http://' + host + ':' + port;}));

@@ -55,4 +55,16 @@ export class ListarCotizacionesClientesService {
         const listaProductos = await this.cService.getRequest(url, obj, this.emp);
         return listaProductos;
     }
+
+    async get(api, obj: any){
+        var url = ApiRoutes.getionarPedidosClientes[api];
+        const listaProductos = await this.cService.getRequest(url, obj, this.emp);
+        return listaProductos;
+    }
+
+    async post(api, obj: any){
+        var url = ApiRoutes.getionarPedidosClientes[api];
+        const listaProductos = await this.cService.postRequests(url, obj, this.emp);
+        return listaProductos;
+    }
 }

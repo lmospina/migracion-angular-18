@@ -90,6 +90,9 @@ router.route('/actualizarCabeceraCotizacion')
 router.route('/generarPedidoMultiple')
     .post((req:any, res:any) => tcWrapper(PedidosCliente.generarPedidoMultiple, wrap, req, res)());
 
+router.route('/generarPdfCotizacion')
+    .post((req: any, res: any) => tcWrapper(PedidosCliente.generarPdfCotizacion, wrap, req, res)());
+
 
 
 

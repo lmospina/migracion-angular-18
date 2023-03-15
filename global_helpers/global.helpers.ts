@@ -1,6 +1,7 @@
+import {Request} from 'express';
 import Settings from '../lib/Settings';
 import knex from '../config/db_connection';
-
+import { format as fnsFormat, parseISO  } from 'date-fns'
 import Libs from '../lib/Libs';
 import  Cnts  from '../lib/Constants';
 import { glob } from './glob';
@@ -25,6 +26,8 @@ class Global {
     fs: any;
     redis_client: any;
     prbData = {}
+    format1:string = 'MM-dd-yyyy';
+    format2:string = 'MM-dd-yyyy HH:mm:ss';
 
     constructor() {
         this.Libs = new Libs();
@@ -39,7 +42,7 @@ class Global {
     }
 
     formatMoney(num) {
-        var numero = num || 0;
+        var numero = parseFloat(num) || 0;
         return "$" + numero.toFixed(2).replace(".", ",").replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
     }
 
@@ -456,6 +459,18 @@ class Global {
 
 
 
+    ramdom(length: any) {
+        let result           = '';
+        let characters       = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        let charactersLength = characters.length;
+        for ( var i = 0; i < length; i++ ) {
+            result += characters.charAt(Math.floor(Math.random() * charactersLength));
+        }
+        return result;
+    }
+
+
+
 
 
     //FORMAT
@@ -468,6 +483,33 @@ class Global {
         return format(query.toString(), {language: 'postgresql'});
     }
 
+
+    public dateFrmt1(date: any){
+        return fnsFormat(date, this.format1)
+    }
+
+    public dateFrmt2(date: any){
+        return fnsFormat(date, this.format2)
+    }
+
+    public frmt2(date: string){
+        return fnsFormat(parseISO(date), this.format2)
+    }
+
+
+    public getReqReferer(req: Request, slash = true){
+        /*
+        Estas son las formas de obtner el origin (desde donde se hace la peticiòn)
+        //solo el host ej: 10.90.0.29
+        console.log('req.hostname', req.hostname)
+        //con puerto
+        console.log("req.get('Referrer')", req.get('Referrer'))
+        console.log('req.headers.referer', req.headers?.referer)
+        console.log("req.headers['referer']", req.headers['referer'])
+        console.log("req.get('host')", req.get('host'))
+        */
+        return `${req.protocol}://${req.hostname}:${Settings.frontendPort}${slash == true ? '/' : ''}`;
+    }
 
 }
 

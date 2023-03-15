@@ -218,6 +218,14 @@ export class ListarCotizacionesClientesComponent implements OnInit {
         }
     }
 
+    async generarPdfCotizacion(producto) {
+        let pdf:any = await this.service.post('generarPdfCotizacion', {numeroCotizacion: producto.numero_cotizacion});
+        if(this._snackBar.valError(pdf)) return;
+        let namePdf = '../../../../assets/documents_generated/generals/'+pdf.payload.namePdf
+      window.open(namePdf, '_blank')
+
+    }
+
     inicializarTabla() {
         let width = 150;
         let columns:any = [

@@ -6,7 +6,7 @@
 
 <mat-divider></mat-divider>
 
-<mat-tab-group disableRipple (selectedTabChange)="tabChange($event)">
+<mat-tab-group disableRipple (selectedTabChange)="tabChange($event)" [@.disabled]="true">
     <mat-tab *ngFor="let info of tabs" [label]="info.title">
         <ng-template matTabContent>            
             <app-ver-movimientos-productos *ngIf="info.tabKey == 'step1'"></app-ver-movimientos-productos>

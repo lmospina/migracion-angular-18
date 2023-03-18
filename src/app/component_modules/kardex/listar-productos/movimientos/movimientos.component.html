@@ -38,16 +38,15 @@
     </button>    
 </div>
 
-<div style="margin-bottom: 20px; padding-top: 20px;">
+<!-- <div style="margin-bottom: 20px; padding-top: 20px;"> -->
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"
         [rows]="listadoProductosMvmientos"
         [headerHeight]="50"
         [columnMode]="tabla.ColumnMode.force"
         [rowHeight]="35"
-        [limit]="20"
         [footerHeight]="50"
-        [scrollbarH]="tabla.scrollH"
+        [scrollbarV]="true"
     >
         <ngx-datatable-column *ngFor="let col of productosM.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
@@ -90,4 +89,4 @@
             </ng-template>
         </ngx-datatable-column>
     </ngx-datatable>
-</div>
+<!-- </div> -->

@@ -290,8 +290,7 @@ export class seleccionEmpresaCuBg implements OnInit {
 
 @Component({
     selector: 'app-movimientos-logs',
-    templateUrl: './movimientos-logs.html',
-    styleUrls: ['./movimientos.component.scss']
+    templateUrl: './movimientos-logs.html'
 })
 
 export class movimientosLogs implements OnInit {

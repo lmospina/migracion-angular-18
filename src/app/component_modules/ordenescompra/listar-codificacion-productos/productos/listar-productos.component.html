@@ -1,0 +1,26 @@
+
+<i class="bi-alarm-fill"></i>
+
+<div>
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="volverAtras()">Atras</button>
+</div>
+
+<div style="margin-bottom: 20px;">
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="listaProductosCP"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="32"
+        [limit]="20"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+        [scrollbarV]="true"
+    >
+        <ngx-datatable-column *ngFor="let col of productosCP.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                {{row[col.prop]}}
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>

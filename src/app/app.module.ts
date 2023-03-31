@@ -114,7 +114,7 @@ import { ListaDocumentosBodegasComponent } from './component_modules/documentosb
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
 import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
-import { ListarProductosCPComponent } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component'
+import { ListarProductosCPComponent, factorConversion } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component'
 
 
 @NgModule({
@@ -218,7 +218,7 @@ import { ListarProductosCPComponent } from './component_modules/ordenescompra/li
     E007Component,
     confirmAprobarCotizacion,
     ListarCodificacionProductosComponent,
-    ListarProductosCPComponent,
+    ListarProductosCPComponent, factorConversion,
   ],
   imports: [
     BrowserModule,

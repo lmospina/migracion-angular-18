@@ -15,7 +15,7 @@ class Query {
         this.Error = new Error();
         this.Settings = Settings;
         this.Constants = Constants;
-        this.Global = Global;
+        this.Global = new Global();
     }
 
     async listarFacturas(obj: any){
@@ -36,16 +36,67 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    async listaProductosCreadosBuscados(obj){
+    async principalListaProductosCreadosBuscados(obj:any){
+        const response = await this.listaProductosCreadosBuscados(obj)
 
+        if (response.error) {
+            return response
+        }else{
+            let params =  response.payload
+            let lengthDatos = params.length
+            let count = 0
+            let item:any
+    
+            while (count < lengthDatos) {
+                let llave = Object.keys(params)[count]
+                item = params[llave]
+                count++
+    
+                const result = await this.listaFactorConversion(item.codigo_producto)
+    
+                item.conversion = result.payload
+                
+                if (count == lengthDatos) {
+                    return {error: false, payload: params} 
+                } 
+            }
+        }
+
+    }
+
+    async listaFactorConversion(obj:any){
+        let sql = `select
+                hc.codigo_producto,
+                hc.unidad_id,
+                u.descripcion,
+                hc.unidad_dosificacion,
+                hc.factor_conversion,
+                hc.usuario_id,
+                hc.fecha_registro 
+            from
+                hc_formulacion_factor_conversion hc
+            inner join
+                unidades u
+                on u.unidad_id = hc.unidad_id 
+            where
+                codigo_producto = :1`
+
+        let parametros = {1: obj}
+
+        const query_0 = knex.raw(sql, parametros)
+        // console.log("listaFactorConversion Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);        
+    }
+
+    async listaProductosCreadosBuscados(obj:any){
         let filtro = '';
 
         if (!this.Global.isEmpty(obj.grupoId))
-            filtro += " and prod.obj.Grupo_Id = '" + obj.grupoId + "' ";
+            filtro += " and prod.Grupo_Id = '" + obj.grupoId + "' ";
         if (!this.Global.isEmpty(obj.claseId))
-            filtro += " and prod.obj.Clase_Id = '" + obj.dlaseId + "' ";
+            filtro += " and prod.Clase_Id = '" + obj.dlaseId + "' ";
         if (!this.Global.isEmpty(obj.subClaseId))
-            filtro += " and prod.obj.SubClase_Id = '" + obj.subClaseId + "' ";
+            filtro += " and prod.SubClase_Id = '" + obj.subClaseId + "' ";
         if (!this.Global.isEmpty(obj.descripcion))
             filtro += " and prod.descripcion ILike '%" + obj.descripcion + "%'  ";
 
@@ -88,33 +139,63 @@ class Query {
             unidades uni,
             inv_presentacioncomercial as pc
         where
-            grp.obj.Grupo_Id = cla.obj.Grupo_Id
+            grp.Grupo_Id = cla.Grupo_Id
             and
                 cla.sw_tipo_empresa = '0'
             and
-                cla.obj.Clase_Id = sub.obj.Clase_Id
+                cla.Clase_Id = sub.Clase_Id
             and
-                sub.obj.Grupo_Id = grp.obj.Grupo_Id
+                sub.Grupo_Id = grp.Grupo_Id
             and
-                sub.obj.SubClase_Id = prod.obj.SubClase_Id
+                sub.SubClase_Id = prod.SubClase_Id
             and
-                sub.obj.Grupo_Id = prod.obj.Grupo_Id
+                sub.Grupo_Id = prod.Grupo_Id
             and
-                sub.obj.Clase_Id = prod.obj.Clase_Id
+                sub.Clase_Id = prod.Clase_Id
             and
                 prod.unidad_id = uni.unidad_id
             and
                 prod.presentacioncomercial_id = pc.presentacioncomercial_id
             ${filtro}
-            ORDER BY grp.obj.Grupo_Id, prod.estado DESC,prod.descripcion ASC`
+            ORDER BY grp.Grupo_Id, prod.estado DESC,prod.descripcion ASC
+            limit 50`
 
         let parametros = {1: obj.empresaId, 2: "%"+obj.filtroBusqueda+"%"}
 
-        const query_0 = knex.raw(sql, parametros)
+        const query_0 = knex.raw(sql)
         console.log("listaProductosCreadosBuscados Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
+    async listarGrupos(){
+        let sql = `select
+                    grupo_id,
+                    descripcion as dscrpcion ,
+                    grupo_id || ' - ' || descripcion as descripcion,
+                    sw_medicamento,
+                    sw_vende,
+                    sw_insumos
+                from
+                    inv_grupos_inventarios igi`;
+
+        const query_0 = knex.raw(sql)
+        console.log("listarGrupos Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async listarPerfilTerapeutico(){
+        let sql = `select
+                    cod_anatomofarmacologico,
+                    descripcion,
+                    "Sistema_organico",
+                    codificacion_dian
+                from
+                    inv_med_cod_anatofarmacologico`
+        
+        const query_0 = knex.raw(sql)
+        console.log("listarPerfilTerapeutico Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
 }
 
 export default Query;

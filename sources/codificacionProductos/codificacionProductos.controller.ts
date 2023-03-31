@@ -35,11 +35,31 @@ export default class CodificacionProductosController {
     // }
 
     /**
-        * +Descripcion: permite listar las existencias de los prodcutos
+        * +Descripcion: Lista los productos 
         * @returns {response {error: bool, payload: any[]}}
     */
-     async listaProductosCreadosBuscados(req:Request, res:Response){
+    async listaProductosCreadosBuscados(req:Request, res:Response){
         let response = await this.CPHelpers.listaProductosCreadosBuscados(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista los grupos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarGrupos(req:Request, res:Response){
+        let response = await this.CPHelpers.listarGrupos();
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista los perfiles terapeuticos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarPerfilTerapeutico(req:Request, res:Response){
+        let response = await this.CPHelpers.listarPerfilTerapeutico();
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }

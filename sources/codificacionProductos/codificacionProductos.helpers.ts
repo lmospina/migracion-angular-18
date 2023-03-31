@@ -28,9 +28,23 @@ class OrdenesComprasHelper {
   // }
 
   async listaProductosCreadosBuscados(obj:any){
-    const result = await this.CPQuery.listaProductosCreadosBuscados(obj);
+    const result = await this.CPQuery.principalListaProductosCreadosBuscados(obj);
     if(result.error) throw result;
     if(result.payload.length <= 0) throw {error:true,  msg: 'No hay productos'}
+    return result;
+  }
+
+  async listarGrupos(){
+    const result = await this.CPQuery.listarGrupos();
+    if(result.error) throw result;
+    if(result.payload.length <= 0) throw {error:true,  msg: 'No hay grupos existentes'}
+    return result;
+  }
+
+  async listarPerfilTerapeutico(){
+    const result = await this.CPQuery.listarPerfilTerapeutico();
+    if(result.error) throw result;
+    if(result.payload.length <= 0) throw {error:true,  msg: 'No hay perfiles terapeuticos existentes'}
     return result;
   }
 

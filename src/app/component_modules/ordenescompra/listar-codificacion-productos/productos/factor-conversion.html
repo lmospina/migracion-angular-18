@@ -1,0 +1,64 @@
+<div style="margin-bottom: 15px;">
+    <h2>Codigo</h2>
+    <mat-divider style="margin-top: -20px; margin-bottom: 15px;"></mat-divider>
+    <span style="margin-bottom: 15px;">{{codigoProducto}}</span>
+</div>
+
+<div style="margin-bottom: 15px;">
+    <h2>Descripcion</h2>
+    <mat-divider style="margin-top: -20px; margin-bottom: 15px;"></mat-divider>
+    <span>{{descripcion}}</span>
+</div>
+
+
+<div style="width: 100%; margin-bottom: 20px;">
+    <h2>INSERTAR FACTOR DE CONVERSION</h2>
+    <mat-divider style="margin-top: -20px; margin-bottom: 30px;"></mat-divider>
+    
+    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" style="width: 25%">
+        <mat-label>Unidad de docificacion:</mat-label>
+        <input matInput>
+    </mat-form-field>
+
+    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" style="width: 25%">
+        <mat-label>Factor de conversion:</mat-label>
+        <input matInput [(ngModel)]="factorConversion">
+    </mat-form-field>
+
+    <span *ngIf="!validacionPermisos.sw_crear_modificar_codificacion_productos" title="No tiene permisos para guardar">
+        <button mat-button class="btn_primary" [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">Guardar</button>
+    </span>
+    <span *ngIf="validacionPermisos.sw_crear_modificar_codificacion_productos">
+        <button mat-button class="btn_primary" [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">Guardar</button>
+    </span>
+</div>
+
+<div>
+    <div style="margin-bottom: 20px;">
+        <ngx-datatable 
+            #my_table_ class="material striped"
+            [rows]="listaDataConversion"
+            [columnMode]="tabla.ColumnMode.force"
+            [headerHeight]="50"
+            [footerHeight]="50"
+            [scrollbarH]="tabla.scrollH"
+            [rowHeight]="36"
+            [limit]="5"
+        >
+        <ngx-datatable-column *ngFor="let col of dataConversion.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <span *ngIf="(col.name !== 'Eliminar')">
+                    {{row[col.prop]}}
+                </span>
+                <div *ngIf="col.name == 'Eliminar'">
+                    <span *ngIf="!validacionPermisos.sw_crear_modificar_codificacion_productos" title="No tiene permisos para eliminar">
+                        <button mat-button class="btn_primary" [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">Eliminar</button>
+                    </span>
+                    <span *ngIf="validacionPermisos.sw_crear_modificar_codificacion_productos">
+                        <button mat-button class="btn_primary" [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">Eliminar</button>
+                    </span>
+                </div>                
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>

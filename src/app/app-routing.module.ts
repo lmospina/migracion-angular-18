@@ -136,7 +136,7 @@ const routes: Routes = [
 
   // { path: 'codificacionProductos/#/Modeculas', canActivate: [AuthGuard], component: MoleculasComponent, pathMatch: 'full' },
   { path: 'ordenescompra/#/ListarCodificacionProductos', canActivate: [AuthGuard], component: ListarCodificacionProductosComponent, pathMatch: 'full' },
-  { path: 'ordenescompra/#/ListarProductos', component: ListarProductosCPComponent, pathMatch: 'full'},
+  // { path: 'ordenescompra/#/ListarProductos', component: ListarProductosCPComponent, pathMatch: 'full'},
 
   { path: 'pedidos/#/Cotizacion', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {tipo: 0}},
   { path: 'pedidos/#/Cotizaciones', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {tipo: 1}},

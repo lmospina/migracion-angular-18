@@ -9,7 +9,7 @@ import { Router } from "@angular/router";
 
 export class ListarCodificacionProductosComponent implements OnInit {
 
-    titulos = ['Productos', 'prb1', 'prb3']
+    titulos = ['Productos', 'Inventarios', 'Bodegas Productos']
     index: any = 0;
     tabs: any[] = [];
     boolEmpresaSeleccionada: boolean = false
@@ -32,15 +32,16 @@ export class ListarCodificacionProductosComponent implements OnInit {
             value: 1,
         }
     ]
+    validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.codificacion_productos.opciones
     
     constructor(
         private router: Router,
     ){}
 
     async ngOnInit() {
-        this.tabs.push({ index: 0, title: 'Productos', tabKey: 'step1' });
-        this.tabs.push({ index: 1, title: 'prb1', tabKey: 'step2' });
-        this.tabs.push({ index: 2, title: 'prb3', tabKey: 'step3' });
+        this.tabs.push({ index: 0, title: 'Productos', tabKey: 'step1', active: this.validacionPermisos.sw_consulta_codificacion_productos});
+        this.tabs.push({ index: 1, title: 'Inventarios', tabKey: 'step2', active: this.validacionPermisos.sw_crear_modificar_codificacion_productos});
+        this.tabs.push({ index: 2, title: 'Bodegas Productos', tabKey: 'step3', active: this.validacionPermisos.sw_crear_modificar_codificacion_productos});
     }
 
     tabChange(event) {

@@ -13,3 +13,46 @@
 // );
 
 ngx-datatable { min-height: 620px; }
+
+
+// @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap');
+
+h3 {
+  font-weight: 300;
+  margin: 2rem 0 1rem;
+}
+
+// make dropdown arrow align better in buttons
+// .menuTrigger {
+//   .mat-icon {
+//     // margin-right: -8px;
+//   }
+// }
+
+// handle visiblity of checkboxes in simple menu 
+.mat-menu-item {
+  .mat-icon.checked {
+    display: none;
+    pointer-events: none;
+  }
+  .mat-icon.empty {
+    pointer-events: none;
+  }
+}
+.mat-menu-item.selected {
+  .mat-icon.empty {
+    display: none;
+  }
+  .mat-icon.checked {
+    display: unset;
+  }
+}
+
+// Color menu colors
+.red { color:red }
+.orange { color:orange }
+.yellow { color:gold }
+.green { color:green }
+.blue { color:blue }
+.indigo { color:rebeccapurple }
+.violet { color:blueviolet }

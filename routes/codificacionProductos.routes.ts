@@ -49,6 +49,12 @@ router.route('/listarGrupos')
 router.route('/listarPerfilTerapeutico')
     .get((req:any, res:any) => codificacionProductos.listarPerfilTerapeutico(req, res));
 
+router.route('/listarLogsProductos')
+    .get((req:any, res:any) => codificacionProductos.listarLogsProductos(req, res));
+
+router.route('/listarPaises')
+    .get((req:any, res:any) => codificacionProductos.listarPaises(req, res));
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

@@ -56,3 +56,13 @@ h3 {
 .blue { color:blue }
 .indigo { color:rebeccapurple }
 .violet { color:blueviolet }
+
+
+.smaller_button {
+  background-color: #52955C;
+  width: 24px; /* Ancho del botón */
+  height: 24px; /* Altura del botón */
+  font-size: 14px; /* Tamaño de fuente del icono */
+  line-height: 1; /* Altura de línea del icono */
+  padding: 0; /* Espaciado dentro del botón */
+}

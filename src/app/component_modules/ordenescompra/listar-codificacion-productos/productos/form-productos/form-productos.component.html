@@ -1,0 +1,80 @@
+<div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
+    <mat-toolbar>
+        <span style="margin-inline: auto;">Creacion y modificacion de productos</span>
+    </mat-toolbar>
+</div>
+
+<mat-divider></mat-divider>
+
+<form [formGroup]="firstFormGroup" *ngIf="firstFormGroup">    
+    <div class="dft_flex dft_column dft_mr_top_10">
+        <div style="width: 100%;">
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Grupo:</mat-label>
+                <input matInput formControlName="grupo">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Clase:</mat-label>
+                <input matInput formControlName="clase">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Subclase:</mat-label>
+                <input matInput formControlName="subclase">
+            </mat-form-field>
+            
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Consecutivo:</mat-label>
+                <input matInput formControlName="consecutivo">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Codigo Producto:</mat-label>
+                <input matInput formControlName="codProducto">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Descripcion:</mat-label>
+                <input matInput formControlName="descripcion">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Descripcion Abreviada:</mat-label>
+                <input matInput formControlName="descripcion_abrv">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Denominacion Comun Internacional (DCI):</mat-label>
+                <input matInput formControlName="dci">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Codigo CUM:</mat-label>
+                <input matInput formControlName="codCum">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Codigo de Barras:</mat-label>
+                <input matInput formControlName="codBarras">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Fabricante:</mat-label>
+                <input matInput formControlName="codBarras">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Pais de Fabricacion:</mat-label>
+                <input matInput formControlName="codBarras">
+            </mat-form-field>
+
+            <!-- <div style="width: calc(33% - 5px);">
+                <app-dft-select-srch-ngx _width="100%" [data]="listaPaises" placeholder="Empresa" class="dft_mr_right_10" [value]="valueEmpresa"
+                (valueChange) = "asignar('valueEmpresa', $event)" ></app-dft-select-srch-ngx>
+            </div> -->
+
+
+        </div>        
+    </div>    
+</form>

@@ -128,16 +128,26 @@ class Query {
                 when prod.sw_regulado = '1' then 'SI'
                 else 'NO'
             end as producto_regulado,
+            prod.sw_regulado,
             '' as modificar,
             '' as conversion,
-            '' as estadoInactivar
+            '' as estadoInactivar,
+            prod.tipo_producto_id,
+            prod.Grupo_Id,
+            cla.clase_id,
+            sub.subclase_id,
+            prod.producto_id,
+            prod.codigo_cum,
+            prod.codigo_barras,
+            tp.pais
         from
             inv_grupos_inventarios grp,
             inv_clases_inventarios cla,
             inv_subclases_inventarios sub,
             inventarios_productos prod,
             unidades uni,
-            inv_presentacioncomercial as pc
+            inv_presentacioncomercial as pc,
+            tipo_pais as tp
         where
             grp.Grupo_Id = cla.Grupo_Id
             and
@@ -156,6 +166,8 @@ class Query {
                 prod.unidad_id = uni.unidad_id
             and
                 prod.presentacioncomercial_id = pc.presentacioncomercial_id
+            and 
+                tp.tipo_pais_id = prod.tipo_pais_id
             ${filtro}
             ORDER BY grp.Grupo_Id, prod.estado DESC,prod.descripcion ASC
             limit 50`
@@ -194,6 +206,83 @@ class Query {
         
         const query_0 = knex.raw(sql)
         console.log("listarPerfilTerapeutico Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async listarLogsProductos(obj:any){
+        let sql = `SELECT DISTINCT ON (prod.inventario_producto_auditoria_id)
+                    grp.grupo_id || ' ' ||grp.descripcion as Grupo,
+                    cla.clase_id || ' ' || cla.descripcion as Clase,
+                    sub.subclase_id || ' ' || sub.descripcion as Subclase,
+                    prod.producto_id,
+                    prod.codigo_cum,
+                    prod.codigo_alterno,
+                    prod.codigo_barras,
+                    prod.descripcion,
+                    prod.descripcion_abreviada,
+                    CASE prod.sw_pos WHEN '0' THEN 'No' ELSE 'Si' END AS sw_pos,
+                    CASE prod.cod_acuerdo228_id WHEN '' THEN '--' ELSE prod.cod_acuerdo228_id END AS cod_acuerdo228_id,
+                    prod.contenido_unidad_venta as cantidad,
+                    prod.cod_anatofarmacologico,
+                    prod.mensaje_id,
+                    prod.codigo_mindefensa,
+                    prod.codigo_invima,
+                    to_char(prod.vencimiento_codigo_invima, 'YYYY-MM-DD')as vencimiento_codigo_invima,
+                    prod.porc_iva,
+                    CASE prod.sw_generico WHEN '0' THEN 'No' ELSE 'Si' END AS sw_generico,
+                    CASE prod.sw_venta_directa WHEN '0' THEN 'No' ELSE 'Si' END AS sw_venta_directa,
+                    fab.descripcion as fabricante,
+                    itri.descripcion as titular,
+                    prod.cantidad as cantidad_p,
+                    prod.cod_adm_presenta,
+                    prod.dci_id,
+                    CASE prod.sw_regulado WHEN '0' THEN 'No' ELSE 'Si' END AS sw_regulado,
+                    CASE prod.rips_no_pos WHEN '' THEN '--' ELSE prod.rips_no_pos END AS rips_no_pos,
+                    tp.pais,
+                    un.descripcion AS descripcion_unidad,
+                    pc.descripcion AS descripcion_presentacion_comercial,
+                    mca.descripcion AS anatofarmacologico,
+                    tippro.descripcion AS descripcion_tipo_producto,                              
+                    trapro.descripcion AS descripcion_tratamiento_producto,
+                    su.nombre AS usuario_modificador,
+                    prod.fecha_modificacion,
+                    to_char(prod.fecha_modificacion, 'YYYY-MM-DD HH24:mm:ss') as fecha_modificacion2,
+                    prod.version
+            FROM
+                inv_grupos_inventarios grp 
+                INNER JOIN inventarios_productos_auditoria prod ON (grp.grupo_id = prod.grupo_id)
+                INNER JOIN inv_clases_inventarios cla ON (cla.grupo_id = prod.grupo_id)
+                INNER JOIN inv_subclases_inventarios sub ON (sub.subclase_id = prod.subclase_id AND sub.clase_id = prod.clase_id AND sub.grupo_id = prod.grupo_id AND sub.clase_id = cla.clase_id)
+                INNER JOIN inv_fabricantes fab ON (prod.fabricante_id = fab.fabricante_id)
+                LEFT OUTER JOIN inv_titulares_reginvima itri ON (prod.titular_reginvima_id = itri.titular_reginvima_id)
+                LEFT OUTER JOIN tipo_pais tp ON (prod.tipo_pais_id = tp.tipo_pais_id)
+                LEFT OUTER JOIN unidades un ON (prod.unidad_id = un.unidad_id)
+                LEFT OUTER JOIN inv_presentacioncomercial pc ON (prod.presentacioncomercial_id = pc.presentacioncomercial_id)
+                LEFT OUTER JOIN inv_med_cod_anatofarmacologico mca ON (prod.cod_anatofarmacologico = mca.cod_anatomofarmacologico)
+                LEFT OUTER JOIN inv_tipo_producto tippro ON (prod.tipo_producto_id = tippro.tipo_producto_id)                            
+                LEFT OUTER JOIN inv_tratamientos_productos trapro ON (prod.tratamiento_id = trapro.tratamiento_id)
+                INNER JOIN system_usuarios su ON (prod.usuario_id_modificador = su.usuario_id)
+            WHERE
+                prod.codigo_producto = :1
+                order by prod.inventario_producto_auditoria_id desc , prod.fecha_modificacion desc`
+
+        let parametros = {1: obj.codigo_producto}
+
+        const query_0 = knex.raw(sql, parametros)
+        console.log("listarLogsProductos Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+
+    }
+
+    async listarPaises(){
+        let sql = `select
+                    tipo_pais_id,
+                    pais as descripcion
+                from
+                    tipo_pais tp`;
+
+        const query_0 = knex.raw(sql)
+        console.log("listarPaises Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 }

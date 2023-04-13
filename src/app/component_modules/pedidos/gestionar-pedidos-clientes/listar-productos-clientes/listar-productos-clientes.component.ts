@@ -183,6 +183,7 @@ export class ListarProductosClientesComponent implements OnInit {
     }
 
     obtenerTipoProdcucto(id){
+        console.log("obtenerTipoProdcucto ------------------ ",this.tiposProducto)
         return this.tiposProducto.find((item) => item.id == id);
     }
 

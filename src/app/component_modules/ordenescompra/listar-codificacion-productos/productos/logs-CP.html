@@ -1,0 +1,29 @@
+<div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
+    <mat-toolbar>
+        <span style="margin-inline: auto;">AUDITORIA PRODUCTOS</span>
+    </mat-toolbar>
+</div>
+
+<ngx-datatable 
+    #my_table_ class="material striped"
+    [rows]="listaLogs"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="35"
+    [footerHeight]="50"
+    [scrollbarH]="true"
+    [limit]="20"
+>
+
+    <ngx-datatable-column *ngFor="let col of logsCp.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            <span (title)="row[col.prop]" *ngIf="(col.name !== 'Codigo Producto')">
+                {{row[col.prop]}}
+            </span>
+            <div *ngIf="col.name == 'Codigo Producto'">
+                {{data}}
+            </div>
+        </ng-template>
+    </ngx-datatable-column>
+
+</ngx-datatable>

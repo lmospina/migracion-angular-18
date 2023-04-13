@@ -39,12 +39,26 @@ class OrdenesComprasHelper {
     if(result.error) throw result;
     if(result.payload.length <= 0) throw {error:true,  msg: 'No hay grupos existentes'}
     return result;
-  }
+  }  
 
   async listarPerfilTerapeutico(){
     const result = await this.CPQuery.listarPerfilTerapeutico();
     if(result.error) throw result;
     if(result.payload.length <= 0) throw {error:true,  msg: 'No hay perfiles terapeuticos existentes'}
+    return result;
+  }
+
+  async listarLogsProductos(obj:any){
+    const result = await this.CPQuery.listarLogsProductos(obj);
+    if(result.error) throw result;
+    if(result.payload.length <= 0) throw {error:true,  msg: 'No hay perfiles terapeuticos existentes'}
+    return result;
+  }
+
+  async listarPaises(){
+    const result = await this.CPQuery.listarPaises();
+    if(result.error) throw result;
+    if(result.payload.length <= 0) throw {error:true,  msg: 'No hay Paises existentes'}
     return result;
   }
 

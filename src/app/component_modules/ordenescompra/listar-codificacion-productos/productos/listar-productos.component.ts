@@ -4,8 +4,9 @@ import Tabla from '../../../../helpers_g/tabla';
 import { CodificacionProductosService } from '../../../../services/ordenescompra/codificacion-productos/codificacionProductos.service'
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import  ComunicacionesService  from '../../../../services/comunicaciones.service';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
+import { FormProductos } from './form-productos/form-productos.component'
 
 @Component({
     selector: 'app-listar-productosCP',
@@ -19,31 +20,26 @@ export class ListarProductosCPComponent implements OnInit {
     opened_: boolean;
     codigoProducto: any = ''
     descripcion: any = ''
-
     listaGruposCP: any
     valueGrupo: any = {grupo_id: ''}
-
     listaPerfilTeraputicoCP: any
     valuePerfilTerapeutico: any = {cod_anatomofarmacologico: ''}
-
-    tiposProductos = [
-        {
-            viewValue: '--- Seleccionar ---',
-            value: null
-        },
-        {
-            viewValue: 'Regulado',
-            value: 1
-        },
-        {
-            viewValue: 'No Regulado',
-            value: 0
-        },
-    ]
+    tiposProductos = [{viewValue: '--- Seleccionar ---',value: undefined},{viewValue: 'Regulado',value: 1},{viewValue: 'No Regulado',value: 0},]
     valueTipoProducto: any = ''
     codigoBarras: any = ''
     mnsje: any
-
+    tiposProducto: Array<any> = [
+        {name: 'Todos',class: '_bg_primary', id: ''},
+        {name: 'Normales',class: '_bg_success', id: '1', cod: 'N'},
+        {name: 'Alto Costo',class: '_bg_danger', id: '2', cod: 'A'},
+        {name: 'Controlados',class: '_bg_info', id: '3', cod: 'C'},
+        {name: 'Insumos',class: '_bg_warning', id: '4', cod: 'I'},
+        {name: 'Neveras',class: '_bg_secondary', id: '5', cod: 'Ne'},
+        {name: 'Nutricional',class: '_bg_info', id: '8', cod: 'Nu'},
+        {name: 'Gerencia',class: '_bg_info', id: '9', cod: 'Ge'},
+    ];
+    ReadMore: boolean = true
+    visible: boolean = false
     validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.codificacion_productos.opciones
 
     constructor(private router: Router,
@@ -52,37 +48,31 @@ export class ListarProductosCPComponent implements OnInit {
         private _snackBar: SnackBarService,
         private comunicacionesService:ComunicacionesService,
         public dialog: NgDialogAnimationService,
-    ){
-    //    this.data = this.router.getCurrentNavigation().extras.state.data
-    }
+    ){}
 
     async ngOnInit() {
-        // console.log("validacionPermisos ------------------- ", this.validacionPermisos);        
-        // await this.listarGrupos()
-        // await this.listarPerfilTeraputicos()
+        await this.listarGrupos()
+        await this.listarPerfilTeraputicos()
         // this.listaProductosCreadosBuscados()
         this.subscribeOpenedMenu()
         this.inicializarTabla()
         this.tabla.resizeTable(600);
     }
 
-    volverAtras(){
-        this.router.navigate(['/ordenescompra/#/ListarCodificacionProductos']);
-    }
-
     inicializarTabla() {
         let columns:any = [
-            {name: 'CODIGO-PRODUCTO 1', prop: 'codigo_producto', width: 60},
+            {name: 'CODIGO-PRODUCTO 1', prop: 'codigo_producto', width: 95},
             {name: 'GRUPO', prop: 'grupo', width: 100},
             {name: 'CLASE', prop: 'clase', width: 70},
-            {name: 'DESCRIPCION', prop: 'descripcion_full', width: 600},
+            {name: 'DESCRIPCION', prop: 'descripcion_full', width: 650},
             {name: 'Princ.Activo/SubClase', prop: 'subclase', width: 80},
             {name: 'IVA', prop: 'iva', width: 5},
             {name: 'MDTO', prop: 'sw_medicamento', width: 5},
-            {name: 'REGULADO', prop: 'producto_regulado', width: 5},
-            {name: 'MODIFICAR', prop: 'modificar', width: 10},
-            {name: 'F.C', prop: 'conversion', width: 10},
-            {name: 'ESTADO', prop: 'estadoInactivar', width: 10},
+            {name: 'REGULADO', prop: 'producto_regulado', width: 25},
+            {name: 'MODIFICAR', prop: 'modificar', width: 25},
+            {name: 'F.C', prop: 'conversion', width: 3},
+            {name: 'ESTADO', prop: 'estadoInactivar', width: 7},
+            {name: 'LOG', width: 3},
         ];
         this.productosCP.cols = columns;
     }
@@ -92,7 +82,7 @@ export class ListarProductosCPComponent implements OnInit {
           this.opened_ = opened_;
           this.tabla.resizeTable(600);
         })
-    }
+    }    
 
     asignar(campo:string, $event){
         this[campo] = $event;
@@ -100,6 +90,10 @@ export class ListarProductosCPComponent implements OnInit {
 
     async busqueda(){
         await this.listaProductosCreadosBuscados()
+    }
+
+    obtenerTipoProdcucto(id){
+        return this.tiposProducto.find((item) => item.id == id);
     }
 
     async listaProductosCreadosBuscados(){
@@ -161,8 +155,37 @@ export class ListarProductosCPComponent implements OnInit {
         dialogRef.afterClosed().subscribe(async result => { })
     }
 
+    obtenerLogs(obj){
+        const dialogRef = this.dialog.open(LogsCP, {
+            data: obj,
+            maxWidth: '97vw',
+            width: '100%',
+            panelClass:'icon-outside',
+            animation: { to: 'bottom' }});
+        dialogRef.afterClosed().subscribe(async result => { })
+    }
+
+    formProductos(obj){
+        let formProductos = {
+            producto: obj,
+            valida: false
+        }
+
+        const dialogRef = this.dialog.open(FormProductos, {
+            data: formProductos,
+            maxWidth: '85vw',
+            maxHeight: '85vh',
+            height: '100%',
+            width: '100%',
+            panelClass:'icon-outside',
+            animation: { to: 'bottom' }})
+        dialogRef.afterClosed().subscribe(async result => { })
+    }
+
 }
 
+
+// -------------- \\// -------------- \\// -------------- \\// -------------- \\
 
 @Component({
     selector: 'app-factor-conversion',
@@ -187,7 +210,6 @@ export class factorConversion implements OnInit {
     ){}
 
     async ngOnInit(){
-        console.log("factorConversion ----------------- ", this.data);
         this.codigoProducto = this.data.codigo_producto
         this.descripcion = this.data.descripcion + " " + this.data.presentacion + " | "+ this.data.presentacion_comercial + " " + this.data.clase
         this.listaDataConversion = this.data.conversion
@@ -212,6 +234,80 @@ export class factorConversion implements OnInit {
             return this.mnsje
         }
         return this.mnsje
+    }
+    
+}
+
+
+// -------------- \\// -------------- \\// -------------- \\// -------------- \\
+
+@Component({
+    selector: 'app-logs-CP',
+    templateUrl: './logs-CP.html'
+})
+
+export class LogsCP implements OnInit {
+
+    listaLogs: any
+    logsCp: any = { cols: [], allColumns: [] }
+
+    constructor(public dialogRef: MatDialogRef<factorConversion>,
+        @Inject(MAT_DIALOG_DATA) public data: any,        
+        private _snackBar: SnackBarService,
+        public tabla: Tabla,
+        private CPService: CodificacionProductosService,
+    ){}
+
+    async ngOnInit(){
+        this.listarLogsProductos()  
+        this.inicializarTabla()
+        this.tabla.resizeTable(400);
+    }
+
+    async listarLogsProductos(){
+        const response = await this.CPService.get('listarLogsProductos', {codigo_producto: this.data})
+        if(this._snackBar.valError(response)) return;
+        this.listaLogs = response.payload    
+    }
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'Grupo', prop: 'grupo', width: 200},
+            {name: 'Clase', prop: 'clase', width: 120},
+            {name: 'Subclase', prop: 'subclase', width: 400},
+            {name: 'Consecutivo', prop: 'producto_id', width: 80},
+            {name: 'Codigo Producto', width: 110},
+            {name: 'Descripcion', prop: 'descripcion', width: 130},                  
+            {name: 'Descripcion Abrv', prop: 'descripcion_abreviada', width: 180},
+            {name: 'DCI', prop: 'dci_id', width: 500},
+            {name: 'Cod Cum', prop: 'codigo_cum', width: 100},
+            {name: 'Cod Alterno', prop: 'codigo_alterno', width: 80},
+            {name: 'Cod Barras', prop: 'codigo_barras', width: 110},
+            {name: 'Fabricante', prop: 'fabricante', width: 100},
+            {name: 'Pais Fabri', prop: 'pais', width: 100},
+            {name: 'Produc Pos', prop: 'sw_pos', width: 80},
+            {name: 'Acuerdo 029 Pos', prop: 'cod_acuerdo228_id', width: 100},
+            {name: 'Rips no pos', prop: 'rips_no_pos', width: 80},
+            {name: 'Unidad Medida x Cantidad', prop: 'descripcion_unidad', width: 170},
+            {name: 'Presentacion Comercial', prop: 'cantidad', width: 150},
+            {name: 'Perfil Terapeutico', prop: 'anatofarmacologico', width: 250},
+            {name: 'Cod Mensaje', prop: 'mensaje_id', width: 100},
+            {name: 'Cod Min Defensa', prop: 'codigo_mindefensa', width: 120},
+            {name: 'Reg Invima', prop: 'codigo_invima', width: 110},
+            {name: 'F.V R.Invima', prop: 'vencimiento_codigo_invima', width: 100},
+            {name: 'Titular R Invima', prop: 'titular', width: 110},
+            {name: '% iva', prop: 'porc_iva', width: 80},
+            {name: 'Generico', prop: 'sw_generico', width: 80},
+            {name: 'Venta Directa', prop: 'sw_venta_directa', width: 100},
+            {name: 'T. de producto', prop: 'descripcion_tipo_producto', width: 100},
+            {name: 'Cod Admi Presentacion', prop: 'cod_adm_presenta', width: 150},
+            {name: 'Tratamientos Especiales', prop: 'sw_venta_directa', width: 160},
+            {name: 'Regulado', prop: 'sw_generico', width: 80},
+            {name: 'Editor', prop: 'usuario_modificador', width: 200},
+            {name: 'F. Modificacion', prop: 'fecha_modificacion2', width: 200},
+            {name: 'Version', prop: 'version', width: 100},
+        ];
+        this.logsCp.cols = columns;
     }
 
 }

@@ -1,6 +1,6 @@
 const Settings = {
     //Paginacion
-    frontendPort : '4200',
+    frontendPort : '4300',
     limit : 25,
     email_host : /*"exodo.colombiahosting.com.co"*/ "smtp.gmail.com",
     email_port : 465,

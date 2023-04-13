@@ -55,11 +55,31 @@ export default class CodificacionProductosController {
     }
 
     /**
+        * +Descripcion: Lista los paises
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarPaises(req:Request, res:Response){
+        let response = await this.CPHelpers.listarPaises();
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
         * +Descripcion: Lista los perfiles terapeuticos
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarPerfilTerapeutico(req:Request, res:Response){
         let response = await this.CPHelpers.listarPerfilTerapeutico();
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+    
+    /**
+        * +Descripcion: Lista los perfiles terapeuticos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarLogsProductos(req:Request, res:Response){
+        let response = await this.CPHelpers.listarLogsProductos(req.query);
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }

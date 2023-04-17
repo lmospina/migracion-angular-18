@@ -62,6 +62,13 @@ class OrdenesComprasHelper {
     return result;
   }
 
+  async listarFabricante(){
+    const result = await this.CPQuery.listarFabricante();
+    if(result.error) throw result;
+    if(result.payload.length <= 0) throw {error:true,  msg: 'No hay Fabricantes existentes'}
+    return result;
+  }
+
 }
 
 export default OrdenesComprasHelper;

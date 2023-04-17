@@ -59,21 +59,81 @@
                 <input matInput formControlName="codBarras">
             </mat-form-field>
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+            <!-- <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                 <mat-label>Fabricante:</mat-label>
-                <input matInput formControlName="codBarras">
+                <input matInput formControlName="fabricante">
+            </mat-form-field> -->
+
+            <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaFabricante" placeholder="Fabricante:" class="dft_mr_right_10" [value]="valueFabricante" style="width: calc(33% - 5px);"
+            (valueChange) = "asignar('valueFabricante', $event)" ></app-dft-select-srch-ngx>
+
+            <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Paises:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);"
+            (valueChange) = "asignar('valuePaises', $event)" ></app-dft-select-srch-ngx>
+                        
+            <div class="dft_flex_nowrap dft_mr_bottom_20">
+                <div style="width:calc(33% - 5px)">Producto Pos: (SI|NO)</div>
+                <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "data.producto.prod_pos" (change)="evaluacion_Visual('productoPos',true)"></mat-checkbox>
+                </div>
+                <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "!data.producto.prod_pos" (change)="evaluacion_Visual('productoPos',false)"></mat-checkbox>
+                </div>
+            </div>
+            
+            <div class="dft_flex_nowrap dft_mr_bottom_20" >
+                <div style="width:calc(33% - 5px)">Maneja Codigo SISDIS: (SI|NO)</div>
+                <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "data.producto.sw_sisdis" (change)="evaluacion_Visual('codSisdis',true)"></mat-checkbox>
+                </div>
+                <div style="width:30px;">
+                    <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "!data.producto.sw_sisdis" (change)="evaluacion_Visual('codSisdis',false)"></mat-checkbox>
+                </div>
+            </div>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Acuerdo 029 POS :</mat-label>
+                <input matInput formControlName="acuerdoPos">
             </mat-form-field>
 
             <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Pais de Fabricacion:</mat-label>
-                <input matInput formControlName="codBarras">
+                <mat-label>RIPS No POS :</mat-label>
+                <input matInput formControlName="ripsNoPos">
+            </mat-form-field>            
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Codigo IUM :</mat-label>
+                <input matInput formControlName="codIum">
             </mat-form-field>
 
-            <!-- <div style="width: calc(33% - 5px);">
-                <app-dft-select-srch-ngx _width="100%" [data]="listaPaises" placeholder="Empresa" class="dft_mr_right_10" [value]="valueEmpresa"
-                (valueChange) = "asignar('valueEmpresa', $event)" ></app-dft-select-srch-ngx>
-            </div> -->
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Unidad Medida X Cantidad (Ej: Tableta Por 500MG) :</mat-label>
+                <input matInput formControlName="presentacion">
+            </mat-form-field>
 
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Presentacion Comercial (Ej: "Caja por 3" unidades) :</mat-label>
+                <input matInput formControlName="presentacionComercial">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Perfil Terapeutico :</mat-label>
+                <input matInput formControlName="perfilTerapeutico">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Codigo UNSPSC :</mat-label>
+                <input matInput formControlName="codUNSPSC">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Codigo Mensaje :</mat-label>
+                <input matInput formControlName="codMensaje">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                <mat-label>Codigo Min. Defensa :</mat-label>
+                <input matInput formControlName="codMinDefensa">
+            </mat-form-field>
 
         </div>        
     </div>    

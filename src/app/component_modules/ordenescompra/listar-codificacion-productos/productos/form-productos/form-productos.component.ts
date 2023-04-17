@@ -23,6 +23,13 @@ export class FormProductos implements OnInit {
     grupoP: any
     claseP: any
     listaPaises: any
+    valuePaises: any
+    iten_evalucionVisual ={
+        productoPos: {evaluacion_visual_id: 1, sw_cumple: true},
+        codSisdis: {evaluacion_visual_id: 2, sw_cumple: true},
+    }
+    listaFabricante: any
+    valueFabricante: any
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -33,13 +40,16 @@ export class FormProductos implements OnInit {
         @Inject(MAT_DIALOG_DATA) public data: any,
     ){}
 
-    async ngOnInit() {        
+    async ngOnInit() {
 
         console.log("Esto es una prueba para ver que hay aqui ------------------ ", this.data);
         await this.listarPaises()
+        await this.listarFabricante()
 
         this.grupoP =  this.data.producto.grupo_id + " " + this.data.producto.grupo
-        this.claseP = this.data.producto.clase_id + " " + this.data.producto.clase 
+        this.claseP = this.data.producto.clase_id + " " + this.data.producto.clase
+        this.valuePaises = {id: this.data.producto.tipo_pais_id, descripcion: this.data.producto.pais}
+        this.valueFabricante = {id: this.data.producto.clase_id, descripcion: this.data.producto.clase}
 
         this.firstFormGroup = new FormGroup({
             grupo: new FormControl({value: this.data.producto.grupo_id + " " + this.data.producto.grupo, disabled: true }),
@@ -52,19 +62,39 @@ export class FormProductos implements OnInit {
             dci: new FormControl({value: this.data.producto.subclase + " " + this.data.producto.presentacion, disabled: false }),
             codCum: new FormControl({value: this.data.producto.codigo_cum, disabled: false }),
             codBarras: new FormControl({value: this.data.producto.codigo_barras, disabled: false }),
-            
+            fabricante: new FormControl({value: this.data.producto.clase, disabled: false }),
+            acuerdoPos: new FormControl({value: "!No Existe Codigo", disabled: true }),
+            ripsNoPos: new FormControl({value: "0", disabled: false }),
+            codIum: new FormControl({value: "000000000000000", disabled: false }),
+            presentacion: new FormControl({value: this.data.producto.presentacion, disabled: false }),
+            presentacionComercial: new FormControl({value: this.data.producto.presentacion_comercial, disabled: false }),
+            perfilTerapeutico: new FormControl({value: "ALIMENTOS-0001", disabled: false }),
+            codUNSPSC: new FormControl({value: "Productos de nutricion entral-33692300-0", disabled: false }),
+            codMensaje: new FormControl({value: "0 Sin Mensaje", disabled: false }),
+            codMinDefensa: new FormControl({value: "0", disabled: false }),
         })
     }
 
     async listarPaises(){
-        const response = await this.CPService.get('listarPaises', {codigo_producto: this.data})
+        const response = await this.CPService.get('listarPaises', {})
         if(this._snackBar.valError(response)) return;
-        this.listaPaises = response.payload 
-        console.log("this.listaPaises ----------------- ", this.listaPaises);        
+        this.listaPaises = response.payload
+    }
+
+    async listarFabricante(){
+        const response = await this.CPService.get('listarFabricante', {})
+        if(this._snackBar.valError(response)) return;
+        this.listaFabricante = response.payload
     }
 
     asignar(model: string, event: any) {
         this[model] = event;
     }
+
+    evaluacion_Visual(index, valor){
+      this.iten_evalucionVisual[index].sw_cumple = valor;
+    
+    console.log("this.iten_evalucionVisual >> ", this.iten_evalucionVisual);
+  }
 
 }

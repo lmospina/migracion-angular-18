@@ -139,7 +139,19 @@ class Query {
             prod.producto_id,
             prod.codigo_cum,
             prod.codigo_barras,
-            tp.pais
+            tp.pais,
+            tp.tipo_pais_id,
+            uni.descripcion as dscp,
+            case 
+                when prod.sw_pos = '1' then true
+                when prod.sw_pos = '0' then false
+            end	as prod_pos,
+            prod.cod_unspsc,           
+            case 
+                when prod.sw_sisdis = '1' then true
+                when prod.sw_sisdis = '0' then false
+            end	as sw_sisdis,
+            prod.cod_anatofarmacologico
         from
             inv_grupos_inventarios grp,
             inv_clases_inventarios cla,
@@ -147,7 +159,7 @@ class Query {
             inventarios_productos prod,
             unidades uni,
             inv_presentacioncomercial as pc,
-            tipo_pais as tp
+            tipo_pais as tp            
         where
             grp.Grupo_Id = cla.Grupo_Id
             and
@@ -276,13 +288,26 @@ class Query {
 
     async listarPaises(){
         let sql = `select
-                    tipo_pais_id,
+                    tipo_pais_id as id,
                     pais as descripcion
                 from
                     tipo_pais tp`;
 
         const query_0 = knex.raw(sql)
         console.log("listarPaises Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async listarFabricante(){
+        let sql = `select
+                    f.fabricante_id as id,
+                    descripcion,
+                    tipo_pais_id
+                from
+                    inv_fabricantes f; `;
+
+        const query_0 = knex.raw(sql)
+        console.log("listarFabricante Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 }

@@ -55,6 +55,9 @@ router.route('/listarLogsProductos')
 router.route('/listarPaises')
     .get((req:any, res:any) => codificacionProductos.listarPaises(req, res));
 
+router.route('/listarFabricante')
+    .get((req:any, res:any) => codificacionProductos.listarFabricante(req, res));
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

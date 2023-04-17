@@ -65,6 +65,16 @@ export default class CodificacionProductosController {
     }
 
     /**
+        * +Descripcion: Lista los fabricantes
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarFabricante(req:Request, res:Response){
+        let response = await this.CPHelpers.listarFabricante();
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
         * +Descripcion: Lista los perfiles terapeuticos
         * @returns {response {error: bool, payload: any[]}}
     */

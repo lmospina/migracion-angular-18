@@ -7,6 +7,7 @@ import  ComunicacionesService  from '../../../../services/comunicaciones.service
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import { FormProductos } from './form-productos/form-productos.component'
+import { FormCreacion } from './form-creacion/form-creacion.component'
 
 @Component({
     selector: 'app-listar-productosCP',
@@ -179,6 +180,19 @@ export class ListarProductosCPComponent implements OnInit {
             width: '100%',
             panelClass:'icon-outside',
             animation: { to: 'bottom' }})
+        dialogRef.afterClosed().subscribe(async result => { })
+    }
+
+    formCreacion(obj){
+
+        const dialogRef = this.dialog.open(FormCreacion, {
+            data: obj,
+            maxWidth: '30vw',
+            maxHeight: '30vh',
+            height: '100%',
+            width: '100%',
+            panelClass:'icon-outside',
+            animation: { to: 'bottom' }});
         dialogRef.afterClosed().subscribe(async result => { })
     }
 

@@ -14,6 +14,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { HttpClientModule } from '@angular/common/http';
+import { MatRadioModule } from '@angular/material/radio';
 
 // Component Utilities
 
@@ -116,6 +117,7 @@ import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
 import { ListarProductosCPComponent, factorConversion, LogsCP } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component'
 import { FormProductos } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-productos/form-productos.component'
+import { FormCreacion,crearGrupo,crearClase,crearSubclase } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-creacion/form-creacion.component'
 
 
 @NgModule({
@@ -221,6 +223,7 @@ import { FormProductos } from  './component_modules/ordenescompra/listar-codific
     ListarCodificacionProductosComponent,
     ListarProductosCPComponent, factorConversion, LogsCP,
     FormProductos,
+    FormCreacion,crearGrupo,crearClase,crearSubclase,
   ],
   imports: [
     BrowserModule,
@@ -236,6 +239,7 @@ import { FormProductos } from  './component_modules/ordenescompra/listar-codific
     NgxDatatableModule,
     HttpClientModule,
     MatSnackBarModule,
+    MatRadioModule,
 
   ],
   providers: [{

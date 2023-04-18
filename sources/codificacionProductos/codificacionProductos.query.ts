@@ -209,12 +209,12 @@ class Query {
 
     async listarPerfilTerapeutico(){
         let sql = `select
-                    cod_anatomofarmacologico,
-                    descripcion,
-                    "Sistema_organico",
-                    codificacion_dian
+                    cod_anatomofarmacologico as id,
+                    descripcion as descrip,
+                    codificacion_dian,
+                    descripcion||'-'||cod_anatomofarmacologico as descripcion
                 from
-                    inv_med_cod_anatofarmacologico`
+                    inv_med_cod_anatofarmacologico imca`
         
         const query_0 = knex.raw(sql)
         console.log("listarPerfilTerapeutico Query ---------------------------------- "/*, query_0.toString()*/);
@@ -310,6 +310,19 @@ class Query {
         console.log("listarFabricante Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
+    
+    // async listarPerfilTerapeutico(){
+    //     let sql = `select
+    //                 cod_anatomofarmacologico as id,
+    //                 descripcion,
+    //                 codificacion_dian
+    //             from
+    //                 inv_med_cod_anatofarmacologico imca`;
+
+    //     const query_0 = knex.raw(sql)
+    //     console.log("listarFabricante Query ---------------------------------- "/*, query_0.toString()*/);
+    //     return await this.Global.rawSelectResponse(query_0);
+    // }
 }
 
 export default Query;

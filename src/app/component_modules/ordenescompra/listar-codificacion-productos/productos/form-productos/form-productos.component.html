@@ -67,7 +67,7 @@
             <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaFabricante" placeholder="Fabricante:" class="dft_mr_right_10" [value]="valueFabricante" style="width: calc(33% - 5px);"
             (valueChange) = "asignar('valueFabricante', $event)" ></app-dft-select-srch-ngx>
 
-            <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Paises:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);"
+            <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais de fabricacion:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);"
             (valueChange) = "asignar('valuePaises', $event)" ></app-dft-select-srch-ngx>
                         
             <div class="dft_flex_nowrap dft_mr_bottom_20">
@@ -119,6 +119,9 @@
                 <mat-label>Perfil Terapeutico :</mat-label>
                 <input matInput formControlName="perfilTerapeutico">
             </mat-form-field>
+
+            <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPerfilTera" placeholder="Perfil Terapeutico :" class="dft_mr_right_10" [value]="valuePerfilTera" style="width: calc(33% - 5px);"
+            (valueChange) = "asignar('valuePerfilTera', $event)" ></app-dft-select-srch-ngx>
 
             <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                 <mat-label>Codigo UNSPSC :</mat-label>

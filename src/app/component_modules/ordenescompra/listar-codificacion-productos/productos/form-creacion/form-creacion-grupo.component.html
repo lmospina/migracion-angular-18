@@ -1,0 +1,28 @@
+<div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
+    <mat-toolbar>
+        <span style="margin-inline: auto;">Creacion grupo</span>
+    </mat-toolbar>
+</div>
+
+<!-- <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 50px;">
+</div> -->
+<mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+    <mat-label>Codigo del grupo:</mat-label>
+    <input matInput formControlName="descripcion_abrv">
+</mat-form-field>
+
+<mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+    <mat-label>Nombre del grupo:</mat-label>
+    <input matInput formControlName="descripcion_abrv">
+</mat-form-field>
+
+<br>
+<span> Prodcutos tipos: </span>
+<mat-radio-group aria-label="Select an option">
+    <br>
+    <mat-radio-button value="1">Medicamentos</mat-radio-button>
+    <br>
+    <mat-radio-button value="2">Insumos</mat-radio-button>
+</mat-radio-group>
+
+<button mat-button class="_bg_primary _color_white dft_mr_right_5">Enviar</button>

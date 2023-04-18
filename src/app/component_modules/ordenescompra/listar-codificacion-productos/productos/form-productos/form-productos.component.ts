@@ -7,6 +7,7 @@ import  ComunicacionesService  from '../../../../../services/comunicaciones.serv
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import  { NgDialogAnimationService }  from '../../../../../services/dialog.service';
 import { FormBuilder, FormControl, FormGroup, } from "@angular/forms";
+import { filter } from "rxjs";
 
 
 @Component({
@@ -30,6 +31,8 @@ export class FormProductos implements OnInit {
     }
     listaFabricante: any
     valueFabricante: any
+    listaPerfilTera: any
+    valuePerfilTera: any
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -45,11 +48,15 @@ export class FormProductos implements OnInit {
         console.log("Esto es una prueba para ver que hay aqui ------------------ ", this.data);
         await this.listarPaises()
         await this.listarFabricante()
+        await this.listarPerfilTerapeutico()
 
         this.grupoP =  this.data.producto.grupo_id + " " + this.data.producto.grupo
         this.claseP = this.data.producto.clase_id + " " + this.data.producto.clase
         this.valuePaises = {id: this.data.producto.tipo_pais_id, descripcion: this.data.producto.pais}
         this.valueFabricante = {id: this.data.producto.clase_id, descripcion: this.data.producto.clase}
+        this.valuePerfilTera = this.listaPerfilTera.filter(perfil => perfil.id == this.data.producto.cod_anatofarmacologico)
+        console.log("this.valuePerfilTera ------------------------ ", this.valuePerfilTera);
+        
 
         this.firstFormGroup = new FormGroup({
             grupo: new FormControl({value: this.data.producto.grupo_id + " " + this.data.producto.grupo, disabled: true }),
@@ -85,6 +92,12 @@ export class FormProductos implements OnInit {
         const response = await this.CPService.get('listarFabricante', {})
         if(this._snackBar.valError(response)) return;
         this.listaFabricante = response.payload
+    }
+
+    async listarPerfilTerapeutico(){
+        const response = await this.CPService.get('listarPerfilTerapeutico', {})
+        if(this._snackBar.valError(response)) return;
+        this.listaPerfilTera = response.payload
     }
 
     asignar(model: string, event: any) {

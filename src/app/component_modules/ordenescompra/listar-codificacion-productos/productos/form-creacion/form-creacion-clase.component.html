@@ -1,0 +1,30 @@
+<div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
+    <mat-toolbar>
+        <span style="margin-inline: auto;">Creacion de laboratorio</span>
+    </mat-toolbar>
+</div>
+
+<mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
+    <mat-label>Codigo del Laboratorio :</mat-label>
+    <input matInput formControlName="descripcion_abrv">
+</mat-form-field>
+
+<mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
+    <mat-label>Nombre del Laboratorio :</mat-label>
+    <input matInput formControlName="descripcion_abrv">
+</mat-form-field>
+
+<mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
+    <mat-label>Direccion :</mat-label>
+    <input matInput formControlName="descripcion_abrv">
+</mat-form-field>
+
+<mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
+    <mat-label>Telefono :</mat-label>
+    <input matInput formControlName="descripcion_abrv">
+</mat-form-field>
+
+<app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(30% - 5px);"
+(valueChange) = "asignar('valuePaises', $event)" ></app-dft-select-srch-ngx>
+
+<button mat-button class="_bg_primary _color_white dft_mr_right_5">Enviar</button>

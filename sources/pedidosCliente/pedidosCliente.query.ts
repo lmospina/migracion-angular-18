@@ -205,7 +205,7 @@ class Query {
                     .on(knex.raw("j.estado = '1'"));
         }).orderBy(knex.raw("to_char(a.fechaReg,'yyyy-mm-dd hh24:mi:ss')"), "DESC");
 
-        //console.log("Query de listar_cotizaciones", this.Global.sql(queryPrincipal));
+        console.log("Query de listar_cotizaciones", queryPrincipal.toString());
 
         return await this.Glb.rawSelectResponse(queryPrincipal);
     }
@@ -222,7 +222,7 @@ class Query {
         * @returns {response {error: bool, payload: any[]}}
     */
 
-     async listarPedidosClientes(empresaId: string,bodegaId: string, fechaInicial:string, fechaFinal:string, terminoBusqueda: string, tipoBusqueda: number, estado:string, estadoPedido:string, pagina:number, estadoCotizacion?:number){
+     async listarPedidosClientes(empresaId: string,bodegaId: string, fechaInicial:string, fechaFinal:string, terminoBusqueda: string, tipoBusqueda: string, estado:string, estadoPedido:string, pagina:number, estadoCotizacion?:number){
         let _this = this;
 
         let facturaFiscal =knex.raw("CASE WHEN e.factura_gener = '1' THEN 'FACTURADO' ELSE 'NO FACTURADO' END as factura_fiscal ");
@@ -300,11 +300,11 @@ class Query {
         }).innerJoin("inv_tipo_producto as f", "a.tipo_producto", "f.tipo_producto_id")
         .andWhere(function () {
             //` AND (a.estado ${Cnts.db.LIKE} :7)`
-            if (tipoBusqueda === 0)
+            if (tipoBusqueda == '0')
                 this.where(knex.raw("a.pedido_cliente_id::varchar"), Cnts.db.LIKE, "%" + terminoBusqueda + "%");
-            if (tipoBusqueda === 1)
+            if (tipoBusqueda == '1')
                 this.where("b.tercero_id", Cnts.db.LIKE, "%" + terminoBusqueda + "%").orWhere("b.nombre_tercero", Cnts.db.LIKE, "%" + terminoBusqueda + "%");
-            if (tipoBusqueda === 2)
+            if (tipoBusqueda == '2')
                 this.where("c.nombre", Cnts.db.LIKE, "%" + terminoBusqueda + "%").orWhere("c.vendedor_id", Cnts.db.LIKE, "%" + terminoBusqueda + "%");
 
 
@@ -347,7 +347,7 @@ class Query {
 
         let queryPrincipal =knex.column([
             "a.*",
-            "e.empresa_id as despacho_emsxx2wswew2s222s2sswpresa_id",
+            "e.empresa_id as despacho_empresa_id",
             "e.prefijo as despacho_prefijo",
             "e.numero as despacho_numero",
             facturaFiscal,
@@ -391,7 +391,7 @@ class Query {
                                             left join bodegas b on (vopmc.farmacia_id = b.empresa_id and vopmc.centro_utilidad = b.centro_utilidad and vopmc.bodega = b.bodega)
                     where
 
-                        vopmc.sw_tipo_pedido = '1'
+                        id_orden_pedido_origen = a.numero_pedido and vopmc.sw_tipo_pedido = '1'
 
                         ORDER BY vopmc.ventas_ordenes_pedido_multiple_clientes_id DESC limit 1
                     ) as es_pedido_origen`
@@ -430,7 +430,7 @@ class Query {
                                     left join terceros t on (vopt.tercero_id = t.tercero_id and vopt.tipo_id_tercero = t.tipo_id_tercero)
                                     left join bodegas b on (vopmc.farmacia_id = b.empresa_id and vopmc.centro_utilidad = b.centro_utilidad and vopmc.bodega = b.bodega)
                 where
-                    vopmc.sw_tipo_pedido = '1'
+                    id_orden_pedido_destino = a.numero_pedido and vopmc.sw_tipo_pedido = '1'
                     ORDER BY vopmc.ventas_ordenes_pedido_multiple_clientes_id DESC limit 1
                 ) as es_pedido_destino`
             ),
@@ -466,7 +466,7 @@ class Query {
                                     left join terceros t on (vopt.tercero_id = t.tercero_id and vopt.tipo_id_tercero = t.tipo_id_tercero)
                                     left join bodegas b on (vopmc.farmacia_id = b.empresa_id and vopmc.centro_utilidad = b.centro_utilidad and vopmc.bodega = b.bodega)
                     where
-                        vopmc.sw_tipo_pedido = '1'
+                        id_orden_pedido_final = a.numero_pedido and vopmc.sw_tipo_pedido = '1'
                         ORDER BY vopmc.ventas_ordenes_pedido_multiple_clientes_id DESC limit 1
                     ) as es_pedido_final`
                 ),
@@ -482,7 +482,7 @@ class Query {
                 leftJoin("inv_bodegas_movimiento_despachos_clientes as e", "a.numero_pedido", "e.pedido_cliente_id");
 
 
-        console.log('logConsultarExistenciaNumero', this.Glb.sql(queryPrincipal));
+        //console.log('logConsultarExistenciaNumero', this.Glb.sql(queryPrincipal));
         return await this.Glb.rawSelectResponse(queryPrincipal);
     }
 

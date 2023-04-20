@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import ApiRoutes from '../../../lib/API_routes';
 import  ComunicacionesService  from '../../comunicaciones.service';
+import { global } from '../../../helpers_g/global';
 
 @Injectable({
   providedIn: 'root'
@@ -9,6 +10,7 @@ export class GestionarPedidosClientesService {
 
 
     emp: any = JSON.parse(localStorage.getItem('data') || '{}');
+    modulo: any = {...global.modulo};
 
   constructor(private cService: ComunicacionesService) { }
 

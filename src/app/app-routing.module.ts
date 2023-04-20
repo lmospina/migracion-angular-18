@@ -136,6 +136,9 @@ const routes: Routes = [
 
   { path: 'pedidos/#/Cotizacion', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {tipo: 0}},
   { path: 'pedidos/#/Cotizaciones', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {tipo: 1}},
+  { path: 'pedidos/#/ModificarPedido', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {pedido: true}},
+
+
 
   //Otras rutas
   { path: 'no_autorizado', component: RutaNoAutorizadaContenedor, pathMatch: 'full' },

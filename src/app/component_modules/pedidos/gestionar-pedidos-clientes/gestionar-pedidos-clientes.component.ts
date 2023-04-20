@@ -49,6 +49,27 @@ export class GestionarPedidosClientesComponent implements OnInit {
     misColumnas:any = this.tabla.columnas;
     numeroCotizacion:any;
 
+
+    permisos:any = {
+        crearCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_cotizacion'),
+        modificarEstado: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_estado_cotizacion'),
+        visualizarCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_visualizar_cotizacion'),
+        cartera: global.obtenerPermiso(this.service.modulo.opciones, 'sw_observacion_cartera_cotizaciones'),
+        PDFCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_reporte_cotizaciones'),
+        enviarEmailCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_enviar_email_cotizaciones'),
+        modificarCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_cotizacion'),
+        carteraPedidos: global.obtenerPermiso(this.service.modulo.opciones, 'sw_observacion_cartera_pedidos'),
+        PDFPedido: global.obtenerPermiso(this.service.modulo.opciones, 'habilitar_generacion_reporte'),
+        enviarEmailPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_enviar_email_pedidos'),
+        moficarPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_pedido'),
+
+
+
+
+    };
+
+
+
     constructor(
         private route: ActivatedRoute,
         private router: Router,
@@ -103,7 +124,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
             {name: 'Total', prop: 'total', type: 'currency', width},
         ];
 
-        if(this.esCreacion(true))
+        if(this.esCreacion(true) && this.permisos.modificarCotizacion)
             columns.push({name: 'Opciones', width})
         this.misColumnas.cols = columns;
         console.log('this.columnas.cols', this.misColumnas.cols);

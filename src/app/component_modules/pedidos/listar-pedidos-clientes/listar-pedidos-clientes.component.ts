@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ListarPedidosClientesService } from '../../../services/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.service';
 import { Router } from "@angular/router";
+import { global } from '../../../helpers_g/global';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import Fecha from '../../../helpers_g/fecha';
@@ -51,20 +52,35 @@ export class ListarPedidosClientesComponent implements OnInit {
 
     estado: any = this.estados[0];
 
-  //------------------------ General ------------------------
+    //------------------------ General ------------------------
 
-  opcionesPedido:any[] = [
-      { text: "Crear Individual", value: 0 },
-      { text: "Crear Multiple", value: 1 }
-  ];
-  //model del input del flttro
-  filtroBusqueda:string = '';
-  tipoOpcion = null;
-  tipoBusqueda:any = this.tiposBusqueda[0];
-  listadoPedidos: any[] = [];
+    opcionesPedido:any[] = [
+        { text: "Crear Individual", value: 0 },
+        { text: "Crear Multiple", value: 1 }
+    ];
+    //model del input del flttro
+    filtroBusqueda:string = '';
+    tipoOpcion = null;
+    tipoBusqueda:any = this.tiposBusqueda[0];
+    listadoPedidos: any[] = [];
 
 
-  colums:any = this.tabla.columnas;
+    colums:any = this.tabla.columnas;
+
+    permisos:any = {
+        anularPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_anulacion_pedidos_clientes'),
+        consultarLogs: global.obtenerPermiso(this.service.modulo.opciones, 'sw_consultar_logs'),
+        crearCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_cotizacion'),
+        anularPedidos: global.obtenerPermiso(this.service.modulo.opciones, 'sw_anulacion_pedidos_clientes'),
+        crearPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_pedido'),
+        visualizarPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_visualizar_pedido'),
+        PDFPedido: global.obtenerPermiso(this.service.modulo.opciones, 'habilitar_generacion_reporte'),
+        enviarEmailPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_enviar_email_pedidos'),
+        moficarPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_pedido'),
+        cartera: global.obtenerPermiso(this.service.modulo.opciones, 'sw_observacion_cartera_cotizaciones'),
+
+
+    };
 
 
   constructor(private service: ListarPedidosClientesService,
@@ -85,15 +101,21 @@ export class ListarPedidosClientesComponent implements OnInit {
       console.log('global *************', this.service.modulo);
   }
 
-  obtenerOpcionSelect(event) {
-      console.log('ENTRO', new Date() , this.tipoOpcion);
-      console.log('private route:ActivatedRoute');
-      if (event.value === 0) {
-          this.router.navigate(['/pedidos/#/CrearCotizacion']);
-      } if (event.value === 1) {
-          this.router.navigate(['/pedidos/#/CrearCotizaciones']);
-      }
-  }
+    obtenerOpcionSelect(event) {
+        console.log('ENTRO', new Date() , this.tipoOpcion);
+        console.log('private route:ActivatedRoute');
+        if(!this.permisos.crearCotizacion)
+            this._snackBar.open('No tiene permiso para crear cotizacioness', 'e');
+        else if(!this.permisos.crearPedido)
+            this._snackBar.open('No tiene permiso para crear pedidos', 'e');
+        else {
+            if (event.value === 0) {
+                this.router.navigate(['/pedidos/#/Cotizacion']);
+            } if (event.value === 1) {
+                this.router.navigate(['/pedidos/#/Cotizaciones']);
+            }
+        }
+    }
 
   asignar(model: string, event: any) {
       this[model] = event;
@@ -123,7 +145,7 @@ export class ListarPedidosClientesComponent implements OnInit {
         console.log('localStorage.getItem("data")', localStorage.getItem("data"));
         let obj = {
             emp: '',
-            fechaInicial: '2022-5-1',
+            fechaInicial: '2023-01-01',
             //fechaInicial: this.fechaInicial,
             //fechaFinal: this.fechaFinal,
             fechaFinal: '2023-12-29',
@@ -159,12 +181,21 @@ export class ListarPedidosClientesComponent implements OnInit {
 
   }
 
+
+    async modificarCotizacionCliente(pedido){
+        this.router.navigateByUrl(`/pedidos/%23/ModificarPedido`, { state: {numeroCotizacion: 295867, modificacion: true} });
+    }
+
+
+
+
+
 initTable() {
       let width = 150;
       let columns:any = [
           {name: 'Estado Actual', width: 140},
           {name: 'No. Pedido', prop: 'numero_pedido', width: 100},
-          {name: 'Multiple', width: 450 , val: (data)=> (data.es_pedido_destino) ? data.es_pedido_destino : (data.es_pedido_final) ? data.es_pedido_final : (data.es_pedido_origen) ? data.es_pedido_origen : 'No Multiple'},
+          {name: 'Multiple', width: 450 , val: (data)=> (data.es_pedido_destino) ? data.es_pedido_destino : (data.es_pedido_final) ? data.es_pedido_final: (data.es_pedido_origen) ? data.es_pedido_origen : 'No Multiple'},
           {name: 'Factura', prop: 'factura_fiscal', width: 110},
           {name: 'Cliente', prop: 'nombre_cliente', width: 380},
           {name: 'Vendedor', prop: 'nombre_vendedor', width: 240},

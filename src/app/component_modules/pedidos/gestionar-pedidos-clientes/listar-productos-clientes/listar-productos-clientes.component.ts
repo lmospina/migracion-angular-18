@@ -1,4 +1,5 @@
 import { Component, OnInit, Inject } from '@angular/core';
+import { global } from '../../../../helpers_g/global';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import Form from '../../../../helpers_g/form';
 import { ListarProductosClientesService } from '../../../../services/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.service';
@@ -66,6 +67,12 @@ export class ListarProductosClientesComponent implements OnInit {
     bods:any = this.tabla.bods;
 
     tipoBusqueda:any = this.tiposBusqueda[1];
+
+    permisos:any = {
+        crearCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_cotizacion'),
+        crearCotizacionMultiple: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_cotizacion_multiple'),
+        modificarPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_pedido'),
+    };
 
 
 
@@ -404,6 +411,18 @@ export class ListarProductosClientesComponent implements OnInit {
         let response = await this.service.insertarDetalleCotizacion(obj);
         return response;
     }
+
+
+
+    habilitarSeleccionProducto(){
+        let respuesta = true;
+        if (this.data.numeroPedido > 0){
+            if(this.permisos.modificarPedido)
+                respuesta = false;
+        }else((this.data.tipo == 0 && this.permisos.crearCotizacion) || (this.data.tipo == 1 && this.permisos.crearCotizacionMultiple))
+            respuesta = false;
+        return respuesta;
+    };
 
 
 

@@ -50,7 +50,16 @@ export class ListarCotizacionesClientesComponent implements OnInit {
     columnas:any = this.tabla.columnas;
 
     permisos:any = {
-        modificarEstado: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_estado_cotizacion')
+        crearCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_cotizacion'),
+        modificarEstado: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_estado_cotizacion'),
+        visualizarCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_visualizar_cotizacion'),
+        modificarCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_cotizacion'),
+        cartera: global.obtenerPermiso(this.service.modulo.opciones, 'sw_observacion_cartera_cotizaciones'),
+        PDFCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_reporte_cotizaciones'),
+        enviarEmailCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_enviar_email_cotizaciones'),
+        crearPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_pedido'),
+
+
     };
 
 
@@ -71,16 +80,22 @@ export class ListarCotizacionesClientesComponent implements OnInit {
         this.tabla.resizeTable(600);
         this.buscadorCotizaciones({which : 13});
         console.log('global *************', this.service.modulo);
-        console.log('modificarEstado', this.permisos)
+        console.log('this.permisos', this.permisos)
     }
 
     obtenerOpcionSelect(event) {
         console.log('ENTRO', new Date() , this.tipoOpcion);
         console.log('private route:ActivatedRoute');
-        if (event.value === 0) {
-            this.router.navigate(['/pedidos/#/Cotizacion']);
-        } if (event.value === 1) {
-            this.router.navigate(['/pedidos/#/Cotizaciones']);
+        if(!this.permisos.crearCotizacion)
+            this._snackBar.open('No tiene permiso para crear cotizacioness', 'e');
+        else if(!this.permisos.crearPedido)
+            this._snackBar.open('No tiene permiso para crear pedidos', 'e');
+        else {
+            if (event.value === 0) {
+                this.router.navigate(['/pedidos/#/Cotizacion']);
+            } if (event.value === 1) {
+                this.router.navigate(['/pedidos/#/Cotizaciones']);
+            }
         }
     }
 

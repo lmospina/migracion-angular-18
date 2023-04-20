@@ -47,7 +47,7 @@ class PedidosClienteHelper {
     }
 
 
-    async listarPedidosClientes(empresaId: string,bodegaId: string, fechaInicial:string, fechaFinal:string, terminoBusqueda: string, tipoBusqueda: number, estado: string, estadoPedido: string, pagina:number, estadoCotizacion?:number){
+    async listarPedidosClientes(empresaId: string,bodegaId: string, fechaInicial:string, fechaFinal:string, terminoBusqueda: string, tipoBusqueda: string, estado: string, estadoPedido: string, pagina:number, estadoCotizacion?:number){
         const result = await this.pcQuery.listarPedidosClientes(empresaId, bodegaId, fechaInicial, fechaFinal, terminoBusqueda, tipoBusqueda, estado, estadoPedido, pagina, estadoCotizacion);
         if(result.error) throw result;
         return result;
@@ -1448,7 +1448,8 @@ class PedidosClienteHelper {
         let totalSinIva = 0;
         let totalConIva = 0;
         cotizacion.detalle.forEach(item => {
-            //item.subtotal = parseFloat(item.subtotal)
+            //
+            item.subtotal = parseFloat(item.subtotal)
             //item.total = parseFloat(item.total)
             totalSinIva += parseFloat(item.subtotal);
             totalConIva += parseFloat(item.total);

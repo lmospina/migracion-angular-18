@@ -9,6 +9,7 @@ let bodegas = 'DocumentosBodegas';
 let actasTecnicas = 'ListarActas';
 let kardex = 'ListarProductos'
 let auth = 'authentication';
+let codificacionProductos = 'ListarCodificacionProductos'
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -132,6 +133,13 @@ const ApiRoutes = {
         guardarExistenciaBodega: ruta('guardarExistenciaBodega', kardex),
         listarMovimientosProductos: ruta('listarMovimientosProductos', kardex),
     },
+
+    codificacionProductos:{
+        listaProductosCreadosBuscados: ruta('listaProductosCreadosBuscados', codificacionProductos),
+        listarGrupos: ruta('listarGrupos', codificacionProductos),
+        listarPerfilTerapeutico: ruta('listarPerfilTerapeutico', codificacionProductos),
+    },
+
 
     bodegas : {
         consultarDocumentosUsuario: ruta('consultarDocumentosUsuario', bodegas),

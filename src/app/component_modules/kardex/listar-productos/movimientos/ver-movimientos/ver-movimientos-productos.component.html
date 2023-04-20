@@ -3,12 +3,14 @@
         <button mat-raised-button>
             Entradas:
             <br>
-            {{totalEntradas}}
+            <span *ngIf="totalEntradas != undefined">{{totalEntradas}}</span>
+            <span *ngIf="totalEntradas == undefined">0</span>
         </button>
         <button mat-raised-button>
             Salidas:
             <br>
-            {{totalSalidas}}
+            <span *ngIf="totalSalidas != undefined">{{totalSalidas}}</span>
+            <span *ngIf="totalSalidas == undefined">0</span>
         </button>
         <button mat-raised-button>
             Existencias:
@@ -18,7 +20,8 @@
         <button mat-raised-button style="margin-right: 10px;">
             Descuadre:
             <br>
-            {{descuadre}}
+            <span *ngIf="descuadre != undefined">{{descuadre}}</span>
+            <span *ngIf="descuadre == undefined">0</span>
         </button>
 
         <app-dft-select [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10"

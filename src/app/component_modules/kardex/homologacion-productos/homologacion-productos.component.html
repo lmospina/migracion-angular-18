@@ -19,6 +19,7 @@
         [limit]="20"
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
+        [scrollbarV]="true"
     >
         <ngx-datatable-column *ngFor="let col of productosH.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">

@@ -33,13 +33,16 @@ export class movimientos implements OnInit {
     fechaFinal: string = "";
     opened_: boolean;
     administrarColumnasAutorizaciones = { width_tabla: "100%", display_menu: "none" };
+    timeout: any;
 
     constructor(private kardexService: kardexService,
         private _snackBar: SnackBarService,
         public tabla: Tabla,
         public form: Form,
         public dialog: NgDialogAnimationService,
-        private comunicacionesService:ComunicacionesService) { }
+        private comunicacionesService:ComunicacionesService) { 
+            // this.setPage({offset: 0, pageSize: 5});
+        }
 
     async ngOnInit(): Promise<void> {
         this.subscribeOpenedMenu()
@@ -197,7 +200,7 @@ export class movimientos implements OnInit {
         }
     }
     
-    ngOnDestroy() {}   
+    ngOnDestroy() {}
 
 }
 
@@ -287,8 +290,7 @@ export class seleccionEmpresaCuBg implements OnInit {
 
 @Component({
     selector: 'app-movimientos-logs',
-    templateUrl: './movimientos-logs.html',
-    styleUrls: ['./movimientos.component.scss']
+    templateUrl: './movimientos-logs.html'
 })
 
 export class movimientosLogs implements OnInit {

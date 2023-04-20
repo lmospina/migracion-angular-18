@@ -3,6 +3,7 @@
 @import "../node_modules/ag-grid-community/src/styles/ag-theme-alpine/sass/ag-theme-alpine-mixin.scss"; */
 @import '../node_modules/@swimlane/ngx-datatable/themes/material.scss';
 @import '../node_modules/@swimlane/ngx-datatable/assets/icons.css';
+@import './bootstrapStyles.scss';
 
 /*.ag-theme-alpine {
     @include ag-theme-alpine();
@@ -460,3 +461,53 @@ hr.style-gradient {
     display: inline;
     margin-right: 3px;
 }
+
+
+
+/* fallback */
+@font-face {
+    font-family: 'Material Icons';
+    font-style: normal;
+    font-weight: 400;
+    src: url(./fonts/iconos.woff2) format('woff2');
+}  
+  .material-icons {
+    font-family: 'Material Icons';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    // -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+}
+
+
+// @font-face {
+//     font-display: block;
+//     font-family: "bootstrap-icons";
+//     src: url("./fonts/bootstrap-icons.woff2?24e3eb84d0bcaf83d77f904c78ac1f47") format("woff2"),
+//   url("./fonts/bootstrap-icons.woff?24e3eb84d0bcaf83d77f904c78ac1f47") format("woff");
+// }
+
+
+// .bi::before,
+// [class^="bi-"]::before,
+// [class*=" bi-"]::before {
+//   display: inline-block;
+//   font-family: bootstrap-icons !important;
+//   font-style: normal;
+//   font-weight: normal !important;
+//   font-variant: normal;
+//   text-transform: none;
+//   line-height: 1;
+//   vertical-align: -.125em;
+//   -webkit-font-smoothing: antialiased;
+//   -moz-osx-font-smoothing: grayscale;
+// }
+

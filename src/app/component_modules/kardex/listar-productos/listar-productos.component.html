@@ -1,5 +1,5 @@
 <app-dft-titulo-modulo [titulo]="titulos[index]"></app-dft-titulo-modulo>
-<mat-tab-group disableRipple (selectedTabChange)="tabChange($event)">
+<mat-tab-group mat-align-tabs="start" (selectedTabChange)="tabChange($event)">
     <mat-tab *ngFor="let info of tabs" [label]="info.title">
         <ng-template matTabContent>
             <app-movimientos *ngIf="info.tabKey == 'step1'"></app-movimientos>            

@@ -1,0 +1,121 @@
+<!-- <div>
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="volverAtras()">Atras</button>
+</div> -->
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center;">
+        <app-dft-select-srch-ngx _width="19%" [data]="listaGruposCP" placeholder="Grupo:" class="dft_mr_right_5" [value]="valueGrupo"
+        (valueChange) = "asignar('valueGrupo', $event)" ></app-dft-select-srch-ngx>
+
+        <mat-form-field class="dft_mr_right_5 dft_mr_top_0" style="width: 19%">
+            <mat-label>Codigo Producto:</mat-label>
+            <input matInput [(ngModel)]="codigoProducto">
+        </mat-form-field>
+    
+        <mat-form-field class="dft_mr_right_5 dft_mr_top_0" style="width: 19%;">
+            <mat-label>Descripcion:</mat-label>
+            <input matInput [(ngModel)]="descripcion">
+        </mat-form-field>
+
+        <app-dft-select-srch-ngx _width="19%" [data]="listaPerfilTeraputicoCP" placeholder="Perfil Terapeutico:" class="dft_mr_right_5" [value]="valuePerfilTerapeutico"
+        (valueChange) = "asignar('valuePerfilTerapeutico', $event)"></app-dft-select-srch-ngx>
+
+        <app-dft-select _width="19%" [data]="tiposProductos" label="Tipo Producto:" class="dft_mr_right_10" 
+        (onValueChange)="asignar('valueTipoProducto', $event)"></app-dft-select>
+    </div>
+    
+    <div style="width: 100%; text-align: center;">
+        <table width="100%" style="position: absolute; display: flex; padding-top: 20px; padding-left: 20px;">
+            <tr>
+                <td style='background-color:#52955C; width: 20px; border-radius: 10px;'></td>
+                <td> = El Producto posee Factor de Conversion</td>
+            </tr>
+        </table>
+
+        <mat-form-field class="dft_mr_right_5 dft_mr_top_0" style="width: 19%">
+            <mat-label>Codigo de Barras:</mat-label>
+            <input matInput [(ngModel)]="codigoBarras">
+        </mat-form-field>
+
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="busqueda()">
+            BUSCAR <i class="bi bi-search"></i>
+        </button>
+        
+    </div>
+</div>
+
+<div style="margin-bottom: 20px;">
+    <ngx-datatable 
+        #my_table_ class="material striped"
+        [rows]="listaProductosCP"
+        [columnMode]="tabla.ColumnMode.force"
+        [headerHeight]="50"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+        rowHeight="auto"
+        [scrollbarV]="true"
+        [virtualization]="false"
+        [externalPaging]="false"
+        [limit]="20"
+    >
+        <ngx-datatable-column *ngFor="let col of productosCP.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <span (title)="row[col.prop]" *ngIf="(col.prop !== 'sw_medicamento' && col.prop !== 'modificar' && col.prop !== 'conversion' 
+                && col.prop !== 'estadoInactivar' && col.prop !== 'iva' && col.prop !== 'producto_regulado')">
+                    {{row[col.prop]}}
+                </span>
+                <div *ngIf="col.prop == 'iva'" style="text-align: center;">
+                    {{row[col.prop]}}
+                </div>
+                <div *ngIf="col.prop == 'sw_medicamento'" style="text-align: center;">
+                    <i *ngIf="row[col.prop] == '1'" class="bi bi-check" style="font-size: 2.5em; text-shadow: 1px 1px 1px #ccc; color: rgb(0, 231, 0); display: grid;"></i>
+                    <i *ngIf="row[col.prop] == '0'" class="bi bi-x" style="font-size: 2.5em; text-shadow: 1px 1px 1px #ccc; color: rgb(241, 13, 13); display: grid;"></i>
+                </div>
+                <div *ngIf="col.prop == 'producto_regulado'" style="text-align: center;">
+                    {{row[col.prop]}}
+                </div>
+                <div *ngIf="col.prop == 'modificar'" style="text-align: center;">
+                    <span *ngIf="!validacionPermisos.sw_crear_modificar_codificacion_productos" [title]="'No tiene permisos de modificar'">
+                        <button mat-icon-button [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">
+                            <i class="bi bi-pencil-square" style="font-size: 1.3em; color: rgb(109, 109, 109);"></i>
+                        </button>
+                    </span>
+                    <span *ngIf="validacionPermisos.sw_crear_modificar_codificacion_productos" [title]="'Modificar'">
+                        <button mat-icon-button [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">
+                            <i class="bi bi-pencil-square" style="font-size: 1.3em; color: rgb(17 114 198); text-shadow: 1px 1px 1px rgb(167, 167, 167);"></i>
+                        </button>
+                    </span>
+                </div>
+                <div *ngIf="col.prop == 'conversion'" style="text-align: center; background-color: #52955C;">
+                    <button mat-button *ngIf="row['conversion'].length > 0" (click)="factorConversion(listaProductosCP[rowIndex])">...</button>                    
+                </div>
+                <div *ngIf="col.prop == 'conversion'" style="text-align: center;">                    
+                    <button mat-button *ngIf="row['conversion'].length == 0" (click)="factorConversion(listaProductosCP[rowIndex])">...</button>
+                </div>
+                <div *ngIf="col.prop == 'estadoInactivar'" style="text-align: center;">
+                    <button mat-raised-button class="menuTrigger" [matMenuTriggerFor]="colors_menu">
+                        <mat-icon>arrow_drop_down</mat-icon>
+                    </button>
+
+                    <mat-menu #colors_menu="matMenu">
+                        <button mat-menu-item (click)="selectEmpresa($event)" value="">
+                            <mat-icon class="empty">check_box_outline_blank</mat-icon>
+                            <mat-icon class="checked red">check_box</mat-icon>
+                            Todas
+                        </button>
+                        <button mat-menu-item (click)="selectEmpresa($event)" value="03">
+                            <mat-icon class="empty">check_box_outline_blank</mat-icon>
+                            <mat-icon class="checked orange">check_box</mat-icon>
+                            Duana
+                        </button>
+                        <button mat-menu-item (click)="selectEmpresa($event)" value="EC">
+                            <mat-icon class="empty">check_box_outline_blank</mat-icon>
+                            <mat-icon class="checked yellow">check_box</mat-icon>
+                            Cosmitet
+                        </button>
+                    </mat-menu>
+                </div>
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>

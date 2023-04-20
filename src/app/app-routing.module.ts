@@ -52,6 +52,8 @@ import { ParametrizacionProductosClientesComponent } from './component_modules/P
 import { AuditoriaContratosComponent } from './component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
 import { GestionarMensajesComponent } from './component_modules/mensajeria/gestionar-mensajes/gestionar-mensajes.component';
 import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-dusoft.component';
+import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
+import { ListarProductosCPComponent } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component'
 
 import { EquiposIpComponent } from './component_modules/DireccionIp/equipos-ip/equipos-ip.component';
 import { EquiposComponent } from './component_modules/GestionEquipos/equipos/equipos.component';
@@ -132,7 +134,9 @@ const routes: Routes = [
   { path: 'gestiontalentohumano/#/Cargos', canActivate: [AuthGuard], component: CargosComponent, pathMatch: 'full' },
   { path: 'gestiontalentohumano/#/RegistroDeEstadoDeSalud', canActivate: [AuthGuard], component: RegistroEstadoSaludComponent, pathMatch: 'full' },
 
-  { path: 'codificacionProductos/#/Modeculas', canActivate: [AuthGuard], component: MoleculasComponent, pathMatch: 'full' },
+  // { path: 'codificacionProductos/#/Modeculas', canActivate: [AuthGuard], component: MoleculasComponent, pathMatch: 'full' },
+  { path: 'ordenescompra/#/ListarCodificacionProductos', canActivate: [AuthGuard], component: ListarCodificacionProductosComponent, pathMatch: 'full' },
+  // { path: 'ordenescompra/#/ListarProductos', component: ListarProductosCPComponent, pathMatch: 'full'},
 
   { path: 'pedidos/#/Cotizacion', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {tipo: 0}},
   { path: 'pedidos/#/Cotizaciones', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {tipo: 1}},

@@ -163,6 +163,8 @@ export class verMovimientosProductos implements OnInit {
         this.totalEntradas = this.data.datosMovimientosProductos.totalEntradas
         this.totalSalidas = this.data.datosMovimientosProductos.totalSalidas
         this.descuadre = this.data.datosMovimientosProductos.descuadre
+        console.log("prueba ----------------------- ", this.totalEntradas);
+        
         this.inicializarTabla()
         this.tabla.resizeTable(200);
     }

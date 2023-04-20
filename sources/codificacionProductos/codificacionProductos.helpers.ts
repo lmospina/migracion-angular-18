@@ -69,6 +69,20 @@ class OrdenesComprasHelper {
     return result;
   }
 
+  async insertSubclaseMolecula(obj){
+    const result = await this.CPQuery.insertSubclaseMolecula(obj);
+    if(result.error) throw result;
+    if(result.payload.length <= 0) throw {error:true,  msg: 'No se logra insertar subclase molecula'}
+    return result;
+  }
+
+  async insertGrupo(obj){
+    const result = await this.CPQuery.insertGrupo(obj);
+    if(result.error) throw result;
+    if(result.payload.length <= 0) throw {error:true,  msg: 'No se logra insertar Grupo'}
+    return result;
+  }
+
 }
 
 export default OrdenesComprasHelper;

@@ -6,6 +6,7 @@ import { SnackBarService } from '../../../../../services/snackBar/snack-bar.serv
 import  ComunicacionesService  from '../../../../../services/comunicaciones.service';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import  { NgDialogAnimationService }  from '../../../../../services/dialog.service';
+import { FormProductos } from '../form-productos/form-productos.component'
 
 @Component({
     selector: 'app-form-creacion',
@@ -46,8 +47,28 @@ export class FormCreacion implements OnInit {
         dialogRef.afterClosed().subscribe(async result => { })
     }
 
-    subclase(obj){
-        const dialogRef = this.dialog.open(crearSubclase, {
+    subclaseMolecula(obj){
+        const dialogRef = this.dialog.open(crearSubclaseMolecula, {
+            data: obj,
+            maxWidth: '30vw',
+            maxHeight: '30vh',
+            height: '100%',
+            width: '100%',});
+        dialogRef.afterClosed().subscribe(async result => { })
+    }
+
+    subclaseInsumo(obj){
+        const dialogRef = this.dialog.open(crearSubclaseInsumo, {
+            data: obj,
+            maxWidth: '30vw',
+            maxHeight: '30vh',
+            height: '100%',
+            width: '100%',});
+        dialogRef.afterClosed().subscribe(async result => { })
+    }
+
+    crearProducto(obj){
+        const dialogRef = this.dialog.open(FormProductos, {
             data: obj,
             maxWidth: '30vw',
             maxHeight: '30vh',
@@ -121,7 +142,28 @@ export class crearClase implements OnInit {
     styleUrls: ['./form-creacion.component.scss']
 })
 
-export class crearSubclase implements OnInit {
+export class crearSubclaseMolecula implements OnInit {
+
+    constructor(private router: Router,
+        public tabla: Tabla,
+        private CPService: CodificacionProductosService,
+        private _snackBar: SnackBarService,
+        private comunicacionesService:ComunicacionesService,
+        public dialog: MatDialog,
+        @Inject(MAT_DIALOG_DATA) public data: any,
+    ){}
+
+    async ngOnInit() {}
+}
+
+
+@Component({
+    selector: 'app-form-creacion-insumo',
+    templateUrl: './form-creacion-insumo.component.html',
+    styleUrls: ['./form-creacion.component.scss']
+})
+
+export class crearSubclaseInsumo implements OnInit {
 
     constructor(private router: Router,
         public tabla: Tabla,

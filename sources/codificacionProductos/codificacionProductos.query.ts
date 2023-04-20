@@ -309,20 +309,39 @@ class Query {
         const query_0 = knex.raw(sql)
         console.log("listarFabricante Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
-    }
-    
-    // async listarPerfilTerapeutico(){
-    //     let sql = `select
-    //                 cod_anatomofarmacologico as id,
-    //                 descripcion,
-    //                 codificacion_dian
-    //             from
-    //                 inv_med_cod_anatofarmacologico imca`;
+    }    
 
-    //     const query_0 = knex.raw(sql)
-    //     console.log("listarFabricante Query ---------------------------------- "/*, query_0.toString()*/);
-    //     return await this.Global.rawSelectResponse(query_0);
-    // }
+    async insertSubclaseMolecula(obj:any){
+        let sql = `INSERT INTO inv_subclases_inventarios (
+                    grupo_id,
+                    clase_id,
+                    subclase_id,
+                    descripcion,
+                    molecula_id,
+                VALUES (:1, :2, :3, :4, :5)`
+
+        let parametros = {1: obj.grupoId, 2: obj.claseId, 3: obj.subclaseId, 4: obj.descripcion, 5: obj.moleculaId}
+
+        const query_0 = knex.raw(sql, parametros)
+        console.log("insertSubclaseMolecula Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);        
+    }
+
+    async insertGrupo(obj:any){
+        let sql = `INSERT INTO inv_grupos_inventarios (
+                    grupo_id,
+                    descripcion,
+                    sw_medicamento,
+                VALUES (:1, :2, :3)`
+
+        let parametros = {1: obj.grupoId, 2: obj.descripcion, 3: obj.swMedicamento}
+
+        const query_0 = knex.raw(sql, parametros)
+        console.log("insertGrupo Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);        
+    }
+
+
 }
 
 export default Query;

@@ -93,5 +93,25 @@ export default class CodificacionProductosController {
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }
+    
+    /**
+        * +Descripcion: Inserta las subclases moleculas
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async insertSubclaseMolecula(req:Request, res:Response){
+        let response = await this.CPHelpers.insertSubclaseMolecula(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Inserta los grupos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async insertGrupo(req:Request, res:Response){
+        let response = await this.CPHelpers.insertSubclaseMolecula(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
 
 }

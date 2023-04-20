@@ -117,7 +117,7 @@ import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
 import { ListarProductosCPComponent, factorConversion, LogsCP } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component'
 import { FormProductos } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-productos/form-productos.component'
-import { FormCreacion,crearGrupo,crearClase,crearSubclase } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-creacion/form-creacion.component'
+import { FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseInsumo } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-creacion/form-creacion.component'
 
 
 @NgModule({
@@ -223,7 +223,7 @@ import { FormCreacion,crearGrupo,crearClase,crearSubclase } from  './component_m
     ListarCodificacionProductosComponent,
     ListarProductosCPComponent, factorConversion, LogsCP,
     FormProductos,
-    FormCreacion,crearGrupo,crearClase,crearSubclase,
+    FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseInsumo,
   ],
   imports: [
     BrowserModule,

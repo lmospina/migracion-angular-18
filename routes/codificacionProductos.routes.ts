@@ -57,6 +57,12 @@ router.route('/listarPaises')
 
 router.route('/listarFabricante')
     .get((req:any, res:any) => codificacionProductos.listarFabricante(req, res));
+    
+router.route('/insertSubclaseMolecula')
+    .post((req:any, res:any) => codificacionProductos.insertSubclaseMolecula(req, res));
+
+router.route('/insertGrupo')
+    .post((req:any, res:any) => codificacionProductos.insertGrupo(req, res));
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

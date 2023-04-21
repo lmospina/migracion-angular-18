@@ -64,6 +64,9 @@ router.route('/insertSubclaseMolecula')
 router.route('/insertGrupo')
     .post((req:any, res:any) => codificacionProductos.insertGrupo(req, res));
 
+router.route('/listarLaboratoriosClase')
+    .get((req:any, res:any) => codificacionProductos.listarLaboratoriosClase(req, res));
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

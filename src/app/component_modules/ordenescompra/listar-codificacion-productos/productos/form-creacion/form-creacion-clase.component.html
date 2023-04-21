@@ -4,27 +4,74 @@
     </mat-toolbar>
 </div>
 
-<mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
-    <mat-label>Codigo del Laboratorio :</mat-label>
-    <input matInput formControlName="descripcion_abrv">
-</mat-form-field>
+<div style="width: 100%; text-align: center;">
+    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
+        <mat-label>Codigo del Laboratorio :</mat-label>
+        <input matInput (valueChange) = "asignar('codLaboratorio', $event)">
+    </mat-form-field>
 
-<mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
-    <mat-label>Nombre del Laboratorio :</mat-label>
-    <input matInput formControlName="descripcion_abrv">
-</mat-form-field>
+    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
+        <mat-label>Nombre del Laboratorio :</mat-label>
+        <input matInput (valueChange) = "asignar('nombreLaboratorio', $event)">
+    </mat-form-field>
 
-<mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
-    <mat-label>Direccion :</mat-label>
-    <input matInput formControlName="descripcion_abrv">
-</mat-form-field>
+    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
+        <mat-label>Direccion :</mat-label>
+        <input matInput (valueChange) = "asignar('direccionLaboratorio', $event)">
+    </mat-form-field>
 
-<mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
-    <mat-label>Telefono :</mat-label>
-    <input matInput formControlName="descripcion_abrv">
-</mat-form-field>
+    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
+        <mat-label>Telefono :</mat-label>
+        <input matInput (valueChange) = "asignar('telefonoLaboratorio', $event)">
+    </mat-form-field>
 
-<app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(30% - 5px);"
-(valueChange) = "asignar('valuePaises', $event)" ></app-dft-select-srch-ngx>
+    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(30% - 5px);"
+    (valueChange) = "asignar('valuePaises', $event)" ></app-dft-select-srch-ngx>
 
-<button mat-button class="_bg_primary _color_white dft_mr_right_5">Enviar</button>
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5">Crear</button>
+</div>
+
+<mat-divider></mat-divider>
+
+<div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
+    <mat-toolbar>
+        <span style="margin-inline: auto;">Buscador</span>
+    </mat-toolbar>
+</div>
+
+<div style="width: 100%; text-align: center;">
+    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
+        <mat-label>Nombre:</mat-label>
+        <input matInput (valueChange) = "asignar('nombreLabB', $event)">
+    </mat-form-field>
+    
+    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
+        <mat-label>Codigo:</mat-label>
+        <input matInput (valueChange) = "asignar('codigoLabB', $event)">
+    </mat-form-field>
+    <br>
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5 dft_mr_bottom_20">Buscar</button>
+</div>
+
+<mat-divider></mat-divider>
+
+<div style="padding-left: 10px; padding-right: 10px; margin-bottom: 20px; padding-top: 20px;">
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="listaLaboratorios"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="20"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+        <ngx-datatable-column *ngFor="let col of claseLaboratorio.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <div>
+                    {{row[col.prop]}}
+                </div>
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>

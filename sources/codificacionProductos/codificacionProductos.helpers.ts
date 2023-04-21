@@ -83,6 +83,13 @@ class OrdenesComprasHelper {
     return result;
   }
 
+  async listarLaboratoriosClase(obj){
+    const result = await this.CPQuery.listarLaboratoriosClase(obj);
+    if(result.error) throw result;
+    if(result.payload.length <= 0) throw {error:true,  msg: 'No se logra encontrar laboratorios'}
+    return result;
+  }
+
 }
 
 export default OrdenesComprasHelper;

@@ -342,6 +342,41 @@ class Query {
     }
 
 
+    async listarLaboratoriosClase(obj:any){
+
+        let sqlAdd: any = ''
+
+        if (!this.Global.isEmpty(obj.laboratorioId)) {
+            sqlAdd = 'AND lab.laboratorio_id = :1'
+        }else if(!this.Global.isEmpty(obj.descripcion)){
+            sqlAdd = 'And lab.descripcion ilike :2'
+        }
+
+        let sql = `Select 
+                    lab.laboratorio_id,
+                    lab.descripcion,
+                    lab.direccion,
+                    lab.telefono,
+                    lab.tipo_pais_id,
+                    pa.pais,
+                    lab.estado
+                from 
+                    inv_laboratorios lab,
+                    tipo_pais pa
+                    Where lab.laboratorio_id = lab.laboratorio_id
+                    AND lab.tipo_pais_id = pa.tipo_pais_id
+                    ${sqlAdd}
+                    ORDER BY lab.descripcion`
+
+        let parametros = {1: obj.laboratorioId, 2: '%'+obj.descripcion+'%'}
+
+        const query_0 = knex.raw(sql, parametros)
+        console.log("listarLaboratoriosClase Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);        
+    }
+
+    
+
 }
 
 export default Query;

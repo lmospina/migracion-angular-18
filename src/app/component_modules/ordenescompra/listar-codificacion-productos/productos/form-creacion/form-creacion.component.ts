@@ -40,8 +40,8 @@ export class FormCreacion implements OnInit {
     clase(obj){
         const dialogRef = this.dialog.open(crearClase, {
             data: obj,
-            maxWidth: '30vw',
-            maxHeight: '30vh',
+            maxWidth: '80vw',
+            maxHeight: '95vh',
             height: '100%',
             width: '100%',});
         dialogRef.afterClosed().subscribe(async result => { })
@@ -110,6 +110,17 @@ export class crearClase implements OnInit {
 
     listaPaises: any
     valuePaises: any
+    listaLaboratorios: any
+    valueLaboratorios: any
+    claseLaboratorio: any = {cols: [], allColumns: [] }
+
+    codLaboratorio: any
+    nombreLaboratorio: any
+    direccionLaboratorio: any
+    telefonoLaboratorio: any
+
+    nombreLabB: any
+    codigoLabB: any
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -121,7 +132,10 @@ export class crearClase implements OnInit {
     ){}
 
     async ngOnInit() {
-        await this.listarPaises()
+        this.listarPaises()
+        await this.listarLaboratoriosClase()
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
     }
 
     async listarPaises(){
@@ -132,6 +146,29 @@ export class crearClase implements OnInit {
 
     asignar(model: string, event: any) {
         this[model] = event;
+    }
+
+    async listarLaboratoriosClase(){
+        const response = await this.CPService.get('listarLaboratoriosClase', {})
+        if(this._snackBar.valError(response)) return;
+        this.listaLaboratorios = response.payload
+    }
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'ID', prop: 'laboratorio_id', width: 50},
+            {name: 'LABORATORIO', prop: 'descripcion', width: 300},
+            {name: 'DIRECCION', prop: 'direccion', width: 150},
+            {name: 'TELEFONO', prop: 'telefono', width: 70},
+            {name: 'PAIS', prop: 'pais', width: 100},
+            {name: 'OP', width: 50},
+            {name: 'MOD', width: 50},
+            {name: 'PROV', width: 50},
+            {name: 'TITU', width: 50},
+            {name: 'FABR', width: 50},
+        ];
+        this.claseLaboratorio.cols = columns;
+        this.claseLaboratorio.allColumns = columns;
     }
 }
 

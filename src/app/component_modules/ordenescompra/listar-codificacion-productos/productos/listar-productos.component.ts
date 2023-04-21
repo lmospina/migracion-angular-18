@@ -187,7 +187,7 @@ export class ListarProductosCPComponent implements OnInit {
 
         const dialogRef = this.dialog.open(FormCreacion, {
             data: obj,
-            maxWidth: '30vw',
+            maxWidth: '38vw',
             maxHeight: '30vh',
             height: '100%',
             width: '100%',

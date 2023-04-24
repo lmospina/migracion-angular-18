@@ -110,8 +110,8 @@ export class crearClase implements OnInit {
 
     listaPaises: any
     valuePaises: any
-    listaLaboratorios: any
     valueLaboratorios: any
+    listaLaboratorios: any
     claseLaboratorio: any = {cols: [], allColumns: [] }
 
     codLaboratorio: any
@@ -149,7 +149,12 @@ export class crearClase implements OnInit {
     }
 
     async listarLaboratoriosClase(){
-        const response = await this.CPService.get('listarLaboratoriosClase', {})
+        let obj = {
+            laboratorioId: this.codigoLabB,
+            descripcion: this.nombreLabB
+        }
+
+        const response = await this.CPService.get('listarLaboratoriosClase', obj)
         if(this._snackBar.valError(response)) return;
         this.listaLaboratorios = response.payload
     }
@@ -161,7 +166,7 @@ export class crearClase implements OnInit {
             {name: 'DIRECCION', prop: 'direccion', width: 150},
             {name: 'TELEFONO', prop: 'telefono', width: 70},
             {name: 'PAIS', prop: 'pais', width: 100},
-            {name: 'OP', width: 50},
+            {name: 'OP', prop: 'estado', width: 50},
             {name: 'MOD', width: 50},
             {name: 'PROV', width: 50},
             {name: 'TITU', width: 50},
@@ -169,6 +174,12 @@ export class crearClase implements OnInit {
         ];
         this.claseLaboratorio.cols = columns;
         this.claseLaboratorio.allColumns = columns;
+    }
+
+    async buscar(){
+        this.listarLaboratoriosClase()
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
     }
 }
 
@@ -181,6 +192,11 @@ export class crearClase implements OnInit {
 
 export class crearSubclaseMolecula implements OnInit {
 
+    nombreLabB: any
+    codigoLabB: any
+    listaSubclaseMolecula: any
+    subClaseMolecula: any = {cols: [], allColumns: [] }
+
     constructor(private router: Router,
         public tabla: Tabla,
         private CPService: CodificacionProductosService,
@@ -190,7 +206,43 @@ export class crearSubclaseMolecula implements OnInit {
         @Inject(MAT_DIALOG_DATA) public data: any,
     ){}
 
-    async ngOnInit() {}
+    async ngOnInit() {
+        await this.listarMoleculaSubClase()
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
+    }
+
+    asignar(model: string, event: any) {
+        this[model] = event;
+    }
+
+    async listarMoleculaSubClase(){
+        let obj = {
+            laboratorioId: this.codigoLabB,
+            descripcion: this.nombreLabB
+        }
+
+        const response = await this.CPService.get('listarLaboratoriosClase', obj)
+        if(this._snackBar.valError(response)) return;
+        this.listaSubclaseMolecula = response.payload
+    }
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'CODIGO', prop: 'laboratorio_id', width: 50},
+            {name: 'NOMBRE', prop: 'descripcion', width: 300},
+            {name: 'MOD', width: 50},
+            {name: 'OP', prop: 'estado', width: 50}
+        ];
+        this.subClaseMolecula.cols = columns;
+        this.subClaseMolecula.allColumns = columns;
+    }
+
+    async buscar(){
+        this.listarMoleculaSubClase()
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
+    }
 }
 
 

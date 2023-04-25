@@ -50,8 +50,8 @@ export class FormCreacion implements OnInit {
     subclaseMolecula(obj){
         const dialogRef = this.dialog.open(crearSubclaseMolecula, {
             data: obj,
-            maxWidth: '30vw',
-            maxHeight: '30vh',
+            maxWidth: '80vw',
+            maxHeight: '95vh',
             height: '100%',
             width: '100%',});
         dialogRef.afterClosed().subscribe(async result => { })
@@ -60,8 +60,8 @@ export class FormCreacion implements OnInit {
     subclaseInsumo(obj){
         const dialogRef = this.dialog.open(crearSubclaseInsumo, {
             data: obj,
-            maxWidth: '30vw',
-            maxHeight: '30vh',
+            maxWidth: '80vw',
+            maxHeight: '95vh',
             height: '100%',
             width: '100%',});
         dialogRef.afterClosed().subscribe(async result => { })
@@ -153,6 +153,8 @@ export class crearClase implements OnInit {
             laboratorioId: this.codigoLabB,
             descripcion: this.nombreLabB
         }
+        console.log("listarLaboratoriosClase ---------- ", obj);
+        
 
         const response = await this.CPService.get('listarLaboratoriosClase', obj)
         if(this._snackBar.valError(response)) return;
@@ -222,14 +224,14 @@ export class crearSubclaseMolecula implements OnInit {
             descripcion: this.nombreLabB
         }
 
-        const response = await this.CPService.get('listarLaboratoriosClase', obj)
+        const response = await this.CPService.get('listarMoleculaSubclase', obj)
         if(this._snackBar.valError(response)) return;
         this.listaSubclaseMolecula = response.payload
     }
 
     inicializarTabla() {
         let columns:any = [
-            {name: 'CODIGO', prop: 'laboratorio_id', width: 50},
+            {name: 'CODIGO', prop: 'molecula_id', width: 50},
             {name: 'NOMBRE', prop: 'descripcion', width: 300},
             {name: 'MOD', width: 50},
             {name: 'OP', prop: 'estado', width: 50}
@@ -254,6 +256,11 @@ export class crearSubclaseMolecula implements OnInit {
 
 export class crearSubclaseInsumo implements OnInit {
 
+    nombreLabB: any
+    codigoLabB: any
+    listaSubclaseInsumo: any
+    subClaseInsumo: any = {cols: [], allColumns: [] }
+
     constructor(private router: Router,
         public tabla: Tabla,
         private CPService: CodificacionProductosService,
@@ -263,5 +270,41 @@ export class crearSubclaseInsumo implements OnInit {
         @Inject(MAT_DIALOG_DATA) public data: any,
     ){}
 
-    async ngOnInit() {}
+    async ngOnInit() {
+        await this.listarMoleculaSubClase()
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
+    }
+
+    asignar(model: string, event: any) {
+        this[model] = event;
+    }
+
+    async listarMoleculaSubClase(){
+        let obj = {
+            laboratorioId: this.codigoLabB,
+            descripcion: this.nombreLabB
+        }
+
+        const response = await this.CPService.get('listarLaboratoriosClase', obj)
+        if(this._snackBar.valError(response)) return;
+        this.listaSubclaseInsumo = response.payload
+    }
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'CODIGO', prop: 'laboratorio_id', width: 50},
+            {name: 'NOMBRE', prop: 'descripcion', width: 300},
+            {name: 'MOD', width: 50},
+            {name: 'OP', prop: 'estado', width: 50}
+        ];
+        this.subClaseInsumo.cols = columns;
+        this.subClaseInsumo.allColumns = columns;
+    }
+
+    async buscar(){
+        this.listarMoleculaSubClase()
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
+    }
 }

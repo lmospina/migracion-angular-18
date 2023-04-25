@@ -144,6 +144,7 @@ const ApiRoutes = {
         insertSubclaseMolecula: ruta('insertSubclaseMolecula', codificacionProductos),
         insertGrupo: ruta('insertGrupo', codificacionProductos),
         listarLaboratoriosClase: ruta('listarLaboratoriosClase', codificacionProductos),
+        listarMoleculaSubclase: ruta('listarMoleculaSubclase', codificacionProductos),
     },
 
 

@@ -124,4 +124,14 @@ export default class CodificacionProductosController {
         else res.send(this.Global.r(response));
     }
 
+    /**
+        * +Descripcion: Inserta los grupos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarMoleculaSubclase(req:Request, res:Response){
+        let response = await this.CPHelpers.listarMoleculaSubclase(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
 }

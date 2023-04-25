@@ -375,6 +375,31 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);        
     }
 
+    async listarMoleculaSubclase(obj:any){
+
+        let sqlAdd: any = ''
+
+        if (!this.Global.isEmpty(obj.laboratorioId)) {
+            sqlAdd = 'where mol.laboratorio_id = :1'
+        }else if(!this.Global.isEmpty(obj.descripcion)){
+            sqlAdd = 'where mol.descripcion ilike :2'
+        }
+
+        let sql = `select
+                    mol.molecula_id,
+                    mol.descripcion,
+                    mol.estado
+                from
+                    inv_moleculas mol
+                    ${sqlAdd}`
+
+        let parametros = {1: obj.laboratorioId, 2: '%'+obj.descripcion+'%'}
+
+        const query_0 = knex.raw(sql, parametros)
+        console.log("listarLaboratoriosClase Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);        
+    }
+
     
 
 }

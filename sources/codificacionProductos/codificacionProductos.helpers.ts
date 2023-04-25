@@ -90,6 +90,13 @@ class OrdenesComprasHelper {
     return result;
   }
 
+  async listarMoleculaSubclase(obj){
+    const result = await this.CPQuery.listarMoleculaSubclase(obj);
+    if(result.error) throw result;
+    if(result.payload.length <= 0) throw {error:true,  msg: 'No se logra encontrar moleculas'}
+    return result;
+  }
+
 }
 
 export default OrdenesComprasHelper;

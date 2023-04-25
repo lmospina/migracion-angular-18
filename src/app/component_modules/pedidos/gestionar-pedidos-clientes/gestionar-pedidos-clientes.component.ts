@@ -25,6 +25,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
     pedido: any = {
         tipo: undefined,
         numeroCotizacion: undefined,
+        numeroPedido: undefined,
         vendedorSelecionado: {},
         clienteSeleccionado: {},
         sedeSeleccionada: {},
@@ -91,7 +92,11 @@ export class GestionarPedidosClientesComponent implements OnInit {
             this.visualizacion = state.visualizacion;
         //this.cartera = true;
         // if(true){
-        if(!this.texto.isEmpty(state.numeroCotizacion)){
+        state.numeroPedido = 278809
+        if(!this.texto.isEmpty(state.numeroPedido)){
+            this.pedido.numeroPedido = state.numeroPedido;
+            this.consultarPedido();
+        } else if(!this.texto.isEmpty(state.numeroCotizacion)){
             this.pedido.numeroCotizacion = state.numeroCotizacion;
             this.consultarCotizacion();
         }
@@ -367,6 +372,18 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
         console.log('response ************************', response);
         this.detalle = response.payload;
+    }
+
+    async consultarPedido(){
+        //La razon para que haya uno para contizacion y consultar para pedido es lo que los datos no vienen igual
+        //Y aunquese puede modificar, aunque se esta realizandod de nuevo y viedo que se puede mejorar , muchoos pm metodo y procesos son copiaaos por lo cual no le cambio esos nombre para no ir a afectar algo
+        let response = await this.service.get('consultarPedido', {numeroPedido: this.pedido.numeroPedido})
+        if(this._snackBar.valError(response)) return [];
+        console.log('consultarCotizacion ************************', response);
+        let cotizacion = response.payload;
+        this.detalle = cotizacion.detalle;
+
+
     }
 
     async consultarCotizacion(){

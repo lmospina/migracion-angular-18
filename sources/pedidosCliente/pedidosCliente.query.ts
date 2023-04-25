@@ -1378,11 +1378,9 @@ class Query {
     }
 
     /**
-        * +Descripcion: consulta encargada de obterner el detalle de una cotizacion segun el criterio de busqueda
+        * +Descripcion: consulta encargada de obterner la cabecera de una cotizacion segun el criterio de busqueda
         * @param {numeroCotizacion} stringnumber : numero de cotizacion a verificar
-        * @param {bodegaId} stringn : id de la bodega
-        * @param {terminoBusquda} string : indica el tipo de busqueda a realizar
-        * @param {bodegaOrigenId} string :
+        * @param {empresaId} stringn : id de la empresa
         * @returns {response {error: bool, payload: any[]}}
     */
      async consultarCabeceraCotizacion(numeroCotizacion: string|number, empresaId = ''){
@@ -1454,6 +1452,188 @@ class Query {
         console.log('consultarCabeceraCotizacion', this.Glb.sql(query));
         return await this.Glb.rawSelectResponse(query);
     }
+
+
+    /**
+        * +Descripcion: consulta encargada de obterner la cabecera de un pedido segun el criterio de busqueda
+        * @param {numeroCotizacion} stringnumber : numero de pedido a verificar
+        * @param {empresaId} stringn : id de la empresa
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarCabeceraPedido(numeroPedido: string|number, empresaId = ''){
+
+        var columnas = [
+            "a.pedido_cliente_id as numero_pedido",
+            "b.tipo_id_tercero as tipo_id_cliente",
+            "b.tercero_id as identificacion_cliente",
+            "b.nombre_tercero as nombre_cliente",
+            "b.direccion as direccion_cliente",
+            "b.telefono as telefono_cliente",
+            "s.tipo_id_tercero as tipo_id_sede",
+            "s.tercero_id as sede_id",
+            "s.nombre_tercero as nombre_sede",
+            "s.direccion as direccion_sede",
+            "s.telefono as telefono_sede",
+            knex.raw("coalesce(f.contrato_cliente_id, (SELECT contrato_cliente_id FROM vnts_contratos_clientes WHERE estado = '1' and contrato_generico = '1')) as contrato_cliente_id"),
+            "c.tipo_id_vendedor",
+            "c.vendedor_id as idetificacion_vendedor",
+            "c.nombre as nombre_vendedor",
+            "a.estado",
+            "a.centro_destino",
+            "a.bodega_destino",
+            "a.empresa_id",
+            knex.raw("case when a.estado = '0' then 'Inactivo '\
+                 when a.estado = '1' then 'Activo'\
+                 when a.estado = '2' then 'Anulado'\
+                 when a.estado = '3' then 'Entregado' end as descripcion_estado"),
+            "a.estado_pedido as estado_actual_pedido",
+            knex.raw("case when a.estado_pedido = '0' then 'No Asignado'\
+                 when a.estado_pedido = '1' then 'Asignado'\
+                 when a.estado_pedido = '2' then 'Auditado'\
+                 when a.estado_pedido = '3' then 'En Zona Despacho'\
+                 when a.estado_pedido = '4' then 'Despachado'\
+                 when a.estado_pedido = '5' then 'Despachado con Pendientes'\
+                 when a.estado_pedido = '6' then 'Separacion Finalizada'\
+                 when a.estado_pedido = '7' then 'En Auditoria'\
+                 when a.estado_pedido = '8' then 'Auditado con pdtes'\
+                 when a.estado_pedido = '9' then 'En zona con pdtes'\
+                 when a.estado_pedido = '10' then 'Por Autorizar' end as descripcion_estado_actual_pedido"),
+            "d.estado as estado_separacion",
+            "a.observacion",
+            "a.observacion_cartera",
+            "a.sw_aprobado_cartera",
+            knex.raw("coalesce(a.tipo_producto,'') as tipo_producto"),
+            knex.raw("coalesce(e.descripcion,'') as descripcion_tipo_producto"),
+
+            knex.raw("a.fecha_registro::text as fecha_registro"),
+
+            "g.nombre",
+            "h.razon_social",
+            "z.sw_tipo_producto",
+            "z.sw_unidad_medida",
+            "a.urgencia_id"
+        ];
+
+        let query = knex.column(columnas).from("ventas_ordenes_pedidos as a").innerJoin("terceros as b", function () {
+            this.on("a.tipo_id_tercero", "b.tipo_id_tercero").
+                    on("a.tercero_id", "b.tercero_id");
+        }).leftJoin("terceros as s", function () {
+            this.on("a.tipo_id_sede", "s.tipo_id_tercero").
+                    on("a.sede_id", "s.tercero_id");
+        }).leftJoin("terceros_clientes as z", function () {
+            this.on("b.tipo_id_tercero", "z.tipo_id_tercero").
+                 on("b.tercero_id", "z.tercero_id").
+                 on("a.empresa_id", "z.empresa_id");
+        }).innerJoin("vnts_vendedores as c", function () {
+            this.on("a.tipo_id_vendedor", "c.tipo_id_vendedor").
+                    on("a.vendedor_id", "c.vendedor_id");
+        }).leftJoin("inv_bodegas_movimiento_tmp_despachos_clientes as d", "a.pedido_cliente_id", "d.pedido_cliente_id").
+                leftJoin("inv_tipo_producto as e", "a.tipo_producto", "e.tipo_producto_id").
+                leftJoin("vnts_contratos_clientes as f", function () {
+                    this.on("b.tipo_id_tercero", "f.tipo_id_tercero").
+                            on("b.tercero_id", "f.tercero_id").
+                            on("a.empresa_id", "f.empresa_id").
+                            on(knex.raw("f.estado = '1'"));
+                }).innerJoin("system_usuarios as g", "g.usuario_id", "a.usuario_id")
+                .innerJoin("empresas as h", "h.empresa_id", "a.empresa_id")
+                .where("a.pedido_cliente_id", numeroPedido).orderByRaw("1 desc");
+
+        if(empresaId)
+            query.where("a.empresa_id", empresaId);
+
+        //console.log('consultarCabeceraCotizacion', this.Glb.sql(query));
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+    async consultarDetalledido(numeroPedido: string|number, empresaId = ''){
+
+        console.log("ENTRA EN PedidosClienteModel.prototype.consultar_detalle_pedido ******************************** CAMBIAR ACÁ???")
+        var sql = " select c.estado,\
+                    a.pedido_cliente_id as numero_pedido,\
+                    a.codigo_producto,\
+                    fc_descripcion_producto(a.codigo_producto) as descripcion_producto,\
+                    COALESCE((trunc((a.numero_unidades::numeric / c.unidad_medida::numeric),1)::double precision::text), 'Sin unidad de medida') as cantidad_cajas_necesarias,\
+                    a.numero_unidades::integer as cantidad_solicitada,\
+                    a.cantidad_despachada::integer as cantidad_despachada_real,\
+                    (a.numero_unidades - a.cantidad_despachada)::integer as cantidad_pendiente_real,\
+                    COALESCE(b.cantidad_temporalmente_separada,0)::integer as cantidad_temporalmente_separada,\
+                    ABS( a.cantidad_despachada +  COALESCE(b.cantidad_temporalmente_separada,0) )::integer as cantidad_despachada,\
+                    (a.numero_unidades - ABS( a.cantidad_despachada +  COALESCE(b.cantidad_temporalmente_separada,0) ) )::integer as cantidad_pendiente,\
+                    /*a.cantidad_facturada::integer,*/ \
+                    a.valor_unitario,\
+                    to_char(a.valor_unitario,'LFM9,999,999.00') as valor_unitario_format,\
+                    a.porc_iva as porcentaje_iva,\
+                    (a.valor_unitario+(a.valor_unitario*(a.porc_iva/100)))as valor_unitario_con_iva,\
+                    to_char((a.numero_unidades*a.valor_unitario),'LFM9,999,999.00') as valor_total_sin_iva_format,\
+                    (a.numero_unidades*a.valor_unitario) as valor_total_sin_iva,\
+                    to_char((round((a.numero_unidades*(a.valor_unitario+(a.valor_unitario*(a.porc_iva/100)))), 2)),'LFM9,999,999.00')as valor_total_con_iva,\
+                    (a.numero_unidades*(a.valor_unitario*(a.porc_iva/100))) as valor_iva,\
+                    COALESCE(b.justificacion, '') as justificacion, \
+                    COALESCE(b.justificacion_auditor, '') as justificacion_auditor, \
+                    COALESCE(b.lote, '') as lote,\
+                    b.fecha_vencimiento,\
+                    b.item_id,\
+                    b.tipo_estado_auditoria,\
+                    b.cantidad_ingresada,\
+                    COALESCE(b.auditado, '0') as auditado,\
+                    c.codigo_barras, \
+                   (a.numero_unidades * a.valor_unitario)  as subtotal,\
+                   ((a.valor_unitario+(a.valor_unitario*(a.porc_iva/100))) * a.numero_unidades) as total,\
+                    f.existencia_actual,\
+                    g.existencia as existencia_bodega,\
+                    c.estado as bloqueado,\
+                    c.codigo_cum,\
+                    (\
+                        select case when j.estado = '1' then 'Aprobado' when j.estado = '2' then 'Denegado' end as descripcion_autorizacion from autorizaciones_productos_pedidos  as j\
+                        where  tipo_pedido = '0' and j.codigo_producto = a.codigo_producto and j.pedido_id = a.pedido_cliente_id\
+                        order by fecha_verificacion desc limit 1\
+                    ) as descripcion_autorizacion,\
+                    b.observacion_justificacion_separador,\
+                    b.observacion_justificacion_auditor,\
+                    COALESCE(i.torre, '') AS torre,\
+                    c.sw_requiereautorizacion_despachospedidos,\
+                    h.bodega_destino,\
+                    j.descripcion as descripcion_bodega\
+                    from ventas_ordenes_pedidos_d a \
+                    inner join inventarios_productos c on a.codigo_producto = c.codigo_producto \
+                    inner join inv_subclases_inventarios d on c.grupo_id = d.grupo_id and c.clase_id = d.clase_id and c.subclase_id = d.subclase_id \
+                    inner join inv_clases_inventarios e on d.grupo_id = e.grupo_id and d.clase_id = e.clase_id \
+                    left join (\
+                        select a.numero_pedido, a.codigo_producto, a.justificacion, a.justificacion_auditor, sum(a.cantidad_temporalmente_separada) as cantidad_temporalmente_separada,\
+                        a.lote, a.fecha_vencimiento, a.item_id, a.tipo_estado_auditoria, a.cantidad_ingresada, a.auditado, a.empresa_id, a.centro_utilidad, a.bodega, a.observacion_justificacion_separador, a.observacion_justificacion_auditor\
+                        from (\
+                                select a.pedido_cliente_id as numero_pedido,  b.codigo_producto,  c.observacion as justificacion, c.justificacion_auditor, \
+                                SUM(b.cantidad) as cantidad_temporalmente_separada, b.lote, to_char(b.fecha_vencimiento, 'dd-mm-yyyy') as fecha_vencimiento,\
+                                b.item_id, '2' as tipo_estado_auditoria, b.cantidad :: integer as cantidad_ingresada, b.auditado, b.empresa_id, b.centro_utilidad, b.bodega,\
+                                c.observacion_justificacion_separador, c.observacion_justificacion_auditor\
+                                from inv_bodegas_movimiento_tmp_despachos_clientes a \
+                                inner join inv_bodegas_movimiento_tmp_d b on a.usuario_id = b.usuario_id and a.doc_tmp_id = b.doc_tmp_id\
+                                left join inv_bodegas_movimiento_tmp_justificaciones_pendientes c on b.doc_tmp_id = c.doc_tmp_id and b.usuario_id = c.usuario_id and b.codigo_producto = c.codigo_producto\
+                                group by 1,2,3,4,6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16\
+                                union \
+                                select a.pedido_cliente_id  as numero_pedido, b.codigo_producto, b.observacion as justificacion, b.justificacion_auditor, \
+                                0 as cantidad_temporalmente_separada, '' as lote, null as fecha_vencimiento, 0 as item_id, '3' as tipo_estado_auditoria,\
+                                0 as  cantidad_ingresada, '0' as auditado, '' as empresa_id, '' as centro_utilidad, '' as bodega, b.observacion_justificacion_separador, b.observacion_justificacion_auditor \
+                                from inv_bodegas_movimiento_tmp_despachos_clientes a \
+                                left join inv_bodegas_movimiento_tmp_justificaciones_pendientes b on a.doc_tmp_id = b.doc_tmp_id and a.usuario_id = b.usuario_id\
+                                and b.codigo_producto not in(\
+                                      select aa.codigo_producto from inv_bodegas_movimiento_tmp_d aa where aa.doc_tmp_id = b.doc_tmp_id and aa.usuario_id = b.usuario_id\
+                                )\
+                        ) a group by 1,2,3,4,6, 7, 8, 9, 10, 11,12,13,14,15,16 \
+                    ) as b on a.pedido_cliente_id = b.numero_pedido and a.codigo_producto = b.codigo_producto\
+                    left join existencias_bodegas_lote_fv f on f.empresa_id = b.empresa_id and f.centro_utilidad = b.centro_utilidad and f.codigo_producto = b.codigo_producto and f.lote = b.lote and f.fecha_vencimiento = b.fecha_vencimiento :: date and f.bodega = b.bodega\
+                    left join existencias_bodegas g on g.empresa_id = b.empresa_id and g.centro_utilidad = b.centro_utilidad and g.codigo_producto = b.codigo_producto and g.bodega = b.bodega\
+                    INNER join ventas_ordenes_pedidos h on h.pedido_cliente_id = a.pedido_cliente_id\
+                    LEFT JOIN param_torreproducto i ON i.codigo_producto = a.codigo_producto AND i.empresa_id = h.empresa_id\
+                    left join bodegas as j on  j.bodega = h.bodega_destino and j.empresa_id = h.empresa_id  and j.centro_utilidad = h.centro_destino\
+                    where a.pedido_cliente_id = ?  order by e.descripcion ;";
+
+    var query = knex.raw(sql, [numeroPedido]);
+
+        //console.log('consultarCabeceraCotizacion', this.Glb.sql(query));
+        return await this.Glb.rawSelectResponse(query);
+    }
+
 
 
     /**

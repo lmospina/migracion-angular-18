@@ -100,6 +100,7 @@ const ApiRoutes = {
         actualizarCabeceraCotizacion: ruta('actualizarCabeceraCotizacion',pedClientes),
         generarPedidoMultiple: ruta('generarPedidoMultiple',pedClientes),
         generarPdfCotizacion: ruta('generarPdfCotizacion',pedClientes),
+        consultarPedido: ruta('consultarPedido',pedClientes),
 
 
 

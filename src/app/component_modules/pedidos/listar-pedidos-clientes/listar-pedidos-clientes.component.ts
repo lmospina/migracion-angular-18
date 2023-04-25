@@ -168,22 +168,22 @@ export class ListarPedidosClientesComponent implements OnInit {
 
 
 
-  administrarVisibilidad(administrarColumnas) {
-      administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
-      administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
-      this.tabla.resizeTable(100);
-  }
+    administrarVisibilidad(administrarColumnas) {
+        administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
+        administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
+        this.tabla.resizeTable(100);
+    }
 
 
 
 
-  async obtenerOpciones($event, obj, rowIndex) {
+    async obtenerOpciones($event, obj, rowIndex) {
 
-  }
+    }
 
 
     async modificarCotizacionCliente(pedido){
-        this.router.navigateByUrl(`/pedidos/%23/ModificarPedido`, { state: {numeroCotizacion: 295867, modificacion: true} });
+        this.router.navigateByUrl(`/pedidos/%23/ModificarPedido`, { state: {numeroCotizacion: 295867, numeroPedido: pedido.numero_pedido , modificacion: true} });
     }
 
 

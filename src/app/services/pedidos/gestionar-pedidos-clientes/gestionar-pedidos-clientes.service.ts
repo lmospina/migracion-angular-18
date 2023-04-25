@@ -52,6 +52,8 @@ export class GestionarPedidosClientesService {
         return listaProductos;
     }
 
+
+
     async consultarPedidoMultipleCliente(obj: any){
         var url = ApiRoutes.getionarPedidosClientes.consultarPedidoMultipleCliente;
         const listaProductos = await this.cService.getRequest(url, obj, this.emp);

@@ -493,6 +493,21 @@ export default class PedidosClienteController {
         res.send(this.Glb.r(response));
     }
 
+
+    async consultarPedido(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('consultarPedido ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroPedido', txt: 'numero pedido'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.consultarPedido(data);
+        res.send(this.Glb.r(response));
+    }
+
     /**
         * +Descripcion: Servicio encargado de consultar los pedidos clientes que se hacen desde otra bodega
         * @returns {response {error: bool, payload: any[]}}

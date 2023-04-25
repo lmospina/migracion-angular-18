@@ -96,6 +96,14 @@ class PedidosClienteHelper {
         return result;
     }
 
+    async consultarCabeceraPedido(numeroPedido:string|number, empresaId = ''){
+        const result = await this.pcQuery.consultarCabeceraPedido(numeroPedido, empresaId);
+        if(result.error) throw result;
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro el pedido.'};
+        result.payload = result.payload[0];
+        return result;
+    }
+
     async consultarCotizacion(data: any){
         let cabecera:any = await this.consultarCabeceraCotizacion(data.numeroCotizacion, data.empresaId);
         const detalle:any = await this.pcQuery.consultarDetalleCotizacion(data.numeroCotizacion, data.bodegaId);
@@ -104,6 +112,13 @@ class PedidosClienteHelper {
         return {error: false, payload: cabecera};
     }
 
+    async consultarPedido(data: any){
+        let cabecera:any = await this.consultarCabeceraPedido(data.numeroPedido, data.empresaId);
+        //const detalle:any = await this.pcQuery.consultarDetalleCotizacion(data.numeroCotizacion, data.bodegaId);
+        cabecera = cabecera.payload;
+        //cabecera.detalle = detalle.payload;
+        return {error: false, payload: cabecera};
+    }
 
 
 

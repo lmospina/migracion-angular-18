@@ -25,7 +25,6 @@
     <hr [style]="'width: 100%;'" align="left" />
     <!-- <mat-divider style="width: 50%;"></mat-divider> -->
 </div>
-
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%;">
         <app-dft-select-srch-ngx _width="32%" [metodo]="!esCreacion() ? null : obtenerClientes" [config]="!esCreacion() ? null : config" [value]="pedido.clienteSeleccionado" [data]="clientes" placeholder="Cliente" [deshabilitar]="!esCreacion() ? null : deshabilitar" class="dft_mr_right_10"

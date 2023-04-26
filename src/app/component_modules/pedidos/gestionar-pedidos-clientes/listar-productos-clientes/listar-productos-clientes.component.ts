@@ -43,7 +43,7 @@ export class ListarProductosClientesComponent implements OnInit {
     busqueda: number = 0;
     laboratorio: any = {};
     tipoProducto: any = {};
-    terminoBusqueda: string = '2M004M001611183';
+    terminoBusqueda: string = '2M001M001610032';
     convencion: boolean = false;
     loading: boolean = false;
     busqAvanzada:any = {
@@ -87,10 +87,13 @@ export class ListarProductosClientesComponent implements OnInit {
         public texto: Texto,
         public dialog: MatDialog,
     ) {
-        console.log('data ****************************************', data);
-        console.log('sedeSeleccionada ****************************************', data.sedeSeleccionada);
-        console.log('window.tabId **********************************' )
+        //Laboratorio seleccionado
         this.laboratorio = this.data.laboratorios[0];
+        if(this.data.tipoProductoId){
+            let tipo = this.obtenerTipoProdcucto(this.data.tipoProductoId);
+            this.tipoProducto = tipo;
+        }
+
         // this.data.numeroCotizacion = 295757;
     }
 
@@ -150,7 +153,7 @@ export class ListarProductosClientesComponent implements OnInit {
 
 
     obtenerObjeto(tipoBusqueda){
-        let tipoProducto = this.tipoProducto.id;
+        let tipoProducto = this.tipoProducto.id || this.data.tipoProductoId || '';
         console.log('this.busqAvanzada.laboratorio', this.busqAvanzada.laboratorio);
         console.log('this.laboratorio.laboratorio', this.laboratorio);
         console.log('this.data.clienteSeleccionado', this.data.clienteSeleccionado);
@@ -358,6 +361,8 @@ export class ListarProductosClientesComponent implements OnInit {
                 return false;
             }
             this.data.numeroCotizacion = insercion.payload?.pedido_cliente_id_tmp;
+            let tipo = this.obtenerTipoProdcucto(this.data.tipoProductoId);
+            this.tipoProducto = tipo;
             this._snackBar.open('Se creo la cotizacion correctamente');
             this.data.change = true;
         }

@@ -86,15 +86,17 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
     ngOnInit(): void {
         const state:any = this.location.getState();
+        console.log('state **********************+', state);
+        if(state.modificacion)
+            this.modificacion = state.modificacion;
         if(state.cartera)
             this.cartera = state.cartera;
         if(state.visualizacion)
             this.visualizacion = state.visualizacion;
-        //this.cartera = true;
-        // if(true){
-        state.numeroPedido = 278809
         if(!this.texto.isEmpty(state.numeroPedido)){
-            this.pedido.numeroPedido = state.numeroPedido;
+        //if(true){
+            this.pedido.numeroPedido = 278809;
+            //this.pedido.numeroPedido = state.numeroPedido;
             this.consultarPedido();
         } else if(!this.texto.isEmpty(state.numeroCotizacion)){
             this.pedido.numeroCotizacion = state.numeroCotizacion;
@@ -380,8 +382,44 @@ export class GestionarPedidosClientesComponent implements OnInit {
         let response = await this.service.get('consultarPedido', {numeroPedido: this.pedido.numeroPedido})
         if(this._snackBar.valError(response)) return [];
         console.log('consultarCotizacion ************************', response);
-        let cotizacion = response.payload;
-        this.detalle = cotizacion.detalle;
+        let pedido = response.payload;
+        this.detalle = pedido.detalle;
+
+        this.clientes = [{
+            tipo_id_tercero: pedido.tipo_id_cliente,
+            tercero_id: pedido.identificacion_cliente,
+            telefono: pedido.telefono_cliente,
+            direccion: pedido.direccion_cliente,
+            nombre_tercero: pedido.nombre_cliente,
+            descripcion: pedido.nombre_cliente,
+            contrato_cliente_id: pedido.contrato_cliente_id,
+            sw_unidad_medida: pedido.sw_unidad_medida,
+        }];
+        this.vendedores = [{
+            tipo_id_vendedor: pedido.tipo_id_vendedor,
+            vendedor_id: pedido.idetificacion_vendedor,
+            descripcion: pedido.nombre_vendedor,
+        }];
+        if(pedido.sede_id){
+            console.log('si entro a sede');
+            this.sedes = [{
+                tipo_id_tercero: pedido.tipo_id_sede,
+                tercero_id: pedido.sede_id,
+                descripcion: pedido.nombre_sede
+            }];
+            this.pedido.sedeSeleccionada = this.sedes[0];
+
+        }
+        this.pedido.clienteSeleccionado = this.clientes[0];
+        console.log('this.pedido.clienteSeleccionado', this.pedido.clienteSeleccionado);
+        this.pedido.vendedorSelecionado = this.vendedores[0];
+        // this.pedido.sedeSeleccionada = cotizacion.
+
+        this.pedido.tipoProductoId = pedido.tipo_producto;
+        this.pedido.observacionCartera = pedido.observacion_cartera || this.pedido.observacionCartera;
+        this.pedido.observacion = pedido.observacion;
+        this.pedido.observacionAnterior = pedido.observacion;
+        this.pedido.fechaCreacion = this.fecha.dateFrmt1(new Date(pedido.fecha_registro));
 
 
     }

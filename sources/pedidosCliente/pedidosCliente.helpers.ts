@@ -114,9 +114,9 @@ class PedidosClienteHelper {
 
     async consultarPedido(data: any){
         let cabecera:any = await this.consultarCabeceraPedido(data.numeroPedido, data.empresaId);
-        //const detalle:any = await this.pcQuery.consultarDetalleCotizacion(data.numeroCotizacion, data.bodegaId);
+        const detalle:any = await this.pcQuery.consultarDetalledido(data.numeroPedido, data.empresaId);
         cabecera = cabecera.payload;
-        //cabecera.detalle = detalle.payload;
+        cabecera.detalle = detalle.payload;
         return {error: false, payload: cabecera};
     }
 

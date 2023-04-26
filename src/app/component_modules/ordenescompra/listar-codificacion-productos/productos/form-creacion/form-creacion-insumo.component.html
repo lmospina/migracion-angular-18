@@ -27,12 +27,12 @@
 <div style="width: 100%; text-align: center;">
     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
         <mat-label>Nombre:</mat-label>
-        <input matInput [(ngModel)]="nombreLabB">
+        <input matInput [(ngModel)]="nombreLabB" (keydown.enter)="buscar()">
     </mat-form-field>
     
     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
         <mat-label>Codigo:</mat-label>
-        <input matInput [(ngModel)]="codigoLabB">
+        <input matInput [(ngModel)]="codigoLabB" (keydown.enter)="buscar()">
     </mat-form-field>
     <br>
     <button mat-button class="_bg_primary _color_white dft_mr_right_5 dft_mr_bottom_20" (click)="buscar()">Buscar</button>

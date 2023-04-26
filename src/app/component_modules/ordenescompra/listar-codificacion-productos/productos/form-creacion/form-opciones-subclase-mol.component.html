@@ -1,0 +1,25 @@
+<div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
+    <mat-toolbar>
+        <span style="margin-inline: auto;">Modificar - Molecula</span>
+    </mat-toolbar>
+</div>
+
+<mat-divider></mat-divider>
+
+<form [formGroup]="firstFormGroup" *ngIf="firstFormGroup">    
+    <div class="dft_flex dft_column dft_mr_top_10">
+        <!-- <div style="width: 100%;"> -->
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 100%;">
+                <mat-label>Codigo del Molecula:</mat-label>
+                <input matInput formControlName="codMol">
+            </mat-form-field>
+
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 100%;">
+                <mat-label>Nombre del Molecula:</mat-label>
+                <input matInput formControlName="nombreMol">
+            </mat-form-field>
+        <!-- </div> -->
+    </div>
+</form>
+
+<button mat-button class="_bg_primary _color_white dft_mr_right_5">Aceptar</button>

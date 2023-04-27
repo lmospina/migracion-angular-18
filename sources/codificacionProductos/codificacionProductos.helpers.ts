@@ -97,6 +97,20 @@ class OrdenesComprasHelper {
     return result;
   }
 
+  async actualizaSubcalseMolecula(obj){
+    const result = await this.CPQuery.actualizaSubcalseMolecula(obj);
+    if(!result.error) throw result;
+    if(result.payload.length <= 0) throw {error:true,  msg: 'No se logra actualizar la molecula'}
+    return result;
+  }
+
+  async actualizaClaseLaboratorio(obj){
+    const result = await this.CPQuery.actualizaClaseLaboratorio(obj);
+    if(!result.error) throw result;
+    if(result.payload.length <= 0) throw {error:true,  msg: 'No se logra actualizar la Laboratorio'}
+    return result;
+  }
+
 }
 
 export default OrdenesComprasHelper;

@@ -339,7 +339,7 @@ export class crearSubclaseInsumo implements OnInit {
 
     inicializarTabla() {
         let columns:any = [
-            {name: 'CODIGO', prop: 'laboratorio_id', width: 50},
+            {name: 'CODIGO', prop: 'molecula_id', width: 50},
             {name: 'NOMBRE', prop: 'descripcion', width: 300},
             {name: 'MOD', width: 50},
             {name: 'OP', prop: 'estado', width: 50}
@@ -352,6 +352,20 @@ export class crearSubclaseInsumo implements OnInit {
         this.listarInsumoSubClase()
         this.inicializarTabla()
         this.tabla.resizeTable(200);
+    }
+
+    async opciones(opc, obj){
+        if (opc == 1) {
+            const dialogRef = this.dialog.open(opcionesSubclaseIns, {
+                data: obj,
+                maxWidth: '30vw',
+                maxHeight: '40vh',
+                height: '100%',
+                width: '100%',});
+            dialogRef.afterClosed().subscribe(async result => { })            
+        }else if (opc == 2){
+
+        }
     }
 }
 
@@ -393,7 +407,7 @@ export class opcionesClase implements OnInit {
         this.valuePaises = {id: this.data.tipo_pais_id, descripcion: this.data.pais}
 
         this.firstFormGroup = new FormGroup({
-            codLab: new FormControl({value: this.data.laboratorio_id, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos }),
+            codLab: new FormControl({value: this.data.laboratorio_id, disabled: true }),
             nombreLab: new FormControl({value: this.data.descripcion, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos }),
             direccion: new FormControl({value: this.data.direccion, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos }),
             telefono: new FormControl({value: this.data.telefono, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos })
@@ -409,6 +423,21 @@ export class opcionesClase implements OnInit {
         if(this._snackBar.valError(response)) return;
         this.listaPaises = response.payload
     }
+
+    async update(){        
+        let obj = {
+            laboratorioId: this.firstFormGroup.value.codLab,
+            descripcion: this.firstFormGroup.value.nombreLab,
+            direccion: this.firstFormGroup.value.direccion,
+            telefono: this.firstFormGroup.value.telefono
+        }
+
+        const response = await this.CPService.post('actualizaClaseLaboratorio', obj)
+        if(this._snackBar.valError(response)) return;
+        if (response.error == false) {
+            this._snackBar.open('Se actualizo correcta el Laboratorio', 's')
+        }
+    }
     
 }
 
@@ -423,6 +452,62 @@ export class opcionesClase implements OnInit {
 })
 
 export class opcionesSubclaseMol implements OnInit {
+
+    firstFormGroup: FormGroup
+    secondFormGroup: FormGroup
+    thirdFormGroup: FormGroup
+
+    validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.codificacion_productos.opciones
+
+    constructor(private router: Router,
+        public tabla: Tabla,
+        private CPService: CodificacionProductosService,
+        private _snackBar: SnackBarService,
+        private comunicacionesService:ComunicacionesService,
+        public dialog: MatDialog,
+        @Inject(MAT_DIALOG_DATA) public data: any,
+    ){}
+
+    async ngOnInit() {
+
+        console.log("this.data------------------------------- ", this.data)
+
+        this.firstFormGroup = new FormGroup({
+            codMol: new FormControl({value: this.data.molecula_id, disabled: true }),
+            nombreMol: new FormControl({value: this.data.descripcion, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos })
+        })
+    }
+
+    asignar(model: string, event: any) {
+        this[model] = event;
+    }
+
+    async update(){        
+        let obj = {
+            moleculaId: this.firstFormGroup.value.codMol,
+            descripcion: this.firstFormGroup.value.nombreMol,
+            moleculaIdOld: this.data.molecula_id
+        }
+
+        const response = await this.CPService.post('actualizaSubcalseMolecula', obj)
+        if(this._snackBar.valError(response)) return;
+        if (response.error == false) {
+            this._snackBar.open('Se actualizo correcta la molecula', 's')
+        }
+    }
+}
+
+
+// ------------------------------------------------------
+
+
+@Component({
+    selector: 'app-form-opciones-subclase-insu',
+    templateUrl: './form-opciones-subclase-insu.component.html',
+    styleUrls: ['./form-creacion.component.scss']
+})
+
+export class opcionesSubclaseIns implements OnInit {
 
     firstFormGroup: FormGroup
     secondFormGroup: FormGroup

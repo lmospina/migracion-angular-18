@@ -70,6 +70,12 @@ router.route('/listarLaboratoriosClase')
 router.route('/listarMoleculaSubclase')
     .get((req:any, res:any) => codificacionProductos.listarMoleculaSubclase(req, res));
 
+router.route('/actualizaSubcalseMolecula')
+    .post((req:any, res:any) => codificacionProductos.actualizaSubcalseMolecula(req, res));
+
+router.route('/actualizaClaseLaboratorio')
+    .post((req:any, res:any) => codificacionProductos.actualizaClaseLaboratorio(req, res));
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

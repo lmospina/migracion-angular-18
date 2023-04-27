@@ -99,7 +99,7 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async insertSubclaseMolecula(req:Request, res:Response){
-        let response = await this.CPHelpers.insertSubclaseMolecula(req.query);
+        let response = await this.CPHelpers.insertSubclaseMolecula(req.body);
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }
@@ -109,7 +109,7 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async insertGrupo(req:Request, res:Response){
-        let response = await this.CPHelpers.insertGrupo(req.query);
+        let response = await this.CPHelpers.insertGrupo(req.body);
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }
@@ -130,6 +130,26 @@ export default class CodificacionProductosController {
     */
     async listarMoleculaSubclase(req:Request, res:Response){
         let response = await this.CPHelpers.listarMoleculaSubclase(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Inserta los grupos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async actualizaSubcalseMolecula(req:Request, res:Response){
+        let response = await this.CPHelpers.actualizaSubcalseMolecula(req.body);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Inserta los grupos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async actualizaClaseLaboratorio(req:Request, res:Response){
+        let response = await this.CPHelpers.actualizaClaseLaboratorio(req.body);
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }

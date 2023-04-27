@@ -397,9 +397,53 @@ class Query {
 
         const query_0 = knex.raw(sql, parametros)
         console.log("listarLaboratoriosClase Query ---------------------------------- "/*, query_0.toString()*/);
-        return await this.Global.rawSelectResponse(query_0);        
+        return await this.Global.rawSelectResponse(query_0);
     }
 
+    async actualizaSubcalseMolecula(obj:any){
+        let parametros = {1: 'now()'}
+
+        let sql = `UPDATE inv_moleculas
+                SET  descripcion = '${obj.descripcion}',
+                        molecula_id = '${obj.moleculaId}',
+                        usuario_id = ${obj.usuarioId},
+                        fecha_registro = :1
+                Where molecula_id = '${obj.moleculaIdOld}'`
+
+        // let sql2 = `UPDATE inv_subclases_inventarios 
+        //         SET descripcion = '${obj.descripcion}'
+        //         Where subclase_id = '${obj.moleculaId}'`
+
+        // let sql3 = `UPDATE inv_med_cod_principios_activos ;
+        //         SET descripcion = '${obj.descripcion}'
+        //         Where cod_principio_activo = '${obj.moleculaId}'`
+
+        const query_0 = knex.raw(sql, parametros)
+        // const query_1 = knex.raw(sql2)
+        // const query_2 = knex.raw(sql3)
+        console.log("actualizaSubcalseMolecula Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0); 
+        // let dos = await this.Global.rawSelectResponse(query_1); 
+        // let tres = await this.Global.rawSelectResponse(query_2); 
+
+        // return uno
+    }
+
+    async actualizaClaseLaboratorio(obj:any){
+        let sql = `UPDATE inv_laboratorios 
+        SET descripcion = '${obj.descripcion}',
+               telefono = '${obj.telefono}',
+               direccion = '${obj.direccion}', 
+               tipo_pais_id  = '${obj.paisId}', 
+               usuario_id  = " ${obj.usuarioId}, 
+               fecha_registro  = now() 
+         Where 
+        laboratorio_id = ${obj.laboratorioId}`
+
+        const query_0 = knex.raw(sql)
+        console.log("actualizaSubcalseMolecula Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0); 
+    }
     
 
 }

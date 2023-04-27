@@ -309,22 +309,6 @@ class Query {
         const query_0 = knex.raw(sql)
         console.log("listarFabricante Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
-    }    
-
-    async insertSubclaseMolecula(obj:any){
-        let sql = `INSERT INTO inv_subclases_inventarios (
-                    grupo_id,
-                    clase_id,
-                    subclase_id,
-                    descripcion,
-                    molecula_id,
-                VALUES (:1, :2, :3, :4, :5)`
-
-        let parametros = {1: obj.grupoId, 2: obj.claseId, 3: obj.subclaseId, 4: obj.descripcion, 5: obj.moleculaId}
-
-        const query_0 = knex.raw(sql, parametros)
-        console.log("insertSubclaseMolecula Query ---------------------------------- "/*, query_0.toString()*/);
-        return await this.Global.rawSelectResponse(query_0);        
     }
 
     async insertGrupo(obj:any){
@@ -341,6 +325,93 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);        
     }
 
+    async insertLaboratorio(obj:any){
+        let sql = `INSERT INTO inv_laboratorios (
+               laboratorio_id     ,
+               descripcion     ,
+               direccion     ,
+               telefono     ,
+               tipo_pais_id     ,
+               estado,
+               usuario_id )
+        VALUES (
+                '${obj.laboratorioId}',
+                '${obj.descripcion}',
+                '${obj.direccion}',
+                '${obj.telefono}',
+                '${obj.paisId}',
+                '${obj.estado}',
+                ${obj.usuarioId}
+               )`
+
+        const query_0 = knex.raw(sql)
+        console.log("insertLaboratorio Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async insertSubclaseMolecula(obj:any){
+        let sql = `INSERT INTO inv_moleculas (
+                    molecula_id,
+                    descripcion,
+                    sw_medicamento,
+                    estado,
+                    usuario_id)
+                VALUES (:1, :2, :3, :4, :5)`
+
+        let sql1 = `INSERT INTO inv_med_cod_principios_activos (
+                    cod_principio_activo,descripcion )
+                VALUES (:1, :2)`
+
+        // let parametros = {1: obj.grupoId, 2: obj.claseId, 3: obj.subclaseId, 4: obj.descripcion, 5: obj.moleculaId, 6: '1'}
+        let parametros = {1: obj.moleculaId, 2: obj.descripcion, 3: '1', 4: '1', 5: obj.usuarioId}
+
+        const query_0 = knex.raw(sql, parametros)
+        const query_1 = knex.raw(sql1, parametros)
+        console.log("insertSubclaseMolecula Query ---------------------------------- "/*, query_0.toString()*/);
+        const result1 = await this.Global.rawSelectResponse(query_0);
+        if (result1.error == false) {
+            const result2 = await this.Global.rawSelectResponse(query_1);
+            if (result1.error == false) {
+                return result2
+            }else {
+                return {error: true, payload: {}}
+            }
+        }else{
+            return {error: true, payload: {}}
+        }
+    }
+
+    async insertSubclaseInsumo(obj:any){
+        let sql = `INSERT INTO inv_moleculas (
+                    molecula_id,
+                    descripcion,
+                    sw_medicamento,
+                    estado,
+                    usuario_id)
+                VALUES (:1, :2, :3, :4, :5)`
+
+        let sql1 = `INSERT INTO inv_med_cod_principios_activos (
+                    cod_principio_activo,descripcion )
+                VALUES (:1, :2)`
+
+        // let parametros = {1: obj.grupoId, 2: obj.claseId, 3: obj.subclaseId, 4: obj.descripcion, 5: obj.moleculaId, 6: '0'}
+        let parametros = {1: obj.moleculaId, 2: obj.descripcion, 3: '0', 4: '1', 5: obj.usuarioId}
+
+        const query_0 = knex.raw(sql, parametros)
+        const query_1 = knex.raw(sql1, parametros)
+        console.log("insertSubclaseInsumo Query ---------------------------------- "/*, query_0.toString()*/);
+        const result1 = await this.Global.rawSelectResponse(query_0);
+        if (result1.error == false) {
+            const result2 = await this.Global.rawSelectResponse(query_1);
+            if (result1.error == false) {
+                return result2
+            }else {
+                return {error: true, payload: {}}
+            }
+        }else{
+            return {error: true, payload: {}}
+        }
+    }    
 
     async listarLaboratoriosClase(obj:any){
 
@@ -379,10 +450,10 @@ class Query {
 
         let sqlAdd: any = ''
 
-        if (!this.Global.isEmpty(obj.laboratorioId)) {
-            sqlAdd = 'where mol.laboratorio_id = :1'
+        if (!this.Global.isEmpty(obj.moleculaId)) {
+            sqlAdd = 'and mol.molecula_id ilike :1'
         }else if(!this.Global.isEmpty(obj.descripcion)){
-            sqlAdd = 'where mol.descripcion ilike :2'
+            sqlAdd = 'and mol.descripcion ilike :2'
         }
 
         let sql = `select
@@ -391,12 +462,41 @@ class Query {
                     mol.estado
                 from
                     inv_moleculas mol
+                    where sw_medicamento = '1'
                     ${sqlAdd}`
 
-        let parametros = {1: obj.laboratorioId, 2: '%'+obj.descripcion+'%'}
+        let parametros = {1: '%'+obj.moleculaId+'%', 2: '%'+obj.descripcion+'%'}
 
         const query_0 = knex.raw(sql, parametros)
         console.log("listarLaboratoriosClase Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async listarInsumosSubclase(obj:any){
+
+        let sqlAdd: any = ''
+
+        if (!this.Global.isEmpty(obj.insumoId)) {
+            sqlAdd += 'and mol.molecula_id ilike :1'
+        }else if(!this.Global.isEmpty(obj.descripcion)){
+            sqlAdd += 'and mol.descripcion ilike :2'
+        }
+
+        let sql = `SELECT	
+                mol.molecula_id,
+                mol.descripcion, 
+                mol.concentracion,
+                mol.unidad_medida_medicamento_id,
+                mol.estado        
+            FROM		
+                inv_moleculas mol
+            WHERE sw_medicamento = '0'
+                ${sqlAdd}`
+
+        let parametros = {1: '%'+obj.insumoId+'%', 2: '%'+obj.descripcion+'%'}
+
+        const query_0 = knex.raw(sql, parametros)
+        console.log("listarInsumosSubclase Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
@@ -408,25 +508,26 @@ class Query {
                         molecula_id = '${obj.moleculaId}',
                         usuario_id = ${obj.usuarioId},
                         fecha_registro = :1
-                Where molecula_id = '${obj.moleculaIdOld}'`
-
-        // let sql2 = `UPDATE inv_subclases_inventarios 
-        //         SET descripcion = '${obj.descripcion}'
-        //         Where subclase_id = '${obj.moleculaId}'`
-
-        // let sql3 = `UPDATE inv_med_cod_principios_activos ;
-        //         SET descripcion = '${obj.descripcion}'
-        //         Where cod_principio_activo = '${obj.moleculaId}'`
-
+                Where molecula_id = '${obj.moleculaIdOld}'
+                and sw_medicamento = '1'`
         const query_0 = knex.raw(sql, parametros)
-        // const query_1 = knex.raw(sql2)
-        // const query_2 = knex.raw(sql3)
         console.log("actualizaSubcalseMolecula Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0); 
-        // let dos = await this.Global.rawSelectResponse(query_1); 
-        // let tres = await this.Global.rawSelectResponse(query_2); 
+    }
 
-        // return uno
+    async actualizaSubcalseInsumos(obj:any){
+        let parametros = {1: 'now()'}
+
+        let sql = `UPDATE inv_moleculas
+                SET  descripcion = '${obj.descripcion}',
+                        molecula_id = '${obj.insumoId}',
+                        usuario_id = ${obj.usuarioId},
+                        fecha_registro = :1
+                Where molecula_id = '${obj.insumoIdOld}'
+                and sw_medicamento = '0'`
+        const query_0 = knex.raw(sql, parametros)
+        console.log("actualizaSubcalseInsumos Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0); 
     }
 
     async actualizaClaseLaboratorio(obj:any){
@@ -435,16 +536,36 @@ class Query {
                telefono = '${obj.telefono}',
                direccion = '${obj.direccion}', 
                tipo_pais_id  = '${obj.paisId}', 
-               usuario_id  = " ${obj.usuarioId}, 
+               usuario_id  = ${obj.usuarioId}, 
                fecha_registro  = now() 
          Where 
-        laboratorio_id = ${obj.laboratorioId}`
+        laboratorio_id = '${obj.laboratorioId}'`
 
         const query_0 = knex.raw(sql)
         console.log("actualizaSubcalseMolecula Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0); 
     }
     
+    async actualizaEstadoSubclase(obj:any){
+        let sql = `UPDATE inv_moleculas
+            SET estado = '${obj.estado}'
+            where molecula_id = '${obj.codigoId}'
+            and sw_medicamento = '${obj.tipoDato}'`
+    
+        const query_0 = knex.raw(sql)
+        console.log("actualizaEstadoSubclase Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0); 
+    }
+    
+    async actualizaEstadoLaboratorio(obj:any){
+        let sql = `UPDATE inv_laboratorios
+            SET estado = '${obj.estado}'
+            where laboratorio_id = '${obj.codigoId}'`
+    
+        const query_0 = knex.raw(sql)
+        console.log("actualizaEstadoLaboratorio Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0); 
+    }
 
 }
 

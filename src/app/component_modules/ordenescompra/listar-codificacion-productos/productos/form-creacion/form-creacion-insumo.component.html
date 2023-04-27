@@ -1,22 +1,24 @@
-<div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
-    <mat-toolbar>
-        <span style="margin-inline: auto;">Creacion tipo de insumo</span>
-    </mat-toolbar>
+<div *ngIf="validacionPermisos.sw_crear_modificar_codificacion_productos">
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
+        <mat-toolbar>
+            <span style="margin-inline: auto;">Creacion tipo de insumo</span>
+        </mat-toolbar>
+    </div>
+
+    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
+        <mat-label>Codigo del Tipo de Insumo :</mat-label>
+        <input matInput [(ngModel)]="codigoInsumo" onkeyup="this.value=this.value.toUpperCase();" onkeypress="return event.charCode >= 48" maxlength="10">
+    </mat-form-field>
+
+    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
+        <mat-label>Nombre Del Tipo de Insumo :</mat-label>
+        <input matInput [(ngModel)]="nombreInsumo" onkeyup="this.value=this.value.toUpperCase();">
+    </mat-form-field>
+
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="crear()">Crear</button>
+
+    <mat-divider></mat-divider>
 </div>
-
-<mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
-    <mat-label>Codigo del Tipo de Insumo :</mat-label>
-    <input matInput formControlName="descripcion_abrv">
-</mat-form-field>
-
-<mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
-    <mat-label>Nombre Del Tipo de Insumo :</mat-label>
-    <input matInput formControlName="descripcion_abrv">
-</mat-form-field>
-
-<button mat-button class="_bg_primary _color_white dft_mr_right_5">Crear</button>
-
-<mat-divider></mat-divider>
 
 <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
     <mat-toolbar>
@@ -27,12 +29,12 @@
 <div style="width: 100%; text-align: center;">
     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
         <mat-label>Nombre:</mat-label>
-        <input matInput [(ngModel)]="nombreLabB" (keydown.enter)="buscar()">
+        <input matInput [(ngModel)]="nombreInsu" (keypress)="buscar()">
     </mat-form-field>
     
     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
         <mat-label>Codigo:</mat-label>
-        <input matInput [(ngModel)]="codigoLabB" (keydown.enter)="buscar()">
+        <input matInput [(ngModel)]="codigoInsu" (keypress)="buscar()">
     </mat-form-field>
     <br>
     <button mat-button class="_bg_primary _color_white dft_mr_right_5 dft_mr_bottom_20" (click)="buscar()">Buscar</button>
@@ -47,7 +49,7 @@
         [headerHeight]="50"
         [columnMode]="tabla.ColumnMode.force"
         [rowHeight]="35"
-        [limit]="20"
+        [limit]="15"
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
     >

@@ -103,6 +103,16 @@ export default class CodificacionProductosController {
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }
+    
+    /**
+        * +Descripcion: Inserta las subclases insumos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async insertSubclaseInsumo(req:Request, res:Response){
+        let response = await this.CPHelpers.insertSubclaseInsumo(req.body);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
 
     /**
         * +Descripcion: Inserta los grupos
@@ -113,9 +123,20 @@ export default class CodificacionProductosController {
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }
-    
+
     /**
         * +Descripcion: Inserta los grupos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async insertLaboratorio(req:Request, res:Response){
+        let response = await this.CPHelpers.insertLaboratorio(req.body);
+        // if(response.error) throw response;
+        // else 
+        res.send(this.Global.r(response));
+    }
+    
+    /**
+        * +Descripcion: Lista los laboratorios
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarLaboratoriosClase(req:Request, res:Response){
@@ -125,7 +146,7 @@ export default class CodificacionProductosController {
     }
 
     /**
-        * +Descripcion: Inserta los grupos
+        * +Descripcion: lista las moleculas subclase
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarMoleculaSubclase(req:Request, res:Response){
@@ -135,7 +156,17 @@ export default class CodificacionProductosController {
     }
 
     /**
-        * +Descripcion: Inserta los grupos
+        * +Descripcion: lista los insumos subclase
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarInsumosSubclase(req:Request, res:Response){
+        let response = await this.CPHelpers.listarInsumosSubclase(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Actualiza las moleculas
         * @returns {response {error: bool, payload: any[]}}
     */
     async actualizaSubcalseMolecula(req:Request, res:Response){
@@ -143,13 +174,42 @@ export default class CodificacionProductosController {
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }
+    /**
+        * +Descripcion: Actualiza los insumos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async actualizaSubcalseInsumos(req:Request, res:Response){
+        let response = await this.CPHelpers.actualizaSubcalseInsumos(req.body);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
 
     /**
-        * +Descripcion: Inserta los grupos
+        * +Descripcion: Actualiza los laboratorios
         * @returns {response {error: bool, payload: any[]}}
     */
     async actualizaClaseLaboratorio(req:Request, res:Response){
         let response = await this.CPHelpers.actualizaClaseLaboratorio(req.body);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Actualiza el estado de los insumos y las moleculas
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async actualizaEstadoSubclase(req:Request, res:Response){
+        let response = await this.CPHelpers.actualizaEstadoSubclase(req.body);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Actualiza el estado de los laboratorios
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async actualizaEstadoLaboratorio(req:Request, res:Response){
+        let response = await this.CPHelpers.actualizaEstadoLaboratorio(req.body);
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }

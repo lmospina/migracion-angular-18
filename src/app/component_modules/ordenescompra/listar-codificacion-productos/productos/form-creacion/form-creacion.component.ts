@@ -17,6 +17,8 @@ import { FormControl, FormGroup } from "@angular/forms";
 
 export class FormCreacion implements OnInit {
 
+    validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.codificacion_productos.opciones
+
     constructor(private router: Router,
         public tabla: Tabla,
         private CPService: CodificacionProductosService,
@@ -118,6 +120,7 @@ export class crearClase implements OnInit {
     valueLaboratorios: any
     listaLaboratorios: any
     claseLaboratorio: any = {cols: [], allColumns: [] }
+    validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.codificacion_productos.opciones
 
     codLaboratorio: any
     nombreLaboratorio: any
@@ -158,8 +161,6 @@ export class crearClase implements OnInit {
             laboratorioId: this.codigoLabB,
             descripcion: this.nombreLabB
         }
-        console.log("listarLaboratoriosClase ---------- ", obj);
-        
 
         const response = await this.CPService.get('listarLaboratoriosClase', obj)
         if(this._snackBar.valError(response)) return;
@@ -175,8 +176,6 @@ export class crearClase implements OnInit {
             {name: 'PAIS', prop: 'pais', width: 100},
             {name: 'OP', prop: 'estado', width: 50},
             {name: 'MOD', width: 50},
-            {name: 'PROV', width: 50},
-            {name: 'TITU', width: 50},
             {name: 'FABR', width: 50},
         ];
         this.claseLaboratorio.cols = columns;
@@ -189,25 +188,62 @@ export class crearClase implements OnInit {
         this.tabla.resizeTable(200);
     }
 
+    async crear(){
+        let obj = {
+            laboratorioId: this.codLaboratorio.toUpperCase(),
+            descripcion: this.nombreLaboratorio.toUpperCase(),
+            direccion: this.direccionLaboratorio.toUpperCase(),
+            telefono: this.telefonoLaboratorio,
+            paisId: this.valuePaises.id,
+            estado: 1
+        }
+        const response = await this.CPService.post('insertLaboratorio', obj)
+        if(this._snackBar.valError(response)) return;
+        if (response.error == false) {
+            this._snackBar.open('Se creo el Laboratorio correctamente', 's')
+            this.codLaboratorio = null
+            this.nombreLaboratorio = null
+            this.direccionLaboratorio = null
+            this.telefonoLaboratorio = null
+            this.valuePaises = null
+        }        
+    }
+
     async opciones(opc, obj){
         if (opc == 1) {
-            
+            let estado
+            if (obj.estado == '0') {
+                estado = '1'
+            }else if (obj.estado == '1'){
+                estado = '0'
+            }
+            this.updateEstado(obj, estado)
         }else if (opc == 2){
-
             const dialogRef = this.dialog.open(opcionesClase, {
                 data: obj,
                 maxWidth: '40vw',
                 maxHeight: '50vh',
                 height: '100%',
                 width: '100%',});
-            dialogRef.afterClosed().subscribe(async result => { })
-
+            dialogRef.afterClosed().subscribe(async result => { 
+                this.buscar()
+            })
         }else if (opc == 3){
 
-        }else if (opc == 4){
+        }
+    }
 
-        }else if (opc == 5){
+    async updateEstado(obj, estado){
+        let obj1 = {
+            codigoId: obj.laboratorio_id,
+            estado: estado
+        }
 
+        const response = await this.CPService.post('actualizaEstadoLaboratorio', obj1)
+        if(this._snackBar.valError(response)) return;
+        if (response.error == false) {
+            this._snackBar.open('Se actualizo el estado del laboratorio correctamente', 's')
+            this.buscar()
         }
     }
 }
@@ -223,10 +259,14 @@ export class crearClase implements OnInit {
 
 export class crearSubclaseMolecula implements OnInit {
 
-    nombreLabB: any
-    codigoLabB: any
+    codigoMolecula: any
+    nombreMolecula: any
+
+    nombreMol: any
+    codigoMol: any
     listaSubclaseMolecula: any
     subClaseMolecula: any = {cols: [], allColumns: [] }
+    validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.codificacion_productos.opciones
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -249,8 +289,8 @@ export class crearSubclaseMolecula implements OnInit {
 
     async listarMoleculaSubClase(){
         let obj = {
-            laboratorioId: this.codigoLabB,
-            descripcion: this.nombreLabB
+            moleculaId: this.codigoMol,
+            descripcion: this.nombreMol
         }
 
         const response = await this.CPService.get('listarMoleculaSubclase', obj)
@@ -283,10 +323,47 @@ export class crearSubclaseMolecula implements OnInit {
                 maxHeight: '40vh',
                 height: '100%',
                 width: '100%',});
-            dialogRef.afterClosed().subscribe(async result => { })            
+            dialogRef.afterClosed().subscribe(async result => { 
+                this.buscar()
+            })            
         }else if (opc == 2){
+            let estado
+            if (obj.estado == '0') {
+                estado = '1'
+            }else if (obj.estado == '1'){
+                estado = '0'
+            }
+            this.updateEstado(obj, estado)
+        }
+    }
 
+    async crear(){
+        let obj = {
+            moleculaId: this.codigoMolecula.toUpperCase(),
+            descripcion: this.nombreMolecula.toUpperCase()
+        }
 
+        const response = await this.CPService.post('insertSubclaseMolecula', obj)
+        if(this._snackBar.valError(response)) return;
+        if (response.error == false) {
+            this._snackBar.open('Se creo la molecula correctamente', 's')
+            this.codigoMolecula = null
+            this.nombreMolecula = null
+        }
+    }
+
+    async updateEstado(obj, estado){
+        let obj1 = {
+            codigoId: obj.molecula_id,
+            tipoDato: '1',
+            estado: estado
+        }
+
+        const response = await this.CPService.post('actualizaEstadoSubclase', obj1)
+        if(this._snackBar.valError(response)) return;
+        if (response.error == false) {
+            this._snackBar.open('Se actualizo el estado de la molecula correctamente', 's')
+            this.buscar()
         }
     }
 }
@@ -302,10 +379,14 @@ export class crearSubclaseMolecula implements OnInit {
 
 export class crearSubclaseInsumo implements OnInit {
 
-    nombreLabB: any
-    codigoLabB: any
+    codigoInsumo: any
+    nombreInsumo: any
+
+    nombreInsu: any
+    codigoInsu: any
     listaSubclaseInsumo: any
     subClaseInsumo: any = {cols: [], allColumns: [] }
+    validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.codificacion_productos.opciones
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -328,11 +409,11 @@ export class crearSubclaseInsumo implements OnInit {
 
     async listarInsumoSubClase(){
         let obj = {
-            laboratorioId: this.codigoLabB,
-            descripcion: this.nombreLabB
+            insumoId: this.codigoInsu,
+            descripcion: this.nombreInsu
         }
 
-        const response = await this.CPService.get('listarMoleculaSubclase', obj)
+        const response = await this.CPService.get('listarInsumosSubclase', obj)
         if(this._snackBar.valError(response)) return;
         this.listaSubclaseInsumo = response.payload
     }
@@ -341,6 +422,8 @@ export class crearSubclaseInsumo implements OnInit {
         let columns:any = [
             {name: 'CODIGO', prop: 'molecula_id', width: 50},
             {name: 'NOMBRE', prop: 'descripcion', width: 300},
+            {name: 'CONCENTRACION', prop: 'concentracion', width: 150},
+            {name: 'U. MEDIDA', prop: 'unidad_medida_medicamento_id', width: 150},
             {name: 'MOD', width: 50},
             {name: 'OP', prop: 'estado', width: 50}
         ];
@@ -362,11 +445,50 @@ export class crearSubclaseInsumo implements OnInit {
                 maxHeight: '40vh',
                 height: '100%',
                 width: '100%',});
-            dialogRef.afterClosed().subscribe(async result => { })            
+            dialogRef.afterClosed().subscribe(async result => { 
+                this.buscar()
+            })            
         }else if (opc == 2){
-
+            let estado
+            if (obj.estado == '0') {
+                estado = '1'
+            }else if (obj.estado == '1'){
+                estado = '0'
+            }
+            this.updateEstado(obj, estado)
         }
     }
+
+    async crear(){
+        let obj = {
+            moleculaId: this.codigoInsumo.toUpperCase(),
+            descripcion: this.nombreInsumo.toUpperCase()
+        }
+
+        const response = await this.CPService.post('insertSubclaseInsumo', obj)
+        if(this._snackBar.valError(response)) return;
+        if (response.error == false) {
+            this._snackBar.open('Se creo el insumo correctamente', 's')
+            this.codigoInsumo = null
+            this.nombreInsumo = null
+        }
+    }
+
+    async updateEstado(obj, estado){
+        let obj1 = {
+            codigoId: obj.molecula_id,
+            tipoDato: '0',
+            estado: estado
+        }
+
+        const response = await this.CPService.post('actualizaEstadoSubclase', obj1)
+        if(this._snackBar.valError(response)) return;
+        if (response.error == false) {
+            this._snackBar.open('Se actualizo el estado del insumo correctamente', 's')
+            this.buscar()
+        }
+    }
+    
 }
 
 
@@ -399,9 +521,6 @@ export class opcionesClase implements OnInit {
     ){}
 
     async ngOnInit() {
-
-        console.log("this.data------------------------------- ", this.data)
-
         await this.listarPaises()
 
         this.valuePaises = {id: this.data.tipo_pais_id, descripcion: this.data.pais}
@@ -426,12 +545,13 @@ export class opcionesClase implements OnInit {
 
     async update(){        
         let obj = {
-            laboratorioId: this.firstFormGroup.value.codLab,
-            descripcion: this.firstFormGroup.value.nombreLab,
-            direccion: this.firstFormGroup.value.direccion,
-            telefono: this.firstFormGroup.value.telefono
+            laboratorioId: this.data.laboratorio_id,
+            descripcion: this.firstFormGroup.value.nombreLab.toUpperCase(),
+            direccion: this.firstFormGroup.value.direccion.toUpperCase(),
+            telefono: this.firstFormGroup.value.telefono.toUpperCase(),
+            paisId: this.valuePaises.id
         }
-
+        
         const response = await this.CPService.post('actualizaClaseLaboratorio', obj)
         if(this._snackBar.valError(response)) return;
         if (response.error == false) {
@@ -469,9 +589,6 @@ export class opcionesSubclaseMol implements OnInit {
     ){}
 
     async ngOnInit() {
-
-        console.log("this.data------------------------------- ", this.data)
-
         this.firstFormGroup = new FormGroup({
             codMol: new FormControl({value: this.data.molecula_id, disabled: true }),
             nombreMol: new FormControl({value: this.data.descripcion, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos })
@@ -484,12 +601,13 @@ export class opcionesSubclaseMol implements OnInit {
 
     async update(){        
         let obj = {
-            moleculaId: this.firstFormGroup.value.codMol,
-            descripcion: this.firstFormGroup.value.nombreMol,
+            moleculaId: this.data.molecula_id,
+            descripcion: this.firstFormGroup.value.nombreMol.toUpperCase(),
             moleculaIdOld: this.data.molecula_id
         }
 
         const response = await this.CPService.post('actualizaSubcalseMolecula', obj)
+        console.log("actualizaSubcalseMolecula ----------------- ", response);        
         if(this._snackBar.valError(response)) return;
         if (response.error == false) {
             this._snackBar.open('Se actualizo correcta la molecula', 's')
@@ -529,12 +647,26 @@ export class opcionesSubclaseIns implements OnInit {
         console.log("this.data------------------------------- ", this.data)
 
         this.firstFormGroup = new FormGroup({
-            codMol: new FormControl({value: this.data.molecula_id, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos }),
-            nombreMol: new FormControl({value: this.data.descripcion, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos })
+            codInsu: new FormControl({value: this.data.molecula_id, disabled: true }),
+            nombreInsu: new FormControl({value: this.data.descripcion, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos })
         })
     }
 
     asignar(model: string, event: any) {
         this[model] = event;
-    }    
+    }
+
+    async update(){        
+        let obj = {
+            insumoId: this.data.molecula_id,
+            descripcion: this.firstFormGroup.value.nombreInsu.toUpperCase(),
+            insumoIdOld: this.data.molecula_id
+        }
+        
+        const response = await this.CPService.post('actualizaSubcalseInsumos', obj)
+        if(this._snackBar.valError(response)) return;
+        if (response.error == false) {
+            this._snackBar.open('Se actualizo correcta el Laboratorio', 's')
+        }
+    }
 }

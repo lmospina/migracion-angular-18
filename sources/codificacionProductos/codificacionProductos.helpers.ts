@@ -67,20 +67,50 @@ class OrdenesComprasHelper {
     if(result.error) throw result;
     if(result.payload.length <= 0) throw {error:true,  msg: 'No hay Fabricantes existentes'}
     return result;
+  }  
+
+  async insertGrupo(obj){
+    const resultado = await this.CPQuery.insertGrupo(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async insertLaboratorio(obj){
+    const resultado = await this.CPQuery.insertLaboratorio(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
   }
 
   async insertSubclaseMolecula(obj){
-    const result = await this.CPQuery.insertSubclaseMolecula(obj);
-    if(result.error) throw result;
-    if(result.payload.length <= 0) throw {error:true,  msg: 'No se logra insertar subclase molecula'}
-    return result;
+    const resultado = await this.CPQuery.insertSubclaseMolecula(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
   }
 
-  async insertGrupo(obj){
-    const result = await this.CPQuery.insertGrupo(obj);
-    if(result.error) throw result;
-    if(result.payload.length <= 0) throw {error:true,  msg: 'No se logra insertar Grupo'}
-    return result;
+  async insertSubclaseInsumo(obj){
+    const resultado = await this.CPQuery.insertSubclaseInsumo(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
   }
 
   async listarLaboratoriosClase(obj){
@@ -97,17 +127,42 @@ class OrdenesComprasHelper {
     return result;
   }
 
+  async listarInsumosSubclase(obj){
+    const result = await this.CPQuery.listarInsumosSubclase(obj);
+    if(result.error) throw result;
+    if(result.payload.length <= 0) throw {error:true,  msg: 'No se logra encontrar insumos'}
+    return result;
+  }
+
   async actualizaSubcalseMolecula(obj){
     const result = await this.CPQuery.actualizaSubcalseMolecula(obj);
-    if(!result.error) throw result;
-    if(result.payload.length <= 0) throw {error:true,  msg: 'No se logra actualizar la molecula'}
+    if(result.error) throw {error:true,  msg: 'No se logra actualizar la molecula'}
+    return result;
+  }
+
+  async actualizaSubcalseInsumos(obj){
+    const result = await this.CPQuery.actualizaSubcalseInsumos(obj);
+    if(result.error) throw {error:true,  msg: 'No se logra actualizar el insumo'}
     return result;
   }
 
   async actualizaClaseLaboratorio(obj){
     const result = await this.CPQuery.actualizaClaseLaboratorio(obj);
-    if(!result.error) throw result;
-    if(result.payload.length <= 0) throw {error:true,  msg: 'No se logra actualizar la Laboratorio'}
+    console.log("actualizaClaseLaboratorio ----------------- ", result);
+    
+    if(result.error) throw {error:true,  msg: 'No se logra actualizar la Laboratorio'}
+    return result;
+  }
+
+  async actualizaEstadoSubclase(obj){
+    const result = await this.CPQuery.actualizaEstadoSubclase(obj);
+    if(result.error) throw {error:true,  msg: 'No se logra actualizar el estado'}
+    return result;
+  }
+
+  async actualizaEstadoLaboratorio(obj){
+    const result = await this.CPQuery.actualizaEstadoLaboratorio(obj);
+    if(result.error) throw {error:true,  msg: 'No se logra actualizar el estado de laboratorio'}
     return result;
   }
 

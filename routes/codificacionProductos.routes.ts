@@ -60,9 +60,15 @@ router.route('/listarFabricante')
     
 router.route('/insertSubclaseMolecula')
     .post((req:any, res:any) => codificacionProductos.insertSubclaseMolecula(req, res));
+    
+router.route('/insertSubclaseInsumo')
+    .post((req:any, res:any) => codificacionProductos.insertSubclaseInsumo(req, res));
 
 router.route('/insertGrupo')
     .post((req:any, res:any) => codificacionProductos.insertGrupo(req, res));
+
+router.route('/insertLaboratorio')
+    .post((req:any, res:any) => codificacionProductos.insertLaboratorio(req, res));
 
 router.route('/listarLaboratoriosClase')
     .get((req:any, res:any) => codificacionProductos.listarLaboratoriosClase(req, res));
@@ -70,11 +76,23 @@ router.route('/listarLaboratoriosClase')
 router.route('/listarMoleculaSubclase')
     .get((req:any, res:any) => codificacionProductos.listarMoleculaSubclase(req, res));
 
+router.route('/listarInsumosSubclase')
+    .get((req:any, res:any) => codificacionProductos.listarInsumosSubclase(req, res));
+
 router.route('/actualizaSubcalseMolecula')
     .post((req:any, res:any) => codificacionProductos.actualizaSubcalseMolecula(req, res));
 
+router.route('/actualizaSubcalseInsumos')
+    .post((req:any, res:any) => codificacionProductos.actualizaSubcalseInsumos(req, res));
+
 router.route('/actualizaClaseLaboratorio')
     .post((req:any, res:any) => codificacionProductos.actualizaClaseLaboratorio(req, res));
+
+router.route('/actualizaEstadoSubclase')
+    .post((req:any, res:any) => codificacionProductos.actualizaEstadoSubclase(req, res));
+
+router.route('/actualizaEstadoLaboratorio')
+    .post((req:any, res:any) => codificacionProductos.actualizaEstadoLaboratorio(req, res));
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

@@ -142,11 +142,17 @@ const ApiRoutes = {
         listarPaises: ruta('listarPaises', codificacionProductos),
         listarFabricante: ruta('listarFabricante', codificacionProductos),
         insertSubclaseMolecula: ruta('insertSubclaseMolecula', codificacionProductos),
+        insertSubclaseInsumo: ruta('insertSubclaseInsumo', codificacionProductos),
         insertGrupo: ruta('insertGrupo', codificacionProductos),
+        insertLaboratorio: ruta('insertLaboratorio', codificacionProductos),
         listarLaboratoriosClase: ruta('listarLaboratoriosClase', codificacionProductos),
         listarMoleculaSubclase: ruta('listarMoleculaSubclase', codificacionProductos),
+        listarInsumosSubclase: ruta('listarInsumosSubclase', codificacionProductos),
         actualizaSubcalseMolecula: ruta('actualizaSubcalseMolecula', codificacionProductos),
+        actualizaSubcalseInsumos: ruta('actualizaSubcalseInsumos', codificacionProductos),
         actualizaClaseLaboratorio: ruta('actualizaClaseLaboratorio', codificacionProductos),
+        actualizaEstadoSubclase: ruta('actualizaEstadoSubclase', codificacionProductos),
+        actualizaEstadoLaboratorio: ruta('actualizaEstadoLaboratorio', codificacionProductos),
     },
 
 

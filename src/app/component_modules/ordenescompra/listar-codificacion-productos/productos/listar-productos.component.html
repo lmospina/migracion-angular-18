@@ -85,13 +85,13 @@
                     {{row[col.prop]}}
                 </div>
                 <div *ngIf="col.prop == 'modificar'" style="text-align: center;">
-                    <span *ngIf="!validacionPermisos.sw_crear_modificar_codificacion_productos" [title]="'No tiene permisos de modificar'">
+                    <!-- <span *ngIf="!validacionPermisos.sw_crear_modificar_codificacion_productos" [title]="'No tiene permisos de modificar'">
                         <button mat-icon-button [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">
                             <i class="bi bi-pencil-square" style="font-size: 1.3em; color: rgb(109, 109, 109);"></i>
                         </button>
-                    </span>
-                    <span *ngIf="validacionPermisos.sw_crear_modificar_codificacion_productos" [title]="'Modificar'">
-                        <button mat-icon-button [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos" (click)="formProductos(listaProductosCP[rowIndex])">
+                    </span> -->
+                    <span [title]="'Modificar'">
+                        <button mat-icon-button (click)="formProductos(listaProductosCP[rowIndex])">
                             <i class="bi bi-pencil-square" style="font-size: 1.3em; color: rgb(17 114 198); text-shadow: 1px 1px 1px rgb(167, 167, 167);"></i>
                         </button>
                     </span>

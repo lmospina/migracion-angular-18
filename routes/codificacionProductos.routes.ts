@@ -91,8 +91,17 @@ router.route('/actualizaClaseLaboratorio')
 router.route('/actualizaEstadoSubclase')
     .post((req:any, res:any) => codificacionProductos.actualizaEstadoSubclase(req, res));
 
+router.route('/actualizaGrupo')
+    .post((req:any, res:any) => codificacionProductos.actualizaGrupo(req, res));
+
+router.route('/eliminarGrupo')
+    .post((req:any, res:any) => codificacionProductos.eliminarGrupo(req, res));
+
 router.route('/actualizaEstadoLaboratorio')
     .post((req:any, res:any) => codificacionProductos.actualizaEstadoLaboratorio(req, res));
+
+router.route('/listarGruposClasificacion')
+    .get((req:any, res:any) => codificacionProductos.listarGruposClasificacion(req, res));
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

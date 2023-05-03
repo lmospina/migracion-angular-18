@@ -311,16 +311,47 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
+    async listarGruposClasificacion(obj:any){
+
+        console.log("listarGruposClasificacion ------------- ", obj);        
+
+        let sqlAdd: any = ''
+
+        if (!this.Global.isEmpty(obj.grupoId)) {
+            sqlAdd = 'where grupo_id ilike :1'
+        }else if(!this.Global.isEmpty(obj.descripcion)){
+            sqlAdd = 'where descripcion ilike :2'
+        }
+
+        let sql = `SELECT 
+                    grupo_id,
+                    descripcion,
+                    sw_medicamento
+                from
+                    inv_grupos_inventarios
+                ${sqlAdd}
+                    order by grupo_id;`;
+
+        let parametros = {1: '%'+obj.grupoId+'%', 2: '%'+obj.descripcion+'%'}
+
+        const query_0 = knex.raw(sql, parametros)
+        console.log("listarFabricante Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+
     async insertGrupo(obj:any){
+        console.log("insertGrupo -------------------- ", obj);
+        
         let sql = `INSERT INTO inv_grupos_inventarios (
                     grupo_id,
                     descripcion,
-                    sw_medicamento,
-                VALUES (:1, :2, :3)`
+                    sw_medicamento)
+                VALUES ('${obj.grupoId}', '${obj.descripcion}', '${obj.tipoProducto}')`
 
-        let parametros = {1: obj.grupoId, 2: obj.descripcion, 3: obj.swMedicamento}
+        // let parametros = {1: obj.grupoId, 2: obj.descripcion, 3: obj.tipoProducto}
 
-        const query_0 = knex.raw(sql, parametros)
+        const query_0 = knex.raw(sql)
         console.log("insertGrupo Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);        
     }
@@ -566,6 +597,46 @@ class Query {
         console.log("actualizaEstadoLaboratorio Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0); 
     }
+    
+    async actualizaGrupo(obj:any){
+        let sql = `UPDATE inv_grupos_inventarios
+            SET descripcion = '${obj.descripcion}'
+            where grupo_id = '${obj.grupoId}'`
+    
+        const query_0 = knex.raw(sql)
+        console.log("actualizaGrupo Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0); 
+    }
+    
+    async eliminarGrupo(obj:any){
+
+        let sql = `DELETE FROM inv_grupos_inventarios 
+                WHERE grupo_id = '${obj.grupo_id}'`
+    
+        const query_0 = knex.raw(sql)
+        console.log("eliminarGrupo Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0); 
+    }
+    
+    async asignarClaseGrupo(obj:any){
+
+        let sql = `INSERT INTO inv_clases_inventarios (
+                grupo_id     ,
+                clase_id     ,
+                descripcion     ,
+                laboratorio_id  ,
+                sw_tipo_empresa  )
+            VALUES (
+                '${obj.grupoId}',
+                '${obj.claseId}',
+                '${obj.descripcion}',
+                '${obj.laboratorioId}',
+                '${obj.empresaId}')`
+        
+        const query_0 = knex.raw(sql)
+        console.log("eliminarGrupo Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0); 
+    }    
 
 }
 

@@ -55,6 +55,13 @@ class OrdenesComprasHelper {
     return result;
   }
 
+  async listarGruposClasificacion(obj:any){
+    const result = await this.CPQuery.listarGruposClasificacion(obj);
+    if(result.error) throw result;
+    if(result.payload.length <= 0) throw {error:true,  msg: 'No hay grupos existentes'}
+    return result;
+  }
+
   async listarPaises(){
     const result = await this.CPQuery.listarPaises();
     if(result.error) throw result;
@@ -135,35 +142,98 @@ class OrdenesComprasHelper {
   }
 
   async actualizaSubcalseMolecula(obj){
-    const result = await this.CPQuery.actualizaSubcalseMolecula(obj);
-    if(result.error) throw {error:true,  msg: 'No se logra actualizar la molecula'}
-    return result;
+    // const result = await this.CPQuery.actualizaSubcalseMolecula(obj);
+    // if(result.error) throw {error:true,  msg: 'No se logra actualizar la molecula'}
+    // return result;
+    const resultado = await this.CPQuery.actualizaSubcalseMolecula(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
   }
 
   async actualizaSubcalseInsumos(obj){
-    const result = await this.CPQuery.actualizaSubcalseInsumos(obj);
-    if(result.error) throw {error:true,  msg: 'No se logra actualizar el insumo'}
-    return result;
+    // const result = await this.CPQuery.actualizaSubcalseInsumos(obj);
+    // if(result.error) throw {error:true,  msg: 'No se logra actualizar el insumo'}
+    // return result;
+    const resultado = await this.CPQuery.actualizaSubcalseInsumos(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;    
   }
 
   async actualizaClaseLaboratorio(obj){
-    const result = await this.CPQuery.actualizaClaseLaboratorio(obj);
-    console.log("actualizaClaseLaboratorio ----------------- ", result);
-    
-    if(result.error) throw {error:true,  msg: 'No se logra actualizar la Laboratorio'}
-    return result;
+    // const result = await this.CPQuery.actualizaClaseLaboratorio(obj);
+    // if(result.error) throw {error:true,  msg: 'No se logra actualizar la Laboratorio'}
+    // return result;
+    const resultado = await this.CPQuery.actualizaClaseLaboratorio(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
   }
 
   async actualizaEstadoSubclase(obj){
-    const result = await this.CPQuery.actualizaEstadoSubclase(obj);
-    if(result.error) throw {error:true,  msg: 'No se logra actualizar el estado'}
-    return result;
+    // const result = await this.CPQuery.actualizaEstadoSubclase(obj);
+    // if(result.error) throw {error:true,  msg: 'No se logra actualizar el estado'}
+    // return result;
+    const resultado = await this.CPQuery.actualizaEstadoSubclase(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
   }
 
   async actualizaEstadoLaboratorio(obj){
-    const result = await this.CPQuery.actualizaEstadoLaboratorio(obj);
-    if(result.error) throw {error:true,  msg: 'No se logra actualizar el estado de laboratorio'}
-    return result;
+    // const result = await this.CPQuery.actualizaEstadoLaboratorio(obj);
+    // if(result.error) throw {error:true,  msg: 'No se logra actualizar el estado de laboratorio'}
+    // return result;
+    const resultado = await this.CPQuery.actualizaEstadoLaboratorio(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async actualizaGrupo(obj){
+    // const result = await this.CPQuery.actualizaGrupo(obj);
+    // if(result.error) throw {error:true,  msg: 'No se logra actualizar el grupo'}
+    // return result;
+    const resultado = await this.CPQuery.actualizaGrupo(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async eliminarGrupo(obj){
+    const resultado = await this.CPQuery.eliminarGrupo(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
   }
 
 }

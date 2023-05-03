@@ -33,8 +33,8 @@ export class FormCreacion implements OnInit {
     grupo(obj){
         const dialogRef = this.dialog.open(crearGrupo, {
             data: obj,
-            maxWidth: '30vw',
-            maxHeight: '30vh',
+            maxWidth: '80vw',
+            maxHeight: '95vh',
             height: '100%',
             width: '100%',});
         dialogRef.afterClosed().subscribe(async result => { })
@@ -92,6 +92,18 @@ export class FormCreacion implements OnInit {
 })
 
 export class crearGrupo implements OnInit {
+
+    listaGrupos: any
+    gruposColumns: any = {cols: [], allColumns: [] }
+    codigoGrupo: any
+    nombreGrupo: any
+    tipoProducto: any
+    productoSeleccionado: any
+    validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.codificacion_productos.opciones
+
+    codGrupo:any
+    descrGrupo:any
+
     constructor(private router: Router,
         public tabla: Tabla,
         private CPService: CodificacionProductosService,
@@ -101,7 +113,86 @@ export class crearGrupo implements OnInit {
         @Inject(MAT_DIALOG_DATA) public data: any,
     ){}
 
-    async ngOnInit() {}
+    async ngOnInit() {
+        this.buscar()
+    }
+
+    onRadioButtonChange(event) {
+        this.productoSeleccionado = event.value
+    }
+
+    async listarGrupos(){
+        let obj = {
+            grupoId: this.codGrupo,
+            descripcion: this.descrGrupo
+        }
+
+        const response = await this.CPService.get('listarGruposClasificacion', obj)
+        if(this._snackBar.valError(response)) return;
+        this.listaGrupos = response.payload
+    }
+
+    async buscar(){
+        this.listarGrupos()
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
+    }
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'CODIGO', prop: 'grupo_id', width: 50},
+            {name: 'NOMBRE DEL GRUPO', prop: 'descripcion', width: 300},
+            {name: 'MEDICAMENTOS', prop: 'sw_medicamento', width: 100},
+            {name: 'ASIGNAR CLASES', width: 70},
+            {name: 'MOD', width: 50},
+            {name: 'SUPR', prop: 'estado', width: 50},
+        ];
+        this.gruposColumns.cols = columns;
+        this.gruposColumns.allColumns = columns;
+    }
+
+    async crear(){
+        let obj = {
+            grupoId: this.codigoGrupo.toUpperCase(),
+            descripcion: this.nombreGrupo.toUpperCase(),
+            tipoProducto: this.productoSeleccionado
+        }
+
+        const response = await this.CPService.post('insertGrupo', obj)
+        if(this._snackBar.valError(response)) return;
+        if (response.error == false) {
+            this._snackBar.open('Se creo el grupo correctamente', 's')
+            this.codigoGrupo = null
+            this.nombreGrupo = null
+        }
+    }
+
+    async opciones(opc, obj){
+        if (opc == 1) {
+            
+        }else if (opc == 2){
+            const dialogRef = this.dialog.open(opcionesGrupo, {
+                data: obj,
+                maxWidth: '30vw',
+                maxHeight: '40vh',
+                height: '100%',
+                width: '100%',});
+            dialogRef.afterClosed().subscribe(async result => { 
+                this.buscar()
+            })            
+        }else if (opc == 3){
+            this.eliminar(obj)
+        }
+    }
+
+    async eliminar(obj){        
+        const response = await this.CPService.post('eliminarGrupo', obj)
+        if(this._snackBar.valError(response)) return;
+        if (response.error == false) {
+            this._snackBar.open('Se elimino correcta el grupo', 's')
+            this.buscar()
+        }
+    }
 }
 
 
@@ -613,6 +704,66 @@ export class opcionesSubclaseMol implements OnInit {
             this._snackBar.open('Se actualizo correcta la molecula', 's')
         }
     }
+}
+
+
+// ------------------------------------------------------
+
+
+@Component({
+    selector: 'app-form-opciones-grupo',
+    templateUrl: './form-opciones-grupo.component.html',
+    styleUrls: ['./form-creacion.component.scss']
+})
+
+export class opcionesGrupo implements OnInit {
+
+    firstFormGroup: FormGroup
+    tipoProducto: any
+
+    validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.codificacion_productos.opciones
+
+    constructor(private router: Router,
+        public tabla: Tabla,
+        private CPService: CodificacionProductosService,
+        private _snackBar: SnackBarService,
+        private comunicacionesService:ComunicacionesService,
+        public dialog: MatDialog,
+        @Inject(MAT_DIALOG_DATA) public data: any,
+    ){}
+
+    async ngOnInit() {
+
+        console.log("this.data------------------------------- ", this.data)
+
+        this.tipoProducto = {value: this.data.sw_medicamento}
+
+        this.firstFormGroup = new FormGroup({
+            codGrupo: new FormControl({value: this.data.grupo_id, disabled: true }),
+            nombreGrupo: new FormControl({value: this.data.descripcion, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos }),
+            select: new FormControl({value: this.data.descripcion, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos }),
+        })
+    }
+
+    asignar(model: string, event: any) {
+        this[model] = event;
+    }
+
+    async update(){        
+        let obj = {
+            grupoId: this.data.grupo_id,
+            descripcion: this.firstFormGroup.value.nombreGrupo.toUpperCase(),
+        }
+        
+        const response = await this.CPService.post('actualizaGrupo', obj)
+        if(this._snackBar.valError(response)) return;
+        if (response.error == false) {
+            this._snackBar.open('Se actualizo correcta el grupo', 's')
+        }
+    }
+
+    
+
 }
 
 

@@ -93,6 +93,16 @@ export default class CodificacionProductosController {
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }
+
+    /**
+        * +Descripcion: Lista los grupos clasificacion productos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarGruposClasificacion(req:Request, res:Response){
+        let response = await this.CPHelpers.listarGruposClasificacion(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
     
     /**
         * +Descripcion: Inserta las subclases moleculas
@@ -210,6 +220,26 @@ export default class CodificacionProductosController {
     */
     async actualizaEstadoLaboratorio(req:Request, res:Response){
         let response = await this.CPHelpers.actualizaEstadoLaboratorio(req.body);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Actualiza las descripcion del grupo
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async actualizaGrupo(req:Request, res:Response){
+        let response = await this.CPHelpers.actualizaGrupo(req.body);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Eliminar grupo seleccionado
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async eliminarGrupo(req:Request, res:Response){
+        let response = await this.CPHelpers.eliminarGrupo(req.body);
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }

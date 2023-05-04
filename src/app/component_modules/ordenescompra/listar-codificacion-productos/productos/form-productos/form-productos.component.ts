@@ -33,6 +33,7 @@ export class FormProductos implements OnInit {
     valueFabricante: any
     listaPerfilTera: any
     valuePerfilTera: any
+    listaGruposCP: any
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -49,37 +50,72 @@ export class FormProductos implements OnInit {
         await this.listarPaises()
         await this.listarFabricante()
         await this.listarPerfilTerapeutico()
+        await this.listarGrupos()
 
-        this.grupoP =  this.data.producto.grupo_id + " " + this.data.producto.grupo
-        this.claseP = this.data.producto.clase_id + " " + this.data.producto.clase
-        this.valuePaises = {id: this.data.producto.tipo_pais_id, descripcion: this.data.producto.pais}
-        this.valueFabricante = {id: this.data.producto.clase_id, descripcion: this.data.producto.clase}
-        this.valuePerfilTera = this.listaPerfilTera.filter(perfil => perfil.id == this.data.producto.cod_anatofarmacologico)
-        console.log("this.valuePerfilTera ------------------------ ", this.valuePerfilTera);
+        if (this.data.estado == 1) {
+            this.grupoP =  this.data.producto.grupo_id + " " + this.data.producto.grupo
+            this.claseP = this.data.producto.clase_id + " " + this.data.producto.clase
+            this.valuePaises = {id: this.data.producto.tipo_pais_id, descripcion: this.data.producto.pais}
+            this.valueFabricante = {id: this.data.producto.clase_id, descripcion: this.data.producto.clase}
+            this.valuePerfilTera = this.listaPerfilTera.filter(perfil => perfil.id == this.data.producto.cod_anatofarmacologico)
+            console.log("this.valuePerfilTera ------------------------ ", this.valuePerfilTera);
+            
+
+            this.firstFormGroup = new FormGroup({
+                grupo: new FormControl({value: this.data.producto.grupo_id + " " + this.data.producto.grupo, disabled: true }),
+                clase: new FormControl({value: this.data.producto.clase_id + " " + this.data.producto.clase, disabled: true }),
+                subclase: new FormControl({value: this.data.producto.subclase_id + " " + this.data.producto.subclase, disabled: true }),
+                consecutivo: new FormControl({value: this.data.producto.producto_id, disabled: true }),
+                codProducto: new FormControl({value: this.data.producto.codigo_producto, disabled: true }),
+                descripcion: new FormControl({value: this.data.producto.descripcion, disabled: false }),
+                descripcion_abrv: new FormControl({value: this.data.producto.descripcion, disabled: false }),
+                dci: new FormControl({value: this.data.producto.subclase + " " + this.data.producto.presentacion, disabled: false }),
+                codCum: new FormControl({value: this.data.producto.codigo_cum, disabled: false }),
+                codBarras: new FormControl({value: this.data.producto.codigo_barras, disabled: false }),
+                fabricante: new FormControl({value: this.data.producto.clase, disabled: false }),
+                acuerdoPos: new FormControl({value: "!No Existe Codigo", disabled: true }),
+                ripsNoPos: new FormControl({value: "0", disabled: false }),
+                codIum: new FormControl({value: "000000000000000", disabled: false }),
+                presentacion: new FormControl({value: this.data.producto.presentacion, disabled: false }),
+                presentacionComercial: new FormControl({value: this.data.producto.presentacion_comercial, disabled: false }),
+                perfilTerapeutico: new FormControl({value: "ALIMENTOS-0001", disabled: false }),
+                codUNSPSC: new FormControl({value: "Productos de nutricion entral-33692300-0", disabled: false }),
+                codMensaje: new FormControl({value: "0 Sin Mensaje", disabled: false }),
+                codMinDefensa: new FormControl({value: "0", disabled: false }),
+            })
+        }else if (this.data.estado == 0) {
+            this.grupoP = ''
+            this.claseP = ''
+            // this.valuePaises = {id: this.data.producto.tipo_pais_id, descripcion: this.data.producto.pais}
+            // this.valueFabricante = {id: this.data.producto.clase_id, descripcion: this.data.producto.clase}
+            // this.valuePerfilTera = this.listaPerfilTera.filter(perfil => perfil.id == this.data.producto.cod_anatofarmacologico)            
+            
+
+            this.firstFormGroup = new FormGroup({
+                // grupo: new FormControl({value: '', disabled: true }),
+                clase: new FormControl({value: '', disabled: true }),
+                subclase: new FormControl({value: '', disabled: true }),
+                consecutivo: new FormControl({value: '', disabled: true }),
+                codProducto: new FormControl({value: '', disabled: true }),
+                descripcion: new FormControl({value: '', disabled: false }),
+                descripcion_abrv: new FormControl({value: '', disabled: false }),
+                dci: new FormControl({value: '', disabled: false }),
+                codCum: new FormControl({value: '', disabled: false }),
+                codBarras: new FormControl({value: '', disabled: false }),
+                fabricante: new FormControl({value: '', disabled: false }),
+                acuerdoPos: new FormControl({value: '', disabled: true }),
+                ripsNoPos: new FormControl({value: '', disabled: false }),
+                codIum: new FormControl({value: '', disabled: false }),
+                presentacion: new FormControl({value: '', disabled: false }),
+                presentacionComercial: new FormControl({value: '', disabled: false }),
+                perfilTerapeutico: new FormControl({value: '', disabled: false }),
+                codUNSPSC: new FormControl({value: '', disabled: false }),
+                codMensaje: new FormControl({value: '', disabled: false }),
+                codMinDefensa: new FormControl({value: '', disabled: false }),
+            })
+        }
+
         
-
-        this.firstFormGroup = new FormGroup({
-            grupo: new FormControl({value: this.data.producto.grupo_id + " " + this.data.producto.grupo, disabled: true }),
-            clase: new FormControl({value: this.data.producto.clase_id + " " + this.data.producto.clase, disabled: true }),
-            subclase: new FormControl({value: this.data.producto.subclase_id + " " + this.data.producto.subclase, disabled: true }),
-            consecutivo: new FormControl({value: this.data.producto.producto_id, disabled: true }),
-            codProducto: new FormControl({value: this.data.producto.codigo_producto, disabled: true }),
-            descripcion: new FormControl({value: this.data.producto.descripcion, disabled: false }),
-            descripcion_abrv: new FormControl({value: this.data.producto.descripcion, disabled: false }),
-            dci: new FormControl({value: this.data.producto.subclase + " " + this.data.producto.presentacion, disabled: false }),
-            codCum: new FormControl({value: this.data.producto.codigo_cum, disabled: false }),
-            codBarras: new FormControl({value: this.data.producto.codigo_barras, disabled: false }),
-            fabricante: new FormControl({value: this.data.producto.clase, disabled: false }),
-            acuerdoPos: new FormControl({value: "!No Existe Codigo", disabled: true }),
-            ripsNoPos: new FormControl({value: "0", disabled: false }),
-            codIum: new FormControl({value: "000000000000000", disabled: false }),
-            presentacion: new FormControl({value: this.data.producto.presentacion, disabled: false }),
-            presentacionComercial: new FormControl({value: this.data.producto.presentacion_comercial, disabled: false }),
-            perfilTerapeutico: new FormControl({value: "ALIMENTOS-0001", disabled: false }),
-            codUNSPSC: new FormControl({value: "Productos de nutricion entral-33692300-0", disabled: false }),
-            codMensaje: new FormControl({value: "0 Sin Mensaje", disabled: false }),
-            codMinDefensa: new FormControl({value: "0", disabled: false }),
-        })
     }
 
     async listarPaises(){
@@ -98,6 +134,13 @@ export class FormProductos implements OnInit {
         const response = await this.CPService.get('listarPerfilTerapeutico', {})
         if(this._snackBar.valError(response)) return;
         this.listaPerfilTera = response.payload
+    }
+
+    async listarGrupos(){
+        const response = await this.CPService.get('listarGrupos', {})
+        if(this._snackBar.valError(response)) return;
+        // response.payload.unshift({descripcion: 'Todos', grupo_id: ''});
+        this.listaGruposCP = response.payload
     }
 
     asignar(model: string, event: any) {

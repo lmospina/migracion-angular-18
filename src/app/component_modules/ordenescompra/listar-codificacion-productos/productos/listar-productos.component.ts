@@ -169,7 +169,8 @@ export class ListarProductosCPComponent implements OnInit {
     formProductos(obj){
         let formProductos = {
             producto: obj,
-            valida: false
+            valida: false,
+            estado: 1
         }
 
         const dialogRef = this.dialog.open(FormProductos, {

@@ -9,15 +9,27 @@
 <form [formGroup]="firstFormGroup" *ngIf="firstFormGroup">    
     <div class="dft_flex dft_column dft_mr_top_10">
         <div style="width: 100%;">
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Grupo:</mat-label>
-                <input matInput formControlName="grupo">
-            </mat-form-field>
+            <span *ngIf="data.estado == 1">
+                <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                    <mat-label>Grupo:</mat-label>
+                    <input matInput formControlName="grupo">
+                </mat-form-field>
+            </span>
+
+            <span *ngIf="data.estado == 0">
+                <app-dft-select-srch-ngx width="calc(33% - 5px)" [data]="listaGruposCP" placeholder="Grupo:"
+                class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);" (valueChange) = "asignar('valuePaises', $event)" ></app-dft-select-srch-ngx>
+            </span>
 
             <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                 <mat-label>Clase:</mat-label>
                 <input matInput formControlName="clase">
             </mat-form-field>
+
+            <span *ngIf="data.estado == 0">
+                <app-dft-select-srch-ngx width="calc(33% - 5px)" [data]="listaGruposCP" placeholder="Clase:"
+                class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);" (valueChange) = "asignar('valuePaises', $event)" ></app-dft-select-srch-ngx>
+            </span>
 
             <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                 <mat-label>Subclase:</mat-label>
@@ -70,7 +82,7 @@
             <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais de fabricacion:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);"
             (valueChange) = "asignar('valuePaises', $event)" ></app-dft-select-srch-ngx>
                         
-            <div class="dft_flex_nowrap dft_mr_bottom_20">
+            <!-- <div class="dft_flex_nowrap dft_mr_bottom_20">
                 <div style="width:calc(33% - 5px)">Producto Pos: (SI|NO)</div>
                 <div style="width:30px;">
                     <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "data.producto.prod_pos" (change)="evaluacion_Visual('productoPos',true)"></mat-checkbox>
@@ -88,7 +100,7 @@
                 <div style="width:30px;">
                     <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "!data.producto.sw_sisdis" (change)="evaluacion_Visual('codSisdis',false)"></mat-checkbox>
                 </div>
-            </div>
+            </div> -->
 
             <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                 <mat-label>Acuerdo 029 POS :</mat-label>

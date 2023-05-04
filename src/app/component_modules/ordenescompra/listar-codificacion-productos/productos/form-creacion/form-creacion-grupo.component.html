@@ -77,17 +77,17 @@
                         <i class="bi bi-x" style="font-size: 2.5em; text-shadow: 1px 1px 1px #ccc; color: rgb(241, 13, 13); display: grid;"></i>
                     </button>
                 </div>
-                <div *ngIf="col.name == 'ASIGNAR CLASES'">
+                <!-- <div *ngIf="col.name == 'ASIGNAR CLASES'">
+                    <button mat-icon-button (click)="opciones(1, listaGrupos[rowIndex])">
+                        <i class="bi bi-pencil-square" style="font-size: 1.3em; color: rgb(17 114 198); text-shadow: 1px 1px 1px rgb(167, 167, 167);"></i>
+                    </button>
+                </div>                 -->
+                <div *ngIf="col.name == 'MOD'">
                     <button mat-icon-button (click)="opciones(1, listaGrupos[rowIndex])">
                         <i class="bi bi-pencil-square" style="font-size: 1.3em; color: rgb(17 114 198); text-shadow: 1px 1px 1px rgb(167, 167, 167);"></i>
                     </button>
                 </div>                
-                <div *ngIf="col.name == 'MOD'">
-                    <button mat-icon-button (click)="opciones(2, listaGrupos[rowIndex])">
-                        <i class="bi bi-pencil-square" style="font-size: 1.3em; color: rgb(17 114 198); text-shadow: 1px 1px 1px rgb(167, 167, 167);"></i>
-                    </button>
-                </div>                
-                <div *ngIf="col.name == 'SUPR'" (click)="opciones(3, listaGrupos[rowIndex])">
+                <div *ngIf="col.name == 'SUPR'" (click)="opciones(2, listaGrupos[rowIndex])">
                     <button mat-icon-button>
                         <i class="bi bi-trash-fill" style="font-size: 1.3em; color: rgb(51, 51, 51); text-shadow: 1px 1px 1px rgb(167, 167, 167);"></i>
                     </button>

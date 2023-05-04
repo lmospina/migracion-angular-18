@@ -71,10 +71,14 @@ export class FormCreacion implements OnInit {
     }
 
     crearProducto(obj){
+        let data = {
+            obj: obj,
+            estado: 0
+        }
         const dialogRef = this.dialog.open(FormProductos, {
-            data: obj,
-            maxWidth: '30vw',
-            maxHeight: '30vh',
+            data: data,
+            maxWidth: '85vw',
+            maxHeight: '85vh',
             height: '100%',
             width: '100%',});
         dialogRef.afterClosed().subscribe(async result => { })
@@ -143,7 +147,7 @@ export class crearGrupo implements OnInit {
             {name: 'CODIGO', prop: 'grupo_id', width: 50},
             {name: 'NOMBRE DEL GRUPO', prop: 'descripcion', width: 300},
             {name: 'MEDICAMENTOS', prop: 'sw_medicamento', width: 100},
-            {name: 'ASIGNAR CLASES', width: 70},
+            // {name: 'ASIGNAR CLASES', width: 70},
             {name: 'MOD', width: 50},
             {name: 'SUPR', prop: 'estado', width: 50},
         ];
@@ -168,19 +172,17 @@ export class crearGrupo implements OnInit {
     }
 
     async opciones(opc, obj){
-        if (opc == 1) {
-            
-        }else if (opc == 2){
+        if (opc == 1){
             const dialogRef = this.dialog.open(opcionesGrupo, {
                 data: obj,
                 maxWidth: '30vw',
-                maxHeight: '40vh',
+                maxHeight: '50vh',
                 height: '100%',
                 width: '100%',});
             dialogRef.afterClosed().subscribe(async result => { 
                 this.buscar()
             })            
-        }else if (opc == 3){
+        }else if (opc == 2){
             this.eliminar(obj)
         }
     }

@@ -96,6 +96,12 @@ router.route('/generarPdfCotizacion')
 router.route('/consultarPedido')
     .get((req:any, res:any) => tcWrapper(PedidosCliente.consultarPedido, wrap, req, res)());
 
+router.route('/consultarDetallePedido')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.consultarDetallePedido, wrap, req, res)());
+
+router.route('/modificarDetallePedido')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.modificarDetallePedido, wrap, req, res)());
+
 
 
 

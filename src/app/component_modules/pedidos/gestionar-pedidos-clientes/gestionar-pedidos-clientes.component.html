@@ -27,12 +27,12 @@
 </div>
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%;">
-        <app-dft-select-srch-ngx _width="32%" [metodo]="!esCreacion() ? null : obtenerClientes" [config]="!esCreacion() ? null : config" [value]="pedido.clienteSeleccionado" [data]="clientes" placeholder="Cliente" [deshabilitar]="!esCreacion() ? null : deshabilitar" class="dft_mr_right_10"
-            (valueChange) = "asignar('clienteSeleccionado', $event,'pedido')" [activo]="!esCreacion()" ></app-dft-select-srch-ngx>
+        <app-dft-select-srch-ngx _width="32%" [metodo]="!esCreacion() ? null : obtenerClientes" [config]="!esCreacion() ? null : config" [value]="pedido.cliente" [data]="clientes" placeholder="Cliente" [deshabilitar]="!esCreacion() ? null : deshabilitar" class="dft_mr_right_10"
+            (valueChange) = "asignar('cliente', $event,'pedido')" [activo]="!esCreacion()" ></app-dft-select-srch-ngx>
 
         <mat-form-field class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(32% - 5px);">
             <mat-label>Dirección</mat-label>
-            <input matInput readonly="true" [value]="pedido.clienteSeleccionado?.direccion ? pedido.clienteSeleccionado?.direccion : '' ">
+            <input matInput readonly="true" [value]="pedido.cliente?.direccion ? pedido.cliente?.direccion : '' ">
         </mat-form-field>
         <app-dft-select-srch-ngx _width="32%" [metodo]="!esCreacion() ? null : obtenerClientes" [config]="!esCreacion() ? null : config" [data]="sedes" placeholder="Sede" [deshabilitar]="!esCreacion() ? null : deshabilitar" class="dft_mr_right_10" [value]="pedido.sedeSeleccionada"
         (valueChange) = "asignar('sedeSeleccionada', $event,'pedido')" [activo]="!esCreacion()"></app-dft-select-srch-ngx>

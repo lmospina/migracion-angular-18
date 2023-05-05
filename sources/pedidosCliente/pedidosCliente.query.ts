@@ -881,7 +881,7 @@ class Query {
         * @param {empresaId} string : empresa en la cual se encuentra el usuario
         * @param {centroUtilidadId} string :centro de u en elcual se encuentra el usuario
         * @param {bodegaId} string : bodega en la cual se encuentra el usuario
-        * @param {clienteSeleccionado} any{} : obj del cliente
+        * @param {cliente} any{} : obj del cliente
         * @param {observacion} string : observacion de la cotizacion
         * @param {sedeSeleccionada} any{} : obj de la sede seleccionada
         * @param {tipo} string : cotizacion 0=individual 1=multiple
@@ -891,11 +891,11 @@ class Query {
         * @return {response {error: bool, payload: any[]}}
     */
     async insertarCaberceraCotizacion(cotizacion: any){
-        console.log('cotizacion.clienteSeleccionado *********************+', cotizacion.clienteSeleccionado);
+        console.log('cotizacion.cliente *********************+', cotizacion.cliente);
         let inserts:any = {
             empresa_id: cotizacion.empresaId,
-            tipo_id_tercero: cotizacion.clienteSeleccionado.tipo_id_tercero,
-            tercero_id: cotizacion.clienteSeleccionado.tercero_id,
+            tipo_id_tercero: cotizacion.cliente.tipo_id_tercero,
+            tercero_id: cotizacion.cliente.tercero_id,
             usuario_id: cotizacion.usuarioId,
             fecha_envio: null,
             estado_multiple_pedido: cotizacion.tipo,
@@ -986,7 +986,7 @@ class Query {
         * @param {empresaId} string : empresa en la cual se encuentra el usuario
         * @param {centroUtilidadId} string :centro de u en elcual se encuentra el usuario
         * @param {bodegaId} string : bodega en la cual se encuentra el usuario
-        * @param {clienteSeleccionado} any{} : obj del cliente
+        * @param {cliente} any{} : obj del cliente
         * @param {observacion} string : observacion de la cotizacion
         * @param {sedeSeleccionada} any{} : obj de la sede seleccionada
         * @param {tipo} string : cotizacion 0=individual 1=multiple
@@ -996,7 +996,7 @@ class Query {
         * @return {response {error: bool, payload: any[]}}
     */
      async insercionDetalleCotizacion(cotizacion: any){
-        console.log('cotizacion.clienteSeleccionado *********************+', cotizacion.clienteSeleccionado);
+        console.log('cotizacion.cliente *********************+', cotizacion.cliente);
         let sql = `INSERT INTO ventas_ordenes_pedidos_d_tmp (pedido_cliente_id_tmp,
                     codigo_producto,
                     porc_iva,
@@ -1251,7 +1251,7 @@ class Query {
         * @return {response {error: bool, payload: any[]}}
     */
     async modificarDetalleCotizacion(cotizacion: any){
-        console.log('cotizacion.clienteSeleccionado *********************+', cotizacion);
+        console.log('cotizacion.cliente *********************+', cotizacion);
         let query = knex('ventas_ordenes_pedidos_d_tmp')
             .where('pedido_cliente_id_tmp', cotizacion.numeroCotizacion)
             .andWhere('codigo_producto', cotizacion.codigoProducto)
@@ -1545,7 +1545,7 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
-    async consultarDetalledido(numeroPedido: string|number, empresaId = ''){
+    async consultarDetallePedido(numeroPedido: string|number, empresaId = ''){
 
         console.log("ENTRA EN PedidosClienteModel.prototype.consultar_detalle_pedido ******************************** CAMBIAR ACÁ???")
         var sql = ` select c.estado,
@@ -1554,6 +1554,7 @@ class Query {
             fc_descripcion_producto(a.codigo_producto) as descripcion_producto,
             COALESCE((trunc((a.numero_unidades::numeric / c.unidad_medida::numeric),1)::double precision::text), 'Sin unidad de medida') as cantidad_cajas_necesarias,
             a.numero_unidades::integer as cantidad_solicitada,
+            a.numero_unidades::integer as cantidad,
             a.cantidad_despachada::integer as cantidad_despachada_real,
             (a.numero_unidades - a.cantidad_despachada)::integer as cantidad_pendiente_real,
             COALESCE(b.cantidad_temporalmente_separada,0)::integer as cantidad_temporalmente_separada,
@@ -1561,6 +1562,7 @@ class Query {
             (a.numero_unidades - ABS( a.cantidad_despachada +  COALESCE(b.cantidad_temporalmente_separada,0) ) )::integer as cantidad_pendiente,
             /*a.cantidad_facturada::integer,*/
             a.valor_unitario,
+            (a.valor_unitario)::double precision as valor_venta,
             to_char(a.valor_unitario,'LFM9,999,999.00') as valor_unitario_format,
             a.porc_iva as porcentaje_iva,
             a.porc_iva as iva,
@@ -1595,6 +1597,8 @@ class Query {
             COALESCE(i.torre, '') AS torre,
             c.sw_requiereautorizacion_despachospedidos,
             h.bodega_destino,
+            h.empresa_id as empresa_origen_producto,
+            h.centro_destino as centro_utilidad_origen_producto,
             j.descripcion as descripcion_bodega
             from ventas_ordenes_pedidos_d a
             inner join inventarios_productos c on a.codigo_producto = c.codigo_producto
@@ -2027,6 +2031,125 @@ class Query {
             update({estado_pedido: estadoPedido});
         console.log('actualizarEstadoActualpedido', this.Glb.sql(query));
         return await this.Glb.builderSelectResponse(query);
+    }
+
+
+
+    /**
+        * +Descripcion: Funcion encargada de consultar el estado de un pedido
+        * @param {numeroPedido} stringnumber : Numero del pedido a asignar
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarEstadoPedidoEstado(numeroPedido: string|number){
+        let query = knex('ventas_ordenes_pedidos').where({
+            pedido_cliente_id: numeroPedido
+        }).select('estado', 'estado_pedido')
+        //sconsole.log('consultarEstadoPedidoEstado', this.Glb.sql(query));
+        return await this.Glb.builderSelectResponse(query);
+    }
+
+
+    /**
+        * +Descripcion: Funcion encargada de consultar el valor total en un pedido
+        * @param {numeroPedido} stringnumber : Numero del pedido a consultar
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarTotalValorPedidoCliente(numeroPedido: string|number){
+        let query = knex.select(
+            knex.raw('sum(ventas_ordenes_pedidos_d_tmp.valor_unitario * ventas_ordenes_pedidos_d_tmp.numero_unidades) as valor_total_cotizacion')
+            ).from('ventas_ordenes_pedidos_d_tmp').leftJoin('ventas_ordenes_pedidos',
+            'ventas_ordenes_pedidos_d_tmp.pedido_cliente_id_tmp',
+            'ventas_ordenes_pedidos.pedido_cliente_id_tmp').where('ventas_ordenes_pedidos.pedido_cliente_id', numeroPedido)
+        //console.log('consultarTotalValorPedidoCliente', this.Glb.sql(query));
+        return await this.Glb.builderSelectResponse(query);
+    }
+
+
+    /**
+        * +Descripcion: Funcion encargada de consultar el estado de autorizacion de un cliente
+        * @param {numeroPedido} stringnumber : Numero del pedido a consultar
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarEstadoAutorizacionCliente(tipoIdTercero: string|number, terceroId: string|number){
+        let query = knex('vnts_contratos_clientes').where({
+            tipo_id_tercero: tipoIdTercero,
+            tercero_id: terceroId,
+            estado: '1'
+        }).select(['contrato_cliente_id', 'sw_autorizacion', 'sw_facturacion_agrupada'])
+
+        //console.log('consultarEstadoAutorizacionCliente', this.Glb.sql(query));
+        return await this.Glb.builderSelectResponse(query);
+    }
+
+
+
+    /**
+        * +Descripcion: Funcion encargada de consultar el estado de autorizacion de un cliente
+        * @param {numeroPedido} stringnumber : Numero del pedido a consultar
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async modificarDetallePedido(pedido, transaccion:any = null){
+        let cantidadDespachar;
+        let campoDespacho = '';
+        let producto = pedido.producto;
+        if (pedido.estadoPedido === '5' || pedido.estadoPedido === '8' || pedido.estadoPedido === '9') {
+            cantidadDespachar = parseInt(producto.cantidad_pendiente) + (producto.cantidad - producto.cantidad_pendiente);
+            campoDespacho = " numero_unidades = :2,";
+        } else {
+            cantidadDespachar = producto.cantidad_solicitada;
+            campoDespacho = " numero_unidades = :2, ";
+        }
+
+        //valor_unitario = :7,
+        var sql = "UPDATE ventas_ordenes_pedidos_d SET porc_iva= :1," + campoDespacho + "  usuario_id = :3, fecha_registro = :4 \
+                WHERE  pedido_cliente_id = :5 AND codigo_producto = :6\
+                    returning( select numero_unidades  from ventas_ordenes_pedidos_d where\
+                                pedido_cliente_id = :5 and codigo_producto = :6 \
+                    ) as cantidad_solicitada_anterior";
+
+        //7: producto.precio_venta
+        var parametros = {
+            1: producto.iva, 2: cantidadDespachar,
+            3: pedido.usuarioId, 4: 'NOW()', 5: pedido.numeroPedido, 6: producto.codigo_producto
+        };
+
+
+
+        var query = knex.raw(sql, parametros);
+        if (transaccion)
+            query.transacting(transaccion);
+        console.log('modificarDetallePedido', this.Glb.sql(query));
+        return await this.Glb.builderSelectResponse(query, false, transaccion);
+    }
+
+
+
+    /**
+        * +Descripcion: Funcion encargada de consultar el estado de autorizacion de un cliente
+        * @param {numeroPedido} stringnumber : Numero del pedido a consultar
+        * @returns {response {error: bool, payload: any[]}}
+    */
+
+     async actualizarEstadoPedido(pedido: any, estadoPedido: string|number, transaccion:any = null){
+        var aprobacionCartera;
+        if (estadoPedido === 4) {
+            aprobacionCartera = pedido.aprobadoCartera;
+        } else {
+            aprobacionCartera = 0;
+            if(estadoPedido === 1){//Si el valor del pedido es menor ahora que antes, no solicite autorización de cartera
+                aprobacionCartera = 1
+            }
+        }
+        var query = knex('ventas_ordenes_pedidos').where('pedido_cliente_id', pedido.numeroPedido).update({
+            observacion_cartera: pedido.observacionCartera,
+            sw_aprobado_cartera: aprobacionCartera,
+            estado: estadoPedido
+        });
+
+        if (transaccion)
+            query.transacting(transaccion);
+        //console.log('consultarEstadoAutorizacionCliente', this.Glb.sql(query));
+        return await this.Glb.builderSelectResponse(query, false , transaccion);
     }
 
 

@@ -7,7 +7,7 @@ import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 const { promisify } = require('util');
 import Global from '../../global_helpers/global.helpers';
-import { C } from '@angular/cdk/keycodes';
+import { C, V } from '@angular/cdk/keycodes';
 import { da } from 'date-fns/locale';
 
 
@@ -68,6 +68,28 @@ class PedidosClienteHelper {
         return result;
     }
 
+    async consultarEstadoPedidoEstado(nameroPedido:any){
+        const result = await this.pcQuery.consultarEstadoPedidoEstado(nameroPedido);
+        if(result.error) throw {error:true,  msg: 'Error al obtener el estado del pedido'};
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro el pedido'}
+        return result.payload[0];
+    }
+
+    async consultarTotalValorPedidoCliente(nameroPedido:any){
+        const result = await this.pcQuery.consultarTotalValorPedidoCliente(nameroPedido);
+        if(result.error) throw {error:true,  msg: 'Error al obtener el valor del pedido'};
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro el pedido'}
+        return parseFloat(result.payload[0].valor_total_cotizacion);
+    }
+
+    async consultarEstadoAutorizacionCliente(tipoIdTercero: string|number, terceroId: string|number){
+        const result = await this.pcQuery.consultarEstadoAutorizacionCliente(tipoIdTercero, terceroId);
+        if(result.error) throw {error:true,  msg: 'Error al consultar autorizacion'};
+        return result.payload;
+    }
+
+
+
 
     async consultarTotalProductosCotizacion(numeroCotizacion:string|number){
         const result = await this.pcQuery.consultarTotalProductosCotizacion(numeroCotizacion);
@@ -114,11 +136,18 @@ class PedidosClienteHelper {
 
     async consultarPedido(data: any){
         let cabecera:any = await this.consultarCabeceraPedido(data.numeroPedido, data.empresaId);
-        const detalle:any = await this.pcQuery.consultarDetalledido(data.numeroPedido, data.empresaId);
+        const detalle:any = await this.pcQuery.consultarDetallePedido(data.numeroPedido, data.empresaId);
         cabecera = cabecera.payload;
         cabecera.detalle = detalle.payload;
         return {error: false, payload: cabecera};
     }
+
+    async consultarDetallePedido(data: any){
+        const detalle:any = await this.pcQuery.consultarDetallePedido(data.numeroPedido, data.empresaId);
+        return {error: false, payload: detalle.payload};
+    }
+
+
 
 
 
@@ -317,6 +346,18 @@ class PedidosClienteHelper {
         if(result.payload.rowCount < 1) throw {error:true,  msg: 'Error al modificar el producto'};
         if(result.payload.rowCount > 1) throw {error:true,  msg: 'Se presento un error ya que se actulizo mas de un producto'};
         return {error:false,  payload: true};;
+    }
+
+
+    async updateDetallePedido(data: any, trx){
+        const result = await this.pcQuery.modificarDetallePedido(data);
+        return this.checkRawInsert(result, 'Error al modificar el producto', null, 'Se presento un error ya que se actulizo mas de un producto', trx);
+    }
+
+
+    async actualizarEstadoPedido(pedido: any, estadoPedido: string|number,trx){
+        const result = await this.pcQuery.actualizarEstadoPedido(pedido, estadoPedido, trx);
+        return this.checkRawInsert(result, 'Error al actulizar el estado del pedido', null, 'Se presento un error ya que se actulizo mas de un pedido', trx);
     }
 
 
@@ -636,7 +677,7 @@ class PedidosClienteHelper {
         * @param {empresaId} string : empresa en la cual se encuentra el usuario
         * @param {centroUtilidadId} string :centro de u en elcual se encuentra el usuario
         * @param {bodegaId} string : bodega en la cual se encuentra el usuario
-        * @param {clienteSeleccionado} any{} : obj del cliente
+        * @param {cliente} any{} : obj del cliente
         * @param {observacion} string : observacion de la cotizacion
         * @param {sedeSeleccionada} any{} : obj de la sede seleccionada
         * @param {tipo} string : cotizacion 0=individual 1=multiple
@@ -646,7 +687,7 @@ class PedidosClienteHelper {
         * @return {response {error: bool, payload: any[]}}
     */
     async insertarCaberceraCotizacion(cotizacion: any){
-        let tercero = await this.tercerosController.obtenerClientePorId(cotizacion.clienteSeleccionado.tipo_id_tercero, cotizacion.clienteSeleccionado.tercero_id);
+        let tercero = await this.tercerosController.obtenerClientePorId(cotizacion.cliente.tipo_id_tercero, cotizacion.cliente.tercero_id);
         if(tercero.error) throw tercero;
         if(tercero.payload.length <= 0)
             throw {msg: 'tercero no encontrado'};
@@ -1113,7 +1154,7 @@ class PedidosClienteHelper {
         let consultaLogs = await this.logConsultarExistenciaNumero(cotizacion.numeroCotizacion, 0, 1);
         console.log('consultaLogs' , consultaLogs);
         if(consultaLogs.payload.length > 0){
-            let log = this.__parametrosLogs(cotizacion.numeroCotizacion, cotizacion.productos, cotizacion.usuarioId, cotizacion.observacionCartera, cotizacion.total, 0, cotizacion.aprobado_cartera === 1 ? 1 : 2);
+            let log = this.__parametrosLogs(cotizacion.numeroCotizacion, cotizacion.productos, cotizacion.usuarioId, cotizacion.observacionCartera, cotizacion.total, 0, cotizacion.aprobadoCartera === 1 ? 1 : 2);
             await this.logAprobacionCotizacion(log);
         }
 
@@ -1354,6 +1395,50 @@ class PedidosClienteHelper {
         await this.validacionReguladoProductoCotizacion(data);
         let insercion = await this.__insertarCabeceraDetalleBodegasMultiple(data);
         return insercion;
+    }
+
+    async modificarDetallePedido(pedido: any){
+        let producto = pedido.producto;
+        let cliente = pedido.cliente;
+        let estadoPedido;
+        let log = this.__parametrosLogs(pedido.numeroPedido, pedido.items, pedido.usuarioId, "Se solicita aprobacion Pedido", pedido.total, 1, 0);
+
+        let estado = await this.consultarEstadoPedidoEstado(pedido.numeroPedido);
+        pedido.estadoPedido = estado.estado_pedido;
+        if(!((estado.estado === '1' && (estado.estado_pedido === '0' || estado.estado_pedido === '8' || estado.estado_pedido === '9')) || (estado.estado === '3' && estado.estado_pedido === '5')))
+            throw {error: true, msg: 'El pedido debe estar activo o para autorizar nuevamente por cartera'}
+
+        let valUnidadMedidaProducto = await this.validarUnidadMedida(producto.codigo_producto, producto.cantidad_solicitada, cliente.sw_unidad_medida);
+        if(valUnidadMedidaProducto)
+            return valUnidadMedidaProducto;
+
+        //No se usa
+        //let valorPedido = await this.consultarTotalValorPedidoCliente(pedido.numeroPedido);
+        let autoriacionCliente = await this.consultarEstadoAutorizacionCliente(cliente.tipo_id_tercero, cliente.tercero_id);
+        if(autoriacionCliente.length && autoriacionCliente[0]?.sw_facturacion_agrupada === '1' && autoriacionCliente[0]?.sw_autorizacion === '0'){
+            estadoPedido = 1;
+        } else {
+            if(parseInt(producto.cantidad_solicitada) > parseInt(producto.cantidad))
+                estadoPedido = 4;
+            else
+                estadoPedido = 1;
+        }
+
+        const trx = await this.pcQuery.knex.transaction();
+        await this.updateDetallePedido(pedido, trx);
+        pedido.aprobadoCartera = '0';
+        pedido.observacionCartera = '';
+        await this.actualizarEstadoPedido(pedido, estadoPedido, trx);
+        trx.commit();
+
+        let consultaLogs = await this.logConsultarExistenciaNumero(pedido.numeroPedido, 1, 0);
+        console.log('consultaLogs' , consultaLogs);
+        if (consultaLogs.payload.length === 0)
+            await this.logTrazabilidadVentas(log);
+        else
+            await this.logActualizarSolicitudProducto(log);
+
+        return {error: false, payload: true};
     }
 
     async __insertarCabeceraDetalleBodegasMultiple(data:any){

@@ -101,6 +101,9 @@ const ApiRoutes = {
         generarPedidoMultiple: ruta('generarPedidoMultiple',pedClientes),
         generarPdfCotizacion: ruta('generarPdfCotizacion',pedClientes),
         consultarPedido: ruta('consultarPedido',pedClientes),
+        modificarDetallePedido: ruta('modificarDetallePedido',pedClientes),
+        consultarDetallePedido: ruta('consultarDetallePedido',pedClientes),
+
 
 
 

@@ -8,7 +8,7 @@ import Tabla from '../../../../helpers_g/tabla';
 import Texto from '../../../../helpers_g/texto';
 
 export interface DialogData {
-    clienteSeleccionado: any;
+    cliente: any;
     vendedorSelecionado: any;
     sedeSeleccionada: any;
     laboratorios: any;
@@ -128,7 +128,7 @@ export class ListarProductosClientesComponent implements OnInit {
 
 
     async buscarProductos(event: any) {
-        console.log('buscarProductos *************************', this.data.clienteSeleccionado);
+        console.log('buscarProductos *************************', this.data.cliente);
         if (this.form.enterOrNoButton(event.which)) {
             await this.busquedaProductos();
         }
@@ -156,13 +156,13 @@ export class ListarProductosClientesComponent implements OnInit {
         let tipoProducto = this.tipoProducto.id || this.data.tipoProductoId || '';
         console.log('this.busqAvanzada.laboratorio', this.busqAvanzada.laboratorio);
         console.log('this.laboratorio.laboratorio', this.laboratorio);
-        console.log('this.data.clienteSeleccionado', this.data.clienteSeleccionado);
+        console.log('this.data.cliente', this.data.cliente);
         return {
             pagina: 1,
             tipoProducto,
             tipoBusqueda,
             tipoPedido: this.data.tipo,
-            contratoClienteId: this.data.clienteSeleccionado.contrato_cliente_id,
+            contratoClienteId: this.data.cliente.contrato_cliente_id,
             terminoBusqueda: this.terminoBusqueda,
             tipoFiltro: this.tipoBusqueda.value,
             laboratorioId: tipoBusqueda == 1 ? (this.busqAvanzada.laboratorio?.laboratorio_id || '')  : this.laboratorio.laboratorio_id,
@@ -320,7 +320,7 @@ export class ListarProductosClientesComponent implements OnInit {
     }
 
     obtenerObjProducto(producto: any){
-        let cliente:any = this.data.clienteSeleccionado;
+        let cliente:any = this.data.cliente;
         let valorTotalIva = (Number(producto.precio_producto) * Number(producto.iva)) / 100;
         //se comenta debido a que el valor se debe gardar sin iva
         //let precioVentaIva = Number(producto.precio_producto) + valorTotalIva;

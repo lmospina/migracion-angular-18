@@ -137,6 +137,9 @@ const ApiRoutes = {
     codificacionProductos:{
         listaProductosCreadosBuscados: ruta('listaProductosCreadosBuscados', codificacionProductos),
         listarGrupos: ruta('listarGrupos', codificacionProductos),
+        listarClases: ruta('listarClases', codificacionProductos),
+        listarSubClases: ruta('listarSubClases', codificacionProductos),
+        listarConsecutivoProducto: ruta('listarConsecutivoProducto', codificacionProductos),
         listarPerfilTerapeutico: ruta('listarPerfilTerapeutico', codificacionProductos),
         listarLogsProductos: ruta('listarLogsProductos', codificacionProductos),
         listarGruposClasificacion: ruta('listarGruposClasificacion', codificacionProductos),

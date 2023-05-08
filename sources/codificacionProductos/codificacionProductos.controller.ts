@@ -55,6 +55,36 @@ export default class CodificacionProductosController {
     }
 
     /**
+        * +Descripcion: Lista los clases
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarClases(req:Request, res:Response){
+        let response = await this.CPHelpers.listarClases(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista los subclases
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarSubClases(req:Request, res:Response){
+        let response = await this.CPHelpers.listarSubClases(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista el consecutivo del producto
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarConsecutivoProducto(req:Request, res:Response){
+        let response = await this.CPHelpers.listarConsecutivoProducto(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
         * +Descripcion: Lista los paises
         * @returns {response {error: bool, payload: any[]}}
     */

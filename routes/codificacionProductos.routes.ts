@@ -46,6 +46,15 @@ router.route('/listaProductosCreadosBuscados')
 router.route('/listarGrupos')
     .get((req:any, res:any) => codificacionProductos.listarGrupos(req, res));
 
+router.route('/listarClases')
+    .get((req:any, res:any) => codificacionProductos.listarClases(req, res));
+
+router.route('/listarSubClases')
+    .get((req:any, res:any) => codificacionProductos.listarSubClases(req, res));
+
+router.route('/listarConsecutivoProducto')
+    .get((req:any, res:any) => codificacionProductos.listarConsecutivoProducto(req, res));
+
 router.route('/listarPerfilTerapeutico')
     .get((req:any, res:any) => codificacionProductos.listarPerfilTerapeutico(req, res));
 

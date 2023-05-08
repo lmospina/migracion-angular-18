@@ -207,6 +207,36 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
+    async listarClases(obj:any){
+        let sql = `SELECT 
+                    clase_id,
+                    descripcion as dsc,
+                    clase_id || ' - ' || descripcion as descripcion
+                FROM
+                    inv_clases_inventarios
+                    where grupo_id = '${obj.grupo_id}'
+                ORDER BY grupo_id,clase_id`;
+
+        const query_0 = knex.raw(sql)
+        console.log("listarClases Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async listarSubClases(obj:any){
+        let sql = `select
+                    subclase_id,
+                    descripcion as dsc,
+                    subclase_id || ' - ' || descripcion as descripcion
+                from
+                    inv_subclases_inventarios
+                where grupo_id = '${obj.grupo_id}'
+                and clase_id = '${obj.clase_id}';`;
+
+        const query_0 = knex.raw(sql)
+        console.log("listarSubClases Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
     async listarPerfilTerapeutico(){
         let sql = `select
                     cod_anatomofarmacologico as id,
@@ -528,6 +558,17 @@ class Query {
 
         const query_0 = knex.raw(sql, parametros)
         console.log("listarInsumosSubclase Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async listarConsecutivoProducto(obj:any){
+        let sql = `select
+            inv_mostrar_serial('${obj.grupoId}','${obj.claseId}','${obj.subClaseId}') as consecutivo_id`
+
+        // let parametros = {1: '%'+obj.insumoId+'%', 2: '%'+obj.descripcion+'%'}
+
+        const query_0 = knex.raw(sql)
+        console.log("listarConsecutivoProducto Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 

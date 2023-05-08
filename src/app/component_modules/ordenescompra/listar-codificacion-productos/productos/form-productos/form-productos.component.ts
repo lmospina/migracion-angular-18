@@ -34,6 +34,13 @@ export class FormProductos implements OnInit {
     listaPerfilTera: any
     valuePerfilTera: any
     listaGruposCP: any
+    valueGruposCP: any
+    listaClases: any
+    valueClases: any
+    listaSubclases: any
+    valueSubClases: any
+    listaConsecutivo: any = {consecutivo_id: ''}
+    consecutivo: any
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -95,7 +102,7 @@ export class FormProductos implements OnInit {
                 // grupo: new FormControl({value: '', disabled: true }),
                 clase: new FormControl({value: '', disabled: true }),
                 subclase: new FormControl({value: '', disabled: true }),
-                consecutivo: new FormControl({value: '', disabled: true }),
+                consecutivo: new FormControl({value: this.listaConsecutivo.consecutivo_id, disabled: true }),
                 codProducto: new FormControl({value: '', disabled: true }),
                 descripcion: new FormControl({value: '', disabled: false }),
                 descripcion_abrv: new FormControl({value: '', disabled: false }),
@@ -139,12 +146,54 @@ export class FormProductos implements OnInit {
     async listarGrupos(){
         const response = await this.CPService.get('listarGrupos', {})
         if(this._snackBar.valError(response)) return;
-        // response.payload.unshift({descripcion: 'Todos', grupo_id: ''});
         this.listaGruposCP = response.payload
     }
 
-    asignar(model: string, event: any) {
-        this[model] = event;
+    async listarClases(){
+        const response = await this.CPService.get('listarClases', this.valueGruposCP)
+        if(this._snackBar.valError(response)) return;
+        this.listaClases = response.payload
+    }
+
+    async listarSubClases(){
+        let obj = {
+            grupo_id: this.valueGruposCP.grupo_id,
+            clase_id: this.valueClases.clase_id
+        }
+
+        const response = await this.CPService.get('listarSubClases', obj)
+        if(this._snackBar.valError(response)) return;
+        this.listaSubclases = response.payload
+    }
+
+    async listarConsecutivo(){
+        let obj = {
+            grupoId: this.valueGruposCP.grupo_id,
+            claseId: this.valueClases.clase_id,
+            subClaseId: this.valueSubClases.subclase_id
+        }
+
+        const response = await this.CPService.get('listarConsecutivoProducto', obj)
+        if(this._snackBar.valError(response)) return;
+        this.listaConsecutivo = response.payload
+        this.consecutivo = this.listaConsecutivo.consecutivo_id
+        this.firstFormGroup.value.consecutivo = this.consecutivo
+        this.firstFormGroup.value.codProducto = this.valueGruposCP.grupo_id + this.valueClases.clase_id + this.valueSubClases.subclase_id + this.consecutivo
+    }
+    
+
+    async asignar(campo: string, $event: any) {
+        this[campo] = $event;
+        console.log("this[model] ----------------- ", this[campo], "-------------------- ",campo);
+
+        if (campo == 'valueGruposCP') {
+            await this.listarClases()
+        }else if (campo == 'valueClases'){
+            await this.listarSubClases()
+        }else if (campo == 'valueSubClases'){
+            await this.listarConsecutivo()
+        }
+        
     }
 
     evaluacion_Visual(index, valor){

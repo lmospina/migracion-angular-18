@@ -41,6 +41,42 @@ class OrdenesComprasHelper {
     return result;
   }  
 
+  async listarClases(obj:any){
+    const result = await this.CPQuery.listarClases(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return result;
+    // if(result.error) throw result;
+    // if(result.payload.length <= 0) throw {error:true,  msg: 'No hay clases existentes'}
+    // return result;
+  }  
+
+  async listarSubClases(obj:any){
+    const result = await this.CPQuery.listarSubClases(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return result;
+  }  
+
+  async listarConsecutivoProducto(obj:any){
+    const result = await this.CPQuery.listarConsecutivoProducto(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return result;
+  }  
+
   async listarPerfilTerapeutico(){
     const result = await this.CPQuery.listarPerfilTerapeutico();
     if(result.error) throw result;

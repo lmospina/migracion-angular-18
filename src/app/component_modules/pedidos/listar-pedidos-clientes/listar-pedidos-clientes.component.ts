@@ -77,9 +77,7 @@ export class ListarPedidosClientesComponent implements OnInit {
         PDFPedido: global.obtenerPermiso(this.service.modulo.opciones, 'habilitar_generacion_reporte'),
         enviarEmailPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_enviar_email_pedidos'),
         moficarPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_pedido'),
-        cartera: global.obtenerPermiso(this.service.modulo.opciones, 'sw_observacion_cartera_cotizaciones'),
-
-
+        cartera: global.obtenerPermiso(this.service.modulo.opciones, 'sw_observacion_cartera_pedidos'),
     };
 
 
@@ -135,6 +133,16 @@ export class ListarPedidosClientesComponent implements OnInit {
       }
   }
 
+
+    async generarObservacionCartera(pedido){
+        this.router.navigateByUrl(`/pedidos/%23/CarteraPedido`, { state: {numeroPedido: pedido.numero_pedido, cartera: true} });
+    }
+
+    async visualizarPedido(pedido){
+        if (pedido.numero_pedido > 0) {
+            this.router.navigateByUrl(`/pedidos/%23/VisualizarPedido`, { state: {numeroPedido: pedido.numero_pedido, visualizacion: true} });
+        }
+    }
 
   /**
       * +Descripcion: Funcion encargada de consultar la lista de cotizaciones

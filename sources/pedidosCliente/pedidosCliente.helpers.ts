@@ -285,6 +285,7 @@ class PedidosClienteHelper {
 
 
     async checkRawInsert(result:any, cero:string, value = null, dos = null, trx = null){
+        console.log('checkRawInsert', result);
         if(result.error) throw result;
         if(result.payload.rowCount < 1)
             if(trx) { trx.rollback(); throw  {msg: cero} } else throw {msg: cero};
@@ -353,6 +354,13 @@ class PedidosClienteHelper {
         const result = await this.pcQuery.modificarDetallePedido(data);
         return this.checkRawInsert(result, 'Error al modificar el producto', null, 'Se presento un error ya que se actulizo mas de un producto', trx);
     }
+
+    async actualizarPedidoCarteraEstadoNoAsigando(pedido: any){
+        const result = await this.pcQuery.actualizarPedidoCarteraEstadoNoAsigando(pedido);
+
+        return this.checkRawInsert(result, 'Error al modificar el pedido cartera', null, 'Se presento un error ya que se actulizo mas de un producto');
+    }
+
 
 
     async actualizarEstadoPedido(pedido: any, estadoPedido: string|number,trx){
@@ -1440,6 +1448,48 @@ class PedidosClienteHelper {
 
         return {error: false, payload: true};
     }
+
+
+    /**
+        * +Descripcion: Generar las observaciones ingresadas por el area de cartera en un pedidi
+        * @param {data} string : objeto con la informacion necesaria
+        * @param {numeroPedido} string : numero de pedido
+        * @param {aprobado} string : estado aprobado cartera
+        * @param {observacionCartera} string : observación realizada por cartera
+        * @param {empresaId} string : empresa en la cual se encuentra el usuario
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async observacionCarteraPedido(pedido:any){
+        let estadoAprobacion = pedido.aprobado === 4 ? 2 : 1;
+        pedido.estadoDesaprobado = pedido.aprobado;
+        let log = this.__parametrosLogs(pedido.numeroPedido, pedido.items, pedido.usuarioId, pedido.observacionCartera, pedido.total, 1, estadoAprobacion);
+        await this.actualizarPedidoCarteraEstadoNoAsigando(pedido);
+        let consultaLogs = await this.logConsultarExistenciaNumero(pedido.numeroPedido, 1, 0);
+        console.log('consultaLogs' , consultaLogs);
+        if (consultaLogs.payload.length > 0)
+            await this.logAprobacionCotizacion(log);
+        console.log('log ********+' , log);
+        return {error: false, payload: true};
+    }
+
+    /**
+        * +Descripcion: Eliminar Producto Pedido
+        * @param {data} string : objeto con la informacion necesaria
+        * @param {numeroPedido} string : numero de pedido
+        * @param {aprobado} string : estado aprobado cartera
+        * @param {observacionCartera} string : observación realizada por cartera
+        * @param {empresaId} string : empresa en la cual se encuentra el usuario
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async eliminarProductoPedido(pedido:any){
+        // let filtroAvanzado:any = {filtroProducto: 1, tipo: 2, convencion: false};
+        // let bodega = { empresa_id: data.empresa, centro_utilidad_id: data.centro, bodega_id: data.bodega };
+        // let producto = await this.pcQuery.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProductoId, data.tipoPedido, '0', '2', data.codigoProducto, filtroAvanzado, '1', bodega);
+        return {error: false, payload: true};
+    }
+
+
+
 
     async __insertarCabeceraDetalleBodegasMultiple(data:any){
         let cotizacion:any = await this.consultarCotizacion(data);

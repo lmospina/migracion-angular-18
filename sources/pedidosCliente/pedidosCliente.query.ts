@@ -1506,6 +1506,7 @@ class Query {
             knex.raw("coalesce(e.descripcion,'') as descripcion_tipo_producto"),
 
             knex.raw("a.fecha_registro::text as fecha_registro"),
+            knex.raw("a.pedido_cliente_id_tmp as numero_cotizacion"),
 
             "g.nombre",
             "h.razon_social",
@@ -1808,8 +1809,9 @@ class Query {
         let query = knex('ventas_trazabilidad')
             .where(condicional)
             .update(parametros);
-
+        console.log('logAprobacionCotizacion', this.Glb.sql(query));
         return await this.Glb.builderSelectResponse(query);
+
     }
 
     /**
@@ -2180,6 +2182,33 @@ class Query {
         //         ELSE extract(epoch from (current_date - interval '2 month'))
         //        END`)
         // );
+        console.log('validarPedidoMultipleCliente', this.Glb.sql(query));
+        return await this.Glb.builderSelectResponse(query);
+    }
+
+
+    /**
+        * +Descripcion: Funcion encargada de verificar si es pedido final
+        * @param {numeroPedido} stringnumber : Numero del pedido a asignar
+        * @param {estadoPedido} string : Estado del pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async actualizarPedidoCarteraEstadoNoAsigando(pedido: any){
+        pedido.observacionCartera += ' - ' + pedido.nombreUsuario;
+
+        console.log("ARG que llegan a PedidosClienteModel.prototype.actualizarPedidoCarteraEstadoNoAsigando");
+        console.log(pedido);
+
+        //5 es el estado 'pedido denegado por cartera'
+        const estadoAprobado = (pedido.estadoDesaprobado == 4) ? '5' : '1';
+
+        var query = knex('ventas_ordenes_pedidos')
+        .where('pedido_cliente_id', pedido.numeroPedido)
+        .update({
+            observacion_cartera: pedido.observacionCartera,
+            sw_aprobado_cartera: pedido.aprobado,
+            estado: estadoAprobado //antes siempre era '1' //pedido.estado_desaprobado
+        });
         console.log('validarPedidoMultipleCliente', this.Glb.sql(query));
         return await this.Glb.builderSelectResponse(query);
     }

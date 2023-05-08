@@ -523,6 +523,23 @@ export default class PedidosClienteController {
     }
 
 
+    async observacionCarteraPedido(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('observacionCarteraPedido ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroPedido', txt: 'numero pedido'},
+            {op: 'aprobado', txt: 'aprobado cartera'},
+            {op: 'observacionCartera', txt: 'observacion cartera'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.observacionCarteraPedido(data);
+        res.send(this.Glb.r(response));
+    }
+
+
     /**
         * +Descripcion: Servicio encargado de consultar los pedidos clientes que se hacen desde otra bodega
         * @returns {response {error: bool, payload: any[]}}

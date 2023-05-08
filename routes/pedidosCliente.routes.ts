@@ -102,6 +102,9 @@ router.route('/consultarDetallePedido')
 router.route('/modificarDetallePedido')
     .post((req:any, res:any) => tcWrapper(PedidosCliente.modificarDetallePedido, wrap, req, res)());
 
+router.route('/observacionCarteraPedido')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.observacionCarteraPedido, wrap, req, res)());
+
 
 
 

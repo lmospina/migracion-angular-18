@@ -103,6 +103,7 @@ const ApiRoutes = {
         consultarPedido: ruta('consultarPedido',pedClientes),
         modificarDetallePedido: ruta('modificarDetallePedido',pedClientes),
         consultarDetallePedido: ruta('consultarDetallePedido',pedClientes),
+        observacionCarteraPedido: ruta('observacionCarteraPedido',pedClientes),
 
 
 

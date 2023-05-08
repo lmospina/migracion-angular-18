@@ -205,9 +205,9 @@ export class ListarCotizacionesClientesComponent implements OnInit {
 
     async visualizarCotizacion(cotizacion){
         // Visualizar cotizacion
-        if (cotizacion.numero_pedido > 0) {
+        // if (cotizacion.numero_pedido > 0) {
 
-        }
+        // }
 
         // Visualizar pedido
         if (cotizacion.numero_cotizacion > 0) {

@@ -51,7 +51,7 @@
                   <button mat-menu-item *ngIf="(((row.estado != '5')) && (row.estado_actual_pedido == '0' || row.estado_actual_pedido == '5' || row.estado_actual_pedido == '8' || row.estado_actual_pedido == '9') && row.estado!= 2) && permisos.moficarPedido" (click)="modificarCotizacionCliente(row)">
                     <span>Modificar</span>
                   </button>
-                  <button mat-menu-item *ngIf="(((row.estado != '5')) && (row.estado_actual_pedido == '0' || row.estado_actual_pedido == '5' || row.estado_actual_pedido == '8' || row.estado_actual_pedido == '9') && row.estado!= '2') && permisos.moficarPedido" (click)="listarPedidos()">
+                  <button mat-menu-item *ngIf="(((row.estado != '5')) && (row.estado_actual_pedido == '0' || row.estado_actual_pedido == '5' || row.estado_actual_pedido == '8' || row.estado_actual_pedido == '9') && row.estado!= '2') && permisos.moficarPedido" (click)="generarObservacionCartera(row)">
                     <span>Cartera</span>
                   </button>
                   <button mat-menu-item *ngIf="(row.estado == '1' || row.estado == '3') && permisos.PDFPedido" (click)="obtenerOpciones(9, row['orden'], rowIndex)">

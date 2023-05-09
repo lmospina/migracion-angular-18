@@ -7,17 +7,23 @@ import  ComunicacionesService  from '../../../../../services/comunicaciones.serv
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import  { NgDialogAnimationService }  from '../../../../../services/dialog.service';
 import { FormBuilder, FormControl, FormGroup, } from "@angular/forms";
-import { filter } from "rxjs";
-
+import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
 
 @Component({
     selector: 'app-form-productos',
     templateUrl: './form-productos.component.html',
-    styleUrls: ['./form-productos.component.scss']
+    styleUrls: ['./form-productos.component.scss'],
+    providers: [
+        {
+          provide: STEPPER_GLOBAL_OPTIONS,
+          useValue: {showError: true},
+        },
+    ],
 })
 
 export class FormProductos implements OnInit {
 
+    isLinear = false;
     firstFormGroup: FormGroup
     secondFormGroup: FormGroup
     thirdFormGroup: FormGroup
@@ -40,7 +46,8 @@ export class FormProductos implements OnInit {
     listaSubclases: any
     valueSubClases: any
     listaConsecutivo: any = {consecutivo_id: ''}
-    consecutivo: any
+    consecutivo: any = ''
+    codProducto: any = ''
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -176,9 +183,11 @@ export class FormProductos implements OnInit {
         const response = await this.CPService.get('listarConsecutivoProducto', obj)
         if(this._snackBar.valError(response)) return;
         this.listaConsecutivo = response.payload
-        this.consecutivo = this.listaConsecutivo.consecutivo_id
-        this.firstFormGroup.value.consecutivo = this.consecutivo
-        this.firstFormGroup.value.codProducto = this.valueGruposCP.grupo_id + this.valueClases.clase_id + this.valueSubClases.subclase_id + this.consecutivo
+        this.consecutivo = this.listaConsecutivo[0].consecutivo_id        
+        this.codProducto = this.valueGruposCP.grupo_id + this.valueClases.clase_id + this.valueSubClases.subclase_id + this.consecutivo
+
+        console.log("Consecutivo ----------------- ", this.consecutivo, " ----------------------- ", this.listaConsecutivo);
+        
     }
     
 

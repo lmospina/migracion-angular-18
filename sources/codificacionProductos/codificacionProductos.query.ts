@@ -678,6 +678,58 @@ class Query {
         console.log("eliminarGrupo Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0); 
     }    
+    
+    async insertMedicamento(obj:any){
+
+        let sql = `INSERT INTO medicamentos (
+        codigo_medicamento, 
+        descripcion_alerta, 
+        sw_farmacovigilancia,
+        sw_fotosensible,
+        cod_anatomofarmacologico,
+        cod_principio_activo,
+        cod_forma_farmacologica,
+        sw_pos,
+        codigo_cum,
+        dias_previos_vencimiento,
+        sw_liquidos_electrolitos,
+        sw_uso_controlado,
+        sw_antibiotico,
+        sw_refrigerado,
+        sw_alimento_parenteral,
+        unidad_medida_medicamento_id,
+        sw_alimento_enteral,
+        concentracion_forma_farmacologica,
+        cod_concentracion,
+        usuario_id 
+        )
+        VALUES (
+         '" . $Formulario_Productos['codigo_producto'] . "'
+         '" . $Formulario_Productos['descripcion_alerta'] . "',
+         '" . $Formulario_Productos['sw_farmacovigilancia'] . "',
+         '" . $Formulario_Productos['sw_manejo_luz'] . "',
+         '" . $Formulario_Productos['cod_anatofarmacologico'] . "',
+         '" . $Formulario_Productos['cod_principio_activo'] . "',
+         '" . $Formulario_Productos['cod_forma_farmacologica'] . "',
+         '" . $Formulario_Productos['sw_pos'] . "',
+         '" . $Formulario_Productos['codigo_cum'] . "',
+         '" . $Formulario_Productos['dias_previos_vencimiento'] . "',
+         '" . $Formulario_Productos['sw_liquidos_electrolitos'] . "',
+         '" . $Formulario_Productos['sw_uso_controlado'] . "',
+         '" . $Formulario_Productos['sw_antibiotico'] . "',
+         '" . $Formulario_Productos['sw_refrigerado'] . "',
+         '" . $Formulario_Productos['sw_alimento_parenteral'] . "',
+         '" . $Formulario_Productos['unidad_id'] . "',
+         '" . $Formulario_Productos['sw_alimento_enteral'] . "',
+         '" . $Formulario_Productos['concentracion'] . "',
+         '" . $Formulario_Productos['cod_concentracion'] . "',
+         " . UserGetUID() . " 
+        );`
+        
+        const query_0 = knex.raw(sql)
+        console.log("eliminarGrupo Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0); 
+    }    
 
 }
 

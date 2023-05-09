@@ -6,165 +6,183 @@
 
 <mat-divider></mat-divider>
 
-<form [formGroup]="firstFormGroup" *ngIf="firstFormGroup">    
-    <div class="dft_flex dft_column dft_mr_top_10">
-        <div style="width: 100%;">
-            <span *ngIf="data.estado == 1">
-                <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                    <mat-label>Grupo:</mat-label>
-                    <input matInput formControlName="grupo">
-                </mat-form-field>
-            </span>
+<mat-stepper  [linear]="isLinear" #stepper>
+    <mat-step [stepControl]="firstFormGroup"> 
+        <ng-template matStepLabel>Formulario Compras</ng-template>
+        <form [formGroup]="firstFormGroup" *ngIf="firstFormGroup">    
+            <div class="dft_flex dft_column dft_mr_top_10">
+                <div style="width: 100%;">
+                    <span *ngIf="data.estado == 1">
+                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                            <mat-label>Grupo:</mat-label>
+                            <input matInput formControlName="grupo">
+                        </mat-form-field>
+                    </span>
 
-            <span  *ngIf="data.estado == 0">
-                <!-- <app-dft-select-srch-ngx width="100%" [data]="listaGruposCP" placeholder="Grupo:" 
-                class="dft_mr_right_10" [value]="valueGruposCP" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueGruposCP', $event)" ></app-dft-select-srch-ngx> -->
-                <app-dft-select-srch-ngx _width="width: calc(33% - 5px);" [data]="listaGruposCP" placeholder="Grupo:" class="dft_mr_right_10" [value]="valueGruposCP"
-                (valueChange) = "asignar('valueGruposCP', $event)" ></app-dft-select-srch-ngx>
-            </span>
+                    <span  *ngIf="data.estado == 0">
+                        <!-- <app-dft-select-srch-ngx width="100%" [data]="listaGruposCP" placeholder="Grupo:" 
+                        class="dft_mr_right_10" [value]="valueGruposCP" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueGruposCP', $event)" ></app-dft-select-srch-ngx> -->
+                        <app-dft-select-srch-ngx _width="width: calc(33% - 5px);" [data]="listaGruposCP" placeholder="Grupo:" class="dft_mr_right_10" [value]="valueGruposCP"
+                        (valueChange) = "asignar('valueGruposCP', $event)" ></app-dft-select-srch-ngx>
+                    </span>
 
-            <span *ngIf="data.estado == 1">
-                <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                    <mat-label>Clase:</mat-label>
-                    <input matInput formControlName="clase">
-                </mat-form-field>
-            </span>
+                    <span *ngIf="data.estado == 1">
+                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                            <mat-label>Clase:</mat-label>
+                            <input matInput formControlName="clase">
+                        </mat-form-field>
+                    </span>
 
-            <span *ngIf="data.estado == 0">
-                <app-dft-select-srch-ngx width="calc(33% - 5px)" [data]="listaClases" placeholder="Clase:" 
-                class="dft_mr_right_10" [value]="valueClases" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueClases', $event)" ></app-dft-select-srch-ngx>
-            </span>
+                    <span *ngIf="data.estado == 0">
+                        <app-dft-select-srch-ngx width="calc(33% - 5px)" [data]="listaClases" placeholder="Clase:" 
+                        class="dft_mr_right_10" [value]="valueClases" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueClases', $event)" ></app-dft-select-srch-ngx>
+                    </span>
 
-            <span *ngIf="data.estado == 1">
-                <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                    <mat-label>Subclase:</mat-label>
-                    <input matInput formControlName="subclase">
-                </mat-form-field>                
-            </span>
+                    <span *ngIf="data.estado == 1">
+                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                            <mat-label>Subclase:</mat-label>
+                            <input matInput formControlName="subclase">
+                        </mat-form-field>                
+                    </span>
 
-            <span *ngIf="data.estado == 0">
-                <app-dft-select-srch-ngx width="calc(33% - 5px)" [data]="listaSubclases" placeholder="Subclase:" 
-                class="dft_mr_right_10" [value]="valueSubClases" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueSubClases', $event)" ></app-dft-select-srch-ngx>
-            </span>
-            
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Consecutivo:</mat-label>
-                <input matInput formControlName="consecutivo" [(ngModel)]="consecutivo">
-            </mat-form-field>
+                    <span *ngIf="data.estado == 0">
+                        <app-dft-select-srch-ngx width="calc(33% - 5px)" [data]="listaSubclases" placeholder="Subclase:" 
+                        class="dft_mr_right_10" [value]="valueSubClases" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueSubClases', $event)" ></app-dft-select-srch-ngx>
+                    </span>
+                    
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 1">
+                        <mat-label>Consecutivo:</mat-label>
+                        <input matInput formControlName="consecutivo">
+                    </mat-form-field>
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Codigo Producto:</mat-label>
-                <input matInput formControlName="codProducto">
-            </mat-form-field>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 0">
+                        <mat-label>Consecutivo:</mat-label>
+                        <input matInput [(ngModel)]="consecutivo" [ngModelOptions]="{standalone: true}" disabled="true">
+                    </mat-form-field>
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Descripcion:</mat-label>
-                <input matInput formControlName="descripcion">
-            </mat-form-field>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 1">
+                        <mat-label>Codigo Producto:</mat-label>
+                        <input matInput formControlName="codProducto">
+                    </mat-form-field>
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Descripcion Abreviada:</mat-label>
-                <input matInput formControlName="descripcion_abrv">
-            </mat-form-field>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 0">
+                        <mat-label>Codigo Producto:</mat-label>
+                        <input matInput [(ngModel)]="codProducto" [ngModelOptions]="{standalone: true}" disabled="true">
+                    </mat-form-field>
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Denominacion Comun Internacional (DCI):</mat-label>
-                <input matInput formControlName="dci">
-            </mat-form-field>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Descripcion:</mat-label>
+                        <input matInput formControlName="descripcion" required>
+                    </mat-form-field>
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Codigo CUM:</mat-label>
-                <input matInput formControlName="codCum">
-            </mat-form-field>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Descripcion Abreviada:</mat-label>
+                        <input matInput formControlName="descripcion_abrv" required>
+                    </mat-form-field>
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Codigo de Barras:</mat-label>
-                <input matInput formControlName="codBarras">
-            </mat-form-field>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Denominacion Comun Internacional (DCI):</mat-label>
+                        <input matInput formControlName="dci" required>
+                    </mat-form-field>
 
-            <!-- <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Fabricante:</mat-label>
-                <input matInput formControlName="fabricante">
-            </mat-form-field> -->
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Codigo CUM:</mat-label>
+                        <input matInput formControlName="codCum" required>
+                    </mat-form-field>
 
-            <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaFabricante" placeholder="Fabricante:" class="dft_mr_right_10" [value]="valueFabricante" style="width: calc(33% - 5px);"
-            (valueChange) = "asignar('valueFabricante', $event)" ></app-dft-select-srch-ngx>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Codigo de Barras:</mat-label>
+                        <input matInput formControlName="codBarras" required>
+                    </mat-form-field>
 
-            <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais de fabricacion:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);"
-            (valueChange) = "asignar('valuePaises', $event)" ></app-dft-select-srch-ngx>
-                        
-            <!-- <div class="dft_flex_nowrap dft_mr_bottom_20">
-                <div style="width:calc(33% - 5px)">Producto Pos: (SI|NO)</div>
-                <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "data.producto.prod_pos" (change)="evaluacion_Visual('productoPos',true)"></mat-checkbox>
-                </div>
-                <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "!data.producto.prod_pos" (change)="evaluacion_Visual('productoPos',false)"></mat-checkbox>
-                </div>
-            </div>
-            
-            <div class="dft_flex_nowrap dft_mr_bottom_20" >
-                <div style="width:calc(33% - 5px)">Maneja Codigo SISDIS: (SI|NO)</div>
-                <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "data.producto.sw_sisdis" (change)="evaluacion_Visual('codSisdis',true)"></mat-checkbox>
-                </div>
-                <div style="width:30px;">
-                    <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "!data.producto.sw_sisdis" (change)="evaluacion_Visual('codSisdis',false)"></mat-checkbox>
-                </div>
-            </div> -->
+                    <!-- <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Fabricante:</mat-label>
+                        <input matInput formControlName="fabricante">
+                    </mat-form-field> -->
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Acuerdo 029 POS :</mat-label>
-                <input matInput formControlName="acuerdoPos">
-            </mat-form-field>
+                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaFabricante" placeholder="Fabricante:" class="dft_mr_right_10" [value]="valueFabricante" style="width: calc(33% - 5px);"
+                    (valueChange) = "asignar('valueFabricante', $event)" ></app-dft-select-srch-ngx>
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>RIPS No POS :</mat-label>
-                <input matInput formControlName="ripsNoPos">
-            </mat-form-field>            
+                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais de fabricacion:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);"
+                    (valueChange) = "asignar('valuePaises', $event)" ></app-dft-select-srch-ngx>
+                                
+                    <!-- <div class="dft_flex_nowrap dft_mr_bottom_20">
+                        <div style="width:calc(33% - 5px)">Producto Pos: (SI|NO)</div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "data.producto.prod_pos" (change)="evaluacion_Visual('productoPos',true)"></mat-checkbox>
+                        </div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "!data.producto.prod_pos" (change)="evaluacion_Visual('productoPos',false)"></mat-checkbox>
+                        </div>
+                    </div>
+                    
+                    <div class="dft_flex_nowrap dft_mr_bottom_20" >
+                        <div style="width:calc(33% - 5px)">Maneja Codigo SISDIS: (SI|NO)</div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "data.producto.sw_sisdis" (change)="evaluacion_Visual('codSisdis',true)"></mat-checkbox>
+                        </div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "!data.producto.sw_sisdis" (change)="evaluacion_Visual('codSisdis',false)"></mat-checkbox>
+                        </div>
+                    </div> -->
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Codigo IUM :</mat-label>
-                <input matInput formControlName="codIum">
-            </mat-form-field>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Acuerdo 029 POS :</mat-label>
+                        <input matInput formControlName="acuerdoPos" required>
+                    </mat-form-field>
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Unidad Medida X Cantidad (Ej: Tableta Por 500MG) :</mat-label>
-                <input matInput formControlName="presentacion">
-            </mat-form-field>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>RIPS No POS :</mat-label>
+                        <input matInput formControlName="ripsNoPos" required>
+                    </mat-form-field>            
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Presentacion Comercial (Ej: "Caja por 3" unidades) :</mat-label>
-                <input matInput formControlName="presentacionComercial">
-            </mat-form-field>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Codigo IUM :</mat-label>
+                        <input matInput formControlName="codIum" required>
+                    </mat-form-field>
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Perfil Terapeutico :</mat-label>
-                <input matInput formControlName="perfilTerapeutico">
-            </mat-form-field>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Unidad Medida X Cantidad (Ej: Tableta Por 500MG) :</mat-label>
+                        <input matInput formControlName="presentacion" required>
+                    </mat-form-field>
 
-            <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPerfilTera" placeholder="Perfil Terapeutico :" class="dft_mr_right_10" [value]="valuePerfilTera" style="width: calc(33% - 5px);"
-            (valueChange) = "asignar('valuePerfilTera', $event)" ></app-dft-select-srch-ngx>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Presentacion Comercial (Ej: "Caja por 3" unidades) :</mat-label>
+                        <input matInput formControlName="presentacionComercial" required>
+                    </mat-form-field>
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Codigo UNSPSC :</mat-label>
-                <input matInput formControlName="codUNSPSC">
-            </mat-form-field>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Perfil Terapeutico :</mat-label>
+                        <input matInput formControlName="perfilTerapeutico" required>
+                    </mat-form-field>
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Codigo Mensaje :</mat-label>
-                <input matInput formControlName="codMensaje">
-            </mat-form-field>
+                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPerfilTera" placeholder="Perfil Terapeutico :" class="dft_mr_right_10" [value]="valuePerfilTera" style="width: calc(33% - 5px);"
+                    (valueChange) = "asignar('valuePerfilTera', $event)" ></app-dft-select-srch-ngx>
 
-            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Codigo Min. Defensa :</mat-label>
-                <input matInput formControlName="codMinDefensa">
-            </mat-form-field>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Codigo UNSPSC :</mat-label>
+                        <input matInput formControlName="codUNSPSC" required>
+                    </mat-form-field>
 
-        </div>        
-    </div>    
-</form>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Codigo Mensaje :</mat-label>
+                        <input matInput formControlName="codMensaje" required>
+                    </mat-form-field>
 
-<button mat-button class="_bg_primary _color_white dft_mr_right_5">
-    Enviar
-</button>
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Codigo Min. Defensa :</mat-label>
+                        <input matInput formControlName="codMinDefensa" required>
+                    </mat-form-field>
+
+                </div>        
+            </div>    
+        </form>
+
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" matStepperNext>
+            Enviar
+        </button>
+    </mat-step>
+    <mat-step [stepControl]="secondFormGroup">
+        <ng-template matStepLabel>Formulario Gestion Tecnica</ng-template>
+    </mat-step>
+</mat-stepper>

@@ -45,7 +45,7 @@
                   <mat-icon>more_vert</mat-icon>
                 </button>
                 <mat-menu #menu="matMenu">
-                  <button mat-menu-item *ngIf="(row.estado == '1' || row.estado == '3') && permisos.visualizarPedido" (click)="listarPedidos()">
+                  <button mat-menu-item *ngIf="(row.estado == '1' || row.estado == '3') && permisos.visualizarPedido" (click)="visualizarPedido(row)">
                     <span>Visualizar</span>
                   </button>
                   <button mat-menu-item *ngIf="(((row.estado != '5')) && (row.estado_actual_pedido == '0' || row.estado_actual_pedido == '5' || row.estado_actual_pedido == '8' || row.estado_actual_pedido == '9') && row.estado!= 2) && permisos.moficarPedido" (click)="modificarCotizacionCliente(row)">

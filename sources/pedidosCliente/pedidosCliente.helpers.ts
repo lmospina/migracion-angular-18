@@ -91,6 +91,14 @@ class PedidosClienteHelper {
 
 
 
+    async consultarTotalProductosPedido(numeroPedido:string|number){
+        const result = await this.pcQuery.consultarTotalProductosPedido(numeroPedido);
+        if(result.error) throw result;
+        if(result.payload.length <= 0) throw {error:true,  msg: 'El pedido no fue encontrado.'};
+        return result.payload[0].total;
+    }
+
+
     async consultarTotalProductosCotizacion(numeroCotizacion:string|number){
         const result = await this.pcQuery.consultarTotalProductosCotizacion(numeroCotizacion);
         if(result.error) throw result;
@@ -314,6 +322,12 @@ class PedidosClienteHelper {
         return {error: false, payload: result.payload.rows[0].venta_orden_pedido_estado_id};
     }
 
+
+    async guardarLog(obj: any, trx){
+        const result = await this.pcQuery.guardarLog(obj, trx);
+        return this.checkRawInsert(result, 'Error al insetar el log del pedido', null, 'Se presento un error ya que se inserto mas de un un log', trx);
+    }
+
     async logTrazabilidadVentas(log){
         let result = await this.pcQuery.logTrazabilidadVentas(log);
         if(result.error) throw result;
@@ -357,7 +371,6 @@ class PedidosClienteHelper {
 
     async actualizarPedidoCarteraEstadoNoAsigando(pedido: any){
         const result = await this.pcQuery.actualizarPedidoCarteraEstadoNoAsigando(pedido);
-
         return this.checkRawInsert(result, 'Error al modificar el pedido cartera', null, 'Se presento un error ya que se actulizo mas de un producto');
     }
 
@@ -433,6 +446,13 @@ class PedidosClienteHelper {
         if(result.payload.rowCount < 1) throw {msg: 'El producto ' + data.codigoProducto + ' no fue eliminado de la cotización'};
         if(result.payload.rowCount > 1) throw {msg: 'Se elimino mas de un producto de la cotización'};
         return {error: false, payload: true};
+    }
+
+
+    async eliminacionProductoPedido(numeroPedido: string|number, codigoProducto: string, trx = null){
+        const result = await this.pcQuery.eliminarProductoPedido(numeroPedido, codigoProducto, trx);
+        console.log('result ---- ***********************', result);
+        return this.checkRawInsert(result, 'El producto ' + codigoProducto + ' no pudo ser eliminado'  , null, 'Se elimino mas de un producto.', trx);
     }
 
 
@@ -1482,9 +1502,35 @@ class PedidosClienteHelper {
         * @returns {response {error: bool, payload: any[]}}
     */
      async eliminarProductoPedido(pedido:any){
-        // let filtroAvanzado:any = {filtroProducto: 1, tipo: 2, convencion: false};
-        // let bodega = { empresa_id: data.empresa, centro_utilidad_id: data.centro, bodega_id: data.bodega };
-        // let producto = await this.pcQuery.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProductoId, data.tipoPedido, '0', '2', data.codigoProducto, filtroAvanzado, '1', bodega);
+        let estadoPed = 1;
+        let filtroAvanzado:any = {filtroProducto: 1, tipo: 2, convencion: false};
+        let bodega = { empresa_id: pedido.empresa, centro_utilidad_id: pedido.centro, bodega_id: pedido.bodega };
+        let producto = await this.pcQuery.listarProductosClientes(pedido.empresaId, pedido.centroUtilidadId, pedido.bodegaId, pedido.contratoClienteId, pedido.tipoProductoId, pedido.tipo, '0', '2', pedido.codigoProducto, filtroAvanzado, '1', bodega);
+        if(producto.error) throw producto;
+        if(producto.payload.length != 1)
+            throw {msg: 'El producto no fue encontrado'};
+        producto = producto.payload[0];
+        let log = this.__parametrosLogs(pedido.numeroPedido, pedido.items, pedido.usuarioId, 'Se elemina el producto '  + pedido.codigoProducto +  ' del pedido', pedido.total, 0, 0);
+        let totalProductos = await this.consultarTotalProductosPedido(pedido.numeroPedido);
+        if (totalProductos === '1') throw {msg: 'El pedido no puede quedar sin productos'};
+        let estadoPedido = await this.consultarEstadoPedidoEstado(pedido.numeroPedido);
+        if(!(estadoPedido.estado === '1' &&
+            (estadoPedido.estado_pedido === '0' || estadoPedido.estado_pedido === '8' && pedido.cantidadPendiente > 0)
+            || estadoPedido.estado === '4' && pedido.cantidad_disponible === 0
+            || estadoPedido.estado === '4' && pedido.cantidad_disponible < producto.cantidadSolicitada
+            )) throw {msg: 'El pedido debe: ' + '1. estar activo ,' + ' 2. para autorizar nuevamente por cartera, ' + ' 3. contener pendientes'}
+        const trx = await this.pcQuery.knex.transaction();
+        await this.eliminacionProductoPedido(pedido.numeroPedido, pedido.codigoProducto, trx);
+        pedido.aprobadoCartera = '0';
+        pedido.observacionCartera = '';
+        await this.guardarLog({usuarioId: pedido.usuarioId, accion: '1', tipoPedido: '0', numeroPedido: pedido.numeroPedido, empresaId: pedido.empresaId, codigoProducto: pedido.codigoProducto, cantidadSolicitada: '0', cantidadActual: '0'} , trx)
+        await this.actualizarEstadoPedido(pedido, estadoPed, trx);
+        trx.commit();
+        let consultaLogs = await this.logConsultarExistenciaNumero(pedido.numeroPedido, 1, 0);
+        if(consultaLogs.payload.length === 1)
+            await this.logActualizarSolicitudProducto(log);
+        else
+            await this.logTrazabilidadVentas(log);
         return {error: false, payload: true};
     }
 

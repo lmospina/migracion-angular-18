@@ -81,6 +81,13 @@ export class GestionarPedidosClientesService {
     }
 
 
+    async put(api, obj: any, id){
+        var url = ApiRoutes.getionarPedidosClientes[api];
+        const listaProductos = await this.cService.postRequests(url, obj, this.emp, id);
+        return listaProductos;
+    }
+
+
     async modificarDetalleCotizacion(obj: any){
         var url = ApiRoutes.getionarPedidosClientes.modificarDetalleCotizacion;
         const listaProductos = await this.cService.postRequests(url, obj, this.emp);

@@ -1765,6 +1765,51 @@ class Query {
 
 
     /**
+        * +Descripcion: Metodo que permite guarda logs de cambios en los productos de pedidos de clientes o farmacias, en caso de modificacion o eliminacion
+        * @param {numeroPedido} stringnumber : numero de pedido a verificar
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async guardarLog(obj: any, transaccion){
+        let sql = " INSERT INTO logs_pedidos ( usuario_responsable, fecha, accion, tipo_pedido, pedido, empresa_id, codigo_producto, cantidad_solicitada, cantidad_actual )\
+                VALUES( :1, :2, :3, :4, :5, :6, :7, :8, :9 );";
+        let query = knex.raw(sql, {1:obj.usuarioId, 2:'now()', 3:obj.accion, 4:obj.tipoPedido, 5:obj.numeroPedido,
+                     6:obj.empresaId, 7:obj.codigoProducto, 8:parseInt(obj.cantidadSolicitada), 9:parseInt(obj.cantidadActual)});
+        if(transaccion) query.transacting(transaccion);
+        return await this.Glb.builderSelectResponse(query);
+    }
+
+
+    /**
+        * +Descripcion: Funcion encargada de consultar el total de productos de un pedido
+        * @param {numeroPedido} stringnumber : numero de pedido a verificar
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarTotalProductosPedido(numeroPedido: string|number){
+        let query = knex('ventas_ordenes_pedidos_d')
+        .where({pedido_cliente_id: numeroPedido})
+        .count('pedido_cliente_id as total')
+        return await this.Glb.builderSelectResponse(query);
+    }
+
+    /**
+        * +Descripcion: SQL Eliminar producto del pedido
+        * @param {numeroPedido} stringnumber : numero de pedido del cual se va a eliminar el producto
+        * * @param {codigoProducto} stringnumber : codigo producto del pedido a eliminar
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async eliminarProductoPedido(numeroPedido: string|number, codigoProducto: string, transaccion = null){
+        let query = knex('ventas_ordenes_pedidos_d')
+            .where('pedido_cliente_id', numeroPedido)
+            .andWhere('codigo_producto', codigoProducto)
+            .del();
+        if (transaccion)
+            query.transacting(transaccion);
+        console.log('eliminarProductoPedido', this.Glb.sql(query));
+        return await this.Glb.builderSelectResponse(query);
+    }
+
+
+    /**
         * +Descripcion: consulta  de generar las observaciones ingresadas por el area de cartera
         * @param {numeroCotizacion} stringnumber : numero de cotizacion a actualizar
         * @param {aprobadoCartera} string : estado aprobado cartera 4=no 1=si
@@ -2428,10 +2473,13 @@ class Query {
 
 
     /**
-        * +Descripcion: consulta  de actualizar la observacion cartera de una cotización
-        * @param {numeroCotizacion} stringnumber : numero de cotizacion a actualizar
-        * @param {aprobadoCartera} string : estado aprobado cartera 4=no 1=si
-        * @param {observacionCartera} string : la observacion realizada por la persoba de cartera
+        * +Descripcion: inserta en tabla de multiples
+        * @param {numeroCotizacionOrigen} stringnumber : numero de cotizacion en la empresa act
+        * @param {numeroCotizacionDestino} string : numero de cotizacion de la empresa contraria
+        * @param {numeroPedidoOrigen} stringnumber : numero de pedido en la empresa act
+        * @param {numeroPedidoDestino} string : numero de pedido de la empresa contraria
+        * @param {swOrigenDestino} string :  identifica cual es el origen del multiple
+        * @param {swTipoPedido} string : identifica si es farmacia o  cliente
         * @returns {response {error: bool, payload: any[]}}
     */
     async insertarVentasOrdenesPedidoMultipleClientes(obj){
@@ -2447,7 +2495,7 @@ class Query {
                         fecha_registro: 'now()'
                     }
             );
-        console.log('actualizarCabeceraCotizacion', this.Glb.sql(query));
+        console.log('insertarVentasOrdenesPedidoMultipleClientes', this.Glb.sql(query));
         return await this.Glb.builderSelectResponse(query);
     }
 

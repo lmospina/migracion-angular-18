@@ -104,6 +104,8 @@ const ApiRoutes = {
         modificarDetallePedido: ruta('modificarDetallePedido',pedClientes),
         consultarDetallePedido: ruta('consultarDetallePedido',pedClientes),
         observacionCarteraPedido: ruta('observacionCarteraPedido',pedClientes),
+        eliminarProductoPedido: ruta('eliminarProductoPedido',pedClientes),
+
 
 
 

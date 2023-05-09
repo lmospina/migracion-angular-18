@@ -124,7 +124,7 @@ export default class ComunicacionesService {
     }
 
 
-    async postRequests(urlString : string, parametros : any = {}, empresa = undefined){
+    async postRequests(urlString : string, parametros : any = {}, empresa = undefined, idParam = undefined){
         if (typeof empresa === 'undefined')
             empresa = {};
             let data = JSON.parse(localStorage.getItem("data") || '{}');
@@ -145,9 +145,9 @@ export default class ComunicacionesService {
                 console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id);
                 return { error: true, msg: 'La Empresa ha cambiado', payload: {}};
             }
-            const responseRequest = await fetch(urlString, {
+            const responseRequest = await fetch(urlString + (typeof idParam === 'undefined' ? `` : `/${idParam}`), {
                 credentials: 'include',
-                method: 'POST',
+                method: typeof idParam === 'undefined' ? 'POST' : 'PUT',
                 body: JSON.stringify(parametros),
                 headers: Constants.headerRequest()
             })

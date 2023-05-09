@@ -153,7 +153,7 @@ export class ListarPedidosClientesComponent implements OnInit {
         console.log('localStorage.getItem("data")', localStorage.getItem("data"));
         let obj = {
             emp: '',
-            fechaInicial: '2023-01-01',
+            fechaInicial: '2022-01-01',
             //fechaInicial: this.fechaInicial,
             //fechaFinal: this.fechaFinal,
             fechaFinal: '2023-12-29',

@@ -206,9 +206,33 @@ export class FormProductos implements OnInit {
     }
 
     evaluacion_Visual(index, valor){
-      this.iten_evalucionVisual[index].sw_cumple = valor;
-    
-    console.log("this.iten_evalucionVisual >> ", this.iten_evalucionVisual);
-  }
+        this.iten_evalucionVisual[index].sw_cumple = valor;    
+        console.log("this.iten_evalucionVisual >> ", this.iten_evalucionVisual);
+    }
+
+    nextStep(){
+        this.secondFormGroup = new FormGroup({
+            grupo: new FormControl({value: this.valueGruposCP.descripcion, disabled: true }),
+            clase: new FormControl({value: this.valueClases.descripcion, disabled: true }),
+            subclase: new FormControl({value: this.valueSubClases.descripcion, disabled: true }),
+            consecutivo: new FormControl({value: this.consecutivo, disabled: true }),
+            codProducto: new FormControl({value: this.codProducto, disabled: true }),
+            descripcion: new FormControl({value: '', disabled: false }),
+            descripcion_abrv: new FormControl({value: '', disabled: false }),
+            dci: new FormControl({value: '', disabled: false }),
+            codCum: new FormControl({value: '', disabled: false }),
+            codBarras: new FormControl({value: '', disabled: false }),
+            fabricante: new FormControl({value: '', disabled: false }),
+            acuerdoPos: new FormControl({value: '', disabled: true }),
+            ripsNoPos: new FormControl({value: '', disabled: false }),
+            codIum: new FormControl({value: '', disabled: false }),
+            presentacion: new FormControl({value: '', disabled: false }),
+            presentacionComercial: new FormControl({value: '', disabled: false }),
+            perfilTerapeutico: new FormControl({value: '', disabled: false }),
+            codUNSPSC: new FormControl({value: '', disabled: false }),
+            codMensaje: new FormControl({value: '', disabled: false }),
+            codMinDefensa: new FormControl({value: '', disabled: false }),
+        })
+    }
 
 }

@@ -704,28 +704,143 @@ class Query {
         usuario_id 
         )
         VALUES (
-         '" . $Formulario_Productos['codigo_producto'] . "'
-         '" . $Formulario_Productos['descripcion_alerta'] . "',
-         '" . $Formulario_Productos['sw_farmacovigilancia'] . "',
-         '" . $Formulario_Productos['sw_manejo_luz'] . "',
-         '" . $Formulario_Productos['cod_anatofarmacologico'] . "',
-         '" . $Formulario_Productos['cod_principio_activo'] . "',
-         '" . $Formulario_Productos['cod_forma_farmacologica'] . "',
-         '" . $Formulario_Productos['sw_pos'] . "',
-         '" . $Formulario_Productos['codigo_cum'] . "',
-         '" . $Formulario_Productos['dias_previos_vencimiento'] . "',
-         '" . $Formulario_Productos['sw_liquidos_electrolitos'] . "',
-         '" . $Formulario_Productos['sw_uso_controlado'] . "',
-         '" . $Formulario_Productos['sw_antibiotico'] . "',
-         '" . $Formulario_Productos['sw_refrigerado'] . "',
-         '" . $Formulario_Productos['sw_alimento_parenteral'] . "',
-         '" . $Formulario_Productos['unidad_id'] . "',
-         '" . $Formulario_Productos['sw_alimento_enteral'] . "',
-         '" . $Formulario_Productos['concentracion'] . "',
-         '" . $Formulario_Productos['cod_concentracion'] . "',
-         " . UserGetUID() . " 
+         '${obj.codProducto}'
+         '${obj.descpAlerta}',
+         '${obj.farmacoVigilancia}',
+         '${obj.swManejoLuz}',
+         '${obj.codAnatoFarmacologico}',
+         '${obj.codPrincipioActivo}',
+         '${obj.codFormaFarmacologica}',
+         '${obj.swPos}',
+         '${obj.codigoCum}',
+         '${obj.diasPreviosVenci}',
+         '${obj.swLiquidosElectrolitos}',
+         '${obj.swUsoControlado}',
+         '${obj.swAntibiotico}',
+         '${obj.swRefrigerado}',
+         '${obj.swAlimentoParental}',
+         '${obj.unidadId}',
+         '${obj.swAlimentoEnteral}',
+         '${obj.concentracion}',
+         '${obj.codConcentracion}',
+         "${obj.usuarioId}" 
         );`
         
+        const query_0 = knex.raw(sql)
+        console.log("eliminarGrupo Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0); 
+    }    
+    
+    async insertInsumo(obj:any){
+
+        let sqlAdd: any = ''
+        let sqlAdd1: any = ''
+
+        if(obj['sisdis'] == 0){
+            sqlAdd = ':1 ,';
+        }else{
+            sqlAdd = null+','
+        }
+
+        if(obj['sisdis'] == 1){
+            sqlAdd1 = ':2 ,'
+        }else{
+            sqlAdd1 = null +','
+        }
+
+        let sql = `INSERT INTO inventarios_productos (";
+               grupo_id, ";
+               clase_id, ";
+               subclase_id,";
+               producto_id,";
+               descripcion,";
+               descripcion_abreviada,";
+               codigo_producto,";
+               codigo_cum,";
+               codigo_alterno,";
+               codigo_barras,";
+               fabricante_id,";
+               sw_pos,";
+               cod_acuerdo228_id,";
+               unidad_id,";
+               contenido_unidad_venta,";
+               cod_anatofarmacologico,";
+               mensaje_id,";
+               codigo_mindefensa,";
+               codigo_invima,";
+               vencimiento_codigo_invima,";
+               titular_reginvima_id,";
+               porc_iva,";
+               sw_generico,";
+               sw_venta_directa,";
+               tipo_pais_id,";
+               tipo_producto_id,";
+               presentacioncomercial_id,";
+               cantidad,";
+               tratamiento_id,";
+               usuario_id,";
+               cod_adm_presenta,";
+               dci_id,";
+               estado_unico,";
+               cod_forma_farmacologica,";
+               sw_solicita_autorizacion, ";
+               sw_regulado, ";
+               rips_no_pos, ";
+               tipo_riesgo_id, ";
+		       estado_invima,";
+               cod_unspsc,";
+        /*sisdis crear*/
+               sw_sisdis,";
+               codigo_sisdis,";
+               cantidad_blister,";
+               codigo_fofo";
+               ) ";
+        VALUES ( ";
+                '" . $Formulario_Productos['grupo_id'] . "',";
+                '" . $Formulario_Productos['clase_id'] . "',";
+                '" . $Formulario_Productos['subclase_id'] . "',";
+                '" . $Formulario_Productos['producto_id'] . "',";
+                '" . $Formulario_Productos['descripcion'] . "',";
+                '" . $Formulario_Productos['descripcion_abreviada'] . "',";
+                '" . $Formulario_Productos['codigo_producto'] . "',";
+                '" . $Formulario_Productos['codigo_cum'] . "',";
+                ${sqlAdd}
+                '" . $codigo_barras . "',";
+                '" . $Formulario_Productos['fabricante_id'] . "',";
+                '" . $Formulario_Productos['sw_pos'] . "',";
+                '" . $Formulario_Productos['cod_acuerdo228_id'] . "',";
+                '" . $Formulario_Productos['unidad_id'] . "',";
+                '" . $Formulario_Productos['cantidad'] . "',";
+                '" . $Formulario_Productos['cod_anatofarmacologico'] . "',";
+                '" . $Formulario_Productos['mensaje_id'] . "',";
+                '" . $Formulario_Productos['codigo_mindefensa'] . "',";
+                '" . $Formulario_Productos['codigo_invima'] . "',";
+                '" . $Formulario_Productos['vencimiento_codigo_invima'] . "',";
+                '" . $Formulario_Productos['titular_reginvima_id'] . "',";
+                '" . $Formulario_Productos['porc_iva'] . "',";
+                '" . $Formulario_Productos['sw_generico'] . "',";
+                '" . $Formulario_Productos['sw_venta_directa'] . "',";
+                '" . $Formulario_Productos['tipo_pais_id'] . "',";
+                '" . $Formulario_Productos['tipo_producto_id'] . "',";
+                '" . $Formulario_Productos['presentacioncomercial_id'] . "',";
+                '" . trim($Formulario_Productos['cantidad_p']) . "',";
+                " . (($Formulario_Productos['tratamiento_id']) ? $Formulario_Productos['tratamiento_id'] : "NULL" );
+                ," . UserGetUID() . ",";
+                '" . $Formulario_Productos['cod_presenta'] . "', ";
+                '" . $Formulario_Productos['dci'] . "', ";
+                '0', ";
+                '" . trim($Formulario_Productos['unidad_id']) . "', ";
+                '" . trim($Formulario_Productos['sw_solicita_autorizacion']) . "', ";
+                '" . trim($Formulario_Productos['sw_regulado']) . "', ";
+                '" . trim($Formulario_Productos['rips_no_pos']) . "',";
+                '" . trim($Formulario_Productos['tipo_riesgo']) . "',";
+		        '" . trim($Formulario_Productos['estado_invima']) . "',";
+                '" . trim($Formulario_Productos['cod_unspsc']) . "',";
+                '" . $Formulario_Productos['sisdis'] . "',";
+                ${sqlAdd1}
+                '" . trim($Formulario_Productos['cantidad_blister']) . "', ";
+                '" . trim($Formulario_Productos['codigo_fofo']) . "' )`
+
         const query_0 = knex.raw(sql)
         console.log("eliminarGrupo Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0); 

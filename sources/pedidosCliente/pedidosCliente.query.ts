@@ -1512,7 +1512,8 @@ class Query {
             "h.razon_social",
             "z.sw_tipo_producto",
             "z.sw_unidad_medida",
-            "a.urgencia_id"
+            "a.urgencia_id",
+            "mp.municipio"
         ];
 
         let query = knex.column(columnas).from("ventas_ordenes_pedidos as a").innerJoin("terceros as b", function () {
@@ -1521,6 +1522,10 @@ class Query {
         }).leftJoin("terceros as s", function () {
             this.on("a.tipo_id_sede", "s.tipo_id_tercero").
                     on("a.sede_id", "s.tercero_id");
+        }).leftJoin("tipo_mpios as mp", function () {
+            this.on("mp.tipo_mpio_id", "s.tipo_mpio_id").
+                    on("mp.tipo_dpto_id", "s.tipo_dpto_id").
+                    on("mp.tipo_pais_id", "s.tipo_pais_id");
         }).leftJoin("terceros_clientes as z", function () {
             this.on("b.tipo_id_tercero", "z.tipo_id_tercero").
                  on("b.tercero_id", "z.tercero_id").

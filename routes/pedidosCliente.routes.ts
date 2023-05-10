@@ -93,6 +93,10 @@ router.route('/generarPedidoMultiple')
 router.route('/generarPdfCotizacion')
     .post((req: any, res: any) => tcWrapper(PedidosCliente.generarPdfCotizacion, wrap, req, res)());
 
+
+router.route('/generarPdfPedido')
+    .post((req: any, res: any) => tcWrapper(PedidosCliente.generarPdfPedido, wrap, req, res)());
+
 router.route('/consultarPedido')
     .get((req:any, res:any) => tcWrapper(PedidosCliente.consultarPedido, wrap, req, res)());
 

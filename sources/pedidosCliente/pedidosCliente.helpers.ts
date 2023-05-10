@@ -1685,7 +1685,49 @@ class PedidosClienteHelper {
     }
 
 
+    async generarPdfPedido(data: any){
+        let totalSinIva = 0;
+        let totalConIva = 0;
+        let pedido:any = await this.consultarPedido(data);
+        console.log('pedido ******************', pedido);
+        pedido = pedido.payload;
+        if(!pedido.detalle.length) throw {msg: 'El detalle esta vacio'};
+        pedido.detalle.forEach(item => {
+            totalSinIva += parseFloat(item.subtotal);
+            totalConIva += parseFloat(item.total);
+        })
 
+
+        let info = {
+            name: this.Global.ramdom(10)+"_"+this.Global.dateFrmt1(new Date()),
+            htmlUrl: './sources/pedidosCliente/reports/pedido.html',
+            helpers: {formatMoney: this.Global.formatMoney},
+            fechaActual: this.Global.dateFrmt2(new Date()),
+            totalSinIva,
+            totalConIva,
+            pedido,
+            makeHtml: true,
+            nombreUsuario: data.nombreUsuario,
+            serverUrl: data.serverUrl,
+            margin: "100px",
+            footer: {
+                contents: {
+                default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+                }
+            },
+        };
+
+        const obj = {
+            name: info.name,
+            html: info.htmlUrl,
+            data: { info },
+            helpers: info.helpers,
+            makeHtml: info.makeHtml
+        };
+        const response = await this.Global.generatePdf(obj);
+        return response;
+
+    }
 
 
 }

@@ -175,6 +175,14 @@ export class ListarPedidosClientesComponent implements OnInit {
     }
 
 
+    async generarPdfPedido(producto) {
+        let pdf:any = await this.service.post('generarPdfPedido', {numeroPedido: producto.numero_pedido});
+        if(this._snackBar.valError(pdf)) return;
+        let namePdf = '../../../../assets/documents_generated/generals/'+pdf.payload.namePdf
+        window.open(namePdf, '_blank')
+    }
+
+
 
     administrarVisibilidad(administrarColumnas) {
         administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";

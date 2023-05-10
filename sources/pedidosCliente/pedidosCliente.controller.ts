@@ -709,6 +709,22 @@ export default class PedidosClienteController {
 
 
     /**
+        * +Descripcion: Permite generar el pdf de un pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async generarPdfPedido(req: Request, res: Response) {
+        let data:any = req.body;
+        console.log('generarPdfPedido ************************', req);
+        let campos = [{op: 'numeroPedido', txt: 'numero pedidos'}, {op: 'nombreUsuario', txt: 'usuario'}];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        data.serverUrl = this.Glb.getReqReferer(req);
+        let response = await this.pcHelper.generarPdfPedido(data);
+        res.send(this.Glb.r(response));
+    }
+
+
+    /**
         * +Descripcion: Lista los pedidos pendientes x cliente
         * @returns {response {error: bool, payload: any[]}}
     */

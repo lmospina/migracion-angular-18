@@ -108,6 +108,13 @@ class PedidosClienteHelper {
     }
 
 
+    async listarFacturasPedido(numeroPedido: string|number){
+        const result = await this.pcQuery.listarFacturasPedido(numeroPedido);
+        if(result.error) throw result;
+        return result.payload;
+    }
+
+
     async consultarExistenciaPedidoCotizacion(numeroCotizacion:string|number, validar = true){
         const result = await this.pcQuery.consultarExistenciaPedidoCotizacion(numeroCotizacion);
         if(result.error) throw result;
@@ -1683,6 +1690,10 @@ class PedidosClienteHelper {
         return response;
 
     }
+
+
+
+
 
 
     async generarPdfPedido(data: any){

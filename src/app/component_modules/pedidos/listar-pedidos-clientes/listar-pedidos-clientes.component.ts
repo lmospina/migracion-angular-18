@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Inject } from '@angular/core';
 import { ListarPedidosClientesService } from '../../../services/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.service';
 import { Router } from "@angular/router";
 import { global } from '../../../helpers_g/global';
@@ -59,13 +59,13 @@ export class ListarPedidosClientesComponent implements OnInit {
         { text: "Crear Multiple", value: 1 }
     ];
     //model del input del flttro
-    filtroBusqueda:string = '';
+    filtroBusqueda:string = '278693';
     tipoOpcion = null;
     tipoBusqueda:any = this.tiposBusqueda[0];
     listadoPedidos: any[] = [];
 
 
-    colums:any = this.tabla.columnas;
+    colums:any = {...this.tabla.columnas};
 
     permisos:any = {
         anularPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_anulacion_pedidos_clientes'),
@@ -198,6 +198,18 @@ export class ListarPedidosClientesComponent implements OnInit {
     }
 
 
+    async listarFacturas(row){
+        let obj:any = {numeroPedido: row.numero_pedido}
+        let facturas:any = await this.service.get('listarFacturasPedido', obj);
+        if(this._snackBar.valError(facturas)) return;
+        obj.facturas = facturas.payload;
+        console.log('obj ===========================>', obj);
+        const dialogRef = this.dialog.open(ListarFacturasPedidoComponent, {
+            data: obj, width: '100%', maxWidth: '40vw', maxHeight: '50vh', height: 'auto',
+        });
+    }
+
+
     async modificarCotizacionCliente(pedido){
         this.router.navigateByUrl(`/pedidos/%23/ModificarPedido`, { state: {numeroCotizacion: 295867, numeroPedido: pedido.numero_pedido , modificacion: true} });
     }
@@ -224,3 +236,62 @@ initTable() {
 }
 
 }
+
+
+
+@Component({
+    selector: 'lista-facturas-pedido',
+    template: `
+            <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+                <mat-toolbar>
+                    <span style="margin-inline: auto;">Listado Facturas</span>
+                </mat-toolbar>
+            </div>
+            <div mat-dialog-content>
+            <div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+            #listado_pedidos class="material striped"
+            [rows]="data.facturas"
+            [headerHeight]="50"
+            [columnMode]="tabla.ColumnMode.force"
+            [rowHeight]="32"
+            [limit]="tabla.limit"
+            [footerHeight]="50"
+            [scrollbarH]="tabla.scrollH"
+        >
+        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columsFacturas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <div>
+                    <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+                </div>
+            </ng-template>
+        </ngx-datatable-column>
+        </ngx-datatable>
+            </div>
+            <div mat-dialog-actions style="direction: rtl;">
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" mat-dialog-close>Cerrar</button>
+            </div>`,
+})
+export class ListarFacturasPedidoComponent {
+
+    columsFacturas:any = {...this.tabla.columnas};
+    constructor(
+        public dialogRef: MatDialogRef<ListarFacturasPedidoComponent>,
+        @Inject(MAT_DIALOG_DATA) public data: any,
+        public tabla: Tabla,
+        public texto: Texto,
+    ) {
+        let columns:any = [
+            {name: 'No. Pedido', prop: 'pedido_cliente_id', width: 100},
+            {name: 'No. Factura', val: (row) => row.prefijo + ' ' + row.factura_fiscal, width: 100},
+            {name: 'F. Factura', prop: 'fecha_registro', width: 100},
+            {name: 'V. Total', val: (row) => '$ ' + this.texto.price(row.valor_total), width: 100},
+        ];
+        this.columsFacturas.cols = columns;
+    }
+
+    onNoClick(): void {
+        this.dialogRef.close();
+    }
+}
+

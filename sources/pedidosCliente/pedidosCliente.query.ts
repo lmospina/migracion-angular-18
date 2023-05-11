@@ -2600,6 +2600,44 @@ class Query {
    }
 
 
+   /**
+        * +Descripcion:  Model encargado de consultar la lista de facturas de un pedido
+        * @param {numeroPedido} stringnumber : numero de pedido a consultar
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarFacturasPedido(numeroPedido: string|number){
+        let subColQuery = [
+            knex.raw('distinct(invfa.factura_fiscal) as factura_fiscal'),
+            'invfa.prefijo',
+            'invfa.valor_total',
+            'invfad.pedido_cliente_id as pedido_cliente_id',
+            'invfa.fecha_registro as fecha_registro'
+        ];
+        let subQuery = knex.select(subColQuery)
+            .from('inv_facturas_agrupadas_despacho as invfa')
+            .innerJoin('inv_facturas_agrupadas_despacho_d as invfad',
+                function () {
+                    this.on('invfa.prefijo', 'invfad.prefijo')
+                            .on('invfa.factura_fiscal', 'invfad.factura_fiscal');
+
+            }).union(function () {
+                this.select([knex.raw('distinct(factura_fiscal) as factura_fiscal'),
+                    'b.prefijo',
+                    'b.valor_total',
+                    'b.pedido_cliente_id',
+                    'b.fecha_registro'])
+                        .from('inv_facturas_despacho as b');
+
+            }).as('fac');
+
+            let query = knex.select(['fac.pedido_cliente_id', 'fac.factura_fiscal', 'fac.prefijo', 'fac.valor_total', knex.raw("to_char(fac.fecha_registro, 'YYYY-MM-DD HH12:MI:SS') as fecha_registro")])
+                .from(subQuery)
+                .where('fac.pedido_cliente_id', numeroPedido);
+
+        return await this.Glb.builderSelectResponse(query);
+    }
+
+
 
 
 

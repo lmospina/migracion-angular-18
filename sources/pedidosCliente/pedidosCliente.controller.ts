@@ -691,6 +691,21 @@ export default class PedidosClienteController {
         res.send(this.Glb.r(response));
     }
 
+
+    /**
+        * +Descripcion: Lista los pedidos pendientes x cliente
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarFacturasPedido(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarPedidosPendientesByProducto ==========>', data);
+        let campos = [{op: 'numeroPedido', txt: 'numeroPedido'},];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.pcHelper.listarFacturasPedido(data.numeroPedido);
+        res.send(this.Glb.r({error:false,  payload: response}));
+    }
+
     /**
         * +Descripcion: Permite generar el pdf de una cotizacion
         * @returns {response {error: bool, payload: any[]}}

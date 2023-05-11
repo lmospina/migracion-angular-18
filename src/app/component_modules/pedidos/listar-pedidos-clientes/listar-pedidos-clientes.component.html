@@ -26,7 +26,7 @@
 
 <div>
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
+        #listado_pedidos class="material striped"
         [rows]="listadoPedidos"
         [headerHeight]="50"
         [columnMode]="tabla.ColumnMode.force"
@@ -55,13 +55,13 @@
                     <span>Cartera</span>
                   </button>
                   <!-- *ngIf="(row.estado == '1' || row.estado == '3') && permisos.PDFPedido" -->
-                  <button mat-menu-item  (click)="generarPdfPedido(row)">
+                  <button mat-menu-item *ngIf="permisos.PDFPedido"  (click)="generarPdfPedido(row)">
                     <span>Ver PDF</span>
                   </button>
                   <button mat-menu-item *ngIf="(row.estado == '1' || row.estado == '3') && permisos.enviarEmailPedido" (click)="obtenerOpciones(5, row['orden'], rowIndex)">
                     <span>Enviar por Email</span>
                   </button>
-                  <button mat-menu-item  *ngIf="row.esstado_factura_fiscal == '1'" (click)="obtenerOpciones(6, row['orden'], rowIndex)">
+                  <button mat-menu-item  *ngIf="row.estado_factura_fiscal == '1'" (click)="listarFacturas(row)">
                     <span>Listar facturas</span>
                   </button>
                   <button mat-menu-item *ngIf="row.tiene_despacho == true" (click)="obtenerOpciones(7, row['orden'], rowIndex)">

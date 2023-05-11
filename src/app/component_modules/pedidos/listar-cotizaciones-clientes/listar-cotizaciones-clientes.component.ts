@@ -47,7 +47,7 @@ export class ListarCotizacionesClientesComponent implements OnInit {
     listadoCotizaciones: any[] = [];
 
 
-    columnas:any = this.tabla.columnas;
+    columnas:any = {...this.tabla.columnas};
 
     permisos:any = {
         crearCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_cotizacion'),

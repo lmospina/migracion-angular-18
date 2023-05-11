@@ -112,6 +112,9 @@ router.route('/observacionCarteraPedido')
 router.route('/eliminarProductoPedido/:id')
     .put((req:any, res:any) => tcWrapper(PedidosCliente.eliminarProductoPedido, wrap, req, res)());
 
+router.route('/listarFacturasPedido')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.listarFacturasPedido, wrap, req, res)());
+
 
 
 

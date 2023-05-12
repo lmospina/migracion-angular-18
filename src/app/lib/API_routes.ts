@@ -140,6 +140,7 @@ const ApiRoutes = {
         listarClases: ruta('listarClases', codificacionProductos),
         listarSubClases: ruta('listarSubClases', codificacionProductos),
         listarConsecutivoProducto: ruta('listarConsecutivoProducto', codificacionProductos),
+        listarTitularInvima: ruta('listarTitularInvima', codificacionProductos),
         listarPerfilTerapeutico: ruta('listarPerfilTerapeutico', codificacionProductos),
         listarLogsProductos: ruta('listarLogsProductos', codificacionProductos),
         listarGruposClasificacion: ruta('listarGruposClasificacion', codificacionProductos),

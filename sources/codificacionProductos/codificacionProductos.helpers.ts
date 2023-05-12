@@ -77,6 +77,17 @@ class OrdenesComprasHelper {
     return result;
   }  
 
+  async listarTitularInvima(){
+    const result = await this.CPQuery.listarTitularInvima()
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return result;
+  }  
+
   async listarPerfilTerapeutico(){
     const result = await this.CPQuery.listarPerfilTerapeutico();
     if(result.error) throw result;

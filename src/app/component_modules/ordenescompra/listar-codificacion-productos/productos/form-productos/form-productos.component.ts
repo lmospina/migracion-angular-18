@@ -34,6 +34,14 @@ export class FormProductos implements OnInit {
     iten_evalucionVisual ={
         productoPos: {evaluacion_visual_id: 1, sw_cumple: true},
         codSisdis: {evaluacion_visual_id: 2, sw_cumple: true},
+        manejoLuz: {evaluacion_visual_id: 3, sw_cumple: true},
+        liquidoElectrolitos: {evaluacion_visual_id: 4, sw_cumple: true},
+        usoControlado: {evaluacion_visual_id: 5, sw_cumple: true},
+        antibiotico: {evaluacion_visual_id: 6, sw_cumple: true},
+        refrigerado: {evaluacion_visual_id: 7, sw_cumple: true},
+        alimentoParental: {evaluacion_visual_id: 8, sw_cumple: true},
+        alimentoEnteral: {evaluacion_visual_id: 9, sw_cumple: true},
+        farmacoVigilancia: {evaluacion_visual_id: 10, sw_cumple: true},
     }
     listaFabricante: any
     valueFabricante: any
@@ -48,6 +56,29 @@ export class FormProductos implements OnInit {
     listaConsecutivo: any = {consecutivo_id: ''}
     consecutivo: any = ''
     codProducto: any = ''
+    fechaVenRInvima: any
+    listaTitularRI: any
+    valueTitularRI: any
+    listaTiposRiesgos: any = [
+        {id: 1, descripcion: 'N/A', dscrp: 'Caso medicamentos y otro tipos de productos'},
+        {id: 2, descripcion: 'Clase I', dscrp: 'Son aquellos dispositivos medicos de bajo riesgo, sujetos a controles generales, no destinados para proteger o mantener la vida o para un uso de importancia especial en la prevencion del deterioro de la salud humana y que no representan un riesgo potencial no razonable de enfermedad o lesion.'},
+        {id: 3, descripcion: 'Clase IIa', dscrp: 'Son los dispositivos medicos de riesgo moderado, sujetos a controles especiales en la fase de fabricacion para demostrar su seguridad y efectividad.'},
+        {id: 4, descripcion: 'Clase Ilb', dscrp: 'Son los dispositivos medicos de riesgo alto, sujetos a controles especiales en el diseño y fabricacion para demostrar su seguridad y efectividad.'},
+        {id: 5, descripcion: 'Clase III', dscrp: 'Son los dispositivos medicos de muy alto riesgo sujetos a controles especiales, destinados a proteger o mantener la vida o para un uso de importancia sustancial en la prevencion del deterioro de la salud humana, o si su uso presenta un riesgo potencial de enfermedad o lesion.'},
+    ]
+    valueTiposRiesgos: any
+    nivelesAtencion = this._formBuilder.group({
+        nivel1: false,
+        nivel2: false,
+        nivel3: false,
+        nivel4: false,
+    });
+    nivelesUso = this._formBuilder.group({
+        hospitalario: false,
+        especial: false,
+        general: false,
+        control: false,
+    });
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -56,6 +87,7 @@ export class FormProductos implements OnInit {
         private comunicacionesService:ComunicacionesService,
         public dialog: NgDialogAnimationService,
         @Inject(MAT_DIALOG_DATA) public data: any,
+        private _formBuilder: FormBuilder
     ){}
 
     async ngOnInit() {
@@ -156,6 +188,12 @@ export class FormProductos implements OnInit {
         this.listaGruposCP = response.payload
     }
 
+    async listarTitularInvima(){
+        const response = await this.CPService.get('listarTitularInvima', {})
+        if(this._snackBar.valError(response)) return;
+        this.listaTitularRI = response.payload
+    }
+
     async listarClases(){
         const response = await this.CPService.get('listarClases', this.valueGruposCP)
         if(this._snackBar.valError(response)) return;
@@ -211,28 +249,39 @@ export class FormProductos implements OnInit {
     }
 
     nextStep(){
+        this.listarTitularInvima()
+        
         this.secondFormGroup = new FormGroup({
             grupo: new FormControl({value: this.valueGruposCP.descripcion, disabled: true }),
             clase: new FormControl({value: this.valueClases.descripcion, disabled: true }),
             subclase: new FormControl({value: this.valueSubClases.descripcion, disabled: true }),
             consecutivo: new FormControl({value: this.consecutivo, disabled: true }),
             codProducto: new FormControl({value: this.codProducto, disabled: true }),
-            descripcion: new FormControl({value: '', disabled: false }),
+            descripcion: new FormControl({value: '', disabled: true }),
+            presentacionComercial: new FormControl({value: '', disabled: false }),
+            principioActivo: new FormControl({value: '', disabled: false }),
+            concentracion: new FormControl({value: '', disabled: false }),
+            codConcentracion: new FormControl({value: '', disabled: false }),
+            acuerdoPos: new FormControl({value: '', disabled: false }),
+            ripsNoPos: new FormControl({value: '', disabled: false }),
+            codIum: new FormControl({value: '', disabled: false }),
+            regInvima: new FormControl({value: '', disabled: false }),
+            codFofo: new FormControl({value: '', disabled: false }),
+
+
             descripcion_abrv: new FormControl({value: '', disabled: false }),
             dci: new FormControl({value: '', disabled: false }),
             codCum: new FormControl({value: '', disabled: false }),
             codBarras: new FormControl({value: '', disabled: false }),
             fabricante: new FormControl({value: '', disabled: false }),
-            acuerdoPos: new FormControl({value: '', disabled: true }),
-            ripsNoPos: new FormControl({value: '', disabled: false }),
-            codIum: new FormControl({value: '', disabled: false }),
             presentacion: new FormControl({value: '', disabled: false }),
-            presentacionComercial: new FormControl({value: '', disabled: false }),
             perfilTerapeutico: new FormControl({value: '', disabled: false }),
             codUNSPSC: new FormControl({value: '', disabled: false }),
             codMensaje: new FormControl({value: '', disabled: false }),
             codMinDefensa: new FormControl({value: '', disabled: false }),
         })
     }
+
+    
 
 }

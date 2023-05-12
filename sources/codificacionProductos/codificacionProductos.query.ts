@@ -572,6 +572,18 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
+    async listarTitularInvima(){
+        let sql = `select
+                titular_reginvima_id as id,
+                descripcion
+            from
+                inv_titulares_reginvima`
+
+        const query_0 = knex.raw(sql)
+        console.log("listarTitularInvima Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
     async actualizaSubcalseMolecula(obj:any){
         let parametros = {1: 'now()'}
 

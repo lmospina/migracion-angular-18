@@ -187,26 +187,20 @@
         <form [formGroup]="secondFormGroup" *ngIf="secondFormGroup">    
             <div class="dft_flex dft_column dft_mr_top_10">
                 <div style="width: 100%;">
-                    <!-- <span *ngIf="data.estado == 1"> -->
-                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                            <mat-label>Grupo:</mat-label>
-                            <input matInput formControlName="grupo">
-                        </mat-form-field>
-                    <!-- </span> -->
-
-                    <!-- <span *ngIf="data.estado == 1"> -->
-                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                            <mat-label>Clase:</mat-label>
-                            <input matInput formControlName="clase">
-                        </mat-form-field>
-                    <!-- </span> -->
-
-                    <!-- <span *ngIf="data.estado == 1"> -->
-                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                            <mat-label>Subclase:</mat-label>
-                            <input matInput formControlName="subclase">
-                        </mat-form-field>                
-                    <!-- </span> -->
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Grupo:</mat-label>
+                        <input matInput formControlName="grupo">
+                    </mat-form-field>
+                    
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Clase:</mat-label>
+                        <input matInput formControlName="clase">
+                    </mat-form-field>
+                    
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Subclase:</mat-label>
+                        <input matInput formControlName="subclase">
+                    </mat-form-field>
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>Consecutivo:</mat-label>
@@ -224,55 +218,29 @@
                     </mat-form-field>
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Descripcion Abreviada:</mat-label>
-                        <input matInput formControlName="descripcion_abrv" required onkeyup="this.value=this.value.toUpperCase();">
+                        <mat-label>Presentacion Comercial:</mat-label>
+                        <input matInput formControlName="presentacionComercial" required onkeyup="this.value=this.value.toUpperCase();">
                     </mat-form-field>
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Denominacion Comun Internacional (DCI):</mat-label>
-                        <input matInput formControlName="dci" required onkeyup="this.value=this.value.toUpperCase();">
+                        <mat-label>Principio Activo:</mat-label>
+                        <input matInput formControlName="principioActivo" required onkeyup="this.value=this.value.toUpperCase();">
+                    </mat-form-field>
+
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Concentracion (Ej 500 MG):</mat-label>
+                        <input matInput formControlName="concentracion" required onkeyup="this.value=this.value.toUpperCase();">
+                    </mat-form-field>
+
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>Codigo Concentracion:</mat-label>
+                        <input matInput formControlName="codConcentracion" required onkeyup="this.value=this.value.toUpperCase();">
                     </mat-form-field>
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>Codigo CUM:</mat-label>
                         <input matInput formControlName="codCum" required onkeyup="this.value=this.value.toUpperCase();">
                     </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Codigo de Barras:</mat-label>
-                        <input matInput formControlName="codBarras" required onkeyup="this.value=this.value.toUpperCase();">
-                    </mat-form-field>
-
-                    <!-- <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Fabricante:</mat-label>
-                        <input matInput formControlName="fabricante">
-                    </mat-form-field> -->
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaFabricante" placeholder="Fabricante:" class="dft_mr_right_10" [value]="valueFabricante" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valueFabricante', $event)" ></app-dft-select-srch-ngx>
-
-                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais de fabricacion:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);"
-                    (valueChange) = "asignar('valuePaises', $event)" ></app-dft-select-srch-ngx>
-                                
-                    <!-- <div class="dft_flex_nowrap dft_mr_bottom_20">
-                        <div style="width:calc(33% - 5px)">Producto Pos: (SI|NO)</div>
-                        <div style="width:30px;">
-                            <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "data.producto.prod_pos" (change)="evaluacion_Visual('productoPos',true)"></mat-checkbox>
-                        </div>
-                        <div style="width:30px;">
-                            <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "!data.producto.prod_pos" (change)="evaluacion_Visual('productoPos',false)"></mat-checkbox>
-                        </div>
-                    </div>
-                    
-                    <div class="dft_flex_nowrap dft_mr_bottom_20" >
-                        <div style="width:calc(33% - 5px)">Maneja Codigo SISDIS: (SI|NO)</div>
-                        <div style="width:30px;">
-                            <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "data.producto.sw_sisdis" (change)="evaluacion_Visual('codSisdis',true)"></mat-checkbox>
-                        </div>
-                        <div style="width:30px;">
-                            <mat-checkbox color="primary" class="dft_mr_right_5" [checked]= "!data.producto.sw_sisdis" (change)="evaluacion_Visual('codSisdis',false)"></mat-checkbox>
-                        </div>
-                    </div> -->
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>Acuerdo 029 POS :</mat-label>
@@ -289,21 +257,6 @@
                         <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();">
                     </mat-form-field>
 
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Unidad Medida X Cantidad (Ej: Tableta Por 500MG) :</mat-label>
-                        <input matInput formControlName="presentacion" required onkeyup="this.value=this.value.toUpperCase();">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Presentacion Comercial (Ej: "Caja por 3" unidades) :</mat-label>
-                        <input matInput formControlName="presentacionComercial" required onkeyup="this.value=this.value.toUpperCase();">
-                    </mat-form-field>
-
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Perfil Terapeutico :</mat-label>
-                        <input matInput formControlName="perfilTerapeutico" required onkeyup="this.value=this.value.toUpperCase();">
-                    </mat-form-field>
-
                     <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPerfilTera" placeholder="Perfil Terapeutico :" class="dft_mr_right_10" [value]="valuePerfilTera" style="width: calc(33% - 5px);"
                     (valueChange) = "asignar('valuePerfilTera', $event)" ></app-dft-select-srch-ngx>
 
@@ -313,17 +266,121 @@
                     </mat-form-field>
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Codigo Mensaje :</mat-label>
-                        <input matInput formControlName="codMensaje" required onkeyup="this.value=this.value.toUpperCase();">
+                        <mat-label>Registro Invima :</mat-label>
+                        <input matInput formControlName="regInvima" required onkeyup="this.value=this.value.toUpperCase();">
                     </mat-form-field>
 
+                    <app-dft-date-picker _width="calc(33% - 5px)" [_label]="'Fecha Vencimiento R Invima'" _typeFecha="A" class="dft_mr_right_5" (valueChange)="asignar('fechaVenRInvima', $event)"></app-dft-date-picker>
+
+                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTitularRI" placeholder="Titular Reg. Invima :" class="dft_mr_right_10" [value]="valueTitularRI" style="width: calc(33% - 5px);"
+                    (valueChange) = "asignar('valueTitularRI', $event)" ></app-dft-select-srch-ngx>
+
+                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTiposRiesgos" placeholder="Tipo de Riesgo :" class="dft_mr_right_10" [value]="valueTiposRiesgos" style="width: calc(33% - 5px);"
+                    (valueChange) = "asignar('valueTiposRiesgos', $event)" ></app-dft-select-srch-ngx>
+                    
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Codigo Min. Defensa :</mat-label>
-                        <input matInput formControlName="codMinDefensa" required onkeyup="this.value=this.value.toUpperCase();">
+                        <mat-label>Codigo Fofo :</mat-label>
+                        <input matInput formControlName="codFofo" required onkeyup="this.value=this.value.toUpperCase();">
                     </mat-form-field>
 
+                    <mat-divider></mat-divider>
+                    
+                    <div class="dft_flex_nowrap dft_mr_bottom_20">
+                        <div style="width:calc(33% - 5px)">Producto Pos: (SI|NO)</div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5" (change)="evaluacion_Visual('productoPos',true)"></mat-checkbox>
+                        </div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5" (change)="evaluacion_Visual('productoPos',false)"></mat-checkbox>
+                        </div>
+                    </div>
+
+                    <mat-divider></mat-divider>
+
+                    <div class="dft_flex_nowrap dft_mr_bottom_20">
+                        <div style="width:calc(33% - 5px)">Manejo de Luz:</div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5" (change)="evaluacion_Visual('manejoLuz',true)"></mat-checkbox>
+                        </div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5"  (change)="evaluacion_Visual('manejoLuz',false)"></mat-checkbox>
+                        </div>
+                    </div>
+
+                    <mat-divider></mat-divider>
+
+                    <div class="dft_flex_nowrap dft_mr_bottom_20">
+                        <div style="width:calc(33% - 5px)">Uso Controlado:</div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5" (change)="evaluacion_Visual('usoControlado',true)"></mat-checkbox>
+                        </div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5"  (change)="evaluacion_Visual('usoControlado',false)"></mat-checkbox>
+                        </div>
+                    </div>
+
+                    <mat-divider></mat-divider>
+
+                    <div class="dft_flex_nowrap dft_mr_bottom_20">
+                        <div style="width:calc(33% - 5px)">*S1* Antibiotico:</div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5" (change)="evaluacion_Visual('antibiotico',true)"></mat-checkbox>
+                        </div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5"  (change)="evaluacion_Visual('antibiotico',false)"></mat-checkbox>
+                        </div>
+                    </div>
+
+                    <mat-divider></mat-divider>
+
+                    <div class="dft_flex_nowrap dft_mr_bottom_20">
+                        <div style="width:calc(33% - 5px)">Refrigerado:</div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5" (change)="evaluacion_Visual('refrigerado',true)"></mat-checkbox>
+                        </div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5"  (change)="evaluacion_Visual('refrigerado',false)"></mat-checkbox>
+                        </div>
+                    </div>
+
+                    <mat-divider></mat-divider>
+
+                    <div class="dft_flex_nowrap dft_mr_bottom_20">
+                        <div style="width:calc(33% - 5px)">Alimento Parenteral:</div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5" (change)="evaluacion_Visual('alimentoParental',true)"></mat-checkbox>
+                        </div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5"  (change)="evaluacion_Visual('alimentoParental',false)"></mat-checkbox>
+                        </div>
+                    </div>
+
+                    <mat-divider></mat-divider>
+
+                    <div class="dft_flex_nowrap dft_mr_bottom_20">
+                        <div style="width:calc(33% - 5px)">Farmacovigilancia:</div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5" (change)="evaluacion_Visual('farmacoVigilancia',true)"></mat-checkbox>
+                        </div>
+                        <div style="width:30px;">
+                            <mat-checkbox color="primary" class="dft_mr_right_5"  (change)="evaluacion_Visual('farmacoVigilancia',false)"></mat-checkbox>
+                        </div>
+                    </div>
+
+                    <mat-divider></mat-divider>
+
+                    <section [formGroup]="nivelesAtencion">
+                        <h4>Niveles de Atencion:</h4>
+                        <p><mat-checkbox formControlName="nivel1" value="1">NIVEL I</mat-checkbox></p>
+                        <p><mat-checkbox formControlName="nivel2" value="2">NIVEL II</mat-checkbox></p>
+                        <p><mat-checkbox formControlName="nivel3" value="3">NIVEL III</mat-checkbox></p>
+                        <p><mat-checkbox formControlName="nivel4" value="4">NIVEL IV</mat-checkbox></p>
+                    </section>
                 </div>        
             </div>    
         </form>
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="nextStep()">
+            Enviar
+        </button>
     </mat-step>
 </mat-stepper>

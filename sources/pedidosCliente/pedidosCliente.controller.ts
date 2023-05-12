@@ -706,6 +706,7 @@ export default class PedidosClienteController {
         res.send(this.Glb.r({error:false,  payload: response}));
     }
 
+
     /**
         * +Descripcion: Permite generar el pdf de una cotizacion
         * @returns {response {error: bool, payload: any[]}}

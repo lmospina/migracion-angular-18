@@ -10,6 +10,7 @@ let actasTecnicas = 'ListarActas';
 let kardex = 'ListarProductos'
 let auth = 'authentication';
 let codificacionProductos = 'ListarCodificacionProductos'
+let planillasDespacho = 'planillasDespacho'
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -107,13 +108,13 @@ const ApiRoutes = {
         eliminarProductoPedido: ruta('eliminarProductoPedido',pedClientes),
         generarPdfPedido: ruta('generarPdfPedido',pedClientes),
         listarFacturasPedido: ruta('listarFacturasPedido',pedClientes),
+        reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido',pedClientes),
+
+    },
 
 
-
-
-
-
-
+    planillasDespacho : {
+        reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido',planillasDespacho),
     },
 
     gestionarPedidosFarmacias : {

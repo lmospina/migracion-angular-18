@@ -9,6 +9,8 @@ import Texto from '../../../helpers_g/texto';
 import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
+import  { NgDialogAnimationService }  from '../../../services/dialog.service';
+import { A } from '@angular/cdk/keycodes';
 @Component({
     selector: 'app-listar-pedidos-clientes',
     templateUrl: './listar-pedidos-clientes.component.html',
@@ -59,7 +61,7 @@ export class ListarPedidosClientesComponent implements OnInit {
         { text: "Crear Multiple", value: 1 }
     ];
     //model del input del flttro
-    filtroBusqueda:string = '278693';
+    filtroBusqueda:string = '278347';
     tipoOpcion = null;
     tipoBusqueda:any = this.tiposBusqueda[0];
     listadoPedidos: any[] = [];
@@ -83,7 +85,7 @@ export class ListarPedidosClientesComponent implements OnInit {
 
   constructor(private service: ListarPedidosClientesService,
   // @Inject(MAT_DIALOG_DATA) public data: any,
-  public dialog: MatDialog,
+  public dialog: NgDialogAnimationService,
   private router: Router,
   private _snackBar: SnackBarService,
   public form: Form,
@@ -197,6 +199,13 @@ export class ListarPedidosClientesComponent implements OnInit {
 
     }
 
+    async imprimirPlanilla(row){
+        let reporte = await this.service.getPd('reportePlanillaDespachoPedido', {numero: row.despacho_numero, prefijo: row.despacho_prefijo});
+        if(this._snackBar.valError(reporte)) return;
+        let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf
+        window.open(namePdf, '_blank')
+    }
+
 
     async listarFacturas(row){
         let obj:any = {numeroPedido: row.numero_pedido}
@@ -205,8 +214,13 @@ export class ListarPedidosClientesComponent implements OnInit {
         obj.facturas = facturas.payload;
         console.log('obj ===========================>', obj);
         const dialogRef = this.dialog.open(ListarFacturasPedidoComponent, {
-            data: obj, width: '100%', maxWidth: '40vw', maxHeight: '50vh', height: 'auto',
-        });
+            data: obj,
+            maxWidth: '60vw',
+            maxHeight: '60vh',
+            height: 'auto',
+            width: '100%',
+            panelClass:'icon-outside',
+            animation: { to: 'bottom' }});
     }
 
 
@@ -248,33 +262,31 @@ initTable() {
                 </mat-toolbar>
             </div>
             <div mat-dialog-content>
-            <div>
+            <div >
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-            #listado_pedidos class="material striped"
-            [rows]="data.facturas"
-            [headerHeight]="50"
-            [columnMode]="tabla.ColumnMode.force"
-            [rowHeight]="32"
-            [limit]="tabla.limit"
-            [footerHeight]="50"
-            [scrollbarH]="tabla.scrollH"
-        >
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columsFacturas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+        #listado_facturas class="material striped"
+        [rows]="data.facturas"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="10"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+        <ngx-datatable-column *ngFor="let col of columsFacturas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div>
-                    <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
-                </div>
+                <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
             </ng-template>
         </ngx-datatable-column>
-        </ngx-datatable>
-            </div>
+    </ngx-datatable>
+</div>
             <div mat-dialog-actions style="direction: rtl;">
                 <button mat-button class="_bg_primary _color_white dft_mr_right_5" mat-dialog-close>Cerrar</button>
             </div>`,
 })
 export class ListarFacturasPedidoComponent {
 
-    columsFacturas:any = {...this.tabla.columnas};
+    columsFacturas:any = {cols: [], allColumns: [] };
     constructor(
         public dialogRef: MatDialogRef<ListarFacturasPedidoComponent>,
         @Inject(MAT_DIALOG_DATA) public data: any,

@@ -337,6 +337,7 @@ class PedidosClienteHelper {
 
     async logTrazabilidadVentas(log){
         let result = await this.pcQuery.logTrazabilidadVentas(log);
+        console.log('result logTrazabilidadVentas ', result);
         if(result.error) throw result;
         if(result.payload < 1) throw {error:true,  msg: 'No se realizo el registro del log'};
         return result;
@@ -347,6 +348,8 @@ class PedidosClienteHelper {
 
     async logActualizarSolicitudProducto(log){
         let result = await this.pcQuery.logActualizarSolicitudProducto(log);
+        console.log('logActualizarSolicitudProducto *******************************', result);
+
         if(result.error) throw result;
         if(result.payload < 1) throw {error:true,  msg: 'No se realizo la actualizacion del log'};
         if(result.payload > 1) throw {error:true,  msg: 'Se realizo mas de una actualizacion del log'};
@@ -367,7 +370,7 @@ class PedidosClienteHelper {
         if(result.error) throw result;
         if(result.payload.rowCount < 1) throw {error:true,  msg: 'Error al modificar el producto'};
         if(result.payload.rowCount > 1) throw {error:true,  msg: 'Se presento un error ya que se actulizo mas de un producto'};
-        return {error:false,  payload: true};;
+        return {error:false,  payload: true};
     }
 
 

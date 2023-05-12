@@ -21,6 +21,12 @@ export class ListarPedidosClientesService {
         return listaProductos;
     }
 
+    async getPd(api, obj: any){
+        var url = ApiRoutes.planillasDespacho[api];
+        const listaProductos = await this.comunicacionesService.getRequest(url, obj, this.emp);
+        return listaProductos;
+    }
+
     async post(api, obj: any){
         var url = ApiRoutes.getionarPedidosClientes[api];
         const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp);

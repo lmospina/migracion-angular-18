@@ -1,0 +1,17 @@
+import { Router } from 'express';
+import PlanillasDespachoController from '../sources/planillasDespacho/planillasDespacho.controller';
+import tcWrapper from '../global_helpers/middlewares/errorHandler';
+
+const router = Router();
+const planillasDespacho:PlanillasDespachoController = new PlanillasDespachoController();
+const wrap:object = {ctrl: planillasDespacho, file: 'planillasDespacho'};
+
+router.route('/reportePlanillaDespachoPedido')
+    .get((req:any, res:any) => tcWrapper(planillasDespacho.reportePlanillaDespachoPedido, wrap, req, res)());
+
+
+router.route('*')
+    .get((req:any, res:any) => res.send('Ruta inexistente'));
+
+// module.exports = router;
+    export default router;

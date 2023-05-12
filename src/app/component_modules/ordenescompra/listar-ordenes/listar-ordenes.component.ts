@@ -20,7 +20,7 @@ import  ComunicacionesService  from '../../../services/comunicaciones.service';
   styleUrls: ['./listar-ordenes.component.scss']
 })
 export class ListarOrdenesComponent implements OnInit {
-  
+
   opened_: boolean;
   listadoAutorizaciones: any[] = [];
   listadoOrdenes: any[] = [];
@@ -53,7 +53,7 @@ export class ListarOrdenesComponent implements OnInit {
   filtroBusqueda = "";
   numeroOrden = "";
   imgBase64 = "";
-  columnas:any = this.tabla.columnas;
+  columnas:any = {...this.tabla.columnas};
   laboratorios: any
 
   constructor(private OrdenesCompraService: OrdenesCompraService,
@@ -86,7 +86,7 @@ export class ListarOrdenesComponent implements OnInit {
 
   async obtenerLaboratorios(){
     const listLaboratorio = await this.OrdenesCompraService.obtenerLaboratorios("");
-    if(this._snackBar.valError(listLaboratorio)) return [];    
+    if(this._snackBar.valError(listLaboratorio)) return [];
     listLaboratorio.payload.unshift({descripcion: 'Todos', laboratorio_id: ''});
     this.laboratorios = listLaboratorio.payload
   }
@@ -150,7 +150,7 @@ export class ListarOrdenesComponent implements OnInit {
         laboratorios: this.laboratorios
       }
 
-      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data, 
+      const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
         maxWidth: '80vw',
         maxHeight: '97vh',
         height: '100%',
@@ -165,19 +165,19 @@ export class ListarOrdenesComponent implements OnInit {
         let obj = {
           numeroOrden: this.listadoOrdenes[rowIndex].numero_orden
         };
-  
+
         const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
         let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload
-  
+
         let observacion = listadoDetalleOrdenCompra[0].observacion
-  
+
         let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
         let proveedorId = listadoDetalleOrdenCompra[0].codigo_proveedor_id
         let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
         let undNegocioId = listadoDetalleOrdenCompra[0].codigo_unidad_negocio
         let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
         let bodegaId = listadoDetalleOrdenCompra[0].tercero_id
-  
+
         let data = {
           vista: 2,
           orden: this.listadoOrdenes[rowIndex].numero_orden,
@@ -190,7 +190,7 @@ export class ListarOrdenesComponent implements OnInit {
           bodegaId: bodegaId,
           laboratorios: this.laboratorios
         }
-  
+
         const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
           maxWidth: '80vw',
           maxHeight: '97vh',
@@ -217,7 +217,7 @@ export class ListarOrdenesComponent implements OnInit {
     } if (this.tipoOpcionSeleccionada == '3') { //Ver PDF
 
       this.listarDetalleOrdenCompra();
-      
+
     } if (this.tipoOpcionSeleccionada == '4') { //Envio por email
 
       // if (this.listadoOrdenes[rowIndex].fecha_ingreso != null) {
@@ -235,17 +235,17 @@ export class ListarOrdenesComponent implements OnInit {
         let obj = {
           numeroOrden: this.listadoOrdenes[rowIndex].numero_orden
         };
-  
+
         const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
         let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload
-  
+
         let observacion = listadoDetalleOrdenCompra[0].observacion
         let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
         let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
         let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
-  
+
         const observaciones = await this.OrdenesCompraService.listarObservaciones()
-  
+
         let data = {
           vista: 3,
           orden: this.listadoOrdenes[rowIndex].numero_orden,
@@ -256,7 +256,7 @@ export class ListarOrdenesComponent implements OnInit {
           bodegaVista: bodegaVista,
           laboratorios: this.laboratorios
         }
-  
+
         const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
           maxWidth: '80vw',
           maxHeight: '97vh',
@@ -274,7 +274,7 @@ export class ListarOrdenesComponent implements OnInit {
           mnsj = 'La Orden de Compra [ OC #'+this.listadoOrdenes[rowIndex].numero_orden+' ] ya fue Ingresada en bodega'
         }else if(estado == 2){
           mnsj = 'La Orden de Compra [ OC #'+this.listadoOrdenes[rowIndex].numero_orden+' ] está anulada.'
-        } 
+        }
 
         let data = {
           vista: 1,
@@ -290,8 +290,8 @@ export class ListarOrdenesComponent implements OnInit {
         });
       }
 
-      
-      
+
+
     } if (this.tipoOpcionSeleccionada == '6') { //Bloquear OC
 
     let obj = {
@@ -402,7 +402,7 @@ export class ListarOrdenesComponent implements OnInit {
 
     const logsOrdenesCompras = await this.OrdenesCompraService.obtenerLogsOrdenesCompras(obj);
     this.listarLogsOrdenesCompras = await this.OrdenesCompraService.listarLogsOrdenesCompras(logsOrdenesCompras);
-    
+
     if (this.listarLogsOrdenesCompras.length > 0) {
       this.convertirJson(this.listarLogsOrdenesCompras);
 
@@ -485,7 +485,7 @@ export class ListarOrdenesComponent implements OnInit {
   }
 
   async formularioCrearOrden() {
-    
+
     const listundNegocios = await this.OrdenesCompraService.obtenerUndNegocios(JSON.parse(localStorage.getItem("data") || '{}').empresa_id);
     let undNegocio = this.OrdenesCompraService.listarUndNegocios(listundNegocios);
 
@@ -501,7 +501,7 @@ export class ListarOrdenesComponent implements OnInit {
       height: '100%',
       width: '100%',
     });
-    dialogRef.afterClosed().subscribe(async result => { 
+    dialogRef.afterClosed().subscribe(async result => {
       if (result == '1') {
         await this.listarOrdenes();
       }
@@ -510,7 +510,7 @@ export class ListarOrdenesComponent implements OnInit {
 
   subirArchivoOrden() {
     const dialogRef = this.dialog.open(FormCargaOrdenCompra, {});
-    dialogRef.afterClosed().subscribe(async result => { 
+    dialogRef.afterClosed().subscribe(async result => {
       await this.listarOrdenes();
     });
   }
@@ -547,7 +547,7 @@ export class ListarOrdenesComponent implements OnInit {
       } if (unidadNegocio != 0 && unidadNegocio != 4 && unidadNegocio != 5) {
         imgUnidadNegocio = await this.getBase64ImageFromURL('../../../../assets/img/OrdenesCompra/white.png')
       }
-      
+
       const urlPdf = './app_modules/PedidosFarmacias/reports/pedido.html';
       const nombrePDf = this.ramdom.string(10)+"_"+formatDate(new Date(), 'dd-MM-yyyy', 'en');
       const helpers_class = '';
@@ -581,13 +581,13 @@ export class ListarOrdenesComponent implements OnInit {
 
   async generarPdf(obj){
     let tipo = '_blank'
-    const generarPdf = await this.OrdenesCompraService.generarPdf(obj);    
+    const generarPdf = await this.OrdenesCompraService.generarPdf(obj);
     if (generarPdf.error) {
       if(this._snackBar.valError(generarPdf)) return;
     }else {
       let namePdf = '../../../assets/documents_generated/generals/'+generarPdf.payload.namePdf
       window.open(namePdf, tipo)
-    }    
+    }
   }
 
   /*
@@ -660,7 +660,7 @@ export class mensajeEstadoOc implements OnInit {
       this.estadoOc = this.data.estadoOc
       this.estado = this.data.estado
       this.validaEstadoMensaje();
-    }    
+    }
   }
 
   async validaEstadoMensaje() {

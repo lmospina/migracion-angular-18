@@ -53,7 +53,7 @@ export class ListarProductosClientesComponent implements OnInit {
         concentracion: '',
     }
     listaProductos:any[]  = [];
-    columnas:any = this.tabla.columnas;
+    columnas:any = {...this.tabla.columnas};
 
     tiposBusqueda:Array<any> = [
         { text: "Descripcion", value: 0, placeholder: "Descripcion" },

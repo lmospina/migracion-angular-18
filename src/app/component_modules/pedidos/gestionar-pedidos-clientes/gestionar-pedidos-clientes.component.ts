@@ -47,7 +47,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
     modificacion: boolean = false;
 
     bods:any = this.tabla.bods;
-    misColumnas:any = this.tabla.columnas;
+    misColumnas:any = {...this.tabla.columnas};
     numeroCotizacion:any;
 
 

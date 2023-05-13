@@ -55,7 +55,7 @@
                     <span>Cartera</span>
                   </button>
                   <!-- *ngIf="(row.estado == '1' || row.estado == '3') && permisos.PDFPedido" -->
-                  <button mat-menu-item *ngIf="permisos.PDFPedido"  (click)="generarPdfPedido(row)">
+                  <button mat-menu-item  (click)="generarPdfPedido(row)">
                     <span>Ver PDF</span>
                   </button>
                   <button mat-menu-item *ngIf="(row.estado == '1' || row.estado == '3') && permisos.enviarEmailPedido" (click)="obtenerOpciones(5, row['orden'], rowIndex)">

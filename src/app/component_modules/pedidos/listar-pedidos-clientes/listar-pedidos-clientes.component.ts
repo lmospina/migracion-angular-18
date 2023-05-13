@@ -201,6 +201,7 @@ export class ListarPedidosClientesComponent implements OnInit {
 
     async imprimirPlanilla(row){
         let reporte = await this.service.getPd('reportePlanillaDespachoPedido', {numero: row.despacho_numero, prefijo: row.despacho_prefijo});
+        console.log('reporte.payload', reporte.payload);
         if(this._snackBar.valError(reporte)) return;
         let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf
         window.open(namePdf, '_blank')

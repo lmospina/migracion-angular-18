@@ -24,7 +24,8 @@ export default class PlanillasDespachoController {
         let campos = [{op: 'empresaId', txt: 'empresa'},{op: 'prefijo', txt: 'prefijo'},{op: 'numero', txt: 'numero'},];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
+        data.serverUrl = this.Glb.getReqReferer(req);
         let response = await this.pdHelper.reportePlanillaDespachoPedido(data);
-        res.send(this.Glb.r({error:true,  payload: response}));
+        res.send(this.Glb.r(response));
     }
 }

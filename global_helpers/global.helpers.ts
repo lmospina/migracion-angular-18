@@ -276,7 +276,6 @@ class Global {
     */
      async builderSelectResponse(query: any, raw = false, transaccion = null){
         return await query.then((res: any) => {
-            console.log('typeof resultado *************', typeof res, res);
             return {error:false, payload:  typeof res == 'number' ? res : ('command' in res ? (res.command == 'INSERT' || res.command == 'UPDATE' ? res.rowCount : res.rows) : res)};
         }).catch((err: any) => {
             if(transaccion){

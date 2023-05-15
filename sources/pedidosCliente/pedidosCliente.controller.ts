@@ -781,4 +781,22 @@ export default class PedidosClienteController {
         let response = await this.pcHelper.eliminarProductoPedido(data);
         res.send(this.Glb.r(response));
     }
+
+
+
+    /**
+        * +Descripcion: Actualizar estado del pedidos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async actualizarEstadoPedidoValidacion(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('actualizarEstadoPedidoValidacion ==========>', data);
+        let campos = [{op: 'empresaId', txt: 'empresa'}, {op: 'codigoProducto', txt: 'codigo producto'}, {op: 'numeroPedido', txt: 'numero pedido'},];
+        data.numeroPedido = req.params.id;
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.actualizarEstadoPedidoValidacion(data);
+        res.send(this.Glb.r(response));
+    }
 }

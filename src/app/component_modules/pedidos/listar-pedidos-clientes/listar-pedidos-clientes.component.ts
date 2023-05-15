@@ -208,6 +208,33 @@ export class ListarPedidosClientesComponent implements OnInit {
     }
 
 
+    async anularPedido(data){
+        let anulacion:any = this.service.put('actualizarEstadoPedidoValidacion', {estado: 2, validacion: 'despachos'}, data.numero_pedido)
+        console.log('reporte.payload', anulacion.payload);
+        if(this._snackBar.valError(anulacion)) return;
+
+    }
+
+    async modificarEstadoPedidoValidacion(estado, numPedido, validacion){
+
+
+
+        // if (data.status === 200) {
+        //     that.buscar_pedidos('', '');
+        //     AlertService.mostrarVentanaAlerta("Mensaje del sistema", "El pedido No. " + parametros.numeroPedido + "fue Anulado correctamente");
+        //     return;
+        // } else if('msj' in data){
+        //     AlertService.mostrarVentanaAlerta("Mensaje del sistema", "No se anulo el pedido No. " + parametros.numeroPedido + ", ya que tiene despachos");
+        //     return;
+        // } else {
+        //     AlertService.mostrarVentanaAlerta("Mensaje del sistema", "Se presento un error al anular pedido No. " + parametros.numeroPedido + " por favor intente de nuevo");
+        //     return;
+        // }
+    }
+
+
+
+
     async listarFacturas(row){
         let obj:any = {numeroPedido: row.numero_pedido}
         let facturas:any = await this.service.get('listarFacturasPedido', obj);

@@ -289,6 +289,14 @@ class Global {
     }
 
 
+    async imgageToBase64(route){
+        let spt = route.split('.');
+        console.log('imgageToBase64', spt, spt.length);
+        let ext = spt[spt.length-1];
+        return `data:image/${ext};base64,${fs.readFileSync(route, 'base64')}`
+    }
+
+
 
     /**
         * Descripcion: Se encarga de registrar el log en el archivo

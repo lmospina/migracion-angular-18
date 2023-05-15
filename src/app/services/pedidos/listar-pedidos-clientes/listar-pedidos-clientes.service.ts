@@ -34,6 +34,13 @@ export class ListarPedidosClientesService {
     }
 
 
+    async put(api, obj: any, id){
+        var url = ApiRoutes.getionarPedidosClientes[api];
+        const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp, id);
+        return listaProductos;
+    }
+
+
     async obtenerPedidos(obj: any){
       var url = ApiRoutes.getionarPedidosClientes.listarPedidos;
       const pedidos = await this.comunicacionesService.getRequest(url, obj, this.emp);

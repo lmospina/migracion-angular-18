@@ -10,7 +10,7 @@ import Global from '../../global_helpers/global.helpers';
 class PlanillasDespachoHelper {
     pdQuery: PlanillasDespachoQuery;
     Error: Error;
-    Glb: any;
+    Glb: Global;
 
     constructor() {
         this.pdQuery = new PlanillasDespachoQuery();
@@ -93,7 +93,7 @@ class PlanillasDespachoHelper {
 
 
 
-
+        let logo = await this.Glb.imgageToBase64(process.cwd() + '/src/assets/img/logocliente.png');
         let info = {
             name: this.Glb.ramdom(10)+"_"+this.Glb.dateFrmt1(new Date()),
             htmlUrl: './sources/planillasDespacho/reports/planillaDespacho.html',
@@ -164,6 +164,7 @@ class PlanillasDespachoHelper {
 
             planilla,
             documentos: docs,
+            logo
         };
 
         const obj = {
@@ -184,9 +185,12 @@ class PlanillasDespachoHelper {
         console.log('idPlanilla ***********************************', obj);
         const response = await this.Glb.generatePdf(obj);
         console.log('response **********************************',response, planilla);
+
         return response;
 
     }
+
+
 
 }
 

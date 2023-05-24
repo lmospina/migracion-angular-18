@@ -15,6 +15,32 @@ export class ListarPedidosClientesService {
     modulo: any = {...global.modulo};
 
 
+    async get(api, obj: any){
+        var url = ApiRoutes.getionarPedidosClientes[api];
+        const listaProductos = await this.comunicacionesService.getRequest(url, obj, this.emp);
+        return listaProductos;
+    }
+
+    async getPd(api, obj: any){
+        var url = ApiRoutes.planillasDespacho[api];
+        const listaProductos = await this.comunicacionesService.getRequest(url, obj, this.emp);
+        return listaProductos;
+    }
+
+    async post(api, obj: any){
+        var url = ApiRoutes.getionarPedidosClientes[api];
+        const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp);
+        return listaProductos;
+    }
+
+
+    async put(api, obj: any, id){
+        var url = ApiRoutes.getionarPedidosClientes[api];
+        const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp, id);
+        return listaProductos;
+    }
+
+
     async obtenerPedidos(obj: any){
       var url = ApiRoutes.getionarPedidosClientes.listarPedidos;
       const pedidos = await this.comunicacionesService.getRequest(url, obj, this.emp);

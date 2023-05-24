@@ -274,14 +274,26 @@ class Global {
         * @param {any} query : el obj del query a ejecutar
         * @returns {obj} objeto segun la respuesta de la ejecucion, en donde segun el campo error se puede identificar si fue satisfactorio o no
     */
-     async builderSelectResponse(query: any, raw = false){
-        return await query.then((resultado: any) => {
-            return {error:false, payload:resultado};
+     async builderSelectResponse(query: any, raw = false, transaccion = null){
+        return await query.then((res: any) => {
+            return {error:false, payload:  typeof res == 'number' ? res : ('command' in res ? (res.command == 'INSERT' || res.command == 'UPDATE' ? res.rowCount : res.rows) : res)};
         }).catch((err: any) => {
             console.log('[rawSelectResponse ERRROR]', err);
+            if(transaccion){
+                console.log('Voy ha hacer el roolback --------');
+                transaccion.rollback();
+            }
             throw {error:true, payload:err};
             //return {error:true, payload:err};
         })
+    }
+
+
+    async imgageToBase64(route){
+        let spt = route.split('.');
+        console.log('imgageToBase64', spt, spt.length);
+        let ext = spt[spt.length-1];
+        return `data:image/${ext};base64,${fs.readFileSync(route, 'base64')}`
     }
 
 
@@ -358,22 +370,33 @@ class Global {
         * @param {any[]} campos : campos del objecto los cuales se van a verificar {op: 'nombre campo', txt: 'nombre del campo o texto', json: true (en caso de que sea true es para indicar que es un objecto y verificar que no este vacio), parent: 'se pasa el nombre del objecto en caso de que la propiedad este dentro de un objeto', val : (function: se envia un funcion en caso de que se requiera hacer una validacion en especiifico)}
         * @returns {string} un string o vacio (no hay ninguno vacio) o con el texto del campo el cual se encuentra vacio
     */
+
+    //Caso normal {op: 'empresaId', txt: 'empresa'},
+    //coso funcion  {txt: 'debes ingresar un termino de busqueda valido', val: (row)=> row.terminoBusqueda.length < 3 && (!row.codigo && !row.descripcion && !row.molecula && !row.concentracion)},
+    //caso objeto {op: 'clienteSeleccionado', txt: 'cliente', obj: true},
+    //Cosa valor obj {op: 'codigoProducto', txt: 'codigo producto', parent: 'clienteSeleccionado'},
     validarCampos(data:any,campos:any[]){
         let resp = '';
+        //Realiza en los campos un recorrido para asi buscar verificar cada uno en el obj
         campos.forEach(item => {
+            //en txt la mayoria de ocaciones viene el nombre del campo pero en caso que sea una funcion en txt viene el texto completo
             let text = 'val' in item ? `${item.txt}` : `El campo '${item.txt}' es requerido`;
+            //Este caso en que la validacon sea muy especifica entonces se puede enviar en una funcion mediante el campo val
             if('val' in item){
                 if(item.val(data))
                     resp = text;
             }
+            //Esta opcion es para cuando se desee validar si viene un objeto y si viene con datos
             if(item.obj == true){
                 if(!data[item.op])
                     resp = text;
                 if(JSON.stringify(data[item.op]) === '{}')
                     resp = text;
             }
+            //Como ultima opcion ha dos casos 1. que se desee validar un valor dentro de un objeto (dentro del objeto ppal) en el cual se debe enviar el obj en campo parent
+            // 2. el caso normal en que sea un campo dentro del objeto en el cual solo se debe enviar el nombre en el campo opc
             if(item.op && !(item.obj == true)){
-                let value = item.parent ? data[item.parent][item.op] : data[item.op];
+                let value = item.parent ? (data[item.parent] ? data[item.parent][item.op] : null) : data[item.op];
                 if('strict' in item ?  this.isEmpty(value, item.strict) : this.isEmpty(value))
                     resp = text;
             }

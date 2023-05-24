@@ -77,7 +77,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   vistaDisable : boolean = false;
   config  = {ctrl: this};
   listarDetalleOCConNovedad: any[] = []
-  columnas:any = this.tabla.columnas;
+  columnas:any = {...this.tabla.columnas};
   laboratorio: any;
   tituloClick: String = 'Click para editar'
 
@@ -88,7 +88,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     private _snackBar: SnackBarService,
     public dialog: MatDialog,
     private texto:Texto,
-    public tabla: Tabla,)  { 
+    public tabla: Tabla,)  {
       dialogRef.disableClose = true;
     }
 
@@ -99,7 +99,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
         this.disableButton = true
       }
 
-      this.codigoOrdenCompra = this.data.orden      
+      this.codigoOrdenCompra = this.data.orden
       this.undNegocio.push(this.data.undNegocioVista)
       this.proveedores.push(this.data.proveedorVista)
       this.bodega.push(this.data.bodegaVista)
@@ -117,7 +117,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
       this.resizeTable(600);
       this.undNegocio.push(this.data.undNegocioVista)
-      this.negocioSeleccionado = this.undNegocio[0].id      
+      this.negocioSeleccionado = this.undNegocio[0].id
     }else if (this.data.vista == 3 ) {
       this.inicializarTablaNovedades()
       this.tabla.resizeTable(300)
@@ -126,7 +126,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
       this.resizeTable(600);
     }
-    
+
   }
 
   removerBodega(){
@@ -174,7 +174,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
         return true
       }
       return true
-      
+
     }
   }
 
@@ -200,7 +200,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   }
 
   validaConvenciones(producto){
-    if (producto.sw_regulado == 1) {      
+    if (producto.sw_regulado == 1) {
       if (parseFloat(producto.ultima_compra) > parseFloat(producto.precio_regulado)) {
         this._snackBar.open("Error costo ultima compra es mayor al precio regulado ($ "+producto.precio_regulado+") ","e")
         return true
@@ -252,7 +252,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       mnsj: '',
       rowIndex: rowIndex
     }
-    
+
     if (item != 3) {
 
       let maxWidth = '35vw'
@@ -263,7 +263,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
         maxHeight = '31vh'
       }
 
-      const dialogRef = this.dialog.open(novedadesProductos, {data: data, 
+      const dialogRef = this.dialog.open(novedadesProductos, {data: data,
         maxWidth: maxWidth,
         maxHeight: maxHeight,
         height: '100%',
@@ -312,12 +312,12 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     this.observacion = event;
     this.validarDatos();
   }
-  obtenerTipoBusqueda($event){//event trae todo el objeto seleccionado, no solo el id    
+  obtenerTipoBusqueda($event){//event trae todo el objeto seleccionado, no solo el id
     this.tipoBusquedaSeleccionada = $event;
   }
   validarDatos(){
     if (this.data.vista != 3) {
-      this.disableButton = (this.negocioSeleccionado !== "" && this.proveedorSeleccionado !== "" && this.observacion !== ""  && this.data.vista !== 1) ? false : true;  
+      this.disableButton = (this.negocioSeleccionado !== "" && this.proveedorSeleccionado !== "" && this.observacion !== ""  && this.data.vista !== 1) ? false : true;
     }
   }
 
@@ -532,7 +532,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
           this.eliminarFilaSeleccionada(rowIndex);
         }else{
           this._snackBar.open(" Debe ingresar una cantidad valida ","w")
-        }        
+        }
       }
     }
 
@@ -601,7 +601,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     }
 
 
-    
+
     if (this.productosOrdenes.length > 0 && this.productosOrdenes[0].codigo_producto !== null) {
       this.calculoPantallaOrdenCompra();
       this.inicializarTablaProductos(this.productordenesObj, this.productosOrdenes)
@@ -659,13 +659,13 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       let data = {
         numeroOrden: this.codigoOrdenCompra
       };
-  
+
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(data);
       this.detalleProductos = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
-  
+
       let cantidadAnterior = this.detalleProductos[rowIndex].cantidad_solicitada
       let valorAnterior = this.detalleProductos[rowIndex].ultima_compra
-  
+
       let obj = {
         itemId: this.productosOrdenes[rowIndex].item_id,
         ordenPedidoId: this.codigoOrdenCompra,
@@ -673,13 +673,13 @@ export class FormCrearOrdenCompraComponent implements OnInit {
         ultimaCompra: ultimaCompra,
         cantidadSolicitada: cantidadSolicitada
       }
-  
+
       const dataActualizarProducto = await this.OrdenesCompraService.updateDetalleOrdenCompra(obj)
-  
+
       if (dataActualizarProducto.error == false) {
-  
+
         this._snackBar.open(" Modificación realizada con exito ","s")
-  
+
         let detalle = {
           codigoOrdenCompra: this.codigoOrdenCompra,
           codigoProducto: this.productosOrdenes[rowIndex].codigo_producto,
@@ -688,7 +688,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
           descripcion: "updateDetalleOrdenCompra",
           descripcionAccion: "modifico (unidad y/o valor)"
         }
-  
+
         if (this.validaProductoUpdate == '0') {
           detalleAnterior = JSON.stringify({ "cantidad_solicitada": cantidadAnterior });
           detalleActual = JSON.stringify({ "cantidad_solicitada": this.productosOrdenes[rowIndex].cantidad_solicitada });
@@ -696,7 +696,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
           detalleAnterior = JSON.stringify({ "valor": valorAnterior });
           detalleActual = JSON.stringify({ "valor": this.productosOrdenes[rowIndex].ultima_compra });
         }
-  
+
         let parametro = {
           orden_compra_id: this.codigoOrdenCompra,
           codigo_Producto: this.productosOrdenes[rowIndex].codigo_producto,
@@ -708,16 +708,16 @@ export class FormCrearOrdenCompraComponent implements OnInit {
           detalle: JSON.stringify(detalle),
           fecha: new Date()
         };
-  
+
         const insertarOrdenCompraLogs = await this.OrdenesCompraService.insertarOrdenCompraLogs(parametro);
-  
+
       }else {
         this._snackBar.open(" No se pudo realizar la modificacion ","e")
       }
-  
+
       this.listarDetalleOrdenCompra();
     }
-    
+
   }
 
   async eliminarProductosOrdenCompra(rowIndex){
@@ -807,7 +807,7 @@ export class eliminarProducto implements OnInit {
       }
 
       this.dialogRef.close(datosEliminar);
-  }  
+  }
 
 }
 
@@ -833,7 +833,7 @@ export class novedadesProductos implements OnInit {
   _width = "100%"
   listarArchivosNovedadProducto: any
   novedadProducto: any
-  disableButton: boolean 
+  disableButton: boolean
   novedadXDefecto: any
   rowIndex: any
   addOnBlur = true;
@@ -844,13 +844,13 @@ export class novedadesProductos implements OnInit {
     novedadSelecionada: {},
     observacion: '',
     fechaCreacion: this.fecha.dateFrmt1(this.fecha.getFechaIncial()),
-  }  
+  }
   respuestaUpload: any;
   files: any;
   novedadId: any
   cargarArchivoNovedades: any
   correos: any
-  columnas:any = this.tabla.columnas;
+  columnas:any = {...this.tabla.columnas};
 
   constructor(
     public dialogRef: MatDialogRef<novedadesProductos>,
@@ -875,16 +875,16 @@ export class novedadesProductos implements OnInit {
     this.observacionesNovedades = this.data.observacionesNovedades
     this.codigoProducto = this.data.codigoProducto
     this.rowIndex = this.data.rowIndex
-    
-    if (this.item == 2) {      
+
+    if (this.item == 2) {
       this.novedadXDefecto = this.observacionesNovedades.filter(novedad => novedad.id === this.novedadProducto.id_observacion)
       this.novedadXDefecto = this.novedadXDefecto[0]
       console.log("novedadXDefecto -------------- ", this.novedadXDefecto);
-      
+
       this.datos.novedadSelecionada = this.novedadXDefecto
-      this.datos.observacion = this.novedadProducto.descripcion_novedad      
-      this.obtenerArchivosNovedades({novedadId: this.novedadProducto.novedad_id})  
-    }    
+      this.datos.observacion = this.novedadProducto.descripcion_novedad
+      this.obtenerArchivosNovedades({novedadId: this.novedadProducto.novedad_id})
+    }
   }
 
   add(event: MatChipInputEvent): void {
@@ -900,7 +900,7 @@ export class novedadesProductos implements OnInit {
     const index = this.emails.indexOf(email);
 
     if (index >= 0) {
-      this.emails.splice(index, 1);      
+      this.emails.splice(index, 1);
     }
   }
 
@@ -909,7 +909,7 @@ export class novedadesProductos implements OnInit {
     return this.disableButton
   }
 
-  async obtenerArchivosNovedades(obj){    
+  async obtenerArchivosNovedades(obj){
     const listarArchivosNovedadProducto = await this.OrdenesCompraService.listarArchivoNovedadProducto(obj)
     this.listarArchivosNovedadProducto = listarArchivosNovedadProducto.payload
     this.inicializarTablaArchivoNov()
@@ -929,7 +929,7 @@ export class novedadesProductos implements OnInit {
     if (vacio > 0) {
       let novedadSeleccionada = this.datos.novedadSelecionada
       if (novedadSeleccionada['id'] == 1 && this.item != 0) {
-        return true        
+        return true
       }
     }else {
       return false
@@ -939,7 +939,7 @@ export class novedadesProductos implements OnInit {
   descargarPDF(){
     let tipo = '_blank'
     let nombrePdf = this.listarArchivosNovedadProducto[0].nombre_archivo
-    let namePdf = '../../../../../assets/documents_uploaded/ocNovedades/'+nombrePdf    
+    let namePdf = '../../../../../assets/documents_uploaded/ocNovedades/'+nombrePdf
     window.open(namePdf, tipo)
   }
 
@@ -952,14 +952,14 @@ export class novedadesProductos implements OnInit {
       productos = this.novedadProducto
       novedad_id = 0
     }else{
-      productos.push(this.novedadProducto) 
+      productos.push(this.novedadProducto)
       if (this.novedadProducto.novedad_id == null) {
         novedad_id = 0
       }else{
         novedad_id = this.novedadProducto.novedad_id
       }
     }
-    
+
     let obj = {
       ordenes_compras: {
         novedad_id: novedad_id,
@@ -971,12 +971,12 @@ export class novedadesProductos implements OnInit {
       }
     }
     const gestionarNovedades = await this.OrdenesCompraService.gestionarNovedades(obj)
-    
+
     if(this._snackBar.valError(gestionarNovedades)) return;
 
     if (gestionarNovedades.error == false) {
-      this.novedadId = gestionarNovedades.payload      
-      this._snackBar.open('Se creo la novedad correctamente ', 's')      
+      this.novedadId = gestionarNovedades.payload
+      this._snackBar.open('Se creo la novedad correctamente ', 's')
       if (this.files != undefined && this.datos.novedadSelecionada['id'] == 1) {
         this.novedadId = this.novedadId[0]
         await this.cargarArchivo()
@@ -985,7 +985,7 @@ export class novedadesProductos implements OnInit {
     this.dialogRef.close()
   }
 
-  asignar(campo:string, $event, padre = undefined){        
+  asignar(campo:string, $event, padre = undefined){
     if(padre){
       this[padre][campo] = $event;
     }else {
@@ -996,10 +996,10 @@ export class novedadesProductos implements OnInit {
   onChange(fileList: any){
     let file;
     this.respuestaUpload = upload.fileList(fileList, 'pdf')
-    
+
     if (this.respuestaUpload.valida == 1) {
       this.files = this.respuestaUpload.files;
-      file = this.files[0];      
+      file = this.files[0];
       this.validarDatos();
     }else{
       this.files = this.respuestaUpload.files;
@@ -1016,9 +1016,9 @@ export class novedadesProductos implements OnInit {
       novedadId: this.novedadId.novedad_id,
       rutaCargue: 'ocNovedades/'
     }
-    
+
     this.cargarArchivoNovedades = await this.OrdenesCompraService.cargarArchivoNovedades(data)
-    
+
     if(this._snackBar.valError(this.cargarArchivoNovedades)) return;
 
     if (this.cargarArchivoNovedades.error == false) {
@@ -1033,7 +1033,7 @@ export class novedadesProductos implements OnInit {
 
     const listarArchivoNovedadProducto = await this.OrdenesCompraService.listarArchivoNovedadProducto({novedadId: this.novedadId.novedad_id})
     if (listarArchivoNovedadProducto) {
-      
+
     }
     let novedadSeleccionada = this.datos.novedadSelecionada
 
@@ -1061,7 +1061,7 @@ export class novedadesProductos implements OnInit {
     }
 
     const enviarCorreo = await this.OrdenesCompraService.enviarCorreo(data)
-    
+
     if(this._snackBar.valError(enviarCorreo)) return;
 
     if (enviarCorreo.error == false) {
@@ -1084,10 +1084,10 @@ export class novedadesProductos implements OnInit {
     });
   }
 
-  deleteFromArray(index) {      
+  deleteFromArray(index) {
     this.files.splice(index, 1);
   }
-  
+
 }
 
 //Componente que muestra pantalla de confirmacion al eliminar un producto
@@ -1124,7 +1124,7 @@ export class mensajeAlerta implements OnInit {
     let data = {
       ordenCompraId: obj.ordenCompraId,
       codigoProducto: this.codigoProducto,
-      novedadId: obj.novedadProducto[this.rowIndex].novedad_id      
+      novedadId: obj.novedadProducto[this.rowIndex].novedad_id
     }
     const eliminarNovedad = await this.OrdenesCompraService.eliminarNovedad(data)
     if(this._snackBar.valError(eliminarNovedad)) return;
@@ -1136,9 +1136,9 @@ export class mensajeAlerta implements OnInit {
 
   async aceptClick(obj) {
     if (this.data.item == 3) {
-      this.eliminarNovedad(this.data) 
+      this.eliminarNovedad(this.data)
     }
     this.dialogRef.close(obj)
-  }  
+  }
 
 }

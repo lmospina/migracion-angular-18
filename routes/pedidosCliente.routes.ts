@@ -94,6 +94,33 @@ router.route('/generarPdfCotizacion')
     .post((req: any, res: any) => tcWrapper(PedidosCliente.generarPdfCotizacion, wrap, req, res)());
 
 
+router.route('/generarPdfPedido')
+    .post((req: any, res: any) => tcWrapper(PedidosCliente.generarPdfPedido, wrap, req, res)());
+
+router.route('/consultarPedido')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.consultarPedido, wrap, req, res)());
+
+router.route('/consultarDetallePedido')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.consultarDetallePedido, wrap, req, res)());
+
+router.route('/modificarDetallePedido')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.modificarDetallePedido, wrap, req, res)());
+
+router.route('/observacionCarteraPedido')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.observacionCarteraPedido, wrap, req, res)());
+
+router.route('/eliminarProductoPedido/:id')
+    .put((req:any, res:any) => tcWrapper(PedidosCliente.eliminarProductoPedido, wrap, req, res)());
+
+router.route('/listarFacturasPedido')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.listarFacturasPedido, wrap, req, res)());
+
+router.route('/actualizarEstadoPedidoValidacion/:id')
+    .put((req:any, res:any) => tcWrapper(PedidosCliente.actualizarEstadoPedidoValidacion, wrap, req, res)());
+
+
+
+
 
 
 router.route('*')

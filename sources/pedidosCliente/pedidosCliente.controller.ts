@@ -179,7 +179,7 @@ export default class PedidosClienteController {
             {op: 'tipo', txt: 'tipo', strict:false},
             {op: 'tipoProductoId', txt: 'tipoProductoId'},
             {op: 'usuarioId', txt: 'usuarioId'},
-            {op: 'clienteSeleccionado', txt: 'cliente', obj: true},
+            {op: 'cliente', txt: 'cliente', obj: true},
             {op: 'vendedorSelecionado', txt: 'vendedor', obj: true},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
@@ -493,6 +493,53 @@ export default class PedidosClienteController {
         res.send(this.Glb.r(response));
     }
 
+
+    async consultarPedido(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('consultarPedido ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroPedido', txt: 'numero pedido'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.consultarPedido(data);
+        res.send(this.Glb.r(response));
+    }
+
+    async consultarDetallePedido(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('consultarPedido ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroPedido', txt: 'numero pedido'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.consultarDetallePedido(data);
+        res.send(this.Glb.r(response));
+    }
+
+
+    async observacionCarteraPedido(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('observacionCarteraPedido ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroPedido', txt: 'numero pedido'},
+            {op: 'aprobado', txt: 'aprobado cartera'},
+            {op: 'observacionCartera', txt: 'observacion cartera'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.observacionCarteraPedido(data);
+        res.send(this.Glb.r(response));
+    }
+
+
     /**
         * +Descripcion: Servicio encargado de consultar los pedidos clientes que se hacen desde otra bodega
         * @returns {response {error: bool, payload: any[]}}
@@ -644,6 +691,22 @@ export default class PedidosClienteController {
         res.send(this.Glb.r(response));
     }
 
+
+    /**
+        * +Descripcion: Lista los pedidos pendientes x cliente
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarFacturasPedido(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarPedidosPendientesByProducto ==========>', data);
+        let campos = [{op: 'numeroPedido', txt: 'numeroPedido'},];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.pcHelper.listarFacturasPedido(data.numeroPedido);
+        res.send(this.Glb.r({error:false,  payload: response}));
+    }
+
+
     /**
         * +Descripcion: Permite generar el pdf de una cotizacion
         * @returns {response {error: bool, payload: any[]}}
@@ -657,6 +720,83 @@ export default class PedidosClienteController {
         data.serverUrl = this.Glb.getReqReferer(req);
         console.log('data.serverUrl', data.serverUrl);
         let response = await this.pcHelper.generarPdfCotizacion(data);
+        res.send(this.Glb.r(response));
+    }
+
+
+    /**
+        * +Descripcion: Permite generar el pdf de un pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async generarPdfPedido(req: Request, res: Response) {
+        let data:any = req.body;
+        console.log('generarPdfPedido ************************', req);
+        let campos = [{op: 'numeroPedido', txt: 'numero pedidos'}, {op: 'nombreUsuario', txt: 'usuario'}];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        data.serverUrl = this.Glb.getReqReferer(req);
+        let response = await this.pcHelper.generarPdfPedido(data);
+        res.send(this.Glb.r(response));
+    }
+
+
+    /**
+        * +Descripcion: Lista los pedidos pendientes x cliente
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async modificarDetallePedido(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('modificarDetallePedido ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'producto', txt: 'producto'},
+            {op: 'numeroPedido', txt: 'numero pedido'},
+            {op: 'cliente', txt: 'cliente', obj: true},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.modificarDetallePedido(data);
+        res.send(this.Glb.r(response));
+    }
+
+
+    /**
+        * +Descripcion: Lista los pedidos pendientes x cliente
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async eliminarProductoPedido(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('eliminarProductoPedido ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'codigoProducto', txt: 'codigo producto'},
+            {op: 'id', txt: 'numero pedido'},
+
+        ];
+        data.id = req.params.id;
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.eliminarProductoPedido(data);
+        res.send(this.Glb.r(response));
+    }
+
+
+
+    /**
+        * +Descripcion: Actualizar estado del pedidos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async actualizarEstadoPedidoValidacion(req:Request, res:Response){
+        let data:any = req.body;
+        let campos = [{op: 'empresaId', txt: 'empresa'}, {op: 'estado', txt: 'estado'}, {op: 'estado', txt: 'estado'}, {op: 'numeroPedido', txt: 'numero pedido'},];
+        data.numeroPedido = req.params.id;
+        console.log('actualizarEstadoPedidoValidacion ==========>', data);
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.actualizarEstadoPedidoValidacion(data);
         res.send(this.Glb.r(response));
     }
 }

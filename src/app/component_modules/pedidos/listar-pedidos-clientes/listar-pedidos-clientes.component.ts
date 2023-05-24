@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Inject } from '@angular/core';
 import { ListarPedidosClientesService } from '../../../services/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.service';
 import { Router } from "@angular/router";
+import { global } from '../../../helpers_g/global';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import Fecha from '../../../helpers_g/fecha';
@@ -8,6 +9,8 @@ import Texto from '../../../helpers_g/texto';
 import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
+import  { NgDialogAnimationService }  from '../../../services/dialog.service';
+import { A } from '@angular/cdk/keycodes';
 @Component({
     selector: 'app-listar-pedidos-clientes',
     templateUrl: './listar-pedidos-clientes.component.html',
@@ -51,25 +54,38 @@ export class ListarPedidosClientesComponent implements OnInit {
 
     estado: any = this.estados[0];
 
-  //------------------------ General ------------------------
+    //------------------------ General ------------------------
 
-  opcionesPedido:any[] = [
-      { text: "Crear Individual", value: 0 },
-      { text: "Crear Multiple", value: 1 }
-  ];
-  //model del input del flttro
-  filtroBusqueda:string = '';
-  tipoOpcion = null;
-  tipoBusqueda:any = this.tiposBusqueda[0];
-  listadoPedidos: any[] = [];
+    opcionesPedido:any[] = [
+        { text: "Crear Individual", value: 0 },
+        { text: "Crear Multiple", value: 1 }
+    ];
+    //model del input del flttro
+    filtroBusqueda:string = '278347';
+    tipoOpcion = null;
+    tipoBusqueda:any = this.tiposBusqueda[0];
+    listadoPedidos: any[] = [];
 
 
-  colums:any = this.tabla.columnas;
+    colums:any = {...this.tabla.columnas};
+
+    permisos:any = {
+        anularPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_anulacion_pedidos_clientes'),
+        consultarLogs: global.obtenerPermiso(this.service.modulo.opciones, 'sw_consultar_logs'),
+        crearCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_cotizacion'),
+        anularPedidos: global.obtenerPermiso(this.service.modulo.opciones, 'sw_anulacion_pedidos_clientes'),
+        crearPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_pedido'),
+        visualizarPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_visualizar_pedido'),
+        PDFPedido: global.obtenerPermiso(this.service.modulo.opciones, 'habilitar_generacion_reporte'),
+        enviarEmailPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_enviar_email_pedidos'),
+        moficarPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_pedido'),
+        cartera: global.obtenerPermiso(this.service.modulo.opciones, 'sw_observacion_cartera_pedidos'),
+    };
 
 
   constructor(private service: ListarPedidosClientesService,
   // @Inject(MAT_DIALOG_DATA) public data: any,
-  public dialog: MatDialog,
+  public dialog: NgDialogAnimationService,
   private router: Router,
   private _snackBar: SnackBarService,
   public form: Form,
@@ -85,15 +101,21 @@ export class ListarPedidosClientesComponent implements OnInit {
       console.log('global *************', this.service.modulo);
   }
 
-  obtenerOpcionSelect(event) {
-      console.log('ENTRO', new Date() , this.tipoOpcion);
-      console.log('private route:ActivatedRoute');
-      if (event.value === 0) {
-          this.router.navigate(['/pedidos/#/CrearCotizacion']);
-      } if (event.value === 1) {
-          this.router.navigate(['/pedidos/#/CrearCotizaciones']);
-      }
-  }
+    obtenerOpcionSelect(event) {
+        console.log('ENTRO', new Date() , this.tipoOpcion);
+        console.log('private route:ActivatedRoute');
+        if(!this.permisos.crearCotizacion)
+            this._snackBar.open('No tiene permiso para crear cotizacioness', 'e');
+        else if(!this.permisos.crearPedido)
+            this._snackBar.open('No tiene permiso para crear pedidos', 'e');
+        else {
+            if (event.value === 0) {
+                this.router.navigate(['/pedidos/#/Cotizacion']);
+            } if (event.value === 1) {
+                this.router.navigate(['/pedidos/#/Cotizaciones']);
+            }
+        }
+    }
 
   asignar(model: string, event: any) {
       this[model] = event;
@@ -114,6 +136,16 @@ export class ListarPedidosClientesComponent implements OnInit {
   }
 
 
+    async generarObservacionCartera(pedido){
+        this.router.navigateByUrl(`/pedidos/%23/CarteraPedido`, { state: {numeroPedido: pedido.numero_pedido, cartera: true} });
+    }
+
+    async visualizarPedido(pedido){
+        if (pedido.numero_pedido > 0) {
+            this.router.navigateByUrl(`/pedidos/%23/VisualizarPedido`, { state: {numeroPedido: pedido.numero_pedido, visualizacion: true} });
+        }
+    }
+
   /**
       * +Descripcion: Funcion encargada de consultar la lista de cotizaciones
       * @param {type} estado
@@ -123,7 +155,7 @@ export class ListarPedidosClientesComponent implements OnInit {
         console.log('localStorage.getItem("data")', localStorage.getItem("data"));
         let obj = {
             emp: '',
-            fechaInicial: '2022-5-1',
+            fechaInicial: '2022-01-01',
             //fechaInicial: this.fechaInicial,
             //fechaFinal: this.fechaFinal,
             fechaFinal: '2023-12-29',
@@ -145,26 +177,94 @@ export class ListarPedidosClientesComponent implements OnInit {
     }
 
 
-
-  administrarVisibilidad(administrarColumnas) {
-      administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
-      administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
-      this.tabla.resizeTable(100);
-  }
-
-
+    async generarPdfPedido(producto) {
+        let pdf:any = await this.service.post('generarPdfPedido', {numeroPedido: producto.numero_pedido});
+        if(this._snackBar.valError(pdf)) return;
+        let namePdf = '../../../../assets/documents_generated/generals/'+pdf.payload.namePdf
+        window.open(namePdf, '_blank')
+    }
 
 
-  async obtenerOpciones($event, obj, rowIndex) {
 
-  }
+    administrarVisibilidad(administrarColumnas) {
+        administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
+        administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
+        this.tabla.resizeTable(100);
+    }
+
+
+
+
+    async obtenerOpciones($event, obj, rowIndex) {
+
+    }
+
+    async imprimirPlanilla(row){
+        let reporte = await this.service.getPd('reportePlanillaDespachoPedido', {numero: row.despacho_numero, prefijo: row.despacho_prefijo});
+        console.log('reporte.payload', reporte.payload);
+        if(this._snackBar.valError(reporte)) return;
+        let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf
+        window.open(namePdf, '_blank')
+    }
+
+
+    async anularPedido(data){
+        await this.modificarEstadoPedidoValidacion(2, data.numero_pedido, 'despachos');
+    }
+
+    async modificarEstadoPedidoValidacion(estado, numPedido, validacion){
+        let anulacion:any = this.service.put('actualizarEstadoPedidoValidacion', {estado, validacion}, numPedido)
+        console.log('reporte.payload', anulacion.payload);
+        if(this._snackBar.valError(anulacion)) return;
+        this._snackBar.open('El pedido No. ' + numPedido + 'fue Anulado correctamente');
+        this.listarPedidos();
+        // if (data.status === 200) {
+        //     that.buscar_pedidos('', '');
+        //     AlertService.mostrarVentanaAlerta("Mensaje del sistema", "El pedido No. " + parametros.numeroPedido + "fue Anulado correctamente");
+        //     return;
+        // } else if('msj' in data){
+        //     AlertService.mostrarVentanaAlerta("Mensaje del sistema", "No se anulo el pedido No. " + parametros.numeroPedido + ", ya que tiene despachos");
+        //     return;
+        // } else {
+        //     AlertService.mostrarVentanaAlerta("Mensaje del sistema", "Se presento un error al anular pedido No. " + parametros.numeroPedido + " por favor intente de nuevo");
+        //     return;
+        // }
+    }
+
+
+
+
+    async listarFacturas(row){
+        let obj:any = {numeroPedido: row.numero_pedido}
+        let facturas:any = await this.service.get('listarFacturasPedido', obj);
+        if(this._snackBar.valError(facturas)) return;
+        obj.facturas = facturas.payload;
+        console.log('obj ===========================>', obj);
+        const dialogRef = this.dialog.open(ListarFacturasPedidoComponent, {
+            data: obj,
+            maxWidth: '60vw',
+            maxHeight: '60vh',
+            height: 'auto',
+            width: '100%',
+            panelClass:'icon-outside',
+            animation: { to: 'bottom' }});
+    }
+
+
+    async modificarCotizacionCliente(pedido){
+        this.router.navigateByUrl(`/pedidos/%23/ModificarPedido`, { state: {numeroCotizacion: 295867, numeroPedido: pedido.numero_pedido , modificacion: true} });
+    }
+
+
+
+
 
 initTable() {
       let width = 150;
       let columns:any = [
           {name: 'Estado Actual', width: 140},
           {name: 'No. Pedido', prop: 'numero_pedido', width: 100},
-          {name: 'Multiple', width: 450 , val: (data)=> (data.es_pedido_destino) ? data.es_pedido_destino : (data.es_pedido_final) ? data.es_pedido_final : (data.es_pedido_origen) ? data.es_pedido_origen : 'No Multiple'},
+          {name: 'Multiple', width: 450 , val: (data)=> (data.es_pedido_destino) ? data.es_pedido_destino : (data.es_pedido_final) ? data.es_pedido_final: (data.es_pedido_origen) ? data.es_pedido_origen : 'No Multiple'},
           {name: 'Factura', prop: 'factura_fiscal', width: 110},
           {name: 'Cliente', prop: 'nombre_cliente', width: 380},
           {name: 'Vendedor', prop: 'nombre_vendedor', width: 240},
@@ -177,3 +277,60 @@ initTable() {
 }
 
 }
+
+
+
+@Component({
+    selector: 'lista-facturas-pedido',
+    template: `
+            <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+                <mat-toolbar>
+                    <span style="margin-inline: auto;">Listado Facturas</span>
+                </mat-toolbar>
+            </div>
+            <div mat-dialog-content>
+            <div >
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #listado_facturas class="material striped"
+        [rows]="data.facturas"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="10"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+        <ngx-datatable-column *ngFor="let col of columsFacturas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>
+            <div mat-dialog-actions style="direction: rtl;">
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" mat-dialog-close>Cerrar</button>
+            </div>`,
+})
+export class ListarFacturasPedidoComponent {
+
+    columsFacturas:any = {cols: [], allColumns: [] };
+    constructor(
+        public dialogRef: MatDialogRef<ListarFacturasPedidoComponent>,
+        @Inject(MAT_DIALOG_DATA) public data: any,
+        public tabla: Tabla,
+        public texto: Texto,
+    ) {
+        let columns:any = [
+            {name: 'No. Pedido', prop: 'pedido_cliente_id', width: 100},
+            {name: 'No. Factura', val: (row) => row.prefijo + ' ' + row.factura_fiscal, width: 100},
+            {name: 'F. Factura', prop: 'fecha_registro', width: 100},
+            {name: 'V. Total', val: (row) => '$ ' + this.texto.price(row.valor_total), width: 100},
+        ];
+        this.columsFacturas.cols = columns;
+    }
+
+    onNoClick(): void {
+        this.dialogRef.close();
+    }
+}
+

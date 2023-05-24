@@ -18,21 +18,20 @@
 </div>
 
 <div layout="row" [style]="'padding-bottom: 5px;' +'text-align: center;position: relative;'">
-    <!-- NOTA: hay que encontrar la forma de que el div con el numero de cotizacion o de pedido "flote" para que-->
-    <h1 class="mat-headline gray_title" style="margin-bottom:5px; display: inline;float: center;z-index: 1;">Gestionar Cotizaciones</h1>
-    <div *ngIf="pedido.numeroCotizacion" style=" float: right;font-size: 35px;"><strong> Cotizacion #{{ pedido. numeroCotizacion }} </strong></div>
+    <!-- NOTA: hay que encontrar la forma de que el div con el numero    de cotizacion o de pedido "flote" para que-->
+    <h1 class="mat-headline gray_title" style="margin-bottom:5px; display: inline;float: center;z-index: 1;"> Gestionar {{ pedido.numeroPedido > 0 ? 'Pedido' : 'Cotizaciones' }}</h1>
+    <div *ngIf="pedido.numeroPedido || pedido.numeroCotizacion" style=" float: right;font-size: 35px;"><strong> {{ pedido.numeroPedido > 0 ? ('Pedido #' + pedido.numeroPedido) : (pedido.numeroCotizacion > 0 ? ('Cotizacion #' + pedido.numeroCotizacion) : '') }} </strong></div>
     <hr [style]="'width: 100%;'" align="left" />
     <!-- <mat-divider style="width: 50%;"></mat-divider> -->
 </div>
-
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%;">
-        <app-dft-select-srch-ngx _width="32%" [metodo]="!esCreacion() ? null : obtenerClientes" [config]="!esCreacion() ? null : config" [value]="pedido.clienteSeleccionado" [data]="clientes" placeholder="Cliente" [deshabilitar]="!esCreacion() ? null : deshabilitar" class="dft_mr_right_10"
-            (valueChange) = "asignar('clienteSeleccionado', $event,'pedido')" [activo]="!esCreacion()" ></app-dft-select-srch-ngx>
+        <app-dft-select-srch-ngx _width="32%" [metodo]="!esCreacion() ? null : obtenerClientes" [config]="!esCreacion() ? null : config" [value]="pedido.cliente" [data]="clientes" placeholder="Cliente" [deshabilitar]="!esCreacion() ? null : deshabilitar" class="dft_mr_right_10"
+            (valueChange) = "asignar('cliente', $event,'pedido')" [activo]="!esCreacion()" ></app-dft-select-srch-ngx>
 
         <mat-form-field class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(32% - 5px);">
             <mat-label>Dirección</mat-label>
-            <input matInput readonly="true" [value]="pedido.clienteSeleccionado?.direccion ? pedido.clienteSeleccionado?.direccion : '' ">
+            <input matInput readonly="true" [value]="pedido.cliente?.direccion ? pedido.cliente?.direccion : '' ">
         </mat-form-field>
         <app-dft-select-srch-ngx _width="32%" [metodo]="!esCreacion() ? null : obtenerClientes" [config]="!esCreacion() ? null : config" [data]="sedes" placeholder="Sede" [deshabilitar]="!esCreacion() ? null : deshabilitar" class="dft_mr_right_10" [value]="pedido.sedeSeleccionada"
         (valueChange) = "asignar('sedeSeleccionada', $event,'pedido')" [activo]="!esCreacion()"></app-dft-select-srch-ngx>
@@ -44,14 +43,16 @@
             <mat-label>Observaciónes</mat-label>
             <textarea matInput [readonly]="!esCreacion(true)" [(ngModel)]="pedido.observacion" [disabled]="bloquear"></textarea>
         </mat-form-field>
-        <mat-form-field style="width: 32%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 " *ngIf="cartera">
+        <mat-form-field style="width: 32%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 " *ngIf="cartera && permisos.cartera">
             <mat-label>Observación Cartera</mat-label>
             <textarea matInput [(ngModel)]="pedido.observacionCartera" [disabled]="bloquear"></textarea>
         </mat-form-field>
     </div>
-    <div class="dft_flex dft_justify_between dft_align_center" *ngIf="esCreacion(true)">
-        <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
-            <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="openDialog()"  [disabled]="validacionBuscarProductos() || this.pedido.aprobadoCartera == 5 || this.pedido.estadoPedido == 8">Buscar Productos</button>
+    <div *ngIf="!(pedido.numeroPedido > 0)">
+        <div class="dft_flex dft_justify_between dft_align_center" *ngIf="esCreacion(true)">
+            <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="openDialog()"  [disabled]="validacionBuscarProductos() || this.pedido.aprobadoCartera == 5 || this.pedido.estadoPedido == 8">Buscar Productos</button>
+            </div>
         </div>
     </div>
     <div>
@@ -159,8 +160,8 @@
         <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
             <button *ngIf="this.pedido.numeroCotizacion && esCreacion(true)" mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="actualizarObservacion()">Aceptar</button>
             <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="volver()">Volver</button>
-            <button *ngIf="cartera" mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="gestionCartera(1, 1)">Aprobar Cartera</button>
-            <button *ngIf="cartera" mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="gestionCartera(4, 0)">Rechazar Cartera</button>
+            <button *ngIf="cartera && permisos.cartera" mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="gestionCartera(1, 1)">Aprobar Cartera</button>
+            <button *ngIf="cartera && permisos.cartera" mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="gestionCartera(4, 0)">Rechazar Cartera</button>
         </div>
     </div>
 

@@ -25,8 +25,12 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     @Input() placeholder: any = "Seleccionar";
     @Input() _width: any = "";
     @Input() set value(value) {
-        if(value)
+        console.log('value', value);
+        if(value){
+            console.log('yesssssssssssssssssssssssss', value);
             this.selectedItem = value.descripcion || '';
+            console.log('this.selectedItem', this.selectedItem);
+        }
     }
 
     @Input() activo: any = false;
@@ -96,7 +100,9 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
 
     //Se utiliza esta funcion para el caos en que data ya esta lista, entonces actualice la información
     async ngOnChanges(changes: SimpleChanges): Promise<void> {
-        if (!this.metodo && changes?.data?.currentValue?.length) {
+
+
+        if (this.selectedItem && changes?.data?.currentValue?.length) {
             this.data = changes?.data?.currentValue;
             this.filteredItems.next(this.data);
         }
@@ -108,7 +114,7 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
             });
             this.objData = obj;
         }
-        
+
     }
 
     /**
@@ -160,7 +166,7 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     }
 
     itemSeleccionado($event){
-        this.selectedItem = $event.value;         
+        this.selectedItem = $event.value;
         if(this.objData[$event.value])
             this.valueChange.emit(this.objData[$event.value]);
     }

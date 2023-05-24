@@ -26,7 +26,7 @@
 
 <div>
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
+        #listado_pedidos class="material striped"
         [rows]="listadoPedidos"
         [headerHeight]="50"
         [columnMode]="tabla.ColumnMode.force"
@@ -45,26 +45,36 @@
                   <mat-icon>more_vert</mat-icon>
                 </button>
                 <mat-menu #menu="matMenu">
-                  <button mat-menu-item *ngIf="(row.estado == '0' || row.estado == '2')" (click)="obtenerOpciones(1, row['orden'], rowIndex)">
-                    <span>Activar</span>
-                  </button>
-                  <button mat-menu-item *ngIf="(row.estado == '0')" (click)="obtenerOpciones(2, row['orden'], rowIndex)">
+                  <button mat-menu-item *ngIf="(row.estado == '1' || row.estado == '3') && permisos.visualizarPedido" (click)="visualizarPedido(row)">
                     <span>Visualizar</span>
                   </button>
-                  <button mat-menu-item *ngIf="(row.estado != '0')" (click)="obtenerOpciones(4, row['orden'], rowIndex)">
+                  <button mat-menu-item *ngIf="(((row.estado != '5')) && (row.estado_actual_pedido == '0' || row.estado_actual_pedido == '5' || row.estado_actual_pedido == '8' || row.estado_actual_pedido == '9') && row.estado!= 2) && permisos.moficarPedido" (click)="modificarCotizacionCliente(row)">
                     <span>Modificar</span>
                   </button>
-                  <button mat-menu-item *ngIf="(row.estado != '0')" (click)="obtenerOpciones(5, row['orden'], rowIndex)">
-                    <span>Solicitar autorizacion</span>
-                  </button>
-                  <button mat-menu-item (click)="obtenerOpciones(6, row['orden'], rowIndex)">p
+                  <button mat-menu-item *ngIf="(((row.estado != '5')) && (row.estado_actual_pedido == '0' || row.estado_actual_pedido == '5' || row.estado_actual_pedido == '8' || row.estado_actual_pedido == '9') && row.estado!= '2') && permisos.moficarPedido" (click)="generarObservacionCartera(row)">
                     <span>Cartera</span>
                   </button>
-                  <button mat-menu-item (click)="obtenerOpciones(9, row['orden'], rowIndex)">
+                  <!-- *ngIf="(row.estado == '1' || row.estado == '3') && permisos.PDFPedido" -->
+                  <button mat-menu-item  (click)="generarPdfPedido(row)">
                     <span>Ver PDF</span>
                   </button>
-                  <button mat-menu-item (click)="obtenerOpciones(7, row['orden'], rowIndex)">
+                  <button mat-menu-item *ngIf="(row.estado == '1' || row.estado == '3') && permisos.enviarEmailPedido" (click)="obtenerOpciones(5, row['orden'], rowIndex)">
                     <span>Enviar por Email</span>
+                  </button>
+                  <button mat-menu-item  *ngIf="row.estado_factura_fiscal == '1'" (click)="listarFacturas(row)">
+                    <span>Listar facturas</span>
+                  </button>
+                  <button mat-menu-item *ngIf="row.tiene_despacho == true" (click)="obtenerOpciones(7, row['orden'], rowIndex)">
+                    <span>Documento Despacho</span>
+                  </button>
+                  <button mat-menu-item *ngIf="row.tiene_despacho && (row.estado_actual_pedido == 4 || row.estado_actual_pedido == 5)" (click)="imprimirPlanilla(row)">
+                    <span>Planilla Despacho</span>
+                  </button>
+                  <button mat-menu-item *ngIf="(row.estado !=2 && row.estado != 5) && row.estado == 1 && row.estado_actual_pedido == 0 && permisos.anularPedido" (click)="anularPedido(row)">
+                    <span>Anular Pedido</span>
+                  </button>
+                  <button mat-menu-item *ngIf="permisos.consultarLogs" (click)="obtenerOpciones(7, row['orden'], rowIndex)">
+                    <span>Ver logs</span>
                   </button>
                 </mat-menu>
               </div>

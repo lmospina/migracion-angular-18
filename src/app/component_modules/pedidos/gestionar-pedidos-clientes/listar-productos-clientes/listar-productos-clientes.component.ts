@@ -1,4 +1,5 @@
 import { Component, OnInit, Inject } from '@angular/core';
+import { global } from '../../../../helpers_g/global';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import Form from '../../../../helpers_g/form';
 import { ListarProductosClientesService } from '../../../../services/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.service';
@@ -7,7 +8,7 @@ import Tabla from '../../../../helpers_g/tabla';
 import Texto from '../../../../helpers_g/texto';
 
 export interface DialogData {
-    clienteSeleccionado: any;
+    cliente: any;
     vendedorSelecionado: any;
     sedeSeleccionada: any;
     laboratorios: any;
@@ -42,7 +43,7 @@ export class ListarProductosClientesComponent implements OnInit {
     busqueda: number = 0;
     laboratorio: any = {};
     tipoProducto: any = {};
-    terminoBusqueda: string = '2M004M001611183';
+    terminoBusqueda: string = '2M001M001610032';
     convencion: boolean = false;
     loading: boolean = false;
     busqAvanzada:any = {
@@ -52,7 +53,7 @@ export class ListarProductosClientesComponent implements OnInit {
         concentracion: '',
     }
     listaProductos:any[]  = [];
-    columnas:any = this.tabla.columnas;
+    columnas:any = {...this.tabla.columnas};
 
     tiposBusqueda:Array<any> = [
         { text: "Descripcion", value: 0, placeholder: "Descripcion" },
@@ -67,6 +68,12 @@ export class ListarProductosClientesComponent implements OnInit {
 
     tipoBusqueda:any = this.tiposBusqueda[1];
 
+    permisos:any = {
+        crearCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_cotizacion'),
+        crearCotizacionMultiple: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_cotizacion_multiple'),
+        modificarPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_pedido'),
+    };
+
 
 
 
@@ -80,10 +87,13 @@ export class ListarProductosClientesComponent implements OnInit {
         public texto: Texto,
         public dialog: MatDialog,
     ) {
-        console.log('data ****************************************', data);
-        console.log('sedeSeleccionada ****************************************', data.sedeSeleccionada);
-        console.log('window.tabId **********************************' )
+        //Laboratorio seleccionado
         this.laboratorio = this.data.laboratorios[0];
+        if(this.data.tipoProductoId){
+            let tipo = this.obtenerTipoProdcucto(this.data.tipoProductoId);
+            this.tipoProducto = tipo;
+        }
+
         // this.data.numeroCotizacion = 295757;
     }
 
@@ -118,7 +128,7 @@ export class ListarProductosClientesComponent implements OnInit {
 
 
     async buscarProductos(event: any) {
-        console.log('buscarProductos *************************', this.data.clienteSeleccionado);
+        console.log('buscarProductos *************************', this.data.cliente);
         if (this.form.enterOrNoButton(event.which)) {
             await this.busquedaProductos();
         }
@@ -143,16 +153,16 @@ export class ListarProductosClientesComponent implements OnInit {
 
 
     obtenerObjeto(tipoBusqueda){
-        let tipoProducto = this.tipoProducto.id;
+        let tipoProducto = this.tipoProducto.id || this.data.tipoProductoId || '';
         console.log('this.busqAvanzada.laboratorio', this.busqAvanzada.laboratorio);
         console.log('this.laboratorio.laboratorio', this.laboratorio);
-        console.log('this.data.clienteSeleccionado', this.data.clienteSeleccionado);
+        console.log('this.data.cliente', this.data.cliente);
         return {
             pagina: 1,
             tipoProducto,
             tipoBusqueda,
             tipoPedido: this.data.tipo,
-            contratoClienteId: this.data.clienteSeleccionado.contrato_cliente_id,
+            contratoClienteId: this.data.cliente.contrato_cliente_id,
             terminoBusqueda: this.terminoBusqueda,
             tipoFiltro: this.tipoBusqueda.value,
             laboratorioId: tipoBusqueda == 1 ? (this.busqAvanzada.laboratorio?.laboratorio_id || '')  : this.laboratorio.laboratorio_id,
@@ -311,7 +321,7 @@ export class ListarProductosClientesComponent implements OnInit {
     }
 
     obtenerObjProducto(producto: any){
-        let cliente:any = this.data.clienteSeleccionado;
+        let cliente:any = this.data.cliente;
         let valorTotalIva = (Number(producto.precio_producto) * Number(producto.iva)) / 100;
         //se comenta debido a que el valor se debe gardar sin iva
         //let precioVentaIva = Number(producto.precio_producto) + valorTotalIva;
@@ -352,6 +362,8 @@ export class ListarProductosClientesComponent implements OnInit {
                 return false;
             }
             this.data.numeroCotizacion = insercion.payload?.pedido_cliente_id_tmp;
+            let tipo = this.obtenerTipoProdcucto(this.data.tipoProductoId);
+            this.tipoProducto = tipo;
             this._snackBar.open('Se creo la cotizacion correctamente');
             this.data.change = true;
         }
@@ -405,6 +417,18 @@ export class ListarProductosClientesComponent implements OnInit {
         let response = await this.service.insertarDetalleCotizacion(obj);
         return response;
     }
+
+
+
+    habilitarSeleccionProducto(){
+        let respuesta = true;
+        if (this.data.numeroPedido > 0){
+            if(this.permisos.modificarPedido)
+                respuesta = false;
+        }else((this.data.tipo == 0 && this.permisos.crearCotizacion) || (this.data.tipo == 1 && this.permisos.crearCotizacionMultiple))
+            respuesta = false;
+        return respuesta;
+    };
 
 
 

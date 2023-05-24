@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+        <!--[if IE]>
+            <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+            <![endif]-->
+        <title>Planilla Despacho</title>
+
+
+        <link href='http://fonts.googleapis.com/css?family=Open+Sans:400,700,300' rel='stylesheet' type='text/css' />
+        <style>
+            body {
+                font-family: 'Open Sans', sans-serif;
+                font-size:10px;
+                line-height:15px;
+            }
+            .pad-top-botm {
+                padding-bottom:0px;
+                padding-top:10px;
+            }
+            h4 {
+                text-transform:uppercase;
+            }
+
+            .contact-info span {
+                /*font-size:10px;*/
+                padding:0px 50px 0px 50px;
+            }
+
+            .contact-info hr {
+                margin-top: 0px;
+                margin-bottom: 0px;
+            }
+
+            .client-info {
+                /*font-size:10px;*/
+            }
+
+            .footer-info {
+                font-size:8px;
+            }
+
+            .ttl-amts {
+                text-align:right;
+                padding-right:50px;
+            }
+            .box {
+                float: left;
+                width: 300px;
+                height: 50px;
+                /*margin: 1em;*/
+            }
+            table, th, td, tr {
+                /*border: 1px solid black;*/
+                border: none;
+                border-collapse: collapse;
+                page-break-inside: avoid;
+                /*white-space: nowrap;*/
+            }
+            td {
+                page-break-inside: avoid;
+                font-size: 10px;
+            }
+
+            table.table-border{
+                border: 1px solid black;
+                page-break-inside: avoid;
+            }
+
+            .table-border{
+                border: 1px solid black;
+                page-break-inside: avoid;
+            }
+
+            .table-border td{
+                border: 1px solid black;
+                page-break-inside: avoid;
+            }
+
+            .footer{
+                /*margin-top:20px;*/
+                width:100%;
+            }
+
+            .contenedor-despacho{
+                background: gray;
+                color: white;
+                text-align: right;
+            }
+
+            .color-placeholder{
+                color: lightgrey;
+            }
+
+            body {
+                font-family: 'Open Sans', sans-serif;
+                font-size:10px;
+                line-height:15px;
+            }
+            .pad-top-botm {
+                padding-bottom:0px;
+                padding-top:10px;
+            }
+            h4 {
+                text-transform:uppercase;
+            }
+
+            .contact-info span {
+                /*font-size:10px;*/
+                padding:0px 50px 0px 50px;
+            }
+
+            .contact-info hr {
+                margin-top: 0px;
+                margin-bottom: 0px;
+            }
+
+            .client-info {
+                /*font-size:10px;*/
+            }
+
+            .footer-info {
+                font-size:8px;
+            }
+
+            .ttl-amts {
+                text-align:right;
+                padding-right:50px;
+            }
+            .box {
+                float: left;
+                width: 300px;
+                height: 50px;
+                /*margin: 1em;*/
+            }
+            table, th, td, tr {
+                /*border: 1px solid black;*/
+                border: none;
+                border-collapse: collapse;
+                page-break-inside: avoid;
+                /*white-space: nowrap;*/
+            }
+            td {
+                page-break-inside: avoid;
+                line-height: 10px;
+                margin: 0 !important;
+                /*font-size: 8px;*/
+            }
+
+            table.table-border{
+                border: 1px solid black;
+                page-break-inside: avoid;
+            }
+
+            .table-border{
+                border: 1px solid black;
+                page-break-inside: avoid;
+            }
+
+            .table-border td{
+                border: 1px solid black;
+                page-break-inside: avoid;
+            }
+
+            .footer{
+                /*margin-top:20px;*/
+                width:100%;
+            }
+
+            .contenedor-despacho{
+                background: gray;
+                color: white;
+                text-align: right;
+            }
+
+            .color-placeholder{
+                color: lightgrey;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="pageHeader" style="height: auto !important; margin: 0 !important; padding: 0 !important;">
+            <table class="table" style="width: 100% !important; height: auto !important; margin: 0 !important; padding: 0 !important;">
+                <tr style="height: auto !important; margin: 0 !important; padding: 0 !important;">
+                    <td style="width: 150px">
+                        <img src="{{:logo }}" style="padding-bottom:20px;" width="150px" height="50px" />
+                    </td>
+                    <td  colspan="2" align="center">
+                        <h3><strong> PLANILLA DE DESPACHOS DE MERCANCÍA</strong></h3>
+                        <h3><strong>{{:planilla.estado_planilla}}</strong></h3>
+                    </td>
+                </tr>
+                <tr style="height: auto !important; margin: 0 !important; padding: 0 !important;">
+                    <td  style="width: 150px"><b>Transpotador (a):</b></td>
+                    <td>{{:planilla.nombre_transportadora }} {{:planilla.numero_placa_externo}}</td>
+                    <td > <b>Guia Nro :</b>{{:planilla.numero_guia}}</td>
+                </tr>
+                <tr style="height: auto !important; margin: 0 !important; padding: 0 !important;">
+                    <td ><b>Fecha Salida :</b></td>
+                    <td >{{:planilla.fecha_despacho}}</td>
+                    <td > <b>Tipo Guia :</b> {{:planilla.tipo_planilla}}</td>
+                </tr>
+            </table>
+        </div>
+        <div class="container" style="margin-top: 0 !important; padding-top: 0 !important;">
+            <div  class="row" style="margin-top: 0px !important;">
+<!--                <table class="table" width='100%'>
+                    <tr>
+                        <td style="width: 150px">
+                            <img src="{{:serverUrl}}images/logo.png" style="padding-bottom:20px;" width="120px" height="50px" />
+                        </td>
+                        <td  colspan="2" align="center"><h3><strong> PLANILLA DE DESPACHOS DE MERCANCÍA </strong></h3> </td>
+                    </tr>
+                    <tr>
+                        <td  style="width: 150px"><b>Transpotador (a):</b></td>
+                        <td>{{:planilla.nombre_transportadora }} {{:planilla.numero_placa_externo}}</td>
+                        <td > <b>Guia Nro :</b> {{:planilla.numero_guia}}</td>
+                    </tr>
+                    <tr>
+                        <td ><b>Fecha Salida :</b></td>
+                        <td >{{:planilla.fecha_despacho}}</td>
+                        <td > <b>Tipo Guia :</b> {{:planilla.tipo_planilla}}</td>
+                    </tr>
+                </table>  -->
+
+                {{for documentos}}
+                <table class="table" style="width: 100%; margin-top: 0 !important; padding-top: 0 !important;">
+                    <tr class="contenedor-despacho" style="background-color:#BDBDBD; margin-bottom: 5px;">
+                        <td colspan="6"><strong>Ciudad de despacho : </strong> {{:ciudad}} </td>
+                    </tr>
+                    <tr>
+                        <td style="width: 50%" colspan="3">
+                            <h4><strong>{{:tercero}}</strong></h4> {{:direccion}}</td>
+                        <td style="width: 50%" colspan="3" class="table-border">
+                            <div class="form-group">
+                                <label class="" for="inputBody">Comentarios del despacho</label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Doc. Cruce</th>
+                        <th>Factura Asociada</th>
+                        <th>Nro Cajas</th>
+                        <th>Nro Bolsas</th>
+                        <th>Nro Neveras</th>
+                        <th>Temperatura</th>
+                        <!--<th>Observacion</th>-->
+                    </tr>
+                    {{for detalle}}
+                    <tr>
+                        <td align="center">{{:prefijo}}-{{:numero}}</td>
+                        <td align="center">{{:factura}}</td>
+                        <td align="center">{{:cantidad_cajas}}</td>
+                        <td align="center">{{:cantidad_bolsas}}</td>
+                        <td align="center">{{:cantidad_neveras}}</td>
+                        <td align="center">{{:temperatura_neveras}}</td>
+                        <!--<td align="center">{{:observacion}}</td>-->
+                    </tr>
+                    {{/for}}
+                    <tr>
+                        <td colspan="3">
+                            <p>
+                                Se despacha a <b>{{:tercero}} ({{:~count(detalle)}} Remisiones de despacho)</b>
+                                Con un total de <b>{{:~total_cajas(detalle)}} Caja(s), {{:~total_bolsas(detalle)}} Bolsa(s)</b> y <b>{{:~total_neveras(detalle)}} Nevera(s)</b>
+                            </p>
+                        </td>
+                        <td colspan="3">
+                            <table width='100%'>
+                                <tr align='center'>
+                                    <td>
+                                        _______________________________
+                                    </td>
+                                    <td>
+                                        Recibe :
+                                    </td>
+                                </tr>
+                                <tr align='center'>
+                                    <td>
+                                        NOMBRE COMPLETO Y CEDULA
+                                    </td>
+                                    <td>
+                                        <table width='100%' class="table-border color-placeholder">
+                                            <tr align='center'>
+                                                <td>AA</td>
+                                                <td>MM</td>
+                                                <td>DD</td>
+                                            </tr>
+                                            <tr align='center'>
+                                                <td colspan="3">hh:mm am/pm</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+                <br/>
+                {{/for}}
+                <table class="table" width='100%'>
+                    <tr>
+                        <td class='title'>
+                            <p>
+                                Como mecanismo para definir responsabilidades el TRANSPORTISTA INDEPENDIENTE firmará la presente
+                                planilla entre tanto devuelva la misma con las respectivas firmas de recibido de cada sede donde se entregue la
+                                mercancía. Por lo tanto se le hace entrega de <b>{{:planilla.total_cajas }} Caja(s) {{:planilla.total_bolsas }} Bolsa(s) {{:planilla.total_neveras }} Nevera (s)</b>
+                            </p>
+                        </td>
+                    </tr>
+<!--                    <tr>
+                        <td style="width: 50%" colspan="3">
+                            <h4><strong>OBSERVACIONES</strong></h4></td>
+                    </tr>
+                    <tr>
+                        <td style="width: 50%" colspan="3">
+                            <p>{{:planilla.observacion }}</p>
+                    </tr>-->
+                </table>
+                <table class='footer'>
+                    <tr align='center'>
+                        <td>
+                            _______________________________
+                        </td>
+                        <td>
+                            _______________________________
+                        </td>
+                        <td>
+                            _______________________________
+                        </td>
+                    </tr>
+                    <tr align='center'>
+                        <td>
+                            AUX. BODEGA A CARGO DEL DESPACHO
+                        </td>
+                        <td>
+                            RECIBIDO TRANSPORTADOR
+                        </td>
+                        <td>
+                            AUX. TRASPORTADOR
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </body>
+</html>

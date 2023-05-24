@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import ApiRoutes from '../../../lib/API_routes';
 import  ComunicacionesService  from '../../comunicaciones.service';
+import { global } from '../../../helpers_g/global';
 
 @Injectable({
   providedIn: 'root'
@@ -9,6 +10,7 @@ export class GestionarPedidosClientesService {
 
 
     emp: any = JSON.parse(localStorage.getItem('data') || '{}');
+    modulo: any = {...global.modulo};
 
   constructor(private cService: ComunicacionesService) { }
 
@@ -50,6 +52,8 @@ export class GestionarPedidosClientesService {
         return listaProductos;
     }
 
+
+
     async consultarPedidoMultipleCliente(obj: any){
         var url = ApiRoutes.getionarPedidosClientes.consultarPedidoMultipleCliente;
         const listaProductos = await this.cService.getRequest(url, obj, this.emp);
@@ -73,6 +77,13 @@ export class GestionarPedidosClientesService {
     async post(api, obj: any){
         var url = ApiRoutes.getionarPedidosClientes[api];
         const listaProductos = await this.cService.postRequests(url, obj, this.emp);
+        return listaProductos;
+    }
+
+
+    async put(api, obj: any, id){
+        var url = ApiRoutes.getionarPedidosClientes[api];
+        const listaProductos = await this.cService.postRequests(url, obj, this.emp, id);
         return listaProductos;
     }
 

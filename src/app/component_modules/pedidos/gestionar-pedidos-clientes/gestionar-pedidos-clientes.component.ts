@@ -25,8 +25,9 @@ export class GestionarPedidosClientesComponent implements OnInit {
     pedido: any = {
         tipo: undefined,
         numeroCotizacion: undefined,
+        numeroPedido: undefined,
         vendedorSelecionado: {},
-        clienteSeleccionado: {},
+        cliente: {},
         sedeSeleccionada: {},
         tipoProductoId: '',
         observacionCartera: 'Aprobado',
@@ -46,8 +47,29 @@ export class GestionarPedidosClientesComponent implements OnInit {
     modificacion: boolean = false;
 
     bods:any = this.tabla.bods;
-    misColumnas:any = this.tabla.columnas;
+    misColumnas:any = {...this.tabla.columnas};
     numeroCotizacion:any;
+
+
+    permisos:any = {
+        crearCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_cotizacion'),
+        modificarEstado: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_estado_cotizacion'),
+        visualizarCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_visualizar_cotizacion'),
+        cartera: global.obtenerPermiso(this.service.modulo.opciones, 'sw_observacion_cartera_cotizaciones'),
+        PDFCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_reporte_cotizaciones'),
+        enviarEmailCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_enviar_email_cotizaciones'),
+        modificarCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_cotizacion'),
+        carteraPedidos: global.obtenerPermiso(this.service.modulo.opciones, 'sw_observacion_cartera_pedidos'),
+        PDFPedido: global.obtenerPermiso(this.service.modulo.opciones, 'habilitar_generacion_reporte'),
+        enviarEmailPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_enviar_email_pedidos'),
+        moficarPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_pedido'),
+
+
+
+
+    };
+
+
 
     constructor(
         private route: ActivatedRoute,
@@ -63,22 +85,31 @@ export class GestionarPedidosClientesComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
-        const state:any = this.location.getState();
-        if(state.cartera)
-            this.cartera = state.cartera;
-        if(state.visualizacion)
-            this.visualizacion = state.visualizacion;
-        //this.cartera = true;
-        // if(true){
-        if(!this.texto.isEmpty(state.numeroCotizacion)){
-            this.pedido.numeroCotizacion = state.numeroCotizacion;
-            this.consultarCotizacion();
-        }
-        console.log('A ver puesssssssssssssssssssssss **************', this.location.getState());
         this.route.data.subscribe((data) => {
             console.log('data *******************', data)
             this.pedido.tipo = data.tipo;
         });
+        const state:any = this.location.getState();
+        console.log('state **********************+', state);
+        if(state.modificacion)
+            this.modificacion = state.modificacion;
+        if(state.cartera)
+            this.cartera = state.cartera;
+        if(state.visualizacion)
+            this.visualizacion = state.visualizacion;
+        if(!this.texto.isEmpty(state.numeroPedido)){
+            // if(true){
+            // this.cartera = true;
+            // this.pedido.numeroPedido = 278831;
+            this.pedido.numeroPedido = state.numeroPedido;
+            this.consultarPedido();
+            this.pedido.tipo = 0;
+        } else if(!this.texto.isEmpty(state.numeroCotizacion)){
+            this.pedido.numeroCotizacion = state.numeroCotizacion;
+            this.consultarCotizacion();
+        }
+        console.log('A ver puesssssssssssssssssssssss **************', this.location.getState());
+
         if(this.esCreacion())
             this.listarVendedores();
         if(this.esCreacion(true))
@@ -87,7 +118,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
         this.tabla.resizeTable(600);
         //Quitar
         // if(this.esCreacion())
-        //     this.asignar('clienteSeleccionado', null , 'pedido')
+        //     this.asignar('cliente', null , 'pedido')
     }
 
     inicializarTabla() {
@@ -103,24 +134,19 @@ export class GestionarPedidosClientesComponent implements OnInit {
             {name: 'Total', prop: 'total', type: 'currency', width},
         ];
 
-        if(this.esCreacion(true))
+        if(this.esCreacion(true) && this.permisos.modificarCotizacion)
             columns.push({name: 'Opciones', width})
         this.misColumnas.cols = columns;
         console.log('this.columnas.cols', this.misColumnas.cols);
-    //}
     }
 
 
     //NOTA: no se encontro para que se usa btnSolicitarAutorizacionCartera por lo cual por el momento se usa
     validarCantidadInicialCantidadNueva(cantidadInicial,  cantidadFinal){
         var disabled = false;
-
         if (this.pedido.numeroPedido > 0) {
-
             if (cantidadFinal > cantidadInicial)
                 disabled = true;
-
-
         }
         //$scope.datos_view.btnSolicitarAutorizacionCartera = disabled;
 
@@ -154,8 +180,8 @@ export class GestionarPedidosClientesComponent implements OnInit {
         if(this._snackBar.valError(response)) return [];
         this.vendedores = response.payload;
         //Quitar
-        if(!this.cartera && !this.visualizacion)
-            this.pedido.vendedorSelecionado = this.vendedores[0];
+        // if(!this.cartera && !this.visualizacion)
+        //     this.pedido.vendedorSelecionado = this.vendedores[0];
     }
 
     async listarLaboratorios(){
@@ -170,7 +196,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
     }
 
     asignar(campo:string, $event, padre = undefined){
-        // if(campo == 'clienteSeleccionado' && $event == null){
+        // if(campo == 'cliente' && $event == null){
         //     $event = {
         //         "tipo_id_tercero": "CC",
         //         "tercero_id": "1144192826",
@@ -221,7 +247,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
     obtenerObjetoModificacion(producto){
         console.log('producto', producto);
-        let cliente:any = this.pedido.clienteSeleccionado;
+        let cliente:any = this.pedido.cliente;
         return {
             codigoProducto: producto.codigo_producto,
             contratoClienteId: cliente.contrato_cliente_id,
@@ -232,7 +258,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
             tipoProductoId: this.pedido.tipoProductoId,
             empresa: producto.empresa_origen_producto,
             centro: producto.centro_utilidad_origen_producto,
-            bodega: producto.bodega_origen_producto,
+            bodega: producto.bodega_origen_producto || producto.bodega_destino,
             precioProducto: producto.valor_venta,
             valorProducto: producto.valor_unitario,
             iva:  producto.iva
@@ -240,6 +266,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
     }
 
     async modificarProducto(producto){
+        console.log('producto *******************', producto);
         let valor = parseFloat(producto.valor_unitario) != parseFloat(producto.valor_venta);
         let cantidad = parseInt(producto.cantidad_solicitada) != parseInt(producto.cantidad);
         if(valor || cantidad){
@@ -256,8 +283,12 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
                 dialogRef.afterClosed().subscribe(async result => {
                     console.log('EPaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', result);
-                    if(result)
-                        this.modificarDetalleCotizacion(producto);
+                    if(result){
+                        if(this.pedido.numeroPedido > 0)
+                            this.modificarDetallePedido(producto);
+                        else
+                            this.modificarDetalleCotizacion(producto);
+                    }
                 });
             }
         }
@@ -270,10 +301,16 @@ export class GestionarPedidosClientesComponent implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe(async result => {
-            if(result)
-                await this.eliminarProductoCotizacion(producto);
+            if(result){
+                if(this.pedido.numeroPedido)
+                    await this.eliminarProductoPedido(producto);
+                else
+                    await this.eliminarProductoCotizacion(producto);
+            }
+
         });
     }
+
 
     async eliminarProductoCotizacion(producto){
         let obj = {
@@ -290,6 +327,27 @@ export class GestionarPedidosClientesComponent implements OnInit {
     }
 
 
+    async eliminarProductoPedido(producto){
+        console.log('yeison **********************', producto);
+        let valores = this.actualizarValores();
+        let obj:any = {
+            codigoProducto: producto.codigo_producto,
+            cantidadSolicita: producto.cantidad_solicitada,
+            cantidadPendiente: producto.cantidad_pendiente,
+            empresa: producto.empresa_origen_producto,
+            centro: producto.centro_utilidad_origen_producto,
+            bodega: producto.bodega_destino,
+        };
+        obj.total = valores.total;
+        obj.items = valores.items;
+        console.log('eliminarProductoPedido **********************', obj);
+        let result = await this.service.put('eliminarProductoPedido', {...this.pedido, ...obj} , this.pedido.numeroPedido);
+        if(this._snackBar.valError(result)) return;
+        this._snackBar.open('El producto se ha eliminado correctamente.');
+        await this.consultarDetallePedido();
+    }
+
+
     async modificarDetalleCotizacion(producto){
         let obj:any = this.obtenerObjetoModificacion(producto);
         let valores = this.actualizarValores();
@@ -303,38 +361,44 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
     }
 
+    async modificarDetallePedido(producto){
+        let valores = this.actualizarValores();
+        let mod = await this.service.post('modificarDetallePedido', {...this.pedido, producto, total: valores.total, items: valores.items});
+        console.log('mod ***********************************', mod)
+        if(this._snackBar.valError(mod)) return;
+        this._snackBar.open('El producto se ha modificado correctamente.');
+        await this.consultarDetallePedido();
+    }
+
 
     validacionBuscarProductos(){
         let disabled = false;
         // Validaciones Generales
-        if (!this.pedido.clienteSeleccionado?.descripcion)
+        if (!this.pedido.cliente?.descripcion)
             disabled = true;
         if (!this.pedido.vendedorSelecionado?.descripcion)
             disabled = true;
         if (this.texto.isEmpty(this.pedido.observacion))
             disabled = true;
-        if (this.pedido.clienteSeleccionado?.tercero_id === '805027743' && !this.pedido.sedeSeleccionada.descripcion)
+        if (this.pedido.cliente?.tercero_id === '805027743' && !this.pedido.sedeSeleccionada.descripcion)
             disabled = true;
-        if (this.pedido.clienteSeleccionado?.tercero_id === '830080649' || this.pedido.clienteSeleccionado?.tercero_id === '830023202')
+        if (this.pedido.cliente?.tercero_id === '830080649' || this.pedido.cliente?.tercero_id === '830023202')
             disabled = true;
-
-        // if ($scope.datos_view.cartera)
-        //     disabled = true;
+        if (this.cartera == true)
+            disabled = true;
         // Validaciones para la cotizacion
         if (this.numeroCotizacion > 0) {
-            // if ($scope.Pedido.get_aprobado_cartera() === '1')
-            //     disabled = true;
+            if (this.pedido.swAprobadoCartera === '1')
+                disabled = true;
         }
 
-        // // Solo visualizar
-        // if ($scope.datos_view.visualizar)
-        //     disabled = true;
+        // Solo visualizar
+        if (this.visualizacion)
+            disabled = true;
 
         // if($state.is("PedidoCliente")){
         //     disabled = true;
         // }
-
-        //Pedido.get_aprobado_cartera() == 5 || Pedido.getEstadoSolicitud () == 8
 
         return disabled;
     }
@@ -348,6 +412,62 @@ export class GestionarPedidosClientesComponent implements OnInit {
         this.detalle = response.payload;
     }
 
+    async consultarDetallePedido(){
+        let response = await this.service.get('consultarDetallePedido', {numeroPedido: this.pedido.numeroPedido})
+        if(this._snackBar.valError(response)) return [];
+        console.log('response ************************', response);
+        this.detalle = response.payload;
+    }
+
+    async consultarPedido(){
+        //La razon para que haya uno para contizacion y consultar para pedido es lo que los datos no vienen igual
+        //Y aunquese puede modificar, aunque se esta realizandod de nuevo y viedo que se puede mejorar , muchoos pm metodo y procesos son copiaaos por lo cual no le cambio esos nombre para no ir a afectar algo
+        let response = await this.service.get('consultarPedido', {numeroPedido: this.pedido.numeroPedido})
+        if(this._snackBar.valError(response)) return [];
+        console.log('consultarCotizacion ************************', response);
+        let pedido = response.payload;
+        this.detalle = pedido.detalle;
+
+        this.clientes = [{
+            tipo_id_tercero: pedido.tipo_id_cliente,
+            tercero_id: pedido.identificacion_cliente,
+            telefono: pedido.telefono_cliente,
+            direccion: pedido.direccion_cliente,
+            nombre_tercero: pedido.nombre_cliente,
+            descripcion: pedido.nombre_cliente,
+            contrato_cliente_id: pedido.contrato_cliente_id,
+            sw_unidad_medida: pedido.sw_unidad_medida,
+        }];
+        this.vendedores = [{
+            tipo_id_vendedor: pedido.tipo_id_vendedor,
+            vendedor_id: pedido.idetificacion_vendedor,
+            descripcion: pedido.nombre_vendedor,
+        }];
+        if(pedido.sede_id){
+            console.log('si entro a sede');
+            this.sedes = [{
+                tipo_id_tercero: pedido.tipo_id_sede,
+                tercero_id: pedido.sede_id,
+                descripcion: pedido.nombre_sede
+            }];
+            this.pedido.sedeSeleccionada = this.sedes[0];
+
+        }
+        this.pedido.cliente = this.clientes[0];
+        console.log('this.pedido.cliente', this.pedido.cliente);
+        this.pedido.vendedorSelecionado = this.vendedores[0];
+
+        this.pedido.tipoProductoId = pedido.tipo_producto;
+        this.pedido.contratoClienteId = pedido.contrato_cliente_id;
+        this.pedido.numeroCot =  pedido.numero_cotizacion;
+        this.pedido.observacionCartera = pedido.observacion_cartera || this.pedido.observacionCartera;
+        this.pedido.observacion = pedido.observacion;
+        this.pedido.observacionAnterior = pedido.observacion;
+        this.pedido.fechaCreacion = this.fecha.dateFrmt1(new Date(pedido.fecha_registro));
+
+
+    }
+
     async consultarCotizacion(){
         let response = await this.service.consultarCotizacion({numeroCotizacion: this.pedido.numeroCotizacion});
         if(this._snackBar.valError(response)) return [];
@@ -356,7 +476,6 @@ export class GestionarPedidosClientesComponent implements OnInit {
         this.detalle = cotizacion.detalle;
 
         this.pedido.tipo = parseInt(cotizacion.estado_multiple_pedido);
-        // this.pedido.vendedorSelecionado = cotizacion.
         this.clientes = [{
             tipo_id_tercero: cotizacion.tipo_id_tercero,
             tercero_id: cotizacion.tercero_id,
@@ -384,11 +503,11 @@ export class GestionarPedidosClientesComponent implements OnInit {
             this.pedido.sedeSeleccionada = this.sedes[0];
 
         }
-        this.pedido.clienteSeleccionado = this.clientes[0];
+        this.pedido.cliente = this.clientes[0];
         this.pedido.vendedorSelecionado = this.vendedores[0];
-        // this.pedido.sedeSeleccionada = cotizacion.
 
         this.pedido.tipoProductoId = cotizacion.tipo_producto;
+        this.pedido.swAprobadoCartera = cotizacion.sw_aprobado_cartera;
         this.pedido.observacionCartera = cotizacion.observacion_cartera || this.pedido.observacionCartera;
         this.pedido.observacion = cotizacion.observaciones;
         this.pedido.observacionAnterior = cotizacion.observaciones;
@@ -417,10 +536,11 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
 
     async gestionCartera(aprobado, denegar){
+        //Hace la consulta pero no la esta utilizando por eso se comenta
         //let response = await this.service.consultarPedidoMultipleCliente({numeroCotizacion: this.pedido.numeroCotizacion});
         //if(this._snackBar.valError(response)) return [];
         const dialogRef = this.dialog.open(confirmAprobarCotizacion, {
-            data: {descripcion: this.pedido.clienteSeleccionado.descripcion}, width: '100%', maxWidth: '32vw', maxHeight: '22vh', height: '100%',
+            data: {descripcion: this.pedido.cliente.descripcion}, width: '100%', maxWidth: '32vw', maxHeight: '22vh', height: '100%',
         });
 
         dialogRef.afterClosed().subscribe(async result => {
@@ -441,9 +561,9 @@ export class GestionarPedidosClientesComponent implements OnInit {
         if(aprobado === 4)
             await this.generarObservacionCartera(aprobado);
         else if(aprobado === 1){
-            let sinPedido = await this.service.get('confirmacionExistenciaPedido', {numeroCotizacion: this.pedido.numeroCotizacion});
+            let sinPedido = await this.service.get('confirmacionExistenciaPedido', {numeroCotizacion: this.pedido.numeroCotizacion || this.pedido.numeroCot });
             if(this._snackBar.valError(sinPedido)) return;
-            if(sinPedido.payload)
+            if(sinPedido.payload || (!sinPedido.payload && this.pedido.numeroPedido > 0))
                 await this.generarPedidoCartera(aprobado, denegar);
             else{
                 this._snackBar.open('La cotizacion ya fue aprobada', 'e');
@@ -456,20 +576,11 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
     async generarObservacionCartera(aprobadoCartera) {
         console.log('observacionCarteta ***************************', aprobadoCartera, this.pedido.observacionCartera);
+        let valores = this.actualizarValores();
         // Observacion cartera para cotizacion
         if(this.pedido.numeroCotizacion > 0) {
-            //url = API.PEDIDOS.CLIENTES.OBSERVACION_CARTERA_COTIZACION;
-            //QUITAR
-            /*
-            if(aprobadoCartera === 1){
-                await this.generarPedidoCliente();
-                return;
-            }
-            */
 
-
-            let valores = this.actualizarValores();
-            let observacionCarteta = await this.service.observacionCarteraCotizacion({numeroCotizacion: this.pedido.numeroCotizacion, observacionCartera: this.pedido.observacionCartera, aprobadoCartera, total: valores.total, productos: valores.cantidad, tipoIdTercero: this.pedido.clienteSeleccionado.tipo_id_tercero, terceroId: this.pedido.clienteSeleccionado.tercero_id});
+            let observacionCarteta = await this.service.observacionCarteraCotizacion({numeroCotizacion: this.pedido.numeroCotizacion, observacionCartera: this.pedido.observacionCartera, aprobadoCartera, total: valores.total, productos: valores.cantidad, tipoIdTercero: this.pedido.cliente.tipo_id_tercero, terceroId: this.pedido.cliente.tercero_id});
             console.log('observacionCarteta ***************************', observacionCarteta);
             if(this._snackBar.valError(observacionCarteta)) return;
 
@@ -479,28 +590,29 @@ export class GestionarPedidosClientesComponent implements OnInit {
                 this._snackBar.open('La cotizacion no fue aprobada', 'w');
                 this.volver();
             }
-                //$scope.generar_pedido_cliente();
 
-        }
-        // Observacion cartera para pedido
-        if (this.pedido.numeroPedido > 0) {
-            //url = API.PEDIDOS.CLIENTES.OBSERVACION_CARTERA_PEDIDO;
-            //lo devulve al listar ya sea pedido o cotizacion
-            //$scope.volver_cotizacion();
+        } else if (this.pedido.numeroPedido > 0) {
+            let observacionCarteta = await this.service.post('observacionCarteraPedido', {numeroPedido: this.pedido.numeroPedido, observacionCartera: this.pedido.observacionCartera, aprobado: aprobadoCartera, total: valores.total, productos: valores.cantidad, tipoIdTercero: this.pedido.cliente.tipo_id_tercero, terceroId: this.pedido.cliente.tercero_id});
+            if(this._snackBar.valError(observacionCarteta)) return;
+            this._snackBar.open('Observacion cartera actualizada correctamente');
+            this.volver();
         }
 
     }
 
     async generarPedidoCartera(aprobado, denegar){
-        console.log('generarPedidoCartera ***************************', aprobado, denegar);
-        let validacion = await this.service.get('validarDisponibilidadCotizacion', {numeroCotizacion: this.pedido.numeroCotizacion, contratoClienteId: this.pedido.clienteSeleccionado.contrato_cliente_id, tipoPedido: this.pedido.tipo,tipoProducto: this.pedido.tipoProductoId, swUnidadMedida: this.pedido.clienteSeleccionado.sw_unidad_medida});
-        if(this._snackBar.valError(validacion)) return;
-        console.log('this.pedido.tipo', this.pedido.tipo);
-        if(validacion.payload == true){
-            if(this.pedido.tipo === 1){
-                await this.generarPedidoMultipleCliente();
-            } else if (this.pedido.tipo === 0)
-                this.generarObservacionCartera(aprobado)
+        if(this.pedido.numeroPedido > 0)
+            this.generarObservacionCartera(aprobado);
+        else {
+            let validacion = await this.service.get('validarDisponibilidadCotizacion', {numeroCotizacion: this.pedido.numeroCotizacion, contratoClienteId: this.pedido.cliente.contrato_cliente_id, tipoPedido: this.pedido.tipo,tipoProducto: this.pedido.tipoProductoId, swUnidadMedida: this.pedido.cliente.sw_unidad_medida});
+            if(this._snackBar.valError(validacion)) return;
+            console.log('this.pedido.tipo', this.pedido.tipo);
+            if(validacion.payload == true){
+                if(this.pedido.tipo === 1){
+                    await this.generarPedidoMultipleCliente();
+                } else if (this.pedido.tipo === 0)
+                    this.generarObservacionCartera(aprobado)
+            }
         }
     }
 
@@ -523,8 +635,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
     async generarPedidoMultipleCliente(){
         if(this.pedido.tipo === 1){
-            let generarPedido = await this.service.post('generarPedidoMultiple', {numeroCotizacion: this.pedido.numeroCotizacion})
-            //generarPedido.error = true;
+            let generarPedido = await this.service.post('generarPedidoMultiple', {numeroCotizacion: this.pedido.numeroCotizacion});
             if(this._snackBar.valError(generarPedido)) return;
             this._snackBar.open('Se ha registrdo el pedido correctamente.');
             this.volver();

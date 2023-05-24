@@ -10,6 +10,7 @@ let actasTecnicas = 'ListarActas';
 let kardex = 'ListarProductos'
 let auth = 'authentication';
 let codificacionProductos = 'ListarCodificacionProductos'
+let planillasDespacho = 'planillasDespacho'
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -100,10 +101,21 @@ const ApiRoutes = {
         actualizarCabeceraCotizacion: ruta('actualizarCabeceraCotizacion',pedClientes),
         generarPedidoMultiple: ruta('generarPedidoMultiple',pedClientes),
         generarPdfCotizacion: ruta('generarPdfCotizacion',pedClientes),
+        consultarPedido: ruta('consultarPedido',pedClientes),
+        modificarDetallePedido: ruta('modificarDetallePedido',pedClientes),
+        consultarDetallePedido: ruta('consultarDetallePedido',pedClientes),
+        observacionCarteraPedido: ruta('observacionCarteraPedido',pedClientes),
+        eliminarProductoPedido: ruta('eliminarProductoPedido',pedClientes),
+        generarPdfPedido: ruta('generarPdfPedido',pedClientes),
+        listarFacturasPedido: ruta('listarFacturasPedido',pedClientes),
+        reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido',pedClientes),
+        actualizarEstadoPedidoValidacion: ruta('actualizarEstadoPedidoValidacion',pedClientes),
+
+    },
 
 
-
-
+    planillasDespacho : {
+        reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido',planillasDespacho),
     },
 
     gestionarPedidosFarmacias : {

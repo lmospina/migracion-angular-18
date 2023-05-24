@@ -278,11 +278,11 @@ class Global {
         return await query.then((res: any) => {
             return {error:false, payload:  typeof res == 'number' ? res : ('command' in res ? (res.command == 'INSERT' || res.command == 'UPDATE' ? res.rowCount : res.rows) : res)};
         }).catch((err: any) => {
+            console.log('[rawSelectResponse ERRROR]', err);
             if(transaccion){
-                console.log('Voy ha hacer el roolback');
+                console.log('Voy ha hacer el roolback --------');
                 transaccion.rollback();
             }
-            console.log('[rawSelectResponse ERRROR]', err);
             throw {error:true, payload:err};
             //return {error:true, payload:err};
         })

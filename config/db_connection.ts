@@ -1,13 +1,21 @@
 
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
+import Sts from '../lib/Settings';
 
-
+let prod = false ;
+if(process.argv.find((txt) => txt === '-prod'))
+    prod = true;
 const knex = require('knex')({
     client: 'pg',
     version: '10.6',
-    connection: {
-        host : '10.90.0.7',//'devdb10duana.cosmitet.net', // 10.90.0.7',http://10.90.0.4'
+    connection: prod ? {
+        host : '10.90.0.7',
+        user : 'desarrollo',
+        password : 'Duana123',
+        database : 'duana'
+        } : {
+        host : 'db.duanaltda.com',//'devdb10duana.cosmitet.net', // 10.90.0.7',http://10.90.0.4'
         user : 'desarrollo',//'dusoft',
         password : 'Duana123',//'P3qRZavtsm5UBxxP',
         database : 'duana'//'duana',

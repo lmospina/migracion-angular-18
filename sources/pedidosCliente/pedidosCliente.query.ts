@@ -1358,6 +1358,53 @@ class Query {
         return await this.Glb.builderSelectResponse(query);
     }
 
+
+    /**
+        * +Descripcion: Verifica  si un pedido cliente tiene despachos
+        * @param {numeroPedido} any{} : numero de pedido a verificar
+    */
+     async consultarDespachosPedido(numeroPedido:string|number){
+        let query = knex.select('dc.pedido_cliente_id', 'ibm.prefijo', 'ibm.numero')
+        .from('inv_bodegas_movimiento_despachos_clientes as dc')
+        .innerJoin("inv_bodegas_movimiento as ibm", function () {
+            this.on("ibm.prefijo", "dc.prefijo").
+                on("ibm.numero", "dc.numero")
+        }).where('dc.pedido_cliente_id', numeroPedido)
+        .andWhere('ibm.sw_estado', '1');
+        return await this.Glb.builderSelectResponse(query);
+    }
+
+
+    /**
+        * Descripcion: Actualiza todo el detalle de un pedido a una cantidad especifica
+        * @param {numeroPedido} any{} : numero de pedido a actulizar
+        * @param {numeroUnidades} any{} : numero de unidades con la cual se actualizara el detalle del pedido
+    */
+     async actualizarNumeroUnidades(numeroPedido:string|number, numeroUnidades:number , transaccion: any){
+        let query = knex("ventas_ordenes_pedidos_d")
+            .where({pedido_cliente_id: numeroPedido})
+            .update({numero_unidades: numeroUnidades});
+        if (transaccion)
+            query.transacting(transaccion);
+        return await this.Glb.builderSelectResponse(query, false, transaccion);
+    }
+
+
+    /**
+        * +Descripcion: Verifica  si un pedido cliente tiene despachos
+        * @param {numeroPedido} any{} : numero de pedido a verificar
+    */
+     async actualizarEstado(numeroPedido:string|number, estado:string , transaccion: any){
+        let query = knex('ventas_ordenes_pedidos')
+            .where('pedido_cliente_id', numeroPedido)
+            .update({
+                estado: estado
+            });
+        if (transaccion)
+            query.transacting(transaccion);
+        return await this.Glb.builderSelectResponse(query, false, transaccion);
+    }
+
     /**
         * +Descripcion: consulta encargado de insertar los registros a una tabla log de seguimiento
         * @param {data} any{} : numero de pedido o de cotizacion

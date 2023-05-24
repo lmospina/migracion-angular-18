@@ -209,16 +209,15 @@ export class ListarPedidosClientesComponent implements OnInit {
 
 
     async anularPedido(data){
-        let anulacion:any = this.service.put('actualizarEstadoPedidoValidacion', {estado: 2, validacion: 'despachos'}, data.numero_pedido)
-        console.log('reporte.payload', anulacion.payload);
-        if(this._snackBar.valError(anulacion)) return;
-
+        await this.modificarEstadoPedidoValidacion(2, data.numero_pedido, 'despachos');
     }
 
     async modificarEstadoPedidoValidacion(estado, numPedido, validacion){
-
-
-
+        let anulacion:any = this.service.put('actualizarEstadoPedidoValidacion', {estado, validacion}, numPedido)
+        console.log('reporte.payload', anulacion.payload);
+        if(this._snackBar.valError(anulacion)) return;
+        this._snackBar.open('El pedido No. ' + numPedido + 'fue Anulado correctamente');
+        this.listarPedidos();
         // if (data.status === 200) {
         //     that.buscar_pedidos('', '');
         //     AlertService.mostrarVentanaAlerta("Mensaje del sistema", "El pedido No. " + parametros.numeroPedido + "fue Anulado correctamente");

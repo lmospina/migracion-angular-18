@@ -174,6 +174,12 @@ class PedidosClienteHelper {
         return result;
     }
 
+    async consultarDespachosPedido(numeroPedido:string|number){
+        const result = await this.pcQuery.consultarDespachosPedido(numeroPedido);
+        if(result.error) throw result;
+        return result.payload.length > 0;
+    }
+
 
     async confirmacionExistenciaPedido(numeroCotizacion:string|number){
         const result = await this.pcQuery.confirmacionExistenciaPedido(numeroCotizacion);
@@ -301,13 +307,18 @@ class PedidosClienteHelper {
 
     async checkRawInsert(result:any, cero:string, value = null, dos = null, trx = null){
         console.log('checkRawInsert', result);
-        if(result.error) throw result;
-        if(result.payload.rowCount < 1)
+        if(result.error) {
+            if(trx){ if(!trx.isCompleted()) trx.rollback(); }
+            throw result;
+        }
+        let rowCount = typeof result.payload == 'number' ? result.payload : result.payload.rowCount;
+        let payload = typeof result.payload == 'number' ? result.payload : result.payload.rows;
+        if(rowCount < 1)
             if(trx) { trx.rollback(); throw  {msg: cero} } else throw {msg: cero};
         if(dos)
-            if(result.payload.rowCount > 1)
+            if(rowCount > 1)
                 if(trx) { trx.rollback(); throw  {msg: dos} } else throw {msg: dos};
-        return {error: false, payload: value ? result.payload.rows[0][value] : result.payload.rows};
+        return {error: false, payload: value ? payload[0][value] : payload};
     }
 
     async checkInsert(result:any, cero:string, value = null, dos = null, trx = null){
@@ -428,6 +439,16 @@ class PedidosClienteHelper {
         if(result < 1) throw {msg: 'La cotización ' + numeroCotizacion + ' no fue actulizada'};
         if(result > 1) throw {msg: 'Se actulizo mas de una cotización'};
         return {error: false, payload: true};
+    }
+
+    async actualizarNumeroUnidades(numeroPedido:string|number, numeroUnidades:number , trx: any) {
+        const result:any = await this.pcQuery.actualizarNumeroUnidades(numeroPedido, numeroUnidades, trx);
+        return this.checkRawInsert(result, 'Las cantidad del pedido ' + numeroPedido + ' no fue actulizado', null);
+    }
+
+    async actualizarEstado(numeroPedido:string|number, estado:string , trx: any = null) {
+        const result:any = await this.pcQuery.actualizarEstado(numeroPedido, estado, trx);
+        return this.checkRawInsert(result, 'El estado del pedido ' + numeroPedido + ' no fue actulizado', null, 'Se presento un error y se actualizo mas de un pedido');
     }
 
     async actualizarCabeceraCotizacion(cotizacion) {
@@ -1742,6 +1763,25 @@ class PedidosClienteHelper {
         return response;
 
     }
+
+    async actualizarEstadoPedidoValidacion(data){
+        if(data.validacion == 'despachos'){
+            let tieneDespachos = await this.consultarDespachosPedido(data.numeroPedido);
+            if(tieneDespachos)
+                throw {msg: 'No se puede anular debido a que tiene despachos'};
+            const trx = await this.pcQuery.knex.transaction();
+                await this.actualizarNumeroUnidades(data.numeroPedido , 0 , trx);
+                await this.actualizarEstado(data.numeroPedido , data.estado , trx);
+                await this.guardarLog({ usuarioId: data.usuarioId, accion: '2', tipoPedido: '0', numeroPedido: data.numeroPedido, empresaId: data.empresaId, codigoProducto: 0, cantidadSolicitada: 0, cantidadActual: 0 } , trx);
+            trx.commit();
+            console.log('tieneDespachos =>>>>>>>>>>>>>>>>>>>>>>>', tieneDespachos);
+
+        } else {
+            throw {msg: 'No se identifico el tipo de validación'};
+        }
+        return {error: false, payload: true};
+    }
+
 
 
 }

@@ -790,9 +790,9 @@ export default class PedidosClienteController {
     */
      async actualizarEstadoPedidoValidacion(req:Request, res:Response){
         let data:any = req.body;
-        console.log('actualizarEstadoPedidoValidacion ==========>', data);
-        let campos = [{op: 'empresaId', txt: 'empresa'}, {op: 'codigoProducto', txt: 'codigo producto'}, {op: 'numeroPedido', txt: 'numero pedido'},];
+        let campos = [{op: 'empresaId', txt: 'empresa'}, {op: 'estado', txt: 'estado'}, {op: 'estado', txt: 'estado'}, {op: 'numeroPedido', txt: 'numero pedido'},];
         data.numeroPedido = req.params.id;
+        console.log('actualizarEstadoPedidoValidacion ==========>', data);
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 

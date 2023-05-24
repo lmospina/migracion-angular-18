@@ -109,6 +109,7 @@ const ApiRoutes = {
         generarPdfPedido: ruta('generarPdfPedido',pedClientes),
         listarFacturasPedido: ruta('listarFacturasPedido',pedClientes),
         reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido',pedClientes),
+        actualizarEstadoPedidoValidacion: ruta('actualizarEstadoPedidoValidacion',pedClientes),
 
     },
 

@@ -8,6 +8,7 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import  { NgDialogAnimationService }  from '../../../../../services/dialog.service';
 import { FormBuilder, FormControl, FormGroup, } from "@angular/forms";
 import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
+import { MatSelect } from "@angular/material/select";
 
 @Component({
     selector: 'app-form-productos',
@@ -79,6 +80,10 @@ export class FormProductos implements OnInit {
         general: false,
         control: false,
     });
+    // toppings = new FormControl('');
+    selectedViasAdmin: any[]
+    viasAdministracion: any[]
+    listaViasAdministracion: any[]
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -164,6 +169,23 @@ export class FormProductos implements OnInit {
         
     }
 
+    selectAll(select: MatSelect, values, array) {
+        select.value = values;
+        array = values;
+        console.log(this.selectedViasAdmin); // selectedYears is still undefined
+    }
+    
+    deselectAll(select: MatSelect) {
+        this.selectedViasAdmin = [];
+        select.value = [];
+    }
+
+    equals(objOne, objTwo) {
+        if (typeof objOne !== 'undefined' && typeof objTwo !== 'undefined') {
+          return objOne.id === objTwo.id;
+        }
+    }
+
     async listarPaises(){
         const response = await this.CPService.get('listarPaises', {})
         if(this._snackBar.valError(response)) return;
@@ -192,6 +214,16 @@ export class FormProductos implements OnInit {
         const response = await this.CPService.get('listarTitularInvima', {})
         if(this._snackBar.valError(response)) return;
         this.listaTitularRI = response.payload
+    }
+
+    async listarViasAdministracion(){
+        let obj = {
+            codProducto: this.codProducto
+        }
+
+        const response = await this.CPService.get('listarViasAdministracion', obj)
+        if(this._snackBar.valError(response)) return;
+        this.viasAdministracion = response.payload
     }
 
     async listarClases(){
@@ -248,40 +280,77 @@ export class FormProductos implements OnInit {
         console.log("this.iten_evalucionVisual >> ", this.iten_evalucionVisual);
     }
 
-    nextStep(){
+    async nextStep(){
         this.listarTitularInvima()
+        await this.listarViasAdministracion()
         
-        this.secondFormGroup = new FormGroup({
-            grupo: new FormControl({value: this.valueGruposCP.descripcion, disabled: true }),
-            clase: new FormControl({value: this.valueClases.descripcion, disabled: true }),
-            subclase: new FormControl({value: this.valueSubClases.descripcion, disabled: true }),
-            consecutivo: new FormControl({value: this.consecutivo, disabled: true }),
-            codProducto: new FormControl({value: this.codProducto, disabled: true }),
-            descripcion: new FormControl({value: '', disabled: true }),
-            presentacionComercial: new FormControl({value: '', disabled: false }),
-            principioActivo: new FormControl({value: '', disabled: false }),
-            concentracion: new FormControl({value: '', disabled: false }),
-            codConcentracion: new FormControl({value: '', disabled: false }),
-            acuerdoPos: new FormControl({value: '', disabled: false }),
-            ripsNoPos: new FormControl({value: '', disabled: false }),
-            codIum: new FormControl({value: '', disabled: false }),
-            regInvima: new FormControl({value: '', disabled: false }),
-            codFofo: new FormControl({value: '', disabled: false }),
-
-
-            descripcion_abrv: new FormControl({value: '', disabled: false }),
-            dci: new FormControl({value: '', disabled: false }),
-            codCum: new FormControl({value: '', disabled: false }),
-            codBarras: new FormControl({value: '', disabled: false }),
-            fabricante: new FormControl({value: '', disabled: false }),
-            presentacion: new FormControl({value: '', disabled: false }),
-            perfilTerapeutico: new FormControl({value: '', disabled: false }),
-            codUNSPSC: new FormControl({value: '', disabled: false }),
-            codMensaje: new FormControl({value: '', disabled: false }),
-            codMinDefensa: new FormControl({value: '', disabled: false }),
-        })
+        if (this.data.estado == 1) {
+            this.secondFormGroup = new FormGroup({
+                grupo: new FormControl({value: this.valueGruposCP.descripcion, disabled: true }),
+                clase: new FormControl({value: this.valueClases.descripcion, disabled: true }),
+                subclase: new FormControl({value: this.valueSubClases.descripcion, disabled: true }),
+                consecutivo: new FormControl({value: this.consecutivo, disabled: true }),
+                codProducto: new FormControl({value: this.codProducto, disabled: true }),
+                descripcion: new FormControl({value: '', disabled: true }),
+                presentacionComercial: new FormControl({value: '', disabled: false }),
+                principioActivo: new FormControl({value: '', disabled: false }),
+                concentracion: new FormControl({value: '', disabled: false }),
+                codConcentracion: new FormControl({value: '', disabled: false }),
+                acuerdoPos: new FormControl({value: '', disabled: false }),
+                ripsNoPos: new FormControl({value: '', disabled: false }),
+                codIum: new FormControl({value: '', disabled: false }),
+                regInvima: new FormControl({value: '', disabled: false }),
+                codFofo: new FormControl({value: '', disabled: false }),
+    
+    
+                descripcion_abrv: new FormControl({value: '', disabled: false }),
+                dci: new FormControl({value: '', disabled: false }),
+                codCum: new FormControl({value: '', disabled: false }),
+                codBarras: new FormControl({value: '', disabled: false }),
+                fabricante: new FormControl({value: '', disabled: false }),
+                presentacion: new FormControl({value: '', disabled: false }),
+                perfilTerapeutico: new FormControl({value: '', disabled: false }),
+                codUNSPSC: new FormControl({value: '', disabled: false }),
+                codMensaje: new FormControl({value: '', disabled: false }),
+                codMinDefensa: new FormControl({value: '', disabled: false }),
+            })
+        }else if (this.data.estado == 0) {
+            this.secondFormGroup = new FormGroup({
+                grupo: new FormControl({value: this.grupoP, disabled: true }),
+                clase: new FormControl({value: this.claseP, disabled: true }),
+                subclase: new FormControl({value: this.valueSubClases.descripcion, disabled: true }),
+                consecutivo: new FormControl({value: this.consecutivo, disabled: true }),
+                codProducto: new FormControl({value: this.codProducto, disabled: true }),
+                descripcion: new FormControl({value: '', disabled: true }),
+                presentacionComercial: new FormControl({value: '', disabled: false }),
+                principioActivo: new FormControl({value: '', disabled: false }),
+                concentracion: new FormControl({value: '', disabled: false }),
+                codConcentracion: new FormControl({value: '', disabled: false }),
+                acuerdoPos: new FormControl({value: '', disabled: false }),
+                ripsNoPos: new FormControl({value: '', disabled: false }),
+                codIum: new FormControl({value: '', disabled: false }),
+                regInvima: new FormControl({value: '', disabled: false }),
+                codFofo: new FormControl({value: '', disabled: false }),
+    
+    
+                descripcion_abrv: new FormControl({value: '', disabled: false }),
+                dci: new FormControl({value: '', disabled: false }),
+                codCum: new FormControl({value: '', disabled: false }),
+                codBarras: new FormControl({value: '', disabled: false }),
+                fabricante: new FormControl({value: '', disabled: false }),
+                presentacion: new FormControl({value: '', disabled: false }),
+                perfilTerapeutico: new FormControl({value: '', disabled: false }),
+                codUNSPSC: new FormControl({value: '', disabled: false }),
+                codMensaje: new FormControl({value: '', disabled: false }),
+                codMinDefensa: new FormControl({value: '', disabled: false }),
+            })
+        }
+        
     }
 
-    
+    finalizarStep(){
+        console.log("esto es una prueba ---------------- ");
+        
+    }
 
 }

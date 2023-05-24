@@ -572,6 +572,28 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
+    async listarViasAdministracion(obj:any){
+        let sql = `select
+                viad.via_administracion_id as id,
+                viad.nombre as descripcion
+            from
+                hc_vias_administracion viad
+            where
+                viad.via_administracion_id not in (
+                    select
+                        viadp.via_administracion_id
+                    from
+                        inv_medicamentos_vias_administracion viadp
+                    where
+                        viadp.codigo_medicamento = '${obj.codProducto}')
+            order by
+                viad.nombre`
+
+        const query_0 = knex.raw(sql)
+        console.log("listarViasAdministracion Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
     async listarTitularInvima(){
         let sql = `select
                 titular_reginvima_id as id,
@@ -739,7 +761,7 @@ class Query {
         );`
         
         const query_0 = knex.raw(sql)
-        console.log("eliminarGrupo Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("insertMedicamento Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0); 
     }    
     
@@ -760,54 +782,53 @@ class Query {
             sqlAdd1 = null +','
         }
 
-        let sql = `INSERT INTO inventarios_productos (";
-               grupo_id, ";
-               clase_id, ";
-               subclase_id,";
-               producto_id,";
-               descripcion,";
-               descripcion_abreviada,";
-               codigo_producto,";
-               codigo_cum,";
-               codigo_alterno,";
-               codigo_barras,";
-               fabricante_id,";
-               sw_pos,";
-               cod_acuerdo228_id,";
-               unidad_id,";
-               contenido_unidad_venta,";
-               cod_anatofarmacologico,";
-               mensaje_id,";
-               codigo_mindefensa,";
-               codigo_invima,";
-               vencimiento_codigo_invima,";
-               titular_reginvima_id,";
-               porc_iva,";
-               sw_generico,";
-               sw_venta_directa,";
-               tipo_pais_id,";
-               tipo_producto_id,";
-               presentacioncomercial_id,";
-               cantidad,";
-               tratamiento_id,";
-               usuario_id,";
-               cod_adm_presenta,";
-               dci_id,";
-               estado_unico,";
-               cod_forma_farmacologica,";
-               sw_solicita_autorizacion, ";
-               sw_regulado, ";
-               rips_no_pos, ";
-               tipo_riesgo_id, ";
-		       estado_invima,";
-               cod_unspsc,";
-        /*sisdis crear*/
-               sw_sisdis,";
-               codigo_sisdis,";
-               cantidad_blister,";
-               codigo_fofo";
-               ) ";
-        VALUES ( ";
+        let sql = `INSERT INTO inventarios_productos (
+               grupo_id, 
+               clase_id, 
+               subclase_id,
+               producto_id,
+               descripcion,
+               descripcion_abreviada,
+               codigo_producto,
+               codigo_cum,
+               codigo_alterno,
+               codigo_barras,
+               fabricante_id,
+               sw_pos,
+               cod_acuerdo228_id,
+               unidad_id,
+               contenido_unidad_venta,
+               cod_anatofarmacologico,
+               mensaje_id,
+               codigo_mindefensa,
+               codigo_invima,
+               vencimiento_codigo_invima,
+               titular_reginvima_id,
+               porc_iva,
+               sw_generico,
+               sw_venta_directa,
+               tipo_pais_id,
+               tipo_producto_id,
+               presentacioncomercial_id,
+               cantidad,
+               tratamiento_id,
+               usuario_id,
+               cod_adm_presenta,
+               dci_id,
+               estado_unico,
+               cod_forma_farmacologica,
+               sw_solicita_autorizacion, 
+               sw_regulado, 
+               rips_no_pos, 
+               tipo_riesgo_id, 
+		       estado_invima,
+               cod_unspsc,        
+               sw_sisdis,
+               codigo_sisdis,
+               cantidad_blister,
+               codigo_fofo
+               ) 
+        VALUES ( 
                 '" . $Formulario_Productos['grupo_id'] . "',";
                 '" . $Formulario_Productos['clase_id'] . "',";
                 '" . $Formulario_Productos['subclase_id'] . "',";

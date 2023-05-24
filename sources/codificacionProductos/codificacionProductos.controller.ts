@@ -85,6 +85,16 @@ export default class CodificacionProductosController {
     }
 
     /**
+        * +Descripcion: Lista las vias de administracion
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarViasAdministracion(req:Request, res:Response){
+        let response = await this.CPHelpers.listarViasAdministracion(req.query);
+        if(response.error) throw response;
+        else res.send(this.Global.r(response));
+    }
+
+    /**
         * +Descripcion: Lista los titulares rgistro Invima
         * @returns {response {error: bool, payload: any[]}}
     */

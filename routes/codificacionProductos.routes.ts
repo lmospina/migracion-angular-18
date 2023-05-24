@@ -55,6 +55,9 @@ router.route('/listarSubClases')
 router.route('/listarConsecutivoProducto')
     .get((req:any, res:any) => codificacionProductos.listarConsecutivoProducto(req, res));
 
+router.route('/listarViasAdministracion')
+    .get((req:any, res:any) => codificacionProductos.listarViasAdministracion(req, res));
+
 router.route('/listarTitularInvima')
     .get((req:any, res:any) => codificacionProductos.listarTitularInvima(req, res));
 

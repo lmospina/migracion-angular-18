@@ -88,6 +88,17 @@ class OrdenesComprasHelper {
     return result;
   }  
 
+  async listarViasAdministracion(obj:any){
+    const result = await this.CPQuery.listarViasAdministracion(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return result;
+  }  
+
   async listarPerfilTerapeutico(){
     const result = await this.CPQuery.listarPerfilTerapeutico();
     if(result.error) throw result;

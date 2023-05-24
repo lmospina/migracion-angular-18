@@ -15,6 +15,8 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { HttpClientModule } from '@angular/common/http';
 import { MatRadioModule } from '@angular/material/radio';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatListModule } from '@angular/material/list'; 
 
 // Component Utilities
 
@@ -240,7 +242,8 @@ import { FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseI
     HttpClientModule,
     MatSnackBarModule,
     MatRadioModule,
-
+    MatSidenavModule,
+    MatListModule,
   ],
   providers: [{
     provide: MatDialogRef,

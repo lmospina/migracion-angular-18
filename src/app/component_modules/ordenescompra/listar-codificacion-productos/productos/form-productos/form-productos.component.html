@@ -376,10 +376,29 @@
                         <p><mat-checkbox formControlName="nivel3" value="3">NIVEL III</mat-checkbox></p>
                         <p><mat-checkbox formControlName="nivel4" value="4">NIVEL IV</mat-checkbox></p>
                     </section>
+
+                    <mat-list-item role="listitem">
+                        <mat-form-field class="select-form">
+                            <mat-select placeholder="Vias Administracion :" [(ngModel)]="selectedViasAdmin" [compareWith]="equals" multiple #viasAdmin>
+                              <mat-option disabled="disabled" class="filter-option">
+                                <button mat-raised-button class="mat-primary fill text-sm" (click)="selectAll(viasAdmin, viasAdministracion, selectedViasAdmin)">
+                                    Seleccionar todos
+                                </button>
+                                <button mat-raised-button class="mat-accent fill text-sm" (click)="deselectAll(viasAdmin)">
+                                    Deseleccionar todo
+                                </button>
+                                </mat-option>
+                                <mat-option *ngFor="let va of viasAdministracion" [value]="va">
+                                    {{va.descripcion}}
+                                </mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </mat-list-item>
+
                 </div>        
             </div>    
         </form>
-        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="nextStep()">
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="finalizarStep()">
             Enviar
         </button>
     </mat-step>

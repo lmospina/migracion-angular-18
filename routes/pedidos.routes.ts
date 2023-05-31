@@ -10,7 +10,7 @@ router.route('/consultarLogs')
     .get((req:any, res:any) => tcWrapper(pedidos.consultarLogs, wrap, req, res)());
 
 router.route('*')
-    .get((req:any, res:any) => res.send('Ruta inexistente'));
+    .get((req:any, res:any) => res.send('Ruta inexistente pedidos'));
 
 // module.exports = router;
     export default router;

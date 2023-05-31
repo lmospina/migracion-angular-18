@@ -124,7 +124,7 @@ router.route('/actualizarEstadoPedidoValidacion/:id')
 
 
 router.route('*')
-    .get((req:any, res:any) => res.send('Ruta inexistente'));
+    .get((req:any, res:any) => res.send('Ruta inexistente PedidosCliente'));
 
 // module.exports = router;
     export default router;

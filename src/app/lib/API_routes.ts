@@ -110,6 +110,7 @@ const ApiRoutes = {
         listarFacturasPedido: ruta('listarFacturasPedido',pedClientes),
         reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido',pedClientes),
         actualizarEstadoPedidoValidacion: ruta('actualizarEstadoPedidoValidacion',pedClientes),
+        consultarLogs: ruta('consultarLogs',pedClientes),
 
     },
 

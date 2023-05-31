@@ -251,6 +251,24 @@ export class ListarPedidosClientesComponent implements OnInit {
     }
 
 
+    async listarLogs(row){
+        let obj:any = {numeroPedido: row.numero_pedido}
+        let facturas:any = await this.service.get('consultarLogs', obj);
+        if(this._snackBar.valError(facturas)) return;
+        obj.facturas = facturas.payload;
+        return false;
+        console.log('obj ===========================>', obj);
+        const dialogRef = this.dialog.open(ListarFacturasPedidoComponent, {
+            data: obj,
+            maxWidth: '60vw',
+            maxHeight: '60vh',
+            height: 'auto',
+            width: '100%',
+            panelClass:'icon-outside',
+            animation: { to: 'bottom' }});
+    }
+
+
     async modificarCotizacionCliente(pedido){
         this.router.navigateByUrl(`/pedidos/%23/ModificarPedido`, { state: {numeroCotizacion: 295867, numeroPedido: pedido.numero_pedido , modificacion: true} });
     }

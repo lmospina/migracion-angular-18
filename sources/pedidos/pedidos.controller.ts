@@ -15,10 +15,10 @@ export default class PedidosController {
     }
 
     /**
-        * +Descripcion: Generar Reporte Planilla Despacho Farmacia
+        * +Descripcion: Consulta los logs de un pedido
         * @returns {response {error: bool, payload: any[]}}
     */
-     async consultarLogs(req:Request, res:Response){
+    async consultarLogs(req:Request, res:Response){
         let data:any = req.query;
         console.log('reportePlanillaDespachoPedido ==========>', data);
         let campos = [{op: 'empresaId', txt: 'empresa'},{op: 'numeroPedido', txt: 'numero pedido'}, ,{op: 'tipoPedido', txt: 'tipo pedido'}];

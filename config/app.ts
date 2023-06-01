@@ -19,7 +19,6 @@ import authenticationRoutes from '../routes/authentication.routes';
 import ordenesCompraRoutes from '../routes/ordenesCompra.routes';
 import codificacionProductosRoutes from '../routes/codificacionProductos.routes';
 import pedidosCliente from '../routes/pedidosCliente.routes';
-import pedidos from '../routes/pedidos.routes';
 import planillasDespacho from '../routes/planillasDespacho.routes';
 import pedidosFarmacias from '../routes/pedidosFarmacias.routes';
 import parametrizacionProductos from '../routes/parametrizacionProductos.routes';
@@ -145,7 +144,6 @@ export class App {
         this.app.use(_path+'/ListarOrdenes', ordenesCompraRoutes);
         this.app.use(_path+'/ListarCodificacionProductos', codificacionProductosRoutes);
         this.app.use(_path+'/ListarPedidosClientes', pedidosCliente);
-        this.app.use(_path+'/ListarPedidosClts', pedidos);
         this.app.use(_path+'/ListarPedidosFarmacias', pedidosFarmacias);
         this.app.use(_path+'/ParametrizacionProductosClientes', parametrizacionProductos);
         this.app.use(_path+'/ListarActas', actasTecnicasRoutes);

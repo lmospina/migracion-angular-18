@@ -64,6 +64,7 @@ import { DespachoComponent } from './component_modules/FacturacionDespachos/desp
 import { FacturacionProveedoresComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/facturacion-proveedores.component';
 import { ListarPedidosClientesComponent } from './component_modules/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.component';
 import { ListarFacturasPedidoComponent } from './component_modules/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.component';
+import { ListarLogsPedidoComponent } from './component_modules/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.component';
 import { ParametrizacionProductosClientesComponent } from './component_modules/ParametrizacionProductosClientes/parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
 import { ListarAutorizacionesComponent } from './component_modules/ordenescompra/listar-autorizaciones/listar-autorizaciones.component';
 import { CajaGeneralComponent } from './component_modules/FacturacionDespachos/caja-general/caja-general.component';
@@ -220,7 +221,9 @@ import { ListarProductosCPComponent, factorConversion } from './component_module
     confirmAprobarCotizacion,
     ListarFacturasPedidoComponent,
     ListarCodificacionProductosComponent,
-    ListarProductosCPComponent, factorConversion,
+    ListarProductosCPComponent,
+    ListarLogsPedidoComponent,
+    factorConversion,
   ],
   imports: [
     BrowserModule,

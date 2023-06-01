@@ -14,6 +14,8 @@
     <app-dft-date-picker class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
     <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="tipoBusqueda"  (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
 
+    <app-dft-select-srch-ngx [data]="estados" [value]="estado" placeholder="estado"  class="dft_mr_right_5"
+        (valueChange) = "asignar('estado',$event)" ></app-dft-select-srch-ngx>
 
     <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
         <mat-label>{{tipoBusqueda?.placeholder || 'Buscar ...'}}</mat-label>

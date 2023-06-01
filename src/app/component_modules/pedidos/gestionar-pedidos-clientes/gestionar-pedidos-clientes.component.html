@@ -38,7 +38,7 @@
     </div>
     <div style="width: 100%;">
         <app-dft-select-srch-ngx _width="32%" [data]="vendedores" [value]="pedido.vendedorSelecionado" placeholder="Vendedores" class="dft_mr_right_10"
-        (valueChange) = "asignar('vendedorSelecionado', $event,'pedido')" [activo]="bloquear" ></app-dft-select-srch-ngx>
+        (valueChange) = "asignar('vendedorSelecionado', $event,'pedido')" [activo]="bloquear" [activo]="!esCreacion()"></app-dft-select-srch-ngx>
         <mat-form-field style="width: 32%; height: 50%;" class="dft_mr_top_15">
             <mat-label>Observaciónes</mat-label>
             <textarea matInput [readonly]="!esCreacion(true)" [(ngModel)]="pedido.observacion" [disabled]="bloquear"></textarea>

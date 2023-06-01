@@ -21,7 +21,7 @@ class PlanillasDespachoHelper {
     async consultarLogs(obj:any){
         const result = await this.pQuery.consultarLogs(obj);
         if(result.error) throw {error:true,  msg: 'Error al consultar autorizacion'};
-        return result.payload;
+        return result;
     }
 }
 

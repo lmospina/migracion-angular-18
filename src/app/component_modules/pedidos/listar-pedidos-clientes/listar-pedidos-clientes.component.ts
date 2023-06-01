@@ -83,23 +83,40 @@ export class ListarPedidosClientesComponent implements OnInit {
     };
 
 
-  constructor(private service: ListarPedidosClientesService,
-  // @Inject(MAT_DIALOG_DATA) public data: any,
-  public dialog: NgDialogAnimationService,
-  private router: Router,
-  private _snackBar: SnackBarService,
-  public form: Form,
-  public fecha: Fecha,
-  public tabla: Tabla) { }
+    constructor(private service: ListarPedidosClientesService,
+    // @Inject(MAT_DIALOG_DATA) public data: any,
+    public dialog: NgDialogAnimationService,
+    private router: Router,
+    private _snackBar: SnackBarService,
+    public form: Form,
+    public fecha: Fecha,
+    public tabla: Tabla) { }
 
 
-  ngOnInit(): void {
-      console.log('Tabla.administrarColumnas.width_tabla ---------------------------------->', this.tabla.administrarColumnas.width_tabla);
-      this.initTable();
-      this.tabla.resizeTable(600);
-      this.buscadorPedidos({which : 13});
-      console.log('global *************', this.service.modulo);
-  }
+    ngOnInit(): void {
+        console.log('Tabla.administrarColumnas.width_tabla ---------------------------------->', this.tabla.administrarColumnas.width_tabla);
+        this.initTable();
+        this.tabla.resizeTable(600);
+        this.buscadorPedidos({which : 13});
+        console.log('global *************', this.service.modulo);
+    }
+
+
+    initTable() {
+        let width = 150;
+        let columns:any = [
+            {name: 'Estado Actual', width: 140},
+            {name: 'No. Pedido', prop: 'numero_pedido', width: 100},
+            {name: 'Multiple', width: 450 , val: (data)=> (data.es_pedido_destino) ? data.es_pedido_destino : (data.es_pedido_final) ? data.es_pedido_final: (data.es_pedido_origen) ? data.es_pedido_origen : 'No Multiple'},
+            {name: 'Factura', prop: 'factura_fiscal', width: 110},
+            {name: 'Cliente', prop: 'nombre_cliente', width: 380},
+            {name: 'Vendedor', prop: 'nombre_vendedor', width: 240},
+            {name: 'Fecha', width: 180, val: (row) => row.fecha_registro },
+            {name: 'Opciones', width: 100},
+        ];
+        this.colums.cols = columns;
+        console.log('this.colums.cols', this.colums.cols);
+    }
 
     obtenerOpcionSelect(event) {
         console.log('ENTRO', new Date() , this.tipoOpcion);
@@ -252,20 +269,24 @@ export class ListarPedidosClientesComponent implements OnInit {
 
 
     async listarLogs(row){
-        let obj:any = {numeroPedido: row.numero_pedido}
+        console.log('row', row);
+        let obj:any = {numeroPedido: row.numero_pedido, tipoPedido: row.tipo_pedido}
         let facturas:any = await this.service.get('consultarLogs', obj);
         if(this._snackBar.valError(facturas)) return;
-        obj.facturas = facturas.payload;
-        return false;
-        console.log('obj ===========================>', obj);
-        const dialogRef = this.dialog.open(ListarFacturasPedidoComponent, {
-            data: obj,
-            maxWidth: '60vw',
-            maxHeight: '60vh',
-            height: 'auto',
-            width: '100%',
-            panelClass:'icon-outside',
-            animation: { to: 'bottom' }});
+        obj.logs = facturas.payload;
+        if(!obj.logs.length)
+            this._snackBar.open('El pedido no tiene logs' , 'w');
+        else {
+            console.log('obj ===========================>', obj);
+            this.dialog.open(ListarLogsPedidoComponent, {
+                data: obj,
+                maxWidth: '60vw',
+                maxHeight: '1000vw',
+                height: 'auto',
+                width: '100%',
+                panelClass:'icon-outside',
+                animation: { to: 'bottom' }});
+        }
     }
 
 
@@ -275,24 +296,6 @@ export class ListarPedidosClientesComponent implements OnInit {
 
 
 
-
-
-initTable() {
-      let width = 150;
-      let columns:any = [
-          {name: 'Estado Actual', width: 140},
-          {name: 'No. Pedido', prop: 'numero_pedido', width: 100},
-          {name: 'Multiple', width: 450 , val: (data)=> (data.es_pedido_destino) ? data.es_pedido_destino : (data.es_pedido_final) ? data.es_pedido_final: (data.es_pedido_origen) ? data.es_pedido_origen : 'No Multiple'},
-          {name: 'Factura', prop: 'factura_fiscal', width: 110},
-          {name: 'Cliente', prop: 'nombre_cliente', width: 380},
-          {name: 'Vendedor', prop: 'nombre_vendedor', width: 240},
-          {name: 'Fecha', width: 180, val: (row) => row.fecha_registro },
-          {name: 'Opciones', width: 100},
-      ];
-      this.colums.cols = columns;
-      console.log('this.colums.cols', this.colums.cols)
-  //}
-}
 
 }
 
@@ -351,4 +354,84 @@ export class ListarFacturasPedidoComponent {
         this.dialogRef.close();
     }
 }
+
+
+
+
+
+
+@Component({
+    selector: 'lista-logs-pedido',
+    template: `
+            <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+                <mat-toolbar>
+                    <span style="margin-inline: auto;">Logs registrados para el pedido : {{ data.numeroPedido }}</span>
+                </mat-toolbar>
+            </div>
+            <div mat-dialog-content>
+            <div >
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #listado_facturas class="material striped"
+        [rows]="data.logs"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="10"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+        <ngx-datatable-column *ngFor="let col of columsFacturas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>
+            <div mat-dialog-actions style="direction: rtl;">
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" mat-dialog-close>Cerrar</button>
+            </div>`,
+})
+export class ListarLogsPedidoComponent {
+
+    columsFacturas:any = {cols: [], allColumns: [] };
+    constructor(
+        public dialogRef: MatDialogRef<ListarLogsPedidoComponent>,
+        @Inject(MAT_DIALOG_DATA) public data: any,
+        public tabla: Tabla,
+        public texto: Texto,
+    ) {
+
+        // {
+        //     "id": 36236,
+        //     "usuario_responsable": 1357,
+        //     "fecha": "2020-10-08T14:03:54.000Z",
+        //     "accion": "1",
+        //     "tipo_pedido": "1",
+        //     "pedido": 278347,
+        //     "empresa_id": "03",
+        //     "codigo_producto": "1358P0863844                  ",
+        //     "cantidad_solicitada": 0,
+        //     "cantidad_actual": 0,
+        //     "nombre": "PEREZ ROCHA NANCY",
+        //     "descripcion_producto": "NEULASTIM ON-BODY  6mg/0.6ml SOLUCION INYECTABLE | CAJA X 1. AMGEN",
+        //     "descripcion_accion": "Eliminado",
+        //     "fecha_registro": "2020-10-08 09:03:54 AM"
+        // }
+        let columns:any = [
+            {prop: 'codigo_producto', name: 'Codigo', width:'100'},
+            {prop: 'descripcion_producto', name: 'Nombre'},
+            {prop: 'cantidad_solicitada', name: 'Solicitado', width:'100'},
+            {prop: 'cantidad_actual', name: 'Modificado', width:'100'},
+            {prop: 'descripcion_accion', name: 'Acción', width:'200'},
+            {prop: 'nombre', name: 'Usuario', width:'200'},
+            {prop: 'fecha_registro', name: 'Fecha', width:'200'}
+        ];
+        this.columsFacturas.cols = columns;
+    }
+
+    onNoClick(): void {
+        this.dialogRef.close();
+    }
+}
+
 

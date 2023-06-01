@@ -107,6 +107,11 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
             this.filteredItems.next(this.data);
         }
 
+        if (!this.metodo && changes?.data?.currentValue?.length) {
+            this.data = changes?.data?.currentValue;
+            this.filteredItems.next(this.data);
+        }
+
         if(this.data){
             let obj = {};
             this.data.forEach(itm => {

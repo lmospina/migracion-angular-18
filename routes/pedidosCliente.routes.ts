@@ -121,6 +121,9 @@ router.route('/actualizarEstadoPedidoValidacion/:id')
 router.route('/consultarLogs')
     .get((req:any, res:any) => tcWrapper(PedidosCliente.consultarLogs, wrap, req, res)());
 
+router.route('/cargarPoductosPlano')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.cargarPoductosPlano, wrap, req, res)());
+
 
 
 

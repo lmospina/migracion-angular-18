@@ -49,9 +49,12 @@
         </mat-form-field>
     </div>
     <div *ngIf="!(pedido.numeroPedido > 0)">
-        <div class="dft_flex dft_justify_between dft_align_center" *ngIf="esCreacion(true)">
+        <div class="dft_flex" *ngIf="esCreacion(true)">
             <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
                 <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="openDialog()"  [disabled]="validacionBuscarProductos() || this.pedido.aprobadoCartera == 5 || this.pedido.estadoPedido == 8">Buscar Productos</button>
+            </div>
+            <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="openUploadFile()"  [disabled]="validacionBuscarProductos() || this.pedido.aprobadoCartera == 5 || this.pedido.estadoPedido == 8">Buscar Productos</button>
             </div>
         </div>
     </div>

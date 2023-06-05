@@ -809,4 +809,33 @@ export default class PedidosClienteController {
      async consultarLogs(req:Request, res:Response){
         await this.pedidosController.consultarLogs(req, res);
     }
+
+
+    /**
+        * +Descripcion: Recibe la información de los productos que se cargaron desde un archivo plano
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async cargarPoductosPlano(req:Request, res:Response){
+        let data:any = req.body;
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'centroUtilidadId', txt: 'centro utilidad'},
+            {op: 'bodegaId', txt: 'bodega'},
+            {op: 'tipo', txt: 'tipo', strict:false},
+            {op: 'usuarioId', txt: 'usuarioId'},
+            {op: 'cliente', txt: 'cliente', obj: true},
+            {op: 'vendedorSelecionado', txt: 'vendedor', obj: true},
+            {op: 'productos', txt: 'productos', obj: true},
+        ];
+        data.numeroPedido = req.params.id;
+        console.log('actualizarEstadoPedidoValidacion ==========>', data);
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.cargarPoductosPlano(data);
+        res.send(this.Glb.r(response));
+    }
+
+
+
 }

@@ -1781,6 +1781,15 @@ class PedidosClienteHelper {
         }
         return {error: false, payload: true};
     }
+    async cargarPoductosPlano(data){
+        if(data.numeroCotizacion){
+            let estadoCotizacion = await this.consultarEstadoCotizacion(data.numeroCotizacion);
+            estadoCotizacion = estadoCotizacion.payload;
+            if(!(estadoCotizacion.estado == '1' || estadoCotizacion.estado == '1'))
+                throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
+        }
+        return {error: false, payload: true};
+    }
 
 
 

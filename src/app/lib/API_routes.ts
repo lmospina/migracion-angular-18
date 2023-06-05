@@ -111,6 +111,7 @@ const ApiRoutes = {
         reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido',pedClientes),
         actualizarEstadoPedidoValidacion: ruta('actualizarEstadoPedidoValidacion',pedClientes),
         consultarLogs: ruta('consultarLogs',pedClientes),
+        cargarPoductosPlano: ruta('cargarPoductosPlano',pedClientes),
 
     },
 

@@ -115,8 +115,10 @@ import { ConfirmEliminarProductoCLiente } from './component_modules/pedidos/gest
 import { ListaDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/lista-documentos-bodegas/lista-documentos-bodegas.component';
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
 import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
+import { subirArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
-import { ListarProductosCPComponent, factorConversion } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component'
+import { ListarProductosCPComponent, factorConversion } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component';
+import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-excel/dialog-upload-excel.component'
 
 
 @NgModule({
@@ -223,7 +225,9 @@ import { ListarProductosCPComponent, factorConversion } from './component_module
     ListarCodificacionProductosComponent,
     ListarProductosCPComponent,
     ListarLogsPedidoComponent,
+    subirArchivoPlanoClientes,
     factorConversion,
+    DialogUploadExcelComponent,
   ],
   imports: [
     BrowserModule,

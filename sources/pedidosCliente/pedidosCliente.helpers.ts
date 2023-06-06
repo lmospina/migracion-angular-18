@@ -1782,14 +1782,54 @@ class PedidosClienteHelper {
         return {error: false, payload: true};
     }
     async cargarPoductosPlano(data){
+        console.log('epa', this.Global.validarDuplicadosArray(data.productos, 'codigo'));
+
+        if(this.Global.validarDuplicadosArray(data.productos, 'codigo'))
+            throw {msg: 'Hay codigos repetidos en el documento por favor verificar'};
+
+        data.numeroCotizacion = '';
         if(data.numeroCotizacion){
             let estadoCotizacion = await this.consultarEstadoCotizacion(data.numeroCotizacion);
             estadoCotizacion = estadoCotizacion.payload;
             if(!(estadoCotizacion.estado == '1' || estadoCotizacion.estado == '1'))
                 throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
         }
+
+        let validacion = await this.__validarProductosArchivoPlano(data.productos);
+
         return {error: false, payload: true};
     }
+
+    async __validarProductosArchivoPlano(productos){
+        let productosNoEncontrados = [];
+        let validacion = productos.map( async item => await this.productosController.pHelper.validarProducto(item.codigo));
+        let productosValidos =  await Promise.all(validacion).then(async proms => {
+            let prodts = [];
+            await proms.forEach((valProd, idx) => {
+                let productoArch = productos[idx];
+                if (!valProd.error && valProd.payload.length > 0 && productoArch.cantidad > 0) {
+                    let prod =  valProd.payload[0];
+                    prodts.push({
+                        codigo_producto: prod.codigo_producto,
+                        cantidad_solicitada: productoArch.cantidad,
+                        tipoProductoId: prod.tipo_producto_id,
+                        descripcion: prod.descripcion_producto,
+                        cantidadSolicitada: productoArch.cantidad,
+                        totalSolicitado: 0,
+                        totalDisponible: 0,
+                    });
+                } else
+                throw {msg: `El codigo '${productoArch.codigo}' no se encontro o tiene cantidad en 0` , error: true};
+            })
+            return prodts;
+        }).catch(err => {
+            throw 'error' in err ? err : {error:  true, payload: err};
+        });
+        console.log('productosValidos', productosValidos);
+
+
+    }
+
 
 
 

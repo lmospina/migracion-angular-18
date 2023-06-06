@@ -492,6 +492,19 @@ class Global {
         return result;
     }
 
+    /**
+        * Descripcion: valida si dentro de un array o un array hay valores repetidos lo cual es determinado mediante la variable que se pas
+        * @param {array} data : array el cual se va a evaluar
+        * @param {string} fField : solo se usa encaso de que se envie un array de objetos, y sera el nombre del campo mediane el cual se validara
+        * *@param {string} sField : solo se usa encaso de que se envie un array de objetos, y sera el nombre del segundo campo mediane el cual se validara
+        * @returns {boolean}
+    */
+    validarDuplicadosArray(data: any, fField = null, sField = null){
+        let values = data.map(item => fField ?  item[fField]?.trim() + (sField ? '-' + item[sField]?.trim() : '') : item?.trim());
+        const uniqueValues = new Set(values);
+        return uniqueValues.size < data.length;
+    }
+
 
 
 

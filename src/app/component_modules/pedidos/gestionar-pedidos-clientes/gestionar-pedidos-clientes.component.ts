@@ -246,14 +246,20 @@ export class GestionarPedidosClientesComponent implements OnInit {
         });
     }
 
-    openUploadFile(): void {
-        const dialogRef = this.dialog.open(subirArchivoPlanoClientes, {
-            data: {ctrl: this, metodo: this.cargarPlanoProductos}
-        });
+    async openUploadFile() {
+        // const dialogRef = this.dialog.open(subirArchivoPlanoClientes, {
+        //     data: {ctrl: this, metodo: this.cargarPlanoProductos}
+        // });
 
-        dialogRef.afterClosed().subscribe(async result => {
+        // dialogRef.afterClosed().subscribe(async result => {
 
-        });
+        // });
+        //1124H0030001
+        let productos = [
+            {codigo: "1124H00300011",cantidad: 15},
+            {codigo: "1158N0025281",cantidad: 20}
+        ];
+        let response = await this.service.post('cargarPoductosPlano', {...this.pedido, productos});
     }
 
     obtenerObjetoModificacion(producto){
@@ -658,8 +664,8 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
     async cargarPlanoProductos(productos){
         let response = await this.service.post('cargarPoductosPlano', {...this.pedido, productos});
-        console.log('response', response);
 
+        console.log('response', response);
     }
 
     volver(){

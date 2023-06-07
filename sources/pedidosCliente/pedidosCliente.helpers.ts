@@ -530,7 +530,7 @@ class PedidosClienteHelper {
 
 
 
-        if(tipoPedido === '0' || (generadoEnOtraBodega)){
+        if(tipoPedido == '0' || tipoPedido == '0' || (generadoEnOtraBodega)){
             let bod = {
                 empresa_id: empresaId,
                 centro_utilidad_id: centroUtilidadId,
@@ -601,7 +601,6 @@ class PedidosClienteHelper {
         //let data:any = req.query;
 
         let bodegasPedidos = await this.listarBodegasPedidos({sw_modulo: '0'});
-        if(bodegasPedidos.error) throw bodegasPedidos;
         bodegasPedidos = bodegasPedidos.payload;
 
 
@@ -1782,12 +1781,14 @@ class PedidosClienteHelper {
         return {error: false, payload: true};
     }
     async cargarPoductosPlano(data){
-        console.log('epa', this.Global.validarDuplicadosArray(data.productos, 'codigo'));
-
+        const limiteProductos = 60;
+        let productosValidos = [];
+        let productosInvalidos = [];
         if(this.Global.validarDuplicadosArray(data.productos, 'codigo'))
             throw {msg: 'Hay codigos repetidos en el documento por favor verificar'};
 
         data.numeroCotizacion = '';
+        data.tipoProductoId = '';
         if(data.numeroCotizacion){
             let estadoCotizacion = await this.consultarEstadoCotizacion(data.numeroCotizacion);
             estadoCotizacion = estadoCotizacion.payload;
@@ -1795,38 +1796,110 @@ class PedidosClienteHelper {
                 throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
         }
 
-        let validacion = await this.__validarProductosArchivoPlano(data.productos);
+        //valida que los productos existan en existencias
+        let productosValidosIniciales = await this.__validarProductosArchivoPlano(data.productos, data.tipoProductoId);
+        if(!productosValidosIniciales.length)
+            throw {msg: `Se ha presentado un error, ya que no se han econtrado productos validos, por favor verifique e intentelo de nuevo`};
+        if((parseInt(data.cantidadProductos) + productosValidosIniciales.length) > limiteProductos)
+            throw {msg: `Lista de Productos excede el limite permitido ${limiteProductos} productos por pedido`};
+        if(!data.tipoProductoId && productosValidosIniciales.length)
+            data.tipoProductoId = productosValidosIniciales[0].tipo_producto_id;
+
+        //ejectuta listar productos para asi obtener el valor y la cantidad_disponible
+        let prods = productosValidosIniciales.map((item) => item.codigoProducto);
+        let terminoBusqueda = "AND (a.codigo_producto ilike '%" +  prods.join("%' OR a.codigo_producto ilike '%") + "%')";
+        let filtroAvanzado:any = {filtroProducto: 1, tipo: 2, convencion: false};
+        let bodegasPedidos = await this.listarBodegasPedidos({sw_modulo: '0'});
+        let _productos:any = await this.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.cliente.contrato_cliente_id, data.tipoProductoId, data.tipo, '5' ,  null, terminoBusqueda, filtroAvanzado, '1', bodegasPedidos.payload,data.numeroCotizacion);
+        _productos = _productos.payload;
+
+        //Recorrido para verficar que los producto hayan sido encontrados , y validando la cantidad para en caso de que sea multiple solo agregar uno de los dos y ademas agrega la cantidad solicitda al producto para usuarla en el paso siguiente.
+        productosValidosIniciales.forEach((prod) => {
+            let econtrados = 0;
+            //para que no "linkee" la variable en la asignación
+            let cantSolicitada =  parseInt(prod.cantidadSolicitada);
+            _productos.forEach((producto) => {
+                if(prod.codigoProducto === producto.codigo_producto && cantSolicitada > 0) {
+                    cantSolicitada -= producto.cantidad_disponible;
+                    producto.cantidadSolicitada = prod.cantidadSolicitada;
+                    productosValidos.push(producto);
+                    econtrados++;
+                }
+            })
+            if(econtrados == 0)
+                throw {msg: `El codigo '${prod.codigoProducto}' no fue encontrado al hacer la validación de la cantidad disponible` , error: true};
+            else {
+                prod = data.cliente.contrato_cliente_id;
+            }
+        })
+
+        // let valorTotalIva = (Number(producto.precio_producto) * Number(producto.iva)) / 100;
+        //se comenta debido a que el valor se debe gardar sin iva
+        //let precioVentaIva = Number(producto.precio_producto) + valorTotalIva;
+        if(!productosValidos.length)
+            throw {msg: `Se ha presentado un error, ya que no se han econtrado productos validos`};
+
+
+        console.log('productosValidos ----', productosValidos);
 
         return {error: false, payload: true};
     }
 
-    async __validarProductosArchivoPlano(productos){
-        let productosNoEncontrados = [];
-        let validacion = productos.map( async item => await this.productosController.pHelper.validarProducto(item.codigo));
-        let productosValidos =  await Promise.all(validacion).then(async proms => {
-            let prodts = [];
-            await proms.forEach((valProd, idx) => {
-                let productoArch = productos[idx];
-                if (!valProd.error && valProd.payload.length > 0 && productoArch.cantidad > 0) {
-                    let prod =  valProd.payload[0];
-                    prodts.push({
-                        codigo_producto: prod.codigo_producto,
-                        cantidad_solicitada: productoArch.cantidad,
-                        tipoProductoId: prod.tipo_producto_id,
-                        descripcion: prod.descripcion_producto,
-                        cantidadSolicitada: productoArch.cantidad,
-                        totalSolicitado: 0,
-                        totalDisponible: 0,
-                    });
-                } else
-                throw {msg: `El codigo '${productoArch.codigo}' no se encontro o tiene cantidad en 0` , error: true};
-            })
-            return prodts;
-        }).catch(err => {
-            throw 'error' in err ? err : {error:  true, payload: err};
-        });
-        console.log('productosValidos', productosValidos);
+    async __validarProductosArchivoPlano(productos:any , tipoProductoId){
+        // let productosNoEncontrados = [];
+        // let validacion = productos.map( async item => await this.productosController.pHelper.validarProducto(item.codigo));
+        // let productosValidos =  await Promise.all(validacion).then(async proms => {
+        //     let prodts = [];
+        //     await proms.forEach((valProd, idx) => {
+        //         let productoArch = productos[idx];
+        //         if (!valProd.error && valProd.payload.length > 0 && productoArch.cantidad > 0) {
+        //             let prod =  valProd.payload[0];
+        //             prodts.push({
+        //                 codigo_producto: prod.codigo_producto,
+        //                 cantidad_solicitada: productoArch.cantidad,
+        //                 tipoProductoId: prod.tipo_producto_id,
+        //                 descripcion: prod.descripcion_producto,
+        //                 cantidadSolicitada: productoArch.cantidad,
+        //                 totalSolicitado: 0,
+        //                 totalDisponible: 0,
+        //             });
+        //         } else
+        //         throw {msg: `El codigo '${productoArch.codigo}' no se encontro o tiene cantidad en 0` , error: true};
+        //     })
+        //     return prodts;
+        // }).catch(err => {
+        //     throw 'error' in err ? err : {error:  true, payload: err};
+        // });
 
+        let productosVal = await this.productosController.pHelper.validarProducto(productos.map(item => `'${item.codigo}'` ).join(',') , true);
+        let tmpProuctos = {};
+        productosVal.forEach(item => {
+            tmpProuctos[item.codigo_producto] = item;
+        })
+        if(!tipoProductoId && productosVal.length)
+            tipoProductoId = productosVal[0].tipo_producto_id;
+        let productosValidos = productos.map(item => {
+            let producto = tmpProuctos[item.codigo];
+            if(producto && item.cantidad > 0){
+                if(tipoProductoId != producto.tipo_producto_id)
+                    throw {msg: `Los productos de la cotización solo pueden ser de un tipo y el producto ${item.codigo} no cumple con la regla.`};
+                return {
+                    codigoProducto: producto.codigo_producto,
+                    cantidad: parseInt(item.cantidad),
+                    tipoProductoId: producto.tipo_producto_id,
+                    descripcion: producto.descripcion_producto,
+                    cantidadSolicitada: parseInt(item.cantidad),
+                    totalSolicitado: 0,
+                    totalDisponible: 0,
+                }
+            } else
+                throw {msg: `El codigo '${item.codigo}' no se encontro o tiene cantidad en 0` , error: true};
+        })
+        return productosValidos;
+    }
+
+
+    async __cantidadSolicitadaProductoUnificada(){
 
     }
 

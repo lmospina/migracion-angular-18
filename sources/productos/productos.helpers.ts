@@ -40,17 +40,16 @@ class OrdenesComprasHelper {
     }
 
 
-    async validarProducto(codigoProducto: string, validar = true){
-        const result = await this.pQuery.validarProducto(codigoProducto);
+    async validarProducto(codigoProducto: string, especial = false){
+        const result = await this.pQuery.validarProducto(codigoProducto, especial);
         if(result.error) throw result;
-        return result;
+        return result.payload;
     }
-
     async validarProductoConValidacion(codigoProducto: string, validar = true){
         const result = await this.pQuery.validarProducto(codigoProducto);
         if(result.error) throw result;
         if(result.payload.length <= 0) throw {error:true,  msg: 'El producto no fue encontrado.'};
-        return result.payload[0];
+        return result.payload;
     }
 
 

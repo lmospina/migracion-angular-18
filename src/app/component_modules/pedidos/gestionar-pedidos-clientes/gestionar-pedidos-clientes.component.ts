@@ -256,10 +256,11 @@ export class GestionarPedidosClientesComponent implements OnInit {
         // });
         //1124H0030001
         let productos = [
-            {codigo: "1124H00300011",cantidad: 15},
+            {codigo: "1124H0030001",cantidad: 15},
             {codigo: "1158N0025281",cantidad: 20}
         ];
-        let response = await this.service.post('cargarPoductosPlano', {...this.pedido, productos});
+        let valores = this.actualizarValores();
+        let response = await this.service.post('cargarPoductosPlano', {...this.pedido, productos, cantidadProductos: valores.items});
     }
 
     obtenerObjetoModificacion(producto){

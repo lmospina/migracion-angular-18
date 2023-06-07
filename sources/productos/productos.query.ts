@@ -28,9 +28,9 @@ class Query {
     }
 
 
-    async validarProducto(codigoProducto: string){
-        var sql = " select a. *, fc_descripcion_producto(a.codigo_producto) as descripcion_producto from inventarios_productos a where a.codigo_producto = :1 ";
-        let query = knex.raw(sql, {1 : codigoProducto });
+    async validarProducto(codigoProducto: string,  multiple = false){
+        var sql = " select a. *, fc_descripcion_producto(a.codigo_producto) as descripcion_producto from inventarios_productos a where a.codigo_producto " + (multiple ? `in (${codigoProducto})` : `= '${codigoProducto}'`);
+        let query = knex.raw(sql);
         return await this.Glb.builderSelectResponse(query);
     }
 

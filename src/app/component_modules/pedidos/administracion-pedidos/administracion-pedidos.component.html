@@ -4,29 +4,15 @@
     <mat-tab>
         <ng-template mat-tab-label>
             <mat-icon class="example-tab-icon">list</mat-icon>
-            Pedidos Clientes
+            Cotizaciones
         </ng-template>
-        <app-listar-pedidos-clientes *ngIf="step == 0"></app-listar-pedidos-clientes>
+        <app-listar-cotizaciones-clientes *ngIf="step == 0"></app-listar-cotizaciones-clientes>
     </mat-tab>
     <mat-tab>
         <ng-template mat-tab-label>
             <mat-icon class="example-tab-icon">list</mat-icon>
-            Cotizaciones
+            Pedidos Clientes
         </ng-template>
-        <app-listar-cotizaciones-clientes *ngIf="step == 1"></app-listar-cotizaciones-clientes>
-    </mat-tab>
-    <mat-tab >
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">access_time</mat-icon>
-            Aprobacion pedidos
-        </ng-template>
-        Content 3
-    </mat-tab>
-    <mat-tab >
-        <ng-template mat-tab-label>
-            <mat-icon class="example-tab-icon">access_time</mat-icon>
-            Aprobacion cotizaciones
-        </ng-template>
-        Content 3
+        <app-listar-pedidos-clientes *ngIf="step == 1"></app-listar-pedidos-clientes>
     </mat-tab>
 </mat-tab-group>

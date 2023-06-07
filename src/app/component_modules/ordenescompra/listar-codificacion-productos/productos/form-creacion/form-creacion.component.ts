@@ -223,6 +223,8 @@ export class crearClase implements OnInit {
     nombreLabB: any
     codigoLabB: any
 
+    validacionFabricante: any
+
     constructor(private router: Router,
         public tabla: Tabla,
         private CPService: CodificacionProductosService,
@@ -313,7 +315,7 @@ export class crearClase implements OnInit {
             this.updateEstado(obj, estado)
         }else if (opc == 2){
             const dialogRef = this.dialog.open(opcionesClase, {
-                data: obj,
+                data: {obj, opc},
                 maxWidth: '40vw',
                 maxHeight: '50vh',
                 height: '100%',
@@ -322,7 +324,7 @@ export class crearClase implements OnInit {
                 this.buscar()
             })
         }else if (opc == 3){
-
+            await this.validarFabricante(obj, opc)
         }
     }
 
@@ -338,6 +340,22 @@ export class crearClase implements OnInit {
             this._snackBar.open('Se actualizo el estado del laboratorio correctamente', 's')
             this.buscar()
         }
+    }
+
+    async validarFabricante(obj: any, opc: any){
+        const response = await this.CPService.get('validarFabricante',{nombreLab: obj.descripcion})
+        if(this._snackBar.valError(response)) return;
+        console.log("------------------ ", response);
+        
+        const dialogRef = this.dialog.open(opcionesClase, {
+            data: {obj, opc,},
+            maxWidth: '40vw',
+            maxHeight: '50vh',
+            height: '100%',
+            width: '100%',});
+        dialogRef.afterClosed().subscribe(async result => { 
+            this.buscar()
+        })
     }
 }
 
@@ -585,6 +603,7 @@ export class crearSubclaseInsumo implements OnInit {
 }
 
 
+
 // ------------------------------------------------------
 
 
@@ -597,10 +616,10 @@ export class crearSubclaseInsumo implements OnInit {
 export class opcionesClase implements OnInit {
 
     firstFormGroup: FormGroup
-    secondFormGroup: FormGroup
-    thirdFormGroup: FormGroup
     listaPaises: any
     valuePaises: any
+    listaIdFabricante: any
+    valueIdFabricante: any
 
     validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.codificacion_productos.opciones
 
@@ -614,16 +633,29 @@ export class opcionesClase implements OnInit {
     ){}
 
     async ngOnInit() {
-        await this.listarPaises()
+        console.log("this.data ---------------------- " ,this.data.opc);
 
-        this.valuePaises = {id: this.data.tipo_pais_id, descripcion: this.data.pais}
+        await this.listarPaises()        
+        this.valuePaises = {id: this.data.obj.tipo_pais_id, descripcion: this.data.obj.pais}
 
-        this.firstFormGroup = new FormGroup({
-            codLab: new FormControl({value: this.data.laboratorio_id, disabled: true }),
-            nombreLab: new FormControl({value: this.data.descripcion, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos }),
-            direccion: new FormControl({value: this.data.direccion, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos }),
-            telefono: new FormControl({value: this.data.telefono, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos })
-        })
+        if (this.data.opc == 2) {
+    
+            this.firstFormGroup = new FormGroup({
+                codLab: new FormControl({value: this.data.obj.laboratorio_id, disabled: true }),
+                nombreLab: new FormControl({value: this.data.obj.descripcion, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos }),
+                direccion: new FormControl({value: this.data.obj.direccion, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos }),
+                telefono: new FormControl({value: this.data.obj.telefono, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos })
+            })
+            
+        }else if (this.data.opc == 3) {
+            await this.listarIdFabricante()
+
+            this.firstFormGroup = new FormGroup({
+                codFab: new FormControl({value: this.listaIdFabricante[0].id, disabled: true }),
+                nombreFab: new FormControl({value: this.data.obj.descripcion, disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos }),
+                regInvima: new FormControl({value: '', disabled: !this.validacionPermisos.sw_crear_modificar_codificacion_productos })
+            })
+        }
     }
 
     asignar(model: string, event: any) {
@@ -636,20 +668,57 @@ export class opcionesClase implements OnInit {
         this.listaPaises = response.payload
     }
 
-    async update(){        
-        let obj = {
-            laboratorioId: this.data.laboratorio_id,
-            descripcion: this.firstFormGroup.value.nombreLab.toUpperCase(),
-            direccion: this.firstFormGroup.value.direccion.toUpperCase(),
-            telefono: this.firstFormGroup.value.telefono.toUpperCase(),
-            paisId: this.valuePaises.id
-        }
-        
-        const response = await this.CPService.post('actualizaClaseLaboratorio', obj)
+    async listarIdFabricante(){
+        const response = await this.CPService.get('listarIdFabricante', {})
         if(this._snackBar.valError(response)) return;
-        if (response.error == false) {
-            this._snackBar.open('Se actualizo correcta el Laboratorio', 's')
+        this.listaIdFabricante = response.payload
+    }
+
+    async updateAndInsert(){
+
+        if (this.data.opc == 2) {
+            let obj = {
+                laboratorioId: this.data.obj.laboratorio_id,
+                descripcion: this.firstFormGroup.value.nombreLab.toUpperCase(),
+                direccion: this.firstFormGroup.value.direccion.toUpperCase(),
+                telefono: this.firstFormGroup.value.telefono.toUpperCase(),
+                paisId: this.valuePaises.id
+            }
+            
+            const response = await this.CPService.post('actualizaClaseLaboratorio', obj)
+            if(this._snackBar.valError(response)) return;
+            if (response.error == false) {
+                this._snackBar.open('Se actualizo correcta el Laboratorio', 's')
+            }            
+        }else if (this.data.opc == 3){
+            let obj = {
+                fabricanteId: this.listaIdFabricante[0].id,
+                descripcion: this.firstFormGroup.value.nombreFab.toUpperCase(),
+                regInvima: this.firstFormGroup.value.regInvima.toUpperCase(),
+                paisId: this.valuePaises.id              
+            }
+            const response = await this.CPService.post('insertFabricante', obj)
+            if(this._snackBar.valError(response)) return;
+            if (response.error == false) {
+                this._snackBar.open('Se agrego el fabricante correctamente', 's')
+            }     
         }
+    }
+
+    validarCamposRequeridos() {
+
+        if (this.validacionPermisos.sw_crear_modificar_codificacion_productos) {
+            if (this.firstFormGroup.value.regInvima.trim() === '') {
+               return false;
+            }            
+            return true;
+        }
+        return true;
+    }
+
+
+    actualizarEstadoBoton() {
+        return !this.validarCamposRequeridos();
     }
     
 }

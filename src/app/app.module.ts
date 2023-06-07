@@ -67,6 +67,7 @@ import { DespachoComponent } from './component_modules/FacturacionDespachos/desp
 import { FacturacionProveedoresComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/facturacion-proveedores.component';
 import { ListarPedidosClientesComponent } from './component_modules/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.component';
 import { ListarFacturasPedidoComponent } from './component_modules/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.component';
+import { ListarLogsPedidoComponent } from './component_modules/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.component';
 import { ParametrizacionProductosClientesComponent } from './component_modules/ParametrizacionProductosClientes/parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
 import { ListarAutorizacionesComponent } from './component_modules/ordenescompra/listar-autorizaciones/listar-autorizaciones.component';
 import { CajaGeneralComponent } from './component_modules/FacturacionDespachos/caja-general/caja-general.component';
@@ -117,10 +118,13 @@ import { ConfirmEliminarProductoCLiente } from './component_modules/pedidos/gest
 import { ListaDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/lista-documentos-bodegas/lista-documentos-bodegas.component';
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
 import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
+import { subirArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
 import { ListarProductosCPComponent, factorConversion, LogsCP } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component'
 import { FormProductos } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-productos/form-productos.component'
 import { FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseInsumo,opcionesClase,opcionesSubclaseMol,opcionesSubclaseIns,opcionesGrupo } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-creacion/form-creacion.component'
+
+import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-excel/dialog-upload-excel.component'
 
 
 @NgModule({
@@ -228,6 +232,11 @@ import { FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseI
     ListarProductosCPComponent, factorConversion, LogsCP,
     FormProductos,
     FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseInsumo,opcionesClase,opcionesSubclaseMol,opcionesSubclaseIns,opcionesGrupo,
+    ListarProductosCPComponent,
+    ListarLogsPedidoComponent,
+    subirArchivoPlanoClientes,
+    factorConversion,
+    DialogUploadExcelComponent,
   ],
   imports: [
     BrowserModule,

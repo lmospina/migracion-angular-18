@@ -1,40 +1,72 @@
-<div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
+<div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20" *ngIf="data.opc == 2">
     <mat-toolbar>
         <span style="margin-inline: auto;">Modificar - Laboratorio</span>
     </mat-toolbar>
 </div>
 
+<div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20" *ngIf="data.opc == 3">
+    <mat-toolbar>
+        <span style="margin-inline: auto;">Creacion de Fabricante</span>
+    </mat-toolbar>
+</div>
+
 <mat-divider></mat-divider>
 
-<form [formGroup]="firstFormGroup" *ngIf="firstFormGroup">    
+<form [formGroup]="firstFormGroup" *ngIf="firstFormGroup">
     <div class="dft_flex dft_column dft_mr_top_10">
-        <!-- <div style="width: 100%;"> -->
+        <div *ngIf="data.opc == 2">
             <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 100%;">
                 <mat-label>Codigo del Laboratorio:</mat-label>
                 <input matInput formControlName="codLab" onkeyup="this.value=this.value.toUpperCase();">
             </mat-form-field>
+        </div>
 
+        <div *ngIf="data.opc == 3">
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 100%;">
+                <mat-label>Codigo del Fabricante:</mat-label>
+                <input matInput formControlName="codFab" onkeyup="this.value=this.value.toUpperCase();">
+            </mat-form-field>
+        </div>
+
+        <div *ngIf="data.opc == 2">
             <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 100%;">
                 <mat-label>Nombre del Laboratorio:</mat-label>
                 <input matInput formControlName="nombreLab" onkeyup="this.value=this.value.toUpperCase();">
             </mat-form-field>
+        </div>
 
+        <div *ngIf="data.opc == 3">
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 100%;">
+                <mat-label>Nombre del Fabricante:</mat-label>
+                <input matInput formControlName="nombreFab" onkeyup="this.value=this.value.toUpperCase();">
+            </mat-form-field>
+        </div>
+
+        <div *ngIf="data.opc == 2">
             <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 100%;">
                 <mat-label>Direccion:</mat-label>
                 <input matInput formControlName="direccion" onkeyup="this.value=this.value.toUpperCase();">
             </mat-form-field>
+        </div>
 
+        <div *ngIf="data.opc == 3">
+            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 100%;">
+                <mat-label>Registro Invima:</mat-label>
+                <input matInput formControlName="regInvima" required onkeyup="this.value=this.value.toUpperCase();">
+            </mat-form-field>
+        </div>
+
+        <div *ngIf="data.opc == 2">
             <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 100%;">
                 <mat-label>Telefono:</mat-label>
                 <input matInput formControlName="telefono" onkeyup="this.value=this.value.toUpperCase();">
             </mat-form-field>
-            
-            <app-dft-select-srch-ngx _width="100%" [data]="listaPaises" placeholder="Pais:" class="dft_mr_right_10" [value]="valuePaises" style="width: 100%;"
-            (valueChange) = "asignar('valuePaises', $event)" ></app-dft-select-srch-ngx>
+        </div>
 
-            <!-- </div> -->
+        <app-dft-select-srch-ngx _width="100%" [data]="listaPaises" placeholder="Pais:" class="dft_mr_right_10"
+            [value]="valuePaises" style="width: 100%;"
+            (valueChange)="asignar('valuePaises', $event)"></app-dft-select-srch-ngx>
     </div>
 </form>
 
-<button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="update()" mat-dialog-close [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">Aceptar</button>
-
+<button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="updateAndInsert()" mat-dialog-close [disabled]="actualizarEstadoBoton()">Aceptar</button>

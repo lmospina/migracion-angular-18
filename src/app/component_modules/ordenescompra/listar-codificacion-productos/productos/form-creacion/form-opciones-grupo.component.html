@@ -19,10 +19,16 @@
             </mat-form-field>
     </div>
 </form>
-<span> Productos tipos: </span>
-<mat-radio-group aria-label="Selecciona una opcion" [(ngModel)]="tipoProducto" name="radioButtons" style="width: calc(33% - 5px);" disabled="true">
-    <mat-radio-button disabled="true" [value]="1">Medicamentos</mat-radio-button>
-    <mat-radio-button disabled="true" [value]="2">Insumos</mat-radio-button>
-</mat-radio-group>
 
-<button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="update()" mat-dialog-close [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">Aceptar</button>
+<!-- <div class="dft_flex_nowrap" style="width: calc(33% - 5px); align-items: center;"> -->
+    <div style="width:calc(73% - 7px)">Productos tipos:</div>                        
+    <mat-radio-group required>
+        <mat-radio-button disabled="true" color="primary" value="1" [checked]="this.data.sw_medicamento === '1'">Medicamentos</mat-radio-button>
+        &nbsp;
+        <mat-radio-button disabled="true" color="primary" value="0" [checked]="this.data.sw_medicamento === '0'">Insumos</mat-radio-button>
+    </mat-radio-group>
+<!-- </div>     -->
+
+<div class="dft_mr_top_15">
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="update()" mat-dialog-close [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">Aceptar</button>
+</div>

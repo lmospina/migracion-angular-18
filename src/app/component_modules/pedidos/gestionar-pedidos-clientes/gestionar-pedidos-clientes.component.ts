@@ -12,7 +12,6 @@ import { GestionarPedidosClientesService } from '../../../services/pedidos/gesti
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import { ListarProductosClientesComponent } from './listar-productos-clientes/listar-productos-clientes.component';
 import { toJSDate } from '@ng-bootstrap/ng-bootstrap/datepicker/ngb-calendar';
-
 @Component({
     selector: 'app-gestionar-pedidos-clientes',
     templateUrl: './gestionar-pedidos-clientes.component.html',
@@ -91,6 +90,8 @@ export class GestionarPedidosClientesComponent implements OnInit {
         });
         const state:any = this.location.getState();
         console.log('state **********************+', state);
+        state.numeroCotizacion = 295936;
+        state.modificacion = true;
         if(state.modificacion)
             this.modificacion = state.modificacion;
         if(state.cartera)
@@ -243,6 +244,23 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
 
         });
+    }
+
+    async openUploadFile() {
+        // const dialogRef = this.dialog.open(subirArchivoPlanoClientes, {
+        //     data: {ctrl: this, metodo: this.cargarPlanoProductos}
+        // });
+
+        // dialogRef.afterClosed().subscribe(async result => {
+
+        // });
+        //1124H0030001
+        let productos = [
+            {codigo: "1124H0030001",cantidad: 15},
+            {codigo: "1158N0025281",cantidad: 20}
+        ];
+        let valores = this.actualizarValores();
+        let response = await this.service.post('cargarPoductosPlano', {...this.pedido, productos, cantidadProductos: valores.items});
     }
 
     obtenerObjetoModificacion(producto){
@@ -544,7 +562,9 @@ export class GestionarPedidosClientesComponent implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe(async result => {
-            if(result === true || result === false)
+            console.log('result ===============>', typeof result);
+            console.log('result ===============>', result);
+            if(typeof result == 'boolean' && result === true)
                 this.autorizarCotizacionCartera(aprobado, denegar);
         });
 
@@ -640,6 +660,13 @@ export class GestionarPedidosClientesComponent implements OnInit {
             this._snackBar.open('Se ha registrdo el pedido correctamente.');
             this.volver();
         }
+    }
+
+
+    async cargarPlanoProductos(productos){
+        let response = await this.service.post('cargarPoductosPlano', {...this.pedido, productos});
+
+        console.log('response', response);
     }
 
     volver(){
@@ -756,6 +783,29 @@ export class confirmAprobarCotizacion {
     public dialogRef: MatDialogRef<confirmAprobarCotizacion>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     ) { }
+
+    onNoClick(): void {
+        this.dialogRef.close();
+    }
+}
+
+
+@Component({
+    selector: 'subir-archivo-plano-clientes',
+    template: `<app-dialog-upload-excel title="Cargar productos cotización" [ctrl]="data.ctrl" [metodo]="data.metodo"></app-dialog-upload-excel>`,
+})
+export class subirArchivoPlanoClientes {
+
+    constructor(
+    public dialogRef: MatDialogRef<subirArchivoPlanoClientes>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    ) {
+        console.log(this.data);
+    }
+
+    prueba(){
+        console.log('desde aqui si');
+    }
 
     onNoClick(): void {
         this.dialogRef.close();

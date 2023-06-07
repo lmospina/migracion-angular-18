@@ -73,7 +73,7 @@
                   <button mat-menu-item *ngIf="(row.estado !=2 && row.estado != 5) && row.estado == 1 && row.estado_actual_pedido == 0 && permisos.anularPedido" (click)="anularPedido(row)">
                     <span>Anular Pedido</span>
                   </button>
-                  <button mat-menu-item *ngIf="permisos.consultarLogs" (click)="obtenerOpciones(7, row['orden'], rowIndex)">
+                  <button mat-menu-item *ngIf="permisos.consultarLogs" (click)="listarLogs(row)">
                     <span>Ver logs</span>
                   </button>
                 </mat-menu>

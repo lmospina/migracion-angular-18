@@ -118,13 +118,19 @@ router.route('/listarFacturasPedido')
 router.route('/actualizarEstadoPedidoValidacion/:id')
     .put((req:any, res:any) => tcWrapper(PedidosCliente.actualizarEstadoPedidoValidacion, wrap, req, res)());
 
+router.route('/consultarLogs')
+    .get((req:any, res:any) => tcWrapper(PedidosCliente.consultarLogs, wrap, req, res)());
+
+router.route('/cargarPoductosPlano')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.cargarPoductosPlano, wrap, req, res)());
+
 
 
 
 
 
 router.route('*')
-    .get((req:any, res:any) => res.send('Ruta inexistente'));
+    .get((req:any, res:any) => res.send('Ruta inexistente PedidosCliente'));
 
 // module.exports = router;
     export default router;

@@ -4,16 +4,19 @@ import PedidosClienteQuery from './pedidosCliente.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import { glob } from '../../global_helpers/glob';
+import PedidosController from './../pedidos/pedidos.controller';
 
 export default class PedidosClienteController {
     pcHelper: pcHelper;
-    PedidosClienteQuery: PedidosClienteQuery;
+    pcClienteQuery: PedidosClienteQuery;
+    pedidosController: PedidosController;
     Error: Error;
     Glb: Global;
 
     constructor () {
         this.pcHelper = new pcHelper();
-        this.PedidosClienteQuery = new PedidosClienteQuery();
+        this.pcClienteQuery = new PedidosClienteQuery();
+        this.pedidosController = new PedidosController();
         this.Error = new Error();
         this.Glb = new Global();
     }
@@ -34,8 +37,7 @@ export default class PedidosClienteController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-
-        let response = await this.pcHelper.listarCotizaciones(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, 1);
+        let response = await this.pcHelper.listarCotizaciones(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, 1, data.estado);
         res.send(this.Glb.r(response));
     }
 
@@ -799,4 +801,41 @@ export default class PedidosClienteController {
         let response = await this.pcHelper.actualizarEstadoPedidoValidacion(data);
         res.send(this.Glb.r(response));
     }
+
+    /**
+        * +Descripcion: Actualizar estado del pedidos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarLogs(req:Request, res:Response){
+        await this.pedidosController.consultarLogs(req, res);
+    }
+
+
+    /**
+        * +Descripcion: Recibe la información de los productos que se cargaron desde un archivo plano
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async cargarPoductosPlano(req:Request, res:Response){
+        let data:any = req.body;
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'centroUtilidadId', txt: 'centro utilidad'},
+            {op: 'bodegaId', txt: 'bodega'},
+            {op: 'tipo', txt: 'tipo', strict:false},
+            {op: 'usuarioId', txt: 'usuarioId'},
+            {op: 'cliente', txt: 'cliente', obj: true},
+            {op: 'vendedorSelecionado', txt: 'vendedor', obj: true},
+            {op: 'productos', txt: 'productos', obj: true},
+        ];
+        data.numeroPedido = req.params.id;
+        console.log('actualizarEstadoPedidoValidacion ==========>', data);
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pcHelper.cargarPoductosPlano(data);
+        res.send(this.Glb.r(response));
+    }
+
+
+
 }

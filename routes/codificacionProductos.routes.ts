@@ -61,8 +61,20 @@ router.route('/listarViasAdministracion')
 router.route('/listarTitularInvima')
     .get((req:any, res:any) => codificacionProductos.listarTitularInvima(req, res));
 
+router.route('/listarTipoProducto')
+    .get((req:any, res:any) => codificacionProductos.listarTipoProducto(req, res));
+
+router.route('/listarTratamientosEspci')
+    .get((req:any, res:any) => codificacionProductos.listarTratamientosEspci(req, res));
+
+router.route('/listarEstadoInvima')
+    .get((req:any, res:any) => codificacionProductos.listarEstadoInvima(req, res));
+
 router.route('/listarPerfilTerapeutico')
     .get((req:any, res:any) => codificacionProductos.listarPerfilTerapeutico(req, res));
+
+router.route('/listarCUNSCP')
+    .get((req:any, res:any) => codificacionProductos.listarCUNSCP(req, res));
 
 router.route('/listarLogsProductos')
     .get((req:any, res:any) => codificacionProductos.listarLogsProductos(req, res));
@@ -117,6 +129,15 @@ router.route('/actualizaEstadoLaboratorio')
 
 router.route('/listarGruposClasificacion')
     .get((req:any, res:any) => codificacionProductos.listarGruposClasificacion(req, res));
+
+router.route('/validarFabricante')
+    .get((req:any, res:any) => codificacionProductos.validarFabricante(req, res));
+
+router.route('/listarIdFabricante')
+    .get((req:any, res:any) => codificacionProductos.listarIdFabricante(req, res));
+
+router.route('/insertFabricante')
+    .post((req:any, res:any) => codificacionProductos.insertFabricante(req, res));
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

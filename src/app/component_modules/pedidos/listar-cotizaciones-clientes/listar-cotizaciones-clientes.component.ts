@@ -47,8 +47,21 @@ export class ListarCotizacionesClientesComponent implements OnInit {
     listadoCotizaciones: any[] = [];
 
 
-    columnas:any = {...this.tabla.columnas};
+    estados:Array<any> = [
+        { descripcion: 'Todos', value: ''},
+        { descripcion: 'Autorizar Cartera', value: 6},
+        { descripcion: 'Inactivo', value: 0},
+        { descripcion: 'Activo', value: 1},
+        { descripcion: 'Anulado', value: 2},
+        { descripcion: 'Aprobado Cartera', value: 3},
+        { descripcion: 'No Autorizado por Cartera', value: 4},
+        { descripcion: 'Tiene un Pedido', value: 5},
+    ];
 
+
+
+    columnas:any = {...this.tabla.columnas};
+    estado: any = this.estados[0];
     permisos:any = {
         crearCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_cotizacion'),
         modificarEstado: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_estado_cotizacion'),
@@ -134,6 +147,7 @@ export class ListarCotizacionesClientesComponent implements OnInit {
             fechaFinal: '2023-12-29',
             tipoBusqueda: this.tipoBusqueda.value,
             terminoBusqueda: this.filtroBusqueda,
+            estado: this.estado.value,
             empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
             bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id
         };

@@ -110,6 +110,8 @@ const ApiRoutes = {
         listarFacturasPedido: ruta('listarFacturasPedido',pedClientes),
         reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido',pedClientes),
         actualizarEstadoPedidoValidacion: ruta('actualizarEstadoPedidoValidacion',pedClientes),
+        consultarLogs: ruta('consultarLogs',pedClientes),
+        cargarPoductosPlano: ruta('cargarPoductosPlano',pedClientes),
 
     },
 
@@ -173,6 +175,13 @@ const ApiRoutes = {
         actualizaEstadoLaboratorio: ruta('actualizaEstadoLaboratorio', codificacionProductos),
         actualizaGrupo: ruta('actualizaGrupo', codificacionProductos),
         eliminarGrupo: ruta('eliminarGrupo', codificacionProductos),
+        listarTipoProducto: ruta('listarTipoProducto', codificacionProductos),
+        listarTratamientosEspci: ruta('listarTratamientosEspci', codificacionProductos),
+        listarEstadoInvima: ruta('listarEstadoInvima', codificacionProductos),
+        listarCUNSCP: ruta('listarCUNSCP', codificacionProductos),
+        validarFabricante: ruta('validarFabricante', codificacionProductos),
+        listarIdFabricante: ruta('listarIdFabricante', codificacionProductos),
+        insertFabricante: ruta('insertFabricante', codificacionProductos),
     },
 
 

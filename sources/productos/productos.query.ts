@@ -27,6 +27,13 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
+
+    async validarProducto(codigoProducto: string,  multiple = false){
+        var sql = " select a. *, fc_descripcion_producto(a.codigo_producto) as descripcion_producto from inventarios_productos a where a.codigo_producto " + (multiple ? `in (${codigoProducto})` : `= '${codigoProducto}'`);
+        let query = knex.raw(sql);
+        return await this.Glb.builderSelectResponse(query);
+    }
+
     async consultarPrecioReguladoProducto(empresaId: string, codigoProducto: string, contratoId: number | string, consolidado = false, terminoBusqueda = ''){
 
         let sql = `SELECT c.contrato_cliente_id,

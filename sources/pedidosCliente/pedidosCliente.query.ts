@@ -542,7 +542,7 @@ class Query {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarProductosClientes(empresaId:string, centroUtilidadId:string, bodegaId:string, contratoClienteId:string, tipoProducto:string,tipoPedido: string,tipoBusqueda:string, tipoFiltro:string, terminoBusqueda:string, filtroAvanzado: any, pagina:string|number, bodega:any, disponibleEnCero = false){
-        console.log('estes es el termino *********************************************', terminoBusqueda);
+        console.log('estes es el termino *********************************************', bodega,contratoClienteId, terminoBusqueda);
         let filtroProducto = "";
         // let filtroNumeroCotizacion = "";
         // let filtroNumeroPedido = "";

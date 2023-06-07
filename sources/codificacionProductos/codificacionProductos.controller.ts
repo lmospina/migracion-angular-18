@@ -39,9 +39,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listaProductosCreadosBuscados(req:Request, res:Response){
-        let response = await this.CPHelpers.listaProductosCreadosBuscados(req.query);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listaProductosCreadosBuscados(req.query);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -49,9 +48,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarGrupos(req:Request, res:Response){
-        let response = await this.CPHelpers.listarGrupos();
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listarGrupos();        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -59,9 +57,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarClases(req:Request, res:Response){
-        let response = await this.CPHelpers.listarClases(req.query);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listarClases(req.query);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -69,9 +66,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarSubClases(req:Request, res:Response){
-        let response = await this.CPHelpers.listarSubClases(req.query);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listarSubClases(req.query);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -79,9 +75,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarConsecutivoProducto(req:Request, res:Response){
-        let response = await this.CPHelpers.listarConsecutivoProducto(req.query);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listarConsecutivoProducto(req.query);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -89,9 +84,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarViasAdministracion(req:Request, res:Response){
-        let response = await this.CPHelpers.listarViasAdministracion(req.query);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listarViasAdministracion(req.query);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -99,9 +93,62 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarTitularInvima(req:Request, res:Response){
-        let response = await this.CPHelpers.listarTitularInvima(req.query);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listarTitularInvima(req.query);        
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista los tipos de productos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarTipoProducto(req:Request, res:Response){
+        let response = await this.CPHelpers.listarTipoProducto(req.query);        
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista los tratamientos especiales
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarTratamientosEspci(req:Request, res:Response){
+        let response = await this.CPHelpers.listarTratamientosEspci(req.query);        
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista los tratamientos especiales
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarEstadoInvima(req:Request, res:Response){
+        let response = await this.CPHelpers.listarEstadoInvima(req.query);        
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Valida si el fabricante ya se encuentra creado 
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async validarFabricante(req:Request, res:Response){
+        let response = await this.CPHelpers.validarFabricante(req.query);
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista el id para el nuevo fabricante
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarIdFabricante(req:Request, res:Response){
+        let response = await this.CPHelpers.listarIdFabricante(req.query);
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista el id para el nuevo fabricante
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async insertFabricante(req:Request, res:Response){
+        let response = await this.CPHelpers.insertFabricante(req.body);
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -109,9 +156,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarPaises(req:Request, res:Response){
-        let response = await this.CPHelpers.listarPaises();
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listarPaises();        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -119,9 +165,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarFabricante(req:Request, res:Response){
-        let response = await this.CPHelpers.listarFabricante();
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listarFabricante();        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -129,9 +174,17 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarPerfilTerapeutico(req:Request, res:Response){
-        let response = await this.CPHelpers.listarPerfilTerapeutico();
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listarPerfilTerapeutico();        
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista los bienes y servicios con su codigo
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarCUNSCP(req:Request, res:Response){
+        let response = await this.CPHelpers.listarCUNSCP();        
+        res.send(this.Global.r(response));
     }
     
     /**
@@ -139,9 +192,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarLogsProductos(req:Request, res:Response){
-        let response = await this.CPHelpers.listarLogsProductos(req.query);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listarLogsProductos(req.query);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -149,9 +201,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarGruposClasificacion(req:Request, res:Response){
-        let response = await this.CPHelpers.listarGruposClasificacion(req.query);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listarGruposClasificacion(req.query);        
+        res.send(this.Global.r(response));
     }
     
     /**
@@ -159,9 +210,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async insertSubclaseMolecula(req:Request, res:Response){
-        let response = await this.CPHelpers.insertSubclaseMolecula(req.body);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.insertSubclaseMolecula(req.body);        
+        res.send(this.Global.r(response));
     }
     
     /**
@@ -169,9 +219,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async insertSubclaseInsumo(req:Request, res:Response){
-        let response = await this.CPHelpers.insertSubclaseInsumo(req.body);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.insertSubclaseInsumo(req.body);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -179,9 +228,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async insertGrupo(req:Request, res:Response){
-        let response = await this.CPHelpers.insertGrupo(req.body);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.insertGrupo(req.body);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -189,9 +237,7 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async insertLaboratorio(req:Request, res:Response){
-        let response = await this.CPHelpers.insertLaboratorio(req.body);
-        // if(response.error) throw response;
-        // else 
+        let response = await this.CPHelpers.insertLaboratorio(req.body); 
         res.send(this.Global.r(response));
     }
     
@@ -200,9 +246,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarLaboratoriosClase(req:Request, res:Response){
-        let response = await this.CPHelpers.listarLaboratoriosClase(req.query);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listarLaboratoriosClase(req.query);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -210,9 +255,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarMoleculaSubclase(req:Request, res:Response){
-        let response = await this.CPHelpers.listarMoleculaSubclase(req.query);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listarMoleculaSubclase(req.query);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -220,9 +264,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarInsumosSubclase(req:Request, res:Response){
-        let response = await this.CPHelpers.listarInsumosSubclase(req.query);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.listarInsumosSubclase(req.query);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -230,18 +273,16 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async actualizaSubcalseMolecula(req:Request, res:Response){
-        let response = await this.CPHelpers.actualizaSubcalseMolecula(req.body);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.actualizaSubcalseMolecula(req.body);        
+        res.send(this.Global.r(response));
     }
     /**
         * +Descripcion: Actualiza los insumos
         * @returns {response {error: bool, payload: any[]}}
     */
     async actualizaSubcalseInsumos(req:Request, res:Response){
-        let response = await this.CPHelpers.actualizaSubcalseInsumos(req.body);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.actualizaSubcalseInsumos(req.body);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -249,9 +290,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async actualizaClaseLaboratorio(req:Request, res:Response){
-        let response = await this.CPHelpers.actualizaClaseLaboratorio(req.body);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.actualizaClaseLaboratorio(req.body);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -259,9 +299,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async actualizaEstadoSubclase(req:Request, res:Response){
-        let response = await this.CPHelpers.actualizaEstadoSubclase(req.body);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.actualizaEstadoSubclase(req.body);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -269,9 +308,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async actualizaEstadoLaboratorio(req:Request, res:Response){
-        let response = await this.CPHelpers.actualizaEstadoLaboratorio(req.body);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.actualizaEstadoLaboratorio(req.body);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -279,9 +317,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async actualizaGrupo(req:Request, res:Response){
-        let response = await this.CPHelpers.actualizaGrupo(req.body);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.actualizaGrupo(req.body);        
+        res.send(this.Global.r(response));
     }
 
     /**
@@ -289,9 +326,8 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async eliminarGrupo(req:Request, res:Response){
-        let response = await this.CPHelpers.eliminarGrupo(req.body);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.CPHelpers.eliminarGrupo(req.body);        
+        res.send(this.Global.r(response));
     }
 
 }

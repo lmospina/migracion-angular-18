@@ -4,28 +4,27 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
 export default class PedidosController {
-    pdHelper: PedidosHelper;
+    pHelper: PedidosHelper;
     Error: Error;
     Glb: Global;
 
     constructor () {
-        this.pdHelper = new PedidosHelper();
+        this.pHelper = new PedidosHelper();
         this.Error = new Error();
         this.Glb = new Global();
     }
 
     /**
-        * +Descripcion: Generar Reporte Planilla Despacho Farmacia
+        * +Descripcion: Consulta los logs de un pedido
         * @returns {response {error: bool, payload: any[]}}
     */
-     async reportePlanillaDespachoPedido(req:Request, res:Response){
+    async consultarLogs(req:Request, res:Response){
         let data:any = req.query;
         console.log('reportePlanillaDespachoPedido ==========>', data);
-        let campos = [{op: 'empresaId', txt: 'empresa'},{op: 'prefijo', txt: 'prefijo'},{op: 'numero', txt: 'numero'},];
+        let campos = [{op: 'empresaId', txt: 'empresa'},{op: 'numeroPedido', txt: 'numero pedido'}, ,{op: 'tipoPedido', txt: 'tipo pedido'}];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        data.serverUrl = this.Glb.getReqReferer(req);
-        let response = await this.pdHelper.reportePlanillaDespachoPedido(data);
+        let response = await this.pHelper.consultarLogs(data);
         res.send(this.Glb.r(response));
     }
 }

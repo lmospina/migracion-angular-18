@@ -572,6 +572,42 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
+    async validarFabricante(obj:any){
+        let sql = `SELECT
+                fabricante_id as id,
+                descripcion,
+                registro_invima,
+                tipo_pais_id
+            FROM
+                inv_fabricantes
+            WHERE descripcion ILIKE '${obj.nombreLab}'`
+        
+        const query_0 = knex.raw(sql)
+        console.log("validarFabricante Query ---------------------------------- "/*, query_0.toString()*/);        
+        return await this.Global.rawSelectResponse(query_0)
+    }
+
+    async listarIdFabricante(){
+        let sql = `select max(fabricante_id) + 1 as id from inv_fabricantes`
+
+        const query_0 = knex.raw(sql)
+        console.log("listarIdFabricante Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async insertFabricante(obj:any){
+        let sql = `INSERT INTO
+                inv_fabricantes (fabricante_id,
+                descripcion,
+                registro_invima,
+                tipo_pais_id)
+            values(${obj.fabricanteId}, '${obj.descripcion}', '${obj.regInvima}', '${obj.paisId}');`
+
+        const query_0 = knex.raw(sql)
+        console.log("insertFabricante Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
     async listarViasAdministracion(obj:any){
         let sql = `select
                 viad.via_administracion_id as id,
@@ -603,6 +639,59 @@ class Query {
 
         const query_0 = knex.raw(sql)
         console.log("listarTitularInvima Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async listarTipoProducto(){
+        let sql = `select
+                tp.tipo_producto_id as id,
+                descripcion
+            from
+                inv_tipo_producto tp`
+
+        const query_0 = knex.raw(sql)
+        console.log("listarTipoProducto Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async listarTratamientosEspci(){
+        let sql = `select
+                it.tratamiento_id as id,
+                descripcion
+            from
+                inv_tratamientos_productos it`
+
+        const query_0 = knex.raw(sql)
+        console.log("listarTratamientosEspci Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async listarEstadoInvima(){
+        let sql = `select
+                id,
+                estado as descripcion
+            from
+                estados_invima ei`
+
+        const query_0 = knex.raw(sql)
+        console.log("listarEstadoInvima Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async listarCUNSCP(){
+        let sql = `select
+                cbs.codigo,
+                cbs.descripcion as dscrpcion,
+                cbs.descripcion || '-' || cbs.codigo as descripcion
+            from
+                inv_codificacion_bienes_servicios cbs
+            where
+                estado = '1'
+            order by
+                descripcion`
+
+        const query_0 = knex.raw(sql)
+        console.log("listarCUNSCP Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 

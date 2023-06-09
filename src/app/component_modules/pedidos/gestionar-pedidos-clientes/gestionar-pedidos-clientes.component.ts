@@ -90,8 +90,8 @@ export class GestionarPedidosClientesComponent implements OnInit {
         });
         const state:any = this.location.getState();
         console.log('state **********************+', state);
-        state.numeroCotizacion = 295936;
-        state.modificacion = true;
+        // state.numeroCotizacion = 295936;
+        // state.modificacion = true;
         if(state.modificacion)
             this.modificacion = state.modificacion;
         if(state.cartera)
@@ -256,9 +256,11 @@ export class GestionarPedidosClientesComponent implements OnInit {
         // });
         //1124H0030001
         let productos = [
+            {codigo: "2M004M001611183",cantidad: 1},
             {codigo: "1124H0030001",cantidad: 15},
-            {codigo: "1158N0025281",cantidad: 20}
         ];
+
+        //
         let valores = this.actualizarValores();
         let response = await this.service.post('cargarPoductosPlano', {...this.pedido, productos, cantidadProductos: valores.items});
     }
@@ -803,12 +805,38 @@ export class subirArchivoPlanoClientes {
         console.log(this.data);
     }
 
-    prueba(){
-        console.log('desde aqui si');
-    }
-
     onNoClick(): void {
         this.dialogRef.close();
     }
 }
+
+
+// @Component({
+//     selector: 'errores-archivo-plano-clientes',
+//     template: `<div class="dft_flex_nowrap dft_justify_center dft_align_center">
+//                     <mat-toolbar>
+//                         <span style="margin-inline: auto;">Desea Denegar la cotizacion?</span>
+//                     </mat-toolbar>
+//                 </div>
+//                 <div mat-dialog-content>
+//                     <h4>{{ data.descripcion }}?</h4>
+//                 </div>
+//                 <div mat-dialog-actions style="direction: rtl;">
+//                     <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="true">Si</button>
+//                     <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="false">No</button>
+//                 </div>`,
+// })
+// export class ErroresArchivoPlanoClientes {
+
+//     constructor(
+//     public dialogRef: MatDialogRef<ErroresArchivoPlanoClientes>,
+//     @Inject(MAT_DIALOG_DATA) public data: any,
+//     ) {
+//         console.log(this.data);
+//     }
+
+//     onNoClick(): void {
+//         this.dialogRef.close();
+//     }
+// }
 

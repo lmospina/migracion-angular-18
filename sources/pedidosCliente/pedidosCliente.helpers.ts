@@ -754,7 +754,7 @@ class PedidosClienteHelper {
 
 
         let insercion = await this.pcQuery.insertarCaberceraCotizacion(cotizacion);
-        if(tercero.payload.length != 1)
+        if(insercion.error || insercion.payload.length != 1)
             throw {msg: 'Se presento un error al crear la cotizacion'};
         insercion.payload = insercion.payload[0];
         return insercion;
@@ -1821,10 +1821,25 @@ class PedidosClienteHelper {
             _productos.forEach((producto) => {
                 if(prod.codigoProducto === producto.codigo_producto && cantSolicitada > 0) {
                     cantSolicitada -= producto.cantidad_disponible;
+                    producto.iva = parseInt(producto.iva);
+                    producto.precio_producto = Number(producto.precio_producto);
+                    console.log('producto.precio_producto ************', producto.precio_producto);
+                    console.log('producto.costo_ultima_compra ************', producto.costo_ultima_compra);
+                    producto.precioVentaIva = producto.iva > 0 ? producto.precio_producto + ((producto.precio_producto * producto.iva) / 100) : producto.precio_producto;
+                    console.log('producto.precioVentaIva ************', producto.precioVentaIva);
                     producto.cantidadSolicitada = prod.cantidadSolicitada;
-                    productosValidos.push(producto);
+                    let validacion = this.__validarPrecioVenta(producto.precioVentaIva, producto.sw_regulado, producto.precio_regulado, producto.costo_ultima_compra, (data.empresaId == producto.empresa_id && data.bodegaId == producto.bodega));
+                    if(validacion.valido == false)
+                        throw {msg: `Error al validar el precio venta del producto ${producto.codigo_producto}${validacion.msj ? ': ' + validacion.msj : ''}`};
+                    if(!(producto.existe_producto_bodega_actual === 1))
+                        throw {msg: `El producto ${producto.codigo_producto} no existe en la bodega actual.`};
+                    if(!((producto.cantidadSolicitada % (producto.unidad_medida || 1) == 0 || data.cliente.sw_unidad_medida === '1')))
+                        throw {msg: `La unidad de medida del producto ${producto.codigo_producto} no es valida.`};
+                    else
+                        productosValidos.push(producto);
                     econtrados++;
                 }
+
             })
             if(econtrados == 0)
                 throw {msg: `El codigo '${prod.codigoProducto}' no fue encontrado al hacer la validación de la cantidad disponible` , error: true};
@@ -1833,15 +1848,56 @@ class PedidosClienteHelper {
             }
         })
 
-        // let valorTotalIva = (Number(producto.precio_producto) * Number(producto.iva)) / 100;
-        //se comenta debido a que el valor se debe gardar sin iva
-        //let precioVentaIva = Number(producto.precio_producto) + valorTotalIva;
         if(!productosValidos.length)
             throw {msg: `Se ha presentado un error, ya que no se han econtrado productos validos`};
 
 
         console.log('productosValidos ----', productosValidos);
+        //Esta seccion debido a que esta funcionando y es importante se dejo tal cual estaba
+        let objSeln:any =this.__seleccionarProductoMultipleDisponibilidadMayor(productosValidos, productosValidosIniciales);
+        console.log('objSeln ----', objSeln);
+        objSeln.productosPreparadosCotizacion.forEach(function (row) {
+            objSeln.productosPlano.forEach(function (row2) {
+                if (row.codigo_producto === row2.codigoProducto) {
+                    row2.totalSolicitado += row.sumaCantidadTotalSolicitadaBodega;
+                    row2.totalDisponible += row.sumaCantidadTotalDisponibleBodega;
+                }
+            });
+        });
+        let objValidado:any = this.__validarTotalSolicitadoBodegas(objSeln.productosPreparadosCotizacion, objSeln.productosPlano, data.tipo);
+        console.log('objValidado ***************************************************************', objValidado);
+        let detalleCotizacion = [];
+        if(objValidado.productosValidos.length > 0){
+            if(!data.numeroCotizacion){
+                let cabecera:any = await this.insertarCaberceraCotizacion(data);
+                console.log('cabecera', cabecera);
+                data.numeroCotizacion = cabecera.payload.pedido_cliente_id_tmp;
+                console.log('data.numeroPedido', data.numeroCotizacion);
+            }
 
+            let detalleCot = objValidado.productosValidos.map( async itm => {
+                let obj = {numeroCotizacion: data.numeroCotizacion, codigoProducto: itm.codigo_producto, iva: itm.iva, cantidadSolicitada: itm.cantidadSolicitada, precioVentaIva: itm.precio_producto, usuarioId: data.usuarioId, empresa: itm.empresa_id, centro: itm.centro_utilidad, bodega: itm.bodega};
+                return await this.pcQuery.insercionDetalleCotizacion(obj);
+            });
+
+            detalleCotizacion =  await Promise.all(detalleCot).then(async proms => {
+                let valido = [];
+                await proms.forEach((result, idx) => {
+                    let product = objValidado.productosValidos[idx];
+                    if(result.error || result.payload.rowCount != 1){
+                        product.mensajeError = "no Hay disponibilidad suficiente";
+                        objValidado.productosInvalidos.push(product);
+                    } else
+                        valido.push(product)
+                })
+                return valido;
+            }).catch(err => {
+                throw 'error' in err ? err : {error:  true, payload: err};
+            });
+        }
+        let invalidos = [...objValidado.productosInvalidos, objSeln.productosPreparadosCotizacionInvalidos];
+        console.log('detalleCotizacion ***************************************', detalleCotizacion);
+        console.log('invalidos ***************************************', invalidos);
         return {error: false, payload: true};
     }
 
@@ -1894,13 +1950,210 @@ class PedidosClienteHelper {
                 }
             } else
                 throw {msg: `El codigo '${item.codigo}' no se encontro o tiene cantidad en 0` , error: true};
-        })
+        });
         return productosValidos;
     }
 
 
-    async __cantidadSolicitadaProductoUnificada(){
+    __seleccionarProductoMultipleDisponibilidadMayor(productosVlidos, productosPlano) {
+        let productosPreparadosCotizacionInvalidos = [];
+        let productosPreparadosCotizacion = [];
+        productosPlano.forEach(productoPlano => {
+            let productos = productosVlidos.filter(item => productoPlano.codigoProducto == item.codigo_producto)
+            let obj = {codigo_producto: '', cantidad_solicitada: 0, total_solicitado: 0, total_disponible: 0}
+            console.log('productoPlano', productoPlano);
+            console.log('productos', productos);
 
+            productos.forEach(producto => {
+                let unidadMedida = 0;
+                // console.log('producto.codigo_producto', producto.codigo_producto);
+                // console.log('productoPlano.codigoProducto', productoPlano.codigoProducto);
+                // console.log('obj.codigo_producto', obj.codigo_producto);
+                // console.log('producto.cantidad_disponible', producto.cantidad_disponible);
+                // console.log('productoPlano.cantidadSolicitada', productoPlano.cantidadSolicitada);
+                // console.log('obj.total_solicitado', obj.total_solicitado);
+                // console.log('obj.total_disponible', obj.total_disponible);
+                // console.log('producto.cantidad_disponible', producto.cantidad_disponible);
+                // console.log('producto.cantidadSolicitada', producto.cantidadSolicitada);
+
+
+                //Descripcion Se compara que el codigo del producto consultado de la lista de productos segun la bodega, corresponda con el codigo del producto del plano
+                if (producto.codigo_producto === productoPlano.codigoProducto) {
+                    //Se valida de que haya cantidad disponible en la bodega
+                    if (producto.cantidad_disponible > 0) {
+                        // Descripcion Se valida si la cantidad disponible en bodega es menor a la cantidad  solicitada
+                        if (producto.cantidad_disponible < productoPlano.cantidadSolicitada) {
+                            //Descripcion Se valida si el producto se encuentra en otra bodega y que la cantidad solicitada del producto del plano
+                            //sea mayor a la cantidad solicitada separada hasta el momento en bodegas diferentes para el mismo producto
+                            if (obj.codigo_producto === producto.codigo_producto && productoPlano.cantidadSolicitada > obj.total_solicitado) {
+                                if (productoPlano.cantidadSolicitada > obj.total_solicitado) {
+                                    /*
+                                    * +Descripcion Si la cantidad disponible que hay en bodega es
+                                    *              menor a la cantidad solicitada, se setea la cantidad solicitada del producto
+                                    *              con el valor de la cantidad disponible, esto con el objetivo de que
+                                    *              se separe una parte del producto de la bodega actual
+                                    *              Ejemplo:
+                                    *              cantidad solicitada = 15; cantidad disponible 5
+                                    *              cantidad solicitada = 5; quedara pendiente 10 cantidades la cual se buscara en
+                                    *              la otra bodega
+                                    *
+                                    *              Si la cantidad disponible es mayor a la solicitada
+                                    *              restele a la cantidad solicitada la cantidad acumulada separada hasta ahora
+                                    *              del producto del plano en las bodegas donde se encuentre disponibilidad
+                                    *              Ejmeplo
+                                    *              cantidad solicitada = 100; cantidad separada hasta el momento = 60
+                                    *              cantidad solicitada = 40; ya que se habia separado en la bodega anterior 60 cantidades
+                                    */
+                                    /* if(producto.cantidad_disponible < productosSolicitados.cantidad_solicitada){
+                                    console.log("Entra si es menor la disponibilidad")
+                                    producto.cantidad_solicitada = producto.cantidad_disponible;
+                                    }else{*/
+
+                                    producto.cantidadSolicitada -= obj.cantidad_solicitada;
+                                    // }
+
+                                    /**
+                                     * +Descripcion Se valida la unidad de medida que requiere el producto
+                                     *              para ser separado, si cumple con la unidad de medida el
+                                     *              producto se almacenara en el arreglo De productos validos
+                                     *              de lo contrario se almacenara en el arreglo de productos invalidos
+                                     */
+                                    unidadMedida = producto.cantidadSolicitada % (producto.unidad_medida === null ? 1 : producto.unidad_medida) === 0 ? 1 : 0;
+
+                                    if (unidadMedida === 1) {
+                                        obj.total_solicitado += producto.cantidadSolicitada;
+                                        obj.total_disponible += producto.cantidad_disponible;
+                                        productosPreparadosCotizacion.push(producto);
+
+                                    } else {
+                                        obj.cantidad_solicitada = 0;
+                                        productoPlano.mensajeError = "no hay Disponibilidad Suficiente";
+                                        productoPlano.cantidadValida = false;
+                                        productosPreparadosCotizacionInvalidos.push(productoPlano);
+                                    }
+                                }
+
+                            } else {
+                                obj.total_solicitado = 0;
+                                producto.cantidadSolicitada = producto.cantidad_disponible;
+                                obj.cantidad_solicitada = producto.cantidadSolicitada;
+                                obj.codigo_producto = producto.codigo_producto;
+
+                                unidadMedida = producto.cantidadSolicitada % (producto.unidad_medida === null ? 1 : producto.unidad_medida) === 0 ? 1 : 0;
+
+                                if (unidadMedida === 1) {
+                                    obj.total_solicitado += producto.cantidadSolicitada;
+                                    obj.total_disponible += producto.cantidad_disponible;
+                                    productosPreparadosCotizacion.push(producto);
+                                } else {
+                                    obj.cantidad_solicitada = 0;
+                                    productoPlano.mensajeError = "No hay disponibilidad suficiente.";
+                                    productoPlano.cantidadValida = false;
+                                    productosPreparadosCotizacionInvalidos.push(productoPlano);
+                                }
+                            }
+                        }
+
+
+                        if (producto.cantidad_disponible >= productoPlano.cantidadSolicitada) {
+
+                            if (obj.codigo_producto === producto.codigo_producto) {
+
+                                if (productoPlano.cantidadSolicitada > obj.total_solicitado) {
+
+                                    producto.cantidadSolicitada -= obj.cantidad_solicitada;
+                                    unidadMedida = producto.cantidadSolicitada % (producto.unidad_medida === null ? 1 : producto.unidad_medida) === 0 ? 1 : 0;
+
+                                    if (unidadMedida === 1) {
+
+                                        obj.total_solicitado += producto.cantidadSolicitada;
+                                        obj.total_disponible += producto.cantidad_disponible;
+                                        productosPreparadosCotizacion.push(producto);
+                                    } else {
+                                        obj.cantidad_solicitada = 0;
+                                        productoPlano.mensajeError = "no Hay disponibilidad suficiente";
+                                        productoPlano.cantidadValida = false;
+                                        productosPreparadosCotizacionInvalidos.push(productoPlano);
+                                    }
+                                }
+
+                            } else {
+
+                                obj.total_solicitado = 0;
+                                obj.cantidad_solicitada = producto.cantidadSolicitada;
+                                obj.codigo_producto = producto.codigo_producto;
+                                unidadMedida = producto.cantidadSolicitada % (producto.unidad_medida === null ? 1 : producto.unidad_medida) === 0 ? 1 : 0;
+
+                                if (unidadMedida === 1) {
+                                    obj.total_solicitado += producto.cantidadSolicitada;
+                                    obj.total_disponible += producto.cantidad_disponible;
+                                    productosPreparadosCotizacion.push(producto);
+                                } else {
+                                    obj.cantidad_solicitada = 0;
+                                    productoPlano.mensajeError = "no hay disponibilidad Suficiente";
+                                    productoPlano.cantidadValida = false;
+                                    productosPreparadosCotizacionInvalidos.push(productoPlano);
+                                }
+                            }
+                        }
+                    } else {
+                        productoPlano.mensajeError = "No Hay disponibilidad suficiente";
+                        productoPlano.cantidadValida = false;
+                        productosPreparadosCotizacionInvalidos.push(productoPlano);
+                    }
+                }
+
+                if (obj.codigo_producto === producto.codigo_producto) {
+
+                    producto.sumaCantidadTotalSolicitadaBodega = obj.total_solicitado;
+                    producto.sumaCantidadTotalDisponibleBodega = obj.total_disponible;
+
+                }
+            })
+            if(!productos.length){
+                productoPlano.mensajeError = "No fue encontrado";
+                productoPlano.cantidadValida = false;
+                productosPreparadosCotizacionInvalidos.push(productoPlano);
+            }
+        })
+        return {productosPreparadosCotizacionInvalidos, productosPreparadosCotizacion, productosPlano};
+
+
+    }
+
+
+    __validarTotalSolicitadoBodegas(productosPreparados, productosValidosExistentes, tipoPedido) {
+        let productosValidos = [];
+        let productosInvalidos = [];
+        productosValidosExistentes.forEach(function (producto) {
+            productosPreparados.forEach(function (row) {
+                console.log('producto.codigo_producto', producto.codigoProducto);
+                console.log('row.codigo_producto', row.codigo_producto);
+                console.log('tipoPedido', tipoPedido);
+                console.log('producto.totalSolicitado', producto.totalSolicitado);
+                console.log('producto.totalDisponible', producto.totalDisponible);
+                console.log('producto.cantidadSolicitada', producto.cantidadSolicitada);
+
+                if (producto.codigoProducto === row.codigo_producto) {
+                    if (tipoPedido === 1 || tipoPedido === '1') {
+                        if (producto.totalSolicitado <= producto.totalDisponible) {//&& estadoMultiplePedido
+                            productosValidos.push(row);
+                        } else {
+                            productosInvalidos.push(row);
+                        }
+                    } else {
+                        if (producto.totalSolicitado <= producto.totalDisponible && producto.totalSolicitado === producto.cantidadSolicitada) {//&& estadoMultiplePedido
+                            productosValidos.push(row);
+                        } else {
+                            row.mensajeError = "No hay disponibilidad suficiente";
+                            row.cantidadValida = false;
+                            productosInvalidos.push(row);
+                        }
+                    }
+                }
+            });
+        });
+        return {productosValidos, productosInvalidos};
     }
 
 

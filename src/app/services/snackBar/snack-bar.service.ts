@@ -17,7 +17,7 @@ export class SnackBarService {
         * @param {string} tipo: s = succes , e ? error , w = warning
         * @returns {void}
     */
-    open(msg : string, tipo = 's'){
+    open(msg : string, tipo = 's', duration = 3000){
         let panelClass = ["sb_succes"];
         if(tipo == 'e')
             panelClass = ["sb_error"];
@@ -25,7 +25,7 @@ export class SnackBarService {
             panelClass = ["sb_warning"];
 
         this._snackBar.open(msg,"OK",{
-                duration: 3000,
+                duration,
                 horizontalPosition: "center",
                 verticalPosition: "top",
                 panelClass
@@ -39,11 +39,11 @@ export class SnackBarService {
         * @param {string} obj: objeto de error
         * @returns {bool}
     */
-    valError(obj : any){
+    valError(obj : any, duration=5000){
         if(!obj?.error)
             return false;
         else {
-            this.open(obj.msg ? obj.msg : 'Se ha presentado un Error, por favor intentelo de nuevo', 'e');
+            this.open(obj.msg ? obj.msg : 'Se ha presentado un Error, por favor intentelo de nuevo', 'e' , duration);
             return true;
         }
     }

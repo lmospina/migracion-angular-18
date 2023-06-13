@@ -247,22 +247,41 @@ export class GestionarPedidosClientesComponent implements OnInit {
     }
 
     async openUploadFile() {
-        // const dialogRef = this.dialog.open(subirArchivoPlanoClientes, {
-        //     data: {ctrl: this, metodo: this.cargarPlanoProductos}
-        // });
+        let columnas = ['codigo', 'cantidad'];
+        const dialogRef = this.dialog.open(subirArchivoPlanoClientes, {
+            data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas} , disableClose: true
+        });
 
-        // dialogRef.afterClosed().subscribe(async result => {
+        dialogRef.afterClosed().subscribe(async result => {
+            console.log('result *******************************', result);
+            if(result.response.numeroCotizacion){
+                this.pedido.numeroCotizacion =  result.response.numeroCotizacion;
+                console.log('Obvio entro');
+                await this.consultarDetalleCotizacion();
+                if(result.response.invalidos.length){
+                    // this._snackBar.open('El archivo se ha subido correctamente pero se han presentado errores', 'w');
+                    const dialogRef = this.dialog.open(ErroresArchivoPlanoClientes, {
+                        data: {invalidos: result.response.invalidos}
+                    });
+                    dialogRef.afterClosed().subscribe(async result => {});
+                } else
+                    this._snackBar.open('El archivo plano se ha subido correctamente sin errores.');
 
-        // });
-        //1124H0030001
-        let productos = [
-            {codigo: "2M004M001611183",cantidad: 1},
-            {codigo: "1124H0030001",cantidad: 15},
-        ];
+            }
+        });
+    }
 
-        //
+    async cargarPlanoProductos(productos){
+        // let productos = [
+        //     {codigo: "2M004M001611183",cantidad: 1},
+        //     {codigo: "2161M001611982",cantidad: 1}
+        // ];
+        //{codigo: "1124H0030001",cantidad: 15},
         let valores = this.actualizarValores();
         let response = await this.service.post('cargarPoductosPlano', {...this.pedido, productos, cantidadProductos: valores.items});
+        if(this._snackBar.valError(response)) return {close: false};
+        //Se presentan dos opciones como tengo acceso al this cargar el numeropedido y detalle esde aqui o devolverselo al dialog
+        return response.payload;
     }
 
     obtenerObjetoModificacion(producto){
@@ -665,11 +684,6 @@ export class GestionarPedidosClientesComponent implements OnInit {
     }
 
 
-    async cargarPlanoProductos(productos){
-        let response = await this.service.post('cargarPoductosPlano', {...this.pedido, productos});
-
-        console.log('response', response);
-    }
 
     volver(){
         this.router.navigate(['/pedidos/#/ListarPedidosClientes']);
@@ -811,32 +825,36 @@ export class subirArchivoPlanoClientes {
 }
 
 
-// @Component({
-//     selector: 'errores-archivo-plano-clientes',
-//     template: `<div class="dft_flex_nowrap dft_justify_center dft_align_center">
-//                     <mat-toolbar>
-//                         <span style="margin-inline: auto;">Desea Denegar la cotizacion?</span>
-//                     </mat-toolbar>
-//                 </div>
-//                 <div mat-dialog-content>
-//                     <h4>{{ data.descripcion }}?</h4>
-//                 </div>
-//                 <div mat-dialog-actions style="direction: rtl;">
-//                     <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="true">Si</button>
-//                     <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="false">No</button>
-//                 </div>`,
-// })
-// export class ErroresArchivoPlanoClientes {
 
-//     constructor(
-//     public dialogRef: MatDialogRef<ErroresArchivoPlanoClientes>,
-//     @Inject(MAT_DIALOG_DATA) public data: any,
-//     ) {
-//         console.log(this.data);
-//     }
+@Component({
+    selector: 'errores-archivo-plano-clientes',
+    template: `
+            <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+                <mat-toolbar>
+                    <span style="margin-inline: auto;">Productos con error</span>
+                </mat-toolbar>
+            </div>
+            <div mat-dialog-content>
+                <mat-list role="list">
+                    <mat-list-item role="listitem" *ngFor="let item of this.data.invalidos;">{{ item.codigo_producto || item.codigoProducto }} - {{ item.mensajeError }}</mat-list-item>
+                </mat-list>
+            </div>
+            <div mat-dialog-actions style="direction: rtl;">
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="false">Cerrar</button>
+            </div>`,
+})
+export class ErroresArchivoPlanoClientes {
 
-//     onNoClick(): void {
-//         this.dialogRef.close();
-//     }
-// }
+    constructor(
+    public dialogRef: MatDialogRef<ErroresArchivoPlanoClientes>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    ) {
+        console.log(this.data);
+    }
+
+    onNoClick(): void {
+        this.dialogRef.close();
+    }
+}
+
 

@@ -7,6 +7,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDialogRef } from '@angular/material/dialog';
+import { MatListModule } from '@angular/material/list';
 import { MaterialModule } from './material/material.module';
 import { FormsModule } from '@angular/forms';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -116,7 +117,7 @@ import { ListaDocumentosBodegasComponent } from './component_modules/documentosb
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
 import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { subirArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
-// import { subirArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
+import { ErroresArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
 import { ListarProductosCPComponent, factorConversion } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component';
 import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-excel/dialog-upload-excel.component'
@@ -229,6 +230,7 @@ import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-
     subirArchivoPlanoClientes,
     factorConversion,
     DialogUploadExcelComponent,
+    ErroresArchivoPlanoClientes
   ],
   imports: [
     BrowserModule,
@@ -240,7 +242,7 @@ import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-
     MatChipsModule,
     MatTooltipModule,
     MatAutocompleteModule,
-
+    MatListModule,
     NgxDatatableModule,
     HttpClientModule,
     MatSnackBarModule,

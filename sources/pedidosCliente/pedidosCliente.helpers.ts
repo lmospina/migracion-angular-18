@@ -1784,16 +1784,22 @@ class PedidosClienteHelper {
         const limiteProductos = 60;
         let productosValidos = [];
         let productosInvalidos = [];
+        let detallePedido = null;
         if(this.Global.validarDuplicadosArray(data.productos, 'codigo'))
             throw {msg: 'Hay codigos repetidos en el documento por favor verificar'};
 
-        data.numeroCotizacion = '';
-        data.tipoProductoId = '';
+        // data.numeroCotizacion = '';
+        // data.tipoProductoId = '';
         if(data.numeroCotizacion){
             let estadoCotizacion = await this.consultarEstadoCotizacion(data.numeroCotizacion);
             estadoCotizacion = estadoCotizacion.payload;
             if(!(estadoCotizacion.estado == '1' || estadoCotizacion.estado == '1'))
                 throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
+
+            detallePedido = await this.consultarDetalleCotizacion(data.numeroCotizacion, data.bodegaId);
+            console.log('detalle', detallePedido);
+
+
         }
 
         //valida que los productos existan en existencias
@@ -1804,6 +1810,16 @@ class PedidosClienteHelper {
             throw {msg: `Lista de Productos excede el limite permitido ${limiteProductos} productos por pedido`};
         if(!data.tipoProductoId && productosValidosIniciales.length)
             data.tipoProductoId = productosValidosIniciales[0].tipo_producto_id;
+        if(detallePedido && detallePedido?.payload?.length){
+            detallePedido.payload.forEach(item => {
+                if(productosValidosIniciales.find(prod => prod.codigoProducto = item.codigo_producto))
+                    productosInvalidos.push(item);
+            })
+        }
+        if(productosInvalidos.length)
+            throw {msg: `Se encuentran repetidos los siguientes productos: ${productosInvalidos.map(item => item.codigo_producto).join(', ')}`};
+
+
 
         //ejectuta listar productos para asi obtener el valor y la cantidad_disponible
         let prods = productosValidosIniciales.map((item) => item.codigoProducto);
@@ -1895,10 +1911,14 @@ class PedidosClienteHelper {
                 throw 'error' in err ? err : {error:  true, payload: err};
             });
         }
-        let invalidos = [...objValidado.productosInvalidos, objSeln.productosPreparadosCotizacionInvalidos];
+        let invalidos = [];
+        if(objValidado.productosInvalidos.length > 0)
+            invalidos = [...invalidos, ...objValidado.productosInvalidos];
+        if(objSeln.productosPreparadosCotizacionInvalidos.length > 0)
+            invalidos = [...invalidos, ...objSeln.productosPreparadosCotizacionInvalidos];
         console.log('detalleCotizacion ***************************************', detalleCotizacion);
         console.log('invalidos ***************************************', invalidos);
-        return {error: false, payload: true};
+        return {error: false, payload: {numeroCotizacion: data.numeroCotizacion, invalidos}};
     }
 
     async __validarProductosArchivoPlano(productos:any , tipoProductoId){

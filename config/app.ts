@@ -175,6 +175,7 @@ var setvalidarUsuario = async function(req, res, next) {
         console.log("------------------- entramos en la validacion de setvalidarUsuario  -------------------");
         await Authentication.validarSesion(req, res, next);
         await console.log("salimos de la valicacion *************************");
+
     }
     else if (base[1] == "authentication") {
         next();

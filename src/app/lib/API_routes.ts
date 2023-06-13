@@ -117,7 +117,6 @@ const ApiRoutes = {
 
 
     planillasDespacho : {
-        reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido',planillasDespacho),
     },
 
     gestionarPedidosFarmacias : {

@@ -120,7 +120,8 @@ import { subirArchivoPlanoClientes } from './component_modules/pedidos/gestionar
 import { ErroresArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
 import { ListarProductosCPComponent, factorConversion } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component';
-import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-excel/dialog-upload-excel.component'
+import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-excel/dialog-upload-excel.component';
+import { AdministracionPedidosFarmaciasComponent } from './component_modules/pedidos/administracion-pedidos-farmacias/administracion-pedidos-farmacias.component'
 
 
 @NgModule({
@@ -230,7 +231,8 @@ import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-
     subirArchivoPlanoClientes,
     factorConversion,
     DialogUploadExcelComponent,
-    ErroresArchivoPlanoClientes
+    ErroresArchivoPlanoClientes,
+    AdministracionPedidosFarmaciasComponent
   ],
   imports: [
     BrowserModule,

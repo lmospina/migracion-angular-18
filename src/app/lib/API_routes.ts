@@ -121,6 +121,9 @@ const ApiRoutes = {
 
     gestionarPedidosFarmacias : {
         listarPedidosPendientesByProducto: ruta('listarPedidosPendientesByProducto',pedFarmacias),
+        consultarTiposUrgencia: ruta('consultarTiposUrgencia',pedFarmacias),
+        listarPedidos: ruta('listarPedidos',pedFarmacias),
+
     },
 
     actasTecnicas:{

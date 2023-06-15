@@ -47,12 +47,7 @@
                 <span class=""> {{ row.numero_pedido }} </span>
             </div>
             <div *ngIf="(col.name == 'Urgencia')" class="div_center">
-                <mat-icon class="example-tab-icon">watch_later</mat-icon>
-                <mat-icon class="example-tab-icon">not_interested</mat-icon>
-                <mat-icon class="example-tab-icon">block</mat-icon>
-                <mat-icon class="example-tab-icon">exposure_zero</mat-icon>
-                <mat-icon class="example-tab-icon">timer_off</mat-icon>
-                <mat-icon class="example-tab-icon">directions_run</mat-icon>
+            <mat-icon class="example-tab-icon" style="color: {{ row.estado_actual_pedido != '4' && row.dias >= row.horas_minimas_urgencia/24 ? 'red' : ( row.estado_actual_pedido != '4' && row.horas_minimas_urgencia/24 - row.dias == 1  ? '#efb300' : 'black') }};">{{ row.icono_urgencia }} </mat-icon>
                 {{ row.descripcion_urgencia }}
             </div>
             <div class="div_center">
@@ -76,13 +71,13 @@
                         <span>Planilla Despacho</span>
                     </button>
                     <button mat-menu-item *ngIf="row.estado_actual_pedido== 0 && permisos.anularPedido">
-                        <span>Activar</span>
+                        <span>Anular</span>
                     </button>
                     <button mat-menu-item *ngIf="false">
-                        <span>Activar</span>
+                        <span>Enviar Email</span>
                     </button>
-                    <button mat-menu-item *ngIf="!(row.estado_actual_pedido != 0 || row.estado_separacion != null)">
-                        <span>Activar</span>
+                    <button mat-menu-item *ngIf="permisos.consultarLogs">
+                        <span>Ver logs</span>
                     </button>
                 </mat-menu>
                 </div>

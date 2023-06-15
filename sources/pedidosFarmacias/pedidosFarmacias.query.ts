@@ -184,6 +184,9 @@ class Query {
             "e.nombre as nombre_usuario",
             "a.estado as estado_actual_pedido",
             "taburg.descripcion as descripcion_urgencia",
+            "taburg.horas_minimas as horas_minimas_urgencia",
+            knex.raw("extract(day from (now() - a.fecha_registro)) as dias"),
+            "taburg.icon as icono_urgencia",
             knex.raw("(select count(*) from solicitud_productos_a_bodega_principal_detalle d where d.solicitud_prod_a_bod_ppal_id = a.solicitud_prod_a_bod_ppal_id) as cant_productos"),
             knex.raw("case when a.estado = '0' then 'No Asignado' \
                         when a.estado = '1' then 'Asignado' \

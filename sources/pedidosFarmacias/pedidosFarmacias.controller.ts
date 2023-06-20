@@ -49,7 +49,7 @@ export default class PedidosFarmaciasController {
             {op: 'empresaIdSeleccionada', txt: 'empresa seleccionada'},
             {op: 'filtro', txt: 'filtro'},
             {op: 'paginaActual', txt: 'pagina'},
-            {op: 'urgenciaId', txt: 'urgencia'},
+            {op: 'urgenciaId', txt: 'urgencia', strict: false},
         ];
         data.urgenciaId = parseInt(data.urgenciaId);8
         let validacion = this.Glb.validarCampos(data, campos);

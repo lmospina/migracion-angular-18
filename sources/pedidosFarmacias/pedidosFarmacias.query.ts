@@ -252,7 +252,6 @@ class Query {
 
                         if (tipoBusqueda === 0) {
                             this.where(knex.raw("a.solicitud_prod_a_bod_ppal_id :: varchar"), Cnts.db.LIKE, "%" + terminoBusqueda + "%");
-
                         } else if (tipoBusqueda === 1) {
                             this.where(knex.raw("h.descripcion :: varchar"), Cnts.db.LIKE, "%" + terminoBusqueda + "%");
                         } else {
@@ -262,9 +261,9 @@ class Query {
 
                     } else {
                         //filtros para el modulo de pedidos
-                        if (filtro && filtro.usuario) {
+                        if (filtro && data.usuario) {
                             this.where("e.nombre", Cnts.db.LIKE, "%" + terminoBusqueda + "%");
-                        } else if (filtro && filtro.razonSocial) {
+                        } else if (filtro && data.razonSocial) {
                             this.where("d.razon_social", Cnts.db.LIKE, "%" + terminoBusqueda + "%");
                         } else if (filtro && data.descripcionBodega) {
                             this.where("b.descripcion", Cnts.db.LIKE, "%" + terminoBusqueda + "%");

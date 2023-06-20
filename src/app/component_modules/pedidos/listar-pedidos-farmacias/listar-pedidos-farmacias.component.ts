@@ -6,6 +6,7 @@ import Texto from '../../../helpers_g/texto';
 import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
+import { Router } from "@angular/router";
 
 @Component({
   selector: 'app-listar-pedidos-farmacias',
@@ -22,7 +23,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
         { text: "Usuario", value: 2, placeholder: "Usuario", usuario: true}
     ];
     todasPrioridades: any = {urgencia_id: -1,descripcion: 'Todas las prioridades'};
-    empresas:Array<any> = [];
+    empresas:Array<any> = JSON.parse(localStorage.getItem("empresas"));
     empresa:any;
     tipoUrgencia:any = this.todasPrioridades;
     filtroBusqueda:string = '';
@@ -47,6 +48,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
         public fecha: Fecha,
         public tabla: Tabla,
         public texto: Texto,
+        private router: Router,
         private _snackBar: SnackBarService,
     ) { }
 
@@ -57,15 +59,12 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
         this.consultarTiposUrgencia();
         if(localStorage.getItem("empresas")){
             let idx = null;
-            let empresas = JSON.parse(localStorage.getItem("empresas"));
-            empresas.forEach((item, ix) => {
+            this.empresas.forEach((item, ix) => {
                 if(item.razon_social == 'FARMACIAS DUANA')
                     idx = ix;
-                item.descripcion = item.razon_social;
             });
-            this.empresas = empresas;
             if(idx > 0)
-                this.empresa = empresas[idx];
+                this.empresa = this.empresas[idx];
 
         }
         this.buscadorPedidos({which : 13});
@@ -137,6 +136,13 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
         this.tiposUrgencia = [this.todasPrioridades, ...tiposUrgencia.payload];
     }
 
+    async enviarCrearPedido(tipo){
+        if(tipo == 0)
+            this.router.navigate(['/pedidos/#/crearPedido']);
+        else if(tipo == 1)
+            this.router.navigate(['/pedidos/#/crearPedidos']);
+    }
+
 
     /**
         * +Descripcion: Funcion encargada de consultar la lista de cotizaciones
@@ -165,8 +171,12 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
     }
 
 
-    asignar(model: string, event: any) {
-        this[model] = event;
+    asignar(campo:string, $event, padre = undefined){
+        if(padre){
+          this[padre][campo] = $event;
+        }else {
+          this[campo] = $event;
+        }
     }
 
 

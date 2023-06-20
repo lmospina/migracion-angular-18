@@ -14,7 +14,7 @@ export default class Texto {
     }
 
     public obtenerUrlParametros (urlString, parametros) {
-        console.log('parametros ======>', parametros);
+        console.log('parametros ======>', urlString, parametros);
         var url = new URL(urlString);
         Object.keys(parametros).forEach(item => { parametros[item] = parametros[item] === undefined ? '' : parametros[item] })
         url.search = new URLSearchParams(parametros).toString();

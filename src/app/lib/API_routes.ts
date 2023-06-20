@@ -14,7 +14,6 @@ let planillasDespacho = 'planillasDespacho'
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
-//patam: api - para saber si se le debe incluir el 'path' o no
 function ruta(ruta:string, controlador: string = '',api:boolean = true) {
     //eric riascos
     controlador += controlador ? '/' : '';

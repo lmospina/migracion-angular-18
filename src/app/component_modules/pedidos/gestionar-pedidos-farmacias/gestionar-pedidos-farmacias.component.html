@@ -1,0 +1,59 @@
+<div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+        <p></p>
+        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip  style="width: max-content;
+                            display: block;
+                            text-align: center;
+                            min-width: 800px;
+                            color: white;
+                            background: hsl(223, 61%, 47%);">BODEGA DUANA  | Tipo : {{ pedido.tipo == 0 ? 'Individual' : (pedido.tipo == 1 ? 'Multiple' : 'No identidicado' )}} | Fecha Crecion: {{ pedido.fechaCreacion }}
+            </mat-chip>
+        </mat-chip-list>
+        <p></p>
+    </div>
+    <hr style="width:100%;">
+</div>
+<div layout="row" [style]="'padding-bottom: 5px;' +'text-align: center;position: relative;'">
+    <!-- NOTA: hay que encontrar la forma de que el div con el numero    de cotizacion o de pedido "flote" para que-->
+    <h1 class="mat-headline gray_title" style="margin-bottom:5px; display: inline;float: center;z-index: 1;"> Gestionar Pedido Farmacia</h1>
+    <div *ngIf="pedido.numeroPedido || pedido.numeroCotizacion" style=" float: right;font-size: 35px;"><strong> {{ pedido.numeroPedido > 0 ? ('Pedido #' + pedido.numeroPedido) : (pedido.numeroCotizacion > 0 ? ('Cotizacion #' + pedido.numeroCotizacion) : '') }} </strong></div>
+    <hr [style]="'width: 100%;'" align="left" />
+    <!-- <mat-divider style="width: 50%;"></mat-divider> -->
+</div>
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%;">
+        <div style="margin: 0em 0.5em">
+
+            <app-dft-select-srch-ngx _width="19%" [data]="empresas" [value]="pedido.farmacia" placeholder="Farmacias" class="dft_mr_right_5"
+                (valueChange)="asignar('farmacia',$event, 'pedido');obtenerCentroUtilidad($event.empresa_id);" ></app-dft-select-srch-ngx>
+
+            <app-dft-select-srch-ngx _width="19%" [data]="centrosUtilidad" [value]="pedido.centroUtilidad" placeholder="Cenros Utilidad" class="dft_mr_right_5"
+                (valueChange)="asignar('centroUtilidad',$event, 'pedido');obtenerBodegas($event.centro_utilidad_id)" ></app-dft-select-srch-ngx>
+
+            <app-dft-select-srch-ngx _width="19%" [data]="bodegas" [value]="pedido.bodega" placeholder="Bodega" class="dft_mr_right_5"
+                (valueChange)="asignar('bodega',$event, 'pedido');" ></app-dft-select-srch-ngx>
+
+            <app-dft-select-srch-ngx _width="19%" [data]="tiposUrgencia" [value]="pedido.tipoUrgencia" placeholder="Prioridades pedido"  class="dft_mr_right_5"
+                (valueChange)="asignar('tipoUrgencia',$event, 'pedido')" ></app-dft-select-srch-ngx>
+
+            <mat-form-field style="width: 19%; height: 50%;" class="dft_mr_top_15">
+                <mat-label>Observaciónes</mat-label>
+                <textarea matInput  [(ngModel)]="pedido.observacion"></textarea>
+            </mat-form-field>
+
+
+        </div>
+    </div>
+    <div>
+        <div class="dft_flex">
+            <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5">Buscar Productos</button>
+            </div>
+            <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5">Subir Archivo Plano</button>
+            </div>
+        </div>
+    </div>
+</div>

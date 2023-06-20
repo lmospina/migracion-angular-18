@@ -216,20 +216,23 @@ export class factorConversion implements OnInit {
     dataConversion: any = { cols: [], allColumns: [] }
     mnsje: any = ''
     factorConversion: string = ''
-    
+    listaUnidadDosificacion: any
+    valueUnidadDocicifacion: any
 
     constructor(public dialogRef: MatDialogRef<factorConversion>,
         @Inject(MAT_DIALOG_DATA) public data: any,        
         private _snackBar: SnackBarService,
         public tabla: Tabla,
+        private CPService: CodificacionProductosService,
     ){}
 
     async ngOnInit(){
         this.codigoProducto = this.data.codigo_producto
-        this.descripcion = this.data.descripcion + " " + this.data.presentacion + " | "+ this.data.presentacion_comercial + " " + this.data.clase
-        this.listaDataConversion = this.data.conversion
+        this.descripcion = this.data.descripcion + " " + this.data.presentacion + " | "+ this.data.presentacion_comercial + " " + this.data.clase        
+        await this.listaProductosCreadosBuscados()
         this.inicializarTabla()
         this.tabla.resizeTable(400);
+        await this.listarUnidadDosificacion()
     }
 
     inicializarTabla() {
@@ -242,6 +245,16 @@ export class factorConversion implements OnInit {
         this.dataConversion.cols = columns;
     }
 
+    async listaProductosCreadosBuscados(){
+        let obj = {
+            codigoProducto: this.codigoProducto,
+        }
+
+        const response = await this.CPService.get('listaProductosCreadosBuscados', obj)
+        if(this._snackBar.valError(response)) return;        
+        this.listaDataConversion = response.payload[0].conversion
+    }
+
     async validaTitulo(valida){
         this.mnsje = ''
         if (!valida) {
@@ -249,6 +262,51 @@ export class factorConversion implements OnInit {
             return this.mnsje
         }
         return this.mnsje
+    }
+
+    async guardarFactor(){
+        let obj = {
+            codProducto: this.data.codigo_producto,
+            codUnidad: this.data.unidad_id,
+            dosificacion: this.valueUnidadDocicifacion.descripcion,
+            factorConversion: this.factorConversion
+        }
+
+        const response = await this.CPService.post('insertFactorConversional', obj)
+        if(this._snackBar.valError(response)) return;
+        if (!response.error) {
+            this._snackBar.open('Se guardo el factor correctamente', 's')
+            await this.listaProductosCreadosBuscados()
+            this.inicializarTabla()
+            this.tabla.resizeTable(400);
+        }
+    }
+
+    async eliminarFactor(obj){
+        let obj1 = {
+            codProducto: this.data.codigo_producto,
+            codUnidad: this.data.unidad_id,
+            dosificacion: obj.unidad_dosificacion,
+        }
+
+        const response = await this.CPService.post('eliminarFactorCon', obj1)
+        if(this._snackBar.valError(response)) return;
+        if (!response.error) {
+            this._snackBar.open('Se elimino correctamente', 's')
+            await this.listaProductosCreadosBuscados()
+            this.inicializarTabla()
+            this.tabla.resizeTable(400);
+        }
+    }
+
+    asignar(campo:string, $event){
+        this[campo] = $event;
+    }
+
+    async listarUnidadDosificacion(){
+        const response = await this.CPService.get('listarUnidadDosificacion', {})
+        if(this._snackBar.valError(response)) return;
+        this.listaUnidadDosificacion = response.payload
     }
     
 }

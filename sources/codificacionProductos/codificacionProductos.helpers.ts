@@ -107,12 +107,36 @@ class OrdenesComprasHelper {
     return result;
   }
 
+  async listarUnidadDosificacion(obj:any){
+    const result = await this.CPQuery.listarUnidadDosificacion()
+    if(result.error) {result};
+    if(result.payload.length <= 0) {return {error:true,  msg: 'No se logra obtener unidades de dosificacion'}};
+    return result;
+  }
+
+  async listaTiposRiesgos(obj:any){
+    const result = await this.CPQuery.listaTiposRiesgos(obj)
+    if(result.error) {result};
+    if(result.payload.length <= 0) {return {error:true,  msg: 'No se logra obtener los tipos de riesgos'}};
+    return result;
+  }
+
   async insertFabricante(obj:any){
     const result = await this.CPQuery.insertFabricante(obj)
     // if(result.error) {result};
     // if(result.payload.length <= 0) {return {error:true,  msg: 'No se logra insertar Fabricante'}};
     // return result;
     return this.checkRawInsert(result, 'No se logro insertar el fabricante '+obj.descripcion);
+  }
+
+  async insertFactorConversional(obj:any){
+    const result = await this.CPQuery.insertFactorConversional(obj)
+    return this.checkRawInsert(result, 'No se logro insertar el fabricante '+obj.descripcion);
+  }
+
+  async eliminarFactorCon(obj:any){
+    const result = await this.CPQuery.eliminarFactorCon(obj)
+    return this.checkRawInsert(result, 'No se logro eliminar factor conversional');
   }
 
   async listarTitularInvima(){
@@ -159,9 +183,9 @@ class OrdenesComprasHelper {
     return result;
   }  
 
-  async listarCUNSCP(){
-    const result = await this.CPQuery.listarCUNSCP()
-    .then(resultado =>{            
+  async listarCUNSCP(obj:any){
+    const result = await this.CPQuery.listarCUNSCP(obj)
+    .then(resultado =>{
       return resultado
     })
     .catch(err => {

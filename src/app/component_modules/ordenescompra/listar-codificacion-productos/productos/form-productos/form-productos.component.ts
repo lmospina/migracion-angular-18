@@ -9,8 +9,6 @@ import  { NgDialogAnimationService }  from '../../../../../services/dialog.servi
 import { FormBuilder, FormControl, FormGroup, Validators } from "@angular/forms";
 import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
 import { MatSelect } from "@angular/material/select";
-import { MatStepper } from '@angular/material/stepper';
-
 
 @Component({
     selector: 'app-form-productos',
@@ -30,27 +28,40 @@ export class FormProductos implements OnInit {
     firstFormGroup: FormGroup
     secondFormGroup: FormGroup
     thirdFormGroup: FormGroup
+    producto: any //Esta variable es para guardar los datos del producto seleccionado
     grupoP: any
     claseP: any
     subClaseP: any
     listaPaises: any
     valuePaises: any
     item_evalucionVisual ={
-        productoPos: {evaluacion_visual_id: 1, sw_cumple: false},
-        codSisdis: {evaluacion_visual_id: 2, sw_cumple: false},
-        manejoLuz: {evaluacion_visual_id: 3, sw_cumple: false},
-        liquidoElectrolitos: {evaluacion_visual_id: 4, sw_cumple: false},
-        usoControlado: {evaluacion_visual_id: 5, sw_cumple: false},
-        antibiotico: {evaluacion_visual_id: 6, sw_cumple: false},
-        refrigerado: {evaluacion_visual_id: 7, sw_cumple: false},
-        alimentoParental: {evaluacion_visual_id: 8, sw_cumple: false},
-        alimentoEnteral: {evaluacion_visual_id: 9, sw_cumple: false},
-        farmacoVigilancia: {evaluacion_visual_id: 10, sw_cumple: false},
-        nivelesAtencion: {evaluacion_visual_id: 11, niveles: {nivel1: false, nivel2: false, nivel3: false, nivel4: false}},
-        generico: {evaluacion_visual_id: 12, sw_cumple: false},
-        ventaDirecta: {evaluacion_visual_id: 13, sw_cumple: false},
-        regulado: {evaluacion_visual_id: 14, sw_cumple: false},
-        liquidosElectro: {evaluacion_visual_id: 15, sw_cumple: false},
+        productoPos: {evaluacion_visual_id: 1, sw_cumple: false, value: ''},
+        codSisdis: {evaluacion_visual_id: 2, sw_cumple: false, value: ''},
+        manejoLuz: {evaluacion_visual_id: 3, sw_cumple: false, value: ''},
+        liquidoElectrolitos: {evaluacion_visual_id: 4, sw_cumple: false, value: ''},
+        usoControlado: {evaluacion_visual_id: 5, sw_cumple: false, value: ''},
+        antibiotico: {evaluacion_visual_id: 6, sw_cumple: false, value: ''},
+        refrigerado: {evaluacion_visual_id: 7, sw_cumple: false, value: ''},
+        alimentoParental: {evaluacion_visual_id: 8, sw_cumple: false, value: ''},
+        alimentoEnteral: {evaluacion_visual_id: 9, sw_cumple: false, value: ''},
+        farmacoVigilancia: {evaluacion_visual_id: 10, sw_cumple: false, value: ''},
+        nivelesAtencion: {evaluacion_visual_id: 11, niveles: {nivel1: false, value1: '', nivel2: false, value2: '', nivel3: false, value3: '', nivel4: false, value4: ''}},
+        generico: {evaluacion_visual_id: 12, sw_cumple: false, value: ''},
+        ventaDirecta: {evaluacion_visual_id: 13, sw_cumple: false, value: ''},
+        regulado: {evaluacion_visual_id: 14, sw_cumple: false, value: ''},
+        liquidosElectro: {evaluacion_visual_id: 15, sw_cumple: false, value: ''},
+    }
+    item_evaluacionNvlAtencion = {
+        nivel1: {evaluacion_visual_id: 1, sw_cumple: false, value: ''},
+        nivel2: {evaluacion_visual_id: 2, sw_cumple: false, value: ''},
+        nivel3: {evaluacion_visual_id: 3, sw_cumple: false, value: ''},
+        nivel4: {evaluacion_visual_id: 4, sw_cumple: false, value: ''}
+    }
+    item_evaluacionNvlUso = {
+        Hospitalario: {evaluacion_visual_id: 1, sw_cumple: false, value: ''},
+        Especialid: {evaluacion_visual_id: 2, sw_cumple: false, value: ''},
+        Generales: {evaluacion_visual_id: 3, sw_cumple: false, value: ''},
+        Control: {evaluacion_visual_id: 4, sw_cumple: false, value: ''}
     }
     listaFabricante: any
     valueFabricante: any
@@ -70,16 +81,10 @@ export class FormProductos implements OnInit {
     fechaVenRInvima: any
     listaTitularRI: any
     valueTitularRI: any
-    listaCodigoUNSCP: any
+    listaCodigoUNSCP: any[] = [];
     valueCodigoUNSCP: any
-    listaTiposRiesgos: any = [
-        {id: 1, descripcion: 'N/A', dscrp: 'Caso medicamentos y otro tipos de productos'},
-        {id: 2, descripcion: 'Clase I', dscrp: 'Son aquellos dispositivos medicos de bajo riesgo, sujetos a controles generales, no destinados para proteger o mantener la vida o para un uso de importancia especial en la prevencion del deterioro de la salud humana y que no representan un riesgo potencial no razonable de enfermedad o lesion.'},
-        {id: 3, descripcion: 'Clase IIa', dscrp: 'Son los dispositivos medicos de riesgo moderado, sujetos a controles especiales en la fase de fabricacion para demostrar su seguridad y efectividad.'},
-        {id: 4, descripcion: 'Clase Ilb', dscrp: 'Son los dispositivos medicos de riesgo alto, sujetos a controles especiales en el diseño y fabricacion para demostrar su seguridad y efectividad.'},
-        {id: 5, descripcion: 'Clase III', dscrp: 'Son los dispositivos medicos de muy alto riesgo sujetos a controles especiales, destinados a proteger o mantener la vida o para un uso de importancia sustancial en la prevencion del deterioro de la salud humana, o si su uso presenta un riesgo potencial de enfermedad o lesion.'},
-    ]
-    valueTiposRiesgos: any
+    listaTiposRiesg: any
+    valueTiposRiesgos: any = {dscp: ''}
     listaTipoProducto: any
     valueTipoProducto: any
     listaCodAdminPres: any = [
@@ -91,21 +96,13 @@ export class FormProductos implements OnInit {
     valueCodAdminPres: any
     listaTrtmientosEspc: any
     valueTrtmientosEspc: any
-    nivelesAtencion = this._formBuilder.group({
-        nivel1: false,
-        nivel2: false,
-        nivel3: false,
-        nivel4: false,
-    });
-    nivelesUso = this._formBuilder.group({
-        hospitalario: false,
-        especial: false,
-        general: false,
-        control: false,
-    });
     selectedViasAdmin: any[]
     viasAdministracion: any[]
     listaViasAdministracion: any[]
+    descripFarmacoVig: any
+    nivelesAtencion: any
+    nivelesUso: any
+    config  = {ctrl: this};
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -114,49 +111,54 @@ export class FormProductos implements OnInit {
         private comunicacionesService:ComunicacionesService,
         public dialog: NgDialogAnimationService,
         @Inject(MAT_DIALOG_DATA) public data: any,
-        private _formBuilder: FormBuilder
+        private _formBuilder: FormBuilder,
     ){}
 
     async ngOnInit() {
 
         // ESTADO 0 => CREAR, 1 => MODIFICAR
-
-        console.log("Esto es una prueba para ver que hay aqui ------------------ ", this.data);
         await this.listarGrupos()
         await this.listarPaises()
         await this.listarFabricante()
         await this.listarTipoProducto()
-        await this.listarTratamientosEspci()
-        
+        await this.listarTratamientosEspci()        
 
         if (this.data.estado == 1) {
-            this.grupoP =  this.data.producto.grupo_id + ' ' + this.data.producto.grupo
-            this.claseP = this.data.producto.clase_id + ' ' + this.data.producto.clase
-            this.subClaseP = this.data.producto.subclase_id + ' ' + this.data.producto.subclase
-            this.valuePaises = {id: this.data.producto.tipo_pais_id, descripcion: this.data.producto.pais}
-            this.valueFabricante = {id: this.data.producto.clase_id, descripcion: this.data.producto.clase}
-            // this.valuePerfilTera = this.listaPerfilTera.filter(perfil => perfil.id == this.data.producto.cod_anatofarmacologico)
-            console.log("this.valuePerfilTera ------------------------ ", this.valuePerfilTera);
+            this.producto = this.data.producto
+            this.nivelesAtencion = this.producto.nivelesAtencion
+            this.nivelesUso = this.producto.nivelesUso
+            this.grupoP =  this.producto.grupo_id + ' ' + this.producto.grupo
+            this.claseP = this.producto.clase_id + ' ' + this.producto.clase
+            this.subClaseP = this.producto.subclase_id + ' ' + this.producto.subclase
+            this.valuePaises = {id: this.producto.tipo_pais_id, descripcion: this.producto.pais}
+            this.valueFabricante = {id: this.producto.clase_id, descripcion: this.producto.clase}
+            this.valueTipoProducto = this.listaTipoProducto.filter(tipoP => tipoP.id == this.producto.tipo_producto_id)[0]
+            this.valueCodAdminPres = this.listaCodAdminPres.filter(codAdm => codAdm.id == this.producto.cod_adm_presenta)[0]
+            this.valueTrtmientosEspc = this.listaTrtmientosEspc.filter(trataEspc => trataEspc.id == this.producto.tratamiento_id)[0]            
+            this.descripFarmacoVig = this.producto.medicamentos[0].descripcion_alerta
+            // this.item_evalucionVisual.productoPos.sw_cumple = this.producto.prod_pos == 1 ? true : false
             
+            this.validaNivelAtencion()
+            this.validaNivelUso()
 
             this.firstFormGroup = new FormGroup({
-                grupo: new FormControl({value: this.data.producto.grupo_id + ' ' + this.data.producto.grupo, disabled: true, }),
-                clase: new FormControl({value: this.data.producto.clase_id + ' ' + this.data.producto.clase, disabled: true }),
-                subclase: new FormControl({value: this.data.producto.subclase_id + ' ' + this.data.producto.subclase, disabled: true }),
-                consecutivo: new FormControl({value: this.data.producto.producto_id, disabled: true }),
-                codProducto: new FormControl({value: this.data.producto.codigo_producto, disabled: false }),
-                descripcion: new FormControl({value: this.data.producto.descripcion, disabled: false }),
-                descripcion_abrv: new FormControl({value: this.data.producto.descripcion, disabled: false }),
-                dci: new FormControl({value: this.data.producto.subclase + ' ' + this.data.producto.presentacion, disabled: false }),
-                codBarras: new FormControl({value: this.data.producto.codigo_barras, disabled: false }),
-                fabricante: new FormControl({value: this.data.producto.clase, disabled: false }),
-                presentacion: new FormControl({value: this.data.producto.presentacion, disabled: false }),
-                presentacionComercial: new FormControl({value: this.data.producto.presentacion_comercial, disabled: false }),
-                codMensaje: new FormControl({value: '0 Sin Mensaje', disabled: false }),
-                codMinDefensa: new FormControl({value: '0', disabled: false }),
-                iva: new FormControl({value: '%', disabled: false }),
-                cantBlister: new FormControl({value: '', disabled: false }),
-                diasPrevVenci: new FormControl({value: '', disabled: false }),
+                grupo: new FormControl({value: this.producto.grupo_id + ' ' + this.producto.grupo, disabled: false, }),
+                clase: new FormControl({value: this.producto.clase_id + ' ' + this.producto.clase, disabled: false }),
+                subclase: new FormControl({value: this.producto.subclase_id + ' ' + this.producto.subclase, disabled: false }),
+                consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
+                codProducto: new FormControl({value: this.producto.codigo_producto, disabled: false }),
+                descripcion: new FormControl({value: this.producto.descripcion, disabled: false }),
+                descripcion_abrv: new FormControl({value: this.producto.descripcion, disabled: false }),
+                dci: new FormControl({value: this.producto.subclase + ' ' + this.producto.presentacion, disabled: false }),
+                codBarras: new FormControl({value: this.producto.codigo_barras, disabled: false }),
+                fabricante: new FormControl({value: this.producto.clase, disabled: false }),
+                presentacion: new FormControl({value: this.producto.presentacion, disabled: false }),
+                presentacionComercial: new FormControl({value: this.producto.presentacion_comercial, disabled: false }),
+                codMensaje: new FormControl({value: this.producto.mensaje_id, disabled: false }),
+                codMinDefensa: new FormControl({value: this.producto.codigo_mindefensa, disabled: false }),
+                iva: new FormControl({value: this.producto.iva, disabled: false }),
+                cantBlister: new FormControl({value: this.producto.cantidad_blister, disabled: false }),
+                diasPrevVenci: new FormControl({value: this.producto.medicamentos[0].dias_previos_vencimiento, disabled: false }),
             })
         }else if (this.data.estado == 0) {
             this.grupoP = ''
@@ -182,8 +184,6 @@ export class FormProductos implements OnInit {
                 diasPrevVenci: new FormControl({value: '', disabled: false }, Validators.required),
             })
         }
-
-        
     }
 
     async nextStep(){
@@ -191,9 +191,7 @@ export class FormProductos implements OnInit {
         await this.listarEstadoInvima()
         await this.listarTitularInvima()
         await this.listarViasAdministracion()
-        await this.listarCUNSCP()
-
-        console.log("nextStep ------------------------- ", this.valueGruposCP);        
+        await this.listaTiposRiesgos()
         
         if (this.data.estado == 0) {
             this.secondFormGroup = new FormGroup({
@@ -216,32 +214,63 @@ export class FormProductos implements OnInit {
                 descripcion_abrv: new FormControl({value: '', disabled: false }),
                 codCum: new FormControl({value: '', disabled: false }),
                 perfilTerapeutico: new FormControl({value: '', disabled: false }),
+                precioReg: new FormControl({value: '', disabled: false })
                 // codUNSPSC: new FormControl({value: '', disabled: false }),
             })
         }else if (this.data.estado == 1) {
+            this.valueTiposRiesgos = this.listaTiposRiesg.filter(riesgo => riesgo.id == this.producto.tipo_riesgo_id)[0]
+            this.valueTitularRI = this.listaTitularRI.filter(regInvima => regInvima.id == this.producto.titular_reginvima_id)[0]
+            this.valueEstadoInvima = this.listaEstadoInvima.filter(estadoInvma => estadoInvma.id == this.producto.estado_invima)[0]
+            this.valuePerfilTera = this.listaPerfilTera.filter(perfilTera => perfilTera.id == this.producto.cod_anatofarmacologico)[0]
+            this.valueCodigoUNSCP = {id: this.producto.descripcion_unspsc.id, descripcion: this.producto.descripcion_unspsc.descripcion}
+            
+            this.producto.medicamentos[0].sw_farmacovigilancia == '1' ? this.item_evalucionVisual.farmacoVigilancia.sw_cumple = true : this.item_evalucionVisual.farmacoVigilancia.sw_cumple = false
+
             this.secondFormGroup = new FormGroup({
                 grupo: new FormControl({value: this.grupoP, disabled: true }),
                 clase: new FormControl({value: this.claseP, disabled: true }),
                 subclase: new FormControl({value: this.subClaseP, disabled: true }),
-                consecutivo: new FormControl({value: this.consecutivo, disabled: true }),
-                codProducto: new FormControl({value: this.codProducto, disabled: true }),
-                descripcion: new FormControl({value: '', disabled: true }),
-                presentacionComercial: new FormControl({value: '', disabled: false }),
-                principioActivo: new FormControl({value: '', disabled: false }),
-                concentracion: new FormControl({value: '', disabled: false }),
-                codConcentracion: new FormControl({value: '', disabled: false }),
-                acuerdoPos: new FormControl({value: '', disabled: false }),
-                ripsNoPos: new FormControl({value: '', disabled: false }),
-                codIum: new FormControl({value: '', disabled: false }),
-                codSISDIS: new FormControl({value: '', disabled: false }),
-                regInvima: new FormControl({value: '', disabled: false }),
-                codFofo: new FormControl({value: '', disabled: false }),
-                codCum: new FormControl({value: '', disabled: false }),
+                consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
+                codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
+                descripcion: new FormControl({value: this.firstFormGroup.value.descripcion, disabled: true }),
+                presentacionComercial: new FormControl({value: this.producto.presentacion_comercial, disabled: false }),
+                principioActivo: new FormControl({value: this.producto.subclase_id+' - '+this.producto.subclase, disabled: false }),
+                concentracion: new FormControl({value: this.producto.medicamentos[0].concentracion_forma_farmacologica, disabled: false }),
+                codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: false }),
+                acuerdoPos: new FormControl({value: '0', disabled: !this.validacionPos()}),
+                ripsNoPos: new FormControl({value: '0', disabled: this.validacionPos()}),
+                codIum: new FormControl({value: this.producto.codigo_alterno, disabled: false }),
+                codSISDIS: new FormControl({value: this.producto.codigo_sisdis, disabled: false }),
+                regInvima: new FormControl({value: this.producto.codigo_invima, disabled: false }),
+                codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: false }),
+                codCum: new FormControl({value: this.producto.codigo_cum, disabled: false }),
                 perfilTerapeutico: new FormControl({value: '', disabled: false }),
+                precioReg: new FormControl({value: '', disabled: false })
                 // codUNSPSC: new FormControl({value: '', disabled: false }),
             })
         }
         
+    }
+
+    validacionPos(){
+        this.item_evalucionVisual.productoPos.sw_cumple = this.producto.prod_pos == 1 ? true : false
+        return this.item_evalucionVisual.productoPos.sw_cumple
+    }
+
+    validaNivelAtencion(){
+        for (let index = 0; index < this.nivelesAtencion.length; index++) {
+            const element = this.nivelesAtencion[index];
+            this.item_evaluacionNvlAtencion['nivel'+element.nivel].value = element.nivel
+            this.item_evaluacionNvlAtencion['nivel'+element.nivel].value == element.nivel ? this.item_evaluacionNvlAtencion['nivel'+element.nivel].sw_cumple = true : this.item_evaluacionNvlAtencion['nivel'+element.nivel].sw_cumple = false
+        }
+    }
+
+    validaNivelUso(){
+        for (let index = 0; index < this.nivelesUso.length; index++) {
+            const element = this.nivelesUso[index];
+            this.item_evaluacionNvlUso[element.descripcion].value = element.nivel_de_uso_id
+            this.item_evaluacionNvlUso[element.descripcion].value == element.nivel_de_uso_id ? this.item_evaluacionNvlUso[element.descripcion].sw_cumple = true : this.item_evaluacionNvlUso[element.descripcion].sw_cumple = false
+        }
     }
 
     selectAll(select: MatSelect, values, array) {
@@ -265,6 +294,12 @@ export class FormProductos implements OnInit {
         const response = await this.CPService.get('listarPaises', {})
         if(this._snackBar.valError(response)) return;
         this.listaPaises = response.payload
+    }
+
+    async listaTiposRiesgos(){
+        const response = await this.CPService.get('listaTiposRiesgos', {})
+        if(this._snackBar.valError(response)) return;
+        this.listaTiposRiesg = response.payload
     }
 
     async listarFabricante(){
@@ -303,12 +338,12 @@ export class FormProductos implements OnInit {
         this.listaTrtmientosEspc = response.payload
     }
     
-    async listarCUNSCP(){ //Lista codificacion bienes y servicios
-        const response = await this.CPService.get('listarCUNSCP', {})
+    async listarCUNSCP(terminoBusqueda){ //Lista codificacion bienes y servicios
+        const response = await this.CPService.get('listarCUNSCP', {terminoBusqueda})
         if(this._snackBar.valError(response)) return;
         this.listaCodigoUNSCP = response.payload
+        return this.listaCodigoUNSCP
     }
-    
     
     async listarViasAdministracion(){
         let obj = {
@@ -368,27 +403,21 @@ export class FormProductos implements OnInit {
         }
     }
 
-    evaluacion_Visual(index, valor){
-        
+    evaluacion_Visual(index, valor, value){        
         if (index == 'nivelesAtencion') {
-            this.item_evalucionVisual[index].niveles.nivel1 = false
-            this.item_evalucionVisual[index].niveles.nivel2 = false
-            this.item_evalucionVisual[index].niveles.nivel3 = false
-            this.item_evalucionVisual[index].niveles.nivel4 = false
-
-            this.item_evalucionVisual[index].niveles[valor] = this.item_evalucionVisual[index].niveles[valor] == false ? true : false
-            console.log("esto es una prueba de la seleccion ------------------------- ", this.item_evalucionVisual.nivelesAtencion.niveles);        
+            this.item_evaluacionNvlAtencion[valor].sw_cumple = this.item_evaluacionNvlAtencion[valor].sw_cumple == false ? true : false
+            this.item_evaluacionNvlAtencion[valor].value = value
+        }else if(index == 'nivelesUso'){
+            this.item_evaluacionNvlUso[valor].sw_cumple = this.item_evaluacionNvlUso[valor].sw_cumple == false ? true : false
+            this.item_evaluacionNvlUso[valor].value = value
         }else {
-            this.item_evalucionVisual[index].sw_cumple = valor;    
-            console.log("this.item_evalucionVisual >>------------------ ", this.item_evalucionVisual.codSisdis.sw_cumple);
+            this.item_evalucionVisual[index].sw_cumple = valor;
+            this.item_evalucionVisual[index].value = value;            
         }
     }
 
-    
-
     finalizarStep(){
-        console.log("esto es una prueba ---------------- ");
-        
+        console.log("esto es una prueba ---------------- ");        
     }
 
 }

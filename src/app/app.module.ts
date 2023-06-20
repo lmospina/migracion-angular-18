@@ -123,7 +123,6 @@ import { ListarCodificacionProductosComponent } from './component_modules/ordene
 import { ListarProductosCPComponent, factorConversion, LogsCP } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component'
 import { FormProductos } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-productos/form-productos.component'
 import { FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseInsumo,opcionesClase,opcionesSubclaseMol,opcionesSubclaseIns,opcionesGrupo } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-creacion/form-creacion.component'
-
 import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-excel/dialog-upload-excel.component'
 
 

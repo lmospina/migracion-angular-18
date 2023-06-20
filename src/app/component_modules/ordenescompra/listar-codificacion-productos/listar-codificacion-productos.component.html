@@ -19,8 +19,8 @@
         <mat-tab *ngFor="let info of tabs" [label]="info.title" [disabled]="!info.active">
             <ng-template matTabContent>                
                 <app-listar-productosCP *ngIf="info.tabKey == 'step1'"></app-listar-productosCP>
-                <app-homologacion-productos *ngIf="info.tabKey == 'step2'"></app-homologacion-productos>
-                <app-consultar-existencias *ngIf="info.tabKey == 'step3'"></app-consultar-existencias>
+                <!-- <app-homologacion-productos *ngIf="info.tabKey == 'step2'"></app-homologacion-productos>
+                <app-consultar-existencias *ngIf="info.tabKey == 'step3'"></app-consultar-existencias> -->
             </ng-template>
         </mat-tab>
     </mat-tab-group>

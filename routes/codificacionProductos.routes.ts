@@ -136,8 +136,20 @@ router.route('/validarFabricante')
 router.route('/listarIdFabricante')
     .get((req:any, res:any) => codificacionProductos.listarIdFabricante(req, res));
 
+router.route('/listarUnidadDosificacion')
+    .get((req:any, res:any) => codificacionProductos.listarUnidadDosificacion(req, res));
+
+router.route('/listaTiposRiesgos')
+    .get((req:any, res:any) => codificacionProductos.listaTiposRiesgos(req, res));
+
 router.route('/insertFabricante')
     .post((req:any, res:any) => codificacionProductos.insertFabricante(req, res));
+
+router.route('/insertFactorConversional')
+    .post((req:any, res:any) => codificacionProductos.insertFactorConversional(req, res));
+
+router.route('/eliminarFactorCon')
+    .post((req:any, res:any) => codificacionProductos.eliminarFactorCon(req, res));
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

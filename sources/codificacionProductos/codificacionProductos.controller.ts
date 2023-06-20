@@ -143,11 +143,29 @@ export default class CodificacionProductosController {
     }
 
     /**
-        * +Descripcion: Lista el id para el nuevo fabricante
+        * +Descripcion: Insertar el fabircante
         * @returns {response {error: bool, payload: any[]}}
     */
     async insertFabricante(req:Request, res:Response){
         let response = await this.CPHelpers.insertFabricante(req.body);
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Insertar el factor conversional x producto
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async insertFactorConversional(req:Request, res:Response){
+        let response = await this.CPHelpers.insertFactorConversional(req.body);
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Eliminar el factor conversional x producto
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async eliminarFactorCon(req:Request, res:Response){
+        let response = await this.CPHelpers.eliminarFactorCon(req.body);
         res.send(this.Global.r(response));
     }
 
@@ -157,6 +175,24 @@ export default class CodificacionProductosController {
     */
     async listarPaises(req:Request, res:Response){
         let response = await this.CPHelpers.listarPaises();        
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista las unidades de dosificacion
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarUnidadDosificacion(req:Request, res:Response){
+        let response = await this.CPHelpers.listarUnidadDosificacion();        
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista las unidades de dosificacion
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listaTiposRiesgos(req:Request, res:Response){
+        let response = await this.CPHelpers.listaTiposRiesgos(req.query);        
         res.send(this.Global.r(response));
     }
 
@@ -183,7 +219,7 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarCUNSCP(req:Request, res:Response){
-        let response = await this.CPHelpers.listarCUNSCP();        
+        let response = await this.CPHelpers.listarCUNSCP(req.query);        
         res.send(this.Global.r(response));
     }
     

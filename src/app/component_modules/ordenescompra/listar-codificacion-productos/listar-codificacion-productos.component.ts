@@ -40,8 +40,8 @@ export class ListarCodificacionProductosComponent implements OnInit {
 
     async ngOnInit() {
         this.tabs.push({ index: 0, title: 'Productos', tabKey: 'step1', active: this.validacionPermisos.sw_consulta_codificacion_productos});
-        this.tabs.push({ index: 1, title: 'Inventarios', tabKey: 'step2', active: this.validacionPermisos.sw_crear_modificar_codificacion_productos});
-        this.tabs.push({ index: 2, title: 'Bodegas Productos', tabKey: 'step3', active: this.validacionPermisos.sw_crear_modificar_codificacion_productos});
+        // this.tabs.push({ index: 1, title: 'Inventarios', tabKey: 'step2', active: this.validacionPermisos.sw_crear_modificar_codificacion_productos});
+        // this.tabs.push({ index: 2, title: 'Bodegas Productos', tabKey: 'step3', active: this.validacionPermisos.sw_crear_modificar_codificacion_productos});
     }
 
     tabChange(event) {

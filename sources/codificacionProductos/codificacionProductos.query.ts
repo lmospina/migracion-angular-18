@@ -53,15 +53,72 @@ class Query {
                 count++
     
                 const result = await this.listaFactorConversion(item.codigo_producto)
+                const resultMed = await this.listarMedicamentos(item.codigo_producto)
+                const resultNvlUso = await this.listarNivelesUso(item.codigo_producto)
+                const resultNvlAtenc = await this.listarNivelesAtencion(item.codigo_producto)
+                const resultCodUNSPSC = await this.listarDatosCUNSCP(item.cod_unspsc)
     
                 item.conversion = result.payload
+                item.medicamentos = resultMed.payload
+                item.nivelesUso = resultNvlUso.payload
+                item.nivelesAtencion = resultNvlAtenc.payload
+                item.descripcion_unspsc = resultCodUNSPSC.payload[0]
                 
                 if (count == lengthDatos) {
                     return {error: false, payload: params} 
                 } 
             }
         }
+    }
 
+    async listarNivelesAtencion(obj:any){
+        let sql = `select * from inv_producto_x_nivel_atencion where codigo_producto = '${obj}'`
+
+        const query_0 = knex.raw(sql)
+        console.log("listarNivelesAtencion Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);        
+    }
+
+    async listarNivelesUso(obj:any){
+        let sql = `select
+                n.producto_x_nivel_de_uso, n.codigo_producto, n.nivel_de_uso_id, u.descripcion 
+            from
+                inv_producto_x_nivel_de_uso as n
+            inner join
+                inv_niveles_de_uso as u
+                on u.nivel_de_uso_id = n.nivel_de_uso_id  
+            where codigo_producto = '${obj}'`
+
+        const query_0 = knex.raw(sql)
+        console.log("listarNivelesUso Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);        
+    }
+
+    async listarMedicamentos(obj:any){
+        let sql = `SELECT
+                med.sw_fotosensible,
+                med.cod_forma_farmacologica,
+                inv.cod_adm_presenta AS cod_concentracion,
+                med.concentracion_forma_farmacologica,
+                med.sw_farmacovigilancia,
+                med.descripcion_alerta,
+                med.sw_liquidos_electrolitos,
+                med.sw_uso_controlado,
+                med.sw_antibiotico,
+                med.sw_refrigerado,
+                med.sw_alimento_parenteral,
+                med.sw_alimento_enteral,
+                med.dias_previos_vencimiento,
+                med.cod_principio_activo                   
+            FROM
+                medicamentos med, inventarios_productos inv
+            WHERE
+                med.codigo_medicamento = inv.codigo_producto
+                AND med.codigo_medicamento = '${obj}'`
+
+        const query_0 = knex.raw(sql)
+        console.log("listarMedicamentos Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);        
     }
 
     async listaFactorConversion(obj:any){
@@ -84,7 +141,15 @@ class Query {
         let parametros = {1: obj}
 
         const query_0 = knex.raw(sql, parametros)
-        // console.log("listaFactorConversion Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("listaFactorConversion Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);        
+    }
+
+    async listaTiposRiesgos(obj:any){
+        let sql = `select id, codigo as descripcion, descripcion as dscp from inv_tipos_riesgos_insumos;`
+
+        const query_0 = knex.raw(sql)
+        console.log("listaTiposRiesgos Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);        
     }
 
@@ -120,7 +185,7 @@ class Query {
             prod.descripcion,
             prod.contenido_unidad_venta || '  ' || uni.descripcion as presentacion,
             prod.descripcion || ' ' || prod.contenido_unidad_venta || ' ' || uni.descripcion || ' ' || pc.descripcion || ' X ' || prod.cantidad as descripcion_full,
-            prod.porc_iva as iva,
+            prod.porc_iva::integer as iva,
             prod.estado,
             grp.sw_medicamento,
             pc.descripcion || ' X ' || prod.cantidad as presentacion_comercial,
@@ -131,7 +196,10 @@ class Query {
             prod.sw_regulado,
             '' as modificar,
             '' as conversion,
+            '' as medicamentos,
             '' as estadoInactivar,
+            '' as nivelesAtencion,
+            '' as nivelesUso,
             prod.tipo_producto_id,
             prod.Grupo_Id,
             cla.clase_id,
@@ -142,16 +210,37 @@ class Query {
             tp.pais,
             tp.tipo_pais_id,
             uni.descripcion as dscp,
-            case 
-                when prod.sw_pos = '1' then true
-                when prod.sw_pos = '0' then false
-            end	as prod_pos,
+            --case 
+            --    when prod.sw_pos = '1' then true
+            --    when prod.sw_pos = '0' then false
+            --end	as prod_pos,
+            prod.sw_pos as prod_pos,
+            '' as descripcion_unspsc,
             prod.cod_unspsc,           
+            --case 
+            --    when prod.sw_sisdis = '1' then true
+            --    when prod.sw_sisdis = '0' then false
+            --end	as sw_sisdis,
+            prod.sw_sisdis as sw_sisdis,
+            prod.cod_anatofarmacologico,            
+            prod.unidad_id,
+            prod.mensaje_id,
+            prod.codigo_mindefensa,
+            prod.cantidad_blister,
+            prod.sw_generico,
+            prod.sw_venta_directa,
+            prod.cod_adm_presenta,
+            prod.tratamiento_id,
+            prod.tipo_riesgo_id,
+            prod.titular_reginvima_id,
+            prod.estado_invima,
+            prod.codigo_alterno,
             case 
-                when prod.sw_sisdis = '1' then true
-                when prod.sw_sisdis = '0' then false
-            end	as sw_sisdis,
-            prod.cod_anatofarmacologico
+            	when prod.codigo_sisdis is null then '0'
+            	else prod.codigo_sisdis
+            end as codigo_sisdis,
+            prod.codigo_invima,
+            prod.codigo_fofo
         from
             inv_grupos_inventarios grp,
             inv_clases_inventarios cla,
@@ -159,7 +248,7 @@ class Query {
             inventarios_productos prod,
             unidades uni,
             inv_presentacioncomercial as pc,
-            tipo_pais as tp            
+            tipo_pais as tp
         where
             grp.Grupo_Id = cla.Grupo_Id
             and
@@ -188,6 +277,16 @@ class Query {
 
         const query_0 = knex.raw(sql)
         console.log("listaProductosCreadosBuscados Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async actualizaPrecioReg(obj:any){
+        let sql = `update inventarios
+            set precio_regulado = ${obj.precioReg}
+            where codigo_producto = '${obj.codProducto}'`
+
+        const query_0 = knex.raw(sql)
+        console.log("actualizaPrecioReg Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
@@ -313,7 +412,6 @@ class Query {
         const query_0 = knex.raw(sql, parametros)
         console.log("listarLogsProductos Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
-
     }
 
     async listarPaises(){
@@ -338,6 +436,18 @@ class Query {
 
         const query_0 = knex.raw(sql)
         console.log("listarFabricante Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async listarUnidadDosificacion(){
+        let sql = `SELECT
+                    '' as id,
+                    unidad_dosificacion as descripcion
+                FROM hc_unidades_dosificacion
+                    ORDER BY unidad_dosificacion`;
+
+        const query_0 = knex.raw(sql)
+        console.log("listarUnidadDosificacion Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
@@ -369,7 +479,6 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
-
     async insertGrupo(obj:any){
         console.log("insertGrupo -------------------- ", obj);
         
@@ -384,6 +493,41 @@ class Query {
         const query_0 = knex.raw(sql)
         console.log("insertGrupo Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);        
+    }
+
+    async insertFactorConversional(obj:any){        
+        let sql = `SELECT * FROM hc_formulacion_factor_conversion 
+                WHERE unidad_id = '${obj.codUnidad}' and codigo_producto = '${obj.codProducto}' and unidad_dosificacion = '${obj.dosificacion}'`
+
+        let sql2 = `INSERT INTO hc_formulacion_factor_conversion (
+                codigo_producto, 
+                unidad_id, 
+                unidad_dosificacion, 
+                factor_conversion, 
+                usuario_id, 
+                fecha_registro) 
+            VALUES (
+                '${obj.codProducto}', 
+                '${obj.codUnidad}', 
+                '${obj.dosificacion}', 
+                '${obj.factorConversion}', 
+                ${obj.usuarioId}, 
+                now())`
+
+        const query_0 = knex.raw(sql)
+        const result = this.Global.rawSelectResponse(query_0);
+        const query_1 = knex.raw(sql2)
+        console.log("insertFactorConversional Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_1);
+    }
+
+    async eliminarFactorCon(obj:any){
+        let sql = `DELETE FROM hc_formulacion_factor_conversion 
+            WHERE codigo_producto = '${obj.codProducto}' And unidad_id = '${obj.codUnidad}' And unidad_dosificacion = '${obj.dosificacion}'`
+
+        const query_0 = knex.raw(sql)
+        console.log("eliminarFactorCon Query ---------------------------------- ", query_0.toString());
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     async insertLaboratorio(obj:any){
@@ -678,20 +822,39 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    async listarCUNSCP(){
+    async listarCUNSCP(obj:any){
         let sql = `select
-                cbs.codigo,
+                cbs.codigo as id,
+                --cbs.descripcion as dscrpcion,
+                cbs.descripcion || '-' || cbs.codigo as descripcion
+            from
+                inv_codificacion_bienes_servicios cbs
+            where
+                estado = '1'
+                and cbs.descripcion ilike '%${obj.terminoBusqueda}%'
+            order by
+                descripcion`
+
+        const query_0 = knex.raw(sql)
+        console.log("listarCUNSCP Query ---------------------------------- ", query_0.toString());
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async listarDatosCUNSCP(obj:any){
+        let sql = `select
+                cbs.codigo as id,
                 cbs.descripcion as dscrpcion,
                 cbs.descripcion || '-' || cbs.codigo as descripcion
             from
                 inv_codificacion_bienes_servicios cbs
             where
                 estado = '1'
+                and cbs.codigo = '${obj}'
             order by
                 descripcion`
 
         const query_0 = knex.raw(sql)
-        console.log("listarCUNSCP Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("listarDatosCUNSCP Query ---------------------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 

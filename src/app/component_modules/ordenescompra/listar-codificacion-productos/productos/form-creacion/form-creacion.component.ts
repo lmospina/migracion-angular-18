@@ -701,16 +701,18 @@ export class opcionesClase implements OnInit {
             if(this._snackBar.valError(response)) return;
             if (response.error == false) {
                 this._snackBar.open('Se agrego el fabricante correctamente', 's')
-            }     
+            }
         }
     }
 
     validarCamposRequeridos() {
 
         if (this.validacionPermisos.sw_crear_modificar_codificacion_productos) {
-            if (this.firstFormGroup.value.regInvima.trim() === '') {
-               return false;
-            }            
+            if (this.data.opc == 3) {
+                if (this.firstFormGroup.value.regInvima.trim() === '') {
+                    return false;
+                }  
+            }                      
             return true;
         }
         return true;

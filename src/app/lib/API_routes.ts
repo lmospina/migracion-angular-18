@@ -181,7 +181,11 @@ const ApiRoutes = {
         listarCUNSCP: ruta('listarCUNSCP', codificacionProductos),
         validarFabricante: ruta('validarFabricante', codificacionProductos),
         listarIdFabricante: ruta('listarIdFabricante', codificacionProductos),
+        listarUnidadDosificacion: ruta('listarUnidadDosificacion', codificacionProductos),
+        listaTiposRiesgos: ruta('listaTiposRiesgos', codificacionProductos),
         insertFabricante: ruta('insertFabricante', codificacionProductos),
+        insertFactorConversional: ruta('insertFactorConversional', codificacionProductos),
+        eliminarFactorCon: ruta('eliminarFactorCon', codificacionProductos),
     },
 
 

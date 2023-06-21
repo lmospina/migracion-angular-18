@@ -1,1 +1,90 @@
-<p>listar-pedidos-farmacias works!</p>
+<br>
+<div class="dft_flex dft_align_flex">
+    <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="enviarCrearPedido(0)">
+            <mat-icon>add_circle</mat-icon>
+            Crear Pedido
+        </button>
+    </div>
+    <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="enviarCrearPedido(1)">
+            <mat-icon>add_circle</mat-icon>
+            Crear Pedido Multiple
+        </button>
+    </div>
+    <div style="margin: 0em 0.5em">
+        <app-dft-select-srch-ngx [data]="tiposUrgencia" [value]="tipoUrgencia" placeholder="Prioridades pedido"  class="dft_mr_right_5"
+            (valueChange) = "asignar('tipoUrgencia',$event)" ></app-dft-select-srch-ngx>
+    </div>
+    <div style="margin: 0em 0.5em">
+        <app-dft-select-srch-ngx [data]="empresas" [value]="empresa" placeholder="Farmacias" class="dft_mr_right_5"
+            (valueChange)="asignar('empresa',$event)" ></app-dft-select-srch-ngx>
+    </div>
+    <app-dft-select-data [data]="tiposFiltro" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="filtro"  (onValueChange)="filtro=$event"></app-dft-select-data>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+        <mat-label>{{filtro?.placeholder || 'Buscar ...'}}</mat-label>
+        <input matInput placeholder="Buscar" (keypress)="buscadorPedidos($event)" [(ngModel)]="filtroBusqueda">
+        <mat-icon matSuffix (click)="buscadorPedidos($event)">search</mat-icon>
+    </mat-form-field>
+</div>
+<div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="pedidos"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="32"
+        [limit]="tabla.limit"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            <div *ngIf="(col.name == 'Estado Actual')" class="div_center">
+                <button [class]="tabla.getDescripcionEstadoPedidoFarmacia(row.estado_actual_pedido)">{{ row.descripcion_estado_actual_pedido }}</button>
+            </div>
+            <div *ngIf="(col.name == 'PF - PC')" class="div_center">
+                <span class=""> {{ row.numero_pedido }} </span>
+            </div>
+            <div *ngIf="(col.name == 'Urgencia')" class="div_center">
+
+            <mat-icon class="example-tab-icon" style="color: {{ row.estado_actual_pedido == '4' ? '#5cb85c' : (row.dias >= row.horas_minimas_urgencia/24 ? 'red' : (row.horas_minimas_urgencia/24 - row.dias == 1  ? '#efb300' : 'black')) }};">{{ row.icono_urgencia }} </mat-icon>
+                {{ row.descripcion_urgencia }}
+            </div>
+            <div class="div_center">
+                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opciones')" title="Opciones">
+                    <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                    <button mat-menu-item *ngIf="(!(row.estado_actual_pedido != 0 || row.estado_separacion != null)) && permisos.modificarPedido">
+                        <span>Modificar</span>
+                    </button>
+                    <button mat-menu-item *ngIf="row.estado_actual_pedido != 11 && permisos.consultarPedido">
+                        <span>Ver</span>
+                    </button>
+                    <button mat-menu-item *ngIf="(!(row.estado_actual_pedido != 0 || row.estado_separacion != null) ||  row.estado_actual_pedido == 5  ||  row.estado_actual_pedido == 8 || row.estado_actual_pedido == 9 || row.estado_actual_pedido == 10) && permisos.modificacionEspecial">
+                        <span>Modificacion Especial</span>
+                    </button>
+                    <button mat-menu-item *ngIf="row.tiene_despacho">
+                        <span>Documento Despacho</span>
+                    </button>
+                    <button mat-menu-item *ngIf="row.tiene_despacho && (row.estado_actual_pedido == 4 || row.estado_actual_pedido == 5)">
+                        <span>Planilla Despacho</span>
+                    </button>
+                    <button mat-menu-item *ngIf="row.estado_actual_pedido== 0 && permisos.anularPedido">
+                        <span>Anular</span>
+                    </button>
+                    <button mat-menu-item *ngIf="false">
+                        <span>Enviar Email</span>
+                    </button>
+                    <button mat-menu-item *ngIf="permisos.consultarLogs">
+                        <span>Ver logs</span>
+                    </button>
+                </mat-menu>
+                </div>
+                <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+        </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+    </div>
+

@@ -485,8 +485,12 @@ export default class ComunicacionesService {
               if (!(item.esPadre)) {
                 rutas.push(`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`)
                 item.opciones.map((row) => {
-                  if(row.ruta && row.rol_id)
-                      rutas.push(`${item.carpeta_raiz}/#/${(row.ruta[0] == "/") ? (row.ruta).substr(1) : row.ruta}`)
+                    if(row.ruta && row.rol_id){
+                        row.ruta.split(',').forEach(route => {
+                            rutas.push(`${item.carpeta_raiz}/#/${(route[0] == "/") ? (route).substr(1) : route}`)
+                        });
+
+                    }
                 })
               }
             })
@@ -525,8 +529,12 @@ export default class ComunicacionesService {
               if (!(item.esPadre)) {
                 rutas[`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`] = item;
                 item.opciones.map((row) => {
-                  if(row.ruta && row.rol_id)
-                      rutas[`${item.carpeta_raiz}/#/${(row.ruta[0] == "/") ? (row.ruta).substr(1) : row.ruta}`] = item;
+                    if(row.ruta && row.rol_id){
+                        row.ruta.split(',').forEach(route => {
+                            rutas[`${item.carpeta_raiz}/#/${(route[0] == "/") ? (route).substr(1) : route}`] = item;
+                        })
+                    }
+
                 })
               }
             })

@@ -41,6 +41,20 @@ class PedidosFarmaciasHelper {
         if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontraron pedidos pendientes, Farmacias'}
         return result;
     }
+
+
+    async consultarTiposUrgencia() {
+        const result = await this.pfQuery.consultarTiposUrgencia()
+        if(result.error) throw result;
+        return result.payload;
+    }
+
+
+    async listarPedidos(data: any) {
+        const result = await this.pfQuery.listarPedidos(data);
+        if(result.error) throw result;
+        return result.payload;
+    }
 }
 
 export default PedidosFarmaciasHelper;

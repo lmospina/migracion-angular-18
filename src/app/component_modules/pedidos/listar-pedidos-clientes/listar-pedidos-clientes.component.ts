@@ -61,7 +61,8 @@ export class ListarPedidosClientesComponent implements OnInit {
         { text: "Crear Multiple", value: 1 }
     ];
     //model del input del flttro
-    filtroBusqueda:string = '278347';
+    // filtroBusqueda:string = '278347';
+    filtroBusqueda:string = '';
     tipoOpcion = null;
     tipoBusqueda:any = this.tiposBusqueda[0];
     listadoPedidos: any[] = [];
@@ -172,7 +173,7 @@ export class ListarPedidosClientesComponent implements OnInit {
         console.log('localStorage.getItem("data")', localStorage.getItem("data"));
         let obj = {
             emp: '',
-            fechaInicial: '2022-01-01',
+            fechaInicial: '2023-01-01',
             //fechaInicial: this.fechaInicial,
             //fechaFinal: this.fechaFinal,
             fechaFinal: '2023-12-29',
@@ -217,7 +218,7 @@ export class ListarPedidosClientesComponent implements OnInit {
     }
 
     async imprimirPlanilla(row){
-        let reporte = await this.service.getPd('reportePlanillaDespachoPedido', {numero: row.despacho_numero, prefijo: row.despacho_prefijo});
+        let reporte = await this.service.get('reportePlanillaDespachoPedido', {numero: row.despacho_numero, prefijo: row.despacho_prefijo});
         console.log('reporte.payload', reporte.payload);
         if(this._snackBar.valError(reporte)) return;
         let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf

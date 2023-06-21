@@ -18,7 +18,6 @@ export class DialogUploadExcelComponent {
     @Input() metodo: any = null;
     @Input() ctrl: any;
     @Input() title: any = "Subir Archivo Plano";
-    @Input() conCabecera: boolean = true;
 
     public files: any[] = [];
     disableButton: boolean = true;
@@ -26,11 +25,12 @@ export class DialogUploadExcelComponent {
     respuestaUpload: any;
     cabecera: any
     prb: any
+    data:any = null;
 
 
     constructor(
         public dialogRef: MatDialogRef<DialogUploadExcelComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public info: any,
         // private _snackBar: MatSnackBar,
         public dialog: MatDialog,
         private _snackBar: SnackBarService)
@@ -136,28 +136,60 @@ export class DialogUploadExcelComponent {
 
     //Cierra ventana sin hacer ningun cambio
     async cancelClick() {
-        console.log('data <>========================>', this.metodo);
-        // this.dialogRef.close();
+        this.dialogRef.close();
     }
+
 
     //Cierra ventana y envia los datos ajustados
     async aceptClick(event) {
         console.log('data <>========================>', this.data);
-        if(this.conCabecera) {
-            let keys = this.data[0];
-            this.data.shift()
-            const obj = this.data.map((item) => {
+        if(!this.disableButton){
+            this.disableButton = true;
+            let stop = false;
+            //SE define para en caso de que no quiera que se cierre el modal
+            let close = true;
+            //cabecera
+            let data = [...this.data];
+            let keys = data[0];
+            //validacion cabecerta sena
+            this.info.columnas.forEach(item => {
+                let columna = keys.find( text => text == item );
+                if(!columna){
+                    this._snackBar.open(`No se identifico la columna '${item}'`, 'e');
+                    stop = true;
+                    return false;
+                }
+            })
+            if(stop)
+                return false;
+
+            //Esto es para convertir cada posicion a un objeto con propiedad y valor
+            data.shift()
+            const obj = data.map((item) => {
                 const object = {};
                 keys.forEach((key, index) => (object[key] = item.at(index)));
                 return object;
             });
-            this.data = obj;
+            data = obj;
+
+
+            //Ejecuta la funcion envidada
+            let response: any = await this.metodo.apply(this.ctrl, [data]);
+            //Valida si retornaron un boolean indicando si se cierra el modal o la propiedad cloese dentro del objeto
+            if(typeof response == 'boolean')
+                close = response;
+            else if(typeof response == 'object' && 'close' in response)
+                close = response.close;
+
+
+            if(close){
+                setTimeout(() => {
+                    this.dialogRef.close({info: this.info, response, file: data});
+                }, 2000);
+            }
+            this.disableButton = false;
         }
 
-        this.data = await this.metodo.apply(this.ctrl, [this.data]);
-        // setTimeout(() => {
-        //     this.dialogRef.close();
-        // }, 2000);
     }
 
 }

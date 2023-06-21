@@ -5,11 +5,13 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import { glob } from '../../global_helpers/glob';
 import PedidosController from './../pedidos/pedidos.controller';
+import PlanillasDespachoController from './../planillasDespacho/planillasDespacho.controller';
 
 export default class PedidosClienteController {
     pcHelper: pcHelper;
     pcClienteQuery: PedidosClienteQuery;
     pedidosController: PedidosController;
+    planillasDespachoController: PlanillasDespachoController;
     Error: Error;
     Glb: Global;
 
@@ -17,6 +19,7 @@ export default class PedidosClienteController {
         this.pcHelper = new pcHelper();
         this.pcClienteQuery = new PedidosClienteQuery();
         this.pedidosController = new PedidosController();
+        this.planillasDespachoController = new PlanillasDespachoController();
         this.Error = new Error();
         this.Glb = new Global();
     }
@@ -803,11 +806,19 @@ export default class PedidosClienteController {
     }
 
     /**
-        * +Descripcion: Actualizar estado del pedidos
+        * +Descripcion: Consulta los logs de un pedido
         * @returns {response {error: bool, payload: any[]}}
     */
      async consultarLogs(req:Request, res:Response){
         await this.pedidosController.consultarLogs(req, res);
+    }
+
+    /**
+        * +Descripcion: Hace un llamado para generar el pdf de la planilla de despacho
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async reportePlanillaDespachoPedido(req:Request, res:Response){
+        await this.planillasDespachoController.reportePlanillaDespachoPedido(req, res);
     }
 
 

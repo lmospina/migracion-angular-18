@@ -388,7 +388,7 @@ class Global {
             }
             //Esta opcion es para cuando se desee validar si viene un objeto y si viene con datos
             if(item.obj == true){
-                if(!data[item.op])
+                if(!data[item.op] || typeof data[item.op] != 'object')
                     resp = text;
                 if(JSON.stringify(data[item.op]) === '{}')
                     resp = text;

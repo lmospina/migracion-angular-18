@@ -9,6 +9,14 @@ const wrap:object = {ctrl: PedidosFarmacias, file: 'PedidosFarmacias'};
 router.route('/listarPedidosPendientesByProducto')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarPedidosPendientesByProducto, wrap, req, res)());
 
+router.route('/consultarTiposUrgencia')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.consultarTiposUrgencia, wrap, req, res)());
+
+router.route('/listarPedidos')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarPedidos, wrap, req, res)());
+
+
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

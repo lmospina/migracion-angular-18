@@ -3,6 +3,10 @@ import PlanillasDespachoHelper from './planillasDespacho.helpers';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
+/**
+    * +Descripcion: genera el pdf de la planilla de despacho de un pedido
+    * @returns {response {error: bool, payload: any[]}}
+*/
 export default class PlanillasDespachoController {
     pdHelper: PlanillasDespachoHelper;
     Error: Error;

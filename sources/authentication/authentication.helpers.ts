@@ -762,6 +762,18 @@ class AuthenticationHelper {
     }
 
 
+    /**
+        * Descripcion: con el array array de modulos, guarda las rutas (de los modulos que tengan) en un objeto
+        * @param {[]any} modulos : Un arreglo con los modulos del usuario
+        * @returns {obj} un objeto con las rutas como  key y la empresa como valor
+    */
+    async listarBodegasPedidos(swModulo = '0') {
+        let response = await this.AuthenticationQuery.listarBodegasPedidos(swModulo);
+        if(response.error) throw response;
+        return response.payload;
+    }
+
+
   generarCodigoAleatorio() {
     //Genera un código aleatorio de 6 dígitos
     return Math.floor(100000 + Math.random() * 900000);

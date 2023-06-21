@@ -7,6 +7,8 @@ import Tabla from '../../../helpers_g/tabla';
 import Texto from '../../../helpers_g/texto';
 import { GestionarPedidosFarmaciasService } from '../../../services/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.service';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
+import { ListarProductosFarmaciaComponent } from './listar-productos-farmacia/listar-productos-farmacia.component'
+import { ThisReceiver } from '@angular/compiler';
 
 @Component({
   selector: 'app-gestionar-pedidos-farmacias',
@@ -26,8 +28,14 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         centroUtilidad: undefined,
         bodega: undefined,
         tipoUrgencia:undefined,
-        observacion: '',
+        observacion: 'Dusoft nuevo pedido farmacia',
     }
+
+    permisos:any = {
+        modificarPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_pedido'),
+        modificacionEspecial: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificacion_especial_pedidos'),
+        crearPedidos: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_pedido'),
+    };
 
     constructor(
         public route: ActivatedRoute,
@@ -88,21 +96,22 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         }
     }
 
+    validarCampos(){
+        let ped = this.pedido;
+        console.log('ped.tipo >= 0' , ped.tipo >= 0)
+        console.log('ped.tipoUrgencia' , ped.tipoUrgencia ? true : false)
+        console.log('ped.empresa' , ped.empresa ? true : false)
+        console.log('ped.centroUtilidad' , ped.centroUtilidad ? true : false)
+        console.log('ped.bodega' , ped.bodega ? true : false)
+        console.log('ped.observacion.length > 5' , ped.observacion.length > 5)
+        return ped.tipo >= 0 && ped.tipoUrgencia && ped.farmacia && ped.centroUtilidad && ped.bodega && ped.observacion.length > 5;
+    };
 
-    // habilitarIncluirProductos(){
-
-    //     if(!$scope.root.pedido.getFarmaciaDestino() || !$scope.root.pedido.getFarmaciaOrigen()){
-    //         return false;
-    //     }
-
-    //     var centroDestino = $scope.root.pedido.getFarmaciaDestino().getCentroUtilidadSeleccionado();
-    //     var centroOrigen  = $scope.root.pedido.getFarmaciaOrigen().getCentroUtilidadSeleccionado();
-
-    //     if((centroDestino && centroDestino.getBodegaSeleccionada()) && (centroOrigen && centroOrigen.getBodegaSeleccionada()) ){
-    //         return true;
-    //     } else {
-    //         return false;
-    //     }
-    // };
+    habilitarIncluirProductos(){
+        if(this.pedido.numeroPedido)
+            return (this.permisos.modificacionEspecial);
+        else
+            return (this.permisos.crearPedidos && !this.pedido.temporalId) || (this.pedido.temporalId && (this.permisos.modificarPedido || this.pedido.creado));
+    };
 
 }

@@ -1,12 +1,12 @@
 <br>
 <div class="dft_flex dft_align_flex">
-    <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+    <div style="padding-bottom: 1.34375em; margin: 0em 0.5em"  *ngIf="empresaPpal && permisos.crearPedidos && empresa.empresa_id != empresaPpal.empresa_id && empresa.centro_utilidad_id != empresaPpal.centro_utilidad_id && empresa.bodega_id != empresaPpal.bodega_id">
         <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="enviarCrearPedido(0)">
             <mat-icon>add_circle</mat-icon>
             Crear Pedido
         </button>
     </div>
-    <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+    <div style="padding-bottom: 1.34375em; margin: 0em 0.5em" *ngIf="empresaPpal && permisos.crearPedidos && empresa.empresa_id != empresaPpal.empresa_id && empresa.centro_utilidad_id != empresaPpal.centro_utilidad_id && empresa.bodega_id != empresaPpal.bodega_id">
         <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="enviarCrearPedido(1)">
             <mat-icon>add_circle</mat-icon>
             Crear Pedido Multiple

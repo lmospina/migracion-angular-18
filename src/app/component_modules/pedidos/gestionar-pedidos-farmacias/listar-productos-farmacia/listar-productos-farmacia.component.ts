@@ -1,4 +1,26 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Inject } from '@angular/core';
+import { global } from '../../../../helpers_g/global';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+
+import Form from '../../../../helpers_g/form';
+import { ListarProductosClientesService } from '../../../../services/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.service';
+import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
+import Tabla from '../../../../helpers_g/tabla';
+import Texto from '../../../../helpers_g/texto';
+
+
+export interface DialogData {
+    cliente: any;
+    vendedorSelecionado: any;
+    sedeSeleccionada: any;
+    laboratorios: any;
+    tipo: number;
+    tipoProductoId: string;
+    numeroCotizacion: number;
+    numeroPedido:  number;
+    change: boolean;
+}
+
 
 @Component({
   selector: 'app-listar-productos-farmacia',
@@ -7,9 +29,71 @@ import { Component, OnInit } from '@angular/core';
 })
 export class ListarProductosFarmaciaComponent implements OnInit {
 
-  constructor() { }
+    tiposProducto: Array<any> = [
+        {name: 'Todos',class: '_bg_gray', id: '0'},
+        {name: 'Normales',class: '_bg_success', id: '1', cod: 'N'},
+        {name: 'Alto Costo',class: '_bg_danger', id: '2', cod: 'A'},
+        {name: 'Controlados',class: '_bg_warning', id: '3', cod: 'C'},
+        {name: 'Insumos',class: '_bg_primary', id: '4', cod: 'I'},
+        {name: 'Neveras',class: '_bg_info', id: '5', cod: 'Ne'},
+        {name: 'Nutricional',class: '_bg_info', id: '8', cod: 'Nu'},
+        {name: 'Nevera AC',class: '_bg_ice', id: '6', cod: 'Ge'},
+        {name: 'Monopol Estado',class: '_bg_purple', id: '7', cod: 'Ge'},
+        {name: 'Gerencia',class: '_bg_warning', id: '9', cod: 'Ge'},
+        {name: 'Unidosis',class: '_bg_brown', id: '10', cod: 'Ge'},
+        {name: 'Cosmeticos',class: '_bg_pink', id: '11', cod: 'Ge'},
+    ];
+    busqueda: number = 0;
+    laboratorio: any = {};
+    tipoProducto: any = {};
+    terminoBusqueda: string = '2M001M001610032';
+    loading: boolean = false;
+    listaProductos:any[]  = [];
+    columnas:any = {...this.tabla.columnas};
 
-  ngOnInit(): void {
-  }
+    tiposBusqueda:Array<any> = [
+        { text: "Descripcion", value: 0, placeholder: "Descripcion" },
+        { text: "Codigo", value: 2, placeholder: "Codigo Producto" },
+        { text: "Molecula", value: 1, placeholder: "Molecula", divide: true },
+        // { text: "Busqueda Avanzada", value: null, placeholder: "" }
+    ];
+
+    avanzada =  { text: "Busqueda Avanzada", value: null, placeholder: "" };
+
+    bods:any = this.tabla.bods;
+
+    tipoBusqueda:any = this.tiposBusqueda[1];
+
+    constructor(public dialogRef: MatDialogRef<ListarProductosFarmaciaComponent>,
+        @Inject(MAT_DIALOG_DATA) public data: any,
+        public service: ListarProductosClientesService,
+        private _snackBar: SnackBarService,
+        public form: Form,
+        public tabla: Tabla,
+        public texto: Texto,
+        public dialog: MatDialog) { }
+
+    ngOnInit(): void {
+    }
+
+
+    async buscarProductos(event: any) {
+        console.log('buscarProductos *************************', this.data.cliente);
+        if (this.form.enterOrNoButton(event.which)) {
+            await this.busquedaProductos();
+        }
+    }
+
+    async busquedaProductos(){
+
+    }
+
+
+
+
+
+    asignar(campo:string, $event){
+        this[campo] = $event;
+    }
 
 }

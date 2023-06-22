@@ -122,6 +122,7 @@ const ApiRoutes = {
         listarPedidosPendientesByProducto: ruta('listarPedidosPendientesByProducto',pedFarmacias),
         consultarTiposUrgencia: ruta('consultarTiposUrgencia',pedFarmacias),
         listarPedidos: ruta('listarPedidos',pedFarmacias),
+        listarLaboratorios: ruta('listarLaboratorios',pedFarmacias),
 
     },
 

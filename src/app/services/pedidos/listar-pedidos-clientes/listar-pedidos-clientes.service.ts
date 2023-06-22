@@ -10,7 +10,6 @@ export class ListarPedidosClientesService {
 
     constructor(private comunicacionesService: ComunicacionesService) { }
 
-
     emp: any = JSON.parse(localStorage.getItem('data') || '{}');
     modulo: any = {...global.modulo};
 

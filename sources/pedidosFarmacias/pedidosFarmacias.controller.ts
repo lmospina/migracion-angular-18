@@ -70,4 +70,16 @@ export default class PedidosFarmaciasController {
         res.send(this.Glb.r({error:false, payload: response}));
     }
 
+
+    /**
+        * +Descripcion: obtiene la lista de labtoratorios
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarLaboratorios(req:Request, res:Response){
+        let response = await this.pfHelper.tercerosController.listarLaboratorios();
+        if(response.error) throw response;
+        else res.send(this.Glb.r(response));
+    }
+
+
 }

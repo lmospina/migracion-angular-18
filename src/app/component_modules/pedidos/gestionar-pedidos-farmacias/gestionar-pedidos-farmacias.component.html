@@ -49,10 +49,11 @@
     <div>
         <div class="dft_flex" *ngIf="permisos.modificarPedido || permisos.modificacionEspecial ||  permisos.crearPedidos">
             <div style="padding-bottom: 1.34375em; margin: 0em 0.5em" >
-                <button [disabled]="!(habilitarIncluirProductos() && validarCampos())" mat-button class="_bg_primary _color_white dft_mr_right_5">Buscar Productos</button>
+                <!-- [disabled]="!(habilitarIncluirProductos() && validarCampos())" -->
+                <button  mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="buscarProductos()">Buscar Productos</button>
             </div>
             <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
-                <button [disabled]="!(habilitarIncluirProductos() && validarCampos())" mat-button class="_bg_primary _color_white dft_mr_right_5">Subir Archivo Plano</button>
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5">Subir Archivo Plano</button>
             </div>
         </div>
     </div>

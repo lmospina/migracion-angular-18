@@ -26,6 +26,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
     empresas:Array<any> = JSON.parse(localStorage.getItem("empresas"));
     farmacia:any;
     empresa:any = JSON.parse(localStorage.getItem("data") || '{}');
+    empresaPpal:any;
     tipoUrgencia:any = this.todasPrioridades;
     filtroBusqueda:string = '';
     filtro:any = this.tiposFiltro[0];
@@ -54,8 +55,11 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
-        console.log('empresa ***************' , this.empresa);
 
+        let bodegasPedido = JSON.parse(localStorage.getItem("bodegasPedidos"));
+        this.empresaPpal = bodegasPedido?.length ? bodegasPedido[0] : null;
+        console.log('bodegasPedido ***************' , bodegasPedido);
+        console.log('empresas ***************' , this.empresa);
         this.inicializarTabla();
         this.tabla.resizeTable(600);
         this.consultarTiposUrgencia();

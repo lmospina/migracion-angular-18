@@ -196,6 +196,15 @@ const ApiRoutes = {
 
     bodegas : {
         consultarDocumentosUsuario: ruta('consultarDocumentosUsuario', bodegas),
+        listarEgresos: ruta('listarEgresos', bodegas),
+        listarTiposTerceros: ruta('listarTiposTerceros', bodegas),
+        listarCleintesBodegas: ruta('listarCleintesBodegas', bodegas),
+        listarProductosBodegas: ruta('listarProductosBodegas', bodegas),
+        listarLotesDocumentos: ruta('listarLotesDocumentos', bodegas),
+        newDocTemporal: ruta('newDocTemporal', bodegas),
+        agregarItem: ruta('agregarItem', bodegas),
+        listarProductosAdd: ruta('listarProductosAdd', bodegas),
+        
     },
 
 

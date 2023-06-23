@@ -10,16 +10,15 @@
                 <div>
 
                     <ngx-datatable #my_table_ class="material" [rows]=" listaDocumentos['documentos_salida']"
-                        [headerHeight]="50" [rowHeight]="36" [columnMode]="ColumnMode.force" [scrollbarH]="scrollH" >
+                        [headerHeight]="50" [rowHeight]="36" [columnMode]="ColumnMode.force" [scrollbarH]="scrollH">
                         <ngx-datatable-column *ngFor="let col of documetosObj.columns" class="dft_row_width"
                             [prop]="col.prop" [name]="col.name" [width]="col.width" >
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
                                 style="padding:0px;">
                                 <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action')" style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
-                                <!-- <button style="width: 100%; line-height: 27px;"  mat-icon-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white"  > -->
                                 <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')" style="color: #2a4fc6;" (click)="gestionar_documento()">                                 
-                                        <mat-icon style="align-content: center;">send</mat-icon>
+                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')" style="color: #2a4fc6;" (click)="gestionar_documento(row)">                                 
+                                        <i class="bi bi-send-fill"></i>
                                     </button>                                    
                                 </div>
 
@@ -44,11 +43,15 @@
                             [prop]="col.prop" [name]="col.name" [width]="col.width">
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
                                 style="padding:0px;">
-                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action')" style="padding:0px; text-align: center; " >{{row[col.prop]}}</span>
+                                <span title="row[col.prop]" class="ng-star-inserted"
+                                    *ngIf="(row[col.prop] !== 'dft_action')"
+                                    style="padding:0px; text-align: center; ">{{row[col.prop]}}</span>
                                 <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')" style="color: #2a4fc6;" (click)="gestionar_documento()">                                  
-                                        <mat-icon style="align-content: center;">send</mat-icon>
-                                    </button>                                    
+                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')"
+                                        style="color: #2a4fc6;" (click)="gestionar_documento(row)">
+                                        <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
+                                        <i class="bi bi-send-fill"></i>
+                                    </button>
                                 </div>
 
                             </ng-template>
@@ -71,11 +74,15 @@
                             [prop]="col.prop" [name]="col.name" [width]="col.width">
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
                                 style="padding:0px; align-items: center;">
-                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action' )" style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
+                                <span title="row[col.prop]" class="ng-star-inserted"
+                                    *ngIf="(row[col.prop] !== 'dft_action' )"
+                                    style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
                                 <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')" style="color: #2a4fc6;" (click)="gestionar_documento()">                                 
-                                        <mat-icon style="align-content: center;">send</mat-icon>
-                                    </button>                                    
+                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')"
+                                        style="color: #2a4fc6;" (click)="gestionar_documento(row)">
+                                        <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
+                                        <i class="bi bi-send-fill"></i>
+                                    </button>
                                 </div>
 
                             </ng-template>
@@ -99,11 +106,15 @@
                             [prop]="col.prop" [name]="col.name" [width]="col.width">
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
                                 style="padding:0px; align-items: center;">
-                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action')" style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
+                                <span title="row[col.prop]" class="ng-star-inserted"
+                                    *ngIf="(row[col.prop] !== 'dft_action')"
+                                    style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
                                 <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')" style="color: #2a4fc6;" (click)="gestionar_documento()">                                 
-                                        <mat-icon style="align-content: center;">send</mat-icon>
-                                    </button>                                    
+                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')"
+                                        style="color: #2a4fc6;" (click)="gestionar_documento(row)">
+                                        <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
+                                        <i class="bi bi-send-fill"></i>
+                                    </button>
                                 </div>
 
                             </ng-template>

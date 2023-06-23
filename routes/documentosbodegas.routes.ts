@@ -11,5 +11,29 @@ const Authentication: AuthenticationController = new AuthenticationController();
 router.route('/consultarDocumentosUsuario')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.consultarDocumentosUsuario, wrap, req, res)());
 
+router.route('/listarEgresos')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarEgresos, wrap, req, res)());
+
+router.route('/listarCleintesBodegas')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarCleintesBodegas, wrap, req, res)());
+
+router.route('/listarTiposTerceros')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarTiposTerceros, wrap, req, res)());
+
+router.route('/listarProductosBodegas')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarProductosBodegas, wrap, req, res)());
+
+router.route('/listarLotesDocumentos')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarLotesDocumentos, wrap, req, res)());
+
+router.route('/newDocTemporal')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.newDocTemporal, wrap, req, res)());
+
+router.route('/agregarItem')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.agregarItem, wrap, req, res)());
+
+router.route('/listarProductosAdd')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarProductosAdd, wrap, req, res)());
+
 
 export default router;

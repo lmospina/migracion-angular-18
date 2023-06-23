@@ -1,0 +1,38 @@
+.pull-right {
+  float: right;
+}
+.pull-left {
+  float: left;
+}
+
+fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+legend {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 20px;
+  font-size: 21px;
+  line-height: 40px;
+  color: #999999;
+  border: 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.quadrant {
+  width: calc(33% - 5px);
+  height: 100%;
+  // border: solid 1px black;
+  //position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+
+._bg_primary:disabled{
+  background-color: #999999;
+}

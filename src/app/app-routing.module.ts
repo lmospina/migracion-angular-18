@@ -71,6 +71,9 @@ import { GestionarPedidosFarmaciasComponent } from './component_modules/pedidos/
 
 import { MoleculasComponent } from './component_modules/codificacionProductos/moleculas/moleculas.component';
 
+import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
+
+
 //DialogOverviewExampleDialog
 
 
@@ -151,6 +154,8 @@ const routes: Routes = [
 
 
 
+
+  { path: 'documentosbodegas/#/E007', component: E007Component, pathMatch: 'full' },
 
   //Otras rutas
   { path: 'no_autorizado', component: RutaNoAutorizadaContenedor, pathMatch: 'full' },

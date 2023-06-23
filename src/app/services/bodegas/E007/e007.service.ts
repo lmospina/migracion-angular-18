@@ -1,0 +1,109 @@
+import { Injectable } from '@angular/core';
+import ApiRoutes from '../../../lib/API_routes';
+import ComunicacionesService from '../../comunicaciones.service';
+
+
+
+@Injectable({
+  providedIn: 'root'
+})
+export class E007Service {
+  
+  emp: any = JSON.parse(localStorage.getItem('data') || '{}');
+
+  constructor(private comunicacionesService: ComunicacionesService) { }
+
+  listaEgreso = [
+    { concepto_egreso_id: "1", descripcion: "ejemplo SALIDAS ASUMIDAS" },
+    { concepto_egreso_id: "2", descripcion: "ejemplo MEDIPOL" },
+    { concepto_egreso_id: "4", descripcion: "ejemplo MEDCOSMITETIPOL" },
+
+  ]
+
+  async obtenerEgresos(obj: any) {
+
+    var url = ApiRoutes.bodegas.listarEgresos;
+
+    const listaEgresos = await this.comunicacionesService.getRequest(url, obj);
+    
+
+    try {
+      if (!listaEgresos.error) {
+        return listaEgresos.payload.rows;  
+      } else {
+        throw listaEgresos.payload;
+      }
+
+    } catch (error) {
+      return { error: true, payload: error };
+
+    }
+
+  }
+
+  async listarEgresos(egresos: any) {
+
+    this.listaEgreso = [];
+
+    egresos.forEach(egreso => {
+
+      var egreso_temporal = {
+        concepto_egreso_id: egreso.concepto_egreso_id,
+        descripcion: egreso.descripcion
+      }
+
+      this.listaEgreso.push(egreso_temporal);
+      
+    });
+    return this.listaEgreso;
+   
+
+  }
+
+
+  async buscarCliente(obj) {
+
+    var url = ApiRoutes.bodegas.listarCleintesBodegas;
+    console.log("obj >>>>>>>>>>>>>>>>>>>>>>>  ", obj);
+
+    const lista_Clientes = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    try {
+      if (!lista_Clientes.error) {
+
+        // console.log("consulta en buscarCliente XDXDXD>> ", lista_Clientes);
+
+        return lista_Clientes.payload.rows;
+      } else {
+        throw lista_Clientes.payload;
+      }
+    } catch (error) {
+      return [];
+    }
+
+  }
+
+  async obtenerProductosSeleccioados(obj: any) {
+    console.log("vamos en productos seleccionados 2");
+
+    var url = ApiRoutes.bodegas.listarProductosAdd;
+
+    const listarProductosAdd = await this.comunicacionesService.getRequest(url, obj);
+    
+    console.log("respuesta en listarProductosAdd >>> ", listarProductosAdd);
+    
+
+    try {
+      if (!listarProductosAdd.error) {
+        return listarProductosAdd.payload.rows;  
+      } else {
+        throw listarProductosAdd.payload;
+      }
+
+    } catch (error) {
+      return { error: true, payload: error };
+
+    }
+
+  }
+
+}

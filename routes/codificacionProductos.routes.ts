@@ -46,6 +46,12 @@ router.route('/listaProductosCreadosBuscados')
 router.route('/listarGrupos')
     .get((req:any, res:any) => codificacionProductos.listarGrupos(req, res));
 
+router.route('/listarUnidadMedida')
+    .get((req:any, res:any) => codificacionProductos.listarUnidadMedida(req, res));
+
+router.route('/listarPresentacionComerc')
+    .get((req:any, res:any) => codificacionProductos.listarPresentacionComerc(req, res));
+
 router.route('/listarClases')
     .get((req:any, res:any) => codificacionProductos.listarClases(req, res));
 

@@ -268,6 +268,30 @@ class Global {
         })
     }
 
+    async  rawSelectResponseP(query: any, raw = false, transaccion = null) {
+        try {
+          const resultado = await query;
+          
+          if (raw) {
+            return { error: false, payload: resultado };
+          } else {
+            const payload = 'rows' in resultado ? resultado.rows : resultado;
+            if (payload.length === 0) {
+              return { error: true};
+            } else {
+              return { error: false, payload };
+            }
+          }
+        } catch (err) {
+          if (transaccion) {
+            console.log('Voy a hacer el rollback');
+            transaccion.rollback();
+          }
+          console.log('[rawSelectResponseWithEmptyPayload ERROR]', err);
+          throw { error: true, payload: err };
+        }
+      }
+
 
     /**
         * Descripcion: Funcion generica para ejecutar consultas en builder

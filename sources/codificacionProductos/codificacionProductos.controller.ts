@@ -39,7 +39,7 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listaProductosCreadosBuscados(req:Request, res:Response){
-        let response = await this.CPHelpers.listaProductosCreadosBuscados(req.query);        
+        let response = await this.CPHelpers.listaProductosCreadosBuscados(req.query);
         res.send(this.Global.r(response));
     }
 
@@ -49,6 +49,24 @@ export default class CodificacionProductosController {
     */
     async listarGrupos(req:Request, res:Response){
         let response = await this.CPHelpers.listarGrupos();        
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista las unidades de media
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarUnidadMedida(req:Request, res:Response){
+        let response = await this.CPHelpers.listarUnidadMedida();        
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Lista las presentaciones comerciales
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarPresentacionComerc(req:Request, res:Response){
+        let response = await this.CPHelpers.listarPresentacionComerc();        
         res.send(this.Global.r(response));
     }
 
@@ -312,6 +330,7 @@ export default class CodificacionProductosController {
         let response = await this.CPHelpers.actualizaSubcalseMolecula(req.body);        
         res.send(this.Global.r(response));
     }
+    
     /**
         * +Descripcion: Actualiza los insumos
         * @returns {response {error: bool, payload: any[]}}

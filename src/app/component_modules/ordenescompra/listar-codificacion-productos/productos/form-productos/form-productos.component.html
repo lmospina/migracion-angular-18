@@ -14,42 +14,16 @@
         <form [formGroup]="firstFormGroup" *ngIf="firstFormGroup">    
             <div class="dft_flex dft_column dft_mr_top_10">
                 <div style="width: 100%;">
-                    <span *ngIf="data.estado == 1">
-                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                            <mat-label>Grupo:</mat-label>
-                            <input matInput formControlName="grupo" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                        </mat-form-field>
-                    </span>
-
-                    <span  *ngIf="data.estado == 0">
-                        <app-dft-select-srch-ngx _width="32.6%" [data]="listaGruposCP" placeholder="Grupo:" class="dft_mr_right_10" [value]="valueGruposCP"
-                        (valueChange) = "asignar('valueGruposCP', $event)" ></app-dft-select-srch-ngx>
-                    </span>
-
-                    <span *ngIf="data.estado == 1">
-                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                            <mat-label>Clase:</mat-label>
-                            <input matInput formControlName="clase" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                        </mat-form-field>
-                    </span>
-
-                    <span *ngIf="data.estado == 0">
-                        <app-dft-select-srch-ngx _width="32.6%" [data]="listaClases" placeholder="Clase:" class="dft_mr_right_10" [value]="valueClases"
-                        (valueChange) = "asignar('valueClases', $event)" ></app-dft-select-srch-ngx>
-                    </span>
-
-                    <span *ngIf="data.estado == 1">
-                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                            <mat-label>Subclase:</mat-label>
-                            <input matInput formControlName="subclase" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                        </mat-form-field>                
-                    </span>
-
-                    <span *ngIf="data.estado == 0">
-                        <app-dft-select-srch-ngx _width="32.6%" [data]="listaSubclases" placeholder="Subclase:" class="dft_mr_right_10" [value]="valueSubClases"
-                        (valueChange) = "asignar('valueSubClases', $event)" ></app-dft-select-srch-ngx>
-                    </span>
                     
+                    <app-dft-select-srch-ngx _width="32.6%" [data]="listaGruposCP" placeholder="Grupo:" class="dft_mr_right_10" [value]="valueGruposCP"
+                    (valueChange) = "asignar('valueGruposCP', $event)" ></app-dft-select-srch-ngx>
+
+                    <app-dft-select-srch-ngx _width="32.6%" [data]="listaClases" placeholder="Clase:" class="dft_mr_right_10" [value]="valueClases"
+                    (valueChange) = "asignar('valueClases', $event)" ></app-dft-select-srch-ngx>
+                    
+                    <app-dft-select-srch-ngx _width="32.6%" [data]="listaSubclases" placeholder="Subclase:" class="dft_mr_right_10" [value]="valueSubClases"
+                    (valueChange) = "asignar('valueSubClases', $event)" ></app-dft-select-srch-ngx>
+                                        
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 1">
                         <mat-label>Consecutivo:</mat-label>
                         <input matInput formControlName="consecutivo" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
@@ -96,15 +70,27 @@
                     <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais de fabricacion:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(33% - 5px);"
                     (valueChange) = "asignar('valuePaises', $event)" ></app-dft-select-srch-ngx>
 
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Unidad Medida X Cantidad (Ej: Tableta Por 500MG) :</mat-label>
-                        <input matInput formControlName="presentacion" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
+                    <div style="width: calc(33% - -5px); display: inline-block;">
+                        <app-dft-select-srch-ngx _width="50%" [data]="listaUnidadMedida" placeholder="Unidad Medida X Cantidad (Ej: Tableta Por 500MG) :" class="dft_mr_right_10" 
+                        [value]="valueUnidadMedida" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueUnidadMedida', $event)" ></app-dft-select-srch-ngx>
 
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Presentacion Comercial (Ej: "Caja por 3" unidades) :</mat-label>
-                        <input matInput formControlName="presentacionComercial" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
+                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 46%;">
+                            <mat-label>POR :</mat-label>
+                            <input matInput formControlName="presentacionPor" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9.]/i.test(event.key)">
+                        </mat-form-field>
+
+                    </div>
+
+                    <div style="width: calc(33% - -5px); display: inline-block;">
+                        <app-dft-select-srch-ngx _width="50%" [data]="listaPresentacionComerc" placeholder="Presentacion Comercial (Ej: 'Caja por 3' unidades) :" class="dft_mr_right_10" 
+                        [value]="valuePresentacionComerc" style="width: calc(33% - 5px);" (valueChange) = "asignar('valuePresentacionComerc', $event)" ></app-dft-select-srch-ngx>
+
+                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 46%;">
+                            <mat-label>POR :</mat-label>
+                            <input matInput formControlName="comercialPor" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9.]/i.test(event.key)">
+                        </mat-form-field>
+
+                    </div>
 
                     <div style="width: calc(33% - -5px); display: inline-block;">
                         <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 70%;">
@@ -119,7 +105,6 @@
                         <label style="width: 30%; color: dimgrey; font-style: italic;" *ngIf="firstFormGroup.value.codMensaje == '5'">DESCONTINUADO</label>
                         <label style="width: 30%; color: dimgrey; font-style: italic;" *ngIf="firstFormGroup.value.codMensaje == '0'">Sin Mensaje</label>
                     </div>
-
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>Codigo Min. Defensa :</mat-label>
@@ -136,7 +121,11 @@
                         <input matInput formControlName="cantBlister" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
 
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 0 && valueGruposCP.sw_medicamento != '0'">
+                        <mat-label>Dias Previos al Vencimiento:</mat-label>
+                        <input matInput formControlName="diasPrevVenci" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                    </mat-form-field>                    
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'">
                         <mat-label>Dias Previos al Vencimiento:</mat-label>
                         <input matInput formControlName="diasPrevVenci" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>                    
@@ -150,9 +139,134 @@
                     <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTrtmientosEspc" placeholder="Tratamientos Especiales:" class="dft_mr_right_10" [value]="valueTrtmientosEspc" style="width: calc(33% - 5px);"
                     (valueChange) = "asignar('valueTrtmientosEspc', $event)" ></app-dft-select-srch-ngx>
 
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="valueGruposCP.sw_medicamento == '0'">
+                        <mat-label>Codigo CUM:</mat-label>
+                        <input matInput formControlName="codCum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                    </mat-form-field>
+
+                    <div class="dft_flex dft_column" *ngIf="valueGruposCP.sw_medicamento == '0'">
+                        <div style="width: 100%; display: flex;">
+
+                            <div class="dft_flex_nowrap" style="width: calc(33% - -9px); align-items: center;" *ngIf="data.estado == 0">
+                                <div style="width:calc(74% - 7px)">Maneja Codigo SISDIS : </div>&nbsp;
+                                <mat-radio-group>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',true,1)" value="1">SI</mat-radio-button>
+                                    &nbsp;
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',false,0)" value="0">NO</mat-radio-button>
+                                </mat-radio-group>
+                            </div>
+                            
+                            <div class="dft_flex_nowrap" style="width: calc(33% - -9px); align-items: center;" *ngIf="data.estado == 1">
+                                <div style="width:calc(73% - 7px)">Maneja Codigo SISDIS:</div>                        
+                                <mat-radio-group required>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',true,1)" value="1" [checked]= "data.producto.sw_sisdis == '1'">SI</mat-radio-button>
+                                    &nbsp;
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',false,0)" value="0" [checked]= "data.producto.sw_sisdis == '0'">NO</mat-radio-button>
+                                </mat-radio-group>
+                            </div>
+        
+                            <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="!item_evalucionVisual.codSisdis.sw_cumple">
+                                <mat-label>Codigo IUM :</mat-label>
+                                <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                            </mat-form-field>
+        
+                            <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="item_evalucionVisual.codSisdis.sw_cumple">
+                                <mat-label>Ingresar Codigo SISDIS :</mat-label>
+                                <input matInput formControlName="codSISDIS" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                            </mat-form-field>
+        
+                            <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);">
+                                <mat-label>Codigo Fofo :</mat-label>
+                                <input matInput formControlName="codFofo" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                            </mat-form-field>
+
+                        </div>
+                    </div>
+
+                    <app-dft-date-picker _width="calc(33% - 5px)" [_label]="'Fecha Vencimiento R Invima'" [fechaSeleccionada]="fechaVenRInvima" class="dft_mr_right_10"  *ngIf="valueGruposCP.sw_medicamento == '0'"
+                    (valueChange)="asignar('fechaVenRInvima', $event)"></app-dft-date-picker>
+
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="valueGruposCP.sw_medicamento == '0'">
+                        <mat-label>Registro Invima :</mat-label>
+                        <input matInput formControlName="regInvima" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                    </mat-form-field>                    
+                    
+                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaEstadoInvima" placeholder="Estado Invima :" class="dft_mr_right_10" *ngIf="valueGruposCP.sw_medicamento == '0'"
+                    [value]="valueEstadoInvima" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueEstadoInvima', $event)" ></app-dft-select-srch-ngx>
+
+                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPerfilTera" placeholder="Perfil Terapeutico :" class="dft_mr_right_10" *ngIf="valueGruposCP.sw_medicamento == '0'"
+                    [value]="valuePerfilTera" style="width: calc(33% - 5px);" (valueChange) = "asignar('valuePerfilTera', $event)" ></app-dft-select-srch-ngx>
+
+                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [metodo]="listarCUNSCP" [value]="valueCodigoUNSCP" [config]="config" *ngIf="valueGruposCP.sw_medicamento == '0'"
+                    [data]="listaCodigoUNSCP" placeholder = "Codigo UNSPSC :" class="dft_mr_right_10" (valueChange)="asignar('valueCodigoUNSCP', $event)"></app-dft-select-srch-ngx>
+
+                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTitularRI" placeholder="Titular Reg. Invima :" class="dft_mr_right_10" *ngIf="valueGruposCP.sw_medicamento == '0'"
+                    [value]="valueTitularRI" style="width: calc(33% - 5px);" (valueChange) = "asignar('valueTitularRI', $event)" ></app-dft-select-srch-ngx>
+                    
+                    <div *ngIf="valueGruposCP.sw_medicamento == '0'">
+                        <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTiposRiesg" placeholder="Tipo de Riesgo :" class="dft_mr_right_10" [value]="valueTiposRiesgos" style="width: calc(33% - 5px);"
+                        (valueChange) = "asignar('valueTiposRiesgos', $event)" ></app-dft-select-srch-ngx>    
+                    </div>
+
+                    <div class="dft_flex dft_column">
+                        <div style="width: 25%; display: flex;">
+                            <label style="width: 100%; color: dimgrey; display: grid; font-style: italic;" >{{valueTiposRiesgos.dscp}}</label>
+                        </div>
+                    </div>
+
+                    <mat-divider style="margin-bottom: 15px;" *ngIf="valueGruposCP.sw_medicamento == '0'"></mat-divider>
+
                     <div class="dft_flex dft_column dft_mr_bottom_15">
                         <div style="width: 100%; display: flex;" >
+                            <div class="_full-width-field dft_flex_nowrap"  style="width: calc(33% - -9px); align-items: center;" *ngIf="data.estado == 1">
+                                <div style="width: calc(73% - 10px);">Producto Pos : </div>&nbsp;
+                                <mat-radio-group>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',true,1) " value="1" [checked]="producto.prod_pos == '1'">SI</mat-radio-button>
+                                    &nbsp;
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',false,0)" value="0" [checked]="producto.prod_pos == '0'">NO</mat-radio-button>
+                                </mat-radio-group>
+                            </div>
 
+                            <div class="_full-width-field dft_flex_nowrap"  style="width: calc(33% - -9px); align-items: center;" *ngIf="data.estado == 0">
+                                <div style="width: calc(73% - 10px);">Producto Pos : </div>&nbsp;
+                                <mat-radio-group>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',true,1) " value="1">SI</mat-radio-button>
+                                    &nbsp;
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('productoPos',false,0)" value="0">NO</mat-radio-button>
+                                </mat-radio-group>
+                            </div>
+        
+                            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                                <mat-label>Acuerdo 029 POS :</mat-label>
+                                <input matInput formControlName="acuerdoPos" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                            </mat-form-field>
+        
+                            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                                <mat-label>RIPS No POS :</mat-label>
+                                <input matInput formControlName="ripsNoPos" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                            </mat-form-field>
+                        </div>
+                    </div>
+
+                    <div class="dft_flex dft_column dft_mr_bottom_15">
+                        <div style="width: 100%; display: flex;" >
+                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px); margin-top: 20;" *ngIf="data.estado == 0 && valueGruposCP.sw_medicamento == '0'">
+                                <div>Regulado : </div>&nbsp;
+                                <mat-radio-group>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',true,1)" value="1">SI</mat-radio-button>
+                                    &nbsp;
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',false,0)" value="0">NO</mat-radio-button>
+                                </mat-radio-group>
+                            </div>
+                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '0'">
+                                <div>Regulado : </div>&nbsp;
+                                <mat-radio-group>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',true,1)" value="1" [checked]="producto.sw_regulado == '1'">SI</mat-radio-button>
+                                    &nbsp;
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('regulado',false,0)" value="0" [checked]="producto.sw_regulado == '0'">NO</mat-radio-button>
+                                </mat-radio-group>
+                            </div>
+                            
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 0">
                                 <div>Generico : </div>&nbsp;
                                 <mat-radio-group>
@@ -186,10 +300,8 @@
                                     <mat-radio-button color="primary" (change)="evaluacion_Visual('ventaDirecta',false,0)" value="0" [checked]="producto.sw_venta_directa == '0'">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
-                    
 
-
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 0">
+                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 0 && valueGruposCP.sw_medicamento != '0'">
                                 <div>Liquidos Electrolitos : </div>&nbsp;
                                 <mat-radio-group>
                                     <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidosElectro',true,1)" value="1">SI</mat-radio-button>
@@ -197,7 +309,7 @@
                                     <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidosElectro',false,0)" value="0">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1">
+                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'">
                                 <div>Liquidos Electrolitos : </div>&nbsp;
                                 <mat-radio-group>
                                     <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidosElectro',true,1)" value="1" [checked]="producto.medicamentos[0].sw_liquidos_electrolitos == '1'">SI</mat-radio-button>
@@ -206,7 +318,7 @@
                                 </mat-radio-group>
                             </div>
 
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 0">
+                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 0 && valueGruposCP.sw_medicamento != '0'">
                                 <div>Alimento Enteral : </div>&nbsp;
                                 <mat-radio-group>
                                     <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',true,1)" value="1">SI</mat-radio-button>
@@ -214,7 +326,7 @@
                                     <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',false,0)" value="0">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
-                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1">
+                            <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'">
                                 <div>Alimento Enteral : </div>&nbsp;
                                 <mat-radio-group>
                                     <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',true,1)" value="1" [checked]="producto.medicamentos[0].sw_alimento_enteral == '1'">SI</mat-radio-button>
@@ -224,6 +336,10 @@
                             </div>
                         </div>
                     </div>
+                    <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(30% - 5px);" *ngIf="item_evalucionVisual.regulado.sw_cumple">
+                        <mat-label>Precio Regulado:</mat-label>
+                        <input matInput formControlName="precioReg" required onkeyup="this.value=this.value.toUpperCase();">
+                    </mat-form-field>
                 </div>        
             </div>    
         </form>
@@ -234,7 +350,7 @@
     </mat-step>
 
     
-    <mat-step [stepControl]="secondFormGroup">
+    <mat-step [stepControl]="secondFormGroup" *ngIf="data.estado == 1  && data.producto.sw_medicamento == '1' || data.estado == 0 && valueGruposCP.sw_medicamento != '0'">
         <ng-template matStepLabel>Formulario Gestion Tecnica</ng-template>
         <form [formGroup]="secondFormGroup" *ngIf="secondFormGroup">    
             <div class="dft_flex dft_column dft_mr_top_10">
@@ -302,9 +418,8 @@
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>Registro Invima :</mat-label>
-                        <input matInput formControlName="regInvima" required onkeyup="this.value=this.value.toUpperCase();">
-                    </mat-form-field>
-                    
+                        <input matInput formControlName="regInvima" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                    </mat-form-field>                    
                     
                     <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaEstadoInvima" placeholder="Estado Invima :" class="dft_mr_right_10" [value]="valueEstadoInvima" style="width: calc(33% - 5px);"
                     (valueChange) = "asignar('valueEstadoInvima', $event)" ></app-dft-select-srch-ngx>
@@ -317,7 +432,6 @@
                     <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTitularRI" placeholder="Titular Reg. Invima :" class="dft_mr_right_10" [value]="valueTitularRI" style="width: calc(33% - 5px);"
                     (valueChange) = "asignar('valueTitularRI', $event)" ></app-dft-select-srch-ngx>
                     
-                    <!-- <label style="width: 30%; color: dimgrey;">{{valueTiposRiesgos.dscp}}</label> -->
                     <div class="dft_flex dft_column">
                         <div style="width: 25%; display: flex;">
                             <label style="width: 100%; color: dimgrey; display: grid; font-style: italic;" >{{valueTiposRiesgos.dscp}}</label>
@@ -341,25 +455,25 @@
                             <div class="dft_flex_nowrap" style="width: calc(33% - -9px); align-items: center;" *ngIf="data.estado == 1">
                                 <div style="width:calc(73% - 7px)">Maneja Codigo SISDIS:</div>                        
                                 <mat-radio-group required>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',true,1)" value="1" [checked]= "data.producto.sw_sisdis">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',true,1)" value="1" [checked]= "data.producto.sw_sisdis == '1'">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',false,0)" value="0" [checked]= "!data.producto.sw_sisdis">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('codSisdis',false,0)" value="0" [checked]= "data.producto.sw_sisdis == '0'">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
         
                             <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="!item_evalucionVisual.codSisdis.sw_cumple">
                                 <mat-label>Codigo IUM :</mat-label>
-                                <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();">
+                                <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                             </mat-form-field>
         
                             <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="item_evalucionVisual.codSisdis.sw_cumple">
                                 <mat-label>Ingresar Codigo SISDIS :</mat-label>
-                                <input matInput formControlName="codSISDIS" required onkeyup="this.value=this.value.toUpperCase();">
+                                <input matInput formControlName="codSISDIS" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                             </mat-form-field>
         
                             <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);">
                                 <mat-label>Codigo Fofo :</mat-label>
-                                <input matInput formControlName="codFofo" required onkeyup="this.value=this.value.toUpperCase();">
+                                <input matInput formControlName="codFofo" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                             </mat-form-field>
                         </div>
                     </div>
@@ -386,16 +500,15 @@
         
                             <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                                 <mat-label>Acuerdo 029 POS :</mat-label>
-                                <input matInput formControlName="acuerdoPos" onkeyup="this.value=this.value.toUpperCase();">
+                                <input matInput formControlName="acuerdoPos" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                             </mat-form-field>
         
                             <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                                 <mat-label>RIPS No POS :</mat-label>
-                                <input matInput formControlName="ripsNoPos" onkeyup="this.value=this.value.toUpperCase();">
+                                <input matInput formControlName="ripsNoPos" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                             </mat-form-field>
                         </div>
                     </div>
-
 
                     <div class="dft_flex dft_column dft_mr_top_10">
                         <div style="width: 100%; display: flex;">
@@ -507,12 +620,10 @@
                         <div class="dft_flex_nowrap dft_justify_between">
                             <mat-form-field appearance="fill" style="width: 50%;" class="dft_mr_top_15 ">
                             <mat-label>Descripcion de Farmacovigilancia</mat-label>
-                            <textarea matInput [(ngModel)]="descripFarmacoVig" [ngModelOptions]="{standalone: true}"></textarea>
+                            <textarea matInput [(ngModel)]="descripFarmacoVig" [ngModelOptions]="{standalone: true}" onkeydown="return /[A-Z 0-9]/i.test(event.key)"></textarea>
                             </mat-form-field>
                         </div>
                     </div> 
-
-                    <!-- <mat-divider style="margin-bottom: 15px;"></mat-divider> -->
                     
                     <div class="dft_flex dft_column" style="margin-bottom: 15px;">
                         <div style="width: 100%; display: flex;">
@@ -533,8 +644,6 @@
                             </section>
                         </div>
                     </div>
-
-
 
                     <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px); margin-top: 20;" *ngIf="data.estado == 0">
                         <div>Regulado : </div>&nbsp;

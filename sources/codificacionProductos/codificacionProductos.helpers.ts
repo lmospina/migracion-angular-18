@@ -44,16 +44,40 @@ class OrdenesComprasHelper {
 }
 
   async listaProductosCreadosBuscados(obj:any){
-    const result = await this.CPQuery.principalListaProductosCreadosBuscados(obj);
-    if(result.error) {result};
-    if(result.payload.length <= 0) { return {error:true,  msg: 'No hay productos'}}
+    const result = await this.CPQuery.principalListaProductosCreadosBuscados(obj)
+    if (result?.error) {
+      return result;
+    }
+    
+    if (result?.payload.length <= 0) {
+      return { error: true, msg: 'No hay productos', newToken: '' };
+    }
+    
     return result;
   }
-
+  
   async listarGrupos(){
     const result = await this.CPQuery.listarGrupos();
+    if (result && result.error) {
+      return result;
+    }
+    if ( result && result.payload.length <= 0) {
+      return { error: true, msg: 'No hay grupos existentes' };
+    }
+    return result;
+  }  
+
+  async listarUnidadMedida(){
+    const result = await this.CPQuery.listarUnidadMedida();
     if(result.error) {result};
-    if(result.payload.length <= 0) { return {error:true,  msg: 'No hay grupos existentes'}}
+    if(result.payload.length <= 0) { return {error:true,  msg: 'No hay unidades de medida'}}
+    return result;
+  }  
+
+  async listarPresentacionComerc(){
+    const result = await this.CPQuery.listarPresentacionComerc();
+    if(result.error) {result};
+    if(result.payload.length <= 0) { return {error:true,  msg: 'No hay presentaciones comerciales'}}
     return result;
   }  
 
@@ -63,12 +87,9 @@ class OrdenesComprasHelper {
       return resultado
     })
     .catch(err => {
-      return {error:true, msg:err};
+      return {error:true, msg: 'No hay clases existentes'};
     })
     return result;
-    // if(result.error) {result};
-    // if(result.payload.length <= 0) { return {error:true,  msg: 'No hay clases existentes'}}
-    // return result;
   }  
 
   async listarSubClases(obj:any){

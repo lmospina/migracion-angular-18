@@ -3,7 +3,7 @@ import { global } from '../../../../helpers_g/global';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 import Form from '../../../../helpers_g/form';
-import { ListarProductosClientesService } from '../../../../services/pedidos/gestionar-pedidos-clientes/listar-productos-clientes/listar-productos-clientes.service';
+import { ListarProductosFarmaciaService } from '../../../../services/pedidos/gestionar-pedidos-farmacias/listar-productos-farmacia/listar-productos-farmacia.service';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import Tabla from '../../../../helpers_g/tabla';
 import Texto from '../../../../helpers_g/texto';
@@ -45,7 +45,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
     ];
     busqueda: number = 0;
     laboratorio: any = {};
-    tipoProducto: any = {};
+    tipoProducto: any =  this.tiposProducto[0];
     terminoBusqueda: string = '2M001M001610032';
     loading: boolean = false;
     listaProductos:any[]  = [];
@@ -66,7 +66,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
 
     constructor(public dialogRef: MatDialogRef<ListarProductosFarmaciaComponent>,
         @Inject(MAT_DIALOG_DATA) public data: any,
-        public service: ListarProductosClientesService,
+        public service: ListarProductosFarmaciaService,
         private _snackBar: SnackBarService,
         public form: Form,
         public tabla: Tabla,
@@ -85,7 +85,16 @@ export class ListarProductosFarmaciaComponent implements OnInit {
     }
 
     async busquedaProductos(){
-
+        let productos = await this.service.get('listarProductos', {
+            pagina: 1,
+            empresaDestino: 'FD',
+            centroUtilidadDestino: '06',
+            bodegaDestino: '06',
+            terminoBusqueda: this.terminoBusqueda,
+            tipoProductoId: this.tipoProducto.id,
+            tipoBusqueda: this.tipoBusqueda.value,
+            tipoPedido: this.data.tipo,
+        });
     }
 
 

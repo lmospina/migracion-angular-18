@@ -300,6 +300,11 @@ class Query {
         return await this.Glb.builderSelectResponse(queryPrincipal);
 
     }
+
+    async listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos) {
+
+    }
+
 }
 
 export default Query;

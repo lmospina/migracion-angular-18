@@ -123,6 +123,7 @@ const ApiRoutes = {
         consultarTiposUrgencia: ruta('consultarTiposUrgencia',pedFarmacias),
         listarPedidos: ruta('listarPedidos',pedFarmacias),
         listarLaboratorios: ruta('listarLaboratorios',pedFarmacias),
+        listarProductos: ruta('listarProductos',pedFarmacias),
 
     },
 

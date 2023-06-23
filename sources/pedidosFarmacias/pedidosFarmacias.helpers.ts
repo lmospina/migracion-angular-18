@@ -1,7 +1,7 @@
 import PedidosFarmaciasQuery from './pedidosFarmacias.query';
 // import OrdenesComprasQuery from './ordenesCompra.query';
-// import ProductosController from './../productos/productos.controller';
 // import TercerosController from '../terceros/terceros.controller';
+import PedidosClienteHelper from './../pedidosCliente/pedidosCliente.helpers';
 import Error from '../../global_helpers/error/error.helpers';
 import Redis from '../../config/redis';
 import { createRequire } from "module";
@@ -13,6 +13,7 @@ import TercerosController from '../terceros/terceros.controller';
 
 class PedidosFarmaciasHelper {
     pfQuery: PedidosFarmaciasQuery;
+    pcHelper: PedidosClienteHelper;
     // productosController: ProductosController;
     tercerosController : TercerosController;
     Error: Error;
@@ -21,10 +22,16 @@ class PedidosFarmaciasHelper {
     constructor() {
         this.pfQuery = new PedidosFarmaciasQuery();
         // this.productosController = new ProductosController();
+        this.pcHelper = new PedidosClienteHelper();
         this.tercerosController = new TercerosController();
         this.Global = new Global();
     }
 
+
+    /**
+        * +Descripcion: Se usa en el kardex y conuslta los pedidos pendientes que tiene un producto
+        * @return {response {error: bool, payload: any[]}}
+    */
     async listarPedidosPendientesByProducto(data: any) {
         const result = await this.pfQuery.listarPedidosPendientesByProducto(data)
         if(result.error) throw result;
@@ -33,6 +40,10 @@ class PedidosFarmaciasHelper {
     }
 
 
+    /**
+        * Descripcion: Obtiene los tipos de urgencia
+        * @return {response {error: bool, payload: any[]}}
+    */
     async consultarTiposUrgencia() {
         const result = await this.pfQuery.consultarTiposUrgencia()
         if(result.error) throw result;
@@ -40,10 +51,54 @@ class PedidosFarmaciasHelper {
     }
 
 
+    /**
+        * Descripcion: Obtiene el listado de pedidos farmacia
+        * @return {response {error: bool, payload: any[]}}
+    */
     async listarPedidos(data: any) {
         const result = await this.pfQuery.listarPedidos(data);
         if(result.error) throw result;
         return result.payload;
+    }
+
+
+    /**
+        * Descripcion: Obtiene el listado de pedidos farmacia
+        * @return {response {error: bool, payload: any[]}}
+    */
+    async listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro) {
+        console.log('listarProductosFarmacia', tipoPedido);
+        let bodegasPedidos:any = [];
+        if(tipoPedido == '1'){
+            bodegasPedidos.push({
+                empresa_id : empresaId,
+                centro_utilidad_id :centroUtilidadId,
+                bodega_id :bodegaId
+            })
+        } else {
+            bodegasPedidos = await this.pcHelper.listarBodegasPedidos({sw_modulo: '0'});
+            bodegasPedidos = bodegasPedidos.payload;
+        }
+
+
+        let reponse = bodegasPedidos.map(async bodega => {
+            console.log('bodegasPedido', bodega);
+            //const response = await this.pcQuery.listarProductosClientes(empresaId, centroUtilidadId, bodegaId, contratoClienteId, tipoProducto, tipoPedido, tipoBusqueda, tipoFiltro, terminoBusqueda, filtroAvanzado, pagina, bodega);
+            let termino =  bodega.terminoBusqueda || terminoBusqueda;
+            return await this.pfQuery.listarProductosFarmacia(bodega.empresa_id, bodega.centro_utilidad_id, bodega.bodega_id, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos);
+        });
+
+        console.log('response **************************************************************************************************', reponse);
+
+        // return Promise.all(reponse).then(async proms => {
+        //     await proms.forEach((resultado) => {
+        //         if(!resultado.error)
+        //             productos = [...productos, ...resultado.payload];
+        //     })
+        //     return {error: false, payload: productos}
+        // }).catch(err => {
+        //         throw 'error' in err ? err : {error:  true, payload: err};
+        // });
     }
 }
 

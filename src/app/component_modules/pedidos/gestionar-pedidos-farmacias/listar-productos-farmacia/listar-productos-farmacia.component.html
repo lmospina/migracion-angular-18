@@ -11,7 +11,7 @@
     <div style="width: 100%;">
         <span style="display: inline-block;">
             <h2 style="margin: 0;">Busqueda por: {{tipoProducto?.name}}</h2>
-            <button *ngFor="let item of tiposProducto;let idx=index;" mat-button class="{{item.class}} _color_white dft_mr_right_5"  (click)="!data.numeroCotizacion ? tipoProducto=tiposProducto[idx] : null" [disabled]="tipoProducto?.id == item.id || data.numeroCotizacion">{{item.name}}</button>
+            <button *ngFor="let item of tiposProducto;let idx=index;" mat-button class="{{item.class}} _color_white dft_mr_right_5"  (click)="!data.numeroPedido && !data.temporalId ? tipoProducto=tiposProducto[idx] : null" [disabled]="tipoProducto?.id == item.id || data.numeroPedido || data.temporalId">{{item.name}}</button>
         </span>
     </div>
     <br>

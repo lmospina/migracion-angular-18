@@ -15,8 +15,10 @@ router.route('/consultarTiposUrgencia')
 router.route('/listarPedidos')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarPedidos, wrap, req, res)());
 
-router.route('/listarLaboratorios')
-    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarLaboratorios, wrap, req, res)());
+router.route('/listarProductos')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarProductos, wrap, req, res)());
+
+
 
 
 

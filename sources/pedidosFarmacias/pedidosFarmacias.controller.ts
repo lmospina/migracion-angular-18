@@ -82,4 +82,33 @@ export default class PedidosFarmaciasController {
     }
 
 
+    /**
+        * +Descripcion: Lista los pedidos pendientes x Farmacia
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarProductos(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarProductos Farmacias ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'centroUtilidadId', txt: 'centro de utilidad'},
+            {op: 'bodegaId', txt: 'bodega'},
+            {op: 'empresaDestino', txt: 'empresa destino'},
+            {op: 'centroUtilidadDestino', txt: 'centro utilidad destino'},
+            {op: 'bodegaDestino', txt: 'bodega destino'},
+            {op: 'terminoBusqueda', txt: 'termino busqueda'},
+            {op: 'tipoProductoId', txt: 'tipo producto', strict: false},
+            {op: 'tipoBusqueda', txt: 'tipo busqueda'},
+            {op: 'tipoPedido', txt: 'tipo pedido'},
+            {op: 'pagina', txt: 'pagina'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.pfHelper.listarProductosFarmacia(data.empresaId, data.centroUtilidadId, data.bodegaId, data.empresaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.tipoPedido, data.terminoBusqueda, data.tipoProductoId, data.tipoBusqueda, data.pagina, {});
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+
+
+
 }

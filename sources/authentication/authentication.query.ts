@@ -223,6 +223,32 @@ class Query {
         return query;
     }
 
+    /**
+        * +Descripcion: consulta del listado de empresas (o bodegas) que son las permitidas para pedidos multiple
+        * @param {obj} {}any : {sw_modulo: '0-modulo farmacia 1-modulo cliente'}
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarBodegasPedidos(swModulo = '0'){
+        let estado = '1';
+        let columnas = [
+            "a.empresa_id",
+            "a.centro_utilidad as centro_utilidad_id",
+            "a.bodega as bodega_id",
+            "a.orden",
+            "a.tercero_id",
+            "a.codigo_unidad_negocio",
+            "a.codigo_proveedor_id",
+            "a.bodegas_doc_id"
+        ];
+        let query =  knex.column(columnas).
+            from("bodegas_pedidos as a").
+            where("a.estado", estado).
+            andWhere("a.sw_modulo", swModulo).
+            orderByRaw("orden desc");
+
+        return await this.Global.rawSelectResponse(query);
+    }
+
 }
 
 export default Query;

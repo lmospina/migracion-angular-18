@@ -106,6 +106,12 @@ export default class AuthenticationController {
             //verificar si el usuario tiene permiso para conexiones múltiples (devuelve un booleano)
             const permisoConexionesMultiples = await this.AuthenticationHelper.permisoConexionesMultiples(parametrizacionUsuario.payload);
 
+
+            //Obtiene las bodegas en las cuales se pueden hacer pedidos
+            const bodegasPedidos = await this.AuthenticationHelper.listarBodegasPedidos();
+            parametrizacionUsuario.payload.bodegasPedidos = bodegasPedidos;
+
+
             //define si se loguea al usuario o no, dependiendo del permiso de conexiones y las sesiones activas (devuelve un booleano)
             const permitirLogin = await this.AuthenticationHelper.permitirLogin(permisoConexionesMultiples, usuario.usuario_id);
             if(!permitirLogin){ throw "Este usuario no permite sesiones múltiples." }
@@ -126,6 +132,7 @@ export default class AuthenticationController {
             //res.header('auth-token', token);
             res.json(response);
         } catch (err) {
+            console.log('\nError is: ', err);
             err = this.Error.format(err);
             console.log("FINALIZA LOGIN ERROR__________");
             console.log('\nError is: ', err);

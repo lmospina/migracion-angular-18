@@ -126,7 +126,8 @@ import { FormProductos } from  './component_modules/ordenescompra/listar-codific
 import { FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseInsumo,opcionesClase,opcionesSubclaseMol,opcionesSubclaseIns,opcionesGrupo } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-creacion/form-creacion.component'
 import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-excel/dialog-upload-excel.component'
 import { AdministracionPedidosFarmaciasComponent } from './component_modules/pedidos/administracion-pedidos-farmacias/administracion-pedidos-farmacias.component';
-import { GestionarPedidosFarmaciasComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component'
+import { GestionarPedidosFarmaciasComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
+import { ListarProductosFarmaciaComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/listar-productos-farmacia/listar-productos-farmacia.component'
 
 
 @NgModule({
@@ -241,7 +242,8 @@ import { GestionarPedidosFarmaciasComponent } from './component_modules/pedidos/
     DialogUploadExcelComponent,
     ErroresArchivoPlanoClientes,
     AdministracionPedidosFarmaciasComponent,
-    GestionarPedidosFarmaciasComponent
+    GestionarPedidosFarmaciasComponent,
+    ListarProductosFarmaciaComponent
   ],
   imports: [
     BrowserModule,

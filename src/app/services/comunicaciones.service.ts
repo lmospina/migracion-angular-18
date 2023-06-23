@@ -331,12 +331,15 @@ export default class ComunicacionesService {
     }
 
     loginExitoso(response : any){
+        console.log('Por que no llegaaa', response);
+
       //console.log("así es la respuesta..............................");
       //console.log(response);
       //guarda el token de usuario en localstorage
       localStorage.setItem('userToken', response.token);
       //guarda el objeto de usuario en localstorage
       localStorage.setItem('usuario', JSON.stringify(response.usuario));
+      localStorage.setItem('bodegasPedidos', JSON.stringify(response.usuario.bodegasPedidos));
       //renderiza la pag....
       console.log('Esto ya es después de la respuesta y de guardar en localstorage :', localStorage);
       this.renderizarPaginaInicial(response.usuario);

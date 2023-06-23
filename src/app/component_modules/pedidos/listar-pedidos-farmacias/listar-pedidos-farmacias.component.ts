@@ -24,7 +24,9 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
     ];
     todasPrioridades: any = {urgencia_id: -1,descripcion: 'Todas las prioridades'};
     empresas:Array<any> = JSON.parse(localStorage.getItem("empresas"));
-    empresa:any;
+    farmacia:any;
+    empresa:any = JSON.parse(localStorage.getItem("data") || '{}');
+    empresaPpal:any;
     tipoUrgencia:any = this.todasPrioridades;
     filtroBusqueda:string = '';
     filtro:any = this.tiposFiltro[0];
@@ -53,7 +55,11 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
-        let empresa = JSON.parse(localStorage.getItem("data") || '{}');
+
+        let bodegasPedido = JSON.parse(localStorage.getItem("bodegasPedidos"));
+        this.empresaPpal = bodegasPedido?.length ? bodegasPedido[0] : null;
+        console.log('bodegasPedido ***************' , bodegasPedido);
+        console.log('empresas ***************' , this.empresa);
         this.inicializarTabla();
         this.tabla.resizeTable(600);
         this.consultarTiposUrgencia();
@@ -64,7 +70,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
                     idx = ix;
             });
             if(idx > 0)
-                this.empresa = this.empresas[idx];
+                this.farmacia = this.empresas[idx];
 
         }
         this.buscadorPedidos({which : 13});
@@ -158,7 +164,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
         const listado = await this.service.get('listarPedidos', {
             terminoBusqueda: this.filtroBusqueda,
             filtro: this.filtro.text,
-            empresaIdSeleccionada: this.empresa.empresa_id,
+            empresaIdSeleccionada: this.farmacia.empresa_id,
             urgenciaId: this.tipoUrgencia.urgencia_id,
             paginaActual: 1,
             ...filtro
@@ -171,12 +177,8 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
     }
 
 
-    asignar(campo:string, $event, padre = undefined){
-        if(padre){
-          this[padre][campo] = $event;
-        }else {
-          this[campo] = $event;
-        }
+    asignar(model: string, event: any) {
+        this[model] = event;
     }
 
 

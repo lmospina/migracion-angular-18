@@ -216,7 +216,7 @@
 
                     <mat-divider style="margin-bottom: 15px;" *ngIf="valueGruposCP.sw_medicamento == '0'"></mat-divider>
 
-                    <div class="dft_flex dft_column dft_mr_bottom_15">
+                    <div class="dft_flex dft_column dft_mr_bottom_15" *ngIf="valueGruposCP.sw_medicamento == '0'">
                         <div style="width: 100%; display: flex;" >
                             <div class="_full-width-field dft_flex_nowrap"  style="width: calc(33% - -9px); align-items: center;" *ngIf="data.estado == 1">
                                 <div style="width: calc(73% - 10px);">Producto Pos : </div>&nbsp;

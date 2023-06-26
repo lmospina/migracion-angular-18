@@ -74,7 +74,7 @@ export class FormProductos implements OnInit {
     listaSubclases: any
     valueSubClases: any
     listaEstadoInvima: any
-    valueEstadoInvima: any
+    valueEstadoInvima: any = {id: ''}
     listaConsecutivo: any = {consecutivo_id: ''}
     consecutivo: any = ''
     codProducto: any = ''
@@ -82,7 +82,7 @@ export class FormProductos implements OnInit {
     listaTitularRI: any
     valueTitularRI: any
     listaCodigoUNSCP: any[] = [];
-    valueCodigoUNSCP: any
+    valueCodigoUNSCP: any = {id: ''}
     listaTiposRiesg: any
     valueTiposRiesgos: any = {dscp: ''}
     listaTipoProducto: any
@@ -94,7 +94,7 @@ export class FormProductos implements OnInit {
         {id: 3, descripcion: 3},
         {id: 4, descripcion: 4}
     ]
-    valueCodAdminPres: any
+    valueCodAdminPres: any = {id: ''}
     listaTrtmientosEspc: any
     valueTrtmientosEspc: any
     selectedViasAdmin: any[]
@@ -198,6 +198,7 @@ export class FormProductos implements OnInit {
                 acuerdoPos: new FormControl({value: '', disabled: false }),
                 ripsNoPos: new FormControl({value: '', disabled: false }),
                 codSISDIS: new FormControl({value: '', disabled: false }),
+                codIum: new FormControl({value: '', disabled: false }),
             })
 
         }else if (this.data.estado == 1 && this.data.producto.sw_medicamento == '0'){
@@ -260,9 +261,11 @@ export class FormProductos implements OnInit {
 
     async nextStep(){
 
-        if (this.valueGruposCP.sw_medicamento == '0') {
+        if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 0) {
             this.crearProductoInsumo()
-        }else {
+        }else if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 1){
+            
+        }else if (this.valueGruposCP.sw_medicamento == '1'){
             await this.listarViasAdministracion()        
             
             if (this.data.estado == 0) {
@@ -323,18 +326,18 @@ export class FormProductos implements OnInit {
         }        
     }
 
-    crearProductoInsumo(){
+    async crearProductoInsumo(){
         let obj = {
             grupoId: this.valueGruposCP.grupo_id,
             claseId: this.valueClases.clase_id,
-            subclaseId: this.valueSubClases.subclase_id,
-            consecutivo: this.listaConsecutivo.consecutivo_id,
-            codProducto: this.firstFormGroup.value.codProducto,
-            descripcion: this.firstFormGroup.value.descripcion,
-            descripcionAbrv: this.firstFormGroup.value.descripcion_abrv,
+            subClaseId: this.valueSubClases.subclase_id,
+            consecutivo: this.consecutivo,
+            codProducto: this.codProducto,
+            descripcion: this.firstFormGroup.value.descripcion.toUpperCase(),
+            descripcionAbrv: this.firstFormGroup.value.descripcion_abrv.toUpperCase(),
             dci: this.firstFormGroup.value.dci,
             codCum: this.firstFormGroup.value.codCum,
-            codBarras: this.firstFormGroup.value.codBarras,
+            codBarras: this.firstFormGroup.value.codBarras.toUpperCase(),
             fabricanteId: this.valueFabricante.id,
             paisId: this.valuePaises.id,
             productoPos: this.item_evalucionVisual.productoPos.value,
@@ -346,7 +349,7 @@ export class FormProductos implements OnInit {
             unidadMedidaId: this.valueUnidadMedida.id,
             cantidadUnidMed: this.firstFormGroup.value.presentacionPor,
             presentacionComerId: this.valuePresentacionComerc.codigo,
-            cantidadComerc: this.firstFormGroup.value.presentacionComercial,
+            cantidadComerc: this.firstFormGroup.value.presentacionComercial.trim(),
             perfilTeraId: this.valuePerfilTera.id,
             codUnspscId: this.valueCodigoUNSCP.id,
             codMensaje: this.firstFormGroup.value.codMensaje,
@@ -364,11 +367,19 @@ export class FormProductos implements OnInit {
             regulado: this.item_evalucionVisual.regulado.value,
             precioRegulado: this.firstFormGroup.value.precioReg,
             tipoRiesgoId: this.valueTiposRiesgos.id,
-            cantidadBlister: this.firstFormGroup.value.cantBlister,
-            codFofo: this.firstFormGroup.value.codFofo
+            cantidadBlister: this.firstFormGroup.value.cantBlister.trim(),
+            codFofo: this.firstFormGroup.value.codFofo.trim()
         }
 
         console.log("valida que se muestra en obj -------------------------------- ", obj);
+
+        const response = await this.CPService.post('insertInsumo', obj)
+        if(this._snackBar.valError(response)) return;
+        console.log("que muestra en insert -------------- ", response);
+        if (!response.error) {
+            this._snackBar.open('Se Inserto el insumo correctamente', 's')
+        }
+        // this.listaPaises = response.payload
         
     }
 

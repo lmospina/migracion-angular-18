@@ -157,6 +157,9 @@ router.route('/insertFactorConversional')
 router.route('/eliminarFactorCon')
     .post((req:any, res:any) => codificacionProductos.eliminarFactorCon(req, res));
 
+router.route('/insertInsumo')
+    .post((req:any, res:any) => codificacionProductos.insertInsumo(req, res));
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

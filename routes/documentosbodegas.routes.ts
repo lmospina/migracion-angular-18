@@ -32,11 +32,14 @@ router.route('/newDocTemporal')
 router.route('/agregarItem')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.agregarItem, wrap, req, res)());
 
-    router.route('/eliminarItem')
+router.route('/eliminarItem')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.eliminarItem, wrap, req, res)());
 
 router.route('/listarProductosAdd')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.listarProductosAdd, wrap, req, res)());
+
+router.route('/crearDocumento')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.crearDocumento, wrap, req, res)());
 
 
 export default router;

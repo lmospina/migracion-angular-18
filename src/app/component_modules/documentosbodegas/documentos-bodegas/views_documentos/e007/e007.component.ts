@@ -161,6 +161,15 @@ export class E007Component implements OnInit {
     
   }
 
+  async crearDocumento(){
+    var obj = { 
+      doc_tmp_id: this.doc_tmp_id
+     };
+    const documentoCreado = await this.E007Service.crearDocumento(obj);
+    console.log("resultado de documentoCreado >>> ", documentoCreado);
+    
+  }
+
   async ngOnInit(): Promise<void>  {
     console.log(">>>>>>>>>>> ", this.data);
     this.listarEgresos();

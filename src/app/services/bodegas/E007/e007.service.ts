@@ -128,4 +128,25 @@ export class E007Service {
 
   }
 
+  async crearDocumento (obj)
+  {
+    var url = ApiRoutes.bodegas.crearDocumento;
+
+    const documentoCreado = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    console.log("consulta en documentoCreado XDXDXD>> ", documentoCreado);
+
+    try {
+      if (!documentoCreado.error) {
+
+        return documentoCreado;
+
+      } else {
+        throw documentoCreado.payload;
+      }
+    } catch (error) {
+      return [];
+    }
+
+  }
+
 }

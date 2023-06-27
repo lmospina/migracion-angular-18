@@ -112,64 +112,54 @@
         <div>
             <div class="dft_row">
                 <legend>Productos</legend>
-                
-                <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
-                            [disabled]="habilitar_btn_seleccionar_productos()" (click)="btn_seleccionar_productos()">
-                            <span class="glyphicon glyphicon-plus"></span> Buscar Productos
-                        </button>
-            </div>
-            
-            <div class="dft_row">
-
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
-            #my_table_ class="material striped"
-            [rows]="listProductoAdd" 
-            [headerHeight]="50" 
-            [columnMode]="tabla.ColumnMode.force" 
-            [rowHeight]="32" 
-            [limit]="tabla.limit" 
-            [footerHeight]="50" 
-            [scrollbarH]="tabla.scrollH">
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-
-                <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col.name !== 'Opciones')" style="padding:0px; text-align: center;">
-                        {{row[col.prop]}}
-                    </span>
-                    <button mat-icon-button style="color: red; text-align: center;"
-                        (click)="eliminarItem(row)">
-                        <i class="bi bi-x-square-fill"></i>
-                    </button>
-                    <!-- <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col.name == 'Opciones')" style="padding:0px; text-align: center;">
-                        aaa
-                    </span> -->
-                </ng-template>
         
-            </ngx-datatable-column>
-        </ngx-datatable>
-
-
-
-
-
-            
+                <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                    [disabled]="habilitar_btn_seleccionar_productos()" (click)="btn_seleccionar_productos()">
+                    <span class="glyphicon glyphicon-plus"></span> Buscar Productos
+                </button>
             </div>
-
+            <br>
+        
+            <div class="dft_row">
+        
+                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
+                    [rows]="listProductoAdd" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
+                    [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
+                    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
+                        [name]="col.name" [width]="col.width">
+        
+                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col.name !== 'Opciones')"
+                                style="padding:0px; text-align: center;">
+                                {{row[col.prop]}}
+                            </span>
+                            <button mat-icon-button style="color: red; text-align: center;" (click)="eliminarItem(row)">
+                                <i class="bi bi-x-square-fill"></i>
+                            </button>
+                            <!-- <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col.name == 'Opciones')" style="padding:0px; text-align: center;">
+                                aaa
+                            </span> -->
+                        </ng-template>
+        
+                    </ngx-datatable-column>
+                </ngx-datatable>
+        
+        
+        
+        
+        
+        
+            </div>
+            <br>
+            <div class="dft_row">
+        
+                <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                     (click)="crearDocumento()">
+                    <span class="glyphicon glyphicon-plus"></span> Buscar Productos
+                </button>
+            </div>
+        
         </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     </div>
 

@@ -206,6 +206,7 @@ const ApiRoutes = {
         agregarItem: ruta('agregarItem', bodegas),
         eliminarItem: ruta('eliminarItem', bodegas),
         listarProductosAdd: ruta('listarProductosAdd', bodegas),
+        crearDocumento: ruta('crearDocumento', bodegas),
         
     },
 

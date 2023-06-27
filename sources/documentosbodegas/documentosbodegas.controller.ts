@@ -327,6 +327,21 @@ export default class documentosbodegasController {
 
     async crearDocumento(req: Request, res: Response)
     {
+        var data = req.query;
+        console.log("crearDocumento >> documentosbodegasController ", data);
+        const newToken = res.getHeader("newToken");
+
+        try {
+            const crearDocumento = await this.documentosBodegasHelpers.crearDocumento(data);
+            crearDocumento.newToken = newToken;
+            res.send(crearDocumento);
+            return true;
+            
+        } catch (error) {
+            const response = { error: true, payload: error, newToken: newToken };
+            res.send(response);
+            return false;
+        }
 
     }
 }

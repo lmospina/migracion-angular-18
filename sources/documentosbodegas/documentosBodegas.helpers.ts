@@ -351,7 +351,7 @@ class documentosBodegasHelpers {
                         var observacion = documento_temporal.rows[0].observacion;
 
 
-                        var ingresoMovimientoBodega = await this.documentosBodegasQuery.ingresar_movimiento_bodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo_documento, numeracion_documento, observacion, usuario_id)
+                        var ingresoMovimientoBodega = await this.documentosBodegasQuery.ingresar_movimiento_bodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo_documento, numeracion_documento, observacion, obj.usuarioId)
                         .then(ingreso_movimiento_bodega => {
 
                         })

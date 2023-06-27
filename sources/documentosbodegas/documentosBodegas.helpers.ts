@@ -264,6 +264,25 @@ class documentosBodegasHelpers {
     return ItemE007;
   }
 
+  async eliminarItemE007(obj){
+
+    var eliminarItem = this.documentosBodegasQuery.eliminarItemE007(obj)
+      .then(resultado => {
+        console.log("respuesta en eliminarItemE007 >>> ", resultado.rows);
+        if (resultado.rows.length > 0) {
+          return { error: false, payload: resultado };
+
+        } else {
+          throw "Error al eliminar el Item E007.";
+
+        }
+      })
+      .catch(err => {
+        return { error: true, payload: err };
+      });
+    return eliminarItem;
+  }
+
   async listarProductosAdd(obj) {
 
     var lista_Productos_seleccionados = this.documentosBodegasQuery.listarProductosAdd(obj)

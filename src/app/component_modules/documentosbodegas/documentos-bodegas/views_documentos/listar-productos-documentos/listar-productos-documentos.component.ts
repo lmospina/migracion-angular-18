@@ -117,7 +117,6 @@ export class ListarProductosDocumentosComponent implements OnInit {
       alert("La cantidad no puede ser mayor a la existencia");
 
     } else {
-      // console.log("this.data -----------  ", this.data);
 
       if (this.data.doc_tmp_id === "" || this.data.doc_tmp_id === "00000") {
         var obj = {
@@ -127,8 +126,8 @@ export class ListarProductosDocumentosComponent implements OnInit {
           concepto_egreso_id: this.data.tipoEngreso.concepto_egreso_id,
           bodegas_doc_id: this.data.bodegas_doc_id
         }
-  
-  
+
+        console.log("obj en seleccionarLote >> ", obj);       
         var newDocumento = null;
         newDocumento = await this.ListarClientesDocumentosService.newDocTemporal(obj)
         console.log("newDocumento >>>>>>>>> ", newDocumento);
@@ -138,16 +137,10 @@ export class ListarProductosDocumentosComponent implements OnInit {
           this.guardarProductoTmp(lote);
         }
         // this.dialogRef.close(newDocumento);
-        alert("siiiiiiiiiiii!");
 
       } else {
-        // console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n------------------------------------------------------------------------------------");
   
-        this.guardarProductoTmp(lote);
-        // console.log("producto >>>> ", lote );
-        alert("noooo!");
-        // console.log("------------------------------------------------------------------------------------\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
-  
+        this.guardarProductoTmp(lote);  
       }
     }
 
@@ -175,24 +168,11 @@ export class ListarProductosDocumentosComponent implements OnInit {
     
   }
 
-  getIsShowColName({ row, column, value }) {  
-    console.log("lelgamos aqui a getIsShowColName ",column);
-     
-    if(column.name =='Costo') {
-      console.log("entro a costo");
-      
-     return {
-       'hide': true
-     };
-    }
-    
-   }
-
   // ----------------------------------------------------------------------------------------------------------
 
 
   onClose() {
-    this.dialogRef.close();
+    this.dialogRef.close(this.data.doc_tmp_id);
   }
 
 

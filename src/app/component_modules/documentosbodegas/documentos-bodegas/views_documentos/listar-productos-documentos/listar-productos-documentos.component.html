@@ -109,7 +109,6 @@
                         
                         <ngx-datatable-column *ngFor="let col of detalleOrdenObj.columns" class="dft_row_width"
                         [prop]="col.prop" [name]="col.name" [width]="col.width"  >
-                        <!-- [prop]="col.prop" [name]="col.name" [width]="col.width"  [headerClass]="getIsShowColName"  [cellClass]="getIsShowColName"> -->
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
                                 <span title="row[col.prop]" class="ng-star-inserted"
                                     *ngIf="(row[col.prop] !== 'dft_action')">{{row[col.prop]}}</span>

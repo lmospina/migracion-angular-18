@@ -106,4 +106,26 @@ export class E007Service {
 
   }
 
+  async eliminarItem (obj)
+  {
+    var url = ApiRoutes.bodegas.eliminarItem;
+
+    const itemEliminado = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    console.log("consulta en itemEliminado XDXDXD>> ", itemEliminado);
+
+    try {
+      if (!itemEliminado.error) {
+
+        return itemEliminado;
+
+      } else {
+        throw itemEliminado.payload;
+      }
+    } catch (error) {
+      return [];
+    }
+
+
+  }
+
 }

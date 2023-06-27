@@ -24,6 +24,7 @@ export class E007Component implements OnInit {
   listaEgresos: any = [];
   tipoEngreso: string = "";
   doc_tmp_id: string = "144272";
+  // doc_tmp_id: string = "";
   cliente: object = {};
   listProductoAdd: any = [];
   observacion: "";
@@ -66,6 +67,8 @@ export class E007Component implements OnInit {
 
   asignar(model: string, event: any)
   {    
+    console.log(`asignar: \n model: ${model} \n event: ${event} `);
+    
     this[model] = event;    
   }
 
@@ -106,6 +109,7 @@ export class E007Component implements OnInit {
 
   btn_seleccionar_productos() {
     console.log("data >> ", this.data);
+    console.log("miremos los clientes >>>> ", this.cliente);
 
     this.data.observacion = this.observacion;
     this.data.cliente = this.cliente;
@@ -122,9 +126,10 @@ export class E007Component implements OnInit {
 
       if (result != null && result != undefined) {
         this.doc_tmp_id = "";
-        this.doc_tmp_id = result.payload.movimiento_temporal_id;
+        this.doc_tmp_id = result;
       }
       console.log("cuando cerramos este es el result >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ", this.doc_tmp_id);
+      this.buscarlistProductoSeleccionados();
 
     })
   }
@@ -144,9 +149,15 @@ export class E007Component implements OnInit {
     }
   }
 
-  eliminarItem(item)
+  async eliminarItem(item)
   {
     console.log("item >> ", item);
+    var obj = { 
+      item_id: item.item_id,
+      doc_tmp_id: this.doc_tmp_id
+     };
+    const eliminarItem = await this.E007Service.eliminarItem(obj);
+    this.buscarlistProductoSeleccionados();
     
   }
 
@@ -165,13 +176,13 @@ export class E007Component implements OnInit {
   inicializarTabla() {
         let width = 150;
         let columns:any = [
-            {name: 'Codigo Producto', prop: 'codigo_producto', width: 130},
-            {name: 'Descripcion', prop: 'descripcion', width: 100},
-            {name: 'Lote', prop: 'lote', width: 450 },
-            {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento', width: 100},
-            {name: 'Cantidad', prop: 'cantidad', width: 380},
-            {name: 'Disponibilidad', prop: 'cantidad_disponible', width: 250},
-            {name: 'Opcion',  prop: 'dft_action', width: 100},
+            {name: 'Codigo Producto', prop: 'codigo_producto', width: 225},
+            {name: 'Descripcion', prop: 'descripcion', width: 450},
+            {name: 'Lote', prop: 'lote', width: 150 },
+            {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento', width: 225},
+            {name: 'Cantidad', prop: 'cantidad', width: 150},
+            {name: 'Disponibilidad', prop: 'cantidad_disponible', width: 150},
+            {name: 'Opcion',  prop: 'dft_action', width: 150},
         ];
         this.columnas.cols = columns;
     }

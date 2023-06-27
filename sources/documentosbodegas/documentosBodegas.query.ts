@@ -502,6 +502,21 @@ class Query {
         }
     }
 
+    async eliminarItemE007(obj)
+    {
+     var sql = `delete from inv_bodegas_movimiento_tmp_d
+        where
+            doc_tmp_id = :1
+            and usuario_id = :2
+            and item_id = :3`;
+        
+        
+        const query_0 = knex.raw(sql, { 1: obj.doc_tmp_id, 2: obj.usuarioId, 3: obj.item_id  });
+        console.log("consulta en eliminarItemE007 -->>>> ---->>>>", query_0.toString());
+        const query = await query_0;
+        return query;
+    }
+
     async listarProductosAdd(obj) {
 
         var sql = ` select
@@ -527,6 +542,32 @@ class Query {
         console.log("consulta en listarProductosAdd -->>>> ---->>>>", query_0.toString());
         const query = await query_0;
         return query;
+    }
+
+    async consultar_documento_bodega_temporal(obj)
+    {
+        var sql =`SELECT
+                    t.*,
+                    c.inv_tipo_movimiento as tipo_movimiento,
+                    b.tipo_doc_general_id as tipo_doc_bodega_id,
+                    c.descripcion as tipo_clase_documento,
+                    b.prefijo,
+                    b.descripcion,
+                    a.documento_id,
+                    a.empresa_id,
+                    a.centro_utilidad,
+                    a.bodega
+                FROM inv_bodegas_movimiento_tmp t
+                INNER JOIN inv_bodegas_documentos a ON t.bodegas_doc_id = a.bodegas_doc_id
+                INNER JOIN documentos b ON a.empresa_id = b.empresa_id AND a.documento_id = b.documento_id
+                INNER JOIN tipos_doc_generales c ON b.tipo_doc_general_id = c.tipo_doc_general_id
+                WHERE doc_tmp_id = :1 AND usuario_id = :2;`
+
+        const query_0 = knex.raw(sql, { 1: obj.doc_tmp_id, 2: obj.usuarioId });
+        console.log("consulta en listarProductosAdd -->>>> ---->>>>", query_0.toString());
+        const query = await query_0;
+        return query;
+    
     }
 }
 

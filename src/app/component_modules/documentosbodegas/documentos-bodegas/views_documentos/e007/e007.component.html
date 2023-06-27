@@ -34,16 +34,15 @@
 
     <div style="width: 100%;">
         <div style="width: 100%;">
-            <div style="width: 100%; height: 50%;">
+            <div style="width: 100%; height: 50%;" >
                 <!-- <div class="quadrant mat-form-field _full-width-field dft_mr_right_5 dft_mr_top_0 ng-tns-c69-16 mat-primary mat-form-field-type-mat-input mat-form-field-appearance-fill mat-form-field-can-float mat-form-field-should-float mat-form-field-has-label ng-untouched ng-pristine ng-valid ng-star-inserted" -->
-                <div class="quadrant mat-form-field  dft_mr_right_5">
+               
+               
+               
+                    <div class="quadrant mat-form-field  dft_mr_right_5" >
                     <fieldset>
-                        <legend>Tipo Egreso</legend>
-                        <div class="">
-
-
-
-                            <mat-form-field appearance="fill">
+                        <legend style="width: 97%;">Tipo Egreso</legend>
+                            <mat-form-field >
                                  <mat-label>Seleccionar </mat-label>
                                 <mat-select [disabled]="false" [(ngModel)]="tipoEngreso">
                                      <mat-option *ngFor="let egreso of listaEgresos" [value]="egreso.concepto_egreso_id" (click)="asignar('tipoEngreso',egreso)"> 
@@ -51,12 +50,10 @@
                                     </mat-option>
                                 </mat-select> 
                             </mat-form-field>
-                            
-                        </div>
                     </fieldset>
                 </div>
 
-                <div class="quadrant mat-form-field  dft_mr_right_5">
+                <!-- <div class="quadrant mat-form-field  dft_mr_right_5">
                     <fieldset>
                         <legend>Cliente</legend>
                         <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
@@ -64,20 +61,34 @@
                             <span></span> Buscar Cliente
                         </button>
                     </fieldset>
-                </div>
+                </div> -->
 
-                <div class="quadrant mat-form-field  dft_mr_right_5">
+                <div class="quadrant mat-form-field  dft_mr_right_5" >
                     <fieldset>
+                        <legend style="width: 97%;" >Cliente</legend>
                         <!-- <legend>Cliente Seleccionado</legend>
                         <h4 class=""><strong>{{cliente['nombre']}}</strong></h4> -->
-                        <app-dft-select-srch-ngx  [metodo] ="buscarCliente" [config]="config" [data]="listaClientes" placeholder="Nombre" class="dft_mr_right_10" >
+                        <app-dft-select-srch-ngx  [metodo] ="buscarCliente" [config]="config" [data]="listaClientes" placeholder="Nombre" class="dft_mr_right_10" (valueChange)="asignar('cliente',$event)">
                         </app-dft-select-srch-ngx>
                     </fieldset>
 
                 </div>
+                <div class="quadrant mat-form-field  dft_mr_right_5" >
+                    <fieldset>
+                        <legend style="width: 97%;">Observación</legend>
+                        <div>
+                            <textarea style=" width: calc(100% - 5px);" rows="4" 
+                            [(ngModel)]='observacion' name="" placeholder="Ingresar Observación"
+                                ng-disabled="validarDesdeLink"></textarea>
+                        </div>
+                    </fieldset>
+
+                </div>
+
+
             </div>
 
-            <div style="width: 100%; height: 50%">
+            <!-- <div style="width: 100%; height: 50%">
                 <div class="quadrant mat-form-field  dft_mr_right_5">
                     <fieldset>
                         <legend>Observación</legend>
@@ -89,7 +100,7 @@
                     </fieldset>
 
                 </div>
-            </div>
+            </div> -->
 
 
         </div>

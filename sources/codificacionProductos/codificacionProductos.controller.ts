@@ -384,5 +384,14 @@ export default class CodificacionProductosController {
         let response = await this.CPHelpers.eliminarGrupo(req.body);        
         res.send(this.Global.r(response));
     }
+    
+    /**
+        * +Descripcion: Insertar insumo en tabla inventarios productos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async insertInsumo(req:Request, res:Response){
+        let response = await this.CPHelpers.insertInsumo(req.body);
+        res.send(this.Global.r(response));
+    }
 
 }

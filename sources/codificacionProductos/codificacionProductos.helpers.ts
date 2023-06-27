@@ -421,6 +421,11 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
+  async insertInsumo(obj:any){
+    const result = await this.CPQuery.insertInsumo(obj)
+    return this.checkRawInsert(result, 'No se logro insertar el Insumo ');
+  }
+
 }
 
 export default OrdenesComprasHelper;

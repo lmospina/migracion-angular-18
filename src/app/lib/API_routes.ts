@@ -191,6 +191,7 @@ const ApiRoutes = {
         eliminarFactorCon: ruta('eliminarFactorCon', codificacionProductos),
         listarUnidadMedida: ruta('listarUnidadMedida', codificacionProductos),
         listarPresentacionComerc: ruta('listarPresentacionComerc', codificacionProductos),
+        insertInsumo: ruta('insertInsumo', codificacionProductos),
     },
 
 

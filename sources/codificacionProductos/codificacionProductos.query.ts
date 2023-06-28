@@ -374,13 +374,14 @@ class Query {
 
     async listarClases(obj:any){
         let sql = `SELECT 
-                    clase_id,
+                    laboratorio_id as clase_id,
                     descripcion as dsc,
-                    clase_id || ' - ' || descripcion as descripcion
+                    laboratorio_id || ' - ' || descripcion as descripcion
                 FROM
-                    inv_clases_inventarios
-                    where grupo_id = '${obj.grupo_id}'
-                ORDER BY grupo_id,clase_id`;
+                    inv_laboratorios
+                    --where grupo_id = '${obj.grupo_id}'
+                --ORDER BY grupo_id,clase_id
+                `;
 
         const query_0 = knex.raw(sql)
         // console.log("listarClases Query ---------------------------------- "/*, query_0.toString()*/);
@@ -388,6 +389,7 @@ class Query {
     }
 
     async listarSubClases(obj:any){
+
         let sql = `select
                     subclase_id,
                     descripcion as dsc,
@@ -395,7 +397,8 @@ class Query {
                 from
                     inv_subclases_inventarios
                 where grupo_id = '${obj.grupo_id}'
-                and clase_id = '${obj.clase_id}';`;
+                --and clase_id = '${obj.clase_id}';
+                `;
 
         const query_0 = knex.raw(sql)
         // console.log("listarSubClases Query ---------------------------------- "/*, query_0.toString()*/);
@@ -1155,8 +1158,8 @@ class Query {
                 '${obj.codProducto}',
                 '${obj.codCum}',
                 ${sqlAdd}
-                '${obj.codIum}' ,
-                '${obj.fabricanteId}',
+                '${obj.codBarras}' ,
+                ${obj.fabricanteId},
                 '${obj.productoPos}',
                 '${obj.acuerdoPos}',
                 '${obj.unidadMedidaId}',
@@ -1167,7 +1170,7 @@ class Query {
                 '${obj.codRegInvima}',
                 '${obj.fechaRegInvima}',
                 '${obj.titularRegInvimaId}',
-                '${obj.iva}',
+                ${obj.iva},
                 '${obj.generico}',
                 '${obj.ventaDirecta}',
                 '${obj.paisId}',
@@ -1198,13 +1201,38 @@ class Query {
 
         let response = await this.Global.rawSelectResponse(query_0); 
 
-        if (response.error) {
-            // let obj = {
-            //     gruporId
-            // }
-            // this.asignarClaseGrupo()
+        if (!response.error) {
+
+            let result = await this.validaAsignaClase(obj)
+            if (!result.error) {
+                if (result.payload.length <= 0) {
+                    let data = {
+                        gruporId: obj.grupoId,
+                        claseId: obj.claseId,
+                        descripcion: obj.grupoId,
+                        laboratorioId: obj.claseId,
+                        swTipoEmpresa: obj.swTipoEmpresa,
+                    }        
+        
+                    let resultC = await this.asignarClaseGrupo(data)
+
+                    if (!resultC.error) {
+                        let result = await this.validaAsignaSubclase(obj)
+                        if (!result.error) {
+                            if (result.payload.length <= 0) {
+                                let resultS = await this.asignarSubclaseClase(obj)
+                                if (!resultS.error) {
+                                    
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            
         }
-        return await this.Global.rawSelectResponse(query_0); 
+        // return await this.Global.rawSelectResponse(query_0); 
     }    
         
     async asignarClaseGrupo(obj:any){
@@ -1218,12 +1246,62 @@ class Query {
             VALUES (
                 '${obj.grupoId}',
                 '${obj.claseId}',
-                '${obj.descripcion}',
-                '${obj.laboratorioId}',
-                '${obj.empresaId}')`
+                '${obj.claseDescr}',
+                '${obj.claseId}',
+                '${obj.swTipoEmpresa}')`
         
         const query_0 = knex.raw(sql)
         // console.log("asignarClaseGrupo Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0); 
+    }
+
+    async validaAsignaClase(obj:any){
+        let sql = `select
+                *
+            from
+                inv_clases_inventarios i
+            where
+                grupo_id = ${obj.grupoId}
+                and clase_id = ${obj.claseId}`;
+
+        const query_0 = knex.raw(sql)
+        // console.log("validaAsignaClase Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0); 
+    }
+
+    async asignarSubclaseClase(obj:any){
+
+        let sql = `INSERT INTO inv_subclases_inventarios (
+                grupo_id     ,
+                clase_id     ,
+                subclase_id     ,
+                descripcion  ,
+                molecula_id  )
+            VALUES (
+                '${obj.grupoId}',
+                '${obj.claseId}',
+                '${obj.subClaseId}',
+                '${obj.subClaseDescr}',
+                '${obj.subClaseId}')`
+        
+        const query_0 = knex.raw(sql)
+        // console.log("asignarSubclaseClase Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0); 
+    }
+
+    
+    async validaAsignaSubclase(obj:any){
+        let sql = `select
+                *
+            from
+                	inv_subclases_inventarios i
+            where
+                grupo_id = ${obj.grupoId}
+                and clase_id = ${obj.claseId}
+                and subclase_id = ${obj.subclaseId}`;
+
+        const query_0 = knex.raw(sql)
+        // console.log("validaAsignaSubclase Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0); 
     }
 

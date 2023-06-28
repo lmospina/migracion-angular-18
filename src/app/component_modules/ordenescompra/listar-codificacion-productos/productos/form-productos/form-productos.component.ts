@@ -223,7 +223,7 @@ export class FormProductos implements OnInit {
             this.valueEstadoInvima = this.listaEstadoInvima.filter(estadoInvma => estadoInvma.id == this.producto.estado_invima)[0]
             this.fechaVenRInvima = this.producto.vencimiento_codigo_invima
             this.valuePerfilTera = this.listaPerfilTera.filter(perfilTera => perfilTera.id == this.producto.cod_anatofarmacologico)[0]
-            this.valueCodigoUNSCP = {id: this.producto.descripcion_unspsc.id, descripcion: this.producto.descripcion_unspsc.descripcion}
+            // this.valueCodigoUNSCP = {id: this.producto.descripcion_unspsc.id, descripcion: this.producto.descripcion_unspsc.descripcion}
 
             this.evaluacion_Visual('codSisdis',this.producto.sw_sisdis == '1',this.producto.sw_sisdis)
             this.evaluacion_Visual('generico',this.producto.sw_generico == '1',this.producto.sw_generico)
@@ -329,8 +329,11 @@ export class FormProductos implements OnInit {
     async crearProductoInsumo(){
         let obj = {
             grupoId: this.valueGruposCP.grupo_id,
+            grupoDescr: this.valueGruposCP.dscrpcion,
             claseId: this.valueClases.clase_id,
+            claseDescr: this.valueClases.dsc,
             subClaseId: this.valueSubClases.subclase_id,
+            subClaseDescr: this.valueSubClases.dsc,
             consecutivo: this.consecutivo,
             codProducto: this.codProducto,
             descripcion: this.firstFormGroup.value.descripcion.toUpperCase(),
@@ -368,7 +371,8 @@ export class FormProductos implements OnInit {
             precioRegulado: this.firstFormGroup.value.precioReg,
             tipoRiesgoId: this.valueTiposRiesgos.id,
             cantidadBlister: this.firstFormGroup.value.cantBlister.trim(),
-            codFofo: this.firstFormGroup.value.codFofo.trim()
+            codFofo: this.firstFormGroup.value.codFofo.trim(),
+            swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa
         }
 
         console.log("valida que se muestra en obj -------------------------------- ", obj);

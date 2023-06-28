@@ -184,7 +184,7 @@ class Query {
     };
 
     async obtenerEmpresasUsuario(usuario_id: any) {
-        var sql = "SELECT DISTINCT b.empresa_id, b.razon_social, b.razon_social as descripcion FROM login_empresas a \
+        var sql = "SELECT DISTINCT b.empresa_id, b.razon_social, b.razon_social as descripcion, b.sw_tipo_empresa FROM login_empresas a \
                 INNER JOIN empresas b ON b.empresa_id = a.empresa_id\
                     WHERE a.login_id = :1  AND a.estado= '1'";
 

@@ -1,0 +1,147 @@
+<!-- <p>listar-productos-documentos works!</p> -->
+<div>
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+        <div>
+            <p></p>
+            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip style="width: max-content;
+                            display: block;
+                            text-align: center;
+                            min-width: 800px;">
+                    Buscar Producto</mat-chip>
+            </mat-chip-list>
+            <p></p>
+        </div>
+        <hr style="width:100%;">
+    </div>
+    <div style="height: 88%;">
+
+        <div style="width: 100%;">
+
+
+            <div style="">
+                <app-dft-select-srch-ngx _width="20%" [data]="listaTipoBusquedaProducto" placeholder="Descipcion"
+                    class="dft_mr_right_10" [value]="listaTipoBusquedaProducto.value"
+                    (valueChange)="seleccionarTipoFiltro($event)">
+                </app-dft-select-srch-ngx>
+                <mat-form-field appearance="outline" class="">
+                    <mat-label>Producto</mat-label>
+                    <input matInput placeholder="Buscar" (keydown.enter)="buscarProducto($event)"
+                        [(ngModel)]="producto">
+                    <mat-icon class="cursor-pointer" matSuffix (click)="buscarProducto({value: producto, which: 0})">
+                        search
+                    </mat-icon>
+                </mat-form-field>
+            </div>
+        </div>
+
+        <div style="width: 100%;">
+            <!-- aqui llegamos erick :D-->
+            <div>
+                <div [ngStyle]="{'width':administrarColumnasDetalleOrden.width_tabla}">
+                    <!-- -------------------------------------------------------------------------------------------------------------------------------- -->
+
+                    <!-- <ngx-datatable #my_table class="material" [rows]="listProducto" [columnMode]="ColumnMode.force"
+                        [headerHeight]="50" [rowHeight]="36" [limit]="5" [footerHeight]="50" rowHeight="auto"
+                        [scrollbarH]="scrollH">
+                        <ngx-datatable-column *ngFor="let col of detalleOrdenObj.columns" class="dft_row_width"
+                            [prop]="col.prop" [name]="col.name" [width]="col.width">
+                            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                                <span title="row[col.prop]" class="ng-star-inserted"
+                                    *ngIf="(row[col.prop] !== 'dft_action')">{{row[col.prop]}}</span>
+
+                                <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')"
+                                    style="color: #2a4fc6; text-align: center;" (click)="  seleccionarProducto(row)">
+                                     <mat-icon style="align-content: center;">check circle</mat-icon> ->
+                                    <i class="bi bi-check-circle-fill"></i>
+                                </button>
+                            </ng-template>
+
+                        </ngx-datatable-column>
+
+
+                    </ngx-datatable> -->
+
+                    <!-- -------------------------------------------------------------------------------------------------------------------------------- -->
+
+
+
+                    <ngx-datatable #myTable class="material" [rows]="listProducto" [columnMode]="ColumnMode.force"
+                        [headerHeight]="50" [rowHeight]="36" [limit]="5" [footerHeight]="50" rowHeight="auto"
+                        [scrollbarH]="scrollH">
+
+                        <ngx-datatable-row-detail [rowHeight]="200" #myDetailRow (toggle)="onDetailToggle($event)">
+                            <ng-template let-row="row" let-expanded="expanded" ngx-datatable-row-detail-template>
+                                <div style="align-content: center;">
+
+                                    <!-- =====Open Detail=====
+                                    <div>codigo: {{row.codigo}}</div>
+                                    <div>disponibilidad:{{row.disponibilidad}}</div> -->
+
+
+                                    <div [ngStyle]="{'width':administrarColumnasDetalleOrden.width_tabla}">
+                                        <ngx-datatable #my_table class="material" [rows]="listaLotes" [columnMode]="ColumnMode.force"
+                                            [headerHeight]="50" [rowHeight]="36" [limit]="5" [footerHeight]="50" rowHeight="auto"
+                                            [scrollbarH]="scrollH">
+                                            <ngx-datatable-column *ngFor="let col of detalleOrdenLoteObj.columns" class="dft_row_width"
+                                                [prop]="col.prop" [name]="col.name" [width]="col.width">
+                                                <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                                                    <span title="row[col.prop]" class="ng-star-inserted"
+                                                        *ngIf="(row[col.prop] !== 'dft_action' && col.name !== 'Cantidad')">{{row[col.prop]}}</span>
+                                                    <input matInput type="number" placeholder="0" [(ngModel)]="row.Cantidad" *ngIf="( col.name === 'Cantidad')">
+                                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')"
+                                                        style="color: #2a4fc6; text-align: center;"  (click)="seleccionarLote(row)">
+                                                        <i class="bi bi-check-circle-fill"></i>
+                                                    </button>
+                                                </ng-template>
+                        
+                        
+                                            </ngx-datatable-column>
+                        
+                        
+                                        </ngx-datatable>
+                                    </div>
+                                    
+                                </div>
+                            </ng-template>
+                        </ngx-datatable-row-detail>
+                        
+                        <ngx-datatable-column *ngFor="let col of detalleOrdenObj.columns" class="dft_row_width"
+                        [prop]="col.prop" [name]="col.name" [width]="col.width"  >
+                            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                                <span title="row[col.prop]" class="ng-star-inserted"
+                                    *ngIf="(row[col.prop] !== 'dft_action')">{{row[col.prop]}}</span>
+
+                                <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')"
+                                    style="color: #2a4fc6; text-align: center;" (click)="  toggleExpandRow(row)">
+                                     <mat-icon style="align-content: center;">check circle</mat-icon> ->
+                                    <i class="bi bi-check-circle-fill"></i>
+                                </button>
+                            </ng-template>
+
+                        </ngx-datatable-column>
+
+
+                    </ngx-datatable>
+
+                    
+
+
+
+
+
+
+                </div>
+            </div>
+        </div>
+
+        <br>
+
+
+        <div style="height: 15%;">
+            <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                (click)="onClose()">Cerrar</button>
+        </div>
+    </div>
+</div>

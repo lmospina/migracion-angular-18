@@ -1,46 +1,51 @@
-<!-- <div>
-    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="volverAtras()">Atras</button>
-</div> -->
-
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%; text-align: center;">
         <app-dft-select-srch-ngx _width="19%" [data]="listaGruposCP" placeholder="Grupo:" class="dft_mr_right_5" [value]="valueGrupo"
-        (valueChange) = "asignar('valueGrupo', $event)" ></app-dft-select-srch-ngx>
+        (valueChange) = "asignar('valueGrupo', $event)" (keydown.enter)="busqueda()"></app-dft-select-srch-ngx>
 
         <mat-form-field class="dft_mr_right_5 dft_mr_top_0" style="width: 19%">
             <mat-label>Codigo Producto:</mat-label>
-            <input matInput [(ngModel)]="codigoProducto">
+            <input matInput [(ngModel)]="codigoProducto" (keydown.enter)="busqueda()">
         </mat-form-field>
     
         <mat-form-field class="dft_mr_right_5 dft_mr_top_0" style="width: 19%;">
             <mat-label>Descripcion:</mat-label>
-            <input matInput [(ngModel)]="descripcion">
+            <input matInput [(ngModel)]="descripcion" (keydown.enter)="busqueda()">
         </mat-form-field>
 
         <app-dft-select-srch-ngx _width="19%" [data]="listaPerfilTeraputicoCP" placeholder="Perfil Terapeutico:" class="dft_mr_right_5" [value]="valuePerfilTerapeutico"
-        (valueChange) = "asignar('valuePerfilTerapeutico', $event)"></app-dft-select-srch-ngx>
+        (valueChange) = "asignar('valuePerfilTerapeutico', $event)" (keydown.enter)="busqueda()"></app-dft-select-srch-ngx>
 
         <app-dft-select _width="19%" [data]="tiposProductos" label="Tipo Producto:" class="dft_mr_right_10" 
-        (onValueChange)="asignar('valueTipoProducto', $event)"></app-dft-select>
+        (onValueChange)="asignar('valueTipoProducto', $event)" (keydown.enter)="busqueda()"></app-dft-select>
     </div>
     
     <div style="width: 100%; text-align: center;">
         <table width="100%" style="position: absolute; display: flex; padding-top: 20px; padding-left: 20px;">
             <tr>
-                <td style='background-color:#52955C; width: 20px; border-radius: 10px;'></td>
+                <td> <button mat-mini-fab mat-mini-variant="true" class="smaller_button"></button></td>
                 <td> = El Producto posee Factor de Conversion</td>
             </tr>
         </table>
 
         <mat-form-field class="dft_mr_right_5 dft_mr_top_0" style="width: 19%">
             <mat-label>Codigo de Barras:</mat-label>
-            <input matInput [(ngModel)]="codigoBarras">
+            <input matInput [(ngModel)]="codigoBarras" (keydown.enter)="busqueda()">
         </mat-form-field>
 
         <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="busqueda()">
             BUSCAR <i class="bi bi-search"></i>
         </button>
         
+        <!-- <table width="100%" style="position: absolute; display: flex; padding-left: 96pC;">
+            <tr>
+                <td> <button mat-button> CREAR </button></td>
+            </tr>
+        </table> -->
+
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="formCreacion(0)">
+            CREAR
+        </button>
     </div>
 </div>
 
@@ -61,9 +66,14 @@
         <ngx-datatable-column *ngFor="let col of productosCP.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                 <span (title)="row[col.prop]" *ngIf="(col.prop !== 'sw_medicamento' && col.prop !== 'modificar' && col.prop !== 'conversion' 
-                && col.prop !== 'estadoInactivar' && col.prop !== 'iva' && col.prop !== 'producto_regulado')">
+                && col.prop !== 'estadoInactivar' && col.prop !== 'iva' && col.prop !== 'producto_regulado' && col.prop !== 'codigo_producto')">
                     {{row[col.prop]}}
                 </span>
+                <div *ngIf="col.prop == 'codigo_producto'">
+                    <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
+                    {{ row.codigo_producto }}
+                    <mat-icon *ngIf="(row.estado == '0')" style="color:#A93A42; display: inline; font-size: medium; margin-left: -3px;">lock</mat-icon>
+                </div>
                 <div *ngIf="col.prop == 'iva'" style="text-align: center;">
                     {{row[col.prop]}}
                 </div>
@@ -75,13 +85,13 @@
                     {{row[col.prop]}}
                 </div>
                 <div *ngIf="col.prop == 'modificar'" style="text-align: center;">
-                    <span *ngIf="!validacionPermisos.sw_crear_modificar_codificacion_productos" [title]="'No tiene permisos de modificar'">
+                    <!-- <span *ngIf="!validacionPermisos.sw_crear_modificar_codificacion_productos" [title]="'No tiene permisos de modificar'">
                         <button mat-icon-button [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">
                             <i class="bi bi-pencil-square" style="font-size: 1.3em; color: rgb(109, 109, 109);"></i>
                         </button>
-                    </span>
-                    <span *ngIf="validacionPermisos.sw_crear_modificar_codificacion_productos" [title]="'Modificar'">
-                        <button mat-icon-button [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">
+                    </span> -->
+                    <span [title]="'Modificar'">
+                        <button mat-icon-button (click)="formProductos(listaProductosCP[rowIndex])">
                             <i class="bi bi-pencil-square" style="font-size: 1.3em; color: rgb(17 114 198); text-shadow: 1px 1px 1px rgb(167, 167, 167);"></i>
                         </button>
                     </span>
@@ -93,7 +103,7 @@
                     <button mat-button *ngIf="row['conversion'].length == 0" (click)="factorConversion(listaProductosCP[rowIndex])">...</button>
                 </div>
                 <div *ngIf="col.prop == 'estadoInactivar'" style="text-align: center;">
-                    <button mat-raised-button class="menuTrigger" [matMenuTriggerFor]="colors_menu">
+                    <button mat-icon-button class="menuTrigger" [matMenuTriggerFor]="colors_menu">
                         <mat-icon>arrow_drop_down</mat-icon>
                     </button>
 
@@ -114,6 +124,18 @@
                             Cosmitet
                         </button>
                     </mat-menu>
+                </div>
+                <div *ngIf="col.name == 'LOG'" style="text-align: center;">
+                    
+                    <button mat-icon-button class="menuTrigger" [matMenuTriggerFor]="menuEstado">
+                        <i class="bi bi-three-dots-vertical"></i>
+
+                        <mat-menu #menuEstado ="matMenu">
+                            <button mat-menu-item value="log" (click)="obtenerLogs(row.codigo_producto)">
+                                Logs
+                            </button>
+                        </mat-menu>
+                    </button>
                 </div>
             </ng-template>
         </ngx-datatable-column>

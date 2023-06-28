@@ -22,30 +22,408 @@ class OrdenesComprasHelper {
   //   .then(resultado =>{
   //     return resultado;
   //   }).catch(err => {
-  //     throw {error:true, payload:err};
+  //     return {error:true, msg:err};
   //   })
   //   return result;
   // }
 
+  async checkRawInsert(result:any, cero:string, value = null, dos = null, trx = null){
+    console.log('checkRawInsert', result);
+    if(result.error) {
+        if(trx){ if(!trx.isCompleted()) trx.rollback(); }
+        throw result;
+    }
+    let rowCount = typeof result.payload == 'number' ? result.payload : result.payload.rowCount;
+    let payload = typeof result.payload == 'number' ? result.payload : result.payload.rows;
+    if(rowCount < 1)
+        if(trx) { trx.rollback(); throw  {msg: cero} } else throw {msg: cero};
+    if(dos)
+        if(rowCount > 1)
+            if(trx) { trx.rollback(); throw  {msg: dos} } else throw {msg: dos};
+    return {error: false, payload: value ? payload[0][value] : payload};
+}
+
   async listaProductosCreadosBuscados(obj:any){
-    const result = await this.CPQuery.principalListaProductosCreadosBuscados(obj);
-    if(result.error) throw result;
-    if(result.payload.length <= 0) throw {error:true,  msg: 'No hay productos'}
+    const result = await this.CPQuery.principalListaProductosCreadosBuscados(obj)
+    if (result?.error) {
+      return result;
+    }
+    
+    if (result?.payload.length <= 0) {
+      return { error: true, msg: 'No hay productos', newToken: '' };
+    }
+    
+    return result;
+  }
+  
+  async listarGrupos(){
+    const result = await this.CPQuery.listarGrupos();
+    if (result && result.error) {
+      return result;
+    }
+    if ( result && result.payload.length <= 0) {
+      return { error: true, msg: 'No hay grupos existentes' };
+    }
+    return result;
+  }  
+
+  async listarUnidadMedida(){
+    const result = await this.CPQuery.listarUnidadMedida();
+    if(result.error) {result};
+    if(result.payload.length <= 0) { return {error:true,  msg: 'No hay unidades de medida'}}
+    return result;
+  }  
+
+  async listarPresentacionComerc(){
+    const result = await this.CPQuery.listarPresentacionComerc();
+    if(result.error) {result};
+    if(result.payload.length <= 0) { return {error:true,  msg: 'No hay presentaciones comerciales'}}
+    return result;
+  }  
+
+  async listarClases(obj:any){
+    const result = await this.CPQuery.listarClases(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg: 'No hay clases existentes'};
+    })
+    return result;
+  }  
+
+  async listarSubClases(obj:any){
+    const result = await this.CPQuery.listarSubClases(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return result;
+  }  
+
+  async listarConsecutivoProducto(obj:any){
+    const result = await this.CPQuery.listarConsecutivoProducto(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
     return result;
   }
 
-  async listarGrupos(){
-    const result = await this.CPQuery.listarGrupos();
-    if(result.error) throw result;
-    if(result.payload.length <= 0) throw {error:true,  msg: 'No hay grupos existentes'}
+  async validarFabricante(obj:any){
+    const result = await this.CPQuery.validarFabricante(obj)
+    if(result.error) {result};
+    if(result.payload.length > 0) {return {error:true,  msg: 'Ya existe un fabricante con el nombre '+obj.nombreLab}};
     return result;
   }
+
+  async listarIdFabricante(obj:any){
+    const result = await this.CPQuery.listarIdFabricante()
+    if(result.error) {result};
+    if(result.payload.length <= 0) {return {error:true,  msg: 'No se logra obtener el nuevo id para fabricante'}};
+    return result;
+  }
+
+  async listarUnidadDosificacion(obj:any){
+    const result = await this.CPQuery.listarUnidadDosificacion()
+    if(result.error) {result};
+    if(result.payload.length <= 0) {return {error:true,  msg: 'No se logra obtener unidades de dosificacion'}};
+    return result;
+  }
+
+  async listaTiposRiesgos(obj:any){
+    const result = await this.CPQuery.listaTiposRiesgos(obj)
+    if(result.error) {result};
+    if(result.payload.length <= 0) {return {error:true,  msg: 'No se logra obtener los tipos de riesgos'}};
+    return result;
+  }
+
+  async insertFabricante(obj:any){
+    const result = await this.CPQuery.insertFabricante(obj)
+    // if(result.error) {result};
+    // if(result.payload.length <= 0) {return {error:true,  msg: 'No se logra insertar Fabricante'}};
+    // return result;
+    return this.checkRawInsert(result, 'No se logro insertar el fabricante '+obj.descripcion);
+  }
+
+  async insertFactorConversional(obj:any){
+    const result = await this.CPQuery.insertFactorConversional(obj)
+    return this.checkRawInsert(result, 'No se logro insertar el fabricante '+obj.descripcion);
+  }
+
+  async eliminarFactorCon(obj:any){
+    const result = await this.CPQuery.eliminarFactorCon(obj)
+    return this.checkRawInsert(result, 'No se logro eliminar factor conversional');
+  }
+
+  async listarTitularInvima(){
+    const result = await this.CPQuery.listarTitularInvima()
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return result;
+  }  
+
+  async listarTipoProducto(){
+    const result = await this.CPQuery.listarTipoProducto()
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return result;
+  }  
+
+  async listarTratamientosEspci(){
+    const result = await this.CPQuery.listarTratamientosEspci()
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return result;
+  }  
+
+  async listarEstadoInvima(){
+    const result = await this.CPQuery.listarEstadoInvima()
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return result;
+  }  
+
+  async listarCUNSCP(obj:any){
+    const result = await this.CPQuery.listarCUNSCP(obj)
+    .then(resultado =>{
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return result;
+  }  
+
+  async listarViasAdministracion(obj:any){
+    const result = await this.CPQuery.listarViasAdministracion(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return result;
+  }  
 
   async listarPerfilTerapeutico(){
     const result = await this.CPQuery.listarPerfilTerapeutico();
-    if(result.error) throw result;
-    if(result.payload.length <= 0) throw {error:true,  msg: 'No hay perfiles terapeuticos existentes'}
+    if(result.error) {result};
+    if(result.payload.length <= 0) { return {error:true,  msg: 'No hay perfiles terapeuticos existentes'}}
     return result;
+  }
+
+  async listarLogsProductos(obj:any){
+    const result = await this.CPQuery.listarLogsProductos(obj);
+    if(result.error) {result};
+    if(result.payload.length <= 0) { return {error:true,  msg: 'No hay perfiles terapeuticos existentes'}}
+    return result;
+  }
+
+  async listarGruposClasificacion(obj:any){
+    const result = await this.CPQuery.listarGruposClasificacion(obj);
+    if(result.error) {result};
+    if(result.payload.length <= 0) { return {error:true,  msg: 'No hay grupos existentes'}}
+    return result;
+  }
+
+  async listarPaises(){
+    const result = await this.CPQuery.listarPaises();
+    if(result.error) {result};
+    if(result.payload.length <= 0) { return {error:true,  msg: 'No hay Paises existentes'}}
+    return result;
+  }
+
+  async listarFabricante(){
+    const result = await this.CPQuery.listarFabricante();
+    if(result.error) {result};
+    if(result.payload.length <= 0) { return {error:true,  msg: 'No hay Fabricantes existentes'}}
+    return result;
+  }  
+
+  async insertGrupo(obj){
+    const resultado = await this.CPQuery.insertGrupo(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return resultado;
+  }
+
+  async insertLaboratorio(obj){
+    const resultado = await this.CPQuery.insertLaboratorio(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return resultado;
+  }
+
+  async insertSubclaseMolecula(obj){
+    const resultado = await this.CPQuery.insertSubclaseMolecula(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return resultado;
+  }
+
+  async insertSubclaseInsumo(obj){
+    const resultado = await this.CPQuery.insertSubclaseInsumo(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return resultado;
+  }
+
+  async listarLaboratoriosClase(obj){
+    const result = await this.CPQuery.listarLaboratoriosClase(obj);
+    if(result.error) {result};
+    if(result.payload.length <= 0) { return {error:true,  msg: 'No se logra encontrar laboratorios'}}
+    return result;
+  }
+
+  async listarMoleculaSubclase(obj){
+    const result = await this.CPQuery.listarMoleculaSubclase(obj);
+    if(result.error) {result};
+    if(result.payload.length <= 0) { return {error:true,  msg: 'No se logra encontrar moleculas'}}
+    return result;
+  }
+
+  async listarInsumosSubclase(obj){
+    const result = await this.CPQuery.listarInsumosSubclase(obj);
+    if(result.error) {result};
+    if(result.payload.length <= 0) { return {error:true,  msg: 'No se logra encontrar insumos'}}
+    return result;
+  }
+
+  async actualizaSubcalseMolecula(obj){
+    // const result = await this.CPQuery.actualizaSubcalseMolecula(obj);
+    // if(result.error) throw {error:true,  msg: 'No se logra actualizar la molecula'}
+    // return result;
+    const resultado = await this.CPQuery.actualizaSubcalseMolecula(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return resultado;
+  }
+
+  async actualizaSubcalseInsumos(obj){
+    // const result = await this.CPQuery.actualizaSubcalseInsumos(obj);
+    // if(result.error) throw {error:true,  msg: 'No se logra actualizar el insumo'}
+    // return result;
+    const resultado = await this.CPQuery.actualizaSubcalseInsumos(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return resultado;    
+  }
+
+  async actualizaClaseLaboratorio(obj){
+    // const result = await this.CPQuery.actualizaClaseLaboratorio(obj);
+    // if(result.error) throw {error:true,  msg: 'No se logra actualizar la Laboratorio'}
+    // return result;
+    const resultado = await this.CPQuery.actualizaClaseLaboratorio(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return resultado;
+  }
+
+  async actualizaEstadoSubclase(obj){
+    // const result = await this.CPQuery.actualizaEstadoSubclase(obj);
+    // if(result.error) throw {error:true,  msg: 'No se logra actualizar el estado'}
+    // return result;
+    const resultado = await this.CPQuery.actualizaEstadoSubclase(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return resultado;
+  }
+
+  async actualizaEstadoLaboratorio(obj){
+    // const result = await this.CPQuery.actualizaEstadoLaboratorio(obj);
+    // if(result.error) throw {error:true,  msg: 'No se logra actualizar el estado de laboratorio'}
+    // return result;
+    const resultado = await this.CPQuery.actualizaEstadoLaboratorio(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return resultado;
+  }
+
+  async actualizaGrupo(obj){
+    // const result = await this.CPQuery.actualizaGrupo(obj);
+    // if(result.error) throw {error:true,  msg: 'No se logra actualizar el grupo'}
+    // return result;
+    const resultado = await this.CPQuery.actualizaGrupo(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return resultado;
+  }
+
+  async eliminarGrupo(obj){
+    const resultado = await this.CPQuery.eliminarGrupo(obj)
+    .then(resultado =>{            
+      return resultado
+    })
+    .catch(err => {
+      return {error:true, msg:err};
+    })
+    return resultado;
+  }
+
+  async insertInsumo(obj:any){
+    const result = await this.CPQuery.insertInsumo(obj)
+    return this.checkRawInsert(result, 'No se logro insertar el Insumo ');
   }
 
 }

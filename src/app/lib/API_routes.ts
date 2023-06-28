@@ -14,7 +14,6 @@ let planillasDespacho = 'planillasDespacho'
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
-//patam: api - para saber si se le debe incluir el 'path' o no
 function ruta(ruta:string, controlador: string = '',api:boolean = true) {
     //eric riascos
     controlador += controlador ? '/' : '';
@@ -121,6 +120,11 @@ const ApiRoutes = {
 
     gestionarPedidosFarmacias : {
         listarPedidosPendientesByProducto: ruta('listarPedidosPendientesByProducto',pedFarmacias),
+        consultarTiposUrgencia: ruta('consultarTiposUrgencia',pedFarmacias),
+        listarPedidos: ruta('listarPedidos',pedFarmacias),
+        listarLaboratorios: ruta('listarLaboratorios',pedFarmacias),
+        listarProductos: ruta('listarProductos',pedFarmacias),
+
     },
 
     actasTecnicas:{
@@ -150,12 +154,60 @@ const ApiRoutes = {
     codificacionProductos:{
         listaProductosCreadosBuscados: ruta('listaProductosCreadosBuscados', codificacionProductos),
         listarGrupos: ruta('listarGrupos', codificacionProductos),
+        listarClases: ruta('listarClases', codificacionProductos),
+        listarSubClases: ruta('listarSubClases', codificacionProductos),
+        listarConsecutivoProducto: ruta('listarConsecutivoProducto', codificacionProductos),
+        listarViasAdministracion: ruta('listarViasAdministracion', codificacionProductos),
+        listarTitularInvima: ruta('listarTitularInvima', codificacionProductos),
         listarPerfilTerapeutico: ruta('listarPerfilTerapeutico', codificacionProductos),
+        listarLogsProductos: ruta('listarLogsProductos', codificacionProductos),
+        listarGruposClasificacion: ruta('listarGruposClasificacion', codificacionProductos),
+        listarPaises: ruta('listarPaises', codificacionProductos),
+        listarFabricante: ruta('listarFabricante', codificacionProductos),
+        insertSubclaseMolecula: ruta('insertSubclaseMolecula', codificacionProductos),
+        insertSubclaseInsumo: ruta('insertSubclaseInsumo', codificacionProductos),
+        insertGrupo: ruta('insertGrupo', codificacionProductos),
+        insertLaboratorio: ruta('insertLaboratorio', codificacionProductos),
+        listarLaboratoriosClase: ruta('listarLaboratoriosClase', codificacionProductos),
+        listarMoleculaSubclase: ruta('listarMoleculaSubclase', codificacionProductos),
+        listarInsumosSubclase: ruta('listarInsumosSubclase', codificacionProductos),
+        actualizaSubcalseMolecula: ruta('actualizaSubcalseMolecula', codificacionProductos),
+        actualizaSubcalseInsumos: ruta('actualizaSubcalseInsumos', codificacionProductos),
+        actualizaClaseLaboratorio: ruta('actualizaClaseLaboratorio', codificacionProductos),
+        actualizaEstadoSubclase: ruta('actualizaEstadoSubclase', codificacionProductos),
+        actualizaEstadoLaboratorio: ruta('actualizaEstadoLaboratorio', codificacionProductos),
+        actualizaGrupo: ruta('actualizaGrupo', codificacionProductos),
+        eliminarGrupo: ruta('eliminarGrupo', codificacionProductos),
+        listarTipoProducto: ruta('listarTipoProducto', codificacionProductos),
+        listarTratamientosEspci: ruta('listarTratamientosEspci', codificacionProductos),
+        listarEstadoInvima: ruta('listarEstadoInvima', codificacionProductos),
+        listarCUNSCP: ruta('listarCUNSCP', codificacionProductos),
+        validarFabricante: ruta('validarFabricante', codificacionProductos),
+        listarIdFabricante: ruta('listarIdFabricante', codificacionProductos),
+        listarUnidadDosificacion: ruta('listarUnidadDosificacion', codificacionProductos),
+        listaTiposRiesgos: ruta('listaTiposRiesgos', codificacionProductos),
+        insertFabricante: ruta('insertFabricante', codificacionProductos),
+        insertFactorConversional: ruta('insertFactorConversional', codificacionProductos),
+        eliminarFactorCon: ruta('eliminarFactorCon', codificacionProductos),
+        listarUnidadMedida: ruta('listarUnidadMedida', codificacionProductos),
+        listarPresentacionComerc: ruta('listarPresentacionComerc', codificacionProductos),
+        insertInsumo: ruta('insertInsumo', codificacionProductos),
     },
 
 
     bodegas : {
         consultarDocumentosUsuario: ruta('consultarDocumentosUsuario', bodegas),
+        listarEgresos: ruta('listarEgresos', bodegas),
+        listarTiposTerceros: ruta('listarTiposTerceros', bodegas),
+        listarCleintesBodegas: ruta('listarCleintesBodegas', bodegas),
+        listarProductosBodegas: ruta('listarProductosBodegas', bodegas),
+        listarLotesDocumentos: ruta('listarLotesDocumentos', bodegas),
+        newDocTemporal: ruta('newDocTemporal', bodegas),
+        agregarItem: ruta('agregarItem', bodegas),
+        eliminarItem: ruta('eliminarItem', bodegas),
+        listarProductosAdd: ruta('listarProductosAdd', bodegas),
+        crearDocumento: ruta('crearDocumento', bodegas),
+        
     },
 
 

@@ -331,12 +331,15 @@ export default class ComunicacionesService {
     }
 
     loginExitoso(response : any){
+        console.log('Por que no llegaaa', response);
+
       //console.log("así es la respuesta..............................");
       //console.log(response);
       //guarda el token de usuario en localstorage
       localStorage.setItem('userToken', response.token);
       //guarda el objeto de usuario en localstorage
       localStorage.setItem('usuario', JSON.stringify(response.usuario));
+      localStorage.setItem('bodegasPedidos', JSON.stringify(response.usuario.bodegasPedidos));
       //renderiza la pag....
       console.log('Esto ya es después de la respuesta y de guardar en localstorage :', localStorage);
       this.renderizarPaginaInicial(response.usuario);
@@ -485,8 +488,12 @@ export default class ComunicacionesService {
               if (!(item.esPadre)) {
                 rutas.push(`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`)
                 item.opciones.map((row) => {
-                  if(row.ruta && row.rol_id)
-                      rutas.push(`${item.carpeta_raiz}/#/${(row.ruta[0] == "/") ? (row.ruta).substr(1) : row.ruta}`)
+                    if(row.ruta && row.rol_id){
+                        row.ruta.split(',').forEach(route => {
+                            rutas.push(`${item.carpeta_raiz}/#/${(route[0] == "/") ? (route).substr(1) : route}`)
+                        });
+
+                    }
                 })
               }
             })
@@ -525,8 +532,12 @@ export default class ComunicacionesService {
               if (!(item.esPadre)) {
                 rutas[`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`] = item;
                 item.opciones.map((row) => {
-                  if(row.ruta && row.rol_id)
-                      rutas[`${item.carpeta_raiz}/#/${(row.ruta[0] == "/") ? (row.ruta).substr(1) : row.ruta}`] = item;
+                    if(row.ruta && row.rol_id){
+                        row.ruta.split(',').forEach(route => {
+                            rutas[`${item.carpeta_raiz}/#/${(route[0] == "/") ? (route).substr(1) : route}`] = item;
+                        })
+                    }
+
                 })
               }
             })

@@ -137,7 +137,8 @@ export class MainToolbarComponent implements OnInit {
       centro_utilidad_nombre: this.nombreCentroUtilidadFull,
       bodega_id: this.bodegaSeleccionada,
       bodega: this.nombreBodega,
-      bodega_nombre: this.nombreBodegaFull
+      bodega_nombre: this.nombreBodegaFull,
+      sw_tipo_empresa: JSON.parse(localStorage.getItem('empresas')).filter(empresa => empresa.empresa_id == this.empresaSeleccionada)[0].sw_tipo_empresa
     };
 
     localStorage.setItem('data', JSON.stringify(data));

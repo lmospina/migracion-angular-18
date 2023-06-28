@@ -31,7 +31,7 @@ export class ListarProductosClientesComponent implements OnInit {
         texto: '',
     };
     tiposProducto: Array<any> = [
-        {name: 'Todos',class: '_bg_primary', id: ''},
+        {name: 'Todos',class: '_bg_primary', id: '0'},
         {name: 'Normales',class: '_bg_success', id: '1', cod: 'N'},
         {name: 'Alto Costo',class: '_bg_danger', id: '2', cod: 'A'},
         {name: 'Controlados',class: '_bg_info', id: '3', cod: 'C'},
@@ -193,6 +193,7 @@ export class ListarProductosClientesComponent implements OnInit {
     }
 
     obtenerTipoProdcucto(id){
+        console.log("obtenerTipoProdcucto ------------------ ",this.tiposProducto)
         return this.tiposProducto.find((item) => item.id == id);
     }
 

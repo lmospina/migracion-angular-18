@@ -184,7 +184,7 @@ class Query {
     };
 
     async obtenerEmpresasUsuario(usuario_id: any) {
-        var sql = "SELECT DISTINCT b.empresa_id, b.razon_social FROM login_empresas a \
+        var sql = "SELECT DISTINCT b.empresa_id, b.razon_social, b.razon_social as descripcion, b.sw_tipo_empresa FROM login_empresas a \
                 INNER JOIN empresas b ON b.empresa_id = a.empresa_id\
                     WHERE a.login_id = :1  AND a.estado= '1'";
 
@@ -221,6 +221,32 @@ class Query {
         var sql = `UPDATE system_usuarios as a SET passwd = :1${(obj.sqlUpdateCaducidadPassword)?obj.sqlUpdateCaducidadPassword:""} WHERE a.usuario = :2 RETURNING a.usuario`;
         var query = await knex.raw(sql, {1:obj.passNueva, 2:obj.userName});
         return query;
+    }
+
+    /**
+        * +Descripcion: consulta del listado de empresas (o bodegas) que son las permitidas para pedidos multiple
+        * @param {obj} {}any : {sw_modulo: '0-modulo farmacia 1-modulo cliente'}
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarBodegasPedidos(swModulo = '0'){
+        let estado = '1';
+        let columnas = [
+            "a.empresa_id",
+            "a.centro_utilidad as centro_utilidad_id",
+            "a.bodega as bodega_id",
+            "a.orden",
+            "a.tercero_id",
+            "a.codigo_unidad_negocio",
+            "a.codigo_proveedor_id",
+            "a.bodegas_doc_id"
+        ];
+        let query =  knex.column(columnas).
+            from("bodegas_pedidos as a").
+            where("a.estado", estado).
+            andWhere("a.sw_modulo", swModulo).
+            orderByRaw("orden desc");
+
+        return await this.Global.rawSelectResponse(query);
     }
 
 }

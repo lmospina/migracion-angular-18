@@ -15,6 +15,8 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { HttpClientModule } from '@angular/common/http';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatSidenavModule } from '@angular/material/sidenav';
 
 // Component Utilities
 
@@ -119,9 +121,16 @@ import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-
 import { subirArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ErroresArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
-import { ListarProductosCPComponent, factorConversion } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component';
+import { ListarProductosCPComponent, factorConversion, LogsCP } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component'
+import { FormProductos } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-productos/form-productos.component'
+import { FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseInsumo,opcionesClase,opcionesSubclaseMol,opcionesSubclaseIns,opcionesGrupo } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-creacion/form-creacion.component'
 import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-excel/dialog-upload-excel.component'
-
+import { AdministracionPedidosFarmaciasComponent } from './component_modules/pedidos/administracion-pedidos-farmacias/administracion-pedidos-farmacias.component';
+import { GestionarPedidosFarmaciasComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
+import { ListarProductosFarmaciaComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/listar-productos-farmacia/listar-productos-farmacia.component'
+import { ListarClientesDocumentosComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-clientes-documentos/listar-clientes-documentos.component';
+import { ListarProductosDocumentosComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-productos-documentos/listar-productos-documentos.component';
+import { ListarSeleccionarLoteDocumentosComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-seleccionar-lote-documentos/listar-seleccionar-lote-documentos.component';
 
 @NgModule({
   declarations: [
@@ -225,12 +234,21 @@ import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-
     confirmAprobarCotizacion,
     ListarFacturasPedidoComponent,
     ListarCodificacionProductosComponent,
+    ListarProductosCPComponent, factorConversion, LogsCP,
+    FormProductos,
+    FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseInsumo,opcionesClase,opcionesSubclaseMol,opcionesSubclaseIns,opcionesGrupo,
     ListarProductosCPComponent,
     ListarLogsPedidoComponent,
     subirArchivoPlanoClientes,
     factorConversion,
     DialogUploadExcelComponent,
-    ErroresArchivoPlanoClientes
+    ErroresArchivoPlanoClientes,
+    AdministracionPedidosFarmaciasComponent,
+    GestionarPedidosFarmaciasComponent,
+    ListarProductosFarmaciaComponent,
+    ListarClientesDocumentosComponent,
+    ListarProductosDocumentosComponent,
+    ListarSeleccionarLoteDocumentosComponent,
   ],
   imports: [
     BrowserModule,
@@ -246,7 +264,9 @@ import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-
     NgxDatatableModule,
     HttpClientModule,
     MatSnackBarModule,
-
+    MatRadioModule,
+    MatSidenavModule,
+    MatListModule,
   ],
   providers: [{
     provide: MatDialogRef,

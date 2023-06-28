@@ -49,6 +49,8 @@ export class ListarActasComponent implements OnInit {
     const listaproveedores = await this.WslistarActasService.obtenerProveedores(obj);
     this.proveedores=this.WslistarActasService.listarProveedores(listaproveedores);
     let data= this.proveedores;
+    console.log("data>>>>>>>>>> ", this.proveedores);
+    
     return  data;
   }
 

@@ -15,10 +15,12 @@
     <h2>INSERTAR FACTOR DE CONVERSION</h2>
     <mat-divider style="margin-top: -20px; margin-bottom: 30px;"></mat-divider>
     
-    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" style="width: 25%">
-        <mat-label>Unidad de docificacion:</mat-label>
+    <!-- <mat-form-field class="dft_mr_right_5 dft_mr_top_0" style="width: 25%">
+        <mat-label>Unidad de dosificacion:</mat-label>
         <input matInput>
-    </mat-form-field>
+    </mat-form-field> -->
+    <app-dft-select-srch-ngx _width="25%" [data]="listaUnidadDosificacion" placeholder="Unidad de dosificacion:" class="dft_mr_right_5" [value]="valueUnidadDocicifacion"
+    (valueChange) = "asignar('valueUnidadDocicifacion', $event)"></app-dft-select-srch-ngx>
 
     <mat-form-field class="dft_mr_right_5 dft_mr_top_0" style="width: 25%">
         <mat-label>Factor de conversion:</mat-label>
@@ -29,7 +31,7 @@
         <button mat-button class="btn_primary" [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">Guardar</button>
     </span>
     <span *ngIf="validacionPermisos.sw_crear_modificar_codificacion_productos">
-        <button mat-button class="btn_primary" [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">Guardar</button>
+        <button mat-button class="btn_primary" [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos" (click)="guardarFactor()">Guardar</button>
     </span>
 </div>
 
@@ -55,7 +57,7 @@
                         <button mat-button class="btn_primary" [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">Eliminar</button>
                     </span>
                     <span *ngIf="validacionPermisos.sw_crear_modificar_codificacion_productos">
-                        <button mat-button class="btn_primary" [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos">Eliminar</button>
+                        <button mat-button class="btn_primary" [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos" (click)="eliminarFactor(listaDataConversion[rowIndex])">Eliminar</button>
                     </span>
                 </div>                
             </ng-template>

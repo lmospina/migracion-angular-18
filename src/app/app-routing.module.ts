@@ -11,7 +11,7 @@ import { RutaNoAutorizadaContenedor } from './component_utilities/ruta-no-autori
 import { DashboardComponent } from './component_modules/home/dashboard/dashboard.component';
 
 import { ListarActasComponent } from './component_modules/ordenescompra/listar-actas/listar-actas.component';
-import { ListarPedidosFarmaciasComponent } from './component_modules/pedidos/listar-pedidos-farmacias/listar-pedidos-farmacias.component';
+import { AdministracionPedidosFarmaciasComponent } from './component_modules/pedidos/administracion-pedidos-farmacias/administracion-pedidos-farmacias.component';
 import { AuditarPedidosComponent } from './component_modules/pedidos/auditar-pedidos/auditar-pedidos.component';
 import { GestionarPlanillasFarmaciasComponent } from './component_modules/planillasdespacho/gestionar-planillas-farmacias/gestionar-planillas-farmacias.component';
 import { AdministracionModulosComponent } from './component_modules/parametrizacion/administracion-modulos/administracion-modulos.component';
@@ -67,8 +67,12 @@ import { CargosComponent } from './component_modules/GestionTalentoHumano/cargos
 import { RegistroEstadoSaludComponent } from './component_modules/GestionTalentoHumano/registro-estado-salud/registro-estado-salud.component';
 
 import { GestionarPedidosClientesComponent } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
+import { GestionarPedidosFarmaciasComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
 
 import { MoleculasComponent } from './component_modules/codificacionProductos/moleculas/moleculas.component';
+
+import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
+
 
 //DialogOverviewExampleDialog
 
@@ -80,7 +84,6 @@ const routes: Routes = [
 
   { path: 'home/#/Dashboard', canActivate: [AuthGuard], component: DashboardComponent, pathMatch: 'full' },
   { path: 'ordenescompra/#/ListarActas', canActivate: [AuthGuard], component: ListarActasComponent, pathMatch: 'full' },
-  { path: 'pedidos/#/ListarPedidosFarmacias', canActivate: [AuthGuard], component: ListarPedidosFarmaciasComponent, pathMatch: 'full' },
   { path: 'pedidos/#/AuditarPedidos', canActivate: [AuthGuard], component: AuditarPedidosComponent, pathMatch: 'full' },
   { path: 'planillasdespacho/#/GestionarPlanillasFarmacias', canActivate: [AuthGuard], component: GestionarPlanillasFarmaciasComponent, pathMatch: 'full' },
   { path: 'parametrizacion/#/AdministracionModulos', canActivate: [AuthGuard], component: AdministracionModulosComponent, pathMatch: 'full' },
@@ -137,14 +140,22 @@ const routes: Routes = [
   // { path: 'codificacionProductos/#/Modeculas', canActivate: [AuthGuard], component: MoleculasComponent, pathMatch: 'full' },
   { path: 'ordenescompra/#/ListarCodificacionProductos', canActivate: [AuthGuard], component: ListarCodificacionProductosComponent, pathMatch: 'full' },
   // { path: 'ordenescompra/#/ListarProductos', component: ListarProductosCPComponent, pathMatch: 'full'},
+    //Pedidos Clientes
+    { path: 'pedidos/#/Cotizacion', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {tipo: 0}},
+    { path: 'pedidos/#/Cotizaciones', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {tipo: 1}},
+    { path: 'pedidos/#/ModificarPedido', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {pedido: true}},
+    { path: 'pedidos/#/CarteraPedido', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {pedido: true}},
+    { path: 'pedidos/#/VisualizarPedido', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {pedido: true}},
 
-  { path: 'pedidos/#/Cotizacion', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {tipo: 0}},
-  { path: 'pedidos/#/Cotizaciones', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {tipo: 1}},
-  { path: 'pedidos/#/ModificarPedido', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {pedido: true}},
-  { path: 'pedidos/#/CarteraPedido', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {pedido: true}},
-  { path: 'pedidos/#/VisualizarPedido', canActivate: [AuthGuard], component: GestionarPedidosClientesComponent, pathMatch: 'full', data: {pedido: true}},
+    //Pedidos Farmacias
+    { path: 'pedidos/#/ListarPedidosFarmacias', canActivate: [AuthGuard], component: AdministracionPedidosFarmaciasComponent, pathMatch: 'full' },
+    { path: 'pedidos/#/crearPedido', canActivate: [AuthGuard], component: GestionarPedidosFarmaciasComponent, pathMatch: 'full', data: {tipo: 0}},
+    { path: 'pedidos/#/crearPedidos', canActivate: [AuthGuard], component: GestionarPedidosFarmaciasComponent, pathMatch: 'full', data: {tipo: 1}},
 
 
+
+
+  { path: 'documentosbodegas/#/E007', component: E007Component, pathMatch: 'full' },
 
   //Otras rutas
   { path: 'no_autorizado', component: RutaNoAutorizadaContenedor, pathMatch: 'full' },

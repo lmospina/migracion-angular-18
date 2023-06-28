@@ -24,9 +24,9 @@ export default class PedidosFarmaciasController {
     async listarPedidosPendientesByProducto(req:Request, res:Response){
         let data:any = req.query;
         console.log('listarPedidosPendientesByProducto Farmacias ==========>', data);
-        let campos = [ 
+        let campos = [
             {op: 'empresaSeleccionada', txt: 'empresa'},
-            {op: 'codigoProducto', txt: 'codigo producto'},            
+            {op: 'codigoProducto', txt: 'codigo producto'},
             {op: 'bodegaSeleccionada', txt: 'bodega'},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
@@ -35,6 +35,80 @@ export default class PedidosFarmaciasController {
         let response = await this.pfHelper.listarPedidosPendientesByProducto(data);
         res.send(this.Glb.r(response));
     }
+
+
+    /**
+        * +Descripcion: Lista los pedidos pendientes x Farmacia
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarPedidos(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarPedidosPendientesByProducto Farmacias ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'empresaIdSeleccionada', txt: 'empresa seleccionada'},
+            {op: 'filtro', txt: 'filtro'},
+            {op: 'paginaActual', txt: 'pagina'},
+            {op: 'urgenciaId', txt: 'urgencia', strict: false},
+        ];
+        data.urgenciaId = parseInt(data.urgenciaId);8
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.pfHelper.listarPedidos(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+
+    /**
+        * +Descripcion: Consulta los tipos de urgencia
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarTiposUrgencia(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('consultarTiposUrgencia ==========>', data);
+        let response = await this.pfHelper.consultarTiposUrgencia();
+        res.send(this.Glb.r({error:false, payload: response}));
+    }
+
+
+    /**
+        * +Descripcion: obtiene la lista de labtoratorios
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarLaboratorios(req:Request, res:Response){
+        let response = await this.pfHelper.tercerosController.listarLaboratorios();
+        if(response.error) throw response;
+        else res.send(this.Glb.r(response));
+    }
+
+
+    /**
+        * +Descripcion: Lista los pedidos pendientes x Farmacia
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarProductos(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarProductos Farmacias ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'centroUtilidadId', txt: 'centro de utilidad'},
+            {op: 'bodegaId', txt: 'bodega'},
+            {op: 'empresaDestino', txt: 'empresa destino'},
+            {op: 'centroUtilidadDestino', txt: 'centro utilidad destino'},
+            {op: 'bodegaDestino', txt: 'bodega destino'},
+            {op: 'terminoBusqueda', txt: 'termino busqueda'},
+            {op: 'tipoProductoId', txt: 'tipo producto', strict: false},
+            {op: 'tipoBusqueda', txt: 'tipo busqueda'},
+            {op: 'tipoPedido', txt: 'tipo pedido'},
+            {op: 'pagina', txt: 'pagina'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.pfHelper.listarProductosFarmacia(data.empresaId, data.centroUtilidadId, data.bodegaId, data.empresaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.tipoPedido, data.terminoBusqueda, data.tipoProductoId, data.tipoBusqueda, data.pagina, {});
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+
 
 
 }

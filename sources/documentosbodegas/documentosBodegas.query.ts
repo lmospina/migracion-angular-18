@@ -502,6 +502,21 @@ class Query {
         }
     }
 
+    async eliminarItemE007(obj)
+    {
+     var sql = `delete from inv_bodegas_movimiento_tmp_d
+        where
+            doc_tmp_id = :1
+            and usuario_id = :2
+            and item_id = :3`;
+        
+        
+        const query_0 = knex.raw(sql, { 1: obj.doc_tmp_id, 2: obj.usuarioId, 3: obj.item_id  });
+        console.log("consulta en eliminarItemE007 -->>>> ---->>>>", query_0.toString());
+        const query = await query_0;
+        return query;
+    }
+
     async listarProductosAdd(obj) {
 
         var sql = ` select
@@ -527,6 +542,126 @@ class Query {
         console.log("consulta en listarProductosAdd -->>>> ---->>>>", query_0.toString());
         const query = await query_0;
         return query;
+    }
+
+    // obtiene la cebacera del documento temporal
+    async consultar_documento_bodega_temporal(obj)
+    {
+        var sql =`SELECT
+                    t.*,
+                    c.inv_tipo_movimiento as tipo_movimiento,
+                    b.tipo_doc_general_id as tipo_doc_bodega_id,
+                    c.descripcion as tipo_clase_documento,
+                    b.prefijo,
+                    b.descripcion,
+                    a.documento_id,
+                    a.empresa_id,
+                    a.centro_utilidad,
+                    a.bodega
+                FROM inv_bodegas_movimiento_tmp t
+                INNER JOIN inv_bodegas_documentos a ON t.bodegas_doc_id = a.bodegas_doc_id
+                INNER JOIN documentos b ON a.empresa_id = b.empresa_id AND a.documento_id = b.documento_id
+                INNER JOIN tipos_doc_generales c ON b.tipo_doc_general_id = c.tipo_doc_general_id
+                WHERE doc_tmp_id = :1 AND usuario_id = :2;`
+
+        const query_0 = knex.raw(sql, { 1: obj.doc_tmp_id, 2: obj.usuarioId });
+        console.log("consulta en consultar_documento_bodega_temporal -->>>> ---->>>>", query_0.toString());
+        const query = await query_0;
+        return query;
+    
+    }
+
+     // obtiene el detalle del documento temporal
+    async consultar_detalle_movimiento_bodega_temporal(obj)
+    {
+        var sql =`select
+                    b.item_id,
+                    b.doc_tmp_id,
+                    b.empresa_id,
+                    b.centro_utilidad as centro_utilidad_id,
+                    b.bodega as bodega_id,
+                    b.codigo_producto,
+                    fc_descripcion_producto(b.codigo_producto) as descripcion_producto,
+                    b.cantidad :: integer as cantidad_ingresada,
+                    b.porcentaje_gravamen,
+                    b.total_costo,
+                    to_char(b.fecha_vencimiento, 'dd-mm-yyyy') as fecha_vencimiento,
+                    b.lote,
+                    b.local_prod,
+                    b.observacion_cambio,
+                    b.valor_unitario,
+                    b.total_costo_pedido,
+                    b.sw_ingresonc,
+                    b.item_id_compras,
+                    b.prefijo_temp,
+                    b.lote_devuelto,
+                    b.cantidad_sistema,
+                    b.auditado,
+                    c.codigo_barras,
+                    b.numero_caja,
+                    c.porc_iva as porcentaje_gravament,
+                    a.usuario_id
+                from
+                    inv_bodegas_movimiento_tmp a
+                    inner join inv_bodegas_movimiento_tmp_d b on a.doc_tmp_id = b.doc_tmp_id
+                    and a.usuario_id = b.usuario_id
+                    inner join inventarios_productos c on b.codigo_producto = c.codigo_producto
+                where
+                    a.doc_tmp_id = :1
+                    and a.usuario_id = :2 `
+
+        const query_0 = knex.raw(sql, { 1: obj.doc_tmp_id, 2: obj.usuarioId });
+        console.log("consulta en consultar_detalle_movimiento_bodega_temporal -->>>> ---->>>>", query_0.toString());
+        const query = await query_0;
+        return query;    
+    }
+    
+    async obtener_numeracion_documento(empresa_id, documento_id){
+        
+        var sql =`SELECT prefijo, numeracion FROM documentos WHERE  empresa_id = :1 AND documento_id = :2;`;
+        const query_0 = knex.raw(sql, { 1: empresa_id, 2: documento_id });
+        console.log("consulta en obtener_numeracion_documento -->>>> ---->>>>", query_0.toString());
+        const query = await query_0;
+        return query; 
+    }
+
+    async actualizar_numeracion_documento(empresa_id, documento_id){
+        var sql =`UPDATE documentos SET numeracion = numeracion + 1 WHERE empresa_id = :1 AND  documento_id = :2 ;`;
+        const query_0 = knex.raw(sql, { 1: empresa_id, 2: documento_id });
+        console.log("consulta en obtener_numeracion_documento -->>>> ---->>>>", query_0.toString());
+
+        const query_01 = knex.raw("select 1");
+        const query = await query_01;
+        return query; 
+    }
+
+
+    async ingresar_movimiento_bodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo, numero, observacion, usuario_id)
+    {
+        var sql=`INSERT INTO
+                    inv_bodegas_movimiento(
+                    documento_id,
+                    empresa_id,
+                    centro_utilidad,
+                    bodega,
+                    prefijo,
+                    numero,
+                    observacion,
+                    sw_estado,
+                    usuario_id,
+                    fecha_registro,
+                    abreviatura
+                    )
+                VALUES
+                (:1, :2, :3, :4, :5, :6, :7, '1', :8, NOW(), NULL); `;
+
+        const query_0 = knex.raw(sql, { 1: documento_id, 2: empresa_id, 3: centro_utilidad, 4: bodega, 5: prefijo, 6: numero, 7: observacion, 8: usuario_id });
+        console.log("consulta en obtener_numeracion_documento -->>>> ---->>>>", query_0.toString());
+        
+        const query_01 = knex.raw("select 1");
+        const query = await query_01;
+        // const query = await query_0;
+        return query; 
     }
 }
 

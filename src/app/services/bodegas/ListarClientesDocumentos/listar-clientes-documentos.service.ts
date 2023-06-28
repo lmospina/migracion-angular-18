@@ -238,11 +238,11 @@ export class ListarClientesDocumentosService {
     var url = ApiRoutes.bodegas.agregarItem;
 
     const itemGuardado = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    console.log("consulta en itemGuardado XDXDXD>> ", itemGuardado);
 
     try {
       if (!itemGuardado.error) {
 
-        console.log("consulta en itemGuardado XDXDXD>> ", itemGuardado);
         return itemGuardado;
 
       } else {
@@ -252,5 +252,7 @@ export class ListarClientesDocumentosService {
       return [];
     }
   }
+
+
 
 }

@@ -106,4 +106,47 @@ export class E007Service {
 
   }
 
+  async eliminarItem (obj)
+  {
+    var url = ApiRoutes.bodegas.eliminarItem;
+
+    const itemEliminado = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    console.log("consulta en itemEliminado XDXDXD>> ", itemEliminado);
+
+    try {
+      if (!itemEliminado.error) {
+
+        return itemEliminado;
+
+      } else {
+        throw itemEliminado.payload;
+      }
+    } catch (error) {
+      return [];
+    }
+
+
+  }
+
+  async crearDocumento (obj)
+  {
+    var url = ApiRoutes.bodegas.crearDocumento;
+
+    const documentoCreado = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    console.log("consulta en documentoCreado XDXDXD>> ", documentoCreado);
+
+    try {
+      if (!documentoCreado.error) {
+
+        return documentoCreado;
+
+      } else {
+        throw documentoCreado.payload;
+      }
+    } catch (error) {
+      return [];
+    }
+
+  }
+
 }

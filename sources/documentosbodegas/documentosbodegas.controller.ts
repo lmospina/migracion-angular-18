@@ -231,23 +231,38 @@ export default class documentosbodegasController {
         data.lote = JSON.parse(lote);
         try {
             
-            var resultado = await that.documentosBodegasHelpers.consultarItem(data).then(async function (item) {
-                var reslt = [];
-                if (item.payload.rows.length >0) {
-                    reslt['msj'] = "El producto " + data.codigo_producto + " ya se encuentra registrado en el documento de traslado."; 
-                    return reslt;
+            // var resultado = await that.documentosBodegasHelpers.consultarItem(data).then(async function (item) {
+            //     var reslt = [];
+            //     if (item.payload.rows.length >0) {
+            //         reslt['msj'] = "El producto " + data.codigo_producto + " ya se encuentra registrado en el documento de traslado."; 
+            //         return reslt;
+
+            //     }
+            //     else
+            //     {
+                    
+            //         var guardar = await that.documentosBodegasHelpers.guardarItemE007(data)
+            //         reslt['msj'] = "El producto " + data.codigo_producto + " se registro exitosamente.";                    
+
+            //         return reslt;
+            //     }
+                
+            // });
+
+            const resultado = await that.documentosBodegasHelpers.consultarItem(data);
+
+            var reslt = '';
+                if (resultado.payload.rows.length >0) {
+                    reslt = "El producto " + data.codigo_producto + " ya se encuentra registrado en el documento de traslado."; 
 
                 }
                 else
                 {
                     
                     var guardar = await that.documentosBodegasHelpers.guardarItemE007(data)
-                    reslt['msj'] = "El producto " + data.codigo_producto + " se registro exitosamente.";                    
+                    reslt = "El producto " + data.codigo_producto + " se registro exitosamente.";                    
 
-                    return reslt;
                 }
-                
-            });
             
             resultado.newToken = newToken;
             console.log("agregarItem >> documentosbodegasController ", resultado);
@@ -262,6 +277,27 @@ export default class documentosbodegasController {
             return false;
         }
         
+    }
+
+    async eliminarItem (req: Request, res: Response)
+    {
+        var data = req.query;
+        console.log("eliminarItemE007 >> documentosbodegasController ", data);
+        const newToken = res.getHeader("newToken");
+
+        try {
+            const resultado = await this.documentosBodegasHelpers.eliminarItemE007(data);
+            resultado.newToken = newToken;
+            console.log('resultado de eliminarItemE007 >> ', resultado);
+            res.send(resultado);
+            return true;
+
+        } catch (error) {
+            const response = { error: true, payload: error, newToken: newToken };
+            res.send(response);
+            return false;
+        }
+
     }
 
 
@@ -282,6 +318,27 @@ export default class documentosbodegasController {
             return true;
         } catch (err) {
             const response = { error: true, payload: err, newToken: newToken };
+            res.send(response);
+            return false;
+        }
+
+    }
+
+
+    async crearDocumento(req: Request, res: Response)
+    {
+        var data = req.query;
+        console.log("crearDocumento >> documentosbodegasController ", data);
+        const newToken = res.getHeader("newToken");
+
+        try {
+            const crearDocumento = await this.documentosBodegasHelpers.crearDocumento(data);
+            crearDocumento.newToken = newToken;
+            res.send(crearDocumento);
+            return true;
+            
+        } catch (error) {
+            const response = { error: true, payload: error, newToken: newToken };
             res.send(response);
             return false;
         }

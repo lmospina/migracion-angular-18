@@ -264,6 +264,25 @@ class documentosBodegasHelpers {
     return ItemE007;
   }
 
+  async eliminarItemE007(obj){
+
+    var eliminarItem = this.documentosBodegasQuery.eliminarItemE007(obj)
+      .then(resultado => {
+        console.log("respuesta en eliminarItemE007 >>> ", resultado.rows);
+        if (resultado.rows.length > 0) {
+          return { error: false, payload: resultado };
+
+        } else {
+          throw "Error al eliminar el Item E007.";
+
+        }
+      })
+      .catch(err => {
+        return { error: true, payload: err };
+      });
+    return eliminarItem;
+  }
+
   async listarProductosAdd(obj) {
 
     var lista_Productos_seleccionados = this.documentosBodegasQuery.listarProductosAdd(obj)
@@ -281,6 +300,83 @@ class documentosBodegasHelpers {
       });
 
     return lista_Productos_seleccionados;
+  }
+
+  // funcion de crear documentos (llama a las subconsultas)
+
+  async crearDocumento(obj) {
+
+    var documento =[];
+    var crearDocumento = this.documentosBodegasQuery.consultar_documento_bodega_temporal(obj)
+      .then(documento_temporal => {
+
+        if (documento_temporal.rows.length <= 0) {
+
+          throw "Se ha generado un error o el documento está vacío...";
+        } else {
+
+          documento = documento_temporal.rows[0];
+          var documento_id = documento_temporal.rows[0].documento_id;          
+          var empresa_id = documento_temporal.rows[0].empresa_id;
+          var centro_utilidad = documento_temporal.rows[0].centro_utilidad;
+          var bodega = documento_temporal.rows[0].bodega;
+
+          var detalleDocumentoTemporal = this.documentosBodegasQuery.consultar_detalle_movimiento_bodega_temporal(obj)
+            .then(async detalle_documento_temporal => {
+              if (detalle_documento_temporal.rows.length <= 0) {
+
+                throw "Se ha generado un error o el documento está vacío...";
+              } else {
+                documento['detalle']= detalle_documento_temporal.rows;
+                console.log("veamos si vamos bien >>>>>> ", documento);
+                
+                var  numeracionDocumento= await this.documentosBodegasQuery.obtener_numeracion_documento(empresa_id, documento_id)
+                .then(async numeracion_documento =>{
+                  if (numeracion_documento.rows.length <= 0) {
+
+                    throw "Se ha generado un error o el documento está vacío...";
+                  } else {
+                    console.log("\n\n\n\n\n\n\n\n\n\n\n\nnumeracion_documento >>>>>>> ", numeracion_documento.rows[0]);
+
+                    var numeracionDocumentoActualizado = await this.documentosBodegasQuery.actualizar_numeracion_documento(empresa_id, documento_id)
+                    .then(async numeracion_documento_actualizado =>{
+                      if (detalle_documento_temporal.rows.length <= 0) {
+
+                        throw "Se ha generado un error o el documento está vacío...";
+                      } else {
+                        console.log("numeracion_documento_actualizado >>>>>> ", numeracion_documento_actualizado);
+                        
+                        var prefijo_documento = numeracion_documento_actualizado.rows[0].prefijo;
+                        var numeracion_documento = numeracion_documento_actualizado.rows[0].numeracion;
+                        var observacion = documento_temporal.rows[0].observacion;
+
+
+                        var ingresoMovimientoBodega = await this.documentosBodegasQuery.ingresar_movimiento_bodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo_documento, numeracion_documento, observacion, obj.usuarioId)
+                        .then(ingreso_movimiento_bodega => {
+
+                        })
+
+                      }
+                    })
+
+                  }
+                })
+                
+                
+              }
+            })
+
+            return detalleDocumentoTemporal;
+        }
+      })
+      .catch(err => {
+        console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ", err );
+        
+        return { error: true, payload: err };
+      });
+    console.log("al terminar crearDocumento >>> ", crearDocumento);
+
+    return crearDocumento;
   }
 
     

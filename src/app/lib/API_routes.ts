@@ -192,6 +192,7 @@ const ApiRoutes = {
         listarUnidadMedida: ruta('listarUnidadMedida', codificacionProductos),
         listarPresentacionComerc: ruta('listarPresentacionComerc', codificacionProductos),
         insertInsumo: ruta('insertInsumo', codificacionProductos),
+        actualizaInsumo: ruta('actualizaInsumo', codificacionProductos),
     },
 
 

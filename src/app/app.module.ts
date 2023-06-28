@@ -17,6 +17,7 @@ import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { HttpClientModule } from '@angular/common/http';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatStepperModule } from '@angular/material/stepper';
 
 // Component Utilities
 
@@ -267,6 +268,7 @@ import { ListarSeleccionarLoteDocumentosComponent } from './component_modules/do
     MatRadioModule,
     MatSidenavModule,
     MatListModule,
+    MatStepperModule ,
   ],
   providers: [{
     provide: MatDialogRef,

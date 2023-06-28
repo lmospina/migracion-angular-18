@@ -54,7 +54,7 @@ export class ListarProductosCPComponent implements OnInit {
     async ngOnInit() {
         await this.listarGrupos()
         await this.listarPerfilTeraputicos()
-        // this.listaProductosCreadosBuscados()
+        this.listaProductosCreadosBuscados()
         this.subscribeOpenedMenu()
         this.inicializarTabla()
         this.tabla.resizeTable(600);
@@ -181,7 +181,10 @@ export class ListarProductosCPComponent implements OnInit {
             width: '100%',
             panelClass:'icon-outside',
             animation: { to: 'bottom' }})
-        dialogRef.afterClosed().subscribe(async result => { })
+        dialogRef.afterClosed().subscribe(async result => { 
+            this.codigoProducto = obj.codigo_producto
+            await this.listaProductosCreadosBuscados 
+        })
     }
 
     formCreacion(obj){

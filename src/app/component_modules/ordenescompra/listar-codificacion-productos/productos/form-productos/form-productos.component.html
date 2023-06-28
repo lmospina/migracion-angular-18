@@ -123,11 +123,11 @@
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 0 && valueGruposCP.sw_medicamento != '0'">
                         <mat-label>Dias Previos al Vencimiento:</mat-label>
-                        <input matInput formControlName="diasPrevVenci" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                        <input matInput formControlName="diasPrevVenci" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>                    
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'">
                         <mat-label>Dias Previos al Vencimiento:</mat-label>
-                        <input matInput formControlName="diasPrevVenci" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                        <input matInput formControlName="diasPrevVenci" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>                    
                     
                     <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTipoProducto" placeholder="Tipo de Producto:" class="dft_mr_right_10" [value]="valueTipoProducto" style="width: calc(33% - 5px);"
@@ -167,8 +167,9 @@
         
                             <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="!item_evalucionVisual.codSisdis.sw_cumple">
                                 <mat-label>Codigo IUM :</mat-label>
-                                <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                            </mat-form-field>
+                                <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)" (input)="validateCodIumLength()">
+                                <mat-error *ngIf="firstFormGroup.get('codIum').hasError('invalidLength')">La longitud debe ser de 8, 12 o 15 caracteres.</mat-error>
+                            </mat-form-field>                              
         
                             <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="item_evalucionVisual.codSisdis.sw_cumple">
                                 <mat-label>Ingresar Codigo SISDIS :</mat-label>
@@ -336,15 +337,11 @@
                             </div>
                         </div>
                     </div>
-                    <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(30% - 5px);" *ngIf="item_evalucionVisual.regulado.sw_cumple">
-                        <mat-label>Precio Regulado:</mat-label>
-                        <input matInput formControlName="precioReg" required onkeyup="this.value=this.value.toUpperCase();">
-                    </mat-form-field>
                 </div>        
             </div>    
         </form>
 
-        <button mat-button class="_bg_primary _color_white dft_mr_right_5" matStepperNext (click)="nextStep()">
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="nextStep()">
             Enviar
         </button>
     </mat-step>
@@ -385,10 +382,21 @@
                         <input matInput formControlName="descripcion" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
 
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                    <!-- <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>Presentacion Comercial:</mat-label>
                         <input matInput formControlName="presentacionComercial" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
+
+                    <div style="width: calc(33% - -5px); display: inline-block;">
+                        <app-dft-select-srch-ngx _width="50%" [data]="listaPresentacionComerc" placeholder="Presentacion Comercial (Ej: 'Caja por 3' unidades) :" class="dft_mr_right_10" 
+                        [value]="valuePresentacionComerc" style="width: calc(33% - 5px);" (valueChange) = "asignar('valuePresentacionComerc', $event)" ></app-dft-select-srch-ngx>
+
+                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 46%;">
+                            <mat-label>POR :</mat-label>
+                            <input matInput formControlName="comercialPor" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9.]/i.test(event.key)">
+                        </mat-form-field>
+
+                    </div> -->
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>Principio Activo:</mat-label>
@@ -463,7 +471,8 @@
         
                             <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="!item_evalucionVisual.codSisdis.sw_cumple">
                                 <mat-label>Codigo IUM :</mat-label>
-                                <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                                <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)" (input)="validateCodIumLength()">
+                                <mat-error *ngIf="firstFormGroup.get('codIum').hasError('invalidLength')">La longitud debe ser de 8, 12 o 15 caracteres.</mat-error>
                             </mat-form-field>
         
                             <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="item_evalucionVisual.codSisdis.sw_cumple">
@@ -500,12 +509,14 @@
         
                             <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                                 <mat-label>Acuerdo 029 POS :</mat-label>
-                                <input matInput formControlName="acuerdoPos" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                                <input matInput formControlName="acuerdoPos" 
+                                [disabled]="item_evalucionVisual.productoPos.sw_cumple" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                             </mat-form-field>
         
                             <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                                 <mat-label>RIPS No POS :</mat-label>
-                                <input matInput formControlName="ripsNoPos" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                                <input matInput formControlName="ripsNoPos" 
+                                [disabled]="!item_evalucionVisual.productoPos.sw_cumple" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                             </mat-form-field>
                         </div>
                     </div>

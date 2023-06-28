@@ -263,8 +263,8 @@ class Global {
                 transaccion.rollback();
             }
             console.log('[rawSelectResponse ERRROR]', err);
-            throw {error:true, payload:err};
-            //return {error:true, payload:err};
+            // throw {error:true, payload:err};
+            return {error:true, payload:err};
         })
     }
 

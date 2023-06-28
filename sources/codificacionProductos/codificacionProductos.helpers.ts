@@ -421,9 +421,102 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
-  async insertInsumo(obj:any){
-    const result = await this.CPQuery.insertInsumo(obj)
-    return this.checkRawInsert(result, 'No se logro insertar el Insumo ');
+  // async insertInsumo(obj:any){
+  //   const result = await this.CPQuery.ValidacionesParaInsert(obj)
+  //   return this.checkRawInsert(result, 'No se logro insertar el Insumo ');
+  // }
+
+  async validacionesInsertInsumo(obj:any, transaction = null){
+    let trx;
+    if(transaction)
+      trx = transaction;
+    else
+      trx = await this.CPQuery.knex.transaction();
+
+      let validaAsignaClase = await this.CPQuery.validaAsignaClase(obj)
+      if (validaAsignaClase.error) {
+        let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj)
+        if (validaAsignaSubClase.error) {
+          return validaAsignaSubClase
+        }else{
+          if (validaAsignaSubClase.payload.length <= 0) {
+            let asignarSubclaseClase = await this.CPQuery.asignarSubclaseClase(obj, trx)
+            if(asignarSubclaseClase.error) {trx.rollback(); return asignarSubclaseClase };
+            if(asignarSubclaseClase.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo asignar la subclase a la clase'} };
+
+            let insertInsumo = await this.CPQuery.insertInsumo(obj, trx)
+            if(insertInsumo.error) {trx.rollback(); return insertInsumo };
+            if(insertInsumo.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto'} };
+            if(!transaction)
+            trx.commit();
+            return {error: false, payload: {codProducto: obj.codProducto}};          
+          }else{
+            let insertInsumo = await this.CPQuery.insertInsumo(obj, trx)
+            if(insertInsumo.error) {trx.rollback(); return insertInsumo };
+            if(insertInsumo.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto'} };
+            if(!transaction)
+            trx.commit();
+            return {error: false, payload: {codProducto: obj.codProducto}};
+          }
+        }
+      }else{
+        if (validaAsignaClase.payload.length <= 0) {
+          let asignarClaseGrupo = await this.CPQuery.asignarClaseGrupo(obj, trx)
+          if(asignarClaseGrupo.error) { trx.rollback(); return asignarClaseGrupo };
+          if(asignarClaseGrupo.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo asignar la clase al grupo'} };
+        }else{
+          let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj)
+          if (validaAsignaSubClase.error) {
+            return validaAsignaSubClase
+          }else{
+            if (validaAsignaSubClase.payload.length <= 0) {
+              let asignarSubclaseClase = await this.CPQuery.asignarSubclaseClase(obj, trx)
+              console.log("asignarSubclaseClase ------------------ ", asignarSubclaseClase.payload);              
+              if(asignarSubclaseClase.error) {trx.rollback(); return asignarSubclaseClase };
+              if(asignarSubclaseClase.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo asignar la subclase a la clase'} };
+
+              let insertInsumo = await this.CPQuery.insertInsumo(obj, trx)
+              if(insertInsumo.error) {trx.rollback(); return insertInsumo };
+              if(insertInsumo.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto'} };
+              if(!transaction)
+              trx.commit();
+              return {error: false, payload: {codProducto: obj.codProducto}};
+            }else{
+              let insertInsumo = await this.CPQuery.insertInsumo(obj, trx)
+              if(insertInsumo.error) {trx.rollback(); return insertInsumo };
+              if(insertInsumo.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto'} };
+              if(!transaction)
+              trx.commit();
+              return {error: false, payload: {codProducto: obj.codProducto}};
+            }            
+          }
+        }
+      }   
+  }
+
+  async actualizaInsumo(obj:any,transaction = null ){
+    let trx;
+    if(transaction)
+      trx = transaction;
+    else
+      trx = await this.CPQuery.knex.transaction();
+
+    let insertAuditoria = await this.CPQuery.insertAuditoriaInsumo(obj, 'Original', trx)
+    console.log("para saber que llega en auditoria ---------------------- ", insertAuditoria);    
+    if(insertAuditoria.error) {trx.rollback(); return insertAuditoria };
+    if(insertAuditoria.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo insertar en Auditoria insumo Original'} };
+
+    let actualizaInsumo = await this.CPQuery.actualizaInsumo(obj, trx)
+    console.log("para saber que llega en actualizaInsumo ---------------------- ", actualizaInsumo);
+    if(actualizaInsumo.error) {trx.rollback(); return actualizaInsumo };
+    if(actualizaInsumo.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto insumo'} };
+
+    let insertAuditoria2 = await this.CPQuery.insertAuditoriaInsumo(obj, 'Modificado', trx)
+    if(insertAuditoria2.error) {trx.rollback(); return insertAuditoria2 };
+    if(insertAuditoria2.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo insertar en Auditoria insumo Modificado'} };
+  
+    trx.commit();
+    return {error: false, payload: {codProducto: obj.codProducto}};
   }
 
 }

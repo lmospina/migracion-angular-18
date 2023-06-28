@@ -390,7 +390,16 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async insertInsumo(req:Request, res:Response){
-        let response = await this.CPHelpers.insertInsumo(req.body);
+        let response = await this.CPHelpers.validacionesInsertInsumo(req.body);
+        res.send(this.Global.r(response));
+    }
+    
+    /**
+        * +Descripcion: Actualiza el insumo en tabla inventarios prodcutos y guarda en auditoria los cambios 
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async actualizaInsumo(req:Request, res:Response){
+        let response = await this.CPHelpers.actualizaInsumo(req.body);
         res.send(this.Global.r(response));
     }
 

@@ -160,6 +160,9 @@ router.route('/eliminarFactorCon')
 router.route('/insertInsumo')
     .post((req:any, res:any) => codificacionProductos.insertInsumo(req, res));
 
+router.route('/actualizaInsumo')
+    .post((req:any, res:any) => codificacionProductos.actualizaInsumo(req, res));
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

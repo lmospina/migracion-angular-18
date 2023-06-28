@@ -8,10 +8,11 @@ import  ComunicacionesService from '../../comunicaciones.service';
 
 export class ParametrizacionProductosClientesService {
     constructor(private comunicacionesService: ComunicacionesService) { }
+    
         async obtenerContrato(obj: any){
             var url = ApiRoutes.parametrizacionProductos.listarContratos;
+            
             const listContra = await this.comunicacionesService.getRequest(url, obj);
-           
             return listContra;
         }
 }

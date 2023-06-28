@@ -24,8 +24,7 @@ class ParametrizacionProductosHelper {
       this.ttl = promisify(this.redis_client.ttl).bind(this.redis_client);
       this.Global = new Global();
     }
-    async listarContratos(empresaId: string,bodegaId: string, terminoBusqueda: string, tipoBusqueda: number){
-        console.log('listarContratos helpers==============================================================>');
+    async listarContratos(empresaId: string,bodegaId: string, terminoBusqueda: string, tipoBusqueda: string){
       const result = await this.ParametrizacionProductosQuery.listarContratos(empresaId, bodegaId,terminoBusqueda, tipoBusqueda)
       .then(resultado =>{
           return resultado;

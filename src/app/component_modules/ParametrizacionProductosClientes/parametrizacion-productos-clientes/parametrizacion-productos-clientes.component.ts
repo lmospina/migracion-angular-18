@@ -28,7 +28,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit {
 
   buscador: any = {};
   tipoBusqueda:any = this.tiposBusqueda[0];
-  filtroBusqueda:string = '';
+  filtroBusqueda:string = '1143854133';
   listadoContratos: any[] = [];
 
   ColumnName = {};
@@ -57,7 +57,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit {
       this.tabla.resizeTable(600);
     }
   }
-
+ 
   async listarContratos(){
     let obj = {
       tipoBusqueda: this.tipoBusqueda.value,
@@ -65,11 +65,13 @@ export class ParametrizacionProductosClientesComponent implements OnInit {
       empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
       bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id
     };
-    const listar = await this.ParametrizacionProductosClientesService.obtenerContrato(obj);
     
+    const listar = await this.ParametrizacionProductosClientesService.obtenerContrato(obj);
+    //console.log('listadoContratos ................***', listar.payload);
     if(this._snackBar.valError(listar)) return;
     this.listadoContratos = listar.payload;
-    console.log('listadoContratos ', this.listadoContratos);
+    await this.inicializarTabla();
+    console.log('listadoContratos ................***', listar.payload);
   }
 
   administrarVisibilidad(administrarColumnas) {
@@ -77,16 +79,20 @@ export class ParametrizacionProductosClientesComponent implements OnInit {
     administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
     this.tabla.resizeTable(100);
   }
+  async modificarContrato (modificar){
+    console.log("funciona el boton");
+    console.log("funciona el boton row", modificar);
+  }
 
   inicializarTabla() {
     let width = 150;
     let columns:any = [
-        {name: 'Contrato', width: 120},
-        {name: 'Cliente/Unidad Negocio/Generico', prop: 'numero_cotizacion', width: 450},
-        {name: 'Fecha inicio', width: 200}, 
-        {name: 'Fecha fin', prop: 'numero_pedido', width: 200},
-        {name: 'Valor', prop: 'nombre_tercero', width: 150},
-        {name: 'Descripcion contrato', prop: 'nombre_vendendor', width: 350},
+        {name: 'Contrato', prop: 'numero_contrato', width: 120},
+        {name: 'Cliente', prop: 'nombre_tercero', width: 450},
+        {name: 'Fecha inicio', prop: 'fecha_inicio', width: 200}, 
+        {name: 'Fecha fin', prop: 'fecha_final', width: 200},
+        {name: 'Valor', prop: 'valor_contrato', width: 150},
+        {name: 'Descripcion contrato', prop: 'descripcion_contrato', width: 350},
         {name: 'Modificar', width: 100},
         {name: 'Estado', width: 100},
     ];

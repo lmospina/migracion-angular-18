@@ -6,12 +6,14 @@ const router = Router();
 const ParametrizacionProductos:ParametrizacionProductosController = new ParametrizacionProductosController();
 const wrap:object = {ctrl: ParametrizacionProductos, file: 'ParametrizacionProductos'};
 
+
 router.route('/listarContratos')
-    .get((req:any, res:any) => res.send('Ruta inexistente'));
+    .get((req:any, res:any) => tcWrapper(ParametrizacionProductos.listarContratos, wrap, req, res)());
+    
 
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 
-
-export default Router;
+// module.exports = router;
+    export default router;

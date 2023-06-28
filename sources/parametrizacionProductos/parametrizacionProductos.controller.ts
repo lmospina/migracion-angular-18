@@ -16,13 +16,19 @@ export default class ParametrizacionProductosController {
         this.Global = new Global();
     }
     async listarContratos(req:Request, res:Response){
+        console.log("source listarcontrato ////////////");
         let data:any = req.query;
-        console.log('listarContratos ==========>', data);
+        
         let campos = [
-            {op: 'empresaId', txt: 'empresa'},
+            {op: 'terminoBusqueda', txt: 'termino busqueda'},
             {op: 'tipoBusqueda', txt: 'tipo busqueda'},
             {op: 'bodegaId', txt: 'bodega'},
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'centroUtilidadId', txt: 'utilidad'},
+            {op: 'usuarioId', txt: 'usuario id'},
         ];
+        console.log('listarContratos************ ==========> data', data);
+        console.log('listarContratos************ ==========> campos', campos);
         let validacion = this.Global.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 

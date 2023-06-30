@@ -82,6 +82,9 @@ router.route('/listarPerfilTerapeutico')
 router.route('/listarCUNSCP')
     .get((req:any, res:any) => codificacionProductos.listarCUNSCP(req, res));
 
+router.route('/listarPrincipiosActivos')
+    .get((req:any, res:any) => codificacionProductos.listarPrincipiosActivos(req, res));
+
 router.route('/listarLogsProductos')
     .get((req:any, res:any) => codificacionProductos.listarLogsProductos(req, res));
 
@@ -162,6 +165,9 @@ router.route('/insertInsumo')
 
 router.route('/actualizaInsumo')
     .post((req:any, res:any) => codificacionProductos.actualizaInsumo(req, res));
+
+router.route('/insertMedicamento')
+    .post((req:any, res:any) => codificacionProductos.insertMedicamento(req, res));
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

@@ -240,6 +240,15 @@ export default class CodificacionProductosController {
         let response = await this.CPHelpers.listarCUNSCP(req.query);        
         res.send(this.Global.r(response));
     }
+
+    /**
+        * +Descripcion: Lista los principios activos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarPrincipiosActivos(req:Request, res:Response){
+        let response = await this.CPHelpers.listarPrincipiosActivos();        
+        res.send(this.Global.r(response));
+    }
     
     /**
         * +Descripcion: Lista los perfiles terapeuticos
@@ -391,6 +400,15 @@ export default class CodificacionProductosController {
     */
     async insertInsumo(req:Request, res:Response){
         let response = await this.CPHelpers.validacionesInsertInsumo(req.body);
+        res.send(this.Global.r(response));
+    }
+    
+    /**
+        * +Descripcion: Insertar medicamentos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async insertMedicamento(req:Request, res:Response){
+        let response = await this.CPHelpers.validacionesInsertMedicamento(req.body);
         res.send(this.Global.r(response));
     }
     

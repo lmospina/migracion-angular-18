@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from "@angular/core";
+import { Component, Inject, OnInit, ViewChild } from "@angular/core";
 import { Router } from '@angular/router';
 import Tabla from '../../../../../helpers_g/tabla';
 import { CodificacionProductosService } from '../../../../../services/ordenescompra/codificacion-productos/codificacionProductos.service'
@@ -9,6 +9,7 @@ import  { NgDialogAnimationService }  from '../../../../../services/dialog.servi
 import { FormBuilder, FormControl, FormGroup, Validators } from "@angular/forms";
 import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
 import { MatSelect } from "@angular/material/select";
+import { MatStepper } from "@angular/material/stepper";
 
 @Component({
     selector: 'app-form-productos',
@@ -24,6 +25,7 @@ import { MatSelect } from "@angular/material/select";
 
 export class FormProductos implements OnInit {
 
+    @ViewChild('stepper') stepper: MatStepper;
     isLinear = false;
     firstFormGroup: FormGroup
     secondFormGroup: FormGroup
@@ -49,7 +51,7 @@ export class FormProductos implements OnInit {
         generico: {evaluacion_visual_id: 12, sw_cumple: false, value: ''},
         ventaDirecta: {evaluacion_visual_id: 13, sw_cumple: false, value: ''},
         regulado: {evaluacion_visual_id: 14, sw_cumple: false, value: ''},
-        liquidosElectro: {evaluacion_visual_id: 15, sw_cumple: false, value: ''},
+        // liquidosElectro: {evaluacion_visual_id: 15, sw_cumple: false, value: ''},
     }
     item_evaluacionNvlAtencion = {
         nivel1: {evaluacion_visual_id: 1, sw_cumple: false, value: ''},
@@ -95,6 +97,14 @@ export class FormProductos implements OnInit {
         {id: 4, descripcion: 4}
     ]
     valueCodAdminPres: any = {id: ''}
+    listaCodConcentracion: any = [
+        {id: '0', descripcion: '--Seleccionar--'},
+        {id: '1', descripcion: '1'},
+        {id: '2', descripcion: '2'},
+        {id: '3', descripcion: '3'},
+        {id: '4', descripcion: '4'}
+    ]
+    valueCodConcentracion: any = {id: '0'}
     listaTrtmientosEspc: any
     valueTrtmientosEspc: any
     selectedViasAdmin: any[]
@@ -109,6 +119,8 @@ export class FormProductos implements OnInit {
     listaPresentacionComerc: any
     valuePresentacionComerc: any
     codIumLengths = [8, 12, 15]
+    listaPrincipioActivo: any
+    valuePrincipioActivo: any
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -251,6 +263,7 @@ export class FormProductos implements OnInit {
                 iva: new FormControl({value: this.producto.iva, disabled: false }),
                 cantBlister: new FormControl({value: this.producto.cantidad_blister, disabled: false }),
                 // precioReg: new FormControl({value: '', disabled: false }),
+                diasPrevVenci: new FormControl({value: '', disabled: false }),
                 codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: false }),
                 codCum: new FormControl({value: this.producto.codigo_cum, disabled: false }),
                 codIum: new FormControl({value: this.producto.codigo_alterno, disabled: false }),
@@ -266,31 +279,26 @@ export class FormProductos implements OnInit {
 
         if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 0) {
 
-            // console.log("esto que trae ------------------ ", this.firstFormGroup.get('consecutivo').valid);
-            
-            // if (this.firstFormGroup.get('consecutivo').valid && this.firstFormGroup.get('codProducto').valid) {
-            //     console.log("entra al if -----------------------");
-                
-            // }else{
-            //     console.log("entra al else -----------------------");
-            // }
-
             this.crearProductoInsumo()
-        }else if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 1){
-            console.log("pasa por aqui  ----------------------");
-            
+        }else if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 1){            
             this.actualizaProductoInsumo()
         }else if (this.valueGruposCP.sw_medicamento == '1'){
-            await this.listarViasAdministracion()        
+            this.stepper.next();
+
+            await this.listarViasAdministracion()   
+            await this.listarPrincipiosActivos()     
             
             if (this.data.estado == 0) {
+
+                this.crearProductoMedicamento()
+
                 this.secondFormGroup = new FormGroup({
                     grupo: new FormControl({value: this.valueGruposCP != undefined ? this.valueGruposCP.descripcion : '', disabled: true }),
                     clase: new FormControl({value: this.valueClases != undefined ? this.valueClases.descripcion : '', disabled: true }),
                     subclase: new FormControl({value: this.valueSubClases != undefined ? this.valueSubClases.descripcion : '', disabled: true }),
                     consecutivo: new FormControl({value: this.consecutivo, disabled: true }),
                     codProducto: new FormControl({value: this.codProducto, disabled: true }),
-                    descripcion: new FormControl({value: '', disabled: true }),
+                    descripcion: new FormControl({value: this.firstFormGroup.value.descripcion, disabled: true }),
                     presentacionComercial: new FormControl({value: '', disabled: false }),
                     principioActivo: new FormControl({value: '', disabled: false }),
                     concentracion: new FormControl({value: '', disabled: false }),
@@ -307,13 +315,15 @@ export class FormProductos implements OnInit {
                     precioReg: new FormControl({value: '', disabled: false })
                 })
             }else if (this.data.estado == 1) {
+
                 this.valueTiposRiesgos = this.listaTiposRiesg.filter(riesgo => riesgo.id == this.producto.tipo_riesgo_id)[0]
                 this.valueTitularRI = this.listaTitularRI.filter(regInvima => regInvima.id == this.producto.titular_reginvima_id)[0]
                 this.valueEstadoInvima = this.listaEstadoInvima.filter(estadoInvma => estadoInvma.id == this.producto.estado_invima)[0]
                 this.valuePerfilTera = this.listaPerfilTera.filter(perfilTera => perfilTera.id == this.producto.cod_anatofarmacologico)[0]
                 this.valueCodigoUNSCP = {id: this.producto.descripcion_unspsc.id, descripcion: this.producto.descripcion_unspsc.descripcion}
                 this.selectedViasAdmin = this.producto.viasAdministracion
-                
+                this.valuePrincipioActivo = this.listaPrincipioActivo.filter(priActivo => priActivo.cod_principio_activo == this.producto.medicamentos[0].cod_principio_activo)[0]
+                this.valueCodConcentracion = this.listaCodConcentracion.filter(codigoConc => codigoConc.id == this.producto.medicamentos[0].cod_concentracion)[0]                
                 this.producto.medicamentos[0].sw_farmacovigilancia == '1' ? this.item_evalucionVisual.farmacoVigilancia.sw_cumple = true : this.item_evalucionVisual.farmacoVigilancia.sw_cumple = false
     
                 this.secondFormGroup = new FormGroup({
@@ -390,7 +400,7 @@ export class FormProductos implements OnInit {
             swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa
         }
 
-        console.log("valida que se muestra en obj -------------------------------- ", obj);
+        // console.log("valida que se muestra en obj -------------------------------- ", obj);
 
         const response = await this.CPService.post('insertInsumo', obj)
         if(this._snackBar.valError(response)) return;
@@ -450,7 +460,7 @@ export class FormProductos implements OnInit {
             swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa
         }
 
-        console.log("valida que se muestra en obj -------------------------------- ", obj);
+        // console.log("valida que se muestra en obj -------------------------------- ", obj);
 
         const response = await this.CPService.post('actualizaInsumo', obj)
         if(this._snackBar.valError(response)) return;
@@ -458,6 +468,64 @@ export class FormProductos implements OnInit {
         if (!response.error) {
             this._snackBar.open('Se Actualizo correctamente el producto', 's')
             this.dialog.closeAll();
+        }
+    }
+
+    async crearProductoMedicamento(){
+        let obj = {
+            grupoId: this.valueGruposCP.grupo_id,
+            grupoDescr: this.valueGruposCP.dscrpcion,
+            claseId: this.valueClases.clase_id,
+            claseDescr: this.valueClases.dsc,
+            subClaseId: this.valueSubClases.subclase_id,
+            subClaseDescr: this.valueSubClases.dsc,
+            consecutivo: this.consecutivo,
+            codProducto: this.codProducto,
+            descripcion: this.firstFormGroup.value.descripcion.toUpperCase(),
+            descripcionAbrv: this.firstFormGroup.value.descripcion_abrv.toUpperCase(),
+            dci: this.firstFormGroup.value.dci,
+            codBarras: this.firstFormGroup.value.codBarras.toUpperCase(),
+            fabricanteId: this.valueFabricante.id,
+            paisId: this.valuePaises.id,
+            unidadMedidaId: this.valueUnidadMedida.id,
+            cantidadUnidMed: this.firstFormGroup.value.presentacionPor,
+            presentacionComerId: this.valuePresentacionComerc.codigo,
+            cantidadComerc: this.firstFormGroup.value.comercialPor.trim(),
+            codMensaje: this.firstFormGroup.value.codMensaje,
+            codMinDefensa: this.firstFormGroup.value.codMinDefensa,
+            iva: this.firstFormGroup.value.iva,
+            cantidadBlister: this.firstFormGroup.value.cantBlister.trim(),
+            diasVencimiento: this.firstFormGroup.value.diasPrevVenci,
+            tipoProductoId: this.valueTipoProducto.id,
+            codAdminPresenId: this.valueCodAdminPres.id,
+            tratamientoEspecId: this.valueTrtmientosEspc.id,
+            generico: this.item_evalucionVisual.generico.value,
+            ventaDirecta: this.item_evalucionVisual.ventaDirecta.value,
+            electrolitos: this.item_evalucionVisual.liquidoElectrolitos.value,
+            alimentoEteral: this.item_evalucionVisual.alimentoEnteral.value,
+            codAnatoFarmacologico: '0000',
+            codPrincipioActivo: 'V084',
+            codFormaFarmacologica: 'XXXX',
+            descpAlerta: '',
+            farmacoVigilancia: '',
+            swManejoLuz: '',
+            productoPos: '',
+            codCum: '',
+            swUsoControlado: '',
+            swAntibiotico: '',
+            swRefrigerado: '',
+            swAlimentoParental: '',
+            codConcentracion: '',
+            concentracion: ''
+        }
+
+        console.log("crearProductoMedicamento -------------- ", obj);
+        
+        const response = await this.CPService.post('insertMedicamento', obj)
+        if(this._snackBar.valError(response)) return;
+        console.log("que muestra en insert -------------- ", response);
+        if (!response.error) {
+            this._snackBar.open('Se Inserto correctamente', 's')
         }
     }
 
@@ -550,6 +618,12 @@ export class FormProductos implements OnInit {
         const response = await this.CPService.get('listarTipoProducto', {})
         if(this._snackBar.valError(response)) return;
         this.listaTipoProducto = response.payload
+    }
+    
+    async listarPrincipiosActivos(){
+        const response = await this.CPService.get('listarPrincipiosActivos', {})
+        if(this._snackBar.valError(response)) return;
+        this.listaPrincipioActivo = response.payload
     }
     
     async listarTratamientosEspci(){
@@ -648,10 +722,28 @@ export class FormProductos implements OnInit {
           codIum?.setErrors(null);
         }
     }
+
+    validateCodIumLengthSecond() {
+        const codIum = this.secondFormGroup.get('codIum');
+        const value = codIum?.value || '';
+        const isValidLength = this.codIumLengths.some(length => value.length === length);
+      
+        if (!isValidLength) {
+          codIum?.setErrors({ invalidLength: true });
+        } else {
+          codIum?.setErrors(null);
+        }
+    }
       
 
     finalizarStep(){
-        console.log("esto es una prueba ---------------- ");        
+        console.log("esto es una prueba ---------------- ");
+
+        if (this.data.estado == 0) {
+            // this.crearProductoMedicamento()
+        }else{
+
+        }
     }
 
 }

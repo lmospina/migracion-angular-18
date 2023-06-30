@@ -182,6 +182,7 @@ const ApiRoutes = {
         listarTratamientosEspci: ruta('listarTratamientosEspci', codificacionProductos),
         listarEstadoInvima: ruta('listarEstadoInvima', codificacionProductos),
         listarCUNSCP: ruta('listarCUNSCP', codificacionProductos),
+        listarPrincipiosActivos: ruta('listarPrincipiosActivos', codificacionProductos),
         validarFabricante: ruta('validarFabricante', codificacionProductos),
         listarIdFabricante: ruta('listarIdFabricante', codificacionProductos),
         listarUnidadDosificacion: ruta('listarUnidadDosificacion', codificacionProductos),
@@ -193,6 +194,7 @@ const ApiRoutes = {
         listarPresentacionComerc: ruta('listarPresentacionComerc', codificacionProductos),
         insertInsumo: ruta('insertInsumo', codificacionProductos),
         actualizaInsumo: ruta('actualizaInsumo', codificacionProductos),
+        insertMedicamento: ruta('insertMedicamento', codificacionProductos),
     },
 
 

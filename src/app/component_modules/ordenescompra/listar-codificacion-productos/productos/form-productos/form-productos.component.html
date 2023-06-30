@@ -209,7 +209,7 @@
                         (valueChange) = "asignar('valueTiposRiesgos', $event)" ></app-dft-select-srch-ngx>    
                     </div>
 
-                    <div class="dft_flex dft_column">
+                    <div class="dft_flex dft_column" *ngIf="valueGruposCP.sw_medicamento == '0'">
                         <div style="width: 25%; display: flex;">
                             <label style="width: 100%; color: dimgrey; display: grid; font-style: italic;" >{{valueTiposRiesgos.dscp}}</label>
                         </div>
@@ -305,17 +305,17 @@
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 0 && valueGruposCP.sw_medicamento != '0'">
                                 <div>Liquidos Electrolitos : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidosElectro',true,1)" value="1">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',true,1)" value="1">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidosElectro',false,0)" value="0">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',false,0)" value="0">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'">
                                 <div>Liquidos Electrolitos : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidosElectro',true,1)" value="1" [checked]="producto.medicamentos[0].sw_liquidos_electrolitos == '1'">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',true,1)" value="1" [checked]="producto.medicamentos[0].sw_liquidos_electrolitos == '1'">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidosElectro',false,0)" value="0" [checked]="producto.medicamentos[0].sw_liquidos_electrolitos == '0'">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',false,0)" value="0" [checked]="producto.medicamentos[0].sw_liquidos_electrolitos == '0'">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
 
@@ -398,20 +398,26 @@
 
                     </div> -->
 
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                    <!-- <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>Principio Activo:</mat-label>
                         <input matInput formControlName="principioActivo" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key) ">
-                    </mat-form-field>
+                    </mat-form-field> -->
+
+                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPrincipioActivo" placeholder="Principio Activo:" class="dft_mr_right_10" [value]="valuePrincipioActivo" style="width: calc(33% - 5px);"
+                    (valueChange) = "asignar('valuePrincipioActivo', $event)" ></app-dft-select-srch-ngx>
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>Concentracion (Ej 500 MG):</mat-label>
                         <input matInput formControlName="concentracion" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
 
-                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                    <!-- <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>Codigo Concentracion:</mat-label>
                         <input matInput formControlName="codConcentracion" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
+                    </mat-form-field> -->
+
+                    <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaCodConcentracion" placeholder="Codigo Concentracion:" class="dft_mr_right_10" [value]="valueCodConcentracion" style="width: calc(33% - 5px);"
+                    (valueChange) = "asignar('valueCodConcentracion', $event)" ></app-dft-select-srch-ngx>
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>Codigo CUM:</mat-label>
@@ -471,8 +477,8 @@
         
                             <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="!item_evalucionVisual.codSisdis.sw_cumple">
                                 <mat-label>Codigo IUM :</mat-label>
-                                <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)" (input)="validateCodIumLength()">
-                                <mat-error *ngIf="firstFormGroup.get('codIum').hasError('invalidLength')">La longitud debe ser de 8, 12 o 15 caracteres.</mat-error>
+                                <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)" (input)="validateCodIumLengthSecond()">
+                                <mat-error *ngIf="secondFormGroup.get('codIum').hasError('invalidLength')">La longitud debe ser de 8, 12 o 15 caracteres.</mat-error>
                             </mat-form-field>
         
                             <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="item_evalucionVisual.codSisdis.sw_cumple">

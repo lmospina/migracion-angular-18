@@ -426,8 +426,40 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async actualizaMedicamento(req:Request, res:Response){
+        let data:any = req.body
+
+        let campos = [
+            {op: 'codFofo', txt: 'codigo fofo'}
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        console.log("que pasa aqui ---------------- ", validacion);
+        
+        if(validacion != '') {
+            console.log("entra en el if ----------------------- ");
+            
+            return {msg: validacion}
+        }
+
         let response = await this.CPHelpers.actualizaMedicamento(req.body);
         res.send(this.Global.r(response));
     }
+
+
+
+    // async generarPedido(req:Request, res:Response){
+    //     let data:any = req.body;
+    //     console.log('generarPedido ==========>', data);
+
+    //     let campos = [
+    //         {op: 'empresaId', txt: 'empresa'},
+    //         {op: 'numeroCotizacion', txt: 'numero cotizacion'},
+    //         {op: 'usuarioId', txt: 'usuario'},
+    //     ];
+    //     let validacion = this.Glb.validarCampos(data, campos);
+    //     if(validacion) throw {msg: validacion};
+
+    //     let insercion = await this.pcHelper.generarPedido(data);
+    //     console.log('eoa *********************************+', insercion);
+    //     res.send(this.Glb.r(insercion));
 
 }

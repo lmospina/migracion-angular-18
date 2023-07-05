@@ -11,6 +11,7 @@ class Query {
     Constants: any;
     Global: any;
     knex: any = knex;
+    result: any
 
     constructor() {
         this.Error = new Error();
@@ -1198,7 +1199,7 @@ class Query {
                 '${obj.cantidadBlister}',
                 '${obj.codFofo}')`
 
-        let parametros = {1: obj.codIum, 2: "'"+obj.codigoSISDIS+"'"}
+        let parametros = {1: obj.codIum, 2: obj.codigoSISDIS}
 
         const query_0 = knex.raw(sql,parametros)
         console.log("insertInsumo Query ---------------------------------- "/*, query_0.toString()*/);
@@ -1344,7 +1345,8 @@ class Query {
             tipo_riesgo_id = '${obj.tipoRiesgoId}',
             estado_invima = ${obj.estadoInvimaId},
             cod_unspsc = '${obj.codUnspscId}',
-            sw_sisdis = ${sqlAdd1},
+            sw_sisdis = '${obj.codSisdis}',
+            codigo_sisdis = ${sqlAdd1},
             cantidad_blister = '${obj.cantidadBlister}',
             codigo_fofo = '${obj.codFofo}'
         WHERE
@@ -1353,10 +1355,10 @@ class Query {
             AND subclase_id = '${obj.subClaseId}'
             AND codigo_producto = '${obj.codProducto}'`
 
-        let parametros = {1: obj.codIum, 2: "'"+obj.codigoSISDIS+"'"}
+        let parametros = {1: obj.codIum, 2: obj.codigoSISDIS}
 
         const query_0 = knex.raw(sql,parametros)
-        console.log("actualizaInsumo Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("actualizaProducto Query ---------------------------------- "/*, query_0.toString()*/);
         // return await this.Global.rawSelectResponse(query_0);
         if (transaccion)
         query_0.transacting(transaccion);
@@ -1466,7 +1468,7 @@ class Query {
                 sw_fotosensible = '${obj.swManejoLuz}',
                 cod_anatomofarmacologico = '${obj.codAnatoFarmacologico}',
                 cod_principio_activo = '${obj.codPrincipioActivo}',
-                cod_forma_farmacologica = '${obj.codFormaFarmacologica}',
+                cod_forma_farmacologica = '${obj.unidadMedidaId}',
                 sw_pos = '${obj.productoPos}',
                 codigo_cum = '${obj.codCum}',
                 dias_previos_vencimiento = '${obj.diasVencimiento}',
@@ -1475,7 +1477,7 @@ class Query {
                 sw_antibiotico = '${obj.swAntibiotico}',
                 sw_refrigerado = '${obj.swRefrigerado}',
                 sw_alimento_parenteral = '${obj.swAlimentoParental}',
-                unidad_medida_medicamento_id = '${obj.codFormaFarmacologica}',
+                unidad_medida_medicamento_id = '${obj.unidadMedidaId}',
                 sw_alimento_enteral = '${obj.alimentoEteral}',
                 concentracion_forma_farmacologica = '${obj.concentracion}',
                 cod_concentracion = '${obj.codConcentracion}',
@@ -1489,48 +1491,151 @@ class Query {
         return await this.Global.rawSelectResponse(query_0, true, transaccion);
     }
 
-    async insertViasAdministracion(obj,transaccion){
+    async insertViasAdministracion(obj:any, transaccion:any = null){
 
-        for (let index = 0; index < obj.viasAdministracion.length; index++) {
-            const element = obj.viasAdministracion[index];
+        let params = obj
+        let lengthDatos = params.viasAdministracion.length        
+        let count = 0
+        let item: any
+
+        while (count <= lengthDatos) {
+            let llave = Object.keys(params.viasAdministracion)[count];
+            item = params.viasAdministracion[llave];
+            count++
+
+            let sqlValida = `SELECT * FROM inv_medicamentos_vias_administracion 
+                WHERE codigo_medicamento = '${params.codProducto}' 
+                    AND via_administracion_id = '${item.id}'`
             
-            let sql = `INSERT INTO inv_medicamentos_vias_administracion (
-                    codigo_medicamento,
-                    via_administracion_id
-                ) VALUES (
-                    '${obj.codProducto}',
-                    '${element.id}')`
-    
-            const query_0 = knex.raw(sql)
-            console.log("insertViasAdministracion Query ---------------------------------- "/*, query_0.toString()*/);
+            const query_v = knex.raw(sqlValida)
+            let resultValida = await this.Global.rawSelectResponse(query_v)
+
+            if (!resultValida.error) {
+                if (resultValida.payload.length <= 0) {                    
+                    let sql = `INSERT INTO inv_medicamentos_vias_administracion (
+                        codigo_medicamento,
+                        via_administracion_id
+                    ) VALUES (
+                        '${params.codProducto}',
+                        '${item.id}')`
+        
+                    const query_0 = knex.raw(sql)
+                    console.log("insertViasAdministracion Query ---------------------------------- "/*, query_0.toString()*/);
+                    query_0.transacting(transaccion);
+                    let resultado = await this.Global.rawSelectResponse(query_0, true, transaccion);
+                    if (resultado.error) {
+                        return {error: true}
+                    }else{
+                        this.result =  resultado
+                    }                
+                }else{
+                    this.result = {error: false, payload: {rowCount: 1}}
+                }
+            }
+
+            if(count == lengthDatos){
+                return this.result
+            }
         }
-
-        return {error: true, payload: {rowCount: 1}}
-
-        // if (transaccion)
-        // query_0.transacting(transaccion);
-        // return await this.Global.rawSelectResponse(query_0); 
     }
 
-    async asignar(tabla, obj, codProducto, campos, transaccion){
-        let sql = `INSERT INTO 
-            ${tabla}
-        (${campos}) VALUES('${codProducto}'||'${obj.nivel}', '${codProducto}', '${obj.nivel}')`
+    async asignar(tabla, obj, codProducto, campos, valida, transaccion:any = null){
+
+        let params = obj
+        let lengthDatos = params.length
+        let count = 0
+        let item: any
+
+        while (count <= lengthDatos) {
+
+            item = params[count];
+            count++
+
+            let codXProducto = codProducto+item.value
+
+            let sqlValida = `select * from ${tabla} where ${valida} = '${codXProducto}'`
+            
+            const query_v = knex.raw(sqlValida)
+            let resultValida = await this.Global.rawSelectResponse(query_v)
+            if (!resultValida.error) {
+                if (resultValida.payload.length <= 0) {
+                    
+                    let sql = `INSERT INTO 
+                        ${tabla}
+                    (${campos}) VALUES('${codXProducto}', '${codProducto}', '${item.value}')`
+        
+                    const query_0 = knex.raw(sql)
+                    console.log("asignar insert Query ---------------------------------- "/*, query_0.toString()*/);
+                    query_0.transacting(transaccion);
+                    let resultado = await this.Global.rawSelectResponse(query_0, true, transaccion)
+                    if (resultado.error) {
+                        return {error: true}
+                    }else{
+                        this.result =  resultado
+                    }  
+                }else{
+                    this.result = {error: false, payload: {rowCount: 1}}
+                }
+            }           
+
+            if(count == lengthDatos){
+                return this.result
+            }
+        }
+    }
+
+    async borrar(tabla, obj, codProducto, campos, valida, transaccion:any = null){
+
+        let params = obj
+        let lengthDatos = params.length
+        let count = 0
+        let item: any
+
+        while (count <= lengthDatos) {
+
+            item = params[count];
+            count++
+
+            let codXProducto = codProducto+item.value
+
+            let sqlValida = `select * from ${tabla} where ${valida} = '${codXProducto}'`
+            
+            const query_v = knex.raw(sqlValida)
+            let resultValida = await this.Global.rawSelectResponse(query_v)
+            if (!resultValida.error) {
+                if (resultValida.payload.length > 0) {
+                    let sql = `DELETE FROM ${tabla} as inv WHERE "inv"."${campos}" = '${codXProducto}'`
+        
+                    const query_0 = knex.raw(sql)
+                    console.log("borrar delete Query ---------------------------------- "/*, query_0.toString()*/);
+                    // if (transaccion)
+                    query_0.transacting(transaccion);
+                    let resultado = await this.Global.rawSelectResponse(query_0, true, transaccion)
+                    if (resultado.error) {
+                        return {error: true}
+                    }else{
+                        this.result =  resultado
+                    }  
+                }else{
+                    this.result = {error: false, payload: {rowCount: 1}}
+                }
+            }
+
+            
+
+            if(count == lengthDatos){
+                return this.result
+            }
+        }
+    }
+
+    async eliminarViasAdminXProducto(obj:any, transaccion:any = null){
+        let sql = `DELETE FROM inv_medicamentos_vias_administracion WHERE codigo_medicamento = '${obj.codProducto}'`
 
         const query_0 = knex.raw(sql)
-        console.log("asignar insert Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("eliminarViasAdminXProducto Query ---------------------------------- "/*, query_0.toString()*/);
         if (transaccion)
         query_0.transacting(transaccion);
-        return await this.Global.rawSelectResponse(query_0);
-    }
-
-    async borrar(tabla, obj, codProducto, campos){
-        let sql = `DELETE FROM 
-            ${tabla}
-        WHERE ${campos} = '${codProducto}'||'${obj.nivel}'`
-
-        const query_0 = knex.raw(sql)
-        console.log("borrar delete Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 

@@ -93,17 +93,17 @@
                     </div>
 
                     <div style="width: calc(33% - -5px); display: inline-block;">
-                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 70%;">
+                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 100%;">
                             <mat-label>Codigo Mensaje :</mat-label>
-                            <input matInput formControlName="codMensaje" required onkeyup="this.value=this.value.toUpperCase();" maxlength="1" onkeydown="return /[0-9\b]|Delete|Backspace/i.test(event.key) && event.key !== '´´'">
+                            <input matInput formControlName="codMensaje" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                         </mat-form-field>
 
-                        <label style="width: 30%; color: dimgrey; font-style: italic;" *ngIf="firstFormGroup.value.codMensaje == '1'">Varios</label>
+                        <!-- <label style="width: 30%; color: dimgrey; font-style: italic;" *ngIf="firstFormGroup.value.codMensaje == '1'">Varios</label>
                         <label style="width: 30%; color: dimgrey; font-style: italic;" *ngIf="firstFormGroup.value.codMensaje == '2'">COD 1000 GCIA</label>
                         <label style="width: 30%; color: dimgrey; font-style: italic;" *ngIf="firstFormGroup.value.codMensaje == '3'">SIN MENSAJE.</label>
                         <label style="width: 30%; color: dimgrey; font-style: italic;" *ngIf="firstFormGroup.value.codMensaje == '4'">AGOTADO</label>
                         <label style="width: 30%; color: dimgrey; font-style: italic;" *ngIf="firstFormGroup.value.codMensaje == '5'">DESCONTINUADO</label>
-                        <label style="width: 30%; color: dimgrey; font-style: italic;" *ngIf="firstFormGroup.value.codMensaje == '0'">Sin Mensaje</label>
+                        <label style="width: 30%; color: dimgrey; font-style: italic;" *ngIf="firstFormGroup.value.codMensaje == '0'">Sin Mensaje</label> -->
                     </div>
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
@@ -211,7 +211,7 @@
 
                     <div class="dft_flex dft_column" *ngIf="valueGruposCP.sw_medicamento == '0'">
                         <div style="width: 25%; display: flex;">
-                            <label style="width: 100%; color: dimgrey; display: grid; font-style: italic;" >{{valueTiposRiesgos.dscp}}</label>
+                            <label style="width: 100%; color: dimgrey; display: grid; font-style: italic;" >{{valueTiposRiesgos?.dscp}}</label>
                         </div>
                     </div>
 
@@ -417,17 +417,22 @@
                     <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaEstadoInvima" placeholder="Estado Invima :" class="dft_mr_right_10" [value]="valueEstadoInvima" style="width: calc(33% - 5px);"
                     (valueChange) = "asignar('valueEstadoInvima', $event)" ></app-dft-select-srch-ngx>
                     
+                    <app-dft-date-picker _width="calc(33% - 5px)" [_label]="'Fecha Vencimiento R Invima'" _typeFecha="A" class="dft_mr_right_10" (valueChange)="asignar('fechaVenRInvima', $event)"></app-dft-date-picker>
+
                     <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTiposRiesg" placeholder="Tipo de Riesgo :" class="dft_mr_right_10" [value]="valueTiposRiesgos" style="width: calc(33% - 5px);"
                     (valueChange) = "asignar('valueTiposRiesgos', $event)" ></app-dft-select-srch-ngx>
-
-                    <app-dft-date-picker _width="calc(33% - 5px)" [_label]="'Fecha Vencimiento R Invima'" _typeFecha="A" class="dft_mr_right_10" (valueChange)="asignar('fechaVenRInvima', $event)"></app-dft-date-picker>
                     
                     <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaTitularRI" placeholder="Titular Reg. Invima :" class="dft_mr_right_10" [value]="valueTitularRI" style="width: calc(33% - 5px);"
                     (valueChange) = "asignar('valueTitularRI', $event)" ></app-dft-select-srch-ngx>
+
+                    <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);">
+                        <mat-label>Codigo Fofo :</mat-label>
+                        <input matInput formControlName="codFofo" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                    </mat-form-field>
                     
                     <div class="dft_flex dft_column">
                         <div style="width: 25%; display: flex;">
-                            <label style="width: 100%; color: dimgrey; display: grid; font-style: italic;" >{{valueTiposRiesgos.dscp}}</label>
+                            <label style="width: 100%; color: dimgrey; display: grid; font-style: italic;" >{{valueTiposRiesgos?.dscp}}</label>
                         </div>
                     </div>
 
@@ -463,12 +468,8 @@
                             <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="item_evalucionVisual.codSisdis.sw_cumple">
                                 <mat-label>Ingresar Codigo SISDIS :</mat-label>
                                 <input matInput formControlName="codSISDIS" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                            </mat-form-field>
-        
-                            <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);">
-                                <mat-label>Codigo Fofo :</mat-label>
-                                <input matInput formControlName="codFofo" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                            </mat-form-field>
+                            </mat-form-field>        
+                            
                         </div>
                     </div>
 
@@ -492,13 +493,13 @@
                                 </mat-radio-group>
                             </div>
         
-                            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="item_evalucionVisual.productoPos.sw_cumple">
                                 <mat-label>Acuerdo 029 POS :</mat-label>
                                 <input matInput formControlName="acuerdoPos" 
                                 [disabled]="item_evalucionVisual.productoPos.sw_cumple" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                             </mat-form-field>
         
-                            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="!item_evalucionVisual.productoPos.sw_cumple">
                                 <mat-label>RIPS No POS :</mat-label>
                                 <input matInput formControlName="ripsNoPos" 
                                 [disabled]="!item_evalucionVisual.productoPos.sw_cumple" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">

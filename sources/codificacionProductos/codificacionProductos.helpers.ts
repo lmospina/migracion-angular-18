@@ -618,32 +618,55 @@ class OrdenesComprasHelper {
     else
       trx = await this.CPQuery.knex.transaction();
 
-    let actualizaInsumo = await this.CPQuery.actualizaInsumo(obj, trx)
-    if(actualizaInsumo.error) {trx.rollback(); return actualizaInsumo };
-    if(actualizaInsumo.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
+      
+    let actualizaProduc = await this.CPQuery.actualizaInsumo(obj, trx)
+    if(actualizaProduc.error) {trx.rollback(); return actualizaProduc };
+    if(actualizaProduc.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
+
+    let eliminarViasAdministracion = await this.CPQuery.eliminarViasAdminXProducto(obj, trx)
+    if(eliminarViasAdministracion.error) {trx.rollback(); return eliminarViasAdministracion };
+    if(eliminarViasAdministracion.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudieron eliminar las vias de administracion deseleccionadas'} };
 
     let viasAdministracion = await this.CPQuery.insertViasAdministracion(obj, trx)
     if(viasAdministracion.error) {trx.rollback(); return viasAdministracion };
     if(viasAdministracion.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar las vias de administracion'} };
 
-    // let campos1 = 'producto_x_nivel_de_uso, codigo_producto, nivel_de_uso_id'
-    // let asignar = await this.CPQuery.asignar('inv_producto_x_nivel_de_uso', obj.nivelesUso, obj.codProducto, campos1, trx)
-    // if(asignar.error) {trx.rollback(); return asignar };
-    // if(asignar.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar el nivel de uso'} };
+    let actualizaMedicamento = await this.CPQuery.actualizaMedicamento(obj, trx)    
+    if(actualizaMedicamento.error) {trx.rollback(); return actualizaMedicamento };
+    if(actualizaMedicamento.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actualizar el medicamento'} };
 
-    // let campos2 = 'producto_x_nivel,	codigo_producto,	nivel'
-    // let asignar2 = await this.CPQuery.asignar('inv_producto_x_nivel_atencion', obj.nivelesAtencion, obj.codProducto, campos2, trx)
-    // if(asignar2.error) {trx.rollback(); return asignar2 };
-    // if(asignar2.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar el nivel de atencion'} };
-
-    // let campo = 'producto_x_nivel_de_uso'
-    // let borrar = await this.CPQuery.borrar('inv_producto_x_nivel_de_uso', obj.nivelesUso, obj.codProducto, campo)
-
-    // let campo2 = 'producto_x_nivel'
-    // let borrar2 = await this.CPQuery.borrar('inv_producto_x_nivel_atencion', obj.nivelesAtencion, obj.codProducto, campo2)
-
-
+    const nivelesUsoTrue = Object.keys(obj.nivelesUso).filter(clave => obj.nivelesUso[clave].sw_cumple === true).map(clave => obj.nivelesUso[clave]);
+    const clavesUsoFalse = Object.keys(obj.nivelesUso).filter(clave => obj.nivelesUso[clave].sw_cumple === false);
+    const nivelesUsoFalse = clavesUsoFalse.map(clave => obj.nivelesUso[clave]);
+        
+    let campos1 = 'producto_x_nivel_de_uso, codigo_producto, nivel_de_uso_id'
+    let valida1 = 'producto_x_nivel_de_uso'
+    let asignar = await this.CPQuery.asignar('inv_producto_x_nivel_de_uso', nivelesUsoTrue, obj.codProducto, campos1, valida1, trx)
+    if(asignar.error) {trx.rollback(); return asignar };
+    if(asignar.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar el nivel de uso'} };
     
+    let campo = 'producto_x_nivel_de_uso'
+    let borrar = await this.CPQuery.borrar('inv_producto_x_nivel_de_uso', nivelesUsoFalse, obj.codProducto, campo, valida1, trx)
+    if(borrar.error) {trx.rollback(); return borrar };
+    
+    const nivelesAtencionTrue = Object.keys(obj.nivelesAtencion).filter(clave => obj.nivelesAtencion[clave].sw_cumple === true).map(clave => obj.nivelesAtencion[clave]);
+    const clavesAtencionFalse = Object.keys(obj.nivelesAtencion).filter(clave => obj.nivelesAtencion[clave].sw_cumple === false);
+    const nivelesAtencionFalse = clavesAtencionFalse.map(clave => obj.nivelesAtencion[clave]);
+    
+    let campos2 = 'producto_x_nivel,	codigo_producto,	nivel'
+    let valida2 = 'producto_x_nivel'
+    let asignar2 = await this.CPQuery.asignar('inv_producto_x_nivel_atencion', nivelesAtencionTrue, obj.codProducto, campos2, valida2, trx)
+    if(asignar2.error) {trx.rollback(); return asignar2 };
+    if(asignar2.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar el nivel de atencion'} };
+    
+    let campo2 = 'producto_x_nivel'
+    let borrar2 = await this.CPQuery.borrar('inv_producto_x_nivel_atencion', nivelesAtencionFalse, obj.codProducto, campo2, valida2, trx)
+    if(borrar2.error) {trx.rollback(); return borrar2 };
+
+
+    if(!transaction)
+      trx.commit();
+      return {error: false, payload: {codProducto: obj.codProducto}};
   }
 
 

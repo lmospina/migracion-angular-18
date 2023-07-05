@@ -382,27 +382,6 @@
                         <input matInput formControlName="descripcion" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
 
-                    <!-- <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Presentacion Comercial:</mat-label>
-                        <input matInput formControlName="presentacionComercial" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                    </mat-form-field>
-
-                    <div style="width: calc(33% - -5px); display: inline-block;">
-                        <app-dft-select-srch-ngx _width="50%" [data]="listaPresentacionComerc" placeholder="Presentacion Comercial (Ej: 'Caja por 3' unidades) :" class="dft_mr_right_10" 
-                        [value]="valuePresentacionComerc" style="width: calc(33% - 5px);" (valueChange) = "asignar('valuePresentacionComerc', $event)" ></app-dft-select-srch-ngx>
-
-                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 46%;">
-                            <mat-label>POR :</mat-label>
-                            <input matInput formControlName="comercialPor" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9.]/i.test(event.key)">
-                        </mat-form-field>
-
-                    </div> -->
-
-                    <!-- <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
-                        <mat-label>Principio Activo:</mat-label>
-                        <input matInput formControlName="principioActivo" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key) ">
-                    </mat-form-field> -->
-
                     <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPrincipioActivo" placeholder="Principio Activo:" class="dft_mr_right_10" [value]="valuePrincipioActivo" style="width: calc(33% - 5px);"
                     (valueChange) = "asignar('valuePrincipioActivo', $event)" ></app-dft-select-srch-ngx>
 
@@ -679,10 +658,10 @@
                         </mat-radio-group>
                     </div>
 
-                    <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(30% - 5px);" *ngIf="item_evalucionVisual.regulado.sw_cumple">
+                    <!-- <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(30% - 5px);" *ngIf="item_evalucionVisual.regulado.sw_cumple">
                         <mat-label>Precio Regulado:</mat-label>
                         <input matInput formControlName="precioReg" required onkeyup="this.value=this.value.toUpperCase();">
-                    </mat-form-field>
+                    </mat-form-field> -->
 
                 </div>        
                 <mat-list-item>

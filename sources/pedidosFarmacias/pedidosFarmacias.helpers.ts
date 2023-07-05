@@ -88,17 +88,18 @@ class PedidosFarmaciasHelper {
             return await this.pfQuery.listarProductosFarmacia(bodega.empresa_id, bodega.centro_utilidad_id, bodega.bodega_id, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos);
         });
 
-        console.log('response **************************************************************************************************', reponse);
+        let p = await Promise.all(reponse).then(async proms => {
+            let productos = [];
+            await proms.forEach((resultado) => {
+                if(!resultado.error)
+                    productos = [...productos, ...resultado.payload];
+            })
+            return {error: false, payload: productos}
+        }).catch(err => {
+                throw 'error' in err ? err : {error:  true, payload: err};
+        });
 
-        // return Promise.all(reponse).then(async proms => {
-        //     await proms.forEach((resultado) => {
-        //         if(!resultado.error)
-        //             productos = [...productos, ...resultado.payload];
-        //     })
-        //     return {error: false, payload: productos}
-        // }).catch(err => {
-        //         throw 'error' in err ? err : {error:  true, payload: err};
-        // });
+        console.log('response 212 **************************************************************************************************', p);
     }
 }
 

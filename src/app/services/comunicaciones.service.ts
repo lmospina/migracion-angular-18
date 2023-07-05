@@ -599,13 +599,20 @@ export default class ComunicacionesService {
         console.log("RESPUESTA OBTENER obtenerEmpresasUsuario NO ENTRA EN CATCH ",response);
 
         if(!response.error){
-          console.log("obtener empresas exitoso : ", response);
-          this.obtenerEmpresasUsuarioExitoso(response.payload);
-          console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
-          console.log("cambia el token cuando es exitoso obtenerEmpresasUsuario() ", response.newToken);
-          this.renovarToken(response.newToken);
-          localStorage.setItem('empresas', JSON.stringify(response.payload));
-          return { error: false, payload:response.payload };
+            console.log("obtener empresas exitoso : ", response);
+            this.obtenerEmpresasUsuarioExitoso(response.payload);
+            console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
+            console.log("cambia el token cuando es exitoso obtenerEmpresasUsuario() ", response.newToken);
+            this.renovarToken(response.newToken);
+
+            response.payload.forEach(emp => {
+                console.log('emp ***********************',  emp);
+
+            })
+
+
+            localStorage.setItem('empresas', JSON.stringify(response.payload));
+            return { error: false, payload:response.payload };
         }else{
           console.log("obtener empresas no cae en el error pero no es exitoso");
 

@@ -611,6 +611,43 @@ class OrdenesComprasHelper {
     } 
   }
 
+  async actualizaMedicamento(obj:any,transaction = null ){
+    let trx;
+    if(transaction)
+      trx = transaction;
+    else
+      trx = await this.CPQuery.knex.transaction();
+
+    let actualizaInsumo = await this.CPQuery.actualizaInsumo(obj, trx)
+    if(actualizaInsumo.error) {trx.rollback(); return actualizaInsumo };
+    if(actualizaInsumo.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
+
+    let viasAdministracion = await this.CPQuery.insertViasAdministracion(obj, trx)
+    if(viasAdministracion.error) {trx.rollback(); return viasAdministracion };
+    if(viasAdministracion.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar las vias de administracion'} };
+
+    // let campos1 = 'producto_x_nivel_de_uso, codigo_producto, nivel_de_uso_id'
+    // let asignar = await this.CPQuery.asignar('inv_producto_x_nivel_de_uso', obj.nivelesUso, obj.codProducto, campos1, trx)
+    // if(asignar.error) {trx.rollback(); return asignar };
+    // if(asignar.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar el nivel de uso'} };
+
+    // let campos2 = 'producto_x_nivel,	codigo_producto,	nivel'
+    // let asignar2 = await this.CPQuery.asignar('inv_producto_x_nivel_atencion', obj.nivelesAtencion, obj.codProducto, campos2, trx)
+    // if(asignar2.error) {trx.rollback(); return asignar2 };
+    // if(asignar2.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar el nivel de atencion'} };
+
+    // let campo = 'producto_x_nivel_de_uso'
+    // let borrar = await this.CPQuery.borrar('inv_producto_x_nivel_de_uso', obj.nivelesUso, obj.codProducto, campo)
+
+    // let campo2 = 'producto_x_nivel'
+    // let borrar2 = await this.CPQuery.borrar('inv_producto_x_nivel_atencion', obj.nivelesAtencion, obj.codProducto, campo2)
+
+
+    
+  }
+
+
+
 }
 
 export default OrdenesComprasHelper;

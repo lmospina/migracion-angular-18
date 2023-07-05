@@ -420,5 +420,14 @@ export default class CodificacionProductosController {
         let response = await this.CPHelpers.actualizaInsumo(req.body);
         res.send(this.Global.r(response));
     }
+    
+    /**
+        * +Descripcion: Actualiza el insumo en tabla inventarios prodcutos y guarda en auditoria los cambios 
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async actualizaMedicamento(req:Request, res:Response){
+        let response = await this.CPHelpers.actualizaMedicamento(req.body);
+        res.send(this.Global.r(response));
+    }
 
 }

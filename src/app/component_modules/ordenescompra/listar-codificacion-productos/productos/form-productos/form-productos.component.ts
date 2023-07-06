@@ -320,12 +320,38 @@ export class FormProductos implements OnInit {
                     precioReg: new FormControl({value: '', disabled: false })
                 })
             }else if (this.data.estado == 1) {
-
-                this.valueTiposRiesgos = this.listaTiposRiesg.filter(riesgo => riesgo.id == this.producto.tipo_riesgo_id)[0]
+                
+                if (this.producto && this.listaTiposRiesg) {
+                    const tipoRiesgo = this.listaTiposRiesg.filter(riesgo => riesgo.id == this.producto.tipo_riesgo_id)[0]
+                    this.valueTiposRiesgos = tipoRiesgo || null;
+                } else {
+                    this.valueTiposRiesgos = null
+                }
                 this.valueTitularRI = this.listaTitularRI.filter(regInvima => regInvima.id == this.producto.titular_reginvima_id)[0]
                 this.valueEstadoInvima = this.listaEstadoInvima.filter(estadoInvma => estadoInvma.id == this.producto.estado_invima)[0]
                 this.valuePerfilTera = this.listaPerfilTera.filter(perfilTera => perfilTera.id == this.producto.cod_anatofarmacologico)[0]
-                this.valueCodigoUNSCP = {id: this.producto.descripcion_unspsc.id, descripcion: this.producto.descripcion_unspsc.descripcion}
+                // this.valueCodigoUNSCP = {id: this.producto.descripcion_unspsc.id, descripcion: this.producto.descripcion_unspsc.descripcion}
+                if (this.producto.descripcion_unspsc) {
+                    this.valueCodigoUNSCP = {
+                        id: this.producto.descripcion_unspsc.id,
+                        descripcion: this.producto.descripcion_unspsc.descripcion
+                    };
+
+                    // this.valueCodigoUNSCP = {{
+                    //     [this.producto.descripcion_unspsc.descripcion]: {id: this.producto.descripcion_unspsc.id, descripcion: this.producto.descripcion_unspsc.descripcion}
+                    // }}
+
+
+                    this.valueCodigoUNSCP = {
+                        [this.producto.descripcion_unspsc.descripcion]: {
+                            id: this.producto.descripcion_unspsc.id,
+                            descripcion: this.producto.descripcion_unspsc.descripcion
+                        }
+                        };
+
+                } else {
+                    this.valueCodigoUNSCP = {id: '', descripcion: ''}
+                }
                 this.selectedViasAdmin = this.producto.viasAdministracion
                 this.valuePrincipioActivo = this.listaPrincipioActivo.filter(priActivo => priActivo.cod_principio_activo == this.producto.medicamentos[0].cod_principio_activo)[0]
                 this.valueCodConcentracion = this.listaCodConcentracion.filter(codigoConc => codigoConc.id == this.producto.medicamentos[0].cod_concentracion)[0]                
@@ -362,8 +388,8 @@ export class FormProductos implements OnInit {
                     codSISDIS: new FormControl({value: this.producto.codigo_sisdis, disabled: false }),
                     codIum: new FormControl({value: this.producto.codigo_alterno, disabled: false }),
                     codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: false }),
-                    acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id, disabled: !this.validacionPos()}),
-                    ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: this.validacionPos()}),
+                    acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id ?? '', disabled: false}),
+                    ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: false}),
                     precioReg: new FormControl({value: '', disabled: false })
                 })
             }
@@ -479,14 +505,14 @@ export class FormProductos implements OnInit {
             swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa
         }
 
-        // console.log("valida que se muestra en obj -------------------------------- ", obj);
+        console.log("valida que se muestra en obj -------------------------------- ", obj);
 
         const response = await this.CPService.post('actualizaInsumo', obj)
         if(this._snackBar.valError(response)) return;
         console.log("que muestra en update -------------- ", response);
         if (!response.error) {
             this._snackBar.open('Se Actualizo correctamente el producto', 's')
-            this.dialog.closeAll();
+            // this.dialog.closeAll();
         }
     }
 
@@ -556,8 +582,8 @@ export class FormProductos implements OnInit {
             claseDescr: this.valueClases.dsc,
             subClaseId: this.valueSubClases.subclase_id,
             subClaseDescr: this.valueSubClases.dsc,
-            consecutivo: this.consecutivo,
-            codProducto: this.codProducto,
+            consecutivo: this.firstFormGroup.value.consecutivo,
+            codProducto: this.firstFormGroup.value.codProducto,
             descripcion: this.firstFormGroup.value.descripcion.toUpperCase(),
             descripcionAbrv: this.firstFormGroup.value.descripcion_abrv.toUpperCase(),
             dci: this.firstFormGroup.value.dci,
@@ -582,35 +608,46 @@ export class FormProductos implements OnInit {
             alimentoEteral: this.item_evalucionVisual.alimentoEnteral.value,
             // 
             codPrincipioActivo: this.valuePrincipioActivo.cod_principio_activo,
-            concentracion: this.secondFormGroup.value.concentracion,
-            codCum: this.secondFormGroup.value.codCum,
+            concentracion: this.secondFormGroup.value.concentracion.toUpperCase(),
+            codConcentracion: this.valueCodConcentracion.id,
+            codCum: this.secondFormGroup.value.codCum.toUpperCase(),
             codAnatoFarmacologico: this.valuePerfilTera.id,
+            perfilTeraId: this.valuePerfilTera.id,
             codUnspscId: this.valueCodigoUNSCP.id,
-            codRegInvima: this.secondFormGroup.value.regInvima,
+            codRegInvima: this.secondFormGroup.value.regInvima.toUpperCase(),
             estadoInvimaId: this.valueEstadoInvima.id,
             tipoRiesgoId: this.valueTiposRiesgos.id,
             fechaRegInvima: this.fechaVenRInvima,
             titularRegInvimaId: this.valueTitularRI.id,
             codSisdis: this.item_evalucionVisual.codSisdis.value,
-            codIum: this.secondFormGroup.value.codIum,
-            codigoSISDIS: this.secondFormGroup.value.codSISDIS,
+            codIum: this.secondFormGroup.value.codIum.toUpperCase(),
+            codigoSISDIS: this.secondFormGroup.value.codSISDIS.toUpperCase(),
             productoPos: this.item_evalucionVisual.productoPos.value,
-            acuerdoPos: this.secondFormGroup.value.acuerdoPos,
-            ripsNoPos: this.secondFormGroup.value.ripsNoPos,
-            swManejoLuz: this.item_evalucionVisual.manejoLuz,
-            swUsoControlado: this.item_evalucionVisual.usoControlado,
-            swAntibiotico: this.item_evalucionVisual.antibiotico,
-            swRefrigerado: this.item_evalucionVisual.refrigerado,
-            swAlimentoParental: this.item_evalucionVisual.alimentoParental,
-            farmacoVigilancia: this.item_evalucionVisual.farmacoVigilancia,
+            acuerdoPos: this.secondFormGroup.value.acuerdoPos ?? '',
+            ripsNoPos: this.secondFormGroup.value.ripsNoPos ?? '',
+            swManejoLuz: this.item_evalucionVisual.manejoLuz.value,
+            swUsoControlado: this.item_evalucionVisual.usoControlado.value,
+            swAntibiotico: this.item_evalucionVisual.antibiotico.value,
+            swRefrigerado: this.item_evalucionVisual.refrigerado.value,
+            swAlimentoParental: this.item_evalucionVisual.alimentoParental.value,
+            farmacoVigilancia: this.item_evalucionVisual.farmacoVigilancia.value,
             descpAlerta: this.descripFarmacoVig,
             nivelesAtencion: this.item_evaluacionNvlAtencion,
             nivelesUso: this.item_evaluacionNvlUso,
-            regulado: this.item_evalucionVisual.regulado,
-            viasAdministracion: this.selectedViasAdmin
+            regulado: this.item_evalucionVisual.regulado.value,
+            viasAdministracion: this.selectedViasAdmin,
+            codFofo: this.secondFormGroup.value.codFofo.trim(),
         }
 
-        console.log("pruebas envio actualizar tablas ------------ ",obj);
+        console.log("actualizarProductoMedicamento -------------- ", obj);
+
+        const response = await this.CPService.post('actualizaMedicamento', obj)
+        console.log("que llega aqui -------------------- ", response);
+        
+        if(this._snackBar.valError(response)) return;        
+        if (!response.error) {
+            this._snackBar.open('Se Inserto correctamente', 's')
+        }
         
     }
 

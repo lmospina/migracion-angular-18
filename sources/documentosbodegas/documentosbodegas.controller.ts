@@ -330,14 +330,54 @@ export default class documentosbodegasController {
         var data = req.query;
         console.log("crearDocumento >> documentosbodegasController ", data);
         const newToken = res.getHeader("newToken");
+        var parametros ={};
+        var trx;
 
         try {
-            const crearDocumento = await this.documentosBodegasHelpers.crearDocumento(data);
+            const crearDocumento = await this.documentosBodegasHelpers.crearDocumento(data).then(async crear_Documento=>{
+                console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n###############################   crearDocumento    ###############################\n\n\n\n",
+                 crear_Documento,"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
+
+                trx= crear_Documento.trx;
+
+                parametros['empresa_id'] = crear_Documento.resultado.empresa_id;
+                parametros['prefijo_documento'] = crear_Documento.resultado.prefijo_documento;
+                parametros['numeracion_documento'] = crear_Documento.resultado.numeracion_documento;
+                parametros['sw_costo_manual'] = '0';
+                parametros['departamento'] = '011';
+                
+                parametros['doc_tmp_id'] = data.doc_tmp_id;
+                parametros['concepto_egreso_id'] = data.concepto_egreso_id;
+                parametros['tipo_id_tercero'] = data.tipo_id_tercero;
+                parametros['tercero_id'] = data.tercero_id;
+                parametros['usuarioId'] = data.usuarioId;
+
+                return await this.documentosBodegasHelpers.agregarMovimientoConceptoEgreso(parametros, trx);
+            }).then(async movimiento_conceptos_egresos_agregado =>{
+
+                trx = movimiento_conceptos_egresos_agregado.trx;
+                return await this.documentosBodegasHelpers.agregardocumento_d(parametros,trx);
+
+            }).then(async documento_d_agregado => {
+
+                trx = documento_d_agregado.trx;
+                return await this.documentosBodegasHelpers.eliminarMovimientoConceptoEgreso(parametros, trx);
+
+            }).then(async eliminar_movimiento_concepto_egreso => {
+                trx = eliminar_movimiento_concepto_egreso.trx;
+                console.log("estamos aquiiiiii ojala haga el rollback");
+                trx.rollback();
+
+            })
+            
+            
             crearDocumento.newToken = newToken;
             res.send(crearDocumento);
             return true;
             
         } catch (error) {
+            console.log(`/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*\n\n\n\n\n\n\n\n\n${error}\n\n\n\n\n\n\n\n\n/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*`);
+            
             const response = { error: true, payload: error, newToken: newToken };
             res.send(response);
             return false;

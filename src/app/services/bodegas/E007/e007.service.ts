@@ -141,10 +141,10 @@ export class E007Service {
         return documentoCreado;
 
       } else {
-        throw documentoCreado.payload;
+        throw documentoCreado;
       }
     } catch (error) {
-      return [];
+      return error;
     }
 
   }

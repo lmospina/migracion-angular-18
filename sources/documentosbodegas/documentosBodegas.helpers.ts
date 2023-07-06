@@ -302,13 +302,15 @@ class documentosBodegasHelpers {
     return lista_Productos_seleccionados;
   }
 
-  // funcion de crear documentos (llama a las subconsultas)
+  // funcion de crear documentos general (llama a las subconsultas)
 
-  async crearDocumento(obj) {
+  async crearDocumento(obj, transacion = null) {
 
-    var documento =[];
-    var crearDocumento = this.documentosBodegasQuery.consultar_documento_bodega_temporal(obj)
-      .then(documento_temporal => {
+    let trx= (transacion?transacion: await this.documentosBodegasQuery.knex.transaction());
+    
+    var documento = [];
+    var crearDocumento = await this.documentosBodegasQuery.consultar_documento_bodega_temporal(obj)
+      .then(async documento_temporal => {
 
         if (documento_temporal.rows.length <= 0) {
 
@@ -316,62 +318,76 @@ class documentosBodegasHelpers {
         } else {
 
           documento = documento_temporal.rows[0];
-          var documento_id = documento_temporal.rows[0].documento_id;          
+          var documento_id = documento_temporal.rows[0].documento_id;
           var empresa_id = documento_temporal.rows[0].empresa_id;
           var centro_utilidad = documento_temporal.rows[0].centro_utilidad;
           var bodega = documento_temporal.rows[0].bodega;
 
-          var detalleDocumentoTemporal = this.documentosBodegasQuery.consultar_detalle_movimiento_bodega_temporal(obj)
+          return await this.documentosBodegasQuery.consultar_detalle_movimiento_bodega_temporal(obj)
             .then(async detalle_documento_temporal => {
               if (detalle_documento_temporal.rows.length <= 0) {
 
                 throw "Se ha generado un error o el documento está vacío...";
               } else {
-                documento['detalle']= detalle_documento_temporal.rows;
-                console.log("veamos si vamos bien >>>>>> ", documento);
                 
-                var  numeracionDocumento= await this.documentosBodegasQuery.obtener_numeracion_documento(empresa_id, documento_id)
-                .then(async numeracion_documento =>{
-                  if (numeracion_documento.rows.length <= 0) {
+                documento['detalle'] = detalle_documento_temporal.rows[0];
+                return await this.documentosBodegasQuery.obtener_numeracion_documento(empresa_id, documento_id)
+                  .then(async numeracion_documento => {
+                    
+                    if (numeracion_documento.rows.length <= 0 ) {
+                      throw "no se ha podido obtener el numero de documento.";
+                    } else {
 
-                    throw "Se ha generado un error o el documento está vacío...";
-                  } else {
-                    console.log("\n\n\n\n\n\n\n\n\n\n\n\nnumeracion_documento >>>>>>> ", numeracion_documento.rows[0]);
+                      documento['numero_documento'] = numeracion_documento.rows[0];
+                      return await this.documentosBodegasQuery.actualizar_numeracion_documento(empresa_id, documento_id,trx)
+                        .then(async numeracion_documento_actualizado => {
+                          console.log("actualizar_numeracion_documento >>>  ", numeracion_documento_actualizado);
+                          
+                          if (numeracion_documento_actualizado.error) {
+                            trx.rollback(); 
+                            throw numeracion_documento_actualizado ;
+                          }
+                          else if (numeracion_documento_actualizado.rowCount <= 0 || numeracion_documento_actualizado.payload <= 0) {
 
-                    var numeracionDocumentoActualizado = await this.documentosBodegasQuery.actualizar_numeracion_documento(empresa_id, documento_id)
-                    .then(async numeracion_documento_actualizado =>{
-                      if (detalle_documento_temporal.rows.length <= 0) {
+                            throw "no se ha podido actualizar el numero de documento ";
+                          } else {
 
-                        throw "Se ha generado un error o el documento está vacío...";
-                      } else {
-                        console.log("numeracion_documento_actualizado >>>>>> ", numeracion_documento_actualizado);
-                        
-                        var prefijo_documento = numeracion_documento_actualizado.rows[0].prefijo;
-                        var numeracion_documento = numeracion_documento_actualizado.rows[0].numeracion;
-                        var observacion = documento_temporal.rows[0].observacion;
+                            var prefijo_documento = documento['numero_documento'].prefijo;
+                            var numeracion_documento = documento['numero_documento'].numeracion;
+                            var observacion = documento_temporal.rows[0].observacion;
 
+                            return await this.documentosBodegasQuery.ingresar_movimiento_bodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo_documento, numeracion_documento, observacion, obj.usuarioId, trx)
+                              .then(ingreso_movimiento_bodega => {
+                                 console.log("actualizar_numeracion_documento >>>  ", ingreso_movimiento_bodega);
 
-                        var ingresoMovimientoBodega = await this.documentosBodegasQuery.ingresar_movimiento_bodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo_documento, numeracion_documento, observacion, obj.usuarioId)
-                        .then(ingreso_movimiento_bodega => {
+                                if (ingreso_movimiento_bodega.error) {
+                                  trx.rollback(); 
+                                  throw ingreso_movimiento_bodega ;
+                                }
+                                else if (ingreso_movimiento_bodega.rowCount <= 0 || ingreso_movimiento_bodega.payload <= 0) {
+                                  trx.rollback();
+                                  throw "error al ingresar en el movimiento bodega";
+                                } else {
+                                  return {resultado:{empresa_id: empresa_id, prefijo_documento: prefijo_documento, numeracion_documento: numeracion_documento, observacion: observacion}, trx: trx}
 
+                                }
+                              })
+
+                          }
                         })
 
-                      }
-                    })
-
-                  }
-                })
-                
-                
+                    }
+                  })
               }
             })
 
-            return detalleDocumentoTemporal;
+          // return detalleDocumentoTemporal;
+          return { error: false, payload: documento };
         }
       })
       .catch(err => {
-        console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ", err );
-        
+        console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ", err);
+
         return { error: true, payload: err };
       });
     console.log("al terminar crearDocumento >>> ", crearDocumento);
@@ -379,7 +395,103 @@ class documentosBodegasHelpers {
     return crearDocumento;
   }
 
+
+  
+  async agregarMovimientoConceptoEgreso(parametros, transaction = null) {
     
+    let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());
+    
+    var movimiento_conceptos_egresos_agregado = this.documentosBodegasQuery.agregarMovimientoConceptoEgreso(parametros, trx)
+    .then(movimientoConceptosEgresosAgregado => {
+
+      console.log("\n\n\n\n\n\n\n\n\n >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> movimientoConceptosEgresosAgregado <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< ", movimientoConceptosEgresosAgregado);
+
+
+      if (movimientoConceptosEgresosAgregado.error) {
+        trx.rollback(); 
+        throw movimientoConceptosEgresosAgregado;
+      }
+      else if (movimientoConceptosEgresosAgregado.rowCount <= 0 || movimientoConceptosEgresosAgregado.payload <= 0 ) {
+        trx.rollback(); 
+        throw "Error al guardar el movimiento concepto egreso .";
+      }else{
+        return { error: false, payload: movimientoConceptosEgresosAgregado,  trx: trx};
+      }
+    })
+
+    return movimiento_conceptos_egresos_agregado;
+  }
+    
+  
+  async agregardocumento_d(paramatros, transaction = null)
+  {
+    let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());    
+    var documento_d_agregado = this.documentosBodegasQuery.agregardocumento_d(paramatros, trx)
+    .then(documentoD =>{
+      
+      if (documentoD.error) {
+        trx.rollback(); 
+        throw documentoD;
+
+      } else if (documentoD.rowCount <= 0 || documentoD.payload <= 0) {
+        trx.rollback();
+        throw "Error al guardar el movimiento concepto egreso .";
+
+      }
+      else{        
+        return { error: false, payload: documentoD,  trx: trx};
+      }
+      
+    })
+    return documento_d_agregado;
+
+  }
+
+
+  async eliminarMovimientoConceptoEgreso(paramatros, transaction = null){
+    let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());    
+    
+    var eliminar_movimiento_concepto_egreso = this.documentosBodegasQuery.eliminarMovimientoConceptoEgreso(paramatros, trx)
+    .then(resultado=>{
+      if (resultado.rowCount <= 0 || resultado.payload <= 0) {
+        trx.rollback();
+
+        throw "Error al eliminar el temporal del movimiento concepto egreso .";
+      } else if (resultado.error) {
+        
+        trx.rollback();
+        throw resultado;
+      } else{        
+        return { error: false, payload: resultado,  trx: trx};
+
+      }
+
+    })
+
+    return eliminar_movimiento_concepto_egreso;
+  }
+  
+  
+  async eliminarDocumentoTemporal_d(paramatros, transaction = null){
+    let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());    
+    
+    var eliminar_documento_d = this.documentosBodegasQuery.eliminarDocumentoTemporal_d(paramatros, trx)
+    .then(resultado=>{
+      if (resultado.rowCount <= 0 || resultado.payload <= 0) {
+        trx.rollback();
+
+        throw "Error al eliminar el temporal del detalle del documento .";
+      } else if (resultado.error) {
+        
+        trx.rollback();
+        throw resultado;
+      } else{        
+        return { error: false, payload: resultado,  trx: trx};
+      }
+    })
+
+    return eliminar_documento_d;
+  }
 
 
 }

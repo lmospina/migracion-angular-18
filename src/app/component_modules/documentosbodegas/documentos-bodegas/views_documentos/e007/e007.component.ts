@@ -8,6 +8,7 @@ import { ListarClientesDocumentosComponent } from '../listar-clientes-documentos
 import { ListarProductosDocumentosComponent } from '../listar-productos-documentos/listar-productos-documentos.component';
 import Texto from 'src/app/helpers_g/texto';
 import Tabla from 'src/app/helpers_g/tabla';
+import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 
 
 
@@ -23,8 +24,7 @@ export class E007Component implements OnInit {
   data = null;
   listaEgresos: any = [];
   tipoEngreso: string = "";
-  doc_tmp_id: string = "144272";
-  // doc_tmp_id: string = "";
+  doc_tmp_id: string = "";
   cliente: object = {};
   listProductoAdd: any = [];
   observacion: "";
@@ -41,6 +41,7 @@ export class E007Component implements OnInit {
     public dialog: MatDialog,
     private texto: Texto,
     public tabla: Tabla,
+    private _snackBar: SnackBarService,
 
 
   ) { this.data = this.router.getCurrentNavigation().extras.state; }
@@ -162,11 +163,25 @@ export class E007Component implements OnInit {
   }
 
   async crearDocumento(){
+    console.log("veamos el cliente >>>  ", this.cliente);
+    
     var obj = { 
-      doc_tmp_id: this.doc_tmp_id
+      doc_tmp_id: this.doc_tmp_id,
+      concepto_egreso_id: this.tipoEngreso['concepto_egreso_id'],
+      tipo_id_tercero: this.cliente['tipo_id_tercero'],
+      tercero_id: this.cliente['tercero_id'],
+      nombreTercero: this.cliente['nombre_tercero'],
      };
     const documentoCreado = await this.E007Service.crearDocumento(obj);
     console.log("resultado de documentoCreado >>> ", documentoCreado);
+    if (documentoCreado.error == true) {
+      
+      this._snackBar.open(documentoCreado.payload, 'e');
+    } else {      
+      this._snackBar.open(`El documneto  ${this.doc_tmp_id} se guardo correctamente`);
+      
+    }
+    
     
   }
 

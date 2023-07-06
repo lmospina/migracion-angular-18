@@ -333,16 +333,66 @@ export default class ComunicacionesService {
     loginExitoso(response : any){
         console.log('Por que no llegaaa', response);
 
-      //console.log("así es la respuesta..............................");
-      //console.log(response);
-      //guarda el token de usuario en localstorage
-      localStorage.setItem('userToken', response.token);
-      //guarda el objeto de usuario en localstorage
-      localStorage.setItem('usuario', JSON.stringify(response.usuario));
-      localStorage.setItem('bodegasPedidos', JSON.stringify(response.usuario.bodegasPedidos));
-      //renderiza la pag....
-      console.log('Esto ya es después de la respuesta y de guardar en localstorage :', localStorage);
-      this.renderizarPaginaInicial(response.usuario);
+        //console.log("así es la respuesta..............................");
+        //console.log(response);
+        //guarda el token de usuario en localstorage
+        localStorage.setItem('userToken', response.token);
+        //guarda el objeto de usuario en localstorage
+        localStorage.setItem('usuario', JSON.stringify(response.usuario));
+        localStorage.setItem('bodegasPedidos', JSON.stringify(response.usuario.bodegasPedidos));
+
+        let empresas = {};
+        response.usuario.centros_utilidad.forEach(_centro => {
+            if (_centro.seleccionado_usuario === '1') {
+                if(!empresas[_centro.empresa_id]?.empresa_id)
+                    empresas[_centro.empresa_id] = {empresa_id:_centro.empresa_id,razon_social: _centro.nombre_empresa,descripcion: _centro.nombre_empresa, centros: []};
+                let centro: any = {empresa_id:_centro.empresa_id, centro_utilidad_id: _centro.centro_utilidad_id, descripcion: _centro.descripcion};
+                centro.bodegas = _centro.bodegas.filter(itm => itm.seleccionado_usuario === '1');
+                empresas[_centro.empresa_id].centros.push(centro);
+            }
+            // for (var i in centros) {
+            //     var _empresa = centros[i];
+            //     //se instancia las emrpesas del usuario
+            //     if (_empresa.seleccionado_usuario === '1') {
+
+            //         var empresa = Empresa.get(_empresa.nombre_empresa, _empresa.empresa_id);
+
+            //         //se asigna los centros de utilidad y bodega de la empresa
+            //         centros.forEach(function (_centro) {
+            //             if (empresa.getCodigo() === centro.empresa_id && centro.seleccionado_usuario === '1') {
+
+            //                 var _centro = CentroUtilidad.get(centro.descripcion, centro.centro_utilidad_id);
+            //                 _centro.setNombreEmpresa(centro.nombre_empresa);
+            //                 _centro.setEmpresaId(centro.empresa_id);
+
+            //                 for (var ii in centro.bodegas) {
+            //                     var bodega = centro.bodegas[ii];
+
+            //                     if (bodega.seleccionado_usuario === '1') {
+            //                         var _bodega = Bodega.get(bodega.descripcion, bodega.bodega_id);
+
+            //                         _centro.agregarBodega(_bodega);
+            //                     }
+            //                 }
+            //                 empresa.agregarCentroUtilidad(_centro);
+            //                 //centros de utilidad por la empresa que el usuario selecciona en el dropdown superior
+            //                 if ($scope.Usuario.getEmpresa().getCodigo() === _centro.getEmpresaId()) {
+            //                     $scope.Usuario.getEmpresa().agregarCentroSiNoExiste(angular.copy(_centro));
+            //                 }
+
+            //             }
+            //         });
+
+            //         $scope.Usuario.agregarEmpresaFarmacia(empresa);
+            //     }
+            // }
+        })
+
+        localStorage.setItem('farmacias', JSON.stringify(Object.keys(empresas).map(i => empresas[i])));
+
+        //renderiza la pag....
+        console.log('Esto ya es después de la respuesta y de guardar en localstorage :', localStorage);
+        this.renderizarPaginaInicial(response.usuario);
     }
 
     renovarToken(tokenRefresh : any){
@@ -444,6 +494,8 @@ export default class ComunicacionesService {
       localStorage.removeItem('usuario');
       localStorage.removeItem('data');
       localStorage.removeItem('empresas');
+      localStorage.removeItem('bodegasPedidos');
+      localStorage.removeItem('farmacias');
       console.log("localstorage despues de logout: ", localStorage);
       this.loggedInSource.next(false);
       this.openedSource.next(false);

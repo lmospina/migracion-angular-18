@@ -23,7 +23,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
         { text: "Usuario", value: 2, placeholder: "Usuario", usuario: true}
     ];
     todasPrioridades: any = {urgencia_id: -1,descripcion: 'Todas las prioridades'};
-    empresas:Array<any> = JSON.parse(localStorage.getItem("empresas"));
+    empresas:Array<any> = JSON.parse(localStorage.getItem("farmacias"));
     farmacia:any;
     empresa:any = JSON.parse(localStorage.getItem("data") || '{}');
     empresaPpal:any;
@@ -63,10 +63,10 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
         this.inicializarTabla();
         this.tabla.resizeTable(600);
         this.consultarTiposUrgencia();
-        if(localStorage.getItem("empresas")){
+        if(localStorage.getItem("farmacias")){
             let idx = null;
             this.empresas.forEach((item, ix) => {
-                if(item.razon_social == 'FARMACIAS DUANA')
+                if(item.descripcion == 'FARMACIAS DUANA')
                     idx = ix;
             });
             if(idx > 0)

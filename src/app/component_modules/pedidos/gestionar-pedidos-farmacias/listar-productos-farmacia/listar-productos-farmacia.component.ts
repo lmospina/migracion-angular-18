@@ -74,6 +74,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
         public dialog: MatDialog) { }
 
     ngOnInit(): void {
+        this.inicializarTabla();
     }
 
 
@@ -85,7 +86,10 @@ export class ListarProductosFarmaciaComponent implements OnInit {
     }
 
     async busquedaProductos(){
-        let productos = await this.service.get('listarProductos', {
+        this.loading = true;
+        console.log('this.tipoBusqueda *****************************************', this.tipoBusqueda);
+
+        let response = await this.service.get('listarProductos', {
             pagina: 1,
             empresaDestino: 'FD',
             centroUtilidadDestino: '06',
@@ -95,6 +99,30 @@ export class ListarProductosFarmaciaComponent implements OnInit {
             tipoBusqueda: this.tipoBusqueda.value,
             tipoPedido: this.data.tipo,
         });
+        this.loading = false;
+        //this.service.cService.hideLoader();
+        if(this._snackBar.valError(response)) {return;}
+        this.listaProductos = response.payload;
+        if(this.listaProductos.length == 0)
+            this._snackBar.open('No se encontraron productos', 'w');
+    }
+
+
+    inicializarTabla() {
+        let width = 90;
+        let columns:any = [
+            {name: 'Codigo', prop: 'codigo_producto', width},
+            {name: 'Descripción', prop: 'nombre_producto', width: 250},
+            {name: 'Bodega', prop: 'nombre_bodega',width: 20},
+            {name: 'Exist. Farmacia', prop: 'existencia', width: 20},
+            {name: 'Total Exist. Farmacia', prop: 'total_existencias_farmacias', width: 20},
+            {name: 'Exist. Bodega', prop: 'en_farmacia_seleccionada', width},
+            {name: 'Disponible', prop: 'disponibilidad_bodega' , width: 20},
+            {name: 'Solicitado', width},
+            {name: 'Opciones', width},
+        ];
+        this.columnas.cols = columns;
+        console.log('this.columnas.cols', this.columnas.cols);
     }
 
 
@@ -102,6 +130,8 @@ export class ListarProductosFarmaciaComponent implements OnInit {
 
 
     asignar(campo:string, $event){
+        console.log('campo  *******************************' , $event);
+
         this[campo] = $event;
     }
 

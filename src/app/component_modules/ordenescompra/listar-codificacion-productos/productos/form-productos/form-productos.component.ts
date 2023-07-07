@@ -54,16 +54,16 @@ export class FormProductos implements OnInit {
         // liquidosElectro: {evaluacion_visual_id: 15, sw_cumple: false, value: ''},
     }
     item_evaluacionNvlAtencion = {
-        nivel1: {evaluacion_visual_id: 1, sw_cumple: false, value: ''},
-        nivel2: {evaluacion_visual_id: 2, sw_cumple: false, value: ''},
-        nivel3: {evaluacion_visual_id: 3, sw_cumple: false, value: ''},
-        nivel4: {evaluacion_visual_id: 4, sw_cumple: false, value: ''}
+        nivel1: {evaluacion_visual_id: '1', sw_cumple: false, value: ''},
+        nivel2: {evaluacion_visual_id: '2', sw_cumple: false, value: ''},
+        nivel3: {evaluacion_visual_id: '3', sw_cumple: false, value: ''},
+        nivel4: {evaluacion_visual_id: '4', sw_cumple: false, value: ''}
     }
     item_evaluacionNvlUso = {
-        Hospitalario: {evaluacion_visual_id: 1, sw_cumple: false, value: ''},
-        Especialid: {evaluacion_visual_id: 2, sw_cumple: false, value: ''},
-        Generales: {evaluacion_visual_id: 3, sw_cumple: false, value: ''},
-        Control: {evaluacion_visual_id: 4, sw_cumple: false, value: ''}
+        Hospitalario: {evaluacion_visual_id: '01', sw_cumple: false, value: ''},
+        Especialid: {evaluacion_visual_id: '02', sw_cumple: false, value: ''},
+        Generales: {evaluacion_visual_id: '03', sw_cumple: false, value: ''},
+        Control: {evaluacion_visual_id: '04', sw_cumple: false, value: ''}
     }
     listaFabricante: any
     valueFabricante: any

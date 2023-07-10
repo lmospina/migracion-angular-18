@@ -1539,21 +1539,52 @@ class Query {
         }
     }
 
-    async validaViasAdmin(obj:any, id:any){
+    async validaViasAdmin(obj:any, ids:any){
 
-        let sql = `SELECT * FROM inv_medicamentos_vias_administracion 
-        WHERE codigo_medicamento = '${obj.codProducto}' 
-            AND via_administracion_id not in ('${obj.id}')`
+        console.log("pruebas ------------------------------- ", ids.length);
+
+        if (ids.length > 1) {
+            // Agregar comillas a cada elemento del arreglo
+            ids = ids.map(dato => `'${dato}'`);
+
+            // Crear la cadena de texto separada por comas
+            const cadena: string = ids.join(', ');
+          
+            // Agregar la cadena en la consulta SQL
+            const sql: string = `SELECT * FROM inv_medicamentos_vias_administracion 
+              WHERE codigo_medicamento = '${obj.codProducto}' 
+              AND via_administracion_id NOT IN (${cadena})`;
+
+            const query_0 = knex.raw(sql)
+            console.log("validaViasAdmin Query if ---------------------------------- ", query_0.toString());
+            return await this.Global.rawSelectResponse(query_0);
+          
+        } else {
+            const sql: string = `SELECT * FROM inv_medicamentos_vias_administracion 
+              WHERE codigo_medicamento = '${obj.codProducto}' 
+              AND via_administracion_id NOT IN ('${ids}')`;
+          
+            const query_0 = knex.raw(sql)
+            console.log("validaViasAdmin Query else ---------------------------------- ", query_0.toString());
+            return await this.Global.rawSelectResponse(query_0);
+        }
     }
 
-    async eliminarViasAdminXProducto(obj:any, transaccion:any = null){
-        let sql = `DELETE FROM inv_medicamentos_vias_administracion WHERE codigo_medicamento = '${obj.codProducto}'`
+    async eliminarViasAdminXProducto(obj:any, ids:any, transaccion:any = null){
 
-        const query_0 = knex.raw(sql)
-        console.log("eliminarViasAdminXProducto Query ---------------------------------- "/*, query_0.toString()*/);
-        if (transaccion)
-        query_0.transacting(transaccion);
-        return await this.Global.rawSelectResponse(query_0);
+        if (ids == undefined || ids == '') {
+            
+            let sql = `DELETE FROM inv_medicamentos_vias_administracion WHERE codigo_medicamento = '${ids.via_administracion_id}'`
+    
+            const query_0 = knex.raw(sql)
+            console.log("eliminarViasAdminXProducto Query ---------------------------------- "/*, query_0.toString()*/);
+            if (transaccion)
+            query_0.transacting(transaccion);
+            return await this.Global.rawSelectResponse(query_0);
+        }else{
+            return 
+        }
+
     }
 
     async asignar(tabla, obj, codProducto, campos, valida, transaccion:any = null){

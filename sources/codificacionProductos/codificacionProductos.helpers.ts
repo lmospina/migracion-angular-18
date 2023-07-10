@@ -628,17 +628,44 @@ class OrdenesComprasHelper {
     // if(eliminarViasAdministracion.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudieron eliminar las vias de administracion deseleccionadas'} };
 
 
-    let viasAdmin: any
+    let viasAdmin: any = []
 
-    obj.viasAdministracion.forEach(item => {
-      viasAdmin.push(item.id)
-    })
+    console.log("que puedo encontrar aqui --------------- ", obj.viasAdministracion);
 
-    viasAdmin = viasAdmin.join(', ');
-    
-    console.log("que puedo encontrar aqui --------------- ", viasAdmin);
+    if (obj.viasAdministracion.length > 0) {      
+      obj.viasAdministracion.forEach(item => {
+        viasAdmin.push(item.id)
+      })
+      let validaViasAdmin = await this.CPQuery.validaViasAdmin(obj, viasAdmin)
 
-    let validaViasAdmin = await this.CPQuery.validaViasAdmin(obj, viasAdmin)
+      if (!validaViasAdmin.error){
+        console.log("entra en el primer if --------------------- ");
+        
+        if (validaViasAdmin.payload.length >= 1) {
+          
+          let params = validaViasAdmin.payload
+          let lengthDatos = params.length
+          let count = 0
+          let item:any
+
+          while (count <= lengthDatos) {
+            let llave = Object.keys(params)[count]
+            item = params[llave]
+            count++
+
+            let eliminarViasAdministracion = await this.CPQuery.eliminarViasAdminXProducto(obj, item, trx)
+            if(eliminarViasAdministracion.error) {trx.rollback(); return eliminarViasAdministracion };
+            if(eliminarViasAdministracion.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudieron eliminar las vias de administracion deseleccionadas'} };
+            
+          }
+
+        }
+      }
+      console.log("que puedo encontrar aqui  viasAdmin --------------- ", validaViasAdmin);      
+      
+    }
+
+
 
     // let viasAdministracion = await this.CPQuery.insertViasAdministracion(obj, trx)
     // if(viasAdministracion.error) {trx.rollback(); return viasAdministracion };
@@ -651,9 +678,6 @@ class OrdenesComprasHelper {
     const nivelesUsoTrue = Object.keys(obj.nivelesUso).filter(clave => obj.nivelesUso[clave].sw_cumple === true).map(clave => obj.nivelesUso[clave]);
     const clavesUsoFalse = Object.keys(obj.nivelesUso).filter(clave => obj.nivelesUso[clave].sw_cumple === false);
     const nivelesUsoFalse = clavesUsoFalse.map(clave => obj.nivelesUso[clave]);
-
-    console.log("nivelesUsoTrue -------------------- ", nivelesUsoTrue);
-    console.log("nivelesUsoFalse -------------------- ", nivelesUsoFalse);
         
     let campos1 = 'producto_x_nivel_de_uso, codigo_producto, nivel_de_uso_id'
     let valida1 = 'producto_x_nivel_de_uso'
@@ -670,9 +694,6 @@ class OrdenesComprasHelper {
     const nivelesAtencionTrue = Object.keys(obj.nivelesAtencion).filter(clave => obj.nivelesAtencion[clave].sw_cumple === true).map(clave => obj.nivelesAtencion[clave]);
     const clavesAtencionFalse = Object.keys(obj.nivelesAtencion).filter(clave => obj.nivelesAtencion[clave].sw_cumple === false);
     const nivelesAtencionFalse = clavesAtencionFalse.map(clave => obj.nivelesAtencion[clave]);
-
-    console.log("nivelesAtencionTrue -------------------- ", nivelesAtencionTrue);
-    console.log("nivelesAtencionFalse -------------------- ", nivelesAtencionFalse);
     
     let campos2 = 'producto_x_nivel,	codigo_producto,	nivel'
     let valida2 = 'producto_x_nivel'

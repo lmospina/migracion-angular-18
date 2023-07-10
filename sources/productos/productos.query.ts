@@ -57,6 +57,89 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
+
+    // Autor:      : Camilo Orozco
+// Descripcion :
+// Calls       : Pedidos -> PedidosModel -> calcular_disponibilidad_producto();
+//               PedidosFarmacias -> PedidosFarmaciasController -> listar_productos();
+
+    /**
+        * +Descripcion:  Consultar stock producto o existencias empresa de un producto
+        * @param {empresaId} string : empresa en la cual se va a validar el stock
+        * @param {bodegaId} string : bodega en la cual se va a validar el stock
+        * @param {codigoProducto} string : codigo de elcual se va a validar el stock
+        * @param {filtro} {}any : objeto del cual se obtienen propiedades pata aplcar filtro
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async consultarStockProducto(empresaId: string, bodegaId: string, codigoProducto: string, filtro: any){
+
+        let sqlAux = "";
+        if(filtro.activo)
+            sqlAux = " and c.estado = '1'";
+        if(filtro.validarBodega)
+            sqlAux += " and a.centro_utilidad = '1' and a.bodega = '03' ";
+
+        let sql = " select COALESCE(SUM(a.existencia::integer), 0) as existencia, c.estado from existencias_bodegas a\
+                    inner join inventarios b on a.codigo_producto = b.codigo_producto and a.empresa_id = b.empresa_id\
+                    inner join inventarios_productos c on b.codigo_producto = c.codigo_producto\
+                    where a.empresa_id = :1  and a.codigo_producto = :2 and a.bodega = :3 and a.estado = '1'" +sqlAux +" group by 2";
+        let query =  knex.raw(sql, {1 : empresaId, 2 : codigoProducto, 3 : bodegaId});
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+
+    /**
+        * +Descripcion: [copia consultarStockProducto] Consultar stock producto o existencias empresa de varios prodcutos
+        * @param {empresaId} string : str con los productos cancantenos de la siguiente forma (empresa_id, codigo_producto, bodega),(emp ..
+        * @param {filtro} {}any : objeto del cual se obtienen propiedades pata aplcar filtro
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async consultarStockProductos(str: string, filtro: any){
+        let sqlAux = ``;
+        if(filtro.activo)
+            sqlAux = ` and c.estado = '1'`;
+        if(filtro.validarBodega)
+            sqlAux += ` and a.centro_utilidad = '1' and a.bodega = '03' `;
+
+        let sql = ` select COALESCE(SUM(a.existencia::integer), 0) as existencia, a.codigo_producto, c.estado
+                    from existencias_bodegas a
+                    inner join inventarios b on a.codigo_producto = b.codigo_producto and a.empresa_id = b.empresa_id
+                    inner join inventarios_productos c on b.codigo_producto = c.codigo_producto
+                    where (a.empresa_id, a.codigo_producto, a.bodega) in (${str})   and a.estado = '1' ${sqlAux} group by 2, 3`;
+        let query =  knex.raw(sql);
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+
+    /**
+        * +Descripcion:  Consultar stock producto en farmacias
+        * @param {empresaId} string : empresa en la cual se va a validar el stock
+        * @param {codigoProducto} string : codigo de elcual se va a validar el stock
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async consultarStockProductoFarmacia(empresaId: string, codigoProducto: string){
+        let sql = " select COALESCE(SUM(existencia::integer),0) as existencia from existencias_bodegas where \
+                codigo_producto = :1 and empresa_id = :2";
+        let query =  knex.raw(sql, {2 : empresaId, 1 : codigoProducto});
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+
+    /**
+        * +Descripcion:  Consultar stock productos en farmacia
+        * @param {empresaId} string : empresa en la cual se va a validar el stock
+        * @param {codigoProducto} string : codigo de elcual se va a validar el stock
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarStockProductosFarmacia(empresaId: string, str: string){
+        let sql = `select COALESCE(SUM(existencia::integer),0) as existencia from existencias_bodegas where
+                codigo_producto in (${str}) and empresa_id = :1`;
+        let query =  knex.raw(sql, {1 : empresaId});
+        return await this.Glb.rawSelectResponse(query);
+    }
+
+
+
 }
 
 export default Query;

@@ -9,11 +9,13 @@ const require = createRequire(import.meta.url);
 const { promisify } = require('util');
 import Global from '../../global_helpers/global.helpers';
 import TercerosController from '../terceros/terceros.controller';
+import ProductosHelper from '../productos/productos.helpers';
 
 
 class PedidosFarmaciasHelper {
     pfQuery: PedidosFarmaciasQuery;
     pcHelper: PedidosClienteHelper;
+    pHelper: ProductosHelper;
     // productosController: ProductosController;
     tercerosController : TercerosController;
     Error: Error;
@@ -23,6 +25,7 @@ class PedidosFarmaciasHelper {
         this.pfQuery = new PedidosFarmaciasQuery();
         // this.productosController = new ProductosController();
         this.pcHelper = new PedidosClienteHelper();
+        this.pHelper = new ProductosHelper();
         this.tercerosController = new TercerosController();
         this.Global = new Global();
     }
@@ -66,7 +69,7 @@ class PedidosFarmaciasHelper {
         * Descripcion: Obtiene el listado de pedidos farmacia
         * @return {response {error: bool, payload: any[]}}
     */
-    async listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro) {
+    async listarProductosFarmaciaTwo(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro) {
         console.log('listarProductosFarmacia', tipoPedido);
         let bodegasPedidos:any = [];
         if(tipoPedido == '1'){
@@ -85,7 +88,8 @@ class PedidosFarmaciasHelper {
             console.log('bodegasPedido', bodega);
             //const response = await this.pcQuery.listarProductosClientes(empresaId, centroUtilidadId, bodegaId, contratoClienteId, tipoProducto, tipoPedido, tipoBusqueda, tipoFiltro, terminoBusqueda, filtroAvanzado, pagina, bodega);
             let termino =  bodega.terminoBusqueda || terminoBusqueda;
-            return await this.pfQuery.listarProductosFarmacia(bodega.empresa_id, bodega.centro_utilidad_id, bodega.bodega_id, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, termino, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos);
+            // return await this.pfQuery.listarProductosFarmacia(bodega.empresa_id, bodega.centro_utilidad_id, bodega.bodega_id, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, termino, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos);
+            return await this.pfQuery.listarProductosFarmacia(bodega.empresa_id, bodega.centro_utilidad_id, bodega.bodega_id, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, termino, tipoProductoId, tipoBusqueda, pagina, filtro);
         });
 
         let resp = await Promise.all(response).then(async proms => {
@@ -101,12 +105,38 @@ class PedidosFarmaciasHelper {
         let prods:any = resp.payload;
         let _this = this;
         console.log('prods ************** *********************************', prods);
-        prods = prods.sort(function(){
-            return _this.dynamicMultiSort(['codigo_producto'], ['bodega']);
-        });
+        // prods = prods.sort(function(){
+        //     return _this.dynamicMultiSort(['codigo_producto'], ['bodega']);
+        // });
         console.log('args *********************************', prods);
         return resp;
 
+    }
+
+
+    /**
+        * Descripcion: Obtiene el listado de pedidos farmacia
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro) {
+        let productos:any =  await this.pfQuery.listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro);
+        if(productos.error) {msg: 'Error al buscar productos farmacia'};
+        let strStock = '';
+        let strStockFrm = '';
+        productos.payload.forEach(item => {
+            strStock += (strStock ? ',' : '') + `('${empresaDestino}', '${item.codigo_producto}', '${bodegaDestino}')`;
+            strStockFrm += (strStockFrm ? ',' : '') + `'${item.codigo_producto}'`;
+            item.en_farmacia_seleccionada = 0;
+            item.total_existencias_farmacias = 0;
+        })
+
+        const stockProducto = await this.pHelper.consultarStockProductos(strStock, {activo: false});
+        const stockProductoFrm = await this.pHelper.consultarStockProductosFarmacia(empresaDestino , strStockFrm);
+        console.log('str ****************************', strStock);
+        console.log('obj ****************************', stockProductoFrm);
+        console.log('obj ****************************', stockProducto);
+
+        return productos;
     }
 
 

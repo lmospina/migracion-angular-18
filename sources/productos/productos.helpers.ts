@@ -4,7 +4,7 @@ import Redis from '../../config/redis';
 import Global from '../../global_helpers/global.helpers';
 
 
-class OrdenesComprasHelper {
+class ProductosHelper {
     pQuery: ProductosQuery;
     Error: Error;
     redis_client:any;
@@ -45,6 +45,7 @@ class OrdenesComprasHelper {
         if(result.error) throw result;
         return result.payload;
     }
+
     async validarProductoConValidacion(codigoProducto: string, validar = true){
         const result = await this.pQuery.validarProducto(codigoProducto);
         if(result.error) throw result;
@@ -53,7 +54,45 @@ class OrdenesComprasHelper {
     }
 
 
+    async consultarStockProducto(empresaId: string, bodegaId: string, codigoProducto: string, filtro: any, validar = false){
+        const result = await this.pQuery.consultarStockProducto(empresaId, bodegaId, codigoProducto, filtro);
+        if(result.error) throw result;
+        if(validar){
+            if(result.payload.length <= 0) throw {error:true,  msg: 'El producto no fue encontrado.'};
+        }
+        return result.payload;
+    }
+
+    async consultarStockProductos(str: string, filtro: any, validar = false){
+        const result = await this.pQuery.consultarStockProductos(str, filtro);
+        if(result.error) throw result;
+        if(validar){
+            if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro el el stock de ninguno de los productos.'};
+        }
+        return result.payload;
+    }
+
+
+    async consultarStockProductoFarmacia(empresaId: string, codigoProducto: string, validar = false){
+        const result = await this.pQuery.consultarStockProductoFarmacia(empresaId, codigoProducto);
+        if(result.error) throw result;
+        if(validar){
+            if(result.payload.length <= 0) throw {error:true,  msg: 'El producto no fue encontrado.'};
+        }
+        return result.payload;
+    }
+
+    async consultarStockProductosFarmacia(empresaId: string, str: string, validar = false){
+        const result = await this.pQuery.consultarStockProductoFarmacia(empresaId, str);
+        if(result.error) throw result;
+        if(validar){
+            if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro el el stock de ninguno de los productos.'};
+        }
+        return result.payload;
+    }
+
+
 
 }
 
-export default OrdenesComprasHelper;
+export default ProductosHelper;

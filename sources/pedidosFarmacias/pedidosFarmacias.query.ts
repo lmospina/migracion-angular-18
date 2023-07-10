@@ -325,7 +325,7 @@ class Query {
             existe = bodegasPedidos[0];
 
         // Se realiza este cambio para permitir buscar productos de un determiando tipo.
-        if (tipoProductoId) {
+        if (parseInt(tipoProductoId)) {
             sqlAux = " and b.tipo_producto_id = '" + tipoProductoId + "' ";
         }
 
@@ -555,7 +555,7 @@ class Query {
         let query = knex.select(knex.raw(sql, parametros)).
                 limit(Cnts.db.limit).
                 offset((pagina - 1) * Cnts.db.limit).orderBy("b.codigo_producto", "ASC");
-        console.log('listar farmacia', this.Glb.sql(query));
+        console.log('listar_farmacia', this.Glb.sql(query));
         return await this.Glb.builderSelectResponse(query);
     }
 

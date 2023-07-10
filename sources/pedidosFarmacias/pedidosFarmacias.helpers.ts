@@ -81,14 +81,14 @@ class PedidosFarmaciasHelper {
         }
 
 
-        let reponse = bodegasPedidos.map(async bodega => {
+        let response = bodegasPedidos.map(async bodega => {
             console.log('bodegasPedido', bodega);
             //const response = await this.pcQuery.listarProductosClientes(empresaId, centroUtilidadId, bodegaId, contratoClienteId, tipoProducto, tipoPedido, tipoBusqueda, tipoFiltro, terminoBusqueda, filtroAvanzado, pagina, bodega);
             let termino =  bodega.terminoBusqueda || terminoBusqueda;
-            return await this.pfQuery.listarProductosFarmacia(bodega.empresa_id, bodega.centro_utilidad_id, bodega.bodega_id, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos);
+            return await this.pfQuery.listarProductosFarmacia(bodega.empresa_id, bodega.centro_utilidad_id, bodega.bodega_id, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, termino, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos);
         });
 
-        let p = await Promise.all(reponse).then(async proms => {
+        let resp = await Promise.all(response).then(async proms => {
             let productos = [];
             await proms.forEach((resultado) => {
                 if(!resultado.error)
@@ -98,8 +98,29 @@ class PedidosFarmaciasHelper {
         }).catch(err => {
                 throw 'error' in err ? err : {error:  true, payload: err};
         });
+        let prods:any = resp.payload;
+        let _this = this;
+        console.log('prods ************** *********************************', prods);
+        prods = prods.sort(function(){
+            return _this.dynamicMultiSort(['codigo_producto'], ['bodega']);
+        });
+        console.log('args *********************************', prods);
+        return resp;
 
-        console.log('response 212 **************************************************************************************************', p);
+    }
+
+
+    dynamicMultiSort(...args) {
+        var _args = Array.prototype.slice.call(args); // slight deviation to base
+
+        return function(a, b) {
+            var i = 0, result = 0, numberOfProperties = _args.length;
+            while (result === 0 && i < numberOfProperties) {
+                result = this.dynamicSort(_args[i])(a, b);
+                i++;
+            }
+            return result;
+        };
     }
 }
 

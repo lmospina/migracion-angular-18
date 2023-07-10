@@ -17,7 +17,7 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 })
 export class GestionarPedidosFarmaciasComponent implements OnInit {
 
-    empresas:Array<any> = JSON.parse(localStorage.getItem("empresas"));
+    empresas:Array<any> = JSON.parse(localStorage.getItem("farmacias"));
     centrosUtilidad: any[] = [];
     bodegas: any[] = [];
     tiposUrgencia:Array<any> = [];
@@ -55,34 +55,49 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         this.route.data.subscribe((data) => {
             this.pedido.tipo = data.tipo;
         });
-        if(localStorage.getItem("empresas")){
+        if(localStorage.getItem("farmacias")){
             let idx = null;
             this.empresas.forEach((item, ix) => {
-                if(item.razon_social == 'FARMACIAS DUANA')
+                if(item.descripcion == 'FARMACIAS DUANA')
                     idx = ix;
             });
             if(idx > 0){
                 this.pedido.farmacia = this.empresas[idx];
-                this.obtenerCentroUtilidad(this.pedido.farmacia.empresa_id)
+                this.obtenerCentroUtilidad(this.pedido.farmacia)
             }
         }
     }
 
-    async obtenerCentroUtilidad(empresaId){
+    // async obtenerCentroUtilidad(empresaId){
+    //     this.centrosUtilidad = [];
+    //     this.bodegas = [];
+    //     let response = await this.service.getAth('obtenerCentrosUtilidadEmpresa', {empresa_id: empresaId});
+    //     if(this._snackBar.valError(response)) return [];
+    //     this.centrosUtilidad = response.payload;
+    //     this.pedido.centroUtilidad = undefined;
+    //     this.pedido.bodega = undefined;
+    // }
+
+
+    async obtenerCentroUtilidad(empresa){
+        console.log('empresa**************', empresa);
         this.centrosUtilidad = [];
         this.bodegas = [];
-        let response = await this.service.getAth('obtenerCentrosUtilidadEmpresa', {empresa_id: empresaId});
-        if(this._snackBar.valError(response)) return [];
-        this.centrosUtilidad = response.payload;
+        this.centrosUtilidad = empresa.centros;
         this.pedido.centroUtilidad = undefined;
         this.pedido.bodega = undefined;
     }
 
-    async obtenerBodegas(centroUtilidadId){
+    // async obtenerBodegas(centroUtilidadId){
+    //     this.bodegas = [];
+    //     let response = await this.service.getAth('obtenerBodegasEmpresaCentroUtilidad', {empresa_id: this.pedido.farmacia.empresa_id,  centro_utilidad_id: centroUtilidadId});
+    //     if(this._snackBar.valError(response)) return [];
+    //     this.bodegas = response.payload;
+    // }
+
+    async obtenerBodegas(centroUtilidad){
         this.bodegas = [];
-        let response = await this.service.getAth('obtenerBodegasEmpresaCentroUtilidad', {empresa_id: this.pedido.farmacia.empresa_id,  centro_utilidad_id: centroUtilidadId});
-        if(this._snackBar.valError(response)) return [];
-        this.bodegas = response.payload;
+        this.bodegas = centroUtilidad.bodegas;
     }
 
     async consultarTiposUrgencia(){

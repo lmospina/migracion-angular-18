@@ -1572,9 +1572,9 @@ class Query {
 
     async eliminarViasAdminXProducto(obj:any, ids:any, transaccion:any = null){
 
-        if (ids == undefined || ids == '') {
+        if (ids != undefined || ids != '') {
             
-            let sql = `DELETE FROM inv_medicamentos_vias_administracion WHERE codigo_medicamento = '${ids.via_administracion_id}'`
+            let sql = `DELETE FROM inv_medicamentos_vias_administracion WHERE codigo_medicamento = '${obj.codProducto}' and via_administracion_id = '${ids.via_administracion_id}'`
     
             const query_0 = knex.raw(sql)
             console.log("eliminarViasAdminXProducto Query ---------------------------------- "/*, query_0.toString()*/);
@@ -1582,7 +1582,7 @@ class Query {
             query_0.transacting(transaccion);
             return await this.Global.rawSelectResponse(query_0);
         }else{
-            return 
+            return {error: false, payload: {rowCount: 1}}
         }
 
     }

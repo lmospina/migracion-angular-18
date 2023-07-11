@@ -512,7 +512,7 @@ export class FormProductos implements OnInit {
         console.log("que muestra en update -------------- ", response);
         if (!response.error) {
             this._snackBar.open('Se Actualizo correctamente el producto', 's')
-            // this.dialog.closeAll();
+            this.dialog.closeAll();
         }
     }
 
@@ -571,6 +571,7 @@ export class FormProductos implements OnInit {
         console.log("que muestra en insert -------------- ", response);
         if (!response.error) {
             this._snackBar.open('Se Inserto correctamente', 's')
+            this.dialog.closeAll();
         }
     }
 
@@ -638,15 +639,14 @@ export class FormProductos implements OnInit {
             viasAdministracion: this.selectedViasAdmin,
             codFofo: this.secondFormGroup.value.codFofo.trim(),
         }
-
-        console.log("actualizarProductoMedicamento -------------- ", obj);
-
+        
         const response = await this.CPService.post('actualizaMedicamento', obj)
         console.log("que llega aqui -------------------- ", response);
         
         if(this._snackBar.valError(response)) return;        
         if (!response.error) {
-            this._snackBar.open('Se Inserto correctamente', 's')
+            this._snackBar.open('Se Actualizo correctamente', 's')
+            this.dialog.closeAll();
         }
         
     }
@@ -859,8 +859,6 @@ export class FormProductos implements OnInit {
       
 
     finalizarStep(){
-        console.log("esto es una prueba ---------------- ");
-
         if (this.data.estado == 0) {
             this.actualizarProductoMedicamento()
         }else{

@@ -627,10 +627,7 @@ class OrdenesComprasHelper {
     // if(eliminarViasAdministracion.error) {trx.rollback(); return eliminarViasAdministracion };
     // if(eliminarViasAdministracion.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudieron eliminar las vias de administracion deseleccionadas'} };
 
-
     let viasAdmin: any = []
-
-    console.log("que puedo encontrar aqui --------------- ", obj.viasAdministracion);
 
     if (obj.viasAdministracion.length > 0) {      
       obj.viasAdministracion.forEach(item => {
@@ -639,37 +636,30 @@ class OrdenesComprasHelper {
       let validaViasAdmin = await this.CPQuery.validaViasAdmin(obj, viasAdmin)
 
       if (!validaViasAdmin.error){
-        console.log("entra en el primer if --------------------- ");
         
-        if (validaViasAdmin.payload.length >= 1) {
+        if (validaViasAdmin.payload.length > 0) {
           
           let params = validaViasAdmin.payload
           let lengthDatos = params.length
           let count = 0
           let item:any
 
-          while (count <= lengthDatos) {
+          while (count < lengthDatos) {
             let llave = Object.keys(params)[count]
             item = params[llave]
             count++
 
             let eliminarViasAdministracion = await this.CPQuery.eliminarViasAdminXProducto(obj, item, trx)
-            if(eliminarViasAdministracion.error) {trx.rollback(); return eliminarViasAdministracion };
-            if(eliminarViasAdministracion.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudieron eliminar las vias de administracion deseleccionadas'} };
-            
+            if(eliminarViasAdministracion?.error) {trx.rollback(); return eliminarViasAdministracion };
+            if(eliminarViasAdministracion.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudieron eliminar las vias de administracion deseleccionadas'} };            
           }
-
         }
       }
-      console.log("que puedo encontrar aqui  viasAdmin --------------- ", validaViasAdmin);      
-      
     }
 
-
-
-    // let viasAdministracion = await this.CPQuery.insertViasAdministracion(obj, trx)
-    // if(viasAdministracion.error) {trx.rollback(); return viasAdministracion };
-    // if(viasAdministracion.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar las vias de administracion'} };
+    let viasAdministracion = await this.CPQuery.insertViasAdministracion(obj, trx)
+    if(viasAdministracion.error) {trx.rollback(); return viasAdministracion };
+    if(viasAdministracion.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar las vias de administracion'} };
 
     let actualizaMedicamento = await this.CPQuery.actualizaMedicamento(obj, trx)  
     if(actualizaMedicamento.error) {trx.rollback(); return actualizaMedicamento };

@@ -237,12 +237,12 @@
                                 </mat-radio-group>
                             </div>
         
-                            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="item_evalucionVisual.productoPos.sw_cumple">
                                 <mat-label>Acuerdo 029 POS :</mat-label>
                                 <input matInput formControlName="acuerdoPos" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                             </mat-form-field>
         
-                            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                            <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="!item_evalucionVisual.productoPos.sw_cumple">
                                 <mat-label>RIPS No POS :</mat-label>
                                 <input matInput formControlName="ripsNoPos" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                             </mat-form-field>

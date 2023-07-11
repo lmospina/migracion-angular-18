@@ -301,7 +301,7 @@ class Query {
 
     }
 
-    async listarProductosFarmaciaTwo(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos) {
+    async listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos) {
         let sqlAux = "";
         let noIncluir = "";
         let parametros = {1: empresaId, 2: centroUtilidadId, 3: bodegaId, 4: empresaDestino,
@@ -428,7 +428,8 @@ class Query {
                     (select descripcion from bodegas where bodega = a.bodega and empresa_id = a.empresa_id and centro_utilidad =a.centro_utilidad) as nombre_bodega,\
                     case when exists(select * from existencias_bodegas where empresa_id='" + existe.empresa_id + "' and centro_utilidad='" + existe.centro_utilidad_id + "' and bodega='" + existe.bodega_id + "' and codigo_producto=a.codigo_producto) then 1 else 0 end as existe_producto_bodega_actual,\
                     b.sw_regulado,\
-                    c.precio_regulado\
+                    c.precio_regulado,\
+                    0 as cantidad_solicitada,\
                     from existencias_bodegas a\
                     inner join inventarios_productos b on a.codigo_producto = b.codigo_producto\
                     inner join inventarios c on b.codigo_producto = c.codigo_producto and a.empresa_id = c.empresa_id\
@@ -596,272 +597,272 @@ class Query {
 
 
 
-    async listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro) {
-        let sqlAux = "";
-        let noIncluir = "";
-        let parametros = {4: empresaDestino,
-            5: centroUtilidadDestino, 6: bodegaDestino, 7: "%" + terminoBusqueda + "%",8: terminoBusqueda };
+    // async listarProductosFarmaciaTwo(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro) {
+    //     let sqlAux = "";
+    //     let noIncluir = "";
+    //     let parametros = {4: empresaDestino,
+    //         5: centroUtilidadDestino, 6: bodegaDestino, 7: "%" + terminoBusqueda + "%",8: terminoBusqueda };
 
-        let bodegasPedidos = "inner join bodegas_pedidos as bpe on bpe.sw_modulo = '0' ";
-        if(tipoPedido == '0'){
-            let bodsPedidos:any = await this.listaBodegasPedidos({sw_modulo: '0'})
-            let bdg = bodsPedidos.find(item => item.empresa_id == empresaId && item.centro_utilidad_id == centroUtilidadId && item.bodega_id == bodegaId)
-            if(!bdg) throw {msg: 'No se identifico la bodega individual'}
-            bodegasPedidos += ` and bpe.orden = '${bdg.orden} '`;
-        }
+    //     let bodegasPedidos = "inner join bodegas_pedidos as bpe on bpe.sw_modulo = '0' ";
+    //     if(tipoPedido == '0'){
+    //         let bodsPedidos:any = await this.listaBodegasPedidos({sw_modulo: '0'})
+    //         let bdg = bodsPedidos.find(item => item.empresa_id == empresaId && item.centro_utilidad_id == centroUtilidadId && item.bodega_id == bodegaId)
+    //         if(!bdg) throw {msg: 'No se identifico la bodega individual'}
+    //         bodegasPedidos += ` and bpe.orden = '${bdg.orden} '`;
+    //     }
 
-        console.log('parametros ************************',bodegasPedidos, parametros);
+    //     console.log('parametros ************************',bodegasPedidos, parametros);
 
-        if(terminoBusqueda == '168M0170001')//este producto en particular coincide con otro, por eso esta validacion
-            parametros['7'] = terminoBusqueda;
+    //     if(terminoBusqueda == '168M0170001')//este producto en particular coincide con otro, por eso esta validacion
+    //         parametros['7'] = terminoBusqueda;
 
-        let sqlFiltro = "";
-        let sqlFiltro2 = ""
-        //let existe = bodega_id === '06' ? '03' : '06';
-        let existe;
+    //     let sqlFiltro = "";
+    //     let sqlFiltro2 = ""
+    //     //let existe = bodega_id === '06' ? '03' : '06';
+    //     let existe;
 
-        // Se realiza este cambio para permitir buscar productos de un determiando tipo.
-        if (parseInt(tipoProductoId)) {
-            sqlAux = " and b.tipo_producto_id = '" + tipoProductoId + "' ";
-        }
-
-
-
-        if (tipoBusqueda === '0') {
-            sqlFiltro = " and fc_descripcion_producto(a.codigo_producto) " + Cnts.db.LIKE + "  :7 ";
-            sqlFiltro2 = " and fc_descripcion_producto(xa.codigo_producto) " + Cnts.db.LIKE + "  :7 ";
-        } else if (tipoBusqueda === '1') {
-            sqlFiltro = " and e.descripcion " + Cnts.db.LIKE + " :7 ";
-            //sqlFiltro2 = " and xa.descripcion " + G.constants.db().LIKE + " :7 ";
-        } else if (tipoBusqueda === '5') {
-            sqlFiltro = " and a.codigo_producto = :8 ";
-            sqlFiltro2 =   " and xa.codigo_producto = :8 ";
-        } else {
-            sqlFiltro = " and a.codigo_producto " + Cnts.db.LIKE + " :7 ";
-            sqlFiltro2 = " and xa.codigo_producto " + Cnts.db.LIKE + " :7 "
-        }
-
-        if (filtro.pedidosNoIncluirDisponibilidad) {
-            parametros['8'] = filtro.pedidosNoIncluirDisponibilidad.join();
-            noIncluir = " and a.solicitud_prod_a_bod_ppal_id not in( :8 ) ";
-        }
-
-        if (filtro.existenciaCero === true) {
-            sqlFiltro += " and a.existencia > 0 ";
-            //sqlFiltro2 +=
-        }
-        /***
-         * +Descripcion Campos para obtener la fecha actual
-         */
-        let fechaActual: any = new Date();
-        let dd: any = fechaActual.getDate();
-        let mm: any = fechaActual.getMonth() + 1; //hoy es 0!
-        let yyyy: any = fechaActual.getFullYear();
-
-        if (dd < 10) {
-            dd = '0' + dd;
-        }
-
-        if (mm < 10) {
-            mm = '0' + mm;
-        }
-
-        fechaActual = yyyy + '-' + mm + '-' + dd;
-
-        let sql = " b.codigo_producto,\
-                    a.empresa_id,\
-                    a.centro_utilidad,\
-                    a.bodega,\
-                    f.descripcion as descripcion_laboratorio,\
-                    e.descripcion as descripcion_molecula,\
-                    fc_descripcion_producto(b.codigo_producto) as nombre_producto,\
-                    b.unidad_id,\
-                    b.estado,\
-                    b.codigo_invima,\
-                    b.contenido_unidad_venta,\
-                    b.sw_control_fecha_vencimiento,\
-                    a.existencia_minima,\
-                    a.existencia_maxima,\
-                    a.existencia::integer as existencia,\
-                    c.existencia as existencia_total,\
-                    c.costo_anterior,\
-                    CASE WHEN c.costo > 0 THEN ROUND(((c.precio_venta/c.costo)-1) * 100) ELSE NULL END as porcentaje_utilidad,\
-                    c.costo_penultima_compra,\
-                    c.costo_ultima_compra,\
-                    c.precio_venta_anterior,\
-                    c.precio_venta,\
-                    c.precio_minimo,\
-                    c.precio_maximo,\
-                    c.sw_vende,\
-                    c.grupo_contratacion_id,\
-                    c.nivel_autorizacion_id,\
-                    b.grupo_id,\
-                    b.clase_id,\
-                    b.subclase_id,\
-                    (\
-                        CASE WHEN b.porc_iva > 0\
-                        THEN replace(to_char( ( (c.costo / ((b.porc_iva / 100) + 1)) ) , '9999999999999999999999999999999999999999999999999999999999999999999999999999.99'),' ','')::numeric\
-                        ELSE c.costo\
-                        END\
-                    )as costo,\
-                    b.tipo_producto_id,\
-                    case when coalesce((a.existencia - coalesce(h.cantidad_total_pendiente, 0) - coalesce(0, 0))::integer, 0) < 0 then 0\
-                            else coalesce((a.existencia - coalesce(h.cantidad_total_pendiente, 0) - coalesce(0, 0))::integer, 0) end as disponibilidad_bodega,\
-                            \
-                            \
-                            \
-                    (a.existencia::integer - h.cantidad_total_pendiente::integer) as existencia_menos_ctpend,\
-                    a.existencia::integer as existencia,\
-                    h.cantidad_total_pendiente as col_cantidad_total_pendiente,\
-                    i.total_solicitado as col_total_solicitado,\
-                    \
-                    \
-                    \
-                    \
-                    \
-                            coalesce(j.existencias_farmacia, 0) as existencias_farmacia,\
-                    b.unidad_medida,\
-                    (select descripcion from bodegas where bodega = a.bodega and empresa_id = a.empresa_id and centro_utilidad =a.centro_utilidad) as nombre_bodega,\
-                    case when exists(select * from existencias_bodegas x inner join bodegas_pedidos z on z.sw_modulo = '0' and z.empresa_id <> bpe.empresa_id  and z.centro_utilidad <> bpe.centro_utilidad and z.bodega <> bpe.bodega where x.empresa_id=z.empresa_id and x.centro_utilidad=z.centro_utilidad and x.bodega=z.bodega and x.codigo_producto=a.codigo_producto) then 1 else 0 end as existe_producto_bodega_actual,\
-                    b.sw_regulado,\
-                    c.precio_regulado\
-                    from existencias_bodegas a\
-                    " + bodegasPedidos + " and bpe.empresa_id = a.empresa_id and bpe.centro_utilidad = a.centro_utilidad and bpe.bodega = a.bodega\
-                    inner join inventarios_productos b on a.codigo_producto = b.codigo_producto\
-                    inner join inventarios c on b.codigo_producto = c.codigo_producto and a.empresa_id = c.empresa_id\
-                    inner join inv_tipo_producto d ON b.tipo_producto_id = d.tipo_producto_id\
-                    inner join inv_subclases_inventarios e ON b.grupo_id = e.grupo_id and b.clase_id = e.clase_id and b.subclase_id = e.subclase_id\
-                    inner join inv_clases_inventarios f ON e.grupo_id = f.grupo_id and e.clase_id = f.clase_id\
-                    left join (\
-                select aa.empresa_id, aa.codigo_producto, sum(aa.cantidad_total_pendiente) as cantidad_total_pendiente\
-                        from(\
-                            select a.empresa_destino as empresa_id,  b.codigo_producto, SUM( b.cantidad_pendiente) AS cantidad_total_pendiente\
-                            from inventarios_productos as xa\
-                            " + bodegasPedidos + "\
-                            inner join\
-                            solicitud_productos_a_bodega_principal_detalle b \
-                            on xa.codigo_producto = b.codigo_producto\
-                            INNER JOIN\
-                            solicitud_productos_a_bodega_principal a\
-                            ON a.solicitud_prod_a_bod_ppal_id = b.solicitud_prod_a_bod_ppal_id\
-                            left join autorizaciones_productos_pedidos app on a.solicitud_prod_a_bod_ppal_id  = app.pedido_id  and app.tipo_pedido = '1' and b.codigo_producto  = app.codigo_producto and app.estado = '2'\
-                            where a.estado <> '11' and b.cantidad_pendiente > 0  and a.bodega_destino = bpe.bodega AND 	autorizaciones_productos_pedidos_id	 is null"
-                            + sqlFiltro2 + "\
-                            group by 1, 2\
-                            union all\
-                            SELECT\
-                            a.empresa_id, b.codigo_producto, SUM((b.numero_unidades - b.cantidad_despachada)) as cantidad_total_pendiente\
-                            FROM ventas_ordenes_pedidos a\
-                            " + bodegasPedidos + "\
-                            inner join ventas_ordenes_pedidos_d b ON a.pedido_cliente_id = b.pedido_cliente_id\
-                            left join autorizaciones_productos_pedidos app on a.pedido_cliente_id  = app.pedido_id  and app.tipo_pedido = '0' and b.codigo_producto  = app.codigo_producto and app.estado = '2'\
-                            where (b.numero_unidades - b.cantidad_despachada) > 0 and a.estado = '1' and a.bodega_destino = bpe.bodega AND autorizaciones_productos_pedidos_id	 is null\
-                            GROUP BY 1, 2\
-                            \
-                            \
-                            union all\
-                            \
-                            \
-                            \
-                            select\
-                                    b.empresa_origen_producto as empresa_id,\
-                                    b.codigo_producto,\
-                                    SUM( b.cantidad_solic) AS cantidad_total_pendiente \
-                                    from\
-                                    inventarios_productos as xa                  \
-                                    " + bodegasPedidos + "\
-                                    inner join\
-                                    solicitud_pro_a_bod_prpal_tmp b \
-                                    on xa.codigo_producto = b.codigo_producto \
-                                    where \
-                                    b.cantidad_solic > 0  \
-                                    and b.bodega_origen_producto = bpe.bodega  "
-                                    + sqlFiltro2 + "\
-                                    group by\
-                                    1,\
-                                    2   \
-                                    \
-                                    \
-                                    \
-                                    \
-                                    \
-                            union all\
-                            \
-                            \
-                            \
-                            \
-                            select\
-                                    b.empresa_origen_producto as empresa_id,\
-                                    b.codigo_producto,\
-                                    SUM( b.numero_unidades) AS cantidad_total_pendiente \
-                                    from\
-                                    inventarios_productos as xa\
-                                    " + bodegasPedidos + "\
-                                    inner join\
-                                    ventas_ordenes_pedidos_d_tmp b\
-                                    on xa.codigo_producto = b.codigo_producto\
-                                    inner join ventas_ordenes_pedidos_tmp as vopt on\
-                                        vopt.pedido_cliente_id_tmp = b.pedido_cliente_id_tmp and\
-                                        vopt.estado not in ('0', '2', '4', '5', '3')\
-                                    where\
-                                    b.sw_cotizacion_destino = 0 and\
-                                    b.numero_unidades > 0  \
-                                    and b.bodega_origen_producto = bpe.bodega  "
-                                    + sqlFiltro2 + "\
-                                    group by\
-                                    1,\
-                                    2   \
-                                    \
-                                    \
-                                    \
-                                    \
-                                    \
-                                    \
-                                    \
-                                    \
-                                    \
-                                    \
-                        ) aa group by 1,2\
-            ) h on (a.empresa_id = h.empresa_id) and c.codigo_producto = h.codigo_producto\
-                    left join(\
-                    SELECT aa.empresa_id, aa.codigo_producto,  SUM(aa.total_reservado) as total_solicitado FROM(\
-                            select b.codigo_producto, a.empresa_destino as empresa_id, SUM(cantidad_solic)::integer as total_reservado\
-                            from  solicitud_bodega_principal_aux a\
-                            " + bodegasPedidos + "\
-                            inner join solicitud_pro_a_bod_prpal_tmp b on a.farmacia_id = b.farmacia_id and a.centro_utilidad = b.centro_utilidad and a.bodega = b.bodega and a.usuario_id = b.usuario_id\
-                where\
-                    b.bodega = bpe.bodega\
-                            group by 1,2\
-                            union\
-                            SELECT b.codigo_producto, a.empresa_id,  sum(b.numero_unidades)::integer as total_reservado from ventas_ordenes_pedidos_tmp a\
-                            " + bodegasPedidos + "\
-                            LEFT JOIN ventas_ordenes_pedidos_d_tmp b on b.pedido_cliente_id_tmp = a.pedido_cliente_id_tmp\
-                            WHERE  a.estado NOT IN ('0','2','5') and a.bodega_destino = bpe.bodega\
-                            GROUP BY 1,2\
-                        ) aa group by 1,2\
-                    ) i on (a.empresa_id = i.empresa_id) and i.codigo_producto = c.codigo_producto\
-                    left join (\
-                        select\
-                        a.codigo_producto,\
-                        a.existencia::integer as existencias_farmacia\
-                        from existencias_bodegas a\
-                        where a.empresa_id= :4 and a.centro_utilidad = :5 and a.bodega = :6 \
-                        ORDER BY 1 ASC \
-                    ) j on j.codigo_producto = c.codigo_producto\
-                    where true " + sqlAux + sqlFiltro;
+    //     // Se realiza este cambio para permitir buscar productos de un determiando tipo.
+    //     if (parseInt(tipoProductoId)) {
+    //         sqlAux = " and b.tipo_producto_id = '" + tipoProductoId + "' ";
+    //     }
 
 
-        if (!terminoBusqueda) {
-            sql = 'b.codigo_producto from inventarios_productos as b where b.codigo_producto=null ';
-        }
-        console.log('parametros ************', parametros);
 
-        let query = knex.select(knex.raw(sql, parametros)).
-                limit(Cnts.db.limit).
-                offset((pagina - 1) * Cnts.db.limit).orderBy("b.codigo_producto", "ASC").orderBy(knex.raw("40"));
-        console.log('listar_farmacia', this.Glb.sql(query));
-        return await this.Glb.builderSelectResponse(query);
-    }
+    //     if (tipoBusqueda === '0') {
+    //         sqlFiltro = " and fc_descripcion_producto(a.codigo_producto) " + Cnts.db.LIKE + "  :7 ";
+    //         sqlFiltro2 = " and fc_descripcion_producto(xa.codigo_producto) " + Cnts.db.LIKE + "  :7 ";
+    //     } else if (tipoBusqueda === '1') {
+    //         sqlFiltro = " and e.descripcion " + Cnts.db.LIKE + " :7 ";
+    //         //sqlFiltro2 = " and xa.descripcion " + G.constants.db().LIKE + " :7 ";
+    //     } else if (tipoBusqueda === '5') {
+    //         sqlFiltro = " and a.codigo_producto = :8 ";
+    //         sqlFiltro2 =   " and xa.codigo_producto = :8 ";
+    //     } else {
+    //         sqlFiltro = " and a.codigo_producto " + Cnts.db.LIKE + " :7 ";
+    //         sqlFiltro2 = " and xa.codigo_producto " + Cnts.db.LIKE + " :7 "
+    //     }
+
+    //     if (filtro.pedidosNoIncluirDisponibilidad) {
+    //         parametros['8'] = filtro.pedidosNoIncluirDisponibilidad.join();
+    //         noIncluir = " and a.solicitud_prod_a_bod_ppal_id not in( :8 ) ";
+    //     }
+
+    //     if (filtro.existenciaCero === true) {
+    //         sqlFiltro += " and a.existencia > 0 ";
+    //         //sqlFiltro2 +=
+    //     }
+    //     /***
+    //      * +Descripcion Campos para obtener la fecha actual
+    //      */
+    //     let fechaActual: any = new Date();
+    //     let dd: any = fechaActual.getDate();
+    //     let mm: any = fechaActual.getMonth() + 1; //hoy es 0!
+    //     let yyyy: any = fechaActual.getFullYear();
+
+    //     if (dd < 10) {
+    //         dd = '0' + dd;
+    //     }
+
+    //     if (mm < 10) {
+    //         mm = '0' + mm;
+    //     }
+
+    //     fechaActual = yyyy + '-' + mm + '-' + dd;
+
+    //     let sql = " b.codigo_producto,\
+    //                 a.empresa_id,\
+    //                 a.centro_utilidad,\
+    //                 a.bodega,\
+    //                 f.descripcion as descripcion_laboratorio,\
+    //                 e.descripcion as descripcion_molecula,\
+    //                 fc_descripcion_producto(b.codigo_producto) as nombre_producto,\
+    //                 b.unidad_id,\
+    //                 b.estado,\
+    //                 b.codigo_invima,\
+    //                 b.contenido_unidad_venta,\
+    //                 b.sw_control_fecha_vencimiento,\
+    //                 a.existencia_minima,\
+    //                 a.existencia_maxima,\
+    //                 a.existencia::integer as existencia,\
+    //                 c.existencia as existencia_total,\
+    //                 c.costo_anterior,\
+    //                 CASE WHEN c.costo > 0 THEN ROUND(((c.precio_venta/c.costo)-1) * 100) ELSE NULL END as porcentaje_utilidad,\
+    //                 c.costo_penultima_compra,\
+    //                 c.costo_ultima_compra,\
+    //                 c.precio_venta_anterior,\
+    //                 c.precio_venta,\
+    //                 c.precio_minimo,\
+    //                 c.precio_maximo,\
+    //                 c.sw_vende,\
+    //                 c.grupo_contratacion_id,\
+    //                 c.nivel_autorizacion_id,\
+    //                 b.grupo_id,\
+    //                 b.clase_id,\
+    //                 b.subclase_id,\
+    //                 (\
+    //                     CASE WHEN b.porc_iva > 0\
+    //                     THEN replace(to_char( ( (c.costo / ((b.porc_iva / 100) + 1)) ) , '9999999999999999999999999999999999999999999999999999999999999999999999999999.99'),' ','')::numeric\
+    //                     ELSE c.costo\
+    //                     END\
+    //                 )as costo,\
+    //                 b.tipo_producto_id,\
+    //                 case when coalesce((a.existencia - coalesce(h.cantidad_total_pendiente, 0) - coalesce(0, 0))::integer, 0) < 0 then 0\
+    //                         else coalesce((a.existencia - coalesce(h.cantidad_total_pendiente, 0) - coalesce(0, 0))::integer, 0) end as disponibilidad_bodega,\
+    //                         \
+    //                         \
+    //                         \
+    //                 (a.existencia::integer - h.cantidad_total_pendiente::integer) as existencia_menos_ctpend,\
+    //                 a.existencia::integer as existencia,\
+    //                 h.cantidad_total_pendiente as col_cantidad_total_pendiente,\
+    //                 i.total_solicitado as col_total_solicitado,\
+    //                 \
+    //                 \
+    //                 \
+    //                 \
+    //                 \
+    //                         coalesce(j.existencias_farmacia, 0) as existencias_farmacia,\
+    //                 b.unidad_medida,\
+    //                 (select descripcion from bodegas where bodega = a.bodega and empresa_id = a.empresa_id and centro_utilidad =a.centro_utilidad) as nombre_bodega,\
+    //                 case when exists(select * from existencias_bodegas x inner join bodegas_pedidos z on z.sw_modulo = '0' and z.empresa_id <> bpe.empresa_id  and z.centro_utilidad <> bpe.centro_utilidad and z.bodega <> bpe.bodega where x.empresa_id=z.empresa_id and x.centro_utilidad=z.centro_utilidad and x.bodega=z.bodega and x.codigo_producto=a.codigo_producto) then 1 else 0 end as existe_producto_bodega_actual,\
+    //                 b.sw_regulado,\
+    //                 c.precio_regulado\
+    //                 from existencias_bodegas a\
+    //                 " + bodegasPedidos + " and bpe.empresa_id = a.empresa_id and bpe.centro_utilidad = a.centro_utilidad and bpe.bodega = a.bodega\
+    //                 inner join inventarios_productos b on a.codigo_producto = b.codigo_producto\
+    //                 inner join inventarios c on b.codigo_producto = c.codigo_producto and a.empresa_id = c.empresa_id\
+    //                 inner join inv_tipo_producto d ON b.tipo_producto_id = d.tipo_producto_id\
+    //                 inner join inv_subclases_inventarios e ON b.grupo_id = e.grupo_id and b.clase_id = e.clase_id and b.subclase_id = e.subclase_id\
+    //                 inner join inv_clases_inventarios f ON e.grupo_id = f.grupo_id and e.clase_id = f.clase_id\
+    //                 left join (\
+    //             select aa.empresa_id, aa.codigo_producto, sum(aa.cantidad_total_pendiente) as cantidad_total_pendiente\
+    //                     from(\
+    //                         select a.empresa_destino as empresa_id,  b.codigo_producto, SUM( b.cantidad_pendiente) AS cantidad_total_pendiente\
+    //                         from inventarios_productos as xa\
+    //                         " + bodegasPedidos + "\
+    //                         inner join\
+    //                         solicitud_productos_a_bodega_principal_detalle b \
+    //                         on xa.codigo_producto = b.codigo_producto\
+    //                         INNER JOIN\
+    //                         solicitud_productos_a_bodega_principal a\
+    //                         ON a.solicitud_prod_a_bod_ppal_id = b.solicitud_prod_a_bod_ppal_id\
+    //                         left join autorizaciones_productos_pedidos app on a.solicitud_prod_a_bod_ppal_id  = app.pedido_id  and app.tipo_pedido = '1' and b.codigo_producto  = app.codigo_producto and app.estado = '2'\
+    //                         where a.estado <> '11' and b.cantidad_pendiente > 0  and a.bodega_destino = bpe.bodega AND 	autorizaciones_productos_pedidos_id	 is null"
+    //                         + sqlFiltro2 + "\
+    //                         group by 1, 2\
+    //                         union all\
+    //                         SELECT\
+    //                         a.empresa_id, b.codigo_producto, SUM((b.numero_unidades - b.cantidad_despachada)) as cantidad_total_pendiente\
+    //                         FROM ventas_ordenes_pedidos a\
+    //                         " + bodegasPedidos + "\
+    //                         inner join ventas_ordenes_pedidos_d b ON a.pedido_cliente_id = b.pedido_cliente_id\
+    //                         left join autorizaciones_productos_pedidos app on a.pedido_cliente_id  = app.pedido_id  and app.tipo_pedido = '0' and b.codigo_producto  = app.codigo_producto and app.estado = '2'\
+    //                         where (b.numero_unidades - b.cantidad_despachada) > 0 and a.estado = '1' and a.bodega_destino = bpe.bodega AND autorizaciones_productos_pedidos_id	 is null\
+    //                         GROUP BY 1, 2\
+    //                         \
+    //                         \
+    //                         union all\
+    //                         \
+    //                         \
+    //                         \
+    //                         select\
+    //                                 b.empresa_origen_producto as empresa_id,\
+    //                                 b.codigo_producto,\
+    //                                 SUM( b.cantidad_solic) AS cantidad_total_pendiente \
+    //                                 from\
+    //                                 inventarios_productos as xa                  \
+    //                                 " + bodegasPedidos + "\
+    //                                 inner join\
+    //                                 solicitud_pro_a_bod_prpal_tmp b \
+    //                                 on xa.codigo_producto = b.codigo_producto \
+    //                                 where \
+    //                                 b.cantidad_solic > 0  \
+    //                                 and b.bodega_origen_producto = bpe.bodega  "
+    //                                 + sqlFiltro2 + "\
+    //                                 group by\
+    //                                 1,\
+    //                                 2   \
+    //                                 \
+    //                                 \
+    //                                 \
+    //                                 \
+    //                                 \
+    //                         union all\
+    //                         \
+    //                         \
+    //                         \
+    //                         \
+    //                         select\
+    //                                 b.empresa_origen_producto as empresa_id,\
+    //                                 b.codigo_producto,\
+    //                                 SUM( b.numero_unidades) AS cantidad_total_pendiente \
+    //                                 from\
+    //                                 inventarios_productos as xa\
+    //                                 " + bodegasPedidos + "\
+    //                                 inner join\
+    //                                 ventas_ordenes_pedidos_d_tmp b\
+    //                                 on xa.codigo_producto = b.codigo_producto\
+    //                                 inner join ventas_ordenes_pedidos_tmp as vopt on\
+    //                                     vopt.pedido_cliente_id_tmp = b.pedido_cliente_id_tmp and\
+    //                                     vopt.estado not in ('0', '2', '4', '5', '3')\
+    //                                 where\
+    //                                 b.sw_cotizacion_destino = 0 and\
+    //                                 b.numero_unidades > 0  \
+    //                                 and b.bodega_origen_producto = bpe.bodega  "
+    //                                 + sqlFiltro2 + "\
+    //                                 group by\
+    //                                 1,\
+    //                                 2   \
+    //                                 \
+    //                                 \
+    //                                 \
+    //                                 \
+    //                                 \
+    //                                 \
+    //                                 \
+    //                                 \
+    //                                 \
+    //                                 \
+    //                     ) aa group by 1,2\
+    //         ) h on (a.empresa_id = h.empresa_id) and c.codigo_producto = h.codigo_producto\
+    //                 left join(\
+    //                 SELECT aa.empresa_id, aa.codigo_producto,  SUM(aa.total_reservado) as total_solicitado FROM(\
+    //                         select b.codigo_producto, a.empresa_destino as empresa_id, SUM(cantidad_solic)::integer as total_reservado\
+    //                         from  solicitud_bodega_principal_aux a\
+    //                         " + bodegasPedidos + "\
+    //                         inner join solicitud_pro_a_bod_prpal_tmp b on a.farmacia_id = b.farmacia_id and a.centro_utilidad = b.centro_utilidad and a.bodega = b.bodega and a.usuario_id = b.usuario_id\
+    //             where\
+    //                 b.bodega = bpe.bodega\
+    //                         group by 1,2\
+    //                         union\
+    //                         SELECT b.codigo_producto, a.empresa_id,  sum(b.numero_unidades)::integer as total_reservado from ventas_ordenes_pedidos_tmp a\
+    //                         " + bodegasPedidos + "\
+    //                         LEFT JOIN ventas_ordenes_pedidos_d_tmp b on b.pedido_cliente_id_tmp = a.pedido_cliente_id_tmp\
+    //                         WHERE  a.estado NOT IN ('0','2','5') and a.bodega_destino = bpe.bodega\
+    //                         GROUP BY 1,2\
+    //                     ) aa group by 1,2\
+    //                 ) i on (a.empresa_id = i.empresa_id) and i.codigo_producto = c.codigo_producto\
+    //                 left join (\
+    //                     select\
+    //                     a.codigo_producto,\
+    //                     a.existencia::integer as existencias_farmacia\
+    //                     from existencias_bodegas a\
+    //                     where a.empresa_id= :4 and a.centro_utilidad = :5 and a.bodega = :6 \
+    //                     ORDER BY 1 ASC \
+    //                 ) j on j.codigo_producto = c.codigo_producto\
+    //                 where true " + sqlAux + sqlFiltro;
+
+
+    //     if (!terminoBusqueda) {
+    //         sql = 'b.codigo_producto from inventarios_productos as b where b.codigo_producto=null ';
+    //     }
+    //     console.log('parametros ************', parametros);
+
+    //     let query = knex.select(knex.raw(sql, parametros)).
+    //             limit(Cnts.db.limit).
+    //             offset((pagina - 1) * Cnts.db.limit).orderBy("b.codigo_producto", "ASC").orderBy(knex.raw("40"));
+    //     console.log('listar_farmacia', this.Glb.sql(query));
+    //     return await this.Glb.builderSelectResponse(query);
+    // }
 
 
 

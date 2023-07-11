@@ -50,6 +50,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
     loading: boolean = false;
     listaProductos:any[]  = [];
     columnas:any = {...this.tabla.columnas};
+    expreg:RegExp =  new RegExp("^[0-9]*$");
 
     tiposBusqueda:Array<any> = [
         { text: "Descripcion", value: 0, placeholder: "Descripcion" },
@@ -75,6 +76,8 @@ export class ListarProductosFarmaciaComponent implements OnInit {
 
     ngOnInit(): void {
         this.inicializarTabla();
+        console.log('this.service.emp', this.service.emp);
+
     }
 
 
@@ -119,7 +122,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
             {name: 'Exist. Bodega', prop: 'en_farmacia_seleccionada', width},
             {name: 'Disponible', prop: 'disponibilidad_bodega' , width: 20},
             {name: 'Solicitado', width},
-            {name: 'Opciones', width},
+            {name: 'Opcion', width},
         ];
         this.columnas.cols = columns;
         console.log('this.columnas.cols', this.columnas.cols);
@@ -134,5 +137,19 @@ export class ListarProductosFarmaciaComponent implements OnInit {
 
         this[campo] = $event;
     }
+
+
+    // validaExistenciaCodigo(data){
+    //     let disable=true;
+    //    if(data.costo > 0){
+    //         if( data.bodegaOrigenProducto!==Usuario.getUsuarioActual().getEmpresa().centroUtilidad.bodega.codigo && data.existeProductoBodegaActual===0){
+    //             data.cantidadSolicitada="NE";//no existe en bodega
+    //             return false;
+    //         }
+    //     }else{
+    //       return false;
+    //     }
+    //     return disable;
+    // };
 
 }

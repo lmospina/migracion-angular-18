@@ -69,10 +69,10 @@ class PedidosFarmaciasHelper {
         * Descripcion: Obtiene el listado de pedidos farmacia
         * @return {response {error: bool, payload: any[]}}
     */
-    async listarProductosFarmaciaTwo(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro) {
+    async listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro) {
         console.log('listarProductosFarmacia', tipoPedido);
         let bodegasPedidos:any = [];
-        if(tipoPedido == '1'){
+        if(tipoPedido == '0'){
             bodegasPedidos.push({
                 empresa_id : empresaId,
                 centro_utilidad_id :centroUtilidadId,
@@ -83,14 +83,13 @@ class PedidosFarmaciasHelper {
             bodegasPedidos = bodegasPedidos.payload;
         }
 
-
         let response = bodegasPedidos.map(async bodega => {
             console.log('bodegasPedido', bodega);
             //const response = await this.pcQuery.listarProductosClientes(empresaId, centroUtilidadId, bodegaId, contratoClienteId, tipoProducto, tipoPedido, tipoBusqueda, tipoFiltro, terminoBusqueda, filtroAvanzado, pagina, bodega);
             let termino =  bodega.terminoBusqueda || terminoBusqueda;
             // return await this.pfQuery.listarProductosFarmacia(bodega.empresa_id, bodega.centro_utilidad_id, bodega.bodega_id, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, termino, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos);
-            return await this.pfQuery.listarProductosFarmacia(bodega.empresa_id, bodega.centro_utilidad_id, bodega.bodega_id, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, termino, tipoProductoId, tipoBusqueda, pagina, filtro);
-        });
+            return await this.pfQuery.listarProductosFarmacia(bodega.empresa_id, bodega.centro_utilidad_id, bodega.bodega_id, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, termino, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos);
+            });
 
         let resp = await Promise.all(response).then(async proms => {
             let productos = [];
@@ -102,14 +101,27 @@ class PedidosFarmaciasHelper {
         }).catch(err => {
                 throw 'error' in err ? err : {error:  true, payload: err};
         });
-        let prods:any = resp.payload;
-        let _this = this;
-        console.log('prods ************** *********************************', prods);
-        // prods = prods.sort(function(){
-        //     return _this.dynamicMultiSort(['codigo_producto'], ['bodega']);
-        // });
-        console.log('args *********************************', prods);
-        return resp;
+        let productos:any = resp;
+
+        if(productos.payload.length){
+            let strStock = '';
+            let strStockFrm = '';
+            productos.payload.forEach(item => {
+                strStockFrm += (strStockFrm ? ',' : '') + `'${item.codigo_producto}'`;
+                item.en_farmacia_seleccionada = 0;
+                item.total_existencias_farmacias = 0;
+            })
+            const stockProducto = await this.pHelper.pQuery.consultarStockProductos(empresaDestino, bodegaDestino, strStockFrm, {activo: false});
+            const stockProductoFrm = await this.pHelper.pQuery.consultarStockProductosFarmacia(empresaDestino, strStockFrm);
+            productos.payload.forEach(item => {
+                let stock = stockProducto.find(itm => itm.codigo_producto == item.codigo_producto);
+                let stockFrm = stockProductoFrm.find(itm => itm.codigo_producto == item.codigo_producto);
+                item.en_farmacia_seleccionada = stock?.existencia || 0;
+                item.total_existencias_farmacias = stockFrm?.existencia || 0;
+            })
+        }
+
+        return productos;
 
     }
 
@@ -118,26 +130,28 @@ class PedidosFarmaciasHelper {
         * Descripcion: Obtiene el listado de pedidos farmacia
         * @return {response {error: bool, payload: any[]}}
     */
-     async listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro) {
-        let productos:any =  await this.pfQuery.listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro);
-        if(productos.error) {msg: 'Error al buscar productos farmacia'};
-        let strStock = '';
-        let strStockFrm = '';
-        productos.payload.forEach(item => {
-            strStock += (strStock ? ',' : '') + `('${empresaDestino}', '${item.codigo_producto}', '${bodegaDestino}')`;
-            strStockFrm += (strStockFrm ? ',' : '') + `'${item.codigo_producto}'`;
-            item.en_farmacia_seleccionada = 0;
-            item.total_existencias_farmacias = 0;
-        })
-
-        const stockProducto = await this.pHelper.consultarStockProductos(strStock, {activo: false});
-        const stockProductoFrm = await this.pHelper.consultarStockProductosFarmacia(empresaDestino , strStockFrm);
-        console.log('str ****************************', strStock);
-        console.log('obj ****************************', stockProductoFrm);
-        console.log('obj ****************************', stockProducto);
-
-        return productos;
-    }
+    //  async listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro) {
+    //     let productos:any =  await this.pfQuery.listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro);
+    //     if(productos.error) {msg: 'Error al buscar productos farmacia'};
+    //     if(productos.payload.length){
+    //         let strStock = '';
+    //         let strStockFrm = '';
+    //         productos.payload.forEach(item => {
+    //             strStockFrm += (strStockFrm ? ',' : '') + `'${item.codigo_producto}'`;
+    //             item.en_farmacia_seleccionada = 0;
+    //             item.total_existencias_farmacias = 0;
+    //         })
+    //         const stockProducto = await this.pHelper.pQuery.consultarStockProductos(empresaDestino, bodegaDestino, strStockFrm, {activo: false});
+    //         const stockProductoFrm = await this.pHelper.pQuery.consultarStockProductosFarmacia(empresaDestino, strStockFrm);
+    //         productos.payload.forEach(item => {
+    //             let stock = stockProducto.find(itm => itm.codigo_producto == item.codigo_producto);
+    //             let stockFrm = stockProductoFrm.find(itm => itm.codigo_producto == item.codigo_producto);
+    //             item.en_farmacia_seleccionada = stock?.existencia || 0;
+    //             item.total_existencias_farmacias = stockFrm?.existencia || 0;
+    //         })
+    //     }
+    //     return productos;
+    // }
 
 
     dynamicMultiSort(...args) {

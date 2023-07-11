@@ -271,7 +271,7 @@ class Global {
     async  rawSelectResponseP(query: any, raw = false, transaccion = null) {
         try {
           const resultado = await query;
-          
+
           if (raw) {
             return { error: false, payload: resultado };
           } else {
@@ -520,13 +520,61 @@ class Global {
         * Descripcion: valida si dentro de un array o un array hay valores repetidos lo cual es determinado mediante la variable que se pas
         * @param {array} data : array el cual se va a evaluar
         * @param {string} fField : solo se usa encaso de que se envie un array de objetos, y sera el nombre del campo mediane el cual se validara
-        * *@param {string} sField : solo se usa encaso de que se envie un array de objetos, y sera el nombre del segundo campo mediane el cual se validara
+        * @param {string} sField : solo se usa encaso de que se envie un array de objetos, y sera el nombre del segundo campo mediane el cual se validara
         * @returns {boolean}
     */
     validarDuplicadosArray(data: any, fField = null, sField = null){
         let values = data.map(item => fField ?  item[fField]?.trim() + (sField ? '-' + item[sField]?.trim() : '') : item?.trim());
         const uniqueValues = new Set(values);
         return uniqueValues.size < data.length;
+    }
+
+
+    /**
+        * Descripcion: valida el resultado de una consulta
+        * @param {result} url : obj resultado de la consulta
+        * @param {cero} data : string mensaje de errror en caso de que el rowcout sea 0
+        * @param {value} data : string|boolean si el campo tiene valor define queq quiere que se retorne el valor de la consulta, true el isx - string valor esoecifico
+        * @param {dos} data : string mensaje de error en caso de que el resultado sea mayor que 2  aplica mas que todo para insert ,update y delete
+        * @param {array} trx : transaction transaccion en caso de que tenga
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    checkQuery(result:any, cero:string, value = null, dos = null, trx = null){
+        console.log('checkRawInsert', result);
+        if(result.error) {
+            if(trx){ if(!trx.isCompleted()) trx.rollback(); }
+            throw result;
+        }
+        let rowCount = typeof result.payload == 'number' ? result.payload : result.payload.rowCount;
+        let payload = typeof result.payload == 'number' ? result.payload : (Array.isArray(result.payload) ? result.payload : result.payload.rows);
+        console.log('payload', payload);
+        if(cero){
+            if(rowCount < 1){
+                if(trx) { trx.rollback(); throw  {msg: cero} } else throw {msg: cero};
+            }
+        }
+        if(dos){
+            if(rowCount > 1){
+                if(trx) { trx.rollback(); throw  {msg: dos} } else throw {msg: dos};
+            }
+        }
+
+        return {error: false, payload: value ? (typeof value === 'boolean' ? payload[0] : payload[0][value]) : payload};
+    }
+
+
+    /**
+        * Descripcion: valida el resultado de una consulta y devuelve solo el resultado
+        * @param {result} url : obj resultado de la consulta
+        * @param {cero} data : string mensaje de errror en caso de que el rowcout sea 0
+        * @param {value} data : string|boolean si el campo tiene valor define queq quiere que se retorne el valor de la consulta, true el isx - string valor esoecifico
+        * @param {dos} data : string mensaje de error en caso de que el resultado sea mayor que 2  aplica mas que todo para insert ,update y delete
+        * @param {array} trx : transaction transaccion en caso de que tenga
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async checkQueryAll(result:any, cero:string, value = null, dos = null, trx = null){
+        let resp:any = this.checkQuery(result, cero, value, dos, trx);
+        return resp.payload;
     }
 
 

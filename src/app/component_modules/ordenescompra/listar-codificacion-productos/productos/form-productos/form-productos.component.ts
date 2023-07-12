@@ -54,16 +54,16 @@ export class FormProductos implements OnInit {
         // liquidosElectro: {evaluacion_visual_id: 15, sw_cumple: false, value: ''},
     }
     item_evaluacionNvlAtencion = {
-        nivel1: {evaluacion_visual_id: 1, sw_cumple: false, value: ''},
-        nivel2: {evaluacion_visual_id: 2, sw_cumple: false, value: ''},
-        nivel3: {evaluacion_visual_id: 3, sw_cumple: false, value: ''},
-        nivel4: {evaluacion_visual_id: 4, sw_cumple: false, value: ''}
+        nivel1: {evaluacion_visual_id: '1', sw_cumple: false, value: ''},
+        nivel2: {evaluacion_visual_id: '2', sw_cumple: false, value: ''},
+        nivel3: {evaluacion_visual_id: '3', sw_cumple: false, value: ''},
+        nivel4: {evaluacion_visual_id: '4', sw_cumple: false, value: ''}
     }
     item_evaluacionNvlUso = {
-        Hospitalario: {evaluacion_visual_id: 1, sw_cumple: false, value: ''},
-        Especialid: {evaluacion_visual_id: 2, sw_cumple: false, value: ''},
-        Generales: {evaluacion_visual_id: 3, sw_cumple: false, value: ''},
-        Control: {evaluacion_visual_id: 4, sw_cumple: false, value: ''}
+        Hospitalario: {evaluacion_visual_id: '01', sw_cumple: false, value: ''},
+        Especialid: {evaluacion_visual_id: '02', sw_cumple: false, value: ''},
+        Generales: {evaluacion_visual_id: '03', sw_cumple: false, value: ''},
+        Control: {evaluacion_visual_id: '04', sw_cumple: false, value: ''}
     }
     listaFabricante: any
     valueFabricante: any
@@ -512,7 +512,7 @@ export class FormProductos implements OnInit {
         console.log("que muestra en update -------------- ", response);
         if (!response.error) {
             this._snackBar.open('Se Actualizo correctamente el producto', 's')
-            // this.dialog.closeAll();
+            this.dialog.closeAll();
         }
     }
 
@@ -571,6 +571,7 @@ export class FormProductos implements OnInit {
         console.log("que muestra en insert -------------- ", response);
         if (!response.error) {
             this._snackBar.open('Se Inserto correctamente', 's')
+            this.dialog.closeAll();
         }
     }
 
@@ -638,15 +639,14 @@ export class FormProductos implements OnInit {
             viasAdministracion: this.selectedViasAdmin,
             codFofo: this.secondFormGroup.value.codFofo.trim(),
         }
-
-        console.log("actualizarProductoMedicamento -------------- ", obj);
-
+        
         const response = await this.CPService.post('actualizaMedicamento', obj)
         console.log("que llega aqui -------------------- ", response);
         
         if(this._snackBar.valError(response)) return;        
         if (!response.error) {
-            this._snackBar.open('Se Inserto correctamente', 's')
+            this._snackBar.open('Se Actualizo correctamente', 's')
+            this.dialog.closeAll();
         }
         
     }
@@ -859,8 +859,6 @@ export class FormProductos implements OnInit {
       
 
     finalizarStep(){
-        console.log("esto es una prueba ---------------- ");
-
         if (this.data.estado == 0) {
             this.actualizarProductoMedicamento()
         }else{

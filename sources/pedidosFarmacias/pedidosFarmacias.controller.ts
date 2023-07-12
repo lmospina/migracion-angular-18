@@ -105,8 +105,33 @@ export default class PedidosFarmaciasController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let response = await this.pfHelper.listarProductosFarmacia(data.empresaId, data.centroUtilidadId, data.bodegaId, data.empresaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.tipoPedido, data.terminoBusqueda, data.tipoProductoId, data.tipoBusqueda, data.pagina, {});
-        res.send(this.Glb.r({error: false, payload:response}));
+        if(response.error) throw response;
+        res.send(this.Glb.r({error: false, payload:response.payload}));
     }
+
+
+    /**
+        * +Descripcion: Permite buscar si algun usuario a guardado un producto en un temporal
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async buscarUsuarioBloqueo(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarProductos Farmacias ==========>', data);
+        let campos = [
+            {op: 'farmaciaId', txt: 'farmacia'},
+            {op: 'centroUtilidadId', txt: 'centro de utilidad farmacia'},
+            {op: 'codigoProducto', txt: 'codigo producto'},
+            {op: 'empresaOrigenProducto', txt: 'empresa origen'},
+            {op: 'centroUtilidadOrigenProducto', txt: 'centro utilidad origen'},
+            {op: 'bodegaOrigenProducto', txt: 'bodega origen'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.pfHelper.buscarUsuarioBloqueo(data.farmaciaId, data.centroUtilidadId, data.codigoProducto, data.empresaOrigenProducto, data.centroUtilidadOrigenProducto, data.bodegaOrigenProducto);
+        if(response.error) throw response;
+        res.send(this.Glb.r({error: false, payload:response.payload}));
+    }
+
 
 
 

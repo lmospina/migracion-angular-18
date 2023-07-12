@@ -27,10 +27,10 @@
         <div style="margin: 0em 0.5em">
 
             <app-dft-select-srch-ngx _width="19%" [data]="empresas" [value]="pedido.farmacia" placeholder="Farmacias" class="dft_mr_right_5"
-                (valueChange)="asignar('farmacia',$event, 'pedido');obtenerCentroUtilidad($event.empresa_id);" ></app-dft-select-srch-ngx>
+                (valueChange)="asignar('farmacia',$event, 'pedido');obtenerCentroUtilidad($event);" ></app-dft-select-srch-ngx>
 
             <app-dft-select-srch-ngx _width="19%" [data]="centrosUtilidad" [value]="pedido.centroUtilidad" placeholder="Centros Utilidad" class="dft_mr_right_5"
-                (valueChange)="asignar('centroUtilidad',$event, 'pedido');obtenerBodegas($event.centro_utilidad_id)" ></app-dft-select-srch-ngx>
+                (valueChange)="asignar('centroUtilidad',$event, 'pedido');obtenerBodegas($event)" ></app-dft-select-srch-ngx>
 
             <app-dft-select-srch-ngx _width="19%" [data]="bodegas" [value]="pedido.bodega" placeholder="Bodega" class="dft_mr_right_5"
                 (valueChange)="asignar('bodega',$event, 'pedido');" ></app-dft-select-srch-ngx>

@@ -4,7 +4,7 @@ import Redis from '../../config/redis';
 import Global from '../../global_helpers/global.helpers';
 
 
-class OrdenesComprasHelper {
+class ProductosHelper {
     pQuery: ProductosQuery;
     Error: Error;
     redis_client:any;
@@ -45,6 +45,7 @@ class OrdenesComprasHelper {
         if(result.error) throw result;
         return result.payload;
     }
+
     async validarProductoConValidacion(codigoProducto: string, validar = true){
         const result = await this.pQuery.validarProducto(codigoProducto);
         if(result.error) throw result;
@@ -56,4 +57,4 @@ class OrdenesComprasHelper {
 
 }
 
-export default OrdenesComprasHelper;
+export default ProductosHelper;

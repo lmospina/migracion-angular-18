@@ -429,19 +429,53 @@ export default class CodificacionProductosController {
         let data:any = req.body
 
         let campos = [
-            {op: 'codFofo', txt: 'codigo fofo'}
+            {op: 'grupoId', txt: 'grupo'},
+            {op: 'claseId', txt: 'clase'},
+            {op: 'subClaseId', txt: 'subclase'},
+            {op: 'cantidadBlister', txt: 'cantidad blister'},
+            {op: 'unidadMedidaId', txt: 'unidad de medida'},
+            {op: 'cantidadUnidMed', txt: 'cantidad unidad de medida'},
+            {op: 'presentacionComerId', txt: 'presentacion comercial'},
+            {op: 'cantidadComerc', txt: 'cantidad presentacion comercial'},
+            {op: 'codMensaje', txt: 'expediente sanitario'},
+            {op: 'codMinDefensa', txt: 'codigo min defensa'},
+            {op: 'iva', txt: 'iva'},
+            {op: 'tipoProductoId', txt: 'tipo producto'},
+            {op: 'tratamientoEspecId', txt: 'tratamientos especialas'},
+            {op: 'descripcion', txt: 'descripcion'},
+            {op: 'descripcionAbrv', txt: 'descripcion obreviada'},
+            {op: 'dci', txt: 'dci'},
+            {op: 'codBarras', txt: 'codigo de barras'},
+            {op: 'fabricanteId', txt: 'fabricante'},
+            {op: 'paisId', txt: 'pais'},
+            // 
+            {op: 'codPrincipioActivo', txt: 'principio activo'},
+            {op: 'concentracion', txt: 'concentracion'},
+            {op: 'codConcentracion', txt: 'codigo concentracion'},
+            {op: 'codCum', txt: 'codigo cum'},
+            {op: 'perfilTeraId', txt: 'perfil terapeutico'},
+            {op: 'codRegInvima', txt: 'registro invima'},
+            {op: 'estadoInvimaId', txt: 'estado invima'},
+            {op: 'tipoRiesgoId', txt: 'tipo de riesgo'},
+            {op: 'fechaRegInvima', txt: 'fecha vencimiento r invima'},
+            {op: 'titularRegInvimaId', txt: 'titular reg invima'},
+            {op: 'nivelesAtencion', txt: 'niveles de atencion'},
+            {op: 'nivelesUso', txt: 'niveles de uso'},
+            {op: 'codFofo', txt: 'codigo fofo'},
         ]
         let validacion = this.Global.validarCampos(data, campos)
-        console.log("que pasa aqui ---------------- ", validacion);
-        
-        if(validacion != '') {
-            console.log("entra en el if ----------------------- ");
+        console.log("que pasa aqui ---------------- ", validacion);        
+        if(validacion) return res.send(this.Global.r({error: true, msg: validacion, payload: {}}));
+       
+        // if(validacion) {
+        //     console.log("entra en el if ----------------------- ");
             
-            return {msg: validacion}
-        }
-
+        //     return res.send(this.Global.r({msg: validacion}))
+        // }else{
+        // }
         let response = await this.CPHelpers.actualizaMedicamento(req.body);
         res.send(this.Global.r(response));
+            
     }
 
 

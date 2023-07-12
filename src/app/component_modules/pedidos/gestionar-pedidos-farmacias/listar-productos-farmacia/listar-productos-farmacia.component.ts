@@ -50,6 +50,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
     loading: boolean = false;
     listaProductos:any[]  = [];
     columnas:any = {...this.tabla.columnas};
+    expreg:RegExp =  new RegExp("^[0-9]*$");
 
     tiposBusqueda:Array<any> = [
         { text: "Descripcion", value: 0, placeholder: "Descripcion" },
@@ -74,6 +75,9 @@ export class ListarProductosFarmaciaComponent implements OnInit {
         public dialog: MatDialog) { }
 
     ngOnInit(): void {
+        this.inicializarTabla();
+        console.log('this.service.emp', this.service.emp);
+
     }
 
 
@@ -85,7 +89,10 @@ export class ListarProductosFarmaciaComponent implements OnInit {
     }
 
     async busquedaProductos(){
-        let productos = await this.service.get('listarProductos', {
+        this.loading = true;
+        console.log('this.tipoBusqueda *****************************************', this.tipoBusqueda);
+
+        let response = await this.service.get('listarProductos', {
             pagina: 1,
             empresaDestino: 'FD',
             centroUtilidadDestino: '06',
@@ -95,6 +102,30 @@ export class ListarProductosFarmaciaComponent implements OnInit {
             tipoBusqueda: this.tipoBusqueda.value,
             tipoPedido: this.data.tipo,
         });
+        this.loading = false;
+        //this.service.cService.hideLoader();
+        if(this._snackBar.valError(response)) {return;}
+        this.listaProductos = response.payload;
+        if(this.listaProductos.length == 0)
+            this._snackBar.open('No se encontraron productos', 'w');
+    }
+
+
+    inicializarTabla() {
+        let width = 90;
+        let columns:any = [
+            {name: 'Codigo', prop: 'codigo_producto', width},
+            {name: 'Descripción', prop: 'nombre_producto', width: 400},
+            {name: 'Bodega', prop: 'nombre_bodega',width: 20},
+            {name: 'Exist. Farmacia', prop: 'existencia', width: 20},
+            {name: 'Total Exist. Farmacia', prop: 'total_existencias_farmacias', width: 20},
+            {name: 'Exist. Bodega', prop: 'existencias_farmacia', width},
+            {name: 'Disponible', prop: 'disponibilidad_bodega' , width: 20},
+            {name: 'Solicitado', width: 40},
+            {name: 'Opcion', width},
+        ];
+        this.columnas.cols = columns;
+        console.log('this.columnas.cols', this.columnas.cols);
     }
 
 
@@ -102,7 +133,93 @@ export class ListarProductosFarmaciaComponent implements OnInit {
 
 
     asignar(campo:string, $event){
+        console.log('campo  *******************************' , $event);
+
         this[campo] = $event;
+    }
+
+
+    validaExistenciaCodigo(data){
+        let disable=true;
+        if(data.costo > 0){
+            if( data.bodega !== this.service.emp.bodega && data.existe_producto_bodega_actual === 0){
+                data.cantidad_solicitada="NE";
+                return false;
+            }
+        }else{
+          return false;
+        }
+        return disable;
+    };
+
+    onIngresarProducto(event: any, producto: any){
+
+        if (this.form.enterOrNoButton(event.which)) {
+            let precioRegulado = parseFloat(producto.precio_regulado);
+            if(parseInt(producto.cantidad_solicitada) > parseInt(producto.disponibilidad_bodega)) {
+                this._snackBar.open(`LA CANTIDAD INGRESADA ${producto.cantidad_solicitada} ES MAYOR A LA DISPONIBLE ${producto.disponibilidad_bodega}`, 'e');
+                producto.cantidad_solicitada = 0;
+            }
+            else if(producto.sw_regulado == '1' && precioRegulado <= 1)
+                this._snackBar.open(`Esta marcado como regulado, pero no tiene preico regulado`, 'e');
+            else if (producto.sw_regulado == '0' && precioRegulado > 0)
+                this._snackBar.open(`Tiene precio regulado, pero no esta marcado como regulado`, 'e');
+            else if (precioRegulado > 0 && parseFloat(producto.costo) >  precioRegulado)
+                this._snackBar.open(`El valor del producto supera le precio regulado`, 'e');
+            else if(producto.cantidad_solicitada > 0){
+                this.validarIngresoProducto(producto);
+
+            }
+
+        }
+        console.log('onIngresarProducto');
+
+    }
+
+
+    async validarIngresoProducto(producto){
+
+
+
+        if ((this.data.productos.length + 1) === 50)
+            this._snackBar.open(`El pedido tiene 50 productos agregados`, 'e');
+        else if (!this.texto.isEmpty(this.data.tipoProductoId) && this.data.tipoProductoId != producto.tipo_producto_id)
+            this._snackBar.open(`El pedido solo puede contener productos del mismo tipo.`, 'e');
+        else {
+            await this.verificarBloqueoProducto(producto);
+        }
+        // else if (this.esProductoSeleccionado(producto))
+        //     callback({msj: "El producto " + producto.getCodigoProducto() + " ya esta seleccionado", valido: false});
+
+
+        // self.verificarBloqueoProducto(function(validacion) {
+        //     callback(validacion);
+        // });
+    }
+
+
+    async verificarBloqueoProducto(producto){
+        let obj = {
+            farmaciaId: this.data.empresa.empresa_id,
+            centroUtilidadId: this.data.centroUtilidad,
+            codigoProducto: producto.codigo_producto,
+            empresaOrigenProducto: this.service.emp.empresa_id,
+            centroUtilidadOrigenProducto: this.service.emp.centro_utilidad_id,
+            bodegaOrigenProducto: this.service.emp.bodega_id
+        }
+        let result = await this.service.get('buscarUsuarioBloqueo', obj);
+        console.log('result', result);
+    }
+
+
+    esProductoSeleccionado(producto){
+
+    }
+
+
+
+    mostrarAlertaProducto(row){
+
     }
 
 }

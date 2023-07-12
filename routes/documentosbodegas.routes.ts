@@ -41,5 +41,8 @@ router.route('/listarProductosAdd')
 router.route('/crearDocumento')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.crearDocumento, wrap, req, res)());
 
+router.route('/generarPDfDocumentoBodega')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.generarPDfDocumentoBodega, wrap, req, res)());
+
 
 export default router;

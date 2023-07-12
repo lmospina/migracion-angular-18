@@ -429,7 +429,7 @@ class Query {
             and lote = :6
             and fecha_vencimiento = :7`;
 
-            const query_0 = knex.raw(sql, { 1: parametros.empresaId, 2: parametros.doc_tmp_id, 3: parametros.centroUtilidadId, 4: parametros.bodegaId, 5: parametros.codigo_producto, 6: parametros.lote.lote, 7: parametros.lote.Fecha_Vencimiento });
+            const query_0 = knex.raw(sql, { 1: parametros.empresaId, 2: parametros.doc_tmp_id, 3: parametros.centroUtilidadId, 4: parametros.bodegaId, 5: parametros.codigo_producto, 6: parametros.lote.lote, 7: parametros.lote.fecha_vencimiento });
 
             console.log("consulta en consultarItem >>> ", query_0.toString());
             const query = await query_0;
@@ -477,7 +477,7 @@ class Query {
                 4: parametros.bodegaId,
                 5: parametros.codigo_producto,
                 6: parametros.lote.lote,
-                7: parametros.lote.Fecha_Vencimiento,
+                7: parametros.lote.fecha_vencimiento,
                 8: parametros.lote.Cantidad,
                 9: parametros.usuarioId,
                 10: parametros.disponible,
@@ -825,6 +825,118 @@ class Query {
             console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
             return { error: true, payload: error }
         }
+    }
+
+    async getDoc(parametros, transaccion: any = null)
+    {
+        try {
+            var sql = `select
+            y.documento_id,
+            y.empresa_id,
+            y.centro_utilidad,
+            y.bodega,
+            y.prefijo,
+            y.numero,
+            y.observacion,
+            y.sw_estado,
+            y.usuario_id,
+            y.fecha_registro,
+            y.total_costo,
+            y.abreviatura,
+            y.empresa_destino,
+            y.sw_verificado,
+            y.porcentaje_rtf,
+            y.porcentaje_ica,
+            y.porcentaje_reteiva,
+            y.tipo_movimiento,
+            y.tipo_doc_bodega_id,
+            y.tipo_clase_documento,
+            y.descripcion,
+            list(y.obs_pedido) as obs_pedido,
+            e.razon_social,
+            c.descripcion as centro_utilidad,
+            f.descripcion as bodega,
+            nombre
+        from
+            (
+                (
+                    SELECT
+                        m.*,
+                        c.inv_tipo_movimiento as tipo_movimiento,
+                        b.tipo_doc_general_id as tipo_doc_bodega_id,
+                        c.descripcion as tipo_clase_documento,
+                        b.descripcion,
+                        vop.observacion as obs_pedido
+                    FROM
+                        inv_bodegas_movimiento as m
+                        JOIN inv_bodegas_documentos as a ON a.documento_id = m.documento_id
+                        AND a.empresa_id = m.empresa_id
+                        AND a.centro_utilidad = m.centro_utilidad
+                        AND a.bodega = m.bodega
+                        JOIN documentos as b ON b.documento_id = a.documento_id
+                        AND b.empresa_id = a.empresa_id
+                        JOIN tipos_doc_generales as c ON c.tipo_doc_general_id = b.tipo_doc_general_id
+                        left join inv_bodegas_movimiento_despachos_clientes as dc ON m.empresa_id = dc.empresa_id
+                        AND m.prefijo = dc.prefijo
+                        AND m.numero = dc.numero
+                        Left JOIN ventas_ordenes_pedidos vop ON dc.pedido_cliente_id = vop.pedido_cliente_id
+                    WHERE
+                        m.empresa_id = :1
+                        AND m.prefijo = :2
+                        AND m.numero = :3
+                )
+                UNION
+                (
+                    SELECT
+                        m.*,
+                        c.inv_tipo_movimiento as tipo_movimiento,
+                        b.tipo_doc_general_id as tipo_doc_bodega_id,
+                        c.descripcion as tipo_clase_documento,
+                        b.descripcion,
+                        sp.observacion as obs_pedido
+                    FROM
+                        inv_bodegas_movimiento as m
+                        JOIN inv_bodegas_documentos as a ON a.documento_id = m.documento_id
+                        AND a.empresa_id = m.empresa_id
+                        AND a.centro_utilidad = m.centro_utilidad
+                        AND a.bodega = m.bodega
+                        JOIN documentos as b ON b.documento_id = a.documento_id
+                        AND b.empresa_id = a.empresa_id
+                        JOIN tipos_doc_generales as c ON c.tipo_doc_general_id = b.tipo_doc_general_id
+                        Left join inv_bodegas_movimiento_despachos_farmacias as df on m.empresa_id = df.empresa_id
+                        AND m.prefijo = df.prefijo
+                        AND m.numero = df.numero
+                        left JOIN public.solicitud_productos_a_bodega_principal as sp ON df.solicitud_prod_a_bod_ppal_id = sp.solicitud_prod_a_bod_ppal_id
+                    WHERE
+                        m.empresa_id = :1
+                        AND m.prefijo = :2
+                        AND m.numero = :3
+                )
+            ) as y
+            inner join empresas as e on (y.empresa_id = e.empresa_id)
+            inner join centros_utilidad as c on (
+                c.empresa_id = y.empresa_id
+                and c.centro_utilidad = y.centro_utilidad
+            )
+            inner join bodegas as f on (
+                y.empresa_id = f.empresa_id
+                and y.centro_utilidad = f.centro_utilidad
+                and f.bodega = y.bodega
+            )
+            inner join system_usuarios k on (k.usuario_id = y.usuario_id)
+        group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26;`
+
+        const query = knex.raw(sql, { 1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.prefijo,});
+
+        if (transaccion)
+            query.transacting(transaccion);
+
+        console.log("consulta en getDoc >>> ", query.toString());
+        return await this.Glb.builderSelectResponse(query, false, transaccion);
+        } catch (error) {
+            
+        }
+        
     }
 }
 

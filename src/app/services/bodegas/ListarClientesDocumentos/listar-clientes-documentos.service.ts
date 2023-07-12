@@ -20,7 +20,7 @@ export class ListarClientesDocumentosService {
     { value: '1', descripcion: 'Codigo' },
     { value: '2', descripcion: 'Molecula' }
   ];
-  listaProductos = [];
+  // listaProductos = [];
   listaLote = [
     { lote: '853', Fecha_Vencimiento: '31/10/2024', Existencias: '1049', Cantidad: '0', Opcion: 'dft_action' },
     { lote: '6630', Fecha_Vencimiento: '31/12/2024', Existencias: '900', Cantidad: '0', Opcion: 'dft_action' },
@@ -143,35 +143,15 @@ export class ListarClientesDocumentosService {
     try {
       if (!lista_TiposTerceros.error) {
 
-        await this.ordenarListaProductos(lista_TiposTerceros.payload.rows)
-        console.log("consulta en listarProductos XDXDXD>> ", this.listaProductos);
-        return this.listaProductos;
+        console.log("consulta en listarProductos XDXDXD>> ", lista_TiposTerceros);
+        return lista_TiposTerceros.payload.rows;
 
       } else {
         throw lista_TiposTerceros.payload;
       }
     } catch (error) {
-      return [];
+      return { error: true, payload: error };
     }
-  }
-
-
-  async ordenarListaProductos(productos) {
-    this.listaProductos = [];
-
-    productos.forEach(producto => {
-      var prod = {
-        codigo: producto.codigo_producto,
-        descripcion: producto.descripcion,
-        existencia: producto.existencia,
-        disponibilidad: producto.cantidad_disponible,
-        costo: producto.costo,
-        opcion: 'dft_action'
-      }
-      this.listaProductos.push(prod);
-
-    });
-
   }
 
   async listarLotes(obj) {
@@ -183,9 +163,8 @@ export class ListarClientesDocumentosService {
     try {
       if (!lista_lotes.error) {
 
-        await this.ordenarListaLotes(lista_lotes.payload.rows)
-        console.log("consulta en listarLotes XDXDXD>> ", this.listaLote);
-        return this.listaLote;
+        console.log("consulta en listarLotes XDXDXD>> ", lista_lotes);
+        return lista_lotes.payload.rows;
 
       } else {
         throw lista_lotes.payload;
@@ -195,25 +174,6 @@ export class ListarClientesDocumentosService {
     }
   }
 
-
-  async ordenarListaLotes(lotes) {
-    this.listaLote = [];
-    console.log("lotes >>>>> ", lotes);
-    
-
-    lotes.forEach(lote => {      
-      var lt = {
-        lote: lote.lote,
-        Fecha_Vencimiento: lote.fecha_v,
-        Existencias: lote.existencia_actual,
-        Cantidad: null,
-        Opcion: 'dft_action'
-      }
-      this.listaLote.push(lt);
-
-    });
-
-  }
 
   async newDocTemporal(obj) {
     var url = ApiRoutes.bodegas.newDocTemporal;
@@ -246,10 +206,10 @@ export class ListarClientesDocumentosService {
         return itemGuardado;
 
       } else {
-        throw itemGuardado.payload;
+        throw itemGuardado;
       }
     } catch (error) {
-      return [];
+      return error;
     }
   }
 

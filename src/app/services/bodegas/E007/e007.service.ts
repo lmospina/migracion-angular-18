@@ -148,5 +148,25 @@ export class E007Service {
     }
 
   }
+  async generarPDfDocumentoBodega (obj)
+  {
+    var url = ApiRoutes.bodegas.generarPDfDocumentoBodega;
+
+    const doc = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    console.log("consulta en documentoCreado XDXDXD>> ", doc);
+
+    try {
+      if (!doc.error) {
+
+        return doc;
+
+      } else {
+        throw doc;
+      }
+    } catch (error) {
+      return error;
+    }
+
+  }
 
 }

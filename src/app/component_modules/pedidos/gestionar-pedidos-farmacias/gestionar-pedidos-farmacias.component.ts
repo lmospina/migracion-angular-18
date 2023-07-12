@@ -30,6 +30,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         bodega: undefined,
         tipoUrgencia:undefined,
         observacion: 'Dusoft nuevo pedido farmacia',
+        productos: []
     }
 
     permisos:any = {

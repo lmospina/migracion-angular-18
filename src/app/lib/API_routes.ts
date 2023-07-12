@@ -124,6 +124,7 @@ const ApiRoutes = {
         listarPedidos: ruta('listarPedidos',pedFarmacias),
         listarLaboratorios: ruta('listarLaboratorios',pedFarmacias),
         listarProductos: ruta('listarProductos',pedFarmacias),
+        buscarUsuarioBloqueo: ruta('buscarUsuarioBloqueo',pedFarmacias),
 
     },
 
@@ -211,7 +212,7 @@ const ApiRoutes = {
         eliminarItem: ruta('eliminarItem', bodegas),
         listarProductosAdd: ruta('listarProductosAdd', bodegas),
         crearDocumento: ruta('crearDocumento', bodegas),
-        
+
     },
 
 

@@ -108,7 +108,7 @@ class PedidosFarmaciasHelper {
             let strStockFrm = '';
             productos.payload.forEach(item => {
                 strStockFrm += (strStockFrm ? ',' : '') + `'${item.codigo_producto}'`;
-                item.en_farmacia_seleccionada = 0;
+                item.en_farmacia_seleccionada = false;
                 item.total_existencias_farmacias = 0;
             })
             const stockProducto = await this.pHelper.pQuery.consultarStockProductos(empresaDestino, bodegaDestino, strStockFrm, {activo: false});
@@ -116,8 +116,8 @@ class PedidosFarmaciasHelper {
             productos.payload.forEach(item => {
                 let stock = stockProducto.find(itm => itm.codigo_producto == item.codigo_producto);
                 let stockFrm = stockProductoFrm.find(itm => itm.codigo_producto == item.codigo_producto);
-                item.en_farmacia_seleccionada = stock?.existencia || 0;
-                item.total_existencias_farmacias = stockFrm?.existencia || 0;
+                item.en_farmacia_seleccionada = stock?.codigo_producto ? true : false;
+                item.total_existencias_farmacias = parseFloat(stockFrm?.existencia) || 0;
             })
         }
 
@@ -152,6 +152,18 @@ class PedidosFarmaciasHelper {
     //     }
     //     return productos;
     // }
+
+
+    /**
+        * Descripcion: Permite buscar si algun usuario a guardado un producto en un temporal
+        * @return {response {error: bool, payload: any[]}}
+    */
+    async buscarUsuarioBloqueo(farmaciaId: any, centroUtilidadId: any, codigoProducto: any, empresaOrigenProducto: any, centroUtilidadOrigenProducto: any, bodegaOrigenProducto: any) {
+        let codigoTemporal = farmaciaId + centroUtilidadId + codigoProducto + empresaOrigenProducto + centroUtilidadOrigenProducto + bodegaOrigenProducto;
+        const result = await this.pfQuery.buscarUsuarioBloqueo(codigoTemporal);
+        if(result.error) throw result;
+        return result.payload;
+    }
 
 
     dynamicMultiSort(...args) {

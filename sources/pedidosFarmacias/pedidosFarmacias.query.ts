@@ -429,7 +429,7 @@ class Query {
                     case when exists(select * from existencias_bodegas where empresa_id='" + existe.empresa_id + "' and centro_utilidad='" + existe.centro_utilidad_id + "' and bodega='" + existe.bodega_id + "' and codigo_producto=a.codigo_producto) then 1 else 0 end as existe_producto_bodega_actual,\
                     b.sw_regulado,\
                     c.precio_regulado,\
-                    0 as cantidad_solicitada,\
+                    0 as cantidad_solicitada\
                     from existencias_bodegas a\
                     inner join inventarios_productos b on a.codigo_producto = b.codigo_producto\
                     inner join inventarios c on b.codigo_producto = c.codigo_producto and a.empresa_id = c.empresa_id\
@@ -865,6 +865,15 @@ class Query {
     // }
 
 
+    async buscarUsuarioBloqueo(codigoTemporal){
+        var sql = ` SELECT b.nombre, b.usuario_id
+                FROM solicitud_pro_a_bod_prpal_tmp a
+                INNER JOIN system_usuarios b ON a.usuario_id = b.usuario_id
+                WHERE a.soli_a_bod_prpal_tmp_id = :1`;
+        const query = knex.raw(sql, {1: codigoTemporal});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
 
 }
 

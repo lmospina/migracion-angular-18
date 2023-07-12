@@ -539,7 +539,7 @@ class Global {
         * @param {array} trx : transaction transaccion en caso de que tenga
         * @returns {response {error: bool, payload: any[]}}
     */
-    checkQuery(result:any, cero:string, value = null, dos = null, trx = null){
+    checkQuery(result:any, cero = null, value = null, dos = null, trx = null){
         console.log('checkRawInsert', result);
         if(result.error) {
             if(trx){ if(!trx.isCompleted()) trx.rollback(); }
@@ -572,7 +572,7 @@ class Global {
         * @param {array} trx : transaction transaccion en caso de que tenga
         * @returns {response {error: bool, payload: any[]}}
     */
-     async checkQueryAll(result:any, cero:string, value = null, dos = null, trx = null){
+     async checkQueryAll(result:any, cero = null, value = null, dos = null, trx = null){
         let resp:any = this.checkQuery(result, cero, value, dos, trx);
         return resp.payload;
     }

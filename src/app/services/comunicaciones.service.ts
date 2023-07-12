@@ -74,12 +74,12 @@ export default class ComunicacionesService {
       var url = this.texto.obtenerUrlParametros(urlString, params);
       //Valida que la empresa no haya cambiado
       if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id){
-        console.log("global.empId", global.empId);
-        console.log("empresa.empresa_id", empresa.empresa_id);
-        console.log("global.empId != empresa.empresa_id", global.empId != empresa.empresa_id);
-        console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id);
-        console.log("empresa.empresa_id", empresa.empresa_id);
-        console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id);
+        // console.log("global.empId", global.empId);
+        // console.log("empresa.empresa_id", empresa.empresa_id);
+        // console.log("global.empId != empresa.empresa_id", global.empId != empresa.empresa_id);
+        // console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id);
+        // console.log("empresa.empresa_id", empresa.empresa_id);
+        // console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id);
         return { error: true, msg: 'la empresa ha cambiado' };
     }
 
@@ -91,7 +91,7 @@ export default class ComunicacionesService {
       })
       .then(async (res) => {
         const JSONResponse = await res.json();
-        console.log('JSONResponse  ===============================> ' + url , JSONResponse);
+        // console.log('JSONResponse  ===============================> ' + url , JSONResponse);
           if (res.status >= 200 && res.status < 400){
             return JSONResponse;
           }else{
@@ -101,7 +101,7 @@ export default class ComunicacionesService {
       .then(response => {
         if(!response.error){
           //Actualiza el token refresh en el localStorage
-          console.log("RESPUESTA DESCE COM ", response);
+        //   console.log("RESPUESTA DESCE COM ", response);
           this.renovarToken(response.newToken);
           return { error: false, payload:response.payload };
         }else{
@@ -111,7 +111,7 @@ export default class ComunicacionesService {
       .catch(error => {
 
         //Borra los datos de sesión de localStorage y lleva al usuario de nuevo al login
-        console.log('error ****************', error);
+        // console.log('error ****************', error);
         if(error?.payload == 'Token Inválido'){
           this.logoutExitoso();
         } else

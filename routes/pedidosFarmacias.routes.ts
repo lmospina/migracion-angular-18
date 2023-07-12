@@ -18,6 +18,11 @@ router.route('/listarPedidos')
 router.route('/listarProductos')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarProductos, wrap, req, res)());
 
+router.route('/listarProductos')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarProductos, wrap, req, res)());
+
+router.route('/buscarUsuarioBloqueo')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.buscarUsuarioBloqueo, wrap, req, res)());
 
 
 

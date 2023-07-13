@@ -172,6 +172,9 @@ router.route('/insertMedicamento')
 router.route('/actualizaMedicamento')
     .post((req:any, res:any) => codificacionProductos.actualizaMedicamento(req, res));
 
+router.route('/actulizaEstadoProducto')
+    .post((req:any, res:any) => codificacionProductos.actulizaEstadoProducto(req, res));
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

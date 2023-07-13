@@ -303,7 +303,7 @@ class Query {
             and
                 prod.presentacioncomercial_id = pc.presentacioncomercial_id
             and 
-                tp.tipo_pais_id = prod.tipo_pais_id
+                tp.tipo_pais_id = prod.tipo_pais_id            
             ${filtro}
             ORDER BY grp.Grupo_Id, prod.estado DESC,prod.descripcion ASC
             limit 50`
@@ -311,7 +311,7 @@ class Query {
         let parametros = {1: obj.empresaId, 2: "%"+obj.filtroBusqueda+"%"}
 
         const query_0 = knex.raw(sql)
-        // console.log("listaProductosCreadosBuscados Query ---------------------------------- "/*, query_0.toString()*/);        
+        console.log("listaProductosCreadosBuscados Query ---------------------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 
@@ -894,6 +894,9 @@ class Query {
     }
 
     async listarCUNSCP(obj:any){
+
+        console.log("listarCUNSCP ---------------------- ", obj);        
+        
         let sql = `select
                 cbs.codigo as id,
                 --cbs.descripcion as dscrpcion,
@@ -1668,16 +1671,22 @@ class Query {
                 }
             }
 
-            
-
             if(count == lengthDatos){
                 return this.result
             }
         }
     }
 
-    // producto_x_nivel, codigo_producto, nivel
 
+    async actulizaEstadoProducto(obj:any, transaccion:any = null){
+        let sql = `UPDATE inventarios_productos SET estado = '${obj.estado}' WHERE codigo_producto = '${obj.codProducto}'`
+
+        const query_0 = knex.raw(sql)
+        console.log("actulizaEstadoProducto Query ---------------------------------- "/*, query_0.toString()*/);
+        if (transaccion)
+        query_0.transacting(transaccion);
+        return await this.Global.rawSelectResponse(query_0, true, transaccion);
+    }
 }
 
 export default Query;

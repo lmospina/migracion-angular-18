@@ -200,6 +200,7 @@ const ApiRoutes = {
         actualizaInsumo: ruta('actualizaInsumo', codificacionProductos),
         insertMedicamento: ruta('insertMedicamento', codificacionProductos),
         actualizaMedicamento: ruta('actualizaMedicamento', codificacionProductos),
+        actulizaEstadoProducto: ruta('actulizaEstadoProducto', codificacionProductos),
     },
 
 

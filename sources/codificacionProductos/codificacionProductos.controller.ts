@@ -386,6 +386,15 @@ export default class CodificacionProductosController {
     }
 
     /**
+        * +Descripcion: Actualiza las descripcion del grupo
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async actulizaEstadoProducto(req:Request, res:Response){
+        let response = await this.CPHelpers.actulizaEstadoProducto(req.body);        
+        res.send(this.Global.r(response));
+    }
+
+    /**
         * +Descripcion: Eliminar grupo seleccionado
         * @returns {response {error: bool, payload: any[]}}
     */
@@ -399,6 +408,35 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async insertInsumo(req:Request, res:Response){
+        let data:any = req.body
+        
+        let campos = [
+            {op: 'grupoId', txt: 'grupo'},
+            {op: 'claseId', txt: 'clase'},
+            {op: 'subClaseId', txt: 'subclase'},
+            {op: 'cantidadBlister', txt: 'cantidad blister'},
+            {op: 'unidadMedidaId', txt: 'unidad de medida'},
+            {op: 'cantidadUnidMed', txt: 'cantidad unidad de medida'},
+            {op: 'presentacionComerId', txt: 'presentacion comercial'},
+            {op: 'cantidadComerc', txt: 'cantidad presentacion comercial'},
+            {op: 'codMensaje', txt: 'expediente sanitario'},
+            {op: 'codMinDefensa', txt: 'codigo min defensa'},
+            {op: 'iva', txt: 'iva'},
+            {op: 'tipoProductoId', txt: 'tipo producto'},
+            {op: 'tratamientoEspecId', txt: 'tratamientos especialas'},
+            {op: 'descripcion', txt: 'descripcion'},
+            {op: 'descripcionAbrv', txt: 'descripcion obreviada'},
+            {op: 'dci', txt: 'dci'},
+            {op: 'codBarras', txt: 'codigo de barras'},
+            {op: 'fabricanteId', txt: 'fabricante'},
+            {op: 'paisId', txt: 'pais'},
+        ]
+
+        let validacion = this.Global.validarCampos(data, campos)
+        console.log("que pasa aqui ---------------- ", validacion);        
+        // if(validacion) return res.send(this.Global.r({error: true, msg: validacion, payload: true}));
+        if(validacion) return res.send({error: true, msg: validacion, payload: validacion});
+
         let response = await this.CPHelpers.validacionesInsertInsumo(req.body);
         res.send(this.Global.r(response));
     }
@@ -465,7 +503,8 @@ export default class CodificacionProductosController {
         ]
         let validacion = this.Global.validarCampos(data, campos)
         console.log("que pasa aqui ---------------- ", validacion);        
-        if(validacion) return res.send(this.Global.r({error: true, msg: validacion, payload: {}}));
+        // if(validacion) return res.send(this.Global.r({error: true, msg: validacion, payload: true}));
+        if(validacion) return res.send({error: true, msg: validacion, payload: validacion});
        
         // if(validacion) {
         //     console.log("entra en el if ----------------------- ");
@@ -477,23 +516,4 @@ export default class CodificacionProductosController {
         res.send(this.Global.r(response));
             
     }
-
-
-
-    // async generarPedido(req:Request, res:Response){
-    //     let data:any = req.body;
-    //     console.log('generarPedido ==========>', data);
-
-    //     let campos = [
-    //         {op: 'empresaId', txt: 'empresa'},
-    //         {op: 'numeroCotizacion', txt: 'numero cotizacion'},
-    //         {op: 'usuarioId', txt: 'usuario'},
-    //     ];
-    //     let validacion = this.Glb.validarCampos(data, campos);
-    //     if(validacion) throw {msg: validacion};
-
-    //     let insercion = await this.pcHelper.generarPedido(data);
-    //     console.log('eoa *********************************+', insercion);
-    //     res.send(this.Glb.r(insercion));
-
 }

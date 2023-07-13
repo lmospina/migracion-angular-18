@@ -24,6 +24,12 @@ router.route('/listarProductos')
 router.route('/buscarUsuarioBloqueo')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.buscarUsuarioBloqueo, wrap, req, res)());
 
+router.route('/guardarPedidoTemporal')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.guardarPedidoTemporal, wrap, req, res)());
+
+router.route('/ingresarDetallePedidoTemporal')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.ingresarDetallePedidoTemporal, wrap, req, res)());
+
 
 
 

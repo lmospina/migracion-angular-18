@@ -121,7 +121,7 @@ class PedidosFarmaciasHelper {
             })
         }
 
-        return productos;
+        return productos.payload;
 
     }
 
@@ -160,11 +160,52 @@ class PedidosFarmaciasHelper {
     */
     async buscarUsuarioBloqueo(farmaciaId: any, centroUtilidadId: any, codigoProducto: any, empresaOrigenProducto: any, centroUtilidadOrigenProducto: any, bodegaOrigenProducto: any) {
         let codigoTemporal = farmaciaId + centroUtilidadId + codigoProducto + empresaOrigenProducto + centroUtilidadOrigenProducto + bodegaOrigenProducto;
-        const result = await this.pfQuery.buscarUsuarioBloqueo(codigoTemporal);
-        if(result.error) throw result;
-        return result.payload;
+        return await this.pfQuery.buscarUsuarioBloqueo(codigoTemporal);
     }
 
+    /**
+        * Descripcion: Permite guardar el encabezado del pedido temporal
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async guardarPedidoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaOrigen: string, centroUtilidadOrigen: string, bodegaOrigen: string, observacion: string, urgenciaId: string, usuarioId: string) {
+
+        let cantidadTemporales = await this.pfQuery.existeRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
+        if(parseInt(cantidadTemporales) === 0){
+            await this.pfQuery.insertarPedidoFarmaciaTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaOrigen, centroUtilidadOrigen, bodegaOrigen, observacion, urgenciaId, usuarioId);
+        } else {
+            await this.pfQuery.actualizarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, observacion, urgenciaId, usuarioId);
+        }
+        return true;
+    }
+
+
+    /**
+        * Descripcion: Permite guardar el encabezado del pedido temporal
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async ingresarDetallePedidoTemporal(numeroPedido: string, farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, cantidadSolicitada: number,  usuarioId: string, producto: any) {
+        let prodto:any = await this.listarProductosFarmacia(producto.empresa_id, producto.centro_utilidad, producto.bodega, farmaciaDestino, centroUtilidadDestino, bodegaDestino, '0', producto.codigo_producto, '', '2', 1, {});
+        console.log('prodto ******************', prodto);
+        if(prodto.length === 0 || prodto.length > 1)
+            throw {msg: 'No se encontro el producto.'};
+        else if(!(prodto[0].disponibilidad_bodega >= cantidadSolicitada))
+            throw {msg: 'Ya no hay disponibilidad para este producto'};
+        await this.insertarDetallePedidoFarmaciaTemporal(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, cantidadSolicitada, usuarioId, producto);
+    }
+
+    /**
+        * Descripcion: Permite guardar el encabezado del pedido temporal
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async insertarDetallePedidoFarmaciaTemporal(numeroPedido: string, farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, cantidadSolicitada: number,  usuarioId: string, producto: any) {
+        let prodto:any = await this.pHelper.validarUnidadMedidaProducto(producto.codigo_producto, cantidadSolicitada);
+        if(prodto.payload.length == 0)
+            throw {msg: 'No se pudo verificar la unidad de medida.'};
+        else if(prodto.payload[0].valido != '1')
+            throw {msg: `La cantidad ingresada o existente '${cantidadSolicitada}' no se admite por la Unidad de Medida.`};
+        await this.pfQuery.insertarDetallePedidoFarmaciaTemporal(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, cantidadSolicitada, usuarioId, producto);
+        return true;
+    }
 
     dynamicMultiSort(...args) {
         var _args = Array.prototype.slice.call(args); // slight deviation to base

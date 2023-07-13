@@ -125,6 +125,9 @@ const ApiRoutes = {
         listarLaboratorios: ruta('listarLaboratorios',pedFarmacias),
         listarProductos: ruta('listarProductos',pedFarmacias),
         buscarUsuarioBloqueo: ruta('buscarUsuarioBloqueo',pedFarmacias),
+        guardarPedidoTemporal: ruta('guardarPedidoTemporal',pedFarmacias),
+        ingresarDetallePedidoTemporal: ruta('ingresarDetallePedidoTemporal',pedFarmacias),
+
 
     },
 

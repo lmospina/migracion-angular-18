@@ -29,6 +29,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
         cliente: {},
         sedeSeleccionada: {},
         tipoProductoId: '',
+        esTemporal: false,
         observacionCartera: 'Aprobado',
         observacion: 'Cotizacion Dusoft nuevo :)',
         fechaCreacion: this.fecha.dateFrmt1(this.fecha.getFechaIncial()),

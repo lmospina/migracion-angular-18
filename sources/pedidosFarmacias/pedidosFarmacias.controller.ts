@@ -106,7 +106,7 @@ export default class PedidosFarmaciasController {
         if(validacion) throw {msg: validacion};
         let response = await this.pfHelper.listarProductosFarmacia(data.empresaId, data.centroUtilidadId, data.bodegaId, data.empresaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.tipoPedido, data.terminoBusqueda, data.tipoProductoId, data.tipoBusqueda, data.pagina, {});
         if(response.error) throw response;
-        res.send(this.Glb.r({error: false, payload:response.payload}));
+        res.send(this.Glb.r({error: false, payload:response}));
     }
 
 
@@ -128,9 +128,58 @@ export default class PedidosFarmaciasController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let response = await this.pfHelper.buscarUsuarioBloqueo(data.farmaciaId, data.centroUtilidadId, data.codigoProducto, data.empresaOrigenProducto, data.centroUtilidadOrigenProducto, data.bodegaOrigenProducto);
-        if(response.error) throw response;
-        res.send(this.Glb.r({error: false, payload:response.payload}));
+        console.log('response ****************', response);
+        res.send(this.Glb.r({error: false, payload: response}));
     }
+
+
+    /**
+        * +Descripcion: Permite guardar el encabezado del pedido temporal
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async guardarPedidoTemporal(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('listarProductos Farmacias ==========>', data);
+        let campos = [
+            {op: 'observacion', txt: 'observacion'},
+            {op: 'urgenciaId', txt: 'urgencia', strict: false},
+            {op: 'farmaciaDestino', txt: 'farmacia'},
+            {op: 'centroUtilidadDestino', txt: 'centro de utilidad farmacia'},
+            {op: 'bodegaDestino', txt: 'bodega farmacia'},
+            {op: 'empresaOrigen', txt: 'empresa origen'},
+            {op: 'centroUtilidadOrigen', txt: 'centro utilidad origen'},
+            {op: 'bodegaOrigen', txt: 'bodega origen'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        await this.pfHelper.guardarPedidoTemporal(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaOrigen, data.centroUtilidadOrigen, data.bodegaOrigen, data.observacion, data.urgenciaId, data.usuarioId);
+        res.send(this.Glb.r({error: false, payload: true}));
+    }
+
+    /**
+        * +Descripcion: Permite guardar el encabezado del pedido temporal
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async ingresarDetallePedidoTemporal(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('listarProductos Farmacias ==========>', data);
+        let campos = [
+            {op: 'numeroPedido', txt: 'numero pedido'},
+            {op: 'cantidadSolicitada', txt: 'cantidad solicitada'},
+            {op: 'farmaciaDestino', txt: 'farmacia'},
+            {op: 'centroUtilidadDestino', txt: 'centro de utilidad farmacia'},
+            {op: 'bodegaDestino', txt: 'bodega farmacia'},
+            {op: 'producto', txt: 'producto', obj: true},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        await this.pfHelper.ingresarDetallePedidoTemporal(data.numeroPedido, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.cantidadSolicitada, data.usuarioId, data.producto);
+        res.send(this.Glb.r({error: false, payload: true}));
+    }
+
+
+
+
 
 
 

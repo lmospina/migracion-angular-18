@@ -313,9 +313,8 @@ class PedidosClienteHelper {
         }
         let rowCount = typeof result.payload == 'number' ? result.payload : result.payload.rowCount;
         let payload = typeof result.payload == 'number' ? result.payload : result.payload.rows;
-        if(cero)
-            if(rowCount < 1)
-                if(trx) { trx.rollback(); throw  {msg: cero} } else throw {msg: cero};
+        if(rowCount < 1)
+            if(trx) { trx.rollback(); throw  {msg: cero} } else throw {msg: cero};
         if(dos)
             if(rowCount > 1)
                 if(trx) { trx.rollback(); throw  {msg: dos} } else throw {msg: dos};

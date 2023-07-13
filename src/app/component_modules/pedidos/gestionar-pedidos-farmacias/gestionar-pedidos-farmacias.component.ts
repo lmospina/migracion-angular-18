@@ -25,7 +25,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     pedido: any = {
         tipo: undefined,
         fechaCreacion: this.fecha.dateFrmt1(this.fecha.getFechaActual()),
-        empresa: undefined,
+        farmacia: undefined,
         centroUtilidad: undefined,
         bodega: undefined,
         tipoUrgencia:undefined,

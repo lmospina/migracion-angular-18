@@ -866,6 +866,7 @@ class Query {
 
 
     async buscarUsuarioBloqueo(codigoTemporal){
+        console.log('buscarUsuarioBloqueo *******************************************', codigoTemporal);
         var sql = ` SELECT b.nombre, b.usuario_id
                 FROM solicitud_pro_a_bod_prpal_tmp a
                 INNER JOIN system_usuarios b ON a.usuario_id = b.usuario_id
@@ -874,6 +875,50 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }
+
+
+    async existeRegistroEncabezadoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: string){
+        let sql = `SELECT COUNT(farmacia_id) as cantidad_registros  FROM solicitud_Bodega_principal_aux WHERE
+                    farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4`;
+        const query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, null, 'cantidad_registros');
+    }
+
+
+    async insertarPedidoFarmaciaTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaOrigen: string, centroUtilidadOrigen: string, bodegaOrigen: string, observacion: string, urgenciaId: string, usuarioId: string){
+        let sql = ` INSERT INTO solicitud_Bodega_principal_aux ( farmacia_id, centro_utilidad, bodega, empresa_destino, centro_destino, bogega_destino, observacion, usuario_id, urgencia_id )
+        VALUES( :1, :2, :3, :4, :5, :6, :7, :8, :9 );`;
+        let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: empresaOrigen, 5: centroUtilidadOrigen,6: bodegaOrigen, 7: observacion, 8: usuarioId, 9: urgenciaId});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar el temporal farmacia.');
+    }
+
+    async actualizarRegistroEncabezadoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, observacion: string, urgenciaId: string, usuarioId: string){
+        let sql = `UPDATE solicitud_Bodega_principal_aux SET observacion = :5, urgencia_id = :6 WHERE
+               farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4`;
+        let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId, 5: observacion, 6: urgenciaId});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar el temporal farmacia.');
+    }
+
+    async insertarDetallePedidoFarmaciaTemporal(numeroPedido: string, farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, cantidadSolicitada: number,  usuarioId: string, producto: any){
+        let sql = " INSERT INTO solicitud_pro_a_bod_prpal_tmp ( soli_a_bod_prpal_tmp_id, farmacia_id, centro_utilidad, bodega, codigo_producto, cantidad_solic, \
+            tipo_producto, cantidad_pendiente, usuario_id,empresa_origen_producto,centro_utilidad_origen_producto,bodega_origen_producto,nombre_bodega) \
+            VALUES ( :1, :2, :3, :4, :5, :6, :7, :8, :9 , :10, :11, :12 , :13);";
+        console.log({1: numeroPedido, 2: farmaciaDestino, 3: centroUtilidadDestino, 4: bodegaDestino, 5: producto.codigo_producto,
+            6: cantidadSolicitada, 7: producto.tipo_producto_id, 8: 0, 9: usuarioId, 10: producto.empresa_id,
+            11: producto.centro_utilidad, 12: producto.bodega, 13: producto.nombre_bodega});
+
+        let query = knex.raw(sql, {1: numeroPedido, 2: farmaciaDestino, 3: centroUtilidadDestino, 4: bodegaDestino, 5: producto.codigo_producto,
+                6: cantidadSolicitada, 7: producto.tipo_producto_id, 8: 0, 9: usuarioId, 10: producto.empresa_id,
+                11: producto.centro_utilidad, 12: producto.bodega, 13: producto.nombre_bodega});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Se ha presentado un error al guardar el producto en el termporal.');
+    }
+
+
+
 
 }
 

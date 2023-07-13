@@ -42,6 +42,7 @@ export class ListarProductosCPComponent implements OnInit {
     ReadMore: boolean = true
     visible: boolean = false
     validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.codificacion_productos.opciones
+    loading: boolean = false;
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -78,6 +79,20 @@ export class ListarProductosCPComponent implements OnInit {
         this.productosCP.cols = columns;
     }
 
+    async opciones(estado, obj){
+        let data = {
+            codProducto: obj.codigo_producto,
+            estado: estado
+        }
+
+        const response = await this.CPService.post('actulizaEstadoProducto', data)
+        if(this._snackBar.valError(response)) return;
+        if (!response.error) {
+            this._snackBar.open('Se actualizo el estado correctamente', 's')
+            await this.listaProductosCreadosBuscados()
+        }
+    }
+
     subscribeOpenedMenu(){
         this.comunicacionesService.opened_.subscribe(opened_ => {
           this.opened_ = opened_;
@@ -98,6 +113,7 @@ export class ListarProductosCPComponent implements OnInit {
     }
 
     async listaProductosCreadosBuscados(){
+        this.loading = true;
         let obj = {
             grupoId: this.valueGrupo.grupo_id,
             codigoProducto: this.codigoProducto,
@@ -110,6 +126,8 @@ export class ListarProductosCPComponent implements OnInit {
         const response = await this.CPService.get('listaProductosCreadosBuscados', obj)
         if(this._snackBar.valError(response)) return;
         this.listaProductosCP = response.payload
+        this.loading = false;
+        
     }
 
     async listarGrupos(){

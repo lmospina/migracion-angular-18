@@ -243,7 +243,7 @@ class OrdenesComprasHelper {
   async listarLogsProductos(obj:any){
     const result = await this.CPQuery.listarLogsProductos(obj);
     if(result.error) {result};
-    if(result.payload.length <= 0) { return {error:true,  msg: 'No hay perfiles terapeuticos existentes'}}
+    if(result.payload.length <= 0) { return {error:true,  msg: 'No hay logs existentes para este codigo producto '+ obj.codigo_producto}}
     return result;
   }
 
@@ -404,9 +404,6 @@ class OrdenesComprasHelper {
   }
 
   async actualizaGrupo(obj){
-    // const result = await this.CPQuery.actualizaGrupo(obj);
-    // if(result.error) throw {error:true,  msg: 'No se logra actualizar el grupo'}
-    // return result;
     const resultado = await this.CPQuery.actualizaGrupo(obj)
     .then(resultado =>{            
       return resultado
@@ -415,6 +412,21 @@ class OrdenesComprasHelper {
       return {error:true, msg:err};
     })
     return resultado;
+  }
+
+  async actulizaEstadoProducto(obj, transaction = null){
+    let trx;
+    if(transaction)
+      trx = transaction;
+    else
+      trx = await this.CPQuery.knex.transaction();
+
+    const resultado = await this.CPQuery.actulizaEstadoProducto(obj)
+    if(resultado.error) {trx.rollback(); return resultado };
+    if(resultado.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo actualizar el estado del producto'} };
+
+    trx.commit();
+    return {error: false, payload: {codProducto: obj.codProducto}};
   }
 
   async eliminarGrupo(obj){
@@ -428,11 +440,12 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
-  // async insertInsumo(obj:any){
-  //   const result = await this.CPQuery.ValidacionesParaInsert(obj)
-  //   return this.checkRawInsert(result, 'No se logro insertar el Insumo ');
-  // }
-
+  /**
+ * Realiza validaciones y operaciones de inserción para un objeto insumo.
+ * @param {any} obj - Objeto insumo a insertar.
+ * @param {Object} [transaction=null] - Objeto de transacción opcional proporcionado por el cliente.
+ * @returns {Promise<Object>} - Promesa que se resuelve en un objeto que indica el resultado de la operación.
+ */
   async validacionesInsertInsumo(obj:any, transaction = null){
     let trx;
     if(transaction)
@@ -502,113 +515,165 @@ class OrdenesComprasHelper {
 
   async actualizaInsumo(obj:any,transaction = null ){
     let trx;
-    if(transaction)
+    if (transaction)
       trx = transaction;
     else
       trx = await this.CPQuery.knex.transaction();
 
-    let insertAuditoria = await this.CPQuery.insertAuditoriaInsumo(obj, 'Original', trx)
-    if(insertAuditoria.error) {trx.rollback(); return insertAuditoria };
-    if(insertAuditoria.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo insertar en Auditoria insumo Original'} };
+    // Insertar auditoría de insumo original
+    let insertAuditoria = await this.CPQuery.insertAuditoriaInsumo(obj, 'Original', trx);
+    if (insertAuditoria.error) { 
+      trx.rollback(); // Rollback de la transacción si hay un error al insertar la auditoría original
+      return insertAuditoria; 
+    }
+    if (insertAuditoria.payload.rowCount <= 0) { 
+      trx.rollback(); // Rollback de la transacción si no se pudo insertar la auditoría original
+      return { msg: 'No se pudo insertar en Auditoria insumo Original' }; 
+    }
 
-    let actualizaInsumo = await this.CPQuery.actualizaInsumo(obj, trx)
-    if(actualizaInsumo.error) {trx.rollback(); return actualizaInsumo };
-    if(actualizaInsumo.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto insumo'} };
+    // Actualizar el insumo
+    let actualizaInsumo = await this.CPQuery.actualizaInsumo(obj, trx);
+    if (actualizaInsumo.error) { 
+      trx.rollback(); // Rollback de la transacción si hay un error al actualizar el insumo
+      return actualizaInsumo; 
+    }
+    if (actualizaInsumo.payload.rowCount <= 0) { 
+      trx.rollback(); // Rollback de la transacción si no se pudo actualizar el insumo
+      return { msg: 'No se pudo actualizar el producto insumo' }; 
+    }
 
-    let insertAuditoria2 = await this.CPQuery.insertAuditoriaInsumo(obj, 'Modificado', trx)
-    if(insertAuditoria2.error) {trx.rollback(); return insertAuditoria2 };
-    if(insertAuditoria2.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo insertar en Auditoria insumo Modificado'} };
-  
-    trx.commit();
-    return {error: false, payload: {codProducto: obj.codProducto}};
+    // Insertar auditoría de insumo modificado
+    let insertAuditoria2 = await this.CPQuery.insertAuditoriaInsumo(obj, 'Modificado', trx);
+    if (insertAuditoria2.error) { 
+      trx.rollback(); // Rollback de la transacción si hay un error al insertar la auditoría modificada
+      return insertAuditoria2; 
+    }
+    if (insertAuditoria2.payload.rowCount <= 0) { 
+      trx.rollback(); // Rollback de la transacción si no se pudo insertar la auditoría modificada
+      return { msg: 'No se pudo insertar en Auditoria insumo Modificado' }; 
+    }
+
+    trx.commit(); // Commit de la transacción
+    return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
   }
 
 
   async validacionesInsertMedicamento(obj:any,transaction = null ){
     let trx;
-    if(transaction)
+    if (transaction)
       trx = transaction;
     else
       trx = await this.CPQuery.knex.transaction();
 
-    let validaAsignaClase = await this.CPQuery.validaAsignaClase(obj)
+    // Validación de asignación de clase
+    let validaAsignaClase = await this.CPQuery.validaAsignaClase(obj);
     if (validaAsignaClase.error) {
-      let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj)
+      // Validación de asignación de subclase si no se pudo asignar la clase
+      let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj);
       if (validaAsignaSubClase.error) {
-        return validaAsignaSubClase
-      }else{
+        return validaAsignaSubClase; // Devuelve el resultado de la validación de subclase si hay un error
+      } else {
         if (validaAsignaSubClase.payload.length <= 0) {
-          let asignarSubclaseClase = await this.CPQuery.asignarSubclaseClase(obj, trx)
-          if(asignarSubclaseClase.error) {trx.rollback(); return asignarSubclaseClase };
-          if(asignarSubclaseClase.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo asignar la subclase a la clase'} };
+          // Asignación de subclase a clase
+          let asignarSubclaseClase = await this.CPQuery.asignarSubclaseClase(obj, trx);
+          if (asignarSubclaseClase.error) { 
+            trx.rollback(); // Rollback de la transacción si hay un error en la asignación
+            return asignarSubclaseClase; 
+          }
+          if (asignarSubclaseClase.payload.rowCount <= 0) { 
+            trx.rollback(); // Rollback de la transacción si no se pudo asignar la subclase a la clase
+            return { msg: 'No se pudo asignar la subclase a la clase' }; 
+          }
 
-          let insertMedicamentoPro = await this.CPQuery.insertMedicamentoPro(obj, trx)
-          if(insertMedicamentoPro.error) {trx.rollback(); return insertMedicamentoPro };
-          if(insertMedicamentoPro.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto'} };
-
-          let insertMedicamento = await this.CPQuery.insertMedicamento(obj, trx)
-          if(insertMedicamento.error) {trx.rollback(); return insertMedicamento };
-          if(insertMedicamento.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto en medicamentos'} };
-
-          if(!transaction)
-          trx.commit();
-          return {error: false, payload: {codProducto: obj.codProducto}};          
-        }else{
-          let insertMedicamentoPro = await this.CPQuery.insertMedicamentoPro(obj, trx)
-          if(insertMedicamentoPro.error) {trx.rollback(); return insertMedicamentoPro };
-          if(insertMedicamentoPro.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto'} };
-
-          let insertMedicamento = await this.CPQuery.insertMedicamento(obj, trx)
-          if(insertMedicamento.error) {trx.rollback(); return insertMedicamento };
-          if(insertMedicamento.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto en medicamentos'} };
-
-          if(!transaction)
-          trx.commit();
-          return {error: false, payload: {codProducto: obj.codProducto}};
+          // Inserción del insumo
+          let insertInsumo = await this.CPQuery.insertInsumo(obj, trx);
+          if (insertInsumo.error) { 
+            trx.rollback(); // Rollback de la transacción si hay un error en la inserción
+            return insertInsumo; 
+          }
+          if (insertInsumo.payload.rowCount <= 0) { 
+            trx.rollback(); // Rollback de la transacción si no se pudo insertar el producto
+            return { msg: 'No se pudo insertar el producto' }; 
+          }
+          if (!transaction)
+            trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
+          return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
+        } else {
+          // Inserción del insumo sin asignar subclase a clase
+          let insertInsumo = await this.CPQuery.insertInsumo(obj, trx);
+          if (insertInsumo.error) { 
+            trx.rollback(); // Rollback de la transacción si hay un error en la inserción
+            return insertInsumo; 
+          }
+          if (insertInsumo.payload.rowCount <= 0) { 
+            trx.rollback(); // Rollback de la transacción si no se pudo insertar el producto
+            return { msg: 'No se pudo insertar el producto' }; 
+          }
+          if (!transaction)
+            trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
+          return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
         }
       }
-    }else{
+    } else {
       if (validaAsignaClase.payload.length <= 0) {
-        let asignarClaseGrupo = await this.CPQuery.asignarClaseGrupo(obj, trx)
-        if(asignarClaseGrupo.error) { trx.rollback(); return asignarClaseGrupo };
-        if(asignarClaseGrupo.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo asignar la clase al grupo'} };
-      }else{
-        let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj)
+        // Asignación de clase al grupo
+        let asignarClaseGrupo = await this.CPQuery.asignarClaseGrupo(obj, trx);
+        if (asignarClaseGrupo.error) { 
+          trx.rollback(); // Rollback de la transacción si hay un error en la asignación
+          return asignarClaseGrupo; 
+        }
+        if (asignarClaseGrupo.payload.rowCount <= 0) { 
+          trx.rollback(); // Rollback de la transacción si no se pudo asignar la clase al grupo
+          return { msg: 'No se pudo asignar la clase al grupo' }; 
+        }
+      } else {
+        let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj);
         if (validaAsignaSubClase.error) {
-          return validaAsignaSubClase
-        }else{
+          return validaAsignaSubClase; // Devuelve el resultado de la validación de subclase si hay un error
+        } else {
           if (validaAsignaSubClase.payload.length <= 0) {
-            let asignarSubclaseClase = await this.CPQuery.asignarSubclaseClase(obj, trx)
-            if(asignarSubclaseClase.error) {trx.rollback(); return asignarSubclaseClase };
-            if(asignarSubclaseClase.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo asignar la subclase a la clase'} };
+            // Asignación de subclase a clase
+            let asignarSubclaseClase = await this.CPQuery.asignarSubclaseClase(obj, trx);
+            if (asignarSubclaseClase.error) { 
+              trx.rollback(); // Rollback de la transacción si hay un error en la asignación
+              return asignarSubclaseClase; 
+            }
+            if (asignarSubclaseClase.payload.rowCount <= 0) { 
+              trx.rollback(); // Rollback de la transacción si no se pudo asignar la subclase a la clase
+              return { msg: 'No se pudo asignar la subclase a la clase' }; 
+            }
 
-            let insertMedicamentoPro = await this.CPQuery.insertMedicamentoPro(obj, trx)
-            if(insertMedicamentoPro.error) {trx.rollback(); return insertMedicamentoPro };
-            if(insertMedicamentoPro.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto'} };
-
-            let insertMedicamento = await this.CPQuery.insertMedicamento(obj, trx)
-            if(insertMedicamento.error) {trx.rollback(); return insertMedicamento };
-            if(insertMedicamento.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto en medicamentos'} };
-
-            if(!transaction)
-            trx.commit();
-            return {error: false, payload: {codProducto: obj.codProducto}};
-          }else{
-            let insertMedicamentoPro = await this.CPQuery.insertMedicamentoPro(obj, trx)
-            if(insertMedicamentoPro.error) {trx.rollback(); return insertMedicamentoPro };
-            if(insertMedicamentoPro.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto'} };
-
-            let insertMedicamento = await this.CPQuery.insertMedicamento(obj, trx)
-            if(insertMedicamento.error) {trx.rollback(); return insertMedicamento };
-            if(insertMedicamento.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto en medicamentos'} };
-
-            if(!transaction)
-            trx.commit();
-            return {error: false, payload: {codProducto: obj.codProducto}};
+            // Inserción del insumo
+            let insertInsumo = await this.CPQuery.insertInsumo(obj, trx);
+            if (insertInsumo.error) { 
+              trx.rollback(); // Rollback de la transacción si hay un error en la inserción
+              return insertInsumo; 
+            }
+            if (insertInsumo.payload.rowCount <= 0) { 
+              trx.rollback(); // Rollback de la transacción si no se pudo insertar el producto
+              return { msg: 'No se pudo insertar el producto' }; 
+            }
+            if (!transaction)
+              trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
+            return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
+          } else {
+            // Inserción del insumo sin asignar subclase a clase
+            let insertInsumo = await this.CPQuery.insertInsumo(obj, trx);
+            if (insertInsumo.error) { 
+              trx.rollback(); // Rollback de la transacción si hay un error en la inserción
+              return insertInsumo; 
+            }
+            if (insertInsumo.payload.rowCount <= 0) { 
+              trx.rollback(); // Rollback de la transacción si no se pudo insertar el producto
+              return { msg: 'No se pudo insertar el producto' }; 
+            }
+            if (!transaction)
+              trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
+            return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
           }            
         }
       }
-    } 
+    }   
   }
 
   async actualizaMedicamento(obj:any,transaction = null ){
@@ -622,10 +687,6 @@ class OrdenesComprasHelper {
     let actualizaProduc = await this.CPQuery.actualizaInsumo(obj, trx)
     if(actualizaProduc.error) {trx.rollback(); return actualizaProduc };
     if(actualizaProduc.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
-
-    // let eliminarViasAdministracion = await this.CPQuery.eliminarViasAdminXProducto(obj, trx)
-    // if(eliminarViasAdministracion.error) {trx.rollback(); return eliminarViasAdministracion };
-    // if(eliminarViasAdministracion.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudieron eliminar las vias de administracion deseleccionadas'} };
 
     let viasAdmin: any = []
 

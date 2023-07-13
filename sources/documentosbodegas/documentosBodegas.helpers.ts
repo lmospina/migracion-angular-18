@@ -1,13 +1,14 @@
 import documentosBodegasQuery from './documentosBodegas.query'
 import Error from '../../global_helpers/error/error.helpers';
 import Redis from '../../config/redis';
-import { B } from '@angular/cdk/keycodes';
+import Global from 'global_helpers/global.helpers';
 
 
 class documentosBodegasHelpers {
   documentosBodegasQuery: documentosBodegasQuery;
   Error: Error;
   redis_client: any;
+  Global: Global;
 
 
   constructor() {
@@ -247,10 +248,10 @@ class documentosBodegasHelpers {
     var ItemE007 = this.documentosBodegasQuery.guardarItemE007(obj)
       .then(resultado => {
 
-        console.log("respuesta en guardarItemE007 >>> ", resultado.rows);
+        console.log("respuesta en guardarItemE007 >>> ", resultado);
         
 
-        if (resultado.rows.length > 0) {
+        if (resultado.rowCount> 0) {
 
           return { error: false, payload: resultado };
         } else {
@@ -360,14 +361,22 @@ class documentosBodegasHelpers {
                               .then(ingreso_movimiento_bodega => {
                                  console.log("actualizar_numeracion_documento >>>  ", ingreso_movimiento_bodega);
 
+                                //  console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>   111   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
+                                 
                                 if (ingreso_movimiento_bodega.error) {
+                                //  console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>   222   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
+
                                   trx.rollback(); 
                                   throw ingreso_movimiento_bodega ;
                                 }
                                 else if (ingreso_movimiento_bodega.rowCount <= 0 || ingreso_movimiento_bodega.payload <= 0) {
+                                //  console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>   333   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
+
                                   trx.rollback();
                                   throw "error al ingresar en el movimiento bodega";
                                 } else {
+                                  // console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n/-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--/\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
+                                  
                                   return {resultado:{empresa_id: empresa_id, prefijo_documento: prefijo_documento, numeracion_documento: numeracion_documento, observacion: observacion}, trx: trx}
 
                                 }
@@ -406,12 +415,15 @@ class documentosBodegasHelpers {
 
       console.log("\n\n\n\n\n\n\n\n\n >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> movimientoConceptosEgresosAgregado <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< ", movimientoConceptosEgresosAgregado);
 
-
       if (movimientoConceptosEgresosAgregado.error) {
         trx.rollback(); 
+        console.log("1");
+        
+        
         throw movimientoConceptosEgresosAgregado;
       }
       else if (movimientoConceptosEgresosAgregado.rowCount <= 0 || movimientoConceptosEgresosAgregado.payload <= 0 ) {
+        console.log("2");
         trx.rollback(); 
         throw "Error al guardar el movimiento concepto egreso .";
       }else{
@@ -463,9 +475,7 @@ class documentosBodegasHelpers {
         throw resultado;
       } else{        
         return { error: false, payload: resultado,  trx: trx};
-
       }
-
     })
 
     return eliminar_movimiento_concepto_egreso;
@@ -491,6 +501,52 @@ class documentosBodegasHelpers {
     })
 
     return eliminar_documento_d;
+  }
+
+  async getDoc(parametros) {
+    var documento = this.documentosBodegasQuery.getDoc(parametros).
+      then(doc => {
+        if (doc.rowCount <= 0 || doc.payload <= 0) {
+          throw "Error al obtener el documento .";
+        } else if (doc.error) {
+          throw doc;
+        } else {
+          return { error: false, payload: doc };
+        }
+      })
+  }
+
+  async generarPDfDocumentoBodega(parametros) {
+    let documento_cabecera: any = await this.getDoc(parametros);
+    let documento_detalle: any = await this.getDoc(parametros);
+
+    let info = {
+      name: this.Global.ramdom(10) + "_" + this.Global.dateFrmt1(new Date()),
+      htmlUrl: './sources/pedidosCliente/reports/pedido.html', //-----------------
+      helpers: { formatMoney: this.Global.formatMoney },
+      fechaActual: this.Global.dateFrmt2(new Date()),
+      documento_cabecera,
+      documento_detalle,
+      makeHtml: true,
+      serverUrl: parametros.serverUrl,
+      margin: "100px",
+      footer: {
+        contents: {
+          default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+        }
+      },
+    }
+
+    const obj = {
+      name: info.name,
+      html: info.htmlUrl,
+      data: { info },
+      helpers: info.helpers,
+      makeHtml: info.makeHtml
+    };
+    const response = await this.Global.generatePdf(obj);
+    return response;
+
   }
 
 

@@ -7,7 +7,7 @@ export default class documentosbodegasController {
 
     documentosBodegasHelpers: any;
     Error: any;
-    Global: any;
+    Global: Global;
 
 
     constructor() {
@@ -225,47 +225,38 @@ export default class documentosbodegasController {
         var that = this;
         const newToken = res.getHeader("newToken");
         var data = req.query; 
+        console.log("data en agregarItem >>  ", data);
+        
                
         var lote = null;
         lote = req.query.lote;
         data.lote = JSON.parse(lote);
         try {
-            
-            // var resultado = await that.documentosBodegasHelpers.consultarItem(data).then(async function (item) {
-            //     var reslt = [];
-            //     if (item.payload.rows.length >0) {
-            //         reslt['msj'] = "El producto " + data.codigo_producto + " ya se encuentra registrado en el documento de traslado."; 
-            //         return reslt;
 
-            //     }
-            //     else
-            //     {
-                    
-            //         var guardar = await that.documentosBodegasHelpers.guardarItemE007(data)
-            //         reslt['msj'] = "El producto " + data.codigo_producto + " se registro exitosamente.";                    
-
-            //         return reslt;
-            //     }
-                
-            // });
+            let campos = [{op: 'empresaId', txt: 'empresa'},{op: 'doc_tmp_id', txt: 'id del temporal'},{op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodegaId'},{op: 'codigo_producto', txt: 'codigo producto'},{op: 'lote', txt: 'lote'}];
+            let validacion = this.Global.validarCampos(data, campos);
+            if(validacion) throw {msg: validacion};
+            let camposLote = [{op: 'lote', txt: 'lote'},{op: 'fecha_vencimiento', txt: 'fecha vencimiento'},{op: 'Cantidad', txt: 'Cantidad'}];
+            let validacion_lote = this.Global.validarCampos(data.lote, camposLote);
+            if(validacion_lote) throw {msg: validacion_lote};
 
             const resultado = await that.documentosBodegasHelpers.consultarItem(data);
 
-            var reslt = '';
                 if (resultado.payload.rows.length >0) {
-                    reslt = "El producto " + data.codigo_producto + " ya se encuentra registrado en el documento de traslado."; 
-
+                    throw {msg: "El producto " + data.codigo_producto + " ya se encuentra registrado en el documento de traslado."}; 
                 }
                 else
                 {
                     
-                    var guardar = await that.documentosBodegasHelpers.guardarItemE007(data)
-                    reslt = "El producto " + data.codigo_producto + " se registro exitosamente.";                    
+                    var guardar = await that.documentosBodegasHelpers.guardarItemE007(data);
+                    if(guardar.error) throw {msg: "error al guardar el producto " +data.codigo_producto };
+                    resultado.payload.msg  = "El producto " + data.codigo_producto + " se registro exitosamente.";                    
 
                 }
             
             resultado.newToken = newToken;
             console.log("agregarItem >> documentosbodegasController ", resultado);
+
             res.send(resultado);
             return true;
 
@@ -365,11 +356,21 @@ export default class documentosbodegasController {
 
             }).then(async eliminar_movimiento_concepto_egreso => {
                 trx = eliminar_movimiento_concepto_egreso.trx;
-                console.log("estamos aquiiiiii ojala haga el rollback");
-                trx.rollback();
-
+                return this.documentosBodegasHelpers.eliminarDocumentoTemporal_d(parametros, trx);
+            }).then(async eliminar_documento_temporal_d => {
+                trx = eliminar_documento_temporal_d.trx;
+                return eliminar_documento_temporal_d;
+            }).then(async resultado => {
+                if (resultado) {
+                    trx.commit();
+                    return parametros;
+                } else {
+                    trx.rollback();
+                    throw ' Fallo ';
+                }
             })
             
+            console.log("newToken >>>> ", newToken);
             
             crearDocumento.newToken = newToken;
             res.send(crearDocumento);
@@ -384,4 +385,44 @@ export default class documentosbodegasController {
         }
 
     }
+    /**
+     * 
+     * @param parametros debetener los siguientes campos:
+     * @param empresa_id empresa de donde se realiza la consulta
+     * @param prefijo  
+     * @param numero
+     */
+
+    async generarPDfDocumentoBodega(req: Request, res: Response){
+        console.log('generarPDfDocumentoBodega ************************', parametros);
+        var parametros = req.body;
+        
+        let campos = [{op: 'empresa_id', txt: 'id empresa'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'numero', txt: 'numero de documento'}];
+        let validacion = this.Global.validarCampos(parametros, campos);
+        if(validacion) throw {msg: validacion};
+        parametros.serverUrl = this.Global.getReqReferer(req)
+        console.log('parametros.serverUrl', parametros.serverUrl);
+        let response = await this.documentosBodegasHelpers.generarPDfDocumentoBodega(parametros)
+        res.send(this.Global.r(response));
+        
+    }
+
+    // async getDoc(req: Request, res: Response)
+    // {
+    //     var data = req.query;
+    //     console.log("getDoc >> documentosbodegasController ", data);
+    //     const newToken = res.getHeader("newToken");
+
+    //     try {
+    //         const documento = await this.documentosBodegasHelpers.getDoc(data);
+
+    //     } catch (error) {
+    //         const response = { error: true, payload: error, newToken: newToken };
+    //         res.send(response);
+    //         return false;
+    //     }
+        
+
+        
+    // }
 }

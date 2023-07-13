@@ -3,8 +3,10 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 import { ColumnMode, DataTableColumnDirective} from '@swimlane/ngx-datatable';
 import Texto from 'src/app/helpers_g/texto';
 import { ListarClientesDocumentosService } from 'src/app/services/bodegas/ListarClientesDocumentos/listar-clientes-documentos.service';
+import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { E007Component } from '../e007/e007.component';
 import { ListarSeleccionarLoteDocumentosComponent } from '../listar-seleccionar-lote-documentos/listar-seleccionar-lote-documentos.component';
+import Tabla from 'src/app/helpers_g/tabla';
 
 @Component({
   selector: 'app-listar-productos-documentos',
@@ -17,7 +19,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
   listaTipoBusquedaProducto: any = [];
   tipobusquedaProducto: object = {};
   listProducto: any = [];
-
+  selectedRowIndex: number;
   //---- lotes - debemos organizar esto
   listaLotes: any = [];
 
@@ -27,7 +29,9 @@ export class ListarProductosDocumentosComponent implements OnInit {
     private dialogRef: MatDialogRef<E007Component>,
     public dialog: MatDialog,
     @Inject(MAT_DIALOG_DATA) public data: any,
-    private texto: Texto
+    private texto: Texto,
+    private _snackBar: SnackBarService,
+    public tabla: Tabla,
   ) { }
 
   seleccionarTipoFiltro(event) {
@@ -36,7 +40,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   }
 
-  async buscarProducto(event) {//--- aqui esta el controlller de listar los productos eric
+  async buscarProducto(event) {
 
     var obj = {
       tipobusqueda: this.tipobusquedaProducto['value'],
@@ -46,7 +50,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
     this.listProducto = await this.ListarClientesDocumentosService.listarProductos(obj);
     console.log("buscar producto >>>>>>>>>> ", this.listProducto);
 
-    this.inicializarTabla( this.detalleOrdenObj, this.listProducto)
+    this.inicializarTabla('productos')
 
 
   }
@@ -79,9 +83,11 @@ export class ListarProductosDocumentosComponent implements OnInit {
   // --------------------------------------  METODO DE LISTA EXPANDIBLE  --------------------------------------
   // ----------------------------------------------------------------------------------------------------------
   @ContentChildren(DataTableColumnDirective) columnDirectives: QueryList<DataTableColumnDirective>;
-  @ViewChild('myTable', { static: true }) table: any;
+  @ViewChild('myTable_', { static: true }) table: any;
 
-  toggleExpandRow(row) {
+  toggleExpandRow(row, index) {
+    console.log("veamos si tenemos el index >>> ", index);
+    this.selectedRowIndex = index;
     this.listarLotes(row);
     console.log('Toggled Expand Row!', row);
     this.table.rowDetail.collapseAllRows();
@@ -95,26 +101,26 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
 
    async listarLotes(producto) {
-
+      console.log(producto);
+      
     var obj = {
-      codigo:  producto.codigo
+      codigo:  producto.codigo_producto
     }
     this.listaLotes = await this.ListarClientesDocumentosService.listarLotes(obj);
     console.log("listaLotes >>>>>>>>>>>>>>>>>>>>>>>> ", this.listaLotes);
     this.data.producto = producto;
     
-    this.inicializarTabla(this.detalleOrdenLoteObj, this.listaLotes)
+    this.inicializarTabla('lotes')
   }
 
   async seleccionarLote(lote) {
     // console.log("lote >>> ", lote);
 
     if (lote.Cantidad == null) {
-      alert("la cantidad esta vacia!");
-
+      this._snackBar.open(`la cantidad esta vacia.`, 'e');
 
     } else if (lote.Cantidad > lote.Existencias) {
-      alert("La cantidad no puede ser mayor a la existencia");
+      this._snackBar.open(`"La cantidad no puede ser mayor a la existencia`, 'e');
 
     } else {
 
@@ -127,7 +133,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
           bodegas_doc_id: this.data.bodegas_doc_id
         }
 
-        console.log("obj en seleccionarLote >> ", obj);       
+        console.log("obj en seleccionarLote >> ", obj);
         var newDocumento = null;
         newDocumento = await this.ListarClientesDocumentosService.newDocTemporal(obj)
         console.log("newDocumento >>>>>>>>> ", newDocumento);
@@ -148,24 +154,24 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   async guardarProductoTmp(lote)
   {
-
-    
-    // console.log("producto en guardarProductoTmp >> ", this.data.producto);
-    // console.log("lote en guardarProductoTmp >> ", lote);
+    console.log("this.data.producto >>>>>>>>>>>>> ", this.data.producto);
     
     var obj = {
       doc_tmp_id:this.data.doc_tmp_id,
-      codigo_producto: this.data.producto.codigo,
-      total_costo:  (lote.Cantidad * parseFloat(this.data.producto.costo)),
-      disponible:  parseFloat(this.data.producto.disponibilidad),
-      lote: JSON.stringify(lote)
-      
+      codigo_producto: this.data.producto.codigo_producto,
+      total_costo: (lote.Cantidad * parseFloat(this.data.producto.costo)),
+      disponible:  parseFloat(this.data.producto.cantidad_disponible),
+      lote: JSON.stringify(lote) 
     }
     console.log("guardarProductoTmp obj >>> ", obj);
+    
 
     var agregarItem = await this.ListarClientesDocumentosService.agregarItem(obj)
-    console.log("guardarProductoTmp >>>>>>>>> ", agregarItem);
-    
+    if (agregarItem.error) {
+      this._snackBar.open(agregarItem.payload.msg,'e');
+    } else {
+    this._snackBar.open(agregarItem.payload.msg, 's');
+    }
   }
 
   // ----------------------------------------------------------------------------------------------------------
@@ -179,39 +185,45 @@ export class ListarProductosDocumentosComponent implements OnInit {
   ngOnInit(): void {
     this.tiposBusquedaProducto()
     console.log("data en listarProductosBodegas>>> ", this.data);
-    
-
   }
 
   /********************** INICIA CODIGO TABLA **********************/
 
-  administrarColumnasDetalleOrden = { width_tabla: "100%", display_menu: "none" };
-  ColumnMode = ColumnMode;
-  scrollH: boolean = false;
-  ColumnWidth = {};
-  ColumnName = {};
-  detalleOrdenObj = { columns: [], allColumns: [] };
-  detalleOrdenLoteObj = { columns: [], allColumns: [] };
+  columnasProdutos:any = {...this.tabla.columnas};
+  columnasLotes:any = {...this.tabla.columnas};
 
+  inicializarTabla(tabla=null) {
 
-  inicializarTabla(objColumns, data) {
-    objColumns.columns = this.obtenercolumns(data);
-    objColumns.allColumns = this.obtenercolumns(data);
-  }
+    if (tabla == 'productos') {
+      console.log("productos>>>>>>>>>>>>>>>>>>>>>>>>>>");
 
-
-  obtenercolumns(data) {
-    if (data.length > 0) {
-      var keys = Object.keys(data[0]);
-      var columns = [];
-      keys.map(column => {
-        var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
-        columns.push({ prop: column, name: name, width: width });
-      })
-      return columns
+      let columnsProdutos:any = [
+          {name: 'Codigo Producto', prop: 'codigo_producto', width: 225},
+          {name: 'Descripcion', prop: 'descripcion', width: 450},
+          {name: 'Existencia', prop: 'existencia', width: 150 },
+          {name: 'Cantidad Disponible', prop: 'cantidad_disponible', width: 225},
+          {name: 'Opcion',  prop: 'dft_action', width: 150},
+      ];
+      this.columnasProdutos.cols = columnsProdutos;
+    } else {
+      console.log("LOTES>>>>>>>>>>>>>>>>>>>>>>>>>>");
+      
+      let columnsLotes:any = [
+          {name: 'lote', prop: 'lote', width: 225},
+          {name: 'Fecha Vencimiento', prop: 'fecha_v', width: 250},
+          {name: 'Existencias', prop: 'existencia_actual', width: 250 },
+          {name: 'Cantidad Disponible', prop: null, width: 225},
+          {name: 'Opcion',  prop: 'dft_action', width: 250},
+      ];
+      this.columnasLotes.cols = columnsLotes;
     }
-    return [];
+   
   }
+  administrarVisibilidad(administrarColumnas) {
+    administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
+    administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
+    this.tabla.resizeTable(100);
+}
+
 
 }

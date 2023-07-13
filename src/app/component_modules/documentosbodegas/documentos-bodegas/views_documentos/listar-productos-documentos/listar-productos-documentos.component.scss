@@ -1,4 +1,16 @@
-.selected-row {
-    background-color: red; /* Cambia el color de fondo al deseado */
-    color: white; /* Cambia el color del texto al deseado */
+::ng-deep .selected-row{
+    background-color: #2a4fc6; 
+  }
+  .selected-row2{
+    color: white; 
+  }
+
+  .btn_expanRow{
+    color: #2a4fc6; 
+    text-align: center;
+  }
+
+  .btn_expanRow_white{
+    color: white; 
+    text-align: center;
   }

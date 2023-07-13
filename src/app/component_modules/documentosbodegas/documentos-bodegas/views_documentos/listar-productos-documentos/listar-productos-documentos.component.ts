@@ -19,7 +19,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
   listaTipoBusquedaProducto: any = [];
   tipobusquedaProducto: object = {};
   listProducto: any = [];
-  selectedRowIndex: number;
+  selectedLote: any;
   //---- lotes - debemos organizar esto
   listaLotes: any = [];
 
@@ -85,14 +85,17 @@ export class ListarProductosDocumentosComponent implements OnInit {
   @ContentChildren(DataTableColumnDirective) columnDirectives: QueryList<DataTableColumnDirective>;
   @ViewChild('myTable_', { static: true }) table: any;
 
-  toggleExpandRow(row, index) {
-    console.log("veamos si tenemos el index >>> ", index);
-    this.selectedRowIndex = index;
-    this.listarLotes(row);
-    console.log('Toggled Expand Row!', row);
-    this.table.rowDetail.collapseAllRows();
-    this.table.rowDetail.toggleExpandRow(row);
-
+  toggleExpandRow(row) {
+    if (this.selectedLote == row) {
+      this.table.rowDetail.collapseAllRows();
+      this.selectedLote = null;
+    } else {
+      this.selectedLote = row;
+      this.listarLotes(row);
+      console.log('Toggled Expand Row!', row);
+      this.table.rowDetail.collapseAllRows();
+      this.table.rowDetail.toggleExpandRow(row);
+    }
   }
 
   onDetailToggle(event) {
@@ -114,8 +117,6 @@ export class ListarProductosDocumentosComponent implements OnInit {
   }
 
   async seleccionarLote(lote) {
-    // console.log("lote >>> ", lote);
-
     if (lote.Cantidad == null) {
       this._snackBar.open(`la cantidad esta vacia.`, 'e');
 
@@ -224,6 +225,9 @@ export class ListarProductosDocumentosComponent implements OnInit {
     administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
     this.tabla.resizeTable(100);
 }
-
-
+getRowClass = (row) => {
+  return {
+    'selected-row': this.selectedLote === row
+  };
+}
 }

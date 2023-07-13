@@ -25,12 +25,7 @@ legend {
 
 .quadrant {
   height: 100%;
-  width: calc(33% - 5px);
-  top: 0;
-  // border: solid 1px black;
-  //position: absolute;
-  margin: 0;
-  padding: 0;
+  width: calc(30% - 5px);
 }
 
 
@@ -38,6 +33,7 @@ legend {
   background-color: #999999;
 }
 
-.mat-form-field {
-  margin-top: 16px;
-}
+// .mat-form-field {
+//   margin-top: 16px;
+// }
+

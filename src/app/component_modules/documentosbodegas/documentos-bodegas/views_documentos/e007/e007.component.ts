@@ -23,7 +23,7 @@ export class E007Component implements OnInit {
 
   data = null;
   listaEgresos: any = [];
-  tipoEngreso: string = "";
+  tipoEngreso: any = [];
   doc_tmp_id: string = "";
   cliente: object = {};
   listProductoAdd: any = [];
@@ -118,10 +118,10 @@ export class E007Component implements OnInit {
     this.data.doc_tmp_id = this.doc_tmp_id;
 
     const dialogRef = this.dialog.open(ListarProductosDocumentosComponent, {
-      width: '60%',
-      panelClass: 'div_Pclientes',
+      maxWidth: 'none !important',
+      width: '90%',
       disableClose: true,
-      data: this.data
+      data: this.data,
     });
     dialogRef.afterClosed().subscribe(async result => {
 

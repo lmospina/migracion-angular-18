@@ -127,6 +127,9 @@ const ApiRoutes = {
         buscarUsuarioBloqueo: ruta('buscarUsuarioBloqueo',pedFarmacias),
         guardarPedidoTemporal: ruta('guardarPedidoTemporal',pedFarmacias),
         ingresarDetallePedidoTemporal: ruta('ingresarDetallePedidoTemporal',pedFarmacias),
+        consultarPedidoFarmaciaTemporal: ruta('consultarPedidoFarmaciaTemporal',pedFarmacias),
+        listarDetallePedidoTemporal: ruta('listarDetallePedidoTemporal',pedFarmacias),
+
 
 
     },
@@ -217,7 +220,7 @@ const ApiRoutes = {
         listarProductosAdd: ruta('listarProductosAdd', bodegas),
         crearDocumento: ruta('crearDocumento', bodegas),
         generarPDfDocumentoBodega: ruta('generarPDfDocumentoBodega', bodegas),
-        
+
     },
 
 

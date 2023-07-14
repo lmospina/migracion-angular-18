@@ -33,7 +33,7 @@
                 (valueChange)="asignar('centroUtilidad',$event, 'pedido');obtenerBodegas($event)" ></app-dft-select-srch-ngx>
 
             <app-dft-select-srch-ngx _width="19%" [data]="bodegas" [value]="pedido.bodega" placeholder="Bodega" class="dft_mr_right_5"
-                (valueChange)="asignar('bodega',$event, 'pedido');" ></app-dft-select-srch-ngx>
+                (valueChange)="asignar('bodega',$event, 'pedido');consultarEncabezadoTemporal($event)" ></app-dft-select-srch-ngx>
 
             <app-dft-select-srch-ngx _width="19%" [data]="tiposUrgencia" [value]="pedido.tipoUrgencia" placeholder="Prioridades pedido"  class="dft_mr_right_5"
                 (valueChange)="asignar('tipoUrgencia',$event, 'pedido')" ></app-dft-select-srch-ngx>

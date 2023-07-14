@@ -25,7 +25,9 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     pedido: any = {
         tipo: undefined,
         fechaCreacion: this.fecha.dateFrmt1(this.fecha.getFechaActual()),
+        tipoProductoId: '',
         farmacia: undefined,
+        esTemporal: false,
         centroUtilidad: undefined,
         bodega: undefined,
         tipoUrgencia:undefined,
@@ -119,6 +121,17 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe(async result => {
+            console.log('result ******-------------------', result);
+            if(typeof result === "object"){
+                if(!this.pedido.esTemporal)
+                    this.pedido.esTemporal = result.esTemporal;
+                if(this.texto.isEmpty(this.pedido.tipoProductoId, true))
+                    this.pedido.tipoProductoId = result.tipoProductoId
+
+            }
+            console.log('this.pedido.esTemporal', this.pedido.esTemporal);
+            console.log('this.pedido.tipoProductoId', this.pedido.tipoProductoId);
+
             //se agrega ya que por alguna razon sobreecribe la tabla por lo cual se inicializa de nuevo
             // this.inicializarTabla();
             // console.log('result ***********************************************', result);
@@ -153,6 +166,35 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         console.log('ped.observacion.length > 5' , ped.observacion.length > 5)
         return ped.tipo >= 0 && ped.tipoUrgencia && ped.farmacia && ped.centroUtilidad && ped.bodega && ped.observacion.length > 5;
     };
+
+
+    async consultarEncabezadoTemporal(bodega){
+        let encabezados = await this.consultarEncabezadoPedidoTemporal(bodega);
+        if(encabezados.length > 0){
+            let urgencia = this.tiposUrgencia.find(item => item.urgencia_id == encabezados[0].urgencia_id);
+            this.pedido.tipoUrgencia = urgencia;
+            this.pedido.observacion = encabezados[0].observacion;
+            this.pedido.esTemporal = true;
+        }
+    }
+
+    async consultarDetallePedidoTemporal(){
+        let detalle = await this.service.get('', {
+
+        })
+    }
+
+
+    async consultarEncabezadoPedidoTemporal(bodega = null){
+        let bod = bodega || this.pedido.bodega;
+        let encabeado  = await this.service.get('consultarPedidoFarmaciaTemporal', {
+            farmaciaDestino: this.pedido.farmacia.empresa_id,
+            centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
+            bodegaDestino: bodega.bodega_id
+        });
+        if(this._snackBar.valError(encabeado)) return [];
+        return encabeado.payload;
+    }
 
     habilitarIncluirProductos(){
         if(this.pedido.numeroPedido)

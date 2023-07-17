@@ -215,7 +215,7 @@ export default class PedidosFarmaciasController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pfHelper.pfQuery.consultarPedidoFarmaciaTemporal(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.usuarioId);
+        let response = await this.pfHelper.pfQuery.listarDetallePedidoTemporal(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.usuarioId);
         res.send(this.Glb.r({error: false, payload: response}));
     }
 

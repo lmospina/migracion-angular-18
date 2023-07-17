@@ -34,6 +34,22 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         observacion: 'Dusoft nuevo pedido farmacia',
         productos: []
     }
+    columnas:any = {...this.tabla.columnas};
+
+
+    tiposProducto: any = {
+        '1' : {name: 'Normales',class: '_bg_success', id: '1', cod: 'N'},
+        '2' : {name: 'Alto Costo',class: '_bg_danger', id: '2', cod: 'A'},
+        '3' : {name: 'Controlados',class: '_bg_warning', id: '3', cod: 'C'},
+        '4' : {name: 'Insumos',class: '_bg_primary', id: '4', cod: 'I'},
+        '5' : {name: 'Neveras',class: '_bg_info', id: '5', cod: 'Ne'},
+        '8' : {name: 'Nutricional',class: '_bg_info', id: '8', cod: 'Nu'},
+        '6' : {name: 'Nevera AC',class: '_bg_ice', id: '6', cod: 'Ge'},
+        '7' : {name: 'Monopol Estado',class: '_bg_purple', id: '7', cod: 'Ge'},
+        '9' : {name: 'Gerencia',class: '_bg_warning', id: '9', cod: 'Ge'},
+        '10' : {name: 'Unidosis',class: '_bg_brown', id: '10', cod: 'Ge'},
+        '11' : {name: 'Cosmeticos',class: '_bg_pink', id: '11', cod: 'Ge'},
+    };
 
     permisos:any = {
         modificarPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_pedido'),
@@ -55,6 +71,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     ngOnInit(): void {
         this.consultarTiposUrgencia();
         this.listarLaboratorios();
+        this.inicializarTabla()
         this.route.data.subscribe((data) => {
             this.pedido.tipo = data.tipo;
         });
@@ -70,6 +87,26 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             }
         }
     }
+
+
+    inicializarTabla() {
+        let width = 90;
+        let columns:any = [
+            {name: 'Codigo', width},
+            {name: 'Descripción', prop: 'descripcion_producto', width: 400},
+            {name: 'Bodega', prop: 'nombre_bodega',width: 20},
+            {name: 'Solicitado', prop: 'cantidad_solicitada', width: 20},
+            {name: 'Cantidad Pendiente', width: 20},
+            {name: 'Modificar Cantidad', prop: 'cantidad_solicitada', width},
+            {name: 'Opciones', width},
+        ];
+        this.columnas.cols = columns;
+        console.log('this.columnas.cols', this.columnas.cols);
+    }
+
+
+
+
 
     // async obtenerCentroUtilidad(empresaId){
     //     this.centrosUtilidad = [];
@@ -126,7 +163,9 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
                 if(!this.pedido.esTemporal)
                     this.pedido.esTemporal = result.esTemporal;
                 if(this.texto.isEmpty(this.pedido.tipoProductoId, true))
-                    this.pedido.tipoProductoId = result.tipoProductoId
+                    this.pedido.tipoProductoId = result.tipoProductoId;
+
+
 
             }
             console.log('this.pedido.esTemporal', this.pedido.esTemporal);
@@ -175,13 +214,21 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             this.pedido.tipoUrgencia = urgencia;
             this.pedido.observacion = encabezados[0].observacion;
             this.pedido.esTemporal = true;
+            let detalle = await this.consultarDetallePedidoTemporal();
+            console.log('detalle ****************************', detalle);
+            this.pedido.productos = detalle;
+            this.inicializarTabla();
         }
     }
 
     async consultarDetallePedidoTemporal(){
-        let detalle = await this.service.get('', {
-
-        })
+        let detalle = await this.service.get('listarDetallePedidoTemporal', {
+            farmaciaDestino: this.pedido.farmacia.empresa_id,
+            centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
+            bodegaDestino: this.pedido.bodega.bodega_id,
+        });
+        if(this._snackBar.valError(detalle)) return [];
+        return detalle.payload;
     }
 
 
@@ -190,7 +237,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         let encabeado  = await this.service.get('consultarPedidoFarmaciaTemporal', {
             farmaciaDestino: this.pedido.farmacia.empresa_id,
             centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
-            bodegaDestino: bodega.bodega_id
+            bodegaDestino: bod.bodega_id
         });
         if(this._snackBar.valError(encabeado)) return [];
         return encabeado.payload;
@@ -202,5 +249,27 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         else
             return (this.permisos.crearPedidos && !this.pedido.temporalId) || (this.pedido.temporalId && (this.permisos.modificarPedido || this.pedido.creado));
     };
+
+
+    eliminarProducto(row){
+
+    }
+
+
+    validaEdicion(data){
+        return (data.cantidad_pendiente===0 || data.cantidad_solicitada === data.cantidad_pendiente)?true:false;
+    }
+
+    onHabilitarCantidad(data){
+        return data.cantidad_solicitada === data.cantidad_pendiente;
+    }
+
+
+    validaEliminacion(data){
+        let valida = false;
+        if(!this.texto.isEmpty(this.pedido.numeroPedido))
+            valida = (data.cantidad_pendiente < data.cantidad_solicitada)?true:false;
+        return valida;
+        };
 
 }

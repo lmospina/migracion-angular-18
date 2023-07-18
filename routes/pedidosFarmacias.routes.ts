@@ -37,6 +37,10 @@ router.route('/consultarPedidoFarmaciaTemporal')
 router.route('/listarDetallePedidoTemporal')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarDetallePedidoTemporal, wrap, req, res)());
 
+router.route('/eliminarRegistroDetalleTemporal')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.eliminarRegistroDetalleTemporal, wrap, req, res)());
+
+
 
 
 

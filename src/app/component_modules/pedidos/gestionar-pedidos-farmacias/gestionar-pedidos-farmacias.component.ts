@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Inject } from '@angular/core';
 import { ActivatedRoute } from "@angular/router";
 import { global } from '../../../helpers_g/global';
 import Form from '../../../helpers_g/form';
@@ -55,6 +55,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         modificarPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificar_pedido'),
         modificacionEspecial: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificacion_especial_pedidos'),
         crearPedidos: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_pedido'),
+        eliminarTemporal: global.obtenerPermiso(this.service.modulo.opciones, 'sw_eliminar_temporal'),
     };
 
     constructor(
@@ -124,6 +125,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         this.centrosUtilidad = [];
         this.bodegas = [];
         this.centrosUtilidad = empresa.centros;
+        this.clear();
         this.pedido.centroUtilidad = undefined;
         this.pedido.bodega = undefined;
     }
@@ -136,8 +138,10 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     // }
 
     async obtenerBodegas(centroUtilidad){
+        this.clear();
         this.bodegas = [];
         this.bodegas = centroUtilidad.bodegas;
+        this.pedido.bodega = undefined;
     }
 
     async consultarTiposUrgencia(){
@@ -165,7 +169,9 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
                 if(this.texto.isEmpty(this.pedido.tipoProductoId, true))
                     this.pedido.tipoProductoId = result.tipoProductoId;
 
-
+                let detalle = await this.consultarDetallePedidoTemporal();
+                console.log('detalle ****************************', detalle);
+                this.pedido.productos = detalle;
 
             }
             console.log('this.pedido.esTemporal', this.pedido.esTemporal);
@@ -205,6 +211,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         console.log('ped.observacion.length > 5' , ped.observacion.length > 5)
         return ped.tipo >= 0 && ped.tipoUrgencia && ped.farmacia && ped.centroUtilidad && ped.bodega && ped.observacion.length > 5;
     };
+
 
 
     async consultarEncabezadoTemporal(bodega){
@@ -252,7 +259,45 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
 
     eliminarProducto(row){
+        console.log('row ************************************', row);
+        if(!this.validaEliminacion(row) && this.permisos.eliminarTemporal){
+            const dialogRef = this.dialog.open(ConfirmacionEliminarProductoFarmacia, {
+                data: row,
+            });
 
+            dialogRef.afterClosed().subscribe(async result => {
+                if(result === true)
+                    await this.onConfirmarEliminarProducto(row);
+            })
+        }
+    }
+
+    async onConfirmarEliminarProducto(producto){
+        if(this.pedido.esTemporal){
+            let response = await this.eliminarProductoTemporal(producto);
+            if(response){
+                this._snackBar.open(`Se ha eliminado el producto correctamente.`);
+                let detalle = await this.consultarDetallePedidoTemporal();
+                this.pedido.productos = detalle;
+            }
+        } if(this.pedido.numeroPedido) {
+
+        }
+
+    }
+
+    async eliminarProductoTemporal(prod){
+        let response = await this.service.post('eliminarRegistroDetalleTemporal', {
+            farmaciaDestino: this.pedido.farmacia.empresa_id,
+            centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
+            bodegaDestino: this.pedido.bodega.bodega_id,
+            empresaOrigenProducto: prod.empresa_origen_producto,
+            centroUtilidadOrigenProducto: prod.centro_utilidad_origen_producto,
+            bodegaOrigenProducto: prod.bodega_origen_producto,
+            codigoProducto: prod.codigo_producto,
+        });
+        if(this._snackBar.valError(response)) return false;
+        return response.payload;
     }
 
 
@@ -270,6 +315,35 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         if(!this.texto.isEmpty(this.pedido.numeroPedido))
             valida = (data.cantidad_pendiente < data.cantidad_solicitada)?true:false;
         return valida;
-        };
+    }
 
+    clear(){
+        this.pedido.esTemporal = false;
+        this.pedido.tipoProductoId = '';
+        this.pedido.detalle;
+    }
+
+}
+
+
+
+
+
+
+@Component({
+    selector: 'subir-archivo-plano-clientes',
+    template: `<app-dialog-confirmacion title="Desea Eliminar el Peoducto?" [mensaje]="info.codigo_producto + ' - ' + info.descripcion_producto + ' Cant: ' + info.cantidad_solicitada"></app-dialog-confirmacion>`,
+})
+export class ConfirmacionEliminarProductoFarmacia {
+
+    constructor(
+    public dialogRef: MatDialogRef<ConfirmacionEliminarProductoFarmacia>,
+    @Inject(MAT_DIALOG_DATA) public info: any,
+    ) {
+        console.log('ConfirmacionEliminarProductoFarmacia ********************************', info.codigo_producto, info);
+    }
+
+    onNoClick(): void {
+        this.dialogRef.close();
+    }
 }

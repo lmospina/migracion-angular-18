@@ -82,7 +82,7 @@
                         <input class="_input"  type="text" [(ngModel)]="row.cantidad_solicitada" (keypress)="texto.valNum($event, false)" [disabled]="!permisos.modificarPedido || onHabilitarCantidad(row)" />
                     </div>
                     <div class="dft_flex_nowrap dft_align_center" *ngIf="(col.name == 'Opciones')">
-                        <button  title="Eliminar Producto" (click)="eliminarProducto(row)" mat-icon-button class="_color_black"  [disabled]="validaEliminacion(row)">
+                        <button  title="Eliminar Producto" (click)="eliminarProducto(row)" mat-icon-button class="_color_black"  [disabled]="validaEliminacion(row) || !permisos.eliminarTemporal">
                             <mat-icon>cancel</mat-icon>
                         </button>
                     </div>

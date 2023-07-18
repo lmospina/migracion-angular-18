@@ -234,7 +234,9 @@ export class ListarProductosClientesComponent implements OnInit {
 
         //estadoInvima !== null Antes de entrar aqui debe hacer la validacion del codigo invima
         let tipo_producto = this.tiposProducto.find(item => item.id == producto.tipo_producto_id);
-        if (this.texto.isEmpty(this.data.tipo)) {
+        console.log('this.data.tipo *****************************', this.data.tipo);
+
+        if (this.data.tipo != 0 && this.data.tipo != 1) {
             this._snackBar.open('Error al obtener el tipo cotizacion, por favor vuelve a intentar.', 'w');
             return false;
         }else{

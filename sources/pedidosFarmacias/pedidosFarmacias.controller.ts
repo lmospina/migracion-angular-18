@@ -220,6 +220,32 @@ export default class PedidosFarmaciasController {
     }
 
 
+    /**
+        * +Descripcion: Elimina un producto del pedido temporal
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async eliminarRegistroDetalleTemporal(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('listarProductos Farmacias ==========>', data);
+        let campos = [
+            {op: 'farmaciaDestino', txt: 'farmacia'},
+            {op: 'centroUtilidadDestino', txt: 'centro de utilidad farmacia'},
+            {op: 'bodegaDestino', txt: 'bodega farmacia'},
+            {op: 'empresaOrigenProducto', txt: 'empresa origen'},
+            {op: 'centroUtilidadOrigenProducto', txt: 'centro utilidad origen'},
+            {op: 'bodegaOrigenProducto', txt: 'bodega origen'},
+            {op: 'codigoProducto', txt: 'codigo producto'},
+            {op: 'usuarioId', txt: 'usuario'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.pfHelper.pfQuery.eliminarRegistroDetalleTemporal(data.codigoProducto, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaOrigenProducto, data.centroUtilidadOrigenProducto, data.bodegaOrigenProducto, data.usuarioId);
+        res.send(this.Glb.r({error: false, payload: response}));
+    }
+
+
+
+
 
 
 

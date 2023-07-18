@@ -129,6 +129,8 @@ const ApiRoutes = {
         ingresarDetallePedidoTemporal: ruta('ingresarDetallePedidoTemporal',pedFarmacias),
         consultarPedidoFarmaciaTemporal: ruta('consultarPedidoFarmaciaTemporal',pedFarmacias),
         listarDetallePedidoTemporal: ruta('listarDetallePedidoTemporal',pedFarmacias),
+        eliminarRegistroDetalleTemporal: ruta('eliminarRegistroDetalleTemporal',pedFarmacias),
+
 
 
 

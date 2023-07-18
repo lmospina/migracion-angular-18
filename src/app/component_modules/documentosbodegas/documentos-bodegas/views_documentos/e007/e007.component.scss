@@ -23,7 +23,14 @@ legend {
   border-bottom: 1px solid #e5e5e5;
 }
 
+.container {
+  display: flex;
+  align-items: stretch;
+}
+
 .quadrant {
+  flex: 1;
+  margin-right: 10px;
   height: 100%;
   width: calc(30% - 5px);
 }

@@ -329,6 +329,7 @@ export default class documentosbodegasController {
                 console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n###############################   crearDocumento    ###############################\n\n\n\n",
                  crear_Documento,"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
 
+                 if (crear_Documento.error) {throw crear_Documento.payload}
                 trx= crear_Documento.trx;
 
                 parametros['empresa_id'] = crear_Documento.resultado.empresa_id;
@@ -370,10 +371,9 @@ export default class documentosbodegasController {
                 }
             })
             
-            console.log("newToken >>>> ", newToken);
-            
-            crearDocumento.newToken = newToken;
-            res.send(crearDocumento);
+            const renponse = { error: false, payload: crearDocumento, newToken: newToken };
+            console.log("-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*\n\n\n\n\n\n\n\n crearDocumento FINAL!!!!!!!!! >>>> \n", renponse, "\n\n\n\n\n\n\n\n-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*");
+            res.send(renponse);
             return true;
             
         } catch (error) {
@@ -394,8 +394,8 @@ export default class documentosbodegasController {
      */
 
     async generarPDfDocumentoBodega(req: Request, res: Response){
+        var parametros = req.query;
         console.log('generarPDfDocumentoBodega ************************', parametros);
-        var parametros = req.body;
         
         let campos = [{op: 'empresa_id', txt: 'id empresa'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'numero', txt: 'numero de documento'}];
         let validacion = this.Global.validarCampos(parametros, campos);

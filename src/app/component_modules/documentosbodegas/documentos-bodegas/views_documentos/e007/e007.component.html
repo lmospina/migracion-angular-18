@@ -33,12 +33,12 @@
     </div>
 
     <div style="width: 100%;" >
-            <div style="width: 100%; height: 50%; border: solid ; border-color: green" >
+            <div  class="container" >
                 <!-- <div class="quadrant mat-form-field _full-width-field dft_mr_right_5 dft_mr_top_0 ng-tns-c69-16 mat-primary mat-form-field-type-mat-input mat-form-field-appearance-fill mat-form-field-can-float mat-form-field-should-float mat-form-field-has-label ng-untouched ng-pristine ng-valid ng-star-inserted" -->
                
                
                
-                    <div class="quadrant mat-form-field"  style="border: solid; border-color: red;" >
+                    <div class="quadrant mat-form-field">
                     <fieldset>
                         <legend style="width: 97%;">Tipo Egreso</legend>
                             <mat-form-field >
@@ -52,7 +52,7 @@
                     </fieldset>
                 </div>
 
-                <div class="quadrant mat-form-field" style="border: solid; border-color: blue;" >
+                <div class="quadrant mat-form-field" >
                         <fieldset>
                             <legend style="width: 97%;">Cliente</legend>
                             <app-dft-select-srch-ngx [metodo]="buscarCliente" [config]="config" [data]="listaClientes" placeholder="Nombre"
@@ -62,12 +62,12 @@
 
                 </div>
                 
-                <div class="quadrant mat-form-field" style="border: solid ; border-color: yellow;">
+                <div class="quadrant mat-form-field" >
                         <fieldset>
                             <legend style="width: 97%;">Observación</legend>
                             <div>
-                                <textarea style=" width: calc(100% - 5px);" rows="4" [(ngModel)]='observacion'
-                                    placeholder="Ingresar Observación" ng-disabled="validarDesdeLink"></textarea>
+                                <textarea style=" width: calc(100% - 5px); height: 100%; position: relative;"  rows="4" [(ngModel)]='observacion'
+                                    placeholder="Ingresar Observación" ng-disabled="    "></textarea>
                             </div>
                         </fieldset>
                 </div>

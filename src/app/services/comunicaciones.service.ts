@@ -91,7 +91,7 @@ export default class ComunicacionesService {
       })
       .then(async (res) => {
         const JSONResponse = await res.json();
-        // console.log('JSONResponse  ===============================> ' + url , JSONResponse);
+        console.log('JSONResponse  ===============================> ' + url , JSONResponse);
           if (res.status >= 200 && res.status < 400){
             return JSONResponse;
           }else{

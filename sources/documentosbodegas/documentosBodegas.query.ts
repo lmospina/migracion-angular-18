@@ -926,7 +926,7 @@ class Query {
             inner join system_usuarios k on (k.usuario_id = y.usuario_id)
         group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26;`
 
-        const query = knex.raw(sql, { 1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.prefijo,});
+        const query = knex.raw(sql, { 1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero});
 
         if (transaccion)
             query.transacting(transaccion);
@@ -934,9 +934,50 @@ class Query {
         console.log("consulta en getDoc >>> ", query.toString());
         return await this.Glb.builderSelectResponse(query, false, transaccion);
         } catch (error) {
-            
+            console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
+            return { error: true, payload: error }
         }
         
+    }
+
+
+    async consultar_detalle_documento (parametros, transaccion: any = null)
+    {
+        try {
+            var sql = `select
+            "a"."codigo_producto",
+            "a"."lote",
+            "a"."cantidad"::integer,
+            to_char("a"."fecha_vencimiento",
+            'dd-mm-yyyy') as fecha_vencimiento,
+            fc_descripcion_producto("b"."codigo_producto") as nombre,
+            "param"."torre"
+        from
+            "inv_bodegas_movimiento_d" as "a"
+        inner join
+            "inventarios_productos" as "b"
+                on "a"."codigo_producto" = "b"."codigo_producto"
+        left join
+            "param_torreproducto" as "param"
+                on "param"."codigo_producto" = "a"."codigo_producto"
+        where
+            "a"."empresa_id" = :1
+            and "a"."prefijo" = :2
+            and "a"."numero" = :3
+        order by
+            "param"."torre" asc`;
+        
+            const query = knex.raw(sql, { 1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero });
+
+            if (transaccion)
+                query.transacting(transaccion);
+
+            console.log("consulta en getDoc >>> ", query.toString());
+        return await this.Glb.builderSelectResponse(query, false, transaccion);
+        } catch (error) {
+            console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
+            return { error: true, payload: error }
+        }
     }
 }
 

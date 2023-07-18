@@ -1361,7 +1361,7 @@ class Query {
         let parametros = {1: obj.codIum, 2: obj.codigoSISDIS}
 
         const query_0 = knex.raw(sql,parametros)
-        console.log("actualizaProducto Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("actualizaProducto Query ---------------------------------- ", query_0.toString());
         // return await this.Global.rawSelectResponse(query_0);
         if (transaccion)
         query_0.transacting(transaccion);

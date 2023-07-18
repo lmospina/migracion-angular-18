@@ -8,12 +8,12 @@
     <div style="width: 100%; text-align: center;">
         <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
             <mat-label>Codigo del grupo:</mat-label>
-            <input matInput onkeyup="this.value=this.value.toUpperCase();" [(ngModel)]="codigoGrupo" onkeypress="return event.charCode >= 48" maxlength="2">
+            <input matInput onkeyup="this.value=this.value.toUpperCase();" required [(ngModel)]="codigoGrupo" onkeypress="return event.charCode >= 48" maxlength="2">
         </mat-form-field>
 
         <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
             <mat-label>Nombre del grupo:</mat-label>
-            <input matInput onkeyup="this.value=this.value.toUpperCase();" [(ngModel)]="nombreGrupo">
+            <input matInput onkeyup="this.value=this.value.toUpperCase();" required [(ngModel)]="nombreGrupo">
         </mat-form-field>
 
         <span> Productos tipos: </span>

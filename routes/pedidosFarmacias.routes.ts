@@ -30,6 +30,19 @@ router.route('/guardarPedidoTemporal')
 router.route('/ingresarDetallePedidoTemporal')
     .post((req:any, res:any) => tcWrapper(PedidosFarmacias.ingresarDetallePedidoTemporal, wrap, req, res)());
 
+router.route('/consultarPedidoFarmaciaTemporal')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.consultarPedidoFarmaciaTemporal, wrap, req, res)());
+
+
+router.route('/listarDetallePedidoTemporal')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarDetallePedidoTemporal, wrap, req, res)());
+
+router.route('/eliminarRegistroDetalleTemporal')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.eliminarRegistroDetalleTemporal, wrap, req, res)());
+
+
+
+
 
 
 

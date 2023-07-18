@@ -72,10 +72,14 @@ export class ListarProductosFarmaciaComponent implements OnInit {
         public form: Form,
         public tabla: Tabla,
         public texto: Texto,
-        public dialog: MatDialog) { }
+        public dialog: MatDialog) {
+            dialogRef.disableClose = true;
+        }
 
     ngOnInit(): void {
         this.inicializarTabla();
+        if(!this.texto.isEmpty(this.data.tipoProductoId,true))
+            this.tipoProducto = this.tiposProducto[this.data.tipoProductoId];
         console.log('this.service.emp', this.service.emp);
 
     }
@@ -192,7 +196,8 @@ export class ListarProductosFarmaciaComponent implements OnInit {
         let pedido = this.data;
         console.log('Entro pedido pedido.esTemporal', pedido.esTemporal);
         if(!pedido.esTemporal){
-            await this.guardarEncabezadoPedidoTemporal();
+            if(!(await this.guardarEncabezadoPedidoTemporal()))
+                return;
             this.data.esTemporal = true;
             // localStorageService.set("pedidotemporal", {
             //     farmacia: farmacia.getCodigo(),
@@ -200,14 +205,21 @@ export class ListarProductosFarmaciaComponent implements OnInit {
             //     bodega: farmacia.getCentroUtilidadSeleccionado().getBodegaSeleccionada().getCodigo()
             // });
         }
-
         await this.guardarDetallePedidoTemporal(producto);
+        if(this.texto.isEmpty(this.data.tipoProductoId)){
+            this.data.tipoProductoId = producto.tipo_producto_id;
+            this.tipoProducto =  this.tiposProducto[producto.tipo_producto_id];
+        }
+
+        this._snackBar.open(`Se ha agregado el producto correctamente.`);
+
 
     }
 
 
     async guardarEncabezadoPedidoTemporal(){
         let response = await this.service.post('guardarPedidoTemporal', {
+            tipo: this.data.tipo,
             observacion: this.data.observacion,
             urgenciaId: this.data.tipoUrgencia.urgencia_id,
             farmaciaDestino: this.data.farmacia.empresa_id,
@@ -218,7 +230,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
             bodegaOrigen: this.service.emp.bodega_id
         });
         if(this._snackBar.valError(response)) {return;}
-        return response.payload;
+        return true;
     }
 
 
@@ -258,7 +270,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
         console.log('this.data', this.data.farmacia, this.data);
         let result = await this.service.get('buscarUsuarioBloqueo', {
             farmaciaId: this.data.farmacia.empresa_id,
-            centroUtilidadId: this.data.centroUtilidad.centro_utilidad_id,
+            centroUtilidadDestino: this.data.centroUtilidad.centro_utilidad_id,
             codigoProducto: producto.codigo_producto,
             empresaOrigenProducto: this.service.emp.empresa_id,
             centroUtilidadOrigenProducto: this.service.emp.centro_utilidad_id,

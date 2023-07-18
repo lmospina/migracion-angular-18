@@ -886,10 +886,10 @@ class Query {
     }
 
 
-    async insertarPedidoFarmaciaTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaOrigen: string, centroUtilidadOrigen: string, bodegaOrigen: string, observacion: string, urgenciaId: string, usuarioId: string){
-        let sql = ` INSERT INTO solicitud_Bodega_principal_aux ( farmacia_id, centro_utilidad, bodega, empresa_destino, centro_destino, bogega_destino, observacion, usuario_id, urgencia_id )
-        VALUES( :1, :2, :3, :4, :5, :6, :7, :8, :9 );`;
-        let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: empresaOrigen, 5: centroUtilidadOrigen,6: bodegaOrigen, 7: observacion, 8: usuarioId, 9: urgenciaId});
+    async insertarPedidoFarmaciaTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaOrigen: string, centroUtilidadOrigen: string, bodegaOrigen: string, observacion: string, urgenciaId: string, tipo: number, usuarioId: string){
+        let sql = ` INSERT INTO solicitud_Bodega_principal_aux ( farmacia_id, centro_utilidad, bodega, empresa_destino, centro_destino, bogega_destino, observacion, usuario_id, urgencia_id , multiple)
+        VALUES( :1, :2, :3, :4, :5, :6, :7, :8, :9, :10 );`;
+        let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: empresaOrigen, 5: centroUtilidadOrigen,6: bodegaOrigen, 7: observacion, 8: usuarioId, 9: urgenciaId, 10: tipo});
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar el temporal farmacia.');
     }
@@ -916,6 +916,54 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Se ha presentado un error al guardar el producto en el termporal.');
     }
+
+    /**
+        * Descripcion: Consulta si ya hay un pedido temporal en la farmacia
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async consultarPedidoFarmaciaTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: string) {
+        let sql = " SELECT farmacia_id, centro_utilidad, bodega, empresa_destino, centro_destino, bogega_destino as bodega_destino, observacion, usuario_id, urgencia_id\
+                FROM solicitud_Bodega_principal_aux\
+                WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4";
+
+        let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId})
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+
+    /**
+        * Descripcion: Consulta si ya hay un pedido temporal en la farmacia
+        * @return {response {error: bool, payload: any[]}}
+    */
+    async listarDetallePedidoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: string) {
+        var sql = "SELECT codigo_producto, fc_descripcion_producto(codigo_producto) as descripcion_producto, cantidad_solic::integer as cantidad_solicitada, cantidad_pendiente, tipo_producto as tipo_producto_id,\
+                empresa_origen_producto,centro_utilidad_origen_producto,bodega_origen_producto,nombre_bodega\
+               FROM solicitud_pro_a_bod_prpal_tmp WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4 order by cantidad_pendiente asc";
+        let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+
+    /**
+        * Descripcion: Elimina un producto del pedido temporal
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async eliminarRegistroDetalleTemporal(codigoProducto: string, farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaOrigenProducto: string, centroUtilidadOrigenProducto: string, bodegaOrigenProducto: string, usuarioId: string) {
+        let sql = ` DELETE FROM solicitud_pro_a_bod_prpal_tmp
+                    WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and codigo_producto = :4 and usuario_id = :5 and empresa_origen_producto = :6 and  centro_utilidad_origen_producto = :7 and bodega_origen_producto = :8`;
+        let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: codigoProducto, 5: usuarioId, 6: empresaOrigenProducto, 7: centroUtilidadOrigenProducto, 8: bodegaOrigenProducto});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el producto del temporal');
+    }
+
+
+
+
+
+
+
 
 
 

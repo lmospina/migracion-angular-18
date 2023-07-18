@@ -61,7 +61,7 @@
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>Codigo de Barras:</mat-label>
-                        <input matInput formControlName="codBarras" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                        <input matInput formControlName="codBarras" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
 
                     <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaFabricante" placeholder="Fabricante:" class="dft_mr_right_10" [value]="valueFabricante" style="width: calc(33% - 5px);"
@@ -340,7 +340,7 @@
     </mat-step>
 
     
-    <mat-step [stepControl]="secondFormGroup" *ngIf="data.estado == 1  && data.producto.sw_medicamento == '1' || data.estado == 0 && valueGruposCP.sw_medicamento != '0'">
+    <mat-step [stepControl]="secondFormGroup" *ngIf="data.estado == 1  && data.producto.sw_medicamento == '1' || data.estado != 0 ">
         <ng-template matStepLabel>Formulario Gestion Tecnica</ng-template>
         <form [formGroup]="secondFormGroup" *ngIf="secondFormGroup">    
             <div class="dft_flex dft_column dft_mr_top_10">

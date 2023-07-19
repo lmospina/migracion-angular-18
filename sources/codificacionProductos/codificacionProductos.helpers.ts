@@ -482,6 +482,7 @@ class OrdenesComprasHelper {
       }else{
         if (validaAsignaClase.payload.length <= 0) {
           let asignarClaseGrupo = await this.CPQuery.asignarClaseGrupo(obj, trx)
+          console.log("asignarClaseGrupo ------------------- ", asignarClaseGrupo);
           if(asignarClaseGrupo.error) { trx.rollback(); return asignarClaseGrupo };
           if(asignarClaseGrupo.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo asignar la clase al grupo'} };
         }else{
@@ -576,39 +577,29 @@ class OrdenesComprasHelper {
         if (validaAsignaSubClase.payload.length <= 0) {
           // Asignación de subclase a clase
           let asignarSubclaseClase = await this.CPQuery.asignarSubclaseClase(obj, trx);
-          if (asignarSubclaseClase.error) { 
-            trx.rollback(); // Rollback de la transacción si hay un error en la asignación
-            return asignarSubclaseClase; 
-          }
-          if (asignarSubclaseClase.payload.rowCount <= 0) { 
-            trx.rollback(); // Rollback de la transacción si no se pudo asignar la subclase a la clase
-            return { msg: 'No se pudo asignar la subclase a la clase' }; 
-          }
+          if (asignarSubclaseClase.error) {trx.rollback();return asignarSubclaseClase; }
+          if (asignarSubclaseClase.payload.rowCount <= 0) {trx.rollback();return { msg: 'No se pudo asignar la subclase a la clase' };}
 
-          // Inserción del insumo
-          let insertInsumo = await this.CPQuery.insertInsumo(obj, trx);
-          if (insertInsumo.error) { 
-            trx.rollback(); // Rollback de la transacción si hay un error en la inserción
-            return insertInsumo; 
-          }
-          if (insertInsumo.payload.rowCount <= 0) { 
-            trx.rollback(); // Rollback de la transacción si no se pudo insertar el producto
-            return { msg: 'No se pudo insertar el producto' }; 
-          }
+          let insertMedicamentoPro = await this.CPQuery.insertMedicamentoPro(obj, trx)
+          if(insertMedicamentoPro.error) {trx.rollback(); return insertMedicamentoPro };
+          if(insertMedicamentoPro.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto'} };
+
+          let insertMedicamento = await this.CPQuery.insertMedicamento(obj, trx)
+          if(insertMedicamento.error) {trx.rollback(); return insertMedicamento };
+          if(insertMedicamento.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto en medicamentos'} };
+
           if (!transaction)
             trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
           return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
         } else {
-          // Inserción del insumo sin asignar subclase a clase
-          let insertInsumo = await this.CPQuery.insertInsumo(obj, trx);
-          if (insertInsumo.error) { 
-            trx.rollback(); // Rollback de la transacción si hay un error en la inserción
-            return insertInsumo; 
-          }
-          if (insertInsumo.payload.rowCount <= 0) { 
-            trx.rollback(); // Rollback de la transacción si no se pudo insertar el producto
-            return { msg: 'No se pudo insertar el producto' }; 
-          }
+          let insertMedicamentoPro = await this.CPQuery.insertMedicamentoPro(obj, trx)
+          if(insertMedicamentoPro.error) {trx.rollback(); return insertMedicamentoPro };
+          if(insertMedicamentoPro.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto'} };
+
+          let insertMedicamento = await this.CPQuery.insertMedicamento(obj, trx)
+          if(insertMedicamento.error) {trx.rollback(); return insertMedicamento };
+          if(insertMedicamento.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto en medicamentos'} };
+
           if (!transaction)
             trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
           return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
@@ -617,15 +608,47 @@ class OrdenesComprasHelper {
     } else {
       if (validaAsignaClase.payload.length <= 0) {
         // Asignación de clase al grupo
-        let asignarClaseGrupo = await this.CPQuery.asignarClaseGrupo(obj, trx);
-        if (asignarClaseGrupo.error) { 
-          trx.rollback(); // Rollback de la transacción si hay un error en la asignación
-          return asignarClaseGrupo; 
+        let asignarClaseGrupo = await this.CPQuery.asignarClaseGrupo(obj, trx)
+        if(asignarClaseGrupo.error) { trx.rollback(); return asignarClaseGrupo };
+        if(asignarClaseGrupo.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo asignar la clase al grupo'} };
+        
+        let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj);
+        if (validaAsignaSubClase.error) {
+          return validaAsignaSubClase; // Devuelve el resultado de la validación de subclase si hay un error
+        } else {
+          if (validaAsignaSubClase.payload.length <= 0) {
+            // Asignación de subclase a clase
+            let asignarSubclaseClase = await this.CPQuery.asignarSubclaseClase(obj, trx);
+            if (asignarSubclaseClase.error) {trx.rollback();return asignarSubclaseClase; }
+            if (asignarSubclaseClase.payload.rowCount <= 0) {trx.rollback();return { msg: 'No se pudo asignar la subclase a la clase' };}
+
+            let insertMedicamentoPro = await this.CPQuery.insertMedicamentoPro(obj, trx)
+            if(insertMedicamentoPro.error) {trx.rollback(); return insertMedicamentoPro };
+            if(insertMedicamentoPro.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto'} };
+
+            let insertMedicamento = await this.CPQuery.insertMedicamento(obj, trx)
+            if(insertMedicamento.error) {trx.rollback(); return insertMedicamento };
+            if(insertMedicamento.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto en medicamentos'} };
+            
+            if (!transaction)
+              trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
+            return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
+          } else {
+
+            let insertMedicamentoPro = await this.CPQuery.insertMedicamentoPro(obj, trx)
+            if(insertMedicamentoPro.error) {trx.rollback(); return insertMedicamentoPro };
+            if(insertMedicamentoPro.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto'} };
+
+            let insertMedicamento = await this.CPQuery.insertMedicamento(obj, trx)
+            if(insertMedicamento.error) {trx.rollback(); return insertMedicamento };
+            if(insertMedicamento.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto en medicamentos'} };
+
+            if (!transaction)
+              trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
+            return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
+          }            
         }
-        if (asignarClaseGrupo.payload.rowCount <= 0) { 
-          trx.rollback(); // Rollback de la transacción si no se pudo asignar la clase al grupo
-          return { msg: 'No se pudo asignar la clase al grupo' }; 
-        }
+        
       } else {
         let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj);
         if (validaAsignaSubClase.error) {
@@ -634,39 +657,30 @@ class OrdenesComprasHelper {
           if (validaAsignaSubClase.payload.length <= 0) {
             // Asignación de subclase a clase
             let asignarSubclaseClase = await this.CPQuery.asignarSubclaseClase(obj, trx);
-            if (asignarSubclaseClase.error) { 
-              trx.rollback(); // Rollback de la transacción si hay un error en la asignación
-              return asignarSubclaseClase; 
-            }
-            if (asignarSubclaseClase.payload.rowCount <= 0) { 
-              trx.rollback(); // Rollback de la transacción si no se pudo asignar la subclase a la clase
-              return { msg: 'No se pudo asignar la subclase a la clase' }; 
-            }
+            if (asignarSubclaseClase.error) {trx.rollback();return asignarSubclaseClase; }
+            if (asignarSubclaseClase.payload.rowCount <= 0) {trx.rollback();return { msg: 'No se pudo asignar la subclase a la clase' };}
 
-            // Inserción del insumo
-            let insertInsumo = await this.CPQuery.insertInsumo(obj, trx);
-            if (insertInsumo.error) { 
-              trx.rollback(); // Rollback de la transacción si hay un error en la inserción
-              return insertInsumo; 
-            }
-            if (insertInsumo.payload.rowCount <= 0) { 
-              trx.rollback(); // Rollback de la transacción si no se pudo insertar el producto
-              return { msg: 'No se pudo insertar el producto' }; 
-            }
+            let insertMedicamentoPro = await this.CPQuery.insertMedicamentoPro(obj, trx)
+            if(insertMedicamentoPro.error) {trx.rollback(); return insertMedicamentoPro };
+            if(insertMedicamentoPro.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto'} };
+
+            let insertMedicamento = await this.CPQuery.insertMedicamento(obj, trx)
+            if(insertMedicamento.error) {trx.rollback(); return insertMedicamento };
+            if(insertMedicamento.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto en medicamentos'} };
+            
             if (!transaction)
               trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
             return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
           } else {
-            // Inserción del insumo sin asignar subclase a clase
-            let insertInsumo = await this.CPQuery.insertInsumo(obj, trx);
-            if (insertInsumo.error) { 
-              trx.rollback(); // Rollback de la transacción si hay un error en la inserción
-              return insertInsumo; 
-            }
-            if (insertInsumo.payload.rowCount <= 0) { 
-              trx.rollback(); // Rollback de la transacción si no se pudo insertar el producto
-              return { msg: 'No se pudo insertar el producto' }; 
-            }
+
+            let insertMedicamentoPro = await this.CPQuery.insertMedicamentoPro(obj, trx)
+            if(insertMedicamentoPro.error) {trx.rollback(); return insertMedicamentoPro };
+            if(insertMedicamentoPro.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto'} };
+
+            let insertMedicamento = await this.CPQuery.insertMedicamento(obj, trx)
+            if(insertMedicamento.error) {trx.rollback(); return insertMedicamento };
+            if(insertMedicamento.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo insertar el producto en medicamentos'} };
+
             if (!transaction)
               trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
             return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
@@ -726,17 +740,19 @@ class OrdenesComprasHelper {
     if(actualizaMedicamento.error) {trx.rollback(); return actualizaMedicamento };
     if(actualizaMedicamento.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actualizar el medicamento'} };
 
+    
+    
     const nivelesUsoTrue = Object.keys(obj.nivelesUso).filter(clave => obj.nivelesUso[clave].sw_cumple === true).map(clave => obj.nivelesUso[clave]);
     const clavesUsoFalse = Object.keys(obj.nivelesUso).filter(clave => obj.nivelesUso[clave].sw_cumple === false);
     const nivelesUsoFalse = clavesUsoFalse.map(clave => obj.nivelesUso[clave]);
-        
     let campos1 = 'producto_x_nivel_de_uso, codigo_producto, nivel_de_uso_id'
     let valida1 = 'producto_x_nivel_de_uso'
-    let asignar = await this.CPQuery.asignar('inv_producto_x_nivel_de_uso', nivelesUsoTrue, obj.codProducto, campos1, valida1, trx)
-    if(asignar.error) {trx.rollback(); return asignar };
-    if(asignar.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar el nivel de uso'} };
-    
-    if (nivelesUsoFalse.length > 0) { 
+
+    if (nivelesUsoTrue.length > 0) {      
+      let asignar = await this.CPQuery.asignar('inv_producto_x_nivel_de_uso', nivelesUsoTrue, obj.codProducto, campos1, valida1, trx)
+      if(asignar.error) {trx.rollback(); return asignar };
+      if(asignar.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar el nivel de uso'} };
+    }else if (nivelesUsoFalse.length > 0) { 
       let campo = 'producto_x_nivel_de_uso'
       let borrar = await this.CPQuery.borrar('inv_producto_x_nivel_de_uso', nivelesUsoFalse, obj.codProducto, campo, valida1, trx)
       if(borrar.error) {trx.rollback(); return borrar };
@@ -745,19 +761,18 @@ class OrdenesComprasHelper {
     const nivelesAtencionTrue = Object.keys(obj.nivelesAtencion).filter(clave => obj.nivelesAtencion[clave].sw_cumple === true).map(clave => obj.nivelesAtencion[clave]);
     const clavesAtencionFalse = Object.keys(obj.nivelesAtencion).filter(clave => obj.nivelesAtencion[clave].sw_cumple === false);
     const nivelesAtencionFalse = clavesAtencionFalse.map(clave => obj.nivelesAtencion[clave]);
-    
     let campos2 = 'producto_x_nivel,	codigo_producto,	nivel'
     let valida2 = 'producto_x_nivel'
-    let asignar2 = await this.CPQuery.asignar('inv_producto_x_nivel_atencion', nivelesAtencionTrue, obj.codProducto, campos2, valida2, trx)
-    if(asignar2.error) {trx.rollback(); return asignar2 };
-    if(asignar2.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar el nivel de atencion'} };
-    
-    if (nivelesAtencionFalse.length > 0) {      
+
+    if (nivelesAtencionTrue.length > 0) {
+      let asignar2 = await this.CPQuery.asignar('inv_producto_x_nivel_atencion', nivelesAtencionTrue, obj.codProducto, campos2, valida2, trx)
+      if(asignar2.error) {trx.rollback(); return asignar2 };
+      if(asignar2.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar el nivel de atencion'} };      
+    }else if (nivelesAtencionFalse.length > 0) {      
       let campo2 = 'producto_x_nivel'
       let borrar2 = await this.CPQuery.borrar('inv_producto_x_nivel_atencion', nivelesAtencionFalse, obj.codProducto, campo2, valida2, trx)
       if(borrar2.error) {trx.rollback(); return borrar2 };
     }
-
 
     if(!transaction)
       trx.commit();

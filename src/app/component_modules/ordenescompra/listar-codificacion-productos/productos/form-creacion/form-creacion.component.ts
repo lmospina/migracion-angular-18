@@ -430,22 +430,14 @@ export class crearSubclaseMolecula implements OnInit {
         this[model] = event;
     }
 
-    async listarMoleculaSubClase(){
-        if (this.codigoMol == '' || this.codigoMol == undefined) {
-            this._snackBar.open('El campo codigo molecula es obligatorio')
-        }else{
-            if (this.nombreMol == '' || this.nombreMol == undefined) {
-                this._snackBar.open('El campo descripcion molecula es obligatorio')
-            }else{
-                let obj = {
-                    moleculaId: this.codigoMol,
-                    descripcion: this.nombreMol
-                }        
-                const response = await this.CPService.get('listarMoleculaSubclase', obj)
-                if(this._snackBar.valError(response)) return;
-                this.listaSubclaseMolecula = response.payload
-            }
-        }
+    async listarMoleculaSubClase(){        
+        let obj = {
+            moleculaId: this.codigoMol,
+            descripcion: this.nombreMol
+        }        
+        const response = await this.CPService.get('listarMoleculaSubclase', obj)
+        if(this._snackBar.valError(response)) return;
+        this.listaSubclaseMolecula = response.payload
     }
 
     inicializarTabla() {
@@ -488,17 +480,25 @@ export class crearSubclaseMolecula implements OnInit {
     }
 
     async crear(){
-        let obj = {
-            moleculaId: this.codigoMolecula.toUpperCase(),
-            descripcion: this.nombreMolecula.toUpperCase()
-        }
-
-        const response = await this.CPService.post('insertSubclaseMolecula', obj)
-        if(this._snackBar.valError(response)) return;
-        if (response.error == false) {
-            this._snackBar.open('Se creo la molecula correctamente', 's')
-            this.codigoMolecula = null
-            this.nombreMolecula = null
+        if (this.codigoMol == '' || this.codigoMol == undefined) {
+            this._snackBar.open('El campo codigo molecula es obligatorio')
+        }else{
+            if (this.nombreMol == '' || this.nombreMol == undefined) {
+                this._snackBar.open('El campo descripcion molecula es obligatorio')
+            }else{
+                let obj = {
+                    moleculaId: this.codigoMolecula.toUpperCase(),
+                    descripcion: this.nombreMolecula.toUpperCase()
+                }
+        
+                const response = await this.CPService.post('insertSubclaseMolecula', obj)
+                if(this._snackBar.valError(response)) return;
+                if (response.error == false) {
+                    this._snackBar.open('Se creo la molecula correctamente', 's')
+                    this.codigoMolecula = null
+                    this.nombreMolecula = null
+                }
+            }
         }
     }
 
@@ -558,12 +558,7 @@ export class crearSubclaseInsumo implements OnInit {
     }
 
     async listarInsumoSubClase(){
-        if (this.codigoInsu == '' || this.codigoInsu == undefined) {
-            this._snackBar.open('El campo codigo molecula es obligatorio')
-        }else{
-            if (this.nombreInsu == '' || this.nombreInsu == undefined) {
-                this._snackBar.open('El campo descripcion molecula es obligatorio')
-            }else{                
+                        
                 let obj = {
                     insumoId: this.codigoInsu,
                     descripcion: this.nombreInsu
@@ -572,8 +567,8 @@ export class crearSubclaseInsumo implements OnInit {
                 const response = await this.CPService.get('listarInsumosSubclase', obj)
                 if(this._snackBar.valError(response)) return;
                 this.listaSubclaseInsumo = response.payload
-            }
-        }
+            
+        
     }
 
     inicializarTabla() {
@@ -618,17 +613,25 @@ export class crearSubclaseInsumo implements OnInit {
     }
 
     async crear(){
-        let obj = {
-            moleculaId: this.codigoInsumo.toUpperCase(),
-            descripcion: this.nombreInsumo.toUpperCase()
-        }
-
-        const response = await this.CPService.post('insertSubclaseInsumo', obj)
-        if(this._snackBar.valError(response)) return;
-        if (response.error == false) {
-            this._snackBar.open('Se creo el insumo correctamente', 's')
-            this.codigoInsumo = null
-            this.nombreInsumo = null
+        if (this.codigoInsu == '' || this.codigoInsu == undefined) {
+            this._snackBar.open('El campo codigo insumo es obligatorio')
+        }else{
+            if (this.nombreInsu == '' || this.nombreInsu == undefined) {
+                this._snackBar.open('El campo descripcion insumo es obligatorio')
+            }else{
+                let obj = {
+                    moleculaId: this.codigoInsumo.toUpperCase(),
+                    descripcion: this.nombreInsumo.toUpperCase()
+                }
+        
+                const response = await this.CPService.post('insertSubclaseInsumo', obj)
+                if(this._snackBar.valError(response)) return;
+                if (response.error == false) {
+                    this._snackBar.open('Se creo el insumo correctamente', 's')
+                    this.codigoInsumo = null
+                    this.nombreInsumo = null
+                }
+            }
         }
     }
 

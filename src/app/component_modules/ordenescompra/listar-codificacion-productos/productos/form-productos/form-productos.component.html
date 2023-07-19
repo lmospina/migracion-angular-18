@@ -106,7 +106,7 @@
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>%Iva :</mat-label>
-                        <input matInput formControlName="iva" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                        <input matInput formControlName="iva" onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[0-9\b]/.test(event.key)">
                     </mat-form-field>
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">

@@ -9,7 +9,7 @@
 <!-- ESTADO 0 => CREAR, 1 => MODIFICAR -->
 
 <mat-stepper  [linear]="isLinear" #stepper>
-    <mat-step [stepControl]="firstFormGroup"> 
+    <mat-step [stepControl]="firstFormGroup" (interacted)="false"> 
         <ng-template matStepLabel>Formulario Compras</ng-template>
         <form [formGroup]="firstFormGroup" *ngIf="firstFormGroup">    
             <div class="dft_flex dft_column dft_mr_top_10">
@@ -334,13 +334,13 @@
             </div>    
         </form>
 
-        <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="" (click)="nextStep()">
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="" (click)="nextStep(stepper)">
             Enviar
         </button>
     </mat-step>
 
     
-    <mat-step [stepControl]="secondFormGroup" *ngIf="data.estado == 1  && data.producto.sw_medicamento == '1' || data.estado != 0 ">
+    <mat-step [stepControl]="secondFormGroup" *ngIf="data.estado != 0  && currentStep" (interacted)="false">
         <ng-template matStepLabel>Formulario Gestion Tecnica</ng-template>
         <form [formGroup]="secondFormGroup" *ngIf="secondFormGroup">    
             <div class="dft_flex dft_column dft_mr_top_10">

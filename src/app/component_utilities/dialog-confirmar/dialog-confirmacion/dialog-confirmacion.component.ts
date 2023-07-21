@@ -13,7 +13,7 @@ export class DialogConfirmacionComponent implements OnInit {
 
     constructor(
         public dialogRef: MatDialogRef<DialogConfirmacionComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: any,
+        @Inject(MAT_DIALOG_DATA) public info: any,
     ) { }
 
     ngOnInit(): void {

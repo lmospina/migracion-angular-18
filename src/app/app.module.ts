@@ -128,12 +128,12 @@ import { FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseI
 import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-excel/dialog-upload-excel.component'
 import { AdministracionPedidosFarmaciasComponent } from './component_modules/pedidos/administracion-pedidos-farmacias/administracion-pedidos-farmacias.component';
 import { GestionarPedidosFarmaciasComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
-import { ConfirmacionEliminarProductoFarmacia } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
 import { ListarProductosFarmaciaComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/listar-productos-farmacia/listar-productos-farmacia.component'
 import { ListarClientesDocumentosComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-clientes-documentos/listar-clientes-documentos.component';
 import { ListarProductosDocumentosComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-productos-documentos/listar-productos-documentos.component';
 import { ListarSeleccionarLoteDocumentosComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-seleccionar-lote-documentos/listar-seleccionar-lote-documentos.component';
-import { DialogConfirmacionComponent } from './component_utilities/dialog-confirmacion/dialog-confirmacion.component';
+import { DialogConfirmacionComponent } from './component_utilities/dialog-confirmar/dialog-confirmacion/dialog-confirmacion.component';
+import { DialogConfirmarComponent } from './component_utilities/dialog-confirmar/dialog-confirmar.component';
 
 @NgModule({
   declarations: [
@@ -253,7 +253,7 @@ import { DialogConfirmacionComponent } from './component_utilities/dialog-confir
     ListarProductosDocumentosComponent,
     ListarSeleccionarLoteDocumentosComponent,
     DialogConfirmacionComponent,
-    ConfirmacionEliminarProductoFarmacia
+    DialogConfirmarComponent
   ],
   imports: [
     BrowserModule,

@@ -1,11 +1,12 @@
 import { Component, OnInit, Inject } from '@angular/core';
-import { ActivatedRoute } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import { global } from '../../../helpers_g/global';
 import Form from '../../../helpers_g/form';
 import Fecha from '../../../helpers_g/fecha';
 import Tabla from '../../../helpers_g/tabla';
 import Texto from '../../../helpers_g/texto';
 import { GestionarPedidosFarmaciasService } from '../../../services/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.service';
+import { DialogConfirmarComponent } from '../../../component_utilities/dialog-confirmar/dialog-confirmar.component';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import { ListarProductosFarmaciaComponent } from './listar-productos-farmacia/listar-productos-farmacia.component'
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -60,6 +61,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
     constructor(
         public route: ActivatedRoute,
+        private router: Router,
         public form: Form,
         public fecha: Fecha,
         public tabla: Tabla,
@@ -261,7 +263,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     eliminarProducto(row){
         console.log('row ************************************', row);
         if(!this.validaEliminacion(row) && this.permisos.eliminarTemporal){
-            const dialogRef = this.dialog.open(ConfirmacionEliminarProductoFarmacia, {
+            const dialogRef = this.dialog.open(DialogConfirmarComponent, {
                 data: row,
             });
 
@@ -323,27 +325,13 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         this.pedido.detalle;
     }
 
-}
 
-
-
-
-
-
-@Component({
-    selector: 'subir-archivo-plano-clientes',
-    template: `<app-dialog-confirmacion title="Desea Eliminar el Peoducto?" [mensaje]="info.codigo_producto + ' - ' + info.descripcion_producto + ' Cant: ' + info.cantidad_solicitada"></app-dialog-confirmacion>`,
-})
-export class ConfirmacionEliminarProductoFarmacia {
-
-    constructor(
-    public dialogRef: MatDialogRef<ConfirmacionEliminarProductoFarmacia>,
-    @Inject(MAT_DIALOG_DATA) public info: any,
-    ) {
-        console.log('ConfirmacionEliminarProductoFarmacia ********************************', info.codigo_producto, info);
+    volver(){
+        this.router.navigate(['/pedidos/#/ListarPedidosFarmacias']);
     }
 
-    onNoClick(): void {
-        this.dialogRef.close();
+    onEliminarPedidoTemporal(){
+        console.log('epaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
     }
+
 }

@@ -7,12 +7,12 @@
 
     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
         <mat-label>Codigo de la Molecula :</mat-label>
-        <input matInput [(ngModel)]="codigoMolecula" onkeyup="this.value=this.value.toUpperCase();" onkeypress="return event.charCode >= 48" maxlength="10">
+        <input matInput [(ngModel)]="codigoMolecula" required onkeyup="this.value=this.value.toUpperCase();" onkeypress="return event.charCode >= 48" maxlength="10">
     </mat-form-field>
 
     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
         <mat-label>Nombre De La Molecula :</mat-label>
-        <input matInput [(ngModel)]="nombreMolecula" onkeyup="this.value=this.value.toUpperCase();">
+        <input matInput [(ngModel)]="nombreMolecula" required onkeyup="this.value=this.value.toUpperCase();">
     </mat-form-field>
 
     <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="crear()">Crear</button>

@@ -8,6 +8,7 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import { FormProductos } from './form-productos/form-productos.component'
 import { FormCreacion } from './form-creacion/form-creacion.component'
+import { timer } from 'rxjs';
 
 @Component({
     selector: 'app-listar-productosCP',
@@ -200,8 +201,15 @@ export class ListarProductosCPComponent implements OnInit {
             panelClass:'icon-outside',
             animation: { to: 'bottom' }})
         dialogRef.afterClosed().subscribe(async result => { 
+            console.log("aqui pasa algo ----------------------------------- ");
+            
             this.codigoProducto = obj.codigo_producto
-            await this.listaProductosCreadosBuscados 
+            // setTimeout(await this.listaProductosCreadosBuscados() , 2000);
+
+            
+            timer(1000).subscribe(async () => {
+                await this.listaProductosCreadosBuscados()
+            });
         })
     }
 

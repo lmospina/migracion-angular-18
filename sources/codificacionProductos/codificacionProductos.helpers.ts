@@ -279,15 +279,26 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
+  async validaGrupo(obj){
+    const result = await this.CPQuery.validaGrupo(obj);
+    if(result.error) {result};
+    if(result.payload.length > 0) { return {error:true,  msg: 'El id grupo ya existe'}}
+    return result;
+  }
+
   async insertLaboratorio(obj){
-    const resultado = await this.CPQuery.insertLaboratorio(obj)
+    const resultado = await this.CPQuery.insertLaboratorio(obj)    
     .then(resultado =>{            
+      console.log("helpers insertLaboratorio ---------------------- ", resultado);
       return resultado
     })
     .catch(err => {
       return {error:true, msg:err};
     })
     return resultado;
+
+    // if(resultado.error) {return resultado};
+    // if(resultado.payload.rowCount <= 0) {return {msg: 'No se pudo insertar el laboratorio'} };
   }
 
   async insertSubclaseMolecula(obj){
@@ -299,6 +310,8 @@ class OrdenesComprasHelper {
       return {error:true, msg:err};
     })
     return resultado;
+    // if(resultado.error) {return {msg: resultado}};
+    // if(resultado.payload.rowCount <= 0) {return {msg: resultado.msg} };
   }
 
   async insertSubclaseInsumo(obj){
@@ -316,6 +329,20 @@ class OrdenesComprasHelper {
     const result = await this.CPQuery.listarLaboratoriosClase(obj);
     if(result.error) {result};
     if(result.payload.length <= 0) { return {error:true,  msg: 'No se logra encontrar laboratorios'}}
+    return result;
+  }
+
+  async validaLaboratorio(obj){
+    const result = await this.CPQuery.validaLaboratorio(obj);
+    if(result.error) {result};
+    if(result.payload.length > 0) { return {error:true,  msg: 'El id del laboratorio ya existe '}}
+    return result;
+  }
+
+  async validaSubClaseMolecula(obj){
+    const result = await this.CPQuery.validaSubClaseMolecula(obj);
+    if(result.error) {result};
+    if(result.payload.length > 0) { return {error:true,  msg: 'El codigo de subclase ya existe '}}
     return result;
   }
 

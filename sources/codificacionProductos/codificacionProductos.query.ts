@@ -576,6 +576,19 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);        
     }
 
+    async validaGrupo(obj:any){
+        let sql = `select
+                *
+            from
+                inv_grupos_inventarios
+            where
+            grupo_id = '${obj.grupoId}'`
+                
+        const query_0 = knex.raw(sql)
+        // console.log("validaLaboratorio Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
     async insertFactorConversional(obj:any){        
         let sql = `SELECT * FROM hc_formulacion_factor_conversion 
                 WHERE unidad_id = '${obj.codUnidad}' and codigo_producto = '${obj.codProducto}' and unidad_dosificacion = '${obj.dosificacion}'`
@@ -635,6 +648,19 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
+    async validaLaboratorio(obj:any){
+        let sql = `select
+                *
+            from
+                inv_laboratorios
+            where
+                laboratorio_id = '${obj.laboratorioId}'`
+                
+        const query_0 = knex.raw(sql)
+        // console.log("validaLaboratorio Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
     async insertSubclaseMolecula(obj:any){
         let sql = `INSERT INTO inv_moleculas (
                     molecula_id,
@@ -665,6 +691,19 @@ class Query {
         }else{
             return {error: true, payload: {}}
         }
+    }
+
+    async validaSubClaseMolecula(obj:any){
+        let sql = `select
+                    *
+                from
+                    inv_moleculas
+                where
+                    molecula_id = '${obj.moleculaId}'`
+                
+        const query_0 = knex.raw(sql)
+        // console.log("validaLaboratorio Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     async insertSubclaseInsumo(obj:any){
@@ -1078,7 +1117,7 @@ class Query {
          '${obj.codFormaFarmacologica}',
          '${obj.productoPos}',
          '${obj.codCum}',
-         '${obj.diasVencimiento}',
+         ${obj.diasVencimiento},
          '${obj.electrolitos}',
          '${obj.swUsoControlado}',
          '${obj.swAntibiotico}',
@@ -1310,14 +1349,26 @@ class Query {
         let sqlAdd: any = ''
         let sqlAdd1: any = ''
 
+        console.log("obj.codSisdis ----------------------- ", obj.codSisdis);
+        
+
         if(obj.codSisdis == '0'){
-            sqlAdd = ":1 ";
+            if (obj.codIum == '' || obj.codIum == undefined) {
+                sqlAdd = "00000000"
+            }else{
+                sqlAdd = ":1 ";
+            }
         }else{
             sqlAdd = null
         }                
 
         if(obj.codSisdis == '1'){
-            sqlAdd1 = ":2 "
+            if (obj.codigoSISDIS == '' || obj.codigoSISDIS == undefined) {
+                sqlAdd1 = "0"
+            }else{
+                sqlAdd1 = ":2 "
+            }
+            
         }else{
             sqlAdd1 = null
         }

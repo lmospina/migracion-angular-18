@@ -115,6 +115,15 @@ router.route('/listarMoleculaSubclase')
 router.route('/listarInsumosSubclase')
     .get((req:any, res:any) => codificacionProductos.listarInsumosSubclase(req, res));
 
+router.route('/validaGrupo')
+    .get((req:any, res:any) => codificacionProductos.validaGrupo(req, res));
+
+router.route('/validaLaboratorio')
+    .get((req:any, res:any) => codificacionProductos.validaLaboratorio(req, res));
+
+router.route('/validaSubClaseMolecula')
+    .get((req:any, res:any) => codificacionProductos.validaSubClaseMolecula(req, res));
+
 router.route('/actualizaSubcalseMolecula')
     .post((req:any, res:any) => codificacionProductos.actualizaSubcalseMolecula(req, res));
 

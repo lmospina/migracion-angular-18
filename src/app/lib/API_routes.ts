@@ -206,6 +206,9 @@ const ApiRoutes = {
         insertMedicamento: ruta('insertMedicamento', codificacionProductos),
         actualizaMedicamento: ruta('actualizaMedicamento', codificacionProductos),
         actulizaEstadoProducto: ruta('actulizaEstadoProducto', codificacionProductos),
+        validaLaboratorio: ruta('validaLaboratorio', codificacionProductos),
+        validaSubClaseMolecula: ruta('validaSubClaseMolecula', codificacionProductos),
+        validaGrupo: ruta('validaGrupo', codificacionProductos),
     },
 
 

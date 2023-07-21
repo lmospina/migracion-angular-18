@@ -8,22 +8,22 @@
     <div style="width: 100%; text-align: center;">
         <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
             <mat-label>Codigo del Laboratorio :</mat-label>
-            <input matInput onkeyup="this.value=this.value.toUpperCase();" [(ngModel)]="codLaboratorio" onkeypress="return event.charCode >= 48" maxlength="4">
+            <input matInput onkeyup="this.value=this.value.toUpperCase();" required [(ngModel)]="codLaboratorio" onkeypress="return event.charCode >= 48" maxlength="4">
         </mat-form-field>
 
         <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
             <mat-label>Nombre del Laboratorio :</mat-label>
-            <input matInput onkeyup="this.value=this.value.toUpperCase();" [(ngModel)]="nombreLaboratorio" onkeypress="return event.charCode >= 32">
+            <input matInput onkeyup="this.value=this.value.toUpperCase();" required [(ngModel)]="nombreLaboratorio" onkeypress="return event.charCode >= 32">
         </mat-form-field>
 
         <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
             <mat-label>Direccion :</mat-label>
-            <input matInput onkeyup="this.value=this.value.toUpperCase();" [(ngModel)]="direccionLaboratorio">
+            <input matInput onkeyup="this.value=this.value.toUpperCase();" required [(ngModel)]="direccionLaboratorio">
         </mat-form-field>
 
         <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(30% - 5px);">
             <mat-label>Telefono :</mat-label>
-            <input matInput onkeyup="this.value=this.value.toUpperCase();" [(ngModel)]="telefonoLaboratorio" type="number" onkeypress="return event.charCode >= 48">
+            <input matInput onkeyup="this.value=this.value.toUpperCase();" required [(ngModel)]="telefonoLaboratorio" type="number" onkeypress="return event.charCode >= 48">
         </mat-form-field>
 
         <app-dft-select-srch-ngx _width="calc(33% - 5px)" [data]="listaPaises" placeholder="Pais:" class="dft_mr_right_10" [value]="valuePaises" style="width: calc(30% - 5px);"

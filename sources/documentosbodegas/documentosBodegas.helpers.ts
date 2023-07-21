@@ -109,7 +109,7 @@ class documentosBodegasHelpers {
       .then(resultado => {
 
         console.log("respuesta en listarProductosBodegas >>> ", resultado.rows);
-        
+
 
         if (resultado.rows.length > 0) {
 
@@ -124,8 +124,8 @@ class documentosBodegasHelpers {
 
     return lista_productos_bodega;
   }
- 
- 
+
+
   async listarLotesDocumentos(obj) {
 
 
@@ -135,7 +135,7 @@ class documentosBodegasHelpers {
       .then(resultado => {
 
         console.log("respuesta en listarLotesDocumentos >>> ", resultado.rows);
-        
+
 
         if (resultado.rows.length > 0) {
 
@@ -158,7 +158,7 @@ class documentosBodegasHelpers {
       .then(resultado => {
 
         console.log("respuesta en obtener_identificicador_movimiento_temporal >>> ", resultado.rows);
-        
+
 
         if (resultado.rows.length > 0) {
 
@@ -176,12 +176,12 @@ class documentosBodegasHelpers {
 
 
   async ingresar_movimiento_bodega_temporal(obj) {
-    
+
     var identicador_movimiento_temporal = this.documentosBodegasQuery.ingresar_movimiento_bodega_temporal(obj)
       .then(resultado => {
 
         console.log("respuesta en ingresar_movimiento_bodega_temporal >>> ", resultado.rows);
-        
+
 
         if (resultado.rows.length > 0) {
 
@@ -198,12 +198,12 @@ class documentosBodegasHelpers {
   }
 
   async generarMovimientoConceptoEgresoTmp(obj) {
-    
+
     var MovimientoConceptoEgreso_tmp = this.documentosBodegasQuery.generarMovimientoConceptoEgresoTmp(obj)
       .then(resultado => {
 
         console.log("respuesta en generarMovimientoConceptoEgresoTmp >>> ", resultado.rows);
-        
+
 
         if (resultado.rows.length > 0) {
 
@@ -223,7 +223,7 @@ class documentosBodegasHelpers {
 
   async consultarItem(params) {
     console.log("consultarItem ----------- 2");
-    
+
 
     var consultarItem = this.documentosBodegasQuery.consultarItem(params).then(resultado => {
 
@@ -244,12 +244,12 @@ class documentosBodegasHelpers {
 
 
   async guardarItemE007(obj) {
-    
+
     var ItemE007 = this.documentosBodegasQuery.guardarItemE007(obj)
       .then(resultado => {
 
         console.log("respuesta en guardarItemE007 >>> ", resultado);
-        
+
 
         if (resultado.rowCount> 0) {
 
@@ -308,14 +308,14 @@ class documentosBodegasHelpers {
   async crearDocumento(obj, transacion = null) {
 
     let trx= (transacion?transacion: await this.documentosBodegasQuery.knex.transaction());
-    
+
     var documento = [];
     var crearDocumento = await this.documentosBodegasQuery.consultar_documento_bodega_temporal(obj)
       .then(async documento_temporal => {
 
         if (documento_temporal.rows.length <= 0) {
 
-          throw "Se ha generado un error o el documento está vacío...";
+          throw "Se temporal del documentono existe o el documento está vacío...";
         } else {
 
           documento = documento_temporal.rows[0];
@@ -330,11 +330,11 @@ class documentosBodegasHelpers {
 
                 throw "Se ha generado un error o el documento está vacío...";
               } else {
-                
+
                 documento['detalle'] = detalle_documento_temporal.rows[0];
                 return await this.documentosBodegasQuery.obtener_numeracion_documento(empresa_id, documento_id)
                   .then(async numeracion_documento => {
-                    
+
                     if (numeracion_documento.rows.length <= 0 ) {
                       throw "no se ha podido obtener el numero de documento.";
                     } else {
@@ -343,9 +343,9 @@ class documentosBodegasHelpers {
                       return await this.documentosBodegasQuery.actualizar_numeracion_documento(empresa_id, documento_id,trx)
                         .then(async numeracion_documento_actualizado => {
                           console.log("actualizar_numeracion_documento >>>  ", numeracion_documento_actualizado);
-                          
+
                           if (numeracion_documento_actualizado.error) {
-                            trx.rollback(); 
+                            trx.rollback();
                             throw numeracion_documento_actualizado ;
                           }
                           else if (numeracion_documento_actualizado.rowCount <= 0 || numeracion_documento_actualizado.payload <= 0) {
@@ -362,11 +362,11 @@ class documentosBodegasHelpers {
                                  console.log("actualizar_numeracion_documento >>>  ", ingreso_movimiento_bodega);
 
                                 //  console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>   111   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
-                                 
+
                                 if (ingreso_movimiento_bodega.error) {
                                 //  console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>   222   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
 
-                                  trx.rollback(); 
+                                  trx.rollback();
                                   throw ingreso_movimiento_bodega ;
                                 }
                                 else if (ingreso_movimiento_bodega.rowCount <= 0 || ingreso_movimiento_bodega.payload <= 0) {
@@ -376,7 +376,7 @@ class documentosBodegasHelpers {
                                   throw "error al ingresar en el movimiento bodega";
                                 } else {
                                   // console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n/-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--/\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
-                                  
+
                                   return {resultado:{empresa_id: empresa_id, prefijo_documento: prefijo_documento, numeracion_documento: numeracion_documento, observacion: observacion}, trx: trx}
 
                                 }
@@ -405,26 +405,26 @@ class documentosBodegasHelpers {
   }
 
 
-  
+
   async agregarMovimientoConceptoEgreso(parametros, transaction = null) {
-    
+
     let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());
-    
+
     var movimiento_conceptos_egresos_agregado = this.documentosBodegasQuery.agregarMovimientoConceptoEgreso(parametros, trx)
     .then(movimientoConceptosEgresosAgregado => {
 
       console.log("\n\n\n\n\n\n\n\n\n >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> movimientoConceptosEgresosAgregado <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< ", movimientoConceptosEgresosAgregado);
 
       if (movimientoConceptosEgresosAgregado.error) {
-        trx.rollback(); 
+        trx.rollback();
         console.log("1");
-        
-        
+
+
         throw movimientoConceptosEgresosAgregado;
       }
       else if (movimientoConceptosEgresosAgregado.rowCount <= 0 || movimientoConceptosEgresosAgregado.payload <= 0 ) {
         console.log("2");
-        trx.rollback(); 
+        trx.rollback();
         throw "Error al guardar el movimiento concepto egreso .";
       }else{
         return { error: false, payload: movimientoConceptosEgresosAgregado,  trx: trx};
@@ -433,16 +433,16 @@ class documentosBodegasHelpers {
 
     return movimiento_conceptos_egresos_agregado;
   }
-    
-  
+
+
   async agregardocumento_d(paramatros, transaction = null)
   {
-    let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());    
+    let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());
     var documento_d_agregado = this.documentosBodegasQuery.agregardocumento_d(paramatros, trx)
     .then(documentoD =>{
-      
+
       if (documentoD.error) {
-        trx.rollback(); 
+        trx.rollback();
         throw documentoD;
 
       } else if (documentoD.rowCount <= 0 || documentoD.payload <= 0) {
@@ -450,10 +450,10 @@ class documentosBodegasHelpers {
         throw "Error al guardar el movimiento concepto egreso .";
 
       }
-      else{        
+      else{
         return { error: false, payload: documentoD,  trx: trx};
       }
-      
+
     })
     return documento_d_agregado;
 
@@ -461,8 +461,8 @@ class documentosBodegasHelpers {
 
 
   async eliminarMovimientoConceptoEgreso(paramatros, transaction = null){
-    let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());    
-    
+    let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());
+
     var eliminar_movimiento_concepto_egreso = this.documentosBodegasQuery.eliminarMovimientoConceptoEgreso(paramatros, trx)
     .then(resultado=>{
       if (resultado.rowCount <= 0 || resultado.payload <= 0) {
@@ -470,21 +470,21 @@ class documentosBodegasHelpers {
 
         throw "Error al eliminar el temporal del movimiento concepto egreso .";
       } else if (resultado.error) {
-        
+
         trx.rollback();
         throw resultado;
-      } else{        
+      } else{
         return { error: false, payload: resultado,  trx: trx};
       }
     })
 
     return eliminar_movimiento_concepto_egreso;
   }
-  
-  
+
+
   async eliminarDocumentoTemporal_d(paramatros, transaction = null){
-    let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());    
-    
+    let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());
+
     var eliminar_documento_d = this.documentosBodegasQuery.eliminarDocumentoTemporal_d(paramatros, trx)
     .then(resultado=>{
       if (resultado.rowCount <= 0 || resultado.payload <= 0) {
@@ -492,10 +492,10 @@ class documentosBodegasHelpers {
 
         throw "Error al eliminar el temporal del detalle del documento .";
       } else if (resultado.error) {
-        
+
         trx.rollback();
         throw resultado;
-      } else{        
+      } else{
         return { error: false, payload: resultado,  trx: trx};
       }
     })
@@ -506,27 +506,58 @@ class documentosBodegasHelpers {
   async getDoc(parametros) {
     var documento = this.documentosBodegasQuery.getDoc(parametros).
       then(doc => {
+        console.log("veamos que hay en doc >>>>>>>>>>>>>>>>>>> ", doc);
+        
         if (doc.rowCount <= 0 || doc.payload <= 0) {
           throw "Error al obtener el documento .";
         } else if (doc.error) {
           throw doc;
         } else {
-          return { error: false, payload: doc };
+          return doc;
         }
       })
+      return documento;
+  }
+
+  async consultar_detalle_documento(parametros) {
+    var documento_detalle = this.documentosBodegasQuery.consultar_detalle_documento(parametros).
+      then(detalle_doc => {
+        console.log("veamos que hay en doc >>>>>>>>>>>>>>>>>>> ", detalle_doc);
+        
+        if (detalle_doc.rowCount <= 0 || detalle_doc.payload <= 0) {
+          throw "Error al obtener el detalle del documento .";
+        } else if (detalle_doc.error) {
+          throw detalle_doc;
+        } else {
+          return detalle_doc;
+        }
+      })
+      return documento_detalle;
   }
 
   async generarPDfDocumentoBodega(parametros) {
     let documento_cabecera: any = await this.getDoc(parametros);
-    let documento_detalle: any = await this.getDoc(parametros);
+    let documento_detalle: any = await this.consultar_detalle_documento(parametros);
+    if (documento_cabecera.rowCount <= 0 || documento_cabecera.payload <= 0) {throw "Error al obtener el documento .";}
+    if (documento_cabecera.error) {throw documento_cabecera;}
+    if (documento_detalle.rowCount <= 0 || documento_detalle.payload <= 0) {throw "Error al obtener el detalle documento .";}
+    if (documento_detalle.error) {throw documento_detalle;}
+
+    var documento = {
+      'cabecera': documento_cabecera.payload[0],
+      'detalle': documento_detalle.payload[0]
+    }
+
+    console.log("el documento total es >>>> ", documento);
+    
+    
 
     let info = {
       name: this.Global.ramdom(10) + "_" + this.Global.dateFrmt1(new Date()),
-      htmlUrl: './sources/pedidosCliente/reports/pedido.html', //-----------------
+      htmlUrl: './sources/documentosBodegas/reports/documentoE007.html', //-----------------
       helpers: { formatMoney: this.Global.formatMoney },
       fechaActual: this.Global.dateFrmt2(new Date()),
-      documento_cabecera,
-      documento_detalle,
+      documento,
       makeHtml: true,
       serverUrl: parametros.serverUrl,
       margin: "100px",

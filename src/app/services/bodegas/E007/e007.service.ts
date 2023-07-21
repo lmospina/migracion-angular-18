@@ -150,10 +150,11 @@ export class E007Service {
   }
   async generarPDfDocumentoBodega (obj)
   {
+    console.log("obj en generarPDfDocumentoBodega >>>> ", obj);
     var url = ApiRoutes.bodegas.generarPDfDocumentoBodega;
 
     const doc = await this.comunicacionesService.getRequest(url, obj, this.emp);
-    console.log("consulta en documentoCreado XDXDXD>> ", doc);
+    console.log("consulta en generarPDfDocumentoBodega XDXDXD>> ", doc);
 
     try {
       if (!doc.error) {

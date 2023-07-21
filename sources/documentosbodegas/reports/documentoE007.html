@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+        <style>
+            body {
+                font-family: 'Open Sans', sans-serif;
+                font-size:7px;
+                line-height:10px;
+                margin: 40px;
+            }
+            .pad-top-botm {
+                padding-bottom: 0;
+                padding-top: 0;
+            }
+            h4 {
+                text-transform:uppercase;
+            }
+
+            .contact-info span {
+                /*font-size:10px;*/
+                padding:0px 50px 0px 50px;
+            }
+
+            .contact-info hr {
+                margin-top: 0px;
+                margin-bottom: 0px;
+            }
+
+            .client-info {
+                /*font-size:10px;*/
+            }
+
+            .footer-info {
+                font-size:5px;
+            }
+
+            .ttl-amts {
+                text-align:right;
+                padding-right:50px;
+            }
+            .box {
+                display: inline-block;
+                width: 40%;
+                height: auto;
+                padding: 0 !important;
+                margin: 0 !important;
+                /*margin: 1em;*/
+            }
+            table, th, td {
+                border: 1px solid black;
+                border-collapse: collapse;
+            }
+            td {
+                /*font-size: 8px;*/
+            }
+
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="row pad-top-botm" style="height: 45px; display: flex; justify-content: space-between; align-items: center;">
+                <!--div class="col-lg-6 col-md-6 col-sm-6 "-->
+                <div class="box">
+                    <div style="height: 100% !important;">
+                    <!--<img src="{{:serverUrl}}images/logo.png" style="padding-bottom:20px;"  width="200px" height="50px"/>-->
+                        <img src="{{: serverUrl }}assets/img/logocliente.png" style="padding-bottom:0px !important; height: 100% !important;"/>
+                    </div>
+                </div>
+                <div class="col-lg-6 col-md-6 col-sm-6" style="display: inline-block !important; width: 40% !important; padding: 0 !important; margin: 0 !important;">
+
+                    <strong> NIT - 830080649-2  Duana LTDA & CIA. </strong>
+                    <br />
+                    Calle 9A No. 42 - 115 Valle del Cauca, Cali, Colombia.
+                    <hr/>
+                </div>
+            </div>
+
+            <div>
+                <h1>Pedido No {{:pedido.numero_pedido}}</h1>
+                
+            </div>
+
+
+
+
+
+        </div>
+    </body>
+</html>

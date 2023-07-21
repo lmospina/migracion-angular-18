@@ -179,11 +179,12 @@ export class E007Component implements OnInit {
       this._snackBar.open(documentoCreado.payload, 'e');
     } else {      
       this._snackBar.open(`El documneto  ${this.doc_tmp_id} se guardo correctamente`);
-
+      console.log("tenemos el documentoCreado >>> ", documentoCreado);
+      
       const documento = await this.E007Service.generarPDfDocumentoBodega({
-        empresa_id:documentoCreado.empresa_id, 
-        prefijo: documentoCreado.prefijo_documento,
-        numero: documentoCreado.numeracion_documento
+        empresa_id:documentoCreado.payload.empresa_id, 
+        prefijo: documentoCreado.payload.prefijo_documento,
+        numero: documentoCreado.payload.numeracion_documento
       });
       
     }

@@ -311,7 +311,7 @@ class Query {
         let parametros = {1: obj.empresaId, 2: "%"+obj.filtroBusqueda+"%"}
 
         const query_0 = knex.raw(sql)
-        console.log("listaProductosCreadosBuscados Query ---------------------------------- ", query_0.toString());
+        console.log("listaProductosCreadosBuscados Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
@@ -392,15 +392,25 @@ class Query {
 
     async listarSubClases(obj:any){
 
+        // let sql = `select
+        //             distinct(subclase_id)as subclase_id,
+        //             descripcion as dsc,
+        //             subclase_id || ' - ' || descripcion as descripcion
+        //         from
+        //             inv_subclases_inventarios
+        //         where grupo_id = '${obj.grupo_id}'
+        //         --and clase_id = '${obj.clase_id}';
+        //         `;
+
         let sql = `select
-                    distinct(subclase_id)as subclase_id,
-                    descripcion as dsc,
-                    subclase_id || ' - ' || descripcion as descripcion
-                from
-                    inv_subclases_inventarios
-                where grupo_id = '${obj.grupo_id}'
-                --and clase_id = '${obj.clase_id}';
-                `;
+                molecula_id as subclase_id,
+                descripcion as dsc,
+                molecula_id || ' - ' || descripcion as descripcion
+            from
+                inv_moleculas
+            where
+                estado = '1'
+                and sw_medicamento = '${obj.swMedicamento}'`;
 
         const query_0 = knex.raw(sql)
         // console.log("listarSubClases Query ---------------------------------- "/*, query_0.toString()*/);
@@ -566,6 +576,19 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);        
     }
 
+    async validaGrupo(obj:any){
+        let sql = `select
+                *
+            from
+                inv_grupos_inventarios
+            where
+            grupo_id = '${obj.grupoId}'`
+                
+        const query_0 = knex.raw(sql)
+        // console.log("validaLaboratorio Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
     async insertFactorConversional(obj:any){        
         let sql = `SELECT * FROM hc_formulacion_factor_conversion 
                 WHERE unidad_id = '${obj.codUnidad}' and codigo_producto = '${obj.codProducto}' and unidad_dosificacion = '${obj.dosificacion}'`
@@ -625,6 +648,19 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
+    async validaLaboratorio(obj:any){
+        let sql = `select
+                *
+            from
+                inv_laboratorios
+            where
+                laboratorio_id = '${obj.laboratorioId}'`
+                
+        const query_0 = knex.raw(sql)
+        // console.log("validaLaboratorio Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
     async insertSubclaseMolecula(obj:any){
         let sql = `INSERT INTO inv_moleculas (
                     molecula_id,
@@ -655,6 +691,19 @@ class Query {
         }else{
             return {error: true, payload: {}}
         }
+    }
+
+    async validaSubClaseMolecula(obj:any){
+        let sql = `select
+                    *
+                from
+                    inv_moleculas
+                where
+                    molecula_id = '${obj.moleculaId}'`
+                
+        const query_0 = knex.raw(sql)
+        // console.log("validaLaboratorio Query ---------------------------------- "/*, query_0.toString()*/);
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     async insertSubclaseInsumo(obj:any){
@@ -1068,7 +1117,7 @@ class Query {
          '${obj.codFormaFarmacologica}',
          '${obj.productoPos}',
          '${obj.codCum}',
-         '${obj.diasVencimiento}',
+         ${obj.diasVencimiento},
          '${obj.electrolitos}',
          '${obj.swUsoControlado}',
          '${obj.swAntibiotico}',
@@ -1089,16 +1138,25 @@ class Query {
     }    
 
     async insertInsumo(obj:any, transaccion:any = null){
+
+        console.log("insertInsumo query  ------------------- ", obj);
+        
+
         let sqlAdd: any = ''
         let sqlAdd1: any = ''
+        let iva: any
+
+        if (obj.iva == '' || obj.iva == undefined) {
+            iva = 0
+        }else{
+            iva = obj.iva
+        }
 
         if(obj.codSisdis == '0'){
             sqlAdd = ":1 ";
         }else{
             sqlAdd = null
-        }
-
-                
+        }       
 
         if(obj.codSisdis == '1'){
             sqlAdd1 = ":2 "
@@ -1178,7 +1236,7 @@ class Query {
                 '${obj.codRegInvima}',
                 '${obj.fechaRegInvima}',
                 '${obj.titularRegInvimaId}',
-                '${obj.iva}',
+                ${iva},
                 '${obj.generico}',
                 '${obj.ventaDirecta}',
                 '${obj.paisId}',
@@ -1291,14 +1349,26 @@ class Query {
         let sqlAdd: any = ''
         let sqlAdd1: any = ''
 
+        console.log("obj.codSisdis ----------------------- ", obj.codSisdis);
+        
+
         if(obj.codSisdis == '0'){
-            sqlAdd = ":1 ";
+            if (obj.codIum == '' || obj.codIum == undefined) {
+                sqlAdd = "00000000"
+            }else{
+                sqlAdd = ":1 ";
+            }
         }else{
             sqlAdd = null
         }                
 
         if(obj.codSisdis == '1'){
-            sqlAdd1 = ":2 "
+            if (obj.codigoSISDIS == '' || obj.codigoSISDIS == undefined) {
+                sqlAdd1 = "0"
+            }else{
+                sqlAdd1 = ":2 "
+            }
+            
         }else{
             sqlAdd1 = null
         }
@@ -1382,6 +1452,13 @@ class Query {
     async insertMedicamentoPro(obj:any, transaccion:any = null){ //Inserta en medicamentos en tabla inventarios productos
         let sqlAdd: any = ''
         let sqlAdd1: any = ''
+        let iva: any
+
+        if (obj.iva == '' || obj.iva == undefined) {
+            iva = 0
+        }else{
+            iva = obj.iva
+        }
 
         if(obj.codSisdis == '0'){
             sqlAdd = ":1 ";
@@ -1426,7 +1503,8 @@ class Query {
                cod_adm_presenta,
                dci_id,
                cod_forma_farmacologica,
-               cantidad_blister
+               cantidad_blister,
+               fabricante_id
                ) 
         VALUES ( 
                 '${obj.grupoId}',
@@ -1441,7 +1519,7 @@ class Query {
                 '${obj.cantidadUnidMed}',
                 '${obj.codMensaje}',
                 '${obj.codMinDefensa}', 
-                '${obj.iva}',
+                ${iva},
                 '${obj.generico}',
                 '${obj.ventaDirecta}',
                 '${obj.paisId}',
@@ -1453,7 +1531,9 @@ class Query {
                 '${obj.codAdminPresenId}', 
                 '${obj.dci}',
                 '${obj.unidadMedidaId}',
-                '${obj.cantidadBlister}')`
+                '${obj.cantidadBlister}',
+                ${obj.fabricanteId}
+                )`
 
         // let parametros = {1: obj.codIum, 2: "'"+obj.codigoSISDIS+"'"}
 
@@ -1488,7 +1568,7 @@ class Query {
             WHERE codigo_medicamento = '${obj.codProducto}'`
 
         const query_0 = knex.raw(sql)
-        console.log("actualizaMedicamento Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("actualizaMedicamento Query ---------------------------------- ", query_0.toString());
         if (transaccion)
         query_0.transacting(transaccion);
         return await this.Global.rawSelectResponse(query_0, true, transaccion);
@@ -1591,6 +1671,8 @@ class Query {
     }
 
     async asignar(tabla, obj, codProducto, campos, valida, transaccion:any = null){
+
+        console.log("asignar -------------------- ",obj);
 
         let params = obj
         let lengthDatos = params.length

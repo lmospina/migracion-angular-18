@@ -332,6 +332,33 @@ export default class CodificacionProductosController {
     }
 
     /**
+        * +Descripcion: Valida si el id del laboratorio ya esta creado
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async validaGrupo(req:Request, res:Response){
+        let response = await this.CPHelpers.validaGrupo(req.query);        
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Valida si el id del laboratorio ya esta creado
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async validaLaboratorio(req:Request, res:Response){
+        let response = await this.CPHelpers.validaLaboratorio(req.query);        
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Valida si el codigo molecula ya esta creado
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async validaSubClaseMolecula(req:Request, res:Response){
+        let response = await this.CPHelpers.validaSubClaseMolecula(req.query);        
+        res.send(this.Global.r(response));
+    }
+
+    /**
         * +Descripcion: Actualiza las moleculas
         * @returns {response {error: bool, payload: any[]}}
     */

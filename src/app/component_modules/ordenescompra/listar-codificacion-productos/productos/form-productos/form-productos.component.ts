@@ -304,9 +304,11 @@ export class FormProductos implements OnInit {
                 this._snackBar.open("Campo codigo UNSPSC es obligatorio", 'e')
             }else if (this.valueTitularRI == '' || this.valueTitularRI == undefined) {
                 this._snackBar.open("Campo titular registro invima es obligatorio", 'e')
-            }else if (this.valueTiposRiesgos == '' || this.valueTiposRiesgos == undefined) {
+            }else if (this.valueTiposRiesgos == '' || this.valueTiposRiesgos == undefined || this.valueTiposRiesgos.dscp == '') {
                 this._snackBar.open("Campo tipos de riesgos es obligatorio", 'e')
             }else {
+                console.log("pruebas ---------------- ", this.valueTiposRiesgos);
+                
                 this.crearProductoInsumo()
             }
 
@@ -477,6 +479,7 @@ export class FormProductos implements OnInit {
         if(this._snackBar.valError(response)) return;
         if (!response.error) {
             this._snackBar.open('Se Inserto correctamente', 's')
+            this.dialog.closeAll();
         }        
     }
 
@@ -899,7 +902,7 @@ export class FormProductos implements OnInit {
             this._snackBar.open("Campo estado invima es obligatorio", 'e')
         }else if (this.selectedViasAdmin.length <= 0){
             this._snackBar.open("Debe seleccionar la via de administracion", 'e')
-        }else if (this.valueTiposRiesgos == '' || this.valueTiposRiesgos == undefined) {
+        }else if (this.valueTiposRiesgos == '' || this.valueTiposRiesgos == undefined || this.valueTiposRiesgos.dscp == '') {
             this._snackBar.open("Campo tipos de riesgos es obligatorio", 'e')
         }else if (this.valueCodConcentracion == '' || this.valueCodConcentracion == undefined) {
             this._snackBar.open("Campo codigo concentracion es obligatorio", 'e')

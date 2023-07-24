@@ -1348,8 +1348,12 @@ class Query {
     async actualizaInsumo(obj:any, transaccion:any = null){
         let sqlAdd: any = ''
         let sqlAdd1: any = ''
+        let claseF: any
+        let subClaseF: any
+        let codProductoF: any
+        let consecutivoF: any
 
-        console.log("obj.codSisdis ----------------------- ", obj.codSisdis);
+        console.log("obj.codProductoOld ----------------------- ", obj.codProductoOld, " \nobj.codconsecutivoOld --------------------------------- ", obj.codconsecutivoOld);
         
 
         if(obj.codSisdis == '0'){
@@ -1375,6 +1379,25 @@ class Query {
 
         let codigo_barras: string = obj.codBarras;
         codigo_barras = codigo_barras.replace(/'/g, "-");
+
+
+        if (obj.claseId == obj.claseIdOld) {
+            claseF = obj.claseId
+        }else{
+            claseF = obj.claseIdOld
+        }
+
+        if (obj.subclaseId == obj.subClaseIdOld) {
+            subClaseF = obj.subclaseId
+        }else{
+            subClaseF = obj.subClaseIdOld
+        }
+
+        if (obj.codProducto == obj.codProductoOld) {
+            codProductoF = obj.codProducto
+        }else{
+            codProductoF = obj.codProductoOld
+        }
 
 
         let sql = `UPDATE inventarios_productos
@@ -1424,9 +1447,9 @@ class Query {
             codigo_fofo = '${obj.codFofo}'
         WHERE
             grupo_id = '${obj.grupoId}'
-            AND clase_id = '${obj.claseId}'
-            AND subclase_id = '${obj.subClaseId}'
-            AND codigo_producto = '${obj.codProducto}'`
+            AND clase_id = '${claseF}'
+            AND subclase_id = '${subClaseF}'
+            AND codigo_producto = '${codProductoF}'`
 
         let parametros = {1: obj.codIum, 2: obj.codigoSISDIS}
 
@@ -1545,6 +1568,29 @@ class Query {
     }
 
     async actualizaMedicamento(obj:any, transaccion:any = null){
+
+        let claseF: any
+        let subClaseF: any
+        let codProductoF: any
+
+        if (obj.claseId == obj.claseIdOld) {
+            claseF = obj.claseId
+        }else{
+            claseF = obj.claseIdOld
+        }
+
+        if (obj.subclaseId == obj.subClaseIdOld) {
+            subClaseF = obj.subclaseId
+        }else{
+            subClaseF = obj.subClaseIdOld
+        }
+
+        if (obj.codProducto == obj.codProductoOld) {
+            codProductoF = obj.codProducto
+        }else{
+            codProductoF = obj.codProductoOld
+        }
+
         let sql = `UPDATE medicamentos SET
                 descripcion_alerta = '${obj.descpAlerta}',
                 sw_farmacovigilancia = '${obj.farmacoVigilancia}',
@@ -1565,7 +1611,7 @@ class Query {
                 concentracion_forma_farmacologica = '${obj.concentracion}',
                 cod_concentracion = '${obj.codConcentracion}',
                 usuario_id = ${obj.usuarioId}
-            WHERE codigo_medicamento = '${obj.codProducto}'`
+            WHERE codigo_medicamento = '${codProductoF}'`
 
         const query_0 = knex.raw(sql)
         console.log("actualizaMedicamento Query ---------------------------------- ", query_0.toString());
@@ -1718,6 +1764,8 @@ class Query {
     }
 
     async borrar(tabla, obj, codProducto, campos, valida, transaccion:any = null){
+
+        console.log("borrar -------------------- ",obj);
 
         let params = obj
         let lengthDatos = params.length

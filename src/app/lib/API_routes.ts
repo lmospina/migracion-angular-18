@@ -130,9 +130,8 @@ const ApiRoutes = {
         consultarPedidoFarmaciaTemporal: ruta('consultarPedidoFarmaciaTemporal',pedFarmacias),
         listarDetallePedidoTemporal: ruta('listarDetallePedidoTemporal',pedFarmacias),
         eliminarRegistroDetalleTemporal: ruta('eliminarRegistroDetalleTemporal',pedFarmacias),
-
-
-
+        actualizarCabeceraTemporal: ruta('actualizarCabeceraTemporal',pedFarmacias),
+        generarPedidoFarmacia: ruta('generarPedidoFarmacia',pedFarmacias),
 
     },
 

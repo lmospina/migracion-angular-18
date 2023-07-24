@@ -33,9 +33,13 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         bodega: undefined,
         tipoUrgencia:undefined,
         observacion: 'Dusoft nuevo pedido farmacia',
+        observacionAnterior: '',
         productos: []
     }
     columnas:any = {...this.tabla.columnas};
+    readonly INDIVIDUAL = 1;
+    readonly MULTIPLE = 1;
+
 
 
     tiposProducto: any = {
@@ -100,7 +104,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             {name: 'Bodega', prop: 'nombre_bodega',width: 20},
             {name: 'Solicitado', prop: 'cantidad_solicitada', width: 20},
             {name: 'Cantidad Pendiente', width: 20},
-            {name: 'Modificar Cantidad', prop: 'cantidad_solicitada', width},
+            {name: 'Modificar Cantidad', prop: 'cantidad_solicitada', width: 20},
             {name: 'Opciones', width},
         ];
         this.columnas.cols = columns;
@@ -166,9 +170,11 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         dialogRef.afterClosed().subscribe(async result => {
             console.log('result ******-------------------', result);
             if(typeof result === "object"){
-                if(!this.pedido.esTemporal)
+                if(!this.pedido.esTemporal){
                     this.pedido.esTemporal = result.esTemporal;
-                if(this.texto.isEmpty(this.pedido.tipoProductoId, true))
+                    this.pedido.observacionAnterior = this.pedido.observacion;
+                    this.pedido.multiple = this.pedido.tipo;
+                } if(this.texto.isEmpty(this.pedido.tipoProductoId, true))
                     this.pedido.tipoProductoId = result.tipoProductoId;
 
                 let detalle = await this.consultarDetallePedidoTemporal();
@@ -223,6 +229,8 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             this.pedido.tipoUrgencia = urgencia;
             this.pedido.observacion = encabezados[0].observacion;
             this.pedido.esTemporal = true;
+            this.pedido.multiple = encabezados[0].multiple;
+            this.pedido.observacionAnterior = this.pedido.observacion;
             let detalle = await this.consultarDetallePedidoTemporal();
             console.log('detalle ****************************', detalle);
             this.pedido.productos = detalle;
@@ -264,7 +272,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         console.log('row ************************************', row);
         if(!this.validaEliminacion(row) && this.permisos.eliminarTemporal){
             const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-                data: row,
+                data: {title: 'Desea eliminar el producto?', mensaje: row.codigo_producto + ' - ' + row.descripcion_producto + ' Cant: ' + row.cantidad_solicitada},
             });
 
             dialogRef.afterClosed().subscribe(async result => {
@@ -322,7 +330,8 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     clear(){
         this.pedido.esTemporal = false;
         this.pedido.tipoProductoId = '';
-        this.pedido.detalle;
+        this.pedido.productos = [];
+        this.pedido.tipoUrgencia = undefined;
     }
 
 
@@ -332,6 +341,35 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
     onEliminarPedidoTemporal(){
         console.log('epaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
+    }
+
+    async actualizarObservacion(){
+        if(this.pedido.observacion != this.pedido.observacionAnterior){
+            let observacion = await this.service.post('actualizarCabeceraTemporal', {
+                farmaciaDestino: this.pedido.farmacia.empresa_id,
+                centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
+                bodegaDestino: this.pedido.bodega.bodega_id,
+                observacion: this.pedido.observacion
+            })
+            if(this._snackBar.valError(observacion)) return;
+            this.pedido.observacionAnterior = this.pedido.observacion;
+        } else
+            this._snackBar.open('Se actualizo correctamente la observación.');
+    }
+
+    async onGenerarPedido(){
+        if(this.pedido.productos.length){
+            if(!(this.pedido.multiple != null && this.pedido.multiple != this.pedido.tipo)){
+                if(this.pedido.tipo == this.INDIVIDUAL){
+
+                } else if(this.pedido.tipo == this.MULTIPLE){
+
+                }
+
+            } else
+                this._snackBar.open('Verifique el tipo de pedido.', 'e');
+        } else
+            this._snackBar.open('El temporal debe tener productos.', 'e');
     }
 
 }

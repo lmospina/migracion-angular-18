@@ -244,6 +244,30 @@ export default class PedidosFarmaciasController {
     }
 
 
+    /**
+        * +Descripcion: Actualiza la cabecera
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async actualizarCabeceraTemporal(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('listarProductos Farmacias ==========>', data);
+        let campos = [
+            {op: 'farmaciaDestino', txt: 'farmacia'},
+            {op: 'centroUtilidadDestino', txt: 'centro de utilidad farmacia'},
+            {op: 'bodegaDestino', txt: 'bodega farmacia'},
+            {op: 'empresaId', txt: 'empresa origen'},
+            {op: 'centroUtilidadId', txt: 'centro utilidad origen'},
+            {op: 'bodegaId', txt: 'bodega origen'},
+            {op: 'observacion', txt: 'observacion'},
+            {op: 'usuarioId', txt: 'usuario'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.pfHelper.pfQuery.actualizarCabeceraTemporal(data.observacion, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId);
+        res.send(this.Glb.r({error: false, payload: response}));
+    }
+
+
 
 
 

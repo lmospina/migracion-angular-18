@@ -922,7 +922,7 @@ class Query {
         * @return {response {error: bool, payload: any[]}}
     */
      async consultarPedidoFarmaciaTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: string) {
-        let sql = " SELECT farmacia_id, centro_utilidad, bodega, empresa_destino, centro_destino, bogega_destino as bodega_destino, observacion, usuario_id, urgencia_id\
+        let sql = " SELECT farmacia_id, centro_utilidad, bodega, empresa_destino, centro_destino, bogega_destino as bodega_destino, observacion, usuario_id, urgencia_id, multiple::int\
                 FROM solicitud_Bodega_principal_aux\
                 WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4";
 
@@ -937,7 +937,7 @@ class Query {
         * @return {response {error: bool, payload: any[]}}
     */
     async listarDetallePedidoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: string) {
-        var sql = "SELECT codigo_producto, fc_descripcion_producto(codigo_producto) as descripcion_producto, cantidad_solic::integer as cantidad_solicitada, cantidad_pendiente, tipo_producto as tipo_producto_id,\
+        var sql = "SELECT codigo_producto, fc_descripcion_producto(codigo_producto) as descripcion_producto, cantidad_solic::integer as cantidad_solicitada, cantidad_pendiente, 0 as cantidad_solicitada, tipo_producto as tipo_producto_id,\
                 empresa_origen_producto,centro_utilidad_origen_producto,bodega_origen_producto,nombre_bodega\
                FROM solicitud_pro_a_bod_prpal_tmp WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4 order by cantidad_pendiente asc";
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId});
@@ -956,6 +956,19 @@ class Query {
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: codigoProducto, 5: usuarioId, 6: empresaOrigenProducto, 7: centroUtilidadOrigenProducto, 8: bodegaOrigenProducto});
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Error al eliminar el producto del temporal');
+    }
+
+
+    /**
+        * Descripcion: Actualiza la observacion de la cabecera del temporal
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async actualizarCabeceraTemporal(observacion: string, farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaOrigenProducto: string, centroUtilidadOrigenProducto: string, bodegaOrigenProducto: string, usuarioId: string) {
+        let sql = ` UPDATE solicitud_bodega_principal_aux SET observacion = :1
+                    WHERE farmacia_id = :2 and centro_utilidad = :3 and bodega = :4 and usuario_id = :5 and empresa_destino = :6 and  centro_destino = :7 and 	bogega_destino = :8`;
+        let query = knex.raw(sql, {1: observacion, 2: farmaciaDestino, 3: centroUtilidadDestino, 4: bodegaDestino, 5: usuarioId, 6: empresaOrigenProducto, 7: centroUtilidadOrigenProducto, 8: bodegaOrigenProducto});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el temporal');
     }
 
 

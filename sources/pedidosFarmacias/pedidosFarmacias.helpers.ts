@@ -158,9 +158,9 @@ class PedidosFarmaciasHelper {
         * Descripcion: Permite buscar si algun usuario a guardado un producto en un temporal
         * @return {response {error: bool, payload: any[]}}
     */
-    async buscarUsuarioBloqueo(farmaciaId: any, centroUtilidadId: any, codigoProducto: any, empresaOrigenProducto: any, centroUtilidadOrigenProducto: any, bodegaOrigenProducto: any) {
+    async buscarUsuarioBloqueo(farmaciaId: string, centroUtilidadId: string, codigoProducto: string, empresaOrigenProducto: string, centroUtilidadOrigenProducto: string, bodegaOrigenProducto: string, usuarioId: string) {
         let codigoTemporal = farmaciaId + centroUtilidadId + codigoProducto + empresaOrigenProducto + centroUtilidadOrigenProducto + bodegaOrigenProducto;
-        return await this.pfQuery.buscarUsuarioBloqueo(codigoTemporal);
+        return await this.pfQuery.buscarUsuarioBloqueo(codigoTemporal, usuarioId);
     }
 
     /**
@@ -205,6 +205,23 @@ class PedidosFarmaciasHelper {
         await this.pfQuery.insertarDetallePedidoFarmaciaTemporal(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, cantidadSolicitada, usuarioId, producto);
         return true;
     }
+
+
+
+    /**
+        * Descripcion: Permite guardar el encabezado del pedido temporal
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async eliminarPedidoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: any) {
+        let trx = await this.pfQuery.knex.transaction();
+        await this.pfQuery.eliminarDetalleTemporalCompleto(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
+        await this.pfQuery.eliminarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
+        trx.commit();
+        return false;
+    }
+
+
+
 
 
     dynamicMultiSort(...args) {

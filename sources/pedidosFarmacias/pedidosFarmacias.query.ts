@@ -865,13 +865,13 @@ class Query {
     // }
 
 
-    async buscarUsuarioBloqueo(codigoTemporal){
+    async buscarUsuarioBloqueo(codigoTemporal, usuarioId){
         console.log('buscarUsuarioBloqueo *******************************************', codigoTemporal);
         var sql = ` SELECT b.nombre, b.usuario_id
                 FROM solicitud_pro_a_bod_prpal_tmp a
                 INNER JOIN system_usuarios b ON a.usuario_id = b.usuario_id
-                WHERE a.soli_a_bod_prpal_tmp_id = :1`;
-        const query = knex.raw(sql, {1: codigoTemporal});
+                WHERE a.soli_a_bod_prpal_tmp_id = :1 and a.usuario_id = :2`;
+        const query = knex.raw(sql, {1: codigoTemporal, 2: usuarioId});
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }
@@ -972,7 +972,31 @@ class Query {
     }
 
 
+    /**
+        * Descripcion: Elimina un temporal de farmacia
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async eliminarDetalleTemporalCompleto(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: string, transaccion = null) {
+        var sql = "DELETE FROM solicitud_pro_a_bod_prpal_tmp WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4";
+        let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId})
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, false , transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal');
+    }
 
+    /**
+        * Descripcion: Elimina un temporal de farmacia
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async eliminarRegistroEncabezadoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: string, transaccion = null) {
+        let sql = "DELETE FROM solicitud_Bodega_principal_aux WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4";
+        let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId})
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, false , transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal');
+    }
 
 
 

@@ -37,7 +37,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         productos: []
     }
     columnas:any = {...this.tabla.columnas};
-    readonly INDIVIDUAL = 1;
+    readonly INDIVIDUAL = 0;
     readonly MULTIPLE = 1;
 
 
@@ -330,7 +330,9 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     clear(){
         this.pedido.esTemporal = false;
         this.pedido.tipoProductoId = '';
+        this.pedido.numeroPedido = '';
         this.pedido.productos = [];
+        this.pedido.observacion = '';
         this.pedido.tipoUrgencia = undefined;
     }
 
@@ -340,7 +342,32 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     }
 
     onEliminarPedidoTemporal(){
-        console.log('epaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
+        if(!this.pedido.numeroPedido){
+            const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                data: {title: 'Desea eliminar el temporal?', mensaje: 'Esta seguro que desea eliminar el temporal?'},
+            });
+
+            dialogRef.afterClosed().subscribe(async result => {
+                if(result === true)
+                    if(await this.eliminarTemporal()){
+                        this._snackBar.open('Se elimino correctamente el temporal.');
+                        this.pedido.centroUtilidad = undefined;
+                        this.pedido.bodega = undefined;
+                        this.clear();
+                    }
+            })
+        }
+    }
+
+
+    async eliminarTemporal(){
+        let response = await this.service.post('eliminarPedidoTemporal', {
+            farmaciaDestino: this.pedido.farmacia.empresa_id,
+            centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
+            bodegaDestino: this.pedido.bodega.bodega_id,
+        });
+        if(this._snackBar.valError(response)) return false;
+        return true;
     }
 
     async actualizarObservacion(){
@@ -361,7 +388,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         if(this.pedido.productos.length){
             if(!(this.pedido.multiple != null && this.pedido.multiple != this.pedido.tipo)){
                 if(this.pedido.tipo == this.INDIVIDUAL){
-
+                    this.generarPedido();
                 } else if(this.pedido.tipo == this.MULTIPLE){
 
                 }
@@ -370,6 +397,17 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
                 this._snackBar.open('Verifique el tipo de pedido.', 'e');
         } else
             this._snackBar.open('El temporal debe tener productos.', 'e');
+    }
+
+    generarPedido(){
+        this.service.post('generarPedidoFarmacia', {
+            farmaciaDestino: this.pedido.farmacia.empresa_id,
+            centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
+            bodegaDestino: this.pedido.bodega.bodega_id,
+            tipoProductoId: this.pedido.tipoProductoId,
+            observacion: this.pedido.observacion,
+            urgenciaId: this.pedido.tipoUrgencia.urgencia_id,
+        })
     }
 
 }

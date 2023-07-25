@@ -762,9 +762,16 @@ class OrdenesComprasHelper {
           if (asignarSubclaseClase.error) {trx.rollback();return asignarSubclaseClase; }
           if (asignarSubclaseClase.payload.rowCount <= 0) {trx.rollback();return { msg: 'No se pudo asignar la subclase a la clase' }}
 
+          // if (!transaction)
+              // trx.commit();
+
+          console.log("primer if 1 -------- ");
           let actualizaProduc = await this.CPQuery.actualizaInsumo(obj, trx)
           if(actualizaProduc.error) {trx.rollback(); return actualizaProduc };
           if(actualizaProduc.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
+
+          // if (!transaction)
+              trx.commit();
 
           await this.nivelesVias(obj)
 
@@ -772,9 +779,13 @@ class OrdenesComprasHelper {
             trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
           return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
         }else{
+          console.log("primer else 1 -------- ");
           let actualizaProduc = await this.CPQuery.actualizaInsumo(obj, trx)
           if(actualizaProduc.error) {trx.rollback(); return actualizaProduc };
           if(actualizaProduc.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
+
+          // if (!transaction)
+              trx.commit();
 
           await this.nivelesVias(obj)
 
@@ -789,6 +800,9 @@ class OrdenesComprasHelper {
         let asignarClaseGrupo = await this.CPQuery.asignarClaseGrupo(obj, trx)
         if(asignarClaseGrupo.error) { trx.rollback(); return asignarClaseGrupo };
         if(asignarClaseGrupo.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo asignar la clase al grupo'} };
+
+        // if (!transaction)
+              // trx.commit();
         
         let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj);
         if (validaAsignaSubClase.error) {
@@ -798,10 +812,17 @@ class OrdenesComprasHelper {
             let asignarSubclaseClase = await this.CPQuery.asignarSubclaseClase(obj, trx);
             if (asignarSubclaseClase.error) {trx.rollback();return asignarSubclaseClase; }
             if (asignarSubclaseClase.payload.rowCount <= 0) {trx.rollback();return { msg: 'No se pudo asignar la subclase a la clase' }}
-  
+
+            // if (!transaction)
+              // trx.commit();
+
+            console.log("segundo else 2 -------- ");  
             let actualizaProduc = await this.CPQuery.actualizaInsumo(obj, trx)
             if(actualizaProduc.error) {trx.rollback(); return actualizaProduc };
             if(actualizaProduc.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
+
+            // if (!transaction)
+              trx.commit();
   
             await this.nivelesVias(obj)
   
@@ -809,9 +830,14 @@ class OrdenesComprasHelper {
               trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
             return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
           }else{
+
+            console.log("tercer if 3 -------- ");
             let actualizaProduc = await this.CPQuery.actualizaInsumo(obj, trx)
             if(actualizaProduc.error) {trx.rollback(); return actualizaProduc };
             if(actualizaProduc.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
+
+            // if (!transaction)
+              trx.commit();
 
             await this.nivelesVias(obj)
 
@@ -831,9 +857,17 @@ class OrdenesComprasHelper {
             if (asignarSubclaseClase.error) {trx.rollback();return asignarSubclaseClase; }
             if (asignarSubclaseClase.payload.rowCount <= 0) {trx.rollback();return { msg: 'No se pudo asignar la subclase a la clase' };}
 
+            // if (!transaction)
+              // trx.commit();
+
+              console.log("segundo if 2 -------- ");
+
             let actualizaProduc = await this.CPQuery.actualizaInsumo(obj, trx)
             if(actualizaProduc.error) {trx.rollback(); return actualizaProduc };
             if(actualizaProduc.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
+
+            // if (!transaction)
+              trx.commit();
   
             await this.nivelesVias(obj)
   
@@ -841,9 +875,13 @@ class OrdenesComprasHelper {
               trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
             return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
           }else{
+            console.log("cuarto if 4 -------- ");
             let actualizaProduc = await this.CPQuery.actualizaInsumo(obj, trx)
             if(actualizaProduc.error) {trx.rollback(); return actualizaProduc };
             if(actualizaProduc.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
+
+            // if (!transaction)
+              trx.commit();
 
             await this.nivelesVias(obj)
 
@@ -864,6 +902,9 @@ class OrdenesComprasHelper {
       trx = await this.CPQuery.knex.transaction();
 
     let viasAdmin: any = []
+
+    console.log("que pasa aqui  entra en nivelesVias ---------------------------- ");
+    
 
     if (obj.viasAdministracion.length > 0) {      
       obj.viasAdministracion.forEach(item => {
@@ -892,14 +933,19 @@ class OrdenesComprasHelper {
         }
       }
     }
+    
 
     let viasAdministracion = await this.CPQuery.insertViasAdministracion(obj, trx)
     if(viasAdministracion.error) {trx.rollback(); return viasAdministracion };
     if(viasAdministracion.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puede insertar las vias de administracion'} };
 
+    console.log("que pasa aqui  entra en viasAdministracion ---------------------------- ", viasAdministracion);
+
     let actualizaMedicamento = await this.CPQuery.actualizaMedicamento(obj, trx)  
     if(actualizaMedicamento.error) {trx.rollback(); return actualizaMedicamento };
     if(actualizaMedicamento.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actualizar el medicamento'} };
+
+    console.log("que pasa aqui  entra en actualizaMedicamento ---------------------------- ", actualizaMedicamento);
     
     const nivelesUsoTrue = Object.keys(obj.nivelesUso).filter(clave => obj.nivelesUso[clave].sw_cumple === true).map(clave => obj.nivelesUso[clave]);
     const clavesUsoFalse = Object.keys(obj.nivelesUso).filter(clave => obj.nivelesUso[clave].sw_cumple === false);

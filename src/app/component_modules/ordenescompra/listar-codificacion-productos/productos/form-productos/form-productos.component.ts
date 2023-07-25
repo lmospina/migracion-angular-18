@@ -129,6 +129,7 @@ export class FormProductos implements OnInit {
     listaPrincipioActivo: any
     valuePrincipioActivo: any
     currentStep = false
+    ivaValue: string = '';
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -155,9 +156,6 @@ export class FormProductos implements OnInit {
         await this.listaTiposRiesgos()
         await this.listarPerfilTerapeutico()
 
-        console.log("swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa ------------------------- ", JSON.parse(localStorage.getItem('data')).sw_tipo_empresa);
-        
-
         if (this.data.estado == 1 && this.data.producto.sw_medicamento == '1') {
             this.producto = this.data.producto
             this.nivelesAtencion = this.producto.nivelesAtencion
@@ -175,6 +173,10 @@ export class FormProductos implements OnInit {
             this.descripFarmacoVig = this.producto.medicamentos[0].descripcion_alerta
             this.valueUnidadMedida = this.listaUnidadMedida.filter(unidaMed => unidaMed.id == this.producto.unidad_id)[0]
             this.valuePresentacionComerc = this.listaPresentacionComerc.filter(comercId => comercId.codigo == this.producto.presentacioncomercial_id)[0]
+            this.consecutivo = this.producto.producto_id
+            this.codProducto = this.producto.codigo_producto
+
+            console.log("this.consecutivo ----------------------------- ", this.consecutivo, "  \n-------------------- ", this.codProducto);
 
             this.evaluacion_Visual('generico',this.producto.sw_generico == '1',this.producto.sw_generico)
             this.evaluacion_Visual('ventaDirecta',this.producto.sw_venta_directa == '1',this.producto.sw_venta_directa)
@@ -186,7 +188,7 @@ export class FormProductos implements OnInit {
 
             this.firstFormGroup = new FormGroup({
                 consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }, Validators.required),
-                codProducto: new FormControl({value: this.producto.codigo_producto, disabled: false }, Validators.required),
+                codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }, Validators.required),
                 descripcion: new FormControl({value: this.producto.descripcion, disabled: false }, Validators.required),
                 descripcion_abrv: new FormControl({value: this.producto.descripcion, disabled: false }, Validators.required),
                 dci: new FormControl({value: this.producto.dci_id, disabled: false }, Validators.required),
@@ -202,8 +204,8 @@ export class FormProductos implements OnInit {
         }else if (this.data.estado == 0) {
 
             this.firstFormGroup = new FormGroup({      
-                consecutivo: new FormControl({value: this.listaConsecutivo.consecutivo_id, disabled: false }, Validators.required),
-                codProducto: new FormControl({value: '', disabled: false }, Validators.required),
+                consecutivo: new FormControl({value: this.listaConsecutivo.consecutivo_id, disabled: true }, Validators.required),
+                codProducto: new FormControl({value: '', disabled: true }, Validators.required),
                 descripcion: new FormControl({value: '', disabled: false }, Validators.required),
                 descripcion_abrv: new FormControl({value: '', disabled: false }, Validators.required),
                 dci: new FormControl({value: '', disabled: false }, Validators.required),
@@ -254,7 +256,7 @@ export class FormProductos implements OnInit {
 
             this.firstFormGroup = new FormGroup({
                 consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
-                codProducto: new FormControl({value: this.producto.codigo_producto, disabled: false }),
+                codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
                 descripcion: new FormControl({value: this.producto.descripcion, disabled: false }),
                 descripcion_abrv: new FormControl({value: this.producto.descripcion, disabled: false }),
                 dci: new FormControl({value: this.producto.dci_id, disabled: false }),
@@ -281,6 +283,8 @@ export class FormProductos implements OnInit {
     }
 
     async nextStep(stepper: MatStepper){
+
+        console.log("this.item_evalucionVisual ----------------------------- ", this.item_evalucionVisual);        
         
         if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 0) {
 
@@ -317,8 +321,6 @@ export class FormProductos implements OnInit {
             }else if (this.valueTiposRiesgos == '' || this.valueTiposRiesgos == undefined || this.valueTiposRiesgos.dscp == '') {
                 this._snackBar.open("Campo tipos de riesgos es obligatorio", 'e')
             }else {
-                console.log("pruebas ---------------- ", this.valueTiposRiesgos);
-                
                 this.crearProductoInsumo()
             }
 
@@ -363,8 +365,6 @@ export class FormProductos implements OnInit {
                 }else 
                 if (this.data.estado == 1) {
 
-                    console.log("paso por aqui ------------ button enviar ------------------------ ", stepper);
-
                     this.currentStep = true
 
                     timer(600).subscribe(async () => {
@@ -401,12 +401,14 @@ export class FormProductos implements OnInit {
                         this.valuePrincipioActivo = this.listaPrincipioActivo.filter(priActivo => priActivo.cod_principio_activo == this.producto.medicamentos[0].cod_principio_activo)[0]
                         this.valueCodConcentracion = this.listaCodConcentracion.filter(codigoConc => codigoConc.id == this.producto.medicamentos[0].cod_concentracion)[0]                
                         this.producto.medicamentos[0].sw_farmacovigilancia == '1' ? this.item_evalucionVisual.farmacoVigilancia.sw_cumple = true : this.item_evalucionVisual.farmacoVigilancia.sw_cumple = false
+                        this.fechaVenRInvima = this.producto.vencimiento_codigo_invima
         
+                        // this.evaluacion_Visual('generico',this.producto.sw_generico == '1',this.producto.sw_generico)
+                        // this.evaluacion_Visual('ventaDirecta',this.producto.sw_venta_directa == '1',this.producto.sw_venta_directa)
+                        // this.evaluacion_Visual('liquidoElectrolitos',this.producto.medicamentos[0].sw_liquidos_electrolitos == '1',this.producto.medicamentos[0].sw_liquidos_electrolitos)
+                        // this.evaluacion_Visual('alimentoEnteral',this.producto.medicamentos[0].sw_alimento_enteral == '1',this.producto.medicamentos[0].sw_alimento_enteral)
+
                         this.evaluacion_Visual('codSisdis',this.producto.sw_sisdis == '1',this.producto.sw_sisdis)
-                        this.evaluacion_Visual('generico',this.producto.sw_generico == '1',this.producto.sw_generico)
-                        this.evaluacion_Visual('ventaDirecta',this.producto.sw_venta_directa == '1',this.producto.sw_venta_directa)
-                        this.evaluacion_Visual('liquidoElectrolitos',this.producto.medicamentos[0].sw_liquidos_electrolitos == '1',this.producto.medicamentos[0].sw_liquidos_electrolitos)
-                        this.evaluacion_Visual('alimentoEnteral',this.producto.medicamentos[0].sw_alimento_enteral == '1',this.producto.medicamentos[0].sw_alimento_enteral)
                         this.evaluacion_Visual('productoPos',this.producto.prod_pos == '1',this.producto.prod_pos)
                         this.evaluacion_Visual('regulado',this.producto.sw_regulado == '1',this.producto.sw_regulado)
                         this.evaluacion_Visual('manejoLuz',this.producto.medicamentos[0].sw_fotosensible == '1',this.producto.medicamentos[0].sw_fotosensible)
@@ -423,7 +425,7 @@ export class FormProductos implements OnInit {
                             consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
                             codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
                             descripcion: new FormControl({value: this.firstFormGroup.value.descripcion, disabled: true }),
-                            concentracion: new FormControl({value: this.producto.medicamentos[0].concentracion_forma_farmacologica, disabled: false }),
+                            concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: false }),
                             codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: false }),
                             codCum: new FormControl({value: this.producto.codigo_cum, disabled: false }),
                             perfilTerapeutico: new FormControl({value: '', disabled: false }),
@@ -479,7 +481,7 @@ export class FormProductos implements OnInit {
             estadoInvimaId: this.valueEstadoInvima?.id,
             fechaRegInvima: this.fechaVenRInvima,
             titularRegInvimaId: this.valueTitularRI.id,
-            iva: this.firstFormGroup.value.iva,
+            iva: this.firstFormGroup.value.iva,            
             generico: this.item_evalucionVisual.generico.value !== null && this.item_evalucionVisual.generico.value !== 0 ? this.item_evalucionVisual.generico.value : 0,
             ventaDirecta: this.item_evalucionVisual.ventaDirecta.value !== null && this.item_evalucionVisual.ventaDirecta.value !== 0 ? this.item_evalucionVisual.ventaDirecta.value : 0,
             tipoProductoId: this.valueTipoProducto?.id,
@@ -492,6 +494,8 @@ export class FormProductos implements OnInit {
             codFofo: this.firstFormGroup.value.codFofo.trim(),
             swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa
         }
+
+        console.log(" INS INSU this.consecutivo ----------------------------- ", this.consecutivo, "  \n-------------------- ", this.codProducto, "\n +++++++++++++ ", this.item_evalucionVisual, " \n +++++++++++++ ", obj);
 
         const response = await this.CPService.post('insertInsumo', obj)
         if(this._snackBar.valError(response)) return;
@@ -510,8 +514,10 @@ export class FormProductos implements OnInit {
             claseDescr: this.valueClases.dsc,
             subClaseId: this.valueSubClases.subclase_id,
             subClaseDescr: this.valueSubClases.dsc,
-            consecutivo: this.firstFormGroup.value.consecutivo,
-            codProducto: this.firstFormGroup.value.codProducto,
+            // consecutivo: this.firstFormGroup.value.consecutivo,
+            consecutivo: this.producto.producto_id,
+            // codProducto: this.firstFormGroup.value.codProducto,
+            codProducto: this.producto.codigo_producto,
             descripcion: this.firstFormGroup.value.descripcion.toUpperCase(),
             descripcionAbrv: this.firstFormGroup.value.descripcion_abrv.toUpperCase(),
             dci: this.firstFormGroup.value.dci,
@@ -592,7 +598,7 @@ export class FormProductos implements OnInit {
             electrolitos: this.item_evalucionVisual.liquidoElectrolitos.value !== null && this.item_evalucionVisual.liquidoElectrolitos.value !== 0 ? this.item_evalucionVisual.liquidoElectrolitos.value : 0,
             alimentoEteral: this.item_evalucionVisual.alimentoEnteral.value !== null && this.item_evalucionVisual.alimentoEnteral.value !== '' ? this.item_evalucionVisual.alimentoEnteral.value : 0, 
             codAnatoFarmacologico: '0000',
-            codPrincipioActivo: 'V084',
+            codPrincipioActivo: this.valueSubClases.subclase_id,
             codFormaFarmacologica: 'XXXX',
             descpAlerta: '',
             farmacoVigilancia: '',
@@ -607,6 +613,8 @@ export class FormProductos implements OnInit {
             concentracion: this.firstFormGroup.value.presentacionPor,
             swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa
         }
+
+        console.log("INS MED this.consecutivo ----------------------------- ", this.consecutivo, "  \n-------------------- ", this.codProducto, "\n +++++++++++++ ", this.item_evalucionVisual, " \n +++++++++++++ ", obj);
         
         const response = await this.CPService.post('insertMedicamento', obj)
         if(this._snackBar.valError(response)) return;
@@ -624,8 +632,10 @@ export class FormProductos implements OnInit {
             claseDescr: this.valueClases.dsc,
             subClaseId: this.valueSubClases.subclase_id,
             subClaseDescr: this.valueSubClases.dsc,
-            consecutivo: this.firstFormGroup.value.consecutivo,
-            codProducto: this.firstFormGroup.value.codProducto,
+            // consecutivo: this.firstFormGroup.value.consecutivo,
+            consecutivo: this.producto.producto_id,
+            // codProducto: this.firstFormGroup.value.codProducto,
+            codProducto: this.producto.codigo_producto,
             descripcion: this.firstFormGroup.value.descripcion.toUpperCase(),
             descripcionAbrv: this.firstFormGroup.value.descripcion_abrv.toUpperCase(),
             dci: this.firstFormGroup.value.dci,
@@ -651,7 +661,7 @@ export class FormProductos implements OnInit {
 
             // Segunda parte de envio de formulario
             codPrincipioActivo: this.valuePrincipioActivo.cod_principio_activo,
-            concentracion: this.secondFormGroup.value.concentracion.toUpperCase(),
+            concentracion: this.firstFormGroup.value.presentacionPor,
             codConcentracion: this.valueCodConcentracion?.id,
             codCum: this.secondFormGroup.value.codCum.toUpperCase(),
             codAnatoFarmacologico: this.valuePerfilTera?.id,
@@ -684,24 +694,20 @@ export class FormProductos implements OnInit {
             codconsecutivoOld: this.producto.producto_id,
             claseIdOld: this.producto.clase_id,
             subClaseIdOld: this.producto.subclase_id,
+            swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa
         }
+        
+        
+        console.log(" MED this.consecutivo ----------------------------- ", this.consecutivo, "  \n-------------------- ", this.codProducto, "\n +++++++++++++ ", this.item_evalucionVisual, " \n +++++++++++++ ", obj);
         
         const response = await this.CPService.post('actualizaMedicamento', obj)
         // if(this._snackBar.valError(response)) return;
         if (response.error) this._snackBar.open(response.payload, 'e')
-            
-        console.log("actualizaMedicamento --------------------------------- ", obj);        
-
         if (!response.error) {
             this._snackBar.open('Se Actualizo correctamente', 's')
             this.dialog.closeAll();
         }
         
-    }
-
-    validacionPos(){
-        this.item_evalucionVisual.productoPos.sw_cumple = this.producto.prod_pos == 1 ? true : false
-        return this.item_evalucionVisual.productoPos.sw_cumple
     }
 
     validaNivelAtencion(){
@@ -719,6 +725,16 @@ export class FormProductos implements OnInit {
             this.item_evaluacionNvlUso[element.descripcion].value == element.nivel_de_uso_id ? this.item_evaluacionNvlUso[element.descripcion].sw_cumple = true : this.item_evaluacionNvlUso[element.descripcion].sw_cumple = false
         }
     }
+
+    onKeyPress(event: KeyboardEvent) {
+        const inputChar = String.fromCharCode(event.keyCode);
+        const pattern = /^[0-9]*$/;
+        const newValue = this.ivaValue + inputChar;
+    
+        if (!pattern.test(inputChar) || newValue.length > 2) {
+          event.preventDefault();
+        }
+      }
 
     selectAll(select: MatSelect, values, array) {
         select.value = values;
@@ -877,8 +893,12 @@ export class FormProductos implements OnInit {
             this.item_evaluacionNvlUso[valor].sw_cumple = this.item_evaluacionNvlUso[valor].sw_cumple == false ? true : false
             this.item_evaluacionNvlUso[valor].value = value
         }else {
-            this.item_evalucionVisual[index].sw_cumple = valor;
-            this.item_evalucionVisual[index].value = value;            
+            
+            let variable = index.trim()
+            this.item_evalucionVisual[variable].sw_cumple = valor;
+            this.item_evalucionVisual[variable].value = value;
+
+            console.log("index --------- ", index, " \n valor ------------- ", valor, "\n value -------- ", value, "\n completo ----------", this.item_evalucionVisual[index]);
         }
     }
 

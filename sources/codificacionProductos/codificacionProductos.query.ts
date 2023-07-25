@@ -878,14 +878,15 @@ class Query {
                 viad.nombre as descripcion
             from
                 hc_vias_administracion viad
-            where
-                viad.via_administracion_id not in (
-                    select
-                        viadp.via_administracion_id
-                    from
-                        inv_medicamentos_vias_administracion viadp
-                    where
-                        viadp.codigo_medicamento = '${obj.codProducto}')
+            --where
+            --    viad.via_administracion_id not in 
+                --(
+                --    select
+                --        viadp.via_administracion_id
+                --    from
+                --        inv_medicamentos_vias_administracion viadp
+                --    where
+                --        viadp.codigo_medicamento = '${obj.codProducto}')
             order by
                 viad.nombre`
 
@@ -1353,7 +1354,7 @@ class Query {
         let codProductoF: any
         let consecutivoF: any
 
-        console.log("obj.codProductoOld ----------------------- ", obj.codProductoOld, " \nobj.codconsecutivoOld --------------------------------- ", obj.codconsecutivoOld);
+        // console.log("transaccion ----------------------- ", transaccion );
         
 
         if(obj.codSisdis == '0'){

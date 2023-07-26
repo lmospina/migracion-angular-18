@@ -233,6 +233,8 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             this.pedido.observacionAnterior = this.pedido.observacion;
             let detalle = await this.consultarDetallePedidoTemporal();
             console.log('detalle ****************************', detalle);
+            if(detalle.length)
+                this.pedido.tipoProductoId = detalle[0].tipo_producto_id;
             this.pedido.productos = detalle;
             this.inicializarTabla();
         }
@@ -400,6 +402,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     }
 
     generarPedido(){
+        console.log('this.emp', this.service.emp);
         this.service.post('generarPedidoFarmacia', {
             farmaciaDestino: this.pedido.farmacia.empresa_id,
             centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,

@@ -171,6 +171,7 @@ export default class PedidosFarmaciasController {
             {op: 'farmaciaDestino', txt: 'farmacia'},
             {op: 'centroUtilidadDestino', txt: 'centro de utilidad farmacia'},
             {op: 'bodegaDestino', txt: 'bodega farmacia'},
+            {op: 'usuarioId', txt: 'usuario'},
             {op: 'producto', txt: 'producto', obj: true},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
@@ -280,7 +281,7 @@ export default class PedidosFarmaciasController {
             {op: 'centroUtilidadDestino', txt: 'centro de utilidad farmacia'},
             {op: 'bodegaDestino', txt: 'bodega farmacia'},
             {op: 'tipoProductoId', txt: 'tipo producto'},
-            {op: 'urgenciaId', txt: 'urgencia'},
+            {op: 'urgenciaId', txt: 'urgencia', strict: false},
             {op: 'observacion', txt: 'observacion'},
             {op: 'usuarioId', txt: 'usuario'},
         ];

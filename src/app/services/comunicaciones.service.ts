@@ -134,7 +134,7 @@ export default class ComunicacionesService {
             parametros.bodegaId = data?.bodega_id;
             console.log('localStorage.getItem("usuario")', JSON.parse(localStorage.getItem("usuario")  || '{}'));
 
-            parametros.usuarioId = usuario.rol?.usuario_id;
+            parametros.usuarioId = data?.usuario_id;
             parametros.nombreUsuario = usuario.rol?.nombre;
             if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id){
                 console.log("global.empId", global.empId);

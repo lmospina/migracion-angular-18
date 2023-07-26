@@ -906,9 +906,6 @@ class Query {
         let sql = " INSERT INTO solicitud_pro_a_bod_prpal_tmp ( soli_a_bod_prpal_tmp_id, farmacia_id, centro_utilidad, bodega, codigo_producto, cantidad_solic, \
             tipo_producto, cantidad_pendiente, usuario_id,empresa_origen_producto,centro_utilidad_origen_producto,bodega_origen_producto,nombre_bodega) \
             VALUES ( :1, :2, :3, :4, :5, :6, :7, :8, :9 , :10, :11, :12 , :13);";
-        console.log({1: numeroPedido, 2: farmaciaDestino, 3: centroUtilidadDestino, 4: bodegaDestino, 5: producto.codigo_producto,
-            6: cantidadSolicitada, 7: producto.tipo_producto_id, 8: 0, 9: usuarioId, 10: producto.empresa_id,
-            11: producto.centro_utilidad, 12: producto.bodega, 13: producto.nombre_bodega});
 
         let query = knex.raw(sql, {1: numeroPedido, 2: farmaciaDestino, 3: centroUtilidadDestino, 4: bodegaDestino, 5: producto.codigo_producto,
                 6: cantidadSolicitada, 7: producto.tipo_producto_id, 8: 0, 9: usuarioId, 10: producto.empresa_id,

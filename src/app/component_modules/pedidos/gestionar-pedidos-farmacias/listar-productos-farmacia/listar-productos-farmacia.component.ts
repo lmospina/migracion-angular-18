@@ -236,7 +236,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
 
     async guardarDetallePedidoTemporal(producto){
         let response = await this.service.post('ingresarDetallePedidoTemporal', {
-            numeroPedido: this.data.farmacia.empresa_id + this.data.centroUtilidad.centro_utilidad_id + producto.codigo_producto +producto.empresa_id + producto.centro_utilidad + producto.bodega,
+            numeroPedido: this.data.farmacia.empresa_id + this.data.centroUtilidad.centro_utilidad_id + producto.codigo_producto +producto.empresa_id + producto.centro_utilidad + producto.bodega + this.service.emp.usuario_id,
             farmaciaDestino: this.data.farmacia.empresa_id,
             centroUtilidadDestino: this.data.centroUtilidad.centro_utilidad_id,
             bodegaDestino: this.data.bodega.bodega_id,

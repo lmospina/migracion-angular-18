@@ -24,8 +24,7 @@ export class E007Component implements OnInit {
   data = null;
   listaEgresos: any = [];
   tipoEngreso: any = [];
-  // doc_tmp_id: string = "";
-  doc_tmp_id: string = "144437";
+  doc_tmp_id: string = "";
   cliente: object = {};
   listProductoAdd: any = [];
   observacion: "";

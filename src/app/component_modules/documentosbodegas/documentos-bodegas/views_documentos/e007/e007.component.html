@@ -41,14 +41,8 @@
                     <div class="quadrant mat-form-field">
                     <fieldset>
                         <legend style="width: 97%;">Tipo Egreso</legend>
-                            <mat-form-field >
-                                <mat-label>Seleccionar </mat-label>
-                                <mat-select [disabled]="false" [(ngModel)]="tipoEngreso">
-                                     <mat-option *ngFor="let egreso of listaEgresos" [value]="egreso['concepto_egreso_id']" (selectionChange)="asignar('tipoEngreso',egreso)"> 
-                                        {{egreso['descripcion']}}
-                                    </mat-option>
-                                </mat-select> 
-                            </mat-form-field>
+                        <app-dft-select-srch-ngx _width="32%" [data]="listaEgresos" [value]="tipoEngreso['concepto_egreso_id']" placeholder="Egreso" class="dft_mr_right_10"
+                        (valueChange) = "asignar('tipoEngreso', $event)"></app-dft-select-srch-ngx>
                     </fieldset>
                 </div>
 

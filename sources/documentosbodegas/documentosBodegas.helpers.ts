@@ -1,7 +1,7 @@
 import documentosBodegasQuery from './documentosBodegas.query'
 import Error from '../../global_helpers/error/error.helpers';
 import Redis from '../../config/redis';
-import Global from 'global_helpers/global.helpers';
+import Global from '../../global_helpers/global.helpers';
 
 
 class documentosBodegasHelpers {
@@ -15,6 +15,7 @@ class documentosBodegasHelpers {
     this.documentosBodegasQuery = new documentosBodegasQuery();
     this.Error = new Error();
     this.redis_client = new Redis().redis_client;
+    this.Global = new Global();
 
   }
 
@@ -545,38 +546,42 @@ class documentosBodegasHelpers {
 
     var documento = {
       'cabecera': documento_cabecera.payload[0],
-      'detalle': documento_detalle.payload[0]
+      'detalle': documento_detalle.payload,
+      'footerr': {
+        nombreUsuario:parametros.usuarioId,
+        fechaActual: this.Global.dateFrmt2(new Date()),
+      }
     }
+    
+    documento.cabecera.fecha_registro = this.Global.dateFrmt2(documento.cabecera.fecha_registro)
+    documento.cabecera['tipoEngreso'] = parametros.tipoEngreso;
 
     console.log("el documento total es >>>> ", documento);
     
-    
+    try {
+      let obj = {
+        name: this.Global.ramdom(10) + "_" + this.Global.dateFrmt1(new Date()),
+        html: './sources/documentosbodegas/reports/documentoE007.html', //-----------------
+        helpers: { formatMoney: this.Global.formatMoney },
+        fechaActual: this.Global.dateFrmt1(new Date()),
+        data: { info: documento },
+        makeHtml: true,
+        serverUrl: parametros.serverUrl,
+        margin: "100px",
+        footer: {
+          contents: {
+            default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+          }
+        },
+      }
 
-    let info = {
-      name: this.Global.ramdom(10) + "_" + this.Global.dateFrmt1(new Date()),
-      htmlUrl: './sources/documentosBodegas/reports/documentoE007.html', //-----------------
-      helpers: { formatMoney: this.Global.formatMoney },
-      fechaActual: this.Global.dateFrmt2(new Date()),
-      documento,
-      makeHtml: true,
-      serverUrl: parametros.serverUrl,
-      margin: "100px",
-      footer: {
-        contents: {
-          default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
-        }
-      },
+      console.log("obj para pdf >>>> ", obj);
+      const response = await this.Global.generatePdf(obj);
+      return response;
+    } catch (error) {
+      console.log("algo esta mal >>> ", error);
+
     }
-
-    const obj = {
-      name: info.name,
-      html: info.htmlUrl,
-      data: { info },
-      helpers: info.helpers,
-      makeHtml: info.makeHtml
-    };
-    const response = await this.Global.generatePdf(obj);
-    return response;
 
   }
 

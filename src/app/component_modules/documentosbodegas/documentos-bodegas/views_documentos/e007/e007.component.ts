@@ -24,13 +24,25 @@ export class E007Component implements OnInit {
   data = null;
   listaEgresos: any = [];
   tipoEngreso: any = [];
-  doc_tmp_id: string = "";
+  // doc_tmp_id: string = "";
+  doc_tmp_id: string = "144437";
   cliente: object = {};
   listProductoAdd: any = [];
   observacion: "";
   listaClientes: any[] = [];
   config  = {ctrl: this};
   
+  
+  tiposProducto: Array<any> = [
+    {name: 'Todos',class: '_bg_primary', id: '0'},
+    {name: 'Normales',class: '_bg_success', id: '1', cod: 'N'},
+    {name: 'Alto Costo',class: '_bg_danger', id: '2', cod: 'A'},
+    {name: 'Controlados',class: '_bg_info', id: '3', cod: 'C'},
+    {name: 'Insumos',class: '_bg_warning', id: '4', cod: 'I'},
+    {name: 'Neveras',class: '_bg_secondary', id: '5', cod: 'Ne'},
+    {name: 'Nutricional',class: '_bg_info', id: '8', cod: 'Nu'},
+    {name: 'Gerencia',class: '_bg_info', id: '9', cod: 'Ge'},
+  ];
 
 
 
@@ -42,8 +54,6 @@ export class E007Component implements OnInit {
     private texto: Texto,
     public tabla: Tabla,
     private _snackBar: SnackBarService,
-
-
   ) { this.data = this.router.getCurrentNavigation().extras.state; }
 
   async listarEgresos() {
@@ -181,21 +191,34 @@ export class E007Component implements OnInit {
       this._snackBar.open(`El documneto  ${this.doc_tmp_id} se guardo correctamente`);
       console.log("tenemos el documentoCreado >>> ", documentoCreado);
       
-      const documento = await this.E007Service.generarPDfDocumentoBodega({
+      const pdf = await this.E007Service.generarPDfDocumentoBodega({
         empresa_id:documentoCreado.payload.empresa_id, 
         prefijo: documentoCreado.payload.prefijo_documento,
-        numero: documentoCreado.payload.numeracion_documento
+        numero: documentoCreado.payload.numeracion_documento,
+        tipoEngreso: JSON.stringify(this.tipoEngreso)
       });
+
+      if(this._snackBar.valError(pdf)) return;
+      var response_html = pdf.payload.namePdf.replace('.pdf', '.html')
+        let namePdf = '../../../../assets/documents_generated/generals/'+response_html
+        window.open(namePdf, '_blank')
       
     }
     
     
   }
 
+  obtenerTipoProdcucto(id){
+    // console.log("obtenerTipoProdcucto ------------------ ",id)
+    return this.tiposProducto.find((item) => item.id == id);
+}
+
   async ngOnInit(): Promise<void>  {
     console.log(">>>>>>>>>>> ", this.data);
     this.listarEgresos();
-    this.buscarlistProductoSeleccionados();
+    if (this.doc_tmp_id != null && this.doc_tmp_id !="" ) {
+      this.buscarlistProductoSeleccionados();
+    }
     this.cliente = { nombre: "no hay cliente seleccionado" }
 
 

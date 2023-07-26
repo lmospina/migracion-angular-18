@@ -391,13 +391,18 @@ export default class documentosbodegasController {
      * @param empresa_id empresa de donde se realiza la consulta
      * @param prefijo  
      * @param numero
+     * @param tipoEngreso
      */
 
     async generarPDfDocumentoBodega(req: Request, res: Response){
-        var parametros = req.query;
-        console.log('generarPDfDocumentoBodega ************************', parametros);
+        var parametros = req.query;        
+        var tipoEngreso = null;
+        tipoEngreso = parametros.tipoEngreso;
+        parametros.tipoEngreso = JSON.parse(tipoEngreso)
+
+        console.log('generarPDfDocumentoBodega ************************', parametros);        
         
-        let campos = [{op: 'empresa_id', txt: 'id empresa'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'numero', txt: 'numero de documento'}];
+        let campos = [{op: 'empresa_id', txt: 'id empresa'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'numero', txt: 'numero de documento'}, {op: 'tipoEngreso', txt: 'tipo de engreso'}]; 
         let validacion = this.Global.validarCampos(parametros, campos);
         if(validacion) throw {msg: validacion};
         parametros.serverUrl = this.Global.getReqReferer(req)

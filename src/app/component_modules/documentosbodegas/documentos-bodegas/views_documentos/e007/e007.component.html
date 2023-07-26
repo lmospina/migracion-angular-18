@@ -44,7 +44,7 @@
                             <mat-form-field >
                                 <mat-label>Seleccionar </mat-label>
                                 <mat-select [disabled]="false" [(ngModel)]="tipoEngreso">
-                                     <mat-option *ngFor="let egreso of listaEgresos" [value]="egreso['concepto_egreso_id']" (click)="asignar('tipoEngreso',egreso)"> 
+                                     <mat-option *ngFor="let egreso of listaEgresos" [value]="egreso['concepto_egreso_id']" (selectionChange)="asignar('tipoEngreso',egreso)"> 
                                         {{egreso['descripcion']}}
                                     </mat-option>
                                 </mat-select> 
@@ -112,10 +112,16 @@
                         [name]="col['name']" [width]="col['width']">
         
                         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones')"
+                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Codigo Producto')"
+                                style="padding:0px; text-align: center;">
+                                <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
+                                {{row[col['prop']]}}
+                            </span>
+                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones' && col['name'] !== 'Codigo Producto')"
                                 style="padding:0px; text-align: center;">
                                 {{row[col['prop']]}}
                             </span>
+
                             <button mat-icon-button style="color: red; text-align: center;" (click)="eliminarItem(row)">
                                 <i class="bi bi-x-square-fill"></i>
                             </button>

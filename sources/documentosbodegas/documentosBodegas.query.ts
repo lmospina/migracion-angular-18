@@ -972,7 +972,7 @@ class Query {
             if (transaccion)
                 query.transacting(transaccion);
 
-            console.log("consulta en getDoc >>> ", query.toString());
+            console.log("consulta en consultar_detalle_documento >>> ", query.toString());
         return await this.Glb.builderSelectResponse(query, false, transaccion);
         } catch (error) {
             console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);

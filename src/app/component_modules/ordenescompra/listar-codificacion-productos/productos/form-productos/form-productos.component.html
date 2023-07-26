@@ -31,7 +31,7 @@
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 0">
                         <mat-label>Consecutivo:</mat-label>
-                        <input matInput [(ngModel)]="consecutivo" [ngModelOptions]="{standalone: true}" disabled="false" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                        <input matInput [(ngModel)]="consecutivo" [disabled]="true" [ngModelOptions]="{standalone: true}" disabled="false" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 1">
@@ -41,7 +41,7 @@
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 0">
                         <mat-label>Codigo Producto:</mat-label>
-                        <input matInput [(ngModel)]="codProducto" [ngModelOptions]="{standalone: true}" disabled="false" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                        <input matInput [(ngModel)]="codProducto" [disabled]="true" [ngModelOptions]="{standalone: true}" disabled="false" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
                     </mat-form-field>
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
@@ -160,7 +160,7 @@
                             </div>
         
                             <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="!item_evalucionVisual.codSisdis.sw_cumple">
-                                <mat-label>Codigo IUM :</mat-label>
+                                <mat-label>Codigo IUM I:</mat-label>
                                 <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)" (input)="validateCodIumLength()">
                                 <mat-error *ngIf="firstFormGroup.get('codIum').hasError('invalidLength')">La longitud debe ser de 8, 12 o 15 caracteres.</mat-error>
                             </mat-form-field>                              
@@ -307,9 +307,9 @@
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'">
                                 <div>Liquidos Electrolitos : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',true,1)" value="1" [checked]="producto.medicamentos[0].sw_liquidos_electrolitos == '1'">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',true,1)" value="1" [checked]="producto.medicamentos[0]?.sw_liquidos_electrolitos == '1'">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',false,0)" value="0" [checked]="producto.medicamentos[0].sw_liquidos_electrolitos == '0'">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('liquidoElectrolitos',false,0)" value="0" [checked]="producto.medicamentos[0]?.sw_liquidos_electrolitos == '0'">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
 
@@ -324,9 +324,9 @@
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'">
                                 <div>Alimento Enteral : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',true,1)" value="1" [checked]="producto.medicamentos[0].sw_alimento_enteral == '1'">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',true,1)" value="1" [checked]="producto.medicamentos[0]?.sw_alimento_enteral == '1'">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',false,0)" value="0" [checked]="producto.medicamentos[0].sw_alimento_enteral == '0'">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',false,0)" value="0" [checked]="producto.medicamentos[0]?.sw_alimento_enteral == '0'">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
                         </div>

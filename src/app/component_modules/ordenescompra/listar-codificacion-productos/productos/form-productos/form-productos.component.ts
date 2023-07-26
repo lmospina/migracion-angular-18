@@ -130,6 +130,7 @@ export class FormProductos implements OnInit {
     valuePrincipioActivo: any
     currentStep = false
     ivaValue: string = '';
+    validaClaseSubclase: any
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -170,7 +171,7 @@ export class FormProductos implements OnInit {
             this.valueTipoProducto = this.listaTipoProducto.filter(tipoP => tipoP.id == this.producto.tipo_producto_id)[0]
             this.valueCodAdminPres = this.listaCodAdminPres.filter(codAdm => codAdm.id == this.producto.cod_adm_presenta)[0]
             this.valueTrtmientosEspc = this.listaTrtmientosEspc.filter(trataEspc => trataEspc.id == this.producto.tratamiento_id)[0]            
-            this.descripFarmacoVig = this.producto.medicamentos[0].descripcion_alerta
+            this.descripFarmacoVig = this.producto.medicamentos[0]?.descripcion_alerta
             this.valueUnidadMedida = this.listaUnidadMedida.filter(unidaMed => unidaMed.id == this.producto.unidad_id)[0]
             this.valuePresentacionComerc = this.listaPresentacionComerc.filter(comercId => comercId.codigo == this.producto.presentacioncomercial_id)[0]
             this.consecutivo = this.producto.producto_id
@@ -180,8 +181,8 @@ export class FormProductos implements OnInit {
 
             this.evaluacion_Visual('generico',this.producto.sw_generico == '1',this.producto.sw_generico)
             this.evaluacion_Visual('ventaDirecta',this.producto.sw_venta_directa == '1',this.producto.sw_venta_directa)
-            this.evaluacion_Visual('liquidoElectrolitos',this.producto.medicamentos[0].sw_liquidos_electrolitos == '1',this.producto.medicamentos[0].sw_liquidos_electrolitos)
-            this.evaluacion_Visual('alimentoEnteral',this.producto.medicamentos[0].sw_alimento_enteral == '1',this.producto.medicamentos[0].sw_alimento_enteral)
+            this.evaluacion_Visual('liquidoElectrolitos',this.producto.medicamentos[0]?.sw_liquidos_electrolitos == '1',this.producto.medicamentos[0]?.sw_liquidos_electrolitos)
+            this.evaluacion_Visual('alimentoEnteral',this.producto.medicamentos[0]?.sw_alimento_enteral == '1',this.producto.medicamentos[0]?.sw_alimento_enteral)
             
             this.validaNivelAtencion()
             this.validaNivelUso()
@@ -193,13 +194,13 @@ export class FormProductos implements OnInit {
                 descripcion_abrv: new FormControl({value: this.producto.descripcion, disabled: false }, Validators.required),
                 dci: new FormControl({value: this.producto.dci_id, disabled: false }, Validators.required),
                 codBarras: new FormControl({value: this.producto.codigo_barras, disabled: false }),
-                presentacionPor: new FormControl({value: this.producto.contenido_unidad_venta, disabled: false }, Validators.required),
-                comercialPor: new FormControl({value: this.producto.cantidad, disabled: false }, Validators.required),
+                presentacionPor: new FormControl({value: this.producto.contenido_unidad_venta?.trim().toUpperCase(), disabled: false }, Validators.required),
+                comercialPor: new FormControl({value: this.producto.cantidad?.trim().toUpperCase(), disabled: false }, Validators.required),
                 codMensaje: new FormControl({value: this.producto.mensaje_id, disabled: false }, Validators.required),
                 codMinDefensa: new FormControl({value: this.producto.codigo_mindefensa, disabled: false }),
                 iva: new FormControl({value: this.producto.iva, disabled: false }),
-                cantBlister: new FormControl({value: this.producto.cantidad_blister, disabled: false }, Validators.required),
-                diasPrevVenci: new FormControl({value: this.producto.medicamentos[0].dias_previos_vencimiento, disabled: false }),
+                cantBlister: new FormControl({value: this.producto.cantidad_blister?.trim(), disabled: false }, Validators.required),
+                diasPrevVenci: new FormControl({value: this.producto.medicamentos[0]?.dias_previos_vencimiento, disabled: false }),
             })
         }else if (this.data.estado == 0) {
 
@@ -263,13 +264,13 @@ export class FormProductos implements OnInit {
                 codBarras: new FormControl({value: this.producto.codigo_barras, disabled: false }),
                 fabricante: new FormControl({value: this.producto.clase, disabled: false }),
                 presentacion: new FormControl({value: this.producto.presentacion, disabled: false }),
-                presentacionPor: new FormControl({value: this.producto.contenido_unidad_venta, disabled: false }),
+                presentacionPor: new FormControl({value: this.producto.contenido_unidad_venta?.trim().toUpperCase(), disabled: false }),
                 presentacionComercial: new FormControl({value: this.producto.presentacion_comercial, disabled: false }),
-                comercialPor: new FormControl({value: this.producto.cantidad, disabled: false }),
+                comercialPor: new FormControl({value: this.producto.cantidad?.trim().toUpperCase(), disabled: false }),
                 codMensaje: new FormControl({value: this.producto.mensaje_id, disabled: false }),
                 codMinDefensa: new FormControl({value: this.producto.codigo_mindefensa, disabled: false }),
                 iva: new FormControl({value: this.producto.iva, disabled: false }),
-                cantBlister: new FormControl({value: this.producto.cantidad_blister, disabled: false }),
+                cantBlister: new FormControl({value: this.producto.cantidad_blister?.trim(), disabled: false }),
                 diasPrevVenci: new FormControl({value: 0, disabled: false }),
                 codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: false }),
                 codCum: new FormControl({value: this.producto.codigo_cum, disabled: false }),
@@ -284,7 +285,8 @@ export class FormProductos implements OnInit {
 
     async nextStep(stepper: MatStepper){
 
-        console.log("this.item_evalucionVisual ----------------------------- ", this.item_evalucionVisual);        
+        console.log("validar que hay en prodcuto ---------- ", this.producto); 
+        // cod_unspsc
         
         if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 0) {
 
@@ -320,12 +322,50 @@ export class FormProductos implements OnInit {
                 this._snackBar.open("Campo titular registro invima es obligatorio", 'e')
             }else if (this.valueTiposRiesgos == '' || this.valueTiposRiesgos == undefined || this.valueTiposRiesgos.dscp == '') {
                 this._snackBar.open("Campo tipos de riesgos es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.codSisdis.sw_cumple == false && !this.validateCodIumLength()) {
+                this._snackBar.open("El codigo Ium debe ser de 8, 12 o 15 caracteres", 'e')
             }else {
                 this.crearProductoInsumo()
             }
-
-        }else if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 1){            
-            this.actualizaProductoInsumo()
+        }else if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 1){  
+            
+            if (this.firstFormGroup.value.cantBlister == '' || this.firstFormGroup.value.cantBlister == null || this.firstFormGroup.value.cantBlister == undefined) {
+                this._snackBar.open("Campo cantidad blister es obligatorio", 'e')
+            }else if (this.firstFormGroup.value.codMensaje == '' || this.firstFormGroup.value.codMensaje == null || this.firstFormGroup.value.codMensaje == undefined){
+                this._snackBar.open("Campo expediente sanitario es obligatorio", 'e')
+            }else if (this.firstFormGroup.value.descripcion == '' || this.firstFormGroup.value.descripcion == null || this.firstFormGroup.value.descripcion == undefined){
+                this._snackBar.open("Campo descripcion es obligatorio", 'e')
+            }else if (this.firstFormGroup.value.descripcion_abrv == '' || this.firstFormGroup.value.descripcion_abrv == null || this.firstFormGroup.value.descripcion_abrv == undefined) {
+                this._snackBar.open("Campo descripcion abreviada es obligatorio", 'e')
+            }else if (this.firstFormGroup.value.dci == '' || this.firstFormGroup.value.dci == null || this.firstFormGroup.value.dci == undefined) {
+                this._snackBar.open("Campo Denominacion Comun Internacional (DCI) es obligatorio", 'e')
+            }else if (this.firstFormGroup.value.presentacionPor == '' || this.firstFormGroup.value.presentacionPor == null || this.firstFormGroup.value.presentacionPor == undefined) {
+                this._snackBar.open("Campo cantidad unidad de medida es obligatorio", 'e')
+            }else if (this.firstFormGroup.value.comercialPor == '' || this.firstFormGroup.value.comercialPor == null || this.firstFormGroup.value.comercialPor == undefined) {
+                this._snackBar.open("Campo cantidad presentacion comercial es obligatorio", 'e')
+            }else if (this.valueTrtmientosEspc == '' || this.valueTrtmientosEspc == undefined) {
+                this._snackBar.open("Campo Tratamientos especiales es obligatorio", 'e')
+            }else if (this.valuePaises == '' || this.valuePaises == undefined) {
+                this._snackBar.open("Campo pais de fabricacion es obligatorio", 'e')
+            }else if (this.valuePaises == '' || this.valuePaises == undefined) {
+                this._snackBar.open("Campo pais de fabricacion es obligatorio", 'e')
+            }else if (this.valueTipoProducto == '' || this.valueTipoProducto == undefined) {
+                this._snackBar.open("Campo tipo producto es obligatorio", 'e')
+            }else if (this.valueFabricante == '' || this.valueFabricante == undefined) {
+                this._snackBar.open("Campo fabricante es obligatorio", 'e')
+            }else if (this.valuePerfilTera == '' || this.valuePerfilTera == undefined) {
+                this._snackBar.open("Campo perfil terapeutico es obligatorio", 'e')
+            }else if (this.valueCodigoUNSCP == '' || this.valueCodigoUNSCP == undefined) {
+                this._snackBar.open("Campo codigo UNSPSC es obligatorio", 'e')
+            }else if (this.valueTitularRI == '' || this.valueTitularRI == undefined) {
+                this._snackBar.open("Campo titular registro invima es obligatorio", 'e')
+            }else if (this.valueTiposRiesgos == '' || this.valueTiposRiesgos == undefined || this.valueTiposRiesgos.dscp == '') {
+                this._snackBar.open("Campo tipos de riesgos es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.codSisdis.sw_cumple == false && !this.validateCodIumLength()) {
+                this._snackBar.open("El codigo Ium debe ser de 8, 12 o 15 caracteres", 'e')
+            }else {
+                this.actualizaProductoInsumo()
+            }
         }else if (this.valueGruposCP.sw_medicamento == '1'){           
 
             if (this.firstFormGroup.value.cantBlister == '' || this.firstFormGroup.value.cantBlister == null || this.firstFormGroup.value.cantBlister == undefined) {
@@ -353,97 +393,276 @@ export class FormProductos implements OnInit {
             }else if (this.valueFabricante == '' || this.valueFabricante == undefined) {
                 this._snackBar.open("Campo fabricante es obligatorio", 'e')
             }else{
-                
-    
-                await this.listarViasAdministracion()   
-                await this.listarPrincipiosActivos()     
-                
-                if (this.data.estado == 0) {                    
-    
-                    this.crearProductoMedicamento()
 
-                }else 
-                if (this.data.estado == 1) {
+                let consecutivoValida
 
-                    this.currentStep = true
+                if (this.producto && this.producto.producto_id) {            
+                    consecutivoValida = this.producto.producto_id;
+                } else {        
+                    consecutivoValida = this.consecutivo;
+                }        
 
-                    timer(600).subscribe(async () => {
-                        
-                        this.stepper.next();
-                        if (this.producto && this.listaTiposRiesg) {
-                            const tipoRiesgo = this.listaTiposRiesg.filter(riesgo => riesgo.id == this.producto.tipo_riesgo_id)[0]
-                            this.valueTiposRiesgos = tipoRiesgo || null;
-                        } else {
-                            this.valueTiposRiesgos = null
-                        }
-                        this.valueTitularRI = this.listaTitularRI.filter(regInvima => regInvima.id == this.producto.titular_reginvima_id)[0]
-                        this.valueEstadoInvima = this.listaEstadoInvima.filter(estadoInvma => estadoInvma.id == this.producto.estado_invima)[0]
-                        this.valuePerfilTera = this.listaPerfilTera.filter(perfilTera => perfilTera.id == this.producto.cod_anatofarmacologico)[0]
-                        
-                        if (this.producto.descripcion_unspsc) {
-                            this.valueCodigoUNSCP = {
-                                id: this.producto.descripcion_unspsc.id,
-                                descripcion: this.producto.descripcion_unspsc.descripcion
-                            };
-        
-                            this.valueCodigoUNSCP = {
-                                [this.producto.descripcion_unspsc.descripcion]: {
-                                    id: this.producto.descripcion_unspsc.id,
-                                    descripcion: this.producto.descripcion_unspsc.descripcion
-                                }
-                            };
-        
-                        } else {
-                            this.valueCodigoUNSCP = {id: '', descripcion: ''}
-                        }
-                        
-                        this.selectedViasAdmin = this.producto.viasAdministracion
-                        this.valuePrincipioActivo = this.listaPrincipioActivo.filter(priActivo => priActivo.cod_principio_activo == this.producto.medicamentos[0].cod_principio_activo)[0]
-                        this.valueCodConcentracion = this.listaCodConcentracion.filter(codigoConc => codigoConc.id == this.producto.medicamentos[0].cod_concentracion)[0]                
-                        this.producto.medicamentos[0].sw_farmacovigilancia == '1' ? this.item_evalucionVisual.farmacoVigilancia.sw_cumple = true : this.item_evalucionVisual.farmacoVigilancia.sw_cumple = false
-                        this.fechaVenRInvima = this.producto.vencimiento_codigo_invima
-        
-                        // this.evaluacion_Visual('generico',this.producto.sw_generico == '1',this.producto.sw_generico)
-                        // this.evaluacion_Visual('ventaDirecta',this.producto.sw_venta_directa == '1',this.producto.sw_venta_directa)
-                        // this.evaluacion_Visual('liquidoElectrolitos',this.producto.medicamentos[0].sw_liquidos_electrolitos == '1',this.producto.medicamentos[0].sw_liquidos_electrolitos)
-                        // this.evaluacion_Visual('alimentoEnteral',this.producto.medicamentos[0].sw_alimento_enteral == '1',this.producto.medicamentos[0].sw_alimento_enteral)
-
-                        this.evaluacion_Visual('codSisdis',this.producto.sw_sisdis == '1',this.producto.sw_sisdis)
-                        this.evaluacion_Visual('productoPos',this.producto.prod_pos == '1',this.producto.prod_pos)
-                        this.evaluacion_Visual('regulado',this.producto.sw_regulado == '1',this.producto.sw_regulado)
-                        this.evaluacion_Visual('manejoLuz',this.producto.medicamentos[0].sw_fotosensible == '1',this.producto.medicamentos[0].sw_fotosensible)
-                        this.evaluacion_Visual('usoControlado',this.producto.medicamentos[0].sw_uso_controlado == '1',this.producto.medicamentos[0].sw_uso_controlado)
-                        this.evaluacion_Visual('antibiotico',this.producto.medicamentos[0].sw_antibiotico == '1',this.producto.medicamentos[0].sw_antibiotico)
-                        this.evaluacion_Visual('refrigerado',this.producto.medicamentos[0].sw_refrigerado == '1',this.producto.medicamentos[0].sw_refrigerado)
-                        this.evaluacion_Visual('alimentoParental',this.producto.medicamentos[0].sw_refrigerado == '1',this.producto.medicamentos[0].sw_refrigerado)
-                        this.evaluacion_Visual('farmacoVigilancia',this.producto.medicamentos[0].sw_farmacovigilancia == '1',this.producto.medicamentos[0].sw_farmacovigilancia)
-                        
-                        this.secondFormGroup = new FormGroup({
-                            grupo: new FormControl({value: this.valueGruposCP.descripcion, disabled: true }),
-                            clase: new FormControl({value: this.valueClases.descripcion, disabled: true }),
-                            subclase: new FormControl({value: this.valueSubClases.descripcion, disabled: true }),
-                            consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
-                            codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
-                            descripcion: new FormControl({value: this.firstFormGroup.value.descripcion, disabled: true }),
-                            concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: false }),
-                            codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: false }),
-                            codCum: new FormControl({value: this.producto.codigo_cum, disabled: false }),
-                            perfilTerapeutico: new FormControl({value: '', disabled: false }),
-                            regInvima: new FormControl({value: this.producto.codigo_invima, disabled: false }),
-                            codSISDIS: new FormControl({value: this.producto.codigo_sisdis, disabled: false }),
-                            codIum: new FormControl({value: this.producto.codigo_alterno, disabled: false }),
-                            codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: false }),
-                            acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id ?? '', disabled: false}),
-                            ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: false}),
-                            precioReg: new FormControl({value: '', disabled: false })
-                        })
-                    });
+                let obj2 = {
+                    consecutivo: consecutivoValida,
+                    grupoId: this.valueGruposCP.grupo_id,
+                    claseId: this.valueClases.clase_id,
+                    subclaseId: this.valueSubClases.subclase_id
+                }
 
                     
-                }
-            }
+                if (this.producto.clase_id != this.valueClases.clase_id) {
+                    await this.validaClaseSub(obj2)
+                    if (this.validaClaseSubclase.length > 0) {
+                        this._snackBar.open('grupo, clase, subclase y consecutivo no se pueden asignar a este codigo producto', 'e')
+                    }else{
+                        console.log("podria continuar");
+                        await this.listarViasAdministracion()   
+                        await this.listarPrincipiosActivos()     
+                        
+                        if (this.data.estado == 0) {
+            
+                            this.crearProductoMedicamento()
+        
+                        }else if (this.data.estado == 1) {
+        
+                            this.currentStep = true
+        
+                            timer(600).subscribe(async () => {
+                                
+                                this.stepper.next();
+                                if (this.producto && this.listaTiposRiesg) {
+                                    const tipoRiesgo = this.listaTiposRiesg.filter(riesgo => riesgo.id == this.producto.tipo_riesgo_id)[0]
+                                    this.valueTiposRiesgos = tipoRiesgo || null;
+                                } else {
+                                    this.valueTiposRiesgos = null
+                                }
+                                this.valueTitularRI = this.listaTitularRI.filter(regInvima => regInvima.id == this.producto.titular_reginvima_id)[0]
+                                this.valueEstadoInvima = this.listaEstadoInvima.filter(estadoInvma => estadoInvma.id == this.producto.estado_invima)[0]
+                                this.valuePerfilTera = this.listaPerfilTera.filter(perfilTera => perfilTera.id == this.producto.cod_anatofarmacologico)[0]
+                                
+                                if (this.producto.descripcion_unspsc) {
+                                    this.valueCodigoUNSCP = {
+                                        id: this.producto.descripcion_unspsc.id,
+                                        descripcion: this.producto.descripcion_unspsc.descripcion
+                                    };
+                
+                                    this.valueCodigoUNSCP = {
+                                        [this.producto.descripcion_unspsc.descripcion]: {
+                                            id: this.producto.descripcion_unspsc.id,
+                                            descripcion: this.producto.descripcion_unspsc.descripcion
+                                        }
+                                    };
+                
+                                } else {
+                                    this.valueCodigoUNSCP = {id: '', descripcion: ''}
+                                }
+                                
+                                this.selectedViasAdmin = this.producto.viasAdministracion
+                                this.valuePrincipioActivo = this.listaPrincipioActivo.filter(priActivo => priActivo.cod_principio_activo == this.producto.medicamentos[0].cod_principio_activo)[0]
+                                this.valueCodConcentracion = this.listaCodConcentracion.filter(codigoConc => codigoConc.id == this.producto.medicamentos[0].cod_concentracion)[0]                
+                                this.producto.medicamentos[0].sw_farmacovigilancia == '1' ? this.item_evalucionVisual.farmacoVigilancia.sw_cumple = true : this.item_evalucionVisual.farmacoVigilancia.sw_cumple = false
+                                this.fechaVenRInvima = this.producto.vencimiento_codigo_invima
 
-        }        
+                                this.evaluacion_Visual('codSisdis',this.producto.sw_sisdis == '1',this.producto.sw_sisdis)
+                                this.evaluacion_Visual('productoPos',this.producto.prod_pos == '1',this.producto.prod_pos)
+                                this.evaluacion_Visual('regulado',this.producto.sw_regulado == '1',this.producto.sw_regulado)
+                                this.evaluacion_Visual('manejoLuz',this.producto.medicamentos[0].sw_fotosensible == '1',this.producto.medicamentos[0].sw_fotosensible)
+                                this.evaluacion_Visual('usoControlado',this.producto.medicamentos[0].sw_uso_controlado == '1',this.producto.medicamentos[0].sw_uso_controlado)
+                                this.evaluacion_Visual('antibiotico',this.producto.medicamentos[0].sw_antibiotico == '1',this.producto.medicamentos[0].sw_antibiotico)
+                                this.evaluacion_Visual('refrigerado',this.producto.medicamentos[0].sw_refrigerado == '1',this.producto.medicamentos[0].sw_refrigerado)
+                                this.evaluacion_Visual('alimentoParental',this.producto.medicamentos[0].sw_refrigerado == '1',this.producto.medicamentos[0].sw_refrigerado)
+                                this.evaluacion_Visual('farmacoVigilancia',this.producto.medicamentos[0].sw_farmacovigilancia == '1',this.producto.medicamentos[0].sw_farmacovigilancia)
+                                
+                                this.secondFormGroup = new FormGroup({
+                                    grupo: new FormControl({value: this.valueGruposCP.descripcion, disabled: true }),
+                                    clase: new FormControl({value: this.valueClases.descripcion, disabled: true }),
+                                    subclase: new FormControl({value: this.valueSubClases.descripcion, disabled: true }),
+                                    consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
+                                    codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
+                                    descripcion: new FormControl({value: this.firstFormGroup.value.descripcion, disabled: true }),
+                                    concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: false }),
+                                    codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: false }),
+                                    codCum: new FormControl({value: this.producto.codigo_cum, disabled: false }),
+                                    perfilTerapeutico: new FormControl({value: '', disabled: false }),
+                                    regInvima: new FormControl({value: this.producto.codigo_invima, disabled: false }),
+                                    codSISDIS: new FormControl({value: this.producto.codigo_sisdis, disabled: false }),
+                                    codIum: new FormControl({value: this.producto.codigo_alterno, disabled: false }),
+                                    codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: false }),
+                                    acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id ?? '', disabled: false}),
+                                    ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: false}),
+                                    precioReg: new FormControl({value: '', disabled: false })
+                                })
+                            });
+                        }
+                    }
+                }else if (this.producto.subclase_id != this.valueSubClases.subclase_id) {
+                    await this.validaClaseSub(obj2)
+                    if (this.validaClaseSubclase.length > 0) {
+                        this._snackBar.open('grupo, clase, subclase y consecutivo no se pueden asignar a este codigo producto', 'e')
+                    }else{
+                        console.log("podria continuar 2" );
+                        await this.listarViasAdministracion()   
+                        await this.listarPrincipiosActivos()     
+                        
+                        if (this.data.estado == 0) {
+            
+                            this.crearProductoMedicamento()
+        
+                        }else if (this.data.estado == 1) {
+        
+                            this.currentStep = true
+        
+                            timer(600).subscribe(async () => {
+                                
+                                this.stepper.next();
+                                if (this.producto && this.listaTiposRiesg) {
+                                    const tipoRiesgo = this.listaTiposRiesg.filter(riesgo => riesgo.id == this.producto.tipo_riesgo_id)[0]
+                                    this.valueTiposRiesgos = tipoRiesgo || null;
+                                } else {
+                                    this.valueTiposRiesgos = null
+                                }
+                                this.valueTitularRI = this.listaTitularRI.filter(regInvima => regInvima.id == this.producto.titular_reginvima_id)[0]
+                                this.valueEstadoInvima = this.listaEstadoInvima.filter(estadoInvma => estadoInvma.id == this.producto.estado_invima)[0]
+                                this.valuePerfilTera = this.listaPerfilTera.filter(perfilTera => perfilTera.id == this.producto.cod_anatofarmacologico)[0]
+                                
+                                if (this.producto.descripcion_unspsc) {
+                                    this.valueCodigoUNSCP = {
+                                        id: this.producto.descripcion_unspsc.id,
+                                        descripcion: this.producto.descripcion_unspsc.descripcion
+                                    };
+                
+                                    this.valueCodigoUNSCP = {
+                                        [this.producto.descripcion_unspsc.descripcion]: {
+                                            id: this.producto.descripcion_unspsc.id,
+                                            descripcion: this.producto.descripcion_unspsc.descripcion
+                                        }
+                                    };
+                
+                                } else {
+                                    this.valueCodigoUNSCP = {id: '', descripcion: ''}
+                                }
+                                
+                                this.selectedViasAdmin = this.producto.viasAdministracion
+                                this.valuePrincipioActivo = this.listaPrincipioActivo.filter(priActivo => priActivo.cod_principio_activo == this.producto.medicamentos[0].cod_principio_activo)[0]
+                                this.valueCodConcentracion = this.listaCodConcentracion.filter(codigoConc => codigoConc.id == this.producto.medicamentos[0].cod_concentracion)[0]                
+                                this.producto.medicamentos[0].sw_farmacovigilancia == '1' ? this.item_evalucionVisual.farmacoVigilancia.sw_cumple = true : this.item_evalucionVisual.farmacoVigilancia.sw_cumple = false
+                                this.fechaVenRInvima = this.producto.vencimiento_codigo_invima
+
+                                this.evaluacion_Visual('codSisdis',this.producto.sw_sisdis == '1',this.producto.sw_sisdis)
+                                this.evaluacion_Visual('productoPos',this.producto.prod_pos == '1',this.producto.prod_pos)
+                                this.evaluacion_Visual('regulado',this.producto.sw_regulado == '1',this.producto.sw_regulado)
+                                this.evaluacion_Visual('manejoLuz',this.producto.medicamentos[0].sw_fotosensible == '1',this.producto.medicamentos[0].sw_fotosensible)
+                                this.evaluacion_Visual('usoControlado',this.producto.medicamentos[0].sw_uso_controlado == '1',this.producto.medicamentos[0].sw_uso_controlado)
+                                this.evaluacion_Visual('antibiotico',this.producto.medicamentos[0].sw_antibiotico == '1',this.producto.medicamentos[0].sw_antibiotico)
+                                this.evaluacion_Visual('refrigerado',this.producto.medicamentos[0].sw_refrigerado == '1',this.producto.medicamentos[0].sw_refrigerado)
+                                this.evaluacion_Visual('alimentoParental',this.producto.medicamentos[0].sw_refrigerado == '1',this.producto.medicamentos[0].sw_refrigerado)
+                                this.evaluacion_Visual('farmacoVigilancia',this.producto.medicamentos[0].sw_farmacovigilancia == '1',this.producto.medicamentos[0].sw_farmacovigilancia)
+                                
+                                this.secondFormGroup = new FormGroup({
+                                    grupo: new FormControl({value: this.valueGruposCP.descripcion, disabled: true }),
+                                    clase: new FormControl({value: this.valueClases.descripcion, disabled: true }),
+                                    subclase: new FormControl({value: this.valueSubClases.descripcion, disabled: true }),
+                                    consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
+                                    codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
+                                    descripcion: new FormControl({value: this.firstFormGroup.value.descripcion, disabled: true }),
+                                    concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: false }),
+                                    codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: false }),
+                                    codCum: new FormControl({value: this.producto.codigo_cum, disabled: false }),
+                                    perfilTerapeutico: new FormControl({value: '', disabled: false }),
+                                    regInvima: new FormControl({value: this.producto.codigo_invima, disabled: false }),
+                                    codSISDIS: new FormControl({value: this.producto.codigo_sisdis, disabled: false }),
+                                    codIum: new FormControl({value: this.producto.codigo_alterno, disabled: false }),
+                                    codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: false }),
+                                    acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id ?? '', disabled: false}),
+                                    ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: false}),
+                                    precioReg: new FormControl({value: '', disabled: false })
+                                })
+                            });
+                        }
+                    }   
+                }else{            
+
+                    await this.listarViasAdministracion()   
+                    await this.listarPrincipiosActivos()     
+                    
+                    if (this.data.estado == 0) {
+        
+                        this.crearProductoMedicamento()
+    
+                    }else if (this.data.estado == 1) {
+    
+                        this.currentStep = true
+    
+                        timer(600).subscribe(async () => {
+                            
+                            this.stepper.next();
+                            if (this.producto && this.listaTiposRiesg) {
+                                const tipoRiesgo = this.listaTiposRiesg.filter(riesgo => riesgo.id == this.producto.tipo_riesgo_id)[0]
+                                this.valueTiposRiesgos = tipoRiesgo || null;
+                            } else {
+                                this.valueTiposRiesgos = null
+                            }
+                            this.valueTitularRI = this.listaTitularRI.filter(regInvima => regInvima.id == this.producto.titular_reginvima_id)[0]
+                            this.valueEstadoInvima = this.listaEstadoInvima.filter(estadoInvma => estadoInvma.id == this.producto.estado_invima)[0]
+                            this.valuePerfilTera = this.listaPerfilTera.filter(perfilTera => perfilTera.id == this.producto.cod_anatofarmacologico)[0]
+                            
+                            if (this.producto.descripcion_unspsc) {
+                                this.valueCodigoUNSCP = {
+                                    id: this.producto.descripcion_unspsc.id,
+                                    descripcion: this.producto.descripcion_unspsc.descripcion
+                                };
+            
+                                this.valueCodigoUNSCP = {
+                                    [this.producto.descripcion_unspsc.descripcion]: {
+                                        id: this.producto.descripcion_unspsc.id,
+                                        descripcion: this.producto.descripcion_unspsc.descripcion
+                                    }
+                                };
+            
+                            } else {
+                                this.valueCodigoUNSCP = {id: '', descripcion: ''}
+                            }
+                            
+                            this.selectedViasAdmin = this.producto.viasAdministracion
+                            this.valuePrincipioActivo = this.listaPrincipioActivo.filter(priActivo => priActivo.cod_principio_activo == this.producto.medicamentos[0].cod_principio_activo)[0]
+                            this.valueCodConcentracion = this.listaCodConcentracion.filter(codigoConc => codigoConc.id == this.producto.medicamentos[0].cod_concentracion)[0]                
+                            this.producto.medicamentos[0].sw_farmacovigilancia == '1' ? this.item_evalucionVisual.farmacoVigilancia.sw_cumple = true : this.item_evalucionVisual.farmacoVigilancia.sw_cumple = false
+                            this.fechaVenRInvima = this.producto.vencimiento_codigo_invima
+
+                            this.evaluacion_Visual('codSisdis',this.producto.sw_sisdis == '1',this.producto.sw_sisdis)
+                            this.evaluacion_Visual('productoPos',this.producto.prod_pos == '1',this.producto.prod_pos)
+                            this.evaluacion_Visual('regulado',this.producto.sw_regulado == '1',this.producto.sw_regulado)
+                            this.evaluacion_Visual('manejoLuz',this.producto.medicamentos[0].sw_fotosensible == '1',this.producto.medicamentos[0].sw_fotosensible)
+                            this.evaluacion_Visual('usoControlado',this.producto.medicamentos[0].sw_uso_controlado == '1',this.producto.medicamentos[0].sw_uso_controlado)
+                            this.evaluacion_Visual('antibiotico',this.producto.medicamentos[0].sw_antibiotico == '1',this.producto.medicamentos[0].sw_antibiotico)
+                            this.evaluacion_Visual('refrigerado',this.producto.medicamentos[0].sw_refrigerado == '1',this.producto.medicamentos[0].sw_refrigerado)
+                            this.evaluacion_Visual('alimentoParental',this.producto.medicamentos[0].sw_refrigerado == '1',this.producto.medicamentos[0].sw_refrigerado)
+                            this.evaluacion_Visual('farmacoVigilancia',this.producto.medicamentos[0].sw_farmacovigilancia == '1',this.producto.medicamentos[0].sw_farmacovigilancia)
+                            
+                            this.secondFormGroup = new FormGroup({
+                                grupo: new FormControl({value: this.valueGruposCP.descripcion, disabled: true }),
+                                clase: new FormControl({value: this.valueClases.descripcion, disabled: true }),
+                                subclase: new FormControl({value: this.valueSubClases.descripcion, disabled: true }),
+                                consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
+                                codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
+                                descripcion: new FormControl({value: this.firstFormGroup.value.descripcion, disabled: true }),
+                                concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: false }),
+                                codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: false }),
+                                codCum: new FormControl({value: this.producto.codigo_cum, disabled: false }),
+                                perfilTerapeutico: new FormControl({value: '', disabled: false }),
+                                regInvima: new FormControl({value: this.producto.codigo_invima, disabled: false }),
+                                codSISDIS: new FormControl({value: this.producto.codigo_sisdis, disabled: false }),
+                                codIum: new FormControl({value: this.producto.codigo_alterno, disabled: false }),
+                                codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: false }),
+                                acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id ?? '', disabled: false}),
+                                ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: false}),
+                                precioReg: new FormControl({value: '', disabled: false })
+                            })
+                        });
+                    }
+                } 
+            }
+        }
     }
 
     async crearProductoInsumo(){
@@ -470,9 +689,9 @@ export class FormProductos implements OnInit {
             codIum: this.firstFormGroup.value.codIum,
             codigoSISDIS: this.firstFormGroup.value.codSISDIS,
             unidadMedidaId: this.valueUnidadMedida?.id,
-            cantidadUnidMed: this.firstFormGroup.value.presentacionPor,
+            cantidadUnidMed: this.firstFormGroup.value.presentacionPor.toUpperCase(),
             presentacionComerId: this.valuePresentacionComerc.codigo,
-            cantidadComerc: this.firstFormGroup.value.comercialPor.trim(),
+            cantidadComerc: this.firstFormGroup.value.comercialPor.trim().toUpperCase(),
             perfilTeraId: this.valuePerfilTera?.id,
             codUnspscId: this.valueCodigoUNSCP?.id,
             codMensaje: this.firstFormGroup.value.codMensaje.toUpperCase(),
@@ -494,15 +713,32 @@ export class FormProductos implements OnInit {
             codFofo: this.firstFormGroup.value.codFofo.trim(),
             swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa
         }
+        
+        let validaObj = {
+            codigoProducto: this.codProducto
+        }
+        const validaCodProducto = await this.CPService.get('listaProductosCreadosBuscados', validaObj)
+        
+        if (validaCodProducto.error == false) {
+            if (validaCodProducto.payload.length > 0) {
+                this._snackBar.open('Ya se encuentra un producto creado con este codigo: '+this.codProducto, 'e')
+            }else{
+                const response = await this.CPService.post('insertInsumo', obj)
+                if(this._snackBar.valError(response)) return;
+                if (!response.error) {
+                    this._snackBar.open('Se Inserto correctamente', 's')
+                    this.dialog.closeAll();
+                }
+            }
+        }else{
+            const response = await this.CPService.post('insertInsumo', obj)
+                if(this._snackBar.valError(response)) return;
+                if (!response.error) {
+                    this._snackBar.open('Se Inserto correctamente', 's')
+                    this.dialog.closeAll();
+                }
+        }
 
-        console.log(" INS INSU this.consecutivo ----------------------------- ", this.consecutivo, "  \n-------------------- ", this.codProducto, "\n +++++++++++++ ", this.item_evalucionVisual, " \n +++++++++++++ ", obj);
-
-        const response = await this.CPService.post('insertInsumo', obj)
-        if(this._snackBar.valError(response)) return;
-        if (!response.error) {
-            this._snackBar.open('Se Inserto correctamente', 's')
-            this.dialog.closeAll();
-        }        
     }
 
 
@@ -532,9 +768,9 @@ export class FormProductos implements OnInit {
             codIum: this.firstFormGroup.value.codIum,
             codigoSISDIS: this.firstFormGroup.value.codSISDIS,
             unidadMedidaId: this.valueUnidadMedida.id,
-            cantidadUnidMed: this.firstFormGroup.value.presentacionPor,
+            cantidadUnidMed: this.firstFormGroup.value.presentacionPor.toUpperCase(),
             presentacionComerId: this.valuePresentacionComerc.codigo,
-            cantidadComerc: this.firstFormGroup.value.comercialPor.trim(),
+            cantidadComerc: this.firstFormGroup.value.comercialPor.trim().toUpperCase(),
             perfilTeraId: this.valuePerfilTera.id,
             codUnspscId: this.valueCodigoUNSCP.id,
             codMensaje: this.firstFormGroup.value.codMensaje.toUpperCase(),
@@ -554,7 +790,12 @@ export class FormProductos implements OnInit {
             tipoRiesgoId: this.valueTiposRiesgos.id,
             cantidadBlister: this.firstFormGroup.value.cantBlister.trim(),
             codFofo: this.firstFormGroup.value.codFofo.trim(),
-            swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa
+            swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa,            
+            codProductoOld: this.producto.codigo_producto,
+            codconsecutivoOld: this.producto.producto_id,
+            claseIdOld: this.producto.clase_id,
+            subClaseIdOld: this.producto.subclase_id,
+            codConcentracion: this.valueCodAdminPres.id
         }
 
         const response = await this.CPService.post('actualizaInsumo', obj)
@@ -582,9 +823,9 @@ export class FormProductos implements OnInit {
             fabricanteId: this.valueFabricante?.id,
             paisId: this.valuePaises?.id,
             unidadMedidaId: this.valueUnidadMedida?.id,
-            cantidadUnidMed: this.firstFormGroup.value.presentacionPor,
+            cantidadUnidMed: this.firstFormGroup.value.presentacionPor.toUpperCase(),
             presentacionComerId: this.valuePresentacionComerc?.codigo,
-            cantidadComerc: this.firstFormGroup.value.comercialPor.trim(),
+            cantidadComerc: this.firstFormGroup.value.comercialPor.trim().toUpperCase(),
             codMensaje: this.firstFormGroup.value.codMensaje.toUpperCase(),
             codMinDefensa: this.firstFormGroup.value.codMinDefensa,
             iva: this.firstFormGroup.value.iva,
@@ -614,14 +855,33 @@ export class FormProductos implements OnInit {
             swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa
         }
 
-        console.log("INS MED this.consecutivo ----------------------------- ", this.consecutivo, "  \n-------------------- ", this.codProducto, "\n +++++++++++++ ", this.item_evalucionVisual, " \n +++++++++++++ ", obj);
-        
-        const response = await this.CPService.post('insertMedicamento', obj)
-        if(this._snackBar.valError(response)) return;
-        if (!response.error) {
-            this._snackBar.open('Se Inserto correctamente', 's')
-            this.dialog.closeAll();
+        let validaObj = {
+            codigoProducto: this.codProducto
         }
+        const validaCodProducto = await this.CPService.get('listaProductosCreadosBuscados', validaObj)
+        console.log("validaCodProducto ------------------------- ", validaCodProducto);
+
+        if (validaCodProducto.error == false) {
+            if (validaCodProducto.payload.length > 0) {
+                this._snackBar.open('Ya se encuentra un producto creado con este codigo: '+this.codProducto, 'e')
+            }else{
+                const response = await this.CPService.post('insertMedicamento', obj)
+                if(this._snackBar.valError(response)) return;
+                if (!response.error) {
+                    this._snackBar.open('Se Inserto correctamente', 's')
+                    this.dialog.closeAll();
+                }
+            }
+        }else{
+            const response = await this.CPService.post('insertMedicamento', obj)
+            if(this._snackBar.valError(response)) return;
+            if (!response.error) {
+                this._snackBar.open('Se Inserto correctamente', 's')
+                this.dialog.closeAll();
+            }
+        }
+
+
     }
 
     async actualizarProductoMedicamento(){
@@ -643,9 +903,9 @@ export class FormProductos implements OnInit {
             fabricanteId: this.valueFabricante?.id,
             paisId: this.valuePaises?.id,
             unidadMedidaId: this.valueUnidadMedida?.id,
-            cantidadUnidMed: this.firstFormGroup.value.presentacionPor,
+            cantidadUnidMed: this.firstFormGroup.value.presentacionPor.toUpperCase(),
             presentacionComerId: this.valuePresentacionComerc.codigo,
-            cantidadComerc: this.firstFormGroup.value.comercialPor.trim(),
+            cantidadComerc: this.firstFormGroup.value.comercialPor.trim().toUpperCase(),
             codMensaje: this.firstFormGroup.value.codMensaje.toUpperCase(),
             codMinDefensa: this.firstFormGroup.value.codMinDefensa,
             iva: this.firstFormGroup.value.iva,
@@ -696,9 +956,6 @@ export class FormProductos implements OnInit {
             subClaseIdOld: this.producto.subclase_id,
             swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa
         }
-        
-        
-        console.log(" MED this.consecutivo ----------------------------- ", this.consecutivo, "  \n-------------------- ", this.codProducto, "\n +++++++++++++ ", this.item_evalucionVisual, " \n +++++++++++++ ", obj);
         
         const response = await this.CPService.post('actualizaMedicamento', obj)
         // if(this._snackBar.valError(response)) return;
@@ -820,6 +1077,17 @@ export class FormProductos implements OnInit {
     }
     
     async listarCUNSCP(terminoBusqueda){ //Lista codificacion bienes y servicios
+
+        console.log(this.producto.descripcion_unspsc);        
+
+        if (this.producto.descripcion_unspsc) {
+            console.log("tiene info --------------- ");
+            
+        }else{
+            console.log("no tiene nada -------------");
+            
+        }
+
         const response = await this.CPService.get('listarCUNSCP', {terminoBusqueda})
         if(this._snackBar.valError(response)) return;
         this.listaCodigoUNSCP = response.payload
@@ -834,6 +1102,13 @@ export class FormProductos implements OnInit {
         const response = await this.CPService.get('listarViasAdministracion', obj)
         if(this._snackBar.valError(response)) return;
         this.viasAdministracion = response.payload
+    }
+
+    async validaClaseSub(obj){
+        const response = await this.CPService.get('validaClaseSub',obj)
+        if(this._snackBar.valError(response)) return;
+        this.validaClaseSubclase = response.payload
+        console.log("validaClaseSubclase --------------- ", this.validaClaseSubclase);        
     }
 
     async listarGrupos(){
@@ -872,6 +1147,24 @@ export class FormProductos implements OnInit {
         this.listaConsecutivo = response.payload
         this.consecutivo = this.listaConsecutivo[0].consecutivo_id        
         this.codProducto = this.valueGruposCP.grupo_id + this.valueClases.clase_id + this.valueSubClases.subclase_id + this.consecutivo
+        
+        let consecutivoValida
+
+        if (this.producto && this.producto.producto_id) {            
+            consecutivoValida = this.producto.producto_id;
+        } else {        
+            consecutivoValida = this.consecutivo;
+        }        
+
+        let obj2 = {
+            // consecutivo: this.producto.producto_id,
+            consecutivo: consecutivoValida,
+            grupoId: this.valueGruposCP.grupo_id,
+            claseId: this.valueClases.clase_id,
+            subclaseId: this.valueSubClases.subclase_id
+        }
+
+        await this.validaClaseSub(obj2)
     }
         
     async asignar(campo:string, $event){
@@ -897,20 +1190,21 @@ export class FormProductos implements OnInit {
             let variable = index.trim()
             this.item_evalucionVisual[variable].sw_cumple = valor;
             this.item_evalucionVisual[variable].value = value;
-
-            console.log("index --------- ", index, " \n valor ------------- ", valor, "\n value -------- ", value, "\n completo ----------", this.item_evalucionVisual[index]);
         }
     }
 
     validateCodIumLength() {
+
         const codIum = this.firstFormGroup.get('codIum');
         const value = codIum?.value || '';
         const isValidLength = this.codIumLengths.some(length => value.length === length);
       
         if (!isValidLength) {
           codIum?.setErrors({ invalidLength: true });
+          return false
         } else {
           codIum?.setErrors(null);
+          return true
         }
     }
 
@@ -921,8 +1215,12 @@ export class FormProductos implements OnInit {
       
         if (!isValidLength) {
           codIum?.setErrors({ invalidLength: true });
+          console.log("ok");
+          return false
         } else {
           codIum?.setErrors(null);
+          console.log("falla");
+          return true
         }
     }
       
@@ -951,7 +1249,10 @@ export class FormProductos implements OnInit {
             this._snackBar.open("Campo codigo concentracion es obligatorio", 'e')
         }else if (!this.validarObjeto(this.item_evaluacionNvlAtencion, 'Nivel atencion')) {
         }else if (!this.validarObjeto(this.item_evaluacionNvlUso, 'Nivel uso')) {
-        }else{
+        }else if (this.item_evalucionVisual.codSisdis.sw_cumple == false && !this.validateCodIumLengthSecond()) {
+                this._snackBar.open("El codigo Ium debe ser de 8, 12 o 15 caracteres", 'e')
+        }
+        else{
             this.actualizarProductoMedicamento()
         }
     }

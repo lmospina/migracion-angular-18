@@ -1105,7 +1105,6 @@ class Query {
         unidad_medida_medicamento_id,
         sw_alimento_enteral,
         concentracion_forma_farmacologica,
-        cod_concentracion,
         usuario_id 
         )
         VALUES (
@@ -1127,7 +1126,6 @@ class Query {
          '${obj.codFormaFarmacologica}',
          '${obj.alimentoEteral}',
          '${obj.concentracion}',
-         '${obj.codConcentracion}',
          ${obj.usuarioId}
         );`
         
@@ -1432,7 +1430,7 @@ class Query {
             cantidad = '${obj.cantidadComerc}',
             tratamiento_id = ${obj.tratamientoEspecId},
             usuario_id = ${obj.usuarioId},
-            cod_adm_presenta = '${obj.codAdminPresenId}',
+            --cod_adm_presenta = '${obj.codAdminPresenId}',
             dci_id = '${obj.dci}',
             estado_unico = '0',
             cod_forma_farmacologica = '${obj.unidadMedidaId}',
@@ -1445,7 +1443,8 @@ class Query {
             sw_sisdis = '${obj.codSisdis}',
             codigo_sisdis = ${sqlAdd1},
             cantidad_blister = '${obj.cantidadBlister}',
-            codigo_fofo = '${obj.codFofo}'
+            codigo_fofo = '${obj.codFofo}',
+            cod_adm_presenta = '${obj.codConcentracion}'
         WHERE
             grupo_id = '${obj.grupoId}'
             AND clase_id = '${claseF}'
@@ -1609,8 +1608,7 @@ class Query {
                 sw_alimento_parenteral = '${obj.swAlimentoParental}',
                 unidad_medida_medicamento_id = '${obj.unidadMedidaId}',
                 sw_alimento_enteral = '${obj.alimentoEteral}',
-                concentracion_forma_farmacologica = '${obj.concentracion}',
-                cod_concentracion = '${obj.codConcentracion}',
+                concentracion_forma_farmacologica = '${obj.concentracion}',                
                 usuario_id = ${obj.usuarioId}
             WHERE codigo_medicamento = '${codProductoF}'`
 
@@ -1817,6 +1815,19 @@ class Query {
         if (transaccion)
         query_0.transacting(transaccion);
         return await this.Global.rawSelectResponse(query_0, true, transaccion);
+    }
+
+    async validaClaseSub(obj:any){
+        let sql = `select * from inventarios_productos ip 
+                where grupo_id = '${obj.grupoId}' 
+                    and clase_id = '${obj.claseId}' 
+                    and subclase_id = '${obj.subclaseId}' 
+                    and producto_id = '${obj.consecutivo}'`
+
+        let query = knex.raw(sql)
+
+        let result = await this.Global.builderSelectResponse(query);
+        return this.Global.checkQueryAll(result);
     }
 }
 

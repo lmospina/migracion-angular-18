@@ -127,7 +127,7 @@ export class MainToolbarComponent implements OnInit {
     let nombreBodega = this.bodegas.filter(item => { return item.bodega_id == this.bodegaSeleccionada })[0].descripcion;
     this.nombreBodegaFull = nombreBodega
     this.nombreBodega = this.texto.recortarTexto(nombreBodega);
-
+    let usuario_id = JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id;
     let data = {
       empresa_id: this.empresaSeleccionada,
       empresa: this.nombreEmpresa,
@@ -138,11 +138,11 @@ export class MainToolbarComponent implements OnInit {
       bodega_id: this.bodegaSeleccionada,
       bodega: this.nombreBodega,
       bodega_nombre: this.nombreBodegaFull,
-      sw_tipo_empresa: JSON.parse(localStorage.getItem('empresas')).filter(empresa => empresa.empresa_id == this.empresaSeleccionada)[0].sw_tipo_empresa
+      sw_tipo_empresa: JSON.parse(localStorage.getItem('empresas')).filter(empresa => empresa.empresa_id == this.empresaSeleccionada)[0].sw_tipo_empresa,
+      usuario_id
     };
 
     localStorage.setItem('data', JSON.stringify(data));
-    let usuario_id = JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id;
 
     let patametrizacion = await this.comunicacionesService.obtenerParametrizacionUsuario(this.empresaSeleccionada, usuario_id);
     if(patametrizacion.error){

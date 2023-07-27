@@ -344,8 +344,9 @@ class Query {
     async listarUnidadMedida(){
         let sql = `select
                     u.unidad_id as id,
-                    u.descripcion,
-                    u.abreviatura
+                    u.descripcion as desc,
+                    u.abreviatura,
+                    u.descripcion ||'-'||u.unidad_id as descripcion
                 from
                     unidades u
                 inner join inv_med_cod_forma_farmacologica f on
@@ -356,7 +357,7 @@ class Query {
                     descripcion`;
 
         const query_0 = knex.raw(sql)
-        // console.log("listarUnidadMedida Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("listarUnidadMedida Query ---------------------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 
@@ -539,9 +540,9 @@ class Query {
         let sqlAdd: any = ''
 
         if (!this.Global.isEmpty(obj.grupoId)) {
-            sqlAdd = 'where grupo_id ilike :1'
+            sqlAdd = `where grupo_id ilike '%${obj.grupoId}%'`
         }else if(!this.Global.isEmpty(obj.descripcion)){
-            sqlAdd = 'where descripcion ilike :2'
+            sqlAdd = `where descripcion ilike '%${obj.descripcion}%'`
         }
 
         let sql = `SELECT 
@@ -743,9 +744,9 @@ class Query {
         let sqlAdd: any = ''
 
         if (!this.Global.isEmpty(obj.laboratorioId)) {
-            sqlAdd = 'AND lab.laboratorio_id = :1'
+            sqlAdd = `AND lab.laboratorio_id ilike '%${obj.laboratorioId}%'`
         }else if(!this.Global.isEmpty(obj.descripcion)){
-            sqlAdd = 'And lab.descripcion ilike :2'
+            sqlAdd = `And lab.descripcion ilike '%${obj.descripcion}%'`
         }
 
         let sql = `Select 
@@ -776,9 +777,9 @@ class Query {
         let sqlAdd: any = ''
 
         if (!this.Global.isEmpty(obj.moleculaId)) {
-            sqlAdd = 'and mol.molecula_id ilike :1'
+            sqlAdd = `and mol.molecula_id ilike '%${obj.moleculaId}%'`
         }else if(!this.Global.isEmpty(obj.descripcion)){
-            sqlAdd = 'and mol.descripcion ilike :2'
+            sqlAdd = `and mol.descripcion ilike '%${obj.descripcion}%'`
         }
 
         let sql = `select
@@ -802,9 +803,9 @@ class Query {
         let sqlAdd: any = ''
 
         if (!this.Global.isEmpty(obj.insumoId)) {
-            sqlAdd += 'and mol.molecula_id ilike :1'
+            sqlAdd += `and mol.molecula_id ilike '%${obj.insumoId}%'`
         }else if(!this.Global.isEmpty(obj.descripcion)){
-            sqlAdd += 'and mol.descripcion ilike :2'
+            sqlAdd += `and mol.descripcion ilike '%${obj.descripcion}%'`
         }
 
         let sql = `SELECT	
@@ -945,7 +946,15 @@ class Query {
 
     async listarCUNSCP(obj:any){
 
-        console.log("listarCUNSCP ---------------------- ", obj);        
+        console.log("listarCUNSCP ---------------------- ", obj);
+
+        let sqlAdd = ``
+
+        if (obj.terminoBusqueda.includes("-")) {
+            sqlAdd = `and cbs.codigo = '${obj.terminoBusqueda}'`
+        } else {
+            sqlAdd = `and cbs.descripcion ilike '%${obj.terminoBusqueda}%'`
+        }
         
         let sql = `select
                 cbs.codigo as id,
@@ -955,7 +964,7 @@ class Query {
                 inv_codificacion_bienes_servicios cbs
             where
                 estado = '1'
-                and cbs.descripcion ilike '%${obj.terminoBusqueda}%'
+                ${sqlAdd}
             order by
                 descripcion`
 
@@ -1038,8 +1047,12 @@ class Query {
          Where 
         laboratorio_id = '${obj.laboratorioId}'`
 
+        let sql2 = `UPDATE inv_fabricantes SET descripcion='${obj.descripcion}' WHERE descripcion='${obj.descripcionOld}'`
+
         const query_0 = knex.raw(sql)
+        const query_1 = knex.raw(sql2)
         // console.log("actualizaSubcalseMolecula Query ---------------------------------- "/*, query_0.toString()*/);
+        await this.Global.rawSelectResponse(query_1)
         return await this.Global.rawSelectResponse(query_0); 
     }
     

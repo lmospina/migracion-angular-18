@@ -91,7 +91,7 @@ export class FormProductos implements OnInit {
     listaTitularRI: any
     valueTitularRI: any
     listaCodigoUNSCP: any[] = [];
-    valueCodigoUNSCP: any = {id: ''}
+    valueCodigoUNSCP: any
     listaTiposRiesg: any
     valueTiposRiesgos: any = {dscp: ''}
     listaTipoProducto: any
@@ -176,8 +176,6 @@ export class FormProductos implements OnInit {
             this.valuePresentacionComerc = this.listaPresentacionComerc.filter(comercId => comercId.codigo == this.producto.presentacioncomercial_id)[0]
             this.consecutivo = this.producto.producto_id
             this.codProducto = this.producto.codigo_producto
-
-            console.log("this.consecutivo ----------------------------- ", this.consecutivo, "  \n-------------------- ", this.codProducto);
 
             this.evaluacion_Visual('generico',this.producto.sw_generico == '1',this.producto.sw_generico)
             this.evaluacion_Visual('ventaDirecta',this.producto.sw_venta_directa == '1',this.producto.sw_venta_directa)
@@ -284,9 +282,6 @@ export class FormProductos implements OnInit {
     }
 
     async nextStep(stepper: MatStepper){
-
-        console.log("validar que hay en prodcuto ---------- ", this.producto); 
-        // cod_unspsc
         
         if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 0) {
 
@@ -410,12 +405,11 @@ export class FormProductos implements OnInit {
                 }
 
                     
-                if (this.producto.clase_id != this.valueClases.clase_id) {
+                if (this.producto?.clase_id != this.valueClases?.clase_id) {
                     await this.validaClaseSub(obj2)
                     if (this.validaClaseSubclase.length > 0) {
                         this._snackBar.open('grupo, clase, subclase y consecutivo no se pueden asignar a este codigo producto', 'e')
                     }else{
-                        console.log("podria continuar");
                         await this.listarViasAdministracion()   
                         await this.listarPrincipiosActivos()     
                         
@@ -441,20 +435,13 @@ export class FormProductos implements OnInit {
                                 this.valuePerfilTera = this.listaPerfilTera.filter(perfilTera => perfilTera.id == this.producto.cod_anatofarmacologico)[0]
                                 
                                 if (this.producto.descripcion_unspsc) {
-                                    this.valueCodigoUNSCP = {
-                                        id: this.producto.descripcion_unspsc.id,
+
+                                    this.listaCodigoUNSCP = [{
+                                        id: this.producto.descripcion_unspsc.id, 
                                         descripcion: this.producto.descripcion_unspsc.descripcion
-                                    };
-                
-                                    this.valueCodigoUNSCP = {
-                                        [this.producto.descripcion_unspsc.descripcion]: {
-                                            id: this.producto.descripcion_unspsc.id,
-                                            descripcion: this.producto.descripcion_unspsc.descripcion
-                                        }
-                                    };
-                
-                                } else {
-                                    this.valueCodigoUNSCP = {id: '', descripcion: ''}
+                                    }]
+    
+                                    this.valueCodigoUNSCP = this.listaCodigoUNSCP[0]
                                 }
                                 
                                 this.selectedViasAdmin = this.producto.viasAdministracion
@@ -495,12 +482,11 @@ export class FormProductos implements OnInit {
                             });
                         }
                     }
-                }else if (this.producto.subclase_id != this.valueSubClases.subclase_id) {
+                }else if (this.producto?.subclase_id != this.valueSubClases?.subclase_id) {
                     await this.validaClaseSub(obj2)
                     if (this.validaClaseSubclase.length > 0) {
                         this._snackBar.open('grupo, clase, subclase y consecutivo no se pueden asignar a este codigo producto', 'e')
                     }else{
-                        console.log("podria continuar 2" );
                         await this.listarViasAdministracion()   
                         await this.listarPrincipiosActivos()     
                         
@@ -524,22 +510,15 @@ export class FormProductos implements OnInit {
                                 this.valueTitularRI = this.listaTitularRI.filter(regInvima => regInvima.id == this.producto.titular_reginvima_id)[0]
                                 this.valueEstadoInvima = this.listaEstadoInvima.filter(estadoInvma => estadoInvma.id == this.producto.estado_invima)[0]
                                 this.valuePerfilTera = this.listaPerfilTera.filter(perfilTera => perfilTera.id == this.producto.cod_anatofarmacologico)[0]
-                                
+
                                 if (this.producto.descripcion_unspsc) {
-                                    this.valueCodigoUNSCP = {
-                                        id: this.producto.descripcion_unspsc.id,
+
+                                    this.listaCodigoUNSCP = [{
+                                        id: this.producto.descripcion_unspsc.id, 
                                         descripcion: this.producto.descripcion_unspsc.descripcion
-                                    };
-                
-                                    this.valueCodigoUNSCP = {
-                                        [this.producto.descripcion_unspsc.descripcion]: {
-                                            id: this.producto.descripcion_unspsc.id,
-                                            descripcion: this.producto.descripcion_unspsc.descripcion
-                                        }
-                                    };
-                
-                                } else {
-                                    this.valueCodigoUNSCP = {id: '', descripcion: ''}
+                                    }]
+    
+                                    this.valueCodigoUNSCP = this.listaCodigoUNSCP[0]
                                 }
                                 
                                 this.selectedViasAdmin = this.producto.viasAdministracion
@@ -605,22 +584,15 @@ export class FormProductos implements OnInit {
                             this.valueTitularRI = this.listaTitularRI.filter(regInvima => regInvima.id == this.producto.titular_reginvima_id)[0]
                             this.valueEstadoInvima = this.listaEstadoInvima.filter(estadoInvma => estadoInvma.id == this.producto.estado_invima)[0]
                             this.valuePerfilTera = this.listaPerfilTera.filter(perfilTera => perfilTera.id == this.producto.cod_anatofarmacologico)[0]
-                            
+
                             if (this.producto.descripcion_unspsc) {
-                                this.valueCodigoUNSCP = {
-                                    id: this.producto.descripcion_unspsc.id,
+
+                                this.listaCodigoUNSCP = [{
+                                    id: this.producto.descripcion_unspsc.id, 
                                     descripcion: this.producto.descripcion_unspsc.descripcion
-                                };
-            
-                                this.valueCodigoUNSCP = {
-                                    [this.producto.descripcion_unspsc.descripcion]: {
-                                        id: this.producto.descripcion_unspsc.id,
-                                        descripcion: this.producto.descripcion_unspsc.descripcion
-                                    }
-                                };
-            
-                            } else {
-                                this.valueCodigoUNSCP = {id: '', descripcion: ''}
+                                }]
+
+                                this.valueCodigoUNSCP = this.listaCodigoUNSCP[0]
                             }
                             
                             this.selectedViasAdmin = this.producto.viasAdministracion
@@ -858,8 +830,8 @@ export class FormProductos implements OnInit {
         let validaObj = {
             codigoProducto: this.codProducto
         }
+
         const validaCodProducto = await this.CPService.get('listaProductosCreadosBuscados', validaObj)
-        console.log("validaCodProducto ------------------------- ", validaCodProducto);
 
         if (validaCodProducto.error == false) {
             if (validaCodProducto.payload.length > 0) {
@@ -1043,6 +1015,8 @@ export class FormProductos implements OnInit {
         const response = await this.CPService.get('listarPerfilTerapeutico', {})
         if(this._snackBar.valError(response)) return;
         this.listaPerfilTera = response.payload
+
+
     }
 
     async listarEstadoInvima(){
@@ -1076,22 +1050,20 @@ export class FormProductos implements OnInit {
         this.listaTrtmientosEspc = response.payload
     }
     
-    async listarCUNSCP(terminoBusqueda){ //Lista codificacion bienes y servicios
-
-        console.log(this.producto.descripcion_unspsc);        
-
-        if (this.producto.descripcion_unspsc) {
-            console.log("tiene info --------------- ");
-            
-        }else{
-            console.log("no tiene nada -------------");
-            
-        }
-
+    async listarCUNSCP(terminoBusqueda){
         const response = await this.CPService.get('listarCUNSCP', {terminoBusqueda})
         if(this._snackBar.valError(response)) return;
         this.listaCodigoUNSCP = response.payload
-        return this.listaCodigoUNSCP
+
+        if (terminoBusqueda.includes("-")) {
+            this.valueCodigoUNSCP = {
+                id: this.listaCodigoUNSCP[0].id,
+                descripcion: this.listaCodigoUNSCP[0].descripcion
+            }
+            return this.listaCodigoUNSCP[0]
+        } else {
+            return this.listaCodigoUNSCP
+        }
     }
     
     async listarViasAdministracion(){
@@ -1108,7 +1080,6 @@ export class FormProductos implements OnInit {
         const response = await this.CPService.get('validaClaseSub',obj)
         if(this._snackBar.valError(response)) return;
         this.validaClaseSubclase = response.payload
-        console.log("validaClaseSubclase --------------- ", this.validaClaseSubclase);        
     }
 
     async listarGrupos(){
@@ -1175,6 +1146,8 @@ export class FormProductos implements OnInit {
             await this.listarSubClases()
         }else if (campo == 'valueSubClases'){
             await this.listarConsecutivo()
+        }else if(campo == 'valuePerfilTera'){
+            await this.listarCUNSCP($event.codificacion_dian)
         }
     }
 
@@ -1215,11 +1188,9 @@ export class FormProductos implements OnInit {
       
         if (!isValidLength) {
           codIum?.setErrors({ invalidLength: true });
-          console.log("ok");
           return false
         } else {
           codIum?.setErrors(null);
-          console.log("falla");
           return true
         }
     }
@@ -1272,7 +1243,6 @@ export class FormProductos implements OnInit {
         }
 
         if (!cumpleTrue) {
-            console.log("Debe seleccionar al menos un dato como mínimo "+nombre);
             this._snackBar.open('Se debe seleccionar minimo un '+nombre, 'e')
             return false;
         }

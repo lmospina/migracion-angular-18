@@ -450,7 +450,7 @@
         
                             <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="!item_evalucionVisual.codSisdis.sw_cumple">
                                 <mat-label>Codigo IUM :</mat-label>
-                                <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)" (input)="validateCodIumLengthSecond()">
+                                <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z0-9]/i.test(event.key)" (input)="validateCodIumLengthSecond()">
                                 <mat-error *ngIf="secondFormGroup.get('codIum').hasError('invalidLength')">La longitud debe ser de 8, 12 o 15 caracteres.</mat-error>
                             </mat-form-field>
         

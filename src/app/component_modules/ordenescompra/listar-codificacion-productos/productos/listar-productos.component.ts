@@ -244,7 +244,7 @@ export class factorConversion implements OnInit {
     listaDataConversion: any
     dataConversion: any = { cols: [], allColumns: [] }
     mnsje: any = ''
-    factorConversion: string = ''
+    factorConversion: string = ''; // Debes inicializarlo como string para permitir el filtrado numérico.
     listaUnidadDosificacion: any
     valueUnidadDocicifacion: any
 
@@ -274,6 +274,25 @@ export class factorConversion implements OnInit {
         this.dataConversion.cols = columns;
     }
 
+    onInputChange(event: any) {
+        // Filtrar y mantener solo los caracteres numéricos
+        this.factorConversion = event.target.value.replace(/[^0-9]/g, '');
+    }
+
+    onKeyDown(event: any) {
+        // Permitir eliminar y otras teclas de control
+        const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Delete'];
+        if (allowedKeys.indexOf(event.key) !== -1) {
+          return;
+        }
+    
+        // Permitir solo números del teclado numérico o las teclas de número
+        const isNumber = /^[0-9]$/i.test(event.key);
+        if (!isNumber) {
+          event.preventDefault();
+        }
+    }
+
     async listaProductosCreadosBuscados(){
         let obj = {
             codigoProducto: this.codigoProducto,
@@ -294,20 +313,27 @@ export class factorConversion implements OnInit {
     }
 
     async guardarFactor(){
-        let obj = {
-            codProducto: this.data.codigo_producto,
-            codUnidad: this.data.unidad_id,
-            dosificacion: this.valueUnidadDocicifacion.descripcion,
-            factorConversion: this.factorConversion
-        }
+        if (this.valueUnidadDocicifacion === undefined) {
+            this._snackBar.open('Se debe seleccionar unidad de docificacion', 'e')
+        }else if (this.factorConversion.trim() === '') {
+            this._snackBar.open('Se debe ingresar un valor en factor de conversion', 'e')
+        }else{
 
-        const response = await this.CPService.post('insertFactorConversional', obj)
-        if(this._snackBar.valError(response)) return;
-        if (!response.error) {
-            this._snackBar.open('Se guardo el factor correctamente', 's')
-            await this.listaProductosCreadosBuscados()
-            this.inicializarTabla()
-            this.tabla.resizeTable(400);
+            let obj = {
+                codProducto: this.data.codigo_producto,
+                codUnidad: this.data.unidad_id,
+                dosificacion: this.valueUnidadDocicifacion?.descripcion,
+                factorConversion: this.factorConversion
+            }
+
+            const response = await this.CPService.post('insertFactorConversional', obj)
+            if(this._snackBar.valError(response)) return;
+            if (!response.error) {
+                this._snackBar.open('Se guardo el factor correctamente', 's')
+                await this.listaProductosCreadosBuscados()
+                this.inicializarTabla()
+                this.tabla.resizeTable(400);
+            }
         }
     }
 

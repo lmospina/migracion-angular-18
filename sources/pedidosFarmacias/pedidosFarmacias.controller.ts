@@ -282,13 +282,14 @@ export default class PedidosFarmaciasController {
             {op: 'bodegaDestino', txt: 'bodega farmacia'},
             {op: 'tipoProductoId', txt: 'tipo producto'},
             {op: 'urgenciaId', txt: 'urgencia', strict: false},
+            {op: 'multiple', txt: 'multiple', strict: false},
             {op: 'observacion', txt: 'observacion'},
             {op: 'usuarioId', txt: 'usuario'},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        // let response = await this.pfHelper.pfQuery.actualizarCabeceraTemporal(data.observacion, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId);
-        res.send(this.Glb.r({error: false, payload: true}));
+        let response = await this.pfHelper.generarPedidoFarmacia(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, data.multiple, data.tipoProductoId, data.urgenciaId, data.observacion, data.usuarioId);
+        res.send(this.Glb.r({error: false, payload: response}));
     }
 
     /**

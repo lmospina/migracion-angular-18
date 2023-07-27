@@ -10,6 +10,8 @@ const { promisify } = require('util');
 import Global from '../../global_helpers/global.helpers';
 import TercerosController from '../terceros/terceros.controller';
 import ProductosHelper from '../productos/productos.helpers';
+import { throws } from 'assert';
+import { isThursday } from 'date-fns';
 
 
 class PedidosFarmaciasHelper {
@@ -206,6 +208,67 @@ class PedidosFarmaciasHelper {
         return true;
     }
 
+
+
+    /**
+        * Descripcion: Crea un pedido farmacia a partir del temporal de farmacia
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async generarPedidoFarmacia(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, multiple: string, tipoProductoId: string, urgenciaId: string, observacion: string, usuarioId: string) {
+        let trx = await this.pfQuery.knex.transaction();
+        let numeroPedido = await this.pfQuery.insertarPedidoFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, null, tipoProductoId, urgenciaId, usuarioId, trx);
+        await this.asignarResponsablesPedidos(numeroPedido, '0', null, usuarioId, trx);
+        await this.pfQuery.terminarEstadoPedido(numeroPedido, ['0'], '1', trx);
+
+        // trx.commit();
+        trx.rollback();
+
+        return true;
+    }
+
+
+    /**
+        * Descripcion: Crea un pedido farmacia a partir del temporal de farmacia
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async asignarResponsablesPedidos(numeroPedido: string, estadoPedido: string, responsable: string, usuarioId: string, trx = null) {
+        let estados = await this.pfQuery.consultarEstadosPedidoFarmacia(numeroPedido, estadoPedido);
+        console.log('asignarResponsablesPedidos *********************************');
+        if(estados.length){
+            console.log('actualizarResponsablesPedidos *********************************');
+            this.pfQuery.actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
+        } else {
+            console.log('insertarResponsablesPedidos *********************************');
+            await this.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
+        }
+        return true;
+    }
+
+
+    /**
+        * Descripcion: Insetar responsable pedido farmacia.
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async insertarResponsablesPedidos(numeroPedido: string, estadoPedido: string, responsable: string, usuarioId: string, trx = null) {
+        let solicitud_prod_a_bod_ppal_est_id;
+        if (estadoPedido == '9' || estadoPedido == '3'){
+            return 0;
+        } else {
+            solicitud_prod_a_bod_ppal_est_id = await this.pfQuery.insertarResponsablesPedidoFarmacia(numeroPedido, estadoPedido, responsable, usuarioId, trx);
+            if(estadoPedido === '4' || estadoPedido == '5' || estadoPedido == '3' || estadoPedido == '9'){
+                return 0;
+            } else {
+                let pedidoMultiple = await this.pfQuery.consultarPedidoMultipleFarmacia(numeroPedido, trx);
+                if (pedidoMultiple.length > 0){
+                    await this.pfQuery.actualizarResponsablePedidoFinalFarmacia(numeroPedido, usuarioId, trx);
+                }else{
+                    await this.pfQuery.actualizarResponsableAuditorBodegasFarmacia(numeroPedido, usuarioId, estadoPedido, trx)
+                }
+            }
+            return solicitud_prod_a_bod_ppal_est_id;
+        }
+
+    }
 
 
     /**

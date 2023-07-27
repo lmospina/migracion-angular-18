@@ -410,6 +410,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             tipoProductoId: this.pedido.tipoProductoId,
             observacion: this.pedido.observacion,
             urgenciaId: this.pedido.tipoUrgencia.urgencia_id,
+            multiple: this.pedido.multiple
         })
     }
 

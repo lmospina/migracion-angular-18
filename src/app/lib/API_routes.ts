@@ -210,6 +210,7 @@ const ApiRoutes = {
         validaLaboratorio: ruta('validaLaboratorio', codificacionProductos),
         validaSubClaseMolecula: ruta('validaSubClaseMolecula', codificacionProductos),
         validaGrupo: ruta('validaGrupo', codificacionProductos),
+        validaClaseSub: ruta('validaClaseSub', codificacionProductos),
     },
 
 

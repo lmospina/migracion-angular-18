@@ -584,30 +584,119 @@ class OrdenesComprasHelper {
       return { msg: 'No se pudo insertar en Auditoria insumo Original' }; 
     }
 
+    let validaAsignaClase = await this.CPQuery.validaAsignaClase(obj);
+    if (validaAsignaClase.error) {
+      // Validación de asignación de subclase si no se pudo asignar la clase
+      let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj);
+      if (validaAsignaSubClase.error) {
+        return validaAsignaSubClase; // Devuelve el resultado de la validación de subclase si hay un error
+      } else {
+        if (validaAsignaSubClase.payload.length <= 0) {
+          let asignarSubclaseClase = await this.CPQuery.asignarSubclaseClase(obj, trx);
+          if (asignarSubclaseClase.error) {trx.rollback();return asignarSubclaseClase; }
+          if (asignarSubclaseClase.payload.rowCount <= 0) {trx.rollback();return { msg: 'No se pudo asignar la subclase a la clase' }}
+  
+          // Actualizar el insumo
+          let actualizaInsumo = await this.CPQuery.actualizaInsumo(obj, trx);
+          if (actualizaInsumo.error) {trx.rollback(); return actualizaInsumo;}
+          if (actualizaInsumo.payload.rowCount <= 0) {trx.rollback(); return { msg: 'No se pudo actualizar el producto insumo' };}
+  
+          if (!transaction)
+              trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
+            return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
+        }else{
+          // Actualizar el insumo
+          let actualizaInsumo = await this.CPQuery.actualizaInsumo(obj, trx);
+          if (actualizaInsumo.error) {trx.rollback(); return actualizaInsumo;}
+          if (actualizaInsumo.payload.rowCount <= 0) {trx.rollback(); return { msg: 'No se pudo actualizar el producto insumo' };}
+  
+          if (!transaction)
+              trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
+            return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
+        }
+      }
+    }else{
+      if (validaAsignaClase.payload.length <= 0) {
+        // Asignación de clase al grupo
+        let asignarClaseGrupo = await this.CPQuery.asignarClaseGrupo(obj, trx)
+        if(asignarClaseGrupo.error) { trx.rollback(); return asignarClaseGrupo };
+        if(asignarClaseGrupo.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se pudo asignar la clase al grupo'} };
+        
+        let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj);
+        if (validaAsignaSubClase.error) {
+          return validaAsignaSubClase; // Devuelve el resultado de la validación de subclase si hay un error
+        } else {
+          if (validaAsignaSubClase.payload.length <= 0) {
+            let asignarSubclaseClase = await this.CPQuery.asignarSubclaseClase(obj, trx);
+            if (asignarSubclaseClase.error) {trx.rollback();return asignarSubclaseClase; }
+            if (asignarSubclaseClase.payload.rowCount <= 0) {trx.rollback();return { msg: 'No se pudo asignar la subclase a la clase' }}
+
+            console.log("segundo else 2 -------- ");  
+            let actualizaProduc = await this.CPQuery.actualizaInsumo(obj, trx)
+            if(actualizaProduc.error) {trx.rollback(); return actualizaProduc };
+            if(actualizaProduc.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
+
+            if (!transaction)
+              trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
+            return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
+          }else{
+            let actualizaProduc = await this.CPQuery.actualizaInsumo(obj, trx)
+            if(actualizaProduc.error) {trx.rollback(); return actualizaProduc };
+            if(actualizaProduc.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
+
+            if (!transaction)
+              trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
+            return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
+          }
+        }
+      }else{
+        let validaAsignaSubClase = await this.CPQuery.validaAsignaSubclase(obj);
+        if (validaAsignaSubClase.error) {
+          return validaAsignaSubClase; // Devuelve el resultado de la validación de subclase si hay un error
+        } else {
+          if (validaAsignaSubClase.payload.length <= 0) {
+            // Asignación de subclase a clase
+            let asignarSubclaseClase = await this.CPQuery.asignarSubclaseClase(obj, trx);
+            if (asignarSubclaseClase.error) {trx.rollback();return asignarSubclaseClase; }
+            if (asignarSubclaseClase.payload.rowCount <= 0) {trx.rollback();return { msg: 'No se pudo asignar la subclase a la clase' };}
+
+            let actualizaProduc = await this.CPQuery.actualizaInsumo(obj, trx)
+            if(actualizaProduc.error) {trx.rollback(); return actualizaProduc };
+            if(actualizaProduc.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
+
+            if (!transaction)
+              trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
+            return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
+          }else{
+            let actualizaProduc = await this.CPQuery.actualizaInsumo(obj, trx)
+            if(actualizaProduc.error) {trx.rollback(); return actualizaProduc };
+            if(actualizaProduc.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
+
+            if (!transaction)
+              trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa
+            return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
+          }
+        }
+      }
+    }
     // Actualizar el insumo
-    let actualizaInsumo = await this.CPQuery.actualizaInsumo(obj, trx);
-    if (actualizaInsumo.error) { 
-      trx.rollback(); // Rollback de la transacción si hay un error al actualizar el insumo
-      return actualizaInsumo; 
-    }
-    if (actualizaInsumo.payload.rowCount <= 0) { 
-      trx.rollback(); // Rollback de la transacción si no se pudo actualizar el insumo
-      return { msg: 'No se pudo actualizar el producto insumo' }; 
-    }
+    // let actualizaInsumo = await this.CPQuery.actualizaInsumo(obj, trx);
+    // if (actualizaInsumo.error) {trx.rollback(); return actualizaInsumo;}
+    // if (actualizaInsumo.payload.rowCount <= 0) {trx.rollback(); return { msg: 'No se pudo actualizar el producto insumo' };}
 
-    // Insertar auditoría de insumo modificado
-    let insertAuditoria2 = await this.CPQuery.insertAuditoriaInsumo(obj, 'Modificado', trx);
-    if (insertAuditoria2.error) { 
-      trx.rollback(); // Rollback de la transacción si hay un error al insertar la auditoría modificada
-      return insertAuditoria2; 
-    }
-    if (insertAuditoria2.payload.rowCount <= 0) { 
-      trx.rollback(); // Rollback de la transacción si no se pudo insertar la auditoría modificada
-      return { msg: 'No se pudo insertar en Auditoria insumo Modificado' }; 
-    }
+    // // Insertar auditoría de insumo modificado
+    // let insertAuditoria2 = await this.CPQuery.insertAuditoriaInsumo(obj, 'Modificado', trx);
+    // if (insertAuditoria2.error) { 
+    //   trx.rollback(); // Rollback de la transacción si hay un error al insertar la auditoría modificada
+    //   return insertAuditoria2; 
+    // }
+    // if (insertAuditoria2.payload.rowCount <= 0) { 
+    //   trx.rollback(); // Rollback de la transacción si no se pudo insertar la auditoría modificada
+    //   return { msg: 'No se pudo insertar en Auditoria insumo Modificado' }; 
+    // }
 
-    trx.commit(); // Commit de la transacción
-    return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
+    // trx.commit(); // Commit de la transacción
+    // return { error: false, payload: { codProducto: obj.codProducto } }; // Devuelve el resultado exitoso de la operación
   }
 
 

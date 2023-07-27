@@ -118,6 +118,9 @@ router.route('/listarInsumosSubclase')
 router.route('/validaGrupo')
     .get((req:any, res:any) => codificacionProductos.validaGrupo(req, res));
 
+router.route('/validaClaseSub')
+    .get((req:any, res:any) => codificacionProductos.validaClaseSub(req, res));
+
 router.route('/validaLaboratorio')
     .get((req:any, res:any) => codificacionProductos.validaLaboratorio(req, res));
 

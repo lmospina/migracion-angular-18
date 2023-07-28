@@ -178,7 +178,7 @@ export class ListarClientesDocumentosService {
   async newDocTemporal(obj) {
     var url = ApiRoutes.bodegas.newDocTemporal;
 
-    const newDocumetno = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    const newDocumetno = await this.comunicacionesService.postRequests(url, obj, this.emp);
 
     try {
       if (!newDocumetno.error) {
@@ -197,7 +197,7 @@ export class ListarClientesDocumentosService {
   async agregarItem(obj) {
     var url = ApiRoutes.bodegas.agregarItem;
 
-    const itemGuardado = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    const itemGuardado = await this.comunicacionesService.postRequests(url, obj, this.emp);
     console.log("consulta en itemGuardado XDXDXD>> ", itemGuardado);
 
     try {

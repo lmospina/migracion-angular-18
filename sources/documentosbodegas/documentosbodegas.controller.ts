@@ -142,7 +142,7 @@ export default class documentosbodegasController {
 
         var that = this;
         const newToken = res.getHeader("newToken");
-        var data = req.query;
+        var data = req.body;
         var doc_tmp_id = null;
 
         try {
@@ -224,12 +224,14 @@ export default class documentosbodegasController {
     async agregarItem (req: Request, res: Response){
         var that = this;
         const newToken = res.getHeader("newToken");
-        var data = req.query; 
+        var data = req.body; 
         console.log("data en agregarItem >>  ", data);
         
                
         var lote = null;
-        lote = req.query.lote;
+        lote = data.lote;
+        console.log("prueba de lote >>> ", lote);
+        
         data.lote = JSON.parse(lote);
         try {
 
@@ -272,7 +274,7 @@ export default class documentosbodegasController {
 
     async eliminarItem (req: Request, res: Response)
     {
-        var data = req.query;
+        var data = req.body;
         console.log("eliminarItemE007 >> documentosbodegasController ", data);
         const newToken = res.getHeader("newToken");
 
@@ -296,7 +298,7 @@ export default class documentosbodegasController {
     
     async listarProductosAdd (req: Request, res: Response)
     {
-        var data = req.query;
+        var data = req.body;
 
         console.log("listarpedidosAdd >> documentosbodegasController ", data);
         const newToken = res.getHeader("newToken");
@@ -318,7 +320,7 @@ export default class documentosbodegasController {
 
     async crearDocumento(req: Request, res: Response)
     {
-        var data = req.query;
+        var data = req.body;
         console.log("crearDocumento >> documentosbodegasController ", data);
         const newToken = res.getHeader("newToken");
         var parametros ={};
@@ -395,7 +397,7 @@ export default class documentosbodegasController {
      */
 
     async generarPDfDocumentoBodega(req: Request, res: Response){
-        var parametros = req.query;        
+        var parametros = req.body;        
         var tipoEngreso = null;
         tipoEngreso = parametros.tipoEngreso;
         parametros.tipoEngreso = JSON.parse(tipoEngreso)

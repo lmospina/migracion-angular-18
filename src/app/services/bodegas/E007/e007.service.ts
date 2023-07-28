@@ -87,7 +87,7 @@ export class E007Service {
 
     var url = ApiRoutes.bodegas.listarProductosAdd;
 
-    const listarProductosAdd = await this.comunicacionesService.getRequest(url, obj);
+    const listarProductosAdd = await this.comunicacionesService.postRequests(url, obj);
     
     console.log("respuesta en listarProductosAdd >>> ", listarProductosAdd);
     
@@ -110,7 +110,7 @@ export class E007Service {
   {
     var url = ApiRoutes.bodegas.eliminarItem;
 
-    const itemEliminado = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    const itemEliminado = await this.comunicacionesService.postRequests(url, obj, this.emp);
     console.log("consulta en itemEliminado XDXDXD>> ", itemEliminado);
 
     try {
@@ -132,7 +132,7 @@ export class E007Service {
   {
     var url = ApiRoutes.bodegas.crearDocumento;
 
-    const documentoCreado = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    const documentoCreado = await this.comunicacionesService.postRequests(url, obj, this.emp);
     console.log("consulta en documentoCreado XDXDXD>> ", documentoCreado);
 
     try {
@@ -153,7 +153,7 @@ export class E007Service {
     console.log("obj en generarPDfDocumentoBodega >>>> ", obj);
     var url = ApiRoutes.bodegas.generarPDfDocumentoBodega;
 
-    const doc = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    const doc = await this.comunicacionesService.postRequests(url, obj, this.emp);
     console.log("consulta en generarPDfDocumentoBodega XDXDXD>> ", doc);
 
     try {

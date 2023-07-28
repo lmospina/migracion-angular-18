@@ -270,8 +270,8 @@ class documentosBodegasHelpers {
 
     var eliminarItem = this.documentosBodegasQuery.eliminarItemE007(obj)
       .then(resultado => {
-        console.log("respuesta en eliminarItemE007 >>> ", resultado.rows);
-        if (resultado.rows.length > 0) {
+        console.log("respuesta en eliminarItemE007 >>> ", resultado);
+        if (resultado.rows.length > 0 || resultado.rowCount>0) {
           return { error: false, payload: resultado };
 
         } else {

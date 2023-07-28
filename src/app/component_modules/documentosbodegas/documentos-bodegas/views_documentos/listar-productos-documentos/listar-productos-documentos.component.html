@@ -43,7 +43,7 @@
 
 
                     <ngx-datatable #myTable_ class="material" [rows]="listProducto" [columnMode]="tabla.ColumnMode.force"
-                        [headerHeight]="50" [rowHeight]="36" [limit]="8" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [rowClass]="getRowClass"> 
+                        [headerHeight]="50" [rowHeight]="36" [limit]="8" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [rowClass]="getRowClass" [loadingIndicator]="loading"> 
 
                         <ngx-datatable-row-detail [rowHeight]="225" #myDetailRow (toggle)="onDetailToggle($event)">
                             <ng-template let-row="row" let-expanded="expanded" ngx-datatable-row-detail-template>

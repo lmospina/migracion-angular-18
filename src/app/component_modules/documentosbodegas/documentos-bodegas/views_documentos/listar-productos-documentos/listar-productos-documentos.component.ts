@@ -20,6 +20,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
   tipobusquedaProducto: object = {};
   listProducto: any = [];
   selectedLote: any;
+  loading: boolean = false;
   //---- lotes - debemos organizar esto
   listaLotes: any = [];
   tiposProducto: Array<any> = [
@@ -51,7 +52,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
   }
 
   async buscarProducto(event) {
-
+    this.loading = true;
     var obj = {
       tipobusqueda: this.tipobusquedaProducto['value'],
       filtroBusqueda: this.producto
@@ -59,7 +60,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
     this.listProducto = await this.ListarClientesDocumentosService.listarProductos(obj);
     console.log("buscar producto >>>>>>>>>> ", this.listProducto);
-
+    this.loading = false;
     this.inicializarTabla('productos')
 
 

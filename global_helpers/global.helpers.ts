@@ -300,7 +300,7 @@ class Global {
     */
      async builderSelectResponse(query: any, raw = false, transaccion = null){
         return await query.then((res: any) => {
-            console.log('res **********************************', res);
+            // console.log('res **********************************', res);
         return {error:false, payload:  typeof res == 'number' ? res : ('command' in res ? (res.command == 'INSERT' || res.command == 'UPDATE' ? (res.rows.length ?  res.rows : res.rowCount) : res.rows) : res)};
         }).catch((err: any) => {
             console.log('[builderSelectResponse ERRROR]', err);
@@ -541,7 +541,7 @@ class Global {
         * @returns {response {error: bool, payload: any[]}}
     */
     checkQuery(result:any, cero = null, value = null, dos = null, trx = null){
-        console.log('checkRawInsert', result);
+        // console.log('checkRawInsert', result);
         if(result.error) {
             if(trx){ if(!trx.isCompleted()) trx.rollback(); }
             throw result;

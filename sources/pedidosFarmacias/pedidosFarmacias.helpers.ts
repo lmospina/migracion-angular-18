@@ -219,7 +219,10 @@ class PedidosFarmaciasHelper {
         let numeroPedido = await this.pfQuery.insertarPedidoFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, null, tipoProductoId, urgenciaId, usuarioId, trx);
         await this.asignarResponsablesPedidos(numeroPedido, '0', null, usuarioId, trx);
         await this.pfQuery.terminarEstadoPedido(numeroPedido, ['0'], '1', trx);
-
+        await this.pfQuery.insertarDetallePedidoFarmacia(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, usuarioId, trx);
+        await this.pfQuery.eliminarDetalleTemporalCompleto(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
+        await this.pfQuery.eliminarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
+        await this.__guardarAutorizacion(numeroPedido, trx);
         // trx.commit();
         trx.rollback();
 
@@ -232,7 +235,7 @@ class PedidosFarmaciasHelper {
         * @return {response {error: bool, payload: any[]}}
     */
      async asignarResponsablesPedidos(numeroPedido: string, estadoPedido: string, responsable: string, usuarioId: string, trx = null) {
-        let estados = await this.pfQuery.consultarEstadosPedidoFarmacia(numeroPedido, estadoPedido);
+        let estados = await this.pfQuery.consultarEstadosPedidoFarmacia(numeroPedido, estadoPedido, trx);
         console.log('asignarResponsablesPedidos *********************************');
         if(estados.length){
             console.log('actualizarResponsablesPedidos *********************************');
@@ -282,6 +285,30 @@ class PedidosFarmaciasHelper {
         trx.commit();
         return false;
     }
+
+    /**
+        * Descripcion: Insetar responsable pedido farmacia.
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async __guardarAutorizacion(numeroPedido: string, trx = null) {
+         let bloqueados = 0;
+         let detalle = await this.pfQuery.consultarDetallePedido(numeroPedido, trx);
+         if(!detalle.length){
+            if(trx) trx.rollback();
+            throw {msg: 'Error al obtener el detalle del pedido farmacia'}
+
+         }
+         for (var i = 0; i < detalle.length; i++) {
+            if (detalle[i].bloqueado === '0')
+                bloqueados++;
+        }
+        if(bloqueados > 0){
+            this.pfQuery.actualizarEstadoActualPedido(numeroPedido, '10', trx);
+        }
+         console.log('detalle ***************************', detalle);
+         return true;
+     }
+
 
 
 

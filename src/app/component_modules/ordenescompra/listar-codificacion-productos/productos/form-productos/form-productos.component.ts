@@ -5,12 +5,13 @@ import { CodificacionProductosService } from '../../../../../services/ordenescom
 import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
 import  ComunicacionesService  from '../../../../../services/comunicaciones.service';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
-import  { NgDialogAnimationService }  from '../../../../../services/dialog.service';
 import { FormBuilder, FormControl, FormGroup, Validators } from "@angular/forms";
 import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
 import { MatSelect } from "@angular/material/select";
 import { MatStepper } from "@angular/material/stepper";
 import { timer } from "rxjs";
+import { format } from 'date-fns';
+import { DialogConfirmarComponent } from "src/app/component_utilities/dialog-confirmar/dialog-confirmar.component";
 
 // Interfaz para describir la estructura del objeto
 interface EvaluacionItem {
@@ -45,20 +46,19 @@ export class FormProductos implements OnInit {
     listaPaises: any
     valuePaises: any
     item_evalucionVisual ={
-        productoPos: {evaluacion_visual_id: 1, sw_cumple: false, value: 0},
-        codSisdis: {evaluacion_visual_id: 2, sw_cumple: false, value: 0},
+        productoPos: {evaluacion_visual_id: 1, sw_cumple: false, value: null},
+        codSisdis: {evaluacion_visual_id: 2, sw_cumple: false, value: null},
         manejoLuz: {evaluacion_visual_id: 3, sw_cumple: false, value: ''},
-        liquidoElectrolitos: {evaluacion_visual_id: 4, sw_cumple: false, value: 0},
+        liquidoElectrolitos: {evaluacion_visual_id: 4, sw_cumple: false, value: null},
         usoControlado: {evaluacion_visual_id: 5, sw_cumple: false, value: ''},
         antibiotico: {evaluacion_visual_id: 6, sw_cumple: false, value: ''},
         refrigerado: {evaluacion_visual_id: 7, sw_cumple: false, value: ''},
         alimentoParental: {evaluacion_visual_id: 8, sw_cumple: false, value: ''},
         alimentoEnteral: {evaluacion_visual_id: 9, sw_cumple: false, value: ''},
         farmacoVigilancia: {evaluacion_visual_id: 10, sw_cumple: false, value: ''},
-        nivelesAtencion: {evaluacion_visual_id: 11, niveles: {nivel1: false, value1: '', nivel2: false, value2: '', nivel3: false, value3: '', nivel4: false, value4: ''}},
-        generico: {evaluacion_visual_id: 12, sw_cumple: false, value: 0},
-        ventaDirecta: {evaluacion_visual_id: 13, sw_cumple: false, value: 0},
-        regulado: {evaluacion_visual_id: 14, sw_cumple: false, value: 0}
+        generico: {evaluacion_visual_id: 12, sw_cumple: false, value: null},
+        ventaDirecta: {evaluacion_visual_id: 13, sw_cumple: false, value: null},
+        regulado: {evaluacion_visual_id: 14, sw_cumple: false, value: null}
     }
     item_evaluacionNvlAtencion = {
         nivel1: {evaluacion_visual_id: '1', sw_cumple: false, value: ''},
@@ -131,15 +131,15 @@ export class FormProductos implements OnInit {
     currentStep = false
     ivaValue: string = '';
     validaClaseSubclase: any
+    validaFecha = false
+    fechaActual: Date = new Date();
 
-    constructor(private router: Router,
+    constructor(
         public tabla: Tabla,
         private CPService: CodificacionProductosService,
-        private _snackBar: SnackBarService,
-        private comunicacionesService:ComunicacionesService,
+        private _snackBar: SnackBarService,        
         public dialog: MatDialog,
         @Inject(MAT_DIALOG_DATA) public data: any,
-        private _formBuilder: FormBuilder,
     ){}
 
     async ngOnInit() {
@@ -215,7 +215,7 @@ export class FormProductos implements OnInit {
                 codMinDefensa: new FormControl({value: '', disabled: false }),
                 iva: new FormControl({value: '', disabled: false }),
                 cantBlister: new FormControl({value: '', disabled: false }, Validators.required),
-                diasPrevVenci: new FormControl({value: 0, disabled: false }),
+                diasPrevVenci: new FormControl({value: null, disabled: false }),
                 codCum: new FormControl({value: '', disabled: false }),
                 codFofo: new FormControl({value: '', disabled: false }),
                 regInvima: new FormControl({value: '', disabled: false }),
@@ -269,7 +269,7 @@ export class FormProductos implements OnInit {
                 codMinDefensa: new FormControl({value: this.producto.codigo_mindefensa, disabled: false }),
                 iva: new FormControl({value: this.producto.iva, disabled: false }),
                 cantBlister: new FormControl({value: this.producto.cantidad_blister?.trim(), disabled: false }),
-                diasPrevVenci: new FormControl({value: 0, disabled: false }),
+                diasPrevVenci: new FormControl({value: null, disabled: false }),
                 codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: false }),
                 codCum: new FormControl({value: this.producto.codigo_cum, disabled: false }),
                 codIum: new FormControl({value: this.producto.codigo_alterno, disabled: false }),
@@ -287,8 +287,12 @@ export class FormProductos implements OnInit {
 
             if (this.firstFormGroup.value.cantBlister == '' || this.firstFormGroup.value.cantBlister == null || this.firstFormGroup.value.cantBlister == undefined) {
                 this._snackBar.open("Campo cantidad blister es obligatorio", 'e')
+            }else if (this.firstFormGroup.value.codFofo == '' || this.firstFormGroup.value.codFofo == null || this.firstFormGroup.value.codFofo == undefined) {
+                this._snackBar.open("Campo codigo fofo es obligatorio", 'e')
             }else if (this.firstFormGroup.value.codMensaje == '' || this.firstFormGroup.value.codMensaje == null || this.firstFormGroup.value.codMensaje == undefined){
                 this._snackBar.open("Campo expediente sanitario es obligatorio", 'e')
+            }else if (this.firstFormGroup.value.iva == '' || this.firstFormGroup.value.iva == null || this.firstFormGroup.value.iva == undefined) {
+                this._snackBar.open("Campo Iva es obligatorio", 'e')
             }else if (this.firstFormGroup.value.descripcion == '' || this.firstFormGroup.value.descripcion == null || this.firstFormGroup.value.descripcion == undefined){
                 this._snackBar.open("Campo descripcion es obligatorio", 'e')
             }else if (this.firstFormGroup.value.descripcion_abrv == '' || this.firstFormGroup.value.descripcion_abrv == null || this.firstFormGroup.value.descripcion_abrv == undefined) {
@@ -299,6 +303,8 @@ export class FormProductos implements OnInit {
                 this._snackBar.open("Campo cantidad unidad de medida es obligatorio", 'e')
             }else if (this.firstFormGroup.value.comercialPor == '' || this.firstFormGroup.value.comercialPor == null || this.firstFormGroup.value.comercialPor == undefined) {
                 this._snackBar.open("Campo cantidad presentacion comercial es obligatorio", 'e')
+            }else if (this.firstFormGroup.value.codCum == '' || this.firstFormGroup.value.codCum == null || this.firstFormGroup.value.codCum == undefined) {
+                this._snackBar.open("Campo codigo cum es obligatorio", 'e')
             }else if (this.valueTrtmientosEspc == '' || this.valueTrtmientosEspc == undefined) {
                 this._snackBar.open("Campo Tratamientos especiales es obligatorio", 'e')
             }else if (this.valuePaises == '' || this.valuePaises == undefined) {
@@ -311,23 +317,71 @@ export class FormProductos implements OnInit {
                 this._snackBar.open("Campo fabricante es obligatorio", 'e')
             }else if (this.valuePerfilTera == '' || this.valuePerfilTera == undefined) {
                 this._snackBar.open("Campo perfil terapeutico es obligatorio", 'e')
-            }else if (this.valueCodigoUNSCP == '' || this.valueCodigoUNSCP == undefined) {
+            }else if (await this.validaCUNSCP(this.valuePerfilTera.codificacion_dian)){
                 this._snackBar.open("Campo codigo UNSPSC es obligatorio", 'e')
             }else if (this.valueTitularRI == '' || this.valueTitularRI == undefined) {
                 this._snackBar.open("Campo titular registro invima es obligatorio", 'e')
             }else if (this.valueTiposRiesgos == '' || this.valueTiposRiesgos == undefined || this.valueTiposRiesgos.dscp == '') {
                 this._snackBar.open("Campo tipos de riesgos es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.codSisdis.value == null || this.item_evalucionVisual.codSisdis.value == undefined){
+                this._snackBar.open("Seleccion de campo maneja codigo sisdis es obligatorio", 'e')
             }else if (this.item_evalucionVisual.codSisdis.sw_cumple == false && !this.validateCodIumLength()) {
                 this._snackBar.open("El codigo Ium debe ser de 8, 12 o 15 caracteres", 'e')
+            }else if (this.item_evalucionVisual.codSisdis.sw_cumple == true && this.firstFormGroup.value.codSISDIS.trim() === '') {
+                this._snackBar.open("El codigo SISDIS es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.productoPos.value == null || this.item_evalucionVisual.productoPos.value == undefined){
+                this._snackBar.open("Seleccion de campo producto pos es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.productoPos.sw_cumple == false && this.firstFormGroup.value.ripsNoPos.trim() === '') {
+                this._snackBar.open("Rip no pos es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.productoPos.sw_cumple == true && this.firstFormGroup.value.acuerdoPos.trim() === '') {
+                this._snackBar.open("Acuerdo pos es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.regulado.value == null || this.item_evalucionVisual.regulado.value == undefined) {
+                this._snackBar.open("Seleccion de campo regulado es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.generico.value == null || this.item_evalucionVisual.generico.value == undefined) {
+                this._snackBar.open("Seleccion de campo generico es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.ventaDirecta.value == null || this.item_evalucionVisual.ventaDirecta.value == undefined) {
+                this._snackBar.open("Seleccion de campo venta directa es obligatorio", 'e')
+            }else if (this.fechaVenRInvima == format(this.fechaActual, 'yyyy-M-dd') && this.validaFecha  == false) {
+                const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                    data: {title: 'Mensaje Informativo', mensaje: 'Realice el cambio de la Fecha de Vencimiento R. Invima, si es posible.', _mostrarBotones: true},
+                });
+    
+                dialogRef.afterClosed().subscribe(async result => {
+                    this.validaFecha = true
+                })
             }else {
                 this.crearProductoInsumo()
             }
-        }else if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 1){  
+        }else if (this.valueGruposCP.sw_medicamento == '0' && this.data.estado == 1){ 
+
+            console.log("entra aqui ------------- ");
+            
+            
+            if (this.producto.descripcion_unspsc) {
+
+                this.listaCodigoUNSCP = [{
+                    id: this.producto.descripcion_unspsc.id, 
+                    descripcion: this.producto.descripcion_unspsc.descripcion
+                }]
+
+                this.valueCodigoUNSCP = this.listaCodigoUNSCP[0]
+            }else{
+                this.listaCodigoUNSCP = [{
+                    id: '', 
+                    descripcion: ''
+                }]
+
+                this.valueCodigoUNSCP = this.listaCodigoUNSCP[0]
+            }
             
             if (this.firstFormGroup.value.cantBlister == '' || this.firstFormGroup.value.cantBlister == null || this.firstFormGroup.value.cantBlister == undefined) {
                 this._snackBar.open("Campo cantidad blister es obligatorio", 'e')
+            }else if (this.firstFormGroup.value.codFofo == '' || this.firstFormGroup.value.codFofo == null || this.firstFormGroup.value.codFofo == undefined) {
+                this._snackBar.open("Campo codigo fofo es obligatorio", 'e')
             }else if (this.firstFormGroup.value.codMensaje == '' || this.firstFormGroup.value.codMensaje == null || this.firstFormGroup.value.codMensaje == undefined){
                 this._snackBar.open("Campo expediente sanitario es obligatorio", 'e')
+            }else if (this.firstFormGroup.value.iva == '' || this.firstFormGroup.value.iva == null || this.firstFormGroup.value.iva == undefined) {
+                this._snackBar.open("Campo Iva es obligatorio", 'e')
             }else if (this.firstFormGroup.value.descripcion == '' || this.firstFormGroup.value.descripcion == null || this.firstFormGroup.value.descripcion == undefined){
                 this._snackBar.open("Campo descripcion es obligatorio", 'e')
             }else if (this.firstFormGroup.value.descripcion_abrv == '' || this.firstFormGroup.value.descripcion_abrv == null || this.firstFormGroup.value.descripcion_abrv == undefined) {
@@ -338,6 +392,8 @@ export class FormProductos implements OnInit {
                 this._snackBar.open("Campo cantidad unidad de medida es obligatorio", 'e')
             }else if (this.firstFormGroup.value.comercialPor == '' || this.firstFormGroup.value.comercialPor == null || this.firstFormGroup.value.comercialPor == undefined) {
                 this._snackBar.open("Campo cantidad presentacion comercial es obligatorio", 'e')
+            }else if (this.firstFormGroup.value.codCum == '' || this.firstFormGroup.value.codCum == null || this.firstFormGroup.value.codCum == undefined) {
+                this._snackBar.open("Campo codigo cum es obligatorio", 'e')
             }else if (this.valueTrtmientosEspc == '' || this.valueTrtmientosEspc == undefined) {
                 this._snackBar.open("Campo Tratamientos especiales es obligatorio", 'e')
             }else if (this.valuePaises == '' || this.valuePaises == undefined) {
@@ -350,18 +406,42 @@ export class FormProductos implements OnInit {
                 this._snackBar.open("Campo fabricante es obligatorio", 'e')
             }else if (this.valuePerfilTera == '' || this.valuePerfilTera == undefined) {
                 this._snackBar.open("Campo perfil terapeutico es obligatorio", 'e')
-            }else if (this.valueCodigoUNSCP == '' || this.valueCodigoUNSCP == undefined) {
+            }else if (await this.validaCUNSCP(this.valuePerfilTera.codificacion_dian)){
                 this._snackBar.open("Campo codigo UNSPSC es obligatorio", 'e')
             }else if (this.valueTitularRI == '' || this.valueTitularRI == undefined) {
                 this._snackBar.open("Campo titular registro invima es obligatorio", 'e')
             }else if (this.valueTiposRiesgos == '' || this.valueTiposRiesgos == undefined || this.valueTiposRiesgos.dscp == '') {
                 this._snackBar.open("Campo tipos de riesgos es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.codSisdis.value == null || this.item_evalucionVisual.codSisdis.value == undefined){
+                this._snackBar.open("Seleccion de campo maneja codigo sisdis es obligatorio", 'e')
             }else if (this.item_evalucionVisual.codSisdis.sw_cumple == false && !this.validateCodIumLength()) {
                 this._snackBar.open("El codigo Ium debe ser de 8, 12 o 15 caracteres", 'e')
+            }else if (this.item_evalucionVisual.codSisdis.sw_cumple == true && this.firstFormGroup.value.codSISDIS.trim() === '') {
+                this._snackBar.open("El codigo SISDIS es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.productoPos.value == null || this.item_evalucionVisual.productoPos.value == undefined){
+                this._snackBar.open("Seleccion de campo producto pos es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.productoPos.sw_cumple == false && this.firstFormGroup.value.ripsNoPos.trim() === '') {
+                this._snackBar.open("Rip no pos es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.productoPos.sw_cumple == true && this.firstFormGroup.value.acuerdoPos.trim() === '') {
+                this._snackBar.open("Acuerdo pos es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.regulado.value == null || this.item_evalucionVisual.regulado.value == undefined) {
+                this._snackBar.open("Seleccion de campo regulado es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.generico.value == null || this.item_evalucionVisual.generico.value == undefined) {
+                this._snackBar.open("Seleccion de campo generico es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.ventaDirecta.value == null || this.item_evalucionVisual.ventaDirecta.value == undefined) {
+                this._snackBar.open("Seleccion de campo venta directa es obligatorio", 'e')
+            }else if (this.fechaVenRInvima == format(this.fechaActual, 'yyyy-M-dd') && this.validaFecha  == false) {
+                const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                    data: {title: 'Mensaje Informativo', mensaje: 'Realice el cambio de la Fecha de Vencimiento R. Invima, si es posible.', _mostrarBotones: true},
+                });
+    
+                dialogRef.afterClosed().subscribe(async result => {
+                    this.validaFecha = true
+                })
             }else {
                 this.actualizaProductoInsumo()
             }
-        }else if (this.valueGruposCP.sw_medicamento == '1'){           
+        }else if (this.valueGruposCP.sw_medicamento == '1'){
 
             if (this.firstFormGroup.value.cantBlister == '' || this.firstFormGroup.value.cantBlister == null || this.firstFormGroup.value.cantBlister == undefined) {
                 this._snackBar.open("Campo cantidad blister es obligatorio", 'e')
@@ -387,6 +467,18 @@ export class FormProductos implements OnInit {
                 this._snackBar.open("Campo tipo producto es obligatorio", 'e')
             }else if (this.valueFabricante == '' || this.valueFabricante == undefined) {
                 this._snackBar.open("Campo fabricante es obligatorio", 'e')
+            }else if (this.firstFormGroup.value.diasPrevVenci == '' || this.firstFormGroup.value.diasPrevVenci == null || this.firstFormGroup.value.diasPrevVenci == undefined) {
+                this._snackBar.open("Campo dias previos al vencimiento es obligatorio", 'e')
+            }else if (this.firstFormGroup.value.iva == '' || this.firstFormGroup.value.iva == null || this.firstFormGroup.value.iva == undefined) {
+                this._snackBar.open("Campo Iva es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.generico.value == null || this.item_evalucionVisual.generico.value == undefined) {
+                this._snackBar.open("Seleccion de campo generico es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.ventaDirecta.value == null || this.item_evalucionVisual.ventaDirecta.value == undefined) {
+                this._snackBar.open("Seleccion de campo venta directa es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.liquidoElectrolitos.value == null || this.item_evalucionVisual.liquidoElectrolitos.value == undefined) {
+                this._snackBar.open("Seleccion de campo liquidos electrolitos es obligatorio", 'e')
+            }else if (this.item_evalucionVisual.alimentoEnteral.value == null || this.item_evalucionVisual.alimentoEnteral.value == '') {
+                this._snackBar.open("Seleccion de campo alimento enteral es obligatorio", 'e')
             }else{
 
                 let consecutivoValida
@@ -441,6 +533,13 @@ export class FormProductos implements OnInit {
                                         descripcion: this.producto.descripcion_unspsc.descripcion
                                     }]
     
+                                    this.valueCodigoUNSCP = this.listaCodigoUNSCP[0]
+                                }else{
+                                    this.listaCodigoUNSCP = [{
+                                        id: '', 
+                                        descripcion: ''
+                                    }]
+                    
                                     this.valueCodigoUNSCP = this.listaCodigoUNSCP[0]
                                 }
                                 
@@ -963,7 +1062,16 @@ export class FormProductos implements OnInit {
         if (!pattern.test(inputChar) || newValue.length > 2) {
           event.preventDefault();
         }
-      }
+    }
+
+    onKeyPressAll(event: KeyboardEvent) {
+        const inputChar = String.fromCharCode(event.keyCode);
+        const pattern = /^[0-9]*$/;
+    
+        if (!pattern.test(inputChar)) {
+          event.preventDefault();
+        }
+    }
 
     selectAll(select: MatSelect, values, array) {
         select.value = values;
@@ -1053,17 +1161,46 @@ export class FormProductos implements OnInit {
     async listarCUNSCP(terminoBusqueda){
         const response = await this.CPService.get('listarCUNSCP', {terminoBusqueda})
         if(this._snackBar.valError(response)) return;
-        this.listaCodigoUNSCP = response.payload
+        this.listaCodigoUNSCP = response.payload        
 
-        if (terminoBusqueda.includes("-")) {
-            this.valueCodigoUNSCP = {
-                id: this.listaCodigoUNSCP[0].id,
-                descripcion: this.listaCodigoUNSCP[0].descripcion
+        if (this.listaCodigoUNSCP.length > 0) {
+            if (terminoBusqueda.includes("-")) {
+                this.valueCodigoUNSCP = {
+                    id: this.listaCodigoUNSCP[0].id,
+                    descripcion: this.listaCodigoUNSCP[0].descripcion
+                }
+                return this.listaCodigoUNSCP[0]
+            } else {
+                return this.listaCodigoUNSCP
             }
-            return this.listaCodigoUNSCP[0]
-        } else {
-            return this.listaCodigoUNSCP
+        }else{
+            this.valueCodigoUNSCP = {
+                id: '',
+                descripcion: ''
+            }
+
+            return this.listaCodigoUNSCP.push(this.valueCodigoUNSCP)
         }
+
+    }
+
+    async validaCUNSCP(terminoBusqueda){
+        const response = await this.CPService.get('listarCUNSCP', {terminoBusqueda})
+        if(this._snackBar.valError(response)) return;
+        if (response.payload.length <= 0) {
+            // if (this.valueCodigoUNSCP?.id == '') {
+            //     return false
+            // }else{
+            //     return false
+            // }
+            return false
+        }else{
+            if (this.valueCodigoUNSCP?.id == '') {
+                return true
+            }else{
+                return false
+            }
+        }        
     }
     
     async listarViasAdministracion(){
@@ -1196,12 +1333,31 @@ export class FormProductos implements OnInit {
     }
       
 
-    finalizarStep(){
+    async finalizarStep(){
+
+
+        // console.log("pasa a actualizar el medicamento ------------------ ",this.fechaVenRInvima);
+        // console.log("pasa a actualizar el medicamento fechaActual ------------------ ",format(this.fechaActual, 'yyyy-M-dd'));
+
+        // if (this.fechaVenRInvima == format(this.fechaActual, 'yyyy-M-dd')) {
+        //     console.log("si es igual --------------------------");
+
+        //     const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+        //         data: {title: 'Mensaje Informativo', mensaje: 'Realice el cambio de la Fecha de Vencimiento, si es posible.', _mostrarBotones: true},
+        //     });
+            
+        // }else{
+        //     console.log("no es igual --------------------------");
+        // }
+
+        
 
         if (this.secondFormGroup.value.codFofo == '' || this.secondFormGroup.value.codFofo == null || this.secondFormGroup.value.codFofo == undefined) {
             this._snackBar.open("Campo codigo fofo es obligatorio", 'e')
         }else if (this.valuePerfilTera == '' || this.valuePerfilTera == undefined){
             this._snackBar.open("Campo perfil terapeutico es obligatorio", 'e')
+        }else if (await this.validaCUNSCP(this.valuePerfilTera.codificacion_dian)){
+            this._snackBar.open("Campo codigo UNSPSC es obligatorio", 'e')
         }else if (this.secondFormGroup.value.codCum == '' || this.secondFormGroup.value.codCum == null || this.secondFormGroup.value.codCum == undefined){
             this._snackBar.open("Campo codigo cum es obligatorio", 'e')
         }else if (this.secondFormGroup.value.regInvima == '' || this.secondFormGroup.value.regInvima == null || this.secondFormGroup.value.regInvima == undefined){
@@ -1220,10 +1376,43 @@ export class FormProductos implements OnInit {
             this._snackBar.open("Campo codigo concentracion es obligatorio", 'e')
         }else if (!this.validarObjeto(this.item_evaluacionNvlAtencion, 'Nivel atencion')) {
         }else if (!this.validarObjeto(this.item_evaluacionNvlUso, 'Nivel uso')) {
+        }else if (this.item_evalucionVisual.codSisdis.value == null || this.item_evalucionVisual.codSisdis.value == undefined){
+            this._snackBar.open("Seleccion de campo maneja codigo sisdis es obligatorio", 'e')
         }else if (this.item_evalucionVisual.codSisdis.sw_cumple == false && !this.validateCodIumLengthSecond()) {
-                this._snackBar.open("El codigo Ium debe ser de 8, 12 o 15 caracteres", 'e')
-        }
-        else{
+            this._snackBar.open("El codigo Ium debe ser de 8, 12 o 15 caracteres", 'e')
+        }else if (this.item_evalucionVisual.codSisdis.sw_cumple == true && this.secondFormGroup.value.codSISDIS.trim() === '') {
+            this._snackBar.open("El codigo SISDIS es obligatorio", 'e')
+        }else if (this.item_evalucionVisual.productoPos.value == null || this.item_evalucionVisual.productoPos.value == undefined){
+            this._snackBar.open("Seleccion de campo producto pos es obligatorio", 'e')
+        }else if (this.item_evalucionVisual.productoPos.sw_cumple == false && this.secondFormGroup.value.ripsNoPos.trim() === '') {
+            this._snackBar.open("Rip no pos es obligatorio", 'e')
+        }else if (this.item_evalucionVisual.productoPos.sw_cumple == true && this.secondFormGroup.value.acuerdoPos.trim() === '') {
+            this._snackBar.open("Acuerdo pos es obligatorio", 'e')
+        }else if (this.item_evalucionVisual.manejoLuz.value == '' || this.item_evalucionVisual.manejoLuz.value == undefined) {
+            this._snackBar.open("Seleccion de campo manejo de luz es obligatorio", 'e')
+        }else if (this.item_evalucionVisual.usoControlado.value == '' || this.item_evalucionVisual.usoControlado.value == undefined) {
+            this._snackBar.open("Seleccion de campo uso controlado es obligatorio", 'e')
+        }else if (this.item_evalucionVisual.antibiotico.value == '' || this.item_evalucionVisual.antibiotico.value == undefined) {
+            this._snackBar.open("Seleccion de campo *S1* Antibiotico es obligatorio", 'e')
+        }else if (this.item_evalucionVisual.refrigerado.value == '' || this.item_evalucionVisual.refrigerado.value == undefined) {
+            this._snackBar.open("Seleccion de campo Refrigerado es obligatorio", 'e')
+        }else if (this.item_evalucionVisual.alimentoParental.value == '' || this.item_evalucionVisual.alimentoParental.value == undefined) {
+            this._snackBar.open("Seleccion de campo Alimento Parenteral es obligatorio", 'e')
+        }else if (this.item_evalucionVisual.farmacoVigilancia.value == '' || this.item_evalucionVisual.farmacoVigilancia.value == undefined) {
+            this._snackBar.open("Seleccion de campo Farmacovigilancia es obligatorio", 'e')
+        }else if (this.item_evalucionVisual.regulado.value == null || this.item_evalucionVisual.regulado.value == undefined) {
+            this._snackBar.open("Seleccion de campo regulado es obligatorio", 'e')
+        }else if (this.fechaVenRInvima == format(this.fechaActual, 'yyyy-M-dd') && this.validaFecha  == false) {
+            const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                data: {title: 'Mensaje Informativo', mensaje: 'Realice el cambio de la Fecha de Vencimiento R. Invima, si es posible.', _mostrarBotones: true},
+            });
+
+            dialogRef.afterClosed().subscribe(async result => {
+                this.validaFecha = true
+            })
+        }else{
+            // console.log("pasa a actualizar el medicamento ------------------  paso despues de cambiar o no la fecha");
+            // console.log("pasa a actualizar el medicamento fechaActual ------------------ ",this.datePipe.transform(this.fechaActual, 'yyyy-MM-dd'));
             this.actualizarProductoMedicamento()
         }
     }

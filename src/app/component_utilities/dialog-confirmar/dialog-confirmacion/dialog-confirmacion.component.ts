@@ -10,6 +10,15 @@ export class DialogConfirmacionComponent implements OnInit {
 
     @Input() title: any;
     @Input() mensaje: any;
+    @Input() _mostrarBotones: boolean = true;
+
+    @Input() get mostrarBotones(): boolean {
+        return this._mostrarBotones;
+    }
+
+    set mostrarBotones(value: boolean) {
+        this._mostrarBotones = value;
+    }
 
     constructor(
         public dialogRef: MatDialogRef<DialogConfirmacionComponent>,

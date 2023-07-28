@@ -92,12 +92,11 @@
 
                     </div>
 
-                    <div style="width: calc(33% - -5px); display: inline-block;">
-                        <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: 100%;">
-                            <mat-label>EXPEDIENTE SANITARIO :</mat-label>
-                            <input matInput formControlName="codMensaje" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
-                        </mat-form-field>
-                    </div>
+                    
+                    <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
+                        <mat-label>EXPEDIENTE SANITARIO :</mat-label>
+                        <input matInput formControlName="codMensaje" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                    </mat-form-field>                    
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>Codigo Min. Defensa :</mat-label>
@@ -112,7 +111,7 @@
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);">
                         <mat-label>Cantidad Blister:</mat-label>
-                        <input matInput formControlName="cantBlister" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)">
+                        <input matInput formControlName="cantBlister" required onkeyup="this.value=this.value.toUpperCase();" (keypress)="onKeyPressAll($event)">
                     </mat-form-field>
 
                     <mat-form-field class="_full-width-field dft_mr_right_10 dft_mr_top_0" style="width: calc(33% - 5px);" *ngIf="data.estado == 0 && valueGruposCP.sw_medicamento != '0'">
@@ -160,7 +159,7 @@
                             </div>
         
                             <mat-form-field class="_full-width-field dft_mr_right_10" style="width: calc(33% - 5px);" *ngIf="!item_evalucionVisual.codSisdis.sw_cumple">
-                                <mat-label>Codigo IUM I:</mat-label>
+                                <mat-label>Codigo IUM :</mat-label>
                                 <input matInput formControlName="codIum" required onkeyup="this.value=this.value.toUpperCase();" onkeydown="return /[A-Z 0-9]/i.test(event.key)" (input)="validateCodIumLength()">
                                 <mat-error *ngIf="firstFormGroup.get('codIum').hasError('invalidLength')">La longitud debe ser de 8, 12 o 15 caracteres.</mat-error>
                             </mat-form-field>                              
@@ -316,17 +315,17 @@
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 0 && valueGruposCP.sw_medicamento != '0'">
                                 <div>Alimento Enteral : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',true,1)" value="1">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',true,'1')" value="1">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',false,0)" value="0">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',false,'0')" value="0">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(33% - 5px)" *ngIf="data.estado == 1 && data.producto.sw_medicamento == '1'">
                                 <div>Alimento Enteral : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',true,1)" value="1" [checked]="producto.medicamentos[0]?.sw_alimento_enteral == '1'">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',true,'1')" value="1" [checked]="producto.medicamentos[0]?.sw_alimento_enteral == '1'">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',false,0)" value="0" [checked]="producto.medicamentos[0]?.sw_alimento_enteral == '0'">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoEnteral',false,'0')" value="0" [checked]="producto.medicamentos[0]?.sw_alimento_enteral == '0'">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
                         </div>
@@ -501,102 +500,102 @@
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 1">
                                 <div>Manejo de Luz : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',true,1)" value="1" [checked]="producto.medicamentos[0].sw_fotosensible == '1'">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_fotosensible == '1'">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',false,0)" value="0" [checked]="producto.medicamentos[0].sw_fotosensible == '0'">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_fotosensible == '0'">NO</mat-radio-button>
                                 </mat-radio-group>                                
                             </div>
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 0">
                                 <div>Manejo de Luz : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',true,1)" value="1">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',true,'1')" value="1">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',false,0)" value="0">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('manejoLuz',false,'0')" value="0">NO</mat-radio-button>
                                 </mat-radio-group>                                
                             </div>
 
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 1">
                                 <div>Uso Controlado : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',true,1)" value="1" [checked]="producto.medicamentos[0].sw_uso_controlado == '1'">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_uso_controlado == '1'">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',false,0)" value="0" [checked]="producto.medicamentos[0].sw_uso_controlado == '0'">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_uso_controlado == '0'">NO</mat-radio-button>
                                 </mat-radio-group>                                
                             </div>
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 0">
                                 <div>Uso Controlado : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',true,1)" value="1">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',true,'1')" value="1">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',false,0)" value="0">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('usoControlado',false,'0')" value="0">NO</mat-radio-button>
                                 </mat-radio-group>                                
                             </div>
 
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 1">
                                 <div>*S1* Antibiotico : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',true,1)" value="1" [checked]="producto.medicamentos[0].sw_antibiotico == '1'">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_antibiotico == '1'">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',false,0)" value="0" [checked]="producto.medicamentos[0].sw_antibiotico == '0'">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_antibiotico == '0'">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 0">
                                 <div>*S1* Antibiotico : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',true,1)" value="1">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',true,'1')" value="1">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',false,0)" value="0">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('antibiotico',false,'0')" value="0">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
 
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 1">
                                 <div>Refrigerado : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('refrigerado',true,1)" value="1" [checked]="producto.medicamentos[0].sw_refrigerado == '1'">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('refrigerado',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_refrigerado == '1'">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('refrigerado',false,0)" value="0" [checked]="producto.medicamentos[0].sw_refrigerado == '0'">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('refrigerado',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_refrigerado == '0'">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 0">
                                 <div>Refrigerado : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (onchange)="evaluacion_Visual('refrigerado',true,1)" value="1">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (onchange)="evaluacion_Visual('refrigerado',true,'1')" value="1">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('refrigerado',false,0)" value="0">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('refrigerado',false,'0')" value="0">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
 
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 1">
                                 <div>Alimento Parenteral : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',true,1)" value="1" [checked]="producto.medicamentos[0].sw_alimento_parenteral == '1'">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_alimento_parenteral == '1'">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',false,0)" value="0" [checked]="producto.medicamentos[0].sw_alimento_parenteral == '0'">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_alimento_parenteral == '0'">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
                             <div class="dft_flex_nowrap dft_mr_bottom_10" style="width:calc(30% - 5px)" *ngIf="data.estado == 0">
                                 <div>Alimento Parenteral : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',true,1)" value="1">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',true,'1')" value="1">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',false,0)" value="0">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" (change)="evaluacion_Visual('alimentoParental',false,'0')" value="0">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
 
                             <div class="dft_flex_nowrap " style="width:calc(30% - 5px)" *ngIf="data.estado == 1">
                                 <div>Farmacovigilancia : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',true,1)" value="1" [checked]="producto.medicamentos[0].sw_farmacovigilancia == '1'">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',true,'1')" value="1" [checked]="producto.medicamentos[0].sw_farmacovigilancia == '1'">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',false,0)" value="0" [checked]="producto.medicamentos[0].sw_farmacovigilancia == '0'">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',false,'0')" value="0" [checked]="producto.medicamentos[0].sw_farmacovigilancia == '0'">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
                             <div class="dft_flex_nowrap " style="width:calc(30% - 5px)" *ngIf="data.estado == 0">
                                 <div>Farmacovigilancia : </div>&nbsp;
                                 <mat-radio-group>
-                                    <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',true,1)" value="1">SI</mat-radio-button>
+                                    <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',true,'1')" value="1">SI</mat-radio-button>
                                     &nbsp;
-                                    <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',false,0)" value="0">NO</mat-radio-button>
+                                    <mat-radio-button color="primary" color="primary" (change)="evaluacion_Visual('farmacoVigilancia',false,'0')" value="0">NO</mat-radio-button>
                                 </mat-radio-group>
                             </div>
                         </div>

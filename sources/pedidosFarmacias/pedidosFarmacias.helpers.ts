@@ -10,6 +10,7 @@ const { promisify } = require('util');
 import Global from '../../global_helpers/global.helpers';
 import TercerosController from '../terceros/terceros.controller';
 import ProductosHelper from '../productos/productos.helpers';
+import PedidosHelper from '../pedidos/pedidos.helpers';
 import { throws } from 'assert';
 import { isThursday } from 'date-fns';
 
@@ -18,6 +19,7 @@ class PedidosFarmaciasHelper {
     pfQuery: PedidosFarmaciasQuery;
     pcHelper: PedidosClienteHelper;
     pHelper: ProductosHelper;
+    pedHelper: PedidosHelper;
     // productosController: ProductosController;
     tercerosController : TercerosController;
     Error: Error;
@@ -28,6 +30,7 @@ class PedidosFarmaciasHelper {
         // this.productosController = new ProductosController();
         this.pcHelper = new PedidosClienteHelper();
         this.pHelper = new ProductosHelper();
+        this.pedHelper = new PedidosHelper();
         this.tercerosController = new TercerosController();
         this.Global = new Global();
     }
@@ -214,15 +217,40 @@ class PedidosFarmaciasHelper {
         * Descripcion: Crea un pedido farmacia a partir del temporal de farmacia
         * @return {response {error: bool, payload: any[]}}
     */
-     async generarPedidoFarmacia(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, multiple: string, tipoProductoId: string, urgenciaId: string, observacion: string, usuarioId: string) {
+     async generarPedidoFarmacia(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, multiple: number, tipoProductoId: string, urgenciaId: string, observacion: string, usuarioId: string) {
         let trx = await this.pfQuery.knex.transaction();
+        if(multiple == 1){
+            let contraria = 0;
+            let detalle = await this.pfQuery.listarDetallePedidoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
+            detalle.forEach(item => {
+                // codigo_producto: '2M001M001610032',
+                // descripcion_producto: 'SONDA NELATON # 6  CX100 GCMEDICAS 1 UNIDAD | . X 1. MADHOS S A S',
+                // cantidad_solicitada: 0,
+                // cantidad_pendiente: 0,
+                // tipo_producto_id: '4',
+                // empresa_origen_producto: '03',
+                // centro_utilidad_origen_producto: '1 ',
+                // bodega_origen_producto: '03',
+                // nombre_bodega: 'BODEGA DUANA'
+                if(item.empresa_origen_producto != empresaId && item.centro_utilidad_origen_producto != centroUtilidadId && item.bodega_origen_producto != bodegaId)
+                    contraria++;
+                console.log('contraria *******************************************', contraria);
+
+            })
+
+        }
+
+
+
+
+
         let numeroPedido = await this.pfQuery.insertarPedidoFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, null, tipoProductoId, urgenciaId, usuarioId, trx);
         await this.asignarResponsablesPedidos(numeroPedido, '0', null, usuarioId, trx);
         await this.pfQuery.terminarEstadoPedido(numeroPedido, ['0'], '1', trx);
         await this.pfQuery.insertarDetallePedidoFarmacia(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, usuarioId, trx);
         await this.pfQuery.eliminarDetalleTemporalCompleto(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
         await this.pfQuery.eliminarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
-        await this.__guardarAutorizacion(numeroPedido, trx);
+        await this.__guardarAutorizacionFarmacia(numeroPedido, trx);
         // trx.commit();
         trx.rollback();
 
@@ -286,29 +314,41 @@ class PedidosFarmaciasHelper {
         return false;
     }
 
+    //SE PRETENDE REEEMPLAR POR UN INSERT UPDATE
+    // /**
+    //     * Descripcion: Insetar responsable pedido farmacia.
+    //     * @return {response {error: bool, payload: any[]}}
+    // */
+    //  async __guardarAutorizacion(numeroPedido: string, trx = null) {
+    //      let bloqueados = 0;
+    //      let detalle = await this.pfQuery.consultarDetallePedido(numeroPedido, trx);
+    //      if(!detalle.length){
+    //         if(trx) trx.rollback();
+    //         throw {msg: 'Error al obtener el detalle del pedido farmacia'}
+
+    //      }
+    //      for (var i = 0; i < detalle.length; i++) {
+    //         if (detalle[i].bloqueado === '0')
+    //             bloqueados++;
+    //     }
+    //     if(bloqueados > 0){
+    //         this.pfQuery.actualizarEstadoActualPedido(numeroPedido, '10', trx);
+    //     }
+    //      console.log('detalle ***************************', detalle);
+    //      return true;
+    //  }
+
+
     /**
-        * Descripcion: Insetar responsable pedido farmacia.
+        * Descripcion: Ehecuta una consulta para insertar los bloquedos y en caso de que inserte unos
         * @return {response {error: bool, payload: any[]}}
     */
-     async __guardarAutorizacion(numeroPedido: string, trx = null) {
-         let bloqueados = 0;
-         let detalle = await this.pfQuery.consultarDetallePedido(numeroPedido, trx);
-         if(!detalle.length){
-            if(trx) trx.rollback();
-            throw {msg: 'Error al obtener el detalle del pedido farmacia'}
-
-         }
-         for (var i = 0; i < detalle.length; i++) {
-            if (detalle[i].bloqueado === '0')
-                bloqueados++;
-        }
-        if(bloqueados > 0){
+    async __guardarAutorizacionFarmacia(numeroPedido: string, trx = null) {
+        let bloquedos = await this.pedHelper.pQuery.insertarAutoriacionesFarmacia(numeroPedido, trx);
+        if(bloquedos > 0)
             this.pfQuery.actualizarEstadoActualPedido(numeroPedido, '10', trx);
-        }
-         console.log('detalle ***************************', detalle);
-         return true;
-     }
-
+        return true;
+    }
 
 
 

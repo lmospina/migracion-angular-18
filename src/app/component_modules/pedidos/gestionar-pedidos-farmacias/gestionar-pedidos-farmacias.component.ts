@@ -389,12 +389,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     async onGenerarPedido(){
         if(this.pedido.productos.length){
             if(!(this.pedido.multiple != null && this.pedido.multiple != this.pedido.tipo)){
-                if(this.pedido.tipo == this.INDIVIDUAL){
-                    this.generarPedido();
-                } else if(this.pedido.tipo == this.MULTIPLE){
-
-                }
-
+                this.generarPedido();
             } else
                 this._snackBar.open('Verifique el tipo de pedido.', 'e');
         } else

@@ -23,6 +23,13 @@ class PlanillasDespachoHelper {
         if(result.error) throw {error:true,  msg: 'Error al consultar autorizacion'};
         return result;
     }
+
+    async __guardarAutorizacionFarmacia(numeroPedido:string, trx = null){
+        const bloqueados = await this.pQuery.insertarAutoriacionesFarmacia(numeroPedido, trx);
+        console.log('bloqueados ******************************************************++', bloqueados);
+
+        return true;
+    }
 }
 
 export default PlanillasDespachoHelper;

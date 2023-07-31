@@ -413,23 +413,4 @@ export default class documentosbodegasController {
         res.send(this.Global.r(response));
         
     }
-
-    // async getDoc(req: Request, res: Response)
-    // {
-    //     var data = req.query;
-    //     console.log("getDoc >> documentosbodegasController ", data);
-    //     const newToken = res.getHeader("newToken");
-
-    //     try {
-    //         const documento = await this.documentosBodegasHelpers.getDoc(data);
-
-    //     } catch (error) {
-    //         const response = { error: true, payload: error, newToken: newToken };
-    //         res.send(response);
-    //         return false;
-    //     }
-        
-
-        
-    // }
 }

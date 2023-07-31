@@ -72,23 +72,6 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   }
 
-  // seleccionarProducto(producto)
-  // {
-  //   console.log("medicamento seleccionado >>> ", producto );
-
-  //   const dialogRef = this.dialog.open(ListarSeleccionarLoteDocumentosComponent, {
-  //     // height: '50%',
-  //     width: '50%',
-  //     panelClass: 'div_Pclientes',
-  //     disableClose: true,
-  //     data: {
-  //           codigo_producto: producto.codigo,
-  //           descripcion: producto.descripcion,
-  //           bodegas_doc_id:  this.data.bodegas_doc_id,
-  //           observacion:  this.data.observacion
-  //         }
-  //   });
-  // }
   
   // ----------------------------------------------------------------------------------------------------------
   // --------------------------------------  METODO DE LISTA EXPANDIBLE  --------------------------------------

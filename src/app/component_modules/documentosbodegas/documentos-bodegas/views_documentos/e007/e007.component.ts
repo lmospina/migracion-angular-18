@@ -207,10 +207,12 @@ export class E007Component implements OnInit {
     
   }
 
-  obtenerTipoProdcucto(id){
-    // console.log("obtenerTipoProdcucto ------------------ ",id)
+  obtenerTipoProdcucto(id) {
     return this.tiposProducto.find((item) => item.id == id);
-}
+  }
+  deshabilitar(item) {
+    return item.tipo_bloqueo_id != '1';
+  }
 
   async ngOnInit(): Promise<void>  {
     console.log(">>>>>>>>>>> ", this.data);

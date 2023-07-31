@@ -13,14 +13,14 @@ class Query {
         this.Error = new Error();
     }
 
+    /**
+     * consulta SQL que obtiene los documentos bodegas
+     * @param obj array {empresaId: string,centroUtilidadId: string,bodegaId: string,usuarioId: string}
+     * @returns 
+     */
 
     async consultarDocumentosUsuario(obj) {
 
-        // var obj = {
-        //     usuario_id: '1350',
-        //     centro_utilidad: '1 ',
-        //     bodega: '03'
-        // }
 
         console.log("consultarDocumentosUsuario >> ", obj);
 
@@ -75,52 +75,16 @@ class Query {
         return query;
     }
 
+    /**
+     * consulta SQL que obtiene el clientes
+     * @param obj array {filtroBusqueda}
+     * @returns 
+     */
     async listarCleintesBodegas(obj) {
 
 
         console.log("-----/////-----/////-----/////-----/////-----/////-----/////-----/////-----/////-----/////", obj);
         
-        //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-        // var where = ``;
-
-        // if (obj.tipoTercero !== 'nombre' && obj.filtroBusqueda !== "") {
-        //     where = `ter.tercero_id  ilike '%${obj.filtroBusqueda}%' 
-        //             and ter.tipo_id_tercero  ilike '%${obj.tipoTercero}%' `;
-        // }
-
-        // if (obj.tipoTercero !== 'nombre' && obj.filtroBusqueda === "") {
-        //     where = ` ter.tipo_id_tercero  ilike '%${obj.tipoTercero}%' `;
-        // }
-
-        // if (obj.tipoTercero === 'nombre' && obj.filtroBusqueda !== "") {
-        //     where = ` ter.nombre_tercero  ilike '%${obj.filtroBusqueda}%' `;
-        // }
-
-        // if (obj.tipoTercero === 'nombre' && obj.filtroBusqueda === "") {
-        //     where = `true`;
-        // }
-
-
-
-        // let sql = `select
-        //                 distinct "ter".*
-        //             from
-        //                 "terceros" as "ter"
-        //             left join
-        //                 "inv_bodegas_movimiento_prestamos" as "b"
-        //                     on "ter"."tipo_id_tercero" = "b"."tipo_id_tercero"
-        //                     and "ter"."tercero_id" = "b"."tercero_id"
-        //                     and "b"."empresa_id" = :1
-        //             inner join
-        //                 "tipo_pais" as "tp"
-        //                     on "ter"."tipo_pais_id" = "tp"."tipo_pais_id"
-        //             where
-        //                 (
-        //                     ${where}
-        //                 )
-        //             order by
-        //                 "ter"."nombre_tercero" asc limit '25'`;
-        //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
         let sql = `select
                         distinct ter.*,
                         concat(ter.tipo_id_tercero ,' ', ter.tercero_id, ' - ', nombre_tercero) as descripcion

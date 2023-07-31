@@ -16,6 +16,11 @@ export default class documentosbodegasController {
         this.Global = new Global();
     }
 
+     /**
+     * Metodo encargado de consultar los documentos de los usuarios
+     * @returns 
+     */
+
     async consultarDocumentosUsuario(req: Request, res: Response) {
         var data = req.query;
 
@@ -57,6 +62,12 @@ export default class documentosbodegasController {
 
     }
 
+    /**
+     * 
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async listarCleintesBodegas(req: Request, res: Response) {
 
         const newToken = res.getHeader("newToken");

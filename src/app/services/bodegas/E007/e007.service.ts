@@ -20,6 +20,12 @@ export class E007Service {
 
   ]
 
+  /**
+   * 
+   * @param obj null 
+   * @returns 
+   */
+
   async obtenerEgresos(obj: any) {
 
     var url = ApiRoutes.bodegas.listarEgresos;
@@ -60,7 +66,11 @@ export class E007Service {
 
   }
 
-
+/**
+ * 
+ * @param obj filtroBusqueda - nombre o identifiacion del cliente
+ * @returns 
+ */
   async buscarCliente(obj) {
 
     var url = ApiRoutes.bodegas.listarCleintesBodegas;

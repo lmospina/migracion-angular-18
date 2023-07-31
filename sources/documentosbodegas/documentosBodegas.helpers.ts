@@ -19,6 +19,11 @@ class documentosBodegasHelpers {
 
   }
 
+  /**
+   *  valida la infomaciopn de los documentos de bodegas
+   * @param obj - array {empresaId: string,centroUtilidadId: string,bodegaId: string,usuarioId: string}
+   * @returns 
+   */
   async consultarDocumentosUsuario(obj) {
 
     var lista_documentos_bodega = this.documentosBodegasQuery.consultarDocumentosUsuario(obj)
@@ -77,7 +82,11 @@ class documentosBodegasHelpers {
     return lista_tipos_terceros;
   }
 
-
+/**
+ * valdida que exista el cliente
+ * @param obj array {filtroBusqueda}
+ * @returns 
+ */
   async listarCleintesBodegas(obj) {
 
 

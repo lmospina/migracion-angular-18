@@ -55,6 +55,10 @@ export class E007Component implements OnInit {
     private _snackBar: SnackBarService,
   ) { this.data = this.router.getCurrentNavigation().extras.state; }
 
+  /**
+   * metodo obtenerEgresos - consulta la lista de engresos
+   * metodo listarEgresos - organiza la lista de engresos
+   */
   async listarEgresos() {
     var obj = {};
     const listar_Egresos = await this.E007Service.obtenerEgresos(obj);
@@ -62,6 +66,9 @@ export class E007Component implements OnInit {
 
   }
 
+  /**
+   * metodo obtenerProductosSeleccioados - obtiene los productos guardados
+   */
   async buscarlistProductoSeleccionados ()
   {
     console.log("vamos en productos seleccionados 1");
@@ -75,6 +82,11 @@ export class E007Component implements OnInit {
     // this.listaEgresos = await this.E007Service.listarEgresos(listar_Pedidos);
   }
 
+  /**
+   * Metodo encargado se modificar las variables del componente
+   * @param model nombre de la variable
+   * @param event valor a asignar
+   */
   asignar(model: string, event: any)
   {    
     console.log(`asignar: \n model: ${model} \n event: ${event} `);
@@ -101,6 +113,11 @@ export class E007Component implements OnInit {
     })
   }
 
+  /**
+   * metodo buscarCliente - busca un cliente dea cuerdo al valor de provee
+   * @param prove valor a ser buscado
+   * @returns 
+   */
   async buscarCliente(prove) {
 
     console.log("event >>> ", prove);

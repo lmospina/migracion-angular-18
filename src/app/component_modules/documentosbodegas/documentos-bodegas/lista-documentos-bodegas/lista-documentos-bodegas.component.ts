@@ -33,6 +33,11 @@ export class ListaDocumentosBodegasComponent implements OnInit {
 
   ) { }
 
+  /**
+   * meotodo consultarDocumentosUsuario - consulta los documentos de bodega
+   * meotodo listarDocumentosUsuario - organizar los documentos de bodega
+   * @returns 
+   */
 
   async consultar_listado_documentos_usuario() {
 
@@ -45,6 +50,10 @@ export class ListaDocumentosBodegasComponent implements OnInit {
 
   }
 
+  /**
+   * 
+   * @param row - fila o documneto que se quiere gestionar
+   */
   gestionar_documento(row) {
     console.log("row >>>>  ", row);
 

@@ -602,26 +602,58 @@ class Query {
         let sql = `SELECT * FROM hc_formulacion_factor_conversion 
                 WHERE unidad_id = '${obj.codUnidad}' and codigo_producto = '${obj.codProducto}' and unidad_dosificacion = '${obj.dosificacion}'`
 
-        let sql2 = `INSERT INTO hc_formulacion_factor_conversion (
-                codigo_producto, 
-                unidad_id, 
-                unidad_dosificacion, 
-                factor_conversion, 
-                usuario_id, 
-                fecha_registro) 
-            VALUES (
-                '${obj.codProducto}', 
-                '${obj.codUnidad}', 
-                '${obj.dosificacion}', 
-                '${obj.factorConversion}', 
-                ${obj.usuarioId}, 
-                now())`
 
         const query_0 = knex.raw(sql)
-        const result = this.Global.rawSelectResponse(query_0);
-        const query_1 = knex.raw(sql2)
-        // console.log("insertFactorConversional Query ---------------------------------- "/*, query_0.toString()*/);
-        return await this.Global.rawSelectResponse(query_1);
+        const result = await this.Global.rawSelectResponse(query_0);
+
+        console.log("result fc ------------ ", result);
+
+        if (result.payload.length <= 0) {
+            
+            let sql2 = `INSERT INTO hc_formulacion_factor_conversion (
+                    codigo_producto, 
+                    unidad_id, 
+                    unidad_dosificacion, 
+                    factor_conversion, 
+                    usuario_id, 
+                    fecha_registro) 
+                VALUES (
+                    '${obj.codProducto}', 
+                    '${obj.codUnidad}', 
+                    '${obj.dosificacion}', 
+                    '${obj.factorConversion}', 
+                    ${obj.usuarioId}, 
+                    now())`
+    
+            
+            
+    
+    
+            const query_1 = knex.raw(sql2)
+            // console.log("insertFactorConversional Query ---------------------------------- "/*, query_0.toString()*/);
+            await this.Global.rawSelectResponse(query_1);
+
+            return result
+        }else{
+            return result
+        }        
+    }
+
+    async updateFactorConversional(obj:any){
+        let sql = `update
+                public.hc_formulacion_factor_conversion
+            set
+                factor_conversion = '${obj.factorConversion}',
+                usuario_id = ${obj.usuarioId},
+                fecha_registro = now()
+            where
+                codigo_producto = '${obj.codProducto}'
+                and unidad_id = '${obj.codUnidad}'
+                and unidad_dosificacion = '${obj.dosificacion}'`
+            
+        const query_0 = knex.raw(sql)
+        // console.log("updateFactorConversional Query ---------------------------------- ", query_0.toString());
+        return await this.Global.rawSelectResponse(query_0);
     }
 
     async eliminarFactorCon(obj:any){

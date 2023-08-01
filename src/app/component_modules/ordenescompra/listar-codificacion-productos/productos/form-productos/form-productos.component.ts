@@ -752,7 +752,7 @@ export class FormProductos implements OnInit {
                                 subclase: new FormControl({value: this.valueSubClases.descripcion, disabled: true }),
                                 consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
                                 codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
-                                descripcion: new FormControl({value: this.firstFormGroup.value.descripcion, disabled: true }),
+                                descripcion: new FormControl({value: this.firstFormGroup.value.descripcion.toUpperCase(), disabled: true }),
                                 concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: false }),
                                 codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: false }),
                                 codCum: new FormControl({value: this.producto.codigo_cum, disabled: false }),
@@ -760,7 +760,7 @@ export class FormProductos implements OnInit {
                                 regInvima: new FormControl({value: this.producto.codigo_invima, disabled: false }),
                                 codSISDIS: new FormControl({value: this.producto.codigo_sisdis ?? '', disabled: false }),
                                 codIum: new FormControl({value: this.producto.codigo_alterno, disabled: false }),
-                                codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: false }),
+                                codFofo: new FormControl({value: this.producto.codigo_fofo.toUpperCase(), disabled: false }),
                                 acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id ?? '', disabled: false}),
                                 ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: false}),
                                 precioReg: new FormControl({value: '', disabled: false })
@@ -817,7 +817,7 @@ export class FormProductos implements OnInit {
             precioRegulado: this.firstFormGroup.value.precioReg,
             tipoRiesgoId: this.valueTiposRiesgos?.id,
             cantidadBlister: this.firstFormGroup.value.cantBlister.trim(),
-            codFofo: this.firstFormGroup.value.codFofo.trim(),
+            codFofo: this.firstFormGroup.value.codFofo.trim().toUpperCase(),
             swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa
         }
         
@@ -1037,7 +1037,8 @@ export class FormProductos implements OnInit {
             codRegInvima: this.secondFormGroup.value.regInvima.toUpperCase(),
             estadoInvimaId: this.valueEstadoInvima?.id,
             tipoRiesgoId: this.valueTiposRiesgos?.id,
-            fechaRegInvima: this.fechaVenRInvima,
+            // fechaRegInvima: this.fechaVenRInvima,
+            fechaRegInvima: this.fechaVenRInvima === null || this.fechaVenRInvima === undefined ? this.fechaActual : this.fechaVenRInvima,
             titularRegInvimaId: this.valueTitularRI?.id,
             codSisdis: this.item_evalucionVisual.codSisdis.value ?? '0',
             codIum: this.secondFormGroup.value.codIum?.toUpperCase(),
@@ -1056,13 +1057,16 @@ export class FormProductos implements OnInit {
             nivelesUso: this.item_evaluacionNvlUso,
             regulado: this.item_evalucionVisual.regulado.value,
             viasAdministracion: this.selectedViasAdmin,
-            codFofo: this.secondFormGroup.value.codFofo.trim(),
+            codFofo: this.secondFormGroup.value.codFofo.trim().toUpperCase(),
             codProductoOld: this.producto.codigo_producto,
             codconsecutivoOld: this.producto.producto_id,
             claseIdOld: this.producto.clase_id,
             subClaseIdOld: this.producto.subclase_id,
             swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa
         }
+
+        console.log("actualizarProductoMedicamento --------------------- ", obj, " \nfechaRegInvima ---------- ", this.fechaVenRInvima);
+        
         
         const response = await this.CPService.post('actualizaMedicamento', obj)
         // if(this._snackBar.valError(response)) return;
@@ -1433,7 +1437,7 @@ export class FormProductos implements OnInit {
             this._snackBar.open("Seleccion de campo Farmacovigilancia es obligatorio", 'e')
         }else if (this.item_evalucionVisual.regulado.value == null || this.item_evalucionVisual.regulado.value == undefined) {
             this._snackBar.open("Seleccion de campo regulado es obligatorio", 'e')
-        }else if (this.fechaVenRInvima == format(this.fechaActual, 'yyyy-M-dd') && this.validaFecha  == false) {
+        }else if (this.fechaVenRInvima == format(this.fechaActual, 'yyyy-M-d') && this.validaFecha  == false) {
             const dialogRef = this.dialog.open(DialogConfirmarComponent, {
                 data: {title: 'Mensaje Informativo', mensaje: 'Realice el cambio de la Fecha de Vencimiento R. Invima, si es posible.', _mostrarBotones: true},
             });
@@ -1442,6 +1446,8 @@ export class FormProductos implements OnInit {
                 this.validaFecha = true
             })
         }else{
+            console.log("format(this.fechaActual, 'yyyy-M-dd') ---------------------- ", format(this.fechaActual, 'yyyy-M-d'), "\n fecha -------------- ", this.fechaVenRInvima);
+            
             this.actualizarProductoMedicamento()
         }
     }

@@ -853,12 +853,12 @@ export class opcionesSubclaseMol implements OnInit {
     async update(){
 
         if (this.firstFormGroup.value.nombreMol == '') {
-            this._snackBar.open('El campo Nombre tipo de insumo no puede quedar vacio', 'e')
+            this._snackBar.open('El campo Nombre de molecula no puede quedar vacio', 'e')
         }else{
             let obj = {
-                insumoId: this.data.molecula_id,
-                descripcion: this.firstFormGroup.value.nombreInsu.toUpperCase(),
-                insumoIdOld: this.data.molecula_id
+                moleculaId: this.data.molecula_id,
+                descripcion: this.firstFormGroup.value.nombreMol.toUpperCase(),
+                moleculaIdOld: this.data.molecula_id
             }
 
             const response = await this.CPService.post('actualizaSubcalseMolecula', obj)

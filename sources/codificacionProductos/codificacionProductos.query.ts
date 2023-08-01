@@ -264,18 +264,24 @@ class Query {
             prod.titular_reginvima_id,
             prod.estado_invima,
             prod.codigo_alterno,
-            case 
-            	when prod.codigo_sisdis is null then '0'
-            	else prod.codigo_sisdis
-            end as codigo_sisdis,
+            --case 
+            --	when prod.codigo_sisdis is null then '0'
+            --	else prod.codigo_sisdis
+            --end as codigo_sisdis
+            prod.codigo_sisdis,
             prod.codigo_invima,
             prod.codigo_fofo,
             prod.presentacioncomercial_id,
             prod.dci_id,
             prod.fabricante_id,
             to_char(prod.vencimiento_codigo_invima, 'Dy Mon DD YYYY HH24:MI:SS "GMT"TZ') as vencimiento_codigo_invima,
-            prod.rips_no_pos,
-            prod.cod_acuerdo228_id
+            --prod.rips_no_pos,
+            case
+                when prod.rips_no_pos = '' then null 
+                else prod.rips_no_pos
+            end as rips_no_pos,
+            prod.cod_acuerdo228_id,
+            prod.descripcion_abreviada
         from
             inv_grupos_inventarios grp,
             inv_clases_inventarios cla,
@@ -376,13 +382,15 @@ class Query {
     }
 
     async listarClases(obj:any){
+        
         let sql = `SELECT 
                     laboratorio_id as clase_id,
                     descripcion as dsc,
                     laboratorio_id || ' - ' || descripcion as descripcion
                 FROM
                     inv_laboratorios
-                    --where grupo_id = '${obj.grupo_id}'
+                    --where estado = '1'
+                    --and grupo_id = '${obj.grupo_id}'
                 --ORDER BY grupo_id,clase_id
                 `;
 
@@ -492,7 +500,7 @@ class Query {
         let parametros = {1: obj.codigo_producto}
 
         const query_0 = knex.raw(sql, parametros)
-        // console.log("listarLogsProductos Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("listarLogsProductos Query ---------------------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 
@@ -1364,6 +1372,13 @@ class Query {
         let subClaseF: any
         let codProductoF: any
         let consecutivoF: any
+        let ripsNoPos: any
+
+        if (obj.ripsNoPos === null) {
+            ripsNoPos = ''
+        }else{
+            ripsNoPos = obj.ripsNoPos
+        }
 
         // console.log("transaccion ----------------------- ", transaccion );
         
@@ -1449,7 +1464,7 @@ class Query {
             cod_forma_farmacologica = '${obj.unidadMedidaId}',
             sw_solicita_autorizacion = ' ',
             sw_regulado = '${obj.regulado}',
-            rips_no_pos = '${obj.ripsNoPos}',
+            rips_no_pos = '${ripsNoPos}',
             tipo_riesgo_id = '${obj.tipoRiesgoId}',
             estado_invima = ${obj.estadoInvimaId},
             cod_unspsc = '${obj.codUnspscId}',
@@ -1467,22 +1482,39 @@ class Query {
         let parametros = {1: obj.codIum, 2: obj.codigoSISDIS}
 
         const query_0 = knex.raw(sql,parametros)
-        console.log("actualizaProducto Query ---------------------------------- ", query_0.toString());
+        console.log("actualizaProducto Query ---------------------------------- "/*, query_0.toString()*/);
         // return await this.Global.rawSelectResponse(query_0);
         if (transaccion)
         query_0.transacting(transaccion);
         return await this.Global.rawSelectResponse(query_0, true, transaccion);
     }
 
-    async insertAuditoriaInsumo(obj:any, version: any, transaccion:any = null){
+    async insertAuditoria(obj:any, version: any, transaccion:any = null){
         let sql = `SELECT guardar_auditoria_inventarios_productos('${obj.codProducto}', ${obj.usuarioId}, '${version}')`
 
-        const query_0 = knex.raw(sql)
-        console.log("insertAuditoriaInsumo Query ---------------------------------- "/*, query_0.toString()*/);
+        // const query_0 = knex.raw(sql)
         // return await this.Global.rawSelectResponse(query_0);
-        if (transaccion)
-        query_0.transacting(transaccion);
-        return await this.Global.rawSelectResponse(query_0, true, transaccion);
+        // if (transaccion)
+        // query_0.transacting(transaccion);
+        
+        const query_0 = knex.raw(sql)
+        console.log("insertAuditoria Query ---------------------------------- ", query_0.toString());
+        return await this.Global.rawSelectResponse(query_0); 
+        // return await this.Global.rawSelectResponse(query_0, true, transaccion);
+    }
+
+    async insertAuditoriaMedicamento(obj:any, version: any, transaccion:any = null){
+        let sql = `SELECT guardar_auditoria_medicamentos('${obj.codProducto}', ${obj.usuarioId}, '${version}')`
+
+        // const query_0 = knex.raw(sql)
+        // return await this.Global.rawSelectResponse(query_0);
+        // if (transaccion)
+        // query_0.transacting(transaccion);
+        
+        const query_0 = knex.raw(sql)
+        console.log("insertAuditoriaMedicamento Query ---------------------------------- ", query_0.toString());
+        return await this.Global.rawSelectResponse(query_0); 
+        // return await this.Global.rawSelectResponse(query_0, true, transaccion);
     }
 
     async insertMedicamentoPro(obj:any, transaccion:any = null){ //Inserta en medicamentos en tabla inventarios productos
@@ -1574,7 +1606,7 @@ class Query {
         // let parametros = {1: obj.codIum, 2: "'"+obj.codigoSISDIS+"'"}
 
         const query_0 = knex.raw(sql)
-        console.log("insertMedicamentoPro Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("insertMedicamentoPro Query ---------------------------------- ", query_0.toString());
         if (transaccion)
         query_0.transacting(transaccion);
         return await this.Global.rawSelectResponse(query_0, true, transaccion);

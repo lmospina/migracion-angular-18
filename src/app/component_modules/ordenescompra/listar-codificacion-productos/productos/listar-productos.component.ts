@@ -176,6 +176,7 @@ export class ListarProductosCPComponent implements OnInit {
     }
 
     obtenerLogs(obj){
+        
         const dialogRef = this.dialog.open(LogsCP, {
             data: obj,
             maxWidth: '97vw',
@@ -313,7 +314,8 @@ export class factorConversion implements OnInit {
     }
 
     async guardarFactor(){
-        if (this.valueUnidadDocicifacion === undefined) {
+
+        if (this.valueUnidadDocicifacion === undefined || this.valueUnidadDocicifacion?.descripcion === '') {
             this._snackBar.open('Se debe seleccionar unidad de docificacion', 'e')
         }else if (this.factorConversion.trim() === '') {
             this._snackBar.open('Se debe ingresar un valor en factor de conversion', 'e')

@@ -110,6 +110,11 @@ class documentosBodegasHelpers {
   }
 
 
+  /**
+   * Valida que se obtenga la informacion de los productos
+   * @param obj array {empresaId, centroUtilidadId, bodegaId, filtroBusqueda, filtroBusqueda}
+   * @returns 
+   */
   async listarProductosBodegas(obj) {
 
 
@@ -135,9 +140,12 @@ class documentosBodegasHelpers {
     return lista_productos_bodega;
   }
 
-
+  /**
+   * Valida que se obtenga la informacion de los lotes
+   * @param obj  array {codigo, empresaId, centroUtilidadId, bodegaId}
+   * @returns 
+   */
   async listarLotesDocumentos(obj) {
-
 
     console.log("obj en listarLotesDocumentos >> ", obj);
 
@@ -161,7 +169,10 @@ class documentosBodegasHelpers {
     return lista_lotes_bodega;
   }
 
-
+  /**
+   * valia que que se obtenga el dentificador del movimiento del temporal
+   * @returns 
+   */
   async obtener_identificicador_movimiento_temporal() {
 
     var identicador_movimiento_temporal = this.documentosBodegasQuery.obtener_identificicador_movimiento_temporal()
@@ -184,7 +195,11 @@ class documentosBodegasHelpers {
     return identicador_movimiento_temporal;
   }
 
-
+  /**
+   * valida que se ingrese el temporal del documento de boedga
+   * @param obj array { doc_tmp_id, observacion, usuario_id, bodega_doc_id }
+   * @returns 
+   */
   async ingresar_movimiento_bodega_temporal(obj) {
 
     var identicador_movimiento_temporal = this.documentosBodegasQuery.ingresar_movimiento_bodega_temporal(obj)
@@ -207,6 +222,19 @@ class documentosBodegasHelpers {
     return identicador_movimiento_temporal;
   }
 
+  /**
+   * genera el movimiento del concepto ingreso
+   * @param obj array { doc_tmp_id, sw_costo_manual, concepto_egreso_id, bodega_doc_id, empresa_id, usuario_id, tercero_id, tipo_id_tercero }
+   * @param doc_tmp_id =>  id del temporal del documento
+   * @param sw_costo_manual => valor del costo manual
+   * @param concepto_egreso_id => 
+   * @param bodega_doc_id => bodega en la cual se esta realizando la operacion
+   * @param empresa_id => empresa en la cual se esta realizando la operacion
+   * @param usuario_id => id del usuaio quien realiza la operacion
+   * @param tercero_id =>  id del tercero
+   * @param tipo_id_tercero =>  tipo de identifacion del tercero
+   * @returns 
+   */
   async generarMovimientoConceptoEgresoTmp(obj) {
 
     var MovimientoConceptoEgreso_tmp = this.documentosBodegasQuery.generarMovimientoConceptoEgresoTmp(obj)
@@ -229,11 +257,21 @@ class documentosBodegasHelpers {
     return MovimientoConceptoEgreso_tmp;
   }
 
-
-
+  /**
+   * Consulta si el item ya existe en el temporal del documento bodega
+   * @param params array { doc_tmp_id, codigo_producto, total_costo, disponible, lote } 
+   * @param doc_tmp_id : id del temporal del documento
+   * @param codigo_producto : codigo del producto que se va aguardar
+   * @param total_costo : valor total 
+   * @param disponible : cantidad disponile
+   * @param lote: array { tipo_id_tercero, tercero_id, observacion, concepto_egreso_id, bodegas_doc_id }
+   * @param bodega_doc_id : bodega en la cual se esta realizando la operacion
+   * @param empresa_id : empresa en la cual se esta realizando la operacion
+   * @param usuario_id : id del usuaio quien realiza la operacion
+   * @returns 
+   */
   async consultarItem(params) {
     console.log("consultarItem ----------- 2");
-
 
     var consultarItem = this.documentosBodegasQuery.consultarItem(params).then(resultado => {
 
@@ -253,6 +291,19 @@ class documentosBodegasHelpers {
   }
 
 
+  /**
+   * valida si guarda el item en el temporal documento
+  * @param obj array { doc_tmp_id, codigo_producto, total_costo, disponible, lote } 
+  * @param doc_tmp_id : id del temporal del documento
+  * @param codigo_producto : codigo del producto que se va aguardar
+  * @param total_costo : valor total 
+  * @param disponible : cantidad disponile
+  * @param lote: array { tipo_id_tercero, tercero_id, observacion, concepto_egreso_id, bodegas_doc_id } 
+  * @param bodega_doc_id : bodega en la cual se esta realizando la operacion
+  * @param empresa_id : empresa en la cual se esta realizando la operacion
+  * @param usuario_id : id del usuaio quien realiza la operacion
+  * @returns 
+  */
   async guardarItemE007(obj) {
 
     var ItemE007 = this.documentosBodegasQuery.guardarItemE007(obj)

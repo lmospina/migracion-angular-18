@@ -105,10 +105,14 @@ export default class documentosbodegasController {
             res.send(response);
             return false;
         }
-
-
     }
 
+    /**
+     * obtiene los producto, en caso de haber error retorna mensaje 
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async listarProductosBodegas(req: Request, res: Response) {
 
         const newToken = res.getHeader("newToken");
@@ -129,6 +133,12 @@ export default class documentosbodegasController {
 
     }
 
+    /**
+     * Obtiene los lotes del producto seleccionado
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async listarLotesDocumentos(req: Request, res: Response) {
 
         const newToken = res.getHeader("newToken");
@@ -149,6 +159,12 @@ export default class documentosbodegasController {
 
     }
 
+    /**
+     * registra el temporal del documento
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async newDocTemporal(req: Request, res: Response) {
 
         var that = this;
@@ -231,7 +247,12 @@ export default class documentosbodegasController {
 
     }
 
-
+    /**
+     * agrega el produto al temporal 
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async agregarItem (req: Request, res: Response){
         var that = this;
         const newToken = res.getHeader("newToken");
@@ -331,7 +352,11 @@ export default class documentosbodegasController {
     }
 
     /**
-     * 
+     * crea el documento
+     * agrega los movimientos conceptos
+     * agrega el detalle del documento
+     * elimina los movimientos del concepto egreso
+     * elimina el temporal del documento
      * @param req 
      * @param res 
      * @returns 
@@ -406,7 +431,7 @@ export default class documentosbodegasController {
 
     }
     /**
-     * 
+     * Genera el PDF del documento
      * @param parametros debetener los siguientes campos:
      * @param empresa_id empresa de donde se realiza la consulta
      * @param prefijo  

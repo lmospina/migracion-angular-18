@@ -128,12 +128,22 @@ export class ListarClientesDocumentosService {
 
   //*************************************************************** */
 
+  /**
+   * retorna los filtros para bsucar producto
+   * @returns 
+   */
   async tiposBusquedaProductos() {
 
     return this.tiposBusquedaProducto;
   }
 
-
+  /**
+   * metodo que busca los productos
+   * @param obj array { tipobusquedaProducto, filtroBusqueda }
+   * @param tipobusquedaProducto: string - tipo busqueda (nombree - codito, etc)
+   * @param filtroBusqueda: string - valor a ser buscado
+   * @returns 
+   */
   async listarProductos(obj) {
 
     var url = ApiRoutes.bodegas.listarProductosBodegas;
@@ -154,6 +164,11 @@ export class ListarClientesDocumentosService {
     }
   }
 
+  /**
+   *  lista los lotes
+   * @param obj array { codigo }
+   * @returns 
+   */
   async listarLotes(obj) {
     // return this.listaLote;
     var url = ApiRoutes.bodegas.listarLotesDocumentos;
@@ -175,6 +190,11 @@ export class ListarClientesDocumentosService {
   }
 
 
+  /**
+   * crea temporal del documento
+   * @param obj array { tipo_id_tercero, tercero_id, observacion, concepto_egreso_id, bodegas_doc_id }
+   * @returns 
+   */
   async newDocTemporal(obj) {
     var url = ApiRoutes.bodegas.newDocTemporal;
 
@@ -194,6 +214,16 @@ export class ListarClientesDocumentosService {
     }
   }
 
+  /**
+   * agrega el producto al temporal
+   * @param obj array { doc_tmp_id, codigo_producto, total_costo, disponible, lote } 
+   * @param doc_tmp_id : id del temporal del documento
+   * @param codigo_producto : codigo del producto que se va aguardar
+   * @param total_costo : valor total 
+   * @param disponible : cantidad disponile
+   * @param lote: array { tipo_id_tercero, tercero_id, observacion, concepto_egreso_id, bodegas_doc_id } 
+   * @returns 
+   */
   async agregarItem(obj) {
     var url = ApiRoutes.bodegas.agregarItem;
 

@@ -136,6 +136,11 @@ class Query {
 
     }
 
+    /**
+     * Consulta SQL que lista productos bodegas
+     * @param obj array { empresaId, centroUtilidadId, bodegaId, filtroBusqueda, filtroBusqueda }
+     * @returns 
+     */
     async listarProductosBodegas(obj) {
 
 
@@ -305,6 +310,11 @@ class Query {
         return query;
     }
 
+    /**
+     * consulta SQL que lista los lotes del producto
+     * @param obj array {codigo, empresaId, centroUtilidadId, bodegaId}
+     * @returns 
+     */
     async listarLotesDocumentos(obj) {
 
 
@@ -333,7 +343,10 @@ class Query {
 
     }
 
-
+    /**
+     * Consulta SQL que ontiene el ultimo valor (id) de la tabla inv_bodegas_movimiento_tmp
+     * @returns 
+     */
     async obtener_identificicador_movimiento_temporal() {
 
         var sql = `SELECT (COALESCE(MAX(doc_tmp_id),0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp;`
@@ -346,6 +359,11 @@ class Query {
         return query;
     }
 
+    /**
+     * Cosnutal SQL - ingresa el movimiento del temporal del documento
+     * @param obj array { doc_tmp_id, observacion, usuario_id, bodega_doc_id }
+     * @returns 
+     */
     async ingresar_movimiento_bodega_temporal(obj) {
 
         var sql = `INSERT INTO inv_bodegas_movimiento_tmp (doc_tmp_id, usuario_id, bodegas_doc_id, observacion, fecha_registro) VALUES ( :1, :2, :3, :4, now())`;
@@ -358,7 +376,11 @@ class Query {
         return query;
     }
 
-
+    /**
+     * 
+     * @param obj array {usuario_id,doc_tmp_id,sw_costo_manual,concepto_egreso_id,tipo_id_tercero,tercero_id }
+     * @returns 
+     */
     async generarMovimientoConceptoEgresoTmp(obj) {
 
         var sql = `insert into

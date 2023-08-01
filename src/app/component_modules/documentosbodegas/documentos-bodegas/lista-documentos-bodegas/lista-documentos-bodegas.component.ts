@@ -51,7 +51,7 @@ export class ListaDocumentosBodegasComponent implements OnInit {
   }
 
   /**
-   * 
+   * metodo que abre la vista de gestios de documento
    * @param row - fila o documneto que se quiere gestionar
    */
   gestionar_documento(row) {

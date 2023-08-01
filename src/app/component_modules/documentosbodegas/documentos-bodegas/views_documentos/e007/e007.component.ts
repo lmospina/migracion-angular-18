@@ -119,7 +119,6 @@ export class E007Component implements OnInit {
    * abre el modal para gestionar la busqueda y seleccion del producto
    */
   btn_seleccionar_productos() {
-    -
     console.log("data >> ", this.data);
     console.log("miremos los clientes >>>> ", this.cliente);
 
@@ -181,7 +180,7 @@ export class E007Component implements OnInit {
   }
 
   /**
-   * 
+   * Crea el documento y genera el PDF
    * @returns 
    */
   async crearDocumento(){

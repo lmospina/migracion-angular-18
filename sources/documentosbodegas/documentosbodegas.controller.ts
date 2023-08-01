@@ -304,9 +304,12 @@ export default class documentosbodegasController {
 
     }
 
-
-
-    
+    /**
+     * 
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async listarProductosAdd (req: Request, res: Response)
     {
         var data = req.body;
@@ -325,10 +328,14 @@ export default class documentosbodegasController {
             res.send(response);
             return false;
         }
-
     }
 
-
+    /**
+     * 
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async crearDocumento(req: Request, res: Response)
     {
         var data = req.body;

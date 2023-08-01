@@ -4,7 +4,7 @@ import { ListaDocumentosBodegasComponent } from '../../lista-documentos-bodegas/
 import { Router } from "@angular/router";
 // import { ActivatedRoute, Router } from ;
 import { E007Service } from "../../../../../services/bodegas/E007/e007.service";
-import { ListarClientesDocumentosComponent } from '../listar-clientes-documentos/listar-clientes-documentos.component';
+// import { ListarClientesDocumentosComponent } from '../listar-clientes-documentos/listar-clientes-documentos.component';
 import { ListarProductosDocumentosComponent } from '../listar-productos-documentos/listar-productos-documentos.component';
 import Texto from 'src/app/helpers_g/texto';
 import Tabla from 'src/app/helpers_g/tabla';
@@ -94,24 +94,6 @@ export class E007Component implements OnInit {
     this[model] = event;    
   }
 
-  btn_seleccionar_cliente() {
-    const dialogRef = this.dialog.open(ListarClientesDocumentosComponent, {
-      width: '60%',
-      panelClass: 'div_Pclientes',
-      // disableClose: true,
-      data: ''
-    });
-    dialogRef.afterClosed().subscribe(async result => {
-
-      if (result != null && result != undefined) {
-        this.cliente = {};
-        this.cliente = result;
-      }
-      console.log("cuando cerramos este es el result >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ", this.cliente);
-
-
-    })
-  }
 
   /**
    * metodo buscarCliente - busca un cliente dea cuerdo al valor de provee
@@ -133,8 +115,11 @@ export class E007Component implements OnInit {
     return  data;
   }
 
-
+  /**
+   * abre el modal para gestionar la busqueda y seleccion del producto
+   */
   btn_seleccionar_productos() {
+    -
     console.log("data >> ", this.data);
     console.log("miremos los clientes >>>> ", this.cliente);
 
@@ -161,8 +146,11 @@ export class E007Component implements OnInit {
     })
   }
 
-
-
+  /**
+   * verifica que tipoEgreso, cliente y observacion no sea null
+   * retorna verdadro o falso para deshabilitar el boton de seleccionar el producto
+   * @returns boolean
+   */
   habilitar_btn_seleccionar_productos() {
 
     if (
@@ -176,6 +164,10 @@ export class E007Component implements OnInit {
     }
   }
 
+  /**
+   * metodo que elimina un porudto registrado en el documento
+   * @param item producto que se quiere eliminar 
+   */
   async eliminarItem(item)
   {
     console.log("item >> ", item);
@@ -188,6 +180,10 @@ export class E007Component implements OnInit {
     
   }
 
+  /**
+   * 
+   * @returns 
+   */
   async crearDocumento(){
     console.log("veamos el cliente >>>  ", this.cliente);
     
@@ -224,9 +220,19 @@ export class E007Component implements OnInit {
     
   }
 
+  /**
+   * metodo que indica que tipo de producto es el medicamento o insumo (normales, Normales, Alto Costo, Controlados, Insumos, Neveras, etc)
+   * @param id tipo_producto_id del producto
+   * @returns 
+   */
   obtenerTipoProdcucto(id) {
     return this.tiposProducto.find((item) => item.id == id);
   }
+  /**
+   * metodo que muentra que un cliente esta inactivo
+   * @param item cliente
+   * @returns 
+   */
   deshabilitar(item) {
     return item.tipo_bloqueo_id != '1';
   }

@@ -275,6 +275,13 @@ class documentosBodegasHelpers {
     return ItemE007;
   }
 
+  /**
+   * valida que se elimine el producto de en la base de datos
+   * @param obj array {item_id, doc_tmp_id}
+   * item_id ide del item a eliminar
+   * doc_tmp_id id del temporal a eliminar
+   * @returns 
+   */
   async eliminarItemE007(obj){
 
     var eliminarItem = this.documentosBodegasQuery.eliminarItemE007(obj)
@@ -294,6 +301,11 @@ class documentosBodegasHelpers {
     return eliminarItem;
   }
 
+  /**
+   * Metodo que lista los productos agregados al temporal del documento
+   * @param obj array: {doc_tmp_id }
+   * @returns 
+   */
   async listarProductosAdd(obj) {
 
     var lista_Productos_seleccionados = this.documentosBodegasQuery.listarProductosAdd(obj)
@@ -325,7 +337,7 @@ class documentosBodegasHelpers {
 
         if (documento_temporal.rows.length <= 0) {
 
-          throw "Se temporal del documentono existe o el documento está vacío...";
+          throw "EL temporal del documento no existe o el documento está vacío...";
         } else {
 
           documento = documento_temporal.rows[0];

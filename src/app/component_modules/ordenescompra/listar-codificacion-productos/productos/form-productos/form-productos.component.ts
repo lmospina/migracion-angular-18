@@ -133,6 +133,7 @@ export class FormProductos implements OnInit {
     validaClaseSubclase: any
     validaFecha = false
     fechaActual: Date = new Date();
+    validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.codificacion_productos.opciones
 
     constructor(
         public tabla: Tabla,
@@ -144,7 +145,7 @@ export class FormProductos implements OnInit {
 
     async ngOnInit() {
 
-        console.log("this.data ---------------------------------- ", this.data);
+        console.log("this.data ---------------------------------- ", this.validacionPermisos);
         
 
         this.currentStep = false
@@ -192,17 +193,17 @@ export class FormProductos implements OnInit {
             this.firstFormGroup = new FormGroup({
                 consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }, Validators.required),
                 codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }, Validators.required),
-                descripcion: new FormControl({value: this.producto.descripcion, disabled: false }, Validators.required),
-                descripcion_abrv: new FormControl({value: this.producto.descripcion_abreviada, disabled: false }, Validators.required),
-                dci: new FormControl({value: this.producto.dci_id, disabled: false }, Validators.required),
-                codBarras: new FormControl({value: this.producto.codigo_barras, disabled: false }),
-                presentacionPor: new FormControl({value: this.producto.contenido_unidad_venta?.trim().toUpperCase(), disabled: false }, Validators.required),
-                comercialPor: new FormControl({value: this.producto.cantidad?.trim().toUpperCase(), disabled: false }, Validators.required),
-                codMensaje: new FormControl({value: this.producto.mensaje_id, disabled: false }, Validators.required),
-                codMinDefensa: new FormControl({value: this.producto.codigo_mindefensa, disabled: false }),
-                iva: new FormControl({value: this.producto.iva, disabled: false }),
-                cantBlister: new FormControl({value: this.producto.cantidad_blister?.trim(), disabled: false }, Validators.required),
-                diasPrevVenci: new FormControl({value: this.producto.medicamentos[0]?.dias_previos_vencimiento, disabled: false }),
+                descripcion: new FormControl({value: this.producto.descripcion, disabled: !this.validacionPermisos.sw_crear_productos_compras_codificacion_productos }, Validators.required),
+                descripcion_abrv: new FormControl({value: this.producto.descripcion_abreviada, disabled: !this.validacionPermisos.sw_crear_productos_compras_codificacion_productos }, Validators.required),
+                dci: new FormControl({value: this.producto.dci_id, disabled: !this.validacionPermisos.sw_crear_productos_compras_codificacion_productos }, Validators.required),
+                codBarras: new FormControl({value: this.producto.codigo_barras, disabled: !this.validacionPermisos.sw_crear_productos_compras_codificacion_productos }),
+                presentacionPor: new FormControl({value: this.producto.contenido_unidad_venta?.trim().toUpperCase(), disabled: !this.validacionPermisos.sw_crear_productos_compras_codificacion_productos }, Validators.required),
+                comercialPor: new FormControl({value: this.producto.cantidad?.trim().toUpperCase(), disabled: !this.validacionPermisos.sw_crear_productos_compras_codificacion_productos }, Validators.required),
+                codMensaje: new FormControl({value: this.producto.mensaje_id, disabled: !this.validacionPermisos.sw_crear_productos_compras_codificacion_productos }, Validators.required),
+                codMinDefensa: new FormControl({value: this.producto.codigo_mindefensa, disabled: !this.validacionPermisos.sw_crear_productos_compras_codificacion_productos }),
+                iva: new FormControl({value: this.producto.iva, disabled: !this.validacionPermisos.sw_crear_productos_compras_codificacion_productos }),
+                cantBlister: new FormControl({value: this.producto.cantidad_blister?.trim(), disabled: !this.validacionPermisos.sw_crear_productos_compras_codificacion_productos }, Validators.required),
+                diasPrevVenci: new FormControl({value: this.producto.medicamentos[0]?.dias_previos_vencimiento, disabled: !this.validacionPermisos.sw_crear_productos_compras_codificacion_productos }),
             })
         }else if (this.data.estado == 0) {
 
@@ -596,17 +597,17 @@ export class FormProductos implements OnInit {
                                     consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
                                     codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
                                     descripcion: new FormControl({value: this.firstFormGroup.value.descripcion, disabled: true }),
-                                    concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: false }),
-                                    codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: false }),
-                                    codCum: new FormControl({value: this.producto.codigo_cum, disabled: false }),
-                                    perfilTerapeutico: new FormControl({value: '', disabled: false }),
-                                    regInvima: new FormControl({value: this.producto.codigo_invima, disabled: false }),
-                                    codSISDIS: new FormControl({value: this.producto.codigo_sisdis ?? '', disabled: false }),
-                                    codIum: new FormControl({value: this.producto.codigo_alterno, disabled: false }),
-                                    codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: false }),
-                                    acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id ?? '', disabled: false}),
-                                    ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: false}),
-                                    precioReg: new FormControl({value: '', disabled: false })
+                                    concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    codCum: new FormControl({value: this.producto.codigo_cum, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    perfilTerapeutico: new FormControl({value: '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    regInvima: new FormControl({value: this.producto.codigo_invima, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    codSISDIS: new FormControl({value: this.producto.codigo_sisdis ?? '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    codIum: new FormControl({value: this.producto.codigo_alterno, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id ?? '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos}),
+                                    ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos}),
+                                    precioReg: new FormControl({value: '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos })
                                 })
                             });
                         }
@@ -675,17 +676,17 @@ export class FormProductos implements OnInit {
                                     consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
                                     codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
                                     descripcion: new FormControl({value: this.firstFormGroup.value.descripcion, disabled: true }),
-                                    concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: false }),
-                                    codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: false }),
-                                    codCum: new FormControl({value: this.producto.codigo_cum, disabled: false }),
-                                    perfilTerapeutico: new FormControl({value: '', disabled: false }),
-                                    regInvima: new FormControl({value: this.producto.codigo_invima, disabled: false }),
-                                    codSISDIS: new FormControl({value: this.producto.codigo_sisdis ?? '', disabled: false }),
-                                    codIum: new FormControl({value: this.producto.codigo_alterno, disabled: false }),
-                                    codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: false }),
-                                    acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id ?? '', disabled: false}),
-                                    ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: false}),
-                                    precioReg: new FormControl({value: '', disabled: false })
+                                    concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    codCum: new FormControl({value: this.producto.codigo_cum, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    perfilTerapeutico: new FormControl({value: '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    regInvima: new FormControl({value: this.producto.codigo_invima, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    codSISDIS: new FormControl({value: this.producto.codigo_sisdis ?? '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    codIum: new FormControl({value: this.producto.codigo_alterno, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id ?? '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos}),
+                                    ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos}),
+                                    precioReg: new FormControl({value: '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos })
                                 })
                             });
                         }
@@ -753,17 +754,17 @@ export class FormProductos implements OnInit {
                                 consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
                                 codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
                                 descripcion: new FormControl({value: this.firstFormGroup.value.descripcion.toUpperCase(), disabled: true }),
-                                concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: false }),
-                                codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: false }),
-                                codCum: new FormControl({value: this.producto.codigo_cum, disabled: false }),
-                                perfilTerapeutico: new FormControl({value: '', disabled: false }),
-                                regInvima: new FormControl({value: this.producto.codigo_invima, disabled: false }),
-                                codSISDIS: new FormControl({value: this.producto.codigo_sisdis ?? '', disabled: false }),
-                                codIum: new FormControl({value: this.producto.codigo_alterno, disabled: false }),
-                                codFofo: new FormControl({value: this.producto.codigo_fofo.toUpperCase(), disabled: false }),
-                                acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id ?? '', disabled: false}),
-                                ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: false}),
-                                precioReg: new FormControl({value: '', disabled: false })
+                                concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                codCum: new FormControl({value: this.producto.codigo_cum, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                perfilTerapeutico: new FormControl({value: '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                regInvima: new FormControl({value: this.producto.codigo_invima, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                codSISDIS: new FormControl({value: this.producto.codigo_sisdis ?? '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                codIum: new FormControl({value: this.producto.codigo_alterno, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                codFofo: new FormControl({value: this.producto.codigo_fofo?.toUpperCase(), disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id ?? '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos}),
+                                ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos}),
+                                precioReg: new FormControl({value: '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos })
                             })
                         });
                     }
@@ -1384,6 +1385,10 @@ export class FormProductos implements OnInit {
       
 
     async finalizarStep(){
+
+        // if (!this.validacionPermisos.sw_crear_productos_gt_codificacion_productos) {
+        //     this._snackBar.open('Primero se debe diligenciar ')
+        // }
 
         if (this.secondFormGroup.value.ripsNoPos === '') {
             this.secondFormGroup.value.ripsNoPos = null

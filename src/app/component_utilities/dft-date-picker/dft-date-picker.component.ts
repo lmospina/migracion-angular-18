@@ -70,6 +70,7 @@ export class DftDatePickerComponent implements OnInit {
   @Input() _label: any; // Propiedad de etiqueta del componente (puede ser de cualquier tipo)
   @Input() _typeFecha: string; // Propiedad que indica el tipo de fecha a utilizar
   @Input() fechaSeleccionada: string = ""; // Propiedad para almacenar la fecha seleccionada
+  @Input() inputDisabled: boolean = false;
 
   ngOnInit(): void {
     let _date: Date;

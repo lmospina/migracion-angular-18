@@ -34,7 +34,10 @@ legend {
   height: 100%;
   width: calc(30% - 5px);
 }
-
+.input_with {
+  height: 100%;
+  width: 100%
+}
 
 ._bg_primary:disabled{
   background-color: #999999;

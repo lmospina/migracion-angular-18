@@ -45,12 +45,21 @@ export class ListarProductosDocumentosComponent implements OnInit {
     public tabla: Tabla,
   ) { }
 
+  /**
+   * selecciona el tipo filtro con el cual se va a buscar el prducto
+   * @param event : array {descripcion, value}
+   */
   seleccionarTipoFiltro(event) {
     this.tipobusquedaProducto = event;
     console.log("tipobusquedaProducto >>> ", this.tipobusquedaProducto);
 
   }
 
+  /**
+   * metodo que busca el producto e inicializa la tala de producto
+   * @param tipobusquedaProducto: string - tipo busqueda (nombree - codito, etc)
+   * @param filtroBusqueda: string - valor a ser buscado
+   */
   async buscarProducto(event) {
     this.loading = true;
     var obj = {
@@ -66,29 +75,15 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   }
 
+  /**
+   * metodo que lista los tipo filtro para buscar productos 
+   */
   async tiposBusquedaProducto() {
     this.listaTipoBusquedaProducto = await this.ListarClientesDocumentosService.tiposBusquedaProductos();
     this.tipobusquedaProducto = this.listaTipoBusquedaProducto[0];
 
   }
 
-  // seleccionarProducto(producto)
-  // {
-  //   console.log("medicamento seleccionado >>> ", producto );
-
-  //   const dialogRef = this.dialog.open(ListarSeleccionarLoteDocumentosComponent, {
-  //     // height: '50%',
-  //     width: '50%',
-  //     panelClass: 'div_Pclientes',
-  //     disableClose: true,
-  //     data: {
-  //           codigo_producto: producto.codigo,
-  //           descripcion: producto.descripcion,
-  //           bodegas_doc_id:  this.data.bodegas_doc_id,
-  //           observacion:  this.data.observacion
-  //         }
-  //   });
-  // }
   
   // ----------------------------------------------------------------------------------------------------------
   // --------------------------------------  METODO DE LISTA EXPANDIBLE  --------------------------------------
@@ -113,7 +108,10 @@ export class ListarProductosDocumentosComponent implements OnInit {
     console.log('Detail Toggled---------------', event);
    }
 
-
+   /**
+    * metodo que lista los lotes de los productos
+    * @param producto array{ cantidad_disponible, codigo_producto, costo, descripcion, existencia, tipo_producto_id }
+    */
    async listarLotes(producto) {
       console.log(producto);
       
@@ -127,6 +125,11 @@ export class ListarProductosDocumentosComponent implements OnInit {
     this.inicializarTabla('lotes')
   }
 
+  /**
+   * guarda el lote ne el temporal del documento
+   * en caso de que sea el primer lote, crea el temporal
+   * @param lote 
+   */
   async seleccionarLote(lote) {
     if (lote.Cantidad == null) {
       this._snackBar.open(`la cantidad esta vacia.`, 'e');
@@ -164,6 +167,10 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   }
 
+  /**
+   * 
+   * @param lote guarda el producto el el temporal
+   */
   async guardarProductoTmp(lote)
   {
     console.log("this.data.producto >>>>>>>>>>>>> ", this.data.producto);
@@ -186,13 +193,20 @@ export class ListarProductosDocumentosComponent implements OnInit {
     }
   }
 
+  /**
+   * retorna la clase de acuerdo al tipo del producto
+   * @param id 
+   * @returns 
+   */
   obtenerTipoProdcucto(id){
     return this.tiposProducto.find((item) => item.id == id);
   }
 
   // ----------------------------------------------------------------------------------------------------------
 
-
+  /**
+   * cierra el modal y retorna el di del temporal
+   */
   onClose() {
     this.dialogRef.close(this.data.doc_tmp_id);
   }

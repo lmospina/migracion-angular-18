@@ -13,14 +13,14 @@ class Query {
         this.Error = new Error();
     }
 
+    /**
+     * consulta SQL que obtiene los documentos bodegas
+     * @param obj array {empresaId: string,centroUtilidadId: string,bodegaId: string,usuarioId: string}
+     * @returns 
+     */
 
     async consultarDocumentosUsuario(obj) {
 
-        // var obj = {
-        //     usuario_id: '1350',
-        //     centro_utilidad: '1 ',
-        //     bodega: '03'
-        // }
 
         console.log("consultarDocumentosUsuario >> ", obj);
 
@@ -75,52 +75,16 @@ class Query {
         return query;
     }
 
+    /**
+     * consulta SQL que obtiene el clientes
+     * @param obj array {filtroBusqueda}
+     * @returns 
+     */
     async listarCleintesBodegas(obj) {
 
 
         console.log("-----/////-----/////-----/////-----/////-----/////-----/////-----/////-----/////-----/////", obj);
         
-        //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-        // var where = ``;
-
-        // if (obj.tipoTercero !== 'nombre' && obj.filtroBusqueda !== "") {
-        //     where = `ter.tercero_id  ilike '%${obj.filtroBusqueda}%' 
-        //             and ter.tipo_id_tercero  ilike '%${obj.tipoTercero}%' `;
-        // }
-
-        // if (obj.tipoTercero !== 'nombre' && obj.filtroBusqueda === "") {
-        //     where = ` ter.tipo_id_tercero  ilike '%${obj.tipoTercero}%' `;
-        // }
-
-        // if (obj.tipoTercero === 'nombre' && obj.filtroBusqueda !== "") {
-        //     where = ` ter.nombre_tercero  ilike '%${obj.filtroBusqueda}%' `;
-        // }
-
-        // if (obj.tipoTercero === 'nombre' && obj.filtroBusqueda === "") {
-        //     where = `true`;
-        // }
-
-
-
-        // let sql = `select
-        //                 distinct "ter".*
-        //             from
-        //                 "terceros" as "ter"
-        //             left join
-        //                 "inv_bodegas_movimiento_prestamos" as "b"
-        //                     on "ter"."tipo_id_tercero" = "b"."tipo_id_tercero"
-        //                     and "ter"."tercero_id" = "b"."tercero_id"
-        //                     and "b"."empresa_id" = :1
-        //             inner join
-        //                 "tipo_pais" as "tp"
-        //                     on "ter"."tipo_pais_id" = "tp"."tipo_pais_id"
-        //             where
-        //                 (
-        //                     ${where}
-        //                 )
-        //             order by
-        //                 "ter"."nombre_tercero" asc limit '25'`;
-        //----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
         let sql = `select
                         distinct ter.*,
                         concat(ter.tipo_id_tercero ,' ', ter.tercero_id, ' - ', nombre_tercero) as descripcion
@@ -172,6 +136,11 @@ class Query {
 
     }
 
+    /**
+     * Consulta SQL que lista productos bodegas
+     * @param obj array { empresaId, centroUtilidadId, bodegaId, filtroBusqueda, filtroBusqueda }
+     * @returns 
+     */
     async listarProductosBodegas(obj) {
 
 
@@ -341,6 +310,11 @@ class Query {
         return query;
     }
 
+    /**
+     * consulta SQL que lista los lotes del producto
+     * @param obj array {codigo, empresaId, centroUtilidadId, bodegaId}
+     * @returns 
+     */
     async listarLotesDocumentos(obj) {
 
 
@@ -369,7 +343,10 @@ class Query {
 
     }
 
-
+    /**
+     * Consulta SQL que ontiene el ultimo valor (id) de la tabla inv_bodegas_movimiento_tmp
+     * @returns 
+     */
     async obtener_identificicador_movimiento_temporal() {
 
         var sql = `SELECT (COALESCE(MAX(doc_tmp_id),0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp;`
@@ -382,6 +359,11 @@ class Query {
         return query;
     }
 
+    /**
+     * Cosnutal SQL - ingresa el movimiento del temporal del documento
+     * @param obj array { doc_tmp_id, observacion, usuario_id, bodega_doc_id }
+     * @returns 
+     */
     async ingresar_movimiento_bodega_temporal(obj) {
 
         var sql = `INSERT INTO inv_bodegas_movimiento_tmp (doc_tmp_id, usuario_id, bodegas_doc_id, observacion, fecha_registro) VALUES ( :1, :2, :3, :4, now())`;
@@ -394,7 +376,11 @@ class Query {
         return query;
     }
 
-
+    /**
+     * 
+     * @param obj array {usuario_id,doc_tmp_id,sw_costo_manual,concepto_egreso_id,tipo_id_tercero,tercero_id }
+     * @returns 
+     */
     async generarMovimientoConceptoEgresoTmp(obj) {
 
         var sql = `insert into
@@ -978,6 +964,38 @@ class Query {
             console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
             return { error: true, payload: error }
         }
+    }
+
+    async listarProveedores(obj:any){
+
+        let sql = `select
+                b.codigo_proveedor_id as id,
+                a.tipo_id_tercero,
+                a.tercero_id,
+                a.nombre_tercero as nombre_proveedor,
+                a.direccion,
+                a.telefono,
+                a.tipo_id_tercero || ' ' || a.tercero_id || ' - ' || a.nombre_tercero as descripcion
+            from
+                terceros a
+            inner join terceros_proveedores b on
+                a.tipo_id_tercero = b.tipo_id_tercero
+                and a.tercero_id = b.tercero_id
+                and b.empresa_id = '${obj.empresaId}'
+            where
+                a.tipo_id_tercero ilike '%${obj.terminoBusqueda}%'
+                or a.tercero_id ilike '%${obj.terminoBusqueda}%'
+                or a.nombre_tercero ilike '%${obj.terminoBusqueda}%'
+                or a.direccion ilike '%${obj.terminoBusqueda}%'
+                or a.telefono ilike '%${obj.terminoBusqueda}%'
+            order by
+                4`
+    
+        let query = knex.raw(sql)
+    
+        let result = await this.Glb.builderSelectResponse(query);
+        console.log("listarProveedores Query ---------------------------------- ", result.toString());
+        return this.Glb.checkQueryAll(result);
     }
 }
 

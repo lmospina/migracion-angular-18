@@ -26,6 +26,9 @@ router.route('/listarProductosBodegas')
 router.route('/listarLotesDocumentos')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.listarLotesDocumentos, wrap, req, res)());
 
+router.route('/listarProveedores')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarProveedores, wrap, req, res)());
+
 router.route('/newDocTemporal')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.newDocTemporal, wrap, req, res)());
 

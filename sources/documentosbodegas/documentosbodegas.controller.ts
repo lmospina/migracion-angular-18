@@ -16,6 +16,11 @@ export default class documentosbodegasController {
         this.Global = new Global();
     }
 
+     /**
+     * Metodo encargado de consultar los documentos de los usuarios
+     * @returns 
+     */
+
     async consultarDocumentosUsuario(req: Request, res: Response) {
         var data = req.query;
 
@@ -57,6 +62,12 @@ export default class documentosbodegasController {
 
     }
 
+    /**
+     * 
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async listarCleintesBodegas(req: Request, res: Response) {
 
         const newToken = res.getHeader("newToken");
@@ -94,10 +105,14 @@ export default class documentosbodegasController {
             res.send(response);
             return false;
         }
-
-
     }
 
+    /**
+     * obtiene los producto, en caso de haber error retorna mensaje 
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async listarProductosBodegas(req: Request, res: Response) {
 
         const newToken = res.getHeader("newToken");
@@ -118,6 +133,12 @@ export default class documentosbodegasController {
 
     }
 
+    /**
+     * Obtiene los lotes del producto seleccionado
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async listarLotesDocumentos(req: Request, res: Response) {
 
         const newToken = res.getHeader("newToken");
@@ -138,6 +159,12 @@ export default class documentosbodegasController {
 
     }
 
+    /**
+     * registra el temporal del documento
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async newDocTemporal(req: Request, res: Response) {
 
         var that = this;
@@ -220,7 +247,12 @@ export default class documentosbodegasController {
 
     }
 
-
+    /**
+     * agrega el produto al temporal 
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async agregarItem (req: Request, res: Response){
         var that = this;
         const newToken = res.getHeader("newToken");
@@ -293,9 +325,12 @@ export default class documentosbodegasController {
 
     }
 
-
-
-    
+    /**
+     * 
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async listarProductosAdd (req: Request, res: Response)
     {
         var data = req.body;
@@ -314,10 +349,18 @@ export default class documentosbodegasController {
             res.send(response);
             return false;
         }
-
     }
 
-
+    /**
+     * crea el documento
+     * agrega los movimientos conceptos
+     * agrega el detalle del documento
+     * elimina los movimientos del concepto egreso
+     * elimina el temporal del documento
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async crearDocumento(req: Request, res: Response)
     {
         var data = req.body;
@@ -388,7 +431,7 @@ export default class documentosbodegasController {
 
     }
     /**
-     * 
+     * Genera el PDF del documento
      * @param parametros debetener los siguientes campos:
      * @param empresa_id empresa de donde se realiza la consulta
      * @param prefijo  
@@ -414,22 +457,14 @@ export default class documentosbodegasController {
         
     }
 
-    // async getDoc(req: Request, res: Response)
-    // {
-    //     var data = req.query;
-    //     console.log("getDoc >> documentosbodegasController ", data);
-    //     const newToken = res.getHeader("newToken");
-
-    //     try {
-    //         const documento = await this.documentosBodegasHelpers.getDoc(data);
-
-    //     } catch (error) {
-    //         const response = { error: true, payload: error, newToken: newToken };
-    //         res.send(response);
-    //         return false;
-    //     }
+    /**
+     * +Descripcion: Lista proveedores por filtro de busqueda
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarProveedores(req:Request, res:Response){
+        console.log("listarProveedores --------------- ", req.query);
         
-
-        
-    // }
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarProveedores(req.query);
+        res.send(this.Global.r({error: false, payload: response}));
+    }
 }

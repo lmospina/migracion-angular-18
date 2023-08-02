@@ -20,6 +20,12 @@ export class E007Service {
 
   ]
 
+  /**
+   * 
+   * @param obj null 
+   * @returns 
+   */
+
   async obtenerEgresos(obj: any) {
 
     var url = ApiRoutes.bodegas.listarEgresos;
@@ -60,7 +66,11 @@ export class E007Service {
 
   }
 
-
+/**
+ * 
+ * @param obj filtroBusqueda - nombre o identifiacion del cliente
+ * @returns 
+ */
   async buscarCliente(obj) {
 
     var url = ApiRoutes.bodegas.listarCleintesBodegas;
@@ -81,7 +91,12 @@ export class E007Service {
     }
 
   }
-
+  /**
+   * Metodo que busca los productos añadidos al documento
+   * @param obj array: {doc_tmp_id }
+   * doc_tmp_id: id del temporal del documento 
+   * @returns lista de productos agregados
+   */
   async obtenerProductosSeleccioados(obj: any) {
     console.log("vamos en productos seleccionados 2");
 
@@ -106,6 +121,13 @@ export class E007Service {
 
   }
 
+  /**
+   * 
+   * @param obj array {item_id, doc_tmp_id}
+   * item_id ide del item a eliminar
+   * doc_tmp_id id del temporal a eliminar
+   * @returns 
+   */
   async eliminarItem (obj)
   {
     var url = ApiRoutes.bodegas.eliminarItem;
@@ -128,6 +150,16 @@ export class E007Service {
 
   }
 
+  /**
+   * 
+   * @param obj array { doc_tmp_id, concepto_egreso_id, tipo_id_tercero, tercero_id, nombreTercero }
+  * doc_tmp_id: id del temporal del documento
+  * concepto_egreso_id: id del egreso
+  * tipo_id_tercero:  tipo de identificador del tercero
+  * tercero_id:  identificacion del tercero
+  * nombreTercero: nombre del tercero
+   * @returns 
+   */
   async crearDocumento (obj)
   {
     var url = ApiRoutes.bodegas.crearDocumento;

@@ -227,7 +227,7 @@ const ApiRoutes = {
         listarProductosAdd: ruta('listarProductosAdd', bodegas),
         crearDocumento: ruta('crearDocumento', bodegas),
         generarPDfDocumentoBodega: ruta('generarPDfDocumentoBodega', bodegas),
-
+        listarProveedores: ruta('listarProveedores', bodegas),
     },
 
 

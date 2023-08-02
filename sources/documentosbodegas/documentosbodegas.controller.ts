@@ -456,4 +456,15 @@ export default class documentosbodegasController {
         res.send(this.Global.r(response));
         
     }
+
+    /**
+     * +Descripcion: Lista proveedores por filtro de busqueda
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarProveedores(req:Request, res:Response){
+        console.log("listarProveedores --------------- ", req.query);
+        
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarProveedores(req.query);
+        res.send(this.Global.r({error: false, payload: response}));
+    }
 }

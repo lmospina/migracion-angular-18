@@ -12,6 +12,7 @@ import { MaterialModule } from './material/material.module';
 import { FormsModule } from '@angular/forms';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { HttpClientModule } from '@angular/common/http';
@@ -118,6 +119,7 @@ import { ConfirmModificarProductoCLiente } from './component_modules/pedidos/ges
 import { ConfirmEliminarProductoCLiente } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListaDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/lista-documentos-bodegas/lista-documentos-bodegas.component';
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
+import { I002Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/i002.component';
 import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { subirArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ErroresArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
@@ -233,6 +235,7 @@ import { DialogConfirmarComponent } from './component_utilities/dialog-confirmar
     ConfirmEliminarProductoCLiente,
     ListaDocumentosBodegasComponent,
     E007Component,
+    I002Component,
     confirmAprobarCotizacion,
     ListarFacturasPedidoComponent,
     ListarCodificacionProductosComponent,
@@ -257,6 +260,7 @@ import { DialogConfirmarComponent } from './component_utilities/dialog-confirmar
     BrowserModule,
     AppRoutingModule,
     BrowserAnimationsModule,
+    MatSlideToggleModule,
 
     MaterialModule,
     FormsModule,

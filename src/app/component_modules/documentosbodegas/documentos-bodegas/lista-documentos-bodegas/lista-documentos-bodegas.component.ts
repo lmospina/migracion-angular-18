@@ -75,10 +75,19 @@ export class ListaDocumentosBodegasComponent implements OnInit {
 
     this.router.navigate(['/documentosbodegas/#/E007'], {state: element} );
 
+    const ruta = `documentosbodegas/#/${row.tipo}`;
 
+    if (this.existeRuta(ruta)) {
+      this.router.navigate([ruta], { state: element });
+    } else {
+      // Mostrar mensaje de que la ruta no está configurada
+      this._snackBar.open('El documento no se encuentra parametrizado!!', 'e')
+    }
+  }
 
-
-
+  existeRuta(ruta: string): boolean {
+    const rutaConfigurada = this.router.config.find((route) => route.path === ruta);
+    return !!rutaConfigurada;
   }
 
   async ngOnInit(): Promise<void> {
@@ -96,6 +105,7 @@ export class ListaDocumentosBodegasComponent implements OnInit {
   ColumnWidth = { /*orden:80*/ };
   ColumnName = {};
   scrollH: boolean = true;
+  scrollV: boolean = true;
   ColumnMode = ColumnMode;
   documetosObj = { columns: [], allColumns: [] };
 

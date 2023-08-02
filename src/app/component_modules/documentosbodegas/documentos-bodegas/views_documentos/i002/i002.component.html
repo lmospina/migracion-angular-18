@@ -1,0 +1,57 @@
+<div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+        <p></p>
+        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip style="width: max-content;
+                        display: block;
+                        text-align: center;
+                        min-width: 800px;
+                        background: hsl(223, 61%, 47%);
+                        color: white;">
+                <!-- PREFIJO {{data.prefijo}} | No. TMP # 00000 </mat-chip> -->
+                PREFIJO  | No. TMP # 00000 </mat-chip>
+        </mat-chip-list>
+        <p></p>
+    </div>
+    <hr style="width:100%;">
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center;">
+        <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="listarProveedores" [value]="valueListaProveedores" [config]="config" 
+        [data]="listaProveedores" placeholder = "Proveedor: " class="dft_mr_right_10" (valueChange) = "asignar('valueListaProveedores', $event)"></app-dft-select-srch-ngx>
+    
+        <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="listarProveedores" [value]="valueListaProveedores" [config]="config" 
+        [data]="listaProveedores" placeholder = "Orden C: " class="dft_mr_right_10" (valueChange) = "asignar('valueListaProveedores', $event)"></app-dft-select-srch-ngx>        
+
+        <app-dft-select _width="calc(17% - 5px)" [data]="tiposBusqueda" [label]="'Tipo Ingreso: '" class="dft_mr_right_10"
+        (onValueChange)="asignar('valueTipoIngreso', $event)"></app-dft-select>
+
+        <span style="width: calc(17% - 5px);" class="dft_mr_right_10" *ngIf="valueTipoIngreso == '2' || valueTipoIngreso == '3'">
+            <mat-slide-toggle [(ngModel)]="tipoPedido"></mat-slide-toggle>
+            <p style="font-style: italic; display: contents;" *ngIf="!tipoPedido">Multiple</p>
+            <p style="font-style: italic; display: contents;" *ngIf="tipoPedido">Individual</p>
+        </span>
+
+        <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="obtenerClientes" [value]="valueCliente" [config]="config" *ngIf="valueTipoIngreso == '2'"
+        [data]="listaClientes" placeholder = "Seleccionar Cliente: " class="dft_mr_right_10" (valueChange) = "asignar('valueCliente', $event)"></app-dft-select-srch-ngx>
+
+        <!-- <app-dft-select-srch-ngx _width="32%" [metodo]="!esCreacion() ? null : obtenerClientes" [config]="!esCreacion() ? null : config" [value]="pedido.cliente" [data]="clientes" placeholder="Cliente" [deshabilitar]="!esCreacion() ? null : deshabilitar" class="dft_mr_right_10"
+        (valueChange) = "asignar('cliente', $event,'pedido')" [activo]="!esCreacion()" ></app-dft-select-srch-ngx> -->
+
+        <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="listarProveedores" [value]="valueListaProveedores" [config]="config" *ngIf="valueTipoIngreso == '3'"
+        [data]="listaProveedores" placeholder = "Seleccionar Orden de Compra: " class="dft_mr_right_10" (valueChange) = "asignar('valueListaProveedores', $event)"></app-dft-select-srch-ngx>
+        
+        <div style="width: calc(17% - 5px); display: inline-table;">
+            <!-- <div class="dft_flex_nowrap dft_justify_between"> -->
+                <mat-form-field style="width: 110%; height: 50%;" class="dft_mr_top_15 ">
+                <mat-label>Ingresar observaciónes</mat-label>
+                <textarea matInput [(ngModel)]="observacion" (ngModelChange)="asignar('observacion', $event)"></textarea>
+                </mat-form-field>
+            <!-- </div> -->
+        </div>
+
+    </div>
+
+</div>

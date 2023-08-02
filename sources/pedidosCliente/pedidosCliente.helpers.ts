@@ -744,7 +744,7 @@ class PedidosClienteHelper {
         * @param {vendedorSelecionado} any{} : obj del vendedor
         * @return {response {error: bool, payload: any[]}}
     */
-    async insertarCaberceraCotizacion(cotizacion: any){
+    async insertarCaberceraCotizacion(cotizacion: any, trx = null){
         let tercero = await this.tercerosController.obtenerClientePorId(cotizacion.cliente.tipo_id_tercero, cotizacion.cliente.tercero_id);
         if(tercero.error) throw tercero;
         if(tercero.payload.length <= 0)
@@ -753,7 +753,7 @@ class PedidosClienteHelper {
             throw {msg: 'El cliente seleccionado se encuentra bloqueado o inactivo'};
 
 
-        let insercion = await this.pcQuery.insertarCaberceraCotizacion(cotizacion);
+        let insercion = await this.pcQuery.insertarCaberceraCotizacion(cotizacion, trx);
         if(insercion.error || insercion.payload.length != 1)
             throw {msg: 'Se presento un error al crear la cotizacion'};
         insercion.payload = insercion.payload[0];

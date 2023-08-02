@@ -13,6 +13,7 @@ import ProductosHelper from '../productos/productos.helpers';
 import PedidosHelper from '../pedidos/pedidos.helpers';
 import { throws } from 'assert';
 import { isThursday } from 'date-fns';
+import { V } from '@angular/cdk/keycodes';
 
 
 class PedidosFarmaciasHelper {
@@ -218,9 +219,8 @@ class PedidosFarmaciasHelper {
         * @return {response {error: bool, payload: any[]}}
     */
      async generarPedidoFarmacia(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, multiple: number, tipoProductoId: string, urgenciaId: string, observacion: string, usuarioId: string) {
-        let trx = await this.pfQuery.knex.transaction();
+        let productosContaria = [];
         if(multiple == 1){
-            let contraria = 0;
             let detalle = await this.pfQuery.listarDetallePedidoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
             detalle.forEach(item => {
                 // codigo_producto: '2M001M001610032',
@@ -232,10 +232,8 @@ class PedidosFarmaciasHelper {
                 // centro_utilidad_origen_producto: '1 ',
                 // bodega_origen_producto: '03',
                 // nombre_bodega: 'BODEGA DUANA'
-                if(item.empresa_origen_producto != empresaId && item.centro_utilidad_origen_producto != centroUtilidadId && item.bodega_origen_producto != bodegaId)
-                    contraria++;
-                console.log('contraria *******************************************', contraria);
-
+                if(item.empresa_origen_producto != empresaId || item.centro_utilidad_origen_producto != centroUtilidadId || item.bodega_origen_producto != bodegaId)
+                    productosContaria.push(item);
             })
 
         }
@@ -243,18 +241,90 @@ class PedidosFarmaciasHelper {
 
 
 
+        let trx = await this.pfQuery.knex.transaction();
+        if(productosContaria.length){
+            let numeroCotiacion = await this.generarPedidoBodegaFarmacia(empresaId, centroUtilidadId, bodegaId, observacion, tipoProductoId, usuarioId, productosContaria, trx);
+        }
+        // let numeroPedido = await this.pfQuery.insertarPedidoFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, null, tipoProductoId, urgenciaId, usuarioId, trx);
+        // await this.asignarResponsablesPedidos(numeroPedido, '0', null, usuarioId, trx);
+        // await this.pfQuery.terminarEstadoPedido(numeroPedido, ['0'], '1', trx);
+        // await this.pfQuery.insertarDetallePedidoFarmacia(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, usuarioId, trx);
+        // await this.pfQuery.eliminarDetalleTemporalCompleto(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
+        // await this.pfQuery.eliminarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
+        // await this.__guardarAutorizacionFarmacia(numeroPedido, trx);
 
-        let numeroPedido = await this.pfQuery.insertarPedidoFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, null, tipoProductoId, urgenciaId, usuarioId, trx);
-        await this.asignarResponsablesPedidos(numeroPedido, '0', null, usuarioId, trx);
-        await this.pfQuery.terminarEstadoPedido(numeroPedido, ['0'], '1', trx);
-        await this.pfQuery.insertarDetallePedidoFarmacia(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, usuarioId, trx);
-        await this.pfQuery.eliminarDetalleTemporalCompleto(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
-        await this.pfQuery.eliminarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
-        await this.__guardarAutorizacionFarmacia(numeroPedido, trx);
         // trx.commit();
         trx.rollback();
 
         return true;
+    }
+
+    async generarPedidoBodegaFarmacia(empresaId: string, centroUtilidadId: string, bodegaId: string, observacion: string, tipoProductoId: string, usuarioId: string, detalle: any,trx = null) {
+        let invalidos = [];
+        let noEncontrados = [];
+        let bodegasPedidos:any = await this.pcHelper.listarBodegasPedidos({sw_modulo: '0'});
+        bodegasPedidos = bodegasPedidos.payload;
+        let  bodegaPedido = bodegasPedidos.find(element => element.empresa_id != empresaId && element.centro_utilidad_id != centroUtilidadId && element.bodega_id != bodegaId)
+        console.log('bodegasPedido ***********************', bodegaPedido);
+        let data: any = {
+            empresaId: bodegaPedido.empresa_id,
+            cliente: {
+                tipo_id_tercero: 'NIT',
+                tercero_id : '830023202'
+            },
+            usuarioId,
+            tipoProductoId,
+            tipo: 0,
+            vendedorSelecionado: {
+                tipo_id_vendedor: 'CC',
+                vendedor_id: '7777'
+            },
+            observacion: `Pedido Generado desde Farmacia ${observacion}`,
+            centroUtilidadId: bodegaPedido.centro_utilidad_id,
+            bodegaId: bodegaPedido.bodega_id,
+        }
+        let autoriacionCliente = await this.pcHelper.consultarEstadoAutorizacionCliente(data.cliente.tipo_id_tercero, data.cliente.tercero_id);
+
+        if(autoriacionCliente.length){
+            if(autoriacionCliente[0].sw_facturacion_agrupada === '1' && autoriacionCliente[0].sw_autorizacion === '0'){
+                data.cliente.contrato_cliente_id = autoriacionCliente[0].contrato_cliente_id;
+            } else{
+                trx.rollback();
+                throw {msg: 'La farmacia no esta permitida para generar pedidos'}
+            }
+        } else{
+            trx.rollback();
+            throw {msg: 'El cliente no se encuentra registrado en la tabla de contratos'}
+        }
+
+        let filtroAvanzado:any = {filtroProducto: 1, tipo: 2, convencion: false};
+        let cods = detalle.map((item) => item.codigo_producto);
+        let terminoBusqueda = "AND (a.codigo_producto ilike '%" +  cods.join("%' OR a.codigo_producto ilike '%") + "%')";
+        let _productos:any = await this.pcHelper.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.cliente.contrato_cliente_id, data.tipoProductoId, data.tipo, '5' ,  null, terminoBusqueda, filtroAvanzado, '1', bodegasPedidos, null);
+        _productos = _productos.payload;
+        detalle.forEach(producto => {
+            let _producto = _productos.find(item => item.codigo_producto == producto.codigo_producto)
+            if(_producto){
+                let validacionPrecio = this.__validarPrecioVentaFarmacia(_producto.precio_producto, data.cliente.contrato_cliente_id, _producto.sw_regulado, _producto.precio_regulado, _producto.tiene_precio_pactado ? _producto.precio_producto : 0, _producto.costo_ultima_compra)
+                if(!(validacionPrecio.valido == true))
+                    invalidos.push(`${_producto.msj} - ${validacionPrecio.msj}`);
+            } else
+                noEncontrados.push(producto.codigo_producto);
+        })
+        if(noEncontrados.length){
+            trx.rollback();
+            throw {msg: 'Los siguientes productos no fueron encontrados: ' + noEncontrados.join(', ') }
+        } if(invalidos.length){
+            trx.rollback();
+            throw {msg: 'Prodcutos no validos: ' + invalidos.join(', ') }
+        }
+
+        // let numeroCotiacion = await this.pcHelper.insertarCaberceraCotizacion(data, trx);
+        // if(numeroCotiacion.error) throw {msg: 'Error al insertar la cabera de la cotizacion'};
+        // console.log('numeroPedido ***************************************************************', numeroCotiacion);
+        // numeroCotiacion = numeroCotiacion.payload.pedido_cliente_id_tmp
+        return true;
+
     }
 
 
@@ -299,6 +369,56 @@ class PedidosFarmaciasHelper {
             return solicitud_prod_a_bod_ppal_est_id;
         }
 
+    }
+
+    __validarPrecioVentaFarmacia(precioVenta, contrato, swRegulado, precioRegulado, precioPactado, costoUltimaCompra) {
+
+        let valido = true;
+        let msj = "";
+        let valor = 0;
+        precioVenta = Number(precioVenta);;
+        precioRegulado = Number(precioRegulado);
+        precioPactado = Number(precioPactado);
+        costoUltimaCompra = Number(costoUltimaCompra);
+
+        //Descripcion: Valida si el producto es regulado
+        if (swRegulado === '1') {
+             //Descripcion: Si precio de venta es mayor al precio regulado los iguala
+            if (precioVenta > precioRegulado)
+                valor = precioRegulado;
+             //Descripcion: Si el precio pactado es mayor al regulado cancele la accion
+            if (precioPactado > precioRegulado) {
+                valido = false;
+                msj = 'El precio pactado esta por encima del regulado';
+            }
+        }
+
+        //Descripcion: Valida si el producto no es regulado y su precio pctado esta en 0
+        if (swRegulado !== '1' && precioPactado === 0) {
+
+            if (costoUltimaCompra > 0) {
+
+                if (precioVenta < costoUltimaCompra && contrato === 987) {
+
+                    valor = costoUltimaCompra;
+
+                } else if (precioVenta < costoUltimaCompra) {
+                    valido = false;
+                    msj = "El precio de venta esta por debajo del costo";
+                }
+
+            } else {
+                valido = false;
+                msj = "El costo ultima compra debe ser mayor a cero (0)";
+            }
+        }
+
+        if (precioVenta === 0) {
+            valido = false;
+            msj = "El precio de venta debe ser mayor a cero (0)";
+        }
+
+        return {valido: valido, msj: msj, valor: valor}
     }
 
 

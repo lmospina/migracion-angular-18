@@ -27,7 +27,12 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
-
+    /**
+        * Descripcion: Valida que un codigo producto se encuentre en inventarios_productos
+        * @param {codigoProducto} string : codigo producto o codigos proeductos sperados por coma para el in
+        * @param {multiple} boolean : Incidca si viene un codigo producto o varios
+        * @return {response {error: bool, payload: any[]}}
+    */
     async validarProducto(codigoProducto: string,  multiple = false){
         var sql = " select a. *, fc_descripcion_producto(a.codigo_producto) as descripcion_producto from inventarios_productos a where a.codigo_producto " + (multiple ? `in (${codigoProducto})` : `= '${codigoProducto}'`);
         let query = knex.raw(sql);

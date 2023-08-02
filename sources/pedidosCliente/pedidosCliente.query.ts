@@ -890,7 +890,7 @@ class Query {
         * @param {vendedorSelecionado} any{} : obj del vendedor
         * @return {response {error: bool, payload: any[]}}
     */
-    async insertarCaberceraCotizacion(cotizacion: any){
+    async insertarCaberceraCotizacion(cotizacion: any, transaccion = null){
         console.log('cotizacion.cliente *********************+', cotizacion.cliente);
         let inserts:any = {
             empresa_id: cotizacion.empresaId,
@@ -920,6 +920,8 @@ class Query {
         console.log('inserts ******************************************', inserts );
 
         let query = knex("ventas_ordenes_pedidos_tmp").returning('pedido_cliente_id_tmp').insert(inserts);
+        if (transaccion)
+            query.transacting(transaccion);
         console.log('insertarCaberceraCotizacion', this.Glb.sql(query));
         return await this.Glb.rawSelectResponse(query);
     }

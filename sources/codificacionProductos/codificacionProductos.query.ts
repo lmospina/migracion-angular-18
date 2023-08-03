@@ -477,7 +477,7 @@ class Query {
                     trapro.descripcion AS descripcion_tratamiento_producto,
                     su.nombre AS usuario_modificador,
                     prod.fecha_modificacion,
-                    to_char(prod.fecha_modificacion, 'YYYY-MM-DD HH24:mm:ss') as fecha_modificacion2,
+                    to_char(prod.fecha_modificacion, 'YYYY-MM-DD HH24:MI:ss') as fecha_modificacion2,
                     prod.version
             FROM
                 inv_grupos_inventarios grp 
@@ -1514,7 +1514,7 @@ class Query {
         let parametros = {1: obj.codIum, 2: obj.codigoSISDIS}
 
         const query_0 = knex.raw(sql,parametros)
-        console.log("actualizaProducto Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("actualizaProducto Query ---------------------------------- ", query_0.toString());
         // return await this.Global.rawSelectResponse(query_0);
         if (transaccion)
         query_0.transacting(transaccion);
@@ -1690,7 +1690,7 @@ class Query {
             WHERE codigo_medicamento = '${codProductoF}'`
 
         const query_0 = knex.raw(sql)
-        console.log("actualizaMedicamento Query ---------------------------------- ", query_0.toString());
+        console.log("actualizaMedicamento Query ---------------------------------- "/*, query_0.toString()*/);
         if (transaccion)
         query_0.transacting(transaccion);
         return await this.Global.rawSelectResponse(query_0, true, transaccion);
@@ -1902,7 +1902,7 @@ class Query {
                     and producto_id = '${obj.consecutivo}'`
 
         let query = knex.raw(sql)
-
+        console.log("validaClaseSub Query ---------------------------------- ", query.toString());
         let result = await this.Global.builderSelectResponse(query);
         return this.Global.checkQueryAll(result);
     }

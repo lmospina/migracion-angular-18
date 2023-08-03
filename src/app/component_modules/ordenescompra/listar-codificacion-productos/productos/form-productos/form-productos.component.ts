@@ -594,17 +594,19 @@ export class FormProductos implements OnInit {
                                     grupo: new FormControl({value: this.valueGruposCP.descripcion, disabled: true }),
                                     clase: new FormControl({value: this.valueClases.descripcion, disabled: true }),
                                     subclase: new FormControl({value: this.valueSubClases.descripcion, disabled: true }),
-                                    consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
-                                    codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
+                                    // consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
+                                    // codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
+                                    consecutivo: new FormControl({value: this.firstFormGroup.value.consecutivo, disabled: true }),
+                                    codProducto: new FormControl({value: this.firstFormGroup.value.codProducto, disabled: true }),
                                     descripcion: new FormControl({value: this.firstFormGroup.value.descripcion, disabled: true }),
                                     concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                     codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
-                                    codCum: new FormControl({value: this.producto.codigo_cum, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    codCum: new FormControl({value: this.producto.codigo_cum?.toUpperCase(), disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                     perfilTerapeutico: new FormControl({value: '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                     regInvima: new FormControl({value: this.producto.codigo_invima, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                     codSISDIS: new FormControl({value: this.producto.codigo_sisdis ?? '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                     codIum: new FormControl({value: this.producto.codigo_alterno, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
-                                    codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    codFofo: new FormControl({value: this.producto.codigo_fofo?.toUpperCase(), disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                     acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id ?? '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos}),
                                     ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos}),
                                     precioReg: new FormControl({value: '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos })
@@ -673,17 +675,19 @@ export class FormProductos implements OnInit {
                                     grupo: new FormControl({value: this.valueGruposCP.descripcion, disabled: true }),
                                     clase: new FormControl({value: this.valueClases.descripcion, disabled: true }),
                                     subclase: new FormControl({value: this.valueSubClases.descripcion, disabled: true }),
-                                    consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
-                                    codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
+                                    // consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
+                                    // codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
+                                    consecutivo: new FormControl({value: this.firstFormGroup.value.consecutivo, disabled: true }),
+                                    codProducto: new FormControl({value: this.firstFormGroup.value.codProducto, disabled: true }),
                                     descripcion: new FormControl({value: this.firstFormGroup.value.descripcion, disabled: true }),
                                     concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                     codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
-                                    codCum: new FormControl({value: this.producto.codigo_cum, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    codCum: new FormControl({value: this.producto.codigo_cum?.toUpperCase(), disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                     perfilTerapeutico: new FormControl({value: '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                     regInvima: new FormControl({value: this.producto.codigo_invima, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                     codSISDIS: new FormControl({value: this.producto.codigo_sisdis ?? '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                     codIum: new FormControl({value: this.producto.codigo_alterno, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
-                                    codFofo: new FormControl({value: this.producto.codigo_fofo, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                    codFofo: new FormControl({value: this.producto.codigo_fofo?.toUpperCase(), disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                     acuerdoPos: new FormControl({value: this.producto.cod_acuerdo228_id ?? '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos}),
                                     ripsNoPos: new FormControl({value: this.producto.rips_no_pos, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos}),
                                     precioReg: new FormControl({value: '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos })
@@ -751,12 +755,14 @@ export class FormProductos implements OnInit {
                                 grupo: new FormControl({value: this.valueGruposCP.descripcion, disabled: true }),
                                 clase: new FormControl({value: this.valueClases.descripcion, disabled: true }),
                                 subclase: new FormControl({value: this.valueSubClases.descripcion, disabled: true }),
-                                consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
-                                codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
+                                // consecutivo: new FormControl({value: this.producto.producto_id, disabled: true }),
+                                // codProducto: new FormControl({value: this.producto.codigo_producto, disabled: true }),
+                                consecutivo: new FormControl({value: this.firstFormGroup.value.consecutivo, disabled: true }),
+                                codProducto: new FormControl({value: this.firstFormGroup.value.codProducto, disabled: true }),
                                 descripcion: new FormControl({value: this.firstFormGroup.value.descripcion.toUpperCase(), disabled: true }),
                                 concentracion: new FormControl({value: this.firstFormGroup.value.presentacionPor, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                 codConcentracion: new FormControl({value: this.producto.medicamentos[0].cod_concentracion, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
-                                codCum: new FormControl({value: this.producto.codigo_cum, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
+                                codCum: new FormControl({value: this.producto.codigo_cum?.toUpperCase(), disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                 perfilTerapeutico: new FormControl({value: '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                 regInvima: new FormControl({value: this.producto.codigo_invima, disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
                                 codSISDIS: new FormControl({value: this.producto.codigo_sisdis ?? '', disabled: !this.validacionPermisos.sw_crear_productos_gt_codificacion_productos }),
@@ -786,7 +792,7 @@ export class FormProductos implements OnInit {
             descripcion: this.firstFormGroup.value.descripcion.toUpperCase(),
             descripcionAbrv: this.firstFormGroup.value.descripcion_abrv.toUpperCase(),
             dci: this.firstFormGroup.value.dci,
-            codCum: this.firstFormGroup.value.codCum,
+            codCum: this.firstFormGroup.value.codCum?.toUpperCase(),
             codBarras: this.firstFormGroup.value.codBarras.toUpperCase(),
             fabricanteId: this.valueFabricante?.id,
             paisId: this.valuePaises?.id,
@@ -865,7 +871,7 @@ export class FormProductos implements OnInit {
             descripcion: this.firstFormGroup.value.descripcion.toUpperCase(),
             descripcionAbrv: this.firstFormGroup.value.descripcion_abrv.toUpperCase(),
             dci: this.firstFormGroup.value.dci,
-            codCum: this.firstFormGroup.value.codCum,
+            codCum: this.firstFormGroup.value.codCum.toUpperCase(),
             codBarras: this.firstFormGroup.value.codBarras.toUpperCase(),
             fabricanteId: this.valueFabricante?.id,
             paisId: this.valuePaises.id,
@@ -897,7 +903,7 @@ export class FormProductos implements OnInit {
             precioRegulado: this.firstFormGroup.value.precioReg,
             tipoRiesgoId: this.valueTiposRiesgos.id,
             cantidadBlister: this.firstFormGroup.value.cantBlister.trim(),
-            codFofo: this.firstFormGroup.value.codFofo.trim(),
+            codFofo: this.firstFormGroup.value.codFofo.trim().toUpperCase(),
             swTipoEmpresa: JSON.parse(localStorage.getItem('data')).sw_tipo_empresa,            
             codProductoOld: this.producto.codigo_producto,
             codconsecutivoOld: this.producto.producto_id,
@@ -1324,10 +1330,27 @@ export class FormProductos implements OnInit {
         }
 
         await this.validaClaseSub(obj2)
+
+        if (this.data.estado == 0) {
+            let validaObj = {
+                codigoProducto: this.codProducto
+            }
+            const validaCodProducto = await this.CPService.get('listaProductosCreadosBuscados', validaObj)
+            if (!validaCodProducto.error) {
+                if (validaCodProducto.payload.length > 0) {
+                    this._snackBar.open('Ya se encuentra un producto creado con este codigo: '+this.codProducto, 'e')
+                }            
+            }            
+        }
+
     }
         
     async asignar(campo:string, $event){
+
+        
+        
         this[campo] = $event;        
+        console.log("campo -------------------- ", campo, " \n -------------------- ", this.valueSubClases);
         if (campo == 'valueGruposCP') {
             await this.listarClases()
         }else if (campo == 'valueClases'){
@@ -1336,6 +1359,11 @@ export class FormProductos implements OnInit {
             await this.listarConsecutivo()
         }else if(campo == 'valuePerfilTera'){
             await this.listarCUNSCP($event.codificacion_dian)
+        }
+
+        if (campo === 'valueClases' && this.valueSubClases !== undefined) {
+            console.log('Mensaje de log: La condición se cumple. Campo es "valueClases" y valueSubClases no es undefined.');
+            await this.listarConsecutivo()
         }
     }
 

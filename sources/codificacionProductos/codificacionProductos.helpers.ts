@@ -692,9 +692,14 @@ class OrdenesComprasHelper {
             if(actualizaProduc.error) {trx.rollback(); return actualizaProduc };
             if(actualizaProduc.payload.rowCount <= 0) {trx.rollback(); return {msg: 'No se puedo actulizar el producto'} };
 
+            trx.commit();            
             trx.commit();
+            // let insertAuditoria2 = await this.CPQuery.insertAuditoria(obj, 'Modificado');
 
-            let insertAuditoria2 = await this.CPQuery.insertAuditoria(obj, 'Modificado');
+            setTimeout(async () => {
+              let insertAuditoria2 = await this.CPQuery.insertAuditoria(obj, 'Modificado');
+              // Aquí puedes continuar con el resto del código después de insertAuditoria2
+            }, 1000);
 
             if (!transaction)
               trx.commit(); // Commit de la transacción si no se proporcionó una transacción externa

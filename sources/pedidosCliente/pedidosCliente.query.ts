@@ -923,7 +923,7 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);
         console.log('insertarCaberceraCotizacion', this.Glb.sql(query));
-        return await this.Glb.rawSelectResponse(query);
+        return await this.Glb.rawSelectResponse(query, false, transaccion);
     }
 
 
@@ -947,7 +947,7 @@ class Query {
         * @param {numeroCotizacion} stringnumber : numero de cotizacion a verificar
         * @returns {response {error: bool, payload: any[]}}
     */
-     async consultarEstadoCotizacion(numeroCotizacion:string|number){
+     async consultarEstadoCotizacion(numeroCotizacion:string|number, transaccion = null){
 
         let columns = [
             'estado',
@@ -958,8 +958,9 @@ class Query {
         let query = knex('ventas_ordenes_pedidos_tmp').where({
             pedido_cliente_id_tmp: numeroCotizacion
         }).select(columns);
+        if (transaccion) query.transacting(transaccion);
 
-        return await this.Glb.rawSelectResponse(query);
+        return await this.Glb.rawSelectResponse(query, false, transaccion);
     }
 
     /**
@@ -1411,7 +1412,7 @@ class Query {
         * +Descripcion: consulta encargado de insertar los registros a una tabla log de seguimiento
         * @param {data} any{} : numero de pedido o de cotizacion
     */
-     async logTrazabilidadVentas(data){
+     async logTrazabilidadVentas(data, transaccion = null){
         let query = knex("ventas_trazabilidad").
         insert({
                 tipo: data.detalle.tipo,
@@ -1423,7 +1424,8 @@ class Query {
                 fecha_aprobacion:data.detalle.fecha_aprobacion,
                 usuario_id:data.detalle.usuario_id
         });
-        return await this.Glb.builderSelectResponse(query);
+        if(transaccion) query.transacting(transaccion);
+        return await this.Glb.builderSelectResponse(query, true, transaccion);
     }
 
     /**
@@ -1805,7 +1807,7 @@ class Query {
         * @param {numeroCotizacion} stringnumber : numero de cotizacion a verificar
         * @returns {response {error: bool, payload: any[]}}
     */
-     async validacionReguladoProductoCotizacion(data){
+     async validacionReguladoProductoCotizacion(data, transaccion = null){
         let sql = ` select opd.codigo_producto, ip.sw_regulado, opd.empresa_origen_producto, op.empresa_id,i.precio_regulado::numeric,  opd.valor_unitario::numeric
                 from  ventas_ordenes_pedidos_tmp op
                 inner join ventas_ordenes_pedidos_d_tmp opd on opd.pedido_cliente_id_tmp = op.pedido_cliente_id_tmp
@@ -1813,8 +1815,9 @@ class Query {
                 inner join inventarios i on opd.codigo_producto = i.codigo_producto and opd.empresa_origen_producto = i.empresa_id
                 where opd.pedido_cliente_id_tmp = :1; `;
         let query = knex.raw(sql, {1: data.numeroCotizacion});
+        if(transaccion) query.transacting(transaccion);
         //console.log('validacionReguladoProductoCotizacion', this.Glb.sql(query));
-        return await this.Glb.rawSelectResponse(query);
+        return await this.Glb.rawSelectResponse(query, false, transaccion);
     }
 
 
@@ -1829,7 +1832,7 @@ class Query {
         let query = knex.raw(sql, {1:obj.usuarioId, 2:'now()', 3:obj.accion, 4:obj.tipoPedido, 5:obj.numeroPedido,
                      6:obj.empresaId, 7:obj.codigoProducto, 8:parseInt(obj.cantidadSolicitada), 9:parseInt(obj.cantidadActual)});
         if(transaccion) query.transacting(transaccion);
-        return await this.Glb.builderSelectResponse(query);
+        return await this.Glb.builderSelectResponse(query, false, transaccion);
     }
 
 
@@ -1859,7 +1862,7 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);
         console.log('eliminarProductoPedido', this.Glb.sql(query));
-        return await this.Glb.builderSelectResponse(query);
+        return await this.Glb.builderSelectResponse(query, false, transaccion);
     }
 
 
@@ -1890,7 +1893,7 @@ class Query {
         * +Descripcion: etodo encargado de actualizar los registros del log
         * @param {data} any{} : numero de pedido o de cotizacion
     */
-     async logAprobacionCotizacion(cotizacion:any){
+     async logAprobacionCotizacion(cotizacion:any, transaccion = null){
 
         let parametros = {
             tipo: cotizacion.detalle.tipo,
@@ -1908,8 +1911,9 @@ class Query {
         let query = knex('ventas_trazabilidad')
             .where(condicional)
             .update(parametros);
+        if (transaccion) query.transacting(transaccion);
         console.log('logAprobacionCotizacion', this.Glb.sql(query));
-        return await this.Glb.builderSelectResponse(query);
+        return await this.Glb.builderSelectResponse(query, false, transaccion);
 
     }
 
@@ -1933,13 +1937,13 @@ class Query {
         * @param {numeroCotizacion} stringnumber : numero de cotizacion
         * @returns {response {error: bool, payload: any[]}}
     */
-     async consultarExistenciaPedidoCotizacion(numeroCotizacion){
+     async consultarExistenciaPedidoCotizacion(numeroCotizacion, transaccion = null){
         let query = knex('ventas_ordenes_pedidos').where({
             pedido_cliente_id_tmp: numeroCotizacion
         }).select('pedido_cliente_id_tmp')
-
+        if (transaccion) query.transacting(transaccion);
         console.log('consultarExistenciaPedidoCotizacion', this.Glb.sql(query));
-        return await this.Glb.builderSelectResponse(query);
+        return await this.Glb.builderSelectResponse(query, false, transaccion);
     }
 
 
@@ -2041,8 +2045,6 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);
         console.log('__generar_detalle_pedido_cliente', this.Glb.sql(query));
-        if (transaccion)
-            query.transacting(transaccion);
         return await this.Glb.rawSelectResponse(query, true, transaccion);
     }
 
@@ -2061,14 +2063,15 @@ class Query {
         * @param {numeroCotizacion} stringnumber : numero de cotizacion
         * @returns {response {error: bool, payload: any[]}}
     */
-     async consultarResponsableEstadoPedido(numeroPedido, estadoPedido){
+     async consultarResponsableEstadoPedido(numeroPedido, estadoPedido, transaccion = null){
         let query = knex.column("*").
             from("ventas_ordenes_pedidos_estado as a").
             where("a.pedido_cliente_id", numeroPedido).
             andWhere("a.estado", estadoPedido).
             whereRaw("(a.sw_terminado is null or a.sw_terminado = '0')");
         console.log('consultarResponsableEstadoPedido', this.Glb.sql(query));
-        return await this.Glb.builderSelectResponse(query);
+        if (transaccion) query.transacting(transaccion);
+        return await this.Glb.builderSelectResponse(query, true, transaccion);
     }
 
 
@@ -2080,7 +2083,7 @@ class Query {
         * @param {usuarioId} stringnumber : Id del usuario que registra la asignacion.
         * @returns {response {error: bool, payload: any[]}}
     */
-     async actualizarResponsablesPedidos(numeroPedido: string|number, estadoPedido: string, responsable: any, usuarioId:string|number){
+     async actualizarResponsablesPedidos(numeroPedido: string|number, estadoPedido: string, responsable: any, usuarioId:string|number, transaccion = null){
         let resp;
         if(estadoPedido == '1' && responsable !== null){
             resp = responsable
@@ -2094,7 +2097,8 @@ class Query {
                 returning('venta_orden_pedido_estado_id').
                 update({responsable_id: resp, fecha: 'NOW()', usuario_id: usuarioId});
         console.log('actualizarResponsablesPedidos', this.Glb.sql(query));
-        return await this.Glb.builderSelectResponse(query);
+        if (transaccion) query.transacting(transaccion);
+        return await this.Glb.builderSelectResponse(query, false, transaccion);
     }
 
 
@@ -2106,7 +2110,7 @@ class Query {
         * @param {usuarioId} stringnumber : Id del usuario que registra la asignacion.
         * @returns {response {error: bool, payload: any[]}}
     */
-     async insertarResponsablesPedidos(numeroPedido: string|number, estadoPedido: string, responsable: any, usuarioId:string|number){
+     async insertarResponsablesPedidos(numeroPedido: string|number, estadoPedido: string, responsable: any, usuarioId:string|number, transaccion:any = null){
         let resp = (responsable === '0') ? `(SELECT operario_id FROM operarios_bodega WHERE usuario_id = '${usuarioId}' LIMIT 1)` : `${responsable}`;
         let sql = ` INSERT INTO
                         ventas_ordenes_pedidos_estado (estado, fecha, responsable_id, pedido_cliente_id, usuario_id)
@@ -2115,8 +2119,9 @@ class Query {
                     RETURNING
                     venta_orden_pedido_estado_id`;
         let query = knex.raw(sql);
+        if (transaccion) query.transacting(transaccion);
         console.log('insertarResponsablesPedidos', this.Glb.sql(query));
-        return await this.Glb.rawSelectResponse(query, true);
+        return await this.Glb.rawSelectResponse(query, true, transaccion);
     }
 
 
@@ -2126,12 +2131,13 @@ class Query {
         * @param {estadoPedido} string : Estado del pedido
         * @returns {response {error: bool, payload: any[]}}
     */
-     async actualizarEstadoActualpedido(numeroPedido: string|number, estadoPedido: string){
+     async actualizarEstadoActualpedido(numeroPedido: string|number, estadoPedido: string, transaccion:any = null){
         let query = knex("ventas_ordenes_pedidos").
             where("pedido_cliente_id", numeroPedido).
             update({estado_pedido: estadoPedido});
         console.log('actualizarEstadoActualpedido', this.Glb.sql(query));
-        return await this.Glb.builderSelectResponse(query);
+        if (transaccion) query.transacting(transaccion);
+        return await this.Glb.builderSelectResponse(query, true, transaccion);
     }
 
 
@@ -2261,12 +2267,14 @@ class Query {
         * @param {estadoPedido} string : Estado del pedido
         * @returns {response {error: bool, payload: any[]}}
     */
-     async validarPedidoMultipleCliente(numeroPedido: string|number){
+     async validarPedidoMultipleCliente(numeroPedido: string|number, transaccion:any = null){
         //let numeroConsecutivo =  (Stns.prod) ? 45000 : 45000;
         let query = knex.column("*").
         from("ventas_ordenes_pedido_multiple_clientes as a").
         where("a.id_orden_pedido_final", numeroPedido).
         andWhere('a.sw_tipo_pedido', 1);
+
+        if (transaccion) query.transacting(transaccion);
         // andWhere(
         //     knex.raw(
         //        "CASE\
@@ -2282,7 +2290,7 @@ class Query {
         //        END`)
         // );
         console.log('validarPedidoMultipleCliente', this.Glb.sql(query));
-        return await this.Glb.builderSelectResponse(query);
+        return await this.Glb.builderSelectResponse(query, false, transaccion);
     }
 
 
@@ -2319,7 +2327,7 @@ class Query {
         * @param {estadoPedido} string : Estado del pedido
         * @returns {response {error: bool, payload: any[]}}
     */
-     async actualizarResponsableAuditorBodegas(numeroPedido: string|number, usuarioId, estado){
+     async actualizarResponsableAuditorBodegas(numeroPedido: string|number, usuarioId, estado, transaccion:any = null){
         //let numeroConsecutivo =  (Stns.prod) ? 45000 : 45000;//20 se comenta porque interpreta que no es prod;
         let subsql;
         if (estado === '0'){
@@ -2346,7 +2354,8 @@ class Query {
             returning("usuario_id").
             where("numero", subsql).
             update("usuario_id", usuarioId);
-        return await this.Glb.builderSelectResponse(query);
+        if (transaccion) query.transacting(transaccion);
+        return await this.Glb.builderSelectResponse(query, false, transaccion);
     }
 
     /**
@@ -2459,7 +2468,7 @@ class Query {
             if (transaccion)
                 query.transacting(transaccion);
 
-            return await this.Glb.rawSelectResponse(query, true);
+            return await this.Glb.rawSelectResponse(query, true, transaccion);
         } else
             return {error: false, payload: []};
     }
@@ -2519,7 +2528,7 @@ class Query {
             if (transaccion)
                 query.transacting(transaccion);
             console.log('insertarDetalleCotizacionCliente', this.Glb.sql(query));
-            return await this.Glb.rawSelectResponse(query, true);
+            return await this.Glb.rawSelectResponse(query, true, transaccion);
         } else
             return {error: false, payload: []};
     }

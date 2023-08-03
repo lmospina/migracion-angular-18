@@ -32,6 +32,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         centroUtilidad: undefined,
         bodega: undefined,
         tipoUrgencia:undefined,
+        numeroPedido: undefined,
         observacion: 'Dusoft nuevo pedido farmacia',
         observacionAnterior: '',
         productos: []
@@ -105,8 +106,9 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             {name: 'Solicitado', prop: 'cantidad_solicitada', width: 20},
             {name: 'Cantidad Pendiente', width: 20},
             {name: 'Modificar Cantidad', prop: 'cantidad_solicitada', width: 20},
-            {name: 'Opciones', width},
         ];
+        if(!this.pedido.numeroPedido)
+        columns.push({name: 'Opciones', width});
         this.columnas.cols = columns;
         console.log('this.columnas.cols', this.columnas.cols);
     }
@@ -389,16 +391,29 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     async onGenerarPedido(){
         if(this.pedido.productos.length){
             if(!(this.pedido.multiple != null && this.pedido.multiple != this.pedido.tipo)){
-                this.generarPedido();
+                let pedidos = await this.generarPedido();
+                if(pedidos){
+                    this.pedido.esTemporal = false;
+                    this.pedido.numeroPedido = pedidos.pedidoFarmacia;
+                    this.inicializarTabla();
+                    if(this.pedido.tipo == this.MULTIPLE)
+                        this._snackBar.open(`Pedido Generado Correctamente No . ${pedidos.pedidoCliente} Pedido Farmacia No. ${pedidos.pedidoFarmacia}`);
+                    else
+                        this._snackBar.open('Pedido Generado Correctamente');
+                }
+
+
+                console.log('pedidos *********************************', pedidos);
+
             } else
                 this._snackBar.open('Verifique el tipo de pedido.', 'e');
         } else
             this._snackBar.open('El temporal debe tener productos.', 'e');
     }
 
-    generarPedido(){
+    async generarPedido(){
         console.log('this.emp', this.service.emp);
-        this.service.post('generarPedidoFarmacia', {
+        let response:any = await this.service.post('generarPedidoFarmacia', {
             farmaciaDestino: this.pedido.farmacia.empresa_id,
             centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
             bodegaDestino: this.pedido.bodega.bodega_id,
@@ -407,6 +422,22 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             urgenciaId: this.pedido.tipoUrgencia.urgencia_id,
             multiple: this.pedido.multiple
         })
+        if(this._snackBar.valError(response)) return null;
+        return response.payload;
+    }
+
+    async generarPdf(){
+        let pdf:any = await this.service.get('generarPdf', {
+            farmaciaDestino: this.pedido.farmacia.empresa_id,
+            centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
+            bodegaDestino: this.pedido.bodega.bodega_id,
+            numeroPedido: 356444,
+            nombreUsuario: this.service.emp.nombreUsuario
+        });
+        if(this._snackBar.valError(pdf)) return;
+        // let namePdf = '../../../../assets/documents_generated/generals/'+pdf.payload.namePdf
+        // window.open(namePdf, '_blank')
+
     }
 
 }

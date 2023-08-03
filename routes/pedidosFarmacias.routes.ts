@@ -49,6 +49,11 @@ router.route('/generarPedidoFarmacia')
 router.route('/eliminarPedidoTemporal')
     .post((req:any, res:any) => tcWrapper(PedidosFarmacias.eliminarPedidoTemporal, wrap, req, res)());
 
+router.route('/generarPdf')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.generarPdfPedido, wrap, req, res)());
+
+
+
 
 
 

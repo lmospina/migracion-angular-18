@@ -311,6 +311,31 @@ export default class PedidosFarmaciasController {
         res.send(this.Glb.r({error}));
     }
 
+    /**
+        * +Descripcion: Genera el PDF del pedido Farmcia
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async generarPdfPedido(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('generarPdfPedido Farmacias ==========>', data);
+        let campos = [
+            {op: 'numeroPedido', txt: 'numero pedido'},
+            {op: 'farmaciaDestino', txt: 'farmacia'},
+            {op: 'centroUtilidadDestino', txt: 'centro de utilidad farmacia'},
+            {op: 'bodegaDestino', txt: 'bodega farmacia'},
+            {op: 'empresaId', txt: 'empresa origen'},
+            {op: 'centroUtilidadId', txt: 'centro utilidad origen'},
+            {op: 'bodegaId', txt: 'bodega origen'},
+            {op: 'usuarioId', txt: 'usuario'},
+            {op: 'nombreUsuario', txt: 'nombre usuario'},
+
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.pfHelper.generarPDF(data.numeroPedido, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, data.nombreUsuario);
+        res.send(this.Glb.r({error: false, payload: true}));
+    }
+
 
 
 

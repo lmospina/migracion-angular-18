@@ -220,48 +220,38 @@ class PedidosFarmaciasHelper {
     */
      async generarPedidoFarmacia(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, multiple: number, tipoProductoId: string, urgenciaId: string, observacion: string, usuarioId: string) {
         let productosContaria = [];
+        let pedidoCliente = null;
         if(multiple == 1){
             let detalle = await this.pfQuery.listarDetallePedidoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
             detalle.forEach(item => {
-                // codigo_producto: '2M001M001610032',
-                // descripcion_producto: 'SONDA NELATON # 6  CX100 GCMEDICAS 1 UNIDAD | . X 1. MADHOS S A S',
-                // cantidad_solicitada: 0,
-                // cantidad_pendiente: 0,
-                // tipo_producto_id: '4',
-                // empresa_origen_producto: '03',
-                // centro_utilidad_origen_producto: '1 ',
-                // bodega_origen_producto: '03',
-                // nombre_bodega: 'BODEGA DUANA'
                 if(item.empresa_origen_producto != empresaId || item.centro_utilidad_origen_producto != centroUtilidadId || item.bodega_origen_producto != bodegaId)
                     productosContaria.push(item);
             })
-
         }
-
-
-
 
         let trx = await this.pfQuery.knex.transaction();
         if(productosContaria.length){
-            let numeroCotiacion = await this.generarPedidoBodegaFarmacia(empresaId, centroUtilidadId, bodegaId, observacion, tipoProductoId, usuarioId, productosContaria, trx);
+            pedidoCliente = await this.generarPedidoBodegaFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, tipoProductoId, usuarioId, productosContaria, trx);
         }
-        // let numeroPedido = await this.pfQuery.insertarPedidoFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, null, tipoProductoId, urgenciaId, usuarioId, trx);
-        // await this.asignarResponsablesPedidos(numeroPedido, '0', null, usuarioId, trx);
-        // await this.pfQuery.terminarEstadoPedido(numeroPedido, ['0'], '1', trx);
-        // await this.pfQuery.insertarDetallePedidoFarmacia(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, usuarioId, trx);
-        // await this.pfQuery.eliminarDetalleTemporalCompleto(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
-        // await this.pfQuery.eliminarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
-        // await this.__guardarAutorizacionFarmacia(numeroPedido, trx);
+        let numeroPedido = await this.pfQuery.insertarPedidoFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, pedidoCliente, tipoProductoId, urgenciaId, usuarioId, trx);
+        await this.asignarResponsablesPedidos(numeroPedido, '0', null, usuarioId, trx);
+        await this.pfQuery.terminarEstadoPedido(numeroPedido, ['0'], '1', trx);
+        await this.pfQuery.insertarDetallePedidoFarmacia(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, usuarioId, trx);
+        await this.pfQuery.eliminarDetalleTemporalCompleto(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
+        await this.pfQuery.eliminarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
+        await this.__guardarAutorizacionFarmacia(numeroPedido, trx);
 
         // trx.commit();
         trx.rollback();
 
-        return true;
+        return {pedidoFarmacia: numeroPedido, pedidoCliente };
     }
 
-    async generarPedidoBodegaFarmacia(empresaId: string, centroUtilidadId: string, bodegaId: string, observacion: string, tipoProductoId: string, usuarioId: string, detalle: any,trx = null) {
+    async generarPedidoBodegaFarmacia(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, observacion: string, tipoProductoId: string, usuarioId: string, detalle: any,trx = null) {
         let invalidos = [];
         let noEncontrados = [];
+        let porcentaje = 0.07;
+        let total = 0;
         let bodegasPedidos:any = await this.pcHelper.listarBodegasPedidos({sw_modulo: '0'});
         bodegasPedidos = bodegasPedidos.payload;
         let  bodegaPedido = bodegasPedidos.find(element => element.empresa_id != empresaId && element.centro_utilidad_id != centroUtilidadId && element.bodega_id != bodegaId)
@@ -306,7 +296,14 @@ class PedidosFarmaciasHelper {
             let _producto = _productos.find(item => item.codigo_producto == producto.codigo_producto)
             if(_producto){
                 let validacionPrecio = this.__validarPrecioVentaFarmacia(_producto.precio_producto, data.cliente.contrato_cliente_id, _producto.sw_regulado, _producto.precio_regulado, _producto.tiene_precio_pactado ? _producto.precio_producto : 0, _producto.costo_ultima_compra)
-                if(!(validacionPrecio.valido == true))
+                if(validacionPrecio.valido == true){
+                    _producto.costo_ultima_compra  = Number(_producto.costo_ultima_compra);
+                    _producto.precio_regulado  = Number(_producto.precio_regulado);
+                    let valor = _producto.sw_regulado == '1' && _producto.precio_regulado > 1 && (_producto.costo_ultima_compra * (1  + porcentaje)) > _producto.precio_regulado  ? _producto.precio_regulado : (_producto.costo_ultima_compra * (1  + porcentaje));
+                    total += valor;
+                    producto.valor_unitario = valor;
+                    producto.costo_ultima_compra = _producto.costo_ultima_compra;
+                } else
                     invalidos.push(`${_producto.msj} - ${validacionPrecio.msj}`);
             } else
                 noEncontrados.push(producto.codigo_producto);
@@ -319,11 +316,22 @@ class PedidosFarmaciasHelper {
             throw {msg: 'Prodcutos no validos: ' + invalidos.join(', ') }
         }
 
-        // let numeroCotiacion = await this.pcHelper.insertarCaberceraCotizacion(data, trx);
-        // if(numeroCotiacion.error) throw {msg: 'Error al insertar la cabera de la cotizacion'};
-        // console.log('numeroPedido ***************************************************************', numeroCotiacion);
-        // numeroCotiacion = numeroCotiacion.payload.pedido_cliente_id_tmp
-        return true;
+        let numeroCotizacion = await this.pcHelper.insertarCaberceraCotizacion(data, trx);
+        numeroCotizacion = numeroCotizacion.payload.pedido_cliente_id_tmp;
+        if(numeroCotizacion.error) throw {msg: 'Error al insertar la cabera de la cotizacion'};
+        let nmroProductos = await this.pfQuery.insertarDetalleCotizacionMultiple(numeroCotizacion, farmaciaDestino, centroUtilidadDestino, bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, usuarioId, porcentaje, trx);
+        if(nmroProductos != detalle.length){
+            trx.rollback();
+            throw {msg: 'No se inserto el detalle del pedido por completo'};
+        }
+
+        let log = this.pcHelper.__parametrosLogs(numeroCotizacion, detalle, usuarioId, "Se solicita aprobacion", total, 0, 0);
+        await this.pcHelper.logTrazabilidadVentas(log, trx);
+        log = this.pcHelper.__parametrosLogs(numeroCotizacion, detalle, usuarioId, "APROBADO AUTOMATICAMENTE", total, 0, 1);
+        await this.pcHelper.logAprobacionCotizacion(log, trx);
+
+        let pedido =  await this.pcHelper.generarPedido({numeroCotizacion, empresaId: data.empresaId, centroUtilidadId: data.centroUtilidadId, bodegaId: data.bodegaId, usuarioId}, trx);
+        return pedido.payload;
 
     }
 
@@ -468,6 +476,10 @@ class PedidosFarmaciasHelper {
         if(bloquedos > 0)
             this.pfQuery.actualizarEstadoActualPedido(numeroPedido, '10', trx);
         return true;
+    }
+
+    async generarPDF(numeroPedido: string, farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, usuarioImprime: string){
+
     }
 
 

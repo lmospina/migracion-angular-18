@@ -979,7 +979,7 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false , transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal');
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', null, null, transaccion);
     }
 
     /**
@@ -992,7 +992,7 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false , transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal');
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', null, null, transaccion);
     }
 
     /**
@@ -1010,7 +1010,7 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', 'solicitud_prod_a_bod_ppal_id');
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', 'solicitud_prod_a_bod_ppal_id', null, transaccion);
     }
 
 
@@ -1029,8 +1029,8 @@ class Query {
         console.log('consultarEstadosPedidoFarmacia', this.Glb.sql(query));
         if (transaccion)
             query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result);
+        let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
 
 
@@ -1053,8 +1053,8 @@ class Query {
                 update({responsable_id: resp, fecha: 'NOW()', usuario_id: usuarioId});
         if (transaccion)
             query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el responsable del pedido');
+        let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el responsable del pedido', null, null, transaccion);
     }
 
     /**
@@ -1076,8 +1076,8 @@ class Query {
                 update({responsable_id: resp, fecha: 'NOW()', usuario_id: usuarioId});
         if (transaccion)
             query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el responsable del pedido');
+        let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el responsable del pedido', null, null, transaccion);
     }
 
 
@@ -1099,7 +1099,7 @@ class Query {
             query.transacting(transaccion);
         console.log('insertarResponsablesPedidoFarmacia', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al insetar el responsable', 'solicitud_prod_a_bod_ppal_est_id');
+        return this.Glb.checkQueryAll(result, 'Error al insetar el responsable', 'solicitud_prod_a_bod_ppal_est_id', null, transaccion);
     }
 
 
@@ -1114,8 +1114,8 @@ class Query {
                 .andWhere('a.sw_tipo_pedido', 0);
         if (transaccion)
             query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result);
+        let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
 
 
@@ -1132,8 +1132,8 @@ class Query {
                     update("responsable_id", subsql);
         if (transaccion)
             query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el responsable del pedido final');
+        let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el responsable del pedido final', null, null, transaccion);
     }
 
     /**
@@ -1169,8 +1169,8 @@ class Query {
                     update("usuario_id", usuarioId);
         if (transaccion)
             query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el auditor del pedido final');
+        let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el auditor del pedido final', null, null, transaccion);
     }
 
     /**
@@ -1184,7 +1184,7 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al finalizar los estados del pedido');
+        return this.Glb.checkQueryAll(result, 'Error al finalizar los estados del pedido', null, null, transaccion);
     }
 
 
@@ -1199,11 +1199,10 @@ class Query {
                     WHERE farmacia_id = :2 and centro_utilidad = :3 and bodega = :4 and usuario_id = :5 and empresa_origen_producto = :6 and centro_utilidad_origen_producto = :7 and bodega_origen_producto = :8 ";
 
         var query = knex.raw(sql, {1: numeroPedido, 2: farmaciaDestino, 3: centroUtilidadDestino, 4: bodegaDestino, 5: usuarioId, 6: empresaId, 7: centroUtilidadId, 8: bodegaId});
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         console.log('insertarDetallePedidoFarmacia *****************************************', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al finalizar los estados del pedido');
+        return this.Glb.checkQueryAll(result, 'Error al finalizar los estados del pedido', null, null, transaccion);
     }
 
 
@@ -1296,9 +1295,9 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);
         console.log('insertarDetallePedidoFarmacia *****************************************', numeroPedido,this.Glb.sql(query));
-        let result = await this.Glb.builderSelectResponse(query);
+        let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         console.log('result **************', result);
-        return this.Glb.checkQueryAll(result);
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
 
 
@@ -1313,8 +1312,61 @@ class Query {
             update({estado: estadoPedido});
         if (transaccion)
             query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el auditor del pedido final');
+        let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el auditor del pedido final', null, null, transaccion);
+    }
+
+
+    /**
+        * Descripcion: Inserta el detalle de la cotizacion mediante el detalle del temporal farmaacia
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async insertarDetalleCotizacionMultiple(numeroCotiacion: string, farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, usuarioId: string, porcentaje: number,transaccion = null) {
+        console.log("INSERTAR DETALLE PEDIDO FARMACIA **********************************");
+        let porc = 1 + porcentaje;
+        var sql = `         INSERT INTO ventas_ordenes_pedidos_d_tmp (pedido_cliente_id_tmp,
+                                codigo_producto,
+                                porc_iva,
+                                numero_unidades,
+                                valor_unitario,
+                                usuario_id,
+                                fecha_registro,
+                                empresa_origen_producto,
+                                centro_utilidad_origen_producto,
+                                bodega_origen_producto)
+                            SELECT :1 AS pedido_cliente_id_tmp,
+                            spt.codigo_producto,
+                            ip.porc_iva,
+                            spt.cantidad_solic AS numero_unidades,
+                            CASE
+                                WHEN ip.sw_regulado = '1'
+                                    AND i.costo_ultima_compra * ${porc} > i.precio_regulado
+                                    AND i.precio_regulado > 1 THEN i.precio_regulado
+                                ELSE i.costo_ultima_compra * ${porc}
+                            END AS valor_unitario,
+                            spt.usuario_id,
+                            now() AS fecha_registro,
+                            spt.empresa_origen_producto,
+                            spt.centro_utilidad_origen_producto,
+                            spt.bodega_origen_producto
+                    FROM solicitud_pro_a_bod_prpal_tmp spt
+                    JOIN inventarios_productos ip ON ip.codigo_producto = spt.codigo_producto
+                    JOIN inventarios i ON i.codigo_producto = spt.codigo_producto
+                    AND i.empresa_id = spt.empresa_origen_producto
+                    WHERE spt.farmacia_id = :2
+                    AND spt.centro_utilidad = :3
+                    AND spt.bodega = :4
+                    AND spt.usuario_id = :5
+                    AND spt.empresa_origen_producto = :6
+                    AND spt.centro_utilidad_origen_producto = :7
+                    AND bodega_origen_producto = :8; `;
+
+        var query = knex.raw(sql, {1: numeroCotiacion, 2: farmaciaDestino, 3: centroUtilidadDestino, 4: bodegaDestino, 5: usuarioId, 6: empresaId, 7: centroUtilidadId, 8: bodegaId});
+        if (transaccion)
+            query.transacting(transaccion);
+        console.log('insertarDetalleCotizacionMultiple *****************************************', this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar de detalle de la cotización', null, null, transaccion);
     }
 
 

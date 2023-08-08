@@ -19,20 +19,20 @@ export class I002Component implements OnInit {
 
     data = null;
     config  = {ctrl: this}
-
     
     listaProveedores = []
     valueListaProveedores: any
-    tiposBusqueda = [
-        { viewValue: 'Normal', value: '1', placeholder: 'Normal' },
-        { viewValue: 'Legalizacion Clientes', value: '2', placeholder: 'Legalizacion Clientes' },
-        { viewValue: 'Legalizacion Farmacia', value: '3', placeholder: 'Legalizacion Farmacia' }
-    ]
+    tiposBusqueda = [{ viewValue: 'Normal', value: '1'},{ viewValue: 'Legalizacion Clientes', value: '2'},{ viewValue: 'Legalizacion Farmacia', value: '3'}]
     valueTipoIngreso: any
     tipoPedido: boolean = true;
     observacion: string
     listaClientes: any[] = [];
     valueCliente: any
+    index: any = 0;
+    tabs: any[] = [];
+    listaOrdenCompraProveedor: any = []
+    valueOrdenesCompra: any
+    tablaProductos: any = {cols: [], allColumns: [] }
 
     constructor(
         private service: I002Service,
@@ -49,6 +49,11 @@ export class I002Component implements OnInit {
         console.log(">>>>>>>>>>> --------------------------", this.data);
 
         this.valueTipoIngreso = '1'
+        this.tabs.push({ index: 0, title: 'Productos Ingresados', tabKey: 'step1'});
+        this.tabs.push({ index: 1, title: 'Pendientes X Autorizar', tabKey: 'step2' });
+
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
         
     }
 
@@ -58,8 +63,11 @@ export class I002Component implements OnInit {
         return this.listaProveedores = response.payload;
     }
 
-    asignar(campo:string, $event){
+    async asignar(campo:string, $event){
         this[campo] = $event;
+        if (campo == 'valueListaProveedores') {
+            await this.listarOrdenCompraProveedor()
+        }
     }
 
     async obtenerClientes(terminoBusqueda){
@@ -77,8 +85,44 @@ export class I002Component implements OnInit {
                 data.push(item);
 
         });
-        console.log("obtenerClientes --------------------- ", data);
         this.listaClientes = data
         return data;
+    }
+
+    deshabilitar(item){
+        return item.tipo_bloqueo_id != '1' || item.estado_contrato != '1';
+    }
+
+    tabChange(event) {
+        const tab = this.tabs[event.index];
+        this.index = event.index
+    }
+
+    async listarOrdenCompraProveedor(){
+        let obj = {
+            prefijo: this.data.prefijo,
+            codigo_proveedor_id: this.valueListaProveedores.id,
+            bloquearEstados: true
+        }
+        
+        let response = await this.service.listarOrdenCompraProveedor(obj);
+        if(this._snackBar.valError(response)) return [];
+        this.listaOrdenCompraProveedor = response.payload
+    }
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'Codigo Producto', prop: 'codigo_producto', width: 60},
+            {name: 'Descripcion', prop: 'lote', width: 200},
+            {name: 'Lote', prop: 'nombre', width: 80},
+            {name: 'Fecha Vencimiento', prop: 'fecha_registro', width: 100},
+            {name: 'Cantidad', prop: 'accion_id', width: 80},
+            {name: 'Valor IVA', prop: 'cantidad_antes', width: 80},
+            {name: '% Gravament', prop: 'actual', width: 80},
+            {name: 'Valor Total', prop: 'fecha_vencimiento', width: 80},
+            {name: 'Opcion', prop: 'fecha_vencimiento', width: 80}
+        ];
+        this.tablaProductos.cols = columns;
+        this.tablaProductos.allColumns = columns;
     }
 }

@@ -432,6 +432,33 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
+  async listarOrdenCompraProveedor(obj: any){
+
+    if (obj.bloquearEstados === undefined) {
+      obj.bloquearEstados = false;
+    }
+
+    let paremetros = {
+      codigo_proveedor_id: obj.codigo_proveedor_id,
+      bloquearestado: obj.bloquearEstados,
+      empresaId: obj.empresaId,
+      centroUtilidad: obj.centroUtilidadId,
+      bodega: obj.bodegaId,
+      termino_busqueda: obj.termino_busqueda !== undefined ? obj.termino_busqueda : '',
+      filtraUnidadNegocio: obj.filtraUnidadNegocio
+    };
+
+    const result = await this.OrdenesComprasQuery.listarOrdenCompraProveedor(paremetros)
+    .then(result =>{
+      console.log("listarOrdenCompraProveedor helper -------------------------- ", result);
+      
+      return result
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return result;
+  }
 }
 
 export default OrdenesComprasHelper;

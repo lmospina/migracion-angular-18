@@ -1841,6 +1841,83 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
+    async listarOrdenCompraProveedor(obj:any){
+
+        console.log("listarOrdenCompraProveedor ----- query ----------------  ", obj);        
+
+        var where = ` (SELECT (copdt.total_unidades - copdt.total_unidades_recibidas) as pendientes
+                    FROM (
+                    SELECT SUM(copd.numero_unidades) as total_unidades, 
+                    SUM(COALESCE(copd.numero_unidades_recibidas,0)) as total_unidades_recibidas
+                    FROM compras_ordenes_pedidos_detalle copd 
+                    WHERE copd.orden_pedido_id = a.orden_pedido_id 
+                    ) as copdt ) > 0 AND a.orden_pedido_id::text ilike '%${obj.termino_busqueda}%' AND a.estado NOT IN ('2', '5') `;
+        if(obj.bloquearestado===true){
+            where=`a.orden_pedido_id NOT IN 
+                    (SELECT orden_pedido_id 
+                    FROM compras_ordenes_pedidos 
+                    WHERE estado = '0' ) 
+                    and a.empresa_id_pedido = '${obj.empresaId}'`
+                    if(obj.centroUtilidad)
+                    where +=  `and a.centro_utilidad_pedido = '${obj.centroUtilidad}'`;
+        }        
+        if(obj.filtraUnidadNegocio !== undefined){
+            where+=` AND a.codigo_unidad_negocio = '${obj.filtraUnidadNegocio}`;
+        }
+
+        var sql = ` 
+            SELECT 
+                a.orden_pedido_id as numero_orden,
+                a.empresa_id,
+                d.tipo_id_tercero as tipo_id_empresa,
+                d.id as nit_empresa,
+                d.razon_social as nombre_empresa,
+                a.codigo_proveedor_id,
+                c.tipo_id_tercero as tipo_id_proveedor,
+                c.tercero_id as nit_proveedor,
+                c.nombre_tercero as nombre_proveedor,
+                c.direccion as direccion_proveedor,
+                c.telefono as telefono_proveedor,
+                a.estado,
+                a.fecha_ingreso,
+                h.id,
+                CASE WHEN a.estado = '0' THEN 'Ingresada en bodega' 
+                        WHEN a.estado = '1' THEN 'Activa' 
+                        WHEN a.estado = '2' THEN 'Anulado' 
+                        WHEN a.estado = '3' THEN 'Recibida en bodega' 
+                        WHEN a.estado = '4' THEN 'Verificada en bodega' END as descripcion_estado, 
+                a.sw_orden_compra_finalizada,
+                CASE WHEN a.sw_orden_compra_finalizada = '0' THEN 'En Proceso ...' 
+                        WHEN a.sw_orden_compra_finalizada = '1' THEN 'Finalizada' END as estado_digitacion, 
+                a.observacion,
+                f.codigo_unidad_negocio,
+                f.imagen,
+                f.descripcion as descripcion_unidad_negocio,
+                a.usuario_id,
+                e.nombre as nombre_usuario,
+                To_char(a.fecha_orden,'dd-mm-yyyy') as fecha_registro,
+                coalesce(To_char(a.fecha_recibido,'dd-mm-yyyy'),'') as fecha_recibido,
+                coalesce(To_char(a.fecha_verificado,'dd-mm-yyyy'),'') as fecha_verificado,
+                CASE WHEN COALESCE (g.orden_pedido_id,0)=0 then 0 else 1 end as tiene_ingreso_temporal, 
+                a.fecha_ingreso
+            FROM compras_ordenes_pedidos a
+            inner join terceros_proveedores b on a.codigo_proveedor_id = b.codigo_proveedor_id  
+            inner join terceros c on  b.tipo_id_tercero = c.tipo_id_tercero and b.tercero_id=c.tercero_id 
+            inner join empresas d on a.empresa_id = d.empresa_id
+            inner join system_usuarios e on a.usuario_id = e.usuario_id
+            left join unidades_negocio f on a.codigo_unidad_negocio = f.codigo_unidad_negocio 
+            left join recepcion_mercancia as h on a.orden_pedido_id = h.orden_pedido_id 
+            left join (
+                select aa.orden_pedido_id from inv_bodegas_movimiento_tmp_ordenes_compra aa
+            ) as g on a.orden_pedido_id = g.orden_pedido_id
+            WHERE ${where} AND a.codigo_proveedor_id = ${obj.codigo_proveedor_id} 
+            order by 1 DESC `;
+
+        const query_0 = knex.raw(sql)
+        console.log("listarOrdenCompraProveedor Query ---------------------------------- ", query_0.toString());
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
 }
 
 

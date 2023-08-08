@@ -30,5 +30,11 @@ export class I002Service {
         const listClientes = await this.comunicacionesService.getRequest(url, obj, this.emp);
         return listClientes;
     }
+    
+    async listarOrdenCompraProveedor(obj: {}){
+        var url = ApiRoutes.ordenesCompra.listarOrdenCompraProveedor;
+        const listClientes = await this.comunicacionesService.getRequest(url, obj, this.emp);
+        return listClientes;
+    }
 
 }

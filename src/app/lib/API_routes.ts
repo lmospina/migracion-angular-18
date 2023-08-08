@@ -69,7 +69,7 @@ const ApiRoutes = {
         gestionarNovedades: ruta('gestionarNovedades', ordenesC),
         listarArchivoNovedadProducto: ruta('listarArchivoNovedadProducto', ordenesC),
         listarOrdenesCompraPendientesByProducto: ruta('listarOrdenesCompraPendientesByProducto', ordenesC),
-
+        listarOrdenCompraProveedor: ruta('listarOrdenCompraProveedor', ordenesC),
     },
 
     getionarPedidosClientes : {

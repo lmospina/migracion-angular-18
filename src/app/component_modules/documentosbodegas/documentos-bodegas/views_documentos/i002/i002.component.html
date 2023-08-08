@@ -22,8 +22,8 @@
         <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="listarProveedores" [value]="valueListaProveedores" [config]="config" 
         [data]="listaProveedores" placeholder = "Proveedor: " class="dft_mr_right_10" (valueChange) = "asignar('valueListaProveedores', $event)"></app-dft-select-srch-ngx>
     
-        <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="listarProveedores" [value]="valueListaProveedores" [config]="config" 
-        [data]="listaProveedores" placeholder = "Orden C: " class="dft_mr_right_10" (valueChange) = "asignar('valueListaProveedores', $event)"></app-dft-select-srch-ngx>        
+        <app-dft-select-srch-ngx _width="calc(17% - 5px)" [value]="valueOrdenesCompra" [config]="config" [data]="listaOrdenCompraProveedor" placeholder = "Orden C: " 
+        class="dft_mr_right_10" (valueChange) = "asignar('valueOrdenesCompra', $event)"></app-dft-select-srch-ngx>        
 
         <app-dft-select _width="calc(17% - 5px)" [data]="tiposBusqueda" [label]="'Tipo Ingreso: '" class="dft_mr_right_10"
         (onValueChange)="asignar('valueTipoIngreso', $event)"></app-dft-select>
@@ -34,24 +34,46 @@
             <p style="font-style: italic; display: contents;" *ngIf="tipoPedido">Individual</p>
         </span>
 
-        <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="obtenerClientes" [value]="valueCliente" [config]="config" *ngIf="valueTipoIngreso == '2'"
+        <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="obtenerClientes" [value]="valueCliente" [config]="config" *ngIf="valueTipoIngreso == '2'" [deshabilitar]="deshabilitar"
         [data]="listaClientes" placeholder = "Seleccionar Cliente: " class="dft_mr_right_10" (valueChange) = "asignar('valueCliente', $event)"></app-dft-select-srch-ngx>
-
-        <!-- <app-dft-select-srch-ngx _width="32%" [metodo]="!esCreacion() ? null : obtenerClientes" [config]="!esCreacion() ? null : config" [value]="pedido.cliente" [data]="clientes" placeholder="Cliente" [deshabilitar]="!esCreacion() ? null : deshabilitar" class="dft_mr_right_10"
-        (valueChange) = "asignar('cliente', $event,'pedido')" [activo]="!esCreacion()" ></app-dft-select-srch-ngx> -->
 
         <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="listarProveedores" [value]="valueListaProveedores" [config]="config" *ngIf="valueTipoIngreso == '3'"
         [data]="listaProveedores" placeholder = "Seleccionar Orden de Compra: " class="dft_mr_right_10" (valueChange) = "asignar('valueListaProveedores', $event)"></app-dft-select-srch-ngx>
         
         <div style="width: calc(17% - 5px); display: inline-table;">
-            <!-- <div class="dft_flex_nowrap dft_justify_between"> -->
-                <mat-form-field style="width: 110%; height: 50%;" class="dft_mr_top_15 ">
-                <mat-label>Ingresar observaciónes</mat-label>
-                <textarea matInput [(ngModel)]="observacion" (ngModelChange)="asignar('observacion', $event)"></textarea>
-                </mat-form-field>
-            <!-- </div> -->
+            <mat-form-field style="width: 110%; height: 50%;" class="dft_mr_top_15 ">
+            <mat-label>Ingresar observaciónes</mat-label>
+            <textarea matInput [(ngModel)]="observacion" (ngModelChange)="asignar('observacion', $event)"></textarea>
+            </mat-form-field>
         </div>
-
     </div>
+
+    <mat-divider style="margin-top: 20px;"></mat-divider>
+
+    <mat-tab-group disableRipple (selectedTabChange)="tabChange($event)" [@.disabled]="true">
+        <mat-tab *ngFor="let info of tabs" [label]="info.title">
+            <app-productos-ingresados *ngIf="info.tabKey == 'step1'" [data]="data"></app-productos-ingresados>
+            <app-productos-x-autorizar *ngIf="info.tabKey == 'step2'" [data]="data"></app-productos-x-autorizar>
+        </mat-tab>
+    </mat-tab-group>
+
+    <mat-divider style="margin-top: 20px;"></mat-divider>
+
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]=""
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="10"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+    <ngx-datatable-column *ngFor="let col of tablaProductos.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+
+        </ng-template>
+    </ngx-datatable-column>
+</ngx-datatable>
 
 </div>

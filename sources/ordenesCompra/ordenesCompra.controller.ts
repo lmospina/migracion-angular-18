@@ -470,7 +470,14 @@ export default class OrdenesComprasController {
     }
 
     async listarOrdenCompraProveedor(req:Request, res:Response){
+        console.log("listarOrdenCompraProveedor --------------------- ", req.query);        
         const response = await this.OrdenesComprasHelper.listarOrdenCompraProveedor(req.query);
+        res.send(this.Global.r(response)); 
+    }
+
+    async listarDetalleOrdenCompra(req:Request, res:Response){
+        console.log("listarDetalleOrdenCompra --------------------- ", req.query);        
+        const response = await this.OrdenesComprasHelper.listarDetalleOrdenCompra(req.query);
         res.send(this.Global.r(response)); 
     }
 }

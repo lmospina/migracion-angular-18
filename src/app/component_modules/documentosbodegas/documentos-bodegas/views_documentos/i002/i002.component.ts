@@ -1,13 +1,12 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, ViewChild  } from '@angular/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { I002Service } from '../../../../../services/bodegas/I002/i002.service'
 import { Router } from "@angular/router";
 import Texto from 'src/app/helpers_g/texto';
 import Tabla from 'src/app/helpers_g/tabla';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
-
-
-
+import { TabChangeService } from 'src/app/helpers_g/tabsChange';
+// import { listaBuscarProductos } from './lista-buscar-productos/lista-buscar-productos.component'
 
 
 @Component({
@@ -17,6 +16,9 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 })
 export class I002Component implements OnInit {
 
+    @ViewChild('productosIngresadosTab') productosIngresadosTab: any;
+    @ViewChild('productosXAutorizarTab') productosXAutorizarTab: any;
+
     data = null;
     config  = {ctrl: this}
     
@@ -25,7 +27,7 @@ export class I002Component implements OnInit {
     tiposBusqueda = [{ viewValue: 'Normal', value: '1'},{ viewValue: 'Legalizacion Clientes', value: '2'},{ viewValue: 'Legalizacion Farmacia', value: '3'}]
     valueTipoIngreso: any
     tipoPedido: boolean = true;
-    observacion: string
+    observacion: string = ''
     listaClientes: any[] = [];
     valueCliente: any
     index: any = 0;
@@ -33,6 +35,7 @@ export class I002Component implements OnInit {
     listaOrdenCompraProveedor: any = []
     valueOrdenesCompra: any
     tablaProductos: any = {cols: [], allColumns: [] }
+    listaDetalleOrdenCompra: any[] = []
 
     constructor(
         private service: I002Service,
@@ -41,13 +44,27 @@ export class I002Component implements OnInit {
         private texto: Texto,
         public tabla: Tabla,
         private _snackBar: SnackBarService,
-    
+        private tabChangeService: TabChangeService,
     
     ) { this.data = this.router.getCurrentNavigation().extras.state; }
 
     async ngOnInit(): Promise<void>  {
         console.log(">>>>>>>>>>> --------------------------", this.data);
+        console.log(" valueListaProveedores >>>>>>>>>>> --------------------------", this.valueListaProveedores);
+        console.log(" valueOrdenesCompra >>>>>>>>>>> --------------------------", this.valueOrdenesCompra);
+        console.log(" valueTipoIngreso >>>>>>>>>>> --------------------------", this.valueTipoIngreso);
+        // console.log(" tipoPedido >>>>>>>>>>> --------------------------", this.tipoPedido);
+        // console.log(" valueCliente >>>>>>>>>>> --------------------------", this.valueCliente);
 
+        // this.data.valueListaProveedores = this.valueListaProveedores
+        // const miObjeto = {};
+        Object.assign(this.data, { valueListaProveedores: this.valueListaProveedores });
+        Object.assign(this.data, { valueOrdenesCompra: this.valueOrdenesCompra });
+        Object.assign(this.data, { valueTipoIngreso: this.valueTipoIngreso });
+        Object.assign(this.data, { observacion: this.observacion });
+
+
+        console.log(">>>>>>>>>>> --------------------------", this.data);
         this.valueTipoIngreso = '1'
         this.tabs.push({ index: 0, title: 'Productos Ingresados', tabKey: 'step1'});
         this.tabs.push({ index: 1, title: 'Pendientes X Autorizar', tabKey: 'step2' });
@@ -57,17 +74,49 @@ export class I002Component implements OnInit {
         
     }
 
+    async asignar(campo:string, $event){
+        this[campo] = $event;
+        this.data[campo] = $event
+        if (campo == 'valueListaProveedores') {
+            await this.listarOrdenCompraProveedor('')
+        }else if(campo == 'valueOrdenesCompra'){
+            // await this.listarDetalleOrdenCompra()
+            console.log("que hay aqui --------------------- ", this.productosIngresadosTab);
+            if (this.productosIngresadosTab) {
+                this.productosIngresadosTab.listarDetalleOrdenCompra();
+            }
+            
+        }
+    }
+
+    deshabilitar(item){
+        return item.tipo_bloqueo_id != '1' || item.estado_contrato != '1';
+    }
+
+    tabChange(event) {
+        const tab = this.tabs[event.index];
+        this.index = event.index
+        // this.tabChangeService.changeTab(event.index);
+        if (event.index === 0 && this.productosIngresadosTab) {
+            console.log("que hay aqui --------------------- ", this.productosIngresadosTab);
+            
+            this.productosIngresadosTab.listarDetalleOrdenCompra(); // Llama al método interno de la pestaña 1
+        } else if (event.index === 1 && this.productosXAutorizarTab) {
+            console.log("que hay aqui --------------------- ", this.productosXAutorizarTab);
+            this.productosXAutorizarTab.metodoInterno(); // Llama al método interno de la pestaña 2
+        }
+    }
+
+    atras(){
+        this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
+    }
+
+    // -------------------------- Servicios -------------------------- \\
+
     async listarProveedores(terminoBusqueda){
         const response = await this.service.get('listarProveedores', {terminoBusqueda});
         if(this._snackBar.valError(response)) return;
         return this.listaProveedores = response.payload;
-    }
-
-    async asignar(campo:string, $event){
-        this[campo] = $event;
-        if (campo == 'valueListaProveedores') {
-            await this.listarOrdenCompraProveedor()
-        }
     }
 
     async obtenerClientes(terminoBusqueda){
@@ -83,31 +132,29 @@ export class I002Component implements OnInit {
             (item.tipo_id_tercero === 'CC' && item.tercero_id === '1083') ||
             (item.tipo_id_tercero === 'CE' && item.tercero_id === '10365'))
                 data.push(item);
-
         });
         this.listaClientes = data
         return data;
     }
 
-    deshabilitar(item){
-        return item.tipo_bloqueo_id != '1' || item.estado_contrato != '1';
-    }
-
-    tabChange(event) {
-        const tab = this.tabs[event.index];
-        this.index = event.index
-    }
-
-    async listarOrdenCompraProveedor(){
+    async listarOrdenCompraProveedor(terminoBusqueda){
         let obj = {
             prefijo: this.data.prefijo,
             codigo_proveedor_id: this.valueListaProveedores.id,
-            bloquearEstados: true
-        }
-        
-        let response = await this.service.listarOrdenCompraProveedor(obj);
+            bloquearEstados: true,
+            termino_busqueda: terminoBusqueda
+        }        
+        const response = await this.service.listarOrdenCompraProveedor(obj);
         if(this._snackBar.valError(response)) return [];
-        this.listaOrdenCompraProveedor = response.payload
+        this.listaOrdenCompraProveedor = response.payload     
+    }
+
+    async listarDetalleOrdenCompra(){
+        const response = await this.service.listarDetalleOrdenCompra({ordenCompra: this.valueOrdenesCompra.numero_orden});
+        if(this._snackBar.valError(response)) return [];
+        this.listaDetalleOrdenCompra = response.payload
+        Object.assign(this.data, { listaDetalleOrdenCompra: this.listaDetalleOrdenCompra });
+        console.log("listarDetalleOrdenCompra ------------- ", this.listaDetalleOrdenCompra);
     }
 
     inicializarTabla() {

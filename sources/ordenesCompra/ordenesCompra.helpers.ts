@@ -435,7 +435,11 @@ class OrdenesComprasHelper {
   async listarOrdenCompraProveedor(obj: any){
 
     if (obj.bloquearEstados === undefined) {
-      obj.bloquearEstados = false;
+      if (obj.bloquearEstados === 'true') {
+        obj.bloquearEstados = true
+      }else{
+        obj.bloquearEstados = false
+      }
     }
 
     let paremetros = {
@@ -450,14 +454,23 @@ class OrdenesComprasHelper {
 
     const result = await this.OrdenesComprasQuery.listarOrdenCompraProveedor(paremetros)
     .then(result =>{
-      console.log("listarOrdenCompraProveedor helper -------------------------- ", result);
-      
       return result
     })
     .catch(err => {
       throw {error:true, payload:err};
     })
     return result;
+  }
+
+  async listarDetalleOrdenCompra(obj: any){
+    const resultado = await this.OrdenesComprasQuery.listarDetalleOrdenCompra(obj)
+    .then(resultado =>{
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
   }
 }
 

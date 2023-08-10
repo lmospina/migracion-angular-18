@@ -1,0 +1,58 @@
+<div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+        <p></p>
+        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip style="width: max-content;
+                        display: block;
+                        text-align: center;
+                        min-width: 800px;">
+                Buscar Producto</mat-chip>
+        </mat-chip-list>
+        <p></p>
+    </div>
+    <hr style="width:100%;">
+</div>
+
+<div class="dft_flex_nowrap dft_flex dft_column dft_mr_top_10 dft_mr_bottom_10">
+    <div style="width: 100%;">
+        <span style="width: calc(50% - 5px);display: inline-block;">
+            <h2 style="margin: 0;">Convenciones: {{convenciones.name}}</h2>
+            <button *ngFor="let item of convenciones;let idx=index;" mat-button class="{{item.class}} _color_white dft_mr_right_5"  >{{item.name}}</button>
+        </span>        
+    </div>    
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="display: flex;justify-content: space-between; place-items: flex-end;">
+        <div class="dft_mr_top_5" style="margin-right: 10px; width: 20%;">
+            <app-dft-select-srch-ngx _width="100%" [data]="listaLaboratorios" placeholder="Laborarios" class="dft_mr_right_10" [value]="laboratorio"
+            (valueChange) = "asignar('laboratorio', $event)" ></app-dft-select-srch-ngx>
+        </div>
+
+        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+            <mat-label>Buscar</mat-label>
+            <input matInput placeholder="Buscar" [(ngModel)]="filtroBusqueda">
+            <mat-icon class="cursor-pointer" matSuffix >search</mat-icon>
+            <!-- <input matInput placeholder="Buscar" (keypress)="buscadorExistencias($event)" [(ngModel)]="filtroBusqueda">
+            <mat-icon class="cursor-pointer" matSuffix (click)="buscadorExistencias($event)">search</mat-icon> -->
+        </mat-form-field>
+    </div>
+</div>
+
+<ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]=""
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="10"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+    <ngx-datatable-column *ngFor="let col of tablaProductos.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+
+        </ng-template>
+    </ngx-datatable-column>
+</ngx-datatable>

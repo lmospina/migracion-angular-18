@@ -1852,7 +1852,7 @@ class Query {
                     FROM compras_ordenes_pedidos_detalle copd 
                     WHERE copd.orden_pedido_id = a.orden_pedido_id 
                     ) as copdt ) > 0 AND a.orden_pedido_id::text ilike '%${obj.termino_busqueda}%' AND a.estado NOT IN ('2', '5') `;
-        if(obj.bloquearestado===true){
+        if(obj.bloquearestado==='true'){
             where=`a.orden_pedido_id NOT IN 
                     (SELECT orden_pedido_id 
                     FROM compras_ordenes_pedidos 
@@ -1868,6 +1868,7 @@ class Query {
         var sql = ` 
             SELECT 
                 a.orden_pedido_id as numero_orden,
+                a.orden_pedido_id as descripcion,
                 a.empresa_id,
                 d.tipo_id_tercero as tipo_id_empresa,
                 d.id as nit_empresa,
@@ -1911,10 +1912,114 @@ class Query {
                 select aa.orden_pedido_id from inv_bodegas_movimiento_tmp_ordenes_compra aa
             ) as g on a.orden_pedido_id = g.orden_pedido_id
             WHERE ${where} AND a.codigo_proveedor_id = ${obj.codigo_proveedor_id} 
-            order by 1 DESC `;
+            order by 1 DESC 
+            limit 200`;
 
         const query_0 = knex.raw(sql)
         console.log("listarOrdenCompraProveedor Query ---------------------------------- ", query_0.toString());
+        return await this.Global.rawSelectResponse(query_0);
+    }
+
+    async listarDetalleOrdenCompra(obj:any){
+        let sql = `select
+                *
+            from
+                (                    select
+                    a.item_id,
+                    h.item_id_compras,
+                    a.orden_pedido_id as numero_orden,
+                    a.codigo_producto,
+                    fc_descripcion_producto(a.codigo_producto) as descripcion_producto,
+                    a.numero_unidades::integer as cantidad_solicitada,
+                    a.numero_unidades_recibidas::integer as cantidad_recibida,
+                    (a.numero_unidades - coalesce(a.numero_unidades_recibidas,
+                    0))::integer as cantidadPendiente,
+                    a.valor,
+                    a.porc_iva,
+                    (a.numero_unidades::integer * a.valor) as subtotal,
+                    ((a.porc_iva/100) * (a.numero_unidades::integer * a.valor) ) as valor_iva,
+                    ( (a.numero_unidades::integer * a.valor) +  ((a.porc_iva/100) * (a.numero_unidades::integer * a.valor) )) as total,
+                    a.estado,
+                    f.politicas_producto,
+                    prodfoc.sw_autorizado,
+                    CASE
+                        WHEN COALESCE (f.valor_pactado,
+                        0)=0 then 0
+                        else 1
+                    end as tiene_valor_pactado,
+                    CASE
+                        WHEN h.item_id is null then FALSE
+                        else TRUE
+                    end as tmp,
+                    a.numero_unidades ,
+                    numero_unidades_recibidas,
+                    a.lote_temp ,
+                    a.fecha_vencimiento_temp                    ,
+                    c.estado = '1' as estadoProducto
+                from
+                    compras_ordenes_pedidos_detalle a
+                inner join
+                    compras_ordenes_pedidos e
+                        on a.orden_pedido_id  = e.orden_pedido_id
+                JOIN
+                    inventarios_productos as c
+                        ON (
+                            a.codigo_producto=c.codigo_producto
+                        )
+                left join
+                    inv_bodegas_movimiento_tmp_ordenes_compra as g
+                        on (
+                            a.orden_pedido_id=g.orden_pedido_id
+                        )
+                left join
+                    inv_bodegas_movimiento_tmp_d as h
+                        on (
+                            h.usuario_id=g.usuario_id
+                            and h.doc_tmp_id=g.doc_tmp_id
+                            and a.codigo_producto=h.codigo_producto
+                            and a.item_id=h.item_id_compras
+                        )
+                left join
+                    (
+                        select
+                            a.codigo_proveedor_id ,
+                            b.codigo_producto ,
+                            c.politica as politicas_producto,
+                            b.valor_pactado
+                        from
+                            contratacion_produc_proveedor a
+                        inner join
+                            contratacion_produc_prov_detalle b
+                                on a.contratacion_prod_id = b.contratacion_prod_id
+                        left join
+                            contratacion_produc_proveedor_politicas c
+                                on b.contrato_produc_prov_det_id = c.contrato_produc_prov_det_id
+                        ) as f
+                            on e.codigo_proveedor_id = f.codigo_proveedor_id
+                            and a.codigo_producto = f.codigo_producto
+                    left join
+                        compras_ordenes_pedidos_productosfoc prodfoc
+                            on                     (
+                                e.orden_pedido_id=prodfoc.orden_pedido_id
+                                and a.codigo_producto=prodfoc.codigo_producto
+                                AND prodfoc.empresa_id = e.empresa_id
+                                and prodfoc.sw_autorizado = '0'
+                                and a.item_id=prodfoc.item_id
+                            )
+                        ) AS a
+                where
+                    a.numero_orden = '${obj.ordenCompra}'
+                    and a.estado = '1'
+                    and (
+                        a.codigo_producto ilike '%%'
+                        or                  a.descripcion_producto ilike '%%'
+                    )
+                    AND (
+                        a.numero_unidades - COALESCE(numero_unidades_recibidas,0)
+                    ) != 0`;
+
+        const query_0 = knex.raw(sql)
+        console.log("listarDetalleOrdenCompra Query ---------------------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 

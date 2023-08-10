@@ -1,6 +1,6 @@
 <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"
-        [rows]=""
+        [rows]="listaDetalleOrdenCompra"
         [headerHeight]="50"
         [columnMode]="tabla.ColumnMode.force"
         [rowHeight]="35"
@@ -15,4 +15,4 @@
     </ngx-datatable-column>
 </ngx-datatable>
 
-<h1>tabla productos ingresados</h1>
+<mat-divider style="margin-top: 10px; margin-bottom: 10px;"></mat-divider>

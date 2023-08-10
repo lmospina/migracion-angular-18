@@ -1,5 +1,6 @@
 
-<button type="button" class="_bg_primary _color_white dft_mr_top_10 dft_mr_bottom_10 mat-button mat-button-base">
+<button mat-button class="_bg_primary _color_white dft_mr_top_10 dft_mr_bottom_10" (click)="buscarProductos()" [disabled]="disableButton()">
+<!-- <button type="button" class="_bg_primary _color_white dft_mr_top_10 dft_mr_bottom_10 mat-button mat-button-base" (click)="buscarProductos()"> -->
     <span class="glyphicon glyphicon-plus"></span> Buscar Productos
 </button>
 
@@ -20,4 +21,4 @@
     </ngx-datatable-column>
 </ngx-datatable>
 
-<h1>app-productos-x-autorizar</h1>
+<mat-divider style="margin-top: 10px; margin-bottom: 10px;"></mat-divider>

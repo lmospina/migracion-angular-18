@@ -52,8 +52,8 @@
 
     <mat-tab-group disableRipple (selectedTabChange)="tabChange($event)" [@.disabled]="true">
         <mat-tab *ngFor="let info of tabs" [label]="info.title">
-            <app-productos-ingresados *ngIf="info.tabKey == 'step1'" [data]="data"></app-productos-ingresados>
-            <app-productos-x-autorizar *ngIf="info.tabKey == 'step2'" [data]="data"></app-productos-x-autorizar>
+            <app-productos-ingresados #productosIngresadosTab *ngIf="info.tabKey == 'step1'" [data]="data"></app-productos-ingresados>
+            <app-productos-x-autorizar #productosXAutorizarTab *ngIf="info.tabKey == 'step2'" [data]="data"></app-productos-x-autorizar>
         </mat-tab>
     </mat-tab-group>
 
@@ -69,11 +69,22 @@
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
     >
-    <ngx-datatable-column *ngFor="let col of tablaProductos.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
-        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+        <ngx-datatable-column *ngFor="let col of tablaProductos.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
 
-        </ng-template>
-    </ngx-datatable-column>
-</ngx-datatable>
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
 
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="direction: rtl;">
+        <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="atras()">        
+            <span class="glyphicon glyphicon-plus"></span> Cancelar
+        </button>
+        <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="atras()" [disabled]="true">        
+            <span class="glyphicon glyphicon-plus"></span> Guardar Documento
+        </button>
+    </div>
 </div>

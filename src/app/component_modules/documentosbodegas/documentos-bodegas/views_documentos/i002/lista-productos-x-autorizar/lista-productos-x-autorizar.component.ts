@@ -5,6 +5,7 @@ import { Router } from "@angular/router";
 import Texto from '../../../../../../helpers_g/texto';
 import Tabla from '../../../../../../helpers_g/tabla';
 import { SnackBarService } from '../../../../../../services/snackBar/snack-bar.service';
+import { listaBuscarProductos } from '../lista-buscar-productos/lista-buscar-productos.component'
 
 @Component({
     selector: 'app-productos-x-autorizar',
@@ -48,6 +49,41 @@ export class listaProductosXAutorizar implements OnInit {
         ];
         this.tablaProductos.cols = columns;
         this.tablaProductos.allColumns = columns;
+    }
+
+    buscarProductos(){
+        const dialogRef = this.dialog.open(listaBuscarProductos, {
+            maxWidth: 'none !important',
+            width: '90%',
+            disableClose: false,
+            data: this.data,
+        });
+          dialogRef.afterClosed().subscribe(async result => {
+      
+            // if (result != null && result != undefined) {
+            //   this.doc_tmp_id = "";
+            //   this.doc_tmp_id = result;
+            // }
+            // console.log("cuando cerramos este es el result >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ", this.doc_tmp_id);
+            // this.buscarlistProductoSeleccionados();
+      
+        })
+    }
+
+    ngOnDestroy() {}
+
+    disableButton(){
+        if (this.data.valueListaProveedores == undefined || this.data.valueListaProveedores == '') {
+            return true
+        }else if(this.data.valueOrdenesCompra == undefined || this.data.valueOrdenesCompra == ''){
+            return true
+        }else if(this.data.valueTipoIngreso == undefined || this.data.valueTipoIngreso == ''){
+            return true
+        }else if(this.data.observacion == undefined || this.data.observacion == ''){
+            return true
+        }else{
+            return false
+        }
     }
 
 }

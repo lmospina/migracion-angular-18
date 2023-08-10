@@ -131,6 +131,9 @@ router.route('/listarOrdenesCompraPendientesByProducto')
 router.route('/listarOrdenCompraProveedor')
     .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarOrdenCompraProveedor, wrap, req, res)())
 
+router.route('/listarDetalleOrdenCompra')
+    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarDetalleOrdenCompra, wrap, req, res)())
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

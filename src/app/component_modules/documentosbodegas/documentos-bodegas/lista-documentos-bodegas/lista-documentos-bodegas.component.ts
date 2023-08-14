@@ -73,8 +73,6 @@ export class ListaDocumentosBodegasComponent implements OnInit {
     //   data: {prefijo: row.Prefijo}
     // });
 
-    this.router.navigate(['/documentosbodegas/#/E007'], {state: element} );
-
     const ruta = `documentosbodegas/#/${row.tipo}`;
 
     if (this.existeRuta(ruta)) {

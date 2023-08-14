@@ -30,5 +30,23 @@ export class I002Service {
         const listClientes = await this.comunicacionesService.getRequest(url, obj, this.emp);
         return listClientes;
     }
+    
+    async listarOrdenCompraProveedor(obj: {}){
+        var url = ApiRoutes.ordenesCompra.listarOrdenCompraProveedor;
+        const listOCProveedor = await this.comunicacionesService.getRequest(url, obj, this.emp);
+        return listOCProveedor;
+    }
+
+    async listarLaboratorios(obj: {}){
+        var url = ApiRoutes.ordenesCompra.listarLaboratorios;
+        const listLaboratorio = await this.comunicacionesService.getRequest(url, obj, this.emp);
+        return listLaboratorio;
+    }
+
+    async listarDetalleOrdenCompra(obj: {}){
+        var url = ApiRoutes.ordenesCompra.listarDetalleOrdenCompra;
+        const listLaboratorio = await this.comunicacionesService.getRequest(url, obj, this.emp);
+        return listLaboratorio;
+    }
 
 }

@@ -1370,6 +1370,221 @@ class Query {
     }
 
 
+    /**
+        * Descripcion: Permite seleccionar Pedido Por un numero de pedido
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async consultarPedido(numeroPedido: string, transaccion = null) {
+
+        var columnas = [
+            "a.solicitud_prod_a_bod_ppal_id as numero_pedido",
+            "a.farmacia_id",
+            "d.empresa_id",
+            "a.centro_utilidad",
+            "a.bodega as bodega_id",
+            "d.razon_social as nombre_farmacia",
+            "b.descripcion as nombre_bodega",
+            "c.descripcion as nombre_centro_u",
+            "a.usuario_id",
+            "e.nombre as nombre_usuario",
+            "a.estado as estado_actual_pedido",
+            knex.raw("case when a.estado = '0' then 'No Asignado'\
+                 when a.estado = '1' then 'Asignado'\
+                 when a.estado = '2' then 'Auditado'\
+                 when a.estado = '3' then 'En Zona Despacho'\
+                 when a.estado = '4' then 'Despachado'\
+                 when a.estado = '5' then 'Despachado con Pendientes'\
+                 when a.estado = '6' then 'Separacion Finalizada'\
+                 when a.estado = '7' then 'En auditoria'\
+                 when a.estado = '8' then 'Auditado con pdtes'\
+                 when a.estado = '9' then 'En zona con pdtes'\
+                 when a.estado = '10' then 'Por Autorizar'\
+                 when a.estado = '11' then 'Anulado' end as descripcion_estado_actual_pedido"),
+            "f.estado as estado_separacion",
+            knex.raw("to_char(a.fecha_registro, 'dd-mm-yyyy HH24:MI:SS.MS') as fecha_registro"),
+            "a.fecha_registro as fecha_registro_pedido",
+            "a.empresa_destino",
+            "a.centro_destino",
+            "a.bodega_destino",
+            "a.observacion",
+            "a.urgencia_id"
+        ];
+
+        var query = knex.column(columnas).
+                from("solicitud_productos_a_bodega_principal as a").
+                innerJoin("bodegas as b", function () {
+                    this.on("a.farmacia_id", "b.empresa_id").
+                            on("a.centro_utilidad", "b.centro_utilidad").
+                            on("a.bodega", "b.bodega");
+                }).
+                innerJoin("centros_utilidad as c", function () {
+                    this.on("b.empresa_id", "c.empresa_id").
+                            on("b.centro_utilidad", "c.centro_utilidad");
+
+                }).
+                innerJoin("empresas as d", "c.empresa_id", "d.empresa_id").
+                innerJoin("system_usuarios as e", "a.usuario_id", "e.usuario_id").
+                leftJoin("inv_bodegas_movimiento_tmp_despachos_farmacias as f", "a.solicitud_prod_a_bod_ppal_id", "f.solicitud_prod_a_bod_ppal_id").
+                where("a.solicitud_prod_a_bod_ppal_id", numeroPedido).
+                orderByRaw("1 desc");
+        if (transaccion) query.transacting(transaccion);
+        console.log('consultarPedido', this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
+        return this.Glb.checkQueryAll(result, 'No se encontro el pedido', true, null, transaccion);
+    }
+
+
+
+    /**
+        * Descripcion: Permite seleccionar Pedido Por un numero de pedido
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async consultarDetallePedidoFarmacia(numeroPedido: string, transaccion = null) {
+
+        let sql = ` SELECT a.solicitud_prod_a_bod_ppal_id AS numero_pedido,
+                        a.codigo_producto,
+                        fc_descripcion_producto(a.codigo_producto) AS descripcion_producto,
+                        molecula(a.codigo_producto) AS descripcion_molecula,
+                        COALESCE((trunc((a.cantidad_solic::numeric / c.unidad_medida::numeric),1)::double precision::text), 'Sin unidad de medida') AS cantidad_cajas_necesarias,
+                        a.cantidad_solic::integer AS cantidad_solicitada,
+                        (a.cantidad_solic - a.cantidad_pendiente)::integer AS cantidad_despachada_real,
+                        a.cantidad_pendiente::integer AS cantidad_pendiente_real,
+                        COALESCE(b.cantidad_temporalmente_separada, 0)::integer AS cantidad_temporalmente_separada,
+                        ABS((a.cantidad_solic - a.cantidad_pendiente) + COALESCE(b.cantidad_temporalmente_separada, 0))::integer AS cantidad_despachada,
+                        (a.cantidad_solic - ABS((a.cantidad_solic - a.cantidad_pendiente) + COALESCE(b.cantidad_temporalmente_separada, 0)))::integer AS cantidad_pendiente,
+                        (CASE
+                            WHEN c.porc_iva > 0 THEN replace(to_char(((f.costo / ((c.porc_iva / 100) + 1))) , '9999999999999999999999999999999999999999999999999999999999999999999999999999.99'), ' ', '')::numeric
+                            ELSE f.costo
+                        END)AS valor_unitario_2,
+                        f.costo AS valor_unitario,
+                        c.porc_iva AS porcentaje_iva,
+                        (f.costo+(f.costo*(c.porc_iva/100)))AS valor_unitario_con_iva,
+                        (a.cantidad_solic*(f.costo*(c.porc_iva/100))) AS valor_iva,
+                        COALESCE(b.justificacion, '') AS justificacion,
+                        COALESCE(b.justificacion_auditor, '') AS justificacion_auditor,
+                        COALESCE(b.lote, '') AS lote,
+                        b.fecha_vencimiento,
+                        b.item_id,
+                        b.tipo_estado_auditoria,
+                        b.cantidad_ingresada,
+                        COALESCE(b.auditado, '0') AS auditado,
+                        a.tipo_producto AS tipo_producto_id,
+                        c.codigo_barras,
+                        h.existencia_actual,
+                        i.existencia AS existencia_bodega,
+                        c.estado AS bloqueado,
+
+                (SELECT CASE
+                            WHEN j.estado = '1' THEN 'Aprobado'
+                            WHEN j.estado = '2' THEN 'Denegado'
+                        END AS descripcion_autorizacion
+                    FROM autorizaciones_productos_pedidos AS j
+                    WHERE tipo_pedido = '1'
+                    AND j.codigo_producto = a.codigo_producto
+                    AND j.pedido_id = a.solicitud_prod_a_bod_ppal_id
+                    ORDER BY fecha_verificacion DESC
+                    LIMIT 1) AS descripcion_autorizacion,
+                        b.observacion_justificacion_separador,
+                        b.observacion_justificacion_auditor,
+                        COALESCE(j.torre, '1') AS torre
+                FROM solicitud_productos_a_bodega_principal_detalle a
+                INNER JOIN solicitud_productos_a_bodega_principal g ON a.solicitud_prod_a_bod_ppal_id = g.solicitud_prod_a_bod_ppal_id
+                LEFT JOIN inventarios f ON a.codigo_producto = f.codigo_producto
+                AND g.empresa_destino = f.empresa_id
+                LEFT JOIN inventarios_productos c ON f.codigo_producto = c.codigo_producto
+                LEFT JOIN inv_clases_inventarios e ON c.grupo_id = e.grupo_id
+                AND c.clase_id = e.clase_id
+                LEFT JOIN
+                (SELECT a.numero_pedido,
+                        a.codigo_producto,
+                        a.justificacion,
+                        a.justificacion_auditor,
+                        sum(a.cantidad_temporalmente_separada) AS cantidad_temporalmente_separada,
+                        a.lote,
+                        a.fecha_vencimiento,
+                        a.item_id,
+                        a.tipo_estado_auditoria,
+                        a.cantidad_ingresada,
+                        a.auditado,
+                        a.empresa_id,
+                        a.centro_utilidad,
+                        a.bodega,
+                        a.observacion_justificacion_separador,
+                        a.observacion_justificacion_auditor
+                    FROM
+                    (SELECT a.solicitud_prod_a_bod_ppal_id AS numero_pedido,
+                            b.codigo_producto,
+                            c.observacion AS justificacion,
+                            c.justificacion_auditor,
+                            SUM(b.cantidad) AS cantidad_temporalmente_separada,
+                            b.lote,
+                            to_char(b.fecha_vencimiento, 'dd-mm-yyyy') AS fecha_vencimiento,
+                            b.item_id,
+                            '2' AS tipo_estado_auditoria,
+                            b.cantidad :: integer AS cantidad_ingresada,
+                            b.auditado,
+                            b.empresa_id,
+                            b.centro_utilidad,
+                            b.bodega,
+                            c.observacion_justificacion_separador,
+                            c.observacion_justificacion_auditor
+                    FROM inv_bodegas_movimiento_tmp_despachos_farmacias a
+                    INNER JOIN inv_bodegas_movimiento_tmp_d b ON a.usuario_id = b.usuario_id
+                    AND a.doc_tmp_id = b.doc_tmp_id
+                    LEFT JOIN inv_bodegas_movimiento_tmp_justificaciones_pendientes c ON b.doc_tmp_id = c.doc_tmp_id
+                    AND b.usuario_id = c.usuario_id
+                    AND b.codigo_producto = c.codigo_producto
+                    GROUP BY 1,2,3,4,6,7,8,9,10,11,12,13,14,15,16
+                    UNION SELECT a.solicitud_prod_a_bod_ppal_id AS numero_pedido,
+                                    b.codigo_producto,
+                                    b.observacion AS justificacion,
+                                    b.justificacion_auditor,
+                                    0 AS cantidad_temporalmente_separada,
+                                    '' AS lote,
+                                    NULL AS fecha_vencimiento,
+                                    0 AS item_id,
+                                    '3' AS tipo_estado_auditoria,
+                                    0 AS cantidad_ingresada,
+                                    '0' AS auditado,
+                                    '' AS empresa_id,
+                                    '' AS centro_utilidad,
+                                    '' AS bodega,
+                                    b.observacion_justificacion_separador,
+                                    b.observacion_justificacion_auditor
+                    FROM inv_bodegas_movimiento_tmp_despachos_farmacias a
+                    LEFT JOIN inv_bodegas_movimiento_tmp_justificaciones_pendientes b ON a.doc_tmp_id = b.doc_tmp_id
+                    AND a.usuario_id = b.usuario_id
+                    AND b.codigo_producto not in
+                        (SELECT aa.codigo_producto
+                            FROM inv_bodegas_movimiento_tmp_d aa
+                            WHERE aa.doc_tmp_id = b.doc_tmp_id
+                                AND aa.usuario_id = b.usuario_id )) a
+                                GROUP BY 1,2,3,4,6,7,8,9,10,11,12,13,14,15,16
+                        ) AS b ON a.solicitud_prod_a_bod_ppal_id = b.numero_pedido
+                AND a.codigo_producto = b.codigo_producto
+                LEFT JOIN existencias_bodegas_lote_fv h ON h.empresa_id = b.empresa_id
+                AND h.centro_utilidad = b.centro_utilidad
+                AND h.codigo_producto = b.codigo_producto
+                AND h.lote = b.lote
+                AND h.fecha_vencimiento = b.fecha_vencimiento :: date
+                AND h.bodega = b.bodega
+                LEFT JOIN existencias_bodegas i ON i.empresa_id = b.empresa_id
+                AND i.centro_utilidad = b.centro_utilidad
+                AND i.codigo_producto = b.codigo_producto
+                AND i.bodega = b.bodega
+                LEFT JOIN param_torreproducto j ON j.codigo_producto = a.codigo_producto
+                AND j.empresa_id = g.empresa_destino
+                WHERE a.solicitud_prod_a_bod_ppal_id= ?
+                ORDER BY e.descripcion ; `;
+
+        let query = knex.raw(sql, [numeroPedido]);
+        if (transaccion) query.transacting(transaccion);
+        console.log('consultarPedido', this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
+        return this.Glb.checkQueryAll(result, 'No se encontro el pedido', null, null, transaccion);
+    }
+
+
 
 
 

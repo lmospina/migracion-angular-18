@@ -251,7 +251,7 @@ export class ListarCotizacionesClientesComponent implements OnInit {
         let pdf:any = await this.service.post('generarPdfCotizacion', {numeroCotizacion: producto.numero_cotizacion});
         if(this._snackBar.valError(pdf)) return;
         let namePdf = '../../../../assets/documents_generated/generals/'+pdf.payload.namePdf
-      window.open(namePdf, '_blank')
+        window.open(namePdf, '_blank')
 
     }
 

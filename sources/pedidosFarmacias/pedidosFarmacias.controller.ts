@@ -320,20 +320,18 @@ export default class PedidosFarmaciasController {
         console.log('generarPdfPedido Farmacias ==========>', data);
         let campos = [
             {op: 'numeroPedido', txt: 'numero pedido'},
-            {op: 'farmaciaDestino', txt: 'farmacia'},
-            {op: 'centroUtilidadDestino', txt: 'centro de utilidad farmacia'},
-            {op: 'bodegaDestino', txt: 'bodega farmacia'},
-            {op: 'empresaId', txt: 'empresa origen'},
-            {op: 'centroUtilidadId', txt: 'centro utilidad origen'},
-            {op: 'bodegaId', txt: 'bodega origen'},
+            {op: 'nombreEmbresa', txt: 'empresa origen'},
+            {op: 'nombreCentroU', txt: 'centro utilidad origen'},
+            {op: 'nombreBodega', txt: 'bodega origen'},
             {op: 'usuarioId', txt: 'usuario'},
             {op: 'nombreUsuario', txt: 'nombre usuario'},
 
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pfHelper.generarPDF(data.numeroPedido, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, data.nombreUsuario);
-        res.send(this.Glb.r({error: false, payload: true}));
+        let serverUrl = this.Glb.getReqReferer(req);
+        let response = await this.pfHelper.generarPDF(data.numeroPedido, data.nombreEmbresa, data.nombreCentroU, data.nombreBodega, data.nombreUsuario, serverUrl);
+        res.send(this.Glb.r(response));
     }
 
 

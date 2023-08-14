@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+    <head>
+        <style>
+            body {
+                margin: 30px;
+                font-family: 'Open Sans', sans-serif;
+                font-size:8px;
+                line-height:10px;
+            }
+            .pad-top-botm {
+                padding-bottom:0px;
+                padding-top:10px;
+            }
+            h4 {
+                text-transform:uppercase;
+            }
+
+            .contact-info span {
+                /*font-size:10px;*/
+                padding:0px 50px 0px 50px;
+            }
+
+            .contact-info hr {
+                margin-top: 0px;
+                margin-bottom: 0px;
+            }
+
+            .client-info {
+                /*font-size:10px;*/
+            }
+
+            .footer-info {
+                font-size:6px;
+            }
+
+            .ttl-amts {
+                text-align:right;
+                padding-right:50px;
+            }
+            .box {
+                float: left;
+                width: 300px;
+                height: 50px;
+                /*margin: 1em;*/
+            }
+            table, th, td {
+                border: 1px solid black;
+                border-collapse: collapse;
+            }
+            td {
+                /*font-size: 8px;*/
+            }
+
+        </style>
+    </head>
+    <body>
+        <div class="container">
+
+            <div class="row pad-top-botm ">
+                <!--div class="col-lg-6 col-md-6 col-sm-6 "-->
+                <div class="box">
+                    <img src="{{:serverUrl}}assets/img/logo.png" style="padding-bottom:20px; text-align:center"  width="100px" /> <!--width="200px" height="50px"-->
+                </div>
+                <div class="col-lg-6 col-md-6 col-sm-6">
+
+                    <strong> NIT - 900786223-3  Duana LTDA & CIA. </strong>
+                    <br />
+                    Calle 15 No. 36A - 223 Valle del Cauca, Cali, Colombia.
+                </div>
+            </div>
+
+            <hr/>
+            <div  class="row  pad-top-botm client-info">
+                <h1>Pedido No {{:encabezado_pedido_farmacia.numero_pedido}}</h1>
+
+                <table class="table table-striped" width='100%'>
+                    <tr>
+                        <th></th>
+                        <th>Empresa</th>
+                        <th>Centro Utilidad</th>
+                        <th>Bodega</th>
+                    </tr>
+                    <tr>
+                        <th style='border-style:solid'>Origen</th>
+                        <td><center>{{:descripcionPedido.empresa_origen}}</center></td>
+                        <td><center>{{:descripcionPedido.centro_utilidad_origen}}</center></td>
+                        <td><center>{{:descripcionPedido.bodega_origen}}</center></td>
+                    </tr>
+                    <tr>
+                        <th style='border-style:solid'>Destino</th>
+                        <td><center>{{:encabezado_pedido_farmacia.nombre_farmacia}}</center></td>
+                        <td><center>{{:encabezado_pedido_farmacia.nombre_centro_u}}</center></td>
+                        <td><center>{{:encabezado_pedido_farmacia.nombre_bodega}}</center></td>
+                    </tr>
+                </table>
+            </div>
+            </br>
+
+            <div  class="row  pad-top-botm client-info">
+                <table class="table table-striped" width='100%'>
+                    <tr>
+                        <th width='14%'>Observaci&oacute;n:</th>
+                        <td width='86%'>{{:encabezado_pedido_farmacia.observacion}}</td>
+                    </tr>
+                </table>
+            </div>
+
+            </br>
+            <div class="row pad-top-botm">
+                <div class="col-lg-12 col-md-12 col-sm-12">
+                    <table class="table table-striped" width='100%'>
+                        <thead>
+                            <tr>
+                                <th width='14%'>C&oacute;digo Producto</th>
+                                <th>Descripci&oacute;n</th>
+                                <th>Cantidad Solicitada</th>
+                                <!-- th>Disponible</th -->
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{for detalle_pedido_farmacia}}
+                                <tr>
+                                    <td>{{:codigo_producto}}</td>
+                                    <td>{{:descripcion_producto}}</td>
+                                    <td align="right">{{:cantidad_solicitada}}</td>
+                                    <!-- td>{{:disponible}}</td -->
+                                </tr>
+                            {{/for}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="">
+                <br/>
+                <br/>
+                ______________________________________<br/>
+                FIRMA Y SELLO AUTORIZADO
+            </div>
+
+            <!-- <div  class="row contact-info pad-top-botm footer-info">
+                <div class="col-md-12">
+                    <hr />
+                    <span>
+                        <strong>Realiza : </strong>  {{:encabezado_pedido_farmacia.nombre_usuario}}
+                    </span>
+                    <span>
+                        <strong>Imprime : </strong>  {{:descripcionPedido.usuario_imprime}}
+                    </span>
+                    <span>
+                        <strong>Fecha Impresión : </strong>{{:descripcionPedido.fecha_actual}}
+                    </span>
+                </div>
+            </div> -->
+            <div  class="row contact-info pad-top-botm footer-info">
+                <hr />
+                <table style="width: 100%;border: none;">
+                    <tr >
+                        <td align="center" style="width: 33%;border: none;"><strong>Realiza: </strong>  {{:encabezado_pedido_farmacia.nombre_usuario}}</td>
+                        <td align="center" style="width: 33%;border: none;"><strong>Imprime: </strong>  {{:nombreUsuario}} </td>
+                        <td align="center" style="width: 33%;border: none;"><strong>Fecha Impresión: </strong>{{:fechaActual}}</td>
+                    </tr>
+                </table>
+        </div>
+        </div>
+    </body>
+</html>

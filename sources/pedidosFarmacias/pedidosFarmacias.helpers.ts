@@ -241,8 +241,8 @@ class PedidosFarmaciasHelper {
         await this.pfQuery.eliminarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
         await this.__guardarAutorizacionFarmacia(numeroPedido, trx);
 
-        // trx.commit();
-        trx.rollback();
+        trx.commit();
+        // trx.rollback();
 
         return {pedidoFarmacia: numeroPedido, pedidoCliente };
     }
@@ -478,8 +478,52 @@ class PedidosFarmaciasHelper {
         return true;
     }
 
-    async generarPDF(numeroPedido: string, farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, usuarioImprime: string){
+    async generarPDF(numeroPedido: string, nombreEmbresa: string, nombreCentroU: string, nombreBodega: string, usuarioImprime: string, serverUrl: string){
 
+        let pedido = await this.pfQuery.consultarPedido(numeroPedido);
+        let detalle = await this.pfQuery.consultarDetallePedidoFarmacia(numeroPedido);
+
+
+        let info = {
+            name: this.Global.ramdom(10)+"_"+this.Global.dateFrmt1(new Date()),
+            htmlUrl: './sources/pedidosFarmacias/reports/pedido.html',
+            helpers: {formatMoney: this.Global.formatMoney},
+            fechaActual: this.Global.dateFrmt2(new Date()),
+            makeHtml: true,
+            nombreUsuario: usuarioImprime,
+            serverUrl: serverUrl,
+            margin: "100px",
+            footer: {
+                contents: {
+                default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+                }
+            },
+            encabezado_pedido_farmacia: pedido,
+            detalle_pedido_farmacia: detalle,
+            descripcionPedido: {
+                empresa_origen: nombreEmbresa,
+                centro_utilidad_origen: nombreCentroU,
+                bodega_origen: nombreBodega,
+            }
+        };
+
+
+        const obj = {
+            name: info.name,
+            html: info.htmlUrl,
+            data: { info },
+            helpers: info.helpers,
+            makeHtml: info.makeHtml
+        };
+
+
+        const response = await this.Global.generatePdf(obj);
+        console.log('pedido **********************************',pedido);
+        return response;
+
+
+
+        return true;
     }
 
 

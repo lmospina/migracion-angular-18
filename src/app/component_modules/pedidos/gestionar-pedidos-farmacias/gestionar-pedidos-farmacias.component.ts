@@ -33,7 +33,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         bodega: undefined,
         tipoUrgencia:undefined,
         numeroPedido: undefined,
-        observacion: 'Dusoft nuevo pedido farmacia',
+        observacion: '',
         observacionAnterior: '',
         productos: []
     }
@@ -428,15 +428,15 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
     async generarPdf(){
         let pdf:any = await this.service.get('generarPdf', {
-            farmaciaDestino: this.pedido.farmacia.empresa_id,
-            centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
-            bodegaDestino: this.pedido.bodega.bodega_id,
-            numeroPedido: 356444,
+            nombreEmbresa: this.service.emp.empresa_nombre,
+            nombreCentroU:this.service.emp.centro_utilidad_nombre,
+            nombreBodega: this.service.emp.bodega_nombre,
+            numeroPedido: this.pedido.numeroPedido,
             nombreUsuario: this.service.emp.nombreUsuario
         });
         if(this._snackBar.valError(pdf)) return;
-        // let namePdf = '../../../../assets/documents_generated/generals/'+pdf.payload.namePdf
-        // window.open(namePdf, '_blank')
+        let namePdf = '../../../../assets/documents_generated/generals/'+pdf.payload.namePdf
+        window.open(namePdf, '_blank')
 
     }
 

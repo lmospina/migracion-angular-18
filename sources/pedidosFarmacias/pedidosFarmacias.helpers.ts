@@ -13,7 +13,7 @@ import ProductosHelper from '../productos/productos.helpers';
 import PedidosHelper from '../pedidos/pedidos.helpers';
 import { throws } from 'assert';
 import { isThursday } from 'date-fns';
-import { V } from '@angular/cdk/keycodes';
+import { M, V } from '@angular/cdk/keycodes';
 
 
 class PedidosFarmaciasHelper {
@@ -527,7 +527,31 @@ class PedidosFarmaciasHelper {
     }
 
 
+    async consultarPedido(numeroPedido: string, empresaId: string){
+        let pedido = await this.pfQuery.consultarPedido(numeroPedido, empresaId);
+        let detalle = await this.pfQuery.consultarDetallePedidoFarmacia(numeroPedido);
+        pedido.detalle = detalle;
+        return pedido;
+    }
 
+
+    async consultarDetallePedido(numeroPedido: string){
+        let detalle = await this.pfQuery.consultarDetallePedidoFarmacia(numeroPedido);
+        return detalle;
+    }
+
+
+    async eliminarProductoDetallePedido(numeroPedido: string, codigoProducto: string, empresaId: string, usuarioId: string){
+        let pedido = await this.pfQuery.consultarPedido(numeroPedido, empresaId);
+        if(pedido.estado_actual_pedido === '0'  || pedido.estado_actual_pedido === '5' ||  pedido.estado_actual_pedido === '8' || pedido.estado_actual_pedido === '9' || pedido.estado_actual_pedido === '10'){
+            let trx = await this.pfQuery.knex.transaction();
+            await this.pfQuery.eliminarProductoDetallePedido(numeroPedido, codigoProducto, trx);
+            trx.rollback();
+        } else
+            throw {msg: 'El pedido no esta en un estado actualizable'};
+
+        return true;
+    }
 
 
     dynamicMultiSort(...args) {

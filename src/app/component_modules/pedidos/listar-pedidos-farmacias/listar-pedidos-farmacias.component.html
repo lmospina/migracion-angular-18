@@ -56,10 +56,10 @@
                     <mat-icon>more_vert</mat-icon>
                 </button>
                 <mat-menu #menu="matMenu">
-                    <button mat-menu-item *ngIf="(!(row.estado_actual_pedido != 0 || row.estado_separacion != null)) && permisos.modificarPedido">
+                    <button mat-menu-item *ngIf="(!(row.estado_actual_pedido != 0 || row.estado_separacion != null)) && permisos.modificarPedido" (click)="modificarPedido(row)">
                         <span>Modificar</span>
                     </button>
-                    <button mat-menu-item *ngIf="row.estado_actual_pedido != 11 && permisos.consultarPedido">
+                    <button mat-menu-item *ngIf="row.estado_actual_pedido != 11 && permisos.consultarPedido" (click)="verPedido(row)">
                         <span>Ver</span>
                     </button>
                     <button mat-menu-item *ngIf="(!(row.estado_actual_pedido != 0 || row.estado_separacion != null) ||  row.estado_actual_pedido == 5  ||  row.estado_actual_pedido == 8 || row.estado_actual_pedido == 9 || row.estado_actual_pedido == 10) && permisos.modificacionEspecial">

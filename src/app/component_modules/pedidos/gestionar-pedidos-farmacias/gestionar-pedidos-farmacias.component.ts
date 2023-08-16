@@ -1,6 +1,7 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { ActivatedRoute, Router } from "@angular/router";
 import { global } from '../../../helpers_g/global';
+import { Location } from '@angular/common';
 import Form from '../../../helpers_g/form';
 import Fecha from '../../../helpers_g/fecha';
 import Tabla from '../../../helpers_g/tabla';
@@ -35,8 +36,10 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         numeroPedido: undefined,
         observacion: '',
         observacionAnterior: '',
-        productos: []
+        productos: [],
+
     }
+    modificacion:boolean =  false;
     columnas:any = {...this.tabla.columnas};
     readonly INDIVIDUAL = 0;
     readonly MULTIPLE = 1;
@@ -74,26 +77,41 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         public texto: Texto,
         private service: GestionarPedidosFarmaciasService,
         private _snackBar: SnackBarService,
+        private location: Location
     ) { }
 
     ngOnInit(): void {
         this.consultarTiposUrgencia();
         this.listarLaboratorios();
-        this.inicializarTabla()
+        this.inicializarTabla();
+        const state:any = this.location.getState();
+        //
+        // if(state.numeroPedido){
+            // this.pedido.numeroPedido = state.numeroPedido;
+            // this.modificacion = state.modificacion;
+
+            this.pedido.numeroPedido = 356602;
+            this.consultarPedido(this.pedido.numeroPedido);
+            this.modificacion = true;
+
+        // }
+        console.log('numeroPedido **********************+', state.numeroPedido,this.pedido.numeroPedido);
         this.route.data.subscribe((data) => {
             this.pedido.tipo = data.tipo;
         });
-        if(localStorage.getItem("farmacias")){
-            let idx = null;
-            this.empresas.forEach((item, ix) => {
-                if(item.descripcion == 'FARMACIAS DUANA')
-                    idx = ix;
-            });
-            if(idx > 0){
-                this.pedido.farmacia = this.empresas[idx];
-                this.obtenerCentroUtilidad(this.pedido.farmacia)
-            }
-        }
+        console.log('obj ************************************', this.permisos);
+
+        // if(localStorage.getItem("farmacias")){
+        //     let idx = null;
+        //     this.empresas.forEach((item, ix) => {
+        //         if(item.descripcion == 'FARMACIAS DUANA')
+        //             idx = ix;
+        //     });
+        //     if(idx > 0){
+        //         this.pedido.farmacia = this.empresas[idx];
+        //         this.obtenerCentroUtilidad(this.pedido.farmacia)
+        //     }
+        // }
     }
 
 
@@ -101,16 +119,54 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         let width = 90;
         let columns:any = [
             {name: 'Codigo', width},
-            {name: 'Descripción', prop: 'descripcion_producto', width: 400},
+            {name: 'Descripción', prop: 'descripcion_producto', width: 600},
             {name: 'Bodega', prop: 'nombre_bodega',width: 20},
             {name: 'Solicitado', prop: 'cantidad_solicitada', width: 20},
-            {name: 'Cantidad Pendiente', width: 20},
-            {name: 'Modificar Cantidad', prop: 'cantidad_solicitada', width: 20},
         ];
         if(!this.pedido.numeroPedido)
-        columns.push({name: 'Opciones', width});
+            columns.push({name: 'Cantidad Pendiente', width: 20});
+        columns = [
+            ...columns,
+            {name: 'Modificar Cantidad', width: 20},
+        ];
+        if((this.pedido.numeroPedido && this.modificacion) || this.pedido.esTemporal)
+            columns.push({name: 'Opciones', width: 20});
+
         this.columnas.cols = columns;
         console.log('this.columnas.cols', this.columnas.cols);
+    }
+
+    async consultarPedido(numeroPedido) {
+        let pedido = await this.service.get('consultarPedido', {numeroPedido});
+        if(this._snackBar.valError(pedido)) return null;
+        pedido = pedido.payload;
+        console.log('pedido', pedido);
+
+        let urgencia = this.tiposUrgencia.find(item => item.urgencia_id == pedido.urgencia_id);
+        this.pedido.tipoUrgencia = urgencia;
+        let emp = {empresa_id: pedido.empresa_id, descripcion: pedido.nombre_farmacia};
+        let centro = {empresa_id: pedido.centro_utilidad, descripcion: pedido.nombre_centro_u};
+        let bod = {empresa_id: pedido.bodega_id, descripcion: pedido.nombre_bodega};
+        this.empresas = [emp];
+        this.pedido.farmacia = emp;
+        this.centrosUtilidad = [centro];
+        this.pedido.centroUtilidad = centro;
+        this.bodegas = [bod];
+        this.pedido.bodega = bod;
+        this.pedido.observacion = pedido.observacion;
+        this.pedido.numeroPedido = pedido.numero_pedido;
+        if(pedido.detalle.length)
+            this.pedido.tipoProductoId = pedido.detalle[0].tipo_producto_id;
+        this.pedido.productos = pedido.detalle;
+        this.inicializarTabla();
+    }
+
+    async consultarDetallePedido(numeroPedido) {
+        let detalle = await this.service.get('consultarDetallePedido', {numeroPedido});
+        if(this._snackBar.valError(detalle)) return null;
+        this.pedido.productos = detalle.payload;
+        this.inicializarTabla();
+
     }
 
 
@@ -180,6 +236,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
                     this.pedido.tipoProductoId = result.tipoProductoId;
 
                 let detalle = await this.consultarDetallePedidoTemporal();
+                this.inicializarTabla();
                 console.log('detalle ****************************', detalle);
                 this.pedido.productos = detalle;
 
@@ -213,12 +270,12 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
     validarCampos(){
         let ped = this.pedido;
-        console.log('ped.tipo >= 0' , ped.tipo >= 0)
-        console.log('ped.tipoUrgencia' , ped.tipoUrgencia ? true : false)
-        console.log('ped.empresa' , ped.empresa ? true : false)
-        console.log('ped.centroUtilidad' , ped.centroUtilidad ? true : false)
-        console.log('ped.bodega' , ped.bodega ? true : false)
-        console.log('ped.observacion.length > 5' , ped.observacion.length > 5)
+        // console.log('ped.tipo >= 0' , ped.tipo >= 0)
+        // console.log('ped.tipoUrgencia' , ped.tipoUrgencia ? true : false)
+        // console.log('ped.empresa' , ped.empresa ? true : false)
+        // console.log('ped.centroUtilidad' , ped.centroUtilidad ? true : false)
+        // console.log('ped.bodega' , ped.bodega ? true : false)
+        // console.log('ped.observacion.length > 5' , ped?.observacion?.length > 5)
         return ped.tipo >= 0 && ped.tipoUrgencia && ped.farmacia && ped.centroUtilidad && ped.bodega && ped.observacion.length > 5;
     };
 
@@ -286,6 +343,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         }
     }
 
+
     async onConfirmarEliminarProducto(producto){
         if(this.pedido.esTemporal){
             let response = await this.eliminarProductoTemporal(producto);
@@ -293,9 +351,20 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
                 this._snackBar.open(`Se ha eliminado el producto correctamente.`);
                 let detalle = await this.consultarDetallePedidoTemporal();
                 this.pedido.productos = detalle;
+                console.log('detalle **********************************', detalle);
+                if(detalle.length == 0)
+                    this.accionEliminarTemporal();
+
             }
         } if(this.pedido.numeroPedido) {
-
+            if(this.pedido.productos.length == 1)
+                this._snackBar.open(`El pedido no puede quedar vacio.`, `e`);
+            else{
+                if(await this.eliminarProductoPedido(producto)){
+                    this._snackBar.open(`Se ha eliminado el producto correctamente.`);
+                    //this.consultarDetallePedido(this.pedido.numeroPedido);
+                }
+            }
         }
 
     }
@@ -310,6 +379,13 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             bodegaOrigenProducto: prod.bodega_origen_producto,
             codigoProducto: prod.codigo_producto,
         });
+        if(this._snackBar.valError(response)) return false;
+        return response.payload;
+    }
+
+
+    async eliminarProductoPedido(producto){
+        let response = await this.service.post('eliminarProductoDetallePedido', {numeroPedido: this.pedido.numeroPedido, codigoProducto: producto.codigo_producto});
         if(this._snackBar.valError(response)) return false;
         return response.payload;
     }
@@ -332,6 +408,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     }
 
     clear(){
+        console.log('pasooooooooooooooooooooooooooooooooooooooooooooooooooo');
         this.pedido.esTemporal = false;
         this.pedido.tipoProductoId = '';
         this.pedido.numeroPedido = '';
@@ -353,13 +430,18 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
             dialogRef.afterClosed().subscribe(async result => {
                 if(result === true)
-                    if(await this.eliminarTemporal()){
-                        this._snackBar.open('Se elimino correctamente el temporal.');
-                        this.pedido.centroUtilidad = undefined;
-                        this.pedido.bodega = undefined;
-                        this.clear();
-                    }
+                    await this.accionEliminarTemporal();
+
             })
+        }
+    }
+
+    async accionEliminarTemporal(){
+        if(await this.eliminarTemporal()){
+            this._snackBar.open('Se elimino correctamente el temporal.');
+            this.pedido.centroUtilidad = undefined;
+            this.pedido.bodega = undefined;
+            this.clear();
         }
     }
 

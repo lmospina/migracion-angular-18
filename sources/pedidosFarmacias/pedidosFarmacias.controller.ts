@@ -334,6 +334,51 @@ export default class PedidosFarmaciasController {
         res.send(this.Glb.r(response));
     }
 
+    /**
+        * +Descripcion: Consulta la cabecera y el detalle de un pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarPedido(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('consultarPedido Farmacias ==========>', data);
+        let campos = [ {op: 'numeroPedido', txt: 'numero pedido'}, {op: 'empresaId', txt: 'empresa'},];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.pfHelper.consultarPedido(data.numeroPedido, data.empresaId);
+        res.send(this.Glb.r({payload}));
+    }
+
+
+    /**
+        * +Descripcion: Consulta la cabecera y el detalle de un pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarDetallePedido(req:Request, res:Response){
+        let data:any = req.query;
+        //console.log('consultarDetallePedido Farmacias ==========>', data);
+        let campos = [ {op: 'numeroPedido', txt: 'numero pedido'}];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.pfHelper.consultarDetallePedido(data.numeroPedido);
+        res.send(this.Glb.r({payload}));
+    }
+
+
+
+    /**
+        * +Descripcion: Consulta la cabecera y el detalle de un pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async eliminarProductoDetallePedido(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('eliminarProductoDetallePedido Farmacias ==========>', data);
+        let campos = [ {op: 'numeroPedido', txt: 'numero pedido'}, {op: 'codigoProducto', txt: 'codigo prodcuto'}, {op: 'empresaId', txt: 'empresa'} , {op: 'usuarioId', txt: 'usuario'}];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.pfHelper.eliminarProductoDetallePedido(data.numeroPedido, data.codigoProducto, data.empresaId,data.usuarioId);
+        res.send(this.Glb.r({payload}));
+    }
+
 
 
 

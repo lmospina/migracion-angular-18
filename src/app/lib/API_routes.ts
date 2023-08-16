@@ -135,6 +135,9 @@ const ApiRoutes = {
         generarPedidoFarmacia: ruta('generarPedidoFarmacia',pedFarmacias),
         eliminarPedidoTemporal: ruta('eliminarPedidoTemporal',pedFarmacias),
         generarPdf: ruta('generarPdf', pedFarmacias),
+        consultarPedido: ruta('consultarPedido', pedFarmacias),
+        eliminarProductoDetallePedido: ruta('eliminarProductoDetallePedido', pedFarmacias),
+        consultarDetallePedido: ruta('consultarDetallePedido', pedFarmacias),
 
 
     },

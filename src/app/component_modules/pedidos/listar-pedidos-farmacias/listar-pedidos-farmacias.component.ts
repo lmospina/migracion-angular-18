@@ -181,6 +181,15 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
         this[model] = event;
     }
 
+    verPedido(pedido){
+        this.router.navigateByUrl(`/pedidos/%23/${pedido.pedido_cliente ? 'crearPedidos': 'crearPedido'}`, { state: {numeroPedido: pedido.numero_pedido} });
+    }
+
+    modificarPedido(pedido){
+        console.log('modificarPedido', pedido);
+        this.router.navigateByUrl(`/pedidos/%23/${pedido.pedido_cliente ? 'crearPedidos': 'crearPedido'}`, { state: {numeroPedido: pedido.numero_pedido, modificacion: true} });
+    }
+
 
     // $scope.mostrarAlertaProducto = function(data) {
     //     var mensaje="";

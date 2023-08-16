@@ -374,6 +374,7 @@ class Global {
     */
     r(obj:any){
         obj.newToken = glob.newToken;
+        if(obj && !('error' in obj)) obj.error = false;
         return obj;
     }
 

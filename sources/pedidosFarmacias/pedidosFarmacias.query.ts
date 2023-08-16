@@ -1374,7 +1374,7 @@ class Query {
         * Descripcion: Permite seleccionar Pedido Por un numero de pedido
         * @return {response {error: bool, payload: any[]}}
     */
-     async consultarPedido(numeroPedido: string, transaccion = null) {
+     async consultarPedido(numeroPedido: string, empresaId: string = null, transaccion = null) {
 
         var columnas = [
             "a.solicitud_prod_a_bod_ppal_id as numero_pedido",
@@ -1427,6 +1427,8 @@ class Query {
                 leftJoin("inv_bodegas_movimiento_tmp_despachos_farmacias as f", "a.solicitud_prod_a_bod_ppal_id", "f.solicitud_prod_a_bod_ppal_id").
                 where("a.solicitud_prod_a_bod_ppal_id", numeroPedido).
                 orderByRaw("1 desc");
+        if(empresaId)
+            query.where('empresa_destino', empresaId)
         if (transaccion) query.transacting(transaccion);
         console.log('consultarPedido', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
@@ -1579,10 +1581,27 @@ class Query {
 
         let query = knex.raw(sql, [numeroPedido]);
         if (transaccion) query.transacting(transaccion);
-        console.log('consultarPedido', this.Glb.sql(query));
+        //console.log('consultarPedido', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
         return this.Glb.checkQueryAll(result, 'No se encontro el pedido', null, null, transaccion);
     }
+
+
+     /**
+        * Descripcion: Permite eliminar un producto del pedido
+        * @return {response {error: bool, payload: any[]}}
+    */
+      async eliminarProductoDetallePedido(numeroPedido: string, codigoProducto: string, transaccion = null) {
+
+        let sql = ` DELETE FROM solicitud_productos_a_bodega_principal_detalle
+                    WHERE solicitud_prod_a_bod_ppal_id = :1 and codigo_producto = :2 `;
+
+        let query = knex.raw(sql, {1: numeroPedido, 2: codigoProducto});
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar  producto', null, null, transaccion);
+    }
+
 
 
 

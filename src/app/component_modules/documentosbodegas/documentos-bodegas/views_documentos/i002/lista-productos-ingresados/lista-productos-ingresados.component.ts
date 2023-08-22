@@ -18,6 +18,9 @@ export class listaProductosIngresados implements OnInit {
     @Input() data: any;
     tablaProductos: any = {cols: [], allColumns: [] }
     listaDetalleOrdenCompra: any
+    validaProductoUpdate: any
+    editing: any = {}
+    loading: boolean = false;
 
     constructor(
         private service: I002Service,
@@ -34,24 +37,18 @@ export class listaProductosIngresados implements OnInit {
     async ngOnInit(): Promise<void>  {
         console.log("listaProductosIngresados ----------------------- ", this.data);
 
-        this.tabChangeService.tabChanged$.subscribe(tabIndex => {
-            console.log("listaProductosIngresados --------------- ", tabIndex);
-            
-            if (tabIndex === 0) {
-                if (this.data.valueOrdenesCompra !== undefined) {
-                    this.listarDetalleOrdenCompra()
-                }
-            }
-        });
-        
+        // this.listarDetalleOrdenCompra()
         this.inicializarTabla()
         this.tabla.resizeTable(200);
     }
 
     async listarDetalleOrdenCompra(){
+        this.loading = true;
         const response = await this.service.listarDetalleOrdenCompra({ordenCompra: this.data.valueOrdenesCompra.numero_orden});
+        // const response = await this.service.listarDetalleOrdenCompra({ordenCompra: 234266});
         if(this._snackBar.valError(response)) return [];
         this.listaDetalleOrdenCompra = response.payload
+        this.loading = false;
         this.inicializarTabla()
         this.tabla.resizeTable(200);
         console.log("listarDetalleOrdenCompra ------------- ", this.listaDetalleOrdenCompra);
@@ -59,18 +56,34 @@ export class listaProductosIngresados implements OnInit {
 
     inicializarTabla() {
         let columns:any = [
-            {name: 'Codigo', prop: 'codigo_producto', width: 60},
-            {name: 'Descripcion', prop: 'descripcion_producto', width: 200},
-            {name: 'Cantidad', prop: 'cantidad_solicitada', width: 40},
-            {name: 'Cant. Recibida', prop: 'cantidad_recibida', width: 80},
-            {name: 'Lote', prop: 'lote_temp', width: 80},
-            {name: 'Localizacion', prop: 'cantidad_antes', width: 80},
-            {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento_temp', width: 80},
-            {name: 'Valor Unitario', prop: 'valor', width: 80},
-            {name: 'Opcion', prop: 'fecha_vencimiento', width: 80}
+            {name: 'Codigo', prop: 'codigo_producto', width: 10},
+            {name: 'Descripcion', prop: 'descripcion_producto', width: 400},
+            {name: 'Cantidad', prop: 'cantidad_solicitada', width: 20},
+            {name: 'Cant. Recibida', prop: 'cantidad_recibida', width: 30},
+            {name: 'Lote', prop: 'lote_temp', width: 10},
+            {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento_temp', width: 30},
+            {name: 'Valor Unitario', prop: 'valor', width: 30},
+            {name: 'Opcion', width: 10}
         ];
         this.tablaProductos.cols = columns;
         this.tablaProductos.allColumns = columns;
+    }
+
+    updateValueProductos(event, cell, rowIndex, value){
+        this.validaProductoUpdate = value;
+        this.editing[rowIndex + '-' + cell] = false;
+        this.listaDetalleOrdenCompra[rowIndex][cell] = event;
+        this.listaDetalleOrdenCompra = [...this.listaDetalleOrdenCompra];
+        console.log('UPDATED! ---------------- ', this.listaDetalleOrdenCompra[rowIndex]);
+    }
+
+    onKeyPressAll(event: KeyboardEvent) {
+        const inputChar = String.fromCharCode(event.keyCode);
+        const pattern = /^[0-9]*$/;
+    
+        if (!pattern.test(inputChar)) {
+          event.preventDefault();
+        }
     }
 
 

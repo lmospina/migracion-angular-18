@@ -127,6 +127,8 @@ export class ListarProductosCPComponent implements OnInit {
         const response = await this.CPService.get('listaProductosCreadosBuscados', obj)
         if(this._snackBar.valError(response)) return;
         this.listaProductosCP = response.payload
+        console.log("this.listaProductosCP ----------------------- ", this.listaProductosCP);
+        
         this.loading = false;
         
     }

@@ -6,6 +6,7 @@ import Texto from 'src/app/helpers_g/texto';
 import Tabla from 'src/app/helpers_g/tabla';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { TabChangeService } from 'src/app/helpers_g/tabsChange';
+import  ComunicacionesService  from '../../../../../services/comunicaciones.service';
 // import { listaBuscarProductos } from './lista-buscar-productos/lista-buscar-productos.component'
 
 
@@ -21,6 +22,7 @@ export class I002Component implements OnInit {
 
     data = null;
     config  = {ctrl: this}
+    opened_: boolean;
     
     listaProveedores = []
     valueListaProveedores: any
@@ -36,6 +38,7 @@ export class I002Component implements OnInit {
     valueOrdenesCompra: any
     tablaProductos: any = {cols: [], allColumns: [] }
     listaDetalleOrdenCompra: any[] = []
+    listaGetDocTempotal: any
 
     constructor(
         private service: I002Service,
@@ -45,33 +48,24 @@ export class I002Component implements OnInit {
         public tabla: Tabla,
         private _snackBar: SnackBarService,
         private tabChangeService: TabChangeService,
+        private comunicacionesService:ComunicacionesService,
     
     ) { this.data = this.router.getCurrentNavigation().extras.state; }
 
-    async ngOnInit(): Promise<void>  {
-        console.log(">>>>>>>>>>> --------------------------", this.data);
-        console.log(" valueListaProveedores >>>>>>>>>>> --------------------------", this.valueListaProveedores);
-        console.log(" valueOrdenesCompra >>>>>>>>>>> --------------------------", this.valueOrdenesCompra);
-        console.log(" valueTipoIngreso >>>>>>>>>>> --------------------------", this.valueTipoIngreso);
-        // console.log(" tipoPedido >>>>>>>>>>> --------------------------", this.tipoPedido);
-        // console.log(" valueCliente >>>>>>>>>>> --------------------------", this.valueCliente);
 
-        // this.data.valueListaProveedores = this.valueListaProveedores
-        // const miObjeto = {};
+    // -------------------------- Funcionalidades -------------------------- \\
+
+    async ngOnInit(): Promise<void>  {
         Object.assign(this.data, { valueListaProveedores: this.valueListaProveedores });
         Object.assign(this.data, { valueOrdenesCompra: this.valueOrdenesCompra });
         Object.assign(this.data, { valueTipoIngreso: this.valueTipoIngreso });
         Object.assign(this.data, { observacion: this.observacion });
-
-
-        console.log(">>>>>>>>>>> --------------------------", this.data);
         this.valueTipoIngreso = '1'
         this.tabs.push({ index: 0, title: 'Productos Ingresados', tabKey: 'step1'});
         this.tabs.push({ index: 1, title: 'Pendientes X Autorizar', tabKey: 'step2' });
-
+        this.subscribeOpenedMenu()
         this.inicializarTabla()
         this.tabla.resizeTable(200);
-        
     }
 
     async asignar(campo:string, $event){
@@ -80,12 +74,13 @@ export class I002Component implements OnInit {
         if (campo == 'valueListaProveedores') {
             await this.listarOrdenCompraProveedor('')
         }else if(campo == 'valueOrdenesCompra'){
-            // await this.listarDetalleOrdenCompra()
-            console.log("que hay aqui --------------------- ", this.productosIngresadosTab);
+            this.observacion = this.valueOrdenesCompra?.observacion
+            this.data.observacion = this.observacion
+            await this.listarGetDocTemporal(this.valueOrdenesCompra.descripcion)            
             if (this.productosIngresadosTab) {
                 this.productosIngresadosTab.listarDetalleOrdenCompra();
+                this.productosXAutorizarTab.listarProductosPorAutorizar();
             }
-            
         }
     }
 
@@ -98,12 +93,9 @@ export class I002Component implements OnInit {
         this.index = event.index
         // this.tabChangeService.changeTab(event.index);
         if (event.index === 0 && this.productosIngresadosTab) {
-            console.log("que hay aqui --------------------- ", this.productosIngresadosTab);
-            
-            this.productosIngresadosTab.listarDetalleOrdenCompra(); // Llama al método interno de la pestaña 1
-        } else if (event.index === 1 && this.productosXAutorizarTab) {
-            console.log("que hay aqui --------------------- ", this.productosXAutorizarTab);
-            this.productosXAutorizarTab.metodoInterno(); // Llama al método interno de la pestaña 2
+            this.productosIngresadosTab.ngOnInit(); // Llama al método interno de la pestaña 1
+        } else if (event.index === 1 && this.productosXAutorizarTab) {            
+            this.productosXAutorizarTab.ngOnInit(); // Llama al método interno de la pestaña 2
         }
     }
 
@@ -111,12 +103,44 @@ export class I002Component implements OnInit {
         this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
     }
 
+    // -------------------------- Tabla -------------------------- \\
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'Codigo Producto', prop: 'codigo_producto', width: 60},
+            {name: 'Descripcion', prop: 'lote', width: 200},
+            {name: 'Lote', prop: 'nombre', width: 80},
+            {name: 'Fecha Vencimiento', prop: 'fecha_registro', width: 100},
+            {name: 'Cantidad', prop: 'accion_id', width: 80},
+            {name: 'Valor IVA', prop: 'cantidad_antes', width: 80},
+            {name: '% Gravament', prop: 'actual', width: 80},
+            {name: 'Valor Total', prop: 'fecha_vencimiento', width: 80},
+            {name: 'Opcion', prop: 'fecha_vencimiento', width: 80}
+        ];
+        this.tablaProductos.cols = columns;
+        this.tablaProductos.allColumns = columns;
+    }
+
+    subscribeOpenedMenu(){
+        this.comunicacionesService.opened_.subscribe(opened_ => {
+          this.opened_ = opened_;
+          this.tabla.resizeTable(600);
+        })
+    } 
+
     // -------------------------- Servicios -------------------------- \\
 
     async listarProveedores(terminoBusqueda){
         const response = await this.service.get('listarProveedores', {terminoBusqueda});
         if(this._snackBar.valError(response)) return;
         return this.listaProveedores = response.payload;
+    }
+
+    async listarGetDocTemporal(ordenPedidoId){     
+        const response = await this.service.get('listarGetDocTemporal', {ordenPedidoId});
+        if(this._snackBar.valError(response)) return;
+        this.listaGetDocTempotal = response.payload[0];
+        Object.assign(this.data, { listaGetDocTempotal: this.listaGetDocTempotal });
     }
 
     async obtenerClientes(terminoBusqueda){
@@ -154,22 +178,7 @@ export class I002Component implements OnInit {
         if(this._snackBar.valError(response)) return [];
         this.listaDetalleOrdenCompra = response.payload
         Object.assign(this.data, { listaDetalleOrdenCompra: this.listaDetalleOrdenCompra });
-        console.log("listarDetalleOrdenCompra ------------- ", this.listaDetalleOrdenCompra);
     }
 
-    inicializarTabla() {
-        let columns:any = [
-            {name: 'Codigo Producto', prop: 'codigo_producto', width: 60},
-            {name: 'Descripcion', prop: 'lote', width: 200},
-            {name: 'Lote', prop: 'nombre', width: 80},
-            {name: 'Fecha Vencimiento', prop: 'fecha_registro', width: 100},
-            {name: 'Cantidad', prop: 'accion_id', width: 80},
-            {name: 'Valor IVA', prop: 'cantidad_antes', width: 80},
-            {name: '% Gravament', prop: 'actual', width: 80},
-            {name: 'Valor Total', prop: 'fecha_vencimiento', width: 80},
-            {name: 'Opcion', prop: 'fecha_vencimiento', width: 80}
-        ];
-        this.tablaProductos.cols = columns;
-        this.tablaProductos.allColumns = columns;
-    }
+      
 }

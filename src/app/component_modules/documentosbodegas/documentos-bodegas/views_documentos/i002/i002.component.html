@@ -9,8 +9,9 @@
                         min-width: 800px;
                         background: hsl(223, 61%, 47%);
                         color: white;">
-                <!-- PREFIJO {{data.prefijo}} | No. TMP # 00000 </mat-chip> -->
-                PREFIJO  | No. TMP # 00000 </mat-chip>
+                PREFIJO {{data.prefijo}} | No. TMP # {{ listaGetDocTempotal ? listaGetDocTempotal.doc_tmp_id : '00000' }}
+            </mat-chip>
+                <!-- PREFIJO  | No. TMP # 00000 </mat-chip> -->
         </mat-chip-list>
         <p></p>
     </div>
@@ -22,7 +23,7 @@
         <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="listarProveedores" [value]="valueListaProveedores" [config]="config" 
         [data]="listaProveedores" placeholder = "Proveedor: " class="dft_mr_right_10" (valueChange) = "asignar('valueListaProveedores', $event)"></app-dft-select-srch-ngx>
     
-        <app-dft-select-srch-ngx _width="calc(17% - 5px)" [value]="valueOrdenesCompra" [config]="config" [data]="listaOrdenCompraProveedor" placeholder = "Orden C: " 
+        <app-dft-select-srch-ngx _width="calc(17% - 5px)" [value]="valueOrdenesCompra" [data]="listaOrdenCompraProveedor" placeholder = "Orden C: " 
         class="dft_mr_right_10" (valueChange) = "asignar('valueOrdenesCompra', $event)"></app-dft-select-srch-ngx>        
 
         <app-dft-select _width="calc(17% - 5px)" [data]="tiposBusqueda" [label]="'Tipo Ingreso: '" class="dft_mr_right_10"

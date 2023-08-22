@@ -233,6 +233,9 @@ const ApiRoutes = {
         crearDocumento: ruta('crearDocumento', bodegas),
         generarPDfDocumentoBodega: ruta('generarPDfDocumentoBodega', bodegas),
         listarProveedores: ruta('listarProveedores', bodegas),
+        listarProductosParaAsignar: ruta('listarProductosParaAsignar', bodegas),
+        listarProductosPorAutorizar: ruta('listarProductosPorAutorizar', bodegas),
+        listarGetDocTemporal: ruta('listarGetDocTemporal', bodegas),
     },
 
 

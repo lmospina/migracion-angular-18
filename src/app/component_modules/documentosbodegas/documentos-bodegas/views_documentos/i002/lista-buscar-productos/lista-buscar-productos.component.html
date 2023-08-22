@@ -1,39 +1,32 @@
-<div class="dft_flex_nowrap dft_justify_center dft_align_center">
-    <hr style="width:100%;">
-    <div>
-        <p></p>
-        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
-            <mat-chip style="width: max-content;
-                        display: block;
-                        text-align: center;
-                        min-width: 800px;">
-                Buscar Producto</mat-chip>
-        </mat-chip-list>
-        <p></p>
-    </div>
-    <hr style="width:100%;">
-</div>
-
-<div class="dft_flex_nowrap dft_flex dft_column dft_mr_top_10 dft_mr_bottom_10">
-    <div style="width: 100%;">
-        <span style="width: calc(50% - 5px);display: inline-block;">
-            <h2 style="margin: 0;">Convenciones: {{convenciones.name}}</h2>
-            <button *ngFor="let item of convenciones;let idx=index;" mat-button class="{{item.class}} _color_white dft_mr_right_5"  >{{item.name}}</button>
-        </span>        
-    </div>    
+<div layout="row" [style]="'padding-bottom: 5px;' +'text-align: center;position: relative;'">
+    <h1 class="mat-headline gray_title" style="margin-bottom:5px; display: inline;">Buscar Productos</h1>
+    <div style=" float: right; color: red;" [mat-dialog-close]="data"><mat-icon>close</mat-icon></div>
+    <hr class="style-gradient" [style]="'width: 100%;'" align="left" />
 </div>
 
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="display: flex;justify-content: space-between; place-items: flex-end;">
-        <div class="dft_mr_top_5" style="margin-right: 10px; width: 20%;">
+
+    
+    <div style="width: 100%; position: absolute;">
+        <span>
+            <h2 style="margin: 0;">Convenciones: {{convenciones.name}}</h2>
+            <button *ngFor="let item of convenciones;let idx=index;" mat-button class="{{item.class}} _color_white dft_mr_right_5"  >{{item.name}}</button>
+        </span>        
+    </div>
+
+    <div style="display: flex;justify-content: space-between; place-items: flex-end; margin-inline-start: auto;">
+        <div class="dft_mr_top_5" style="margin-right: 10px;">
             <app-dft-select-srch-ngx _width="100%" [data]="listaLaboratorios" placeholder="Laborarios" class="dft_mr_right_10" [value]="laboratorio"
-            (valueChange) = "asignar('laboratorio', $event)" ></app-dft-select-srch-ngx>
+            (valueChange)="asignar('laboratorio', $event)" ></app-dft-select-srch-ngx>
         </div>
+
+        <app-dft-select _width="100%" [data]="tiposBusqueda" [label]="'Seleccionar '" class="dft_mr_right_10"
+        (onValueChange)="asignar('valueTipoBusqueda', $event)"></app-dft-select>
 
         <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
             <mat-label>Buscar</mat-label>
-            <input matInput placeholder="Buscar" [(ngModel)]="filtroBusqueda">
-            <mat-icon class="cursor-pointer" matSuffix >search</mat-icon>
+            <input matInput placeholder="Buscar" (keydown.enter)="buscarProductos()" [(ngModel)]="filtroBusqueda">
+            <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos()">search</mat-icon>
             <!-- <input matInput placeholder="Buscar" (keypress)="buscadorExistencias($event)" [(ngModel)]="filtroBusqueda">
             <mat-icon class="cursor-pointer" matSuffix (click)="buscadorExistencias($event)">search</mat-icon> -->
         </mat-form-field>
@@ -42,17 +35,62 @@
 
 <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"
-        [rows]=""
-        [headerHeight]="50"
+        [rows]="listaProductos"
         [columnMode]="tabla.ColumnMode.force"
+        [headerHeight]="50"
         [rowHeight]="35"
-        [limit]="10"
+        [limit]="15"
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
+        [loadingIndicator]="loading"
     >
     <ngx-datatable-column *ngFor="let col of tablaProductos.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-
+            <span *ngIf="(col.name !== 'Cantidad' && col.name !== 'Valor Unitario' && col.prop !== 'porc_iva' && col.name !== 'Lote' && col.name !== 'Fecha Vencimiento' && col.name !== 'Justificacion' && col.name !== 'Opcion')">
+                {{row[col.prop]}}
+            </span>
+            <div *ngIf="col.name === 'Cantidad'">
+                <span title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
+                    <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="value" [ngModelOptions]="{standalone: true}"
+                    (ngModelChange)="updateValueProductos($event, 'cantidadUpdate', rowIndex, '0')" placeholder="Click para editar"
+                    (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"/>
+                </span>
+            </div>
+            <div *ngIf="col.name === 'Valor Unitario'">
+                <span title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
+                    <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="value" [ngModelOptions]="{standalone: true}"
+                    (ngModelChange)="updateValueProductos($event, 'valorUniUpdate', rowIndex, '0')" placeholder="Click para editar"
+                    (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"/>
+                </span>
+            </div>
+            <div *ngIf="col.prop === 'porc_iva'">
+                <span title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
+                    <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number"[ngModel]="listaProductos[rowIndex][col.prop]" [ngModelOptions]="{standalone: true}"
+                    disabled="true"/>
+                </span>
+            </div>
+            <div *ngIf="col.name === 'Lote'">
+                <span title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
+                    <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="value" [ngModelOptions]="{standalone: true}"
+                    (ngModelChange)="updateValueProductos($event, 'loteUpdate', rowIndex, '0')" placeholder="Click para editar"
+                    (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"/>
+                </span>
+            </div>
+            <div *ngIf="col.name === 'Fecha Vencimiento'" style="text-align: center; margin-top: -12px;">
+                <app-dft-date-picker _width="75%" [fechaSeleccionada]="fechaVencimiento" class="dft_mr_right_10"
+                (valueChange)="asignar('fechaVencimiento', $event)" (valueChange)="asignarFecha(rowIndex)"></app-dft-date-picker>
+            </div>
+            <div *ngIf="col.name === 'Justificacion'" style="margin-top: -12px;">
+                <app-dft-select _width="75%" [data]="tiposBusqueda" [label]="'Seleccionar '" class="dft_mr_right_10"
+                (onValueChange)="asignar('valueTipoBusqueda', $event)"></app-dft-select>
+            </div>
+            <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'">
+                <span title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
+                    <button style="font-size: larger; color: #00cd06;" title="Agregar producto" [disabled]="true" mat-icon-button>
+                        <mat-icon>done</mat-icon>
+                    </button>
+                </span>
+            </div>
         </ng-template>
     </ngx-datatable-column>
 </ngx-datatable>

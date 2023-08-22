@@ -1587,14 +1587,13 @@ class Query {
     }
 
 
-     /**
-        * Descripcion: Permite eliminar un producto del pedido
+    /**
+        * Descripcion: elimina los productos de la tabla autorizaciones_productos_pedidos
         * @return {response {error: bool, payload: any[]}}
     */
-      async eliminarProductoDetallePedido(numeroPedido: string, codigoProducto: string, transaccion = null) {
+    async eliminarProductoDetallePedido(numeroPedido: string, codigoProducto: string, transaccion = null) {
 
-        let sql = ` DELETE FROM solicitud_productos_a_bodega_principal_detalle
-                    WHERE solicitud_prod_a_bod_ppal_id = :1 and codigo_producto = :2 `;
+        let sql = ` DELETE FROM solicitud_productos_a_bodega_principal_detalle WHERE solicitud_prod_a_bod_ppal_id = :1 and codigo_producto = :2 `;
 
         let query = knex.raw(sql, {1: numeroPedido, 2: codigoProducto});
         if (transaccion) query.transacting(transaccion);

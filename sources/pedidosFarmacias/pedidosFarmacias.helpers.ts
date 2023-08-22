@@ -11,6 +11,7 @@ import Global from '../../global_helpers/global.helpers';
 import TercerosController from '../terceros/terceros.controller';
 import ProductosHelper from '../productos/productos.helpers';
 import PedidosHelper from '../pedidos/pedidos.helpers';
+import AutorizacionesHelper from '../autorizaciones/autorizaciones.helpers';
 import { throws } from 'assert';
 import { isThursday } from 'date-fns';
 import { M, V } from '@angular/cdk/keycodes';
@@ -20,6 +21,7 @@ class PedidosFarmaciasHelper {
     pfQuery: PedidosFarmaciasQuery;
     pcHelper: PedidosClienteHelper;
     pHelper: ProductosHelper;
+    aHelper: AutorizacionesHelper;
     pedHelper: PedidosHelper;
     // productosController: ProductosController;
     tercerosController : TercerosController;
@@ -31,6 +33,7 @@ class PedidosFarmaciasHelper {
         // this.productosController = new ProductosController();
         this.pcHelper = new PedidosClienteHelper();
         this.pHelper = new ProductosHelper();
+        this.aHelper = new AutorizacionesHelper();
         this.pedHelper = new PedidosHelper();
         this.tercerosController = new TercerosController();
         this.Global = new Global();
@@ -546,6 +549,14 @@ class PedidosFarmaciasHelper {
         if(pedido.estado_actual_pedido === '0'  || pedido.estado_actual_pedido === '5' ||  pedido.estado_actual_pedido === '8' || pedido.estado_actual_pedido === '9' || pedido.estado_actual_pedido === '10'){
             let trx = await this.pfQuery.knex.transaction();
             await this.pfQuery.eliminarProductoDetallePedido(numeroPedido, codigoProducto, trx);
+            await this.aHelper.aQuery.eliminarProductoDeAutorizaciones(numeroPedido, codigoProducto, trx);
+            let productosAutorizacion = await this.aHelper.aQuery.verificarProductoAutorizadoFarmacia(numeroPedido, trx);
+
+    // if ((resultado[0].numero_pendientes === null || resultado[0].numero_pendientes === '0') && cabecera_pedido[0].estado_actual_pedido !== '8') {
+    //     var estado_pedido = 0;
+    //     return G.Q.ninvoke(that.m_pedidos_farmacias, "actualizar_estado_actual_pedido", numero_pedido, estado_pedido);
+    // }
+            console.log('productosAutorizacion', productosAutorizacion);
             trx.rollback();
         } else
             throw {msg: 'El pedido no esta en un estado actualizable'};

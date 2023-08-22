@@ -458,13 +458,80 @@ export default class documentosbodegasController {
     }
 
     /**
+     * +Documento: I002
      * +Descripcion: Lista proveedores por filtro de busqueda
      * @returns {response {error: bool, payload: any[]}}
      */
     async listarProveedores(req:Request, res:Response){
-        console.log("listarProveedores --------------- ", req.query);
-        
         let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarProveedores(req.query);
         res.send(this.Global.r({error: false, payload: response}));
     }
+
+    /**
+     * +Documento: I002
+     * +Descripcion: Lista productos para ser asignados
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarProductosParaAsignar(req:Request, res:Response){        
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarProductosParaAsignar(req.query);
+        res.send(this.Global.r({error: false, payload: response}));
+    }
+
+    /**
+     * +Documento: I002
+     * +Descripcion: Lista productos por autorizar
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarProductosPorAutorizar(req:Request, res:Response){        
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarProductosPorAutorizar(req.query);
+        res.send(this.Global.r({error: false, payload: response}));
+    }
+
+    /**
+     * +Documento: I002
+     * +Descripcion: Lista productos por autorizar
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarGetDocTemporal(req:Request, res:Response){        
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarGetDocTemporal(req.query);
+        res.send(this.Global.r({error: false, payload: response}));
+    }
+
+    /**
+     * +Documento: I002
+     * +Descripcion: Insertar item FOC
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async insertItemFOC(req:Request, res:Response){        
+        let data: any = req.body
+        let campos = [
+            {}
+        ]
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarGetDocTemporal(req.query);
+        res.send(this.Global.r({error: false, payload: response}));
+    }
+
+
+    // /**
+    //     * +Descripcion: Actualiza la cabecera
+    //     * @returns {response {error: bool, payload: any[]}}
+    // */
+    // async actualizarCabeceraTemporal(req:Request, res:Response){
+    //     let data:any = req.body;
+    //     console.log('listarProductos Farmacias ==========>', data);
+    //     let campos = [
+    //         {op: 'farmaciaDestino', txt: 'farmacia'},
+    //         {op: 'centroUtilidadDestino', txt: 'centro de utilidad farmacia'},
+    //         {op: 'bodegaDestino', txt: 'bodega farmacia'},
+    //         {op: 'empresaId', txt: 'empresa origen'},
+    //         {op: 'centroUtilidadId', txt: 'centro utilidad origen'},
+    //         {op: 'bodegaId', txt: 'bodega origen'},
+    //         {op: 'observacion', txt: 'observacion'},
+    //         {op: 'usuarioId', txt: 'usuario'},
+    //     ];
+    //     let validacion = this.Glb.validarCampos(data, campos);
+    //     if(validacion) throw {msg: validacion};
+    //     let response = await this.pfHelper.pfQuery.actualizarCabeceraTemporal(data.observacion, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId);
+    //     res.send(this.Glb.r({error: false, payload: response}));
+    // }
 }

@@ -549,7 +549,7 @@ class Global {
         }
         let rowCount = typeof result.payload == 'number' ? result.payload : result.payload.rowCount;
         let payload = typeof result.payload == 'number' ? result.payload : (Array.isArray(result.payload) ? result.payload : result.payload.rows);
-        console.log('payload', payload);
+        // console.log('payload', payload);
         if(cero){
             if(rowCount < 1){
                 if(trx) { trx.rollback(); throw  {msg: cero} } else throw {msg: cero};

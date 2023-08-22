@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject, Input } from '@angular/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import  { NgDialogAnimationService }  from '../../../../../../services/dialog.service';
 import { I002Service } from '../../../../../../services/bodegas/I002/i002.service'
 import { Router } from "@angular/router";
 import Texto from '../../../../../../helpers_g/texto';
@@ -17,67 +18,46 @@ export class listaProductosXAutorizar implements OnInit {
 
     @Input() data: any;
     tablaProductos: any = {cols: [], allColumns: [] }
+    listaProductosXAutorizar: any
+    loading: boolean = false;
+    lengthProductos:any 
 
     constructor(
         private service: I002Service,
         private router: Router,
-        public dialog: MatDialog,
+        public dialog: NgDialogAnimationService,
         private texto: Texto,
         public tabla: Tabla,
         private _snackBar: SnackBarService,
-    ) { 
-        // this.data = this.router.getCurrentNavigation()//.extras.state; 
-    }
+    ) {}
+
+    // -------------------------- Funcionalidades -------------------------- \\
 
     async ngOnInit(): Promise<void>  {
-        console.log("listaProductosXAutorizar ----------------------- ", this.data);
+        if (this.data.valueOrdenesCompra) {
+            this.listarProductosPorAutorizar()
+        }
         this.inicializarTabla()
-        this.tabla.resizeTable(200);
-    }
-
-    inicializarTabla() {
-        let columns:any = [
-            {name: 'Codigo Producto', prop: 'codigo_producto', width: 60},
-            {name: 'Descripcion', prop: 'lote', width: 200},
-            {name: 'Lote', prop: 'nombre', width: 80},
-            {name: 'Fecha Vencimiento', prop: 'fecha_registro', width: 100},
-            {name: 'Cantidad', prop: 'accion_id', width: 80},
-            {name: 'IVA %', prop: 'cantidad_antes', width: 80},
-            {name: '% Gravament', prop: 'actual', width: 80},
-            {name: 'Valor Total', prop: 'fecha_vencimiento', width: 80},
-            {name: 'Opcion', prop: 'fecha_vencimiento', width: 80}
-        ];
-        this.tablaProductos.cols = columns;
-        this.tablaProductos.allColumns = columns;
+        this.tabla.resizeTable(50);
     }
 
     buscarProductos(){
         const dialogRef = this.dialog.open(listaBuscarProductos, {
-            maxWidth: 'none !important',
-            width: '90%',
-            disableClose: false,
             data: this.data,
+            maxWidth: '97vw',
+            maxHeight: '95vh',
+            height: '100%',
+            width: '100%',
+            animation: { to: 'left' }
+            // disableClose: false,
         });
-          dialogRef.afterClosed().subscribe(async result => {
-      
-            // if (result != null && result != undefined) {
-            //   this.doc_tmp_id = "";
-            //   this.doc_tmp_id = result;
-            // }
-            // console.log("cuando cerramos este es el result >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ", this.doc_tmp_id);
-            // this.buscarlistProductoSeleccionados();
-      
-        })
+          dialogRef.afterClosed().subscribe(async result => {})
     }
-
-    ngOnDestroy() {}
-
+    
     disableButton(){
         if (this.data.valueListaProveedores == undefined || this.data.valueListaProveedores == '') {
             return true
         }else if(this.data.valueOrdenesCompra == undefined || this.data.valueOrdenesCompra == ''){
-            return true
-        }else if(this.data.valueTipoIngreso == undefined || this.data.valueTipoIngreso == ''){
             return true
         }else if(this.data.observacion == undefined || this.data.observacion == ''){
             return true
@@ -85,5 +65,44 @@ export class listaProductosXAutorizar implements OnInit {
             return false
         }
     }
+    
+    ngOnDestroy() {}
 
+    // -------------------------- Tabla -------------------------- \\
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'Codigo Producto', prop: 'codigo_producto', width: 40},
+            {name: 'Descripcion', prop: 'descripcion', width: 300},
+            {name: 'Lote', prop: 'lote', width: 40},
+            {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento', width: 50},
+            {name: 'Cantidad', prop: 'cantidad', width: 40},
+            {name: 'IVA %', prop: 'iva', width: 40},
+            {name: '% Gravament', prop: 'porcentaje_gravamen', width: 40},
+            {name: 'Valor Total', prop: 'total_costo', width: 40},
+            {name: 'Opcion', width: 40}
+        ];
+        this.tablaProductos.cols = columns;
+        this.tablaProductos.allColumns = columns;
+    }
+
+
+    // -------------------------- Servicios -------------------------- \\
+
+    async listarProductosPorAutorizar(){
+        this.loading = true;
+
+        let obj = {
+            ordenPedidoId: this.data.valueOrdenesCompra.descripcion,
+            // ordenPedidoId: 234266, // Duana
+        }
+        const response = await this.service.get('listarProductosPorAutorizar', obj);
+        if(this._snackBar.valError(response)) return [];
+        this.listaProductosXAutorizar = response.payload
+        this.lengthProductos = this.listaProductosXAutorizar.length
+        this.loading = false;
+        this.disableButton()
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
+    }
 }

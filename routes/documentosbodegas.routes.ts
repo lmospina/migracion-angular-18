@@ -29,6 +29,15 @@ router.route('/listarLotesDocumentos')
 router.route('/listarProveedores')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.listarProveedores, wrap, req, res)());
 
+router.route('/listarProductosParaAsignar')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarProductosParaAsignar, wrap, req, res)());
+
+router.route('/listarProductosPorAutorizar')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarProductosPorAutorizar, wrap, req, res)());
+
+router.route('/listarGetDocTemporal')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarGetDocTemporal, wrap, req, res)());
+
 router.route('/newDocTemporal')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.newDocTemporal, wrap, req, res)());
 

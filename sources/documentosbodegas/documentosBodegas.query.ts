@@ -994,7 +994,216 @@ class Query {
         let query = knex.raw(sql)
     
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("listarProveedores Query ---------------------------------- ", result.toString());
+        console.log("listarProveedores Query ---------------------------------- "/*, result.toString()*/);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async listarProductosParaAsignar(obj:any){
+
+        console.log("listarProductosParaAsignar --------- ", obj);
+        
+
+        let sqlAdd = ''
+        let sqlTipoC = ''
+
+        if (!this.Glb.isEmpty(obj.laboratorio)) {
+            sqlAdd = `and "fabricante_id" = '${obj.laboratorio}'`            
+        }
+
+        if (obj.tipoBusqueda == 1) {
+            sqlTipoC = `"c"."descripcion" ilike '%${obj.terminoBusqueda}%'`
+        }
+        if (obj.tipoBusqueda == 2) {
+            sqlTipoC = `"c"."codigo_producto" = '${obj.terminoBusqueda}'`            
+        }
+
+
+        let sql = `select
+                distinct c.codigo_producto,
+                fc_descripcion_producto(c.codigo_producto) as descripcion,
+                c.porc_iva,
+                u.unidad_id,
+                CASE
+                    WHEN cd.item_id is not null
+                    or prodfoc.item_id is not null  THEN '1'
+                    ELSE '0'
+                END as orden,
+                CASE
+                    WHEN prodfoc.item_id is not null THEN '1'
+                    ELSE '0'
+                END as foc
+            from
+                "inventarios_productos" as "c"
+            inner join
+                "unidades" as "u"
+                    on "c"."unidad_id" = "u"."unidad_id"
+            left join
+                "compras_ordenes_pedidos_detalle" as "cd"
+                    on "cd"."orden_pedido_id" = ${obj.ordenPedidoId}
+                    and "cd"."codigo_producto" = "c"."codigo_producto"
+            left join
+                "compras_ordenes_pedidos_productosfoc" as "prodfoc"
+                    on "cd"."orden_pedido_id" = "prodfoc"."orden_pedido_id"
+                    and "cd"."codigo_producto" = "prodfoc"."codigo_producto"
+                    and prodfoc.empresa_id = '${obj.empresaId}'
+                    and prodfoc.centro_utilidad = '${obj.centroUtilidadId}'
+                    and prodfoc.bodega = '${obj.bodegaId}'
+                    and prodfoc.sw_autorizado = '0'
+                    and "prodfoc"."doc_tmp_id" = ${obj.docTmpId}
+            where
+                "c"."estado" = '1'
+                and (
+                    ${sqlTipoC}
+                    ${sqlAdd}
+                )
+                and substring(c.codigo_producto
+            from
+                1 for 2) <> 'FO'`
+
+        let query = knex.raw(sql)    
+        let result = await this.Glb.builderSelectResponse(query);
+        console.log("listarProductosParaAsignar Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
+
+    }
+
+
+    async listarProductosPorAutorizar(obj:any){
+
+        let sql = `select
+                *
+            from
+                (select
+                    "c"."codigo_producto",
+                    "c"."doc_tmp_id",
+                    "c"."empresa_id",
+                    "c"."centro_utilidad",
+                    "c"."bodega",
+                    "c"."orden_pedido_id",
+                    "c"."usuario_id",
+                    "c"."justificacion_ingreso",
+                    "c"."fecha_ingreso",
+                    "c"."cantidad",
+                    "c"."lote",
+                    to_char("c"."fecha_vencimiento", 'dd-mm-yyyy') as fecha_vencimiento,
+                    "c"."porcentaje_gravamen",
+                    "c"."total_costo",
+                    "c"."local_prod",
+                    "c"."sw_autorizado",
+                    "c"."item_id",
+                    "c"."valor_unitario_compra",
+                    "c"."valor_unitario_factura",
+                    fc_descripcion_producto(c.codigo_producto) as descripcion,
+                    "b"."nombre",
+                    0 as iva
+                from
+                    "inventarios_productos" as "a"
+                inner join
+                    "compras_ordenes_pedidos_productosfoc" as "c"
+                        on "a"."codigo_producto" = "c"."codigo_producto"
+                inner join
+                    "system_usuarios" as "b"
+                        on "c"."usuario_id" = "b"."usuario_id") as "d"
+            where
+                "d"."empresa_id" = '${obj.empresaId}'
+                and "d"."orden_pedido_id" = '${obj.ordenPedidoId}'
+                and "d"."sw_autorizado" = '0'`
+
+        let query = knex.raw(sql)    
+        let result = await this.Glb.builderSelectResponse(query);
+        console.log("listarProductosPorAutorizar Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async listarGetDocTemporal(obj:any){
+
+        let sql = `select
+                *
+            from
+                (select
+                    "a"."usuario_id",
+                    "a"."doc_tmp_id",
+                    "a"."bodegas_doc_id",
+                    "a"."observacion",
+                    "a"."fecha_registro",
+                    "a"."abreviatura",
+                    "a"."empresa_destino",
+                    "b"."orden_pedido_id",
+                    "f"."documento_id",
+                    "f"."empresa_id",
+                    "f"."centro_utilidad",
+                    "f"."bodega",
+                    "e"."tipo_id_tercero",
+                    "e"."tercero_id",
+                    "e"."nombre_tercero",
+                    CASE
+                        WHEN d.sw_rtf = '1' THEN d.porcentaje_rtf
+                        ELSE 0
+                    END as porcentaje_rtf,
+                    CASE
+                        WHEN d.sw_ica = '1' THEN d.porcentaje_ica
+                        ELSE 0
+                    END as porcentaje_ica,
+                    CASE
+                        WHEN                             d.sw_reteiva = '1'
+                        AND f.documento_id NOT IN (81,
+                        79,
+                        333)                         THEN                             d.porcentaje_reteiva
+                        ELSE                             0
+                    END as porcentaje_reteiva,
+                    CASE
+                        WHEN d.sw_cree = '1' THEN d.porcentaje_cree
+                        ELSE 0
+                    END as porcentaje_cree,
+                    case
+                        when vcc.tercero_id is not null then 2
+                        when b.farmacia is not null then 3
+                        else 1
+                    end as tipo_ingreso,
+                    "b"."contrato_id_legalizacion",
+                    vcc.tipo_id_tercero as cot_tipo_id_tercero,
+                    vcc.tercero_id as cot_tercero_id,
+                    (select
+                        ip.tipo_producto_id
+                    from
+                        compras_ordenes_pedidos_detalle cop
+                    inner join
+                        inventarios_productos ip
+                            on ip.codigo_producto = cop.codigo_producto
+                    where
+                        cop.orden_pedido_id = b.orden_pedido_id limit 1) as tipo_prodcuto,
+                    "b"."multiple",
+                    "b"."farmacia" as "ped_farmacia"
+                from
+                    "inv_bodegas_movimiento_tmp" as "a"
+                inner join
+                    "inv_bodegas_movimiento_tmp_ordenes_compra" as "b"
+                        on "b"."usuario_id" = "a"."usuario_id"
+                        and "b"."doc_tmp_id" = "a"."doc_tmp_id"
+                inner join
+                    "compras_ordenes_pedidos" as "c"
+                        on "b"."orden_pedido_id" = "c"."orden_pedido_id"
+                inner join
+                    "terceros_proveedores" as "d"
+                        on "c"."codigo_proveedor_id" = "d"."codigo_proveedor_id"
+                inner join
+                    "terceros" as "e"
+                        on "d"."tipo_id_tercero" = "e"."tipo_id_tercero"
+                        and "d"."tercero_id" = "e"."tercero_id"
+                inner join
+                    "inv_bodegas_documentos" as "f"
+                        on "f"."bodegas_doc_id" = "a"."bodegas_doc_id"
+                left join
+                    "vnts_contratos_clientes" as "vcc"
+                        on "vcc"."contrato_cliente_id" = "b"."contrato_id_legalizacion"
+                    ) as "a"
+            where
+                "a"."usuario_id" = '${obj.usuarioId}'
+                and "a"."orden_pedido_id" = '${obj.ordenPedidoId}'`
+
+        let query = knex.raw(sql)    
+        let result = await this.Glb.builderSelectResponse(query);
+        console.log("listarGetDocTemporal Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result);
     }
 }

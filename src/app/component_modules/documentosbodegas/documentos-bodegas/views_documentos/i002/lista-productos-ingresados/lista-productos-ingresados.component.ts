@@ -21,6 +21,7 @@ export class listaProductosIngresados implements OnInit {
     validaProductoUpdate: any
     editing: any = {}
     loading: boolean = false;
+    fechaVencimiento: any
 
     constructor(
         private service: I002Service,
@@ -30,9 +31,9 @@ export class listaProductosIngresados implements OnInit {
         public tabla: Tabla,
         private _snackBar: SnackBarService,
         private tabChangeService: TabChangeService,
-    ) { 
-        // this.data = this.router.getCurrentNavigation().extras.state; 
-    }
+    ) {}
+
+    // -------------------------- Funcionalidad -------------------------- \\
 
     async ngOnInit(): Promise<void>  {
         console.log("listaProductosIngresados ----------------------- ", this.data);
@@ -40,33 +41,6 @@ export class listaProductosIngresados implements OnInit {
         // this.listarDetalleOrdenCompra()
         this.inicializarTabla()
         this.tabla.resizeTable(200);
-    }
-
-    async listarDetalleOrdenCompra(){
-        this.loading = true;
-        const response = await this.service.listarDetalleOrdenCompra({ordenCompra: this.data.valueOrdenesCompra.numero_orden});
-        // const response = await this.service.listarDetalleOrdenCompra({ordenCompra: 234266});
-        if(this._snackBar.valError(response)) return [];
-        this.listaDetalleOrdenCompra = response.payload
-        this.loading = false;
-        this.inicializarTabla()
-        this.tabla.resizeTable(200);
-        console.log("listarDetalleOrdenCompra ------------- ", this.listaDetalleOrdenCompra);
-    }
-
-    inicializarTabla() {
-        let columns:any = [
-            {name: 'Codigo', prop: 'codigo_producto', width: 10},
-            {name: 'Descripcion', prop: 'descripcion_producto', width: 400},
-            {name: 'Cantidad', prop: 'cantidad_solicitada', width: 20},
-            {name: 'Cant. Recibida', prop: 'cantidad_recibida', width: 30},
-            {name: 'Lote', prop: 'lote_temp', width: 10},
-            {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento_temp', width: 30},
-            {name: 'Valor Unitario', prop: 'valor', width: 30},
-            {name: 'Opcion', width: 10}
-        ];
-        this.tablaProductos.cols = columns;
-        this.tablaProductos.allColumns = columns;
     }
 
     updateValueProductos(event, cell, rowIndex, value){
@@ -86,7 +60,58 @@ export class listaProductosIngresados implements OnInit {
         }
     }
 
+    async asignarFecha(rowIndex){
+        Object.assign(this.listaDetalleOrdenCompra[rowIndex], { fechaVencimiento: this.fechaVencimiento });
+        console.log("this.listaDetalleOrdenCompra[rowIndex] _-------------------- ", this.listaDetalleOrdenCompra[rowIndex]);
+        
+    }
+
+    async asignar(campo:string, $event){
+        this[campo] = $event;
+        console.log("this[campo] _-------------------- ", this[campo]);
+    }
+
+    validaTitulo(){
+        if (!this.data.listaGetDocTempotal) {
+            return ''
+        }else{
+            return 'Click para editar'
+        }
+    }
 
     ngOnDestroy() {}
+
+    // -------------------------- Tabla -------------------------- \\
+
+    inicializarTabla() {
+        let columns:any = [
+            {name: 'Codigo', prop: 'codigo_producto', width: 10},
+            {name: 'Descripcion', prop: 'descripcion_producto', width: 400},
+            {name: 'Cantidad', prop: 'cantidad_solicitada', width: 20},
+            {name: 'Cant. Recibida', prop: 'cantidad_recibida', width: 30},
+            {name: 'Lote', prop: 'lote_temp', width: 10},
+            {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento_temp', width: 30},
+            {name: 'Valor Unitario', prop: 'valor', width: 30},
+            {name: 'Opcion', width: 10}
+        ];
+        this.tablaProductos.cols = columns;
+        this.tablaProductos.allColumns = columns;
+    }
+
+    // -------------------------- Servicios -------------------------- \\
+
+    async listarDetalleOrdenCompra(){
+        this.loading = true;
+        const response = await this.service.listarDetalleOrdenCompra({ordenCompra: this.data.valueOrdenesCompra.numero_orden});
+        // const response = await this.service.listarDetalleOrdenCompra({ordenCompra: 234266});
+        if(this._snackBar.valError(response)) return [];
+        this.listaDetalleOrdenCompra = response.payload
+        this.loading = false;
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
+        console.log("listarDetalleOrdenCompra ------------- ", this.listaDetalleOrdenCompra);
+    }
+
+    
 
 }

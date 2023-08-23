@@ -77,16 +77,16 @@
                 </span>
             </div>
             <div *ngIf="col.name === 'Fecha Vencimiento'" style="text-align: center; margin-top: -12px;">
-                <app-dft-date-picker _width="75%" [fechaSeleccionada]="fechaVencimiento" class="dft_mr_right_10"
+                <app-dft-date-picker _width="75%" [fechaSeleccionada]="fechaVencimiento" _typeFecha="vacio" class="dft_mr_right_10"
                 (valueChange)="asignar('fechaVencimiento', $event)" (valueChange)="asignarFecha(rowIndex)"></app-dft-date-picker>
             </div>
             <div *ngIf="col.name === 'Justificacion'" style="margin-top: -12px;">
                 <app-dft-select _width="75%" [data]="tiposBusqueda" [label]="'Seleccionar '" class="dft_mr_right_10"
-                (onValueChange)="asignar('valueTipoBusqueda', $event)"></app-dft-select>
+                (onValueChange)="asignar('valueJustificacion', $event)"></app-dft-select>
             </div>
             <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'">
                 <span title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
-                    <button style="font-size: larger; color: #00cd06;" title="Agregar producto" [disabled]="true" mat-icon-button>
+                    <button style="font-size: larger; color: #00cd06;" title="Agregar producto" [disabled]="false" (click)="insertItemFOC(rowIndex)" mat-icon-button>
                         <mat-icon>done</mat-icon>
                     </button>
                 </span>

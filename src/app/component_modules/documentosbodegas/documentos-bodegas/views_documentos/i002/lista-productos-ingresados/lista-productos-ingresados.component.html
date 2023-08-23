@@ -16,36 +16,39 @@
             </span>
 
             <div *ngIf="col.prop === 'cantidad_recibida'">
-                <span title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
+                <span [title]="validaTitulo()" (click)="editing[rowIndex + -col.prop] = true">
                     <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="listaDetalleOrdenCompra[rowIndex][col.prop]" [ngModelOptions]="{standalone: true}"
-                    (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="Click para editar"
-                    (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"/>
+                    (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="0"
+                    (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"
+                    [disabled]="!data.listaGetDocTempotal"/>
                 </span>
             </div>
             <div *ngIf="col.prop === 'lote_temp'">
-                <span title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
+                <span [title]="validaTitulo()" (click)="editing[rowIndex + -col.prop] = true">
                     <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="listaDetalleOrdenCompra[rowIndex][col.prop]" [ngModelOptions]="{standalone: true}"
-                    (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="Click para editar"
-                    (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"/>
+                    (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="0"
+                    (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"
+                    [disabled]="!data.listaGetDocTempotal"/>
                 </span>
             </div>
-            <div *ngIf="col.prop === 'fecha_vencimiento_temp'">
-                <!-- <span title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
-                    <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number"[ngModel]="value" [ngModelOptions]="{standalone: true}"
-                    (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="Click para editar"
-                    (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"/>
-                </span> -->
+            <div *ngIf="col.prop === 'fecha_vencimiento_temp'" style="text-align: center; margin-top: -12px;">   
+                <app-dft-date-picker _width="75%" class="dft_mr_right_10" _typeFecha="vacio" [fechaSeleccionada]="fechaVencimiento"
+                (valueChange)="asignar('fechaVencimiento', $event)" (valueChange)="asignarFecha(rowIndex)" [inputDisabled]="!data.listaGetDocTempotal"></app-dft-date-picker>                
             </div>
             <div *ngIf="col.prop === 'valor'">
-                <span title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
+                <span [title]="validaTitulo()" (click)="editing[rowIndex + -col.prop] = true">
                     <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="listaDetalleOrdenCompra[rowIndex][col.prop]" [ngModelOptions]="{standalone: true}"
-                    (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="Click para editar"
-                    (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"/>
+                    (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="0"
+                    (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"
+                    [disabled]="!data.listaGetDocTempotal"/>
                 </span>
             </div>
             <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'">
-                <span title="Click para editar" (click)="editing[rowIndex + -col.prop] = true">
-                    <button style="font-size: larger; color: #00cd06;" title="Agregar producto" [disabled]="false" mat-icon-button>
+                <span [title]="validaTitulo()" (click)="editing[rowIndex + -col.prop] = true">
+                    <button style="font-size: larger; color: #7c7c7c;" title="Agregar producto" [disabled]="!data.listaGetDocTempotal" mat-icon-button>
+                        <mat-icon>add_circle_outline</mat-icon>
+                    </button>
+                    <button style="font-size: larger; color: #00cd06;" title="Agregar producto" [disabled]="!data.listaGetDocTempotal" mat-icon-button>
                         <mat-icon>done</mat-icon>
                     </button>
                 </span>

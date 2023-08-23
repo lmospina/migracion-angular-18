@@ -657,6 +657,23 @@ class documentosBodegasHelpers {
 
   }
 
+  async insertItemFOC(obj:any){
+    let response = await this.documentosBodegasQuery.isExistenciaEnBodegaDestino(obj)
+    if (response.length > 0) {
+      await this.documentosBodegasQuery.insertItemFOC(obj)
+      return {error: false, payload: '1'}
+    }else{
+      return {error: false, payload: '2'}
+    }
+  }
+
+  async deleteGetDocTemp(obj:any){
+    let trx = await this.documentosBodegasQuery.knex.transaction();
+    await this.documentosBodegasQuery.deleteItemProductoFOC(obj, trx)
+    await this.documentosBodegasQuery.deleteDocTemporal(obj, trx)
+    trx.commit();
+    return false
+  }
 
 }
 

@@ -1206,6 +1206,81 @@ class Query {
         console.log("listarGetDocTemporal Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result);
     }
+
+    async isExistenciaEnBodegaDestino(obj:any){
+        let sql = `select
+                *
+            from
+                "existencias_bodegas" as "a"
+            where
+                "a"."codigo_producto" = '${obj.codProducto}'
+                and "a"."empresa_id" = '${obj.empresaId}'
+                and "a"."centro_utilidad" = '${obj.centroUtilidadId}'
+                and "a"."bodega" = '${obj.bodegaId}'`
+
+        let query = knex.raw(sql)    
+        let result = await this.Glb.builderSelectResponse(query, true);
+        console.log("isExistenciaEnBodegaDestino Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result, 'El producto '+obj.codProducto+' no se encuentra en bodegas_existencias');
+    }
+
+    async insertItemFOC(obj:any, transaccion = null){
+        let sql = `insert
+            into
+                "compras_ordenes_pedidos_productosfoc"
+                ("bodega", "cantidad", "centro_utilidad", "codigo_producto", "doc_tmp_id", "empresa_id", "fecha_ingreso", "fecha_vencimiento",
+                "item_id", "justificacion_ingreso", "lote", "orden_pedido_id", "porcentaje_gravamen", "total_costo", "usuario_id", 
+                "valor_unitario_compra", "valor_unitario_factura")
+            values ('${obj.bodegaId}','${obj.cantidad}', '${obj.centroUtilidadId}', '${obj.codProducto}', '${obj.docTmpId}', '${obj.empresaId}', '${obj.fechaIngreso}',
+                '${obj.fechaVencimiento}', '${obj.itemId}', '${obj.justificacionIngreso}', '${obj.lote}', '${obj.ordenPedidoId}', '${obj.porcentajeGravamen}', '${obj.totalCosto}',
+                '${obj.usuarioId}', '${obj.valorUnitarioCompra}', '${obj.valorUnitarioFactura}')`
+
+
+        let query = knex.raw(sql)
+        // if (transaccion)
+        //     query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, false);
+        return this.Glb.checkQueryAll(result, 'Error al insertar producto '+obj.codProducto);
+    }
+
+    async deleteItemProductoFOC(obj:any, transaccion = null){
+
+        let sqlAdd = ''
+
+        if (obj.tipoDelete === 1) {
+            sqlAdd = `and codigo_producto = '${obj.codProducto}'`
+        }else{
+            sqlAdd = ''
+        }
+
+        let sql = `delete
+            from
+                public.compras_ordenes_pedidos_productosfoc
+            where
+                item_id = '${obj.itemId}'
+                ${sqlAdd}`
+
+        let query = knex.raw(sql)
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el producto '+obj.codProducto, null, null, transaccion);
+    }
+
+    async deleteDocTemporal(obj:any, transaccion = null){
+        let sql = `delete
+            from
+                public.inv_bodegas_movimiento_tmp
+            where
+                usuario_id = ${obj.usuarioId}
+                and doc_tmp_id = ${obj.docTmpId};`
+
+        let query = knex.raw(sql)
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', null, null, transaccion);
+    }
 }
 
 export default Query;

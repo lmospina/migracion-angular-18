@@ -1449,6 +1449,7 @@ class Query {
                         molecula(a.codigo_producto) AS descripcion_molecula,
                         COALESCE((trunc((a.cantidad_solic::numeric / c.unidad_medida::numeric),1)::double precision::text), 'Sin unidad de medida') AS cantidad_cajas_necesarias,
                         a.cantidad_solic::integer AS cantidad_solicitada,
+                        a.cantidad_solic::integer,
                         (a.cantidad_solic - a.cantidad_pendiente)::integer AS cantidad_despachada_real,
                         a.cantidad_pendiente::integer AS cantidad_pendiente_real,
                         COALESCE(b.cantidad_temporalmente_separada, 0)::integer AS cantidad_temporalmente_separada,
@@ -1469,6 +1470,7 @@ class Query {
                         b.item_id,
                         b.tipo_estado_auditoria,
                         b.cantidad_ingresada,
+
                         COALESCE(b.auditado, '0') AS auditado,
                         a.tipo_producto AS tipo_producto_id,
                         c.codigo_barras,
@@ -1602,17 +1604,25 @@ class Query {
     }
 
 
+    /**
+        * Descripcion: actualiza la cantidad solicitada y pendiente
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async updateCantidadesDetallePedido(numeroPedido: string, codigoProducto: string, cantidadSolicitada: number, cantidadPendiente: number, transaccion: any) {
 
-
-
-
-
-
-
-
-
-
-
+        let sql = `UPDATE solicitud_productos_a_bodega_principal_detalle
+                        SET cantidad_solic = :3, cantidad_pendiente = :4
+                        WHERE solicitud_prod_a_bod_ppal_id = :1 and codigo_producto = :2
+                        returning (
+                            select cantidad_solic  from solicitud_productos_a_bodega_principal_detalle where
+                            solicitud_prod_a_bod_ppal_id = :1 and codigo_producto = :2
+                        ) as cantidad_solicitada_anterior`;
+        let query = knex.raw(sql, {1: numeroPedido, 2: codigoProducto, 3: cantidadSolicitada, 4: cantidadPendiente});
+        console.log('Yeisonn updateCantidadesDetallePedido', this.Glb.sql(query));
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el pedido', null, null, transaccion);
+    }
 }
 
 export default Query;

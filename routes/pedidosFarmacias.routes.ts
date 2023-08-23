@@ -58,6 +58,10 @@ router.route('/consultarPedido')
 router.route('/consultarDetallePedido')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.consultarDetallePedido, wrap, req, res)());
 
+router.route('/actualizarCantidadesDetallePedido')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.actualizarCantidadesDetallePedido, wrap, req, res)());
+
+
 
 
 

@@ -380,6 +380,21 @@ export default class PedidosFarmaciasController {
     }
 
 
+    /**
+        * +Descripcion: Consulta la cabecera y el detalle de un pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async actualizarCantidadesDetallePedido(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('eliminarProductoDetallePedido Farmacias ==========>', data);
+        let campos = [ {op: 'numeroPedido', txt: 'numero pedido'}, {op: 'codigoProducto', txt: 'codigo prodcuto'}, {op: 'cantidadSolicitada', txt: 'cantidad solicitada'}, {op: 'cantidadSolic', txt: 'cantidad modificada'}, {op: 'cantidadPendiente', txt: 'cantidad pendiente'}, {op: 'empresaId', txt: 'empresa'} , {op: 'usuarioId', txt: 'usuario'}];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.pfHelper.actualizarCantidadesDetallePedido(data.numeroPedido, data.codigoProducto, data.cantidadSolicitada, data.cantidadSolic, data.cantidadPendiente, data.empresaId,data.usuarioId);
+        res.send(this.Glb.r({payload}));
+    }
+
+
 
 
 

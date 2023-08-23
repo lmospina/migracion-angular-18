@@ -77,6 +77,8 @@ export class ListarProductosFarmaciaComponent implements OnInit {
         }
 
     ngOnInit(): void {
+        console.log('this.data ************************', this.data);
+
         this.inicializarTabla();
         if(!this.texto.isEmpty(this.data.tipoProductoId,true))
             this.tipoProducto = this.tiposProducto[this.data.tipoProductoId];
@@ -98,9 +100,9 @@ export class ListarProductosFarmaciaComponent implements OnInit {
 
         let response = await this.service.get('listarProductos', {
             pagina: 1,
-            empresaDestino: 'FD',
-            centroUtilidadDestino: '06',
-            bodegaDestino: '06',
+            empresaDestino: this.data.farmacia.empresa_id,
+            centroUtilidadDestino: this.data.centroUtilidad.centro_utilidad_id,
+            bodegaDestino: this.data.bodega.bodega_id,
             terminoBusqueda: this.terminoBusqueda,
             tipoProductoId: this.tipoProducto.id,
             tipoBusqueda: this.tipoBusqueda.value,

@@ -15,6 +15,7 @@ import AutorizacionesHelper from '../autorizaciones/autorizaciones.helpers';
 import { throws } from 'assert';
 import { isThursday } from 'date-fns';
 import { M, V } from '@angular/cdk/keycodes';
+import { th } from 'date-fns/locale';
 
 
 class PedidosFarmaciasHelper {
@@ -546,23 +547,50 @@ class PedidosFarmaciasHelper {
 
     async eliminarProductoDetallePedido(numeroPedido: string, codigoProducto: string, empresaId: string, usuarioId: string){
         let pedido = await this.pfQuery.consultarPedido(numeroPedido, empresaId);
+        let detalle = await this.pfQuery.consultarDetallePedidoFarmacia(numeroPedido);
+        if(detalle.length <= 1)
+            throw {msg: 'El pedido no puede quedar vacio'};
         if(pedido.estado_actual_pedido === '0'  || pedido.estado_actual_pedido === '5' ||  pedido.estado_actual_pedido === '8' || pedido.estado_actual_pedido === '9' || pedido.estado_actual_pedido === '10'){
             let trx = await this.pfQuery.knex.transaction();
             await this.pfQuery.eliminarProductoDetallePedido(numeroPedido, codigoProducto, trx);
             await this.aHelper.aQuery.eliminarProductoDeAutorizaciones(numeroPedido, codigoProducto, trx);
             let productosAutorizacion = await this.aHelper.aQuery.verificarProductoAutorizadoFarmacia(numeroPedido, trx);
-
-    // if ((resultado[0].numero_pendientes === null || resultado[0].numero_pendientes === '0') && cabecera_pedido[0].estado_actual_pedido !== '8') {
-    //     var estado_pedido = 0;
-    //     return G.Q.ninvoke(that.m_pedidos_farmacias, "actualizar_estado_actual_pedido", numero_pedido, estado_pedido);
-    // }
+            if ((productosAutorizacion.numero_pendientes === null || productosAutorizacion.numero_pendientes === '0') && pedido.estado_actual_pedido !== '8') {
+                let estadoPedido = '0';
+                await this.pfQuery.actualizarEstadoActualPedido(numeroPedido, estadoPedido, trx);
+            }
             console.log('productosAutorizacion', productosAutorizacion);
-            trx.rollback();
+            trx.commit();
         } else
             throw {msg: 'El pedido no esta en un estado actualizable'};
 
         return true;
     }
+
+
+    async actualizarCantidadesDetallePedido(numeroPedido: string, codigoProducto: string, cantidadSolicitada: number, cantidadSolic: number, cantidadPendiente: number, empresaId: string, usuarioId: string){
+        let pedido = await this.pfQuery.consultarPedido(numeroPedido, empresaId);
+        if(['0', '5', '8', '9', '10'].indexOf(pedido.estado_actual_pedido) !== -1)
+            await this.updateCantidadesDetallePedido(numeroPedido, codigoProducto, cantidadSolicitada, cantidadSolic, cantidadPendiente, empresaId, usuarioId);
+        else
+            throw {msg: "El estado actual del pedido no permite modificarlo"};
+        return true;
+    }
+
+    async updateCantidadesDetallePedido(numeroPedido: string, codigoProducto: string, cantidadSolicitada: number, cantidadSolic: number, cantidadPendiente: number, empresaId: string, usuarioId: string){
+        console.log('Yeisonn updateCantidadesDetallePedido *****************************');
+        let prodto:any = await this.pHelper.validarUnidadMedidaProducto(codigoProducto, cantidadSolicitada);
+        if(prodto.payload.length == 0)
+            throw {msg: 'No se pudo verificar la unidad de medida.'};
+        else if(prodto.payload[0].valido != '1')
+            throw {msg: `La cantidad ingresada o existente '${cantidadSolicitada}' no se admite por la Unidad de Medida.`};
+        let trx = await this.pfQuery.knex.transaction();
+        await this.pfQuery.updateCantidadesDetallePedido(numeroPedido, codigoProducto, cantidadSolic, cantidadPendiente, trx);
+        await this.pcHelper.pcQuery.guardarLog({usuarioId, accion: '0', tipoPedido: '1', numeroPedido, empresaId, codigoProducto, cantidadSolicitada: cantidadSolic, cantidadActual: cantidadSolicitada} , trx);
+        trx.commit();
+        console.log('Yeisonn updateCantidadesDetallePedido *****************************');
+    }
+
 
 
     dynamicMultiSort(...args) {

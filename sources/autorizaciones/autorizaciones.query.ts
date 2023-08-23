@@ -61,7 +61,7 @@ class AutorizacionesQuery {
         let query = knex.raw(sql, { 1: numeroPedido });
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
-        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'No se ha encontrado el pedido autorización', true, null, transaccion);
     }
 
 }

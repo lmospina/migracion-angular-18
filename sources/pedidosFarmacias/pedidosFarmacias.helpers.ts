@@ -586,7 +586,7 @@ class PedidosFarmaciasHelper {
             throw {msg: `La cantidad ingresada o existente '${cantidadSolicitada}' no se admite por la Unidad de Medida.`};
         let trx = await this.pfQuery.knex.transaction();
         await this.pfQuery.updateCantidadesDetallePedido(numeroPedido, codigoProducto, cantidadSolic, cantidadPendiente, trx);
-        await this.pcHelper.pcQuery.guardarLog({usuarioId, accion: '0', tipoPedido: '1', numeroPedido, empresaId, codigoProducto, cantidadSolicitada: cantidadSolic, cantidadActual: cantidadSolicitada} , trx);
+        await this.pcHelper.guardarLog({usuarioId, accion: '0', tipoPedido: '1', numeroPedido, empresaId, codigoProducto, cantidadSolicitada, cantidadActual: cantidadSolic} , trx);
         trx.commit();
         console.log('Yeisonn updateCantidadesDetallePedido *****************************');
     }

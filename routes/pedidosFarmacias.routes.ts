@@ -40,14 +40,16 @@ router.route('/listarDetallePedidoTemporal')
 router.route('/eliminarRegistroDetalleTemporal')
     .post((req:any, res:any) => tcWrapper(PedidosFarmacias.eliminarRegistroDetalleTemporal, wrap, req, res)());
 
+
+router.route('/eliminarPedidoTemporal')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.eliminarPedidoTemporal, wrap, req, res)());
+
 router.route('/actualizarCabeceraTemporal')
     .post((req:any, res:any) => tcWrapper(PedidosFarmacias.actualizarCabeceraTemporal, wrap, req, res)());
 
 router.route('/generarPedidoFarmacia')
     .post((req:any, res:any) => tcWrapper(PedidosFarmacias.generarPedidoFarmacia, wrap, req, res)());
 
-router.route('/eliminarPedidoTemporal')
-    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.eliminarPedidoTemporal, wrap, req, res)());
 
 router.route('/generarPdf')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.generarPdfPedido, wrap, req, res)());

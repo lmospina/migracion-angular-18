@@ -82,24 +82,22 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
     ngOnInit(): void {
         this.consultarTiposUrgencia();
-        this.listarLaboratorios();
+        // this.listarLaboratorios();
         this.inicializarTabla();
         const state:any = this.location.getState();
-        //
-        // if(state.numeroPedido){
-            // this.pedido.numeroPedido = state.numeroPedido;
-            // this.modificacion = state.modificacion;
-
-            this.pedido.numeroPedido = 356460;
+        if(state.numeroPedido){
+            this.pedido.numeroPedido = state.numeroPedido;
+            this.modificacion = state.modificacion;
             this.consultarPedido(this.pedido.numeroPedido);
-            this.modificacion = true;
-
-        // }
-        console.log('numeroPedido **********************+', state.numeroPedido,this.pedido.numeroPedido);
+        }
+        // this.pedido.numeroPedido = 356447;
+        //     this.consultarPedido(this.pedido.numeroPedido);
+        //     this.modificacion = true;
+        console.log('Yeisonn numeroPedido **********************+', state.numeroPedido,this.pedido.numeroPedido);
         this.route.data.subscribe((data) => {
             this.pedido.tipo = data.tipo;
         });
-        console.log('obj ************************************', this.permisos);
+        console.log('Yeisonn obj ************************************', this.permisos);
 
         // if(localStorage.getItem("farmacias")){
         //     let idx = null;
@@ -414,27 +412,27 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
                 this._snackBar.open('Cantidad no valida', 'e');
                 producto.cantidad_solic = producto.cantidad_solicitada;
             } else {
-                await this.modificarCantidadProductoPedido(this.pedido.numeroPedido, producto.codigo_producto, producto.cantidad_solicitada, producto.cantidad_solic, producto.cantidad_pendiente);
-                await this.consultarDetallePedido(this.pedido.numeroPedido);
-                // const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-                //     data: {title: `Desea modificar el producto?`, mensaje: `Esta seguro que desea modificar la cantidad del producto ${producto.codigo_producto} de ${producto.cantidad_solicitada} a ${producto.cantidad_solic}?`},
-                // });
 
-                // dialogRef.afterClosed().subscribe(async result => {
-                //     if(result === true){
-                //         let prod:any = await this.busquedaProductos(producto.codigo_producto);
-                //         // console.log('Yeisonn  producto.cantidad_solic', producto.cantidad_solic);
-                //         if (producto.cantidad_solic > (prod[0].disponibilidad_bodega + producto.cantidad_solicitada)) {
-                //             this._snackBar.open('La cantidad supera la disponibilidad del producto', 'e');
-                //             producto.cantidad_solic = producto.cantidad_solicitada;
-                //         } else {
-                //             console.log('Yeisonn  producto.cantidad_pendiente', producto.cantidad_pendiente);
-                //             await this.modificarCantidadProductoPedido(this.pedido.numeroPedido, producto.codigo_producto, producto.cantidad_solicitada, producto.cantidad_solic, producto.cantidad_pendiente);
-                //         }
-                //     }
+                const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                    data: {title: `Desea modificar el producto?`, mensaje: `Esta seguro que desea modificar la cantidad del producto ${producto.codigo_producto} de ${producto.cantidad_solicitada} a ${producto.cantidad_solic}?`},
+                });
+
+                dialogRef.afterClosed().subscribe(async result => {
+                    if(result === true){
+                        let prod:any = await this.busquedaProductos(producto.codigo_producto);
+                        // console.log('Yeisonn  producto.cantidad_solic', producto.cantidad_solic);
+                        if (producto.cantidad_solic > (prod[0].disponibilidad_bodega + producto.cantidad_solicitada)) {
+                            this._snackBar.open('La cantidad supera la disponibilidad del producto', 'e');
+                            producto.cantidad_solic = producto.cantidad_solicitada;
+                        } else {
+                            console.log('Yeisonn  producto.cantidad_pendiente', producto.cantidad_pendiente);
+                            await this.modificarCantidadProductoPedido(this.pedido.numeroPedido, producto.codigo_producto, producto.cantidad_solicitada, producto.cantidad_solic, producto.cantidad_pendiente);
+                            await this.consultarDetallePedido(this.pedido.numeroPedido);
+                        }
+                    }
 
 
-                // })
+                })
 
             }
         }
@@ -442,8 +440,12 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
 
     async modificarCantidadProductoPedido(numeroPedido, codigoProducto, cantidadSolicitada, cantidadSolic, cantidadPendiente){
+        if(cantidadPendiente != cantidadSolicitada){
+            this._snackBar.open('La cantidad pendiente debe coincidir con la ', 'e');
+            return false;
+        }
         let response = await this.service.post('actualizarCantidadesDetallePedido', {
-            numeroPedido, codigoProducto, cantidadSolicitada, cantidadSolic, cantidadPendiente
+            numeroPedido, codigoProducto, cantidadSolicitada, cantidadSolic, cantidadPendiente: cantidadSolic
         })
         if(this._snackBar.valError(response))
             return false;
@@ -544,7 +546,8 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
                 if(pedidos){
                     this.pedido.esTemporal = false;
                     this.pedido.numeroPedido = pedidos.pedidoFarmacia;
-                    this.inicializarTabla();
+                    this.modificacion = true;
+                    await this.consultarDetallePedido(pedidos.pedidoFarmacia);
                     if(this.pedido.tipo == this.MULTIPLE)
                         this._snackBar.open(`Pedido Generado Correctamente No . ${pedidos.pedidoCliente} Pedido Farmacia No. ${pedidos.pedidoFarmacia}`);
                     else
@@ -588,5 +591,10 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         window.open(namePdf, '_blank')
 
     }
+
+    async openUploadFile(){
+
+    }
+
 
 }

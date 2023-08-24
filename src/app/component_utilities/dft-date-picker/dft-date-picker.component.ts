@@ -10,56 +10,6 @@ import Fecha from '../../helpers_g/fecha';
 })
 
 export class DftDatePickerComponent implements OnInit {
-
-  // constructor(private fecha: Fecha) { }
-
-  // date = new FormControl(new Date());
-
-  // @Output() valueChange = new EventEmitter();
-  // @Input() _width : any;
-  // @Input() _label : any;
-  // @Input() _typeFecha : string;
-  // @Input() fechaSeleccionada: any = "";
-
-  // serializedDate = new FormControl((new Date()).toISOString());
-
-  //   ngOnInit(): void {
-  //       let _date:Date;
-  //       console.log('this._typeFecha', this._typeFecha);
-  //       let fechas = {
-  //           '_fechaInicial': this.fecha.getFechaIncial(),
-  //           'I': this.fecha.getFechaIncial(),
-  //           'T': this.fecha.getFechaMenosMeses(),
-  //           '3M': this.fecha.getFechaMenos3Meses(),
-  //           'A': this.fecha.getFechaActual()
-  //       };
-  //       _date = fechas[this._typeFecha];
-
-  //       // if(this._typeFecha === "_fechaInicial")
-  //       //     _date = new Date(new Date().getFullYear(), 0);
-  //       // if(this._typeFecha === "I")
-  //       //     _date = new Date(new Date().getFullYear(), 0);
-  //       // if(this._typeFecha === "T")
-  //       //     _date = new Date(new Date().getFullYear(), 0);
-  //       // else
-  //       //     _date = new Date();
-  //       //this.date = new FormControl(_date);
-
-  //       this.date = new FormControl(_date || new Date());
-  //       this.obtenerFecha();
-  //   }
-
-  // obtenerFecha(){
-  //   //revisar
-  //   this.fechaSeleccionada = this.date.value;
-  //   let mes = this.fechaSeleccionada.getMonth() + 1;
-  //   let fecha = (this.fechaSeleccionada.getFullYear() + '-' + mes + '-' + this.fechaSeleccionada.getDate()).toString();
-  //   // this.fechaSeleccionada = '';
-  //   this.valueChange.emit(fecha);
-  // }
-
-  // Definir las propiedades de la clase
-
   constructor(private fecha: Fecha) { } // Inyectar el servicio Fecha en el constructor
 
   // Crear una instancia de FormControl y asignarla a la propiedad 'date'
@@ -73,27 +23,50 @@ export class DftDatePickerComponent implements OnInit {
   @Input() inputDisabled: boolean = false;
 
   ngOnInit(): void {
-    let _date: Date;
-    console.log('this._typeFecha', this._typeFecha);
-    let fechas = {
-      '_fechaInicial': this.fecha.getFechaIncial(),
-      'I': this.fecha.getFechaIncial(),
-      'T': this.fecha.getFechaMenosMeses(),
-      '3M': this.fecha.getFechaMenos3Meses(),
-      'A': this.fecha.getFechaActual()
-    };
-    _date = fechas[this._typeFecha];
+    // let _date: Date;
+    // console.log('this._typeFecha', this._typeFecha);
+    // let fechas = {
+    //   '_fechaInicial': this.fecha.getFechaIncial(),
+    //   'I': this.fecha.getFechaIncial(),
+    //   'T': this.fecha.getFechaMenosMeses(),
+    //   '3M': this.fecha.getFechaMenos3Meses(),
+    //   'A': this.fecha.getFechaActual()
+    // };
+    // _date = fechas[this._typeFecha];
 
-    if (!this.fechaSeleccionada) {
+    // if (!this.fechaSeleccionada) {
+    //   // Si no se ha seleccionado una fecha, se establece el valor predeterminado (_date o nueva fecha actual)
+    //   this.date.setValue(_date || new Date());
+    // } else {
+    //   // Si hay una fecha seleccionada, se convierte a una instancia de Date y se establece como valor
+    //   const parsedDate = new Date(this.fechaSeleccionada);
+    //   this.date.setValue(parsedDate);
+    // }
+
+    // this.obtenerFecha(); // Llamar al método para obtener la fecha y emitir el evento
+    if (this._typeFecha === "vacio" ) {
+      // Si _typeFecha está vacío, no se establecerá ninguna fecha en el FormControl
+      this.date.setValue(null);
+    } else {
+      let _date: Date;
+      console.log('this._typeFecha', this._typeFecha);
+      let fechas = {
+        '_fechaInicial': this.fecha.getFechaIncial(),
+        'I': this.fecha.getFechaIncial(),
+        'T': this.fecha.getFechaMenosMeses(),
+        '3M': this.fecha.getFechaMenos3Meses(),
+        'A': this.fecha.getFechaActual()
+      };
+      _date = fechas[this._typeFecha];
+  
+      // Actualización: Vaciar la propiedad fechaSeleccionada para que el input esté vacío
+      this.fechaSeleccionada = "";
+  
       // Si no se ha seleccionado una fecha, se establece el valor predeterminado (_date o nueva fecha actual)
       this.date.setValue(_date || new Date());
-    } else {
-      // Si hay una fecha seleccionada, se convierte a una instancia de Date y se establece como valor
-      const parsedDate = new Date(this.fechaSeleccionada);
-      this.date.setValue(parsedDate);
+  
+      this.obtenerFecha(); // Llamar al método para obtener la fecha y emitir el evento
     }
-
-    this.obtenerFecha(); // Llamar al método para obtener la fecha y emitir el evento
   }
 
   /**

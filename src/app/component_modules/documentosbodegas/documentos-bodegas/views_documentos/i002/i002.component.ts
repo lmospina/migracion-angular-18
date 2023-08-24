@@ -17,6 +17,27 @@ import  ComunicacionesService  from '../../../../../services/comunicaciones.serv
 })
 export class I002Component implements OnInit {
 
+    // -------------------------- Estilo -------------------------- \\
+
+    chipStylesConInfo = {
+        'width': 'max-content',
+        'display': 'block',
+        'text-align': 'center',
+        'min-width': '800px',
+        'background': 'hsl(223, 61%, 47%)',
+        'color': 'white'
+    };
+    
+    
+    chipStylesSinInfo = {
+        'width': 'max-content',
+        'display': 'block',
+        'text-align': 'center',
+        'min-width': '800px'
+    };
+
+    // -------------------------- Variables + Constructor -------------------------- \\
+
     @ViewChild('productosIngresadosTab') productosIngresadosTab: any;
     @ViewChild('productosXAutorizarTab') productosXAutorizarTab: any;
 
@@ -103,6 +124,8 @@ export class I002Component implements OnInit {
         this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
     }
 
+    
+
     // -------------------------- Tabla -------------------------- \\
 
     inicializarTabla() {
@@ -180,5 +203,19 @@ export class I002Component implements OnInit {
         Object.assign(this.data, { listaDetalleOrdenCompra: this.listaDetalleOrdenCompra });
     }
 
+    async deleteGetDocTemp(){
+        let obj = {            
+            itemId: '-1',
+            tipoDelete: 2,
+            ordenPedidoId: this.valueOrdenesCompra.descripcion,
+            docTmpId: this.listaGetDocTempotal.doc_tmp_id
+        }
+
+        const response = await this.service.post('deleteGetDocTemp', obj);
+        if(this._snackBar.valError(response)) return [];
+        if (!response.error) {
+            
+        }
+    }
       
 }

@@ -238,6 +238,9 @@ const ApiRoutes = {
         listarProductosParaAsignar: ruta('listarProductosParaAsignar', bodegas),
         listarProductosPorAutorizar: ruta('listarProductosPorAutorizar', bodegas),
         listarGetDocTemporal: ruta('listarGetDocTemporal', bodegas),
+        insertItemFOC: ruta('insertItemFOC', bodegas),
+        deleteItemProductoFOC: ruta('deleteItemProductoFOC', bodegas),
+        deleteGetDocTemp: ruta('deleteGetDocTemp', bodegas),
     },
 
 

@@ -5,6 +5,7 @@ import { Router } from "@angular/router";
 import Texto from '../../../../../../helpers_g/texto';
 import Tabla from '../../../../../../helpers_g/tabla';
 import { SnackBarService } from '../../../../../../services/snackBar/snack-bar.service';
+import { format } from 'date-fns';
 
 @Component({
     selector: 'app-lista-buscar-productos',
@@ -32,6 +33,9 @@ export class listaBuscarProductos implements OnInit {
     editing: any = {};
     loading: boolean = false;
     fechaVencimiento: any
+    tipoJustificacion: any
+    valueJustificacion: any
+    fechaActual: Date = new Date();
 
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -45,6 +49,7 @@ export class listaBuscarProductos implements OnInit {
     // -------------------------- Funcionalidades -------------------------- \\
     
     async ngOnInit(): Promise<void>  {
+        console.log("this.data ----------------------------- ", this.data);        
         this.listarLaboratorios()
         this.inicializarTabla()
         this.tabla.resizeTable(200);
@@ -55,9 +60,10 @@ export class listaBuscarProductos implements OnInit {
     }
 
     async asignarFecha(rowIndex){
-        Object.assign(this.listaProductos[rowIndex], { fechaVencimiento: this.fechaVencimiento });
+        const fecha = new Date(this.fechaVencimiento) 
+        Object.assign(this.listaProductos[rowIndex], { fechaVencimiento: fecha });
+        
     }
-
 
     async listarLaboratorios(){
         const response = await this.service.listarLaboratorios({obj: ''});
@@ -80,6 +86,24 @@ export class listaBuscarProductos implements OnInit {
         if (!pattern.test(inputChar)) {
           event.preventDefault();
         }
+    }
+
+    disableButton(){
+        if (this.data.valueListaProveedores == undefined || this.data.valueListaProveedores == '') {
+            return true
+        }else if(this.data.valueOrdenesCompra == undefined || this.data.valueOrdenesCompra == ''){
+            return true
+        }else if(this.data.observacion == undefined || this.data.observacion == ''){
+            return true
+        }else{
+            return false
+        }
+    }
+
+    restaFechas(fecha1: Date, fecha2: Date): number {
+        const unDia = 24 * 60 * 60 * 1000; // Número de milisegundos en un día
+        const diferenciaMilisegundos = fecha2.getTime() - fecha1.getTime();
+        return Math.round(diferenciaMilisegundos / unDia);
     }
 
     // -------------------------- Tabla -------------------------- \\
@@ -108,8 +132,6 @@ export class listaBuscarProductos implements OnInit {
         let obj = {
             terminoBusqueda: this.filtroBusqueda,
             ordenPedidoId: this.data.valueOrdenesCompra.descripcion,
-            // ordenPedidoId: 234165,// baxter
-            // ordenPedidoId: 234266, // Duana
             docTmpId: 0,
             laboratorio: this.laboratorio && this.laboratorio.laboratorio_id ? this.laboratorio.laboratorio_id : undefined,
             tipoBusqueda: this.valueTipoBusqueda
@@ -124,15 +146,53 @@ export class listaBuscarProductos implements OnInit {
         this.tabla.resizeTable(200);
     }
 
-    async insertItemFOC(){
-        let obj = {
-
-        }
-
-        const response = await this.service.post('insertItemFOC', obj);
-        if(this._snackBar.valError(response)) return [];
-        if (!response.error) {
-            this._snackBar.open('Temporal FOC guardado correctamente', 's')
+    async insertItemFOC(rowIndex){
+        
+        if (this.data.listaGetDocTempotal) {
+            
+            const diferencia: number = this.restaFechas(this.fechaActual, this.listaProductos[rowIndex].fechaVencimiento);
+    
+            if (diferencia >= 0 && diferencia <= 45) {
+                // console.log("Producto próximo a vencer");
+                this._snackBar.open('Producto próximo a vencer', 'e')
+                // Aquí podrías usar un servicio para mostrar una alerta en lugar de imprimir en la consola
+            }else{
+    
+                let valor = parseFloat(this.listaProductos[rowIndex].valorUniUpdate)
+                const porc_iva = this.listaProductos[rowIndex].porc_iva;
+                const porc_iva_float = parseFloat(porc_iva.replace(",", ".")); 
+                let porcentaje = ((valor + porc_iva_float) / 100)
+                let valorMasPorcentaje = valor + porcentaje
+                let totalCosto = valorMasPorcentaje * this.listaProductos[rowIndex].cantidadUpdate
+        
+                let obj = {
+                    codProducto: this.listaProductos[rowIndex].codigo_producto,
+                    cantidad: this.listaProductos[rowIndex].cantidadUpdate,
+                    lote: this.listaProductos[rowIndex].loteUpdate,
+                    fechaVencimiento: format(this.listaProductos[rowIndex].fechaVencimiento, 'yyyy-MM-dd'),
+                    justificacionIngreso: this.valueJustificacion,
+                    ordenPedidoId: this.data.valueOrdenesCompra.descripcion,
+                    totalCosto: totalCosto,
+                    itemId: '-1',
+                    valorUnitarioCompra: this.listaProductos[rowIndex].valorUniUpdate,
+                    valorUnitarioFactura: this.listaProductos[rowIndex].valorUniUpdate,
+                    fechaIngreso: format(this.fechaActual, 'yyyy-MM-dd'),
+                    porcentajeGravamen: porc_iva_float,
+                    docTmpId: this.data.listaGetDocTempotal.doc_tmp_id,
+                }
+                
+                const response = await this.service.post('insertItemFOC', obj);
+                if(this._snackBar.valError(response)) return [];
+                if (!response.error) {
+                    if (response.payload === '1') {                
+                        this._snackBar.open('Temporal FOC guardado correctamente', 's')
+                    }else if (response.payload === '2') {
+                        this._snackBar.open('El producto '+obj.codProducto+' no se encuentra en bodegas_existencias', 'e')
+                    }
+                }
+            }
+        }else{
+            this._snackBar.open('Debe crear primero el temporal', 'e')
         }
     }
 }

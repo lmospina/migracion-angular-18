@@ -10,14 +10,14 @@ export class DialogConfirmacionComponent implements OnInit {
 
     @Input() title: any;
     @Input() mensaje: any;
-    @Input() _mostrarBotones: boolean = true;
+    @Input() _quitarBotones: boolean = true;
 
-    @Input() get mostrarBotones(): boolean {
-        return this._mostrarBotones;
+    @Input() get quitarBotones(): boolean {
+        return this._quitarBotones;
     }
 
-    set mostrarBotones(value: boolean) {
-        this._mostrarBotones = value;
+    set quitarBotones(value: boolean) {
+        this._quitarBotones = value;
     }
 
     constructor(

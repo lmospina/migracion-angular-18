@@ -505,33 +505,61 @@ export default class documentosbodegasController {
     async insertItemFOC(req:Request, res:Response){        
         let data: any = req.body
         let campos = [
-            {}
+            {op: 'cantidad', txt: 'cantidad'},
+            {op: 'codProducto', txt: 'codigo producto'},
+            {op: 'lote', txt: 'lote'},
+            {op: 'fechaVencimiento', txt: 'fecha de vencimiento'},
+            {op: 'justificacionIngreso', txt: 'justificacion'},
+            {op: 'ordenPedidoId', txt: 'numero orden pedido'},
+            {op: 'totalCosto', txt: 'total costo'},
+            {op: 'itemId', txt: 'item'},
+            {op: 'valorUnitarioCompra', txt: 'valor unitario compra'},
+            {op: 'valorUnitarioFactura', txt: 'valor unitario factura'},
+            {op: 'fechaIngreso', txt: 'fecha ingreso'},
+            {op: 'porcentajeGravamen', txt: 'porcentaje iva'},
+            {op: 'docTmpId', txt: 'documento temporal id'},
         ]
-        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarGetDocTemporal(req.query);
-        res.send(this.Global.r({error: false, payload: response}));
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.documentosBodegasHelpers.insertItemFOC(data);
+        res.send(this.Global.r({error: response.error, payload: response.payload}));
+    }
+
+    /**
+     * +Documento: I002
+     * +Descripcion: Eliminar item producto FOC
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async deleteItemProductoFOC(req:Request, res:Response){        
+        let data: any = req.body
+        let campos = [
+            {op: 'codProducto', txt: 'codigo producto'},
+            {op: 'itemId', txt: 'item'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.deleteItemProductoFOC(data);
+        res.send(this.Global.r({error: response.error, payload: response.payload}));
+    }
+
+    /**
+     * +Documento: I002
+     * +Descripcion: Eliminar temporal creado
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async deleteGetDocTemp(req:Request, res:Response){        
+        let data: any = req.body
+        console.log("deleteGetDocTemp ---------------------- ", data);
+        
+        let campos = [
+            {op: 'codProducto', txt: 'codigo producto'},
+            {op: 'itemId', txt: 'item'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        // if(validacion) throw {msg: validacion};
+        // let error = await this.documentosBodegasHelpers.deleteGetDocTemp(data);
+        // res.send(this.Global.r({error}));
     }
 
 
-    // /**
-    //     * +Descripcion: Actualiza la cabecera
-    //     * @returns {response {error: bool, payload: any[]}}
-    // */
-    // async actualizarCabeceraTemporal(req:Request, res:Response){
-    //     let data:any = req.body;
-    //     console.log('listarProductos Farmacias ==========>', data);
-    //     let campos = [
-    //         {op: 'farmaciaDestino', txt: 'farmacia'},
-    //         {op: 'centroUtilidadDestino', txt: 'centro de utilidad farmacia'},
-    //         {op: 'bodegaDestino', txt: 'bodega farmacia'},
-    //         {op: 'empresaId', txt: 'empresa origen'},
-    //         {op: 'centroUtilidadId', txt: 'centro utilidad origen'},
-    //         {op: 'bodegaId', txt: 'bodega origen'},
-    //         {op: 'observacion', txt: 'observacion'},
-    //         {op: 'usuarioId', txt: 'usuario'},
-    //     ];
-    //     let validacion = this.Glb.validarCampos(data, campos);
-    //     if(validacion) throw {msg: validacion};
-    //     let response = await this.pfHelper.pfQuery.actualizarCabeceraTemporal(data.observacion, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId);
-    //     res.send(this.Glb.r({error: false, payload: response}));
-    // }
 }

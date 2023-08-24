@@ -455,7 +455,7 @@ export class FormProductos implements OnInit {
                 this._snackBar.open("Campo estado invima es obligatorio", 'e')
             }else if (this.fechaVenRInvima == format(this.fechaActual, 'yyyy-M-dd') && this.validaFecha  == false) {
                 const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-                    data: {title: 'Mensaje Informativo', mensaje: 'Realice el cambio de la Fecha de Vencimiento R. Invima, si es posible.', _mostrarBotones: true},
+                    data: {title: 'Mensaje Informativo', mensaje: 'Realice el cambio de la Fecha de Vencimiento R. Invima, si es posible.', _quitarBotones: true},
                 });
     
                 dialogRef.afterClosed().subscribe(async result => {

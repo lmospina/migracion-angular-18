@@ -56,5 +56,14 @@ router.route('/crearDocumento')
 router.route('/generarPDfDocumentoBodega')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.generarPDfDocumentoBodega, wrap, req, res)());
 
+router.route('/insertItemFOC')
+    .post((req: any, res: any) => tcWrapper(documentosbodegas.insertItemFOC, wrap, req, res)());
+
+router.route('/deleteItemProductoFOC')
+    .post((req: any, res: any) => tcWrapper(documentosbodegas.deleteItemProductoFOC, wrap, req, res)());
+
+router.route('/deleteGetDocTemp')
+    .post((req: any, res: any) => tcWrapper(documentosbodegas.deleteGetDocTemp, wrap, req, res)());
+
 
 export default router;

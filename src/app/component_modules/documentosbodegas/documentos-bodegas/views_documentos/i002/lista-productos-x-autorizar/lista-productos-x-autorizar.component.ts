@@ -7,6 +7,7 @@ import Texto from '../../../../../../helpers_g/texto';
 import Tabla from '../../../../../../helpers_g/tabla';
 import { SnackBarService } from '../../../../../../services/snackBar/snack-bar.service';
 import { listaBuscarProductos } from '../lista-buscar-productos/lista-buscar-productos.component'
+import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 
 @Component({
     selector: 'app-productos-x-autorizar',
@@ -51,7 +52,9 @@ export class listaProductosXAutorizar implements OnInit {
             animation: { to: 'left' }
             // disableClose: false,
         });
-          dialogRef.afterClosed().subscribe(async result => {})
+          dialogRef.afterClosed().subscribe(async result => {
+            this.listarProductosPorAutorizar()
+          })
     }
     
     disableButton(){
@@ -104,5 +107,30 @@ export class listaProductosXAutorizar implements OnInit {
         this.disableButton()
         this.inicializarTabla()
         this.tabla.resizeTable(200);
+    }
+
+    async deleteItemProductoFOC(rowIndex){
+
+        let obj = {
+            codProducto: this.listaProductosXAutorizar[rowIndex].codigo_producto,
+            itemId: '-1',
+            tipoDelete: 1
+        }
+
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: 'Desea eliminar el siguiente producto?', mensaje: this.listaProductosXAutorizar[rowIndex].descripcion},
+        });
+
+        dialogRef.afterClosed().subscribe(async result => {
+            if(result === true){
+                const response = await this.service.post('deleteItemProductoFOC', obj);
+                if(this._snackBar.valError(response)) return [];
+                if (!response.error) {
+                    this._snackBar.open('Se elimino producto correctamente', 's')
+                    this.listarProductosPorAutorizar()
+                }
+            }
+        })
+
     }
 }

@@ -1,10 +1,10 @@
 import { Component, Inject, Input} from '@angular/core';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { DialogConfirmComponent } from './../../component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/dialog-confirm/dialog-confirm.component';
-import upload from './../../helpers_g/global'
+import { DialogConfirmComponent } from './../../../component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/dialog-confirm/dialog-confirm.component';
+import upload from './../../../helpers_g/global'
 import * as XLSX from 'xlsx';
-import { SnackBarService } from './../../services/snackBar/snack-bar.service';
+import { SnackBarService } from './../../../services/snackBar/snack-bar.service';
 
 type AOA = any[][];
 

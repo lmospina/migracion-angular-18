@@ -124,13 +124,12 @@ import { listaProductosIngresados } from './component_modules/documentosbodegas/
 import { listaProductosXAutorizar } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-x-autorizar/lista-productos-x-autorizar.component';
 import { listaBuscarProductos } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-buscar-productos/lista-buscar-productos.component';
 import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
-import { subirArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ErroresArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
 import { ListarProductosCPComponent, factorConversion, LogsCP } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component'
 import { FormProductos } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-productos/form-productos.component'
 import { FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseInsumo,opcionesClase,opcionesSubclaseMol,opcionesSubclaseIns,opcionesGrupo } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-creacion/form-creacion.component'
-import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-excel/dialog-upload-excel.component'
+import { DialogUploadExcelComponent } from './component_utilities/dialog-excel-upload/dialog-upload-excel/dialog-upload-excel.component'
 import { AdministracionPedidosFarmaciasComponent } from './component_modules/pedidos/administracion-pedidos-farmacias/administracion-pedidos-farmacias.component';
 import { GestionarPedidosFarmaciasComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
 import { ListarProductosFarmaciaComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/listar-productos-farmacia/listar-productos-farmacia.component'
@@ -138,11 +137,11 @@ import { ListarProductosDocumentosComponent } from './component_modules/document
 import { ListarSeleccionarLoteDocumentosComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-seleccionar-lote-documentos/listar-seleccionar-lote-documentos.component';
 import { DialogConfirmacionComponent } from './component_utilities/dialog-confirmar/dialog-confirmacion/dialog-confirmacion.component';
 import { DialogConfirmarComponent } from './component_utilities/dialog-confirmar/dialog-confirmar.component';
+import { DialogExcelUploadComponent } from './component_utilities/dialog-excel-upload/dialog-excel-upload.component';
 
 @NgModule({
   declarations: [
     AppComponent,
-
     MainToolbarComponent,
     SideBarMenuComponent,
     GeneralLoaderComponent,
@@ -250,7 +249,6 @@ import { DialogConfirmarComponent } from './component_utilities/dialog-confirmar
     FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseInsumo,opcionesClase,opcionesSubclaseMol,opcionesSubclaseIns,opcionesGrupo,
     ListarProductosCPComponent,
     ListarLogsPedidoComponent,
-    subirArchivoPlanoClientes,
     factorConversion,
     DialogUploadExcelComponent,
     ErroresArchivoPlanoClientes,
@@ -260,7 +258,8 @@ import { DialogConfirmarComponent } from './component_utilities/dialog-confirmar
     ListarProductosDocumentosComponent,
     ListarSeleccionarLoteDocumentosComponent,
     DialogConfirmacionComponent,
-    DialogConfirmarComponent
+    DialogConfirmarComponent,
+    DialogExcelUploadComponent
   ],
   imports: [
     BrowserModule,

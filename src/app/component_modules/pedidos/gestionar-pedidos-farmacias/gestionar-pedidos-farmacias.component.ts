@@ -10,6 +10,7 @@ import { GestionarPedidosFarmaciasService } from '../../../services/pedidos/gest
 import { DialogConfirmarComponent } from '../../../component_utilities/dialog-confirmar/dialog-confirmar.component';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import { ListarProductosFarmaciaComponent } from './listar-productos-farmacia/listar-productos-farmacia.component'
+import { DialogExcelUploadComponent } from '../../../component_utilities/dialog-excel-upload/dialog-excel-upload.component';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 @Component({
@@ -82,7 +83,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
     ngOnInit(): void {
         this.consultarTiposUrgencia();
-        // this.listarLaboratorios();
+        this.listarLaboratorios();
         this.inicializarTabla();
         const state:any = this.location.getState();
         if(state.numeroPedido){
@@ -593,7 +594,42 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     }
 
     async openUploadFile(){
+        let columnas = ['codigo', 'cantidad'];
+        const dialogRef = this.dialog.open(DialogExcelUploadComponent, {
+            data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas, title: 'Cargar productos cotización'} , disableClose: true
+        });
 
+        dialogRef.afterClosed().subscribe(async result => {
+            console.log('result *******************************', result);
+            // if(result.response.numeroCotizacion){
+            //     this.pedido.numeroCotizacion =  result.response.numeroCotizacion;
+            //     console.log('Obvio entro');
+            //     await this.consultarDetalleCotizacion();
+            //     if(result.response.invalidos.length){
+            //         // this._snackBar.open('El archivo se ha subido correctamente pero se han presentado errores', 'w');
+            //         const dialogRef = this.dialog.open(ErroresArchivoPlanoClientes, {
+            //             data: {invalidos: result.response.invalidos}
+            //         });
+            //         dialogRef.afterClosed().subscribe(async result => {});
+            //     } else
+            //         this._snackBar.open('El archivo plano se ha subido correctamente sin errores.');
+
+            // }
+        });
+
+    }
+
+    async cargarPlanoProductos(productos){
+        // let productos = [
+        //     {codigo: "2M004M001611183",cantidad: 1},
+        //     {codigo: "2161M001611982",cantidad: 1}
+        // ];
+        //{codigo: "1124H0030001",cantidad: 15},
+
+        let response = await this.service.post('cargarPoductosPlano', {...this.pedido, productos});
+        if(this._snackBar.valError(response)) return {close: false};
+        //Se presentan dos opciones como tengo acceso al this cargar el numeropedido y detalle esde aqui o devolverselo al dialog
+        return response.payload;
     }
 
 

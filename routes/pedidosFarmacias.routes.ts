@@ -6,6 +6,12 @@ const router = Router();
 const PedidosFarmacias:PedidosFarmaciasController = new PedidosFarmaciasController();
 const wrap:object = {ctrl: PedidosFarmacias, file: 'PedidosFarmacias'};
 
+
+
+router.route('/listarLaboratorios')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarLaboratorios, wrap, req, res)());
+
+
 router.route('/listarPedidosPendientesByProducto')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarPedidosPendientesByProducto, wrap, req, res)());
 
@@ -33,13 +39,11 @@ router.route('/ingresarDetallePedidoTemporal')
 router.route('/consultarPedidoFarmaciaTemporal')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.consultarPedidoFarmaciaTemporal, wrap, req, res)());
 
-
 router.route('/listarDetallePedidoTemporal')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarDetallePedidoTemporal, wrap, req, res)());
 
 router.route('/eliminarRegistroDetalleTemporal')
     .post((req:any, res:any) => tcWrapper(PedidosFarmacias.eliminarRegistroDetalleTemporal, wrap, req, res)());
-
 
 router.route('/eliminarPedidoTemporal')
     .post((req:any, res:any) => tcWrapper(PedidosFarmacias.eliminarPedidoTemporal, wrap, req, res)());
@@ -49,7 +53,6 @@ router.route('/actualizarCabeceraTemporal')
 
 router.route('/generarPedidoFarmacia')
     .post((req:any, res:any) => tcWrapper(PedidosFarmacias.generarPedidoFarmacia, wrap, req, res)());
-
 
 router.route('/generarPdf')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.generarPdfPedido, wrap, req, res)());
@@ -62,10 +65,6 @@ router.route('/consultarDetallePedido')
 
 router.route('/actualizarCantidadesDetallePedido')
     .post((req:any, res:any) => tcWrapper(PedidosFarmacias.actualizarCantidadesDetallePedido, wrap, req, res)());
-
-
-
-
 
 router.route('/eliminarProductoDetallePedido')
     .post((req:any, res:any) => tcWrapper(PedidosFarmacias.eliminarProductoDetallePedido, wrap, req, res)());

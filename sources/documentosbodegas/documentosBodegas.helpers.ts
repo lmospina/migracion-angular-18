@@ -667,12 +667,41 @@ class documentosBodegasHelpers {
     }
   }
 
+  async deleteItemProducto(obj:any){
+    let trx = await this.documentosBodegasQuery.knex.transaction();
+    await this.documentosBodegasQuery.deleteProductoMovTem(obj, trx)
+    await this.documentosBodegasQuery.deleteItemProductoFOC(obj, trx)
+    trx.commit();
+    return false
+  }
+
   async deleteGetDocTemp(obj:any){
     let trx = await this.documentosBodegasQuery.knex.transaction();
-    await this.documentosBodegasQuery.deleteItemProductoFOC(obj, trx)
+    await this.deleteItemProducto(obj)
     await this.documentosBodegasQuery.deleteDocTemporal(obj, trx)
     trx.commit();
     return false
+  }
+
+  async newDocTempI002(obj:any){
+    let trx = await this.documentosBodegasQuery.knex.transaction();
+    let dias_venc;
+    let response = await this.documentosBodegasQuery.obtenerDiasVencimiento(obj)
+    dias_venc = response.length ?  response[0].valor : 45;
+    let result = await this.documentosBodegasQuery.newDocTemp(obj, trx)
+    let datos = {
+      bodegasDocId: obj.bodegasDocId,
+      observacion: obj.observacion,
+      usuarioId: obj.usuarioId,
+      docTmpId: result[0].doc_tmp_id,
+      cliente: obj.cliente,
+      multiple: obj.multiple,
+      farmacia: obj.farmacia
+    }
+    
+
+    console.log("newDocTemp HELPERS ------------------------- ", result);
+    
   }
 
 }

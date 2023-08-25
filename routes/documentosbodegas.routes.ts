@@ -65,5 +65,8 @@ router.route('/deleteItemProductoFOC')
 router.route('/deleteGetDocTemp')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.deleteGetDocTemp, wrap, req, res)());
 
+router.route('/newDocTemp')
+    .post((req: any, res: any) => tcWrapper(documentosbodegas.newDocTemp, wrap, req, res)());
+
 
 export default router;

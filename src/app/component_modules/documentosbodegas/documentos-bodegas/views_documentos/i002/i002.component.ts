@@ -7,6 +7,7 @@ import Tabla from 'src/app/helpers_g/tabla';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { TabChangeService } from 'src/app/helpers_g/tabsChange';
 import  ComunicacionesService  from '../../../../../services/comunicaciones.service';
+import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 // import { listaBuscarProductos } from './lista-buscar-productos/lista-buscar-productos.component'
 
 
@@ -49,10 +50,10 @@ export class I002Component implements OnInit {
     valueListaProveedores: any
     tiposBusqueda = [{ viewValue: 'Normal', value: '1'},{ viewValue: 'Legalizacion Clientes', value: '2'},{ viewValue: 'Legalizacion Farmacia', value: '3'}]
     valueTipoIngreso: any
-    tipoPedido: boolean = true;
+    tipoPedido: boolean = false;
     observacion: string = ''
     listaClientes: any[] = [];
-    valueCliente: any
+    valueCliente: any = null
     index: any = 0;
     tabs: any[] = [];
     listaOrdenCompraProveedor: any = []
@@ -60,6 +61,7 @@ export class I002Component implements OnInit {
     tablaProductos: any = {cols: [], allColumns: [] }
     listaDetalleOrdenCompra: any[] = []
     listaGetDocTempotal: any
+    valueFarmacia: any = null
 
     constructor(
         private service: I002Service,
@@ -211,11 +213,46 @@ export class I002Component implements OnInit {
             docTmpId: this.listaGetDocTempotal.doc_tmp_id
         }
 
-        const response = await this.service.post('deleteGetDocTemp', obj);
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: 'Mensaje del Sistema', mensaje: 'Desea eliminar el documento?'},
+        });
+
+        dialogRef.afterClosed().subscribe(async result => {
+            if(result === true){
+                const response = await this.service.post('deleteGetDocTemp', obj);
+                if(this._snackBar.valError(response)) return [];
+                if (!response.error) {
+                    this._snackBar.open('Se elimino el documento correctamente', 's')
+                    this.productosIngresadosTab.ngOnInit();
+                    this.productosXAutorizarTab.ngOnInit();
+                    this.listarGetDocTemporal(this.valueOrdenesCompra.descripcion)
+                }
+            }
+        })
+    }
+
+    async newDocTemp(){
+        let obj = {
+            ordenPedidoId: this.valueOrdenesCompra.descripcion,
+            bodegasDocId: this.data.bodegas_doc_id,
+            observacion: this.observacion,
+            cliente: this.valueCliente,
+            farmacia: this.valueFarmacia,
+            multiple: this.tipoPedido,
+            helpers: 'I002'
+        }
+
+        console.log("newDocTemp ------------------- ",obj );
+
+        const response = await this.service.post('newDocTemp', obj);
         if(this._snackBar.valError(response)) return [];
         if (!response.error) {
-            
+            this._snackBar.open('Se elimino el documento correctamente', 's')
+            this.productosIngresadosTab.ngOnInit();
+            this.productosXAutorizarTab.ngOnInit();
+            this.listarGetDocTemporal(this.valueOrdenesCompra.descripcion)
         }
+        
     }
       
 }

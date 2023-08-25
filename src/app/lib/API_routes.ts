@@ -241,6 +241,7 @@ const ApiRoutes = {
         insertItemFOC: ruta('insertItemFOC', bodegas),
         deleteItemProductoFOC: ruta('deleteItemProductoFOC', bodegas),
         deleteGetDocTemp: ruta('deleteGetDocTemp', bodegas),
+        newDocTemp: ruta('newDocTemp', bodegas),
     },
 
 

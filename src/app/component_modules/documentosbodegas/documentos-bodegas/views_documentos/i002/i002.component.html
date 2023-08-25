@@ -26,15 +26,15 @@
 
         <span style="width: calc(17% - 5px);" class="dft_mr_right_10" *ngIf="valueTipoIngreso == '2' || valueTipoIngreso == '3'">
             <mat-slide-toggle [(ngModel)]="tipoPedido"></mat-slide-toggle>
-            <p style="font-style: italic; display: contents;" *ngIf="!tipoPedido">Multiple</p>
-            <p style="font-style: italic; display: contents;" *ngIf="tipoPedido">Individual</p>
+            <p style="font-style: italic; display: contents;" *ngIf="!tipoPedido">Individual</p>
+            <p style="font-style: italic; display: contents;" *ngIf="tipoPedido">Multiple</p>
         </span>
 
         <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="obtenerClientes" [value]="valueCliente" [config]="config" *ngIf="valueTipoIngreso == '2'" [deshabilitar]="deshabilitar"
         [data]="listaClientes" placeholder = "Seleccionar Cliente: " class="dft_mr_right_10" (valueChange) = "asignar('valueCliente', $event)"></app-dft-select-srch-ngx>
 
         <app-dft-select-srch-ngx _width="calc(17% - 5px)" [metodo]="listarProveedores" [value]="valueListaProveedores" [config]="config" *ngIf="valueTipoIngreso == '3'"
-        [data]="listaProveedores" placeholder = "Seleccionar Orden de Compra: " class="dft_mr_right_10" (valueChange) = "asignar('valueListaProveedores', $event)"></app-dft-select-srch-ngx>
+        [data]="listaProveedores" placeholder = "Seleccionar Orden de Compra: " class="dft_mr_right_10" (valueChange) = "asignar('valueFarmacia', $event)"></app-dft-select-srch-ngx>
         
         <div style="width: calc(17% - 5px); display: inline-table;">
             <mat-form-field style="width: 110%; height: 50%;" class="dft_mr_top_15 ">
@@ -76,11 +76,11 @@
 
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="direction: rtl;">
-        <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="atras()" [disabled]="!valueOrdenesCompra" *ngIf="!listaGetDocTempotal">        
-            <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Guardar Documento
-        </button>
         <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="atras()">        
             <span class="glyphicon glyphicon-plus"><i class="bi bi-x-lg"></i></span> Cancelar
+        </button>
+        <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="newDocTemp()" [disabled]="!valueOrdenesCompra" *ngIf="!listaGetDocTempotal">        
+            <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Guardar Documento
         </button>
         <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="deleteGetDocTemp()" [disabled]="false" *ngIf="listaGetDocTempotal">        
             <span class="glyphicon glyphicon-plus"><i class="bi bi-trash3"></i></span> Eliminar

@@ -526,7 +526,7 @@ export default class documentosbodegasController {
     }
 
     /**
-     * +Documento: I002
+     * +Documento: Es generico se puede utilizar para diferentes 
      * +Descripcion: Eliminar item producto FOC
      * @returns {response {error: bool, payload: any[]}}
      */
@@ -538,7 +538,7 @@ export default class documentosbodegasController {
         ]
         let validacion = this.Global.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.deleteItemProductoFOC(data);
+        let response = await this.documentosBodegasHelpers.deleteItemProducto(data);
         res.send(this.Global.r({error: response.error, payload: response.payload}));
     }
 
@@ -552,14 +552,45 @@ export default class documentosbodegasController {
         console.log("deleteGetDocTemp ---------------------- ", data);
         
         let campos = [
-            {op: 'codProducto', txt: 'codigo producto'},
+            {op: 'ordenPedidoId', txt: 'Orden pedido Id'},
             {op: 'itemId', txt: 'item'},
         ]
         let validacion = this.Global.validarCampos(data, campos);
-        // if(validacion) throw {msg: validacion};
-        // let error = await this.documentosBodegasHelpers.deleteGetDocTemp(data);
-        // res.send(this.Global.r({error}));
+        if(validacion) throw {msg: validacion};
+        let error = await this.documentosBodegasHelpers.deleteGetDocTemp(data);
+        res.send(this.Global.r({error}));
     }
+
+    /**
+     * +Documento: I002
+     * +Descripcion: Eliminar temporal creado
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async newDocTemp(req:Request, res:Response){
+        let data: any = req.body
+        console.log("deleteGetDocTemp ---------------------- ", data);
+        
+        let campos = [
+            {op: 'ordenPedidoId', txt: 'Orden pedido Id'},
+            {op: 'bodegasDocId', txt: 'documento bodega id'},
+            {op: 'observacion', txt: 'documento bodega id'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let funcion = 'newDocTemp'+data.helpers
+        console.log("newDocTemp Controller ------------------- ", data, '\n funcion ----- ', funcion);
+        let error = await this.documentosBodegasHelpers[funcion](data);
+        res.send(this.Global.r({error}));
+    }
+
+    // data: {
+    //     orden_pedido_id: $scope.DocumentoIngreso.get_orden_compra().get_numero_orden(),
+    //     bodegas_doc_id: datos_documento.bodegas_doc_id,
+    //     observacion: $scope.DocumentoIngreso.get_orden_compra().observacion,
+    //     cliente: $scope.root.tipo_ingreso.id == 2 ?  $scope.root.cliente.contrato_id : null,
+    //     multiple: $scope.root.tipo_ingreso.id == 2 || $scope.root.tipo_ingreso.id == 3 ? $scope.root.tipoPedido : null,
+    //     farmacia: $scope.root.tipo_ingreso.id == 3 ?  $scope.root.farmacia.bod.frm : null,
+    // }
 
 
 }

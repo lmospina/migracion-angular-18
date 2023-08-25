@@ -1243,6 +1243,21 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al insertar producto '+obj.codProducto);
     }
 
+    async deleteProductoMovTem(obj:any, transaccion = null){
+        let sql = `delete
+            from
+                inv_bodegas_movimiento_tmp_d
+            where
+                item_id = '${obj.itemId}'`
+
+        let query = knex.raw(sql)
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("deleteProductoMovTem Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el producto '+obj.codProducto, null, null, transaccion);
+    }
+
     async deleteItemProductoFOC(obj:any, transaccion = null){
 
         let sqlAdd = ''
@@ -1264,6 +1279,7 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("deleteItemProductoFOC Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result, 'Error al eliminar el producto '+obj.codProducto, null, null, transaccion);
     }
 
@@ -1279,8 +1295,59 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("deleteDocTemporal Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', null, null, transaccion);
     }
+
+    async newDocTemp(obj:any, transaccion = null){
+        let sql = `INSERT INTO inv_bodegas_movimiento_tmp 
+                (doc_tmp_id, usuario_id, bodegas_doc_id, fecha_registro)
+            VALUES ( (SELECT (COALESCE(MAX(doc_tmp_id),0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp),${obj.usuarioId}, ${obj.bodegasDocId}, now()) returning doc_tmp_id`
+
+        let query = knex.raw(sql)
+        if (transaccion)
+            query.transacting(transaccion);                                     
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("newDocTemp Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result, 'Error al einsertar un temporal nuevo', null, null, transaccion);
+    }
+
+    async obtenerDiasVencimiento(obj:any){
+        let sql = `select
+                *
+            from
+                "system_modulos_variables"
+            where
+                "variable" = 'dias_vencimiento_product_bodega_farmacia_${obj.empresaId}'`
+
+        let query = knex.raw(sql)
+        let result = await this.Glb.builderSelectResponse(query, true);
+        console.log("newDocTemp Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result, 'Error al obtener los dias vencimiento');
+    }
+
+    async updateMovimientoBodegaTemp(obj:any, transaccion = null){
+        let sql = `update
+                "inv_bodegas_movimiento_tmp"
+            set
+                "bodegas_doc_id" = '${obj.bodegasDocId}',
+                "fecha_registro" = 'now()',
+                "observacion" = '${obj.observacion}'
+            where
+                "doc_tmp_id" = '${obj.docTmpId}'
+                and "usuario_id" = '${obj.usuarioId}'`
+
+        let query = knex.raw(sql)
+        if (transaccion)
+            query.transacting(transaccion);                                     
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
+        console.log("updateMovimientoBodegaTemp Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result, 'Error al obtener los dias vencimiento', null, null, transaccion);
+    }
+
+
+
+    
 }
 
 export default Query;

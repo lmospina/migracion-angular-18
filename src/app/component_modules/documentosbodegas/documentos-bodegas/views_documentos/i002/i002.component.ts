@@ -48,8 +48,8 @@ export class I002Component implements OnInit {
     
     listaProveedores = []
     valueListaProveedores: any
-    tiposBusqueda = [{ viewValue: 'Normal', value: '1'},{ viewValue: 'Legalizacion Clientes', value: '2'},{ viewValue: 'Legalizacion Farmacia', value: '3'}]
-    valueTipoIngreso: any
+    tiposBusqueda = [{ viewValue: 'Normal', value: 1},{ viewValue: 'Legalizacion Clientes', value: 2},{ viewValue: 'Legalizacion Farmacia', value: 3}]
+    valueTipoIngreso: any = 1
     tipoPedido: boolean = false;
     observacion: string = ''
     listaClientes: any[] = [];
@@ -62,6 +62,7 @@ export class I002Component implements OnInit {
     listaDetalleOrdenCompra: any[] = []
     listaGetDocTempotal: any
     valueFarmacia: any = null
+    bodegasFarmacia:any
 
     constructor(
         private service: I002Service,
@@ -83,12 +84,18 @@ export class I002Component implements OnInit {
         Object.assign(this.data, { valueOrdenesCompra: this.valueOrdenesCompra });
         Object.assign(this.data, { valueTipoIngreso: this.valueTipoIngreso });
         Object.assign(this.data, { observacion: this.observacion });
-        this.valueTipoIngreso = '1'
+        // this.valueTipoIngreso = '1'
         this.tabs.push({ index: 0, title: 'Productos Ingresados', tabKey: 'step1'});
         this.tabs.push({ index: 1, title: 'Pendientes X Autorizar', tabKey: 'step2' });
         this.subscribeOpenedMenu()
         this.inicializarTabla()
         this.tabla.resizeTable(200);
+        this.bodegasFarmacia = JSON.parse(localStorage.getItem("bodegasFarmacias"));
+        this.bodegasFarmacia.forEach(item => {
+            item.descripcion = item.empresa + ' ' + item.descripcion
+        });
+        console.log("bodegasFarmacia -------------------------- ", this.bodegasFarmacia);
+        
     }
 
     async asignar(campo:string, $event){
@@ -105,6 +112,12 @@ export class I002Component implements OnInit {
                 this.productosXAutorizarTab.listarProductosPorAutorizar();
             }
         }
+        // else if (campo == 'valueCliente') {
+        //     if (condition) {
+                
+        //     }
+        //     this.obtenerClientes()
+        // }
     }
 
     deshabilitar(item){
@@ -166,11 +179,24 @@ export class I002Component implements OnInit {
         if(this._snackBar.valError(response)) return;
         this.listaGetDocTempotal = response.payload[0];
         Object.assign(this.data, { listaGetDocTempotal: this.listaGetDocTempotal });
+        if (response.payload.length > 0) {
+            this.valueTipoIngreso = this.listaGetDocTempotal.tipo_ingreso;
+            this.tipoPedido = this.listaGetDocTempotal.multiple
+            if (this.valueTipoIngreso == 2) {
+                this.obtenerClientes(this.listaGetDocTempotal.cot_tercero_id)
+            }else if (this.valueTipoIngreso == 3) {
+                this.valueFarmacia = this.bodegasFarmacia.filter(objeto => objeto.frm === this.listaGetDocTempotal.ped_farmacia)[0];                
+            }
+        }else{
+            this.valueTipoIngreso = 1
+            this.tipoPedido = false
+        }
+        console.log("this.listaGetDocTempotal ---------------------- ", this.listaGetDocTempotal);
     }
 
     async obtenerClientes(terminoBusqueda){
         let data = [];
-        let response = await this.service.obtenerClientes({terminoBusqueda});
+        let response = await this.service.obtenerClientes({terminoBusqueda});               
         if(this._snackBar.valError(response)) return [];
         response.payload.forEach((item) => {
             if ((item.tipo_id_tercero != 'AS' && item.tipo_id_tercero != 'CE' && item.tercero_id.length > 6) ||
@@ -183,6 +209,10 @@ export class I002Component implements OnInit {
                 data.push(item);
         });
         this.listaClientes = data
+        console.log("obtenerClientes ------------------------ ", this.listaClientes);
+        if (this.listaClientes.length === 1) {
+            this.valueCliente = this.listaClientes[0]
+        } 
         return data;
     }
 
@@ -236,18 +266,29 @@ export class I002Component implements OnInit {
             ordenPedidoId: this.valueOrdenesCompra.descripcion,
             bodegasDocId: this.data.bodegas_doc_id,
             observacion: this.observacion,
-            cliente: this.valueCliente,
-            farmacia: this.valueFarmacia,
+            cliente: this.valueCliente && this.valueCliente.contrato_cliente_id ? this.valueCliente.contrato_cliente_id : null,
+            farmacia: this.valueFarmacia && this.valueFarmacia.frm ? this.valueFarmacia.frm : null,
             multiple: this.tipoPedido,
-            helpers: 'I002'
+            helpers: 'I002',
+            tipoIgreso: this.valueTipoIngreso
         }
 
-        console.log("newDocTemp ------------------- ",obj );
+        if (this.valueTipoIngreso == 1) {
+            obj.farmacia = null
+            obj.cliente = null
+            obj.multiple = null
+        }else if (this.valueTipoIngreso == 2) {
+            obj.farmacia = null
+        }else if (this.valueTipoIngreso == 3) {
+            obj.cliente = null
+        }
+
+        console.log("newDocTemp ------------------- ",obj);
 
         const response = await this.service.post('newDocTemp', obj);
         if(this._snackBar.valError(response)) return [];
         if (!response.error) {
-            this._snackBar.open('Se elimino el documento correctamente', 's')
+            this._snackBar.open('Se creo el temporal correctamente', 's')
             this.productosIngresadosTab.ngOnInit();
             this.productosXAutorizarTab.ngOnInit();
             this.listarGetDocTemporal(this.valueOrdenesCompra.descripcion)

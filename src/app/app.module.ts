@@ -120,7 +120,7 @@ import { ConfirmEliminarProductoCLiente } from './component_modules/pedidos/gest
 import { ListaDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/lista-documentos-bodegas/lista-documentos-bodegas.component';
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
 import { I002Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/i002.component';
-import { listaProductosIngresados } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-ingresados/lista-productos-ingresados.component';
+import { listaProductosIngresados, addNuevoLote } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-ingresados/lista-productos-ingresados.component';
 import { listaProductosXAutorizar } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-x-autorizar/lista-productos-x-autorizar.component';
 import { listaBuscarProductos } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-buscar-productos/lista-buscar-productos.component';
 import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
@@ -238,7 +238,7 @@ import { DialogExcelUploadComponent } from './component_utilities/dialog-excel-u
     ListaDocumentosBodegasComponent,
     E007Component,
     I002Component,
-    listaProductosIngresados,
+    listaProductosIngresados, addNuevoLote,
     listaProductosXAutorizar,
     listaBuscarProductos,
     confirmAprobarCotizacion,

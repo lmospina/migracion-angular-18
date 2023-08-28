@@ -6,6 +6,7 @@ import Texto from '../../../../../../helpers_g/texto';
 import Tabla from '../../../../../../helpers_g/tabla';
 import { SnackBarService } from '../../../../../../services/snackBar/snack-bar.service';
 import { TabChangeService } from 'src/app/helpers_g/tabsChange';
+import { NgDialogAnimationService }  from '../../../../../../services/dialog.service';
 
 @Component({
     selector: 'app-productos-ingresados',
@@ -26,7 +27,7 @@ export class listaProductosIngresados implements OnInit {
     constructor(
         private service: I002Service,
         private router: Router,
-        public dialog: MatDialog,
+        public dialog: NgDialogAnimationService,
         private texto: Texto,
         public tabla: Tabla,
         private _snackBar: SnackBarService,
@@ -48,7 +49,7 @@ export class listaProductosIngresados implements OnInit {
         this.editing[rowIndex + '-' + cell] = false;
         this.listaDetalleOrdenCompra[rowIndex][cell] = event;
         this.listaDetalleOrdenCompra = [...this.listaDetalleOrdenCompra];
-        console.log('UPDATED! ---------------- ', this.listaDetalleOrdenCompra[rowIndex]);
+        // console.log('UPDATED! ---------------- ', this.listaDetalleOrdenCompra[rowIndex]);
     }
 
     onKeyPressAll(event: KeyboardEvent) {
@@ -62,13 +63,10 @@ export class listaProductosIngresados implements OnInit {
 
     async asignarFecha(rowIndex){
         Object.assign(this.listaDetalleOrdenCompra[rowIndex], { fechaVencimiento: this.fechaVencimiento });
-        console.log("this.listaDetalleOrdenCompra[rowIndex] _-------------------- ", this.listaDetalleOrdenCompra[rowIndex]);
-        
     }
 
     async asignar(campo:string, $event){
         this[campo] = $event;
-        console.log("this[campo] _-------------------- ", this[campo]);
     }
 
     validaTitulo(){
@@ -77,6 +75,15 @@ export class listaProductosIngresados implements OnInit {
         }else{
             return 'Click para editar'
         }
+    }
+
+    addNuevoLote(obj){
+        const dialogRef = this.dialog.open(addNuevoLote, {data: obj,maxWidth: '41vw',maxHeight: '45vh',height: '100%',width: '100%', animation: { to: 'top' }});
+        
+        dialogRef.afterClosed().subscribe(async result => {
+
+        })
+
     }
 
     ngOnDestroy() {}
@@ -109,9 +116,49 @@ export class listaProductosIngresados implements OnInit {
         this.loading = false;
         this.inicializarTabla()
         this.tabla.resizeTable(200);
-        console.log("listarDetalleOrdenCompra ------------- ", this.listaDetalleOrdenCompra);
+    }
+}
+
+
+
+@Component({
+    selector: 'app-add-nuevo-lote',
+    templateUrl: './add-nuevo-lote.html',
+    styleUrls: ['./lista-productos-ingresados.component.scss']
+})
+
+export class addNuevoLote implements OnInit {
+
+    cantidadProducto: any = 0
+
+    constructor(public dialogRef: MatDialogRef<listaProductosIngresados>,
+        @Inject(MAT_DIALOG_DATA) public data: any,
+        private service: I002Service,
+        private _snackBar: SnackBarService,
+        public dialog: NgDialogAnimationService,){}
+
+    async ngOnInit(): Promise<void>  {
+        console.log("addNuevoLote ---------------------- ", this.data);
+        
     }
 
+
+    // updateValueProductos(event, cell, rowIndex, value){
+    //     this.validaProductoUpdate = value;
+    //     this.editing[rowIndex + '-' + cell] = false;
+    //     this.listaDetalleOrdenCompra[rowIndex][cell] = event;
+    //     this.listaDetalleOrdenCompra = [...this.listaDetalleOrdenCompra];
+    //     // console.log('UPDATED! ---------------- ', this.listaDetalleOrdenCompra[rowIndex]);
+    // }
+
+    onKeyPressAll(event: KeyboardEvent) {
+        const inputChar = String.fromCharCode(event.keyCode);
+        const pattern = /^[0-9]*$/;
     
+        if (!pattern.test(inputChar)) {
+          event.preventDefault();
+        }
+    }
+
 
 }

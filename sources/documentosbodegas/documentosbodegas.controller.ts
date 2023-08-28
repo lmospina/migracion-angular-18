@@ -568,17 +568,15 @@ export default class documentosbodegasController {
      */
     async newDocTemp(req:Request, res:Response){
         let data: any = req.body
-        console.log("deleteGetDocTemp ---------------------- ", data);
-        
         let campos = [
             {op: 'ordenPedidoId', txt: 'Orden pedido Id'},
             {op: 'bodegasDocId', txt: 'documento bodega id'},
             {op: 'observacion', txt: 'documento bodega id'},
+            {op: 'helpers', txt: 'identificador de documento'},
         ]
         let validacion = this.Global.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let funcion = 'newDocTemp'+data.helpers
-        console.log("newDocTemp Controller ------------------- ", data, '\n funcion ----- ', funcion);
         let error = await this.documentosBodegasHelpers[funcion](data);
         res.send(this.Global.r({error}));
     }

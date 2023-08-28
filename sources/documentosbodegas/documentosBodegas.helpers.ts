@@ -696,12 +696,14 @@ class documentosBodegasHelpers {
       docTmpId: result[0].doc_tmp_id,
       cliente: obj.cliente,
       multiple: obj.multiple,
-      farmacia: obj.farmacia
+      farmacia: obj.farmacia,
+      ordenPedidoId: obj.ordenPedidoId
     }
-    
-
-    console.log("newDocTemp HELPERS ------------------------- ", result);
-    
+    await this.documentosBodegasQuery.updateMovimientoBodegaTemp(datos, trx)
+    await this.documentosBodegasQuery.insertBodegasMovimientoOrdenesCompraTmp(datos, trx)
+    // console.log("newDocTemp HELPERS ------------------------- ", result);
+    trx.commit();
+    return false
   }
 
 }

@@ -341,7 +341,10 @@ export default class ComunicacionesService {
         localStorage.setItem('usuario', JSON.stringify(response.usuario));
         localStorage.setItem('bodegasPedidos', JSON.stringify(response.usuario.bodegasPedidos));
 
+        let bodegasPedidos = JSON.parse(localStorage.getItem("bodegasPedidos"));
+
         let empresas = {};
+        let bodegasFrm = [];
         response.usuario.centros_utilidad.forEach(_centro => {
             if (_centro.seleccionado_usuario === '1') {
                 if(!empresas[_centro.empresa_id]?.empresa_id)
@@ -350,6 +353,21 @@ export default class ComunicacionesService {
                 centro.bodegas = _centro.bodegas.filter(itm => itm.seleccionado_usuario === '1');
                 empresas[_centro.empresa_id].centros.push(centro);
             }
+
+            
+
+            let empresaId = JSON.parse(localStorage.getItem("usuario")).rol.empresa_id;
+            let empresa = bodegasPedidos.length ? bodegasPedidos.filter(item => item.empresa_id != empresaId)[0].empresa_id : '';
+                        
+            if (_centro.empresa_id != empresa) {
+              _centro.bodegas.forEach(bod => {
+                bod.frm = _centro.empresa_id + ',' + _centro.centro_utilidad_id + ',' + bod.bodega_id
+                bod.empresa = _centro.nombre_empresa
+                bodegasFrm.push(bod)
+              });
+              
+            }
+            
             // for (var i in centros) {
             //     var _empresa = centros[i];
             //     //se instancia las emrpesas del usuario
@@ -387,8 +405,9 @@ export default class ComunicacionesService {
             //     }
             // }
         })
-
+        
         localStorage.setItem('farmacias', JSON.stringify(Object.keys(empresas).map(i => empresas[i])));
+        localStorage.setItem('bodegasFarmacias', JSON.stringify(bodegasFrm));
 
         //renderiza la pag....
         console.log('Esto ya es después de la respuesta y de guardar en localstorage :', localStorage);
@@ -496,6 +515,7 @@ export default class ComunicacionesService {
       localStorage.removeItem('empresas');
       localStorage.removeItem('bodegasPedidos');
       localStorage.removeItem('farmacias');
+      localStorage.removeItem('bodegasFarmacias');
       console.log("localstorage despues de logout: ", localStorage);
       this.loggedInSource.next(false);
       this.openedSource.next(false);

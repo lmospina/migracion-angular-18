@@ -46,10 +46,13 @@
             <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'">
                 <span [title]="validaTitulo()" (click)="editing[rowIndex + -col.prop] = true">
                     <button style="font-size: larger; color: #7c7c7c;" title="Agregar producto" [disabled]="!data.listaGetDocTempotal" mat-icon-button>
-                        <mat-icon>add_circle_outline</mat-icon>
+                        <!-- <mat-icon>add_circle_outline</mat-icon> -->
+                        <i class="bi bi-check-square"></i>
                     </button>
-                    <button style="font-size: larger; color: #00cd06;" title="Agregar producto" [disabled]="!data.listaGetDocTempotal" mat-icon-button>
-                        <mat-icon>done</mat-icon>
+                    <button style="font-size: larger; color: #008b05;" title="Nuevo lote" [disabled]="!data.listaGetDocTempotal" mat-icon-button 
+                    (click)="addNuevoLote(listaDetalleOrdenCompra[rowIndex])">
+                        <!-- <mat-icon>done</mat-icon> -->
+                        <i class="bi bi-plus-square-fill"></i>
                     </button>
                 </span>
             </div>

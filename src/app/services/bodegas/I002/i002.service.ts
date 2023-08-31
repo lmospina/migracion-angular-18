@@ -45,8 +45,13 @@ export class I002Service {
 
     async listarDetalleOrdenCompra(obj: {}){
         var url = ApiRoutes.ordenesCompra.listarDetalleOrdenCompra;
-        const listLaboratorio = await this.comunicacionesService.getRequest(url, obj, this.emp);
-        return listLaboratorio;
+        const listDetalleOC = await this.comunicacionesService.getRequest(url, obj, this.emp);
+        return listDetalleOC;
     }
 
+    async insertarDetalleOrdenCompra(obj: {}){
+        var url = ApiRoutes.ordenesCompra.insertarDetalleOrdenCompra;
+        const insertDetalleOC = await this.comunicacionesService.postRequests(url, obj, this.emp);
+        return insertDetalleOC;
+    }
 }

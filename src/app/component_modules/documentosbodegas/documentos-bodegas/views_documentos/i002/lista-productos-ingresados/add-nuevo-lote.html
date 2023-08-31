@@ -21,20 +21,27 @@
                 <td style="width: 10px;">
                     <span title="Click para editar">
                             <input #inputRef1 (click)="inputRef1.select()" matInput type="number" min="0" 
-                            [ngModel]="cantidadProducto" [ngModelOptions]="{standalone: true}" placeholder="< {{data.cantidad_solicitada}}"  (keypress)="onKeyPressAll($event)"/>
+                            [(ngModel)]="cantidadProducto" placeholder="< {{data.cantidad_solicitada}}" 
+                            (keypress)="onKeyPressAll($event)" (keyup)="validarValor(data.cantidad_solicitada)"/>
                     </span>
                 </td>
+                <!-- <td *ngIf="!esValorValido" colspan="2" class="error-message">
+                    El valor ingresado debe ser menor o igual a {{valorMaximo}}.
+                </td> -->
             </tr>
         </tbody>
     </table>
-    <div class="alert alert-danger">La Cantidad debe ser mayor a 0 y menor que : {{data.cantidad_solicitada}}</div>
+    <!-- <div class="alert alert-danger">La Cantidad debe ser mayor a 0 y menor que : {{data.cantidad_solicitada}}</div> -->
+    <div *ngIf="validarValor(data.cantidad_solicitada)">
+        <div class="alert alert-danger">{{entrar}}: {{data.cantidad_solicitada}}</div> 
+    </div>
 </div>
 
 <mat-divider></mat-divider>
 
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="direction: rtl;">
-        <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" [disabled]="cantidadProducto > 0 ? false : true">        
+        <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="insertarDetalleOrdenCompra()">        
             <span class="glyphicon glyphicon-plus"><i class="bi bi-file-earmark-plus-fill"></i></span> Agregar
         </button>
         <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10">        

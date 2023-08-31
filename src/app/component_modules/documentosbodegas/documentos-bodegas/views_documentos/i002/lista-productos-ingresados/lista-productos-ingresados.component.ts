@@ -119,8 +119,6 @@ export class listaProductosIngresados implements OnInit {
     }
 }
 
-
-
 @Component({
     selector: 'app-add-nuevo-lote',
     templateUrl: './add-nuevo-lote.html',
@@ -129,7 +127,10 @@ export class listaProductosIngresados implements OnInit {
 
 export class addNuevoLote implements OnInit {
 
-    cantidadProducto: any = 0
+    cantidadProducto: number = null
+    esValorValido: boolean;
+    valorMaximo: number
+    entrar:any
 
     constructor(public dialogRef: MatDialogRef<listaProductosIngresados>,
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -139,26 +140,48 @@ export class addNuevoLote implements OnInit {
 
     async ngOnInit(): Promise<void>  {
         console.log("addNuevoLote ---------------------- ", this.data);
+        this.valorMaximo = this.data.cantidad_solicitada
         
     }
 
-
-    // updateValueProductos(event, cell, rowIndex, value){
-    //     this.validaProductoUpdate = value;
-    //     this.editing[rowIndex + '-' + cell] = false;
-    //     this.listaDetalleOrdenCompra[rowIndex][cell] = event;
-    //     this.listaDetalleOrdenCompra = [...this.listaDetalleOrdenCompra];
-    //     // console.log('UPDATED! ---------------- ', this.listaDetalleOrdenCompra[rowIndex]);
-    // }
-
     onKeyPressAll(event: KeyboardEvent) {
         const inputChar = String.fromCharCode(event.keyCode);
-        const pattern = /^[0-9]*$/;
-    
+        const pattern = /^[0-9]*$/;    
         if (!pattern.test(inputChar)) {
           event.preventDefault();
         }
     }
 
+    validarValor(cantidad: number): boolean {
+        if (this.cantidadProducto > 0 && this.cantidadProducto < cantidad) {
+          return false;
+        } else if (this.cantidadProducto === 0) {
+          this.entrar = "La Cantidad debe ser menor a ";
+          this.cantidadProducto = null;
+          return true;
+        } else {
+          this.entrar = "La Cantidad debe ser mayor a 0 y menor que ";
+          this.cantidadProducto = null;
+          return true;
+        }
+      }
+
+    async insertarDetalleOrdenCompra(){
+        let obj = {
+            numeroOrden: this.data.numero_orden,
+            codProducto: this.data.codigo_producto,
+            cantidadSolicitada: this.cantidadProducto,
+            valor: this.data.valor,
+            iva: this.data.porc_iva,
+            modificar: 0,
+            estadoDocumento: true,
+            itemId: this.data.item_id,
+            nuevoLote: true,
+        }
+        
+        console.log("pruebas  ------------------- ",obj);
+        
+        const response = this.service.insertarDetalleOrdenCompra(obj)
+    }
 
 }

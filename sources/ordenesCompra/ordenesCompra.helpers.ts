@@ -472,6 +472,101 @@ class OrdenesComprasHelper {
     })
     return resultado;
   }
+
+  async insertarDetalleOrdenCompra(obj:any){
+    let entrar: any;
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
+    // if (args.ordenes_compras.estado_documento === undefined) {
+    //   args.ordenes_compras.estado_documento = false;
+    // }
+
+    // var numero_orden = args.ordenes_compras.numero_orden;
+    // var nuevoLote = args.ordenes_compras.insert_newlote || false;
+    // var codigo_producto = args.ordenes_compras.codigo_producto;
+    // var cantidad_solicitada = args.ordenes_compras.cantidad_solicitada;
+    // var valor = args.ordenes_compras.valor;
+    // var iva = args.ordenes_compras.iva;
+    // var modificar = args.ordenes_compras.modificar || false;
+    // var logs = args.ordenes_compras.log_insert || false;
+    // var entrar;
+    // var item_id = '';
+    // var empresaId = req.body.session.empresaId;
+
+    var datos = {
+      numeroOrden: obj.numeroOrden,
+      nuevoLote: obj.nuevoLote || false,
+      codProducto: obj.codProducto,
+      cantidadSolicitada: obj.cantidadSolicitada,
+      valor: obj.valor,
+      iva: obj.iva,
+      modificar: obj.modificar || false,
+      logs: obj.log_insert || false,
+      entrar: undefined, // Declarada pero sin valor asignado
+      itemId: '',
+      empresaId: obj.empresaId
+    };    
+
+    let productosBloqueo = await this.OrdenesComprasQuery.consultarProductosBloqueo()    
+    productosBloqueo = productosBloqueo.map(item => item.codigo_producto);
+    let listarOrdenCompra = await this.OrdenesComprasQuery.listarOrdenCompra(obj)
+
+    if (listarOrdenCompra.payload[0].tiene_ingreso_temporal === 0 && listarOrdenCompra.payload[0].estado === '1') {
+      entrar = true;
+    } else {
+      entrar = obj.estadoDocumento
+      datos.itemId = obj.itemId;
+    }
+    entrar = true;
+
+    if (entrar) {
+      if (!obj.modificar) { //!modificar
+        
+        if (!obj.nuevoLote){ // nuevoLote
+          
+        }
+
+        await this.OrdenesComprasQuery.insertarDetalleOrdenCompra(obj, trx)
+        var parametro = {
+          orden_compra_id: obj.numeroOrden,
+          usuario_id: obj.usuarioId,
+          codigo_producto: obj.codProducto,
+          tabla: 'compras_ordenes_pedidos_detalle',
+          accion: '1',
+          anterior: JSON.stringify({"producto":""}),
+          actual: JSON.stringify({"producto":obj.codProducto}),
+          detalle: JSON.stringify({"numero_orden":obj.numeroOrden,"codigo_producto":obj.codProducto,"descripcion":"adicionar_producto_orden_compra","descripcionAccion":"adicinio producto"}),
+          fecha: 'now()'
+        };
+
+        if (obj.itemId !== undefined && obj.itemId !== '') {
+          await this.OrdenesComprasQuery.updateItemDetalleOrdenCompra(obj, trx)
+          if (!datos.logs){
+            await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
+            trx.commit();
+            return false
+
+          }else{
+              trx.commit();
+              return false
+          }
+        }else{
+          if (!datos.logs){
+            await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
+            trx.commit();
+            return false
+
+          }else{
+              trx.commit();
+              return false
+          }
+        }
+      }
+    }else{
+
+      
+
+    }
+  }
 }
 
 export default OrdenesComprasHelper;

@@ -701,9 +701,28 @@ class documentosBodegasHelpers {
     }
     await this.documentosBodegasQuery.updateMovimientoBodegaTemp(datos, trx)
     await this.documentosBodegasQuery.insertBodegasMovimientoOrdenesCompraTmp(datos, trx)
-    // console.log("newDocTemp HELPERS ------------------------- ", result);
     trx.commit();
     return false
+  }
+
+  async addItemDocTemporalI002(obj:any){
+    
+    // let parametros ={
+    //   usuarioId: args.movimientos_bodegas.usuario_id,
+    //   docTmpId: args.movimientos_bodegas.doc_tmp_id,
+    //   codProucto: args.movimientos_bodegas.codigo_producto,
+    //   cantidad :args.movimientos_bodegas.cantidad,
+    //   porcentajeGravamen:args.movimientos_bodegas.porcentaje_gravamen,
+    //   totalCosto:args.movimientos_bodegas.total_costo,
+    //   fechaVencimiento:args.movimientos_bodegas.fecha_vencimiento,
+    //   lote:args.movimientos_bodegas.lote,
+    //   localProd:args.movimientos_bodegas.localizacion,
+    //   totalCostoPed:args.movimientos_bodegas.total_costo_ped,
+    //   valorUnitario:args.movimientos_bodegas.valor_unitario,
+    //   itemIdCompras:args.movimientos_bodegas.item_id_compras,
+    // };
+
+    let result = await this.documentosBodegasQuery.isExistenciaBodega(obj)
   }
 
 }

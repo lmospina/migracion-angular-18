@@ -60,7 +60,7 @@
 
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"
-        [rows]=""
+        [rows]="listaProductos"
         [headerHeight]="50"
         [columnMode]="tabla.ColumnMode.force"
         [rowHeight]="35"
@@ -70,15 +70,17 @@
     >
         <ngx-datatable-column *ngFor="let col of tablaProductos.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-
+                {{row[col.prop]}}
             </ng-template>
         </ngx-datatable-column>
     </ngx-datatable>
 
 </div>
 
+<button (click)="crearDocumento()">prb</button>
+
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="direction: rtl;">
+    <div style="direction: rtl;" *ngIf="false">
         <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="atras()">        
             <span class="glyphicon glyphicon-plus"><i class="bi bi-x-lg"></i></span> Cancelar
         </button>
@@ -88,5 +90,19 @@
         <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="deleteGetDocTemp()" [disabled]="false" *ngIf="listaGetDocTempotal">        
             <span class="glyphicon glyphicon-plus"><i class="bi bi-trash3"></i></span> Eliminar
         </button>
-    </div>
+    </div>    
+</div>
+<div style="direction: rtl;" *ngIf="true">
+    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="atras()">        
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-x-lg"></i></span> Cancelar
+    </button>
+    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="deleteGetDocTemp()" [disabled]="false" *ngIf="listaGetDocTempotal">        
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-trash3"></i></span> Eliminar
+    </button>
+    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" [disabled]="!valueOrdenesCompra" (click)="crearDocumento()">        
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Crear Documento
+    </button>
+    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" [disabled]="!valueOrdenesCompra">        
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Crear Documento/Facturar
+    </button>
 </div>

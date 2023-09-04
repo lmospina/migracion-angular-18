@@ -28,6 +28,7 @@ export class listaProductosIngresados implements OnInit {
         private service: I002Service,
         private router: Router,
         public dialog: NgDialogAnimationService,
+        public dialog2: MatDialog,
         private texto: Texto,
         public tabla: Tabla,
         private _snackBar: SnackBarService,
@@ -81,7 +82,7 @@ export class listaProductosIngresados implements OnInit {
         const dialogRef = this.dialog.open(addNuevoLote, {data: obj,maxWidth: '41vw',maxHeight: '45vh',height: '100%',width: '100%', animation: { to: 'top' }});
         
         dialogRef.afterClosed().subscribe(async result => {
-
+            this.listarDetalleOrdenCompra()
         })
 
     }
@@ -117,6 +118,49 @@ export class listaProductosIngresados implements OnInit {
         this.inicializarTabla()
         this.tabla.resizeTable(200);
     }
+
+    async insertarDetalleOrdenCompra(datos){
+        let obj = {
+            numeroOrden: datos.numero_orden,
+            codProducto: datos.codigo_producto,
+            cantidadSolicitada: 10,
+            valor: datos.valor,
+            iva: datos.porc_iva,
+            modificar: 0,
+            estadoDocumento: true,
+            itemId: datos.item_id,
+            nuevoLote: true,
+            docTmpId: this.data.listaGetDocTempotal.doc_tmp_id
+        }
+        
+        // const response = await this.service.insertarDetalleOrdenCompra(obj)
+        // if(this._snackBar.valError(response)) return [];
+        
+    //     let parametros ={
+    //   usuarioId: args.movimientos_bodegas.usuario_id,
+    //   docTmpId: args.movimientos_bodegas.doc_tmp_id,
+    //   codProucto: args.movimientos_bodegas.codigo_producto,
+    //   cantidad :args.movimientos_bodegas.cantidad,
+    //   porcentajeGravamen:args.movimientos_bodegas.porcentaje_gravamen,
+    //   totalCosto:args.movimientos_bodegas.total_costo,
+    //   fechaVencimiento:args.movimientos_bodegas.fecha_vencimiento,
+    //   lote:args.movimientos_bodegas.lote,
+    //   localProd:args.movimientos_bodegas.localizacion,
+    //   totalCostoPed:args.movimientos_bodegas.total_costo_ped,
+    //   valorUnitario:args.movimientos_bodegas.valor_unitario,
+    //   itemIdCompras:args.movimientos_bodegas.item_id_compras,
+    // };
+
+        console.log("que llega aqui ---------------------- ", this.data);
+
+        console.log("que llega aqui 2---------------------- ", datos);
+        
+        this._snackBar.open('Se agrega producto', 's')
+    }
+
+    async addItemDocTemporal(){
+
+    }
 }
 
 @Component({
@@ -136,7 +180,7 @@ export class addNuevoLote implements OnInit {
         @Inject(MAT_DIALOG_DATA) public data: any,
         private service: I002Service,
         private _snackBar: SnackBarService,
-        public dialog: NgDialogAnimationService,){}
+        public dialog: MatDialog,){}
 
     async ngOnInit(): Promise<void>  {
         console.log("addNuevoLote ---------------------- ", this.data);
@@ -179,9 +223,12 @@ export class addNuevoLote implements OnInit {
             nuevoLote: true,
         }
         
-        console.log("pruebas  ------------------- ",obj);
-        
-        const response = this.service.insertarDetalleOrdenCompra(obj)
+        const response = await this.service.insertarDetalleOrdenCompra(obj)
+        if(this._snackBar.valError(response)) return [];
+        if (!response.error) {
+            this._snackBar.open('Se inserta producto para nuevo lote', 's')     
+            this.dialog.closeAll();     
+        }
     }
 
 }

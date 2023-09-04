@@ -1369,7 +1369,35 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al insertar movimiento bodegas ordenes compra temporal', null, null, transaccion);
     }
 
-    
+    async isExistenciaBodega (obj:any, transaccion = null){
+        let sql = `select
+                "c"."empresa_id",
+                "c"."centro_utilidad",
+                "c"."bodega",
+                "c"."codigo_producto"
+            from
+                "inv_bodegas_movimiento_tmp" as "a"
+            inner join
+                "inv_bodegas_documentos" as "b"
+                    on "a"."bodegas_doc_id" = "b"."bodegas_doc_id"
+            inner join
+                "existencias_bodegas" as "c"
+                    on "c"."empresa_id" = "b"."empresa_id"
+                    and "c"."centro_utilidad" = "b"."centro_utilidad"
+                    and "c"."bodega" = "b"."bodega"
+            where
+                "a"."usuario_id" = '${obj.usuarioId}'
+                and "a"."doc_tmp_id" = '${obj.docTmpId}'
+                and "c"."codigo_producto" = '${obj.codProducto}'`
+
+        let query = knex.raw(sql)
+        if (transaccion)
+            query.transacting(transaccion);                                     
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
+        console.log("isExistenciaBodega Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result, 'Error al consultar existencia bodega', null, null, transaccion);
+
+    }
 }
 
 export default Query;

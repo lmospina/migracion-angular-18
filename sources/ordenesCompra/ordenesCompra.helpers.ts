@@ -503,7 +503,9 @@ class OrdenesComprasHelper {
       logs: obj.log_insert || false,
       entrar: undefined, // Declarada pero sin valor asignado
       itemId: '',
-      empresaId: obj.empresaId
+      empresaId: obj.empresaId,
+      terminoBusqueda: obj.codProducto,
+      numeroPedido: obj.numeroOrden
     };    
 
     let productosBloqueo = await this.OrdenesComprasQuery.consultarProductosBloqueo()    
@@ -522,7 +524,20 @@ class OrdenesComprasHelper {
       if (!obj.modificar) { //!modificar
         
         if (!obj.nuevoLote){ // nuevoLote
-          
+          console.log("va a consultar el producto en el detalle")
+
+          // let existeProductoEnDetalle = await that.m_ordenes_compra.consultar_producto_en_detalle_orden_compra( { codigo_producto, numero_orden } );
+          // if(existeProductoEnDetalle.error){
+          //     res.send(G.utils.r(req.url, 'Error al consultar el detalle de la orden', 403, {orden_compra: []}));
+          //     return
+          // }else if(existeProductoEnDetalle.payload.length > 0){
+          //     res.send(G.utils.r(req.url, 'No es posible insertar el mismo producto más de una vez en la orden de compra', 403, {orden_compra: []}));
+          //     return
+          // }
+
+          // console.log("terminó de consultar el producto en el el detalle");
+          // console.log(existeProductoEnDetalle);
+
         }
 
         await this.OrdenesComprasQuery.insertarDetalleOrdenCompra(obj, trx)
@@ -539,7 +554,7 @@ class OrdenesComprasHelper {
         };
 
         if (obj.itemId !== undefined && obj.itemId !== '') {
-          await this.OrdenesComprasQuery.updateItemDetalleOrdenCompra(obj, trx)
+          await this.OrdenesComprasQuery.updateItemDetalleOrdenCompra(datos, trx)
           if (!datos.logs){
             await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
             trx.commit();
@@ -562,8 +577,69 @@ class OrdenesComprasHelper {
         }
       }
     }else{
-
+      let lista_productos = await this.OrdenesComprasQuery.consultaDetalleOrdenCompra(datos)
+      lista_productos = lista_productos.payload[0]
+      let datos2 = {
+        itemId: obj.itemId,
+        ordenPedidoId: obj.numeroOrden,
+        codigoProducto: obj.codProducto,
+        cantidadSolicitada: obj.cantidadSolicitada,
+        ultimaCompra: obj.valor,
+      }
+      await this.OrdenesComprasQuery.updateDetalleOrdenCompra(datos2)
       
+      let parametros = {
+        numero_orden: obj.numeroOrden,
+        codigo_producto: obj.codProducto,
+        cantidad_solicitada: obj.cantidadSolicitada,
+        valor: obj.valor,
+        descripcion: 'modificar_detalle_orden_compra',
+        descripcionAccion: 'modifico (unidad y/o valor)'
+
+      };
+
+      let parametro2 = {
+          orden_compra_id: obj.numeroOrden,
+          usuario_id: obj.usuarioId,
+          codigo_producto: obj.codProducto,
+          tabla: 'compras_ordenes_pedidos_detalle',
+          accion: '2',
+          anterior: JSON.stringify({"cantidad_solicitada": lista_productos.cantidad_solicitada, "valor": lista_productos.valor}),
+          detalle: JSON.stringify(parametros),
+          fecha: new Date(),
+          actual: '',
+
+      };
+
+      let cantidadAnterior = lista_productos.cantidad_solicitada;
+      let valorAnterior = lista_productos.valor;
+
+      let cantidadActual = (cantidadAnterior == lista_productos.cantidad_solicitada)?false:lista_productos.cantidad_solicitada;
+      let valorActual = (valorAnterior == lista_productos.valor)?false:lista_productos.valor;
+      
+      let devolverCantidadValorActual;
+      let devolverCantidadValorAnterior;
+      //si cantidadAnterior o valorAnterior == false es porque su valor no cambió
+      if(cantidadActual == false && valorActual == false){
+        devolverCantidadValorActual = JSON.stringify({ "mensaje" : "no hubo cambios" });
+        devolverCantidadValorAnterior = JSON.stringify({"cantidad_solicitada": cantidadAnterior, "valor": valorAnterior});
+      }else if(cantidadActual != false && valorActual == false){
+        devolverCantidadValorActual = JSON.stringify({ "cantidad_solicitada": lista_productos.cantidad_solicitada });
+        devolverCantidadValorAnterior = JSON.stringify({ "cantidad_solicitada": cantidadAnterior });
+      }else if(cantidadActual == false && valorActual != false){
+        devolverCantidadValorActual = JSON.stringify({ "valor": lista_productos.valor });
+        devolverCantidadValorAnterior = JSON.stringify({ "valor": valorAnterior });
+      }else{
+        devolverCantidadValorActual = JSON.stringify({"cantidad_solicitada": lista_productos.cantidad_solicitada, "valor": lista_productos.valor});
+        devolverCantidadValorAnterior = JSON.stringify({"cantidad_solicitada": cantidadAnterior, "valor": valorAnterior});
+      }
+
+      parametro2.actual = devolverCantidadValorActual;
+      parametro2.anterior = devolverCantidadValorAnterior;
+
+      await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro2)
+      trx.commit();
+      return false
 
     }
   }

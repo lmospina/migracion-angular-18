@@ -581,14 +581,24 @@ export default class documentosbodegasController {
         res.send(this.Global.r({error}));
     }
 
-    // data: {
-    //     orden_pedido_id: $scope.DocumentoIngreso.get_orden_compra().get_numero_orden(),
-    //     bodegas_doc_id: datos_documento.bodegas_doc_id,
-    //     observacion: $scope.DocumentoIngreso.get_orden_compra().observacion,
-    //     cliente: $scope.root.tipo_ingreso.id == 2 ?  $scope.root.cliente.contrato_id : null,
-    //     multiple: $scope.root.tipo_ingreso.id == 2 || $scope.root.tipo_ingreso.id == 3 ? $scope.root.tipoPedido : null,
-    //     farmacia: $scope.root.tipo_ingreso.id == 3 ?  $scope.root.farmacia.bod.frm : null,
-    // }
-
+    /**
+     * +Documento: I002
+     * +Descripcion: Eliminar temporal creado
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async addItemDocTemporal(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'ordenPedidoId', txt: 'Orden pedido Id'},
+            {op: 'bodegasDocId', txt: 'documento bodega id'},
+            {op: 'observacion', txt: 'documento bodega id'},
+            {op: 'helpers', txt: 'identificador de documento'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let funcion = 'addItemDocTemporal'+data.helpers
+        let error = await this.documentosBodegasHelpers[funcion](data);
+        res.send(this.Global.r({error}));
+    }
 
 }

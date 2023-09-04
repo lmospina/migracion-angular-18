@@ -2020,7 +2020,7 @@ class Query {
                     ) != 0`;
 
         const query_0 = knex.raw(sql)
-        console.log("listarDetalleOrdenCompra Query ---------------------------------- ", query_0.toString());
+        // console.log("listarDetalleOrdenCompra Query ---------------------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 
@@ -2028,7 +2028,7 @@ class Query {
         let sql = `select codigo_producto from compras_bloqueo_productos`;
         let query = knex.raw(sql)
         let result = await this.Global.builderSelectResponse(query, true);
-        console.log("consultarProductosBloqueo Query ---------------------------------- ", query.toString());
+        // console.log("consultarProductosBloqueo Query ---------------------------------- ", query.toString());
         return this.Global.checkQueryAll(result, 'Error al obtener productos bloqueados');
     }
 
@@ -2062,7 +2062,7 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);                                     
         let result = await this.Global.builderSelectResponse(query, true, transaccion);        
-        console.log("insertarDetalleOrdenCompra Query ---------------------------------- ", query.toString());
+        // console.log("insertarDetalleOrdenCompra Query ---------------------------------- ", query.toString());
         return this.Global.checkQueryAll(result, 'Error al insertar detalle del pedido', null, null, transaccion);
     }
 
@@ -2075,7 +2075,7 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);                                     
         let result = await this.Global.builderSelectResponse(query, true, transaccion);        
-        console.log("updateItemDetalleOrdenCompra Query ---------------------------------- ", query.toString());
+        // console.log("updateItemDetalleOrdenCompra Query ---------------------------------- ", query.toString());
         return this.Global.checkQueryAll(result, 'Error al actualizar el numero de unidades del producto', null, null, transaccion);
     }
 
@@ -2132,7 +2132,7 @@ class Query {
 
         let query = knex.raw(sql)
         let result = await this.Global.builderSelectResponse(query, true);
-        console.log("consultaDetalleOrdenCompra Query ---------------------------------- ", query.toString());
+        // console.log("consultaDetalleOrdenCompra Query ---------------------------------- ", query.toString());
         return this.Global.checkQueryAll(result, 'Error al obtener detalle orden compra');
     }
 

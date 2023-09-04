@@ -64,6 +64,11 @@ export class I002Component implements OnInit {
     valueFarmacia: any = null
     bodegasFarmacia:any
 
+    listaProductos: any[] = []
+    valueProductos: any = null
+    validaButtons: boolean = true
+
+
     constructor(
         private service: I002Service,
         private router: Router,
@@ -94,8 +99,20 @@ export class I002Component implements OnInit {
         this.bodegasFarmacia.forEach(item => {
             item.descripcion = item.empresa + ' ' + item.descripcion
         });
-        console.log("bodegasFarmacia -------------------------- ", this.bodegasFarmacia);
         
+        this.listaProductos.push(
+            {   
+                codigo_producto: '219A001430004',
+                descripcion: 'AGUA ESTERIL REF:ARB0303 500ml SOLUCION INYECTABLE | CAJA X 40. BAXTER',
+                lote: '123',
+                fecha_vencimiento: '12/31/2040',
+                Cantidad: '10',
+                iva: '10',
+                valor: '14,650',
+            }
+        )
+        // this.validaButtons = true
+        console.log("bodegasFarmacia -------------------------- ", this.listaProductos);
     }
 
     async asignar(campo:string, $event){
@@ -146,14 +163,14 @@ export class I002Component implements OnInit {
     inicializarTabla() {
         let columns:any = [
             {name: 'Codigo Producto', prop: 'codigo_producto', width: 60},
-            {name: 'Descripcion', prop: 'lote', width: 200},
-            {name: 'Lote', prop: 'nombre', width: 80},
-            {name: 'Fecha Vencimiento', prop: 'fecha_registro', width: 100},
-            {name: 'Cantidad', prop: 'accion_id', width: 80},
-            {name: 'Valor IVA', prop: 'cantidad_antes', width: 80},
-            {name: '% Gravament', prop: 'actual', width: 80},
-            {name: 'Valor Total', prop: 'fecha_vencimiento', width: 80},
-            {name: 'Opcion', prop: 'fecha_vencimiento', width: 80}
+            {name: 'Descripcion', prop: 'descripcion', width: 200},
+            {name: 'Lote', prop: 'lote', width: 80},
+            {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento', width: 100},
+            {name: 'Cantidad', prop: 'Cantidad', width: 80},
+            {name: 'Valor IVA', prop: 'iva', width: 80},
+            {name: '% Gravament', prop: 'iva', width: 80},
+            {name: 'Valor Total', prop: 'valor', width: 80},
+            {name: 'Opcion', width: 80}
         ];
         this.tablaProductos.cols = columns;
         this.tablaProductos.allColumns = columns;
@@ -191,7 +208,6 @@ export class I002Component implements OnInit {
             this.valueTipoIngreso = 1
             this.tipoPedido = false
         }
-        console.log("this.listaGetDocTempotal ---------------------- ", this.listaGetDocTempotal);
     }
 
     async obtenerClientes(terminoBusqueda){
@@ -209,7 +225,6 @@ export class I002Component implements OnInit {
                 data.push(item);
         });
         this.listaClientes = data
-        console.log("obtenerClientes ------------------------ ", this.listaClientes);
         if (this.listaClientes.length === 1) {
             this.valueCliente = this.listaClientes[0]
         } 
@@ -293,6 +308,33 @@ export class I002Component implements OnInit {
             this.productosXAutorizarTab.ngOnInit();
             this.listarGetDocTemporal(this.valueOrdenesCompra.descripcion)
         }
+        
+    }
+
+    async crearDocumento(){
+        // let obj = {
+        //     codigo_producto: 'codigo_producto:'
+        // }
+        // this.listaProductos.push(
+        //     {   
+        //         codigo_producto: '219A001430004',
+        //         descripcion: 'AGUA ESTERIL REF:ARB0303 500ml SOLUCION INYECTABLE | CAJA X 40. BAXTER',
+        //         lote: '123',
+        //         fecha_vencimiento: '12/31/2040',
+        //         Cantidad: '10',
+        //         iva: '10',
+        //         valor: '14,650',
+        //     }
+        // )
+
+        // this.validaButtons = true
+
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
+            
+        this._snackBar.open("se crear documento", 's')
+
+        console.log("esto es lo que se envia ------------- ", this.listaProductos[0]);
         
     }
       

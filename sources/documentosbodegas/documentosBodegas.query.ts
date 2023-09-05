@@ -1369,7 +1369,7 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al insertar movimiento bodegas ordenes compra temporal', null, null, transaccion);
     }
 
-    async isExistenciaBodega (obj:any, transaccion = null){
+    async isExistenciaBodega (obj:any){
         let sql = `select
                 "c"."empresa_id",
                 "c"."centro_utilidad",
@@ -1390,13 +1390,91 @@ class Query {
                 and "a"."doc_tmp_id" = '${obj.docTmpId}'
                 and "c"."codigo_producto" = '${obj.codProducto}'`
 
-        let query = knex.raw(sql)
-        if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
+        let query = knex.raw(sql)                                 
+        let result = await this.Glb.builderSelectResponse(query, true);        
         console.log("isExistenciaBodega Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'Error al consultar existencia bodega', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al consultar existencia bodega');
 
+    }
+
+    async isBodegaDestino(obj:any){
+        let sql = `select
+                "a"."bodega_destino"
+            from
+                "inv_bodegas_movimiento_tmp_traslados" as "a"
+            where
+                "a"."usuario_id" = '${obj.usuarioId}'
+                and "a"."doc_tmp_id" = '${obj.docTmpId}'`
+
+        let query = knex.raw(sql)                                 
+        let result = await this.Glb.builderSelectResponse(query, true);        
+        console.log("isBodegaDestino Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result, 'Error al consultar existencia bodega');
+    }
+
+    async listarGetItemsDocTemporal(obj:any){
+        let sql = `select
+                *
+            from
+                (select
+                    "a"."item_id",
+                    "a"."usuario_id",
+                    "a"."doc_tmp_id",
+                    "a"."empresa_id",
+                    "a"."centro_utilidad",
+                    "a"."bodega",
+                    "a"."codigo_producto",
+                    "a"."cantidad":: integer,
+                    "a"."porcentaje_gravamen",
+                    "a"."total_costo",
+                    to_char(a.fecha_vencimiento,
+                    'DD/MM/YYYY') as fecha_vencimiento,
+                    "a"."lote",
+                    "a"."local_prod",
+                    "a"."valor_unitario",
+                    "a"."total_costo_pedido",
+                    "a"."sw_ingresonc",
+                    "a"."item_id_compras",
+                    "a"."lote_devuelto",
+                    "a"."prefijo_temp",
+                    "a"."observacion_cambio",
+                    "d"."orden_pedido_id",
+                    COALESCE(a.cantidad_sistema,
+                    0)as cantidad_sistema,
+                    fc_descripcion_producto(b.codigo_producto) as descripcion,
+                    "b"."contenido_unidad_venta",
+                    "b"."unidad_id",
+                    "c"."descripcion" as "descripcion_unidad",
+                    (((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad) as valor_unit,
+                    ((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)) as iva,
+                    ((((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)*a.cantidad) as valor_total,
+                    (((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad))*a.cantidad) as iva_total
+                from
+                    "inv_bodegas_movimiento_tmp_d" as "a"
+                inner join
+                    "inventarios_productos" as "b"
+                        on "b"."codigo_producto" = "a"."codigo_producto"
+                inner join
+                    "unidades" as "c"
+                        on "c"."unidad_id" = "b"."unidad_id"
+                inner join
+                    "inv_bodegas_movimiento_tmp_ordenes_compra" as "d"
+                        on "d"."usuario_id" = "a"."usuario_id"
+                        and "a"."doc_tmp_id" = "d"."doc_tmp_id") as "a"
+            where
+                "a"."usuario_id" = '${obj.usuarioId}'
+                and "a"."orden_pedido_id" = '${obj.ordenPedidoId}'
+            order by
+                "a"."item_id" desc`
+
+        let query = knex.raw(sql)    
+        let result = await this.Glb.builderSelectResponse(query);
+        console.log("listarGetItemsDocTemporal Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async eliminarProductoMovimientoBodegaTemporal(obj:any, transaccion = null){
+        let sql = ``
     }
 }
 

@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, Input } from '@angular/core';
+import { Component, OnInit, Inject, Input, Output, EventEmitter } from '@angular/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { I002Service } from '../../../../../../services/bodegas/I002/i002.service'
 import { Router } from "@angular/router";
@@ -7,6 +7,7 @@ import Tabla from '../../../../../../helpers_g/tabla';
 import { SnackBarService } from '../../../../../../services/snackBar/snack-bar.service';
 import { TabChangeService } from 'src/app/helpers_g/tabsChange';
 import { NgDialogAnimationService }  from '../../../../../../services/dialog.service';
+import { differenceInDays, format } from 'date-fns';
 
 @Component({
     selector: 'app-productos-ingresados',
@@ -17,12 +18,15 @@ import { NgDialogAnimationService }  from '../../../../../../services/dialog.ser
 export class listaProductosIngresados implements OnInit {
 
     @Input() data: any;
+    @Output() ejecutarEnPadre = new EventEmitter<void>();
+
     tablaProductos: any = {cols: [], allColumns: [] }
     listaDetalleOrdenCompra: any
     validaProductoUpdate: any
     editing: any = {}
     loading: boolean = false;
     fechaVencimiento: any
+    entrar: any
 
     constructor(
         private service: I002Service,
@@ -87,6 +91,20 @@ export class listaProductosIngresados implements OnInit {
 
     }
 
+    validarValor(cantidadProducto: number, cantidad: number): boolean {
+        if (cantidadProducto > 0 && cantidadProducto < cantidad) {
+          return false;
+        } else if (cantidadProducto === 0) {
+          this.entrar = "La Cantidad debe ser menor a ";
+        //   cantidadProducto = null;
+          return true;
+        } else {
+          this.entrar = "La Cantidad debe ser mayor a 0 y menor que ";
+        //   cantidadProducto = null;
+          return true;
+        }
+    }
+
     ngOnDestroy() {}
 
     // -------------------------- Tabla -------------------------- \\
@@ -111,55 +129,126 @@ export class listaProductosIngresados implements OnInit {
     async listarDetalleOrdenCompra(){
         this.loading = true;
         const response = await this.service.listarDetalleOrdenCompra({ordenCompra: this.data.valueOrdenesCompra.numero_orden});
-        // const response = await this.service.listarDetalleOrdenCompra({ordenCompra: 234266});
         if(this._snackBar.valError(response)) return [];
         this.listaDetalleOrdenCompra = response.payload
+        
+        if (this.data.validaTabla) {            
+            const itemIdsAEliminar = this.data.validaTabla.map(objeto => objeto.item_id_compras);
+            this.listaDetalleOrdenCompra = this.listaDetalleOrdenCompra.filter(objeto => !itemIdsAEliminar.includes(objeto.item_id));
+        }
+
         this.loading = false;
         this.inicializarTabla()
         this.tabla.resizeTable(200);
     }
 
-    async insertarDetalleOrdenCompra(datos){
+    async addItemDocTemporal(datos){
+
+        console.log("addItemDocTemporal datos --------------------- ", datos);
+        
+
+        if (datos.fechaVencimiento !== null && datos.fechaVencimiento !== undefined) {
+            
+            const fecha_actual = format(new Date(), 'dd/MM/yyyy');
+            const fecha_vencimiento = format(new Date(datos.fechaVencimiento), 'dd/MM/yyyy');
+    
+            const diasDiferencia = differenceInDays(
+                new Date(fecha_vencimiento.split('/').reverse().join('-')),
+                new Date(fecha_actual.split('/').reverse().join('-'))
+            );
+    
+            if (!this.validarValor(datos.cantidad_recibida, datos.cantidad_solicitada)) {
+
+                if (datos.lote_temp.trim() !== '') {
+
+                    if (diasDiferencia < 0) {
+                        this._snackBar.open('Producto vencido','e')
+                    }
+
+                    // if (productos.valor_unitario_ingresado > (productos.valor_unitario + 0.999) || diferencia >= 0 && diferencia <= $scope.dias_venc || productos.valor_unitario_ingresado < (productos.valor_unitario - 0.999) ) {
+                    //     var mensaje = "";
+                    //     var validacionprecio = false;
+                    //     var validacionfecha = false;
+                
+                    //     if(parseInt(productos.cantidadActual) !== parseInt(productos.cantidad_solicitada)){
+                    //     productos.cantidad_solicitada=parseInt(productos.cantidadActual);
+                    //     }
+                
+                    //     if (productos.valor_unitario_ingresado > (productos.valor_unitario + 0.999)) {
+                    //         mensaje = " - El Precio Unitario es Mayor al de la Orden de Compra";
+                    //         validacionprecio = true;
+                    //     }
+                    //     if (productos.valor_unitario_ingresado < (productos.valor_unitario - 0.999)) {
+                    //         mensaje = " - El Precio Unitario es Menor al de la Orden de Compra";
+                    //         validacionprecio = true;
+                    //     }
+                    //     if (diferencia >= 0 && diferencia <= $scope.dias_venc) {
+                    //         mensaje += " - Producto Proximo a Vencer";
+                    //         validacionfecha = true;
+                    //     }
+    
+                    //     //AlertService.mostrarMensaje("warning",mensaje);
+                    //     productos.validacionfecha = validacionfecha;
+                    //     productos.validacionprecio = validacionprecio;
+                    //     productos.justificacionIngreso = mensaje;
+                    //     productos.fecha_vencimiento_formato = fecha_vencimiento;
+                    //     $scope.solicitar_aprobacion(productos);
+                    //     return;
+                    // }
+
+
+                    // if (datos.valor > (productos.valor_unitario + 0.999) || diasDiferencia >= 0 && diasDiferencia <= datos.fechaVencimiento || datos.valor < (productos.valor_unitario - 0.999) ) {
+                        
+                    // }
+
+
+
+                    
+                    
+                    console.log("addItemDocTemporal ----------------------------- ", fecha_actual, "\n ------------------------ ", fecha_vencimiento, "\n ----------------------- ", diasDiferencia);
+                }else{
+                    this._snackBar.open('El lote es obligatorio','e')
+                }                
+            }else{
+                this._snackBar.open('La cantidad recibida debe ser mayor que cero y igual o menor que '+datos.cantidad_recibida,'e')
+            }
+        }else{
+            this._snackBar.open('La fecha de vencimiento es obligatoria','e')
+        }
+
+        
+
+
+        let total_costo_ped = datos.cantidad_recibida * (parseFloat(datos.valor) + ((parseFloat(datos.valor) * datos.porc_iva) / 100));
         let obj = {
-            numeroOrden: datos.numero_orden,
+            ordenPedidoId: datos.numero_orden,
             codProducto: datos.codigo_producto,
-            cantidadSolicitada: 10,
+            cantidadSolicitada: datos.cantidad_recibida,
             valor: datos.valor,
             iva: datos.porc_iva,
             modificar: 0,
             estadoDocumento: true,
             itemId: datos.item_id,
             nuevoLote: true,
-            docTmpId: this.data.listaGetDocTempotal.doc_tmp_id
+            docTmpId: this.data.listaGetDocTempotal.doc_tmp_id,
+            fechaVencimiento: datos.fechaVencimiento,
+            lote: datos.lote_temp,
+            total_costo: total_costo_ped,
+            totalCostoPed: '0',
+            valorUnitario: '0',
+            itemIdCompras: datos.item_id,
+            helpers: 'I002',
+            bodegaDestino: ''
         }
-        
-        // const response = await this.service.insertarDetalleOrdenCompra(obj)
+
+        // const response = await this.service.post('addItemDocTemporal', obj);
         // if(this._snackBar.valError(response)) return [];
-        
-    //     let parametros ={
-    //   usuarioId: args.movimientos_bodegas.usuario_id,
-    //   docTmpId: args.movimientos_bodegas.doc_tmp_id,
-    //   codProucto: args.movimientos_bodegas.codigo_producto,
-    //   cantidad :args.movimientos_bodegas.cantidad,
-    //   porcentajeGravamen:args.movimientos_bodegas.porcentaje_gravamen,
-    //   totalCosto:args.movimientos_bodegas.total_costo,
-    //   fechaVencimiento:args.movimientos_bodegas.fecha_vencimiento,
-    //   lote:args.movimientos_bodegas.lote,
-    //   localProd:args.movimientos_bodegas.localizacion,
-    //   totalCostoPed:args.movimientos_bodegas.total_costo_ped,
-    //   valorUnitario:args.movimientos_bodegas.valor_unitario,
-    //   itemIdCompras:args.movimientos_bodegas.item_id_compras,
-    // };
 
-        console.log("que llega aqui ---------------------- ", this.data);
-
-        console.log("que llega aqui 2---------------------- ", datos);
-        
-        this._snackBar.open('Se agrega producto', 's')
-    }
-
-    async addItemDocTemporal(){
-
+        // if (!response.error) {
+        //     this._snackBar.open('Se agrega producto', 's')     
+        //     Object.assign(this.data, { productoIngresado: obj });    
+        //     this.ejecutarEnPadre.emit()   
+        // }
     }
 }
 
@@ -208,7 +297,7 @@ export class addNuevoLote implements OnInit {
           this.cantidadProducto = null;
           return true;
         }
-      }
+    }
 
     async insertarDetalleOrdenCompra(){
         let obj = {

@@ -476,21 +476,6 @@ class OrdenesComprasHelper {
   async insertarDetalleOrdenCompra(obj:any){
     let entrar: any;
     let trx = await this.OrdenesComprasQuery.knex.transaction();
-    // if (args.ordenes_compras.estado_documento === undefined) {
-    //   args.ordenes_compras.estado_documento = false;
-    // }
-
-    // var numero_orden = args.ordenes_compras.numero_orden;
-    // var nuevoLote = args.ordenes_compras.insert_newlote || false;
-    // var codigo_producto = args.ordenes_compras.codigo_producto;
-    // var cantidad_solicitada = args.ordenes_compras.cantidad_solicitada;
-    // var valor = args.ordenes_compras.valor;
-    // var iva = args.ordenes_compras.iva;
-    // var modificar = args.ordenes_compras.modificar || false;
-    // var logs = args.ordenes_compras.log_insert || false;
-    // var entrar;
-    // var item_id = '';
-    // var empresaId = req.body.session.empresaId;
 
     var datos = {
       numeroOrden: obj.numeroOrden,
@@ -525,18 +510,6 @@ class OrdenesComprasHelper {
         
         if (!obj.nuevoLote){ // nuevoLote
           console.log("va a consultar el producto en el detalle")
-
-          // let existeProductoEnDetalle = await that.m_ordenes_compra.consultar_producto_en_detalle_orden_compra( { codigo_producto, numero_orden } );
-          // if(existeProductoEnDetalle.error){
-          //     res.send(G.utils.r(req.url, 'Error al consultar el detalle de la orden', 403, {orden_compra: []}));
-          //     return
-          // }else if(existeProductoEnDetalle.payload.length > 0){
-          //     res.send(G.utils.r(req.url, 'No es posible insertar el mismo producto más de una vez en la orden de compra', 403, {orden_compra: []}));
-          //     return
-          // }
-
-          // console.log("terminó de consultar el producto en el el detalle");
-          // console.log(existeProductoEnDetalle);
 
         }
 
@@ -619,7 +592,6 @@ class OrdenesComprasHelper {
       
       let devolverCantidadValorActual;
       let devolverCantidadValorAnterior;
-      //si cantidadAnterior o valorAnterior == false es porque su valor no cambió
       if(cantidadActual == false && valorActual == false){
         devolverCantidadValorActual = JSON.stringify({ "mensaje" : "no hubo cambios" });
         devolverCantidadValorAnterior = JSON.stringify({"cantidad_solicitada": cantidadAnterior, "valor": valorAnterior});
@@ -642,6 +614,15 @@ class OrdenesComprasHelper {
       return false
 
     }
+  }
+
+  async insertarBodegaMovimientoTmpProducto(obj:any){
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
+
+    await this.OrdenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj, trx)
+
+    trx.commit();
+    return false
   }
 }
 

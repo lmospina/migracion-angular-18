@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, ViewChild  } from '@angular/core';
+import { Component, OnInit, Inject, ViewChild, NgModule  } from '@angular/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { I002Service } from '../../../../../services/bodegas/I002/i002.service'
 import { Router } from "@angular/router";
@@ -8,14 +8,23 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { TabChangeService } from 'src/app/helpers_g/tabsChange';
 import  ComunicacionesService  from '../../../../../services/comunicaciones.service';
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
+import { CommonModule, CurrencyPipe } from '@angular/common';
 // import { listaBuscarProductos } from './lista-buscar-productos/lista-buscar-productos.component'
+
+// @NgModule({
+//     declarations: [I002Component],
+//     imports: [CommonModule],
+//     providers: [CurrencyPipe], // Agrega el filtro CurrencyPipe a los providers
+// })
 
 
 @Component({
   selector: 'app-i002',
   templateUrl: './i002.component.html',
-  styleUrls: ['./i002.component.scss']
+  styleUrls: ['./i002.component.scss'],
+  providers: [CurrencyPipe], // Agrega el filtro CurrencyPipe a los providers
 })
+
 export class I002Component implements OnInit {
 
     // -------------------------- Estilo -------------------------- \\
@@ -63,6 +72,7 @@ export class I002Component implements OnInit {
     listaGetDocTempotal: any
     valueFarmacia: any = null
     bodegasFarmacia:any
+    entrar: any
 
     listaProductos: any[] = []
     valueProductos: any = null
@@ -98,21 +108,7 @@ export class I002Component implements OnInit {
         this.bodegasFarmacia = JSON.parse(localStorage.getItem("bodegasFarmacias"));
         this.bodegasFarmacia.forEach(item => {
             item.descripcion = item.empresa + ' ' + item.descripcion
-        });
-        
-        this.listaProductos.push(
-            {   
-                codigo_producto: '219A001430004',
-                descripcion: 'AGUA ESTERIL REF:ARB0303 500ml SOLUCION INYECTABLE | CAJA X 40. BAXTER',
-                lote: '123',
-                fecha_vencimiento: '12/31/2040',
-                Cantidad: '10',
-                iva: '10',
-                valor: '14,650',
-            }
-        )
-        // this.validaButtons = true
-        console.log("bodegasFarmacia -------------------------- ", this.listaProductos);
+        });        
     }
 
     async asignar(campo:string, $event){
@@ -128,13 +124,8 @@ export class I002Component implements OnInit {
                 this.productosIngresadosTab.listarDetalleOrdenCompra();
                 this.productosXAutorizarTab.listarProductosPorAutorizar();
             }
+            await this.listarProductosTabla()
         }
-        // else if (campo == 'valueCliente') {
-        //     if (condition) {
-                
-        //     }
-        //     this.obtenerClientes()
-        // }
     }
 
     deshabilitar(item){
@@ -152,6 +143,33 @@ export class I002Component implements OnInit {
         }
     }
 
+    validarButtons(){
+        
+        if (this.listaProductos) {
+            if (this.listaProductos.length <= 0) {
+                return false
+            }else{
+                return true
+            }
+        }else{
+            return false
+        }
+    }
+
+    validarValor(cantidadProducto: number, cantidad: number): boolean {
+        if (cantidadProducto > 0 && cantidadProducto < cantidad) {
+          return false;
+        } else if (cantidadProducto === 0) {
+          this.entrar = "La Cantidad debe ser menor a ";
+        //   cantidadProducto = null;
+          return true;
+        } else {
+          this.entrar = "La Cantidad debe ser mayor a 0 y menor que ";
+        //   cantidadProducto = null;
+          return true;
+        }
+    }
+
     atras(){
         this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
     }
@@ -166,10 +184,10 @@ export class I002Component implements OnInit {
             {name: 'Descripcion', prop: 'descripcion', width: 200},
             {name: 'Lote', prop: 'lote', width: 80},
             {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento', width: 100},
-            {name: 'Cantidad', prop: 'Cantidad', width: 80},
+            {name: 'Cantidad', prop: 'cantidad', width: 80},
             {name: 'Valor IVA', prop: 'iva', width: 80},
             {name: '% Gravament', prop: 'iva', width: 80},
-            {name: 'Valor Total', prop: 'valor', width: 80},
+            {name: 'Valor Total', prop: 'valor_total', width: 80},
             {name: 'Opcion', width: 80}
         ];
         this.tablaProductos.cols = columns;
@@ -298,8 +316,6 @@ export class I002Component implements OnInit {
             obj.cliente = null
         }
 
-        console.log("newDocTemp ------------------- ",obj);
-
         const response = await this.service.post('newDocTemp', obj);
         if(this._snackBar.valError(response)) return [];
         if (!response.error) {
@@ -311,31 +327,45 @@ export class I002Component implements OnInit {
         
     }
 
-    async crearDocumento(){
-        // let obj = {
-        //     codigo_producto: 'codigo_producto:'
-        // }
-        // this.listaProductos.push(
-        //     {   
-        //         codigo_producto: '219A001430004',
-        //         descripcion: 'AGUA ESTERIL REF:ARB0303 500ml SOLUCION INYECTABLE | CAJA X 40. BAXTER',
-        //         lote: '123',
-        //         fecha_vencimiento: '12/31/2040',
-        //         Cantidad: '10',
-        //         iva: '10',
-        //         valor: '14,650',
-        //     }
-        // )
+    async eliminarProductoTabla(obj){
+        // const dataFromProductosIngresados = this.productosIngresadosTab.data; // Accede a la propiedad 'data' del componente ProductosIngresados
+        // const dataFromProductosXAutorizar = this.productosXAutorizarTab.data; // Accede a la propiedad 'data' del componente ProductosXAutorizar
 
-        // this.validaButtons = true
+        console.log("esto es lo que se envia ------------- ", obj);
 
-        this.inicializarTabla()
-        this.tabla.resizeTable(200);
-            
-        this._snackBar.open("se crear documento", 's')
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: 'Desea eliminar el siguiente producto?', mensaje: obj.descripcion},
+        });
 
-        console.log("esto es lo que se envia ------------- ", this.listaProductos[0]);
+        dialogRef.afterClosed().subscribe(async result => {
+            if(result === true){
+                const response = await this.service.post('eliminarProductoMovimientoBodegaTemporal', {itemId: obj.item_id})
+                if(this._snackBar.valError(response)) return [];                
+                if (!response.error) {
+                    this._snackBar.open('Se elimino producto correctamente', 's')
+                    await this.listarProductosTabla()
+                    this.data.validaTabla = []
+                    this.productosIngresadosTab.listarDetalleOrdenCompra();
+                }
+            }
+        })
+
         
+    }
+
+    async listarProductosTabla(){
+        const response = await this.service.get('listarGetItemsDocTemporal', {ordenPedidoId: this.valueOrdenesCompra.descripcion});
+        if(this._snackBar.valError(response)) return [];
+        if (!response.error) {
+            this.listaProductos = response.payload
+            this.inicializarTabla()
+            this.tabla.resizeTable(200);
+
+            if (this.listaProductos.length > 0) {                
+                Object.assign(this.data, { validaTabla: this.listaProductos });
+                this.productosIngresadosTab.listarDetalleOrdenCompra();
+            }
+        }
     }
       
 }

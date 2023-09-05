@@ -46,7 +46,7 @@
             <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'">
                 <span [title]="validaTitulo()" (click)="editing[rowIndex + -col.prop] = true">
                     <button style="font-size: larger; color: #7c7c7c;" title="Agregar producto" [disabled]="!data.listaGetDocTempotal" mat-icon-button
-                    (click)="insertarDetalleOrdenCompra(listaDetalleOrdenCompra[rowIndex])">
+                    (click)="addItemDocTemporal(listaDetalleOrdenCompra[rowIndex])">
                         <!-- <mat-icon>add_circle_outline</mat-icon> -->
                         <i class="bi bi-check-square"></i>
                     </button>

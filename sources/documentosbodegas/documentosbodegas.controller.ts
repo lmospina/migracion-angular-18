@@ -549,8 +549,6 @@ export default class documentosbodegasController {
      */
     async deleteGetDocTemp(req:Request, res:Response){        
         let data: any = req.body
-        console.log("deleteGetDocTemp ---------------------- ", data);
-        
         let campos = [
             {op: 'ordenPedidoId', txt: 'Orden pedido Id'},
             {op: 'itemId', txt: 'item'},
@@ -562,7 +560,7 @@ export default class documentosbodegasController {
     }
 
     /**
-     * +Documento: I002
+     * +Documento: todos
      * +Descripcion: Eliminar temporal creado
      * @returns {response {error: bool, payload: any[]}}
      */
@@ -582,7 +580,7 @@ export default class documentosbodegasController {
     }
 
     /**
-     * +Documento: I002
+     * +Documento: todos
      * +Descripcion: Eliminar temporal creado
      * @returns {response {error: bool, payload: any[]}}
      */
@@ -590,8 +588,11 @@ export default class documentosbodegasController {
         let data: any = req.body
         let campos = [
             {op: 'ordenPedidoId', txt: 'Orden pedido Id'},
-            {op: 'bodegasDocId', txt: 'documento bodega id'},
-            {op: 'observacion', txt: 'documento bodega id'},
+            {op: 'cantidadSolicitada', txt: 'Cantidad recibida'},
+            {op: 'valor', txt: 'valor'},
+            {op: 'fechaVencimiento', txt: 'Fecha vencimiento'},
+            {op: 'lote', txt: 'Lote'},
+            {op: 'total_costo', txt: 'total costo'},
             {op: 'helpers', txt: 'identificador de documento'},
         ]
         let validacion = this.Global.validarCampos(data, campos);
@@ -600,5 +601,31 @@ export default class documentosbodegasController {
         let error = await this.documentosBodegasHelpers[funcion](data);
         res.send(this.Global.r({error}));
     }
+
+    /**     
+     * +Descripcion: Lista los item temporales
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarGetItemsDocTemporal(req:Request, res:Response){
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarGetItemsDocTemporal(req.query);        
+        res.send(this.Global.r({error: false, payload: response}));
+    }
+
+    /**
+     * +Documento: todos
+     * +Descripcion: Eliminar temporal creado
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async eliminarProductoMovimientoBodegaTemporal(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [            
+            {op: 'itemId', txt: 'item id'}
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let error = await this.documentosBodegasHelpers.eliminarProductoMovimientoBodegaTemporal(data);
+        res.send(this.Global.r({error}));
+    }
+
 
 }

@@ -38,6 +38,9 @@ router.route('/listarProductosPorAutorizar')
 router.route('/listarGetDocTemporal')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.listarGetDocTemporal, wrap, req, res)());
 
+router.route('/listarGetItemsDocTemporal')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarGetItemsDocTemporal, wrap, req, res)());
+
 router.route('/newDocTemporal')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.newDocTemporal, wrap, req, res)());
 
@@ -67,6 +70,12 @@ router.route('/deleteGetDocTemp')
 
 router.route('/newDocTemp')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.newDocTemp, wrap, req, res)());
+
+router.route('/addItemDocTemporal')
+    .post((req: any, res: any) => tcWrapper(documentosbodegas.addItemDocTemporal, wrap, req, res)());
+
+router.route('/eliminarProductoMovimientoBodegaTemporal')
+    .post((req: any, res: any) => tcWrapper(documentosbodegas.eliminarProductoMovimientoBodegaTemporal, wrap, req, res)());
 
 
 export default router;

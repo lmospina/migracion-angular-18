@@ -2136,6 +2136,54 @@ class Query {
         return this.Global.checkQueryAll(result, 'Error al obtener detalle orden compra');
     }
 
+    async insertarBodegaMovimientoTmpProducto(obj: any, transaccion = null){
+        console.log(" insertarBodegaMovimientoTmpProducto query -------------------------- ", obj);        
+
+        let sql = `insert into
+            inv_bodegas_movimiento_tmp_d (
+                    usuario_id,
+                    doc_tmp_id,
+                    empresa_id,
+                    centro_utilidad,
+                    bodega,
+                    codigo_producto,
+                    cantidad,
+                    porcentaje_gravamen,
+                    total_costo,
+                    fecha_vencimiento,
+                    lote,
+                    total_costo_pedido,
+                    valor_unitario,
+                    item_id_compras
+                    )
+            values( :1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11, :13, :14, :15) `
+
+        var parametros = {
+            1: obj.usuarioId,
+            2: obj.docTmpId,
+            3: obj.empresaId,
+            4: obj.centroUtilidadId,
+            5: obj.bodegaId,
+            6: obj.codProducto,
+            7: obj.cantidadSolicitada,
+            8: obj.iva,
+            9: obj.total_costo,
+            10: obj.fechaVencimiento,
+            11: obj.lote,
+            // 12: obj.localProd,
+            13: obj.totalCostoPed,
+            14: obj.valorUnitario,
+            15: obj.itemIdCompras
+        };
+
+        let query = knex.raw(sql, parametros)
+        if (transaccion)
+            query.transacting(transaccion);                                     
+        let result = await this.Global.builderSelectResponse(query, true, transaccion);        
+        console.log("insertarBodegaMovimientoTmpProducto Query ---------------------------------- ", query.toString());
+        return this.Global.checkQueryAll(result, 'Error al actualizar el numero de unidades del producto', null, null, transaccion);
+    }
+
 }
 
 

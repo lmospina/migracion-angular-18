@@ -2,10 +2,12 @@ import documentosBodegasQuery from './documentosBodegas.query'
 import Error from '../../global_helpers/error/error.helpers';
 import Redis from '../../config/redis';
 import Global from '../../global_helpers/global.helpers';
+import ordenesComprasQuery from '../ordenesCompra/ordenesCompra.query';
 
 
 class documentosBodegasHelpers {
   documentosBodegasQuery: documentosBodegasQuery;
+  ordenesComprasQuery: any;
   Error: Error;
   redis_client: any;
   Global: Global;
@@ -13,6 +15,7 @@ class documentosBodegasHelpers {
 
   constructor() {
     this.documentosBodegasQuery = new documentosBodegasQuery();
+    this.ordenesComprasQuery = new ordenesComprasQuery();
     this.Error = new Error();
     this.redis_client = new Redis().redis_client;
     this.Global = new Global();
@@ -706,23 +709,43 @@ class documentosBodegasHelpers {
   }
 
   async addItemDocTemporalI002(obj:any){
-    
-    // let parametros ={
-    //   usuarioId: args.movimientos_bodegas.usuario_id,
-    //   docTmpId: args.movimientos_bodegas.doc_tmp_id,
-    //   codProucto: args.movimientos_bodegas.codigo_producto,
-    //   cantidad :args.movimientos_bodegas.cantidad,
-    //   porcentajeGravamen:args.movimientos_bodegas.porcentaje_gravamen,
-    //   totalCosto:args.movimientos_bodegas.total_costo,
-    //   fechaVencimiento:args.movimientos_bodegas.fecha_vencimiento,
-    //   lote:args.movimientos_bodegas.lote,
-    //   localProd:args.movimientos_bodegas.localizacion,
-    //   totalCostoPed:args.movimientos_bodegas.total_costo_ped,
-    //   valorUnitario:args.movimientos_bodegas.valor_unitario,
-    //   itemIdCompras:args.movimientos_bodegas.item_id_compras,
-    // };
+    let trx = await this.documentosBodegasQuery.knex.transaction();
+    let bodega = '';
+    if(obj.prefijo !== ''){
+        bodega = obj.prefijo;
+    }
 
     let result = await this.documentosBodegasQuery.isExistenciaBodega(obj)
+
+    if (result.length === 0) {
+      throw {error: true, msg:"EL producto "+obj.codProucto+" no esta relacionado en existencias_bodega."};        
+    }else {
+      obj.empresaId       = (bodega!=='' && bodega!==undefined)?'03':result[0].empresa_id;
+      obj.centroUtilidad  = (bodega!=='' && bodega!==undefined)?'1 ':result[0].centro_utilidad;
+      obj.bodega          = (bodega!=='' && bodega!==undefined)?bodega:result[0].bodega;
+
+      let resultB = await this.documentosBodegasQuery.isBodegaDestino(obj)
+      if(resultB.length!==0){
+        obj.bodegaDestino = resultB[0].bodega_destino;
+        // return G.Q.nfcall(__traslado,that,parametros);
+      }else{
+        await this.ordenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj, trx)
+        trx.commit();
+        return false
+      }
+    }
+  }
+
+  async eliminarProductoMovimientoBodegaTemporal(obj:any){
+    let trx = await this.documentosBodegasQuery.knex.transaction();
+    await this.documentosBodegasQuery.deleteProductoMovTem(obj, trx)
+    let paramteros = {
+      itemId: obj.itemId,
+      tipoDelete: 0
+    }
+    await this.documentosBodegasQuery.deleteItemProductoFOC(paramteros, trx)
+    trx.commit();
+    return false
   }
 
 }

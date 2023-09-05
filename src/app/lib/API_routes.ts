@@ -72,6 +72,7 @@ const ApiRoutes = {
         listarOrdenCompraProveedor: ruta('listarOrdenCompraProveedor', ordenesC),
         listarDetalleOrdenCompra: ruta('listarDetalleOrdenCompra', ordenesC),
         insertarDetalleOrdenCompra: ruta('insertarDetalleOrdenCompra', ordenesC),
+        insertarBodegaMovimientoTmpProducto: ruta('insertarBodegaMovimientoTmpProducto', ordenesC),
     },
 
     getionarPedidosClientes : {
@@ -243,6 +244,9 @@ const ApiRoutes = {
         deleteItemProductoFOC: ruta('deleteItemProductoFOC', bodegas),
         deleteGetDocTemp: ruta('deleteGetDocTemp', bodegas),
         newDocTemp: ruta('newDocTemp', bodegas),
+        addItemDocTemporal: ruta('addItemDocTemporal', bodegas),
+        listarGetItemsDocTemporal: ruta('listarGetItemsDocTemporal', bodegas),
+        eliminarProductoMovimientoBodegaTemporal: ruta('eliminarProductoMovimientoBodegaTemporal', bodegas),
     },
 
 

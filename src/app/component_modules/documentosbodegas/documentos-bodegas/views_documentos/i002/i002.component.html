@@ -51,7 +51,7 @@
 
     <mat-tab-group disableRipple (selectedTabChange)="tabChange($event)" [@.disabled]="true">
         <mat-tab *ngFor="let info of tabs" [label]="info.title">
-            <app-productos-ingresados #productosIngresadosTab *ngIf="info.tabKey == 'step1'" [data]="data"></app-productos-ingresados>
+            <app-productos-ingresados #productosIngresadosTab (ejecutarEnPadre)="listarProductosTabla()" *ngIf="info.tabKey == 'step1'" [data]="data"></app-productos-ingresados>
             <app-productos-x-autorizar #productosXAutorizarTab *ngIf="info.tabKey == 'step2'" [data]="data"></app-productos-x-autorizar>
         </mat-tab>
     </mat-tab-group>
@@ -70,17 +70,26 @@
     >
         <ngx-datatable-column *ngFor="let col of tablaProductos.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                {{row[col.prop]}}
+                <span *ngIf="(col.name !== 'Opcion' && col.prop !== 'valor_total')">
+                    {{row[col.prop]}}
+                </span>
+                <span *ngIf="col.prop === 'valor_total'">
+                    {{row[col.prop] | currency }}
+                </span>
+                <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'">
+                    <button style="font-size: larger; color: #cc0000;" title="Nuevo lote" [disabled]="!data.listaGetDocTempotal" mat-icon-button
+                    (click)="eliminarProductoTabla(listaProductos[rowIndex])">                        
+                        <i class="bi bi-x-square"></i>
+                    </button>
+                </div>
             </ng-template>
         </ngx-datatable-column>
     </ngx-datatable>
 
 </div>
 
-<button (click)="crearDocumento()">prb</button>
-
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="direction: rtl;" *ngIf="false">
+    <div style="direction: rtl;" *ngIf="!validarButtons()">
         <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="atras()">        
             <span class="glyphicon glyphicon-plus"><i class="bi bi-x-lg"></i></span> Cancelar
         </button>
@@ -92,14 +101,14 @@
         </button>
     </div>    
 </div>
-<div style="direction: rtl;" *ngIf="true">
+<div style="direction: rtl;" *ngIf="validarButtons()">
     <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="atras()">        
         <span class="glyphicon glyphicon-plus"><i class="bi bi-x-lg"></i></span> Cancelar
     </button>
     <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="deleteGetDocTemp()" [disabled]="false" *ngIf="listaGetDocTempotal">        
         <span class="glyphicon glyphicon-plus"><i class="bi bi-trash3"></i></span> Eliminar
     </button>
-    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" [disabled]="!valueOrdenesCompra" (click)="crearDocumento()">        
+    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" [disabled]="!valueOrdenesCompra">        
         <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Crear Documento
     </button>
     <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" [disabled]="!valueOrdenesCompra">        

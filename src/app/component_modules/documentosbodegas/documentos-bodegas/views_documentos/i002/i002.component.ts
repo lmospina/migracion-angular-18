@@ -367,5 +367,18 @@ export class I002Component implements OnInit {
             }
         }
     }
+
+    async crearDocumento(){
+        let obj = {
+            docTempId: this.listaGetDocTempotal.doc_tmp_id,
+            ordenPedidoId: this.valueOrdenesCompra.descripcion,
+            bodegas_pedidos: JSON.parse(localStorage.getItem('bodegasPedidos'))
+        }
+
+        const response = await this.service.post('execCrearDocumento', obj);
+
+        console.log("this.valueOrdenesCompra.descripcion ------------------- ", obj);
+        
+    }
       
 }

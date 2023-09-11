@@ -77,5 +77,8 @@ router.route('/addItemDocTemporal')
 router.route('/eliminarProductoMovimientoBodegaTemporal')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.eliminarProductoMovimientoBodegaTemporal, wrap, req, res)());
 
+router.route('/execCrearDocumento')
+    .post((req: any, res: any) => tcWrapper(documentosbodegas.execCrearDocumento, wrap, req, res)());
+
 
 export default router;

@@ -627,5 +627,25 @@ export default class documentosbodegasController {
         res.send(this.Global.r({error}));
     }
 
+    /**
+     * +Documento: todos
+     * +Descripcion: Eliminar temporal creado
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async execCrearDocumento(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [            
+            {op: 'docTempId', txt: 'Documento temporal id'},
+            {op: 'ordenPedidoId', txt: 'Orden pedido id'},
+            {op: 'bodegas_pedidos', txt: 'bodegas pedidos'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let error = await this.documentosBodegasHelpers.execCrearDocumento(data);
+        res.send(this.Global.r({error}));
+    }
+
+
+
 
 }

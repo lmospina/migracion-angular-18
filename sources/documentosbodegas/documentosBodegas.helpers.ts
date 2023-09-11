@@ -748,6 +748,227 @@ class documentosBodegasHelpers {
     return false
   }
 
+  async execCrearDocumento(obj:any){
+    let trx = await this.documentosBodegasQuery.knex.transaction();
+    let parametros: any
+
+    var cabecera = [];
+    var detalle = [];
+    var consulta = [];
+    var impuesto = [];
+    var comprasTemporal = [];
+    let docTemporal
+    let result3
+
+    let result = await this.crear_documento(obj)
+
+    parametros.empresaId = result.payload.empresa_id;
+    parametros.empresa_id = result.payload.empresa_id;
+    parametros.prefijoDocumento = result.payload.prefijo_documento;
+    parametros.prefijo = result.payload.prefijo_documento;
+    parametros.numeracionDocumento = result.payload.numeracion_documento;
+    parametros.numero = result.payload.numeracion_documento;
+    parametros.ordenPedidoId = obj.ordenPedidoId;
+    parametros.usuarioId = obj.usuarioId
+    parametros.docTempId = obj.docTempId
+
+    let result2 = await this.documentosBodegasQuery.listarGetDocTemporal(parametros)
+
+    
+    if (!result2.length) {
+      throw 'Error al consultar listarGetDocTemporal';
+    }else{
+      docTemporal = result2;
+      parametros.contrato_id_legalizacion = docTemporal[0].contrato_id_legalizacion;
+      parametros.ped_farmacia = docTemporal[0].ped_farmacia;
+      
+      await this.ordenesComprasQuery.agregarBodegasMovimientoOrdenesCompras(parametros, trx)
+    }
+
+    if(docTemporal[0].tipo_ingreso == 2)
+      //result3 =  return G.Q.nfcall(__generarCotizacionAutomaticaIngreso,that , {...docTemporal[0]}, transaccion);      
+    if(docTemporal[0].tipo_ingreso == 3){
+      if(docTemporal[0].multiple && (!obj.bodegas_pedidos || !obj.bodegas_pedidos.length))
+          throw 'Error al las bodegas pedidos';
+      else
+          docTemporal[0].bodegas_pedidos = obj.bodegas_pedidos;
+      //result3 = return G.Q.nfcall(__generarPedidoFarmaciaAutomaticoIngreso,that , {...docTemporal[0]}, transaccion);
+    }
+
+    if(docTemporal[0].tipo_ingreso == 2){
+      // if(result.rowCount <= 0)
+      //     throw 'Error al crear la cotizacion';
+      // docTemporal.numero_cotizacion = result.numero_cotizacion;
+    }
+    if(docTemporal[0].tipo_ingreso == 3){
+        // console.log('result.rowCount', result)
+        // if(result.rowCount <= 0)
+        //     throw 'Error al insertar el detalle del termporal farmacia';
+        // docTemporal.temporalFarmacia = true;
+    }
+
+    result3 = docTemporal;
+    const verificarICD = parametros.prefijoDocumento == "ICD";
+    parametros.porcentaje_rtf = result[0].porcentaje_rtf;
+    parametros.porcentaje_ica = result[0].porcentaje_ica;
+    parametros.porcentaje_cree = 0;
+    parametros.porcentaje_reteiva = (verificarICD) ? 0 : result[0].porcentaje_reteiva;
+    console.log("CON ESTO FILTRAR SI TIENE O NO RETEIVA ------------------------------------");
+    console.log(parametros);
+    console.log("RETEIVA parametros.porcentaje_reteiva ",parametros.porcentaje_reteiva);
+    console.log("va a hacer un update en invbo...")
+
+    await this.documentosBodegasQuery.updateInvBodegasMovimiento(parametros, trx)
+
+    await this.documentosBodegasQuery.eliminarOrdenPedidoProductosFoc(parametros, trx)
+
+    let result4 = await this.documentosBodegasQuery.listarGetItemsDocTemporal(parametros)
+
+    let resultadoProducto = result4;
+
+    await this.documentosBodegasQuery.eliminar_documento_temporal_d(obj, trx)
+    await this.documentosBodegasQuery.deleteDocTemporal(obj, trx)
+    await this.documentosBodegasQuery.fecha_ingreso_orden_compra(parametros, trx)
+    
+    let result5 = await this.__modificarComprasOrdenesPedidosDetalle(0, resultadoProducto, 0, trx)
+
+    console.log("que trae esto __modificarComprasOrdenesPedidosDetalle helper --------------------- ", result5);
+
+    let result6 = await this.documentosBodegasQuery.listarDocumentoTempIngresoCompras(parametros)
+    
+    comprasTemporal = result6[0];
+    result6[0].prefijo = parametros.prefijoDocumento;
+    result6[0].numero = parametros.numeracionDocumento;
+
+    let result7 = await this.documentosBodegasQuery.insertarRecepcionParcialCabecera(result6[0], trx)
+
+    resultadoProducto.recepcion_parcial_id = result7[0];
+
+    let result8 = await this.__insertarRecepcionParcialDetalle(resultadoProducto, trx)
+
+    let result9 = await this.documentosBodegasQuery.listarIngresosAutorizados(comprasTemporal)
+
+    let result10 = await this.documentosBodegasQuery.getDoc(parametros, trx)
+
+    cabecera = result10;
+
+    let result11 = await this.documentosBodegasQuery.consultar_detalle_documento_despacho(parametros)
+
+    detalle = result11;
+
+    let result12 = await this.documentosBodegasQuery.ordenTercero(parametros)
+
+    consulta = result12;
+
+    let result13 = await this.documentosBodegasQuery.listarParametrosRetencion(parametros)
+
+    impuesto = result13;
+
+    var valores = {
+      valorTotal: 0,
+      porc_iva: 0,
+      ValorSubTotal: 0,
+      IvaProducto: 0,
+      IvaTotal: 0,
+      subtotal: 0,
+      total:0,
+      valorRetIva:0,
+      valorRetIca:0,
+      valorRetFte:0
+    };
+
+  }
+
+  async crear_documento(obj:any){
+    let trx = await this.documentosBodegasQuery.knex.transaction();
+
+    let documento_temporal = await this.documentosBodegasQuery.__consultar_documento_bodega_temporal(obj)
+
+    console.log("__consultar_documento_bodega_temporal helper ------------------------- ", documento_temporal);
+
+    var documento_id = documento_temporal[0].documento_id;
+    var empresa_id = documento_temporal[0].empresa_id;
+    var centro_utilidad = documento_temporal[0].centro_utilidad;
+    var bodega = documento_temporal[0].bodega;
+
+    let detalle_documento_temporal = await this.documentosBodegasQuery.__consultar_detalle_movimiento_bodega_temporal(obj)
+
+    let numeracion = await this.documentosBodegasQuery.__obtener_numeracion_documento(empresa_id, documento_id)
+
+    var prefijo_documento = numeracion[0].prefijo;
+    var numeracion_documento = numeracion[0].numeracion;
+    var observacion = documento_temporal[0].observacion;
+
+    await this.documentosBodegasQuery.__ingresar_movimiento_bodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo_documento, numeracion_documento, observacion, obj.usuarioId , trx)
+
+    await this.documentosBodegasQuery.__ingresar_detalle_movimiento_bodega(documento_id, obj.usuarioId, empresa_id, prefijo_documento, numeracion_documento, trx)
+
+    return {error: false, payload: {empresa_id: empresa_id, prefijo_documento: prefijo_documento, numeracion_documento: numeracion_documento}}
+  }
+
+  async __generarCotizacionAutomaticaIngreso(obj){
+    
+  }
+
+  async __modificarComprasOrdenesPedidosDetalle(index, obj, resultado, transaccion){
+    let productos
+    let lengthDatos = obj.length
+    let count = 0
+
+    while (count => lengthDatos) {
+      
+      productos = obj[count]
+      
+      let result = await this.documentosBodegasQuery.updateComprasOrdenesPedidosDetalle(productos, transaccion)
+      
+      if (!productos) {     
+        return false;
+      }
+      count++
+      if(count == lengthDatos){
+        return result;
+      }
+    }
+
+  }
+
+  async __insertarRecepcionParcialDetalle(obj, transaccion){
+    let productos
+    let lengthDatos = obj.length
+    let count = 0
+
+    while (count => lengthDatos) {
+
+      productos = obj[count]
+
+      // productos.recepcion_parcial_id = obj.recepcion_parcial_id;
+
+      let result = await this.documentosBodegasQuery.insertarRecepcionParcialDetalle(productos, transaccion)
+
+      if (!productos) {     
+        return false;
+      }
+      count++
+      if(count == lengthDatos){
+        return result;
+      }
+    }
+  }
+
+  async __ingresoAutorizacion(obj, transaccion){
+    let productos
+    let lengthDatos = obj.length
+    let count = 0
+
+    while (count => lengthDatos) {
+
+    }
+  }
+
+  async __impuestos(obj, transaccion){
+    
+  }
+
 }
 
 export default documentosBodegasHelpers;

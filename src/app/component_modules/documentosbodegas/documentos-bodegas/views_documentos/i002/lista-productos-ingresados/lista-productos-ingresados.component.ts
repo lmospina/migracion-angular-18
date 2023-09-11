@@ -147,23 +147,23 @@ export class listaProductosIngresados implements OnInit {
         console.log("addItemDocTemporal datos --------------------- ", datos);
         
 
-        if (datos.fechaVencimiento !== null && datos.fechaVencimiento !== undefined) {
+        // if (datos.fechaVencimiento !== null && datos.fechaVencimiento !== undefined) {
             
-            const fecha_actual = format(new Date(), 'dd/MM/yyyy');
-            const fecha_vencimiento = format(new Date(datos.fechaVencimiento), 'dd/MM/yyyy');
+        //     const fecha_actual = format(new Date(), 'dd/MM/yyyy');
+        //     const fecha_vencimiento = format(new Date(datos.fechaVencimiento), 'dd/MM/yyyy');
     
-            const diasDiferencia = differenceInDays(
-                new Date(fecha_vencimiento.split('/').reverse().join('-')),
-                new Date(fecha_actual.split('/').reverse().join('-'))
-            );
+        //     const diasDiferencia = differenceInDays(
+        //         new Date(fecha_vencimiento.split('/').reverse().join('-')),
+        //         new Date(fecha_actual.split('/').reverse().join('-'))
+        //     );
     
-            if (!this.validarValor(datos.cantidad_recibida, datos.cantidad_solicitada)) {
+        //     if (!this.validarValor(datos.cantidad_recibida, datos.cantidad_solicitada)) {
 
-                if (datos.lote_temp.trim() !== '') {
+        //         if (datos.lote_temp.trim() !== '') {
 
-                    if (diasDiferencia < 0) {
-                        this._snackBar.open('Producto vencido','e')
-                    }
+        //             if (diasDiferencia < 0) {
+        //                 this._snackBar.open('Producto vencido','e')
+        //             }
 
                     // if (productos.valor_unitario_ingresado > (productos.valor_unitario + 0.999) || diferencia >= 0 && diferencia <= $scope.dias_venc || productos.valor_unitario_ingresado < (productos.valor_unitario - 0.999) ) {
                     //     var mensaje = "";
@@ -202,53 +202,53 @@ export class listaProductosIngresados implements OnInit {
                     // }
 
 
+                    let total_costo_ped = datos.cantidad_recibida * (parseFloat(datos.valor) + ((parseFloat(datos.valor) * datos.porc_iva) / 100));
+                    let obj = {
+                        ordenPedidoId: datos.numero_orden,
+                        codProducto: datos.codigo_producto,
+                        cantidadSolicitada: datos.cantidad_recibida,
+                        valor: datos.valor,
+                        iva: datos.porc_iva,
+                        modificar: 0,
+                        estadoDocumento: true,
+                        itemId: datos.item_id,
+                        nuevoLote: true,
+                        docTmpId: this.data.listaGetDocTempotal.doc_tmp_id,
+                        fechaVencimiento: datos.fechaVencimiento,
+                        lote: datos.lote_temp,
+                        total_costo: total_costo_ped,
+                        totalCostoPed: '0',
+                        valorUnitario: '0',
+                        itemIdCompras: datos.item_id,
+                        helpers: 'I002',
+                        bodegaDestino: ''
+                    }
 
+                    const response = await this.service.post('addItemDocTemporal', obj);
+                    if(this._snackBar.valError(response)) return [];
+
+                    if (!response.error) {
+                        this._snackBar.open('Se agrega producto', 's')     
+                        Object.assign(this.data, { productoIngresado: obj });    
+                        this.ejecutarEnPadre.emit()   
+                    }
                     
                     
-                    console.log("addItemDocTemporal ----------------------------- ", fecha_actual, "\n ------------------------ ", fecha_vencimiento, "\n ----------------------- ", diasDiferencia);
-                }else{
-                    this._snackBar.open('El lote es obligatorio','e')
-                }                
-            }else{
-                this._snackBar.open('La cantidad recibida debe ser mayor que cero y igual o menor que '+datos.cantidad_recibida,'e')
-            }
-        }else{
-            this._snackBar.open('La fecha de vencimiento es obligatoria','e')
-        }
+        //             console.log("addItemDocTemporal ----------------------------- ", fecha_actual, "\n ------------------------ ", fecha_vencimiento, "\n ----------------------- ", diasDiferencia);
+        //         }else{
+        //             this._snackBar.open('El lote es obligatorio','e')
+        //         }                
+        //     }else{
+        //         this._snackBar.open('La cantidad recibida debe ser mayor que cero y igual o menor que '+datos.cantidad_recibida,'e')
+        //     }
+        // }else{
+        //     this._snackBar.open('La fecha de vencimiento es obligatoria','e')
+        // }
 
         
 
 
-        let total_costo_ped = datos.cantidad_recibida * (parseFloat(datos.valor) + ((parseFloat(datos.valor) * datos.porc_iva) / 100));
-        let obj = {
-            ordenPedidoId: datos.numero_orden,
-            codProducto: datos.codigo_producto,
-            cantidadSolicitada: datos.cantidad_recibida,
-            valor: datos.valor,
-            iva: datos.porc_iva,
-            modificar: 0,
-            estadoDocumento: true,
-            itemId: datos.item_id,
-            nuevoLote: true,
-            docTmpId: this.data.listaGetDocTempotal.doc_tmp_id,
-            fechaVencimiento: datos.fechaVencimiento,
-            lote: datos.lote_temp,
-            total_costo: total_costo_ped,
-            totalCostoPed: '0',
-            valorUnitario: '0',
-            itemIdCompras: datos.item_id,
-            helpers: 'I002',
-            bodegaDestino: ''
-        }
-
-        // const response = await this.service.post('addItemDocTemporal', obj);
-        // if(this._snackBar.valError(response)) return [];
-
-        // if (!response.error) {
-        //     this._snackBar.open('Se agrega producto', 's')     
-        //     Object.assign(this.data, { productoIngresado: obj });    
-        //     this.ejecutarEnPadre.emit()   
-        // }
+        
     }
 }
 

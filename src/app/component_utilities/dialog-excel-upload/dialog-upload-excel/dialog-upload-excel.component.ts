@@ -18,6 +18,7 @@ export class DialogUploadExcelComponent {
     @Input() metodo: any = null;
     @Input() ctrl: any;
     @Input() title: any = "Subir Archivo Plano";
+    @Input() descripcion: any;
 
     public files: any[] = [];
     disableButton: boolean = true;

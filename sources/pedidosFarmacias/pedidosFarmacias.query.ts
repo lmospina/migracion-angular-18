@@ -340,7 +340,10 @@ class Query {
         } else if (tipoBusqueda === '5') {
             sqlFiltro = " and a.codigo_producto = :8 ";
             sqlFiltro2 =   " and xa.codigo_producto = :8 ";
-        } else {
+        } else if (tipoBusqueda === '9') {
+            sqlFiltro = ` and a.codigo_producto in  (${terminoBusqueda}) `;
+            sqlFiltro2 =   ` and xa.codigo_producto in (${terminoBusqueda}) `;
+        }else {
             sqlFiltro = " and a.codigo_producto " + Cnts.db.LIKE + " :7 ";
             sqlFiltro2 = " and xa.codigo_producto " + Cnts.db.LIKE + " :7 "
         }
@@ -865,13 +868,14 @@ class Query {
     // }
 
 
-    async buscarUsuarioBloqueo(codigoTemporal, usuarioId){
+    async buscarUsuarioBloqueo(codigoTemporal){
         console.log('buscarUsuarioBloqueo *******************************************', codigoTemporal);
         var sql = ` SELECT b.nombre, b.usuario_id
                 FROM solicitud_pro_a_bod_prpal_tmp a
                 INNER JOIN system_usuarios b ON a.usuario_id = b.usuario_id
-                WHERE a.soli_a_bod_prpal_tmp_id = :1 and a.usuario_id = :2`;
-        const query = knex.raw(sql, {1: codigoTemporal, 2: usuarioId});
+                WHERE (a.soli_a_bod_prpal_tmp_id, a.usuario_id) in (${codigoTemporal})`;
+        const query = knex.raw(sql);
+        console.log('buscarUsuarioBloqueo', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }

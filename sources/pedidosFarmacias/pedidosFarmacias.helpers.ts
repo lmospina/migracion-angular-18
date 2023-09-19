@@ -93,6 +93,8 @@ class PedidosFarmaciasHelper {
             bodegasPedidos = bodegasPedidos.payload;
         }
 
+        filtro.existenciaCero = (bodegasPedidos.length > 1) ? true : false;
+
         let response = bodegasPedidos.map(async bodega => {
             console.log('bodegasPedido', bodega);
             //const response = await this.pcQuery.listarProductosClientes(empresaId, centroUtilidadId, bodegaId, contratoClienteId, tipoProducto, tipoPedido, tipoBusqueda, tipoFiltro, terminoBusqueda, filtroAvanzado, pagina, bodega);
@@ -169,8 +171,8 @@ class PedidosFarmaciasHelper {
         * @return {response {error: bool, payload: any[]}}
     */
     async buscarUsuarioBloqueo(farmaciaId: string, centroUtilidadId: string, codigoProducto: string, empresaOrigenProducto: string, centroUtilidadOrigenProducto: string, bodegaOrigenProducto: string, usuarioId: string) {
-        let codigoTemporal = farmaciaId + centroUtilidadId + codigoProducto + empresaOrigenProducto + centroUtilidadOrigenProducto + bodegaOrigenProducto;
-        return await this.pfQuery.buscarUsuarioBloqueo(codigoTemporal, usuarioId);
+        let codigoTemporal = farmaciaId + centroUtilidadId + codigoProducto + empresaOrigenProducto + centroUtilidadOrigenProducto + bodegaOrigenProducto ;
+        return await this.pfQuery.buscarUsuarioBloqueo(`('${codigoTemporal}', ${usuarioId})`);
     }
 
     /**
@@ -225,8 +227,8 @@ class PedidosFarmaciasHelper {
      async generarPedidoFarmacia(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, multiple: number, tipoProductoId: string, urgenciaId: string, observacion: string, usuarioId: string) {
         let productosContaria = [];
         let pedidoCliente = null;
+        let detalle = await this.pfQuery.listarDetallePedidoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
         if(multiple == 1){
-            let detalle = await this.pfQuery.listarDetallePedidoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
             detalle.forEach(item => {
                 if(item.empresa_origen_producto != empresaId || item.centro_utilidad_origen_producto != centroUtilidadId || item.bodega_origen_producto != bodegaId)
                     productosContaria.push(item);
@@ -240,7 +242,11 @@ class PedidosFarmaciasHelper {
         let numeroPedido = await this.pfQuery.insertarPedidoFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, pedidoCliente, tipoProductoId, urgenciaId, usuarioId, trx);
         await this.asignarResponsablesPedidos(numeroPedido, '0', null, usuarioId, trx);
         await this.pfQuery.terminarEstadoPedido(numeroPedido, ['0'], '1', trx);
-        await this.pfQuery.insertarDetallePedidoFarmacia(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, usuarioId, trx);
+        let resultDetalle = await this.pfQuery.insertarDetallePedidoFarmacia(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, usuarioId, trx);
+        if(resultDetalle != (detalle.length  - (multiple == 1 ? productosContaria.length : 0))){
+            trx.rollback();
+            throw {msg: 'Se ha presentado un problema con el detalle del pedido'}
+        }
         await this.pfQuery.eliminarDetalleTemporalCompleto(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
         await this.pfQuery.eliminarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
         await this.__guardarAutorizacionFarmacia(numeroPedido, trx);
@@ -591,7 +597,55 @@ class PedidosFarmaciasHelper {
         console.log('Yeisonn updateCantidadesDetallePedido *****************************');
     }
 
+    async cargarPoductosPlano(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, productos,tipoPedido, tipoProductoId, esTemporal, usuarioId){
+        let validacion = await this.__validarProductosArchivoPlanoMod(productos, tipoProductoId);
+        let cantidad = 0;
+        if(validacion.invalidos.length)
+            return validacion;
+        if(esTemporal){
+            let detalle = await this.pfQuery.listarDetallePedidoTemporal(empresaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
+            cantidad = detalle.map(item => item.cantidad_solicitada).reduce(function (valorAnterior, valorActual) {
+                return valorAnterior + valorActual;
+            });
+        }
+        if((cantidad + validacion.validos.length) > 60)
+            throw {msg: 'La cantidad de productos no puede ser mayor a 60'};
+        if(!validacion.validos.length)
+            throw {msg: 'No hay producto validos en el archivo'};
 
+        let validar = await this.__validarProductoArchivoPlano(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, validacion.validos);
+        return true;
+    }
+
+    async __validarProductosArchivoPlanoMod(productos:any, tipoProductoId:string){
+        let validos = [];
+        let invalidos = [];
+        let productosValidacion = await this.pHelper.pQuery.validarUnidadMedidaDescipcionProductoConsolidado(productos.map(item => `'${item.codigo}'`).join(','));
+        productos.forEach(prod => {
+            let producto = productosValidacion.find(item => item.codigo_producto == prod.codigo);
+            let msg = '';
+            if(!tipoProductoId)
+                tipoProductoId = producto?.tipo_producto_id;
+            producto.cantidad = prod.cantidad;
+            if(!producto)
+                msg = 'El codigo no fue encontrado';
+            else if(tipoProductoId != producto.tipo_producto_id)
+                msg = 'El tipo producto no es valido';
+            else if(!(producto.cantidad % parseInt(producto.unidad_medida || '1') == 0))
+                msg = 'La unidad de medida no es valida';
+            if(msg)
+                invalidos.push({codigo_producto: prod.codigo, msg})
+            else
+                validos.push(producto);
+        })
+        return {validos, invalidos};
+    }
+
+    async __validarProductoArchivoPlano(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino ,tipoPedido:string, productos:any){
+        let prodto:any = await this.listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido , productos.map(item => `'${item.codigo_producto}'`).join(','), productos[0].tipo_producto_id, '9', 1, {});
+        console.log('prodto', prodto);
+
+    }
 
     dynamicMultiSort(...args) {
         var _args = Array.prototype.slice.call(args); // slight deviation to base

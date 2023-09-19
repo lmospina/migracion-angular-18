@@ -394,6 +394,31 @@ export default class PedidosFarmaciasController {
         res.send(this.Glb.r({payload}));
     }
 
+    async cargarPoductosPlano(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('eliminarProductoDetallePedido Farmacias ==========>', data);
+        let campos = [
+            {op: 'empresaDestino', txt: 'farmacia'},
+            {op: 'centroUtilidadDestino', txt: 'centro de utilidad farmacia'},
+            {op: 'bodegaDestino', txt: 'bodega farmacia'},
+            {op: 'empresaId', txt: 'empresa origen'},
+            {op: 'centroUtilidadId', txt: 'centro utilidad origen'},
+            {op: 'bodegaId', txt: 'bodega origen'},
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'usuarioId', txt: 'usuario'},
+            {op: 'tipo', txt: 'tipo pedido', strict: false},
+            {op: 'esTemporal', txt: 'es tempotal', strict: false},
+            {op: 'productos', txt: 'productos', obj: true},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.pfHelper.cargarPoductosPlano(data.empresaId, data.centroUtilidadId, data.bodegaId, data.empresaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.productos,data.tipo, data.tipoProductoId, data.esTemporal, data.usuarioId);
+        res.send(this.Glb.r({payload}));
+    }
+
+
+
+
 
 
 

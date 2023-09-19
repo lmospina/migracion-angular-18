@@ -207,15 +207,13 @@ export class ListarProductosFarmaciaComponent implements OnInit {
             //     bodega: farmacia.getCentroUtilidadSeleccionado().getBodegaSeleccionada().getCodigo()
             // });
         }
-        await this.guardarDetallePedidoTemporal(producto);
-        if(this.texto.isEmpty(this.data.tipoProductoId)){
-            this.data.tipoProductoId = producto.tipo_producto_id;
-            this.tipoProducto =  this.tiposProducto[producto.tipo_producto_id];
+        if(await this.guardarDetallePedidoTemporal(producto)) {
+            if(this.texto.isEmpty(this.data.tipoProductoId)){
+                this.data.tipoProductoId = producto.tipo_producto_id;
+                this.tipoProducto =  this.tiposProducto[producto.tipo_producto_id];
+            }
+            this._snackBar.open(`Se ha agregado el producto correctamente.`);
         }
-
-        this._snackBar.open(`Se ha agregado el producto correctamente.`);
-
-
     }
 
 
@@ -245,8 +243,8 @@ export class ListarProductosFarmaciaComponent implements OnInit {
             cantidadSolicitada: producto.cantidad_solicitada,
             producto
         });
-        if(this._snackBar.valError(response)) {return;}
-        return response.payload;
+        if(this._snackBar.valError(response)) {return false;}
+        return true;
     }
 
 
@@ -258,7 +256,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
         else {
             let bloqueo = await this.verificarBloqueoProducto(producto);
             if(bloqueo.length > 0)
-                this._snackBar.open(`El pedido solo puede contener productos del mismo tipo.`, `e`);
+                this._snackBar.open(`El producto se encuentra bloqueado por el usuario ${bloqueo[0].nombre}`, `e`);
             else
                 return true;
         }

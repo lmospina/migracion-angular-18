@@ -57,7 +57,7 @@
                             <mat-icon style="width: auto;height: auto;">check</mat-icon>
                         </button>
                         <button class="bbtn _bg_default" *ngIf="row.costo <= 0 || !row.en_farmacia_seleccionada"  (click)="mostrarAlertaProducto(row)">
-                            <mat-icon style="width: auto;height: auto;">check</mat-icon>
+                            <mat-icon style="width: auto;height: auto;">lock</mat-icon>
                         </button>
                     </div>
                     <span class="{{ col.type ?  tabla.obtenerClase(col.type) : '' }}">  {{ col.type ? tabla.obtenerValor((col.val ? col.val(row) : row[col.prop]), col.type) : (col.val ? col.val(row) : row[col.prop])}}  </span>

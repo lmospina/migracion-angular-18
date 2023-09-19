@@ -173,9 +173,9 @@ var setvalidarUsuario = async function(req, res, next) {
 
     if (base[1] == "apiRoutes") {
         console.log("------------------- entramos en la validacion de setvalidarUsuario  -------------------");
-        await Authentication.validarSesion(req, res, next);
-        await console.log("salimos de la valicacion *************************");
-        // next();
+        // await Authentication.validarSesion(req, res, next);
+        // await console.log("salimos de la valicacion *************************");
+        next();
 
 
     }

@@ -251,7 +251,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
     async openUploadFile() {
         let columnas = ['codigo', 'cantidad'];
         const dialogRef = this.dialog.open(DialogExcelUploadComponent, {
-            data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas, title: 'Cargar productos cotización'} , disableClose: true
+            data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas, title: 'Cargar productos cotización', descripcion: 'Solo se agregaran a la cotización los productos que son 100% validos.'} , disableClose: true
         });
 
         dialogRef.afterClosed().subscribe(async result => {

@@ -596,7 +596,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     async openUploadFile(){
         let columnas = ['codigo', 'cantidad'];
         const dialogRef = this.dialog.open(DialogExcelUploadComponent, {
-            data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas, title: 'Cargar productos cotización'} , disableClose: true
+            data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas, title: 'Cargar productos cotización', descripcion: 'Solo se agregaran al temporal los productos que son 100% validos.'} , disableClose: true
         });
 
         dialogRef.afterClosed().subscribe(async result => {
@@ -620,17 +620,69 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     }
 
     async cargarPlanoProductos(productos){
-        // let productos = [
-        //     {codigo: "2M004M001611183",cantidad: 1},
-        //     {codigo: "2161M001611982",cantidad: 1}
-        // ];
-        //{codigo: "1124H0030001",cantidad: 15},
-
-        let response = await this.service.post('cargarPoductosPlano', {...this.pedido, productos});
+        productos = [
+            {codigo: "2M004M001611183",cantidad: 1},
+            {codigo: "2111M001610800",cantidad: 1},
+        ];
+        console.log('productos **************************************************************', productos);
+        console.log('this.emp *************************', this.service.emp);
+        let response = await this.service.post('cargarPoductosPlano', {
+            empresaDestino: 'FD',
+            centroUtilidadDestino: '06',
+            bodegaDestino: '06',
+            tipoProductoId: this.pedido.tipoProductoId,
+            tipo: this.pedido.tipo,
+            esTemporal: this.pedido.esTemporal,
+            // farmaciaDestino: this.pedido.farmacia.empresa_id,
+            // centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
+            // bodegaDestino: this.pedido.bodega.bodega_id,
+            productos
+        });
         if(this._snackBar.valError(response)) return {close: false};
-        //Se presentan dos opciones como tengo acceso al this cargar el numeropedido y detalle esde aqui o devolverselo al dialog
-        return response.payload;
+
+        let result = {response};
+        if(result.response.pedidoTemporal){
+
+        }
+        if(result?.response?.payload?.invalidos?.length){
+            const dialogRef = this.dialog.open(ErroresArchivoPlanoFarmacias, {
+                data: {invalidos: result.response.payload.invalidos}
+            });
+            dialogRef.afterClosed().subscribe(async result => {});
+        }
+
+
+
+        return true;
     }
 
 
+}
+
+@Component({
+    selector: 'errores-archivo-plano-farmacias',
+    template: `
+            <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+                <mat-toolbar>
+                    <span style="margin-inline: auto;">Productos con error</span>
+                </mat-toolbar>
+            </div>
+            <div mat-dialog-content>
+                <mat-list role="list">
+                    <mat-list-item role="listitem" *ngFor="let item of this.data.invalidos;">{{ item.codigo_producto || item.codigoProducto }} - {{ item.msg }}</mat-list-item>
+                </mat-list>
+            </div>
+            <div mat-dialog-actions style="direction: rtl;">
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="false">Cerrar</button>
+            </div>`,
+})
+export class ErroresArchivoPlanoFarmacias {
+
+    constructor(
+    public dialogRef: MatDialogRef<ErroresArchivoPlanoFarmacias>,
+        @Inject(MAT_DIALOG_DATA) public data: any,
+    ) {}
+    onNoClick(): void {
+        this.dialogRef.close();
+    }
 }

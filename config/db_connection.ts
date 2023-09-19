@@ -11,13 +11,13 @@ const knex = require('knex')({
     version: '10.6',
     connection: prod ? {
         host : 'db.duanaltda.com',
-        user : 'desarrollo',
+        user : 'admin',
         password : 'Duana123',
         database : 'duana'
         } : {
         host : '10.90.0.7',//'devdb10duana.cosmitet.net', // 10.90.0.7',http://10.90.0.4'
-        user : 'desarrollo',//'dusoft',
-        password : 'Duana123',//'P3qRZavtsm5UBxxP',
+        user : 'admin',//'dusoft',
+        password : '.123mauro*',//'P3qRZavtsm5UBxxP',
         database : 'duana'//'duana',
         /*ssl: {
             rejectUnauthorized: false

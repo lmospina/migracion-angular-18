@@ -132,6 +132,7 @@ import { FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseI
 import { DialogUploadExcelComponent } from './component_utilities/dialog-excel-upload/dialog-upload-excel/dialog-upload-excel.component'
 import { AdministracionPedidosFarmaciasComponent } from './component_modules/pedidos/administracion-pedidos-farmacias/administracion-pedidos-farmacias.component';
 import { GestionarPedidosFarmaciasComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
+import { ErroresArchivoPlanoFarmacias } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
 import { ListarProductosFarmaciaComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/listar-productos-farmacia/listar-productos-farmacia.component'
 import { ListarProductosDocumentosComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-productos-documentos/listar-productos-documentos.component';
 import { ListarSeleccionarLoteDocumentosComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-seleccionar-lote-documentos/listar-seleccionar-lote-documentos.component';
@@ -259,7 +260,8 @@ import { DialogExcelUploadComponent } from './component_utilities/dialog-excel-u
     ListarSeleccionarLoteDocumentosComponent,
     DialogConfirmacionComponent,
     DialogConfirmarComponent,
-    DialogExcelUploadComponent
+    DialogExcelUploadComponent,
+    ErroresArchivoPlanoFarmacias
   ],
   imports: [
     BrowserModule,

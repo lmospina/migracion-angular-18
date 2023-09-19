@@ -142,6 +142,35 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
+    /**
+        * +Descripcion:  Valida la unidad de medida de un producto
+        * @param {codigoProducto} string : codigo producto a validar
+        * * @param {cantidad} string : codigo de elcual se va a validar el stock
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async validarUnidadMedidaDescipcionProducto(codigoProducto: string, cantidad: string){
+        let sql = "select case when ( :1 % coalesce(unidad_medida, 1)) = 0 then '1' else '0' end as valido, unidad_medida,tipo_producto_id,fc_descripcion_producto(codigo_producto) as descripcion_producto  from\
+               inventarios_productos where codigo_producto = :2 ";
+        let query = knex.raw(sql, {1: parseInt(cantidad), 2: codigoProducto});
+        let result = await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'No se ha enontrado el producto al valdar la cantidad.');
+    }
+
+
+    /**
+        * +Descripcion:  Valida la unidad de medida de un producto
+        * @param {codigoProducto} string : codigo producto a validar
+        * * @param {cantidad} string : codigo de elcual se va a validar el stock
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async validarUnidadMedidaDescipcionProductoConsolidado(codigoProducto: string){
+        let sql = "select distinct codigo_producto, unidad_medida,tipo_producto_id,fc_descripcion_producto(codigo_producto) as descripcion_producto  from\
+               inventarios_productos where codigo_producto in (" + codigoProducto + ") ";
+        let query = knex.raw(sql);
+        let result = await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'No se ha enontrado el producto al valdar la cantidad.');
+    }
+
 
 
 }

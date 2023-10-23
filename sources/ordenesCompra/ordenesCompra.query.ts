@@ -1607,7 +1607,7 @@ class Query {
                     0) as total_novedades,
                     b.descripcion_entrada,
                     'dft_action' as opciones,
-                    (c.id||' - '||c.descripcion) as novedad
+                    (c.id||' - '||c.descripcion) as novedad                    
                 from
                     compras_ordenes_pedidos_detalle a
                 inner join
@@ -1956,7 +1956,8 @@ class Query {
                     numero_unidades_recibidas,
                     a.lote_temp ,
                     a.fecha_vencimiento_temp                    ,
-                    c.estado = '1' as estadoProducto
+                    c.estado = '1' as estadoProducto,
+                    0 as validadetalle
                 from
                     compras_ordenes_pedidos_detalle a
                 inner join

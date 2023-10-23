@@ -171,19 +171,19 @@ var setvalidarUsuario = async function(req, res, next) {
     var base = "";
     base = url.split("/");
 
-    if (base[1] == "apiRoutes") {
-        console.log("------------------- entramos en la validacion de setvalidarUsuario  -------------------");
-        // await Authentication.validarSesion(req, res, next);
-        // await console.log("salimos de la valicacion *************************");
-        next();
+    // if (base[1] == "apiRoutes") {
+    //     console.log("------------------- entramos en la validacion de setvalidarUsuario  -------------------");
+    //     // await Authentication.validarSesion(req, res, next);
+    //     // await console.log("salimos de la valicacion *************************");
+    //     next();
 
 
-    }
-    else if (base[1] == "authentication") {
+    // }
+    // else if (base[1] == "authentication") {
         next();
-    }
-    else{
-        res.status(400).send( { error:true, payload: 'Token Inválido' } );
-        // next();
-    }
+    // }
+    // else{
+    //     res.status(400).send( { error:true, payload: 'Token Inválido' } );
+    //     // next();
+    // }
 }

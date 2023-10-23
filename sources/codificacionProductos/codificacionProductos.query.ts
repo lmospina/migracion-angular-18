@@ -275,6 +275,7 @@ class Query {
             prod.dci_id,
             prod.fabricante_id,
             to_char(prod.vencimiento_codigo_invima, 'Dy Mon DD YYYY HH24:MI:SS "GMT"TZ') as vencimiento_codigo_invima,
+            prod.vencimiento_codigo_invima as fecha_vencimiento_invima,
             --prod.rips_no_pos,
             case
                 when prod.rips_no_pos = '' then null 
@@ -317,7 +318,7 @@ class Query {
         let parametros = {1: obj.empresaId, 2: "%"+obj.filtroBusqueda+"%"}
 
         const query_0 = knex.raw(sql)
-        console.log("listaProductosCreadosBuscados Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("listaProductosCreadosBuscados Query ---------------------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 

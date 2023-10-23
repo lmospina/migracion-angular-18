@@ -251,6 +251,7 @@ export class FormProductos implements OnInit {
             this.valueTitularRI = this.listaTitularRI.filter(regInvima => regInvima.id == this.producto.titular_reginvima_id)[0]            
             this.valueEstadoInvima = this.listaEstadoInvima.filter(estadoInvma => estadoInvma.id == this.producto.estado_invima)[0]
             this.fechaVenRInvima = this.producto.vencimiento_codigo_invima
+            // this.fechaVenRInvima = this.producto.fecha_vencimiento_invima
             this.valuePerfilTera = this.listaPerfilTera.filter(perfilTera => perfilTera.id == this.producto.cod_anatofarmacologico)[0]
             this.evaluacion_Visual('codSisdis',this.producto.sw_sisdis == '1',this.producto.sw_sisdis)
             this.evaluacion_Visual('generico',this.producto.sw_generico == '1',this.producto.sw_generico)
@@ -579,6 +580,7 @@ export class FormProductos implements OnInit {
 
                                 this.producto.medicamentos[0].sw_farmacovigilancia == '1' ? this.item_evalucionVisual.farmacoVigilancia.sw_cumple = true : this.item_evalucionVisual.farmacoVigilancia.sw_cumple = false
                                 this.fechaVenRInvima = this.producto.vencimiento_codigo_invima
+                                // this.fechaVenRInvima = this.producto.fecha_vencimiento_invima
 
                                 this.evaluacion_Visual('codSisdis',this.producto.sw_sisdis == '1',this.producto.sw_sisdis)
                                 this.evaluacion_Visual('productoPos',this.producto.prod_pos == '1',this.producto.prod_pos)
@@ -660,6 +662,7 @@ export class FormProductos implements OnInit {
 
                                 this.producto.medicamentos[0].sw_farmacovigilancia == '1' ? this.item_evalucionVisual.farmacoVigilancia.sw_cumple = true : this.item_evalucionVisual.farmacoVigilancia.sw_cumple = false
                                 this.fechaVenRInvima = this.producto.vencimiento_codigo_invima
+                                // this.fechaVenRInvima = this.producto.fecha_vencimiento_invima
 
                                 this.evaluacion_Visual('codSisdis',this.producto.sw_sisdis == '1',this.producto.sw_sisdis)
                                 this.evaluacion_Visual('productoPos',this.producto.prod_pos == '1',this.producto.prod_pos)
@@ -740,6 +743,7 @@ export class FormProductos implements OnInit {
 
                             this.producto.medicamentos[0].sw_farmacovigilancia == '1' ? this.item_evalucionVisual.farmacoVigilancia.sw_cumple = true : this.item_evalucionVisual.farmacoVigilancia.sw_cumple = false
                             this.fechaVenRInvima = this.producto.vencimiento_codigo_invima
+                            // this.fechaVenRInvima = this.producto.fecha_vencimiento_invima
 
                             this.evaluacion_Visual('codSisdis',this.producto.sw_sisdis == '1',this.producto.sw_sisdis)
                             this.evaluacion_Visual('productoPos',this.producto.prod_pos == '1',this.producto.prod_pos)

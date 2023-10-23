@@ -9,14 +9,6 @@ import { TabChangeService } from 'src/app/helpers_g/tabsChange';
 import  ComunicacionesService  from '../../../../../services/comunicaciones.service';
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 import { CommonModule, CurrencyPipe } from '@angular/common';
-// import { listaBuscarProductos } from './lista-buscar-productos/lista-buscar-productos.component'
-
-// @NgModule({
-//     declarations: [I002Component],
-//     imports: [CommonModule],
-//     providers: [CurrencyPipe], // Agrega el filtro CurrencyPipe a los providers
-// })
-
 
 @Component({
   selector: 'app-i002',
@@ -286,9 +278,15 @@ export class I002Component implements OnInit {
                 if(this._snackBar.valError(response)) return [];
                 if (!response.error) {
                     this._snackBar.open('Se elimino el documento correctamente', 's')
+                    // this.data.validaTabla = undefined
+                    console.log("deleteGetDocTemp -------------------------- ",  this.data.listaGetDocTempotal);
+                    
+                    delete this.data.validaTabla
+                    this.listarGetDocTemporal(this.valueOrdenesCompra.descripcion)
                     this.productosIngresadosTab.ngOnInit();
                     this.productosXAutorizarTab.ngOnInit();
-                    this.listarGetDocTemporal(this.valueOrdenesCompra.descripcion)
+                    this.productosIngresadosTab.listarDetalleOrdenCompra();
+                    this.listarProductosTabla()
                 }
             }
         })
@@ -372,13 +370,51 @@ export class I002Component implements OnInit {
         let obj = {
             docTempId: this.listaGetDocTempotal.doc_tmp_id,
             ordenPedidoId: this.valueOrdenesCompra.descripcion,
-            bodegas_pedidos: JSON.parse(localStorage.getItem('bodegasPedidos'))
+            bodegas_pedidos: JSON.parse(localStorage.getItem('bodegasPedidos')),
+            nombreUsuario: JSON.parse(localStorage.getItem('data')).nombreUsuario,
         }
 
         const response = await this.service.post('execCrearDocumento', obj);
 
-        console.log("this.valueOrdenesCompra.descripcion ------------------- ", obj);
+        console.log("crearDocumento ----------------- ", response);
+
+        // let namePdf = ''
+
+        // console.log("valueTipoIngreso ----------------- ", this.valueTipoIngreso);
         
+        // if (this.valueTipoIngreso == '1') {
+        //     namePdf = '../../../../assets/documents_generated/generals/documentoI002CCT6577.html'
+
+        //     setTimeout(() => {
+        //         this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
+        //     }, 2000);
+
+        //     setTimeout(() => {
+        //         this.atras()
+        //         window.open(namePdf, '_blank')
+        //     }, 4000);
+            
+        // }else if (this.valueTipoIngreso == '2'){
+
+        //     namePdf = '../../../../assets/documents_generated/generals/documentoI002CCT6578.html'
+
+        //     const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+        //         data: {title: 'Mensaje del Sistema', mensaje: 'Se creo la cotizacion de la legalización: No 296087', _quitarBotones: true},
+        //     });
+
+        //     setTimeout(() => {
+        //         this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
+        //     }, 2000);
+
+        //     setTimeout(() => {
+        //         this.atras()
+        //         window.open(namePdf, '_blank')
+        //     }, 4000);
+
+        // }else if (this.valueTipoIngreso == '3'){
+
+        // }
+
     }
       
 }

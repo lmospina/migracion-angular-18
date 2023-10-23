@@ -2010,7 +2010,120 @@ class Query {
         console.log("listarParametrosRetencion Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result);  
     }
+    
+    async listarTiposDocumentosBodegaEmpresa(obj:any){
 
+        let sql = `SELECT
+        DISTINCT b.tipo_doc_general_id as tipo_doc_bodega_id,
+        c.descripcion
+    FROM
+        inv_bodegas_documentos as a
+        inner join documentos as b on(
+            b.documento_id = a.documento_id
+            AND b.empresa_id = a.empresa_id
+        )
+        inner join tipos_doc_generales as c on(
+            c.tipo_doc_general_id = b.tipo_doc_general_id
+            AND c.inv_tipo_movimiento =:4
+        )
+    WHERE
+        a.empresa_id =:1
+        AND a.centro_utilidad =:2
+        AND a.bodega =:3`;
+    
+        let query = knex.raw(sql,  { 1: obj.empresaId, 2: obj.centroUtilidadId, 3: obj.bodegaId,  4: obj.invTipoMovimiento })
+    
+        let result = await this.Glb.builderSelectResponse(query);
+        console.log("listarTiposDocumentosBodegaEmpresa Query ---------------------------------- ", result.toString());
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async listarDocumetosTemporales(obj:any){
+
+        console.log("contenido en obj de listarDocumetosTemporales >>> ", obj);
+        
+
+    var inner = '';
+    var select = "''";
+    var select2 = "''";
+    var select3 = "''";
+    var select4 = "''";
+    var where = "";
+    if (obj.tipoDocGeneralId === 'E017') {
+        select4 = " tf.farmacia_id, tf.centro_utilidad as centroTf, tf.bodega ";
+        inner = " join inv_bodegas_movimiento_tmp_traslados_farmacia as tf on (t.usuario_id= tf.usuario_id and t.doc_tmp_id= tf.doc_tmp_id) ";
+    }
+    if (obj.tipoDocGeneralId === 'E007') {
+        select4 = " ce.tipo_id_tercero, ce.tercero_id, ce.concepto_egreso_id ";
+        inner = " join inv_bodegas_movimiento_tmp_conceptos_egresos as ce on (t.usuario_id= ce.usuario_id and t.doc_tmp_id= ce.doc_tmp_id) ";
+    }
+    if (obj.tipoDocGeneralId === 'I002') {
+        select = " cop.codigo_proveedor_id, oc.orden_pedido_id ";
+        inner = " join inv_bodegas_movimiento_tmp_ordenes_compra as oc on (t.usuario_id=oc.usuario_id and t.doc_tmp_id=oc.doc_tmp_id) ";
+        inner += " join compras_ordenes_pedidos as cop on (oc.orden_pedido_id=cop.orden_pedido_id)";
+    }
+    
+    if (obj.tipoDocGeneralId === 'I007') {
+        select4 = " tp.tipo_id_tercero, tp.tercero_id, tp.tipo_prestamo_id";
+        inner = " join inv_bodegas_movimiento_tmp_prestamo as tp on (t.usuario_id = tp.usuario_id and t.doc_tmp_id = tp.doc_tmp_id)";
+    }
+    
+    if (obj.tipoDocGeneralId === 'I011') {
+        select2 = " df.numero as numero_edb, df.farmacia_id, df.prefijo";
+        inner = " join inv_bodegas_movimiento_tmp_devolucion_farmacia as df on (t.usuario_id=df.usuario_id and t.doc_tmp_id=df.doc_tmp_id)";
+    }
+
+    if (obj.tipoDocGeneralId === 'I012') {
+        select3 = " dc.numero as numero_factura, dc.tercero_id, dc.tipo_id_tercero, dc.prefijo";
+        inner = " join inv_bodegas_movimiento_tmp_devolucion_cliente as dc on (t.usuario_id = dc.usuario_id and t.doc_tmp_id = dc.doc_tmp_id)";
+    }
+    if (obj.tipoDocGeneralId === 'I014') {
+        select3 = " dc.numero as NUMERO, dc.tercero_id, dc.tipo_id_tercero, dc.prefijo";
+        inner = " join inv_bodegas_movimiento_tmp_devolucion_cliente as dc on (t.usuario_id = dc.usuario_id and t.doc_tmp_id = dc.doc_tmp_id)";
+    }
+    if (obj.tipoDocGeneralId === 'I015') {
+        select3 = " it.numero as numero_factura, it.prefijo";
+        inner = " join inv_bodegas_movimiento_tmp_ingresos_traslados_farmacia as it on (t.usuario_id = it.usuario_id and t.doc_tmp_id = it.doc_tmp_id)";
+    }
+
+    if (obj.numeroDocumento !== '') {
+        where = ` AND t.doc_tmp_id = ${obj.numeroDocumento}`;
+    }
+    
+    var sql2 = `select 
+		t.*, 
+		c.inv_tipo_movimiento AS tipo_movimiento, 
+		b.tipo_doc_general_id AS tipo_doc_bodega_id, 
+		c.descripcion AS tipo_clase_documento, 
+		b.prefijo, 
+		b.descripcion, 
+		a.empresa_id, 
+		a.centro_utilidad, 
+		a.bodega, 
+		SU.nombre, 
+                 ${select2} as prefijo_edb,
+                 ${select3} as prefijo_idc,
+                 ${select4} as bodegaTf,
+                 ${select} as orden
+		FROM inv_bodegas_movimiento_tmp t 
+		JOIN inv_bodegas_documentos as a ON (t.bodegas_doc_id = a.bodegas_doc_id) 
+		JOIN documentos as b  ON (a.documento_id = b.documento_id)
+		AND (a.empresa_id = b.empresa_id)
+		JOIN tipos_doc_generales as c ON (b.tipo_doc_general_id = c.tipo_doc_general_id) 
+		JOIN system_usuarios as SU ON (t.usuario_id = SU.usuario_id)
+        ${inner} 
+        WHERE TRUE AND a.empresa_id ='${obj.empresaId}' AND a.centro_utilidad = '${obj.centroUtilidadId}' AND a.bodega =  '${obj.bodegaId}' AND b.tipo_doc_general_id = '${obj.tipoDocGeneralId}' AND c.inv_tipo_movimiento = '${obj.invTipoMovimiento}' ${where}
+                ORDER BY t.fecha_registro desc`;
+                // WHERE TRUE AND a.empresa_id = :1 AND a.centro_utilidad = :2 AND a.bodega = :3 AND b.tipo_doc_general_id = :4 AND c.inv_tipo_movimiento = :5 ${where}
+
+                
+        let query = knex.raw(sql2,  { 1: obj.empresaId, 2: obj.centroUtilidadId, 3: obj.bodegaId,  5: obj.invTipoMovimiento, 4: obj.tipoDocGeneralId})
+    
+        let result = await this.Glb.builderSelectResponse(query);
+        console.log("listarDocumetosTemporales Query ---------------------------------- ", query.toString());
+        console.log("listarDocumetosTemporales resultado  >>>>>>>>>>>  ", result);
+        return this.Glb.checkQueryAll(result);
+    }
 }
 
 export default Query;

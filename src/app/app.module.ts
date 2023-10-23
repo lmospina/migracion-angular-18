@@ -139,6 +139,7 @@ import { ListarSeleccionarLoteDocumentosComponent } from './component_modules/do
 import { DialogConfirmacionComponent } from './component_utilities/dialog-confirmar/dialog-confirmacion/dialog-confirmacion.component';
 import { DialogConfirmarComponent } from './component_utilities/dialog-confirmar/dialog-confirmar.component';
 import { DialogExcelUploadComponent } from './component_utilities/dialog-excel-upload/dialog-excel-upload.component';
+import { TemporalesDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/temporales-documentos-bodegas/temporales-documentos-bodegas.component';
 
 @NgModule({
   declarations: [
@@ -261,7 +262,8 @@ import { DialogExcelUploadComponent } from './component_utilities/dialog-excel-u
     DialogConfirmacionComponent,
     DialogConfirmarComponent,
     DialogExcelUploadComponent,
-    ErroresArchivoPlanoFarmacias
+    ErroresArchivoPlanoFarmacias,
+    TemporalesDocumentosBodegasComponent
   ],
   imports: [
     BrowserModule,

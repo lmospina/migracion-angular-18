@@ -1,0 +1,52 @@
+<!-- <p>temporales-documentos-bodegas works!</p> -->
+
+<div style="width:100%;">
+    <br>
+    <div class="contenedor">
+        <div class="quadrant mat-form-field">
+            <app-dft-select-srch-ngx _width="calc(100% - 5px)" [data]="listaClaseDocumentos"  placeholder="Clase Documento" class="dft_mr_right_10" (valueChange) = "asignar('claseDocumento', $event); listarTiposDocumentosBodegaEmpresa()">
+            </app-dft-select-srch-ngx>
+        </div>
+
+        <div class="quadrant mat-form-field">
+            <app-dft-select-srch-ngx _width="calc(100% - 5px)"  [data]="listaTipoDocumento" placeholder="Tipo de Documento" class="dft_mr_right_10"  (valueChange) = "asignar('tipoDocumento', $event); listarDocumetosTemporales('')">
+            </app-dft-select-srch-ngx>
+        </div>
+
+        <div class="quadrant mat-form-field" >
+            <mat-form-field appearance="outline">
+                <mat-label>No. Orden</mat-label>
+                <input matInput placeholder="Buscar" (keydown.enter)="listarDocumetosTemporales(filtroTemporal_id)" [(ngModel)]="filtroTemporal_id">
+                <mat-icon class="cursor-pointer" matSuffix (click)="listarDocumetosTemporales(filtroTemporal_id)">search</mat-icon>
+            </mat-form-field>
+        </div>
+    </div>
+
+    <div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
+    [rows]="listadoDocumentosTemporales" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
+    [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
+    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"
+        [name]="col['name']" [width]="col['width']">
+
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Codigo Producto')"
+                style="padding:0px; text-align: center;">
+                <!-- <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button> -->
+                {{row[col['prop']]}}
+            </span>
+            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones' && col['name'] !== 'Codigo Producto')"
+                style="padding:0px; text-align: center;">
+                {{row[col['prop']]}}
+            </span>
+
+            <!-- <button mat-icon-button style="color: red; text-align: center;" (click)="eliminarItem(row)"> -->
+                <!-- <i class="bi bi-x-square-fill"></i>
+            </button> -->
+        </ng-template>
+
+    </ngx-datatable-column>
+</ngx-datatable>
+    </div>
+
+</div>

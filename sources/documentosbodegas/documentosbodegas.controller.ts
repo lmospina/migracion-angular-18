@@ -484,7 +484,6 @@ export default class documentosbodegasController {
      */
     async listarProductosPorAutorizar(req:Request, res:Response){        
         let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarProductosPorAutorizar(req.query);
-        res.send(this.Global.r({error: false, payload: response}));
     }
 
     /**
@@ -645,7 +644,25 @@ export default class documentosbodegasController {
         res.send(this.Global.r({error}));
     }
 
+    /**
+     * +Descripcion: Lista proveedores por filtro de busqueda
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarTiposDocumentosBodegaEmpresa(req: Request, res: Response) {
+        console.log("listarTiposDocumentosBodegaEmpresa --------------- ", req.query);
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarTiposDocumentosBodegaEmpresa(req.query);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
 
-
-
+    /*
+     * +Descripcion: Lista proveedores por filtro de busqueda
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarDocumetosTemporales(req: Request, res: Response) {
+        var obj = req.query; 
+        // obj.numeroDocumento= JSON.parse(req.query.numeroDocumento.toString());
+        // console.log("listarDocumetosTemporales --------------- " obj);
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarDocumetosTemporales(req.query);        
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
 }

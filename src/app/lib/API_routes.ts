@@ -250,6 +250,8 @@ const ApiRoutes = {
         listarGetItemsDocTemporal: ruta('listarGetItemsDocTemporal', bodegas),
         eliminarProductoMovimientoBodegaTemporal: ruta('eliminarProductoMovimientoBodegaTemporal', bodegas),
         execCrearDocumento: ruta('execCrearDocumento', bodegas),
+        listarTiposDocumentosBodegaEmpresa: ruta('listarTiposDocumentosBodegaEmpresa', bodegas),
+        listarDocumetosTemporales: ruta('listarDocumetosTemporales', bodegas),
     },
 
 

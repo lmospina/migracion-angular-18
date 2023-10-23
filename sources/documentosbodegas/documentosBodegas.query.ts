@@ -1204,7 +1204,7 @@ class Query {
 
         let query = knex.raw(sql)    
         let result = await this.Glb.builderSelectResponse(query);
-        // console.log("listarGetDocTemporal Query ---------------------------------- ", query.toString());
+        console.log("listarGetDocTemporal Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
     }
 
@@ -1314,6 +1314,7 @@ class Query {
     }
 
     async obtenerDiasVencimiento(obj:any){
+
         let sql = `select
                 *
             from
@@ -1322,8 +1323,8 @@ class Query {
                 "variable" = 'dias_vencimiento_product_bodega_farmacia_${obj.empresaId}'`
 
         let query = knex.raw(sql)
-        let result = await this.Glb.builderSelectResponse(query, true);
-        // console.log("newDocTemp Query ---------------------------------- ", query.toString());
+        console.log("obtenerDiasVencimiento Query ---------------------------------- "/*, query.toString()*/);
+        let result = await this.Glb.builderSelectResponse(query, true);        
         return this.Glb.checkQueryAll(result, 'Error al obtener los dias vencimiento');
     }
 
@@ -1470,7 +1471,7 @@ class Query {
 
         let query = knex.raw(sql)    
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("listarGetItemsDocTemporal Query ---------------------------------- ", query.toString());
+        console.log("listarGetItemsDocTemporal Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
     }
 

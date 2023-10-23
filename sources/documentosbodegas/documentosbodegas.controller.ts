@@ -492,8 +492,17 @@ export default class documentosbodegasController {
      * +Descripcion: Lista productos por autorizar
      * @returns {response {error: bool, payload: any[]}}
      */
-    async listarGetDocTemporal(req:Request, res:Response){        
+    async listarGetDocTemporal(req:Request, res:Response){
+
+        let dias_vencimiento = await this.documentosBodegasHelpers.documentosBodegasQuery.obtenerDiasVencimiento(req.query)        
+        let dias_venc = dias_vencimiento.length ?  dias_vencimiento[0].valor : 45;
         let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarGetDocTemporal(req.query);
+
+        if (response.length > 0) {            
+            response[0].dias_venc = dias_venc
+            console.log("listarGetDocTemporal Controller dias_venc ---------------------- ", response);
+        }
+
         res.send(this.Global.r({error: false, payload: response}));
     }
 
@@ -641,6 +650,7 @@ export default class documentosbodegasController {
         ]
         let validacion = this.Global.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
+        data.serverUrl = this.Global.getReqReferer(req)
         let error = await this.documentosBodegasHelpers.execCrearDocumento(data);
         res.send(this.Global.r({error}));
     }

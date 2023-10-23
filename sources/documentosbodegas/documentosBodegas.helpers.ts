@@ -3,6 +3,7 @@ import Error from '../../global_helpers/error/error.helpers';
 import Redis from '../../config/redis';
 import Global from '../../global_helpers/global.helpers';
 import ordenesComprasQuery from '../ordenesCompra/ordenesCompra.query';
+import { format } from 'date-fns';
 
 
 class documentosBodegasHelpers {
@@ -750,7 +751,7 @@ class documentosBodegasHelpers {
 
   async execCrearDocumento(obj:any){
     let trx = await this.documentosBodegasQuery.knex.transaction();
-    let parametros: any
+    let parametros: any = {}
 
     var cabecera = [];
     var detalle = [];
@@ -761,7 +762,7 @@ class documentosBodegasHelpers {
     let result3
 
     let result = await this.crear_documento(obj)
-
+    
     parametros.empresaId = result.payload.empresa_id;
     parametros.empresa_id = result.payload.empresa_id;
     parametros.prefijoDocumento = result.payload.prefijo_documento;
@@ -769,8 +770,11 @@ class documentosBodegasHelpers {
     parametros.numeracionDocumento = result.payload.numeracion_documento;
     parametros.numero = result.payload.numeracion_documento;
     parametros.ordenPedidoId = obj.ordenPedidoId;
-    parametros.usuarioId = obj.usuarioId
-    parametros.docTempId = obj.docTempId
+    parametros.usuarioId = obj.usuarioId;
+    parametros.docTempId = obj.docTempId;
+    parametros.serverUrl = obj.serverUrl;
+    
+    console.log("parametros crear_documento ------------------------ ", parametros);
 
     let result2 = await this.documentosBodegasQuery.listarGetDocTemporal(parametros)
 
@@ -782,7 +786,7 @@ class documentosBodegasHelpers {
       parametros.contrato_id_legalizacion = docTemporal[0].contrato_id_legalizacion;
       parametros.ped_farmacia = docTemporal[0].ped_farmacia;
       
-      await this.ordenesComprasQuery.agregarBodegasMovimientoOrdenesCompras(parametros, trx)
+      await this.documentosBodegasQuery.agregarBodegasMovimientoOrdenesCompras(parametros, trx)
     }
 
     if(docTemporal[0].tipo_ingreso == 2)
@@ -877,6 +881,66 @@ class documentosBodegasHelpers {
       valorRetFte:0
     };
 
+    let result14 = await this.__impuestos(detalle[0], impuesto[0], valores, cabecera[0], trx)
+
+    console.log("resultado aqui los impuestos ----------------------- ",result14);
+
+    const fechas = new Date();
+    const formato = 'dd-MM-yyyy'; // Cambia el formato según tus necesidades
+    const formatoFechas = format(fechas, formato);
+
+    var usuario = obj.usuarioId + ' - ' + obj.nombreUsuario;
+    var impresion = {usuarioId: usuario, formatoFecha: formatoFechas};
+    parametros.nombreUsuario = usuario
+
+    this.generarPDfDocumentoBodega(obj)
+    // parametros.serverUrl = this.Global.getReqReferer(req)
+
+    if (result14.length > 0) {
+      cabecera[0].fecha_registro = cabecera[0].fecha_registro.toFormat('DD/MM/YYYY HH24:MI:SS');
+
+      let responsePdf = await this.__generarPdf({serverUrl: parametros.serverUrl, cabecera: cabecera[0], detalle: detalle[0], orden: consulta[0], impresion: impresion, impuesto: result14[0], archivoHtml: 'documentoI002', reporte: 'documentoI002', data: parametros})
+
+    }
+
+  }
+
+  async __generarPdf(obj){
+    const urlPdf = './sources/documentosbodegas/reports/' + obj.archivoHtml;
+
+    var documento = {
+      'cabecera': obj.cabecera,
+      'detalle': obj.detalle,
+      'footerr': {
+        nombreUsuario: obj.nombreUsuario,
+        fechaActual: this.Global.dateFrmt2(new Date()),
+      }
+    }
+
+    try {
+      let data = {
+        name: 'documentoI002'+obj.data.prefijo+obj.data.numeracionDocumento,
+        html: './sources/documentosbodegas/reports/documentoI002.html', //-----------------
+        helpers: { formatMoney: this.Global.formatMoney },
+        fechaActual: this.Global.dateFrmt1(new Date()),
+        data: { info: documento },
+        makeHtml: true,
+        serverUrl: obj.serverUrl,
+        margin: "100px",
+        footer: {
+          contents: {
+            default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+          }
+        },
+      }
+
+      console.log("obj para pdf >>>> ", obj);
+      const response = await this.Global.generatePdf(obj);
+      return response;
+    } catch (error) {
+      console.log("algo esta mal >>> ", error);
+
+    }
   }
 
   async crear_documento(obj:any){
@@ -884,9 +948,8 @@ class documentosBodegasHelpers {
 
     let documento_temporal = await this.documentosBodegasQuery.__consultar_documento_bodega_temporal(obj)
 
-    console.log("__consultar_documento_bodega_temporal helper ------------------------- ", documento_temporal);
-
     var documento_id = documento_temporal[0].documento_id;
+    var doc_tmp_id = documento_temporal[0].doc_tmp_id;
     var empresa_id = documento_temporal[0].empresa_id;
     var centro_utilidad = documento_temporal[0].centro_utilidad;
     var bodega = documento_temporal[0].bodega;
@@ -899,10 +962,11 @@ class documentosBodegasHelpers {
     var numeracion_documento = numeracion[0].numeracion;
     var observacion = documento_temporal[0].observacion;
 
-    await this.documentosBodegasQuery.__ingresar_movimiento_bodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo_documento, numeracion_documento, observacion, obj.usuarioId , trx)
+    await this.documentosBodegasQuery.__ingresar_movimiento_bodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo_documento, numeracion_documento, observacion, obj.usuarioId)
 
-    await this.documentosBodegasQuery.__ingresar_detalle_movimiento_bodega(documento_id, obj.usuarioId, empresa_id, prefijo_documento, numeracion_documento, trx)
+    await this.documentosBodegasQuery.__ingresar_detalle_movimiento_bodega(doc_tmp_id, obj.usuarioId, empresa_id, prefijo_documento, numeracion_documento)
 
+    // trx.commit();
     return {error: false, payload: {empresa_id: empresa_id, prefijo_documento: prefijo_documento, numeracion_documento: numeracion_documento}}
   }
 
@@ -925,7 +989,7 @@ class documentosBodegasHelpers {
         return false;
       }
       count++
-      if(count == lengthDatos){
+      if(count == lengthDatos){''
         return result;
       }
     }
@@ -940,8 +1004,6 @@ class documentosBodegasHelpers {
     while (count => lengthDatos) {
 
       productos = obj[count]
-
-      // productos.recepcion_parcial_id = obj.recepcion_parcial_id;
 
       let result = await this.documentosBodegasQuery.insertarRecepcionParcialDetalle(productos, transaccion)
 
@@ -965,8 +1027,72 @@ class documentosBodegasHelpers {
     }
   }
 
-  async __impuestos(obj, transaccion){
-    
+  async __impuestos(detalle, impuesto, valores, cabecera, transaccion){
+    let producto
+    let lengthDatos = detalle.length
+    let count = 0
+
+    while (count => lengthDatos) {
+
+      producto = detalle[count]
+
+      if (!producto) {
+
+        const subtotal = parseFloat(valores.subtotal);
+        const porcentaje_rtf = parseFloat(cabecera.porcentaje_rtf);
+        const porcentaje_ica = parseFloat(cabecera.porcentaje_ica)
+        const IvaTotal = parseFloat(valores.IvaTotal)
+        const porcentaje_reteiva = parseFloat(cabecera.porcentaje_reteiva)
+
+        let valorRetFte
+        let valorRetIca
+        let valorRetIva
+        
+        if (impuesto.sw_rtf === '2' || impuesto.sw_rtf === '3')
+            if (valores.subtotal >= parseFloat(impuesto.base_rtf)) {		
+              // valores.valorRetFte = parseFloat(valores.subtotal * (cabecera.porcentaje_rtf / 100));//cabecera.valorRetFte
+              valores.valorRetFte = subtotal * (porcentaje_rtf / 100);
+              valorRetFte = parseFloat(valores.valorRetFte)
+            } else {
+              valores.valorRetFte = 0;
+            }
+
+        if (impuesto.sw_ica === '2' || impuesto.sw_ica === '3'){
+            if (valores.subtotal >= parseFloat(impuesto.base_ica)) {
+              // valores.valorRetIca = parseFloat(valores.subtotal * (cabecera.porcentaje_ica / 1000));//cabecera.valorRetIca
+              valores.valorRetIca = subtotal * (porcentaje_ica / 100);
+              valorRetIca = parseFloat(valores.valorRetIca)
+            } else {
+              valores.valorRetIca = 0;
+            }
+	      }
+        if (impuesto.sw_reteiva === '2' || impuesto.sw_reteiva === '3')
+          if (valores.IvaTotal >= parseFloat(impuesto.base_reteiva)) {
+            // valores.valorRetIva = parseFloat(valores.IvaTotal * (cabecera.porcentaje_reteiva / 100));//cabecera.valorRetIva
+            valores.valorRetIva = IvaTotal * (porcentaje_reteiva / 100);
+            valorRetIva = parseFloat(valores.valorRetIva)
+          } else {
+            valores.valorRetIva = 0;
+          }
+
+        valores.total = ((((subtotal + IvaTotal) - valorRetFte) - valorRetIca) - valorRetIva);
+        
+        return [valores]        
+      }
+
+      count++ 
+      valores.valorTotal += parseFloat(producto.valor_total_1);
+      valores.porc_iva = (producto.porcentaje_gravamen / 100) + 1;
+      valores.ValorSubTotal = (producto.total_costo / valores.porc_iva);
+      valores.IvaProducto = producto.total_costo - valores.ValorSubTotal;
+      valores.IvaTotal = parseFloat(valores.IvaTotal + (valores.IvaProducto));
+      valores.subtotal += parseFloat(valores.ValorSubTotal);
+
+      if(count == lengthDatos){''
+        return [valores];
+      }
+    }
+
   }
 
 }

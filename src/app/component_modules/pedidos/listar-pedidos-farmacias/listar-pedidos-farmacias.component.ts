@@ -58,7 +58,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
 
         let bodegasPedido = JSON.parse(localStorage.getItem("bodegasPedidos"));
         this.empresaPpal = bodegasPedido?.length ? bodegasPedido[0] : null;
-        console.log('bodegasPedido ***************' , bodegasPedido);
+        console.log('bodegasPedido ***************' , this.empresaPpal);
         console.log('empresas ***************' , this.empresa);
         this.inicializarTabla();
         this.tabla.resizeTable(600);

@@ -20,5 +20,11 @@ export class ListarPedidosFarmaciasService {
         return response;
     }
 
+    async post(api, obj: any){
+        var url = ApiRoutes.gestionarPedidosFarmacias[api];
+        const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp);
+        return listaProductos;
+    }
+
 
 }

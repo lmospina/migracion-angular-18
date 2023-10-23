@@ -86,7 +86,19 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         this.listarLaboratorios();
         this.inicializarTabla();
         const state:any = this.location.getState();
-        if(state.numeroPedido){
+        if(state.temporal){
+            let emp = {empresa_id: state.farmaciaDestino, descripcion: state.nombreFarmacia};
+            let centro = {centro_utilidad_id: state.centroUtilidadDestino, descripcion: state.nombreCentroUtilidad};
+            let bod = {bodega_id: state.bodegaDestino, descripcion: state.nombreBodega};
+            this.empresas = [emp];
+            this.pedido.farmacia = emp;
+            this.centrosUtilidad = [centro];
+            this.pedido.centroUtilidad = centro;
+            this.bodegas = [bod];
+            this.pedido.bodega = bod;
+            this.pedido.numeroPedido = state.numeroPedido;
+            this.consultarEncabezadoTemporal(bod);
+        } else if (state.numeroPedido){
             this.pedido.numeroPedido = state.numeroPedido;
             this.modificacion = state.modificacion;
             this.consultarPedido(this.pedido.numeroPedido);
@@ -601,59 +613,40 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe(async result => {
             console.log('result *******************************', result);
-            // if(result.response.numeroCotizacion){
-            //     this.pedido.numeroCotizacion =  result.response.numeroCotizacion;
-            //     console.log('Obvio entro');
-            //     await this.consultarDetalleCotizacion();
-            //     if(result.response.invalidos.length){
-            //         // this._snackBar.open('El archivo se ha subido correctamente pero se han presentado errores', 'w');
-            //         const dialogRef = this.dialog.open(ErroresArchivoPlanoClientes, {
-            //             data: {invalidos: result.response.invalidos}
-            //         });
-            //         dialogRef.afterClosed().subscribe(async result => {});
-            //     } else
-            //         this._snackBar.open('El archivo plano se ha subido correctamente sin errores.');
+            if(result?.response?.invalidos?.length){
+                const dialogRef = this.dialog.open(ErroresArchivoPlanoFarmacias, {
+                    data: {invalidos: result.response.invalidos}
+                });
+                dialogRef.afterClosed().subscribe(async result => {});
+            }
 
-            // }
+            if(result?.response?.validos){
+                this.pedido.esTemporal = true;
+                this._snackBar.open(`Se cargaron ${result.response.validos} pruebas satisfactoriamente`);
+                let detalle = await this.consultarDetallePedidoTemporal();
+                this.pedido.productos = detalle;
+                this.inicializarTabla();
+            }
         });
 
     }
 
     async cargarPlanoProductos(productos){
-        productos = [
-            {codigo: "2M004M001611183",cantidad: 1},
-            {codigo: "2111M001610800",cantidad: 1},
-        ];
         console.log('productos **************************************************************', productos);
         console.log('this.emp *************************', this.service.emp);
         let response = await this.service.post('cargarPoductosPlano', {
-            empresaDestino: 'FD',
-            centroUtilidadDestino: '06',
-            bodegaDestino: '06',
             tipoProductoId: this.pedido.tipoProductoId,
             tipo: this.pedido.tipo,
+            urgenciaId: this.pedido.tipoUrgencia.urgencia_id,
+            observacion: this.pedido.observacion,
             esTemporal: this.pedido.esTemporal,
-            // farmaciaDestino: this.pedido.farmacia.empresa_id,
-            // centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
-            // bodegaDestino: this.pedido.bodega.bodega_id,
+            empresaDestino: this.pedido.farmacia.empresa_id,
+            centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
+            bodegaDestino: this.pedido.bodega.bodega_id,
             productos
         });
         if(this._snackBar.valError(response)) return {close: false};
-
-        let result = {response};
-        if(result.response.pedidoTemporal){
-
-        }
-        if(result?.response?.payload?.invalidos?.length){
-            const dialogRef = this.dialog.open(ErroresArchivoPlanoFarmacias, {
-                data: {invalidos: result.response.payload.invalidos}
-            });
-            dialogRef.afterClosed().subscribe(async result => {});
-        }
-
-
-
-        return true;
+        return response.payload;
     }
 
 

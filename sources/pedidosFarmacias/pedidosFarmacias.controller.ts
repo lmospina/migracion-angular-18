@@ -60,6 +60,29 @@ export default class PedidosFarmaciasController {
 
 
     /**
+        * +Descripcion: Lista los pedidos pendientes x Farmacia
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarPedidosTemporales(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarPedidosPendientesByProducto Farmacias ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'empresaIdSeleccionada', txt: 'empresa seleccionada'},
+            {op: 'paginaActual', txt: 'pagina'},
+            {op: 'urgenciaId', txt: 'urgencia', strict: false},
+        ];
+        data.urgenciaId = parseInt(data.urgenciaId);8
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.pfHelper.pfQuery.listarPedidosTemporales(data);
+        console.log('response ********************************', response);
+
+        res.send(this.Glb.r(response));
+    }
+
+
+    /**
         * +Descripcion: Consulta los tipos de urgencia
         * @returns {response {error: bool, payload: any[]}}
     */
@@ -409,11 +432,13 @@ export default class PedidosFarmaciasController {
             {op: 'tipo', txt: 'tipo pedido', strict: false},
             {op: 'esTemporal', txt: 'es tempotal', strict: false},
             {op: 'productos', txt: 'productos', obj: true},
+            {op: 'observacion', txt: 'observacion'},
+            {op: 'urgenciaId', txt: 'urgencia', strict: false},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let payload = await this.pfHelper.cargarPoductosPlano(data.empresaId, data.centroUtilidadId, data.bodegaId, data.empresaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.productos,data.tipo, data.tipoProductoId, data.esTemporal, data.usuarioId);
-        res.send(this.Glb.r({payload}));
+        let payload = await this.pfHelper.cargarPoductosPlano(data.empresaId, data.centroUtilidadId, data.bodegaId, data.empresaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.productos,data.tipo, data.tipoProductoId, data.esTemporal, data.observacion, data.urgenciaId, data.usuarioId);
+        res.send(this.Glb.r(payload));
     }
 
 

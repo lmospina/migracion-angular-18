@@ -244,8 +244,8 @@ class Query {
 
                     if(urgenciaId >= 0){ _this.andWhere("a.urgencia_id", urgenciaId); }
                     //this.andWhere("d.empresa_id", empresa_id_actual);
-                }).
-                andWhere(function () {
+                }).andWhere('a.empresa_destino', data.empresaId)
+                .andWhere(function () {
 
                     //filtro para el modulo de asignacion
                     if (tipoBusqueda) {
@@ -298,6 +298,84 @@ class Query {
         ]).from(query).
                 leftJoin("inv_bodegas_movimiento_despachos_farmacias as g", "a.numero_pedido", "g.solicitud_prod_a_bod_ppal_id ");
         return await this.Glb.builderSelectResponse(queryPrincipal);
+
+    }
+
+
+    async listarPedidosTemporales(data: any){
+
+        let farmaciaId = data.empresaIdSeleccionada;
+        let urgenciaId = data.urgenciaId;
+        let pagina = data.paginaActual;
+        // let estado = "";
+        // let filtro = data.filtro;
+        // let tipoBusqueda = data.tipoBusqueda;
+        // let terminoBusqueda = data.terminoBusqueda;
+        // let fechaInicial = data.fechaInicial;
+        // let fechaFinal = data.fechaFinal;
+
+
+        var columns = [
+            "a.urgencia_id",
+            "a.farmacia_id",
+            "a.multiple",
+            "d.empresa_id",
+            "a.centro_utilidad",
+            "a.bodega as bodega_id",
+            "d.razon_social as nombre_farmacia",
+            "c.descripcion as nombre_bodega",
+            "a.usuario_id",
+            "e.nombre as nombre_usuario",
+            knex.raw("'0' as estado_actual_pedido"),
+            "taburg.descripcion as descripcion_urgencia",
+            "taburg.horas_minimas as horas_minimas_urgencia",
+            "taburg.icon as icono_urgencia",
+            knex.raw("'Temporal' as descripcion_estado_actual_pedido"),
+            knex.raw("to_char(a.fecha_registro, 'dd-mm-yyyy') as fecha_registro"),
+            "b.descripcion as nombre_centro_utilidad",
+            "a.empresa_destino as empresa_origen_id",
+            "a.observacion",
+            "h.descripcion as zona"
+        ];
+
+        var query = knex.column(columns).
+                from("solicitud_bodega_principal_aux as a")
+
+                .innerJoin("solicitud_productos_a_bodega_principal_urgencia as taburg", function(){
+                    this.on("a.urgencia_id","taburg.urgencia_id")
+                })
+                .innerJoin("centros_utilidad as b", function () {
+                    this.on("a.farmacia_id", "b.empresa_id").
+                            on("a.centro_utilidad", "b.centro_utilidad");
+                }).
+                leftJoin("bodegas as c", function () {
+                    this.on("c.empresa_id", "b.empresa_id").
+                            on("c.centro_utilidad", "b.centro_utilidad").
+                            on("a.bodega", "c.bodega");
+                }).
+                innerJoin("empresas as d", function () {
+                    this.on("b.empresa_id", "d.empresa_id");
+                }).
+                innerJoin("system_usuarios as e", function () {
+                    this.on("a.usuario_id", "e.usuario_id");
+                }).
+                leftJoin("zonas_bodegas as h", "c.zona_id", "h.id").
+                where('a.empresa_destino', data.empresaId).
+                where('a.usuario_id', data.usuarioId).
+                where(function () {
+                    var _this = this;
+                    this.where(function () {
+                        this.where("a.farmacia_id", farmaciaId);
+                    })
+
+                    if(urgenciaId >= 0){ _this.andWhere("a.urgencia_id", urgenciaId); }
+                    //this.andWhere("d.empresa_id", empresa_id_actual);
+                }).
+                orderByRaw("1 DESC, 2 DESC").
+                limit(Cnts.db.limit).
+                offset((pagina > 0 ? pagina-1: pagina) * Cnts.db.limit);
+
+        return await this.Glb.builderSelectResponse(query);
 
     }
 
@@ -890,20 +968,22 @@ class Query {
     }
 
 
-    async insertarPedidoFarmaciaTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaOrigen: string, centroUtilidadOrigen: string, bodegaOrigen: string, observacion: string, urgenciaId: string, tipo: number, usuarioId: string){
+    async insertarPedidoFarmaciaTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaOrigen: string, centroUtilidadOrigen: string, bodegaOrigen: string, observacion: string, urgenciaId: string, tipo: number, usuarioId: string, transaccion = null){
         let sql = ` INSERT INTO solicitud_Bodega_principal_aux ( farmacia_id, centro_utilidad, bodega, empresa_destino, centro_destino, bogega_destino, observacion, usuario_id, urgencia_id , multiple)
         VALUES( :1, :2, :3, :4, :5, :6, :7, :8, :9, :10 );`;
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: empresaOrigen, 5: centroUtilidadOrigen,6: bodegaOrigen, 7: observacion, 8: usuarioId, 9: urgenciaId, 10: tipo});
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar el temporal farmacia.');
+        return this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar el temporal farmacia.', null, null, transaccion);
     }
 
-    async actualizarRegistroEncabezadoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, observacion: string, urgenciaId: string, usuarioId: string){
+    async actualizarRegistroEncabezadoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, observacion: string, urgenciaId: string, usuarioId: string, transaccion = null){
         let sql = `UPDATE solicitud_Bodega_principal_aux SET observacion = :5, urgencia_id = :6 WHERE
                farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4`;
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId, 5: observacion, 6: urgenciaId});
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar el temporal farmacia.');
+        return this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar el temporal farmacia.', null, null, transaccion);
     }
 
     async insertarDetallePedidoFarmaciaTemporal(numeroPedido: string, farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, cantidadSolicitada: number,  usuarioId: string, producto: any){
@@ -1627,6 +1707,59 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el pedido', null, null, transaccion);
     }
+
+
+    /**
+        * Descripcion: inserta los productos validos subidos de archivo plano
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async existeRegistroDetalleTemporal(empresaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, str: string, usuarioId: number) {
+        let sql = ` SELECT codigo_producto, empresa_origen_producto, centro_utilidad_origen_producto, bodega_origen_producto FROM solicitud_pro_a_bod_prpal_tmp WHERE
+                    farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4 and (codigo_producto, empresa_origen_producto, centro_utilidad_origen_producto, bodega_origen_producto) in (${str})`;
+        let query = knex.raw(sql, {1: empresaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId});
+        console.log('Yeisonn existeRegistroDetalleTemporal', this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query ,true);
+        return this.Glb.checkQueryAll(result, 'Error [[existeRegistroDetalleTemporal]]');
+    }
+
+    /**
+        * Descripcion: inserta los productos validos subidos de archivo plano
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async __productosGuardarTemporalPlano(empresaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: number, productos: any, transaccion: any = null) {
+
+        var cantidadPendiente = 0;
+        // cantidadPendiente = (cantidadPendiente > 0) ? cantidadPendiente : 0;
+        console.log('productos ::::::::::::::::::::::::::::::::::', productos);
+
+        let productosInsert = [];
+        productos.forEach(item => {
+            productosInsert.push({
+                soli_a_bod_prpal_tmp_id: empresaDestino + centroUtilidadDestino + item.codigo_producto + item.empresa_id + item.centro_utilidad + item.bodega + usuarioId,
+                farmacia_id: empresaDestino,
+                centro_utilidad: centroUtilidadDestino,
+                bodega: bodegaDestino,
+                codigo_producto: item.codigo_producto,
+                cantidad_solic: item.cantidad_en_bodega,
+                tipo_producto: item.tipo_producto_id,
+                cantidad_pendiente: cantidadPendiente,
+                usuario_id: usuarioId,
+                empresa_origen_producto: item.empresa_id,
+                centro_utilidad_origen_producto: item.centro_utilidad,
+                bodega_origen_producto: item.bodega,
+                nombre_bodega: item.nombre_bodega
+            });
+        });
+        console.log('productosInsert ::::::::::::::::::::::::::::::::::', productosInsert);
+
+        var query = knex("solicitud_pro_a_bod_prpal_tmp").insert(productosInsert);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el detalle del plano', null, null, transaccion);
+    }
+
+
+
 }
 
 export default Query;

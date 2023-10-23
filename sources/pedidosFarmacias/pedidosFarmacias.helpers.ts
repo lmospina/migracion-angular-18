@@ -92,6 +92,7 @@ class PedidosFarmaciasHelper {
             bodegasPedidos = await this.pcHelper.listarBodegasPedidos({sw_modulo: '0'});
             bodegasPedidos = bodegasPedidos.payload;
         }
+        console.log('bodegasPedidos *******************************************************************', bodegasPedidos);
 
         filtro.existenciaCero = (bodegasPedidos.length > 1) ? true : false;
 
@@ -179,12 +180,12 @@ class PedidosFarmaciasHelper {
         * Descripcion: Permite guardar el encabezado del pedido temporal
         * @return {response {error: bool, payload: any[]}}
     */
-     async guardarPedidoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaOrigen: string, centroUtilidadOrigen: string, bodegaOrigen: string, observacion: string, urgenciaId: string, tipo: number,usuarioId: string) {
+     async guardarPedidoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaOrigen: string, centroUtilidadOrigen: string, bodegaOrigen: string, observacion: string, urgenciaId: string, tipo: number,usuarioId: string, transaccion = null) {
         let cantidadTemporales = await this.pfQuery.existeRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
         if(parseInt(cantidadTemporales) === 0){
-            await this.pfQuery.insertarPedidoFarmaciaTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaOrigen, centroUtilidadOrigen, bodegaOrigen, observacion, urgenciaId, tipo, usuarioId);
+            await this.pfQuery.insertarPedidoFarmaciaTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaOrigen, centroUtilidadOrigen, bodegaOrigen, observacion, urgenciaId, tipo, usuarioId, transaccion);
         } else {
-            await this.pfQuery.actualizarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, observacion, urgenciaId, usuarioId);
+            await this.pfQuery.actualizarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, observacion, urgenciaId, usuarioId, transaccion);
         }
         return true;
     }
@@ -538,8 +539,11 @@ class PedidosFarmaciasHelper {
 
 
     async consultarPedido(numeroPedido: string, empresaId: string){
-        let pedido = await this.pfQuery.consultarPedido(numeroPedido, empresaId);
+        console.log('consultarPedido :::::::::::::::::::::::::::::::', numeroPedido, empresaId);
+        let pedido:any = await this.pfQuery.consultarPedido(numeroPedido, empresaId);
+        console.log('pedido ::::::::::::::::::::::::::::', pedido);
         let detalle = await this.pfQuery.consultarDetallePedidoFarmacia(numeroPedido);
+        console.log('detalle ::::::::::::::::::::::::::::', detalle);
         pedido.detalle = detalle;
         return pedido;
     }
@@ -597,16 +601,14 @@ class PedidosFarmaciasHelper {
         console.log('Yeisonn updateCantidadesDetallePedido *****************************');
     }
 
-    async cargarPoductosPlano(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, productos,tipoPedido, tipoProductoId, esTemporal, usuarioId){
+    async cargarPoductosPlano(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, productos,tipoPedido, tipoProductoId, esTemporal,observacion , urgenciaId, usuarioId){
         let validacion = await this.__validarProductosArchivoPlanoMod(productos, tipoProductoId);
         let cantidad = 0;
         if(validacion.invalidos.length)
             return validacion;
         if(esTemporal){
             let detalle = await this.pfQuery.listarDetallePedidoTemporal(empresaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
-            cantidad = detalle.map(item => item.cantidad_solicitada).reduce(function (valorAnterior, valorActual) {
-                return valorAnterior + valorActual;
-            });
+            cantidad = detalle.length;
         }
         if((cantidad + validacion.validos.length) > 60)
             throw {msg: 'La cantidad de productos no puede ser mayor a 60'};
@@ -614,7 +616,37 @@ class PedidosFarmaciasHelper {
             throw {msg: 'No hay producto validos en el archivo'};
 
         let validar = await this.__validarProductoArchivoPlano(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, validacion.validos);
-        return true;
+        console.log('validar ::::::::::::::::::::::::::::::::::', validar);
+        if(validar.productosValidos.length){
+            let exitenProductos = await this.pfQuery.existeRegistroDetalleTemporal(empresaDestino, centroUtilidadDestino, bodegaDestino, validar.productosValidos.map(item => `('${item.codigo_producto}', '${item.empresa_id }', '${item.centro_utilidad}', '${item.bodega}')`).join(','), usuarioId);
+            console.log('exitenProductos ::::::::::::::::::::::::::::::::::', exitenProductos);
+            console.log('validar.productosValidos ::::::::::::::::::::::::::::::::::', validar.productosValidos);
+            if(exitenProductos.length){
+                exitenProductos.forEach(item => {
+                    let index = validar.productosValidos.findIndex(obj => item.codigo_producto == obj.codigo_producto && item.empresa_origen_producto == obj.empresa_id && item.centro_utilidad_origen_producto == obj.centro_utilidad && item.bodega_origen_producto == obj.bodega);
+                    if (index == -1){
+                        throw {msg: `El proucto valido ${item.codigo_producto} ya exise en el pedido, pero no fue identificado.`}
+                    }
+                    validar.productosValidos.splice(index, 1);
+                    item.msg = 'El producto ya se encuentra en el temporal';
+                    validar.productosInvalidos.push(item)
+                })
+            }
+            console.log('validar.productosValidos ::::::::::::::::::::::::::::::::::', validar.productosValidos);
+            if(validar.productosValidos.length){
+                let trx = await this.pfQuery.knex.transaction();
+                await this.guardarPedidoTemporal(empresaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, urgenciaId, tipoPedido, usuarioId, trx);
+                let detalle = await this.pfQuery.__productosGuardarTemporalPlano(empresaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, validar.productosValidos, trx);
+                if(validar.productosValidos.length != detalle){
+                    trx.rollback();
+                    throw {msg: 'Se presento un error al insertar el detalle del temporal'};
+                } else {
+                    trx.commit();
+                }
+            }
+
+        }
+        return {error: false, payload: {validos: validar.productosValidos.length, invalidos: validar.productosInvalidos}};
     }
 
     async __validarProductosArchivoPlanoMod(productos:any, tipoProductoId:string){
@@ -641,10 +673,161 @@ class PedidosFarmaciasHelper {
         return {validos, invalidos};
     }
 
-    async __validarProductoArchivoPlano(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino ,tipoPedido:string, productos:any){
-        let prodto:any = await this.listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido , productos.map(item => `'${item.codigo_producto}'`).join(','), productos[0].tipo_producto_id, '9', 1, {});
-        console.log('prodto', prodto);
+    async __validarProductoArchivoPlano(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino ,tipoPedido, productos:any){
+        let prodto:any = await this.listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, String(tipoPedido) , productos.map(item => `'${item.codigo_producto}'`).join(','), productos[0].tipo_producto_id, '9', 1, {});
+        let bodegasPedidos = await this.pcHelper.listarBodegasPedidos({sw_modulo: '0'});
+        bodegasPedidos = bodegasPedidos.payload;
+        console.log('bodegasPedidos ::::::::::::::::::::::::::::::::::', bodegasPedidos);
+        let objProductos = {};
+        prodto.forEach(producto => {
+            let result = objProductos[producto.codigo_producto] ? objProductos[producto.codigo_producto] : [];
+            objProductos[producto.codigo_producto] = [...result, producto];
+        });
+        let productosValidos = [];
+        let productosTmpValidos = [];
+        let productosInvalidos = [];
+        console.log('productos ::::::::::::::::::::::::::::::::::', productos);
+        console.log('objProductos ::::::::::::::::::::::::::::::::::', objProductos);
+        productos.forEach(_producto => {
+            let productosBusqueda = objProductos[_producto.codigo_producto];
+            if(productosBusqueda?.length){
+                var control = {cantidadSolicitada: _producto.cantidad, sumaTotalExis: 0, diferenciaExis: _producto.cantidad, dosBodegas: parseInt(tipoPedido)};
+                console.log('productosBusqueda :::::::::::::::::::::::::::::::::::::::::::', productosBusqueda);
+                let productosSeleccionados = this.__productosSeleccionado(productosBusqueda, control);
+                console.log('productosSeleccionados :::::::::::::::::::::::::::::::::::::::::::', productosSeleccionados);
+                var productosSel = (productosSeleccionados.length > 0) ? productosSeleccionados[0] : null;
+                console.log('_producto :::::::::::::::::::::::::::::::::::::::::::', productosSel.cantidad_total_bodegas);
+                if (!productosSel){
+                    _producto.msg = 'No esta habilitado en la farmacia origen';
+                    productosInvalidos.push(_producto);
+                } else if ((productosSel.bodega !== bodegasPedidos[1].bodega_id && productosSel.existe_producto_bodega_actual === 0 )) {
+                    _producto.msg = 'No esta habilitado en la Bodega Actual';
+                    productosInvalidos.push(_producto);
+                } else if (_producto.cantidad > productosSel.cantidad_total_bodegas ) {
+                    _producto.msg = "La cantidad ingresada " + _producto.cantidad + " es superior a la disponible " + productosSel.cantidad_total_bodegas;
+                    productosInvalidos.push(_producto);
+                } else {
+                    productosTmpValidos.push({producto: _producto, productosSeleccionados});
+                }
+            } else {
+                _producto.msg = 'El producto no fue encontrado.';
+                productosInvalidos.push(_producto);
+            }
+        });
 
+        console.log('productosInvalidos ::::::::::::::::::::::::::::::::::', productosInvalidos);
+        console.log('productosTmpValidos ::::::::::::::::::::::::::::::::::', productosTmpValidos);
+        if(productosTmpValidos.length){
+            let stockProductos = await this.pHelper.__consultarStockProducto(empresaDestino, bodegaDestino, productosTmpValidos.map(item => item.producto))
+            productosTmpValidos.forEach(_producto => {
+                let _productoStock = stockProductos.find(item => item.codigo_producto == _producto.producto.codigo_producto);
+                if(!_productoStock){
+                    _producto.producto.msg = 'No se encontro el stock';
+                    productosInvalidos.push(_producto.producto);
+                } else if(!_productoStock.en_farmacia_seleccionada) {
+                    _producto.producto.msg = 'No esta habilitado en la farmacia destino!!!!!!!';
+                    productosInvalidos.push(_producto.producto);
+                } else {
+                    productosValidos = [...productosValidos, ..._producto.productosSeleccionados];
+                }
+            })
+        }
+        return {productosValidos, productosInvalidos};
+    }
+
+    __productosSeleccionado(productos, control){
+        let listaProductos =[];
+        let i = 0;
+        let continuar = true;
+        productos.forEach(_prod => {
+            if(continuar){
+                _prod.cantidad_solicitada_plano = control.cantidadSolicitada;
+                _prod.unidad_medida = _prod.unidad_medida > 0 ? _prod.unidad_medida : 1;
+                console.log("no entra en !producto y sigue", _prod.unidad_medida);
+                console.log('ENTROOO' +  _prod.codigo_producto);
+                if(_prod.disponibilidad_bodega>=0 && _prod.disponibilidad_bodega >= _prod.unidad_medida){
+                    console.log('ENTRO 1.0 :::::::::::::::::::::::', i);
+                    if(_prod.disponibilidad_bodega>=control.diferenciaExis){
+                        console.log('ENTRO 1.1 :::::::::::::::::::::::', i);
+                        if(control.dosBodegas===1){
+                            console.log('ENTRO 1.1.1 :::::::::::::::::::::::', i);
+                            _prod.cantidad_en_bodega=control.diferenciaExis;
+                            listaProductos.push(_prod);
+                            console.log("cantidadBodega 1 **** _prod.disponibilidad_bodega (",
+                                        _prod.disponibilidad_bodega,
+                                        ") - (_prod.disponibilidad_bodega ("
+                                        , _prod.disponibilidad_bodega
+                                        , " % _prod.unidad_medida"
+                                        , _prod.unidad_medida
+                                        );
+
+                            var cantidadBodega= _prod.disponibilidad_bodega-(_prod.disponibilidad_bodega%_prod.unidad_medida);
+                            console.log("resultado cantidadBodega************",cantidadBodega);
+                            control.sumaTotalExis+=cantidadBodega;
+                            listaProductos[0].cantidad_total_bodegas=control.sumaTotalExis;
+                            continuar = false;
+                        }else{
+                            console.log('ENTRO 1.1.2 :::::::::::::::::::::::', i);
+                            _prod.cantidad_en_bodega=control.diferenciaExis;
+                            listaProductos.push(_prod);
+                            control.sumaTotalExis+=_prod.disponibilidad_bodega;
+                            listaProductos[0].cantidad_total_bodegas=control.sumaTotalExis;
+                            continuar = false;
+                        }
+                    }else{
+                        console.log('ENTRO 1.2 :::::::::::::::::::::::', i);
+                        if(_prod.disponibilidad_bodega >= _prod.unidad_medida){
+                            if(_prod.disponibilidad_bodega % _prod.unidad_medida === 0){
+                                console.log('ENTRO 1.2.1 :::::::::::::::::::::::', i);
+                                control.dosBodegas=1;
+                                console.log("cantidadBodega 2 **** _prod.disponibilidad_bodega (",
+                                _prod.disponibilidad_bodega,
+                                ") - (_prod.disponibilidad_bodega ("
+                                , _prod.disponibilidad_bodega
+                                , " % _prod.unidad_medida"
+                                , _prod.unidad_medida
+                                );
+
+                                var cantidadBodega = _prod.disponibilidad_bodega-(_prod.disponibilidad_bodega%_prod.unidad_medida);
+                                console.log("resultado cantidadBodega************",cantidadBodega);
+                                control.diferenciaExis=control.diferenciaExis-cantidadBodega;
+                                _prod.cantidad_en_bodega=cantidadBodega;
+                                listaProductos.push(_prod);
+                                control.sumaTotalExis+=cantidadBodega;
+                            }else{
+                                console.log('ENTRO 1.2.2 :::::::::::::::::::::::', i);
+                                control.dosBodegas=1;
+
+                                console.log("cantidadBodega 3 **** parseInt(_prod.disponibilidad_bodega (",
+                                _prod.disponibilidad_bodega,
+                                ") / _prod.unidad_medida ("
+                                , _prod.unidad_medida
+                                , ") * _prod.unidad_medida"
+                                , _prod.unidad_medida
+                                );
+
+                                let  cantidadBodega = (parseInt(_prod.disponibilidad_bodega) / parseInt(_prod.unidad_medida)) * _prod.unidad_medida;
+                                control.diferenciaExis=control.diferenciaExis-cantidadBodega;
+                                _prod.cantidad_en_bodega=cantidadBodega;
+                                listaProductos.push(_prod);
+                                control.sumaTotalExis+=cantidadBodega;
+                            }
+                        }
+                    }
+                }
+            }
+        })
+
+        console.log("Termina");
+        if(!continuar)
+            return listaProductos;
+        else if(control.cantidad_solicitada>control.sumaTotalExis){
+            listaProductos=[];
+            listaProductos[0]={cantidad_total_bodegas:control.sumaTotalExis,disponibilidad_bodega:control.sumaTotalExis};
+        }else{
+            listaProductos[0].cantidad_total_bodegas=control.sumaTotalExis;
+        }
+        return listaProductos;
     }
 
     dynamicMultiSort(...args) {

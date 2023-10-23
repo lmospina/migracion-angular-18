@@ -176,6 +176,8 @@ export class DialogUploadExcelComponent {
 
             //Ejecuta la funcion envidada
             let response: any = await this.metodo.apply(this.ctrl, [data]);
+            console.log('response ::::::::::::::::::', response);
+
             //Valida si retornaron un boolean indicando si se cierra el modal o la propiedad cloese dentro del objeto
             if(typeof response == 'boolean')
                 close = response;

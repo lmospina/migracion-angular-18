@@ -520,7 +520,7 @@ class Query {
             from("bodegas_pedidos as a").
             where("a.estado", estado).
             andWhere("a.sw_modulo", obj.sw_modulo).
-            orderByRaw("orden desc");
+            orderByRaw("orden asc");
 
         return await this.Glb.rawSelectResponse(query);
     }

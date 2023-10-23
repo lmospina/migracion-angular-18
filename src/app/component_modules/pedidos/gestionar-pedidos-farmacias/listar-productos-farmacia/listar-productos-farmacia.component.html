@@ -49,6 +49,11 @@
             >
             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width" >
                 <ng-template ngx-datatable-cell-template let-row="row" let-value="value">
+                    <div *ngIf="(col.name == 'Código')">
+                        <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
+                        {{ row.codigo_producto }}
+                        <mat-icon  style="height: 12px;color: #A93A42;" *ngIf="(row.estado == '0')">lock</mat-icon>
+                    </div>
                     <div *ngIf="(col.name == 'Solicitado')" >
                         <input step="any" class="_input"  type="text" [(ngModel)]="row.cantidad_solicitada" (keypress)="texto.valNum($event, false)" (keyup)="onIngresarProducto($event, row)" />
                     </div>

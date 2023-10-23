@@ -130,7 +130,6 @@ class Query {
                 ) as b ON b.modulo_id = a.modulo_id AND b.modulos_opcion_id = a.id\
                 WHERE a.modulo_id =  :1 "+sqlAux+" ORDER BY a.id DESC";
         const query = await knex.raw(sql, {1:modulo_id, 2:rol_id, 3:empresa_id, 4:usuario_id});
-        console.log('query *************************************************', this.Global.sql(query));
         return query;
     };
 
@@ -245,8 +244,7 @@ class Query {
             from("bodegas_pedidos as a").
             where("a.estado", estado).
             andWhere("a.sw_modulo", swModulo).
-            orderByRaw("orden desc");
-
+            orderByRaw("orden");
         return await this.Global.rawSelectResponse(query);
     }
 

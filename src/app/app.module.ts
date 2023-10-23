@@ -43,6 +43,7 @@ import { SismedComponent } from './component_modules/reportes/sismed/sismed.comp
 import { ListarRecepcionesComponent } from './component_modules/ordenescompra/listar-recepciones/listar-recepciones.component';
 import { ListarActasComponent } from './component_modules/ordenescompra/listar-actas/listar-actas.component';
 import { ListarPedidosFarmaciasComponent } from './component_modules/pedidos/listar-pedidos-farmacias/listar-pedidos-farmacias.component';
+import { ListarPedidosTemporalesFarmaciasComponent } from './component_modules/pedidos/listar-pedidos-temporales-farmacias/listar-pedidos-temporales-farmacias.component';
 import { AuditarPedidosComponent } from './component_modules/pedidos/auditar-pedidos/auditar-pedidos.component';
 import { GestionarPlanillasFarmaciasComponent } from './component_modules/planillasdespacho/gestionar-planillas-farmacias/gestionar-planillas-farmacias.component';
 import { AdministracionModulosComponent } from './component_modules/parametrizacion/administracion-modulos/administracion-modulos.component';
@@ -163,6 +164,7 @@ import { TemporalesDocumentosBodegasComponent } from './component_modules/docume
     ListarRecepcionesComponent,
     ListarActasComponent,
     ListarPedidosFarmaciasComponent,
+    ListarPedidosTemporalesFarmaciasComponent,
     AuditarPedidosComponent,
     GestionarPlanillasFarmaciasComponent,
     AdministracionModulosComponent,

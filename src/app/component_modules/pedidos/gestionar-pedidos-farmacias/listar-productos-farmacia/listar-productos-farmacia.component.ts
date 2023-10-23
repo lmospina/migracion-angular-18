@@ -120,7 +120,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
     inicializarTabla() {
         let width = 90;
         let columns:any = [
-            {name: 'Codigo', prop: 'codigo_producto', width},
+            {name: 'Código', width},
             {name: 'Descripción', prop: 'nombre_producto', width: 400},
             {name: 'Bodega', prop: 'nombre_bodega',width: 20},
             {name: 'Exist. Farmacia', prop: 'existencia', width: 20},
@@ -283,6 +283,12 @@ export class ListarProductosFarmaciaComponent implements OnInit {
 
     esProductoSeleccionado(producto){
 
+    }
+
+
+    obtenerTipoProdcucto(id){
+        console.log("obtenerTipoProdcucto ------------------ ",this.tiposProducto)
+        return this.tiposProducto.find((item) => item.id == id);
     }
 
 

@@ -71,9 +71,9 @@
                     <button mat-menu-item *ngIf="row.tiene_despacho && (row.estado_actual_pedido == 4 || row.estado_actual_pedido == 5)">
                         <span>Planilla Despacho</span>
                     </button>
-                    <button mat-menu-item *ngIf="row.estado_actual_pedido== 0 && permisos.anularPedido" (click)="anularPedido(row)">
+                    <!-- <button mat-menu-item *ngIf="row.estado_actual_pedido== 0 && permisos.anularPedido" (click)="anularPedido(row)">
                         <span>Anular</span>
-                    </button>
+                    </button> -->
                     <button mat-menu-item *ngIf="false">
                         <span>Enviar Email</span>
                     </button>

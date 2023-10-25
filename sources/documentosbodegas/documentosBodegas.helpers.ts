@@ -86,11 +86,11 @@ class documentosBodegasHelpers {
     return lista_tipos_terceros;
   }
 
-/**
- * valdida que exista el cliente
- * @param obj array {filtroBusqueda}
- * @returns 
- */
+  /**
+   * valdida que exista el cliente
+   * @param obj array {filtroBusqueda}
+   * @returns 
+   */
   async listarCleintesBodegas(obj) {
 
 
@@ -316,7 +316,7 @@ class documentosBodegasHelpers {
         console.log("respuesta en guardarItemE007 >>> ", resultado);
 
 
-        if (resultado.rowCount> 0) {
+        if (resultado.rowCount > 0) {
 
           return { error: false, payload: resultado };
         } else {
@@ -337,12 +337,12 @@ class documentosBodegasHelpers {
    * doc_tmp_id id del temporal a eliminar
    * @returns 
    */
-  async eliminarItemE007(obj){
+  async eliminarItemE007(obj) {
 
     var eliminarItem = this.documentosBodegasQuery.eliminarItemE007(obj)
       .then(resultado => {
         console.log("respuesta en eliminarItemE007 >>> ", resultado);
-        if (resultado.rows.length > 0 || resultado.rowCount>0) {
+        if (resultado.rows.length > 0 || resultado.rowCount > 0) {
           return { error: false, payload: resultado };
 
         } else {
@@ -384,7 +384,7 @@ class documentosBodegasHelpers {
 
   async crearDocumento(obj, transacion = null) {
 
-    let trx= (transacion?transacion: await this.documentosBodegasQuery.knex.transaction());
+    let trx = (transacion ? transacion : await this.documentosBodegasQuery.knex.transaction());
 
     var documento = [];
     var crearDocumento = await this.documentosBodegasQuery.consultar_documento_bodega_temporal(obj)
@@ -412,18 +412,18 @@ class documentosBodegasHelpers {
                 return await this.documentosBodegasQuery.obtener_numeracion_documento(empresa_id, documento_id)
                   .then(async numeracion_documento => {
 
-                    if (numeracion_documento.rows.length <= 0 ) {
+                    if (numeracion_documento.rows.length <= 0) {
                       throw "no se ha podido obtener el numero de documento.";
                     } else {
 
                       documento['numero_documento'] = numeracion_documento.rows[0];
-                      return await this.documentosBodegasQuery.actualizar_numeracion_documento(empresa_id, documento_id,trx)
+                      return await this.documentosBodegasQuery.actualizar_numeracion_documento(empresa_id, documento_id, trx)
                         .then(async numeracion_documento_actualizado => {
                           console.log("actualizar_numeracion_documento >>>  ", numeracion_documento_actualizado);
 
                           if (numeracion_documento_actualizado.error) {
                             trx.rollback();
-                            throw numeracion_documento_actualizado ;
+                            throw numeracion_documento_actualizado;
                           }
                           else if (numeracion_documento_actualizado.rowCount <= 0 || numeracion_documento_actualizado.payload <= 0) {
 
@@ -436,25 +436,25 @@ class documentosBodegasHelpers {
 
                             return await this.documentosBodegasQuery.ingresar_movimiento_bodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo_documento, numeracion_documento, observacion, obj.usuarioId, trx)
                               .then(ingreso_movimiento_bodega => {
-                                 console.log("actualizar_numeracion_documento >>>  ", ingreso_movimiento_bodega);
+                                console.log("actualizar_numeracion_documento >>>  ", ingreso_movimiento_bodega);
 
                                 //  console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>   111   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
 
                                 if (ingreso_movimiento_bodega.error) {
-                                //  console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>   222   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
+                                  //  console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>   222   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
 
                                   trx.rollback();
-                                  throw ingreso_movimiento_bodega ;
+                                  throw ingreso_movimiento_bodega;
                                 }
                                 else if (ingreso_movimiento_bodega.rowCount <= 0 || ingreso_movimiento_bodega.payload <= 0) {
-                                //  console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>   333   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
+                                  //  console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>   333   <<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
 
                                   trx.rollback();
                                   throw "error al ingresar en el movimiento bodega";
                                 } else {
                                   // console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n/-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--//-/-/-/--/\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
 
-                                  return {resultado:{empresa_id: empresa_id, prefijo_documento: prefijo_documento, numeracion_documento: numeracion_documento, observacion: observacion}, trx: trx}
+                                  return { resultado: { empresa_id: empresa_id, prefijo_documento: prefijo_documento, numeracion_documento: numeracion_documento, observacion: observacion }, trx: trx }
 
                                 }
                               })
@@ -488,94 +488,93 @@ class documentosBodegasHelpers {
     let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());
 
     var movimiento_conceptos_egresos_agregado = this.documentosBodegasQuery.agregarMovimientoConceptoEgreso(parametros, trx)
-    .then(movimientoConceptosEgresosAgregado => {
+      .then(movimientoConceptosEgresosAgregado => {
 
-      console.log("\n\n\n\n\n\n\n\n\n >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> movimientoConceptosEgresosAgregado <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< ", movimientoConceptosEgresosAgregado);
+        console.log("\n\n\n\n\n\n\n\n\n >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> movimientoConceptosEgresosAgregado <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< ", movimientoConceptosEgresosAgregado);
 
-      if (movimientoConceptosEgresosAgregado.error) {
-        trx.rollback();
-        console.log("1");
+        if (movimientoConceptosEgresosAgregado.error) {
+          trx.rollback();
+          console.log("1");
 
 
-        throw movimientoConceptosEgresosAgregado;
-      }
-      else if (movimientoConceptosEgresosAgregado.rowCount <= 0 || movimientoConceptosEgresosAgregado.payload <= 0 ) {
-        console.log("2");
-        trx.rollback();
-        throw "Error al guardar el movimiento concepto egreso .";
-      }else{
-        return { error: false, payload: movimientoConceptosEgresosAgregado,  trx: trx};
-      }
-    })
+          throw movimientoConceptosEgresosAgregado;
+        }
+        else if (movimientoConceptosEgresosAgregado.rowCount <= 0 || movimientoConceptosEgresosAgregado.payload <= 0) {
+          console.log("2");
+          trx.rollback();
+          throw "Error al guardar el movimiento concepto egreso .";
+        } else {
+          return { error: false, payload: movimientoConceptosEgresosAgregado, trx: trx };
+        }
+      })
 
     return movimiento_conceptos_egresos_agregado;
   }
 
 
-  async agregardocumento_d(paramatros, transaction = null)
-  {
+  async agregardocumento_d(paramatros, transaction = null) {
     let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());
     var documento_d_agregado = this.documentosBodegasQuery.agregardocumento_d(paramatros, trx)
-    .then(documentoD =>{
+      .then(documentoD => {
 
-      if (documentoD.error) {
-        trx.rollback();
-        throw documentoD;
+        if (documentoD.error) {
+          trx.rollback();
+          throw documentoD;
 
-      } else if (documentoD.rowCount <= 0 || documentoD.payload <= 0) {
-        trx.rollback();
-        throw "Error al guardar el movimiento concepto egreso .";
+        } else if (documentoD.rowCount <= 0 || documentoD.payload <= 0) {
+          trx.rollback();
+          throw "Error al guardar el movimiento concepto egreso .";
 
-      }
-      else{
-        return { error: false, payload: documentoD,  trx: trx};
-      }
+        }
+        else {
+          return { error: false, payload: documentoD, trx: trx };
+        }
 
-    })
+      })
     return documento_d_agregado;
 
   }
 
 
-  async eliminarMovimientoConceptoEgreso(paramatros, transaction = null){
+  async eliminarMovimientoConceptoEgreso(paramatros, transaction = null) {
     let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());
 
     var eliminar_movimiento_concepto_egreso = this.documentosBodegasQuery.eliminarMovimientoConceptoEgreso(paramatros, trx)
-    .then(resultado=>{
-      if (resultado.rowCount <= 0 || resultado.payload <= 0) {
-        trx.rollback();
+      .then(resultado => {
+        if (resultado.rowCount <= 0 || resultado.payload <= 0) {
+          trx.rollback();
 
-        throw "Error al eliminar el temporal del movimiento concepto egreso .";
-      } else if (resultado.error) {
+          throw "Error al eliminar el temporal del movimiento concepto egreso .";
+        } else if (resultado.error) {
 
-        trx.rollback();
-        throw resultado;
-      } else{
-        return { error: false, payload: resultado,  trx: trx};
-      }
-    })
+          trx.rollback();
+          throw resultado;
+        } else {
+          return { error: false, payload: resultado, trx: trx };
+        }
+      })
 
     return eliminar_movimiento_concepto_egreso;
   }
 
 
-  async eliminarDocumentoTemporal_d(paramatros, transaction = null){
+  async eliminarDocumentoTemporal_d(paramatros, transaction = null) {
     let trx = (transaction ? transaction : await this.documentosBodegasQuery.knex.transaction());
 
     var eliminar_documento_d = this.documentosBodegasQuery.eliminarDocumentoTemporal_d(paramatros, trx)
-    .then(resultado=>{
-      if (resultado.rowCount <= 0 || resultado.payload <= 0) {
-        trx.rollback();
+      .then(resultado => {
+        if (resultado.rowCount <= 0 || resultado.payload <= 0) {
+          trx.rollback();
 
-        throw "Error al eliminar el temporal del detalle del documento .";
-      } else if (resultado.error) {
+          throw "Error al eliminar el temporal del detalle del documento .";
+        } else if (resultado.error) {
 
-        trx.rollback();
-        throw resultado;
-      } else{
-        return { error: false, payload: resultado,  trx: trx};
-      }
-    })
+          trx.rollback();
+          throw resultado;
+        } else {
+          return { error: false, payload: resultado, trx: trx };
+        }
+      })
 
     return eliminar_documento_d;
   }
@@ -584,7 +583,7 @@ class documentosBodegasHelpers {
     var documento = this.documentosBodegasQuery.getDoc(parametros).
       then(doc => {
         console.log("veamos que hay en doc >>>>>>>>>>>>>>>>>>> ", doc);
-        
+
         if (doc.rowCount <= 0 || doc.payload <= 0) {
           throw "Error al obtener el documento .";
         } else if (doc.error) {
@@ -593,14 +592,14 @@ class documentosBodegasHelpers {
           return doc;
         }
       })
-      return documento;
+    return documento;
   }
 
   async consultar_detalle_documento(parametros) {
     var documento_detalle = this.documentosBodegasQuery.consultar_detalle_documento(parametros).
       then(detalle_doc => {
         console.log("veamos que hay en doc >>>>>>>>>>>>>>>>>>> ", detalle_doc);
-        
+
         if (detalle_doc.rowCount <= 0 || detalle_doc.payload <= 0) {
           throw "Error al obtener el detalle del documento .";
         } else if (detalle_doc.error) {
@@ -609,31 +608,31 @@ class documentosBodegasHelpers {
           return detalle_doc;
         }
       })
-      return documento_detalle;
+    return documento_detalle;
   }
 
   async generarPDfDocumentoBodega(parametros) {
     let documento_cabecera: any = await this.getDoc(parametros);
     let documento_detalle: any = await this.consultar_detalle_documento(parametros);
-    if (documento_cabecera.rowCount <= 0 || documento_cabecera.payload <= 0) {throw "Error al obtener el documento .";}
-    if (documento_cabecera.error) {throw documento_cabecera;}
-    if (documento_detalle.rowCount <= 0 || documento_detalle.payload <= 0) {throw "Error al obtener el detalle documento .";}
-    if (documento_detalle.error) {throw documento_detalle;}
+    if (documento_cabecera.rowCount <= 0 || documento_cabecera.payload <= 0) { throw "Error al obtener el documento ."; }
+    if (documento_cabecera.error) { throw documento_cabecera; }
+    if (documento_detalle.rowCount <= 0 || documento_detalle.payload <= 0) { throw "Error al obtener el detalle documento ."; }
+    if (documento_detalle.error) { throw documento_detalle; }
 
     var documento = {
       'cabecera': documento_cabecera.payload[0],
       'detalle': documento_detalle.payload,
       'footerr': {
-        nombreUsuario:parametros.usuarioId,
+        nombreUsuario: parametros.usuarioId,
         fechaActual: this.Global.dateFrmt2(new Date()),
       }
     }
-    
+
     documento.cabecera.fecha_registro = this.Global.dateFrmt2(documento.cabecera.fecha_registro)
     documento.cabecera['tipoEngreso'] = parametros.tipoEngreso;
 
     console.log("el documento total es >>>> ", documento);
-    
+
     try {
       let obj = {
         name: this.Global.ramdom(10) + "_" + this.Global.dateFrmt1(new Date()),
@@ -661,17 +660,17 @@ class documentosBodegasHelpers {
 
   }
 
-  async insertItemFOC(obj:any){
+  async insertItemFOC(obj: any) {
     let response = await this.documentosBodegasQuery.isExistenciaEnBodegaDestino(obj)
     if (response.length > 0) {
       await this.documentosBodegasQuery.insertItemFOC(obj)
-      return {error: false, payload: '1'}
-    }else{
-      return {error: false, payload: '2'}
+      return { error: false, payload: '1' }
+    } else {
+      return { error: false, payload: '2' }
     }
   }
 
-  async deleteItemProducto(obj:any){
+  async deleteItemProducto(obj: any) {
     let trx = await this.documentosBodegasQuery.knex.transaction();
     await this.documentosBodegasQuery.deleteProductoMovTem(obj, trx)
     await this.documentosBodegasQuery.deleteItemProductoFOC(obj, trx)
@@ -679,7 +678,7 @@ class documentosBodegasHelpers {
     return false
   }
 
-  async deleteGetDocTemp(obj:any){
+  async deleteGetDocTemp(obj: any) {
     let trx = await this.documentosBodegasQuery.knex.transaction();
     await this.deleteItemProducto(obj)
     await this.documentosBodegasQuery.deleteDocTemporal(obj, trx)
@@ -687,11 +686,11 @@ class documentosBodegasHelpers {
     return false
   }
 
-  async newDocTempI002(obj:any){
+  async newDocTempI002(obj: any) {
     let trx = await this.documentosBodegasQuery.knex.transaction();
     let dias_venc;
     let response = await this.documentosBodegasQuery.obtenerDiasVencimiento(obj)
-    dias_venc = response.length ?  response[0].valor : 45;
+    dias_venc = response.length ? response[0].valor : 45;
     let result = await this.documentosBodegasQuery.newDocTemp(obj, trx)
     let datos = {
       bodegasDocId: obj.bodegasDocId,
@@ -709,27 +708,27 @@ class documentosBodegasHelpers {
     return false
   }
 
-  async addItemDocTemporalI002(obj:any){
+  async addItemDocTemporalI002(obj: any) {
     let trx = await this.documentosBodegasQuery.knex.transaction();
     let bodega = '';
-    if(obj.prefijo !== ''){
-        bodega = obj.prefijo;
+    if (obj.prefijo !== '') {
+      bodega = obj.prefijo;
     }
 
     let result = await this.documentosBodegasQuery.isExistenciaBodega(obj)
 
     if (result.length === 0) {
-      throw {error: true, msg:"EL producto "+obj.codProucto+" no esta relacionado en existencias_bodega."};        
-    }else {
-      obj.empresaId       = (bodega!=='' && bodega!==undefined)?'03':result[0].empresa_id;
-      obj.centroUtilidad  = (bodega!=='' && bodega!==undefined)?'1 ':result[0].centro_utilidad;
-      obj.bodega          = (bodega!=='' && bodega!==undefined)?bodega:result[0].bodega;
+      throw { error: true, msg: "EL producto " + obj.codProucto + " no esta relacionado en existencias_bodega." };
+    } else {
+      obj.empresaId = (bodega !== '' && bodega !== undefined) ? '03' : result[0].empresa_id;
+      obj.centroUtilidad = (bodega !== '' && bodega !== undefined) ? '1 ' : result[0].centro_utilidad;
+      obj.bodega = (bodega !== '' && bodega !== undefined) ? bodega : result[0].bodega;
 
       let resultB = await this.documentosBodegasQuery.isBodegaDestino(obj)
-      if(resultB.length!==0){
+      if (resultB.length !== 0) {
         obj.bodegaDestino = resultB[0].bodega_destino;
         // return G.Q.nfcall(__traslado,that,parametros);
-      }else{
+      } else {
         await this.ordenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj, trx)
         trx.commit();
         return false
@@ -737,7 +736,7 @@ class documentosBodegasHelpers {
     }
   }
 
-  async eliminarProductoMovimientoBodegaTemporal(obj:any){
+  async eliminarProductoMovimientoBodegaTemporal(obj: any) {
     let trx = await this.documentosBodegasQuery.knex.transaction();
     await this.documentosBodegasQuery.deleteProductoMovTem(obj, trx)
     let paramteros = {
@@ -749,7 +748,7 @@ class documentosBodegasHelpers {
     return false
   }
 
-  async execCrearDocumento(obj:any){
+  async execCrearDocumento(obj: any) {
     let trx = await this.documentosBodegasQuery.knex.transaction();
     let parametros: any = {}
 
@@ -759,10 +758,15 @@ class documentosBodegasHelpers {
     var impuesto = [];
     var comprasTemporal = [];
     let docTemporal
-    let result3
+    // let result3
+
+    let resultadoRowOc = await this.ordenesComprasQuery.raw_detalle_orden_compra(obj)
+
+    if (resultadoRowOc[0].length)
+      throw 'Error al consultar raw_detalle_orden_compra'
 
     let result = await this.crear_documento(obj)
-    
+
     parametros.empresaId = result.payload.empresa_id;
     parametros.empresa_id = result.payload.empresa_id;
     parametros.prefijoDocumento = result.payload.prefijo_documento;
@@ -772,55 +776,51 @@ class documentosBodegasHelpers {
     parametros.ordenPedidoId = obj.ordenPedidoId;
     parametros.usuarioId = obj.usuarioId;
     parametros.docTempId = obj.docTempId;
+    parametros.docTmpId = obj.docTempId;
     parametros.serverUrl = obj.serverUrl;
-    
-    console.log("parametros crear_documento ------------------------ ", parametros);
 
     let result2 = await this.documentosBodegasQuery.listarGetDocTemporal(parametros)
 
-    
+
     if (!result2.length) {
       throw 'Error al consultar listarGetDocTemporal';
-    }else{
+    } else {
       docTemporal = result2;
       parametros.contrato_id_legalizacion = docTemporal[0].contrato_id_legalizacion;
       parametros.ped_farmacia = docTemporal[0].ped_farmacia;
-      
-      await this.documentosBodegasQuery.agregarBodegasMovimientoOrdenesCompras(parametros, trx)
+
+      await this.documentosBodegasQuery.agregarBodegasMovimientoOrdenesCompras(parametros)
+      console.log("result2 ---------------- ", result2);
     }
 
-    if(docTemporal[0].tipo_ingreso == 2)
-      //result3 =  return G.Q.nfcall(__generarCotizacionAutomaticaIngreso,that , {...docTemporal[0]}, transaccion);      
-    if(docTemporal[0].tipo_ingreso == 3){
-      if(docTemporal[0].multiple && (!obj.bodegas_pedidos || !obj.bodegas_pedidos.length))
+    if (docTemporal[0].tipo_ingreso == 2)
+      // result3 =  return G.Q.nfcall(__generarCotizacionAutomaticaIngreso,that , {...docTemporal[0]}, transaccion);      
+      if (docTemporal[0].tipo_ingreso == 3) {
+        if (docTemporal[0].multiple && (!obj.bodegas_pedidos || !obj.bodegas_pedidos.length))
           throw 'Error al las bodegas pedidos';
-      else
+        else
           docTemporal[0].bodegas_pedidos = obj.bodegas_pedidos;
-      //result3 = return G.Q.nfcall(__generarPedidoFarmaciaAutomaticoIngreso,that , {...docTemporal[0]}, transaccion);
-    }
+        //result3 = return G.Q.nfcall(__generarPedidoFarmaciaAutomaticoIngreso,that , {...docTemporal[0]}, transaccion);
+      }
 
-    if(docTemporal[0].tipo_ingreso == 2){
+    if (docTemporal[0].tipo_ingreso == 2) {
       // if(result.rowCount <= 0)
       //     throw 'Error al crear la cotizacion';
       // docTemporal.numero_cotizacion = result.numero_cotizacion;
     }
-    if(docTemporal[0].tipo_ingreso == 3){
-        // console.log('result.rowCount', result)
-        // if(result.rowCount <= 0)
-        //     throw 'Error al insertar el detalle del termporal farmacia';
-        // docTemporal.temporalFarmacia = true;
+    if (docTemporal[0].tipo_ingreso == 3) {
+      // console.log('result.rowCount', result)
+      // if(result.rowCount <= 0)
+      //     throw 'Error al insertar el detalle del termporal farmacia';
+      // docTemporal.temporalFarmacia = true;
     }
 
-    result3 = docTemporal;
+    // result3 = docTemporal;
     const verificarICD = parametros.prefijoDocumento == "ICD";
-    parametros.porcentaje_rtf = result[0].porcentaje_rtf;
-    parametros.porcentaje_ica = result[0].porcentaje_ica;
+    parametros.porcentaje_rtf = result2[0].porcentaje_rtf;
+    parametros.porcentaje_ica = result2[0].porcentaje_ica;
     parametros.porcentaje_cree = 0;
-    parametros.porcentaje_reteiva = (verificarICD) ? 0 : result[0].porcentaje_reteiva;
-    console.log("CON ESTO FILTRAR SI TIENE O NO RETEIVA ------------------------------------");
-    console.log(parametros);
-    console.log("RETEIVA parametros.porcentaje_reteiva ",parametros.porcentaje_reteiva);
-    console.log("va a hacer un update en invbo...")
+    parametros.porcentaje_reteiva = (verificarICD) ? 0 : result2[0].porcentaje_reteiva;
 
     await this.documentosBodegasQuery.updateInvBodegasMovimiento(parametros, trx)
 
@@ -831,41 +831,33 @@ class documentosBodegasHelpers {
     let resultadoProducto = result4;
 
     await this.documentosBodegasQuery.eliminar_documento_temporal_d(obj, trx)
-    await this.documentosBodegasQuery.deleteDocTemporal(obj, trx)
+    await this.documentosBodegasQuery.deleteDocTemporal(parametros, trx)
     await this.documentosBodegasQuery.fecha_ingreso_orden_compra(parametros, trx)
-    
+
     let result5 = await this.__modificarComprasOrdenesPedidosDetalle(0, resultadoProducto, 0, trx)
 
-    console.log("que trae esto __modificarComprasOrdenesPedidosDetalle helper --------------------- ", result5);
-
     let result6 = await this.documentosBodegasQuery.listarDocumentoTempIngresoCompras(parametros)
-    
     comprasTemporal = result6[0];
     result6[0].prefijo = parametros.prefijoDocumento;
     result6[0].numero = parametros.numeracionDocumento;
 
     let result7 = await this.documentosBodegasQuery.insertarRecepcionParcialCabecera(result6[0], trx)
-
-    resultadoProducto.recepcion_parcial_id = result7[0];
+    resultadoProducto.recepcion_parcial_id = result7[0].recepcion_parcial_id;
 
     let result8 = await this.__insertarRecepcionParcialDetalle(resultadoProducto, trx)
 
     let result9 = await this.documentosBodegasQuery.listarIngresosAutorizados(comprasTemporal)
 
     let result10 = await this.documentosBodegasQuery.getDoc(parametros, trx)
-
-    cabecera = result10;
+    cabecera = result10.payload[0];
 
     let result11 = await this.documentosBodegasQuery.consultar_detalle_documento_despacho(parametros)
-
     detalle = result11;
 
     let result12 = await this.documentosBodegasQuery.ordenTercero(parametros)
-
     consulta = result12;
 
     let result13 = await this.documentosBodegasQuery.listarParametrosRetencion(parametros)
-
     impuesto = result13;
 
     var valores = {
@@ -875,37 +867,52 @@ class documentosBodegasHelpers {
       IvaProducto: 0,
       IvaTotal: 0,
       subtotal: 0,
-      total:0,
-      valorRetIva:0,
-      valorRetIca:0,
-      valorRetFte:0
+      total: 0,
+      valorRetIva: 0,
+      valorRetIca: 0,
+      valorRetFte: 0
     };
 
-    let result14 = await this.__impuestos(detalle[0], impuesto[0], valores, cabecera[0], trx)
-
-    console.log("resultado aqui los impuestos ----------------------- ",result14);
+    let result14 = await this.__impuestos(detalle, impuesto[0], valores, cabecera, trx)
 
     const fechas = new Date();
     const formato = 'dd-MM-yyyy'; // Cambia el formato según tus necesidades
     const formatoFechas = format(fechas, formato);
 
     var usuario = obj.usuarioId + ' - ' + obj.nombreUsuario;
-    var impresion = {usuarioId: usuario, formatoFecha: formatoFechas};
+    var impresion = { usuarioId: usuario, formatoFecha: formatoFechas };
     parametros.nombreUsuario = usuario
 
-    this.generarPDfDocumentoBodega(obj)
-    // parametros.serverUrl = this.Global.getReqReferer(req)
-
     if (result14.length > 0) {
-      cabecera[0].fecha_registro = cabecera[0].fecha_registro.toFormat('DD/MM/YYYY HH24:MI:SS');
+      const formato2 = 'dd/MM/yyyy HH:mm:ss'; // Cambia el formato según tus necesidades
+      const formatoFechas2 = format(result10.payload[0].fecha_registro, formato2);
 
-      let responsePdf = await this.__generarPdf({serverUrl: parametros.serverUrl, cabecera: cabecera[0], detalle: detalle[0], orden: consulta[0], impresion: impresion, impuesto: result14[0], archivoHtml: 'documentoI002', reporte: 'documentoI002', data: parametros})
+      result10.payload[0].fecha_registro = formatoFechas2
 
+      let responsePdf = await this.__generarPdf({
+        name: 'documentoI002',
+        serverUrl: parametros.serverUrl,
+        cabecera: result10.payload[0], 
+        detalle: detalle, 
+        orden: consulta[0], 
+        impresion: impresion, 
+        impuestos: result14[0], 
+        archivoHtml: 'documentoI002.html', 
+        reporte: 'documentoI002', 
+        data: parametros,
+        footerr: {
+          nombreUsuario: obj.nombreUsuario,
+          fechaActual: this.Global.dateFrmt2(new Date()),
+        }
+      })
+      
+      // trx.commit();
+      return responsePdf
     }
 
   }
 
-  async __generarPdf(obj){
+  async __generarPdf(obj) {
     const urlPdf = './sources/documentosbodegas/reports/' + obj.archivoHtml;
 
     var documento = {
@@ -919,11 +926,11 @@ class documentosBodegasHelpers {
 
     try {
       let data = {
-        name: 'documentoI002'+obj.data.prefijo+obj.data.numeracionDocumento,
-        html: './sources/documentosbodegas/reports/documentoI002.html', //-----------------
+        name: obj.name + obj.data.prefijo + obj.data.numeracionDocumento,
+        html: urlPdf, //-----------------
         helpers: { formatMoney: this.Global.formatMoney },
         fechaActual: this.Global.dateFrmt1(new Date()),
-        data: { info: documento },
+        data: { info: obj },
         makeHtml: true,
         serverUrl: obj.serverUrl,
         margin: "100px",
@@ -934,16 +941,14 @@ class documentosBodegasHelpers {
         },
       }
 
-      console.log("obj para pdf >>>> ", obj);
-      const response = await this.Global.generatePdf(obj);
+      const response = await this.Global.generatePdf(data);
       return response;
     } catch (error) {
       console.log("algo esta mal >>> ", error);
-
     }
   }
 
-  async crear_documento(obj:any){
+  async crear_documento(obj: any) {
     let trx = await this.documentosBodegasQuery.knex.transaction();
 
     let documento_temporal = await this.documentosBodegasQuery.__consultar_documento_bodega_temporal(obj)
@@ -967,36 +972,37 @@ class documentosBodegasHelpers {
     await this.documentosBodegasQuery.__ingresar_detalle_movimiento_bodega(doc_tmp_id, obj.usuarioId, empresa_id, prefijo_documento, numeracion_documento)
 
     // trx.commit();
-    return {error: false, payload: {empresa_id: empresa_id, prefijo_documento: prefijo_documento, numeracion_documento: numeracion_documento}}
+    return { error: false, payload: { empresa_id: empresa_id, prefijo_documento: prefijo_documento, numeracion_documento: numeracion_documento } }
   }
 
-  async __generarCotizacionAutomaticaIngreso(obj){
-    
+  async __generarCotizacionAutomaticaIngreso(obj) {
+
   }
 
-  async __modificarComprasOrdenesPedidosDetalle(index, obj, resultado, transaccion){
+  async __modificarComprasOrdenesPedidosDetalle(index, obj, resultado, transaccion) {
     let productos
     let lengthDatos = obj.length
     let count = 0
 
     while (count => lengthDatos) {
-      
+
       productos = obj[count]
-      
+
       let result = await this.documentosBodegasQuery.updateComprasOrdenesPedidosDetalle(productos, transaccion)
-      
-      if (!productos) {     
+
+      if (!productos) {
         return false;
       }
       count++
-      if(count == lengthDatos){''
+      if (count == lengthDatos) {
+        ''
         return result;
       }
     }
 
   }
 
-  async __insertarRecepcionParcialDetalle(obj, transaccion){
+  async __insertarRecepcionParcialDetalle(obj, transaccion) {
     let productos
     let lengthDatos = obj.length
     let count = 0
@@ -1004,20 +1010,22 @@ class documentosBodegasHelpers {
     while (count => lengthDatos) {
 
       productos = obj[count]
+
+      productos.recepcion_parcial_id = obj.recepcion_parcial_id
 
       let result = await this.documentosBodegasQuery.insertarRecepcionParcialDetalle(productos, transaccion)
 
-      if (!productos) {     
+      if (!productos) {
         return false;
       }
       count++
-      if(count == lengthDatos){
+      if (count == lengthDatos) {
         return result;
       }
     }
   }
 
-  async __ingresoAutorizacion(obj, transaccion){
+  async __ingresoAutorizacion(obj, transaccion) {
     let productos
     let lengthDatos = obj.length
     let count = 0
@@ -1027,70 +1035,51 @@ class documentosBodegasHelpers {
     }
   }
 
-  async __impuestos(detalle, impuesto, valores, cabecera, transaccion){
+  async __impuestos(detalle, impuesto, valores, cabecera, transaccion) {
     let producto
     let lengthDatos = detalle.length
     let count = 0
 
-    while (count => lengthDatos) {
+    while (count <= lengthDatos) {
 
       producto = detalle[count]
 
       if (!producto) {
 
-        const subtotal = parseFloat(valores.subtotal);
-        const porcentaje_rtf = parseFloat(cabecera.porcentaje_rtf);
-        const porcentaje_ica = parseFloat(cabecera.porcentaje_ica)
-        const IvaTotal = parseFloat(valores.IvaTotal)
-        const porcentaje_reteiva = parseFloat(cabecera.porcentaje_reteiva)
-
-        let valorRetFte
-        let valorRetIca
-        let valorRetIva
-        
         if (impuesto.sw_rtf === '2' || impuesto.sw_rtf === '3')
-            if (valores.subtotal >= parseFloat(impuesto.base_rtf)) {		
-              // valores.valorRetFte = parseFloat(valores.subtotal * (cabecera.porcentaje_rtf / 100));//cabecera.valorRetFte
-              valores.valorRetFte = subtotal * (porcentaje_rtf / 100);
-              valorRetFte = parseFloat(valores.valorRetFte)
-            } else {
-              valores.valorRetFte = 0;
-            }
+          if (valores.subtotal >= parseFloat(impuesto.base_rtf)) {
+            valores.valorRetFte = valores.subtotal * (cabecera.porcentaje_rtf / 100);
+          } else {
+            valores.valorRetFte = 0;
+          }
 
-        if (impuesto.sw_ica === '2' || impuesto.sw_ica === '3'){
-            if (valores.subtotal >= parseFloat(impuesto.base_ica)) {
-              // valores.valorRetIca = parseFloat(valores.subtotal * (cabecera.porcentaje_ica / 1000));//cabecera.valorRetIca
-              valores.valorRetIca = subtotal * (porcentaje_ica / 100);
-              valorRetIca = parseFloat(valores.valorRetIca)
-            } else {
-              valores.valorRetIca = 0;
-            }
-	      }
+        if (impuesto.sw_ica === '2' || impuesto.sw_ica === '3') {
+          if (valores.subtotal >= parseFloat(impuesto.base_ica)) {
+            valores.valorRetIca = valores.subtotal * (cabecera.porcentaje_ica / 100);
+          } else {
+            valores.valorRetIca = 0;
+          }
+        }
+
         if (impuesto.sw_reteiva === '2' || impuesto.sw_reteiva === '3')
           if (valores.IvaTotal >= parseFloat(impuesto.base_reteiva)) {
-            // valores.valorRetIva = parseFloat(valores.IvaTotal * (cabecera.porcentaje_reteiva / 100));//cabecera.valorRetIva
-            valores.valorRetIva = IvaTotal * (porcentaje_reteiva / 100);
-            valorRetIva = parseFloat(valores.valorRetIva)
+            valores.valorRetIva = valores.IvaTotal * (cabecera.porcentaje_reteiva / 100);
           } else {
             valores.valorRetIva = 0;
           }
 
-        valores.total = ((((subtotal + IvaTotal) - valorRetFte) - valorRetIca) - valorRetIva);
-        
-        return [valores]        
+        valores.total = ((((valores.subtotal + valores.IvaTotal) - valores.valorRetFte) - valores.valorRetIca) - valores.valorRetIva);
+        return [valores]
+
       }
 
-      count++ 
+      count++
       valores.valorTotal += parseFloat(producto.valor_total_1);
       valores.porc_iva = (producto.porcentaje_gravamen / 100) + 1;
       valores.ValorSubTotal = (producto.total_costo / valores.porc_iva);
       valores.IvaProducto = producto.total_costo - valores.ValorSubTotal;
       valores.IvaTotal = parseFloat(valores.IvaTotal + (valores.IvaProducto));
       valores.subtotal += parseFloat(valores.ValorSubTotal);
-
-      if(count == lengthDatos){''
-        return [valores];
-      }
     }
 
   }

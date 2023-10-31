@@ -74,11 +74,11 @@
                     <button mat-menu-item *ngIf="row.estado_actual_pedido== 0 && permisos.anularPedido" (click)="anularPedido(row)">
                         <span>Anular</span>
                     </button>
-                    <button mat-menu-item *ngIf="false">
+                    <!-- <button mat-menu-item *ngIf="false">
                         <span>Enviar Email</span>
-                    </button>
+                    </button> -->
                     <button mat-menu-item *ngIf="permisos.consultarLogs">
-                        <span>Ver logs</span>
+                        <span (click)="listarLogs(row)">Ver logs</span>
                     </button>
                 </mat-menu>
                 </div>

@@ -1371,7 +1371,8 @@ class Query {
         .from('inv_bodegas_movimiento_despachos_clientes as dc')
         .innerJoin("inv_bodegas_movimiento as ibm", function () {
             this.on("ibm.prefijo", "dc.prefijo").
-                on("ibm.numero", "dc.numero")
+                on("ibm.numero", "dc.numero").
+                on("ibm.empresa_id", "dc.empresa_id")
         }).where('dc.pedido_cliente_id', numeroPedido)
         .andWhere('ibm.sw_estado', '1');
         return await this.Glb.builderSelectResponse(query);

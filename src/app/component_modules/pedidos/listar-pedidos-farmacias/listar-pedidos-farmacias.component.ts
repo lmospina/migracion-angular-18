@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Inject } from '@angular/core';
 import { ListarPedidosFarmaciasService } from '../../../services/pedidos/listar-pedidos-farmacias/listar-pedidos-farmacias.service';
 import Fecha from '../../../helpers_g/fecha';
 import { global } from '../../../helpers_g/global';
@@ -7,6 +7,8 @@ import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import { Router } from "@angular/router";
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import  { NgDialogAnimationService }  from '../../../services/dialog.service';
 
 @Component({
   selector: 'app-listar-pedidos-farmacias',
@@ -46,6 +48,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
 
     constructor(
         private service: ListarPedidosFarmaciasService,
+        public dialog: NgDialogAnimationService,
         public form: Form,
         public fecha: Fecha,
         public tabla: Tabla,
@@ -149,6 +152,39 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
             this.router.navigate(['/pedidos/#/crearPedidos']);
     }
 
+    async anularPedido(row){
+        await this.modificarEstadoPedidoValidacion(11, row.numero_pedido, 'despachos');
+    }
+
+    async modificarEstadoPedidoValidacion(estado, numPedido, validacion){
+        let anulacion:any = await this.service.put('actualizarEstadoPedidoFarmacia', {estado, validacion}, numPedido)
+        if(this._snackBar.valError(anulacion)) return;
+        this._snackBar.open('El pedido No. ' + numPedido + 'fue Anulado correctamente');
+        this.listarPedidos();
+    }
+
+
+    async listarLogs(row){
+        console.log('row', row);
+        let obj:any = {numeroPedido: row.numero_pedido, tipoPedido: '1'}
+        let logs:any = await this.service.get('consultarLogs', obj);
+        if(this._snackBar.valError(logs)) return;
+        obj.logs = logs.payload;
+        if(!obj.logs.length)
+            this._snackBar.open('El pedido no tiene logs' , 'w');
+        else {
+            console.log('obj ===========================>', obj);
+            this.dialog.open(ListarLogsPedidoFarmaciaComponent, {
+                data: obj,
+                // maxWidth: '60vw',
+                // maxHeight: '1000vw',
+                height: 'auto',
+                width: '100%',
+                panelClass:'icon-outside',
+                animation: { to: 'bottom' }});
+        }
+    }
+
 
     /**
         * +Descripcion: Funcion encargada de consultar la lista de cotizaciones
@@ -181,6 +217,15 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
         this[model] = event;
     }
 
+    async imprimirPlanilla(row){
+        let reporte = await this.service.get('reportePlanillaDespachoPedido', {numero: row.despacho_numero, prefijo: row.despacho_prefijo});
+        console.log('reporte.payload', reporte.payload);
+        if(this._snackBar.valError(reporte)) return;
+        let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf
+        window.open(namePdf, '_blank')
+    }
+
+
     verPedido(pedido){
         this.router.navigateByUrl(`/pedidos/%23/${pedido.pedido_cliente ? 'crearPedidos': 'crearPedido'}`, { state: {numeroPedido: pedido.numero_pedido} });
     }
@@ -202,4 +247,79 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
     //  };
 
 
+}
+
+
+@Component({
+    selector: 'lista-logs-pedido-farmacia',
+    template: `
+            <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+                <mat-toolbar>
+                    <span style="margin-inline: auto;">Logs registrados para el pedido : {{ data.numeroPedido }}</span>
+                </mat-toolbar>
+            </div>
+            <div mat-dialog-content>
+            <div >
+                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+                    #listado_facturas class="material striped"
+                    [rows]="data.logs"
+                    [headerHeight]="50"
+                    [columnMode]="tabla.ColumnMode.force"
+                    [rowHeight]="35"
+                    [limit]="10"
+                    [footerHeight]="50"
+                    [scrollbarH]="tabla.scrollH"
+                >
+                    <ngx-datatable-column *ngFor="let col of columsFacturas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+                        </ng-template>
+                    </ngx-datatable-column>
+                </ngx-datatable>
+            </div>
+            <div mat-dialog-actions style="direction: rtl;">
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" mat-dialog-close>Cerrar</button>
+            </div>`,
+})
+export class ListarLogsPedidoFarmaciaComponent {
+
+    columsFacturas:any = {cols: [], allColumns: [] };
+    constructor(
+        public dialogRef: MatDialogRef<ListarLogsPedidoFarmaciaComponent>,
+        @Inject(MAT_DIALOG_DATA) public data: any,
+        public tabla: Tabla,
+        public texto: Texto,
+    ) {
+
+        // {
+        //     "id": 36236,
+        //     "usuario_responsable": 1357,
+        //     "fecha": "2020-10-08T14:03:54.000Z",
+        //     "accion": "1",
+        //     "tipo_pedido": "1",
+        //     "pedido": 278347,
+        //     "empresa_id": "03",
+        //     "codigo_producto": "1358P0863844                  ",
+        //     "cantidad_solicitada": 0,
+        //     "cantidad_actual": 0,
+        //     "nombre": "PEREZ ROCHA NANCY",
+        //     "descripcion_producto": "NEULASTIM ON-BODY  6mg/0.6ml SOLUCION INYECTABLE | CAJA X 1. AMGEN",
+        //     "descripcion_accion": "Eliminado",
+        //     "fecha_registro": "2020-10-08 09:03:54 AM"
+        // }
+        let columns:any = [
+            {prop: 'codigo_producto', name: 'Codigo', width:'100'},
+            {prop: 'descripcion_producto', name: 'Nombre'},
+            {prop: 'cantidad_solicitada', name: 'Solicitado', width:'100'},
+            {prop: 'cantidad_actual', name: 'Modificado', width:'100'},
+            {prop: 'descripcion_accion', name: 'Acción', width:'200'},
+            {prop: 'nombre', name: 'Usuario', width:'200'},
+            {prop: 'fecha_registro', name: 'Fecha', width:'200'}
+        ];
+        this.columsFacturas.cols = columns;
+    }
+
+    onNoClick(): void {
+        this.dialogRef.close();
+    }
 }

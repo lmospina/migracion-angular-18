@@ -281,8 +281,8 @@ export class ListarPedidosClientesComponent implements OnInit {
             console.log('obj ===========================>', obj);
             this.dialog.open(ListarLogsPedidoComponent, {
                 data: obj,
-                maxWidth: '60vw',
-                maxHeight: '1000vw',
+                // maxWidth: '60vw',
+                // maxHeight: '1000vw',
                 height: 'auto',
                 width: '100%',
                 panelClass:'icon-outside',

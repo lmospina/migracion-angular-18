@@ -297,7 +297,8 @@ class Query {
             subQuery
         ]).from(query).
                 leftJoin("inv_bodegas_movimiento_despachos_farmacias as g", "a.numero_pedido", "g.solicitud_prod_a_bod_ppal_id ");
-        return await this.Glb.builderSelectResponse(queryPrincipal);
+        let result =  await this.Glb.builderSelectResponse(queryPrincipal);
+        return this.Glb.checkQueryAll(result);
 
     }
 
@@ -1398,6 +1399,63 @@ class Query {
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el auditor del pedido final', null, null, transaccion);
+    }
+
+
+    /**
+        * Descripcion: Inserta log al eliminar pedido farmancia
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async __logEliminarPedido(numeroPedido: string, usuarioId: string, transaccion = null) {
+        var sql = ` INSERT INTO log_eliminacion_pedidos_farmacia(pedido_id,farmacia,usuario_solicitud,codigo_producto,cant_solicita,cant_pendiente,usuario_id,fecha_registro,usuario_ejecuta)
+                    SELECT a.solicitud_prod_a_bod_ppal_id as pedido_id, b.razon_social as farmacia, c.usuario as usuario_solicitud, a.codigo_producto,'0' as cant_solicita, '0' as cant_pendiente, a.usuario_id, CURRENT_TIMESTAMP as fecha_registro, c.nombre as usuario_ejecuta
+                    FROM solicitud_productos_a_bodega_principal_detalle a
+                    LEFT JOIN empresas b on b.empresa_id = a.farmacia_id
+                    LEFT JOIN system_usuarios c on c.usuario_id = :2
+                    WHERE a.solicitud_prod_a_bod_ppal_id = :1 limit 1 `;
+
+        var query = knex.raw(sql, {1: numeroPedido, 2: usuarioId});
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el log de anulación pedido', null, null, transaccion);
+    }
+
+    /**
+        * Descripcion: Cambia  la cantidad solicitada o pendiente un producto o todos dentro de un pedido
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async anularCantidadPendientePedido(numeroPedido: string, codigoProducto: string, cantidadSolicitada: number, cantidadPendiente: number, transaccion = null) {
+        let query = knex('solicitud_productos_a_bodega_principal_detalle').
+            where(function () {
+                this.where('solicitud_prod_a_bod_ppal_id', '=', numeroPedido);
+                if (codigoProducto)
+                    this.andWhere('codigo_producto', '=', codigoProducto);
+            }).update({
+                cantidad_solic: cantidadSolicitada,
+                cantidad_pendiente : cantidadPendiente
+
+            });
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el log de anulación pedido', null, null, transaccion);
+    }
+
+
+     /**
+        * +Descripcion: Verifica  si un pedido farmacia tiene despachos
+        * @param {numeroPedido} any{} : numero de pedido a verificar
+    */
+      async consultarDespachosPedido(numeroPedido:string|number){
+        let query = knex.select('dc.solicitud_prod_a_bod_ppal_id', 'ibm.prefijo', 'ibm.numero')
+        .from('inv_bodegas_movimiento_despachos_farmacias as dc')
+        .innerJoin("inv_bodegas_movimiento as ibm", function () {
+            this.on("ibm.prefijo", "dc.prefijo").
+                on("ibm.numero", "dc.numero").
+                on("ibm.empresa_id", "dc.empresa_id")
+        }).where('dc.solicitud_prod_a_bod_ppal_id', numeroPedido)
+        .andWhere('ibm.sw_estado', '1');
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error [[consultarDespachosPedido]]');
     }
 
 

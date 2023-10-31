@@ -143,6 +143,10 @@ const ApiRoutes = {
         actualizarCantidadesDetallePedido: ruta('actualizarCantidadesDetallePedido', pedFarmacias),
         cargarPoductosPlano: ruta('cargarPoductosPlano', pedFarmacias),
         listarPedidosTemporales: ruta('listarPedidosTemporales', pedFarmacias),
+        actualizarEstadoPedidoFarmacia: ruta('actualizarEstadoPedidoFarmacia', pedFarmacias),
+        consultarLogs: ruta('consultarLogs', pedFarmacias),
+
+
 
 
 

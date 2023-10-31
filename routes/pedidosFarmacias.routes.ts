@@ -75,6 +75,15 @@ router.route('/eliminarProductoDetallePedido')
 router.route('/cargarPoductosPlano')
     .post((req:any, res:any) => tcWrapper(PedidosFarmacias.cargarPoductosPlano, wrap, req, res)());
 
+router.route('/actualizarEstadoPedidoFarmacia/:id')
+    .put((req:any, res:any) => tcWrapper(PedidosFarmacias.actualizarEstadoPedidoFarmacia, wrap, req, res)());
+
+router.route('/consultarLogs')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.consultarLogs, wrap, req, res)());
+
+
+
+
 
 
 

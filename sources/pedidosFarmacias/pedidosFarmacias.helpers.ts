@@ -64,15 +64,15 @@ class PedidosFarmaciasHelper {
     }
 
 
-    /**
-        * Descripcion: Obtiene el listado de pedidos farmacia
-        * @return {response {error: bool, payload: any[]}}
-    */
-    async listarPedidos(data: any) {
-        const result = await this.pfQuery.listarPedidos(data);
-        if(result.error) throw result;
-        return result.payload;
-    }
+    // /**
+    //     * Descripcion: Obtiene el listado de pedidos farmacia
+    //     * @return {response {error: bool, payload: any[]}}
+    // */
+    // async listarPedidos(data: any) {
+    //     const result = await this.pfQuery.listarPedidos(data);
+    //     if(result.error) throw result;
+    //     return result.payload;
+    // }
 
 
     /**
@@ -828,6 +828,27 @@ class PedidosFarmaciasHelper {
             listaProductos[0].cantidad_total_bodegas=control.sumaTotalExis;
         }
         return listaProductos;
+    }
+
+
+    async actualizarEstadoPedido(empresaId, numeroPedido, estado, usuarioId,  validacion){
+        if(validacion === 'despachos'){
+            let despachos = await this.pfQuery.consultarDespachosPedido(numeroPedido);
+            if(despachos.length)
+                throw {msg: 'El pedido ya tiene despachos.'}
+
+        }
+        let trx = await this.pfQuery.knex.transaction();
+        await this.pfQuery.actualizarEstadoActualPedido(numeroPedido, estado, trx);
+        await this.anularCantidadPendientePedidoTrans(empresaId, numeroPedido, usuarioId, trx);
+        trx.commit();
+        return {};
+    }
+
+    async anularCantidadPendientePedidoTrans(empresaId, numeroPedido, usuarioId, trx = null){
+        await this.pfQuery.__logEliminarPedido(numeroPedido, usuarioId, trx);
+        await this.pfQuery.anularCantidadPendientePedido(numeroPedido, null, 0, 0, trx);
+        await this.pcHelper.guardarLog({usuarioId, accion: '2', tipoPedido: '1', numeroPedido, empresaId, codigoProducto: '0', cantidadSolicitada: 0, cantidadActual: 0} , trx);
     }
 
     dynamicMultiSort(...args) {

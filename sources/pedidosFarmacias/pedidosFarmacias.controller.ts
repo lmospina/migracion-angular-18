@@ -4,15 +4,18 @@ import pfHelper from './pedidosFarmacias.helpers';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import { glob } from '../../global_helpers/glob';
+import PedidosController from './../pedidos/pedidos.controller';
 
 
 export default class PedidosFarmaciasController {
     pfHelper: pfHelper;
+    pController: PedidosController;
     Error: Error;
     Glb: Global;
 
     constructor () {
         this.pfHelper = new pfHelper();
+        this.pController = new PedidosController();
         this.Error = new Error();
         this.Glb = new Global();
     }
@@ -54,7 +57,7 @@ export default class PedidosFarmaciasController {
         data.urgenciaId = parseInt(data.urgenciaId);8
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pfHelper.listarPedidos(data);
+        let response = await this.pfHelper.pfQuery.listarPedidos(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
@@ -439,6 +442,31 @@ export default class PedidosFarmaciasController {
         if(validacion) throw {msg: validacion};
         let payload = await this.pfHelper.cargarPoductosPlano(data.empresaId, data.centroUtilidadId, data.bodegaId, data.empresaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.productos,data.tipo, data.tipoProductoId, data.esTemporal, data.observacion, data.urgenciaId, data.usuarioId);
         res.send(this.Glb.r(payload));
+    }
+
+
+    /**
+        * +Descripcion: Actualizar estado del pedidos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async actualizarEstadoPedidoFarmacia(req:Request, res:Response){
+        let data:any = req.body;
+        let campos = [{op: 'empresaId', txt: 'empresa'}, {op: 'estado', txt: 'estado'}, {op: 'numeroPedido', txt: 'numero pedido'}, {op: 'usuarioId', txt: 'usuario'}];
+        data.numeroPedido = req.params.id;
+        console.log('actualizarEstadoPedidoValidacion ==========>', data);
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.pfHelper.actualizarEstadoPedido(data.empresaId, data.numeroPedido, data.estado, data.usuarioId, data.validacion);
+        res.send(this.Glb.r(response));
+    }
+
+    /**
+        * +Descripcion: Consulta los logs de un pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarLogs(req:Request, res:Response){
+        await this.pController.consultarLogs(req, res);
     }
 
 

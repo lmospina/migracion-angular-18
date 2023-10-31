@@ -1,10 +1,10 @@
 import { Component, Inject, Input} from '@angular/core';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { DialogConfirmComponent } from './../../component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/dialog-confirm/dialog-confirm.component';
-import upload from './../../helpers_g/global'
+import { DialogConfirmComponent } from './../../../component_modules/ordenescompra/listar-ordenes/form-cargar-orden-compra/dialog-confirm/dialog-confirm.component';
+import upload from './../../../helpers_g/global'
 import * as XLSX from 'xlsx';
-import { SnackBarService } from './../../services/snackBar/snack-bar.service';
+import { SnackBarService } from './../../../services/snackBar/snack-bar.service';
 
 type AOA = any[][];
 
@@ -18,6 +18,7 @@ export class DialogUploadExcelComponent {
     @Input() metodo: any = null;
     @Input() ctrl: any;
     @Input() title: any = "Subir Archivo Plano";
+    @Input() descripcion: any;
 
     public files: any[] = [];
     disableButton: boolean = true;
@@ -175,6 +176,8 @@ export class DialogUploadExcelComponent {
 
             //Ejecuta la funcion envidada
             let response: any = await this.metodo.apply(this.ctrl, [data]);
+            console.log('response ::::::::::::::::::', response);
+
             //Valida si retornaron un boolean indicando si se cierra el modal o la propiedad cloese dentro del objeto
             if(typeof response == 'boolean')
                 close = response;

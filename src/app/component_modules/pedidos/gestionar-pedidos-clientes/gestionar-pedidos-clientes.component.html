@@ -53,6 +53,9 @@
             <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
                 <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="openDialog()"  [disabled]="validacionBuscarProductos() || this.pedido.aprobadoCartera == 5 || this.pedido.estadoPedido == 8">Buscar Productos</button>
             </div>
+            <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+                <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="openUploadFile()"  [disabled]="validacionBuscarProductos() || this.pedido.aprobadoCartera == 5 || this.pedido.estadoPedido == 8">Subir Plano</button>
+            </div>
         </div>
     </div>
     <div>
@@ -156,8 +159,8 @@
         </div>
     </div> -->
 
-    <div style="text-align: right">
-        <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+    <div style="text-align: right ">
+        <div style="padding-bottom: 1.34375em; margin: 0em 0.5em; margin-top: 5px;">
             <button *ngIf="this.pedido.numeroCotizacion && esCreacion(true)" mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="actualizarObservacion()">Aceptar</button>
             <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="volver()">Volver</button>
             <button *ngIf="cartera && permisos.cartera" mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="gestionCartera(1, 1)">Aprobar Cartera</button>

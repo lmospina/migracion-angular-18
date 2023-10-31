@@ -24,7 +24,8 @@
 
     <mat-form-field class="dft_mr_right_5 dft_mr_top_0" style="width: 25%">
         <mat-label>Factor de conversion:</mat-label>
-        <input matInput [(ngModel)]="factorConversion">
+        <!-- <input matInput [(ngModel)]="factorConversion"> -->
+        <input matInput type="text" [(ngModel)]="factorConversion" (input)="onInputChange($event)" (keydown)="onKeyDown($event)">
     </mat-form-field>
 
     <span *ngIf="!validacionPermisos.sw_crear_modificar_codificacion_productos" title="No tiene permisos para guardar">

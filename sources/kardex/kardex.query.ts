@@ -835,7 +835,7 @@ class Query {
         let that = this
 
         const query_0 = knex.raw(sql, parametros)
-        console.log("listarMovimientosProductos Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("listarMovimientosProductos Query ---------------------------------- ", query_0.toString());
         let movimientos_producto = await that.Global.rawSelectResponse(query_0)
 
         let i = movimientos_producto.payload.length

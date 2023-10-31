@@ -240,6 +240,15 @@ export default class CodificacionProductosController {
         let response = await this.CPHelpers.listarCUNSCP(req.query);        
         res.send(this.Global.r(response));
     }
+
+    /**
+        * +Descripcion: Lista los principios activos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarPrincipiosActivos(req:Request, res:Response){
+        let response = await this.CPHelpers.listarPrincipiosActivos();        
+        res.send(this.Global.r(response));
+    }
     
     /**
         * +Descripcion: Lista los perfiles terapeuticos
@@ -323,6 +332,33 @@ export default class CodificacionProductosController {
     }
 
     /**
+        * +Descripcion: Valida si el id del laboratorio ya esta creado
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async validaGrupo(req:Request, res:Response){
+        let response = await this.CPHelpers.validaGrupo(req.query);        
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Valida si el id del laboratorio ya esta creado
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async validaLaboratorio(req:Request, res:Response){
+        let response = await this.CPHelpers.validaLaboratorio(req.query);        
+        res.send(this.Global.r(response));
+    }
+
+    /**
+        * +Descripcion: Valida si el codigo molecula ya esta creado
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async validaSubClaseMolecula(req:Request, res:Response){
+        let response = await this.CPHelpers.validaSubClaseMolecula(req.query);        
+        res.send(this.Global.r(response));
+    }
+
+    /**
         * +Descripcion: Actualiza las moleculas
         * @returns {response {error: bool, payload: any[]}}
     */
@@ -377,6 +413,15 @@ export default class CodificacionProductosController {
     }
 
     /**
+        * +Descripcion: Actualiza las descripcion del grupo
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async actulizaEstadoProducto(req:Request, res:Response){
+        let response = await this.CPHelpers.actulizaEstadoProducto(req.body);        
+        res.send(this.Global.r(response));
+    }
+
+    /**
         * +Descripcion: Eliminar grupo seleccionado
         * @returns {response {error: bool, payload: any[]}}
     */
@@ -390,8 +435,46 @@ export default class CodificacionProductosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async insertInsumo(req:Request, res:Response){
-        let response = await this.CPHelpers.insertInsumo(req.body);
+        let response = await this.CPHelpers.validacionesInsertInsumo(req.body);
         res.send(this.Global.r(response));
     }
+    
+    /**
+        * +Descripcion: Insertar medicamentos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async insertMedicamento(req:Request, res:Response){
+        let response = await this.CPHelpers.validacionesInsertMedicamento(req.body);
+        res.send(this.Global.r(response));
+    }
+    
+    /**
+        * +Descripcion: Actualiza el insumo en tabla inventarios prodcutos y guarda en auditoria los cambios 
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async actualizaInsumo(req:Request, res:Response){
+        let response = await this.CPHelpers.actualizaInsumo(req.body);
+        res.send(this.Global.r(response));
+    }
+    
+    /**
+        * +Descripcion: Actualiza el insumo en tabla inventarios prodcutos y guarda en auditoria los cambios 
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async actualizaMedicamento(req:Request, res:Response){
+        let response = await this.CPHelpers.actualizaMedicamento(req.body);
+        res.send(this.Global.r(response));
+            
+    }
 
+    /**
+    * +Descripcion: Lista proveedores por filtro de busqueda
+    * @returns {response {error: bool, payload: any[]}}
+    */
+    async validaClaseSub(req:Request, res:Response){
+        console.log("validaClaseSub --------------- ", req.query);
+        
+        let response = await this.CPHelpers.CPQuery.validaClaseSub(req.query);
+        res.send(this.Global.r({error: false, payload: response}));
+    }
 }

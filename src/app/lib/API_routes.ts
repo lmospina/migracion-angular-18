@@ -69,7 +69,10 @@ const ApiRoutes = {
         gestionarNovedades: ruta('gestionarNovedades', ordenesC),
         listarArchivoNovedadProducto: ruta('listarArchivoNovedadProducto', ordenesC),
         listarOrdenesCompraPendientesByProducto: ruta('listarOrdenesCompraPendientesByProducto', ordenesC),
-
+        listarOrdenCompraProveedor: ruta('listarOrdenCompraProveedor', ordenesC),
+        listarDetalleOrdenCompra: ruta('listarDetalleOrdenCompra', ordenesC),
+        insertarDetalleOrdenCompra: ruta('insertarDetalleOrdenCompra', ordenesC),
+        insertarBodegaMovimientoTmpProducto: ruta('insertarBodegaMovimientoTmpProducto', ordenesC),
     },
 
     getionarPedidosClientes : {
@@ -124,6 +127,30 @@ const ApiRoutes = {
         listarPedidos: ruta('listarPedidos',pedFarmacias),
         listarLaboratorios: ruta('listarLaboratorios',pedFarmacias),
         listarProductos: ruta('listarProductos',pedFarmacias),
+        buscarUsuarioBloqueo: ruta('buscarUsuarioBloqueo',pedFarmacias),
+        guardarPedidoTemporal: ruta('guardarPedidoTemporal',pedFarmacias),
+        ingresarDetallePedidoTemporal: ruta('ingresarDetallePedidoTemporal',pedFarmacias),
+        consultarPedidoFarmaciaTemporal: ruta('consultarPedidoFarmaciaTemporal',pedFarmacias),
+        listarDetallePedidoTemporal: ruta('listarDetallePedidoTemporal',pedFarmacias),
+        eliminarRegistroDetalleTemporal: ruta('eliminarRegistroDetalleTemporal',pedFarmacias),
+        actualizarCabeceraTemporal: ruta('actualizarCabeceraTemporal',pedFarmacias),
+        generarPedidoFarmacia: ruta('generarPedidoFarmacia',pedFarmacias),
+        eliminarPedidoTemporal: ruta('eliminarPedidoTemporal',pedFarmacias),
+        generarPdf: ruta('generarPdf', pedFarmacias),
+        consultarPedido: ruta('consultarPedido', pedFarmacias),
+        eliminarProductoDetallePedido: ruta('eliminarProductoDetallePedido', pedFarmacias),
+        consultarDetallePedido: ruta('consultarDetallePedido', pedFarmacias),
+        actualizarCantidadesDetallePedido: ruta('actualizarCantidadesDetallePedido', pedFarmacias),
+        cargarPoductosPlano: ruta('cargarPoductosPlano', pedFarmacias),
+        listarPedidosTemporales: ruta('listarPedidosTemporales', pedFarmacias),
+        actualizarEstadoPedidoFarmacia: ruta('actualizarEstadoPedidoFarmacia', pedFarmacias),
+        consultarLogs: ruta('consultarLogs', pedFarmacias),
+
+
+
+
+
+
 
     },
 
@@ -182,6 +209,7 @@ const ApiRoutes = {
         listarTratamientosEspci: ruta('listarTratamientosEspci', codificacionProductos),
         listarEstadoInvima: ruta('listarEstadoInvima', codificacionProductos),
         listarCUNSCP: ruta('listarCUNSCP', codificacionProductos),
+        listarPrincipiosActivos: ruta('listarPrincipiosActivos', codificacionProductos),
         validarFabricante: ruta('validarFabricante', codificacionProductos),
         listarIdFabricante: ruta('listarIdFabricante', codificacionProductos),
         listarUnidadDosificacion: ruta('listarUnidadDosificacion', codificacionProductos),
@@ -192,6 +220,14 @@ const ApiRoutes = {
         listarUnidadMedida: ruta('listarUnidadMedida', codificacionProductos),
         listarPresentacionComerc: ruta('listarPresentacionComerc', codificacionProductos),
         insertInsumo: ruta('insertInsumo', codificacionProductos),
+        actualizaInsumo: ruta('actualizaInsumo', codificacionProductos),
+        insertMedicamento: ruta('insertMedicamento', codificacionProductos),
+        actualizaMedicamento: ruta('actualizaMedicamento', codificacionProductos),
+        actulizaEstadoProducto: ruta('actulizaEstadoProducto', codificacionProductos),
+        validaLaboratorio: ruta('validaLaboratorio', codificacionProductos),
+        validaSubClaseMolecula: ruta('validaSubClaseMolecula', codificacionProductos),
+        validaGrupo: ruta('validaGrupo', codificacionProductos),
+        validaClaseSub: ruta('validaClaseSub', codificacionProductos),
     },
 
 
@@ -207,7 +243,21 @@ const ApiRoutes = {
         eliminarItem: ruta('eliminarItem', bodegas),
         listarProductosAdd: ruta('listarProductosAdd', bodegas),
         crearDocumento: ruta('crearDocumento', bodegas),
-        
+        generarPDfDocumentoBodega: ruta('generarPDfDocumentoBodega', bodegas),
+        listarProveedores: ruta('listarProveedores', bodegas),
+        listarProductosParaAsignar: ruta('listarProductosParaAsignar', bodegas),
+        listarProductosPorAutorizar: ruta('listarProductosPorAutorizar', bodegas),
+        listarGetDocTemporal: ruta('listarGetDocTemporal', bodegas),
+        insertItemFOC: ruta('insertItemFOC', bodegas),
+        deleteItemProductoFOC: ruta('deleteItemProductoFOC', bodegas),
+        deleteGetDocTemp: ruta('deleteGetDocTemp', bodegas),
+        newDocTemp: ruta('newDocTemp', bodegas),
+        addItemDocTemporal: ruta('addItemDocTemporal', bodegas),
+        listarGetItemsDocTemporal: ruta('listarGetItemsDocTemporal', bodegas),
+        eliminarProductoMovimientoBodegaTemporal: ruta('eliminarProductoMovimientoBodegaTemporal', bodegas),
+        execCrearDocumento: ruta('execCrearDocumento', bodegas),
+        listarTiposDocumentosBodegaEmpresa: ruta('listarTiposDocumentosBodegaEmpresa', bodegas),
+        listarDocumetosTemporales: ruta('listarDocumetosTemporales', bodegas),
     },
 
 

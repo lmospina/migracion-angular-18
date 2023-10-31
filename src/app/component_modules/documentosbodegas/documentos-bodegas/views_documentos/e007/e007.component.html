@@ -1,18 +1,4 @@
-<!-- <p>e007 works!</p> -->
-
 <div style="width: 100%;">
-
-   <!--  <div class="dft_flex_nowrap" style="width: 100%; background-color: #f5f5f5;">
-        <div class="pull-left" style="width: 50%;">
-            <fieldset>
-                <h1>Prefijo {{data.prefijo}} </h1>
-            </fieldset>
-        </div>
-        <div style="width: 50%;">
-            <h4 class="text-center" class="pull-right"><strong>No. Tmp # </strong></h4>
-        </div>
-    </div> -->
-
 
     <div class="dft_flex_nowrap dft_justify_center dft_align_center">
         <hr style="width:100%;">
@@ -32,78 +18,46 @@
         <hr style="width:100%;">
     </div>
 
-    <div style="width: 100%;">
-        <div style="width: 100%;">
-            <div style="width: 100%; height: 50%;" >
-                <!-- <div class="quadrant mat-form-field _full-width-field dft_mr_right_5 dft_mr_top_0 ng-tns-c69-16 mat-primary mat-form-field-type-mat-input mat-form-field-appearance-fill mat-form-field-can-float mat-form-field-should-float mat-form-field-has-label ng-untouched ng-pristine ng-valid ng-star-inserted" -->
-               
-               
-               
-                    <div class="quadrant mat-form-field  dft_mr_right_5" >
+    <div style="width: 100%;" >
+            <div  class="container" >
+                    <div class="quadrant mat-form-field">
                     <fieldset>
-                        <legend style="width: 97%;">Tipo Egreso</legend>
-                            <mat-form-field >
-                                 <mat-label>Seleccionar </mat-label>
-                                <mat-select [disabled]="false" [(ngModel)]="tipoEngreso">
-                                     <mat-option *ngFor="let egreso of listaEgresos" [value]="egreso.concepto_egreso_id" (click)="asignar('tipoEngreso',egreso)"> 
-                                        {{egreso.descripcion}}
-                                    </mat-option>
-                                </mat-select> 
-                            </mat-form-field>
+                        <!-- <legend style="width: 97%;">Tipo Egreso</legend> -->
+                        <app-dft-select-srch-ngx _width="calc(100% - 5px)" [data]="listaEgresos" [value]="tipoEngreso['concepto_egreso_id']" placeholder="Tipo Egreso" class="dft_mr_right_10"
+                        (valueChange) = "asignar('tipoEngreso', $event)"></app-dft-select-srch-ngx>
                     </fieldset>
                 </div>
 
-                <!-- <div class="quadrant mat-form-field  dft_mr_right_5">
+                <div class="quadrant mat-form-field" >
+                        <fieldset>
+                            <!-- <legend style="width: 97%;">Cliente</legend> -->
+                            <app-dft-select-srch-ngx [metodo]="buscarCliente" [config]="config" [data]="listaClientes" placeholder="Cliente"
+                                class="dft_mr_right_10" _width="calc(100% - 5px)" [deshabilitar]="deshabilitar" (valueChange)="asignar('cliente',$event)">
+                            </app-dft-select-srch-ngx>
+                        </fieldset>
+
+                </div>
+                
+                <div class="quadrant mat-form-field" >
+                        <fieldset>
+                            <!-- <legend style="width: 97%;">Observación</legend> -->
+                            <div>
+                                <textarea style=" width: calc(100% - 5px); height: 100%; position: relative;"  rows="4" [(ngModel)]='observacion'
+                                    placeholder="Ingresar Observación" ng-disabled="    "></textarea>
+                            </div>
+                        </fieldset>
+                </div>
+
+                <!-- <div class="quadrant mat-form-field" >
                     <fieldset>
-                        <legend>Cliente</legend>
-                        <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
-                            ng-disabled="false" (click)="btn_seleccionar_cliente()">
-                            <span></span> Buscar Cliente
+                        <legend>Productos</legend>
+                        <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                            [disabled]="habilitar_btn_seleccionar_productos()" (click)="btn_seleccionar_productos()">
+                            <span class="glyphicon glyphicon-plus"></span> Buscar Productos
                         </button>
                     </fieldset>
                 </div> -->
-
-                <div class="quadrant mat-form-field  dft_mr_right_5" >
-                    <fieldset>
-                        <legend style="width: 97%;" >Cliente</legend>
-                        <!-- <legend>Cliente Seleccionado</legend>
-                        <h4 class=""><strong>{{cliente['nombre']}}</strong></h4> -->
-                        <app-dft-select-srch-ngx  [metodo] ="buscarCliente" [config]="config" [data]="listaClientes" placeholder="Nombre" class="dft_mr_right_10" (valueChange)="asignar('cliente',$event)">
-                        </app-dft-select-srch-ngx>
-                    </fieldset>
-
-                </div>
-                <div class="quadrant mat-form-field  dft_mr_right_5" >
-                    <fieldset>
-                        <legend style="width: 97%;">Observación</legend>
-                        <div>
-                            <textarea style=" width: calc(100% - 5px);" rows="4" 
-                            [(ngModel)]='observacion' name="" placeholder="Ingresar Observación"
-                                ng-disabled="validarDesdeLink"></textarea>
-                        </div>
-                    </fieldset>
-
-                </div>
-
-
             </div>
-
-            <!-- <div style="width: 100%; height: 50%">
-                <div class="quadrant mat-form-field  dft_mr_right_5">
-                    <fieldset>
-                        <legend>Observación</legend>
-                        <div>
-                            <textarea style=" width: calc(100% - 5px);" rows="4" 
-                            [(ngModel)]='observacion' name="" placeholder="Ingresar Observación"
-                                ng-disabled="validarDesdeLink"></textarea>
-                        </div>
-                    </fieldset>
-
-                </div>
-            </div> -->
-
-
-        </div>
 
         <br>
         <br>
@@ -111,7 +65,7 @@
 
         <div>
             <div class="dft_row">
-                <legend>Productos</legend>
+                <legend>Lista Productos</legend>
         
                 <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
                     [disabled]="habilitar_btn_seleccionar_productos()" (click)="btn_seleccionar_productos()">
@@ -126,28 +80,26 @@
                     [rows]="listProductoAdd" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
                     [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
                     <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
-                        [name]="col.name" [width]="col.width">
+                        [name]="col['name']" [width]="col['width']">
         
                         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col.name !== 'Opciones')"
+                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Codigo Producto')"
                                 style="padding:0px; text-align: center;">
-                                {{row[col.prop]}}
+                                <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
+                                {{row[col['prop']]}}
                             </span>
+                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones' && col['name'] !== 'Codigo Producto')"
+                                style="padding:0px; text-align: center;">
+                                {{row[col['prop']]}}
+                            </span>
+
                             <button mat-icon-button style="color: red; text-align: center;" (click)="eliminarItem(row)">
                                 <i class="bi bi-x-square-fill"></i>
                             </button>
-                            <!-- <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col.name == 'Opciones')" style="padding:0px; text-align: center;">
-                                aaa
-                            </span> -->
                         </ng-template>
         
                     </ngx-datatable-column>
                 </ngx-datatable>
-        
-        
-        
-        
-        
         
             </div>
             <br>
@@ -155,7 +107,7 @@
         
                 <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
                      (click)="crearDocumento()">
-                    <span class="glyphicon glyphicon-plus"></span> Buscar Productos
+                    <span class="glyphicon glyphicon-plus"></span> Crear Documento
                 </button>
             </div>
         

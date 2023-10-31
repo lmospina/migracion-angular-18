@@ -23,6 +23,12 @@ export class ListarDocumentosBodegasService {
     documentos_traslado: [],
   }
 
+  /**
+   * metodo: consulta los documentos de bodega
+   * @param obj 
+   * @returns 
+   */
+
   async consultarDocumentosUsuario(obj: any) {
     var url = ApiRoutes.bodegas.consultarDocumentosUsuario;
 

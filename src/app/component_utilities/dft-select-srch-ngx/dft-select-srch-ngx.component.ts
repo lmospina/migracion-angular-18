@@ -155,7 +155,10 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
             }
         } else {
         if (search.length > 3) {
+            
             this.data = await this.metodo.apply(this.config.ctrl, [search]);
+            console.log("this.data search ---------------------------- ", this.data);
+
             let obj = {};
             this.data.forEach(itm => {
                 obj[itm.descripcion] = itm;

@@ -34,7 +34,7 @@ export default class Texto {
         * @param {boolean} strict : verifica si es es estricto con los casos de 0 y false;
         * @returns {boolean} dependiendo de las validaciones
     */
-     public isEmpty(param:any, strict:boolean = false) {
+     public isEmpty(param:any, strict:boolean = true) {
         if(typeof param == 'string')
             param = param.trim();
          return param || ((param === 0 || param === false || param === '0') && !strict) ? false : true

@@ -468,5 +468,45 @@ export default class OrdenesComprasController {
         const response = await this.OrdenesComprasHelper.listarOrdenesCompraPendientesByProducto(req.query);
         res.send(this.Global.r(response)); 
     }
+
+    async listarOrdenCompraProveedor(req:Request, res:Response){
+        const response = await this.OrdenesComprasHelper.listarOrdenCompraProveedor(req.query);
+        res.send(this.Global.r(response)); 
+    }
+
+    async listarDetalleOrdenCompra(req:Request, res:Response){
+        const response = await this.OrdenesComprasHelper.listarDetalleOrdenCompra(req.query);
+        res.send(this.Global.r(response)); 
+    }
+
+    async insertarDetalleOrdenCompra(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'numeroOrden', txt: 'Numero orden pedido Id'},
+            {op: 'codProducto', txt: 'Codigo producto'},
+            {op: 'cantidadSolicitada', txt: 'cantidad solicitada'},
+            {op: 'valor', txt: 'valor'},
+            {op: 'iva', txt: 'iva'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let error = await this.OrdenesComprasHelper.insertarDetalleOrdenCompra(data);
+        res.send(this.Global.r({error}));
+    }
+
+    async insertarBodegaMovimientoTmpProducto(req:Request, res:Response){
+        let data: any = req.body
+        // let campos = [
+        //     {op: 'numeroOrden', txt: 'Numero orden pedido Id'},
+        //     {op: 'codProducto', txt: 'Codigo producto'},
+        //     {op: 'cantidadSolicitada', txt: 'cantidad solicitada'},
+        //     {op: 'valor', txt: 'valor'},
+        //     {op: 'iva', txt: 'iva'},
+        // ]
+        // let validacion = this.Global.validarCampos(data, campos);
+        // if(validacion) throw {msg: validacion};
+        let error = await this.OrdenesComprasHelper.insertarBodegaMovimientoTmpProducto(data);
+        res.send(this.Global.r({error}));
+    }
 }
 

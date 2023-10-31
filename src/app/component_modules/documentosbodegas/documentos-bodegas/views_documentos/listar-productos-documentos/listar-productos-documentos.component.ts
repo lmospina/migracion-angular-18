@@ -3,8 +3,10 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 import { ColumnMode, DataTableColumnDirective} from '@swimlane/ngx-datatable';
 import Texto from 'src/app/helpers_g/texto';
 import { ListarClientesDocumentosService } from 'src/app/services/bodegas/ListarClientesDocumentos/listar-clientes-documentos.service';
+import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { E007Component } from '../e007/e007.component';
 import { ListarSeleccionarLoteDocumentosComponent } from '../listar-seleccionar-lote-documentos/listar-seleccionar-lote-documentos.component';
+import Tabla from 'src/app/helpers_g/tabla';
 
 @Component({
   selector: 'app-listar-productos-documentos',
@@ -17,9 +19,20 @@ export class ListarProductosDocumentosComponent implements OnInit {
   listaTipoBusquedaProducto: any = [];
   tipobusquedaProducto: object = {};
   listProducto: any = [];
-
+  selectedLote: any;
+  loading: boolean = false;
   //---- lotes - debemos organizar esto
   listaLotes: any = [];
+  tiposProducto: Array<any> = [
+    {name: 'Todos',class: '_bg_primary', id: '0'},
+    {name: 'Normales',class: '_bg_success', id: '1', cod: 'N'},
+    {name: 'Alto Costo',class: '_bg_danger', id: '2', cod: 'A'},
+    {name: 'Controlados',class: '_bg_info', id: '3', cod: 'C'},
+    {name: 'Insumos',class: '_bg_warning', id: '4', cod: 'I'},
+    {name: 'Neveras',class: '_bg_secondary', id: '5', cod: 'Ne'},
+    {name: 'Nutricional',class: '_bg_info', id: '8', cod: 'Nu'},
+    {name: 'Gerencia',class: '_bg_info', id: '9', cod: 'Ge'},
+  ];
 
 
   constructor(
@@ -27,17 +40,28 @@ export class ListarProductosDocumentosComponent implements OnInit {
     private dialogRef: MatDialogRef<E007Component>,
     public dialog: MatDialog,
     @Inject(MAT_DIALOG_DATA) public data: any,
-    private texto: Texto
+    private texto: Texto,
+    private _snackBar: SnackBarService,
+    public tabla: Tabla,
   ) { }
 
+  /**
+   * selecciona el tipo filtro con el cual se va a buscar el prducto
+   * @param event : array {descripcion, value}
+   */
   seleccionarTipoFiltro(event) {
     this.tipobusquedaProducto = event;
     console.log("tipobusquedaProducto >>> ", this.tipobusquedaProducto);
 
   }
 
-  async buscarProducto(event) {//--- aqui esta el controlller de listar los productos eric
-
+  /**
+   * metodo que busca el producto e inicializa la tala de producto
+   * @param tipobusquedaProducto: string - tipo busqueda (nombree - codito, etc)
+   * @param filtroBusqueda: string - valor a ser buscado
+   */
+  async buscarProducto(event) {
+    this.loading = true;
     var obj = {
       tipobusqueda: this.tipobusquedaProducto['value'],
       filtroBusqueda: this.producto
@@ -45,76 +69,73 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
     this.listProducto = await this.ListarClientesDocumentosService.listarProductos(obj);
     console.log("buscar producto >>>>>>>>>> ", this.listProducto);
-
-    this.inicializarTabla( this.detalleOrdenObj, this.listProducto)
+    this.loading = false;
+    this.inicializarTabla('productos')
 
 
   }
 
+  /**
+   * metodo que lista los tipo filtro para buscar productos 
+   */
   async tiposBusquedaProducto() {
     this.listaTipoBusquedaProducto = await this.ListarClientesDocumentosService.tiposBusquedaProductos();
     this.tipobusquedaProducto = this.listaTipoBusquedaProducto[0];
 
   }
 
-  // seleccionarProducto(producto)
-  // {
-  //   console.log("medicamento seleccionado >>> ", producto );
-
-  //   const dialogRef = this.dialog.open(ListarSeleccionarLoteDocumentosComponent, {
-  //     // height: '50%',
-  //     width: '50%',
-  //     panelClass: 'div_Pclientes',
-  //     disableClose: true,
-  //     data: {
-  //           codigo_producto: producto.codigo,
-  //           descripcion: producto.descripcion,
-  //           bodegas_doc_id:  this.data.bodegas_doc_id,
-  //           observacion:  this.data.observacion
-  //         }
-  //   });
-  // }
   
   // ----------------------------------------------------------------------------------------------------------
   // --------------------------------------  METODO DE LISTA EXPANDIBLE  --------------------------------------
   // ----------------------------------------------------------------------------------------------------------
   @ContentChildren(DataTableColumnDirective) columnDirectives: QueryList<DataTableColumnDirective>;
-  @ViewChild('myTable', { static: true }) table: any;
+  @ViewChild('myTable_', { static: true }) table: any;
 
   toggleExpandRow(row) {
-    this.listarLotes(row);
-    console.log('Toggled Expand Row!', row);
-    this.table.rowDetail.collapseAllRows();
-    this.table.rowDetail.toggleExpandRow(row);
-
+    if (this.selectedLote == row) {
+      this.table.rowDetail.collapseAllRows();
+      this.selectedLote = null;
+    } else {
+      this.selectedLote = row;
+      this.listarLotes(row);
+      console.log('Toggled Expand Row!', row);
+      this.table.rowDetail.collapseAllRows();
+      this.table.rowDetail.toggleExpandRow(row);
+    }
   }
 
   onDetailToggle(event) {
     console.log('Detail Toggled---------------', event);
    }
 
-
+   /**
+    * metodo que lista los lotes de los productos
+    * @param producto array{ cantidad_disponible, codigo_producto, costo, descripcion, existencia, tipo_producto_id }
+    */
    async listarLotes(producto) {
-
+      console.log(producto);
+      
     var obj = {
-      codigo:  producto.codigo
+      codigo:  producto.codigo_producto
     }
     this.listaLotes = await this.ListarClientesDocumentosService.listarLotes(obj);
     console.log("listaLotes >>>>>>>>>>>>>>>>>>>>>>>> ", this.listaLotes);
     this.data.producto = producto;
     
-    this.inicializarTabla(this.detalleOrdenLoteObj, this.listaLotes)
+    this.inicializarTabla('lotes')
   }
 
+  /**
+   * guarda el lote ne el temporal del documento
+   * en caso de que sea el primer lote, crea el temporal
+   * @param lote 
+   */
   async seleccionarLote(lote) {
-    // console.log("lote >>> ", lote);
-
     if (lote.Cantidad == null) {
-      alert("la cantidad esta vacia!");
-
+      this._snackBar.open(`la cantidad esta vacia.`, 'e');
 
     } else if (lote.Cantidad > lote.Existencias) {
-      alert("La cantidad no puede ser mayor a la existencia");
+      this._snackBar.open(`"La cantidad no puede ser mayor a la existencia`, 'e');
 
     } else {
 
@@ -127,7 +148,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
           bodegas_doc_id: this.data.bodegas_doc_id
         }
 
-        console.log("obj en seleccionarLote >> ", obj);       
+        console.log("obj en seleccionarLote >> ", obj);
         var newDocumento = null;
         newDocumento = await this.ListarClientesDocumentosService.newDocTemporal(obj)
         console.log("newDocumento >>>>>>>>> ", newDocumento);
@@ -146,31 +167,46 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   }
 
+  /**
+   * 
+   * @param lote guarda el producto el el temporal
+   */
   async guardarProductoTmp(lote)
   {
-
-    
-    // console.log("producto en guardarProductoTmp >> ", this.data.producto);
-    // console.log("lote en guardarProductoTmp >> ", lote);
+    console.log("this.data.producto >>>>>>>>>>>>> ", this.data.producto);
     
     var obj = {
       doc_tmp_id:this.data.doc_tmp_id,
-      codigo_producto: this.data.producto.codigo,
-      total_costo:  (lote.Cantidad * parseFloat(this.data.producto.costo)),
-      disponible:  parseFloat(this.data.producto.disponibilidad),
-      lote: JSON.stringify(lote)
-      
+      codigo_producto: this.data.producto.codigo_producto,
+      total_costo: (lote.Cantidad * parseFloat(this.data.producto.costo)),
+      disponible:  parseFloat(this.data.producto.cantidad_disponible),
+      lote: JSON.stringify(lote) 
     }
     console.log("guardarProductoTmp obj >>> ", obj);
+    
 
     var agregarItem = await this.ListarClientesDocumentosService.agregarItem(obj)
-    console.log("guardarProductoTmp >>>>>>>>> ", agregarItem);
-    
+    if (agregarItem.error) {
+      this._snackBar.open(agregarItem.payload.msg,'e');
+    } else {
+    this._snackBar.open(agregarItem.payload.msg, 's');
+    }
+  }
+
+  /**
+   * retorna la clase de acuerdo al tipo del producto
+   * @param id 
+   * @returns 
+   */
+  obtenerTipoProdcucto(id){
+    return this.tiposProducto.find((item) => item.id == id);
   }
 
   // ----------------------------------------------------------------------------------------------------------
 
-
+  /**
+   * cierra el modal y retorna el di del temporal
+   */
   onClose() {
     this.dialogRef.close(this.data.doc_tmp_id);
   }
@@ -179,39 +215,48 @@ export class ListarProductosDocumentosComponent implements OnInit {
   ngOnInit(): void {
     this.tiposBusquedaProducto()
     console.log("data en listarProductosBodegas>>> ", this.data);
-    
-
   }
 
   /********************** INICIA CODIGO TABLA **********************/
 
-  administrarColumnasDetalleOrden = { width_tabla: "100%", display_menu: "none" };
-  ColumnMode = ColumnMode;
-  scrollH: boolean = false;
-  ColumnWidth = {};
-  ColumnName = {};
-  detalleOrdenObj = { columns: [], allColumns: [] };
-  detalleOrdenLoteObj = { columns: [], allColumns: [] };
+  columnasProdutos:any = {...this.tabla.columnas};
+  columnasLotes:any = {...this.tabla.columnas};
 
+  inicializarTabla(tabla=null) {
 
-  inicializarTabla(objColumns, data) {
-    objColumns.columns = this.obtenercolumns(data);
-    objColumns.allColumns = this.obtenercolumns(data);
-  }
+    if (tabla == 'productos') {
+      console.log("productos>>>>>>>>>>>>>>>>>>>>>>>>>>");
 
-
-  obtenercolumns(data) {
-    if (data.length > 0) {
-      var keys = Object.keys(data[0]);
-      var columns = [];
-      keys.map(column => {
-        var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
-        columns.push({ prop: column, name: name, width: width });
-      })
-      return columns
+      let columnsProdutos:any = [
+          {name: 'Codigo Producto', prop: 'codigo_producto', width: 225},
+          {name: 'Descripcion', prop: 'descripcion', width: 450},
+          {name: 'Existencia', prop: 'existencia', width: 150 },
+          {name: 'Cantidad Disponible', prop: 'cantidad_disponible', width: 225},
+          {name: 'Opcion',  prop: 'dft_action', width: 150},
+      ];
+      this.columnasProdutos.cols = columnsProdutos;
+    } else {
+      console.log("LOTES>>>>>>>>>>>>>>>>>>>>>>>>>>");
+      
+      let columnsLotes:any = [
+          {name: 'lote', prop: 'lote', width: 225},
+          {name: 'Fecha Vencimiento', prop: 'fecha_v', width: 250},
+          {name: 'Existencias', prop: 'existencia_actual', width: 250 },
+          {name: 'Cantidad Disponible', prop: null, width: 225},
+          {name: 'Opcion',  prop: 'dft_action', width: 250},
+      ];
+      this.columnasLotes.cols = columnsLotes;
     }
-    return [];
+   
   }
-
+  administrarVisibilidad(administrarColumnas) {
+    administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
+    administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
+    this.tabla.resizeTable(100);
+}
+getRowClass = (row) => {
+  return {
+    'selected-row': this.selectedLote === row
+  };
+}
 }

@@ -12,11 +12,13 @@ import { MaterialModule } from './material/material.module';
 import { FormsModule } from '@angular/forms';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { HttpClientModule } from '@angular/common/http';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatStepperModule } from '@angular/material/stepper';
 
 // Component Utilities
 
@@ -41,6 +43,8 @@ import { SismedComponent } from './component_modules/reportes/sismed/sismed.comp
 import { ListarRecepcionesComponent } from './component_modules/ordenescompra/listar-recepciones/listar-recepciones.component';
 import { ListarActasComponent } from './component_modules/ordenescompra/listar-actas/listar-actas.component';
 import { ListarPedidosFarmaciasComponent } from './component_modules/pedidos/listar-pedidos-farmacias/listar-pedidos-farmacias.component';
+import { ListarLogsPedidoFarmaciaComponent } from './component_modules/pedidos/listar-pedidos-farmacias/listar-pedidos-farmacias.component';
+import { ListarPedidosTemporalesFarmaciasComponent } from './component_modules/pedidos/listar-pedidos-temporales-farmacias/listar-pedidos-temporales-farmacias.component';
 import { AuditarPedidosComponent } from './component_modules/pedidos/auditar-pedidos/auditar-pedidos.component';
 import { GestionarPlanillasFarmaciasComponent } from './component_modules/planillasdespacho/gestionar-planillas-farmacias/gestionar-planillas-farmacias.component';
 import { AdministracionModulosComponent } from './component_modules/parametrizacion/administracion-modulos/administracion-modulos.component';
@@ -117,25 +121,31 @@ import { ConfirmModificarProductoCLiente } from './component_modules/pedidos/ges
 import { ConfirmEliminarProductoCLiente } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListaDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/lista-documentos-bodegas/lista-documentos-bodegas.component';
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
+import { I002Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/i002.component';
+import { listaProductosIngresados, addNuevoLote } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-ingresados/lista-productos-ingresados.component';
+import { listaProductosXAutorizar } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-x-autorizar/lista-productos-x-autorizar.component';
+import { listaBuscarProductos } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-buscar-productos/lista-buscar-productos.component';
 import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
-import { subirArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ErroresArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
 import { ListarProductosCPComponent, factorConversion, LogsCP } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component'
 import { FormProductos } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-productos/form-productos.component'
 import { FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseInsumo,opcionesClase,opcionesSubclaseMol,opcionesSubclaseIns,opcionesGrupo } from  './component_modules/ordenescompra/listar-codificacion-productos/productos/form-creacion/form-creacion.component'
-import { DialogUploadExcelComponent } from './component_utilities/dialog-upload-excel/dialog-upload-excel.component'
+import { DialogUploadExcelComponent } from './component_utilities/dialog-excel-upload/dialog-upload-excel/dialog-upload-excel.component'
 import { AdministracionPedidosFarmaciasComponent } from './component_modules/pedidos/administracion-pedidos-farmacias/administracion-pedidos-farmacias.component';
 import { GestionarPedidosFarmaciasComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
+import { ErroresArchivoPlanoFarmacias } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
 import { ListarProductosFarmaciaComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/listar-productos-farmacia/listar-productos-farmacia.component'
-import { ListarClientesDocumentosComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-clientes-documentos/listar-clientes-documentos.component';
 import { ListarProductosDocumentosComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-productos-documentos/listar-productos-documentos.component';
 import { ListarSeleccionarLoteDocumentosComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-seleccionar-lote-documentos/listar-seleccionar-lote-documentos.component';
+import { DialogConfirmacionComponent } from './component_utilities/dialog-confirmar/dialog-confirmacion/dialog-confirmacion.component';
+import { DialogConfirmarComponent } from './component_utilities/dialog-confirmar/dialog-confirmar.component';
+import { DialogExcelUploadComponent } from './component_utilities/dialog-excel-upload/dialog-excel-upload.component';
+import { TemporalesDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/temporales-documentos-bodegas/temporales-documentos-bodegas.component';
 
 @NgModule({
   declarations: [
     AppComponent,
-
     MainToolbarComponent,
     SideBarMenuComponent,
     GeneralLoaderComponent,
@@ -155,6 +165,7 @@ import { ListarSeleccionarLoteDocumentosComponent } from './component_modules/do
     ListarRecepcionesComponent,
     ListarActasComponent,
     ListarPedidosFarmaciasComponent,
+    ListarPedidosTemporalesFarmaciasComponent,
     AuditarPedidosComponent,
     GestionarPlanillasFarmaciasComponent,
     AdministracionModulosComponent,
@@ -231,6 +242,10 @@ import { ListarSeleccionarLoteDocumentosComponent } from './component_modules/do
     ConfirmEliminarProductoCLiente,
     ListaDocumentosBodegasComponent,
     E007Component,
+    I002Component,
+    listaProductosIngresados, addNuevoLote,
+    listaProductosXAutorizar,
+    listaBuscarProductos,
     confirmAprobarCotizacion,
     ListarFacturasPedidoComponent,
     ListarCodificacionProductosComponent,
@@ -239,21 +254,26 @@ import { ListarSeleccionarLoteDocumentosComponent } from './component_modules/do
     FormCreacion,crearGrupo,crearClase,crearSubclaseMolecula,crearSubclaseInsumo,opcionesClase,opcionesSubclaseMol,opcionesSubclaseIns,opcionesGrupo,
     ListarProductosCPComponent,
     ListarLogsPedidoComponent,
-    subirArchivoPlanoClientes,
     factorConversion,
     DialogUploadExcelComponent,
     ErroresArchivoPlanoClientes,
     AdministracionPedidosFarmaciasComponent,
     GestionarPedidosFarmaciasComponent,
     ListarProductosFarmaciaComponent,
-    ListarClientesDocumentosComponent,
     ListarProductosDocumentosComponent,
     ListarSeleccionarLoteDocumentosComponent,
+    DialogConfirmacionComponent,
+    DialogConfirmarComponent,
+    DialogExcelUploadComponent,
+    ErroresArchivoPlanoFarmacias,
+    TemporalesDocumentosBodegasComponent,
+    ListarLogsPedidoFarmaciaComponent
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
     BrowserAnimationsModule,
+    MatSlideToggleModule,
 
     MaterialModule,
     FormsModule,
@@ -267,6 +287,7 @@ import { ListarSeleccionarLoteDocumentosComponent } from './component_modules/do
     MatRadioModule,
     MatSidenavModule,
     MatListModule,
+    MatStepperModule ,
   ],
   providers: [{
     provide: MatDialogRef,

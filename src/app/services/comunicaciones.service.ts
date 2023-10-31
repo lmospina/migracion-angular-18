@@ -74,12 +74,12 @@ export default class ComunicacionesService {
       var url = this.texto.obtenerUrlParametros(urlString, params);
       //Valida que la empresa no haya cambiado
       if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id){
-        console.log("global.empId", global.empId);
-        console.log("empresa.empresa_id", empresa.empresa_id);
-        console.log("global.empId != empresa.empresa_id", global.empId != empresa.empresa_id);
-        console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id);
-        console.log("empresa.empresa_id", empresa.empresa_id);
-        console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id);
+        // console.log("global.empId", global.empId);
+        // console.log("empresa.empresa_id", empresa.empresa_id);
+        // console.log("global.empId != empresa.empresa_id", global.empId != empresa.empresa_id);
+        // console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id);
+        // console.log("empresa.empresa_id", empresa.empresa_id);
+        // console.log("JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id", JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id);
         return { error: true, msg: 'la empresa ha cambiado' };
     }
 
@@ -101,7 +101,7 @@ export default class ComunicacionesService {
       .then(response => {
         if(!response.error){
           //Actualiza el token refresh en el localStorage
-          console.log("RESPUESTA DESCE COM ", response);
+        //   console.log("RESPUESTA DESCE COM ", response);
           this.renovarToken(response.newToken);
           return { error: false, payload:response.payload };
         }else{
@@ -111,7 +111,7 @@ export default class ComunicacionesService {
       .catch(error => {
 
         //Borra los datos de sesión de localStorage y lleva al usuario de nuevo al login
-        console.log('error ****************', error);
+        // console.log('error ****************', error);
         if(error?.payload == 'Token Inválido'){
           this.logoutExitoso();
         } else
@@ -134,7 +134,7 @@ export default class ComunicacionesService {
             parametros.bodegaId = data?.bodega_id;
             console.log('localStorage.getItem("usuario")', JSON.parse(localStorage.getItem("usuario")  || '{}'));
 
-            parametros.usuarioId = usuario.rol?.usuario_id;
+            parametros.usuarioId = data?.usuario_id;
             parametros.nombreUsuario = usuario.rol?.nombre;
             if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id){
                 console.log("global.empId", global.empId);
@@ -333,16 +333,85 @@ export default class ComunicacionesService {
     loginExitoso(response : any){
         console.log('Por que no llegaaa', response);
 
-      //console.log("así es la respuesta..............................");
-      //console.log(response);
-      //guarda el token de usuario en localstorage
-      localStorage.setItem('userToken', response.token);
-      //guarda el objeto de usuario en localstorage
-      localStorage.setItem('usuario', JSON.stringify(response.usuario));
-      localStorage.setItem('bodegasPedidos', JSON.stringify(response.usuario.bodegasPedidos));
-      //renderiza la pag....
-      console.log('Esto ya es después de la respuesta y de guardar en localstorage :', localStorage);
-      this.renderizarPaginaInicial(response.usuario);
+        //console.log("así es la respuesta..............................");
+        //console.log(response);
+        //guarda el token de usuario en localstorage
+        localStorage.setItem('userToken', response.token);
+        //guarda el objeto de usuario en localstorage
+        localStorage.setItem('usuario', JSON.stringify(response.usuario));
+        localStorage.setItem('bodegasPedidos', JSON.stringify(response.usuario.bodegasPedidos));
+
+        let bodegasPedidos = JSON.parse(localStorage.getItem("bodegasPedidos"));
+
+        let empresas = {};
+        let bodegasFrm = [];
+        response.usuario.centros_utilidad.forEach(_centro => {
+            if (_centro.seleccionado_usuario === '1') {
+                if(!empresas[_centro.empresa_id]?.empresa_id)
+                    empresas[_centro.empresa_id] = {empresa_id:_centro.empresa_id,razon_social: _centro.nombre_empresa,descripcion: _centro.nombre_empresa, centros: []};
+                let centro: any = {empresa_id:_centro.empresa_id, centro_utilidad_id: _centro.centro_utilidad_id, descripcion: _centro.descripcion};
+                centro.bodegas = _centro.bodegas.filter(itm => itm.seleccionado_usuario === '1');
+                empresas[_centro.empresa_id].centros.push(centro);
+            }
+
+            
+
+            let empresaId = JSON.parse(localStorage.getItem("usuario")).rol.empresa_id;
+            let empresa = bodegasPedidos.length ? bodegasPedidos.filter(item => item.empresa_id != empresaId)[0].empresa_id : '';
+                        
+            if (_centro.empresa_id != empresa) {
+              _centro.bodegas.forEach(bod => {
+                bod.frm = _centro.empresa_id + ',' + _centro.centro_utilidad_id + ',' + bod.bodega_id
+                bod.empresa = _centro.nombre_empresa
+                bodegasFrm.push(bod)
+              });
+              
+            }
+            
+            // for (var i in centros) {
+            //     var _empresa = centros[i];
+            //     //se instancia las emrpesas del usuario
+            //     if (_empresa.seleccionado_usuario === '1') {
+
+            //         var empresa = Empresa.get(_empresa.nombre_empresa, _empresa.empresa_id);
+
+            //         //se asigna los centros de utilidad y bodega de la empresa
+            //         centros.forEach(function (_centro) {
+            //             if (empresa.getCodigo() === centro.empresa_id && centro.seleccionado_usuario === '1') {
+
+            //                 var _centro = CentroUtilidad.get(centro.descripcion, centro.centro_utilidad_id);
+            //                 _centro.setNombreEmpresa(centro.nombre_empresa);
+            //                 _centro.setEmpresaId(centro.empresa_id);
+
+            //                 for (var ii in centro.bodegas) {
+            //                     var bodega = centro.bodegas[ii];
+
+            //                     if (bodega.seleccionado_usuario === '1') {
+            //                         var _bodega = Bodega.get(bodega.descripcion, bodega.bodega_id);
+
+            //                         _centro.agregarBodega(_bodega);
+            //                     }
+            //                 }
+            //                 empresa.agregarCentroUtilidad(_centro);
+            //                 //centros de utilidad por la empresa que el usuario selecciona en el dropdown superior
+            //                 if ($scope.Usuario.getEmpresa().getCodigo() === _centro.getEmpresaId()) {
+            //                     $scope.Usuario.getEmpresa().agregarCentroSiNoExiste(angular.copy(_centro));
+            //                 }
+
+            //             }
+            //         });
+
+            //         $scope.Usuario.agregarEmpresaFarmacia(empresa);
+            //     }
+            // }
+        })
+        
+        localStorage.setItem('farmacias', JSON.stringify(Object.keys(empresas).map(i => empresas[i])));
+        localStorage.setItem('bodegasFarmacias', JSON.stringify(bodegasFrm));
+
+        //renderiza la pag....
+        console.log('Esto ya es después de la respuesta y de guardar en localstorage :', localStorage);
+        this.renderizarPaginaInicial(response.usuario);
     }
 
     renovarToken(tokenRefresh : any){
@@ -444,6 +513,9 @@ export default class ComunicacionesService {
       localStorage.removeItem('usuario');
       localStorage.removeItem('data');
       localStorage.removeItem('empresas');
+      localStorage.removeItem('bodegasPedidos');
+      localStorage.removeItem('farmacias');
+      localStorage.removeItem('bodegasFarmacias');
       console.log("localstorage despues de logout: ", localStorage);
       this.loggedInSource.next(false);
       this.openedSource.next(false);
@@ -599,13 +671,20 @@ export default class ComunicacionesService {
         console.log("RESPUESTA OBTENER obtenerEmpresasUsuario NO ENTRA EN CATCH ",response);
 
         if(!response.error){
-          console.log("obtener empresas exitoso : ", response);
-          this.obtenerEmpresasUsuarioExitoso(response.payload);
-          console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
-          console.log("cambia el token cuando es exitoso obtenerEmpresasUsuario() ", response.newToken);
-          this.renovarToken(response.newToken);
-          localStorage.setItem('empresas', JSON.stringify(response.payload));
-          return { error: false, payload:response.payload };
+            console.log("obtener empresas exitoso : ", response);
+            this.obtenerEmpresasUsuarioExitoso(response.payload);
+            console.log("obtenerCentrosUtilidadEmpresa response.newToken = ",response.newToken);
+            console.log("cambia el token cuando es exitoso obtenerEmpresasUsuario() ", response.newToken);
+            this.renovarToken(response.newToken);
+
+            response.payload.forEach(emp => {
+                console.log('emp ***********************',  emp);
+
+            })
+
+
+            localStorage.setItem('empresas', JSON.stringify(response.payload));
+            return { error: false, payload:response.payload };
         }else{
           console.log("obtener empresas no cae en el error pero no es exitoso");
 

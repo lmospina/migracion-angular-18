@@ -1,0 +1,66 @@
+<br>
+<div class="dft_flex dft_align_flex">
+    <div style="padding-bottom: 1.34375em; margin: 0em 0.5em"  *ngIf="empresaPpal && permisos.crearPedidos && empresa.empresa_id != empresaPpal.empresa_id && empresa.centro_utilidad_id != empresaPpal.centro_utilidad_id && empresa.bodega_id != empresaPpal.bodega_id">
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="enviarCrearPedido(0)">
+            <mat-icon>add_circle</mat-icon>
+            Crear Pedido
+        </button>
+    </div>
+    <div style="padding-bottom: 1.34375em; margin: 0em 0.5em" *ngIf="empresaPpal && permisos.crearPedidos && empresa.empresa_id != empresaPpal.empresa_id && empresa.centro_utilidad_id != empresaPpal.centro_utilidad_id && empresa.bodega_id != empresaPpal.bodega_id">
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="enviarCrearPedido(1)">
+            <mat-icon>add_circle</mat-icon>
+            Crear Pedido Multiple
+        </button>
+    </div>
+    <div style="margin: 0em 0.5em">
+        <app-dft-select-srch-ngx [data]="tiposUrgencia" [value]="tipoUrgencia" placeholder="Prioridades pedido"  class="dft_mr_right_5"
+            (valueChange) = "asignar('tipoUrgencia',$event);listarPedidosTemporales();" ></app-dft-select-srch-ngx>
+    </div>
+    <div style="margin: 0em 0.5em">
+        <app-dft-select-srch-ngx [data]="empresas" [value]="farmacia" placeholder="Farmacias" class="dft_mr_right_5"
+            (valueChange)="asignar('farmacia',$event);listarPedidosTemporales();" ></app-dft-select-srch-ngx>
+    </div>
+</div>
+<div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="pedidos"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="32"
+        [limit]="tabla.limit"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            <div *ngIf="(col.name == 'Estado Actual')" class="div_center">
+                <button [class]="tabla.getDescripcionEstadoPedidoFarmacia(row.estado_actual_pedido)">{{ row.descripcion_estado_actual_pedido }}</button>
+            </div>
+            <div *ngIf="(col.name == 'PF - PC')" class="div_center">
+                <span class=""> {{ row.numero_pedido }} </span>
+            </div>
+            <div *ngIf="(col.name == 'Urgencia')" class="div_center">
+
+            <mat-icon class="example-tab-icon" style="color: 'black'">{{ row.icono_urgencia }} </mat-icon>
+                {{ row.descripcion_urgencia }}
+            </div>
+            <div class="div_center">
+                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opciones')" title="Opciones">
+                    <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                    <button mat-menu-item (click)="modificarPedido(row)">
+                        <span>Modificar</span>
+                    </button>
+                    <button mat-menu-item (click)="onEliminarPedidoTemporal(row)">
+                        <span>Eliminar</span>
+                    </button>
+                </mat-menu>
+                </div>
+                <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+        </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+    </div>
+

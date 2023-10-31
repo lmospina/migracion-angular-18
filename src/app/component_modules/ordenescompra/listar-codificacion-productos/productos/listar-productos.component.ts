@@ -8,6 +8,7 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import { FormProductos } from './form-productos/form-productos.component'
 import { FormCreacion } from './form-creacion/form-creacion.component'
+import { timer } from 'rxjs';
 
 @Component({
     selector: 'app-listar-productosCP',
@@ -42,6 +43,7 @@ export class ListarProductosCPComponent implements OnInit {
     ReadMore: boolean = true
     visible: boolean = false
     validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.codificacion_productos.opciones
+    loading: boolean = false;
 
     constructor(private router: Router,
         public tabla: Tabla,
@@ -54,7 +56,7 @@ export class ListarProductosCPComponent implements OnInit {
     async ngOnInit() {
         await this.listarGrupos()
         await this.listarPerfilTeraputicos()
-        // this.listaProductosCreadosBuscados()
+        this.listaProductosCreadosBuscados()
         this.subscribeOpenedMenu()
         this.inicializarTabla()
         this.tabla.resizeTable(600);
@@ -78,6 +80,20 @@ export class ListarProductosCPComponent implements OnInit {
         this.productosCP.cols = columns;
     }
 
+    async opciones(estado, obj){
+        let data = {
+            codProducto: obj.codigo_producto,
+            estado: estado
+        }
+
+        const response = await this.CPService.post('actulizaEstadoProducto', data)
+        if(this._snackBar.valError(response)) return;
+        if (!response.error) {
+            this._snackBar.open('Se actualizo el estado correctamente', 's')
+            await this.listaProductosCreadosBuscados()
+        }
+    }
+
     subscribeOpenedMenu(){
         this.comunicacionesService.opened_.subscribe(opened_ => {
           this.opened_ = opened_;
@@ -98,6 +114,7 @@ export class ListarProductosCPComponent implements OnInit {
     }
 
     async listaProductosCreadosBuscados(){
+        this.loading = true;
         let obj = {
             grupoId: this.valueGrupo.grupo_id,
             codigoProducto: this.codigoProducto,
@@ -110,6 +127,10 @@ export class ListarProductosCPComponent implements OnInit {
         const response = await this.CPService.get('listaProductosCreadosBuscados', obj)
         if(this._snackBar.valError(response)) return;
         this.listaProductosCP = response.payload
+        console.log("this.listaProductosCP ----------------------- ", this.listaProductosCP);
+        
+        this.loading = false;
+        
     }
 
     async listarGrupos(){
@@ -157,6 +178,7 @@ export class ListarProductosCPComponent implements OnInit {
     }
 
     obtenerLogs(obj){
+        
         const dialogRef = this.dialog.open(LogsCP, {
             data: obj,
             maxWidth: '97vw',
@@ -181,7 +203,17 @@ export class ListarProductosCPComponent implements OnInit {
             width: '100%',
             panelClass:'icon-outside',
             animation: { to: 'bottom' }})
-        dialogRef.afterClosed().subscribe(async result => { })
+        dialogRef.afterClosed().subscribe(async result => { 
+            console.log("aqui pasa algo ----------------------------------- ");
+            
+            this.codigoProducto = obj.codigo_producto
+            // setTimeout(await this.listaProductosCreadosBuscados() , 2000);
+
+            
+            timer(1000).subscribe(async () => {
+                await this.listaProductosCreadosBuscados()
+            });
+        })
     }
 
     formCreacion(obj){
@@ -215,7 +247,7 @@ export class factorConversion implements OnInit {
     listaDataConversion: any
     dataConversion: any = { cols: [], allColumns: [] }
     mnsje: any = ''
-    factorConversion: string = ''
+    factorConversion: string = ''; // Debes inicializarlo como string para permitir el filtrado numérico.
     listaUnidadDosificacion: any
     valueUnidadDocicifacion: any
 
@@ -245,6 +277,25 @@ export class factorConversion implements OnInit {
         this.dataConversion.cols = columns;
     }
 
+    onInputChange(event: any) {
+        // Filtrar y mantener solo los caracteres numéricos
+        this.factorConversion = event.target.value.replace(/[^0-9]/g, '');
+    }
+
+    onKeyDown(event: any) {
+        // Permitir eliminar y otras teclas de control
+        const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Delete'];
+        if (allowedKeys.indexOf(event.key) !== -1) {
+          return;
+        }
+    
+        // Permitir solo números del teclado numérico o las teclas de número
+        const isNumber = /^[0-9]$/i.test(event.key);
+        if (!isNumber) {
+          event.preventDefault();
+        }
+    }
+
     async listaProductosCreadosBuscados(){
         let obj = {
             codigoProducto: this.codigoProducto,
@@ -265,20 +316,28 @@ export class factorConversion implements OnInit {
     }
 
     async guardarFactor(){
-        let obj = {
-            codProducto: this.data.codigo_producto,
-            codUnidad: this.data.unidad_id,
-            dosificacion: this.valueUnidadDocicifacion.descripcion,
-            factorConversion: this.factorConversion
-        }
 
-        const response = await this.CPService.post('insertFactorConversional', obj)
-        if(this._snackBar.valError(response)) return;
-        if (!response.error) {
-            this._snackBar.open('Se guardo el factor correctamente', 's')
-            await this.listaProductosCreadosBuscados()
-            this.inicializarTabla()
-            this.tabla.resizeTable(400);
+        if (this.valueUnidadDocicifacion === undefined || this.valueUnidadDocicifacion?.descripcion === '') {
+            this._snackBar.open('Se debe seleccionar unidad de docificacion', 'e')
+        }else if (this.factorConversion.trim() === '') {
+            this._snackBar.open('Se debe ingresar un valor en factor de conversion', 'e')
+        }else{
+
+            let obj = {
+                codProducto: this.data.codigo_producto,
+                codUnidad: this.data.unidad_id,
+                dosificacion: this.valueUnidadDocicifacion?.descripcion,
+                factorConversion: this.factorConversion
+            }
+
+            const response = await this.CPService.post('insertFactorConversional', obj)
+            if(this._snackBar.valError(response)) return;
+            if (!response.error) {
+                this._snackBar.open('Se guardo el factor correctamente', 's')
+                await this.listaProductosCreadosBuscados()
+                this.inicializarTabla()
+                this.tabla.resizeTable(400);
+            }
         }
     }
 

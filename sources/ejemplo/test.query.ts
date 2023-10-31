@@ -4,38 +4,22 @@ import Global from '../../global_helpers/global.helpers';
 import Settings from '../../lib/Settings';
 import Constants from '../../lib/Constants';
 
-class Query {
+class TestQuery {
 
     Error: Error;
     Settings: any;
     Constants: any;
-    Global: any;
+    Glb: any;
 
     constructor() {
         this.Error = new Error();
         this.Settings = Settings;
         this.Constants = Constants;
-        this.Global = Global;
+        this.Glb = new Global();
     }
 
-    async listarFacturas(obj: any){
-        console.log('obj =============', obj);
-        var sql = `
-        SELECT fd.prefijo, fd.factura_fiscal, t.nombre_tercero as tercero,fdd.codigo_producto, fc_descripcion_producto(fdd.codigo_producto), fdd.cantidad, fdd.valor_unitario, fdd.cantidad*fdd.valor_unitario as subtotal
-        FROM inv_facturas_despacho fd
-        INNER JOIN inv_facturas_despacho_d fdd on fd.prefijo = fdd.prefijo and fd.factura_fiscal = fdd.factura_fiscal
-        INNER JOIN terceros t on t.tercero_id = fd.tercero_id
-        where fd.prefijo = :1 and fd.factura_fiscal = :2
-        `;
-        var parametros = {
-            1: obj.prefijo,
-            2: obj.factura,
-        };
-        const query_0 = knex.raw(sql, parametros);
-        console.log('epa', query_0.toString());
-        return await this.Global.rawSelectResponse(query_0);
-    }
+
 
 }
 
-export default Query;
+export default TestQuery;

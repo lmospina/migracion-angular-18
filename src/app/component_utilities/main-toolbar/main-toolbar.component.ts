@@ -127,7 +127,10 @@ export class MainToolbarComponent implements OnInit {
     let nombreBodega = this.bodegas.filter(item => { return item.bodega_id == this.bodegaSeleccionada })[0].descripcion;
     this.nombreBodegaFull = nombreBodega
     this.nombreBodega = this.texto.recortarTexto(nombreBodega);
+    let usuario_id = JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id;
+    let nombreUsuario = JSON.parse(localStorage.getItem("usuario") || '{}').rol?.nombre;
 
+    console.log('epaaa ---------', JSON.parse(localStorage.getItem("usuario") || '{}').rol);
     let data = {
       empresa_id: this.empresaSeleccionada,
       empresa: this.nombreEmpresa,
@@ -138,11 +141,12 @@ export class MainToolbarComponent implements OnInit {
       bodega_id: this.bodegaSeleccionada,
       bodega: this.nombreBodega,
       bodega_nombre: this.nombreBodegaFull,
-      sw_tipo_empresa: JSON.parse(localStorage.getItem('empresas')).filter(empresa => empresa.empresa_id == this.empresaSeleccionada)[0].sw_tipo_empresa
+      sw_tipo_empresa: JSON.parse(localStorage.getItem('empresas')).filter(empresa => empresa.empresa_id == this.empresaSeleccionada)[0].sw_tipo_empresa,
+      usuario_id,
+      nombreUsuario
     };
 
     localStorage.setItem('data', JSON.stringify(data));
-    let usuario_id = JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id;
 
     let patametrizacion = await this.comunicacionesService.obtenerParametrizacionUsuario(this.empresaSeleccionada, usuario_id);
     if(patametrizacion.error){
@@ -274,20 +278,20 @@ export class MainToolbarComponent implements OnInit {
 
 
     if(!localStorage.getItem("data") && JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id){
-        this.empresaSeleccionada = '03';
+        this.empresaSeleccionada = 'EC';
         this.nombreEmpresa = 'DUANA & CIA LTDA';
         this.nombreEmpresaFull = 'DUANA & CIA LTDA';
-        this.centroUtilidadSeleccionado = '1';
+        this.centroUtilidadSeleccionado = 'EC';
         this.nombreCentroUtilidad = 'DUANA';
         this.nombreCentroUtilidadFull = 'DUANA';
-        this.bodegaSeleccionada = '03';
+        this.bodegaSeleccionada = 'EC';
         this.nombreBodega = 'BODEGA DUANA';
         this.nombreBodegaFull = 'BODEGA DUANA'
         this.bodegas = [
             {
                 "centro_utilidad_id": "1 ",
                 "descripcion": "BODEGA DUANA",
-                "bodega_id": "03",
+                "bodega_id": "EC",
                 "seleccionado_usuario": "1"
             },
             {

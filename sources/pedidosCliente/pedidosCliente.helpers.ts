@@ -115,8 +115,8 @@ class PedidosClienteHelper {
     }
 
 
-    async consultarExistenciaPedidoCotizacion(numeroCotizacion:string|number, validar = true){
-        const result = await this.pcQuery.consultarExistenciaPedidoCotizacion(numeroCotizacion);
+    async consultarExistenciaPedidoCotizacion(numeroCotizacion:string|number, validar = true, trx = null){
+        const result = await this.pcQuery.consultarExistenciaPedidoCotizacion(numeroCotizacion, trx);
         if(result.error) throw result;
         console.log('result.payload', result.payload)
         if(validar)
@@ -166,8 +166,8 @@ class PedidosClienteHelper {
 
 
 
-    async consultarEstadoCotizacion(numeroCotizacion:string|number){
-        const result = await this.pcQuery.consultarEstadoCotizacion(numeroCotizacion);
+    async consultarEstadoCotizacion(numeroCotizacion:string|number, trx = null){
+        const result = await this.pcQuery.consultarEstadoCotizacion(numeroCotizacion, trx);
         if(result.error) throw result;
         if(result.payload.length <= 0) throw {error:true,  msg: 'La cotización no fue encontrada'};
         result.payload = result.payload[0];
@@ -225,8 +225,8 @@ class PedidosClienteHelper {
         return result;
     }
 
-    async consultarResponsableEstadoPedido(numeroPedido:string|number, estadoPedido: string){
-        const result = await this.pcQuery.consultarResponsableEstadoPedido(numeroPedido, estadoPedido);
+    async consultarResponsableEstadoPedido(numeroPedido:string|number, estadoPedido: string, trx = null){
+        const result = await this.pcQuery.consultarResponsableEstadoPedido(numeroPedido, estadoPedido, trx);
         if(result.error) throw result;
         return result;
     }
@@ -251,8 +251,8 @@ class PedidosClienteHelper {
 
 
 
-    async validarPedidoMultipleCliente(numeroPedido){
-        let result = await this.pcQuery.validarPedidoMultipleCliente(numeroPedido);
+    async validarPedidoMultipleCliente(numeroPedido, trx = null){
+        let result = await this.pcQuery.validarPedidoMultipleCliente(numeroPedido, trx);
         if(result.error) throw result;
         return result;
     }
@@ -332,8 +332,8 @@ class PedidosClienteHelper {
     }
 
 
-    async insertResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId) {
-        const result = await this.pcQuery.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId);
+    async insertResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx = null) {
+        const result = await this.pcQuery.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
         if(result.error) throw result;
         if(result.payload.rowCount < 1) throw {msg: 'El responsable del pedido ' + numeroPedido + ' no fue actualizado'};
         if(result.payload.rowCount > 1) throw {msg: 'Se actualizaron mas de dos responsables del pedido.'};
@@ -346,8 +346,8 @@ class PedidosClienteHelper {
         return this.checkRawInsert(result, 'Error al insetar el log del pedido', null, 'Se presento un error ya que se inserto mas de un un log', trx);
     }
 
-    async logTrazabilidadVentas(log){
-        let result = await this.pcQuery.logTrazabilidadVentas(log);
+    async logTrazabilidadVentas(log, trx = null){
+        let result = await this.pcQuery.logTrazabilidadVentas(log, trx);
         console.log('result logTrazabilidadVentas ', result);
         if(result.error) throw result;
         if(result.payload < 1) throw {error:true,  msg: 'No se realizo el registro del log'};
@@ -367,8 +367,8 @@ class PedidosClienteHelper {
         return result;
     }
 
-    async logAprobacionCotizacion(log){
-        let result = await this.pcQuery.logAprobacionCotizacion(log);
+    async logAprobacionCotizacion(log, trx = null){
+        let result = await this.pcQuery.logAprobacionCotizacion(log, trx);
         if(result.error) throw result;
         if(result.payload < 1) throw {error:true,  msg: 'No se realizo la actualizacion del log'};
         if(result.payload > 1) throw {error:true,  msg: 'Se realizo mas de una actualizacion del log'};
@@ -403,8 +403,8 @@ class PedidosClienteHelper {
     }
 
 
-    async actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId) {
-        const result = await this.pcQuery.actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId);
+    async actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx = null) {
+        const result = await this.pcQuery.actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
         console.log('actualizarResponsablesPedidos ***********************', result.payload.length, result);
         if(result.error) throw result;
         if(result.payload.length < 1) throw {msg: 'El responsable del pedido ' + numeroPedido + ' no fue actualizado'};
@@ -423,8 +423,8 @@ class PedidosClienteHelper {
     }
 
 
-    async actualizarEstadoActualpedido(numeroPedido: string|number, estadoPedido: string) {
-        const result = await this.pcQuery.actualizarEstadoActualpedido(numeroPedido, estadoPedido);
+    async actualizarEstadoActualpedido(numeroPedido: string|number, estadoPedido: string, trx = null) {
+        const result = await this.pcQuery.actualizarEstadoActualpedido(numeroPedido, estadoPedido, trx);
         if(result.error) throw result;
         if(result < 1) throw {msg: 'El estado del pedido ' + numeroPedido + ' no fue actulizada'};
         if(result > 1) throw {msg: 'Se actulizo mas de un pedido'};
@@ -460,8 +460,8 @@ class PedidosClienteHelper {
         return {error: false, payload: true};
     }
 
-    async actualizarResponsableAuditorBodegas(numeroPedido: string|number, usuarioId, estado) {
-        const result = await this.pcQuery.actualizarResponsableAuditorBodegas(numeroPedido, usuarioId, estado);
+    async actualizarResponsableAuditorBodegas(numeroPedido: string|number, usuarioId, estado, trx = null) {
+        const result = await this.pcQuery.actualizarResponsableAuditorBodegas(numeroPedido, usuarioId, estado, trx);
         console.log('actualizarResponsableAuditorBodegas *************************************', result);
         if(result.error) throw result;
         if(result < 1) throw {msg: 'El responsable del pedido ' + numeroPedido + ' no fue actulizado'};
@@ -744,7 +744,7 @@ class PedidosClienteHelper {
         * @param {vendedorSelecionado} any{} : obj del vendedor
         * @return {response {error: bool, payload: any[]}}
     */
-    async insertarCaberceraCotizacion(cotizacion: any){
+    async insertarCaberceraCotizacion(cotizacion: any, trx = null){
         let tercero = await this.tercerosController.obtenerClientePorId(cotizacion.cliente.tipo_id_tercero, cotizacion.cliente.tercero_id);
         if(tercero.error) throw tercero;
         if(tercero.payload.length <= 0)
@@ -753,7 +753,7 @@ class PedidosClienteHelper {
             throw {msg: 'El cliente seleccionado se encuentra bloqueado o inactivo'};
 
 
-        let insercion = await this.pcQuery.insertarCaberceraCotizacion(cotizacion);
+        let insercion = await this.pcQuery.insertarCaberceraCotizacion(cotizacion, trx);
         if(insercion.error || insercion.payload.length != 1)
             throw {msg: 'Se presento un error al crear la cotizacion'};
         insercion.payload = insercion.payload[0];
@@ -960,8 +960,8 @@ class PedidosClienteHelper {
 
 
 
-    async validacionReguladoProductoCotizacion(data){
-        const result = await this.pcQuery.validacionReguladoProductoCotizacion(data);
+    async validacionReguladoProductoCotizacion(data, trx = null){
+        const result = await this.pcQuery.validacionReguladoProductoCotizacion(data, trx);
         console.log('result *************', result);
         if(result.payload.length <= 0) throw {msg: 'La lista de productos esta vacia'};
         let resp = [];
@@ -1257,20 +1257,20 @@ class PedidosClienteHelper {
         * @param {usuarioId} string :
         * @returns {response {error: bool, payload: any[]}}
     */
-     async generarPedido(data:any){
+     async generarPedido(data:any, trx = null){
 
-        await this.validacionReguladoProductoCotizacion(data);
-        await this.consultarExistenciaPedidoCotizacion(data.numeroCotizacion);
-        let consultaEstado  = await this.consultarEstadoCotizacion(data.numeroCotizacion);
+        await this.validacionReguladoProductoCotizacion(data, trx);
+        await this.consultarExistenciaPedidoCotizacion(data.numeroCotizacion,true, trx);
+        let consultaEstado  = await this.consultarEstadoCotizacion(data.numeroCotizacion, trx);
         data.total = consultaEstado.payload.total;
         console.log('consultarEstadoCotizacion *******************************', consultaEstado);
         //if(!(consultaEstado.payload.estado === '3')) throw {msg: 'La cotizacion no se encuentra aprobada por cartera'};
         if(!(consultaEstado.payload.estado_multiple_pedido === '0')) throw {msg: 'El pedido debe ser individual'};
-        let pedido = await this.__generarPedidoCliente(data);
+        let pedido = await this.__generarPedidoCliente(data, trx);
         //let pedido = {error: false, payload: {numeroPedido: 278735, estado: 0}}
         console.log('data **********************+++++',pedido,  data);
-        await this.asignarResponsablesPedidos(pedido.payload.numeroPedido, pedido.payload.estado, null, data.usuarioId);
-        return {error: false, payload: true};
+        await this.asignarResponsablesPedidos(pedido.payload.numeroPedido, pedido.payload.estado, null, data.usuarioId, trx);
+        return {error: false, payload: pedido.payload.numeroPedido};
 
 
     }
@@ -1313,21 +1313,21 @@ class PedidosClienteHelper {
     }
 
 
-    async asignarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId) {
+    async asignarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx = null) {
 
         console.log('En funcion "asignar_responsables_pedidos"');
         //consulta si eñ estado ya se encuentra registrado para ese pedido
-        let responsableEstadoPedido =  await this.consultarResponsableEstadoPedido(numeroPedido, estadoPedido);
+        let responsableEstadoPedido =  await this.consultarResponsableEstadoPedido(numeroPedido, estadoPedido, trx);
         console.log('responsableEstadoPedido ********************************', responsableEstadoPedido);
 
         if (responsableEstadoPedido.payload.length > 0) {
-            await this.actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId);
+            await this.actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
         } else {
-            await  this.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId);
+            await  this.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
         }
 
 
-        await this.actualizarEstadoActualpedido(numeroPedido, estadoPedido);
+        await this.actualizarEstadoActualpedido(numeroPedido, estadoPedido, trx);
 
 
         /*
@@ -1374,23 +1374,23 @@ class PedidosClienteHelper {
         */
     };
 
-    async insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId){
+    async insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx = null){
         if (estadoPedido == '9' || estadoPedido == '3'){
             return {error: false, numeroPedido}
         } else {
             console.log('este es el estado', estadoPedido);
-            await  this.insertResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId);
+            await  this.insertResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
             console.log('este es el estado', estadoPedido);
             if(!(estadoPedido == '4' || estadoPedido == '5' || estadoPedido == '3' || estadoPedido == '9')){
-                let validacionMiltiple = await this.validarPedidoMultipleCliente(numeroPedido);
+                let validacionMiltiple = await this.validarPedidoMultipleCliente(numeroPedido, trx);
                 console.log('validacionMiltiple ******************', validacionMiltiple);
                 if (validacionMiltiple.payload.length > 0){
                     console.log("Soy pedido final FARMACIA *************************************");
-                    await this.actualizarResponsablePedidoFinal(numeroPedido, usuarioId);
+                    await this.actualizarResponsablePedidoFinal(numeroPedido, usuarioId, trx);
                     //return G.Q.nfcall(actualizar_responsable_pedido_final, numero_pedido, usuario);
                 }else{
                     console.log("true FARMACIA *************************************");
-                    await this.actualizarResponsableAuditorBodegas(numeroPedido, usuarioId, '0');
+                    await this.actualizarResponsableAuditorBodegas(numeroPedido, usuarioId, '0', trx);
                 }
             }
             return {error: false, numeroPedido}
@@ -1438,13 +1438,13 @@ class PedidosClienteHelper {
     }
 
 
-    async actualizarResponsablePedidoFinal(numeroPedido, usuarioId){
+    async actualizarResponsablePedidoFinal(numeroPedido, usuarioId, trx = null){
         // var subsql = G.knex.raw(`(SELECT operario_id FROM operarios_bodega WHERE usuario_id = ${usuarioId} LIMIT 1)`);
         // var sql = G.knex('ventas_ordenes_pedidos_estado').
         // returning("pedido_cliente_id").
         // where("pedido_cliente_id", numeroPedido).
         // update("responsable_id", subsql);
-        let responsable = await this.actualizarResponsableAuditorBodegas(numeroPedido, usuarioId, '0');
+        let responsable = await this.actualizarResponsableAuditorBodegas(numeroPedido, usuarioId, '0', trx);
         return responsable;
 
     }

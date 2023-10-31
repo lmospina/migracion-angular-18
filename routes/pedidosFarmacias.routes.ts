@@ -6,6 +6,12 @@ const router = Router();
 const PedidosFarmacias:PedidosFarmaciasController = new PedidosFarmaciasController();
 const wrap:object = {ctrl: PedidosFarmacias, file: 'PedidosFarmacias'};
 
+
+
+router.route('/listarLaboratorios')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarLaboratorios, wrap, req, res)());
+
+
 router.route('/listarPedidosPendientesByProducto')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarPedidosPendientesByProducto, wrap, req, res)());
 
@@ -15,8 +21,80 @@ router.route('/consultarTiposUrgencia')
 router.route('/listarPedidos')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarPedidos, wrap, req, res)());
 
+router.route('/listarPedidosTemporales')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarPedidosTemporales, wrap, req, res)());
+
 router.route('/listarProductos')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarProductos, wrap, req, res)());
+
+router.route('/listarProductos')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarProductos, wrap, req, res)());
+
+router.route('/buscarUsuarioBloqueo')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.buscarUsuarioBloqueo, wrap, req, res)());
+
+router.route('/guardarPedidoTemporal')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.guardarPedidoTemporal, wrap, req, res)());
+
+router.route('/ingresarDetallePedidoTemporal')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.ingresarDetallePedidoTemporal, wrap, req, res)());
+
+router.route('/consultarPedidoFarmaciaTemporal')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.consultarPedidoFarmaciaTemporal, wrap, req, res)());
+
+router.route('/listarDetallePedidoTemporal')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.listarDetallePedidoTemporal, wrap, req, res)());
+
+router.route('/eliminarRegistroDetalleTemporal')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.eliminarRegistroDetalleTemporal, wrap, req, res)());
+
+router.route('/eliminarPedidoTemporal')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.eliminarPedidoTemporal, wrap, req, res)());
+
+router.route('/actualizarCabeceraTemporal')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.actualizarCabeceraTemporal, wrap, req, res)());
+
+router.route('/generarPedidoFarmacia')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.generarPedidoFarmacia, wrap, req, res)());
+
+router.route('/generarPdf')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.generarPdfPedido, wrap, req, res)());
+
+router.route('/consultarPedido')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.consultarPedido, wrap, req, res)());
+
+router.route('/consultarDetallePedido')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.consultarDetallePedido, wrap, req, res)());
+
+router.route('/actualizarCantidadesDetallePedido')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.actualizarCantidadesDetallePedido, wrap, req, res)());
+
+router.route('/eliminarProductoDetallePedido')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.eliminarProductoDetallePedido, wrap, req, res)());
+
+router.route('/cargarPoductosPlano')
+    .post((req:any, res:any) => tcWrapper(PedidosFarmacias.cargarPoductosPlano, wrap, req, res)());
+
+router.route('/actualizarEstadoPedidoFarmacia/:id')
+    .put((req:any, res:any) => tcWrapper(PedidosFarmacias.actualizarEstadoPedidoFarmacia, wrap, req, res)());
+
+router.route('/consultarLogs')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.consultarLogs, wrap, req, res)());
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

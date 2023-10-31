@@ -82,6 +82,9 @@ router.route('/listarPerfilTerapeutico')
 router.route('/listarCUNSCP')
     .get((req:any, res:any) => codificacionProductos.listarCUNSCP(req, res));
 
+router.route('/listarPrincipiosActivos')
+    .get((req:any, res:any) => codificacionProductos.listarPrincipiosActivos(req, res));
+
 router.route('/listarLogsProductos')
     .get((req:any, res:any) => codificacionProductos.listarLogsProductos(req, res));
 
@@ -111,6 +114,18 @@ router.route('/listarMoleculaSubclase')
 
 router.route('/listarInsumosSubclase')
     .get((req:any, res:any) => codificacionProductos.listarInsumosSubclase(req, res));
+
+router.route('/validaGrupo')
+    .get((req:any, res:any) => codificacionProductos.validaGrupo(req, res));
+
+router.route('/validaClaseSub')
+    .get((req:any, res:any) => codificacionProductos.validaClaseSub(req, res));
+
+router.route('/validaLaboratorio')
+    .get((req:any, res:any) => codificacionProductos.validaLaboratorio(req, res));
+
+router.route('/validaSubClaseMolecula')
+    .get((req:any, res:any) => codificacionProductos.validaSubClaseMolecula(req, res));
 
 router.route('/actualizaSubcalseMolecula')
     .post((req:any, res:any) => codificacionProductos.actualizaSubcalseMolecula(req, res));
@@ -159,6 +174,18 @@ router.route('/eliminarFactorCon')
 
 router.route('/insertInsumo')
     .post((req:any, res:any) => codificacionProductos.insertInsumo(req, res));
+
+router.route('/actualizaInsumo')
+    .post((req:any, res:any) => codificacionProductos.actualizaInsumo(req, res));
+
+router.route('/insertMedicamento')
+    .post((req:any, res:any) => codificacionProductos.insertMedicamento(req, res));
+
+router.route('/actualizaMedicamento')
+    .post((req:any, res:any) => codificacionProductos.actualizaMedicamento(req, res));
+
+router.route('/actulizaEstadoProducto')
+    .post((req:any, res:any) => codificacionProductos.actulizaEstadoProducto(req, res));
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

@@ -11,6 +11,7 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 import { GestionarPedidosClientesService } from '../../../services/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.service';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import { ListarProductosClientesComponent } from './listar-productos-clientes/listar-productos-clientes.component';
+import { DialogExcelUploadComponent } from '../../../component_utilities/dialog-excel-upload/dialog-excel-upload.component';
 import { toJSDate } from '@ng-bootstrap/ng-bootstrap/datepicker/ngb-calendar';
 @Component({
     selector: 'app-gestionar-pedidos-clientes',
@@ -29,6 +30,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
         cliente: {},
         sedeSeleccionada: {},
         tipoProductoId: '',
+        esTemporal: false,
         observacionCartera: 'Aprobado',
         observacion: 'Cotizacion Dusoft nuevo :)',
         fechaCreacion: this.fecha.dateFrmt1(this.fecha.getFechaIncial()),
@@ -248,8 +250,8 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
     async openUploadFile() {
         let columnas = ['codigo', 'cantidad'];
-        const dialogRef = this.dialog.open(subirArchivoPlanoClientes, {
-            data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas} , disableClose: true
+        const dialogRef = this.dialog.open(DialogExcelUploadComponent, {
+            data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas, title: 'Cargar productos cotización', descripcion: 'Solo se agregaran a la cotización los productos que son 100% validos.'} , disableClose: true
         });
 
         dialogRef.afterClosed().subscribe(async result => {
@@ -799,25 +801,6 @@ export class confirmAprobarCotizacion {
     public dialogRef: MatDialogRef<confirmAprobarCotizacion>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     ) { }
-
-    onNoClick(): void {
-        this.dialogRef.close();
-    }
-}
-
-
-@Component({
-    selector: 'subir-archivo-plano-clientes',
-    template: `<app-dialog-upload-excel title="Cargar productos cotización" [ctrl]="data.ctrl" [metodo]="data.metodo"></app-dialog-upload-excel>`,
-})
-export class subirArchivoPlanoClientes {
-
-    constructor(
-    public dialogRef: MatDialogRef<subirArchivoPlanoClientes>,
-    @Inject(MAT_DIALOG_DATA) public data: any,
-    ) {
-        console.log(this.data);
-    }
 
     onNoClick(): void {
         this.dialogRef.close();

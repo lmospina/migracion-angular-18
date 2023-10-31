@@ -244,8 +244,7 @@ class Query {
             from("bodegas_pedidos as a").
             where("a.estado", estado).
             andWhere("a.sw_modulo", swModulo).
-            orderByRaw("orden desc");
-
+            orderByRaw("orden");
         return await this.Global.rawSelectResponse(query);
     }
 

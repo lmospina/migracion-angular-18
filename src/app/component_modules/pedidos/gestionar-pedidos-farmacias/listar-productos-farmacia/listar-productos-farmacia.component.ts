@@ -50,6 +50,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
     loading: boolean = false;
     listaProductos:any[]  = [];
     columnas:any = {...this.tabla.columnas};
+    expreg:RegExp =  new RegExp("^[0-9]*$");
 
     tiposBusqueda:Array<any> = [
         { text: "Descripcion", value: 0, placeholder: "Descripcion" },
@@ -71,9 +72,18 @@ export class ListarProductosFarmaciaComponent implements OnInit {
         public form: Form,
         public tabla: Tabla,
         public texto: Texto,
-        public dialog: MatDialog) { }
+        public dialog: MatDialog) {
+            dialogRef.disableClose = true;
+        }
 
     ngOnInit(): void {
+        console.log('this.data ************************', this.data);
+
+        this.inicializarTabla();
+        if(!this.texto.isEmpty(this.data.tipoProductoId,true))
+            this.tipoProducto = this.tiposProducto[this.data.tipoProductoId];
+        console.log('this.service.emp', this.service.emp);
+
     }
 
 
@@ -85,16 +95,43 @@ export class ListarProductosFarmaciaComponent implements OnInit {
     }
 
     async busquedaProductos(){
-        let productos = await this.service.get('listarProductos', {
+        this.loading = true;
+        console.log('this.tipoBusqueda *****************************************', this.tipoBusqueda);
+
+        let response = await this.service.get('listarProductos', {
             pagina: 1,
-            empresaDestino: 'FD',
-            centroUtilidadDestino: '06',
-            bodegaDestino: '06',
+            empresaDestino: this.data.farmacia.empresa_id,
+            centroUtilidadDestino: this.data.centroUtilidad.centro_utilidad_id,
+            bodegaDestino: this.data.bodega.bodega_id,
             terminoBusqueda: this.terminoBusqueda,
             tipoProductoId: this.tipoProducto.id,
             tipoBusqueda: this.tipoBusqueda.value,
             tipoPedido: this.data.tipo,
         });
+        this.loading = false;
+        //this.service.cService.hideLoader();
+        if(this._snackBar.valError(response)) {return;}
+        this.listaProductos = response.payload;
+        if(this.listaProductos.length == 0)
+            this._snackBar.open('No se encontraron productos', 'w');
+    }
+
+
+    inicializarTabla() {
+        let width = 90;
+        let columns:any = [
+            {name: 'Código', width},
+            {name: 'Descripción', prop: 'nombre_producto', width: 400},
+            {name: 'Bodega', prop: 'nombre_bodega',width: 20},
+            {name: 'Exist. Farmacia', prop: 'existencia', width: 20},
+            {name: 'Total Exist. Farmacia', prop: 'total_existencias_farmacias', width: 20},
+            {name: 'Exist. Bodega', prop: 'existencias_farmacia', width},
+            {name: 'Disponible', prop: 'disponibilidad_bodega' , width: 20},
+            {name: 'Solicitado', width: 40},
+            {name: 'Opcion', width},
+        ];
+        this.columnas.cols = columns;
+        console.log('this.columnas.cols', this.columnas.cols);
     }
 
 
@@ -102,7 +139,163 @@ export class ListarProductosFarmaciaComponent implements OnInit {
 
 
     asignar(campo:string, $event){
+        console.log('campo  *******************************' , $event);
+
         this[campo] = $event;
     }
+
+
+    validaExistenciaCodigo(data){
+        let disable=true;
+        if(data.costo > 0){
+            if( data.bodega !== this.service.emp.bodega && data.existe_producto_bodega_actual === 0){
+                data.cantidad_solicitada="NE";
+                return false;
+            }
+        }else{
+          return false;
+        }
+        return disable;
+    };
+
+    async onIngresarProducto(event: any, producto: any){
+
+        if (this.form.enterOrNoButton(event.which)) {
+            let precioRegulado = parseFloat(producto.precio_regulado);
+            if(parseInt(producto.cantidad_solicitada) > parseInt(producto.disponibilidad_bodega)) {
+                this._snackBar.open(`LA CANTIDAD INGRESADA ${producto.cantidad_solicitada} ES MAYOR A LA DISPONIBLE ${producto.disponibilidad_bodega}`, 'e');
+                producto.cantidad_solicitada = 0;
+            }
+            else if(producto.sw_regulado == '1' && precioRegulado <= 1)
+                this._snackBar.open(`Esta marcado como regulado, pero no tiene preico regulado`, 'e');
+            else if (producto.sw_regulado == '0' && precioRegulado > 0)
+                this._snackBar.open(`Tiene precio regulado, pero no esta marcado como regulado`, 'e');
+            else if (precioRegulado > 0 && parseFloat(producto.costo) >  precioRegulado)
+                this._snackBar.open(`El valor del producto supera le precio regulado`, 'e');
+            else if(producto.cantidad_solicitada > 0){
+                let validacion: any = await this.validarIngresoProducto(producto);
+                if(validacion){
+                    if(this.data.numeroPedido)
+                        await this.insertarProductoPedido();
+                    else
+                        await this.insertarProductoPedidoTemporal(producto);
+
+                }
+
+            }
+
+        }
+        console.log('onIngresarProducto');
+
+    }
+
+    async insertarProductoPedido(){
+
+    }
+
+    async insertarProductoPedidoTemporal(producto){
+        console.log('Entro pedido temporal', producto);
+        let pedido = this.data;
+        console.log('Entro pedido pedido.esTemporal', pedido.esTemporal);
+        if(!pedido.esTemporal){
+            if(!(await this.guardarEncabezadoPedidoTemporal()))
+                return;
+            this.data.esTemporal = true;
+            // localStorageService.set("pedidotemporal", {
+            //     farmacia: farmacia.getCodigo(),
+            //     centroUtilidad: farmacia.getCentroUtilidadSeleccionado().getCodigo(),
+            //     bodega: farmacia.getCentroUtilidadSeleccionado().getBodegaSeleccionada().getCodigo()
+            // });
+        }
+        if(await this.guardarDetallePedidoTemporal(producto)) {
+            if(this.texto.isEmpty(this.data.tipoProductoId)){
+                this.data.tipoProductoId = producto.tipo_producto_id;
+                this.tipoProducto =  this.tiposProducto[producto.tipo_producto_id];
+            }
+            this._snackBar.open(`Se ha agregado el producto correctamente.`);
+        }
+    }
+
+
+    async guardarEncabezadoPedidoTemporal(){
+        let response = await this.service.post('guardarPedidoTemporal', {
+            tipo: this.data.tipo,
+            observacion: this.data.observacion,
+            urgenciaId: this.data.tipoUrgencia.urgencia_id,
+            farmaciaDestino: this.data.farmacia.empresa_id,
+            centroUtilidadDestino: this.data.centroUtilidad.centro_utilidad_id,
+            bodegaDestino: this.data.bodega.bodega_id,
+            empresaOrigen: this.service.emp.empresa_id,
+            centroUtilidadOrigen: this.service.emp.centro_utilidad_id,
+            bodegaOrigen: this.service.emp.bodega_id
+        });
+        if(this._snackBar.valError(response)) {return;}
+        return true;
+    }
+
+
+    async guardarDetallePedidoTemporal(producto){
+        let response = await this.service.post('ingresarDetallePedidoTemporal', {
+            numeroPedido: this.data.farmacia.empresa_id + this.data.centroUtilidad.centro_utilidad_id + producto.codigo_producto +producto.empresa_id + producto.centro_utilidad + producto.bodega + this.service.emp.usuario_id,
+            farmaciaDestino: this.data.farmacia.empresa_id,
+            centroUtilidadDestino: this.data.centroUtilidad.centro_utilidad_id,
+            bodegaDestino: this.data.bodega.bodega_id,
+            cantidadSolicitada: producto.cantidad_solicitada,
+            producto
+        });
+        if(this._snackBar.valError(response)) {return false;}
+        return true;
+    }
+
+
+    async validarIngresoProducto(producto){
+        if ((this.data.productos.length + 1) === 50)
+            this._snackBar.open(`El pedido tiene 50 productos agregados`, 'e');
+        else if (!this.texto.isEmpty(this.data.tipoProductoId) && this.data.tipoProductoId != producto.tipo_producto_id)
+            this._snackBar.open(`El pedido solo puede contener productos del mismo tipo.`, `e`);
+        else {
+            let bloqueo = await this.verificarBloqueoProducto(producto);
+            if(bloqueo.length > 0)
+                this._snackBar.open(`El producto se encuentra bloqueado por el usuario ${bloqueo[0].nombre}`, `e`);
+            else
+                return true;
+        }
+        // else if (this.esProductoSeleccionado(producto))
+        //     callback({msj: "El producto " + producto.getCodigoProducto() + " ya esta seleccionado", valido: false});
+        return false;
+    }
+
+
+    async verificarBloqueoProducto(producto){
+        console.log('this.data', this.data.farmacia, this.data);
+        let result = await this.service.get('buscarUsuarioBloqueo', {
+            farmaciaId: this.data.farmacia.empresa_id,
+            centroUtilidadDestino: this.data.centroUtilidad.centro_utilidad_id,
+            codigoProducto: producto.codigo_producto,
+            empresaOrigenProducto: this.service.emp.empresa_id,
+            centroUtilidadOrigenProducto: this.service.emp.centro_utilidad_id,
+            bodegaOrigenProducto: this.service.emp.bodega_id
+        });
+        if(this._snackBar.valError(result)) {return;}
+        return result.payload;
+    }
+
+
+    esProductoSeleccionado(producto){
+
+    }
+
+
+    obtenerTipoProdcucto(id){
+        console.log("obtenerTipoProdcucto ------------------ ",this.tiposProducto)
+        return this.tiposProducto.find((item) => item.id == id);
+    }
+
+
+
+    mostrarAlertaProducto(row){
+
+    }
+
 
 }

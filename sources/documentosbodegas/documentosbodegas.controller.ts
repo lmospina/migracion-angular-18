@@ -7,7 +7,7 @@ export default class documentosbodegasController {
 
     documentosBodegasHelpers: any;
     Error: any;
-    Global: any;
+    Global: Global;
 
 
     constructor() {
@@ -15,6 +15,11 @@ export default class documentosbodegasController {
         this.Error = new Error();
         this.Global = new Global();
     }
+
+     /**
+     * Metodo encargado de consultar los documentos de los usuarios
+     * @returns 
+     */
 
     async consultarDocumentosUsuario(req: Request, res: Response) {
         var data = req.query;
@@ -57,6 +62,12 @@ export default class documentosbodegasController {
 
     }
 
+    /**
+     * 
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async listarCleintesBodegas(req: Request, res: Response) {
 
         const newToken = res.getHeader("newToken");
@@ -94,10 +105,14 @@ export default class documentosbodegasController {
             res.send(response);
             return false;
         }
-
-
     }
 
+    /**
+     * obtiene los producto, en caso de haber error retorna mensaje 
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async listarProductosBodegas(req: Request, res: Response) {
 
         const newToken = res.getHeader("newToken");
@@ -118,6 +133,12 @@ export default class documentosbodegasController {
 
     }
 
+    /**
+     * Obtiene los lotes del producto seleccionado
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async listarLotesDocumentos(req: Request, res: Response) {
 
         const newToken = res.getHeader("newToken");
@@ -138,11 +159,17 @@ export default class documentosbodegasController {
 
     }
 
+    /**
+     * registra el temporal del documento
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async newDocTemporal(req: Request, res: Response) {
 
         var that = this;
         const newToken = res.getHeader("newToken");
-        var data = req.query;
+        var data = req.body;
         var doc_tmp_id = null;
 
         try {
@@ -220,52 +247,50 @@ export default class documentosbodegasController {
 
     }
 
-
+    /**
+     * agrega el produto al temporal 
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async agregarItem (req: Request, res: Response){
         var that = this;
         const newToken = res.getHeader("newToken");
-        var data = req.query; 
+        var data = req.body; 
+        console.log("data en agregarItem >>  ", data);
+        
                
         var lote = null;
-        lote = req.query.lote;
+        lote = data.lote;
+        console.log("prueba de lote >>> ", lote);
+        
         data.lote = JSON.parse(lote);
         try {
-            
-            // var resultado = await that.documentosBodegasHelpers.consultarItem(data).then(async function (item) {
-            //     var reslt = [];
-            //     if (item.payload.rows.length >0) {
-            //         reslt['msj'] = "El producto " + data.codigo_producto + " ya se encuentra registrado en el documento de traslado."; 
-            //         return reslt;
 
-            //     }
-            //     else
-            //     {
-                    
-            //         var guardar = await that.documentosBodegasHelpers.guardarItemE007(data)
-            //         reslt['msj'] = "El producto " + data.codigo_producto + " se registro exitosamente.";                    
-
-            //         return reslt;
-            //     }
-                
-            // });
+            let campos = [{op: 'empresaId', txt: 'empresa'},{op: 'doc_tmp_id', txt: 'id del temporal'},{op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodegaId'},{op: 'codigo_producto', txt: 'codigo producto'},{op: 'lote', txt: 'lote'}];
+            let validacion = this.Global.validarCampos(data, campos);
+            if(validacion) throw {msg: validacion};
+            let camposLote = [{op: 'lote', txt: 'lote'},{op: 'fecha_vencimiento', txt: 'fecha vencimiento'},{op: 'Cantidad', txt: 'Cantidad'}];
+            let validacion_lote = this.Global.validarCampos(data.lote, camposLote);
+            if(validacion_lote) throw {msg: validacion_lote};
 
             const resultado = await that.documentosBodegasHelpers.consultarItem(data);
 
-            var reslt = '';
                 if (resultado.payload.rows.length >0) {
-                    reslt = "El producto " + data.codigo_producto + " ya se encuentra registrado en el documento de traslado."; 
-
+                    throw {msg: "El producto " + data.codigo_producto + " ya se encuentra registrado en el documento de traslado."}; 
                 }
                 else
                 {
                     
-                    var guardar = await that.documentosBodegasHelpers.guardarItemE007(data)
-                    reslt = "El producto " + data.codigo_producto + " se registro exitosamente.";                    
+                    var guardar = await that.documentosBodegasHelpers.guardarItemE007(data);
+                    if(guardar.error) throw {msg: "error al guardar el producto " +data.codigo_producto };
+                    resultado.payload.msg  = "El producto " + data.codigo_producto + " se registro exitosamente.";                    
 
                 }
             
             resultado.newToken = newToken;
             console.log("agregarItem >> documentosbodegasController ", resultado);
+
             res.send(resultado);
             return true;
 
@@ -281,7 +306,7 @@ export default class documentosbodegasController {
 
     async eliminarItem (req: Request, res: Response)
     {
-        var data = req.query;
+        var data = req.body;
         console.log("eliminarItemE007 >> documentosbodegasController ", data);
         const newToken = res.getHeader("newToken");
 
@@ -300,12 +325,15 @@ export default class documentosbodegasController {
 
     }
 
-
-
-    
+    /**
+     * 
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async listarProductosAdd (req: Request, res: Response)
     {
-        var data = req.query;
+        var data = req.body;
 
         console.log("listarpedidosAdd >> documentosbodegasController ", data);
         const newToken = res.getHeader("newToken");
@@ -321,27 +349,331 @@ export default class documentosbodegasController {
             res.send(response);
             return false;
         }
-
     }
 
-
+    /**
+     * crea el documento
+     * agrega los movimientos conceptos
+     * agrega el detalle del documento
+     * elimina los movimientos del concepto egreso
+     * elimina el temporal del documento
+     * @param req 
+     * @param res 
+     * @returns 
+     */
     async crearDocumento(req: Request, res: Response)
     {
-        var data = req.query;
+        var data = req.body;
         console.log("crearDocumento >> documentosbodegasController ", data);
         const newToken = res.getHeader("newToken");
+        var parametros ={};
+        var trx;
 
         try {
-            const crearDocumento = await this.documentosBodegasHelpers.crearDocumento(data);
-            crearDocumento.newToken = newToken;
-            res.send(crearDocumento);
+            const crearDocumento = await this.documentosBodegasHelpers.crearDocumento(data).then(async crear_Documento=>{
+                console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n###############################   crearDocumento    ###############################\n\n\n\n",
+                 crear_Documento,"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
+
+                 if (crear_Documento.error) {throw crear_Documento.payload}
+                trx= crear_Documento.trx;
+
+                parametros['empresa_id'] = crear_Documento.resultado.empresa_id;
+                parametros['prefijo_documento'] = crear_Documento.resultado.prefijo_documento;
+                parametros['numeracion_documento'] = crear_Documento.resultado.numeracion_documento;
+                parametros['sw_costo_manual'] = '0';
+                parametros['departamento'] = '011';
+                
+                parametros['doc_tmp_id'] = data.doc_tmp_id;
+                parametros['concepto_egreso_id'] = data.concepto_egreso_id;
+                parametros['tipo_id_tercero'] = data.tipo_id_tercero;
+                parametros['tercero_id'] = data.tercero_id;
+                parametros['usuarioId'] = data.usuarioId;
+
+                return await this.documentosBodegasHelpers.agregarMovimientoConceptoEgreso(parametros, trx);
+            }).then(async movimiento_conceptos_egresos_agregado =>{
+
+                trx = movimiento_conceptos_egresos_agregado.trx;
+                return await this.documentosBodegasHelpers.agregardocumento_d(parametros,trx);
+
+            }).then(async documento_d_agregado => {
+
+                trx = documento_d_agregado.trx;
+                return await this.documentosBodegasHelpers.eliminarMovimientoConceptoEgreso(parametros, trx);
+
+            }).then(async eliminar_movimiento_concepto_egreso => {
+                trx = eliminar_movimiento_concepto_egreso.trx;
+                return this.documentosBodegasHelpers.eliminarDocumentoTemporal_d(parametros, trx);
+            }).then(async eliminar_documento_temporal_d => {
+                trx = eliminar_documento_temporal_d.trx;
+                return eliminar_documento_temporal_d;
+            }).then(async resultado => {
+                if (resultado) {
+                    trx.commit();
+                    return parametros;
+                } else {
+                    trx.rollback();
+                    throw ' Fallo ';
+                }
+            })
+            
+            const renponse = { error: false, payload: crearDocumento, newToken: newToken };
+            console.log("-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*\n\n\n\n\n\n\n\n crearDocumento FINAL!!!!!!!!! >>>> \n", renponse, "\n\n\n\n\n\n\n\n-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*");
+            res.send(renponse);
             return true;
             
         } catch (error) {
+            console.log(`/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*\n\n\n\n\n\n\n\n\n${error}\n\n\n\n\n\n\n\n\n/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*`);
+            
             const response = { error: true, payload: error, newToken: newToken };
             res.send(response);
             return false;
         }
 
+    }
+    /**
+     * Genera el PDF del documento
+     * @param parametros debetener los siguientes campos:
+     * @param empresa_id empresa de donde se realiza la consulta
+     * @param prefijo  
+     * @param numero
+     * @param tipoEngreso
+     */
+
+    async generarPDfDocumentoBodega(req: Request, res: Response){
+        var parametros = req.body;        
+        var tipoEngreso = null;
+        tipoEngreso = parametros.tipoEngreso;
+        parametros.tipoEngreso = JSON.parse(tipoEngreso)
+
+        console.log('generarPDfDocumentoBodega ************************', parametros);        
+        
+        let campos = [{op: 'empresa_id', txt: 'id empresa'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'numero', txt: 'numero de documento'}, {op: 'tipoEngreso', txt: 'tipo de engreso'}]; 
+        let validacion = this.Global.validarCampos(parametros, campos);
+        if(validacion) throw {msg: validacion};
+        parametros.serverUrl = this.Global.getReqReferer(req)
+        console.log('parametros.serverUrl', parametros.serverUrl);
+        let response = await this.documentosBodegasHelpers.generarPDfDocumentoBodega(parametros)
+        res.send(this.Global.r(response));
+        
+    }
+
+    /**
+     * +Documento: I002
+     * +Descripcion: Lista proveedores por filtro de busqueda
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarProveedores(req:Request, res:Response){
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarProveedores(req.query);
+        res.send(this.Global.r({error: false, payload: response}));
+    }
+
+    /**
+     * +Documento: I002
+     * +Descripcion: Lista productos para ser asignados
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarProductosParaAsignar(req:Request, res:Response){        
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarProductosParaAsignar(req.query);
+        res.send(this.Global.r({error: false, payload: response}));
+    }
+
+    /**
+     * +Documento: I002
+     * +Descripcion: Lista productos por autorizar
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarProductosPorAutorizar(req:Request, res:Response){        
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarProductosPorAutorizar(req.query);
+        res.send(this.Global.r({error: false, payload: response}));
+    }
+
+    /**
+     * +Documento: I002
+     * +Descripcion: Lista productos por autorizar
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarGetDocTemporal(req:Request, res:Response){
+
+        let dias_vencimiento = await this.documentosBodegasHelpers.documentosBodegasQuery.obtenerDiasVencimiento(req.query)        
+        let dias_venc = dias_vencimiento.length ?  dias_vencimiento[0].valor : 45;
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarGetDocTemporal(req.query);
+
+        if (response.length > 0) {            
+            response[0].dias_venc = dias_venc
+            // console.log("listarGetDocTemporal Controller dias_venc ---------------------- ", response);
+        }
+
+        res.send(this.Global.r({error: false, payload: response}));
+    }
+
+    /**
+     * +Documento: I002
+     * +Descripcion: Insertar item FOC
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async insertItemFOC(req:Request, res:Response){        
+        let data: any = req.body
+        let campos = [
+            {op: 'cantidad', txt: 'cantidad'},
+            {op: 'codProducto', txt: 'codigo producto'},
+            {op: 'lote', txt: 'lote'},
+            {op: 'fechaVencimiento', txt: 'fecha de vencimiento'},
+            {op: 'justificacionIngreso', txt: 'justificacion'},
+            {op: 'ordenPedidoId', txt: 'numero orden pedido'},
+            {op: 'totalCosto', txt: 'total costo'},
+            {op: 'itemId', txt: 'item'},
+            {op: 'valorUnitarioCompra', txt: 'valor unitario compra'},
+            {op: 'valorUnitarioFactura', txt: 'valor unitario factura'},
+            {op: 'fechaIngreso', txt: 'fecha ingreso'},
+            {op: 'porcentajeGravamen', txt: 'porcentaje iva'},
+            {op: 'docTmpId', txt: 'documento temporal id'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.documentosBodegasHelpers.insertItemFOC(data);
+        res.send(this.Global.r({error: response.error, payload: response.payload}));
+    }
+
+    /**
+     * +Documento: Es generico se puede utilizar para diferentes 
+     * +Descripcion: Eliminar item producto FOC
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async deleteItemProductoFOC(req:Request, res:Response){        
+        let data: any = req.body
+        let campos = [
+            {op: 'codProducto', txt: 'codigo producto'},
+            {op: 'itemId', txt: 'item'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.documentosBodegasHelpers.deleteItemProducto(data);
+        res.send(this.Global.r({error: response.error, payload: response.payload}));
+    }
+
+    /**
+     * +Documento: I002
+     * +Descripcion: Eliminar temporal creado
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async deleteGetDocTemp(req:Request, res:Response){        
+        let data: any = req.body
+        let campos = [
+            {op: 'ordenPedidoId', txt: 'Orden pedido Id'},
+            {op: 'itemId', txt: 'item'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let error = await this.documentosBodegasHelpers.deleteGetDocTemp(data);
+        res.send(this.Global.r({error}));
+    }
+
+    /**
+     * +Documento: todos
+     * +Descripcion: Eliminar temporal creado
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async newDocTemp(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'ordenPedidoId', txt: 'Orden pedido Id'},
+            {op: 'bodegasDocId', txt: 'documento bodega id'},
+            {op: 'observacion', txt: 'documento bodega id'},
+            {op: 'helpers', txt: 'identificador de documento'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let funcion = 'newDocTemp'+data.helpers
+        let error = await this.documentosBodegasHelpers[funcion](data);
+        res.send(this.Global.r({error}));
+    }
+
+    /**
+     * +Documento: todos
+     * +Descripcion: Eliminar temporal creado
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async addItemDocTemporal(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'ordenPedidoId', txt: 'Orden pedido Id'},
+            {op: 'cantidadSolicitada', txt: 'Cantidad recibida'},
+            {op: 'valor', txt: 'valor'},
+            {op: 'fechaVencimiento', txt: 'Fecha vencimiento'},
+            {op: 'lote', txt: 'Lote'},
+            {op: 'total_costo', txt: 'total costo'},
+            {op: 'helpers', txt: 'identificador de documento'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let funcion = 'addItemDocTemporal'+data.helpers
+        let error = await this.documentosBodegasHelpers[funcion](data);
+        res.send(this.Global.r({error}));
+    }
+
+    /**     
+     * +Descripcion: Lista los item temporales
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarGetItemsDocTemporal(req:Request, res:Response){
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarGetItemsDocTemporal(req.query);        
+        res.send(this.Global.r({error: false, payload: response}));
+    }
+
+    /**
+     * +Documento: todos
+     * +Descripcion: Eliminar temporal creado
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async eliminarProductoMovimientoBodegaTemporal(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [            
+            {op: 'itemId', txt: 'item id'}
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let error = await this.documentosBodegasHelpers.eliminarProductoMovimientoBodegaTemporal(data);
+        res.send(this.Global.r({error}));
+    }
+
+    /**
+     * +Documento: todos
+     * +Descripcion: Eliminar temporal creado
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async execCrearDocumento(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [            
+            {op: 'docTempId', txt: 'Documento temporal id'},
+            {op: 'ordenPedidoId', txt: 'Orden pedido id'},
+            {op: 'bodegas_pedidos', txt: 'bodegas pedidos'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        data.serverUrl = this.Global.getReqReferer(req)
+        let error = await this.documentosBodegasHelpers.execCrearDocumento(data);
+        res.send(this.Global.r(error));
+    }
+
+    /**
+     * +Descripcion: Lista proveedores por filtro de busqueda
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarTiposDocumentosBodegaEmpresa(req: Request, res: Response) {
+        console.log("listarTiposDocumentosBodegaEmpresa --------------- ", req.query);
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarTiposDocumentosBodegaEmpresa(req.query);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /*
+     * +Descripcion: Lista proveedores por filtro de busqueda
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarDocumetosTemporales(req: Request, res: Response) {
+        var obj = req.query; 
+        // obj.numeroDocumento= JSON.parse(req.query.numeroDocumento.toString());
+        // console.log("listarDocumetosTemporales --------------- " obj);
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarDocumetosTemporales(req.query);        
+        res.send(this.Global.r({ error: false, payload: response }));
     }
 }

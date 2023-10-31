@@ -20,6 +20,12 @@ export class E007Service {
 
   ]
 
+  /**
+   * 
+   * @param obj null 
+   * @returns 
+   */
+
   async obtenerEgresos(obj: any) {
 
     var url = ApiRoutes.bodegas.listarEgresos;
@@ -60,7 +66,11 @@ export class E007Service {
 
   }
 
-
+/**
+ * 
+ * @param obj filtroBusqueda - nombre o identifiacion del cliente
+ * @returns 
+ */
   async buscarCliente(obj) {
 
     var url = ApiRoutes.bodegas.listarCleintesBodegas;
@@ -81,13 +91,18 @@ export class E007Service {
     }
 
   }
-
+  /**
+   * Metodo que busca los productos añadidos al documento
+   * @param obj array: {doc_tmp_id }
+   * doc_tmp_id: id del temporal del documento 
+   * @returns lista de productos agregados
+   */
   async obtenerProductosSeleccioados(obj: any) {
     console.log("vamos en productos seleccionados 2");
 
     var url = ApiRoutes.bodegas.listarProductosAdd;
 
-    const listarProductosAdd = await this.comunicacionesService.getRequest(url, obj);
+    const listarProductosAdd = await this.comunicacionesService.postRequests(url, obj);
     
     console.log("respuesta en listarProductosAdd >>> ", listarProductosAdd);
     
@@ -106,11 +121,18 @@ export class E007Service {
 
   }
 
+  /**
+   * 
+   * @param obj array {item_id, doc_tmp_id}
+   * item_id ide del item a eliminar
+   * doc_tmp_id id del temporal a eliminar
+   * @returns 
+   */
   async eliminarItem (obj)
   {
     var url = ApiRoutes.bodegas.eliminarItem;
 
-    const itemEliminado = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    const itemEliminado = await this.comunicacionesService.postRequests(url, obj, this.emp);
     console.log("consulta en itemEliminado XDXDXD>> ", itemEliminado);
 
     try {
@@ -128,11 +150,21 @@ export class E007Service {
 
   }
 
+  /**
+   * 
+   * @param obj array { doc_tmp_id, concepto_egreso_id, tipo_id_tercero, tercero_id, nombreTercero }
+  * doc_tmp_id: id del temporal del documento
+  * concepto_egreso_id: id del egreso
+  * tipo_id_tercero:  tipo de identificador del tercero
+  * tercero_id:  identificacion del tercero
+  * nombreTercero: nombre del tercero
+   * @returns 
+   */
   async crearDocumento (obj)
   {
     var url = ApiRoutes.bodegas.crearDocumento;
 
-    const documentoCreado = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    const documentoCreado = await this.comunicacionesService.postRequests(url, obj, this.emp);
     console.log("consulta en documentoCreado XDXDXD>> ", documentoCreado);
 
     try {
@@ -141,10 +173,31 @@ export class E007Service {
         return documentoCreado;
 
       } else {
-        throw documentoCreado.payload;
+        throw documentoCreado;
       }
     } catch (error) {
-      return [];
+      return error;
+    }
+
+  }
+  async generarPDfDocumentoBodega (obj)
+  {
+    console.log("obj en generarPDfDocumentoBodega >>>> ", obj);
+    var url = ApiRoutes.bodegas.generarPDfDocumentoBodega;
+
+    const doc = await this.comunicacionesService.postRequests(url, obj, this.emp);
+    console.log("consulta en generarPDfDocumentoBodega XDXDXD>> ", doc);
+
+    try {
+      if (!doc.error) {
+
+        return doc;
+
+      } else {
+        throw doc;
+      }
+    } catch (error) {
+      return error;
     }
 
   }

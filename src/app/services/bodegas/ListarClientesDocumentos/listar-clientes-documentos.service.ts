@@ -20,7 +20,7 @@ export class ListarClientesDocumentosService {
     { value: '1', descripcion: 'Codigo' },
     { value: '2', descripcion: 'Molecula' }
   ];
-  listaProductos = [];
+  // listaProductos = [];
   listaLote = [
     { lote: '853', Fecha_Vencimiento: '31/10/2024', Existencias: '1049', Cantidad: '0', Opcion: 'dft_action' },
     { lote: '6630', Fecha_Vencimiento: '31/12/2024', Existencias: '900', Cantidad: '0', Opcion: 'dft_action' },
@@ -128,12 +128,22 @@ export class ListarClientesDocumentosService {
 
   //*************************************************************** */
 
+  /**
+   * retorna los filtros para bsucar producto
+   * @returns 
+   */
   async tiposBusquedaProductos() {
 
     return this.tiposBusquedaProducto;
   }
 
-
+  /**
+   * metodo que busca los productos
+   * @param obj array { tipobusquedaProducto, filtroBusqueda }
+   * @param tipobusquedaProducto: string - tipo busqueda (nombree - codito, etc)
+   * @param filtroBusqueda: string - valor a ser buscado
+   * @returns 
+   */
   async listarProductos(obj) {
 
     var url = ApiRoutes.bodegas.listarProductosBodegas;
@@ -143,37 +153,22 @@ export class ListarClientesDocumentosService {
     try {
       if (!lista_TiposTerceros.error) {
 
-        await this.ordenarListaProductos(lista_TiposTerceros.payload.rows)
-        console.log("consulta en listarProductos XDXDXD>> ", this.listaProductos);
-        return this.listaProductos;
+        console.log("consulta en listarProductos XDXDXD>> ", lista_TiposTerceros);
+        return lista_TiposTerceros.payload.rows;
 
       } else {
         throw lista_TiposTerceros.payload;
       }
     } catch (error) {
-      return [];
+      return { error: true, payload: error };
     }
   }
 
-
-  async ordenarListaProductos(productos) {
-    this.listaProductos = [];
-
-    productos.forEach(producto => {
-      var prod = {
-        codigo: producto.codigo_producto,
-        descripcion: producto.descripcion,
-        existencia: producto.existencia,
-        disponibilidad: producto.cantidad_disponible,
-        costo: producto.costo,
-        opcion: 'dft_action'
-      }
-      this.listaProductos.push(prod);
-
-    });
-
-  }
-
+  /**
+   *  lista los lotes
+   * @param obj array { codigo }
+   * @returns 
+   */
   async listarLotes(obj) {
     // return this.listaLote;
     var url = ApiRoutes.bodegas.listarLotesDocumentos;
@@ -183,9 +178,8 @@ export class ListarClientesDocumentosService {
     try {
       if (!lista_lotes.error) {
 
-        await this.ordenarListaLotes(lista_lotes.payload.rows)
-        console.log("consulta en listarLotes XDXDXD>> ", this.listaLote);
-        return this.listaLote;
+        console.log("consulta en listarLotes XDXDXD>> ", lista_lotes);
+        return lista_lotes.payload.rows;
 
       } else {
         throw lista_lotes.payload;
@@ -196,29 +190,15 @@ export class ListarClientesDocumentosService {
   }
 
 
-  async ordenarListaLotes(lotes) {
-    this.listaLote = [];
-    console.log("lotes >>>>> ", lotes);
-    
-
-    lotes.forEach(lote => {      
-      var lt = {
-        lote: lote.lote,
-        Fecha_Vencimiento: lote.fecha_v,
-        Existencias: lote.existencia_actual,
-        Cantidad: null,
-        Opcion: 'dft_action'
-      }
-      this.listaLote.push(lt);
-
-    });
-
-  }
-
+  /**
+   * crea temporal del documento
+   * @param obj array { tipo_id_tercero, tercero_id, observacion, concepto_egreso_id, bodegas_doc_id }
+   * @returns 
+   */
   async newDocTemporal(obj) {
     var url = ApiRoutes.bodegas.newDocTemporal;
 
-    const newDocumetno = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    const newDocumetno = await this.comunicacionesService.postRequests(url, obj, this.emp);
 
     try {
       if (!newDocumetno.error) {
@@ -234,10 +214,20 @@ export class ListarClientesDocumentosService {
     }
   }
 
+  /**
+   * agrega el producto al temporal
+   * @param obj array { doc_tmp_id, codigo_producto, total_costo, disponible, lote } 
+   * @param doc_tmp_id : id del temporal del documento
+   * @param codigo_producto : codigo del producto que se va aguardar
+   * @param total_costo : valor total 
+   * @param disponible : cantidad disponile
+   * @param lote: array { tipo_id_tercero, tercero_id, observacion, concepto_egreso_id, bodegas_doc_id } 
+   * @returns 
+   */
   async agregarItem(obj) {
     var url = ApiRoutes.bodegas.agregarItem;
 
-    const itemGuardado = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    const itemGuardado = await this.comunicacionesService.postRequests(url, obj, this.emp);
     console.log("consulta en itemGuardado XDXDXD>> ", itemGuardado);
 
     try {
@@ -246,10 +236,10 @@ export class ListarClientesDocumentosService {
         return itemGuardado;
 
       } else {
-        throw itemGuardado.payload;
+        throw itemGuardado;
       }
     } catch (error) {
-      return [];
+      return error;
     }
   }
 

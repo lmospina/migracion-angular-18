@@ -432,6 +432,198 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
+  async listarOrdenCompraProveedor(obj: any){
+
+    if (obj.bloquearEstados === undefined) {
+      if (obj.bloquearEstados === 'true') {
+        obj.bloquearEstados = true
+      }else{
+        obj.bloquearEstados = false
+      }
+    }
+
+    let paremetros = {
+      codigo_proveedor_id: obj.codigo_proveedor_id,
+      bloquearestado: obj.bloquearEstados,
+      empresaId: obj.empresaId,
+      centroUtilidad: obj.centroUtilidadId,
+      bodega: obj.bodegaId,
+      termino_busqueda: obj.termino_busqueda !== undefined ? obj.termino_busqueda : '',
+      filtraUnidadNegocio: obj.filtraUnidadNegocio
+    };
+
+    const result = await this.OrdenesComprasQuery.listarOrdenCompraProveedor(paremetros)
+    .then(result =>{
+      return result
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return result;
+  }
+
+  async listarDetalleOrdenCompra(obj: any){
+    const resultado = await this.OrdenesComprasQuery.listarDetalleOrdenCompra(obj)
+    .then(resultado =>{
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async insertarDetalleOrdenCompra(obj:any){
+    let entrar: any;
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
+
+    var datos = {
+      numeroOrden: obj.numeroOrden,
+      nuevoLote: obj.nuevoLote || false,
+      codProducto: obj.codProducto,
+      cantidadSolicitada: obj.cantidadSolicitada,
+      valor: obj.valor,
+      iva: obj.iva,
+      modificar: obj.modificar || false,
+      logs: obj.log_insert || false,
+      entrar: undefined, // Declarada pero sin valor asignado
+      itemId: '',
+      empresaId: obj.empresaId,
+      terminoBusqueda: obj.codProducto,
+      numeroPedido: obj.numeroOrden
+    };    
+
+    let productosBloqueo = await this.OrdenesComprasQuery.consultarProductosBloqueo()    
+    productosBloqueo = productosBloqueo.map(item => item.codigo_producto);
+    let listarOrdenCompra = await this.OrdenesComprasQuery.listarOrdenCompra(obj)
+
+    if (listarOrdenCompra.payload[0].tiene_ingreso_temporal === 0 && listarOrdenCompra.payload[0].estado === '1') {
+      entrar = true;
+    } else {
+      entrar = obj.estadoDocumento
+      datos.itemId = obj.itemId;
+    }
+    entrar = true;
+
+    if (entrar) {
+      if (!obj.modificar) { //!modificar
+        
+        if (!obj.nuevoLote){ // nuevoLote
+          console.log("va a consultar el producto en el detalle")
+
+        }
+
+        await this.OrdenesComprasQuery.insertarDetalleOrdenCompra(obj, trx)
+        var parametro = {
+          orden_compra_id: obj.numeroOrden,
+          usuario_id: obj.usuarioId,
+          codigo_producto: obj.codProducto,
+          tabla: 'compras_ordenes_pedidos_detalle',
+          accion: '1',
+          anterior: JSON.stringify({"producto":""}),
+          actual: JSON.stringify({"producto":obj.codProducto}),
+          detalle: JSON.stringify({"numero_orden":obj.numeroOrden,"codigo_producto":obj.codProducto,"descripcion":"adicionar_producto_orden_compra","descripcionAccion":"adicinio producto"}),
+          fecha: 'now()'
+        };
+
+        if (obj.itemId !== undefined && obj.itemId !== '') {
+          await this.OrdenesComprasQuery.updateItemDetalleOrdenCompra(datos, trx)
+          if (!datos.logs){
+            await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
+            trx.commit();
+            return false
+
+          }else{
+              trx.commit();
+              return false
+          }
+        }else{
+          if (!datos.logs){
+            await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
+            trx.commit();
+            return false
+
+          }else{
+              trx.commit();
+              return false
+          }
+        }
+      }
+    }else{
+      let lista_productos = await this.OrdenesComprasQuery.consultaDetalleOrdenCompra(datos)
+      lista_productos = lista_productos.payload[0]
+      let datos2 = {
+        itemId: obj.itemId,
+        ordenPedidoId: obj.numeroOrden,
+        codigoProducto: obj.codProducto,
+        cantidadSolicitada: obj.cantidadSolicitada,
+        ultimaCompra: obj.valor,
+      }
+      await this.OrdenesComprasQuery.updateDetalleOrdenCompra(datos2)
+      
+      let parametros = {
+        numero_orden: obj.numeroOrden,
+        codigo_producto: obj.codProducto,
+        cantidad_solicitada: obj.cantidadSolicitada,
+        valor: obj.valor,
+        descripcion: 'modificar_detalle_orden_compra',
+        descripcionAccion: 'modifico (unidad y/o valor)'
+
+      };
+
+      let parametro2 = {
+          orden_compra_id: obj.numeroOrden,
+          usuario_id: obj.usuarioId,
+          codigo_producto: obj.codProducto,
+          tabla: 'compras_ordenes_pedidos_detalle',
+          accion: '2',
+          anterior: JSON.stringify({"cantidad_solicitada": lista_productos.cantidad_solicitada, "valor": lista_productos.valor}),
+          detalle: JSON.stringify(parametros),
+          fecha: new Date(),
+          actual: '',
+
+      };
+
+      let cantidadAnterior = lista_productos.cantidad_solicitada;
+      let valorAnterior = lista_productos.valor;
+
+      let cantidadActual = (cantidadAnterior == lista_productos.cantidad_solicitada)?false:lista_productos.cantidad_solicitada;
+      let valorActual = (valorAnterior == lista_productos.valor)?false:lista_productos.valor;
+      
+      let devolverCantidadValorActual;
+      let devolverCantidadValorAnterior;
+      if(cantidadActual == false && valorActual == false){
+        devolverCantidadValorActual = JSON.stringify({ "mensaje" : "no hubo cambios" });
+        devolverCantidadValorAnterior = JSON.stringify({"cantidad_solicitada": cantidadAnterior, "valor": valorAnterior});
+      }else if(cantidadActual != false && valorActual == false){
+        devolverCantidadValorActual = JSON.stringify({ "cantidad_solicitada": lista_productos.cantidad_solicitada });
+        devolverCantidadValorAnterior = JSON.stringify({ "cantidad_solicitada": cantidadAnterior });
+      }else if(cantidadActual == false && valorActual != false){
+        devolverCantidadValorActual = JSON.stringify({ "valor": lista_productos.valor });
+        devolverCantidadValorAnterior = JSON.stringify({ "valor": valorAnterior });
+      }else{
+        devolverCantidadValorActual = JSON.stringify({"cantidad_solicitada": lista_productos.cantidad_solicitada, "valor": lista_productos.valor});
+        devolverCantidadValorAnterior = JSON.stringify({"cantidad_solicitada": cantidadAnterior, "valor": valorAnterior});
+      }
+
+      parametro2.actual = devolverCantidadValorActual;
+      parametro2.anterior = devolverCantidadValorAnterior;
+
+      await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro2)
+      trx.commit();
+      return false
+
+    }
+  }
+
+  async insertarBodegaMovimientoTmpProducto(obj:any){
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
+
+    await this.OrdenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj, trx)
+
+    trx.commit();
+    return false
+  }
 }
 
 export default OrdenesComprasHelper;

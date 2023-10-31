@@ -38,6 +38,39 @@ class PlanillasDespachoQuery {
         let query  = knex.raw(sql, {1:obj.numeroPedido, 2:obj.tipoPedido, 3:obj.empresaId});
         return await this.Glb.builderSelectResponse(query);
     }
+
+
+    /**
+        * Descripcion: Metodo encargado de traer el id de la planilla por documento
+        * @param {numeroPedido} any{} : numero del pedido
+        * @param {tipoPedido} any{} : tipo del pedido
+        * @param {empresaId} any{} : empresa del pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async insertarAutoriacionesFarmacia(numeroPedido:string, transaccion = null){
+        let tipoPedido = '1';
+        var sql = `
+        INSERT INTO autorizaciones_productos_pedidos(
+            tipo_pedido,
+            pedido_id,
+            codigo_producto,
+            fecha_solicitud,
+            empresa_id,
+        estado)
+        select :2 as tipo_pedido, 356558 as pedido_id, spd.codigo_producto, CURRENT_TIMESTAMP as fecha_solicitud,spd.farmacia_id  , '0' as estado
+        from solicitud_productos_a_bodega_principal_detalle spd
+        inner join inventarios_productos ip on ip.codigo_producto = spd.codigo_producto
+        left join autorizaciones_productos_pedidos as au on au.codigo_producto = spd.codigo_producto and au.pedido_id = spd.solicitud_prod_a_bod_ppal_id  and au.empresa_id = spd.farmacia_id  and au.tipo_pedido = :2
+        where spd.solicitud_prod_a_bod_ppal_id = :1 and au.autorizaciones_productos_pedidos_id is null and ip.estado  = '0' `;
+        let query  = knex.raw(sql, {1: numeroPedido, 2: tipoPedido});
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+
+
+
 }
 export default PlanillasDespachoQuery;
 

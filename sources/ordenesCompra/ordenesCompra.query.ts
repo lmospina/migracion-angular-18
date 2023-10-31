@@ -1844,8 +1844,6 @@ class Query {
 
     async listarOrdenCompraProveedor(obj:any){
 
-        console.log("listarOrdenCompraProveedor ----- query ----------------  ", obj);        
-
         var where = ` (SELECT (copdt.total_unidades - copdt.total_unidades_recibidas) as pendientes
                     FROM (
                     SELECT SUM(copd.numero_unidades) as total_unidades, 
@@ -1917,7 +1915,7 @@ class Query {
             limit 200`;
 
         const query_0 = knex.raw(sql)
-        console.log("listarOrdenCompraProveedor Query ---------------------------------- ", query_0.toString());
+        console.log("listarOrdenCompraProveedor Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
@@ -2138,8 +2136,6 @@ class Query {
     }
 
     async insertarBodegaMovimientoTmpProducto(obj: any, transaccion = null){
-        console.log(" insertarBodegaMovimientoTmpProducto query -------------------------- ", obj);        
-
         let sql = `insert into
             inv_bodegas_movimiento_tmp_d (
                     usuario_id,
@@ -2181,8 +2177,18 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);                                     
         let result = await this.Global.builderSelectResponse(query, true, transaccion);        
-        console.log("insertarBodegaMovimientoTmpProducto Query ---------------------------------- ", query.toString());
+        console.log("insertarBodegaMovimientoTmpProducto Query ---------------------------------- "/*, query.toString()*/);
         return this.Global.checkQueryAll(result, 'Error al actualizar el numero de unidades del producto', null, null, transaccion);
+    }
+
+
+    async raw_detalle_orden_compra(obj: any){
+        let sql = ` SELECT codigo_producto , sum(numero_unidades) FROM  compras_ordenes_pedidos_detalle WHERE orden_pedido_id = ${obj.ordenPedidoId} group by codigo_producto `
+
+        let query = knex.raw(sql)
+        let result = await this.Global.builderSelectResponse(query, true);
+        // console.log("consultaDetalleOrdenCompra Query ---------------------------------- ", query.toString());
+        return this.Global.checkQueryAll(result, 'Error al obtener detalle orden compra');
     }
 
 }

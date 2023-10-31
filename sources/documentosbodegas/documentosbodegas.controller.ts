@@ -484,6 +484,7 @@ export default class documentosbodegasController {
      */
     async listarProductosPorAutorizar(req:Request, res:Response){        
         let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarProductosPorAutorizar(req.query);
+        res.send(this.Global.r({error: false, payload: response}));
     }
 
     /**
@@ -499,7 +500,7 @@ export default class documentosbodegasController {
 
         if (response.length > 0) {            
             response[0].dias_venc = dias_venc
-            console.log("listarGetDocTemporal Controller dias_venc ---------------------- ", response);
+            // console.log("listarGetDocTemporal Controller dias_venc ---------------------- ", response);
         }
 
         res.send(this.Global.r({error: false, payload: response}));
@@ -651,7 +652,7 @@ export default class documentosbodegasController {
         if(validacion) throw {msg: validacion};
         data.serverUrl = this.Global.getReqReferer(req)
         let error = await this.documentosBodegasHelpers.execCrearDocumento(data);
-        res.send(this.Global.r({error}));
+        res.send(this.Global.r(error));
     }
 
     /**

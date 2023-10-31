@@ -376,44 +376,17 @@ export class I002Component implements OnInit {
 
         const response = await this.service.post('execCrearDocumento', obj);
 
-        console.log("crearDocumento ----------------- ", response);
+        let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf
 
-        // let namePdf = ''
+        setTimeout(() => {
+            this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
+        }, 2000);
 
-        // console.log("valueTipoIngreso ----------------- ", this.valueTipoIngreso);
-        
-        // if (this.valueTipoIngreso == '1') {
-        //     namePdf = '../../../../assets/documents_generated/generals/documentoI002CCT6577.html'
-
-        //     setTimeout(() => {
-        //         this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
-        //     }, 2000);
-
-        //     setTimeout(() => {
-        //         this.atras()
-        //         window.open(namePdf, '_blank')
-        //     }, 4000);
-            
-        // }else if (this.valueTipoIngreso == '2'){
-
-        //     namePdf = '../../../../assets/documents_generated/generals/documentoI002CCT6578.html'
-
-        //     const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-        //         data: {title: 'Mensaje del Sistema', mensaje: 'Se creo la cotizacion de la legalización: No 296087', _quitarBotones: true},
-        //     });
-
-        //     setTimeout(() => {
-        //         this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
-        //     }, 2000);
-
-        //     setTimeout(() => {
-        //         this.atras()
-        //         window.open(namePdf, '_blank')
-        //     }, 4000);
-
-        // }else if (this.valueTipoIngreso == '3'){
-
-        // }
+        setTimeout(() => {
+            // this.atras()
+            var response_html = namePdf.replace('.pdf', '.html')
+            window.open(response_html, '_blank')
+        }, 4000);
 
     }
       

@@ -2,6 +2,7 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import knex from '../../config/db_connection';
 import { format } from 'date-fns';
+import { A } from '@angular/cdk/keycodes';
 
 class Query {
 
@@ -1538,19 +1539,23 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
-    async __obtener_numeracion_documento(empresaId:any, documentoId:any){
+    async __obtener_numeracion_documento(empresaId:any, documentoId:any, transaccion = null){
         let sql = `SELECT prefijo, numeracion FROM documentos WHERE  empresa_id = '${empresaId}' AND documento_id = ${documentoId} `
         let query = knex.raw(sql)    
-        let result = await this.Glb.builderSelectResponse(query);
-
-        let sql2 = `UPDATE documentos SET numeracion = numeracion + 1 WHERE empresa_id = '${empresaId}' AND  documento_id = ${documentoId}` 
-        let query2 = knex.raw(sql2)    
-        let result2 = await this.Glb.builderSelectResponse(query2);
-
+        
+        
+        // let sql2 = `UPDATE documentos SET numeracion = numeracion + 1 WHERE empresa_id = '${empresaId}' AND  documento_id = ${documentoId}` 
+        // let query2 = knex.raw(sql2)    
+        
         console.log("__obtener_numeracion_documento Query ---------------------------------- ", query.toString());
+        if (transaccion)
+        query.transacting(transaccion);
+        // let result2 = await this.Glb.builderSelectResponse(query2, true, transaccion);
+        // this.Glb.checkQueryAll(result2, 'Error al actualizar la numeracion de la tabla documentos' , null, null, transaccion);
+
+        let result = await this.Glb.builderSelectResponse(query);        
         let response1 = this.Glb.checkQueryAll(result);
-        let response2 = this.Glb.checkQueryAll(result2);
-        return response1
+        return response1;
     }
 
     async __ingresar_movimiento_bodega(documento_id:any, empresa_id:any, centro_utilidad:any, bodega:any, prefijo:any, numero:any, observacion:any, usuario_id:any, transaccion = null){
@@ -2130,6 +2135,275 @@ class Query {
         console.log("listarDocumetosTemporales resultado  >>>>>>>>>>>  ", result);
         return this.Glb.checkQueryAll(result);
     }
+
+    async insertarCabeceraCotizacionIngreso(parametros:any, transaccion = null){
+        let sq = "(select <bloque> from bodegas_pedidos  where sw_modulo = '1' AND concat(empresa_id, '-', centro_utilidad,'-', bodega) <> '"  + parametros.empresa_id + "-" + parametros.centro_utilidad + '-' + parametros.bodega + "')";
+        var inserts = {
+            empresa_id: parametros.multiple ? knex.raw(sq.replace('<bloque>', 'empresa_id')) : parametros.empresa_id,
+            tipo_id_tercero: parametros.cot_tipo_id_tercero,
+            tercero_id: parametros.cot_tercero_id,
+            usuario_id: 4401, 
+            fecha_envio: null, 
+            estado_multiple_pedido: parametros.multiple ? '1' : '0',
+            tipo_id_vendedor: 'NIT', 
+            vendedor_id: '830080649', 
+            estado: '1',
+            observaciones: 'LEGALIZACION ORDEN DE COMPRA # ' + parametros.orden_pedido_id, 
+            tipo_producto: parametros.tipo_prodcuto, 
+            centro_utilidad_id: parametros.multiple ? knex.raw(sq.replace('<bloque>', 'centro_utilidad')) : parametros.centro_utilidad,
+            bodega_id: parametros.multiple ? knex.raw(sq.replace('<bloque>', 'bodega')) : parametros.bodega,
+            observacion_cartera: '', 
+            sw_aprobado_cartera: '0',
+            centro_destino: parametros.multiple ? knex.raw(sq.replace('<bloque>', 'centro_utilidad')) : parametros.centro_utilidad, 
+            bodega_destino: parametros.multiple ? knex.raw(sq.replace('<bloque>', 'bodega')) : parametros.bodega,
+            urgencia_id:0
+        };
+  
+        var query = knex("ventas_ordenes_pedidos_tmp").returning('pedido_cliente_id_tmp').insert(inserts);        
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
+        console.log("insertarCabeceraCotizacionIngreso Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result, 'Error al insertar cabecera cotizacion ingreso', null, null, transaccion);
+    }
+
+    async insertarDestalleCotizacionIngreso(parametros:any, transaccion = null){
+        var params = {1: parametros.doc_tmp_id, 2: parametros.usuario_id};
+        var sql = ` INSERT INTO ventas_ordenes_pedidos_d_tmp(
+                   pedido_cliente_id_tmp, 
+                   codigo_producto, 
+                   porc_iva, 
+                   numero_unidades, 
+                   valor_unitario, 
+                   fecha_registro, 
+                   usuario_id, 
+                   empresa_origen_producto, 
+                   centro_utilidad_origen_producto, 
+                   bodega_origen_producto, 
+                   pedido_farmacia,
+                   costo_unitario,
+                   sw_cotizacion_destino
+               )(
+                select ${parametros.numero_cotizacion} as pedido_cliente_id_tmp,
+                a.codigo_producto,
+                a.porcentaje_gravamen as porc_iva,
+                a.numero_unidades,
+                split_part(coalesce(fc_precio_producto_contrato_cliente( '${parametros.contrato_id_legalizacion}',
+                a.codigo_producto,
+                '${parametros.empresa_id}' ),
+                '0'),
+                '@',
+                1)::numeric as valor_unitario,
+                now() as fecha_registro,
+                4401 as usuario_id,
+                '${parametros.empresa_id}' as empresa_origen_producto,
+                '${parametros.centro_utilidad}' as centro_utilidad_origen_producto,
+                '${parametros.bodega}' as bodega_origen_producto,
+                0 as pedido_farmacia,
+                (select b.total_costo/b.cantidad from inv_bodegas_movimiento_tmp_d b where b.doc_tmp_id = :1 and b.usuario_id = :2 and b.codigo_producto = a.codigo_producto limit 1) as costo_unitario,
+                0 as sw_cotizacion_destino
+                from ( select c.codigo_producto, c.porcentaje_gravamen, sum(c.cantidad) as numero_unidades from inv_bodegas_movimiento_tmp_d c where c.doc_tmp_id = :1 and c.usuario_id = :2 group by 1,2 ) a
+               ) ;`;
+
+        let query = knex.raw(sql, params)    
+        if (transaccion)
+            query.transacting(transaccion);                                     
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("insertarDestalleCotizacionIngreso Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result, 'Error al insertar recepcion parcial cabecera', null, null, transaccion);
+    }
+
+    async insertarCabecerTemporalFarmacia(obj:any, transaccion = null){
+        var sql = " INSERT INTO solicitud_Bodega_principal_aux ( farmacia_id, centro_utilidad, bodega, empresa_destino, centro_destino, bogega_destino, observacion, usuario_id, urgencia_id )\
+                VALUES( :1, :2, :3, :4, :5, :6, :7, :8, :9 );";
+
+        var query = knex.raw(sql, {1: obj.empresaDestino, 2: obj.centroDestino, 3: obj.bodegaDestino, 4: obj.empresaId, 5: obj.centroUtilidadId,
+            6: obj.bodegaId, 7: obj.observacion, 8: obj.usuario_id, 9: obj.urgencia_id})
+        
+        if (transaccion)
+        query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("insertarCabecerTemporalFarmacia Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result, 'Error al insertar recepcion parcial cabecera', null, null, transaccion);
+    }
+
+    async insertarDestalleTemporalFarmacia(obj:any, transaccion = null){
+        var sql = `INSERT INTO solicitud_pro_a_bod_prpal_tmp ( soli_a_bod_prpal_tmp_id, farmacia_id, centro_utilidad, bodega, codigo_producto, cantidad_solic, 
+            tipo_producto, cantidad_pendiente, usuario_id,empresa_origen_producto,centro_utilidad_origen_producto,bodega_origen_producto,nombre_bodega)
+                (SELECT 
+                    '${obj.empresaDestino}${obj.centroDestino}' || a.codigo_producto || '${obj.empresa_id}${obj.centro_utilidad}${obj.bodega}' as numero_pedido,
+                    '${obj.empresaDestino}' as farmacia_id,
+                    '${obj.centroDestino}' as centro_utilidad,
+                    '${obj.bodegaDestino}' as bodega,
+                    a.codigo_producto,
+                    a.cantidad as cantidad_solic,
+                    ip.tipo_producto_id  as tipo_producto,
+                    0 as cantidad_pendiente,
+                    a.usuario_id,
+                    '${obj.empresa_id}' as empresa_origen_producto,
+                    '${obj.centro_utilidad}'  as centro_utilidad_origen_producto,
+                    '${obj.bodega}' as bodega_origen_producto,
+                    b.descripcion as nombre_bodega
+                from (select codigo_producto, sum(cantidad) as cantidad , usuario_id from inv_bodegas_movimiento_tmp_d where doc_tmp_id = ${obj.doc_tmp_id} and usuario_id = ${obj.usuario_id} group by 1, 3) as a
+                inner join inventarios_productos ip on ip.codigo_producto  = a.codigo_producto 
+                inner join bodegas b on b.empresa_id = '${obj.empresa_id}' and b.centro_utilidad  = '${obj.centro_utilidad}' and b.bodega = '${obj.bodega}'
+            )`;
+
+        var query = knex.raw(sql)
+        
+        if (transaccion)
+        query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("insertarDestalleTemporalFarmacia Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result, 'Error al insertar recepcion parcial cabecera', null, null, transaccion);
+    }
+
+    async consultar_detalle_documento_despacho_trx(numero:any, prefijo:any, empresa:any, transaccion = null){
+        var sql = "SELECT\
+               a.codigo_producto,\
+               a.lote,\
+               a.cantidad::integer,\
+               to_char(a.fecha_vencimiento, 'dd-mm-yyyy') as fecha_vencimiento,\
+                b.descripcion,\
+                b.unidad_id,\
+                b.contenido_unidad_venta,\
+                c.descripcion as descripcion_unidad,\
+                b.codigo_invima,\
+                b.codigo_cum,\
+                fc_descripcion_producto(b.codigo_producto) as nombre,\
+                a.porcentaje_gravamen,\
+                a.total_costo,\
+                \
+                \
+                (\
+                    CASE WHEN a.porcentaje_gravamen > 0 AND f.sw_entregado_off  IS NOT NULL\
+                    THEN replace(to_char( ( (a.valor_unitario / ((a.porcentaje_gravamen / 100) + 1)) * (a.porcentaje_gravamen/100) ) , '9999999999999999999999999999999999999999999999999999999999999999999999999999.99'),' ','')::numeric\
+                    ELSE (a.valor_unitario*(a.porcentaje_gravamen/100))\
+                    END\
+                )as iva,\
+                \
+                (a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100))) as valor_unitario_iva,\
+                ((a.cantidad)*(a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100)))) as valor_total_iva_anterior,\
+                \
+                \
+                (\
+                    CASE WHEN a.porcentaje_gravamen > 0 AND f.sw_entregado_off  IS NOT NULL\
+                    THEN a.cantidad * a.valor_unitario\
+                    ELSE ((a.cantidad)*(a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100))))\
+                    END\
+                )as valor_total_iva,\
+                \
+                \
+                (((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad) as valor_unit_1,\
+                ((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)) as iva_1,\
+                ((((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)*a.cantidad) as valor_total_1,\
+                (((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad))*a.cantidad) as iva_total_1,\
+                (\
+                    CASE WHEN a.porcentaje_gravamen > 0 AND f.sw_entregado_off  IS NOT NULL\
+                    THEN replace(to_char( ( (a.valor_unitario / ((a.porcentaje_gravamen / 100) + 1)) ) , '9999999999999999999999999999999999999999999999999999999999999999999999999999.99'),' ','')::numeric\
+                    ELSE a.valor_unitario\
+                    END\
+                )as valor_unitario,\
+                a.numero_caja,\
+                d.sw_insumos,\
+                d.sw_medicamento,\
+                f.sw_entregado_off\
+                FROM\
+                    inv_bodegas_movimiento_d as a \
+                    inner join inventarios_productos as b on b.codigo_producto = a.codigo_producto\
+                    inner join unidades as c on c.unidad_id = b.unidad_id\
+                    inner join inv_grupos_inventarios as d on  d.grupo_id = b.grupo_id\
+                    LEFT JOIN inv_bodegas_movimiento_despachos_farmacias as f  \
+                    ON f.numero = (:1)::integer AND f.prefijo = :2 AND f.empresa_id = :3 \
+                WHERE\
+                a.empresa_id = :3\
+                AND a.prefijo = :2\
+                AND a.numero = :1\
+                ORDER BY a.codigo_producto";
+
+        var query = knex.raw(sql, {1: numero, 2: prefijo, 3: empresa});
+
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("consultar_detalle_documento_despacho_trx Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result, 'Error al insertar recepcion parcial cabecera', null, null, transaccion);
+    }
+
+    async productos_ingreso_ingreso_orden_compra(ordenPedidoId:any){
+        let sql = `select ibmd.codigo_producto , sum(ibmd.cantidad) as cantidad
+                from inv_bodegas_movimiento_ordenes_compra ibmoc
+                inner join inv_bodegas_movimiento_d ibmd on ibmd.prefijo = ibmoc.prefijo and ibmd.numero = ibmoc.numero and ibmd.empresa_id = ibmoc.empresa_id  
+                where ibmoc.orden_pedido_id = :1
+                group  by 1;`;
+
+        var query = knex.raw(sql, {1: ordenPedidoId});
+        let result = await this.Glb.builderSelectResponse(query);
+        console.log("productos_ingreso_ingreso_orden_compra Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async ingresoAutorizacion(parametros:any, transaccion = null){
+        var query = knex("inv_bodegas_movimiento_ordenes_compra_prod_autorizados").
+                insert({orden_pedido_id: parametros.orden_pedido_id,
+            codigo_producto: parametros.codigo_producto,
+            justificacion_ingreso: parametros.justificacion_ingreso,
+            usuario_id_autorizador: parametros.usuario_id_autorizador,
+            usuario_id_autorizador_2: parametros.usuario_id_autorizador_2,
+            observacion_autorizacion: parametros.observacion_autorizacion,
+            lote: parametros.lote,
+            fecha_vencimiento: parametros.fecha_vencimiento,
+            cantidad: parametros.cantidad,
+            fecha_solicitud: parametros.fecha_ingreso,
+            porcentaje_gravamen: parametros.porcentaje_gravamen,
+            valor_unitario_compra: parametros.valor_unitario_compra,
+            valor_unitario_factura: parametros.valor_unitario_factura,
+            total_costo: parametros.total_costo,
+            empresa_id: parametros.empresa_id,
+            prefijo: parametros.prefijo,
+            numero: parametros.numero});
+    
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("ingresoAutorizacion Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result, 'Error al insertar en inv_bodegas_movimiento_ordenes_compra_prod_autorizados', null, null, transaccion);
+    }
+
+
+    // DocumentoBodegaI002.prototype.ingresoAutorizacion = function(parametros, transaccion, callback) {
+
+    //     var query = G.knex("inv_bodegas_movimiento_ordenes_compra_prod_autorizados").
+    //             insert({orden_pedido_id: parametros.orden_pedido_id,
+    //         codigo_producto: parametros.codigo_producto,
+    //         justificacion_ingreso: parametros.justificacion_ingreso,
+    //         usuario_id_autorizador: parametros.usuario_id_autorizador,
+    //         usuario_id_autorizador_2: parametros.usuario_id_autorizador_2,
+    //         observacion_autorizacion: parametros.observacion_autorizacion,
+    //         lote: parametros.lote,
+    //         fecha_vencimiento: parametros.fecha_vencimiento,
+    //         cantidad: parametros.cantidad,
+    //         fecha_solicitud: parametros.fecha_ingreso,
+    //         porcentaje_gravamen: parametros.porcentaje_gravamen,
+    //         valor_unitario_compra: parametros.valor_unitario_compra,
+    //         valor_unitario_factura: parametros.valor_unitario_factura,
+    //         total_costo: parametros.total_costo,
+    //         empresa_id: parametros.empresa_id,
+    //         prefijo: parametros.prefijo,
+    //         numero: parametros.numero});
+    
+    //     if (transaccion)
+    //         query.transacting(transaccion);
+    
+    //     query.then(function(resultado) {
+        
+    //         callback(false, resultado);
+    //     }). catch (function(err) {
+    //         console.log("Error ingresoAutorizacion", err);
+    //         callback(err);
+    //     }).done();
+    
+    // };
 }
 
 export default Query;

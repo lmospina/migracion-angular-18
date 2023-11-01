@@ -121,7 +121,7 @@ import { ConfirmModificarProductoCLiente } from './component_modules/pedidos/ges
 import { ConfirmEliminarProductoCLiente } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListaDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/lista-documentos-bodegas/lista-documentos-bodegas.component';
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
-import { I002Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/i002.component';
+import { I002Component, crearDocumentoFacturar } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/i002.component';
 import { listaProductosIngresados, addNuevoLote } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-ingresados/lista-productos-ingresados.component';
 import { listaProductosXAutorizar } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-x-autorizar/lista-productos-x-autorizar.component';
 import { listaBuscarProductos } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-buscar-productos/lista-buscar-productos.component';
@@ -142,6 +142,8 @@ import { DialogConfirmacionComponent } from './component_utilities/dialog-confir
 import { DialogConfirmarComponent } from './component_utilities/dialog-confirmar/dialog-confirmar.component';
 import { DialogExcelUploadComponent } from './component_utilities/dialog-excel-upload/dialog-excel-upload.component';
 import { TemporalesDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/temporales-documentos-bodegas/temporales-documentos-bodegas.component';
+import { DialogUploadXmlComponent } from './component_utilities/dialog-xml-upload/dialog-upload-xml/dialog-upload-xml.component'
+import { DialogXmlUploadComponent } from './component_utilities/dialog-xml-upload/dialog-xml-upload.component';
 
 @NgModule({
   declarations: [
@@ -242,7 +244,7 @@ import { TemporalesDocumentosBodegasComponent } from './component_modules/docume
     ConfirmEliminarProductoCLiente,
     ListaDocumentosBodegasComponent,
     E007Component,
-    I002Component,
+    I002Component, crearDocumentoFacturar,
     listaProductosIngresados, addNuevoLote,
     listaProductosXAutorizar,
     listaBuscarProductos,
@@ -267,7 +269,9 @@ import { TemporalesDocumentosBodegasComponent } from './component_modules/docume
     DialogExcelUploadComponent,
     ErroresArchivoPlanoFarmacias,
     TemporalesDocumentosBodegasComponent,
-    ListarLogsPedidoFarmaciaComponent
+    ListarLogsPedidoFarmaciaComponent,
+    DialogUploadXmlComponent,
+    DialogXmlUploadComponent,
   ],
   imports: [
     BrowserModule,

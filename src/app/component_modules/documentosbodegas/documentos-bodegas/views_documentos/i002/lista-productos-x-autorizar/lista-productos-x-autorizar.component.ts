@@ -54,7 +54,7 @@ export class listaProductosXAutorizar implements OnInit {
         });
           dialogRef.afterClosed().subscribe(async result => {
             this.listarProductosPorAutorizar()
-          })
+        })
     }
     
     disableButton(){

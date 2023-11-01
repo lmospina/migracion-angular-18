@@ -8,6 +8,8 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { TabChangeService } from 'src/app/helpers_g/tabsChange';
 import  ComunicacionesService  from '../../../../../services/comunicaciones.service';
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
+import  { NgDialogAnimationService }  from '../../../../../services/dialog.service';
+import { DialogXmlUploadComponent } from '../../../../../component_utilities/dialog-xml-upload/dialog-xml-upload.component';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 
 @Component({
@@ -75,6 +77,7 @@ export class I002Component implements OnInit {
         private service: I002Service,
         private router: Router,
         public dialog: MatDialog,
+        public _dialog: NgDialogAnimationService,
         private texto: Texto,
         public tabla: Tabla,
         private _snackBar: SnackBarService,
@@ -164,6 +167,22 @@ export class I002Component implements OnInit {
 
     atras(){
         this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
+    }
+
+    crearDocFacturar(){
+        const dialogRef = this._dialog.open(crearDocumentoFacturar, {
+            data: this.data,
+            maxWidth: '38vw',
+            maxHeight: '70vh',
+            height: '100%',
+            width: '100%',
+            animation: { to: 'top' }
+            // disableClose: false,
+        });
+
+        dialogRef.afterClosed().subscribe(async result => {
+            
+        })
     }
 
     
@@ -326,11 +345,6 @@ export class I002Component implements OnInit {
     }
 
     async eliminarProductoTabla(obj){
-        // const dataFromProductosIngresados = this.productosIngresadosTab.data; // Accede a la propiedad 'data' del componente ProductosIngresados
-        // const dataFromProductosXAutorizar = this.productosXAutorizarTab.data; // Accede a la propiedad 'data' del componente ProductosXAutorizar
-
-        console.log("esto es lo que se envia ------------- ", obj);
-
         const dialogRef = this.dialog.open(DialogConfirmarComponent, {
             data: {title: 'Desea eliminar el siguiente producto?', mensaje: obj.descripcion},
         });
@@ -378,16 +392,124 @@ export class I002Component implements OnInit {
 
         let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf
 
-        setTimeout(() => {
-            this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
-        }, 2000);
+        if (this.valueTipoIngreso == 1) {
 
-        setTimeout(() => {
-            // this.atras()
-            var response_html = namePdf.replace('.pdf', '.html')
-            window.open(response_html, '_blank')
-        }, 4000);
+            setTimeout(() => {
+                this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
+            }, 2000);
+    
+            setTimeout(() => {
+                var response_html = namePdf.replace('.pdf', '.html')
+                window.open(response_html, '_blank')
+            }, 4000);
+            
+        }else if (this.valueTipoIngreso == 2) {
+
+            setTimeout(() => {
+                this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE Y EL No DE COTIZACION ES "+ response.payload.numero_cotizacion + "...")
+            }, 2000);
+
+            const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                data: {title: 'Mensaje del Sistema', mensaje: 'Se creo la cotizacion de la legalización: No '+ response.payload.numero_cotizacion, _quitarBotones:true},
+            });
+    
+            dialogRef.afterClosed().subscribe(async result => {
+                console.log("Todo Ok");
+                
+            })
+
+            setTimeout(() => {
+                var response_html = namePdf.replace('.pdf', '.html')
+                window.open(response_html, '_blank')
+            }, 4000);
+            
+        }else if (this.valueTipoIngreso == 3){
+
+        }
+    }
+}
+
+@Component({
+    selector: 'app-crear-documento-facturar',
+    templateUrl: './crear-documento-facturar.component.html',
+    styleUrls: ['./i002.component.scss']
+})
+
+
+export class crearDocumentoFacturar implements OnInit {
+
+    fechaFactura: any
+    fechaRadicacion: any
+    fechaVencimiento: any
+    numeroFactura: any
+    valorTtalFactura: any
+    ttalDescuento: any
+
+    constructor(
+        public dialog: MatDialog,
+        public _dialog: NgDialogAnimationService,
+        public tabla: Tabla,
+        private _snackBar: SnackBarService,
+    ) {}
+    
+    ngOnInit(): void {
+        console.log("paso por aqui crearDocumentoFacturar ----------------------------------- ");
+        
+    }
+
+    async asignar(campo:string, $event){
+        this[campo] = $event;
+    }
+
+    onKeyPressAll(event: KeyboardEvent) {
+        const inputChar = String.fromCharCode(event.keyCode);
+        const pattern = /^[0-9]*$/;    
+        if (!pattern.test(inputChar)) {
+          event.preventDefault();
+        }
+    }
+
+    async openUploadFile(){
+        let columnas = ['codigo', 'cantidad'];
+        const dialogRef = this.dialog.open(DialogXmlUploadComponent, {
+            data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas, title: 'Cargar productos cotización', descripcion: 'Solo se agregaran al temporal los productos que son 100% validos.'} , disableClose: true
+        });
+
+        dialogRef.afterClosed().subscribe(async result => {
+            // console.log('result *******************************', result);
+            // if(result?.response?.invalidos?.length){
+            //     const dialogRef = this.dialog.open(ErroresArchivoPlanoFarmacias, {
+            //         data: {invalidos: result.response.invalidos}
+            //     });
+            //     dialogRef.afterClosed().subscribe(async result => {});
+            // }
+
+            // if(result?.response?.validos){
+            //     this.pedido.esTemporal = true;
+            //     this._snackBar.open(`Se cargaron ${result.response.validos} pruebas satisfactoriamente`);
+            //     let detalle = await this.consultarDetallePedidoTemporal();
+            //     this.pedido.productos = detalle;
+            //     this.inicializarTabla();
+            // }
+        });
 
     }
-      
+
+    async cargarPlanoProductos(productos){
+        // console.log('productos **************************************************************', productos);
+        // console.log('this.emp *************************', this.service.emp);
+        // let response = await this.service.post('cargarPoductosPlano', {
+        //     tipoProductoId: this.pedido.tipoProductoId,
+        //     tipo: this.pedido.tipo,
+        //     urgenciaId: this.pedido.tipoUrgencia.urgencia_id,
+        //     observacion: this.pedido.observacion,
+        //     esTemporal: this.pedido.esTemporal,
+        //     empresaDestino: this.pedido.farmacia.empresa_id,
+        //     centroUtilidadDestino: this.pedido.centroUtilidad.centro_utilidad_id,
+        //     bodegaDestino: this.pedido.bodega.bodega_id,
+        //     productos
+        // });
+        // if(this._snackBar.valError(response)) return {close: false};
+        // return response.payload;
+    }
 }

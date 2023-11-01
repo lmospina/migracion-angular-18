@@ -6,7 +6,6 @@
             <mat-chip [ngStyle]="listaGetDocTempotal ? chipStylesConInfo : chipStylesSinInfo">
                 PREFIJO {{data.prefijo}} | No. TMP # {{ listaGetDocTempotal ? listaGetDocTempotal.doc_tmp_id : '00000' }}
             </mat-chip>
-                <!-- PREFIJO  | No. TMP # 00000 </mat-chip> -->
         </mat-chip-list>
         <p></p>
     </div>
@@ -111,7 +110,7 @@
     <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" [disabled]="!valueOrdenesCompra" (click)="crearDocumento()">        
         <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Crear Documento
     </button>
-    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" [disabled]="!valueOrdenesCompra">        
+    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" [disabled]="!valueOrdenesCompra" (click)="crearDocFacturar()">        
         <span class="glyphicon glyphicon-plus"><i class="bi bi-sd-card"></i></span> Crear Documento/Facturar
     </button>
 </div>

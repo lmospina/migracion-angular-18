@@ -3,12 +3,14 @@ import Error from '../../global_helpers/error/error.helpers';
 import Redis from '../../config/redis';
 import Global from '../../global_helpers/global.helpers';
 import ordenesComprasQuery from '../ordenesCompra/ordenesCompra.query';
+import pedidosFarmaciasQuery from '../pedidosFarmacias/pedidosFarmacias.query';
 import { format } from 'date-fns';
 
 
 class documentosBodegasHelpers {
   documentosBodegasQuery: documentosBodegasQuery;
   ordenesComprasQuery: any;
+  pedidosFarmaciasQuery: any;
   Error: Error;
   redis_client: any;
   Global: Global;
@@ -17,6 +19,7 @@ class documentosBodegasHelpers {
   constructor() {
     this.documentosBodegasQuery = new documentosBodegasQuery();
     this.ordenesComprasQuery = new ordenesComprasQuery();
+    this.pedidosFarmaciasQuery = new pedidosFarmaciasQuery();
     this.Error = new Error();
     this.redis_client = new Redis().redis_client;
     this.Global = new Global();
@@ -758,14 +761,16 @@ class documentosBodegasHelpers {
     var impuesto = [];
     var comprasTemporal = [];
     let docTemporal
-    // let result3
+    let result3
+    let detalleOc = [];
+    let detalleMovimineto = [];
 
     let resultadoRowOc = await this.ordenesComprasQuery.raw_detalle_orden_compra(obj)
-
-    if (resultadoRowOc[0].length)
+    detalleOc = resultadoRowOc[0]
+    if (detalleOc.length)
       throw 'Error al consultar raw_detalle_orden_compra'
 
-    let result = await this.crear_documento(obj)
+    let result = await this.crear_documento(obj, trx)
 
     parametros.empresaId = result.payload.empresa_id;
     parametros.empresa_id = result.payload.empresa_id;
@@ -790,30 +795,32 @@ class documentosBodegasHelpers {
       parametros.ped_farmacia = docTemporal[0].ped_farmacia;
 
       await this.documentosBodegasQuery.agregarBodegasMovimientoOrdenesCompras(parametros)
-      console.log("result2 ---------------- ", result2);
     }
 
     if (docTemporal[0].tipo_ingreso == 2)
-      // result3 =  return G.Q.nfcall(__generarCotizacionAutomaticaIngreso,that , {...docTemporal[0]}, transaccion);      
-      if (docTemporal[0].tipo_ingreso == 3) {
-        if (docTemporal[0].multiple && (!obj.bodegas_pedidos || !obj.bodegas_pedidos.length))
-          throw 'Error al las bodegas pedidos';
-        else
-          docTemporal[0].bodegas_pedidos = obj.bodegas_pedidos;
-        //result3 = return G.Q.nfcall(__generarPedidoFarmaciaAutomaticoIngreso,that , {...docTemporal[0]}, transaccion);
-      }
+      result3 = await this.__generarCotizacionAutomaticaIngreso(docTemporal[0], trx)
+    if (docTemporal[0]. tipo_ingreso == 3) {
+      if (docTemporal[0].multiple && (!obj.bodegas_pedidos || !obj.bodegas_pedidos.length))
+        throw 'Error al las bodegas pedidos';
+      else
+        docTemporal[0].bodegas_pedidos = obj.bodegas_pedidos;
+        result3 = await this.__generarPedidoFarmaciaAutomaticoIngreso(docTemporal[0], trx)
+      //result3 = return G.Q.nfcall(__generarPedidoFarmaciaAutomaticoIngreso,that , {...docTemporal[0]}, transaccion);
+    }
+
 
     if (docTemporal[0].tipo_ingreso == 2) {
-      // if(result.rowCount <= 0)
-      //     throw 'Error al crear la cotizacion';
-      // docTemporal.numero_cotizacion = result.numero_cotizacion;
+      if(result3.length <= 0)
+          throw 'Error al crear la cotizacion';
+      docTemporal[0].numero_cotizacion = result3.numero_cotizacion;
     }
     if (docTemporal[0].tipo_ingreso == 3) {
-      // console.log('result.rowCount', result)
-      // if(result.rowCount <= 0)
-      //     throw 'Error al insertar el detalle del termporal farmacia';
-      // docTemporal.temporalFarmacia = true;
+      if(result3.length <= 0)
+          throw 'Error al insertar el detalle del termporal farmacia';
+      docTemporal[0].temporalFarmacia = true;
     }
+
+  
 
     // result3 = docTemporal;
     const verificarICD = parametros.prefijoDocumento == "ICD";
@@ -847,6 +854,44 @@ class documentosBodegasHelpers {
     let result8 = await this.__insertarRecepcionParcialDetalle(resultadoProducto, trx)
 
     let result9 = await this.documentosBodegasQuery.listarIngresosAutorizados(comprasTemporal)
+
+    console.log("result9 listarIngresosAutorizados helper -------------------------------- ", result9);
+    
+    if (result9.length >= 1) {
+      result9[0].prefijo = parametros.prefijoDocumento;
+      result9[0].numero = parametros.numeracionDocumento;
+      let resultIngresoAutori = this.__ingresoAutorizacion(result9, trx)
+    } 
+
+
+    let resultDespacho = await this.documentosBodegasQuery.consultar_detalle_documento_despacho_trx(parametros.numeracionDocumento, parametros.prefijoDocumento, parametros.empresaId, trx)
+    detalleMovimineto = resultDespacho
+    if(!detalleMovimineto.length)
+      throw 'Error al consultar el detalle del documento';
+    let resultProducIngresado = await this.documentosBodegasQuery.productos_ingreso_ingreso_orden_compra(obj.ordenPedidoId)
+    let tmpIngs = {};
+    let tmpIngso = {};
+
+    resultProducIngresado.forEach(item => {
+      tmpIngs[item.codigo_producto] = parseInt(item.cantidad);
+    });
+
+    detalleMovimineto.forEach(item => {
+      tmpIngso[item.codigo_producto] = (tmpIngso[item.codigo_producto] || 0) + parseInt(item.cantidad);
+    });
+
+    let errorMsg = '';
+    
+    resultadoRowOc.forEach(item => {
+      let cnt = ((tmpIngs[item.codigo_producto] || 0) + (tmpIngso[item.codigo_producto] || 0));
+      item.numero_unidades = parseInt(item.numero_unidades);
+      if(item.numero_unidades < cnt)
+          errorMsg = `El producto ${item.codigo_producto}, supera la cantidad solicitada por ${cnt - item.numero_unidades}`;
+    });
+    if(errorMsg) throw errorMsg;
+
+    trx.commit();
+    
 
     let result10 = await this.documentosBodegasQuery.getDoc(parametros, trx)
     cabecera = result10.payload[0];
@@ -907,6 +952,9 @@ class documentosBodegasHelpers {
       })
       
       // trx.commit();
+      responsePdf.payload.numero_cotizacion = docTemporal[0].numero_cotizacion
+      responsePdf.payload.temporalFarmacia = docTemporal[0].temporalFarmacia
+
       return responsePdf
     }
 
@@ -948,8 +996,8 @@ class documentosBodegasHelpers {
     }
   }
 
-  async crear_documento(obj: any) {
-    let trx = await this.documentosBodegasQuery.knex.transaction();
+  async crear_documento(obj: any, trx) {
+    // let trx = await this.documentosBodegasQuery.knex.transaction();
 
     let documento_temporal = await this.documentosBodegasQuery.__consultar_documento_bodega_temporal(obj)
 
@@ -975,8 +1023,20 @@ class documentosBodegasHelpers {
     return { error: false, payload: { empresa_id: empresa_id, prefijo_documento: prefijo_documento, numeracion_documento: numeracion_documento } }
   }
 
-  async __generarCotizacionAutomaticaIngreso(obj) {
+  async __generarCotizacionAutomaticaIngreso(obj, trx) {
 
+    let result = await this.documentosBodegasQuery.insertarCabeceraCotizacionIngreso(obj, trx)
+
+    if(!result.length)
+      throw 'Se presento un error insertarCabeceraCotizacionIngreso';
+    else {
+      obj.numero_cotizacion = result[0].pedido_cliente_id_tmp;
+      await this.documentosBodegasQuery.insertarDestalleCotizacionIngreso(obj, trx)
+    }
+
+    result.numero_cotizacion = obj.numero_cotizacion
+
+    return result
   }
 
   async __modificarComprasOrdenesPedidosDetalle(index, obj, resultado, transaccion) {
@@ -1025,13 +1085,25 @@ class documentosBodegasHelpers {
     }
   }
 
-  async __ingresoAutorizacion(obj, transaccion) {
+  async __ingresoAutorizacion(obj, trx) {
     let productos
     let lengthDatos = obj.length
     let count = 0
+    let resultado = 0
 
     while (count => lengthDatos) {
+      productos = obj[count]
 
+      productos.numero = obj[count].numero;
+      productos.prefijo = obj[count].prefijo;
+
+      let result = await this.documentosBodegasQuery.ingresoAutorizacion(productos, trx)
+
+      resultado += result
+      count++
+      if (count == lengthDatos) {
+        return resultado;
+      }
     }
   }
 
@@ -1082,6 +1154,44 @@ class documentosBodegasHelpers {
       valores.subtotal += parseFloat(valores.ValorSubTotal);
     }
 
+  }
+
+  async __generarPedidoFarmaciaAutomaticoIngreso(obj, trx){
+
+    let frm = obj.ped_farmacia.split(',');
+    obj.empresaDestino = frm[0];
+    obj.centroDestino = frm[1];
+    obj.bodegaDestino = frm[2];
+    obj.urgencia_id = 0; 
+
+      if(obj.multiple == true){
+        let bod = obj.bodegas_pedidos.filter(item => item.empresa_id != obj.empresa_id);
+        if(bod.length == 1){
+            obj.empresaId = bod[0].empresa_id;
+            obj.centroUtilidadId = bod[0].centro_utilidad_id;
+            obj.bodegaId = bod[0].bodega_id;
+        } else 
+            throw 'Error al consultar temporales farmacia';
+      } else {
+        obj.empresaId = obj.empresa_id;
+        obj.centroUtilidadId = obj.centro_utilidad;
+        obj.bodegaId = obj.bodega;
+      }
+
+    let resultado = await this.pedidosFarmaciasQuery.existeRegistroEncabezadoTemporal(obj.empresaDestino, obj.centroDestino, obj.bodegaDestino, obj.usuario_id)
+    console.log('parseInt(resultado[0].cantidad_registros)', parseInt(resultado[0].cantidad_registros), !(parseInt(resultado[0].cantidad_registros) == 0));
+    if(!resultado.length)
+        throw 'Error al consultar temporales farmacia';
+    if(!(parseInt(resultado[0].cantidad_registros) == 0))
+        throw 'Ya cuenta con un temporal para esta farmacia cree el pedido o elimine el temporal para poder continuar';
+    // return G.Q.ninvoke(that.m_I002, "insertarCabecerTemporalFarmacia", parametros, transaccion);
+    let resul = await this.documentosBodegasQuery.insertarCabecerTemporalFarmacia(obj, trx)
+
+    if(resul.rowCount > 0)
+        // return G.Q.ninvoke(that.m_I002, "insertarDestalleTemporalFarmacia", parametros, transaccion);
+        await this.documentosBodegasQuery.insertarDestalleTemporalFarmacia(obj, trx)
+    else
+        throw 'Error al insertar la cabecera';
   }
 
 }

@@ -202,4 +202,24 @@ export class E007Service {
 
   }
 
+  async eliminarGetDocTemporal(obj) {
+
+    var url = ApiRoutes.bodegas.eliminarGetDocTemporal;
+
+    const eliminarGetDocTemporal = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    console.log("respuesta en eliminarGetDocTemporal >>>> ", eliminarGetDocTemporal);
+    
+    try {
+      if (!eliminarGetDocTemporal.error) {
+
+        return eliminarGetDocTemporal.payload;
+
+      } else {
+        throw eliminarGetDocTemporal;
+      }
+    } catch (error) {
+      return error;
+    }
+  }
+
 }

@@ -30,19 +30,20 @@
         [name]="col['name']" [width]="col['width']">
 
         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Codigo Producto')"
+            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opcion')"
                 style="padding:0px; text-align: center;">
-                <!-- <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button> -->
                 {{row[col['prop']]}}
             </span>
-            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones' && col['name'] !== 'Codigo Producto')"
+            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="((col['name'] === 'Opcion')&& validarDelete(row)===true)"
                 style="padding:0px; text-align: center;">
-                {{row[col['prop']]}}
+                <button mat-icon-button style="color: #2a4fc6; text-align: center;" (click)="gestionar_documento(row)">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+                <button mat-icon-button style="color: red; text-align: center;" (click)="eliminarItem(row)">
+                    <i class="bi bi-x-square-fill"></i>
+                </button>
             </span>
 
-            <!-- <button mat-icon-button style="color: red; text-align: center;" (click)="eliminarItem(row)"> -->
-                <!-- <i class="bi bi-x-square-fill"></i>
-            </button> -->
         </ng-template>
 
     </ngx-datatable-column>

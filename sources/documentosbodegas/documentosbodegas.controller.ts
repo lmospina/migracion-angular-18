@@ -43,12 +43,14 @@ export default class documentosbodegasController {
 
     }
     async listarEgresos(req: Request, res: Response) {
-        console.log("listarEgresos >> documentosbodegasController ");
 
         const newToken = res.getHeader("newToken");
 
         try {
-            const lista_egresos = await this.documentosBodegasHelpers.listarEgresos();
+            var data = req.query; 
+            console.log("data en listarEgresos >>>>>>>>>>> ", data);
+            
+            const lista_egresos = await this.documentosBodegasHelpers.listarEgresos(data);
             lista_egresos.newToken = newToken;
             console.log("listarEgresos >> documentosbodegasController ", lista_egresos);
             res.send(lista_egresos);
@@ -674,6 +676,22 @@ export default class documentosbodegasController {
         // obj.numeroDocumento= JSON.parse(req.query.numeroDocumento.toString());
         // console.log("listarDocumetosTemporales --------------- " obj);
         let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarDocumetosTemporales(req.query);        
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+   
+    /*
+     * +Descripcion: Lista proveedores por filtro de busqueda
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async eliminarGetDocTemporal(req: Request, res: Response) {
+        var obj = req.query; 
+        let campos = [
+            {op: 'doc_tmp_id', txt: 'bodega farmacia'},
+            {op: 'usuarioId', txt: 'usuario'},
+        ];
+        let validacion = this.Global.validarCampos(obj, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.documentosBodegasHelpers.eliminarGetDocTemporal(req.query);        
         res.send(this.Global.r({ error: false, payload: response }));
     }
 }

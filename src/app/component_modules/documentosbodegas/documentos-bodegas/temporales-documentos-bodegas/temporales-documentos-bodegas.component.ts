@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from '../../../../helpers_g/tabla';
 import { TemporalesDocumentosBodegasService } from 'src/app/services/bodegas/temporales-documentos-bodegas/temporales-documentos-bodegas.service';
+import { Router } from "@angular/router";
 
 @Component({
   selector: 'app-temporales-documentos-bodegas',
@@ -29,7 +30,9 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
   constructor(
     private TemporalesDocumentosBodegasService: TemporalesDocumentosBodegasService,
     private _snackBar: SnackBarService,
-    public tabla: Tabla
+    public tabla: Tabla,
+    private router: Router
+
   ) { }
 
   /**
@@ -70,10 +73,50 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
 
     console.log("OBJ >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ",  obj);
     
-
-    this.listadoDocumentosTemporales = await this.TemporalesDocumentosBodegasService.listarDocumetosTemporales(obj);
+    const listado_documentos_temporales = await this.TemporalesDocumentosBodegasService.listarDocumetosTemporales(obj);
+    console.log("listado_documentos_temporales >>> ", listado_documentos_temporales);    
+    this.listadoDocumentosTemporales = listado_documentos_temporales
     this.inicializarTabla();
     if (this._snackBar.valError(this.listadoDocumentosTemporales)) return;
+  }
+
+
+  gestionar_documento(row) {
+    console.log("row >>>>  ", row);
+
+
+    const ruta = `documentosbodegas/#/${row.tipo_doc_bodega_id}`;
+
+    if (this.existeRuta(ruta)) {
+      this.router.navigate([ruta], { state: row });
+    } else {
+      // Mostrar mensaje de que la ruta no está configurada
+      this._snackBar.open('El documento no se encuentra parametrizado!!', 'e')
+    }
+  }
+
+  existeRuta(ruta: string): boolean {
+    const rutaConfigurada = this.router.config.find((route) => route.path === ruta);
+    return !!rutaConfigurada;
+  }
+
+
+  async eliminarItem(row)
+  {
+    var obj = {
+      doc_tmp_id: row.doc_tmp_id
+    }
+
+    const eliminar_documento= await this.TemporalesDocumentosBodegasService.eliminarGetDocTemporal(obj);
+    var a =this.listarDocumetosTemporales('');
+    
+
+  }
+
+  validarDelete(row)
+  {
+    var user = JSON.parse(localStorage.getItem('data') || '{}').usuario_id;    
+    return (row.usuario_id==user)?true:false;
   }
 
 
@@ -85,14 +128,14 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns: any = [
-      { name: 'Clase de Documento', width: 140 },
-      { name: 'Tipo Doc', width: 140 },
-      { name: 'No. Doc', width: 140 },
-      { name: 'Orden', width: 140 },
-      { name: 'Descripción', width: 140 },
-      { name: 'Usuario', width: 140 },
-      { name: 'Fecha', width: 140 },
-      { name: 'Opcion', width: 140 },
+      { name: 'Clase de Documento',  prop:'tipo_movimiento', width: 140 },
+      { name: 'Tipo Doc',  prop:'tipo_doc_bodega_id', width: 140 },
+      { name: 'No. Doc',  prop:'doc_tmp_id', width: 140 },
+      { name: 'Orden',  prop:'orden', width: 140 },
+      { name: 'Descripción',  prop:'tipo_clase_documento', width: 140 },
+      { name: 'Usuario',  prop:'nombre', width: 140 },
+      { name: 'Fecha',  prop:'fecha_registro', width: 140 },
+      { name: 'Opcion',  prop:'', width: 140 },
 
     ];
     this.colums.cols = columns;

@@ -50,9 +50,9 @@ class documentosBodegasHelpers {
     return lista_documentos_bodega;
   }
 
-  async listarEgresos() {
+  async listarEgresos(obj) {
 
-    var lista_Egresos = this.documentosBodegasQuery.listarEgresos()
+    var lista_Egresos = this.documentosBodegasQuery.listarEgresos(obj)
       .then(resultado => {
 
         if (resultado.rows.length > 0) {
@@ -482,6 +482,19 @@ class documentosBodegasHelpers {
     console.log("al terminar crearDocumento >>> ", crearDocumento);
 
     return crearDocumento;
+  }
+
+  async eliminarGetDocTemporal(obj:any)
+  {
+    let trx = await this.documentosBodegasQuery.knex.transaction();
+
+    await this.documentosBodegasQuery.eliminarDocumentoTemporal_d(obj, trx);
+    await this.documentosBodegasQuery.deleteDocumentoTemporal(obj, trx);
+    await this.documentosBodegasQuery.eliminarMovimientoConceptoEgreso(obj, trx);
+    
+    trx.rollback();
+    return false;
+
   }
 
 

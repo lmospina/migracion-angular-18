@@ -67,9 +67,17 @@ class Query {
         return query;
 
     }
-    async listarEgresos() {
+    async listarEgresos(obj) {
 
-        var sql = `select * from inv_bodegas_conceptos_egresos where sw_estado = '1';`;
+        var sql = `select * from inv_bodegas_conceptos_egresos`;
+
+        // if (obj.) {
+        //     sql+= ` where concepto_egreso_id = ${obj.concepto_egreso_id}`;
+        // } else {
+        //     sql += ` where sw_estado = '1';`; 
+        // }
+
+        sql += (obj.concepto_egreso_id? ` where concepto_egreso_id = '${obj.concepto_egreso_id}'` : ` where sw_estado = '1';` );
 
         const query_0 = knex.raw(sql);
         console.log("consulta en listarEgresos -->>>> ---->>>>", query_0.toString());
@@ -86,6 +94,7 @@ class Query {
 
 
         console.log("-----/////-----/////-----/////-----/////-----/////-----/////-----/////-----/////-----/////", obj);
+        var where = (obj.esTemporal==true)?`ter.tercero_id ilike '%${obj.filtroBusqueda}%'`: `ter.nombre_tercero ilike '%${obj.filtroBusqueda}%' or ter.tercero_id ilike '%${obj.filtroBusqueda}%'`
         
         let sql = `select
                         distinct ter.*,
@@ -98,8 +107,7 @@ class Query {
                         inner join tipo_pais as tp on ter.tipo_pais_id = tp.tipo_pais_id
                     where
                         (
-                            ter.nombre_tercero ilike '%${obj.filtroBusqueda}%'
-                            or ter.tercero_id ilike '%${obj.filtroBusqueda}%'
+                            ${where}
                         )
                     order by
                         ter.nombre_tercero asc`
@@ -791,7 +799,8 @@ class Query {
 
             console.log("consulta en eliminarMovimientoConceptoEgreso >>> ", query.toString());
 
-            return await this.Glb.builderSelectResponse(query, false, transaccion);
+            let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+            return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', null, null, transaccion);
         } catch (error) {
             console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
             return { error: true, payload: error }
@@ -800,6 +809,8 @@ class Query {
 
     async eliminarDocumentoTemporal_d(parametros, transaccion: any = null)
     {
+        console.log("parametros en eliminarDocumentoTemporal_d >>> ", parametros );
+        // var doc_tmp_id = parametros.doc_tmp_id
         try {
             var query = knex('inv_bodegas_movimiento_tmp_d')
                 .where('doc_tmp_id', parametros.doc_tmp_id)
@@ -808,7 +819,28 @@ class Query {
 
             console.log("consulta en eliminarDocumentoTemporal_d >>> ", query.toString());
 
-            return await this.Glb.builderSelectResponse(query, false, transaccion);
+            let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+            return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', null, null, transaccion);
+
+        } catch (error) {
+            console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
+            return { error: true, payload: error }
+        }
+    }
+
+    async deleteDocumentoTemporal(parametros:any, transaccion = null){
+
+        try {
+            var query = knex('inv_bodegas_movimiento_tmp')
+                .where('doc_tmp_id', parametros.doc_tmp_id)
+                .andWhere('usuario_id', parametros.usuarioId)
+                .del();
+
+            console.log("consulta en deleteDocumentoTemporal >>> ", query.toString());
+
+            let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+            return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', null, null, transaccion);
+
         } catch (error) {
             console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
             return { error: true, payload: error }

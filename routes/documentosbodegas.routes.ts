@@ -46,6 +46,9 @@ router.route('/listarTiposDocumentosBodegaEmpresa')
 router.route('/listarDocumetosTemporales')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.listarDocumetosTemporales, wrap, req, res)());
 
+router.route('/eliminarGetDocTemporal')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.eliminarGetDocTemporal, wrap, req, res)());
+
 router.route('/newDocTemporal')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.newDocTemporal, wrap, req, res)());
 

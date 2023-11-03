@@ -248,7 +248,31 @@ class Query {
         return await this.Global.rawSelectResponse(query);
     }
 
-}
+
+    async obtenerTiposDocumentoUsuario(usuarioId: number, empresaId: number, centroUtilidadId: number, bodegaId: number){
+        let obj = {};
+        let sql = `
+            select distinct
+            d.inv_tipo_movimiento as tipo_movimiento,
+            c.tipo_doc_general_id as tipo_doc_bodega_id,
+            d.descripcion as tipo_clase_documento
+            from inv_bodegas_userpermisos a
+            inner join documentos c on a.documento_id = c.documento_id and a.empresa_id = c.empresa_id
+            inner join tipos_doc_generales d on c.tipo_doc_general_id = d.tipo_doc_general_id
+            where a.usuario_id = :1 and a.empresa_id  = :2 `;
+        if(centroUtilidadId && bodegaId){
+            sql += `and a.centro_utilidad = :3 and a.bodega= :4`;
+            obj = {1: usuarioId, 2: empresaId ,3: centroUtilidadId, 4: bodegaId};
+        } else
+            obj = {1: usuarioId, 2: empresaId}
+
+        let query = knex.raw(sql, obj);
+        let result = await this.Global.builderSelectResponse(query ,true);
+        return this.Global.checkQueryAll(result);
+
+      }
+
+    }
 
 export default Query;
 

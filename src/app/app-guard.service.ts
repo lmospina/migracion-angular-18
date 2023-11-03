@@ -20,6 +20,8 @@ export class AuthGuard implements CanActivate{
         console.log("entra en el lector de rutas (acá obtiene getLoggedIn()) app");
         var logged_In = this.comunicacionesService.getLoggedIn();
         var rutasPermitidas = this.comunicacionesService.obtenerRutasPermitidas();
+        console.log('rutasPermitidas :::::::::::::::::::::::::::::::::::::', rutasPermitidas);
+
         if (rutasPermitidas != undefined) {
             var totalArray = rutasPermitidas.length - 1;
             //console.log(totalArray);

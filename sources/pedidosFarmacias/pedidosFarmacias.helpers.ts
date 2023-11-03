@@ -3,19 +3,11 @@ import PedidosFarmaciasQuery from './pedidosFarmacias.query';
 // import TercerosController from '../terceros/terceros.controller';
 import PedidosClienteHelper from './../pedidosCliente/pedidosCliente.helpers';
 import Error from '../../global_helpers/error/error.helpers';
-import Redis from '../../config/redis';
-import { createRequire } from "module";
-const require = createRequire(import.meta.url);
-const { promisify } = require('util');
 import Global from '../../global_helpers/global.helpers';
 import TercerosController from '../terceros/terceros.controller';
 import ProductosHelper from '../productos/productos.helpers';
 import PedidosHelper from '../pedidos/pedidos.helpers';
 import AutorizacionesHelper from '../autorizaciones/autorizaciones.helpers';
-import { throws } from 'assert';
-import { isThursday } from 'date-fns';
-import { M, V } from '@angular/cdk/keycodes';
-import { th } from 'date-fns/locale';
 
 
 class PedidosFarmaciasHelper {

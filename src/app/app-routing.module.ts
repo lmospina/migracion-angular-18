@@ -156,8 +156,8 @@ const routes: Routes = [
 
 
 
-  { path: 'documentosbodegas/#/E007', component: E007Component, pathMatch: 'full' },
-  { path: 'documentosbodegas/#/I002', component: I002Component, pathMatch: 'full' },
+  { path: 'documentosbodegas/#/E007', canActivate: [AuthGuard], component: E007Component, pathMatch: 'full' },
+  { path: 'documentosbodegas/#/I002', canActivate: [AuthGuard], component: I002Component, pathMatch: 'full' },
 
   //Otras rutas
   { path: 'no_autorizado', component: RutaNoAutorizadaContenedor, pathMatch: 'full' },

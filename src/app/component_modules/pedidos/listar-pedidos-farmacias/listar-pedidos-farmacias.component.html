@@ -65,18 +65,18 @@
                     <!-- <button mat-menu-item *ngIf="(!(row.estado_actual_pedido != 0 || row.estado_separacion != null) ||  row.estado_actual_pedido == 5  ||  row.estado_actual_pedido == 8 || row.estado_actual_pedido == 9 || row.estado_actual_pedido == 10) && permisos.modificacionEspecial">
                         <span>Modificación Especial</span>
                     </button> -->
-                    <button mat-menu-item *ngIf="row.tiene_despacho">
+                    <button mat-menu-item *ngIf="row.tiene_despacho" (click)="imprimirDespacho(row)">
                         <span>Documento Despacho</span>
                     </button>
-                    <button mat-menu-item *ngIf="row.tiene_despacho && (row.estado_actual_pedido == 4 || row.estado_actual_pedido == 5)">
+                    <button mat-menu-item *ngIf="row.tiene_despacho" (click)="imprimirPlanilla(row)">
                         <span>Planilla Despacho</span>
                     </button>
                      <button mat-menu-item *ngIf="row.estado_actual_pedido== 0 && permisos.anularPedido" > 
                         <span>Anular</span>
                     </button>
-                    <button mat-menu-item *ngIf="false">
+                    <!-- <button mat-menu-item *ngIf="false">
                         <span>Enviar Email</span>
-                    </button> -->
+                    </button>  -->
                     <button mat-menu-item *ngIf="permisos.consultarLogs">
                         <span (click)="listarLogs(row)">Ver logs</span>
                     </button>

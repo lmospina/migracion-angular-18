@@ -4,17 +4,17 @@ import Global from '../../global_helpers/global.helpers';
 import Settings from '../../lib/Settings';
 import Constants from '../../lib/Constants';
 
-class TestQuery {
+class E008Query {
 
     Error: Error;
-    Settings: any;
-    Constants: any;
+    Sttgs: any;
+    Cnts: any;
     Glb: any;
 
     constructor() {
         this.Error = new Error();
-        this.Settings = Settings;
-        this.Constants = Constants;
+        this.Sttgs = Settings;
+        this.Cnts = Constants;
         this.Glb = new Global();
     }
 
@@ -22,4 +22,4 @@ class TestQuery {
 
 }
 
-export default TestQuery;
+export default E008Query;

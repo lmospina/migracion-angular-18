@@ -145,7 +145,7 @@ const ApiRoutes = {
         listarPedidosTemporales: ruta('listarPedidosTemporales', pedFarmacias),
         actualizarEstadoPedidoFarmacia: ruta('actualizarEstadoPedidoFarmacia', pedFarmacias),
         consultarLogs: ruta('consultarLogs', pedFarmacias),
-
+        reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido', pedFarmacias),
 
 
 
@@ -259,7 +259,12 @@ const ApiRoutes = {
         listarTiposDocumentosBodegaEmpresa: ruta('listarTiposDocumentosBodegaEmpresa', bodegas),
         listarDocumetosTemporales: ruta('listarDocumetosTemporales', bodegas),
         eliminarGetDocTemporal: ruta('eliminarGetDocTemporal', bodegas),
-    },
+        //E008
+        imprimirDocumentoDespacho: ruta('E008/imprimirDocumentoDespacho', bodegas),
+
+
+
+},
 
 
 

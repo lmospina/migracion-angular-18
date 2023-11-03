@@ -5,11 +5,13 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import { glob } from '../../global_helpers/glob';
 import PedidosController from './../pedidos/pedidos.controller';
+import PlanillasDespachoController from './../planillasDespacho/planillasDespacho.controller';
 
 
 export default class PedidosFarmaciasController {
     pfHelper: pfHelper;
     pController: PedidosController;
+    planillasDespachoController: PlanillasDespachoController;
     Error: Error;
     Glb: Global;
 
@@ -18,6 +20,7 @@ export default class PedidosFarmaciasController {
         this.pController = new PedidosController();
         this.Error = new Error();
         this.Glb = new Global();
+        this.planillasDespachoController = new PlanillasDespachoController();
     }
 
     /**
@@ -467,6 +470,15 @@ export default class PedidosFarmaciasController {
     */
      async consultarLogs(req:Request, res:Response){
         await this.pController.consultarLogs(req, res);
+    }
+
+
+    /**
+        * +Descripcion: Hace un llamado para generar el pdf de la planilla de despacho
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async reportePlanillaDespachoPedido(req:Request, res:Response){
+        await this.planillasDespachoController.reportePlanillaDespachoPedido(req, res);
     }
 
 

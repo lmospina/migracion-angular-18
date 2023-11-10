@@ -694,4 +694,18 @@ export default class documentosbodegasController {
         let response = await this.documentosBodegasHelpers.eliminarGetDocTemporal(req.query);        
         res.send(this.Global.r({ error: false, payload: response }));
     }
+    
+    async listarDocumetosGenerados(req: Request, res: Response) {
+        var obj = req.query; 
+        let campos = [
+            {op: 'tipoDocGeneralId', txt: 'documento general'},
+            {op: 'invTipoMovimiento', txt: 'tipo de movimiento'},
+        ];
+        let validacion = this.Global.validarCampos(obj, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarDocumetosGenerados(obj);          
+        console.log("prueba listarDocumetosGenerados >>>> ", obj);
+        res.send(this.Global.r({ error: false, payload: response }));
+
+    }
 }

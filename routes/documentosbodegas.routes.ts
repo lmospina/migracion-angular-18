@@ -88,5 +88,7 @@ router.route('/eliminarProductoMovimientoBodegaTemporal')
 router.route('/execCrearDocumento')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.execCrearDocumento, wrap, req, res)());
 
+router.route('/listarDocumetosGenerados')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarDocumetosGenerados, wrap, req, res)());
 
 export default router;

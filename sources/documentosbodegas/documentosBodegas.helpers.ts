@@ -489,10 +489,11 @@ class documentosBodegasHelpers {
     let trx = await this.documentosBodegasQuery.knex.transaction();
 
     await this.documentosBodegasQuery.eliminarDocumentoTemporal_d(obj, trx);
-    await this.documentosBodegasQuery.deleteDocumentoTemporal(obj, trx);
     await this.documentosBodegasQuery.eliminarMovimientoConceptoEgreso(obj, trx);
+    await this.documentosBodegasQuery.deleteDocumentoTemporal(obj, trx);
     
-    trx.rollback();
+    // trx.rollback();
+    trx.commit();
     return false;
 
   }
@@ -626,10 +627,40 @@ class documentosBodegasHelpers {
       })
     return documento_detalle;
   }
+  
+  async listarClienteId(parametros) {
+    var cliente_id = this.documentosBodegasQuery.listarClienteId(parametros).
+      then(cliente => {
+
+        if (cliente.rowCount <= 0 || cliente.payload <= 0) {
+          throw "Error al obtener el tercero.";
+        } else if (cliente.error) {
+          throw cliente;
+        } else {
+          return cliente;
+        }
+      })
+    return cliente_id;
+  }
 
   async generarPDfDocumentoBodega(parametros) {
+    console.log("parametros.tipo_doc_bodega_id >>> ", parametros);
+    var formatoDocumentoPdf = null;
+    
     let documento_cabecera: any = await this.getDoc(parametros);
-    let documento_detalle: any = await this.consultar_detalle_documento(parametros);
+    var documento_detalle = null;
+
+    if (parametros.tipo_doc_bodega_id == 'E007') {
+      formatoDocumentoPdf = 'documentoE007.html'
+      documento_detalle = await this.consultar_detalle_documento(parametros);
+    }else
+    {
+      throw {msg:`El documento ${parametros.tipo_doc_bodega_id} no se ecuentra parametrizado.`}
+    }
+    let listarClienteId: any = await this.listarClienteId(parametros);
+    let egreso: any = await this.documentosBodegasQuery.listarEgresos(parametros.tipoEngreso);
+    
+
     if (documento_cabecera.rowCount <= 0 || documento_cabecera.payload <= 0) { throw "Error al obtener el documento ."; }
     if (documento_cabecera.error) { throw documento_cabecera; }
     if (documento_detalle.rowCount <= 0 || documento_detalle.payload <= 0) { throw "Error al obtener el detalle documento ."; }
@@ -637,7 +668,7 @@ class documentosBodegasHelpers {
 
     var documento = {
       'cabecera': documento_cabecera.payload[0],
-      'detalle': documento_detalle.payload,
+      'detalle': documento_detalle.payload,     
       'footerr': {
         nombreUsuario: parametros.usuarioId,
         fechaActual: this.Global.dateFrmt2(new Date()),
@@ -645,14 +676,15 @@ class documentosBodegasHelpers {
     }
 
     documento.cabecera.fecha_registro = this.Global.dateFrmt2(documento.cabecera.fecha_registro)
-    documento.cabecera['tipoEngreso'] = parametros.tipoEngreso;
+    documento.cabecera['tipoEngreso'] = egreso.rows[0];
+    documento.cabecera['cliente'] =  listarClienteId[0].tipo_id_tercero +" "+listarClienteId[0].tercero_id+": "+listarClienteId[0].nombre_tercero;
 
     console.log("el documento total es >>>> ", documento);
 
     try {
       let obj = {
         name: this.Global.ramdom(10) + "_" + this.Global.dateFrmt1(new Date()),
-        html: './sources/documentosbodegas/reports/documentoE007.html', //-----------------
+        html: `./sources/documentosbodegas/reports/${formatoDocumentoPdf}`, //-----------------
         helpers: { formatMoney: this.Global.formatMoney },
         fechaActual: this.Global.dateFrmt1(new Date()),
         data: { info: documento },

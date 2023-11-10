@@ -144,6 +144,7 @@ import { DialogExcelUploadComponent } from './component_utilities/dialog-excel-u
 import { TemporalesDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/temporales-documentos-bodegas/temporales-documentos-bodegas.component';
 import { DialogUploadXmlComponent } from './component_utilities/dialog-xml-upload/dialog-upload-xml/dialog-upload-xml.component'
 import { DialogXmlUploadComponent } from './component_utilities/dialog-xml-upload/dialog-xml-upload.component';
+import { DocumentosBodegaGeneradosComponent } from './component_modules/documentosbodegas/documentos-bodegas/documentos-bodega-generados/documentos-bodega-generados.component';
 
 @NgModule({
   declarations: [
@@ -272,6 +273,7 @@ import { DialogXmlUploadComponent } from './component_utilities/dialog-xml-uploa
     ListarLogsPedidoFarmaciaComponent,
     DialogUploadXmlComponent,
     DialogXmlUploadComponent,
+    DocumentosBodegaGeneradosComponent,
   ],
   imports: [
     BrowserModule,

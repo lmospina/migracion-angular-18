@@ -91,4 +91,7 @@ router.route('/execCrearDocumento')
 router.route('/listarDocumetosGenerados')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.listarDocumetosGenerados, wrap, req, res)());
 
+router.route('/crearHtmlAutorizacion')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.crearHtmlAutorizacion, wrap, req, res)());
+
 export default router;

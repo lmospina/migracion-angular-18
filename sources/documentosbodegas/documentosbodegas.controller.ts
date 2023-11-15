@@ -708,4 +708,19 @@ export default class documentosbodegasController {
         res.send(this.Global.r({ error: false, payload: response }));
 
     }
+  
+    async crearHtmlAutorizacion(req: Request, res: Response) {
+        var obj = req.query; 
+        let campos = [
+            {op: 'empresa_id', txt: 'id empresa'},
+            {op: 'prefijo', txt: 'prefijo'},
+            {op: 'numero', txt: 'numero de documento'},
+        ];
+        obj.serverUrl = this.Global.getReqReferer(req)
+        let validacion = this.Global.validarCampos(obj, campos);
+        if(validacion) throw {msg: validacion};
+        console.log("prueba crearHtmlAutorizacion >>>> ", obj);
+        let response = await this.documentosBodegasHelpers.crearHtmlAutorizacion(obj);          
+        res.send(this.Global.r(response));
+    }
 }

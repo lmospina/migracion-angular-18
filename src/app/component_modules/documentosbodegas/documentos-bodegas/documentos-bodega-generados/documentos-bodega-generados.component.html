@@ -39,7 +39,14 @@
                         *ngIf="(col['name'] === 'Acciones')"
                         style="padding:0px; text-align: center;">
                         <button mat-icon-button style="color: #2a4fc6; text-align: center;" (click)="generarPDfDocumentoBodega(row)">
-                            <i class="bi bi-send-fill"></i>
+                            <i class="bi bi-file-earmark-pdf-fill"></i>
+                        </button>                    
+                    </span>
+                    <span title="row[col.prop]" class="ng-star-inserted"
+                        *ngIf="(col['name'] === 'Autoriacion')"
+                        style="padding:0px; text-align: center;">
+                        <button mat-icon-button style="color: #2a4fc6; text-align: center;" (click)="crearHtmlAutorizacion(row)">
+                            <i class="bi bi-file-earmark-pdf-fill"></i>
                         </button>                    
                     </span>
         

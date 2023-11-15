@@ -708,6 +708,59 @@ class documentosBodegasHelpers {
 
   }
 
+  async crearHtmlAutorizacion(parametros) {
+    console.log("parametros >>>< ", parametros);
+    
+
+    let documento_cabecera: any = (await this.getDoc(parametros)).payload;
+    let autorizacionIngreso: any = await this.documentosBodegasQuery.consultarAutorizacionesIngreso(parametros);
+    let autorizacionProveedor: any = await this.documentosBodegasQuery.consultarAutorizacionesProveedor(parametros);
+
+    const fechas = new Date();
+    const formato = 'dd-MM-yyyy';
+    const today = format(fechas, formato);
+    documento_cabecera[0]['usuario']=parametros.usuarioId;
+    documento_cabecera[0]['fechaActual']=today;
+
+
+    if (autorizacionIngreso.length > 0) {
+
+
+      var documento = {
+        'cabecera': documento_cabecera[0], 
+        'detalle': autorizacionIngreso[0], 
+        'adicional': autorizacionProveedor[0], 
+        'footerr': {
+          nombreUsuario: documento_cabecera[0].usuario,
+          fechaActual: this.Global.dateFrmt2(new Date()),
+        }
+      }
+      
+      let obj = {
+        name: this.Global.ramdom(10) + "_" + this.Global.dateFrmt1(new Date()),
+        html: `./sources/documentosbodegas/reports/autorizacionI002.html`, 
+        helpers: { formatMoney: this.Global.formatMoney },
+        fechaActual: this.Global.dateFrmt1(new Date()),
+        data: { info: documento },
+        makeHtml: true,
+        serverUrl: parametros.serverUrl,
+        margin: "100px",
+        footer: {
+          contents: {
+            default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+          }
+        },
+      }
+
+      console.log("obj para pdf >>>> ", obj);
+      const response = await this.Global.generatePdf(obj);
+      return response;
+      
+    } else {
+      throw{msg:'NO TIENE PRODUCTOS AUTORIZADOS'};
+    }
+  }
+
   async insertItemFOC(obj: any) {
     let response = await this.documentosBodegasQuery.isExistenciaEnBodegaDestino(obj)
     if (response.length > 0) {

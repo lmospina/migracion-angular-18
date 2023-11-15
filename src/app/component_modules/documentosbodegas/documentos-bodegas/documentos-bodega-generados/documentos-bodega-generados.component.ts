@@ -107,6 +107,25 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
       
   }
 
+  async crearHtmlAutorizacion(row) {
+    console.log("aqui andamos crearHtmlAutorizacion >>>> ",row);
+
+    var obj = {
+      empresa_id: row.empresa_id,
+      prefijo: row.prefijo,
+      numero: row.numero,
+    }
+    
+
+    let autorizacion_bodega_pdf = await this.service.get('crearHtmlAutorizacion', obj);
+    console.log("autorizacion_bodega_pdf >>> ", autorizacion_bodega_pdf); 
+    if (this._snackBar.valError(autorizacion_bodega_pdf)) return;
+    var response_html = autorizacion_bodega_pdf.payload.namePdf.replace('.pdf', '.html')
+        let namePdf = '../../../../assets/documents_generated/generals/'+response_html
+        window.open(namePdf, '_blank')
+      
+  }
+
   ngOnInit(): void {
     this.tabla.resizeTable(600);
   }

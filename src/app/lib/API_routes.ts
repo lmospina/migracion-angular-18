@@ -260,6 +260,7 @@ const ApiRoutes = {
         listarDocumetosTemporales: ruta('listarDocumetosTemporales', bodegas),
         eliminarGetDocTemporal: ruta('eliminarGetDocTemporal', bodegas),
         listarDocumetosGenerados: ruta('listarDocumetosGenerados', bodegas),
+        crearHtmlAutorizacion: ruta('crearHtmlAutorizacion', bodegas),
         //E008
         imprimirDocumentoDespacho: ruta('E008/imprimirDocumentoDespacho', bodegas),
     },

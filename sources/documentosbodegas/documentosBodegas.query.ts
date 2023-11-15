@@ -2523,7 +2523,76 @@ class Query {
 
     }
 
-    
+    async consultarAutorizacionesIngreso(parametros:any){
+
+        var sql = `    select 
+        empresa_id,
+        numero,
+        prefijo,
+        orden_pedido_id,
+        codigo_producto,
+        lote,
+        to_char(fecha_vencimiento,'DD/MM/YYYY') as fecha_vencimiento,
+        (select nombre from system_usuarios where usuario_id = usuario_id_autorizador)  as usuario_id_autorizadors_1,
+        (select nombre from system_usuarios where usuario_id = usuario_id_autorizador_2)  as usuario_id_autorizadors_2,
+        usuario_id_autorizador_2,
+        observacion_autorizacion,
+        porcentaje_gravamen,
+        valor_unitario_compra,
+        valor_unitario_factura,
+        justificacion_ingreso,
+        cantidad,
+        total_costo,
+        fecha_solicitud,
+        autorizados_id,
+        fc_descripcion_producto(codigo_producto) as descripcion_producto
+    from 
+        inv_bodegas_movimiento_ordenes_compra_prod_autorizados
+    where 
+        empresa_id = :1
+        and prefijo = :2
+        and numero = :3;`
+
+
+        var query = knex.raw(sql, {1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero});
+        console.log("consultarAutorizacionesIngreso Query ---------------------------------- ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al consultar la autorizacion de ingreso', null, null);
+
+        
+    }
+
+
+    async consultarAutorizacionesProveedor(parametros:any){
+
+        var sql = `select 
+        a.orden_pedido_id,
+        (d.tipo_id_tercero || ' ' || d.tercero_id || ' : '|| d.nombre_tercero) as proveedor
+    from 
+        inv_bodegas_movimiento_ordenes_compra as a
+    inner join 
+        compras_ordenes_pedidos as b 
+        on a.orden_pedido_id = b.orden_pedido_id
+    inner join
+        terceros_proveedores as c
+        on b.codigo_proveedor_id = c.codigo_proveedor_id
+        and c.empresa_id = :1
+    inner  join 
+        terceros as d
+        on c. tipo_id_tercero = d.tipo_id_tercero
+        and c. tercero_id = d.tercero_id
+    where
+        a.empresa_id = :1
+        and a.prefijo = :2
+        and a.numero = :3;`;
+        
+        var query = knex.raw(sql, {1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero});
+        console.log("consultarAutorizacionesProveedor Query ---------------------------------- ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al consultar la autorizacion de proveedor', null, null);
+
+        
+    }
 }
 
 export default Query;

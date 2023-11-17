@@ -1,0 +1,284 @@
+<html>
+    <head>
+        <style>
+
+            td{
+                font-size:7pt;
+
+            }
+
+             BODY {
+                font: 7pt Verdana, Geneva, Arial, Helvetica, sans-serif;
+                background-color: #ffffff;
+                overflow:visible;
+                overflow-y:visible;
+                display:inline;
+            }
+
+            .title{
+                font-weight:bold;
+                /*font-family:"Times New Roman", Georgia, Serif;*/
+                font-size:7pt;
+            }
+
+            .docInfo{
+                float:right;
+                font-size:7pt;
+            }
+
+            .footer{
+                margin-top:20px;
+                width:100%;
+                text-align:right;
+            }
+
+
+
+            .fecha_pedido{
+                margin-left:20px;
+            }
+
+            th{
+                text-align: left;
+            }
+
+            .rellenoCelda{
+                padding-top:15px;
+            }
+
+           @page
+            {
+                size: auto;   /* auto is the initial value */
+                margin: 10mm 10mm 10mm 10mm;  ;  /* this affects the margin in the printer settings */
+            }
+
+            table,
+            table tr td,
+            table tr th {
+                   /* page-break-inside: avoid;*/
+            }
+
+            .thDetalle{
+                width:25%;
+            }
+
+            .tablaPrincipal{
+                overflow:visible;
+                overflow-y:visible;
+               /* display:inline;*/
+            }
+
+            table{
+                padding:0px 5px;
+            }
+
+            .detalle{
+                padding:0px;
+            }
+
+            @-moz-document url-prefix() {
+                td{
+                     font-size:10pt!important;
+
+                 }
+
+                  BODY {
+                     font: 10pt Verdana, Geneva, Arial, Helvetica, sans-serif!important;
+
+                 }
+
+                 .title{
+                     font-weight:bold;
+                     /*font-family:"Times New Roman", Georgia, Serif;*/
+                     font-size:10pt!important;
+                 }
+
+                 .docInfo{
+                     font-size:10pt!important;
+                 }
+            }
+
+        </style>
+
+        <!-- link rel="stylesheet" href="{{:serverUrl}}stylesheets/bootstrap.min.css" / -->
+
+
+    </head>
+
+
+
+    <body>
+        <h2 style="text-align:right;">{{:cabecera.prefijo}} - {{:cabecera.numero}}</h2>
+        {{if cabecera.departamentos }} <h3 style="text-align:right;">{{:cabecera.departamentos}}</h3> {{/if}}
+       <table class="table" width='100%' border ='0'>
+            <tr>
+                <td class='title' >Empresa</td><td>{{:cabecera.nombre_empresa_destino}}</td>
+                <td class='title' >Auditor</td><td>{{:cabecera.nombre_usuario}}</td>
+                <td class='title' >Separador</td><td>{{:cabecera.nombre_separador}}</td>
+            </tr>
+            <tr>
+                <td class='title'>Bodega</td><td>{{:cabecera.nombre_bodega_destino}}</td>
+                <td class='title'>Documento</td><td>{{:cabecera.prefijo}} - {{:cabecera.numero}}</td>
+                <td class='title'>Fecha Imp</td><td>{{:cabecera.fecha_impresion}}</td>
+            </tr>
+            <tr>
+                <td class='title'>Pedido</td><td>{{:cabecera.numero_pedido}}<span class='fecha_pedido'>{{:cabecera.fecha_pedido}}</span></td>
+                <td class='title'>Fecha Despacho</td><td>{{:cabecera.fecha_registro}}</td>
+                <td class='title'>Direccion </td><td>{{:cabecera.direccion}}</td>
+            </tr>
+        </table>
+
+        <hr/>
+
+
+
+        <div class="panel panel-default">
+             <table width='100%' >
+                <tr>
+                    <td class='title'>OBSERVACIÓN</td>
+                    <td>{{:cabecera.descripcion_pedido}}</td>
+                </tr>
+                {{props   datosAdcicionales}}
+                    <tr>
+                        <td class='title'>{{>prop.titulo}}</td>
+                        <td>{{>prop.valor}}</td>
+                    </tr>
+                {{/props}}
+            </table>
+        </div>
+
+        {{if cabecera.tipo_pedido == '1' || cabecera.farmacia_id == '01' || cabecera.farmacia_id == '02'
+          || cabecera.farmacia_id == '99' || cabecera.farmacia_id == '17' }}
+            <table class="table table-bordered  tablaPrincipal" width='100%'  cellspacing="0">
+                <tr>
+                   <th class='title'>Producto</th>
+                   <th class='title valoresClientes' >Cant</th>
+                   <th class='title valoresClientes' >C#</th>
+                    <th class='title valoresClientes' >% GRAV</th>
+                    <th class='title valoresClientes'>V/U sin Iva</th>
+                    <!-- th class='title valoresClientes'>V/u+iva -->
+                    <th class='title valoresClientes'>Total</th>
+                </tr>
+                {{for detalle}}
+
+                    <tr>
+                      <td>{{:codigo_producto}}- {{:nombre}}</td>
+                      <td width='60' class="valoresClientes">{{:cantidad}}</td>
+                      <td width='20' class="valoresClientes">{{:numero_caja}}</td>
+                      <td width='70' class="valoresClientes">{{:porcentaje_gravamen}}</td>
+                      <td width='70' class="valoresClientes">{{:valor_unitario}}</td>
+                      <!-- td width='70' class="valoresClientes">{{:valor_unitario_iva}}</td -->
+                      <td width='80' class="valoresClientes">{{:valor_total_iva}}</td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding-bottom:5px" colspan="6">
+                             <table class="table table-bordered detalle" style="table-layout:auto" width='100%' align="center">
+
+                                <tbody>
+                                    <tr>
+                                         <td class='thDetalle'><span class='title'>Invima:</span> {{:codigo_invima}}</td>
+                                         <td class='thDetalle'><span class='title'>Lote:</span> {{:lote}}</td>
+                                         <td class='thDetalle'><span class='title'>F/vto:</span> {{:fecha_vencimiento}}</td>
+                                         <td ></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                        </td>
+                    </tr>
+                {{/for}}
+
+                <tr class="valoresClientes">
+                    <td colspan="3" class="rellenoCelda">
+                        <div>
+
+                        </div
+                    </td>
+                    <td class='title rellenoCelda'>
+                        Subtotal
+                    </td>
+                    <td class="rellenoCelda">
+                        {{:cabecera.subTotal}}
+                    </td>
+                </tr>
+
+                <tr class="valoresClientes">
+                    <td colspan="3">
+
+                    </td>
+                     <td class='title'>
+                        Total Iva
+                    </td>
+                    <td>
+                        {{:cabecera.totalIva}}
+                    </td>
+                </tr>
+
+                <tr class="valoresClientes">
+                    <td colspan="3">
+
+                    </td>
+                    <td class='title'>
+                        Total
+                    </td>
+                    <td>
+                        {{:cabecera.total}}
+                    </td>
+                </tr>
+            </table>
+        {{else  cabecera.tipo_pedido == '2' && cabecera.farmacia_id != '01' && cabecera.farmacia_id != '02'}}
+
+            <table class="table table-bordered  tablaPrincipal" width='100%'>
+                <tr>
+                   <th class='title'>Producto</th>
+                   <th class='title' >Cant</th>
+                   <th class='title'>Invima</th>
+                   <th class='title'>Lote</th>
+                   <th class='title'>F/vto</th>
+                   <th class='title'>C#</th>
+                </tr>
+
+                {{for detalle}}
+
+                    <tr>
+                      <td>{{:codigo_producto}} - {{:nombre}}</td>
+                      <td width='45'>{{:cantidad}}</td>
+                      <td width='100'>{{:codigo_invima}}</td>
+                      <td width='80'>{{:lote}}</td>
+                      <td width='75'>{{:fecha_vencimiento}}</td>
+                      <td width='30'>{{:numero_caja}}</td>
+                    </tr>
+
+                {{/for}}
+
+            </table>
+
+        {{/if}}
+        <table  width='100%'  style="margin-top:20px" >
+            <tr align='center'>
+                <td>
+                    _______________________________
+                </td>
+                <td>
+                    _______________________________
+                </td>
+                <td>
+                    _______________________________
+                </td>
+            </tr>
+            <tr align='center'>
+                <td>
+                   Separo
+                </td>
+                <td>
+                   Audito
+                </td>
+                <td>
+                    Verifico
+                </td>
+            </tr>
+        </table>
+
+    </body>
+</html>

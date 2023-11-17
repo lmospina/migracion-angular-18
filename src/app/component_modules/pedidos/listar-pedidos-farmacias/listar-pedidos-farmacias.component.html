@@ -44,7 +44,7 @@
                 <button [class]="tabla.getDescripcionEstadoPedidoFarmacia(row.estado_actual_pedido)">{{ row.descripcion_estado_actual_pedido }}</button>
             </div>
             <div *ngIf="(col.name == 'PF - PC')" class="div_center">
-                <span class=""> {{ row.numero_pedido }} </span>
+                <span class=""> {{ row.numero_pedido }} <a href="#" *ngIf="(row.pedido_cliente > 0)" title='Numero Pedido Cliente'>- {{ row.pedido_cliente }}</a></span>
             </div>
             <div *ngIf="(col.name == 'Urgencia')" class="div_center">
 
@@ -71,7 +71,7 @@
                     <button mat-menu-item *ngIf="row.tiene_despacho" (click)="imprimirPlanilla(row)">
                         <span>Planilla Despacho</span>
                     </button>
-                     <button mat-menu-item *ngIf="row.estado_actual_pedido== 0 && permisos.anularPedido" > 
+                     <button mat-menu-item *ngIf="row.estado_actual_pedido== 0 && permisos.anularPedido" (click)="anularPedido(row)">
                         <span>Anular</span>
                     </button>
                     <!-- <button mat-menu-item *ngIf="false">

@@ -3,14 +3,15 @@ import pfHelper from './pedidosFarmacias.helpers';
 // import PedidosClienteQuery from './pedidosCliente.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
-import { glob } from '../../global_helpers/glob';
 import PedidosController from './../pedidos/pedidos.controller';
 import PlanillasDespachoController from './../planillasDespacho/planillasDespacho.controller';
+import E008Controller from './../documentosbodegas/E008/E008.controller';
 
 
 export default class PedidosFarmaciasController {
     pfHelper: pfHelper;
     pController: PedidosController;
+    e008Controller: E008Controller;
     planillasDespachoController: PlanillasDespachoController;
     Error: Error;
     Glb: Global;
@@ -21,6 +22,7 @@ export default class PedidosFarmaciasController {
         this.Error = new Error();
         this.Glb = new Global();
         this.planillasDespachoController = new PlanillasDespachoController();
+        this.e008Controller = new E008Controller();
     }
 
     /**
@@ -444,7 +446,7 @@ export default class PedidosFarmaciasController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let payload = await this.pfHelper.cargarPoductosPlano(data.empresaId, data.centroUtilidadId, data.bodegaId, data.empresaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.productos,data.tipo, data.tipoProductoId, data.esTemporal, data.observacion, data.urgenciaId, data.usuarioId);
-        res.send(this.Glb.r(payload));
+        res.send(this.Glb.r({payload}));
     }
 
 
@@ -479,6 +481,14 @@ export default class PedidosFarmaciasController {
     */
      async reportePlanillaDespachoPedido(req:Request, res:Response){
         await this.planillasDespachoController.reportePlanillaDespachoPedido(req, res);
+    }
+
+    /**
+        * +Descripcion: Hace un llamado para generar el pdf de la planilla de despacho
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async imprimirDocumentoDespacho(req:Request, res:Response){
+        await this.e008Controller.imprimirDocumentoDespacho(req, res);
     }
 
 

@@ -67,7 +67,7 @@
                   <button mat-menu-item  *ngIf="row.estado_factura_fiscal == '1'" (click)="listarFacturas(row)">
                     <span>Listar facturas</span>
                   </button>
-                  <button mat-menu-item *ngIf="row.tiene_despacho == true" (click)="obtenerOpciones(7, row['orden'], rowIndex)">
+                  <button mat-menu-item *ngIf="row.tiene_despacho == true" (click)="imprimirDespacho(row)">
                     <span>Documento Despacho</span>
                   </button>
                   <button mat-menu-item *ngIf="row.tiene_despacho && (row.estado_actual_pedido == 4 || row.estado_actual_pedido == 5)" (click)="imprimirPlanilla(row)">

@@ -84,6 +84,9 @@ router.route('/consultarLogs')
 router.route('/reportePlanillaDespachoPedido')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.reportePlanillaDespachoPedido, wrap, req, res)());
 
+router.route('/imprimirDocumentoDespacho')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.imprimirDocumentoDespacho, wrap, req, res)());
+
 
 
 

@@ -289,7 +289,7 @@ export class MainToolbarComponent implements OnInit {
         this.nombreBodegaFull = 'BODEGA DUANA'
         this.bodegas = [
             {
-                "centro_utilidad_id": "1 ",
+                "centro_utilidad_id": "EC",
                 "descripcion": "BODEGA DUANA",
                 "bodega_id": "EC",
                 "seleccionado_usuario": "1"

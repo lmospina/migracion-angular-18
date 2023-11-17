@@ -561,7 +561,7 @@ class Global {
             }
         }
 
-        return {error: false, payload: value ? (typeof value === 'boolean' ? payload[0] : payload[0][value]) : payload};
+        return {error: false, payload: value ? (typeof value === 'boolean' ? (value ? payload[0] : payload) : payload[0][value]) : payload};
     }
 
 

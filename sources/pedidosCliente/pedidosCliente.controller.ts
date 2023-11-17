@@ -6,11 +6,13 @@ import Global from '../../global_helpers/global.helpers';
 import { glob } from '../../global_helpers/glob';
 import PedidosController from './../pedidos/pedidos.controller';
 import PlanillasDespachoController from './../planillasDespacho/planillasDespacho.controller';
+import E008Controller from './../documentosbodegas/E008/E008.controller';
 
 export default class PedidosClienteController {
     pcHelper: pcHelper;
     pcClienteQuery: PedidosClienteQuery;
     pedidosController: PedidosController;
+    e008Controller: E008Controller;
     planillasDespachoController: PlanillasDespachoController;
     Error: Error;
     Glb: Global;
@@ -20,6 +22,7 @@ export default class PedidosClienteController {
         this.pcClienteQuery = new PedidosClienteQuery();
         this.pedidosController = new PedidosController();
         this.planillasDespachoController = new PlanillasDespachoController();
+        this.e008Controller = new E008Controller();
         this.Error = new Error();
         this.Glb = new Global();
     }
@@ -845,6 +848,15 @@ export default class PedidosClienteController {
 
         let response = await this.pcHelper.cargarPoductosPlano(data);
         res.send(this.Glb.r(response));
+    }
+
+
+    /**
+        * +Descripcion: Hace un llamado para generar el pdf del despacho E008
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async imprimirDocumentoDespacho(req:Request, res:Response){
+        await this.e008Controller.imprimirDocumentoDespacho(req, res);
     }
 
 

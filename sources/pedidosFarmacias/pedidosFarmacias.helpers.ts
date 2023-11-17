@@ -8,6 +8,7 @@ import TercerosController from '../terceros/terceros.controller';
 import ProductosHelper from '../productos/productos.helpers';
 import PedidosHelper from '../pedidos/pedidos.helpers';
 import AutorizacionesHelper from '../autorizaciones/autorizaciones.helpers';
+import { V } from '@angular/cdk/keycodes';
 
 
 class PedidosFarmaciasHelper {
@@ -594,11 +595,12 @@ class PedidosFarmaciasHelper {
     }
 
     async cargarPoductosPlano(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, productos,tipoPedido, tipoProductoId, esTemporal,observacion , urgenciaId, usuarioId){
-        let validacion = await this.__validarProductosArchivoPlanoMod(productos, tipoProductoId);
+        let validacion:any = await this.__validarProductosArchivoPlanoMod(productos, tipoProductoId);
         let cantidad = 0;
-        if(validacion.invalidos.length)
+        if(validacion.invalidos.length){
+            validacion.validos = 0;
             return validacion;
-        if(esTemporal){
+        } if(esTemporal) {
             let detalle = await this.pfQuery.listarDetallePedidoTemporal(empresaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
             cantidad = detalle.length;
         }
@@ -626,6 +628,8 @@ class PedidosFarmaciasHelper {
             }
             console.log('validar.productosValidos ::::::::::::::::::::::::::::::::::', validar.productosValidos);
             if(validar.productosValidos.length){
+                if(!tipoProductoId)
+                    tipoProductoId = validar.productosValidos[0].tipo_producto_id;
                 let trx = await this.pfQuery.knex.transaction();
                 await this.guardarPedidoTemporal(empresaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, urgenciaId, tipoPedido, usuarioId, trx);
                 let detalle = await this.pfQuery.__productosGuardarTemporalPlano(empresaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, validar.productosValidos, trx);
@@ -638,7 +642,7 @@ class PedidosFarmaciasHelper {
             }
 
         }
-        return {error: false, payload: {validos: validar.productosValidos.length, invalidos: validar.productosInvalidos}};
+        return {validos: validar.productosValidos.length, invalidos: validar.productosInvalidos, tipoProductoId};
     }
 
     async __validarProductosArchivoPlanoMod(productos:any, tipoProductoId:string){

@@ -66,6 +66,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         modificacionEspecial: global.obtenerPermiso(this.service.modulo.opciones, 'sw_modificacion_especial_pedidos'),
         crearPedidos: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_pedido'),
         eliminarTemporal: global.obtenerPermiso(this.service.modulo.opciones, 'sw_eliminar_temporal'),
+        cargarPlano: global.obtenerPermiso(this.service.modulo.opciones, 'sw_cargar_plano'),
     };
 
     constructor(
@@ -612,7 +613,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe(async result => {
-            console.log('result *******************************', result);
+            console.log('result *******************************yyy', result);
             if(result?.response?.invalidos?.length){
                 const dialogRef = this.dialog.open(ErroresArchivoPlanoFarmacias, {
                     data: {invalidos: result.response.invalidos}
@@ -622,8 +623,16 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
             if(result?.response?.validos){
                 this.pedido.esTemporal = true;
+
                 this._snackBar.open(`Se cargaron ${result.response.validos} pruebas satisfactoriamente`);
                 let detalle = await this.consultarDetallePedidoTemporal();
+                if(!this.pedido.tipoProductoId){
+                    if(result?.response?.tipoProductoId)
+                        this.pedido.tipoProductoId = result.response.tipoProductoId;
+                    else if(detalle.length)
+                        this.pedido.tipoProductoId = detalle[0].tipo_producto_id;
+                }
+
                 this.pedido.productos = detalle;
                 this.inicializarTabla();
             }
@@ -646,6 +655,8 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             productos
         });
         if(this._snackBar.valError(response)) return {close: false};
+        console.log('response ................::::::::::::::::::::', response);
+
         return response.payload;
     }
 

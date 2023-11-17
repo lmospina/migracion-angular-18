@@ -9,6 +9,7 @@ import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import { Router } from "@angular/router";
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import  { NgDialogAnimationService }  from '../../../services/dialog.service';
+import { DialogConfirmarComponent } from '../../../component_utilities/dialog-confirmar/dialog-confirmar.component';
 
 @Component({
   selector: 'app-listar-pedidos-farmacias',
@@ -153,7 +154,16 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
     }
 
     async anularPedido(row){
-        await this.modificarEstadoPedidoValidacion(11, row.numero_pedido, 'despachos');
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: 'Desea eliminar el pedido?', mensaje: 'Esta seguro que desea eliminar el pedido?'},
+        });
+
+        dialogRef.afterClosed().subscribe(async result => {
+            if(result === true){
+                await this.modificarEstadoPedidoValidacion(11, row.numero_pedido, 'despachos');
+            }
+        })
+
     }
 
     async modificarEstadoPedidoValidacion(estado, numPedido, validacion){
@@ -227,7 +237,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
 
 
     async imprimirDespacho(row){
-        let reporte = await this.service.get('imprimirDocumentoDespacho', {numero: row.despacho_numero, prefijo: row.despacho_prefijo}, 'bodegas');
+        let reporte = await this.service.get('imprimirDocumentoDespacho', {numero: row.despacho_numero, prefijo: row.despacho_prefijo});
         console.log('reporte.payload', reporte.payload);
         if(this._snackBar.valError(reporte)) return;
         let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf

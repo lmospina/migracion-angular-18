@@ -298,6 +298,8 @@ class Query {
         ]).from(query).
                 leftJoin("inv_bodegas_movimiento_despachos_farmacias as g", "a.numero_pedido", "g.solicitud_prod_a_bod_ppal_id ");
         let result =  await this.Glb.builderSelectResponse(queryPrincipal);
+
+        console.log('listar_farmacia', this.Glb.sql(queryPrincipal));
         return this.Glb.checkQueryAll(result);
 
     }

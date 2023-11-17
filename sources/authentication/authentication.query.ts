@@ -255,7 +255,8 @@ class Query {
             select distinct
             d.inv_tipo_movimiento as tipo_movimiento,
             c.tipo_doc_general_id as tipo_doc_bodega_id,
-            d.descripcion as tipo_clase_documento
+            d.descripcion as tipo_clase_documento,
+            (select STRING_AGG('/' || ra.tipo_doc_general_id || ruta, ',') from rutas_api ra where ra.tipo_doc_general_id = c.tipo_doc_general_id) as api
             from inv_bodegas_userpermisos a
             inner join documentos c on a.documento_id = c.documento_id and a.empresa_id = c.empresa_id
             inner join tipos_doc_generales d on c.tipo_doc_general_id = d.tipo_doc_general_id

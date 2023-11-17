@@ -114,6 +114,7 @@ const ApiRoutes = {
         actualizarEstadoPedidoValidacion: ruta('actualizarEstadoPedidoValidacion',pedClientes),
         consultarLogs: ruta('consultarLogs',pedClientes),
         cargarPoductosPlano: ruta('cargarPoductosPlano',pedClientes),
+        imprimirDocumentoDespacho: ruta('imprimirDocumentoDespacho', pedClientes),
 
     },
 
@@ -146,6 +147,7 @@ const ApiRoutes = {
         actualizarEstadoPedidoFarmacia: ruta('actualizarEstadoPedidoFarmacia', pedFarmacias),
         consultarLogs: ruta('consultarLogs', pedFarmacias),
         reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido', pedFarmacias),
+        imprimirDocumentoDespacho: ruta('imprimirDocumentoDespacho', pedFarmacias),
 
 
 

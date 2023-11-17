@@ -29,7 +29,7 @@ class documentosBodegasHelpers {
   /**
    *  valida la infomaciopn de los documentos de bodegas
    * @param obj - array {empresaId: string,centroUtilidadId: string,bodegaId: string,usuarioId: string}
-   * @returns 
+   * @returns
    */
   async consultarDocumentosUsuario(obj) {
 
@@ -92,7 +92,7 @@ class documentosBodegasHelpers {
   /**
    * valdida que exista el cliente
    * @param obj array {filtroBusqueda}
-   * @returns 
+   * @returns
    */
   async listarCleintesBodegas(obj) {
 
@@ -120,7 +120,7 @@ class documentosBodegasHelpers {
   /**
    * Valida que se obtenga la informacion de los productos
    * @param obj array {empresaId, centroUtilidadId, bodegaId, filtroBusqueda, filtroBusqueda}
-   * @returns 
+   * @returns
    */
   async listarProductosBodegas(obj) {
 
@@ -150,7 +150,7 @@ class documentosBodegasHelpers {
   /**
    * Valida que se obtenga la informacion de los lotes
    * @param obj  array {codigo, empresaId, centroUtilidadId, bodegaId}
-   * @returns 
+   * @returns
    */
   async listarLotesDocumentos(obj) {
 
@@ -178,7 +178,7 @@ class documentosBodegasHelpers {
 
   /**
    * valia que que se obtenga el dentificador del movimiento del temporal
-   * @returns 
+   * @returns
    */
   async obtener_identificicador_movimiento_temporal() {
 
@@ -205,7 +205,7 @@ class documentosBodegasHelpers {
   /**
    * valida que se ingrese el temporal del documento de boedga
    * @param obj array { doc_tmp_id, observacion, usuario_id, bodega_doc_id }
-   * @returns 
+   * @returns
    */
   async ingresar_movimiento_bodega_temporal(obj) {
 
@@ -234,13 +234,13 @@ class documentosBodegasHelpers {
    * @param obj array { doc_tmp_id, sw_costo_manual, concepto_egreso_id, bodega_doc_id, empresa_id, usuario_id, tercero_id, tipo_id_tercero }
    * @param doc_tmp_id =>  id del temporal del documento
    * @param sw_costo_manual => valor del costo manual
-   * @param concepto_egreso_id => 
+   * @param concepto_egreso_id =>
    * @param bodega_doc_id => bodega en la cual se esta realizando la operacion
    * @param empresa_id => empresa en la cual se esta realizando la operacion
    * @param usuario_id => id del usuaio quien realiza la operacion
    * @param tercero_id =>  id del tercero
    * @param tipo_id_tercero =>  tipo de identifacion del tercero
-   * @returns 
+   * @returns
    */
   async generarMovimientoConceptoEgresoTmp(obj) {
 
@@ -266,16 +266,16 @@ class documentosBodegasHelpers {
 
   /**
    * Consulta si el item ya existe en el temporal del documento bodega
-   * @param params array { doc_tmp_id, codigo_producto, total_costo, disponible, lote } 
+   * @param params array { doc_tmp_id, codigo_producto, total_costo, disponible, lote }
    * @param doc_tmp_id : id del temporal del documento
    * @param codigo_producto : codigo del producto que se va aguardar
-   * @param total_costo : valor total 
+   * @param total_costo : valor total
    * @param disponible : cantidad disponile
    * @param lote: array { tipo_id_tercero, tercero_id, observacion, concepto_egreso_id, bodegas_doc_id }
    * @param bodega_doc_id : bodega en la cual se esta realizando la operacion
    * @param empresa_id : empresa en la cual se esta realizando la operacion
    * @param usuario_id : id del usuaio quien realiza la operacion
-   * @returns 
+   * @returns
    */
   async consultarItem(params) {
     console.log("consultarItem ----------- 2");
@@ -300,16 +300,16 @@ class documentosBodegasHelpers {
 
   /**
    * valida si guarda el item en el temporal documento
-  * @param obj array { doc_tmp_id, codigo_producto, total_costo, disponible, lote } 
+  * @param obj array { doc_tmp_id, codigo_producto, total_costo, disponible, lote }
   * @param doc_tmp_id : id del temporal del documento
   * @param codigo_producto : codigo del producto que se va aguardar
-  * @param total_costo : valor total 
+  * @param total_costo : valor total
   * @param disponible : cantidad disponile
-  * @param lote: array { tipo_id_tercero, tercero_id, observacion, concepto_egreso_id, bodegas_doc_id } 
+  * @param lote: array { tipo_id_tercero, tercero_id, observacion, concepto_egreso_id, bodegas_doc_id }
   * @param bodega_doc_id : bodega en la cual se esta realizando la operacion
   * @param empresa_id : empresa en la cual se esta realizando la operacion
   * @param usuario_id : id del usuaio quien realiza la operacion
-  * @returns 
+  * @returns
   */
   async guardarItemE007(obj) {
 
@@ -338,7 +338,7 @@ class documentosBodegasHelpers {
    * @param obj array {item_id, doc_tmp_id}
    * item_id ide del item a eliminar
    * doc_tmp_id id del temporal a eliminar
-   * @returns 
+   * @returns
    */
   async eliminarItemE007(obj) {
 
@@ -362,7 +362,7 @@ class documentosBodegasHelpers {
   /**
    * Metodo que lista los productos agregados al temporal del documento
    * @param obj array: {doc_tmp_id }
-   * @returns 
+   * @returns
    */
   async listarProductosAdd(obj) {
 
@@ -491,7 +491,7 @@ class documentosBodegasHelpers {
     await this.documentosBodegasQuery.eliminarDocumentoTemporal_d(obj, trx);
     await this.documentosBodegasQuery.deleteDocumentoTemporal(obj, trx);
     await this.documentosBodegasQuery.eliminarMovimientoConceptoEgreso(obj, trx);
-    
+
     trx.rollback();
     return false;
 
@@ -833,7 +833,7 @@ class documentosBodegasHelpers {
       docTemporal[0].temporalFarmacia = true;
     }
 
-  
+
 
     // result3 = docTemporal;
     const verificarICD = parametros.prefijoDocumento == "ICD";
@@ -869,12 +869,12 @@ class documentosBodegasHelpers {
     let result9 = await this.documentosBodegasQuery.listarIngresosAutorizados(comprasTemporal)
 
     console.log("result9 listarIngresosAutorizados helper -------------------------------- ", result9);
-    
+
     if (result9.length >= 1) {
       result9[0].prefijo = parametros.prefijoDocumento;
       result9[0].numero = parametros.numeracionDocumento;
       let resultIngresoAutori = this.__ingresoAutorizacion(result9, trx)
-    } 
+    }
 
 
     let resultDespacho = await this.documentosBodegasQuery.consultar_detalle_documento_despacho_trx(parametros.numeracionDocumento, parametros.prefijoDocumento, parametros.empresaId, trx)
@@ -894,7 +894,7 @@ class documentosBodegasHelpers {
     });
 
     let errorMsg = '';
-    
+
     resultadoRowOc.forEach(item => {
       let cnt = ((tmpIngs[item.codigo_producto] || 0) + (tmpIngso[item.codigo_producto] || 0));
       item.numero_unidades = parseInt(item.numero_unidades);
@@ -904,7 +904,7 @@ class documentosBodegasHelpers {
     if(errorMsg) throw errorMsg;
 
     trx.commit();
-    
+
 
     let result10 = await this.documentosBodegasQuery.getDoc(parametros, trx)
     cabecera = result10.payload[0];
@@ -950,20 +950,20 @@ class documentosBodegasHelpers {
       let responsePdf = await this.__generarPdf({
         name: 'documentoI002',
         serverUrl: parametros.serverUrl,
-        cabecera: result10.payload[0], 
-        detalle: detalle, 
-        orden: consulta[0], 
-        impresion: impresion, 
-        impuestos: result14[0], 
-        archivoHtml: 'documentoI002.html', 
-        reporte: 'documentoI002', 
+        cabecera: result10.payload[0],
+        detalle: detalle,
+        orden: consulta[0],
+        impresion: impresion,
+        impuestos: result14[0],
+        archivoHtml: 'documentoI002.html',
+        reporte: 'documentoI002',
         data: parametros,
         footerr: {
           nombreUsuario: obj.nombreUsuario,
           fechaActual: this.Global.dateFrmt2(new Date()),
         }
       })
-      
+
       // trx.commit();
       responsePdf.payload.numero_cotizacion = docTemporal[0].numero_cotizacion
       responsePdf.payload.temporalFarmacia = docTemporal[0].temporalFarmacia
@@ -1175,7 +1175,7 @@ class documentosBodegasHelpers {
     obj.empresaDestino = frm[0];
     obj.centroDestino = frm[1];
     obj.bodegaDestino = frm[2];
-    obj.urgencia_id = 0; 
+    obj.urgencia_id = 0;
 
       if(obj.multiple == true){
         let bod = obj.bodegas_pedidos.filter(item => item.empresa_id != obj.empresa_id);
@@ -1183,7 +1183,7 @@ class documentosBodegasHelpers {
             obj.empresaId = bod[0].empresa_id;
             obj.centroUtilidadId = bod[0].centro_utilidad_id;
             obj.bodegaId = bod[0].bodega_id;
-        } else 
+        } else
             throw 'Error al consultar temporales farmacia';
       } else {
         obj.empresaId = obj.empresa_id;
@@ -1206,6 +1206,16 @@ class documentosBodegasHelpers {
     else
         throw 'Error al insertar la cabecera';
   }
+
+    darFormatoTituloAdicionesDocumento(adicionales){
+        let obj = {};
+        for (let i in adicionales) {
+            let name = i.toUpperCase().replace(/_/g, " ");
+            obj[i] = {valor: adicionales[i], titulo: name};
+        }
+        console.log('obj ::::::::::::::::::::::::::::::', obj);
+        return obj;
+    }
 
 }
 

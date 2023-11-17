@@ -310,7 +310,8 @@ class AuthenticationHelper {
                 "estado":"1",
                 "ruta":item.tipo_doc_bodega_id,
                 "rol_id":asignarVariablesModulo.payload[idxModuloDocumentos].rol_id,
-                "estado_opcion_rol":"1"
+                "estado_opcion_rol":"1",
+                "api": item.api
             };
         })
         asignarVariablesModulo.payload[idxModuloDocumentos].opciones = [...asignarVariablesModulo.payload[idxModuloDocumentos].opciones, ...tiposDoc];

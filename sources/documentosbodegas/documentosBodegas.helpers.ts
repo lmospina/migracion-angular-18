@@ -761,6 +761,47 @@ class documentosBodegasHelpers {
     }
   }
 
+  async imprimirTorre(parametros: any)
+  {
+    let documento_cabecera: any = (await this.getDoc(parametros)).payload;
+    let torre: any = await this.documentosBodegasQuery.consultar_torre_documento(parametros);
+    
+    const formato = 'dd-MM-yyyy HH:mm:ss';
+    documento_cabecera[0].fecha_registro =format(documento_cabecera[0].fecha_registro, formato); 
+    documento_cabecera[0]['edb_id'] = parametros.prefijoFactura +" "+ parametros.numeroFactura;
+
+    console.log("veamos documento_cabecera en imprimirTorre >>>>  ", documento_cabecera);
+    console.log("veamos torre en imprimirTorre >>>>  ", torre);
+
+    var documento = {
+      'cabecera': documento_cabecera[0], 
+      'detalle': torre[0], 
+      'footerr': {
+        nombreUsuario: parametros.nombreUsuario,
+        fechaActual: this.Global.dateFrmt2(new Date()),
+      }
+    }
+
+    let obj = {
+      name: this.Global.ramdom(10) + "_" + this.Global.dateFrmt1(new Date()),
+      html: `./sources/documentosbodegas/reports/documentoI011.html`, 
+      helpers: { formatMoney: this.Global.formatMoney },
+      fechaActual: this.Global.dateFrmt1(new Date()),
+      data: { info: documento },
+      makeHtml: true,
+      serverUrl: parametros.serverUrl,
+      margin: "100px",
+      footer: {
+        contents: {
+          default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+        }
+      },
+    }
+    
+    const response = await this.Global.generatePdf(obj);
+    return response;
+  }
+
   async insertItemFOC(obj: any) {
     let response = await this.documentosBodegasQuery.isExistenciaEnBodegaDestino(obj)
     if (response.length > 0) {
@@ -1119,6 +1160,22 @@ class documentosBodegasHelpers {
 
     // trx.commit();
     return { error: false, payload: { empresa_id: empresa_id, prefijo_documento: prefijo_documento, numeracion_documento: numeracion_documento } }
+  }
+
+  async listarDocumetosGenerados_I011(obj)
+  {    
+
+    let listaDocumetosGenerados = await this.documentosBodegasQuery.listarDocumetosGenerados(obj);
+    
+
+    for (const documento of listaDocumetosGenerados) {
+      let torre = await this.documentosBodegasQuery.listarTorres(documento);
+      documento['torres'] = torre;
+    };
+      // console.log("veamos el resultado en listaDocumetosGenerados >>>> ", listaDocumetosGenerados);
+
+    return listaDocumetosGenerados;
+    
   }
 
   async __generarCotizacionAutomaticaIngreso(obj, trx) {

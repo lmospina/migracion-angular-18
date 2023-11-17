@@ -2058,7 +2058,7 @@ class Query {
 
         let sql = `SELECT
         DISTINCT b.tipo_doc_general_id as tipo_doc_bodega_id,
-        c.descripcion
+        CONCAT( b.tipo_doc_general_id ,' - ', c.descripcion) as descripcion
     FROM
         inv_bodegas_documentos as a
         inner join documentos as b on(
@@ -2077,7 +2077,7 @@ class Query {
         let query = knex.raw(sql,  { 1: obj.empresaId, 2: obj.centroUtilidadId, 3: obj.bodegaId,  4: obj.invTipoMovimiento })
     
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("listarTiposDocumentosBodegaEmpresa Query ---------------------------------- ", result.toString());
+        console.log("listarTiposDocumentosBodegaEmpresa Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result);
     }
 
@@ -2591,7 +2591,57 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result, 'Error al consultar la autorizacion de proveedor', null, null);
 
-        
+    }
+    
+    async listarTorres(parametros:any)
+    {
+        var sql = `  select
+                        distinct case
+                            when t.torre is null then 'Sin Torre'
+                            else t.torre
+                        end as torre
+                    from
+                        "inv_bodegas_movimiento_d" as "d"
+                    left join
+                            "param_torreproducto" as "t"
+                                on
+                        "d"."codigo_producto" = "t"."codigo_producto"
+                    where
+                        "d"."prefijo" = :1
+                        and "d"."numero" = :2`;
+
+        var query = knex.raw(sql, {1: parametros.prefijo, 2: parametros.numero});
+        // console.log("listarTorres Query ---------------------------------- ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al consultar las torres del documento', null, null);
+
+    }
+
+    async consultar_torre_documento(parametros:any)
+    {
+        var sql = `select
+                        "a"."codigo_producto",
+                        "a"."lote",
+                        "a"."cantidad"::integer,
+                        to_char("a"."fecha_vencimiento", 'dd-mm-yyyy') as fecha_vencimiento,
+                        fc_descripcion_producto("b"."codigo_producto") as nombre,
+                        "param"."torre"
+                    from
+                        "inv_bodegas_movimiento_d" as "a"
+                        inner join "inventarios_productos" as "b" on "a"."codigo_producto" = "b"."codigo_producto"
+                        left join "param_torreproducto" as "param" on "param"."codigo_producto" = "a"."codigo_producto"
+                    where
+                        "a"."empresa_id" = :1
+                        and "a"."prefijo" = :2
+                        and "a"."numero" = :3
+                        and "param"."torre" = :4
+                    order by
+                        "param"."torre" asc`;
+
+        var query = knex.raw(sql, {1: parametros.empresaId, 2: parametros.prefijo, 3: parametros.numero, 4: parametros.torre});
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al consultar la torre', null, null);
+
     }
 }
 

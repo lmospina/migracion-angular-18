@@ -703,8 +703,14 @@ export default class documentosbodegasController {
         ];
         let validacion = this.Global.validarCampos(obj, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarDocumetosGenerados(obj);          
-        console.log("prueba listarDocumetosGenerados >>>> ", obj);
+        let response = null
+        if (obj.tipoDocGeneralId == 'I011') {
+             response = await this.documentosBodegasHelpers.listarDocumetosGenerados_I011(obj);   
+        } else {
+             response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarDocumetosGenerados(obj);   
+        }
+        // console.log("OBJ listarDocumetosGenerados ----------------> ", obj);
+        // console.log("response listarDocumetosGenerados >>>> ", response);
         res.send(this.Global.r({ error: false, payload: response }));
 
     }
@@ -721,6 +727,23 @@ export default class documentosbodegasController {
         if(validacion) throw {msg: validacion};
         console.log("prueba crearHtmlAutorizacion >>>> ", obj);
         let response = await this.documentosBodegasHelpers.crearHtmlAutorizacion(obj);          
+        res.send(this.Global.r(response));
+    }
+  
+    async imprimirTorre(req: Request, res: Response) {
+        var obj = req.query; 
+        console.log("prueba imprimirTorre >>>> ", obj);
+        let campos = [
+            {op: 'prefijo', txt: 'prefijo de documento'},
+            {op: 'numero', txt: 'numero de documento'},
+            {op: 'prefijoFactura', txt: 'prefijo de la factura'},
+            {op: 'numeroFactura', txt: 'numero de la factura'},
+            {op: 'torre', txt: 'torre'},
+        ];
+        obj.serverUrl = this.Global.getReqReferer(req)
+        let validacion = this.Global.validarCampos(obj, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.documentosBodegasHelpers.imprimirTorre(obj);          
         res.send(this.Global.r(response));
     }
 }

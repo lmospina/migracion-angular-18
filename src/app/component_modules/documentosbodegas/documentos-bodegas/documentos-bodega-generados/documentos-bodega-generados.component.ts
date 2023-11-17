@@ -21,7 +21,7 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
     { tipo: 'I', descripcion: " Ingreso " },
     { tipo: 'E', descripcion: " Egreso " }
   ];
-
+  loading: boolean = false;
   colums: any = { ...this.tabla.columnas };
 
   constructor(
@@ -58,6 +58,8 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
   }
 
   async listarDocumetosGenerados(termino_busquedaTmp) {
+    this.loading = true;
+
     console.log("tipoDocumento >>>>  ", this.tipoDocumento);
     console.log("claseDocumento >>>>  ", this.claseDocumento);
     console.log("termino_busquedaTmp >>>>  ", termino_busquedaTmp);
@@ -77,6 +79,7 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
     console.log("listado_documentos_temporales >>> ", listado_documentos_generados); 
     if (this._snackBar.valError(listado_documentos_generados)) return;
     this.listadoDocumentosGenerados = listado_documentos_generados.payload;   
+    this.loading = false;
      this.inicializarTabla();
 
 
@@ -125,6 +128,57 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
         window.open(namePdf, '_blank')
       
   }
+  ocultarAutorizacion(row){
+
+    var mostrar = true;
+    if (
+      row.tipo_doc_bodega_id == 'I011' ||
+      row.tipo_doc_bodega_id == 'E009' ||
+      row.tipo_doc_bodega_id == 'I012' ||
+      row.tipo_doc_bodega_id == 'E017' ||
+      row.tipo_doc_bodega_id == 'I015' ||
+      row.tipo_doc_bodega_id == 'E007' ||
+      row.tipo_doc_bodega_id == 'I007' ||
+      row.tipo_doc_bodega_id == 'I008'
+    ) {
+      mostrar = false;
+    }
+    return mostrar;
+  }
+  ocultarTorre(row){
+
+    var mostrar = false;
+    if (row.tipo_doc_bodega_id == 'I011' ) {
+      mostrar = true;
+    }
+    return mostrar;
+  }
+
+  async imprimirTorre(documento, torre)
+  {
+
+    var nombreUsuario = JSON.parse(localStorage.getItem('data') || '{}').nombreUsuario; 
+    
+    console.log("veamos las documento >>> ", documento);
+    console.log("veamos las torres >>> ", torre);
+
+    var obj = {
+      prefijo: documento.prefijo,
+      numero: documento.numero,
+      prefijoFactura: documento.prefijo_doc_cliente,
+      numeroFactura: documento.numero_doc_cliente,
+      torre: torre.torre,
+      nombreUsuario: nombreUsuario
+    }
+
+    let imprimirTorre = await this.service.get('imprimirTorre', obj);
+
+    if (this._snackBar.valError(imprimirTorre)) return;
+    var response_html = imprimirTorre.payload.namePdf.replace('.pdf', '.html')
+        let namePdf = '../../../../assets/documents_generated/generals/'+response_html
+        window.open(namePdf, '_blank')
+    
+  }
 
   ngOnInit(): void {
     this.tabla.resizeTable(600);
@@ -134,12 +188,12 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns: any = [
-      { name: 'Tipo de Documento',  prop:'tipo_movimiento', width: 140 },
-      { name: 'Doc Bod ID',  prop:'tipo_doc_bodega_id', width: 140 },
-      { name: 'Doc ID',  prop:'documento_id', width: 140 },
+      { name: 'Tipo de Documento',  prop:'tipo_movimiento', width: 70 },
+      { name: 'Doc Bod ID',  prop:'tipo_doc_bodega_id', width: 100 },
+      { name: 'Doc ID',  prop:'documento_id', width: 100 },
       { name: 'Numero',  prop:'numero_doc', width: 140 },
-      { name: 'Descripción',  prop:'descripcion', width: 140 },
-      { name: 'observacion',  prop:'observacion', width: 140 },
+      { name: 'Descripción',  prop:'descripcion', width: 215 },
+      { name: 'observacion',  prop:'observacion', width: 215 },
       { name: 'fecha',  prop:'fecha_registro', width: 140 },
       { name: 'Acciones',  prop:'', width: 140 },
       { name: 'Autoriacion',  prop:'', width: 140 },

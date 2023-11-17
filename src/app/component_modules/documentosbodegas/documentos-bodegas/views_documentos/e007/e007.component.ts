@@ -210,7 +210,10 @@ export class E007Component implements OnInit {
         empresa_id:documentoCreado.payload.empresa_id, 
         prefijo: documentoCreado.payload.prefijo_documento,
         numero: documentoCreado.payload.numeracion_documento,
-        tipoEngreso: JSON.stringify(this.tipoEngreso)
+        tipo_id_tercero: this.cliente['tipo_id_tercero'],
+        tercero_id: this.cliente['tercero_id'],
+        tipoEngreso: JSON.stringify(this.tipoEngreso),
+        tipo_doc_bodega_id: 'E007'
       });
 
       if(this._snackBar.valError(pdf)) return;
@@ -219,6 +222,7 @@ export class E007Component implements OnInit {
         window.open(namePdf, '_blank')
       
     }
+    this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
     
     
   }
@@ -229,9 +233,11 @@ export class E007Component implements OnInit {
       doc_tmp_id: this.doc_tmp_id
     }
 
-    const eliminar_documento= await this.E007Service.eliminarGetDocTemporal(obj);
+    const eliminar_documento= await this.E007Service.eliminarGetDocTemporal(obj).then(result=>{
+      this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
 
-    this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
+    })
+
 
   }
 

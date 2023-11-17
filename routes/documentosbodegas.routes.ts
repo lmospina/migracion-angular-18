@@ -88,5 +88,12 @@ router.route('/eliminarProductoMovimientoBodegaTemporal')
 router.route('/execCrearDocumento')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.execCrearDocumento, wrap, req, res)());
 
+router.route('/listarDocumetosGenerados')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarDocumetosGenerados, wrap, req, res)());
+
+router.route('/crearHtmlAutorizacion')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.crearHtmlAutorizacion, wrap, req, res)());
+router.route('/imprimirTorre')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.imprimirTorre, wrap, req, res)());
 
 export default router;

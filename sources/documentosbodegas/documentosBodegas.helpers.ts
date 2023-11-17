@@ -489,10 +489,11 @@ class documentosBodegasHelpers {
     let trx = await this.documentosBodegasQuery.knex.transaction();
 
     await this.documentosBodegasQuery.eliminarDocumentoTemporal_d(obj, trx);
-    await this.documentosBodegasQuery.deleteDocumentoTemporal(obj, trx);
     await this.documentosBodegasQuery.eliminarMovimientoConceptoEgreso(obj, trx);
+    await this.documentosBodegasQuery.deleteDocumentoTemporal(obj, trx);
 
-    trx.rollback();
+    // trx.rollback();
+    trx.commit();
     return false;
 
   }
@@ -627,9 +628,39 @@ class documentosBodegasHelpers {
     return documento_detalle;
   }
 
+  async listarClienteId(parametros) {
+    var cliente_id = this.documentosBodegasQuery.listarClienteId(parametros).
+      then(cliente => {
+
+        if (cliente.rowCount <= 0 || cliente.payload <= 0) {
+          throw "Error al obtener el tercero.";
+        } else if (cliente.error) {
+          throw cliente;
+        } else {
+          return cliente;
+        }
+      })
+    return cliente_id;
+  }
+
   async generarPDfDocumentoBodega(parametros) {
+    console.log("parametros.tipo_doc_bodega_id >>> ", parametros);
+    var formatoDocumentoPdf = null;
+
     let documento_cabecera: any = await this.getDoc(parametros);
-    let documento_detalle: any = await this.consultar_detalle_documento(parametros);
+    var documento_detalle = null;
+
+    if (parametros.tipo_doc_bodega_id == 'E007') {
+      formatoDocumentoPdf = 'documentoE007.html'
+      documento_detalle = await this.consultar_detalle_documento(parametros);
+    }else
+    {
+      throw {msg:`El documento ${parametros.tipo_doc_bodega_id} no se ecuentra parametrizado.`}
+    }
+    let listarClienteId: any = await this.listarClienteId(parametros);
+    let egreso: any = await this.documentosBodegasQuery.listarEgresos(parametros.tipoEngreso);
+
+
     if (documento_cabecera.rowCount <= 0 || documento_cabecera.payload <= 0) { throw "Error al obtener el documento ."; }
     if (documento_cabecera.error) { throw documento_cabecera; }
     if (documento_detalle.rowCount <= 0 || documento_detalle.payload <= 0) { throw "Error al obtener el detalle documento ."; }
@@ -645,14 +676,15 @@ class documentosBodegasHelpers {
     }
 
     documento.cabecera.fecha_registro = this.Global.dateFrmt2(documento.cabecera.fecha_registro)
-    documento.cabecera['tipoEngreso'] = parametros.tipoEngreso;
+    documento.cabecera['tipoEngreso'] = egreso.rows[0];
+    documento.cabecera['cliente'] =  listarClienteId[0].tipo_id_tercero +" "+listarClienteId[0].tercero_id+": "+listarClienteId[0].nombre_tercero;
 
     console.log("el documento total es >>>> ", documento);
 
     try {
       let obj = {
         name: this.Global.ramdom(10) + "_" + this.Global.dateFrmt1(new Date()),
-        html: './sources/documentosbodegas/reports/documentoE007.html', //-----------------
+        html: `./sources/documentosbodegas/reports/${formatoDocumentoPdf}`, //-----------------
         helpers: { formatMoney: this.Global.formatMoney },
         fechaActual: this.Global.dateFrmt1(new Date()),
         data: { info: documento },
@@ -674,6 +706,100 @@ class documentosBodegasHelpers {
 
     }
 
+  }
+
+  async crearHtmlAutorizacion(parametros) {
+    console.log("parametros >>>< ", parametros);
+
+
+    let documento_cabecera: any = (await this.getDoc(parametros)).payload;
+    let autorizacionIngreso: any = await this.documentosBodegasQuery.consultarAutorizacionesIngreso(parametros);
+    let autorizacionProveedor: any = await this.documentosBodegasQuery.consultarAutorizacionesProveedor(parametros);
+
+    const fechas = new Date();
+    const formato = 'dd-MM-yyyy';
+    const today = format(fechas, formato);
+    documento_cabecera[0]['usuario']=parametros.usuarioId;
+    documento_cabecera[0]['fechaActual']=today;
+
+
+    if (autorizacionIngreso.length > 0) {
+
+
+      var documento = {
+        'cabecera': documento_cabecera[0],
+        'detalle': autorizacionIngreso[0],
+        'adicional': autorizacionProveedor[0],
+        'footerr': {
+          nombreUsuario: documento_cabecera[0].usuario,
+          fechaActual: this.Global.dateFrmt2(new Date()),
+        }
+      }
+
+      let obj = {
+        name: this.Global.ramdom(10) + "_" + this.Global.dateFrmt1(new Date()),
+        html: `./sources/documentosbodegas/reports/autorizacionI002.html`,
+        helpers: { formatMoney: this.Global.formatMoney },
+        fechaActual: this.Global.dateFrmt1(new Date()),
+        data: { info: documento },
+        makeHtml: true,
+        serverUrl: parametros.serverUrl,
+        margin: "100px",
+        footer: {
+          contents: {
+            default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+          }
+        },
+      }
+
+      console.log("obj para pdf >>>> ", obj);
+      const response = await this.Global.generatePdf(obj);
+      return response;
+
+    } else {
+      throw{msg:'NO TIENE PRODUCTOS AUTORIZADOS'};
+    }
+  }
+
+  async imprimirTorre(parametros: any)
+  {
+    let documento_cabecera: any = (await this.getDoc(parametros)).payload;
+    let torre: any = await this.documentosBodegasQuery.consultar_torre_documento(parametros);
+
+    const formato = 'dd-MM-yyyy HH:mm:ss';
+    documento_cabecera[0].fecha_registro =format(documento_cabecera[0].fecha_registro, formato);
+    documento_cabecera[0]['edb_id'] = parametros.prefijoFactura +" "+ parametros.numeroFactura;
+
+    console.log("veamos documento_cabecera en imprimirTorre >>>>  ", documento_cabecera);
+    console.log("veamos torre en imprimirTorre >>>>  ", torre);
+
+    var documento = {
+      'cabecera': documento_cabecera[0],
+      'detalle': torre[0],
+      'footerr': {
+        nombreUsuario: parametros.nombreUsuario,
+        fechaActual: this.Global.dateFrmt2(new Date()),
+      }
+    }
+
+    let obj = {
+      name: this.Global.ramdom(10) + "_" + this.Global.dateFrmt1(new Date()),
+      html: `./sources/documentosbodegas/reports/documentoI011.html`,
+      helpers: { formatMoney: this.Global.formatMoney },
+      fechaActual: this.Global.dateFrmt1(new Date()),
+      data: { info: documento },
+      makeHtml: true,
+      serverUrl: parametros.serverUrl,
+      margin: "100px",
+      footer: {
+        contents: {
+          default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+        }
+      },
+    }
+
+    const response = await this.Global.generatePdf(obj);
+    return response;
   }
 
   async insertItemFOC(obj: any) {
@@ -1034,6 +1160,22 @@ class documentosBodegasHelpers {
 
     // trx.commit();
     return { error: false, payload: { empresa_id: empresa_id, prefijo_documento: prefijo_documento, numeracion_documento: numeracion_documento } }
+  }
+
+  async listarDocumetosGenerados_I011(obj)
+  {
+
+    let listaDocumetosGenerados = await this.documentosBodegasQuery.listarDocumetosGenerados(obj);
+
+
+    for (const documento of listaDocumetosGenerados) {
+      let torre = await this.documentosBodegasQuery.listarTorres(documento);
+      documento['torres'] = torre;
+    };
+      // console.log("veamos el resultado en listaDocumetosGenerados >>>> ", listaDocumetosGenerados);
+
+    return listaDocumetosGenerados;
+
   }
 
   async __generarCotizacionAutomaticaIngreso(obj, trx) {

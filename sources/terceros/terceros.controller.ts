@@ -6,17 +6,16 @@ import Global from '../../global_helpers/global.helpers';
 export default class TercerosController {
     TercerosHelper: TercerosHelper;
     Error: Error;
-    Global: Global;
+    Glb: Global;
 
     constructor () {
         this.TercerosHelper = new TercerosHelper();
         this.Error = new Error();
-        this.Global = new Global();
+        this.Glb = new Global();
     }
 
     async listaClientes(data:any){
-        let campos = [{op: 'empresaId', txt: 'empresa'},];
-        let validacion = this.Global.validarCampos(data, campos);
+        let validacion = this.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'},]);
         if(validacion) throw {error: true, msg: validacion};
         let  clientes = this.TercerosHelper.listaClientes(data.empresaId, data.terminoBusqueda);
         return clientes;
@@ -35,5 +34,15 @@ export default class TercerosController {
     async listarLaboratorios(){
         let  clientes = await this.TercerosHelper.listarLaboratorios();
         return clientes;
+    }
+
+
+
+    async listarOperariosBodega(req:Request, res:Response){
+        let data:any = req.query;
+        let validacion = this.Glb.validarCampos(data, [{op: 'estadoRegistro', txt: 'estado registro'},]);
+        if(validacion) throw {error: true, msg: validacion};
+        let payload = await this.TercerosHelper.TercerosQuery.listarOperariosBodega(data.estadoRegistro, data.terminoBusqueda);
+        res.send(this.Glb.r({error:false, payload}));
     }
 }

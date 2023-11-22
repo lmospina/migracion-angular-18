@@ -65,7 +65,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.listarPedidosClientes(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, data.estado, data.estado_pedido, 1);
+        let response = await this.pcHelper.listarPedidosClientes(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, data.estado, data.estado_pedido, 1, data.urgenciaId);
         res.send(this.Glb.r(response));
     }
 

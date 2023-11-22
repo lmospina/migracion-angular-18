@@ -7,7 +7,6 @@ import Cnts from '../../lib/Constants';
 class Query {
 
     Error: Error;
-    Settings: any;
     Glb: Global;
     knex: any = knex;
 

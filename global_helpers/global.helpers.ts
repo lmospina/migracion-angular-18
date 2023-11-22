@@ -545,9 +545,9 @@ class Global {
         // console.log('checkRawInsert', result);
         if(result.error) {
             if(trx){ if(!trx.isCompleted()) trx.rollback(); }
-            throw result;
+            throw cero ? {...result, msg: cero} : result;
         }
-        let rowCount = typeof result.payload == 'number' ? result.payload : result.payload.rowCount;
+        let rowCount = typeof result.payload == 'number' ? result.payload : (Array.isArray(result.payload) ? result.payload.length : result.payload.rows.length);
         let payload = typeof result.payload == 'number' ? result.payload : (Array.isArray(result.payload) ? result.payload : result.payload.rows);
         // console.log('payload', payload);
         if(cero){
@@ -560,7 +560,6 @@ class Global {
                 if(trx) { trx.rollback(); throw  {msg: dos} } else throw {msg: dos};
             }
         }
-
         return {error: false, payload: value ? (typeof value === 'boolean' ? (value ? payload[0] : payload) : payload[0][value]) : payload};
     }
 

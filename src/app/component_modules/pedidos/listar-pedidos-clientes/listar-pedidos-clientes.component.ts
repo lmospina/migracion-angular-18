@@ -139,19 +139,19 @@ export class ListarPedidosClientesComponent implements OnInit {
       this[model] = event;
   }
 
-  /**
+    /**
       * +Descripcion: funcion que es llamada al buscar cotizaciones ya sea mediante enter o click en el icono de buscar
       * @param {event} event : el evento para poder identificar si es which que se requiere y obtener el valor
       * @returns {void}
-  */
-  async buscadorPedidos(event: any) {
+    */
+    async buscadorPedidos(event: any) {
       console.log('event ============================================', event );
 
       if (this.form.enterOrNoButton(event.which)) {
           await this.listarPedidos();
           //this.tabla.resizeTable(600);
       }
-  }
+    }
 
 
     async generarObservacionCartera(pedido){
@@ -164,11 +164,11 @@ export class ListarPedidosClientesComponent implements OnInit {
         }
     }
 
-  /**
+    /**
       * +Descripcion: Funcion encargada de consultar la lista de cotizaciones
       * @param {type} estado
       * @returns {void}
-  */
+    */
     async listarPedidos() {
         console.log('localStorage.getItem("data")', localStorage.getItem("data"));
         let obj = {

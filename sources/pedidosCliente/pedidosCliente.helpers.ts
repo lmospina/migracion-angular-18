@@ -47,8 +47,8 @@ class PedidosClienteHelper {
     }
 
 
-    async listarPedidosClientes(empresaId: string,bodegaId: string, fechaInicial:string, fechaFinal:string, terminoBusqueda: string, tipoBusqueda: string, estado: string, estadoPedido: string, pagina:number, estadoCotizacion?:number){
-        const result = await this.pcQuery.listarPedidosClientes(empresaId, bodegaId, fechaInicial, fechaFinal, terminoBusqueda, tipoBusqueda, estado, estadoPedido, pagina, estadoCotizacion);
+    async listarPedidosClientes(empresaId: string,bodegaId: string, fechaInicial:string, fechaFinal:string, terminoBusqueda: string, tipoBusqueda: string, estado: string, estadoPedido: string, pagina:number, urgenciaId:number, estadoCotizacion?:number){
+        const result = await this.pcQuery.listarPedidosClientes(empresaId, bodegaId, fechaInicial, fechaFinal, terminoBusqueda, tipoBusqueda, estado, estadoPedido, pagina, urgenciaId, estadoCotizacion);
         if(result.error) throw result;
         return result;
     }
@@ -974,9 +974,9 @@ class PedidosClienteHelper {
     }
 
 
-    validacionesRegulados(item, esCotizacion){
+    validacionesRegulados(item, esCotizacion = false){
         let resp = [];
-        let bis = `el producto ${item.codigo_producto}` + (esCotizacion ? ` en el ${item.empresa_id != item.empresa_origen_producto ? 'Destino' : 'Origen'},` : ``);
+        let bis = `el producto ${item.codigo_producto}` + (esCotizacion ? ` en el ${item.empresa_id != item.empresa_origen_producto ? 'Destino' : 'Origen'},` : `(Ped: ${item.numero_pedido})`);
         let texto = '';
         let valor_unitario = parseFloat(item.valor_unitario);
         let precio_regulado = parseFloat(item.precio_regulado);
@@ -2174,6 +2174,25 @@ class PedidosClienteHelper {
             });
         });
         return {productosValidos, productosInvalidos};
+    }
+
+
+
+    async validacionReguladoProductoPedido(pedidos){
+        let validacion = await this.pcQuery.validacionReguladoProductoPedido(pedidos);
+        console.log('validacion :::::::::::::::::::::::::::::::', validacion);
+        let resp = [];
+        validacion.forEach( item => {
+            let response = this.validacionesRegulados(item);
+            if(response.length)
+                resp = [...resp, ...response];
+        })
+        if(resp.length)
+            throw {msg: resp.join(',')}
+
+
+
+
     }
 
 

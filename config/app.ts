@@ -26,6 +26,7 @@ import actasTecnicasRoutes from '../routes/actasTecnicas.routes';
 import kardexRoutes from '../routes/kardex.routes'
 import documentosBodegasRoutes from '../routes/documentosbodegas.routes';
 import E008Routes from '../routes/documentosBodegas/E008.routes';
+import asignacionPedidos from '../routes/asignacionPedidos.routes';
 
 //controller
 import AuthenticationController from '../sources/authentication/authentication.controller';
@@ -152,6 +153,7 @@ export class App {
         this.app.use(_path+'/documentosBodegas', documentosBodegasRoutes);
         this.app.use(_path+'/planillasDespacho', planillasDespacho);
         this.app.use(_path+'/documentosBodegas/E008', E008Routes);
+        this.app.use(_path+'/AsignarPedidos', asignacionPedidos);
 
         // fs.readdirSync(path).forEach(function(file) {
         //     let filename = file.replace('.ts','')

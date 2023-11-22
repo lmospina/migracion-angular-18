@@ -4,6 +4,7 @@ let path = "apiRoutes/";
 let ordenesC = 'ListarOrdenes';
 let pedClientes = 'ListarPedidosClientes';
 let pedFarmacias = 'ListarPedidosFarmacias';
+let asignarPedidos = 'AsignarPedidos';
 let paramProductos = 'ParametrizacionProductosClientes';
 let bodegas = 'DocumentosBodegas';
 let actasTecnicas = 'ListarActas';
@@ -115,6 +116,14 @@ const ApiRoutes = {
         consultarLogs: ruta('consultarLogs',pedClientes),
         cargarPoductosPlano: ruta('cargarPoductosPlano',pedClientes),
         imprimirDocumentoDespacho: ruta('imprimirDocumentoDespacho', pedClientes),
+
+    },
+
+    asginacionPedidos : {
+        consultarTiposUrgencia: ruta('consultarTiposUrgencia',asignarPedidos),
+        listarPedidosClientes: ruta('listarPedidosClientes',asignarPedidos),
+        listarOperariosBodega: ruta('listarOperariosBodega',asignarPedidos),
+        asignarResponsable: ruta('asignarResponsable',asignarPedidos),
 
     },
 

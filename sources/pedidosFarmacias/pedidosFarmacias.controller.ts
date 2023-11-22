@@ -484,7 +484,7 @@ export default class PedidosFarmaciasController {
     }
 
     /**
-        * +Descripcion: Hace un llamado para generar el pdf de la planilla de despacho
+        * +Descripcion: Hace un llamado para generar el pdf del despacho E008
         * @returns {response {error: bool, payload: any[]}}
     */
      async imprimirDocumentoDespacho(req:Request, res:Response){

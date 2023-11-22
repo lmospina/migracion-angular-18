@@ -7,9 +7,12 @@ import { Component, OnInit } from '@angular/core';
 })
 export class AsignarPedidosComponent implements OnInit {
 
-  constructor() { }
+    step: number = 0;
 
-  ngOnInit(): void {
-  }
+    constructor() { }
+
+    ngOnInit(): void {
+
+    }
 
 }

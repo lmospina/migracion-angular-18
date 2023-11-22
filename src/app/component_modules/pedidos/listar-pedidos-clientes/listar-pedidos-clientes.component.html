@@ -9,17 +9,14 @@
         </mat-select>
     </mat-form-field>
 
-    <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" (valueChange)="asignar('fechaInicial', $event)">
-    </app-dft-date-picker>
+    <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
     <app-dft-date-picker class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+
+    <app-dft-select-srch-ngx [data]="estados" [value]="estado" placeholder="estado"  class="dft_mr_right_5"
+        (valueChange) = "asignar('estado',$event)" ></app-dft-select-srch-ngx>
+
+
     <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="tipoBusqueda"  (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
-
-    <app-dft-select-srch-ngx [data]="estados" [value]="estado" placeholder="estado"  class="dft_mr_right_5"
-        (valueChange) = "asignar('estado',$event)" ></app-dft-select-srch-ngx>
-
-    <app-dft-select-srch-ngx [data]="estados" [value]="estado" placeholder="estado"  class="dft_mr_right_5"
-        (valueChange) = "asignar('estado',$event)" ></app-dft-select-srch-ngx>
-
     <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
         <mat-label>{{tipoBusqueda?.placeholder || 'Buscar ...'}}</mat-label>
         <input matInput placeholder="Buscar" (keypress)="buscadorPedidos($event)" [(ngModel)]="filtroBusqueda">

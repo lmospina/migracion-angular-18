@@ -1,1 +1,25 @@
-<p>asignar-pedidos works!</p>
+<app-dft-titulo-modulo titulo="Asignar Pedidos"></app-dft-titulo-modulo>
+
+<mat-tab-group [selectedIndex]="step"  (selectedIndexChange)="step = $event;">
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">list</mat-icon>
+                Cientes
+        </ng-template>
+        <app-asignar-pedidos-clientes *ngIf="step == 0"></app-asignar-pedidos-clientes>
+    </mat-tab>
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">list</mat-icon>
+                Farmacias
+        </ng-template>
+        <app-listar-pedidos-temporales-farmacias *ngIf="step == 1"></app-listar-pedidos-temporales-farmacias>
+    </mat-tab>
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">timer</mat-icon>
+            Indicador de Pedidos
+        </ng-template>
+        <app-listar-pedidos-temporales-farmacias *ngIf="step == 2"></app-listar-pedidos-temporales-farmacias>
+    </mat-tab>
+</mat-tab-group>

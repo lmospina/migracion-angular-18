@@ -118,6 +118,36 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
+
+    /**
+        * Descripcion: inserta los productos validos subidos de archivo plano
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async listarOperariosBodega(estadoRegistro: string, terminoBusqueda: string) {
+        var columnas = [
+            "a.operario_id",
+            "a.nombre as nombre_operario",
+            "a.nombre as descripcion",
+            "a.usuario_id",
+            "b.usuario as descripcion_usuario",
+            "a.estado",
+            knex.raw("case when a.estado='1' then 'Activo' else 'Inactivo' end as descripcion_estado")
+        ];
+
+        var query = knex.column(columnas).
+        from("operarios_bodega as a").
+        leftJoin("system_usuarios as b","a.usuario_id", "b.usuario_id").
+        where(function(){
+            if(estadoRegistro){
+                this.where("a.estado", estadoRegistro);
+            }
+        });
+        if(terminoBusqueda)
+            query.andWhere("a.nombre", Cnts.db.LIKE, "%" + terminoBusqueda + "%");
+        let result = await this.Glb.builderSelectResponse(query ,true);
+        return this.Glb.checkQueryAll(result);
+    }
+
 }
 
 export default Query;

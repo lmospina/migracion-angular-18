@@ -7,6 +7,7 @@ let pedFarmacias = 'ListarPedidosFarmacias';
 let asignarPedidos = 'AsignarPedidos';
 let paramProductos = 'ParametrizacionProductosClientes';
 let bodegas = 'DocumentosBodegas';
+let dispensacionHc = 'dispensacionHC';
 let actasTecnicas = 'ListarActas';
 let kardex = 'ListarProductos'
 let auth = 'authentication';
@@ -281,7 +282,13 @@ const ApiRoutes = {
 
     parametrizacionProductos : {
         listarContratos: ruta('listarContratos', paramProductos),
+    },
+
+    dispensacionHc : {
+        listarTipoDocumento: ruta('listarTipoDocumento', dispensacionHc)
+
     }
+
 
 }
 

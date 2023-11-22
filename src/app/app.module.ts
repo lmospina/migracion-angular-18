@@ -145,6 +145,7 @@ import { TemporalesDocumentosBodegasComponent } from './component_modules/docume
 import { DialogUploadXmlComponent } from './component_utilities/dialog-xml-upload/dialog-upload-xml/dialog-upload-xml.component'
 import { DialogXmlUploadComponent } from './component_utilities/dialog-xml-upload/dialog-xml-upload.component';
 import { DocumentosBodegaGeneradosComponent } from './component_modules/documentosbodegas/documentos-bodegas/documentos-bodega-generados/documentos-bodega-generados.component';
+import { DispensarFormulaComponent } from './component_modules/dispensacionHc/dispensar-formula/dispensar-formula.component';
 import { AsignarPedidosClientesComponent } from './component_modules/pedidos/asignar-pedidos/asignar-pedidos-clientes/asignar-pedidos-clientes.component';
 import { AsignarPedidoComponent } from './component_modules/pedidos/asignar-pedidos/asignar-pedidos-clientes/asignar-pedido/asignar-pedido.component';
 
@@ -276,6 +277,7 @@ import { AsignarPedidoComponent } from './component_modules/pedidos/asignar-pedi
     DialogUploadXmlComponent,
     DialogXmlUploadComponent,
     DocumentosBodegaGeneradosComponent,
+    DispensarFormulaComponent,
     AsignarPedidosClientesComponent,
     AsignarPedidoComponent,
   ],

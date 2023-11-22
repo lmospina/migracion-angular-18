@@ -16,7 +16,7 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
   tipoDocumento: any = []
   listaTipoDocumento: any = [];
   listadoDocumentosGenerados: any[] = [];
-  claseDocumento: any = []
+  claseDocumento: any = [];
   listaClaseDocumentos = [
     { tipo: 'I', descripcion: " Ingreso " },
     { tipo: 'E', descripcion: " Egreso " }

@@ -25,6 +25,7 @@ import parametrizacionProductos from '../routes/parametrizacionProductos.routes'
 import actasTecnicasRoutes from '../routes/actasTecnicas.routes';
 import kardexRoutes from '../routes/kardex.routes'
 import documentosBodegasRoutes from '../routes/documentosbodegas.routes';
+import dispensacionHC from '../routes/dispensacionHc.routes';
 import E008Routes from '../routes/documentosBodegas/E008.routes';
 import asignacionPedidos from '../routes/asignacionPedidos.routes';
 
@@ -152,6 +153,7 @@ export class App {
         this.app.use(_path+'/ListarProductos', kardexRoutes);
         this.app.use(_path+'/documentosBodegas', documentosBodegasRoutes);
         this.app.use(_path+'/planillasDespacho', planillasDespacho);
+        this.app.use(_path+'/dispensacionHC', dispensacionHC);
         this.app.use(_path+'/documentosBodegas/E008', E008Routes);
         this.app.use(_path+'/AsignarPedidos', asignacionPedidos);
 

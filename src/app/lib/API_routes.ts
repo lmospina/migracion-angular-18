@@ -124,7 +124,17 @@ const ApiRoutes = {
         consultarTiposUrgencia: ruta('consultarTiposUrgencia',asignarPedidos),
         listarPedidosClientes: ruta('listarPedidosClientes',asignarPedidos),
         listarOperariosBodega: ruta('listarOperariosBodega',asignarPedidos),
-        asignarResponsable: ruta('asignarResponsable',asignarPedidos),
+        asignarResponsableCliente: ruta('asignarResponsableCliente',asignarPedidos),
+        desasignarPedidoCliente: ruta('desasignarPedidoCliente',asignarPedidos),
+
+        listarPedidosFarmacias: ruta('listarPedidosFarmacias',asignarPedidos),
+        asignarResponsableFarmacias: ruta('asignarResponsableFarmacias',asignarPedidos),
+        eliminarResponsablesPedidoFarmacia: ruta('eliminarResponsablesPedidoFarmacia',asignarPedidos),
+
+
+
+
+
 
     },
 

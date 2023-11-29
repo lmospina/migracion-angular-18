@@ -354,6 +354,7 @@ class PedidosFarmaciasHelper {
             console.log('insertarResponsablesPedidos *********************************');
             await this.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
         }
+        await this.pfQuery.actualizarEstadoActualPedido(numeroPedido, estadoPedido, trx);
         return true;
     }
 
@@ -374,9 +375,10 @@ class PedidosFarmaciasHelper {
                 let pedidoMultiple = await this.pfQuery.consultarPedidoMultipleFarmacia(numeroPedido, trx);
                 if (pedidoMultiple.length > 0){
                     await this.pfQuery.actualizarResponsablePedidoFinalFarmacia(numeroPedido, usuarioId, trx);
-                }else{
-                    await this.pfQuery.actualizarResponsableAuditorBodegasFarmacia(numeroPedido, usuarioId, estadoPedido, trx)
                 }
+                // else{
+                //     await this.pfQuery.actualizarResponsableAuditorBodegasFarmacia(numeroPedido, usuarioId, estadoPedido, trx)
+                // }
             }
             return solicitud_prod_a_bod_ppal_est_id;
         }
@@ -484,7 +486,7 @@ class PedidosFarmaciasHelper {
 
     async generarPDF(numeroPedido: string, nombreEmbresa: string, nombreCentroU: string, nombreBodega: string, usuarioImprime: string, serverUrl: string){
 
-        let pedido = await this.pfQuery.consultarPedido(numeroPedido);
+        let pedido = await this.pfQuery.consultarPedido([numeroPedido]);
         let detalle = await this.pfQuery.consultarDetallePedidoFarmacia(numeroPedido);
 
 
@@ -533,7 +535,7 @@ class PedidosFarmaciasHelper {
 
     async consultarPedido(numeroPedido: string, empresaId: string){
         console.log('consultarPedido :::::::::::::::::::::::::::::::', numeroPedido, empresaId);
-        let pedido:any = await this.pfQuery.consultarPedido(numeroPedido, empresaId);
+        let pedido:any = await this.pfQuery.consultarPedido([numeroPedido], empresaId);
         console.log('pedido ::::::::::::::::::::::::::::', pedido);
         let detalle = await this.pfQuery.consultarDetallePedidoFarmacia(numeroPedido);
         console.log('detalle ::::::::::::::::::::::::::::', detalle);
@@ -549,7 +551,7 @@ class PedidosFarmaciasHelper {
 
 
     async eliminarProductoDetallePedido(numeroPedido: string, codigoProducto: string, empresaId: string, usuarioId: string){
-        let pedido = await this.pfQuery.consultarPedido(numeroPedido, empresaId);
+        let pedido = await this.pfQuery.consultarPedido([numeroPedido] , empresaId);
         let detalle = await this.pfQuery.consultarDetallePedidoFarmacia(numeroPedido);
         if(detalle.length <= 1)
             throw {msg: 'El pedido no puede quedar vacio'};
@@ -572,7 +574,7 @@ class PedidosFarmaciasHelper {
 
 
     async actualizarCantidadesDetallePedido(numeroPedido: string, codigoProducto: string, cantidadSolicitada: number, cantidadSolic: number, cantidadPendiente: number, empresaId: string, usuarioId: string){
-        let pedido = await this.pfQuery.consultarPedido(numeroPedido, empresaId);
+        let pedido = await this.pfQuery.consultarPedido([numeroPedido], empresaId);
         if(['0', '5', '8', '9', '10'].indexOf(pedido.estado_actual_pedido) !== -1)
             await this.updateCantidadesDetallePedido(numeroPedido, codigoProducto, cantidadSolicitada, cantidadSolic, cantidadPendiente, empresaId, usuarioId);
         else
@@ -845,6 +847,86 @@ class PedidosFarmaciasHelper {
         await this.pfQuery.__logEliminarPedido(numeroPedido, usuarioId, trx);
         await this.pfQuery.anularCantidadPendientePedido(numeroPedido, null, 0, 0, trx);
         await this.pcHelper.guardarLog({usuarioId, accion: '2', tipoPedido: '1', numeroPedido, empresaId, codigoProducto: '0', cantidadSolicitada: 0, cantidadActual: 0} , trx);
+    }
+
+    /**
+      * +Descripcion: Valida el detalle de una lista de pedidos para verificar que ninguno supere el precion regulado
+      * @returns {pedidos} array[number] lista de pedidos clientes
+    */
+    async validacionReguladoProductoPedido(pedidos){
+        let validacion = await this.pfQuery.validacionReguladoProductoPedido(pedidos);
+        console.log('validacion :::::::::::::::::::::::::::::::', validacion);
+        let resp = [];
+        validacion.forEach( item => {
+            let response = this.validacionesRegulados(item);
+            if(response.length)
+                resp = [...resp, ...response];
+        })
+        if(resp.length)
+            throw {msg: resp.join(',')}
+    }
+
+    validacionesRegulados(item, esCotizacion = false){
+        let resp = [];
+        let bis = `el producto ${item.codigo_producto}`;
+        let texto = '';
+        let valor_unitario = parseFloat(item.valor_unitario);
+        let precio_regulado = parseFloat(item.precio_regulado);
+        if(item.sw_regulado == '1' && precio_regulado <= 1)
+            texto = `${bis} esta marcado como regulado pero no tiene precio regulado`;
+        else if(item.sw_regulado == '0' && precio_regulado > 0)
+            texto = `${bis} no sta marcado como regulado pero tiene precio regulado`;
+        else if(precio_regulado > 0 && valor_unitario > precio_regulado)
+            texto = `${bis} supera el precio regulado`;
+
+        if(texto)
+            resp.push(texto);
+        return resp;
+    }
+
+
+    async __asignarResponsablesFarmacia(responsable, estadoPedido, pedidos, usuarioId){
+        await this.validacionReguladoProductoPedido(pedidos);
+        let pedidosSeleccionados = await this.pfQuery.consultarPedido(pedidos);
+        //Esto se hace ya que la funcion consultarPedido en caso de de solo haber un elemento  dentro del array devuelve el objeto y no un array
+        pedidosSeleccionados = pedidos.length == 1 ? [pedidosSeleccionados] : pedidosSeleccionados;
+        console.log('pedidosSeleccionados :::::::::::::::::::::::::::::', pedidosSeleccionados);
+        for (let idx = 0; idx < pedidos.length; idx++) {
+            let numeroPedido = pedidos[idx];
+            let pedido = pedidosSeleccionados.find(item => item.numero_pedido == numeroPedido);
+            if(pedido){
+                if (pedido.estado_actual_pedido !== '1') {
+                    if (!(pedido.estado_actual_pedido === '0' || pedido.estado_actual_pedido === null || pedido.estado_actual_pedido === '5' || pedido.estado_actual_pedido === '8' || pedido.estado_actual_pedido === '9'/* || pedido.estado_actual_pedido === '1'*/))
+                        throw {msg: "El estado actual del pedido " + numeroPedido + " no permite modificarlo"};
+                } else
+                    throw {msg: `El pedido ${numeroPedido} ya esta asignado operador, por favor desasignar el pedido para continuar.`};
+            } else
+                throw {msg: `El pedido ${numeroPedido} no pudo ser consultado.`}
+        }
+        let trx = await this.pfQuery.knex.transaction();
+        let asignaciones = await pedidos.map(async numeroPedido => {
+                return await this.asignarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
+        });
+        await Promise.all(asignaciones).then(async proms => { trx.commit(); }).catch(err => { trx.rollback(); throw 'msg' in err ? err : { error:  true, payload: err };});
+    }
+
+
+    async eliminarResponsablesPedido(numeroPedido){
+        let temporales = await this.pfQuery.consultarTemporalPedido(numeroPedido);
+        if(temporales.length) throw {msg: `El pedido ${numeroPedido} ya se encuentra en proceso de separación.`}
+        let pedido = await this.pfQuery.consultarPedido([numeroPedido]);
+        if(!pedido) throw {msg: `El pedido ${numeroPedido} no se pudo consultar.`}
+        if(!((pedido.estado_actual_pedido === '0' || pedido.estado_actual_pedido === '1' || pedido.estado_actual_pedido === '8') && pedido.estado_separacion === null))
+            throw {msg: `El pedido ${numeroPedido} no se encuentra en un estado valido.`}
+
+        let responsables = await this.pfQuery.obtenerResponsablesDelPedido(numeroPedido);
+        console.log('responsables :::::::::::::::::::::::::::::::::::::::::::::', responsables);
+        if(!responsables.length || responsables.length < 2)
+            throw {msg: `El pedido ${numeroPedido} no ha registrado responsables`}
+        let trx = await this.pfQuery.knex.transaction();
+        await this.pfQuery.eliminarResponsablesPedidos(numeroPedido, '1', trx);
+        await this.pfQuery.actualizarEstadoActualPedido(numeroPedido, '0', trx);
+        trx.commit();
     }
 
     dynamicMultiSort(...args) {

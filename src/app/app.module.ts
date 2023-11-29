@@ -148,6 +148,7 @@ import { DocumentosBodegaGeneradosComponent } from './component_modules/document
 import { DispensarFormulaComponent } from './component_modules/dispensacionHc/dispensar-formula/dispensar-formula.component';
 import { AsignarPedidosClientesComponent } from './component_modules/pedidos/asignar-pedidos/asignar-pedidos-clientes/asignar-pedidos-clientes.component';
 import { AsignarPedidoComponent } from './component_modules/pedidos/asignar-pedidos/asignar-pedidos-clientes/asignar-pedido/asignar-pedido.component';
+import { AsignarPedidosFarmaciasComponent } from './component_modules/pedidos/asignar-pedidos/asignar-pedidos-farmacias/asignar-pedidos-farmacias.component';
 
 @NgModule({
   declarations: [
@@ -280,6 +281,7 @@ import { AsignarPedidoComponent } from './component_modules/pedidos/asignar-pedi
     DispensarFormulaComponent,
     AsignarPedidosClientesComponent,
     AsignarPedidoComponent,
+    AsignarPedidosFarmaciasComponent,
   ],
   imports: [
     BrowserModule,

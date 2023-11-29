@@ -526,8 +526,8 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.consultarDetallePedido(data);
-        res.send(this.Glb.r(response));
+        let payload = await this.pcHelper.pcQuery.consultarDetallePedido(data.numeroPedido);
+        res.send(this.Glb.r({payload}));
     }
 
 
@@ -620,9 +620,7 @@ export default class PedidosClienteController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-
         let insercion = await this.pcHelper.generarPedido(data);
-        console.log('eoa *********************************+', insercion);
         res.send(this.Glb.r(insercion));
 
 

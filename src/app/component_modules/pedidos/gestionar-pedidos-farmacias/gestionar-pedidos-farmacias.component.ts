@@ -554,6 +554,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     }
 
     async onGenerarPedido(){
+        this.service.comunicacionesService.showLoader();
         if(this.pedido.productos.length){
             if(!(this.pedido.multiple != null && this.pedido.multiple != this.pedido.tipo)){
                 let pedidos = await this.generarPedido();
@@ -575,6 +576,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
                 this._snackBar.open('Verifique el tipo de pedido.', 'e');
         } else
             this._snackBar.open('El temporal debe tener productos.', 'e');
+        this.service.comunicacionesService.hideLoader();
     }
 
     async generarPedido(){

@@ -1,6 +1,7 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { AsignarPedidosClientesService } from '../../../../../services/pedidos/asignar-pedidos/asignar-pedidos-clientes/asignar-pedidos-clientes.service';
+import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
 
 
 @Component({
@@ -16,6 +17,7 @@ export class AsignarPedidoComponent implements OnInit {
         public dialogRef: MatDialogRef<AsignarPedidoComponent>,
             @Inject(MAT_DIALOG_DATA) public data: any,
         private service: AsignarPedidosClientesService,
+        private _snackBar: SnackBarService,
     ) {
         console.log('data :::::::::::::::::::::::::::::', data);
     }
@@ -28,14 +30,20 @@ export class AsignarPedidoComponent implements OnInit {
     async realizarAsignacion(){
 
         if(this.data.pedidosSeleccionados.length && this.reponsable.operario_id){
+            this.service.comunicacionesService.showLoader();
             let pedidos = this.data.pedidosSeleccionados.map(item => item.numero_pedido);
-            let response = await this.service.post('asignarResponsable', {
+            let response = await this.service.post(this.data.farmacias ? 'asignarResponsableFarmacias' : (this.data.clientes ?  'asignarResponsableCliente' : ''), {
                 pedidos,
                 estadoPedido: '1',
                 responsableId: this.reponsable.operario_id
             });
-
+            this.service.comunicacionesService.hideLoader();
+            return;
+            if(this._snackBar.valError(response)) return;
+            this._snackBar.open(this.data.pedidosSeleccionados.length == 1 ? 'Se ha asignado correctamente el pedido' : 'Se han asignado correctamente los pedidos')
+            this.dialogRef.close(true);
         }
+
 
     }
 

@@ -12,7 +12,7 @@ export class GestionarPedidosClientesService {
     emp: any = JSON.parse(localStorage.getItem('data') || '{}');
     modulo: any = {...global.modulo};
 
-  constructor(private cService: ComunicacionesService) { }
+  constructor(public cService: ComunicacionesService) { }
 
     async obtenerClientes(obj: {}){
         var url = ApiRoutes.getionarPedidosClientes.listarClientes;

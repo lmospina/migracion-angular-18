@@ -62,7 +62,7 @@ export class ListarPedidosClientesComponent implements OnInit {
     ];
     //model del input del flttro
     // filtroBusqueda:string = '278347';
-    filtroBusqueda:string = '';
+    filtroBusqueda:string = '290151';
     tipoOpcion = null;
     tipoBusqueda:any = this.tiposBusqueda[0];
     listadoPedidos: any[] = [];

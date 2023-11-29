@@ -153,15 +153,9 @@ class PedidosClienteHelper {
         let cabecera:any = await this.consultarCabeceraPedido(data.numeroPedido, data.empresaId);
         const detalle:any = await this.pcQuery.consultarDetallePedido(data.numeroPedido, data.empresaId);
         cabecera = cabecera.payload;
-        cabecera.detalle = detalle.payload;
+        cabecera.detalle = detalle;
         return {error: false, payload: cabecera};
     }
-
-    async consultarDetallePedido(data: any){
-        const detalle:any = await this.pcQuery.consultarDetallePedido(data.numeroPedido, data.empresaId);
-        return {error: false, payload: detalle.payload};
-    }
-
 
 
 
@@ -423,13 +417,6 @@ class PedidosClienteHelper {
     }
 
 
-    async actualizarEstadoActualpedido(numeroPedido: string|number, estadoPedido: string, trx = null) {
-        const result = await this.pcQuery.actualizarEstadoActualpedido(numeroPedido, estadoPedido, trx);
-        if(result.error) throw result;
-        if(result < 1) throw {msg: 'El estado del pedido ' + numeroPedido + ' no fue actulizada'};
-        if(result > 1) throw {msg: 'Se actulizo mas de un pedido'};
-        return {error: false, payload: true};
-    }
 
 
 
@@ -1257,8 +1244,8 @@ class PedidosClienteHelper {
         * @param {usuarioId} string :
         * @returns {response {error: bool, payload: any[]}}
     */
-     async generarPedido(data:any, trx = null){
-
+     async generarPedido(data:any, transaccion = null){
+        let trx = transaccion ? transaccion : await this.pcQuery.knex.transaction();
         await this.validacionReguladoProductoCotizacion(data, trx);
         await this.consultarExistenciaPedidoCotizacion(data.numeroCotizacion,true, trx);
         let consultaEstado  = await this.consultarEstadoCotizacion(data.numeroCotizacion, trx);
@@ -1270,9 +1257,43 @@ class PedidosClienteHelper {
         //let pedido = {error: false, payload: {numeroPedido: 278735, estado: 0}}
         console.log('data **********************+++++',pedido,  data);
         await this.asignarResponsablesPedidos(pedido.payload.numeroPedido, pedido.payload.estado, null, data.usuarioId, trx);
+        await this.pcQuery.terminarEstadoPedido(pedido.payload.numeroPedido, [pedido.payload.estado], '1', trx);
+        await this.__guardarAutorizacion(data.empresaId ,pedido.payload.numeroPedido, '0', trx);
+        if(!transaccion) trx.commit();
         return {error: false, payload: pedido.payload.numeroPedido};
+    }
 
-
+    /**
+        * +Descripcion: funcion que guarda el pedido de productos bloqueados
+        * @param {empresaId} string : empresa actual
+        * @param {numeroPedido} string : numero de pedido con el cual se van a hace las validaciones
+        * @param {tipo} string : tipo de pedido autorización 0 = cliente, 1 = farmacia
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async __guardarAutorizacion(empresaId, numeroPedido, tipo, trx = null){
+        let detalle = await this.pcQuery.consultarDetallePedido(numeroPedido, empresaId, trx);
+        let bloqueados = [];
+        console.log('detalle ::::::::::::::::::::::::::::::', detalle);
+        detalle.forEach(producto => {
+            if(producto.bloqueado === '0')
+                bloqueados.push(producto);
+        })
+        if(bloqueados.length){
+            console.log('numeroPedido ::::::::::::::::::::::::::::::', numeroPedido);
+            await this.pcQuery.actualizarEstadoActualPedido(numeroPedido, '10', trx);
+            let autorizaciones = await this.pcQuery.__obtenerEstadoAutorizacionProducto(empresaId, numeroPedido, detalle.map(item => item.codigo_producto), tipo, trx);
+            autorizaciones.forEach(producto => {
+                let idx = bloqueados.findIndex(item => item.codigo_producto == producto.codigo_producto);
+                bloqueados.splice(idx, 1);
+            })
+            if(bloqueados.length){
+                let inserts = await this.pcQuery.__insertarAutorizacionesProductosPedido(empresaId, numeroPedido, tipo, bloqueados, trx);
+                if(inserts != bloqueados.length){
+                    trx.roolback();
+                    throw {msg: 'Error al insertar las autorizaciones'}
+                }
+            }
+        }
     }
 
     /**
@@ -1325,9 +1346,7 @@ class PedidosClienteHelper {
         } else {
             await  this.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
         }
-
-
-        await this.actualizarEstadoActualpedido(numeroPedido, estadoPedido, trx);
+        await this.pcQuery.actualizarEstadoActualPedido(numeroPedido, estadoPedido, trx);
 
 
         /*
@@ -1387,11 +1406,11 @@ class PedidosClienteHelper {
                 if (validacionMiltiple.payload.length > 0){
                     console.log("Soy pedido final FARMACIA *************************************");
                     await this.actualizarResponsablePedidoFinal(numeroPedido, usuarioId, trx);
-                    //return G.Q.nfcall(actualizar_responsable_pedido_final, numero_pedido, usuario);
-                }else{
-                    console.log("true FARMACIA *************************************");
-                    await this.actualizarResponsableAuditorBodegas(numeroPedido, usuarioId, '0', trx);
                 }
+                // else{
+                //     console.log("true FARMACIA *************************************");
+                //     await this.actualizarResponsableAuditorBodegas(numeroPedido, usuarioId, '0', trx);
+                // }
             }
             return {error: false, numeroPedido}
         }
@@ -2189,10 +2208,6 @@ class PedidosClienteHelper {
         })
         if(resp.length)
             throw {msg: resp.join(',')}
-
-
-
-
     }
 
 

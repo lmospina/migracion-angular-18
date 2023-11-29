@@ -29,7 +29,7 @@ export default class AsignacionPedidosController {
         * @returns {response {error: bool, payload: any[]}}
     */
      async consultarTiposUrgencia(req:Request, res:Response){
-        this.pdController.consultarTiposUrgencia(req, res);
+        await this.pdController.consultarTiposUrgencia(req, res);
     }
 
     /**
@@ -37,7 +37,15 @@ export default class AsignacionPedidosController {
         * @returns {response {error: bool, payload: any[]}}
     */
      async listarPedidosClientes(req:Request, res:Response){
-        this.pcController.listarPedidosClientes(req, res);
+        await this.pcController.listarPedidosClientes(req, res);
+    }
+
+    /**
+        * +Descripcion: Obtiene el listado de pedidos farmacias
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarPedidosFarmacias(req:Request, res:Response){
+        await this.pdController.listarPedidos(req, res);
     }
 
 
@@ -46,7 +54,7 @@ export default class AsignacionPedidosController {
         * @returns {response {error: bool, payload: any[]}}
     */
      async listarOperariosBodega(req:Request, res:Response){
-        this.terController.listarOperariosBodega(req, res);
+        await this.terController.listarOperariosBodega(req, res);
     }
 
 
@@ -55,19 +63,66 @@ export default class AsignacionPedidosController {
         * +Descripcion: asignar el reponsable a pedidos clientes
         * @returns {response {error: bool, payload: any[]}}
     */
-     async asignarResponsable(req:Request, res:Response){
+     async asignarResponsableCliente(req:Request, res:Response){
         let data:any = req.body;
         console.log('data ::::::::::::::::::::::::::', data);
         let validacion = this.Glb.validarCampos(data, [
             {op: 'empresaId', txt: 'empresa'},
             {op: 'responsableId', txt: 'operador'},
-            {op: 'estadoPedido', txt: 'operador'},
+            {op: 'estadoPedido', txt: 'estado pedidos'},
             {op: 'pedidos', txt: 'pedidos', obj: true},
             {op: 'usuarioId', txt: 'usuario'},
         ]);
         if(validacion) throw {msg: validacion};
-        let response = await this.apHelper.__asignarResponsables(data.responsableId, data.estadoPedido, data.pedidos, data.usuarioId);
-        console.log('response ::::::::::::::::::::::::::', response);
-        res.send(this.Glb.r(response));
+        await this.apHelper.__asignarResponsables(data.responsableId, data.estadoPedido, data.pedidos, data.usuarioId);
+        res.send(this.Glb.r({error: false}));
+    }
+
+    /**
+        * +Descripcion: elimina el reponsable a pedidos clientes
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async desasignarPedidoCliente(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('data ::::::::::::::::::::::::::', data);
+        let validacion = this.Glb.validarCampos(data, [ {op: 'numeroPedido', txt: 'numero pedido'}, ]);
+        if(validacion) throw {msg: validacion};
+        await this.apHelper.desasignarPedidoCliente(data.numeroPedido);
+        res.send(this.Glb.r({error: false}));
+    }
+
+    /**
+        * +Descripcion: elimina el reponsable a pedidos clientes
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async eliminarResponsablesPedidoFarmacia(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('data ::::::::::::::::::::::::::', data);
+        let validacion = this.Glb.validarCampos(data, [ {op: 'numeroPedido', txt: 'numero pedido'}, ]);
+        if(validacion) throw {msg: validacion};
+        await this.pdController.pfHelper.eliminarResponsablesPedido(data.numeroPedido);
+        res.send(this.Glb.r({error: false}));
+    }
+
+
+
+
+    /**
+        * +Descripcion: asignar el reponsable a pedidos farmacias
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async asignarResponsableFarmacias(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('data ::::::::::::::::::::::::::', data);
+        let validacion = this.Glb.validarCampos(data, [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'responsableId', txt: 'operador'},
+            {op: 'estadoPedido', txt: 'estado pedidos'},
+            {op: 'pedidos', txt: 'pedidos', obj: true},
+            {op: 'usuarioId', txt: 'usuario'},
+        ]);
+        if(validacion) throw {msg: validacion};
+        await this.pdController.pfHelper.__asignarResponsablesFarmacia(data.responsableId, data.estadoPedido, data.pedidos, data.usuarioId);
+        res.send(this.Glb.r({error: false}));
     }
 }

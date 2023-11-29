@@ -660,10 +660,12 @@ export class GestionarPedidosClientesComponent implements OnInit {
     }
 
     async actualizarObservacion(){
+        this.service.cService.showLoader();
         if(this.pedido.observacion != this.pedido.observacionAnterior){
             let observacion = this.service.post('actualizarCabeceraCotizacion', {observacion: this.pedido.observacion, numeroCotizacion: this.pedido.numeroCotizacion})
             if(this._snackBar.valError(observacion)) return;
         }
+        this.service.cService.hideLoader();
         this._snackBar.open('Se actualizo correctamente la observación.');
     }
 

@@ -7,7 +7,7 @@
     <div class="dft_flex_nowrap dft_justify_center dft_align_center">
         <div mat-dialog-content>
             <mat-list role="list">
-                <mat-list-item role="listitem" *ngFor="let item of this.data.pedidosSeleccionados;">Pedido No. {{ item.numero_pedido }} - {{ item.nombre_cliente || item.nombre_farmacia }}</mat-list-item>
+                <mat-list-item role="listitem" *ngFor="let item of this.data.pedidosSeleccionados;">Pedido No. {{ item.numero_pedido }} - {{ item.nombre_cliente || item.nombre_farmacia + ' - ' + item.nombre_bodega }}</mat-list-item>
             </mat-list>
         </div>
     </div>

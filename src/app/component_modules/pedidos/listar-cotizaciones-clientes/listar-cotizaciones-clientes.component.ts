@@ -41,7 +41,7 @@ export class ListarCotizacionesClientesComponent implements OnInit {
         { text: "Crear Multiple", value: 1 }
     ];
     //model del input del flttro
-    filtroBusqueda:string = '';
+    filtroBusqueda:string = '290154';
     tipoOpcion = null;
     tipoBusqueda:any = this.tiposBusqueda[0];
     listadoCotizaciones: any[] = [];

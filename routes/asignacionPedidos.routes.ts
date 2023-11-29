@@ -15,8 +15,26 @@ router.route('/listarPedidosClientes')
 router.route('/listarOperariosBodega')
     .get((req:any, res:any) => tcWrapper(asignacionPedidos.listarOperariosBodega, wrap, req, res)());
 
-router.route('/asignarResponsable')
-    .post((req:any, res:any) => tcWrapper(asignacionPedidos.asignarResponsable, wrap, req, res)());
+router.route('/asignarResponsableCliente')
+    .post((req:any, res:any) => tcWrapper(asignacionPedidos.asignarResponsableCliente, wrap, req, res)());
+
+router.route('/desasignarPedidoCliente')
+    .post((req:any, res:any) => tcWrapper(asignacionPedidos.desasignarPedidoCliente, wrap, req, res)());
+
+
+router.route('/listarPedidosFarmacias')
+    .get((req:any, res:any) => tcWrapper(asignacionPedidos.listarPedidosFarmacias, wrap, req, res)());
+
+router.route('/asignarResponsableFarmacias')
+    .post((req:any, res:any) => tcWrapper(asignacionPedidos.asignarResponsableFarmacias, wrap, req, res)());
+
+router.route('/eliminarResponsablesPedidoFarmacia')
+    .post((req:any, res:any) => tcWrapper(asignacionPedidos.eliminarResponsablesPedidoFarmacia, wrap, req, res)());
+
+
+
+
+
 
 
 

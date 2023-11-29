@@ -975,7 +975,7 @@ class Query {
         VALUES( :1, :2, :3, :4, :5, :6, :7, :8, :9, :10 );`;
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: empresaOrigen, 5: centroUtilidadOrigen,6: bodegaOrigen, 7: observacion, 8: usuarioId, 9: urgenciaId, 10: tipo});
         if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar el temporal farmacia.', null, null, transaccion);
     }
 
@@ -984,7 +984,7 @@ class Query {
                farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4`;
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId, 5: observacion, 6: urgenciaId});
         if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar el temporal farmacia.', null, null, transaccion);
     }
 
@@ -1062,10 +1062,10 @@ class Query {
      async eliminarDetalleTemporalCompleto(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: string, transaccion = null) {
         var sql = "DELETE FROM solicitud_pro_a_bod_prpal_tmp WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4";
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId})
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false , transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', null, null, transaccion);
+        console.log('result ::::::::::::::::::::::::::::::::::::::::::', result);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el detalle del temporal temporal', null, null, transaccion);
     }
 
     /**
@@ -1075,8 +1075,7 @@ class Query {
      async eliminarRegistroEncabezadoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: string, transaccion = null) {
         let sql = "DELETE FROM solicitud_Bodega_principal_aux WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4";
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId})
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false , transaccion);
         return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', null, null, transaccion);
     }
@@ -1093,10 +1092,9 @@ class Query {
                     RETURNING solicitud_prod_a_bod_ppal_id`;
 
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId, 5: observacion || "", 6: tipoProductoId, 7: pedidoCliente, 8: urgenciaId, 9: empresaId, 10: centroUtilidadId, 11: bodegaId});
-        if (transaccion)
-            query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', 'solicitud_prod_a_bod_ppal_id', null, transaccion);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query ,true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al crear el pedido farmacia', 'solicitud_prod_a_bod_ppal_id', null, transaccion);
     }
 
 
@@ -1113,8 +1111,7 @@ class Query {
             andWhere("a.estado", estadoPedido).
             whereRaw("(a.sw_terminado is null or a.sw_terminado = '0')");
         console.log('consultarEstadosPedidoFarmacia', this.Glb.sql(query));
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
@@ -1137,8 +1134,7 @@ class Query {
                 whereRaw("(sw_terminado is null or sw_terminado = '0')").
                 returning('solicitud_prod_a_bod_ppal_est_id').
                 update({responsable_id: resp, fecha: 'NOW()', usuario_id: usuarioId});
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el responsable del pedido', null, null, transaccion);
     }
@@ -1160,8 +1156,7 @@ class Query {
                 whereRaw("(sw_terminado is null or sw_terminado = '0')").
                 returning('solicitud_prod_a_bod_ppal_est_id').
                 update({responsable_id: resp, fecha: 'NOW()', usuario_id: usuarioId});
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el responsable del pedido', null, null, transaccion);
     }
@@ -1181,8 +1176,7 @@ class Query {
                     RETURNING
                         solicitud_prod_a_bod_ppal_est_id`;
         let query = knex.raw(sql);
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         console.log('insertarResponsablesPedidoFarmacia', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insetar el responsable', 'solicitud_prod_a_bod_ppal_est_id', null, transaccion);
@@ -1198,8 +1192,7 @@ class Query {
                 from("ventas_ordenes_pedido_multiple_clientes as a").
                 where("a.id_orden_pedido_final", numeroPedido)
                 .andWhere('a.sw_tipo_pedido', 0);
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
@@ -1216,8 +1209,7 @@ class Query {
                     returning("solicitud_prod_a_bod_ppal_id").
                     where("solicitud_prod_a_bod_ppal_id", numeroPedido).
                     update("responsable_id", subsql);
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el responsable del pedido final', null, null, transaccion);
     }
@@ -1253,8 +1245,7 @@ class Query {
                     returning("usuario_id").
                     where("numero", subsql).
                     update("usuario_id", usuarioId);
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el auditor del pedido final', null, null, transaccion);
     }
@@ -1267,8 +1258,7 @@ class Query {
         let sql = `update solicitud_productos_a_bodega_principal_estado set sw_terminado = :2
                 where solicitud_prod_a_bod_ppal_id  = :1 and estado::integer in(${estados.join(",")}) and (sw_terminado is null or sw_terminado = '0')`;
         let query = knex.raw(sql, {1: numeroPedido, 2: terminado});
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
         return this.Glb.checkQueryAll(result, 'Error al finalizar los estados del pedido', null, null, transaccion);
     }
@@ -1378,8 +1368,7 @@ class Query {
             where a.solicitud_prod_a_bod_ppal_id= ? order by e.descripcion ; ";
 
         let query = knex.raw(sql, [numeroPedido]);
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         console.log('insertarDetallePedidoFarmacia *****************************************', numeroPedido,this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         console.log('result **************', result);
@@ -1396,10 +1385,9 @@ class Query {
         let query = knex("solicitud_productos_a_bodega_principal").
             where("solicitud_prod_a_bod_ppal_id", numeroPedido).
             update({estado: estadoPedido});
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el auditor del pedido final', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el estado actual del pedido', null, null, transaccion);
     }
 
 
@@ -1505,8 +1493,7 @@ class Query {
                     AND bodega_origen_producto = :8; `;
 
         var query = knex.raw(sql, {1: numeroCotiacion, 2: farmaciaDestino, 3: centroUtilidadDestino, 4: bodegaDestino, 5: usuarioId, 6: empresaId, 7: centroUtilidadId, 8: bodegaId});
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         console.log('insertarDetalleCotizacionMultiple *****************************************', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insertar de detalle de la cotización', null, null, transaccion);
@@ -1517,7 +1504,7 @@ class Query {
         * Descripcion: Permite seleccionar Pedido Por un numero de pedido
         * @return {response {error: bool, payload: any[]}}
     */
-     async consultarPedido(numeroPedido: string, empresaId: string = null, transaccion = null) {
+     async consultarPedido(pedidos: any, empresaId: string = null, transaccion = null) {
 
         var columnas = [
             "a.solicitud_prod_a_bod_ppal_id as numero_pedido",
@@ -1568,14 +1555,14 @@ class Query {
                 innerJoin("empresas as d", "c.empresa_id", "d.empresa_id").
                 innerJoin("system_usuarios as e", "a.usuario_id", "e.usuario_id").
                 leftJoin("inv_bodegas_movimiento_tmp_despachos_farmacias as f", "a.solicitud_prod_a_bod_ppal_id", "f.solicitud_prod_a_bod_ppal_id").
-                where("a.solicitud_prod_a_bod_ppal_id", numeroPedido).
+                where(knex.raw(`a.solicitud_prod_a_bod_ppal_id in (${pedidos.join(',')})`)).
                 orderByRaw("1 desc");
         if(empresaId)
             query.where('empresa_destino', empresaId)
         if (transaccion) query.transacting(transaccion);
         console.log('consultarPedido', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
-        return this.Glb.checkQueryAll(result, 'No se encontro el pedido', true, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'No se encontro el pedido', pedidos.length == 1 ? true : null, null, transaccion);
     }
 
 
@@ -1815,6 +1802,81 @@ class Query {
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insertar el detalle del plano', null, null, transaccion);
+    }
+
+
+    async validacionReguladoProductoPedido(pedidos){
+        let sql = ` select sbpd.codigo_producto, ip.sw_regulado, sbp.empresa_destino as empresa_id,i.precio_regulado::numeric,  i.costo::numeric as valor_unitario
+                    from solicitud_productos_a_bodega_principal sbp
+                    inner join solicitud_productos_a_bodega_principal_detalle sbpd on sbpd.solicitud_prod_a_bod_ppal_id = sbp.solicitud_prod_a_bod_ppal_id
+                    inner join inventarios_productos ip on sbpd.codigo_producto = ip.codigo_producto
+                    inner join inventarios i on sbpd.codigo_producto = i.codigo_producto and sbp.empresa_destino = i.empresa_id
+                    where sbp.solicitud_prod_a_bod_ppal_id in (${pedidos.join(',')}) `;
+        let query = knex.raw(sql);
+        let result = await this.Glb.builderSelectResponse(query ,true);
+        return this.Glb.checkQueryAll(result, 'No se encontro ningun pedido al validar el regulado');
+    }
+
+
+    async consultarTemporalPedido(numeroPedido, transaccion = null){
+        var query = knex.column("ibmt.doc_tmp_id").
+        from("inv_bodegas_movimiento_tmp as ibmt").
+        innerJoin("inv_bodegas_movimiento_tmp_despachos_farmacias as ibmtdf", function () {
+            this.on("ibmt.doc_tmp_id", "ibmtdf.doc_tmp_id")}).
+        where("ibmtdf.solicitud_prod_a_bod_ppal_id ", numeroPedido);
+
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query ,true, transaccion);
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
+    }
+
+
+    async obtenerResponsablesDelPedido(numeroPedido){
+        let columnas = [
+            "a.solicitud_prod_a_bod_ppal_id as numero_pedido",
+            "a.estado",
+            knex.raw("case when a.estado='0' then 'Registrado'\
+                 when a.estado='1' then 'Asignado'\
+                 when a.estado='2' then 'Auditado'\
+                 when a.estado='3' then 'En Zona Despacho'\
+                 when a.estado='4' then 'Despachado'\
+                 when a.estado='5' then 'Despachado con Pendientes'\
+                 when a.estado='6' then 'Separacion Finalizada'\
+                 when a.estado='7' then 'En Auditoria'\
+                 when a.estado='8' then 'Auditado con pdtes'\
+                 when a.estado='9' then 'En zona con pdtes'\
+                 when a.estado='11' then 'Anulado' end as descripcion_estado"),
+            "b.operario_id",
+            "b.nombre as nombre_responsable",
+            "b.usuario_id as usuario_id_responsable",
+            "a.usuario_id",
+            "c.nombre as nombre_usuario",
+            "a.fecha as fecha_asignacion",
+            "a.fecha_registro",
+            knex.raw("COALESCE(a.sw_terminado,'0') as sw_terminado")
+        ];
+
+       let query = knex.column(columnas).
+                from("solicitud_productos_a_bodega_principal_estado as a").
+                innerJoin("system_usuarios as c", "a.usuario_id", "c.usuario_id").
+                leftJoin("operarios_bodega as b", "a.responsable_id", "b.operario_id").
+                where("a.solicitud_prod_a_bod_ppal_id", numeroPedido).
+                orderBy("a.fecha_registro", "desc");
+
+        let result = await this.Glb.builderSelectResponse(query ,true);
+        return this.Glb.checkQueryAll(result);
+    }
+
+
+    async eliminarResponsablesPedidos(numeroPedido, estado = null, transaccion = null){
+        let query = knex("solicitud_productos_a_bodega_principal_estado").
+        where("solicitud_prod_a_bod_ppal_id", numeroPedido).
+        whereRaw("(sw_terminado is null or sw_terminado = '0')").del();
+        if(estado || estado == '0')
+            query.where("estado", estado);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query , true, transaccion);
+        return this.Glb.checkQueryAll(result, 'No fue posible eliminar el responsable del pedido.', null, null, transaccion);
     }
 
 

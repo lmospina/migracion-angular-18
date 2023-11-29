@@ -11,7 +11,7 @@ export class AsignarPedidosClientesService {
     emp: any = JSON.parse(localStorage.getItem('data') || '{}');
     modulo: any = {...global.modulo};
 
-    constructor(private comunicacionesService: ComunicacionesService) { }
+    constructor(public comunicacionesService: ComunicacionesService) { }
 
     async get(api, obj: any, module = null){
         let url =module ? ApiRoutes[module][api] : ApiRoutes.asginacionPedidos[api];

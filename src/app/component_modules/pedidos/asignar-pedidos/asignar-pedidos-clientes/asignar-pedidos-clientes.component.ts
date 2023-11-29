@@ -157,6 +157,7 @@ export class AsignarPedidosClientesComponent implements OnInit {
 
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
+        this.pedidosSeleccionados = {};
         await this.inicializarTabla();
         console.log('obtenerPedidos ', this.pedidos);
     }
@@ -249,21 +250,50 @@ export class AsignarPedidosClientesComponent implements OnInit {
     }
 
     /**
-      * Descripcion: Valida que se hayan seleccionado pedido para habilitar el boton de Asignar
-      * Ya que se decicidio hacerlo con un objecto , mediante el keys se sabe el numero  de propiedades
+      * Descripcion: Abre el modal con el cual se va a hacer la asignaicón
       * @returns {void}
     */
     abrirModalAsignar(){
-        this.dialog.open(AsignarPedidoComponent, {
+        let dialogRef =  this.dialog.open(AsignarPedidoComponent, {
             data: {
                 pedidosSeleccionados: Object.values(this.pedidosSeleccionados),
                 operarios: this.operarios,
+                clientes: true
             },
             height: 'auto',
             width: '60%',
             panelClass:'icon-outside',
             animation: { to: 'bottom' }
         });
+        dialogRef.afterClosed().subscribe(async result => {
+            if(result == true)
+                await this.listarPedidos();
+
+        })
+    }
+
+    /**
+      * +Descripcion: Dialog para confirmar la eliminación del producto
+      * @returns {row} obj objeto del pedido en listado de solcitudes
+    */
+    confirmarDesasignarProducto(row){
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: {title: `Desea desasignar el producto?`, mensaje: `Esta seguro que desea desasignar el producto ${row.numero_pedido}`}, });
+        dialogRef.afterClosed().subscribe(async result => {
+            if(result === true)
+                this.desasignarProducto(row);
+        })
+    }
+
+    /**
+      * +Descripcion: Hace la petición para desasignar el pedido
+      * @returns {row} obj objeto del pedido en listado de solcitudes
+    */
+    async desasignarProducto(row){
+        let response = await this.service.post('desasignarPedidoCliente', { numeroPedido: row.numero_pedido });
+        console.log('response :::::::::::::::::::::::::::', response);
+        if(this._snackBar.valError(response)) return false;
+        this._snackBar.open('El pedido fue desasignado correctamente.')
+        await this.listarPedidos();
     }
 
     /**

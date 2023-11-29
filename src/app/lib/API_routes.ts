@@ -8,6 +8,7 @@ let asignarPedidos = 'AsignarPedidos';
 let paramProductos = 'ParametrizacionProductosClientes';
 let bodegas = 'DocumentosBodegas';
 let dispensacionHc = 'dispensacionHC';
+let facturacionProveedores = 'facturacionProveedores';
 let actasTecnicas = 'ListarActas';
 let kardex = 'ListarProductos'
 let auth = 'authentication';
@@ -297,6 +298,10 @@ const ApiRoutes = {
     dispensacionHc : {
         listarTipoDocumento: ruta('listarTipoDocumento', dispensacionHc)
 
+    },
+
+    facturacionProveedores : {
+        ingresarFactura: ruta('ingresarFactura', facturacionProveedores)
     }
 
 

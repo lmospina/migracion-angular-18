@@ -2028,7 +2028,7 @@ class Query {
         let query = knex.raw(sql)
         let result = await this.Global.builderSelectResponse(query, true);
         // console.log("consultarProductosBloqueo Query ---------------------------------- ", query.toString());
-        return this.Global.checkQueryAll(result, 'Error al obtener productos bloqueados');
+        return this.Global.checkQueryAll(result);
     }
 
     async insertarDetalleOrdenCompra(obj: any, transaccion = null) {

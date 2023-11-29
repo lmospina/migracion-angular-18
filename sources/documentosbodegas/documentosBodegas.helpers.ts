@@ -880,6 +880,8 @@ class documentosBodegasHelpers {
 
   async eliminarProductoMovimientoBodegaTemporal(obj: any) {
     let trx = await this.documentosBodegasQuery.knex.transaction();
+    console.log("eliminarProductoMovimientoBodegaTemporal helper -------------------------- ", obj);
+    
     await this.documentosBodegasQuery.deleteProductoMovTem(obj, trx)
     let paramteros = {
       itemId: obj.itemId,
@@ -988,13 +990,14 @@ class documentosBodegasHelpers {
     result6[0].numero = parametros.numeracionDocumento;
 
     let result7 = await this.documentosBodegasQuery.insertarRecepcionParcialCabecera(result6[0], trx)
+    
+    console.log("result7 listarIngresosAutorizados helper -------------------------------- ", result7);    
     resultadoProducto.recepcion_parcial_id = result7[0].recepcion_parcial_id;
 
     let result8 = await this.__insertarRecepcionParcialDetalle(resultadoProducto, trx)
 
     let result9 = await this.documentosBodegasQuery.listarIngresosAutorizados(comprasTemporal)
 
-    console.log("result9 listarIngresosAutorizados helper -------------------------------- ", result9);
 
     if (result9.length >= 1) {
       result9[0].prefijo = parametros.prefijoDocumento;
@@ -1029,7 +1032,7 @@ class documentosBodegasHelpers {
     });
     if(errorMsg) throw errorMsg;
 
-    trx.commit();
+    // trx.commit();
 
 
     let result10 = await this.documentosBodegasQuery.getDoc(parametros, trx)
@@ -1094,6 +1097,11 @@ class documentosBodegasHelpers {
       responsePdf.payload.numero_cotizacion = docTemporal[0].numero_cotizacion
       responsePdf.payload.temporalFarmacia = docTemporal[0].temporalFarmacia
 
+      
+
+      Object.assign(responsePdf.payload, { recepcion_parcial_id: resultadoProducto.recepcion_parcial_id });
+      Object.assign(responsePdf.payload, { numero_cotizacion: docTemporal[0].numero_cotizacion });
+      Object.assign(responsePdf.payload, { temporalFarmacia: docTemporal[0].temporalFarmacia });
       return responsePdf
     }
 

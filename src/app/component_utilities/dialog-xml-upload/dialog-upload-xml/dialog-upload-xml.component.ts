@@ -50,20 +50,15 @@ export class DialogUploadXmlComponent {
         this._snackBar.open("Solo se permiten archivos .xml", 'w');
       }
 
-
-
       const target: DataTransfer = <DataTransfer>fileList.target;
 
       const reader: FileReader = new FileReader();
-
-      console.log("DataTransfer ------------------ ", target);
       
       console.log("FileReader ------------------ ", reader);
 
       reader.onloadend = (e: any) => {
 
         const bstr: string = e.target.result;
-        console.log("onloadend -------------------- ", e, "\ne.target.result--------------------- ", e.target.result);
         
       //   const wb: XLSX.WorkBook = XLSX.read(bstr, { type: 'binary' });
 
@@ -102,7 +97,7 @@ export class DialogUploadXmlComponent {
           this.validarDatos();
         }else{
           this.files = [];
-          this._snackBar.open("Solo se permiten archivos .xls", 'w');
+          this._snackBar.open("Solo se permiten archivos .xml", 'w');
         }
       }else{
         this._snackBar.open("No se selecciono ningun archivo", 'w');

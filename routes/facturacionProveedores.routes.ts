@@ -1,0 +1,18 @@
+import { Router } from 'express';
+import facturacionProveedoresController from '../sources/facturacionProveedores/facturacionProveedores.controller';
+import AuthenticationController from '../sources/authentication/authentication.controller';
+import tcWrapper from '../global_helpers/middlewares/errorHandler';
+
+const router = Router();
+const FacturacionProveedores:facturacionProveedoresController = new facturacionProveedoresController();
+const wrap:object = {ctrl: FacturacionProveedores, file: 'FacturacionProveedores'};
+
+
+router.route('/ingresarFactura')
+    .post((req: any, res: any) => tcWrapper(FacturacionProveedores.ingresarFactura, wrap, req, res)());
+
+router.route('*')
+    .get((req:any, res:any) => res.send('Ruta inexistente PedidosCliente'));
+
+
+export default router;

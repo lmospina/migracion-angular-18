@@ -71,7 +71,16 @@ export class I002Component implements OnInit {
     listaProductos: any[] = []
     valueProductos: any = null
     validaButtons: boolean = true
-
+    
+    gravamen: any = 0
+    cantidadTotal: any = 0
+    valorSubtotal: any = 0
+    valorTotal: any = 0
+    valorRetFte: any = 0
+    valorRetIca: any = 0
+    valorRetIva: any = 0
+    imptoCree: any = 0
+    total: any = 0
 
     constructor(
         private service: I002Service,
@@ -170,8 +179,17 @@ export class I002Component implements OnInit {
     }
 
     crearDocFacturar(){
-        const dialogRef = this._dialog.open(crearDocumentoFacturar, {
+        let obj = {
+            recepciones: this.listaProductos,
             data: this.data,
+            gravamen: this.gravamen,
+            cantidadTotal: this.cantidadTotal,
+            valorSubtotal: this.valorSubtotal,
+            valorTotal: this.valorTotal
+        }
+
+        const dialogRef = this._dialog.open(crearDocumentoFacturar, {
+            data: obj,
             maxWidth: '38vw',
             maxHeight: '70vh',
             height: '100%',
@@ -186,6 +204,26 @@ export class I002Component implements OnInit {
     }
 
     
+    async renderGetDocItemTemporal(){
+
+        this.gravamen = 0
+        this.cantidadTotal = 0
+        this.valorSubtotal = 0
+        this.valorTotal = 0
+        this.valorRetFte = 0
+        this.valorRetIca = 0
+        this.valorRetIva = 0
+        this.imptoCree = 0
+        this.total = 0 
+
+        this.listaProductos.forEach(data => {
+            this.gravamen += parseFloat(data.iva_total)
+            this.cantidadTotal += parseFloat(data.cantidad)
+            this.valorSubtotal += parseFloat(data.valor_total)
+            this.valorTotal += parseFloat(data.total_costo)            
+        });
+    }
+    
 
     // -------------------------- Tabla -------------------------- \\
 
@@ -197,7 +235,7 @@ export class I002Component implements OnInit {
             {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento', width: 100},
             {name: 'Cantidad', prop: 'cantidad', width: 80},
             {name: 'Valor IVA', prop: 'iva', width: 80},
-            {name: '% Gravament', prop: 'iva', width: 80},
+            {name: '% Gravament', prop: 'porcentaje_gravamen', width: 80},
             {name: 'Valor Total', prop: 'valor_total', width: 80},
             {name: 'Opcion', width: 80}
         ];
@@ -224,6 +262,12 @@ export class I002Component implements OnInit {
         const response = await this.service.get('listarGetDocTemporal', {ordenPedidoId});
         if(this._snackBar.valError(response)) return;
         this.listaGetDocTempotal = response.payload[0];
+
+        this.valorRetFte = this.listaGetDocTempotal?.porcentaje_rtf
+        this.valorRetIca = this.listaGetDocTempotal?.porcentaje_ica
+        this.valorRetIva = this.listaGetDocTempotal?.porcentaje_reteiva
+        this.imptoCree = this.listaGetDocTempotal?.porcentaje_cree
+
         Object.assign(this.data, { listaGetDocTempotal: this.listaGetDocTempotal });
         if (response.payload.length > 0) {
             this.valueTipoIngreso = this.listaGetDocTempotal.tipo_ingreso;
@@ -370,12 +414,24 @@ export class I002Component implements OnInit {
         if(this._snackBar.valError(response)) return [];
         if (!response.error) {
             this.listaProductos = response.payload
+            console.log("listaProductos ------------------------------ ", this.listaProductos);            
             this.inicializarTabla()
             this.tabla.resizeTable(200);
 
             if (this.listaProductos.length > 0) {                
                 Object.assign(this.data, { validaTabla: this.listaProductos });
                 this.productosIngresadosTab.listarDetalleOrdenCompra();
+                this.renderGetDocItemTemporal()
+            }else{
+                this.gravamen = 0
+                this.cantidadTotal = 0
+                this.valorSubtotal = 0
+                this.valorTotal = 0
+                this.valorRetFte = 0
+                this.valorRetIca = 0
+                this.valorRetIva = 0
+                this.imptoCree = 0
+                this.total = 0 
             }
         }
     }
@@ -442,19 +498,25 @@ export class crearDocumentoFacturar implements OnInit {
     fechaRadicacion: any
     fechaVencimiento: any
     numeroFactura: any
-    valorTtalFactura: any
-    ttalDescuento: any
+    valorTtalFactura: any = 0
+    ttalDescuento: any = 0
+    obseracionDoc: String = ''
+    observacionFac: String = ''
 
-    constructor(
+    constructor(public dialogRef: MatDialogRef<crearDocumentoFacturar>,
+        @Inject(MAT_DIALOG_DATA) public data: any,
         public dialog: MatDialog,
         public _dialog: NgDialogAnimationService,
         public tabla: Tabla,
         private _snackBar: SnackBarService,
+        private service: I002Service,
     ) {}
-    
+
     ngOnInit(): void {
-        console.log("paso por aqui crearDocumentoFacturar ----------------------------------- ");
-        
+        console.log("paso por aqui crearDocumentoFacturar ----------------------------------- ", this.data);
+
+        this.obseracionDoc = this.data.data.observacion
+        this.valorTtalFactura = this.data.valorTotal
     }
 
     async asignar(campo:string, $event){
@@ -472,7 +534,7 @@ export class crearDocumentoFacturar implements OnInit {
     async openUploadFile(){
         let columnas = ['codigo', 'cantidad'];
         const dialogRef = this.dialog.open(DialogXmlUploadComponent, {
-            data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas, title: 'Cargar productos cotización', descripcion: 'Solo se agregaran al temporal los productos que son 100% validos.'} , disableClose: true
+            data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas, title: 'Cargar XML de factura electronica'} , disableClose: true
         });
 
         dialogRef.afterClosed().subscribe(async result => {
@@ -493,6 +555,213 @@ export class crearDocumentoFacturar implements OnInit {
             // }
         });
 
+    }
+
+    async insertarFacturaProveedor(){
+
+        var fechaFactura = new Date(this.fechaFactura);
+        var fechaVencimiento = new Date(this.fechaVencimiento);
+        var fechaRadicacion = new Date(this.fechaRadicacion);
+
+        let fFactura = new Date(fechaFactura.getFullYear() + 0, fechaFactura.getMonth() + 1, fechaFactura.getDate() + 1); //31 de diciembre de 2015
+        let fVencimiento = new Date(fechaVencimiento.getFullYear() + 0, fechaVencimiento.getMonth() + 1, fechaVencimiento.getDate() + 1); //30 de noviembre de 2014
+        let fRadicacion = new Date(fechaRadicacion.getFullYear() + 0, fechaRadicacion.getMonth() + 1, fechaRadicacion.getDate() + 1);
+        
+
+        if (fFactura > fVencimiento) {
+            this._snackBar.open("La Fecha de Vencimiento no puede ser menor a la Fecha Factura" , "w")
+            return
+        }
+        
+        if (fFactura > fRadicacion) {
+            this._snackBar.open("La Fecha de Radicacion no puede ser menor a la Fecha Factura", "w");
+            return
+        }
+
+        if (this.numeroFactura == undefined || this.numeroFactura?.trim() == "") {
+            // this._snackBar.open("Debe digitar el Numero de Factura", "w")
+            this.validarNumeroFactura()
+            return
+        }
+
+        if (parseInt(this.ttalDescuento) < 0) {
+            this._snackBar.open("No es posible valores negativos en el Descuento", "w");
+            return;
+        }
+
+        if (this.ttalDescuento === "") {
+            this.ttalDescuento = 0;
+        }
+
+        if (parseInt(this.valorTtalFactura) < 0 || this.valorTtalFactura === "") {
+            // this._snackBar.open("El valor de la factura minimo debe ser 0", "w");
+            this.validarNumeroFactura()
+            return;
+        }
+
+        if (parseInt(this.ttalDescuento) > parseInt(this.valorTtalFactura)) {
+            this._snackBar.open("El Descuento no debe superar el valor de la Factura", "w");
+            return;
+        }
+
+        if ( this.observacionFac === undefined || (this.observacionFac).trim() === "") {
+            this._snackBar.open("Debe Ingresar una Observacion", "w");
+            return;
+        }
+
+        if ((this.observacionFac).length <= 6) {
+            this._snackBar.open("La Observacion debe contener mas de 6 caracteres", "w");
+            return;
+        }
+
+        var parametros = {
+            recepciones: this.data.recepciones,
+            fechaFactura: this.fechaFactura,
+            fechaVencimiento: this.fechaVencimiento,
+            fechaRadicacion: this.fechaRadicacion,
+            totalFactura: this.valorTtalFactura,
+            numeroFactura: this.numeroFactura,
+            totalDescuento: this.ttalDescuento,
+            descripcionFactura: this.observacionFac,
+            descripcionFija: this.obseracionDoc
+        };
+        
+        // const response = await this.crearDocumento()
+
+        // console.log("parametros crearDocumento ----------------------- ", response);
+
+        // let datos = this.recorreProductos(parametros, response.payload.recepcion_parcial_id)
+
+        let datos = await this.recorreProductos(parametros, 1523456)
+
+        let response = await this.ingresarFactura(datos)
+
+        console.log("parametros crearDocumento ----------------------- ", response);
+
+           
+    }
+
+    totalFacturaValida: boolean = true;
+    numeroFacturaValida: boolean = true;
+
+
+    validarTotalFactura() {
+        // Lógica de validación aquí
+        // Asigna true a fechaFacturaValida si la fecha es válida, de lo contrario, asigna false
+        if (parseInt(this.valorTtalFactura) < 0 || this.valorTtalFactura === "") {
+            this._snackBar.open("El valor de la factura minimo debe ser 0", "w");
+            this.totalFacturaValida = false/* tu lógica de validación */
+            // return;
+        }else
+            this.totalFacturaValida = true
+
+    }
+
+    validarNumeroFactura() {
+        // Lógica de validación aquí
+        // Asigna true a fechaFacturaValida si la fecha es válida, de lo contrario, asigna false
+        if (this.numeroFactura == undefined || this.numeroFactura?.trim() == "") {
+            this._snackBar.open("Debe digitar el Numero de Factura", "w")
+            this.numeroFacturaValida = false
+            // return
+        }else
+            this.numeroFacturaValida = true
+    }
+      
+
+
+    // that.recorreProductos = function(datos, recepcion_parcial_id, callback) {
+    //     var i = 0;
+
+    //     datos.recepciones.forEach(function(data) {
+    //         datos.recepciones[i].recepcion_parcial = recepcion_parcial_id;
+    //         i++;
+    //     });
+    //         datos
+    //     console.log("que envia aqui ------------------------ ", datos);
+    //     callback(datos);
+    // };
+
+    
+
+    async crearDocFactura(){
+
+        await this.crearDocumento()
+
+        // await this.recorreProductos
+    }
+
+    async recorreProductos(datos,recepcion_parcial_id){
+        let i = 0
+
+        datos.recepciones.forEach(function(data) {
+            datos.recepciones[i].recepcion_parcial = recepcion_parcial_id;
+            i++;
+        });
+        datos 
+        return datos
+    }
+
+    async ingresarFactura(obj){
+        // let obj = {
+        //     prefijo: this.data.prefijo,
+        //     codigo_proveedor_id: this.valueListaProveedores.id,
+        //     bloquearEstados: true,
+        //     termino_busqueda: terminoBusqueda
+        // }        
+        const response = await this.service.ingresarFactura(obj);
+        if(this._snackBar.valError(response)) return [];
+        // this.listaOrdenCompraProveedor = response.payload     
+    }
+
+    async crearDocumento(){
+        let obj = {
+            docTempId: this.data.data.listaGetDocTempotal.doc_tmp_id,
+            ordenPedidoId: this.data.data.valueOrdenesCompra.descripcion,
+            bodegas_pedidos: JSON.parse(localStorage.getItem('bodegasPedidos')),
+            nombreUsuario: JSON.parse(localStorage.getItem('data')).nombreUsuario,
+        }
+
+        const response = await this.service.post('execCrearDocumento', obj);
+
+        let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf
+
+        if (this.data.data.valueTipoIngreso == 1) {
+
+            setTimeout(() => {
+                this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
+            }, 2000);
+    
+            setTimeout(() => {
+                var response_html = namePdf.replace('.pdf', '.html')
+                window.open(response_html, '_blank')
+            }, 4000);
+            
+        }else if (this.data.data.valueTipoIngreso == 2) {
+
+            setTimeout(() => {
+                this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE Y EL No DE COTIZACION ES "+ response.payload.numero_cotizacion + "...")
+            }, 2000);
+
+            const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                data: {title: 'Mensaje del Sistema', mensaje: 'Se creo la cotizacion de la legalización: No '+ response.payload.numero_cotizacion, _quitarBotones:true},
+            });
+    
+            dialogRef.afterClosed().subscribe(async result => {
+                console.log("Todo Ok");
+                
+            })
+
+            setTimeout(() => {
+                var response_html = namePdf.replace('.pdf', '.html')
+                window.open(response_html, '_blank')
+            }, 4000);
+            
+        }else if (this.data.data.valueTipoIngreso == 3){
+
+        }
+
+        return response
     }
 
     async cargarPlanoProductos(productos){

@@ -839,8 +839,8 @@ class Query {
             if (transaccion)
                 query.transacting(transaccion);
             let result = await this.Glb.builderSelectResponse(query, false, transaccion);
-            return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal (inv_bodegas_movimiento_tmp)', null, null, transaccion);
-
+            // return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal (inv_bodegas_movimiento_tmp)', null, null, transaccion);
+            return this.Glb.checkQueryAll(result);
         } catch (error) {
             console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
             return { error: true, payload: error }
@@ -1288,8 +1288,9 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        // console.log("deleteProductoMovTem Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el producto '+obj.codProducto, null, null, transaccion);
+        console.log("deleteProductoMovTem Query ---------------------------------- ", query.toString());
+        // return this.Glb.checkQueryAll(result, 'Error al eliminar el movimiento del producto', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
     }
 
     async deleteItemProductoFOC(obj:any, transaccion = null){
@@ -1313,8 +1314,9 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        // console.log("deleteItemProductoFOC Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el producto '+obj.codProducto, null, null, transaccion);
+        console.log("deleteItemProductoFOC Query ---------------------------------- ", query.toString());
+        // return this.Glb.checkQueryAll(result, 'Error al eliminar el producto', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
     }
 
     async deleteDocTemporal(obj:any, transaccion = null){
@@ -1330,7 +1332,7 @@ class Query {
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         // console.log("deleteDocTemporal Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
     }
 
     async newDocTemp(obj:any, transaccion = null){
@@ -1343,7 +1345,7 @@ class Query {
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         // console.log("newDocTemp Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'Error al einsertar un temporal nuevo', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar un temporal nuevo', null, null, transaccion);
     }
 
     async obtenerDiasVencimiento(obj:any){
@@ -1377,7 +1379,8 @@ class Query {
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         // console.log("updateMovimientoBodegaTemp Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'Error al actualizar movimiento bodega temporal', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
+        // return this.Glb.checkQueryAll(result, 'Error al actualizar movimiento bodega temporal', null, null, transaccion);
     }
 
     async insertBodegasMovimientoOrdenesCompraTmp(obj:any, transaccion = null){
@@ -1443,8 +1446,8 @@ class Query {
 
         let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query, true);
-        console.log("isBodegaDestino Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result, 'Error al consultar existencia bodega');
+        console.log("isBodegaDestino Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result);
     }
 
     async listarGetItemsDocTemporal(obj:any){
@@ -1483,7 +1486,9 @@ class Query {
                     (((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad) as valor_unit,
                     ((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)) as iva,
                     ((((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)*a.cantidad) as valor_total,
-                    (((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad))*a.cantidad) as iva_total
+                    (((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad))*a.cantidad) as iva_total,
+                    e.codigo_proveedor_id,
+                    f.recepcion_parcial_id
                 from
                     "inv_bodegas_movimiento_tmp_d" as "a"
                 inner join
@@ -1495,7 +1500,13 @@ class Query {
                 inner join
                     "inv_bodegas_movimiento_tmp_ordenes_compra" as "d"
                         on "d"."usuario_id" = "a"."usuario_id"
-                        and "a"."doc_tmp_id" = "d"."doc_tmp_id") as "a"
+                        and "a"."doc_tmp_id" = "d"."doc_tmp_id"
+                left join 
+                    compras_ordenes_pedidos as e
+                	    on d.orden_pedido_id = e.orden_pedido_id
+                left join 
+                    inv_recepciones_parciales as f
+                        on d.orden_pedido_id = f.orden_pedido_id) as "a"
             where
                 "a"."usuario_id" = '${obj.usuarioId}'
                 and "a"."orden_pedido_id" = '${obj.ordenPedidoId}'
@@ -1504,7 +1515,7 @@ class Query {
 
         let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("listarGetItemsDocTemporal Query ---------------------------------- "/*, query.toString()*/);
+        console.log("listarGetItemsDocTemporal Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result);
     }
 
@@ -1575,14 +1586,14 @@ class Query {
         let sql = `SELECT prefijo, numeracion FROM documentos WHERE  empresa_id = '${empresaId}' AND documento_id = ${documentoId} `
         let query = knex.raw(sql)
 
-
-        // let sql2 = `UPDATE documentos SET numeracion = numeracion + 1 WHERE empresa_id = '${empresaId}' AND  documento_id = ${documentoId}`
-        // let query2 = knex.raw(sql2)
+        let sql2 = `UPDATE documentos SET numeracion = numeracion + 1 WHERE empresa_id = '${empresaId}' AND  documento_id = ${documentoId}`
+        let query2 = knex.raw(sql2)
 
         console.log("__obtener_numeracion_documento Query ---------------------------------- ", query.toString());
         if (transaccion)
         query.transacting(transaccion);
-        // let result2 = await this.Glb.builderSelectResponse(query2, true, transaccion);
+        let result2 = await this.Glb.builderSelectResponse(query2, true, transaccion);
+        this.Glb.checkQueryAll(result2);
         // this.Glb.checkQueryAll(result2, 'Error al actualizar la numeracion de la tabla documentos' , null, null, transaccion);
 
         let result = await this.Glb.builderSelectResponse(query);
@@ -1704,7 +1715,8 @@ class Query {
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         console.log("updateInvBodegasMovimiento Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result, 'Error al insertar bodegas movimientos orden de compra', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
+        // return this.Glb.checkQueryAll(result, 'Error al insertar bodegas movimientos orden de compra', null, null, transaccion);
     }
 
     async eliminarOrdenPedidoProductosFoc(obj:any , transaccion = null){
@@ -1720,7 +1732,8 @@ class Query {
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         console.log("eliminarOrdenPedidoProductosFoc Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar productos orden pedidos foc', null, null, transaccion);
+        // return this.Glb.checkQueryAll(result, 'Error al eliminar productos orden pedidos foc', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
     }
 
     async eliminar_documento_temporal_d(obj:any , transaccion = null){
@@ -1734,7 +1747,8 @@ class Query {
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         console.log("eliminar_documento_temporal_d Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar documento temporal detalle', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
+        // return this.Glb.checkQueryAll(result, 'Error al eliminar documento temporal detalle', null, null, transaccion);
     }
 
     async fecha_ingreso_orden_compra(obj:any , transaccion = null){
@@ -1754,7 +1768,8 @@ class Query {
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         console.log("fecha_ingreso_orden_compra Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar la fecha de ingreso de la orden de compra', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
+        // return this.Glb.checkQueryAll(result, 'Error al actualizar la fecha de ingreso de la orden de compra', null, null, transaccion);
     }
 
     async updateComprasOrdenesPedidosDetalle(obj:any , transaccion = null){
@@ -1809,7 +1824,8 @@ class Query {
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         console.log("updateComprasOrdenesPedidosDetalles Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el detalle de la orden de compra', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
+        // return this.Glb.checkQueryAll(result, 'Error al actualizar el detalle de la orden de compra', null, null, transaccion);
     }
 
     async listarDocumentoTempIngresoCompras(obj: any){

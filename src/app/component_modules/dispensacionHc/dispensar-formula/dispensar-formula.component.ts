@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { DispensarFormulangService } from 'src/app/services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
 import Tabla from '../../../helpers_g/tabla';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
+import { Router } from "@angular/router";
+
 
 
 
@@ -35,6 +37,7 @@ export class DispensarFormulaComponent implements OnInit {
     private  service: DispensarFormulangService,
     public tabla: Tabla,
     private _snackBar: SnackBarService,
+    private router: Router,
 
 
   ) { }
@@ -96,7 +99,9 @@ export class DispensarFormulaComponent implements OnInit {
 
   dispensar_formula(row)
   {
+    const ruta = `dispensacionHc/#/dispensar-formula-detalle`;
 
+    this.router.navigate([ruta], { state: {} });
   }
 
   async ngOnInit(): Promise<void> {

@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from "@angular/router";
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { AsignarPedidosClientesService } from '../../../../services/pedidos/asignar-pedidos/asignar-pedidos-clientes/asignar-pedidos-clientes.service';
+import { AsignarPedidosService } from '../../../../services/pedidos/asignar-pedidos/asignar-pedidos.service';
 import Fecha from '../../../../helpers_g/fecha';
 import { global } from '../../../../helpers_g/global';
 import Texto from '../../../../helpers_g/texto';
@@ -61,7 +61,7 @@ export class AsignarPedidosFarmaciasComponent implements OnInit {
     };
 
     constructor(
-        private service: AsignarPedidosClientesService,
+        private service: AsignarPedidosService,
         public dialog: NgDialogAnimationService,
         public form: Form,
         public fecha: Fecha,
@@ -95,7 +95,7 @@ export class AsignarPedidosFarmaciasComponent implements OnInit {
             // let width = 150;
             let columns:any = [
                 {name: 'Sel', width: 20},
-                {name: 'Estado Actual', width: 80},
+                {name: 'Estado Actual', width: 100},
                 {name: 'Pedido', prop: 'numero_pedido', width: 50},
                 {name: 'nombre_separador', prop: 'nombre_separador', width: 350},
                 {name: 'Tipo Productos', prop: 'descripcion_tipo_producto', width: 100},

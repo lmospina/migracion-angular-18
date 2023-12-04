@@ -31,11 +31,8 @@ router.route('/asignarResponsableFarmacias')
 router.route('/eliminarResponsablesPedidoFarmacia')
     .post((req:any, res:any) => tcWrapper(asignacionPedidos.eliminarResponsablesPedidoFarmacia, wrap, req, res)());
 
-
-
-
-
-
+router.route('/listaIndicadoresPedidos')
+    .get((req:any, res:any) => tcWrapper(asignacionPedidos.listaIndicadoresPedidos, wrap, req, res)());
 
 
 

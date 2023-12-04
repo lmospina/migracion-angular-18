@@ -51,7 +51,8 @@ class AsignacionPedidosHelper {
         if(temporales.length) throw {msg: `El pedido ${numeroPedido} ya se encuentra en proceso de separación.`}
         let pedido = await this.pcHelper.pcQuery.consultarPedidos([numeroPedido]);
         if(!pedido.length) throw {msg: `El pedido ${numeroPedido} no se pudo consultar.`}
-        if(!((pedido.estado_actual_pedido === '0' || pedido.estado_actual_pedido === '1' || pedido.estado_actual_pedido === '8') && pedido.estado_separacion === null))
+        pedido = pedido[0];
+        if(!((pedido.estado_actual_pedido === '0' || pedido.estado_actual_pedido === '1') && pedido.estado_separacion === null))
             throw {msg: `El pedido ${numeroPedido} no se encuentra en un estado valido.`}
 
         let responsables = await this.pcHelper.pcQuery.obtenerResponsablesDelPedido(numeroPedido);

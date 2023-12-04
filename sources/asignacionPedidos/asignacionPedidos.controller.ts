@@ -125,4 +125,28 @@ export default class AsignacionPedidosController {
         await this.pdController.pfHelper.__asignarResponsablesFarmacia(data.responsableId, data.estadoPedido, data.pedidos, data.usuarioId);
         res.send(this.Glb.r({error: false}));
     }
+
+
+
+    /**
+        * +Descripcion: Lista los indicadores de los pedidos segun los filtros
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listaIndicadoresPedidos(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarPedidosPendientesByProducto Farmacias ==========>', data);
+        let campos = [
+            {op: 'empresas', txt: 'empresas'},
+            {op: 'estados', txt: 'estados'},
+            {op: 'filtro', txt: 'filtro'},
+            {op: 'fechaInicial', txt: 'fecha inicial'},
+            {op: 'fechaFinal', txt: 'fecha final'},
+            {op: 'pagina', txt: 'pagina'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.apHelper.apQuery.listarIndicadorPedidos(data.fechaInicial, data.fechaFinal, data.filtro, data.terminoBusqueda, data.estados.split(','), data.empresas.split(','), data.pagina);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
 }

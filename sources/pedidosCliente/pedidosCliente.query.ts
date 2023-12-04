@@ -9,13 +9,11 @@ class Query {
 
     Error: Error;
     Settings: any;
-    Cnts: any;
     Glb: Global;
     knex: any = knex;
 
     constructor() {
         this.Error = new Error();
-        this.Cnts = Cnts;
         this.Glb = new Global();
     }
 
@@ -2887,6 +2885,252 @@ class Query {
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query , true, transaccion);
         return this.Glb.checkQueryAll(result, 'No fue posible eliminar el responsable del pedido.', null, null, transaccion);
+    }
+
+
+    async listaPedidosOperarioBodega(empresaId ,centroUtilidadId , bodegaId, usuarioId, terminoBusquda, tipo, pagina = 1){
+        let columnas = [
+            "a.empresa_id as empresa_destino",
+            "a.centro_destino",
+            "a.bodega_destino",
+            "f.doc_tmp_id as documento_temporal_id",
+            "a.pedido_cliente_id as numero_pedido",
+            "b.tipo_id_tercero as tipo_id_cliente",
+            "b.tercero_id as identificacion_cliente",
+            "b.nombre_tercero as nombre_cliente",
+            "b.direccion as direccion_cliente",
+            "s.tipo_id_tercero as tipo_id_sede",
+            "s.tercero_id as identificacion_sede",
+            "s.nombre_tercero as nombre_sede",
+            "s.direccion as direccion_sede",
+            "b.telefono as telefono_cliente",
+            "c.tipo_id_vendedor",
+            "c.vendedor_id as idetificacion_vendedor",
+            "c.nombre as nombre_vendedor",
+            "a.estado",
+            knex.raw("case when a.estado = '0' then 'Inactivo'\
+                        when a.estado = '1' then 'Activo'\
+                        when a.estado = '2' then 'Anulado'\
+                        when a.estado = '3' then 'Entregado' end as descripcion_estado"),
+            "a.estado_pedido as estado_actual_pedido",
+            knex.raw("case when a.estado_pedido = '0' then 'No Asignado'\
+                        when a.estado_pedido = '1' then 'Asignado'\
+                        when a.estado_pedido = '2' then 'Auditado'\
+                        when a.estado_pedido = '3' then 'En Zona Despacho'\
+                        when a.estado_pedido = '4' then 'Despachado'\
+                        when a.estado_pedido = '5' then 'Despachado con Pendientes'\
+                        when a.estado_pedido = '6' then 'Separacion Finalizada'\
+                        when a.estado_pedido = '7' then 'En Auditoria'\
+                        when a.estado_pedido = '8' then 'Auditado con pdtes'\
+                        when a.estado_pedido = '9' then 'En zona con pdtes' end as descripcion_estado_actual_pedido"),
+            "f.estado as estado_separacion",
+            knex.raw("case when f.estado = '0' then 'Separacion en Proceso'\
+                        when f.estado = '1' then 'Separacion Finalizada' end as descripcion_estado_separacion"),
+            "a.fecha_registro",
+            "d.responsable_id",
+            "e.nombre as responsable_pedido",
+            "d.fecha as fecha_asignacion_pedido",
+            "g.fecha_registro as fecha_separacion_pedido",
+            "a.observacion",
+            knex.raw("(select\
+               CASE\
+                   WHEN id_orden_pedido_origen IS NULL THEN (select\
+                       'CT' || cast(id_orden_cotizacion_origen as text)\
+                   from\
+                       ventas_ordenes_pedido_multiple_clientes\
+                   where\
+                       id_orden_pedido_origen = a.pedido_cliente_id and sw_tipo_pedido = '1' limit 1)\
+                   ELSE cast(id_orden_pedido_origen as text)\
+               END   || ' - ' ||                         CASE\
+                   WHEN id_orden_pedido_destino IS NULL THEN 'PP'\
+                   ELSE cast(id_orden_pedido_destino as text)\
+               END  || ' - ' ||                         CASE\
+                   WHEN id_orden_pedido_final IS NULL OR id_orden_pedido_final = 0  THEN 'PP'\
+                   ELSE cast(id_orden_pedido_final as text)\
+               END || ' - ' || cast(coalesce(t.nombre_tercero,\
+               '') as text) || '' || cast(coalesce(b.descripcion,\
+               '') as text) as destino\
+           from\
+               ventas_ordenes_pedido_multiple_clientes as vopmc\
+           left join\
+               ventas_ordenes_pedidos_tmp vopt\
+                   on (\
+                       vopmc.id_orden_cotizacion_origen = vopt.pedido_cliente_id_tmp\
+                   )\
+           left join\
+               terceros t\
+                   on (\
+                       vopt.tercero_id = t.tercero_id\
+                       and vopt.tipo_id_tercero = t.tipo_id_tercero\
+                   )\
+           left join\
+               bodegas b\
+                   on (\
+                       vopmc.farmacia_id = b.empresa_id\
+                       and vopmc.centro_utilidad = b.centro_utilidad\
+                       and vopmc.bodega = b.bodega\
+                   )\
+           where\
+               id_orden_pedido_origen = a.pedido_cliente_id and vopmc.sw_tipo_pedido = '1' limit 1\
+           ) as es_pedido_origen"),
+            knex.raw("(\
+               SELECT\
+                   CASE\
+                       WHEN id_orden_pedido_origen IS NULL and id_orden_cotizacion_origen IS NOT NULL   THEN (select 'CT' || cast(id_orden_cotizacion_origen as text)\
+                       from\
+                           ventas_ordenes_pedido_multiple_clientes\
+                       where\
+                           id_orden_pedido_destino = a.pedido_cliente_id and sw_tipo_pedido = '1' limit 1)\
+                   WHEN id_orden_pedido_origen IS NULL and id_orden_cotizacion_origen IS NULL  THEN \
+                           'PF'\
+                       ELSE cast(id_orden_pedido_origen as text)\
+                   END   || ' - ' || CASE\
+                       WHEN id_orden_pedido_destino IS NULL THEN 'PP'\
+                       ELSE cast(id_orden_pedido_destino as text)\
+                   END  || ' - ' || CASE\
+                       WHEN id_orden_pedido_final IS NULL OR id_orden_pedido_final = 0  THEN 'PP'\
+                       ELSE cast(id_orden_pedido_final as text)\
+                   END || ' - ' || cast(coalesce(t.nombre_tercero,\
+                   '') as text) || '' || cast(coalesce(b.descripcion,\
+                   '') as text) as destino\
+               from\
+                   ventas_ordenes_pedido_multiple_clientes as vopmc\
+               left join\
+                   ventas_ordenes_pedidos_tmp vopt\
+                       on (\
+                           vopmc.id_orden_cotizacion_origen = vopt.pedido_cliente_id_tmp\
+                       )\
+               left join\
+                   terceros t\
+                       on (\
+                           vopt.tercero_id = t.tercero_id\
+                           and vopt.tipo_id_tercero = t.tipo_id_tercero\
+                       )\
+               left join\
+                   bodegas b\
+                       on (\
+                           vopmc.farmacia_id = b.empresa_id\
+                           and vopmc.centro_utilidad = b.centro_utilidad\
+                           and vopmc.bodega = b.bodega\
+                       )\
+               where\
+                   id_orden_pedido_destino = a.pedido_cliente_id limit 1\
+               ) as es_pedido_destino"),
+            knex.raw("(\
+                   select\
+                       CASE\
+                           WHEN id_orden_pedido_origen IS NULL THEN (select\
+                               'CT' || cast(id_orden_cotizacion_origen as text)\
+                           from\
+                               ventas_ordenes_pedido_multiple_clientes\
+                           where\
+                               id_orden_pedido_final = a.pedido_cliente_id and sw_tipo_pedido = '1' limit 1)\
+                           ELSE cast(id_orden_pedido_origen as text)\
+                       END   || ' - ' || CASE\
+                           WHEN id_orden_pedido_destino IS NULL THEN 'PP'\
+                           ELSE cast(id_orden_pedido_destino as text)\
+                       END  || ' - ' || CASE\
+                           WHEN id_orden_pedido_final IS NULL OR id_orden_pedido_final = 0  THEN 'PP'\
+                           ELSE cast(id_orden_pedido_final as text)\
+                       END || ' - ' || cast(coalesce(t.nombre_tercero,\
+                       '') as text) || '' || cast(coalesce(b.descripcion,\
+                       '') as text) as destino\
+                   from\
+                       ventas_ordenes_pedido_multiple_clientes as vopmc\
+                   left join\
+                       ventas_ordenes_pedidos_tmp vopt\
+                           on (\
+                               vopmc.id_orden_cotizacion_origen = vopt.pedido_cliente_id_tmp\
+                           )\
+                   left join\
+                       terceros t\
+                           on (\
+                               vopt.tercero_id = t.tercero_id\
+                               and vopt.tipo_id_tercero = t.tipo_id_tercero\
+                           )\
+                   left join\
+                       bodegas b\
+                           on (\
+                               vopmc.farmacia_id = b.empresa_id\
+                               and vopmc.centro_utilidad = b.centro_utilidad\
+                               and vopmc.bodega = b.bodega\
+                           )\
+                   where\
+                       id_orden_pedido_final = a.pedido_cliente_id and vopmc.sw_tipo_pedido = '1' limit 1\
+                   ) as es_pedido_final")
+        ];
+
+        let query = knex.column(columnas).from("ventas_ordenes_pedidos as a").innerJoin("terceros as b", function () {
+            this.on("a.tipo_id_tercero", "b.tipo_id_tercero").
+                    on("a.tercero_id", "b.tercero_id");
+        }).leftJoin("terceros as s", function () {
+            this.on("a.tipo_id_sede", "s.tipo_id_tercero").
+                    on("a.sede_id", "s.tercero_id");
+        }).innerJoin("vnts_vendedores as c", function () {
+            this.on("a.tipo_id_vendedor", "c.tipo_id_vendedor").
+                    on("a.vendedor_id", "c.vendedor_id");
+        }).innerJoin("ventas_ordenes_pedidos_estado as d", function () {
+            this.on("a.pedido_cliente_id", "d.pedido_cliente_id").
+                    on("a.estado_pedido", "d.estado").
+                    on(knex.raw("(d.sw_terminado is null or d.sw_terminado = ?)", ['0']));
+        }).innerJoin("operarios_bodega as e", "d.responsable_id", "e.operario_id").
+                leftJoin("inv_bodegas_movimiento_tmp_despachos_clientes as f", "a.pedido_cliente_id", "f.pedido_cliente_id").
+                leftJoin("inv_bodegas_movimiento_tmp as g", function () {
+                    this.on("f.usuario_id", "g.usuario_id").
+                            on("f.doc_tmp_id", "g.doc_tmp_id");
+
+        }).where(function () {
+
+            /*=========================================================================*/
+            // Se implementa este filtro, para poder filtrar los pedidos del clientes
+            // asignados al operario de bodega y saber si el pedido tiene temporales o
+            // fue finalizado correctamente.
+            /*=========================================================================*/
+
+            let estadoPedido = '1';
+
+            if (tipo == 'asignados')
+                this.whereRaw(" f.doc_tmp_id IS NULL and  e.usuario_id = ? ", [usuarioId]);
+            else if (tipo == 'finalizados') {
+                estadoPedido = '7';
+                this.whereRaw(" e.usuario_id = (select usuario_id from operarios_bodega where operario_id = d.responsable_id ) and  g.usuario_id = ?", [usuarioId]);
+            } else  //tipo == 'temporales'
+                this.whereRaw("  f.doc_tmp_id IS NOT NULL AND f.estado = '0' and  e.usuario_id = ? ", [usuarioId]);
+
+            this.where("a.empresa_id", empresaId).
+                    andWhere("a.centro_destino", centroUtilidadId).
+                    andWhere("a.bodega_destino", bodegaId);
+
+
+            this.where("a.estado_pedido", estadoPedido);
+
+
+        });
+
+        query.andWhere(function () {
+            this.where(knex.raw("a.fecha_registro >= ?", [(new Date().getFullYear() - 1) + "-01-12 00:00:00"]));
+        });
+
+        if (terminoBusquda) {
+            query.where(knex.raw("a.pedido_cliente_id :: varchar"), "=", terminoBusquda);
+        } else {
+            query.andWhere(function () {
+                this.where(knex.raw("a.pedido_cliente_id :: varchar"), Cnts.db.LIKE, "%" + terminoBusquda + "%").
+                        orWhere("b.tercero_id", Cnts.db.LIKE, "%" + terminoBusquda + "%").
+                        orWhere("b.nombre_tercero", Cnts.db.LIKE, "%" + terminoBusquda + "%").
+                        orWhere("c.vendedor_id", Cnts.db.LIKE, "%" + terminoBusquda + "%").
+                        orWhere("c.nombre", Cnts.db.LIKE, "%" + terminoBusquda + "%");
+            });
+        }
+        query.totalRegistros = 0;
+        query.limit(Cnts.db.limit).
+        offset((pagina-1)*Cnts.db.limit).
+        orderBy("d.fecha", "asc");
+
+
+
+        let result = await this.Glb.builderSelectResponse(query , true);
+        return this.Glb.checkQueryAll(result);
     }
 
 

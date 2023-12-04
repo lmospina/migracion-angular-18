@@ -858,5 +858,28 @@ export default class PedidosClienteController {
     }
 
 
+     /**
+        * +Descripcion: Lista los indicadores de los pedidos segun los filtros
+        * @returns {response {error: bool, payload: any[]}}
+    */
+      async listaPedidosClientesOperarioBodega(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarPedidosPendientesByProducto Farmacias ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'centroUtilidadId', txt: 'centro utilidad'},
+            {op: 'bodegaId', txt: 'bodega'},
+            {op: 'tipo', txt: 'tipo'},
+            // {op: 'terminoBusquda', txt: 'termino busqueda'},
+            {op: 'usuarioId', txt: 'usuario'},
+            {op: 'pagina', txt: 'pagina'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.pcHelper.pcQuery.listaPedidosOperarioBodega(data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId, data.terminoBusquda, data.pagina, data.pagina);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+
 
 }

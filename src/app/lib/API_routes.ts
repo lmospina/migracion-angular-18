@@ -5,6 +5,7 @@ let ordenesC = 'ListarOrdenes';
 let pedClientes = 'ListarPedidosClientes';
 let pedFarmacias = 'ListarPedidosFarmacias';
 let asignarPedidos = 'AsignarPedidos';
+let separarPedidos = 'SeparacionPedidos';
 let paramProductos = 'ParametrizacionProductosClientes';
 let bodegas = 'DocumentosBodegas';
 let dispensacionHc = 'dispensacionHC';
@@ -132,10 +133,11 @@ const ApiRoutes = {
         asignarResponsableFarmacias: ruta('asignarResponsableFarmacias',asignarPedidos),
         eliminarResponsablesPedidoFarmacia: ruta('eliminarResponsablesPedidoFarmacia',asignarPedidos),
 
+        listaIndicadoresPedidos: ruta('listaIndicadoresPedidos',asignarPedidos),
+    },
 
-
-
-
+    separacionPedidos: {
+        listaPedidosClientesOperarioBodega: ruta('listaPedidosClientesOperarioBodega',separarPedidos),
 
     },
 

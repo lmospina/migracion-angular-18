@@ -1,7 +1,7 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { Router } from "@angular/router";
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { AsignarPedidosClientesService } from '../../../../services/pedidos/asignar-pedidos/asignar-pedidos-clientes/asignar-pedidos-clientes.service';
+import { AsignarPedidosService } from '../../../../services/pedidos/asignar-pedidos/asignar-pedidos.service';
 import Fecha from '../../../../helpers_g/fecha';
 import { global } from '../../../../helpers_g/global';
 import Texto from '../../../../helpers_g/texto';
@@ -58,7 +58,7 @@ export class AsignarPedidosClientesComponent implements OnInit {
     };
 
     constructor(
-        private service: AsignarPedidosClientesService,
+        private service: AsignarPedidosService,
         public dialog: NgDialogAnimationService,
         public form: Form,
         public fecha: Fecha,
@@ -83,7 +83,7 @@ export class AsignarPedidosClientesComponent implements OnInit {
         // let width = 150;
         let columns:any = [
             {name: 'Sel', width: 20},
-            {name: 'Estado Actual', width: 80},
+            {name: 'Estado Actual', width: 100},
             {name: 'Pedido', prop: 'numero_pedido', width: 50},
             {name: 'Multiple', width: 450 , val: (data)=> (data.es_pedido_destino) ? data.es_pedido_destino : (data.es_pedido_final) ? data.es_pedido_final: (data.es_pedido_origen) ? data.es_pedido_origen : 'No Multiple'},
             {name: 'Tipo Productos', prop: 'descripcion_tipo_producto', width: 100},

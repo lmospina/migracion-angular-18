@@ -38,7 +38,6 @@ export class AsignarPedidoComponent implements OnInit {
                 responsableId: this.reponsable.operario_id
             });
             this.service.comunicacionesService.hideLoader();
-            return;
             if(this._snackBar.valError(response)) return;
             this._snackBar.open(this.data.pedidosSeleccionados.length == 1 ? 'Se ha asignado correctamente el pedido' : 'Se han asignado correctamente los pedidos')
             this.dialogRef.close(true);

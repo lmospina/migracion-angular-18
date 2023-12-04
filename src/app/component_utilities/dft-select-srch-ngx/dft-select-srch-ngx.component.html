@@ -1,5 +1,5 @@
   <mat-form-field [ngStyle]="{'width': _width}">
-    <mat-select [(value)]="selectedItem" (selectionChange)="itemSeleccionado($event)" [placeholder]="placeholder" #singleSelect [disabled]="activo" >
+    <mat-select [(value)]="selectedItem" (selectionChange)="itemSeleccionado($event)" [placeholder]="placeholder" #singleSelect [disabled]="activo" [multiple]="multiple">
         <mat-option>
             <ngx-mat-select-search [formControl]="listFilterCtrl" placeholderLabel="Buscar"></ngx-mat-select-search>
         </mat-option>

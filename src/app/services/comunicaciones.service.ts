@@ -604,6 +604,12 @@ export default class ComunicacionesService {
             modulos.map((item, index) => {
               if (!(item.esPadre)) {
                 rutas[`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`] = item;
+                if(item.rutas_adicionales){
+                    item.rutas_adicionales.split(',').forEach(route => {
+                        console.log('item.rutas_adicionales ::::::::::::::::::::::::::', item.rutas_adicionales);
+                        rutas[`${item.carpeta_raiz}/#/${(route[0] == "/") ? (route).substr(1) : route}`] = item;
+                    });
+                }
                 item.opciones.map((row) => {
                     if(row.ruta && row.rol_id){
                         row.ruta.split(',').forEach(route => {

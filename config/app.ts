@@ -28,6 +28,7 @@ import documentosBodegasRoutes from '../routes/documentosbodegas.routes';
 import dispensacionHC from '../routes/dispensacionHc.routes';
 import E008Routes from '../routes/documentosBodegas/E008.routes';
 import asignacionPedidos from '../routes/asignacionPedidos.routes';
+import separacionPedidos from '../routes/separacionPedidos.routes';
 import facturacionProveedores from '../routes/facturacionProveedores.routes';
 
 //controller
@@ -157,6 +158,7 @@ export class App {
         this.app.use(_path+'/dispensacionHC', dispensacionHC);
         this.app.use(_path+'/documentosBodegas/E008', E008Routes);
         this.app.use(_path+'/AsignarPedidos', asignacionPedidos);
+        this.app.use(_path+'/SeparacionPedidos', separacionPedidos);
         this.app.use(_path+'/facturacionProveedores', facturacionProveedores);
 
         // fs.readdirSync(path).forEach(function(file) {

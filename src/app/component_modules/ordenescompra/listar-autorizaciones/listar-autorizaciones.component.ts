@@ -1,11 +1,16 @@
-import { Component, OnInit } from '@angular/core';
-
-
+import { Component, OnInit, Inject } from '@angular/core';
+import { AutorizacionesComprasService } from '../../../services/ordenescompra/autorizaciones/autorizacionesCompras.service';
 import  ComunicacionesService  from '../../../services/comunicaciones.service';
-import { ListarActasService } from '../../../services/ordenescompra/listar-actas/listar-actas.service';
-
-import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
+import { global } from '../../../helpers_g/global';
 import Texto from '../../../helpers_g/texto';
+import Tabla from '../../../helpers_g/tabla';
+import Form from '../../../helpers_g/form';
+import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
+import { Router } from "@angular/router";
+import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
+import  { NgDialogAnimationService }  from '../../../services/dialog.service';
+import { DialogConfirmarComponent } from '../../../component_utilities/dialog-confirmar/dialog-confirmar.component';
+
 
 @Component({
   selector: 'app-listar-autorizaciones',
@@ -14,119 +19,291 @@ import Texto from '../../../helpers_g/texto';
 })
 export class ListarAutorizacionesComponent implements OnInit {
 
-  opened_:  boolean;
+  //--------------------------Variables y Constructor--------------------------//
 
-  listadoAutorizaciones : any[] = [];
-  ColumnWidth = {};
-  ColumnName = {};
-
-  empresas = [
-    { name:"FARMACIAS DUANA", id:"1" },
-    { name:"COSMITET LTDA", id:"2" },
-    { name:"DUANA & CIA LTDA", id:"3" },
-    { name:"FARMACIA DUANA NORTE", id:"4" },
-    { name:"BOD BQUILLA DUANA", id:"5" },
-    { name:"BODEGA VIRTUAL DUANA", id:"6" }
-  ];
-  empresaSeleccionada = "";
-  tiposBusqueda = [
-    { viewValue:"Orden", value:"1" },
-    { viewValue:"Producto", value:"2" }
+  opened_:  boolean  
+  tiposBusqueda:Array<any> = [
+    { text: "Orden", value: 0, placeholder: "No. Orden" },
+    { text: "Cliente", value: 1, placeholder: "Cliente" }
   ]
-  tipoBusquedaSeleccionada = "";
-  placeholderBuscadores = "Buscar";
+  filtroBusqueda:string = ''
+  filtro:any = this.tiposBusqueda[0]
+  columnas:any = {...this.tabla.columnas}
+  empresa:any = JSON.parse(localStorage.getItem("data") || '{}')
+  listaEmpresa: any = [{
+    empresa_id: this.empresa.empresa_id,
+    descripcion: this.empresa.empresa_nombre
+  }]
+  valueEmpresa: any = this.listaEmpresa[0]
+  listadoAutorizaciones : any[] = [];
+  loading: boolean = false
+  
+  constructor(    
+    private AutorizacionesComprasService:AutorizacionesComprasService, 
+    private comunicacionesService:ComunicacionesService,
+    public _dialog: NgDialogAnimationService,
+    private texto: Texto,
+    public tabla: Tabla,
+    public form: Form,
+  ) { }
 
-  constructor(private comunicacionesService:ComunicacionesService, private ListarActasService:ListarActasService, private texto: Texto) { }
+  //---------------------------------Funciones---------------------------------//
+  
+  async ngOnInit(): Promise<void> {
+    // await this.listarAutorizaciones();
+    this.inicializarTabla();
+    this.tabla.resizeTable(600);
+    
+    this.subscribeOpenedMenu();
+  }
+
+  async asignar(campo:string, $event){
+    this[campo] = $event;
+  }
+
+  obtenerOpciones(opcion, obj){
+
+  }
+
+  autorizar(row){
+    console.log("autorizar ----------------------------- ", row);
+
+    let obj = {
+      row: row,
+      tipo: 1
+    }
+
+    const dialogRef = this._dialog.open(autorizaciones,{
+      data: obj,
+      maxWidth: '55vw',
+      width: '100%',
+      animation: { to: 'top' },
+      disableClose: true,
+    })
+
+    dialogRef.afterClosed().subscribe(async result => {
+        this.listarAutorizaciones()
+    })
+  }
+
+  noAutorizar(row){    
+    let obj = {
+      row: row,
+      tipo: 0
+    }
+
+    const dialogRef = this._dialog.open(autorizaciones,{
+      data: obj,
+      maxWidth: '55vw',
+      width: '100%',
+      animation: { to: 'top' },
+      disableClose: true,
+    })
+
+    dialogRef.afterClosed().subscribe(async result => {
+        this.listarAutorizaciones()
+    })
+  }
+
+  async buscarAutorizaciones(event: any) {
+    console.log('event ============================================', event );
+
+    if (this.form.enterOrNoButton(event.which)) {
+        await this.listarAutorizaciones();
+        this.inicializarTabla();
+        this.tabla.resizeTable(600);
+    }
+  }
+
+
+  //-----------------------------------Tabla-----------------------------------//
+
+  inicializarTabla() {
+    let width = 150;
+    let columns:any = [
+        {name: '# Orden', prop: 'orden_pedido_id', width: 10},
+        {name: 'F. Ingreso', prop: 'fecha_ingreso', width: 40},
+        {name: 'Codigo Producto', prop: 'codigo_producto', width: 50},
+        {name: 'Producto', prop: 'producto', width: 200},
+        {name: 'Lote', prop: 'lote', width: 10},
+        {name: 'F. Vencimiento', prop: 'fecha_vencimiento', width: 40},
+        {name: 'Cantidad', prop: 'cantidad', width: 20},
+        {name: 'Valor Compra', prop: 'valor_unitario_compra', width: 20},
+        {name: 'Valor Factura', prop: 'valor_unitario_factura', width: 20},
+        {name: 'Total', prop: 'total_costo', width: 30},
+        {name: 'Localización', prop: 'local_prod', width: 20},
+        {name: 'Usuario', prop: 'usuario_ingreso', width: 50},
+        {name: 'Justificación', prop: 'justificacion_ingreso', width: 90},
+        {name: 'Opciones', prop:'opcion', width: 10},
+    ];
+    this.columnas.cols = columns;
+  }
 
   subscribeOpenedMenu(){
     this.comunicacionesService.opened_.subscribe(opened_ => {
       this.opened_ = opened_;
-      this.resizeTable(600);
+      this.tabla.resizeTable(600);
     })
-  }
+  } 
 
-  listarAutorizaciones(){
-    this.listadoAutorizaciones = this.ListarActasService.listarAutorizaciones();
-  }
 
-  obtenerEmpresa($event){
-    //event trae todo el objeto seleccionado, no solo el id
-    this.empresaSeleccionada = $event.id;
-  }
+  //---------------------------------Servicios---------------------------------//
 
-  obtenerTipoBusqueda($event){
-    //event trae todo el objeto seleccionado, no solo el id
-    this.tipoBusquedaSeleccionada = $event;
-    this.placeholderBuscadores = ($event == 1) ? "No. Orden" : "No. Producto";
-    console.log("obteniendo select tipo busqueda desde component: ", this.tipoBusquedaSeleccionada, " ", this.placeholderBuscadores );
-  }
-
-  ngOnInit(): void {
-    this.subscribeOpenedMenu();
-    this.listarAutorizaciones();
-    //this.listadoOrdenes = this.listadoAutorizaciones;
-    this.subscribeOpenedMenu();
-    this.inicializarTabla(this.autorizacionesObj, this.listadoAutorizaciones);
-    this.resizeTable(600);
-  }
-
-  /* ************************ INICIA INFORMACIÒN DE LA TABLA ************************ */
-
-  scrollH:boolean = false;
-
-  //listadoOrdenes : any = [];
-  autorizacionesObj = { columns : [], allColumns : [] };
-  ColumnMode = ColumnMode;
-  administrarColumnasAutorizaciones = { width_tabla : "100%", display_menu : "none" };
-
-  inicializarTabla(objColumns, data){
-    objColumns.columns = this.obtenercolumns(data);
-    objColumns.allColumns = this.obtenercolumns(data);
-  }
-
-  obtenercolumns(data){
-    if(data.length > 0){
-      var keys = Object.keys(data[0]);
-      var columns = [];
-      keys.map(column => {
-        var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
-        columns.push({prop:column, name:name, width:width});
-      })
-      return columns
+  async listarAutorizaciones(){
+    let obj = {
+      terminoBusqueda: this.filtroBusqueda,
+      empresa: this.valueEmpresa.empresa_id,
+      filtro: this.filtro.value
     }
-    return [];
+    this.loading = true;
+    let result = await this.AutorizacionesComprasService.get('listarAutorizacionCompras', obj)
+    this.listadoAutorizaciones = result.payload
+    this.loading = false;
+    this.inicializarTabla()
+    this.tabla.resizeTable(200);
   }
 
-  toggle(col, columnsObj) {
-    const isChecked = this.isChecked(col, columnsObj.columns);
-    if (isChecked) {
-      columnsObj.columns = columnsObj.columns.filter(c => {
-        return c.name !== col.name;
-      });
-    } else {
-      columnsObj.columns = [...columnsObj.columns, col];
+}
+
+
+
+
+@Component({
+  selector: 'app-autorizaciones',
+  templateUrl: './autorizaciones.component.html',
+  styleUrls: ['./listar-autorizaciones.component.scss']
+})
+
+
+export class autorizaciones implements OnInit {
+
+  //--------------------------Variables y Constructor--------------------------//
+  observacion: String = ''
+  local:any = JSON.parse(localStorage.getItem("data") || '{}')
+
+  constructor(public dialogRef: MatDialogRef<ListarAutorizacionesComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    public dialog: MatDialog,
+    public _dialog: NgDialogAnimationService, 
+    private AutorizacionesComprasService:AutorizacionesComprasService, 
+    private comunicacionesService:ComunicacionesService,    
+    private texto: Texto,
+    public tabla: Tabla,
+    public form: Form,
+    private _snackBar: SnackBarService,
+  ) { }
+
+
+  //---------------------------------Funciones---------------------------------//
+
+  async ngOnInit(): Promise<void> {
+   console.log("autorizaciones --------------------------- ", this.data);
+    
+  }
+
+  async asignar(campo:string, $event){
+    this[campo] = $event;
+  }
+
+  //---------------------------------Servicios---------------------------------//
+
+  async autorizar(){
+
+    let observacion = "";
+    let autorizador1 = "";
+    let autorizador2 = "";
+    let swAutorizado = "";
+    let swNoAutoriza = null;
+    let modificar=false;
+
+    if (this.observacion.trim().length < 7) {
+      this._snackBar.open("Debe Digitar una Observación con Minimo 7 Caracteres" , "e")
+      return
     }
+
+    if (this.data.row.usuario_id_autorizador === null) {
+      autorizador1 = this.local.usuario_id
+      autorizador2 = null
+      if (this.data.tipo === 0){                       
+        swNoAutoriza = '0'
+        observacion = "EL Autorizador 1 NO Aprueba: " + this.observacion
+      } else {
+        swAutorizado = '0'
+        observacion = "EL Autorizador 1 Aprueba: " + this.observacion
+      }
+    } else{
+      autorizador1 = this.data.row.usuario_id_autorizador
+      autorizador2 = this.local.usuario_id
+
+      if (this.data.tipo === 0) {
+        swNoAutoriza = '1';
+        swAutorizado = '2';
+        if (this.data.row.sw_no_autoriza == '0') {
+          swNoAutoriza = '2';                           
+        }
+        observacion = this.data.row.justificacion_ingreso + "\n EL Autorizador 2 NO Aprueba: " + this.observacion;
+      }else {
+        swAutorizado = '1';
+        observacion = this.data.row.justificacion_ingreso + "\n EL Autorizador 2 Aprueba: " + this.observacion;
+        let result = await this.ingresarBodegaMovimientoTmpOrden(this.data.row)                      
+      }
+    }
+    let result = await this.modificarAutorizacionCompras(this.data.row, autorizador1, swAutorizado, observacion, autorizador2, swNoAutoriza)
+    console.log("modificarAutorizacionCompras --------------------------- ", result);
+    if(this._snackBar.valError(result)) return [];
+    if (!result.error) {
+        this._snackBar.open('Proceso finalizo correctamente', 's')
+        this.dialogRef.close()
+    }
+    
   }
 
-  isChecked(col, columns) {
-    return (
-      columns.find(c => {
-        return c.name === col.name;
-      }) !== undefined
-    );
+  async ingresarBodegaMovimientoTmpOrden(modeloAutorizacionOrdenCompra){
+    var docTmpId = modeloAutorizacionOrdenCompra.doc_tmp_id;
+    var codigoProducto = modeloAutorizacionOrdenCompra.codigo_producto;
+    var cantidad = modeloAutorizacionOrdenCompra.cantidad;
+    var porcentajeGravamen = modeloAutorizacionOrdenCompra.porcentaje_gravamen;
+    var totalCosto = modeloAutorizacionOrdenCompra.total_costo;
+    var fechaVencimiento = modeloAutorizacionOrdenCompra.fecha_vencimiento;
+    var codigoLote = modeloAutorizacionOrdenCompra.lote;
+    var numeroOrdenCompra = modeloAutorizacionOrdenCompra.orden_pedido_id;
+    var itemIdCompras = modeloAutorizacionOrdenCompra.item_id;
+
+    let obj = {
+      usuarioId : modeloAutorizacionOrdenCompra.usuario_ingreso,     
+      docTmpId: docTmpId,
+      codProducto: codigoProducto,
+      cantidad: cantidad,
+      porcentajeGravamen: porcentajeGravamen,
+      totalCosto: totalCosto,
+      fechaVencimiento: fechaVencimiento,
+      lote: codigoLote,
+      orden: numeroOrdenCompra,
+      itemIdCompras:itemIdCompras,
+      valorUnitario:0,
+      totalCostoPed:0
+    }
+    let response = await this.AutorizacionesComprasService.post('ingresarBodegaMovimientoTmpOrden', obj)
+    return response
   }
 
-  resizeTable(time:number){
-    setTimeout(()=>window.dispatchEvent(new Event('resize')),time);
-  }
+  async modificarAutorizacionCompras(modeloAutorizacionOrdenCompra, autorizador1, swAutorizado, observacion, autorizador2, swNoAutoriza){
+    var codigoProducto = modeloAutorizacionOrdenCompra.codigo_producto;
+    var codigoLote = modeloAutorizacionOrdenCompra.lote;
+    var numeroOrdenCompra = modeloAutorizacionOrdenCompra.orden_pedido_id;
 
-  administrarVisibilidad(administrarColumnas){
-    administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%")?"calc(100% - 200px)":"100%";
-    administrarColumnas.display_menu = (administrarColumnas.display_menu == "none")?"block":"none";
-    this.resizeTable(100);
+    let obj = {
+      codProducto: codigoProducto,
+      orden: numeroOrdenCompra,
+      lote: codigoLote,
+      usuarioAutorizador: autorizador1,
+      usuarioAutorizador2: autorizador2,
+      swAutorizado: swAutorizado,
+      swNoAutoriza: swNoAutoriza,
+      observacion: observacion
+    }
+    let response = await this.AutorizacionesComprasService.post('modificarAutorizacionCompras', obj)
+    return response
   }
-
-  /* ************************ FINALIZA INFORMACIÒN DE LA TABLA ************************ */
 
 }

@@ -73,7 +73,7 @@ import { ListarPedidosClientesComponent } from './component_modules/pedidos/list
 import { ListarFacturasPedidoComponent } from './component_modules/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.component';
 import { ListarLogsPedidoComponent } from './component_modules/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.component';
 import { ParametrizacionProductosClientesComponent } from './component_modules/ParametrizacionProductosClientes/parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
-import { ListarAutorizacionesComponent } from './component_modules/ordenescompra/listar-autorizaciones/listar-autorizaciones.component';
+import { ListarAutorizacionesComponent, autorizaciones } from './component_modules/ordenescompra/listar-autorizaciones/listar-autorizaciones.component';
 import { CajaGeneralComponent } from './component_modules/FacturacionDespachos/caja-general/caja-general.component';
 import { LogsComponent } from './component_modules/sistema/logs/logs.component';
 import { SistemaComponent } from './component_modules/sistema/sistema/sistema.component';
@@ -205,7 +205,7 @@ import { SeparacionPedidosFarmaciasComponent } from './component_modules/pedidos
     FacturacionProveedoresComponent,
     ListarPedidosClientesComponent,
     ParametrizacionProductosClientesComponent,
-    ListarAutorizacionesComponent,
+    ListarAutorizacionesComponent, autorizaciones,
     CajaGeneralComponent,
     LogsComponent,
     SistemaComponent,

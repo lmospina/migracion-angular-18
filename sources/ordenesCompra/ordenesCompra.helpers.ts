@@ -624,6 +624,20 @@ class OrdenesComprasHelper {
     trx.commit();
     return false
   }
+
+  async ingresarBodegaMovimientoTmpOrden(obj:any){
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
+    await this.OrdenesComprasQuery.ingresarBodegaMovimientoTmpOrden(obj, trx)
+    trx.commit()
+    return false
+  }
+
+  async modificarAutorizacionOrdenCompras(obj:any){
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
+    await this.OrdenesComprasQuery.modificarAutorizacionOrdenCompras(obj, trx)
+    trx.commit()
+    return false
+  }
 }
 
 export default OrdenesComprasHelper;

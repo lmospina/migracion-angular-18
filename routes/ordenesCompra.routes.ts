@@ -134,11 +134,20 @@ router.route('/listarOrdenCompraProveedor')
 router.route('/listarDetalleOrdenCompra')
     .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarDetalleOrdenCompra, wrap, req, res)())
 
+router.route('/listarAutorizacionCompras')
+    .get((req:any, res:any) =>tcWrapper(OrdenesCompra.listarAutorizacionCompras, wrap, req, res)())
+
 router.route('/insertarDetalleOrdenCompra')
     .post((req:any, res:any) =>tcWrapper(OrdenesCompra.insertarDetalleOrdenCompra, wrap, req, res)())
 
 router.route('/insertarBodegaMovimientoTmpProducto')
     .post((req:any, res:any) =>tcWrapper(OrdenesCompra.insertarBodegaMovimientoTmpProducto, wrap, req, res)())
+
+router.route('/ingresarBodegaMovimientoTmpOrden')
+    .post((req:any, res:any) =>tcWrapper(OrdenesCompra.ingresarBodegaMovimientoTmpOrden, wrap, req, res)())
+
+router.route('/modificarAutorizacionCompras')
+    .post((req:any, res:any) =>tcWrapper(OrdenesCompra.modificarAutorizacionCompras, wrap, req, res)())
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

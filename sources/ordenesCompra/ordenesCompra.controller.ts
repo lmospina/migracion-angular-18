@@ -1,17 +1,20 @@
 import {Request, Response, NextFunction, Application} from 'express';
 import OrdenesComprasHelper from './ordenesCompra.helpers';
+import OrdenesComprasQuery from './ordenesCompra.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import winston  from 'winston';
 
 export default class OrdenesComprasController {
     OrdenesComprasHelper: any;
+    OrdenesComprasQuery: any
     Error: any;
     Global: any;
     logConfiguration: any;
 
     constructor () {
         this.OrdenesComprasHelper = new OrdenesComprasHelper();
+        this.OrdenesComprasQuery = new OrdenesComprasQuery()
         this.Error = new Error();
         this.Global = new Global();
     }
@@ -508,5 +511,42 @@ export default class OrdenesComprasController {
         let error = await this.OrdenesComprasHelper.insertarBodegaMovimientoTmpProducto(data);
         res.send(this.Global.r({error}));
     }
+
+    async listarAutorizacionCompras(req:Request, res:Response){
+        let response = await this.OrdenesComprasQuery.listarAutorizacionCompras(req.query);
+        res.send(this.Global.r({ error: false, payload: response }));        
+    }
+
+    async ingresarBodegaMovimientoTmpOrden(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'orden', txt: 'Numero orden pedido Id'},
+            {op: 'codProducto', txt: 'Codigo producto'},
+            {op: 'lote', txt: 'Lote'},
+            {op: 'cantidad', txt: 'Canitdad'},
+            {op: 'porcentajeGravamen', txt: 'Porcentaje Gravamen'},
+            {op: 'totalCosto', txt: 'Total costo'},
+            {op: 'fechaVencimiento', txt: 'Fecha de vencimiento'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let error = await this.OrdenesComprasHelper.ingresarBodegaMovimientoTmpOrden(data)
+        res.send(this.Global.r({error}))
+    }
+
+    async modificarAutorizacionCompras(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'orden', txt: 'Numero orden pedido Id'},
+            {op: 'codProducto', txt: 'Codigo producto'},
+            {op: 'lote', txt: 'Lote'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let error = await this.OrdenesComprasHelper.modificarAutorizacionOrdenCompras(data)
+        res.send(this.Global.r({error}))
+    }
+    
+
 }
 

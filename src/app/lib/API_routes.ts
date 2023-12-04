@@ -77,6 +77,9 @@ const ApiRoutes = {
         listarDetalleOrdenCompra: ruta('listarDetalleOrdenCompra', ordenesC),
         insertarDetalleOrdenCompra: ruta('insertarDetalleOrdenCompra', ordenesC),
         insertarBodegaMovimientoTmpProducto: ruta('insertarBodegaMovimientoTmpProducto', ordenesC),
+        listarAutorizacionCompras: ruta('listarAutorizacionCompras', ordenesC),
+        ingresarBodegaMovimientoTmpOrden: ruta('ingresarBodegaMovimientoTmpOrden', ordenesC),
+        modificarAutorizacionCompras: ruta('modificarAutorizacionCompras', ordenesC),
     },
 
     getionarPedidosClientes : {

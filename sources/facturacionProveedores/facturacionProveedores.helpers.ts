@@ -123,14 +123,202 @@ class facturacionProveedoresHelpers {
   }
 
   async __reporteFactura(parametros){
-    var cabeceraFactura = [];
+    var cabeceraFactura;
     var detalleFactura = [];
-    var impuestos = [];
-    var valores = [];
-    var datos = [];
+    var impuestos;
+    var detalleFacturaBonificado;
+    var esBonificado;
+    var valores;
+    var datos;
     var info_nota = {};
 
     let resultado = this.fcProveedores.consultarFacturaProveedor(parametros)
+
+    cabeceraFactura = resultado;
+    parametros.anio = cabeceraFactura[0].anio_factura;
+
+    let result = await this.documentosBodegasQuery.listarParametrosRetencion(parametros)    
+    // let parametroRetencion = result[0];
+    impuestos = result;
+
+    let result2 = await this.fcProveedores.consultarFacturaProveedorDetalle(parametros)
+
+    detalleFactura = result2;
+
+    let result3 = await this.fcProveedores.consultarFacturaProveedorDetalleBonificado(parametros)
+      detalleFacturaBonificado = resultado;
+      esBonificado = false;
+      if (detalleFacturaBonificado != null  && detalleFacturaBonificado != undefined && detalleFacturaBonificado.length !==0 ) {
+          esBonificado = true;
+      }
+
+    var valores2 = {
+      Total: 0,
+      porcIva: 0,
+      SubTotal: 0,
+      Iva: 0,
+      Cantidad: 0,
+      _subTotal: 0,
+      _iva: 0,
+      impuesto_cree: 0
+    };
+
+    let result4 = await this.__impuestos(detalleFactura, impuestos[0], valores2, cabeceraFactura[0])
+
+    // return G.Q.nfcall(__impuestos, parametros.that, 0, detalleFactura, impuestos[0], valores, cabeceraFactura[0]);
+
+    valores = result4;
+    
+    datos['cabecera'] = cabeceraFactura[0];
+    datos['impuestos'] = impuestos[0];
+    datos['detalle'] = detalleFactura;
+    datos['detalleBonificados'] = detalleFacturaBonificado;
+    datos['esBonificado'] = esBonificado;
+    // datos['serverUrl'] = parametros.protocol + '://' + parametros.host + "/";
+    datos['usuario'] = parametros.usuario;
+    datos['valores'] = valores[0];
+
+    let result5: any[]
+    
+    if(datos.cabecera.valor_nota > 0){
+      //datos.cabecera.consultarNotas = arrayDatosNotas(cabeceraFactura);
+      //console.log(JSON.stringify(datos.cabecera));
+      // console.log("VA A MIRAR LAS PROMESAS");
+      // var promesas = cabeceraFactura.map( async cabecera => {
+      //     // var promesa = await G.Q.ninvoke(parametros.that.m_facturacion_proveedores, 'consultarNotaFacturaProveedor', cabecera);
+      //     // return promesa.rows;
+      // })  
+      // console.log("LAS PROMESAS SON ***************************", promesas);
+      // var resProm = await Promise.all(promesas);
+      // console.log("LAS PROMESAS RESUELTAS = ",resProm);
+
+      // return resProm
+      //return G.Q.ninvoke(parametros.that.m_facturacion_proveedores, 'consultarNotaFacturaProveedor', datos['cabecera'])
+
+      result5 = await this.fcProveedores.consultarNotaFacturaProveedor(datos['cabecera'])
+
+    }
+
+    if(result5.length > 0){
+
+      let solicitudesPorNota = [];
+
+      await this.obtenerValoresNota()
+      
+    }
+  
+  }
+
+  async obtenerValoresNota(){
+
+  }
+
+//   function obtenerValoresNota(nota, datos, obtenerValoresNota){
+//     //sacar el iva al valor de la nota
+//     var iva_nota = parseFloat(0);
+//     var subtotal_nota = parseFloat(0);
+//     var valor_nota = parseFloat(0);
+//     var suma = (nota[0].prefijo == 'NDC' || nota[0].prefijo == 'NDD' || nota[0].prefijo == 'EDP')?false:true;//var suma = (nota[0].prefijo == 'NDD')?true:false;
+
+//     console.log(JSON.stringify(nota));
+
+//     //Hay una nota, ingresa a calcular sus valores correspondiente
+//     if(obtenerValoresNota){
+//         console.log("-------------------------------------------------------");
+//         nota.map(item => {
+//             console.log("este es item = ",item);
+//             item.porcentaje_gravamen = parseFloat(item.porcentaje_gravamen);
+//             if(item.porcentaje_gravamen > 0){
+//                 //sacar el iva de total_costo
+//                 const operadorSacarBase = (parseFloat(item.porcentaje_gravamen) / 100) + 1;
+//                 //iva_nota +=  Math.abs(parseFloat(item.total_costo) - (parseFloat(item.total_costo) * (((item.porcentaje_gravamen == 0 ? 0.00 : item.porcentaje_gravamen)/100) + 1)));
+//                 //subtotal_nota += parseFloat(item.total_costo) - iva_nota;//item.total_costo / operadorSacarBase;
+//                 //iva_nota += parseFloat(item.total_costo) - subtotal;//item.total_costo - subtotal_nota; 
+//                 let sub_to = G.format.rround(parseFloat(item.total_costo) / operadorSacarBase);
+//                 let nota_va = G.format.rround(parseFloat(item.total_costo) - sub_to);
+//                 subtotal_nota += sub_to;
+//                 iva_nota += nota_va;
+//                 console.log("subtotal_nota {==============================================} ", sub_to);
+//                 console.log("iva_nota {==============================================} ", nota_va);
+//                 console.log("item.porcentaje_gravamen = ",item.porcentaje_gravamen," item.total_costo = ",item.total_costo);
+//                 console.log("operadorSacarBase = ",operadorSacarBase, subtotal_nota, iva_nota );
+
+//                 //subtotal = 248992 total_costo = 296300.48 || iva_nota = 296300.48 - ; 
+//             }else{
+//                 subtotal_nota += parseFloat(item.total_costo);
+//             }
+//             console.log("valor_nota ================================ ",valor_nota);
+//             console.log("le va a sumar item.total_costo que es igual a = ",item.total_costo);
+//             valor_nota = valor_nota + parseFloat(item.total_costo); //esto incluye iva
+//             //valor_nota = valor_nota + subtotal_nota;
+//             //valor_nota = valor_nota + parseFloat(item.valor_unitario * Number(item.cantidad));
+//             //VALOR NOTA DEBE IR SIN IVA, SUMAR VALOR UNITARIO POR CANTIDAD Y NO TOTAL COSTO
+//             console.log("y ahora valor_nota = ",valor_nota);
+//         })
+//     }
+
+//     var datosNota = {
+//         prefijoNota:nota[0].prefijo,
+//         numeroNota:nota[0].numero,
+//         subtotalNota: subtotal_nota,
+//         ivaNota: iva_nota,
+//         valorNota: parseFloat(valor_nota),
+//         suma
+//     }
+
+//     console.log("valores nota ------------------------",datosNota)
+
+//     return datosNota;
+// }
+
+
+  async __impuestos(detalle, impuesto, valores, cabecera) {
+    let producto
+    let lengthDatos = detalle.length
+    let count = 0
+
+    while (count <= lengthDatos) {
+
+      producto = detalle[count]
+
+      if (!producto) {
+
+        if (impuesto.sw_rtf === '2' || impuesto.sw_rtf === '3')
+          if (valores.subtotal >= parseFloat(impuesto.base_rtf)) {
+            valores.valorRetFte = valores.subtotal * (cabecera.porcentaje_rtf / 100);
+          } else {
+            valores.valorRetFte = 0;
+          }
+
+        if (impuesto.sw_ica === '2' || impuesto.sw_ica === '3') {
+          if (valores.subtotal >= parseFloat(impuesto.base_ica)) {
+            valores.valorRetIca = valores.subtotal * (cabecera.porcentaje_ica / 100);
+          } else {
+            valores.valorRetIca = 0;
+          }
+        }
+
+        if (impuesto.sw_reteiva === '2' || impuesto.sw_reteiva === '3')
+          if (valores.IvaTotal >= parseFloat(impuesto.base_reteiva)) {
+            valores.valorRetIva = valores.IvaTotal * (cabecera.porcentaje_reteiva / 100);
+          } else {
+            valores.valorRetIva = 0;
+          }
+
+        valores.total = ((((valores.subtotal + valores.IvaTotal) - valores.valorRetFte) - valores.valorRetIca) - valores.valorRetIva);
+        return [valores]
+
+      }
+
+      count++
+      valores.valorTotal += parseFloat(producto.valor_total_1);
+      valores.porc_iva = (producto.porcentaje_gravamen / 100) + 1;
+      valores.ValorSubTotal = (producto.total_costo / valores.porc_iva);
+      valores.IvaProducto = producto.total_costo - valores.ValorSubTotal;
+      valores.IvaTotal = parseFloat(valores.IvaTotal + (valores.IvaProducto));
+      valores.subtotal += parseFloat(valores.ValorSubTotal);
+    }
+
   }
 
 
@@ -193,7 +381,6 @@ class facturacionProveedoresHelpers {
   //       datos['impuestos'] = impuestos[0];
   //       datos['detalle'] = detalleFactura;
   //       datos['detalleBonificados'] = detalleFacturaBonificado;
-  //       datos['esBonificado'] = esBonificado;
   //       datos['serverUrl'] = parametros.protocol + '://' + parametros.host + "/";
   //       datos['usuario'] = parametros.usuario;
   //       datos['valores'] = valores[0];   

@@ -308,6 +308,11 @@ hr.style-gradient {
     height: 2px;
     background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
 }
+hr.style-gradient-blue {
+    border: 0;
+    height: 2px;
+    background-image: linear-gradient(to right, rgba(0, 0, 0, 0), #004fc6, rgba(0, 0, 0, 0));
+}
 
 .custom_modificar{
     opacity: 0.1;

@@ -47,11 +47,8 @@
                         style="padding:0px; text-align: center;">
                         <button *ngIf="ocultarAutorizacion(row)" mat-icon-button style="color: #2a4fc6; text-align: center;" (click)="crearHtmlAutorizacion(row)">
                             <i class="bi bi-clipboard2-check-fill"></i>
-                        </button>                    
+                        </button>
                         
-                        <!-- <button *ngIf="ocultarTorre(row)" mat-icon-button style="color: red; text-align: center;" (click)="crearHtmlAutorizacion(row)">
-                            <i class="bi bi-file-earmark-pdf-fill"></i>
-                        </button>                     -->
                         <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones" *ngIf="ocultarTorre(row)">
                             <mat-icon>more_vert</mat-icon>
                         </button>

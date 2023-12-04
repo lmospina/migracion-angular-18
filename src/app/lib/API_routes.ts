@@ -296,7 +296,8 @@ const ApiRoutes = {
     },
 
     dispensacionHc : {
-        listarTipoDocumento: ruta('listarTipoDocumento', dispensacionHc)
+        listarTipoDocumento: ruta('listarTipoDocumento', dispensacionHc),
+        listarFormulas: ruta('listarFormulas', dispensacionHc),
 
     },
 

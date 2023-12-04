@@ -16,9 +16,7 @@ export class DispensarFormulangService {
 
   async get(api, obj: any) {
     var url = ApiRoutes.dispensacionHc[api];
-    const response = await this.comunicacionesService.getRequest(url, obj, this.emp);
-    console.log("response>>>>>>> ", response);
-    
+    const response = await this.comunicacionesService.getRequest(url, obj, this.emp);    
     return response;
   }
 

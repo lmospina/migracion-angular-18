@@ -12,15 +12,20 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 })
 export class DispensarFormulaComponent implements OnInit {
 
+  loading: boolean = false;
   filtroBusqueda: string = '';
   tipoBusqueda : any = [];
+  fechaInicial: string = '';
+  fechaFinal: string = '';
+  estadoFormula: any = 0;
   tiposBusqueda = [
-    { viewValue: 'Evolucion', id: 'EV', },
-    { viewValue: 'Formulacion', id: '0', },
-    { viewValue: 'Transcripcion', id: '1', },
-    { viewValue: 'Form. Insumo', id: '2', },
-    { viewValue: 'Trans. Insumo', id: '3', },
-  ]
+    { id: 'EV', descripcion: 'Evolucion' },
+    { id: '0', descripcion: 'Formulacion' },
+    { id: '1', descripcion: 'Transcripcion' },
+    { id: '2', descripcion: 'Form. Insumo' },
+    { id: '3', descripcion: 'Trans. Insumo' },
+  ];
+  listaFormulas: any = [];
 
   colums: any = { ...this.tabla.columnas };
 
@@ -34,9 +39,21 @@ export class DispensarFormulaComponent implements OnInit {
 
   ) { }
 
-  asignar(model: string, event: any) {
+  asignar(model: string, event: any) {    
     console.log(`asignar: \n model: ${model} \n event: ${event} `);
-    // this[model] = event;
+    this[model] = event;
+  }
+
+  claseInterrutor(dispensacion)
+  {
+    if (dispensacion==0 && this.estadoFormula==0 ) {
+      return "buttonEstdos _color_white _bg_success btn-xs";
+    }else if (dispensacion==1 && this.estadoFormula==1 ) {
+      return "buttonEstdos _color_white _bg_success btn-xs";
+    }
+    else{
+      return "buttonEstdos _color_black _bg_light";
+    }
   }
 
   async listarTipoDocumento() {    
@@ -47,15 +64,68 @@ export class DispensarFormulaComponent implements OnInit {
     console.log("veamos que hay en el listadoTipoDocumento >>>> ", this.listaTipoDocumento);
   }
 
+  async listarFormulas(filtro)
+  {
 
-  
+    if (filtro == "") {
+      
+      this._snackBar.valError({ error: true, msg:"El campo buscar esta vacio."});
+      return;
+    }
+    var obj = {
+      tipoBusqueda: this.tipoBusqueda.id,
+      filtroBusqueda: filtro,
+      fechaInicial: this.fechaInicial,
+      fechaFinal: this.fechaFinal,
+    }
+
+    console.log(" >>>>>>>>>>>>>>>> obj:", obj);
+    
+    let listadoFormulas = await this.service.get('listarFormulas', obj);
+    if (this._snackBar.valError(listadoFormulas)) return;
+    console.log("enserio > listadoFormulas %%%%%%%%%%%%%% ", listadoFormulas);
+    
+    this.listaFormulas = listadoFormulas.payload;
+    console.log("listadoFormulas>>>> ",this.listaFormulas);
+    this.inicializarTabla()
+  }
+  prueba(row){
+    console.log("row >>>>>>>>>>>>>>", row);
+    
+  }
+
+  dispensar_formula(row)
+  {
+
+  }
 
   async ngOnInit(): Promise<void> {
     await this.listarTipoDocumento();
     this.tiposBusqueda = this.tiposBusqueda.concat(this.listaTipoDocumento );
     console.log("this.tiposBusqueda >>>> ",this.tiposBusqueda );
-    
-
+    this.tabla.resizeTable(600);
   }
+
+     /********************** INICIA CODIGO TABLA **********************/
+     inicializarTabla() {
+      let width = 150;
+      let columns: any = [
+        { name: '#Evo',  prop:'evolucion_id', width: 140 },
+        { name: '#Formula',  prop:'numero_formula', width: 140 },
+        { name: '#Identificacio',   prop:'tipo_id_paciente', width: 140 },
+        { name: 'Paciente',  prop:'paciente_id', width: 140 },
+        { name: 'F.Formulacion',  prop:'fecha_formulacion', width: 140 },
+        { name: 'F.Finalizacion',  prop:'fecha_finalizacion', width: 140 },
+        { name: '#Entregas',  prop:'', width: 140 },
+        { name: 'Ajuste',  prop:'', width: 140 },
+        { name: 'Plan',  prop:'plan_descripcion', width: 140 },
+        { name: 'Tipo',  prop:'descripcion_tipo_formula', width: 140 },
+        { name: 'Prefijo Empresa',  prop:'prefijo_empresa', width: 140 },
+        { name: 'Opc',  prop:'tipo_movimiento', width: 140 },
+        { name: 'Estado',  prop:'', width: 140 },
+      ];
+      this.colums.cols = columns;
+      console.log('this.colums.cols', this.colums.cols);
+    }
 
 }

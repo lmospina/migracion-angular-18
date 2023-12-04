@@ -146,6 +146,8 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
     return mostrar;
   }
   ocultarTorre(row){
+    console.log("row >>> ", row);
+    
 
     var mostrar = false;
     if (row.tipo_doc_bodega_id == 'I011' ) {

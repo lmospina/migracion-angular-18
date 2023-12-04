@@ -10,6 +10,9 @@ const wrap: object = { ctrl: dispensacionHC, file: 'dispensacionHC' };
 
 router.route('/listarTipoDocumento')
     .get((req: any, res: any) => tcWrapper(dispensacionHC.listarTipoDocumento, wrap, req, res)());
+    
+router.route('/listarFormulas')
+    .get((req: any, res: any) => tcWrapper(dispensacionHC.listarFormulas, wrap, req, res)());
 
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));

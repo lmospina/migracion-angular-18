@@ -43,4 +43,8 @@ export default class Fecha {
         return format(parseISO(date), this.format2)
     }
 
+    public getPrimerDiaPrimerMes() {
+        return new Date(new Date().getFullYear(), 0, 1);
+    }
+
 }

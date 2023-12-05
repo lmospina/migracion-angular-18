@@ -50,6 +50,7 @@ import { ValidacionEgresosComponent } from './component_modules/validaciondespac
 import { EntradaSalidaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida.component';
 import { ParametrizacionProductosClientesComponent } from './component_modules/ParametrizacionProductosClientes/parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
 import { AuditoriaContratosComponent } from './component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
+import { AuditoriaLotesComponent } from './component_modules/auditorias/auditoria-lotes/auditoria-lotes.component';
 import { GestionarMensajesComponent } from './component_modules/mensajeria/gestionar-mensajes/gestionar-mensajes.component';
 import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-dusoft.component';
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
@@ -127,6 +128,7 @@ const routes: Routes = [
   { path: 'validaciondespachos/#/EntradaSalida', canActivate: [AuthGuard], component: EntradaSalidaComponent, pathMatch: 'full' },
   { path: 'ParametrizacionProductosClientes/#/ParametrizacionProductosClientes', canActivate: [AuthGuard], component: ParametrizacionProductosClientesComponent, pathMatch: 'full' },
   { path: 'auditorias/#/AuditoriaContratos', canActivate: [AuthGuard], component: AuditoriaContratosComponent, pathMatch: 'full' },
+  { path: 'auditorias/#/AuditoriaLotes', canActivate: [AuthGuard], component: AuditoriaLotesComponent, pathMatch: 'full' },
   { path: 'mensajeria/#/GestionarMensajes', canActivate: [AuthGuard], component: GestionarMensajesComponent, pathMatch: 'full' },
   { path: 'chat/#/ChatDusoft', canActivate: [AuthGuard], component: ChatDusoftComponent, pathMatch: 'full' },
   { path: 'DireccionIp/#/DireccionIp', canActivate: [AuthGuard], component: EquiposIpComponent, pathMatch: 'full' },

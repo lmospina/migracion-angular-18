@@ -50,7 +50,7 @@ export class ListarAutorizacionesComponent implements OnInit {
   //---------------------------------Funciones---------------------------------//
   
   async ngOnInit(): Promise<void> {
-    // await this.listarAutorizaciones();
+    await this.listarAutorizaciones();
     this.inicializarTabla();
     this.tabla.resizeTable(600);
     
@@ -66,8 +66,6 @@ export class ListarAutorizacionesComponent implements OnInit {
   }
 
   autorizar(row){
-    console.log("autorizar ----------------------------- ", row);
-
     let obj = {
       row: row,
       tipo: 1
@@ -106,8 +104,6 @@ export class ListarAutorizacionesComponent implements OnInit {
   }
 
   async buscarAutorizaciones(event: any) {
-    console.log('event ============================================', event );
-
     if (this.form.enterOrNoButton(event.which)) {
         await this.listarAutorizaciones();
         this.inicializarTabla();
@@ -196,10 +192,7 @@ export class autorizaciones implements OnInit {
 
   //---------------------------------Funciones---------------------------------//
 
-  async ngOnInit(): Promise<void> {
-   console.log("autorizaciones --------------------------- ", this.data);
-    
-  }
+  async ngOnInit(): Promise<void> { }
 
   async asignar(campo:string, $event){
     this[campo] = $event;

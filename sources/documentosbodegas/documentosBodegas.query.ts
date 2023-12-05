@@ -1255,7 +1255,7 @@ class Query {
         let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query, true);
         // console.log("isExistenciaEnBodegaDestino Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'El producto '+obj.codProducto+' no se encuentra en bodegas_existencias');
+        return this.Glb.checkQueryAll(result, 'El producto '+obj.codProducto+' no se encuentra en existencias_bodegas');
     }
 
     async insertItemFOC(obj:any, transaccion = null){

@@ -135,7 +135,7 @@ export class MainToolbarComponent implements OnInit {
       empresa_id: this.empresaSeleccionada,
       empresa: this.nombreEmpresa,
       empresa_nombre: this.nombreEmpresaFull,
-      centro_utilidad_id: this.centroUtilidadSeleccionado.trim(),
+      centro_utilidad_id: this.centroUtilidadSeleccionado,
       centro_utilidad: this.nombreCentroUtilidad,
       centro_utilidad_nombre: this.nombreCentroUtilidadFull,
       bodega_id: this.bodegaSeleccionada,

@@ -1,0 +1,66 @@
+<!-- Titulo del módulo -->
+<app-dft-titulo-modulo titulo="Auditoria Lotes"></app-dft-titulo-modulo>
+
+<div class="dft_flex dft_align_flex">
+    <div class="dft_flex dft_justify_between">
+        <app-dft-date-picker _typeFecha="1D1M" class="dft_mr_right_10" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+        <app-dft-date-picker class="dft_mr_right_10" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+        <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="filtro"  (onValueChange)="filtro=$event"></app-dft-select-data>
+    </div>
+
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+        <mat-label>{{filtro?.placeholder || 'Buscar ...'}}</mat-label>
+        <input matInput placeholder="Buscar" (keypress)="productosLotes($event)" [(ngModel)]="filtroBusqueda">
+        <mat-icon class="cursor-pointer" matSuffix (click)="productosLotes($event)">search</mat-icon>
+    </mat-form-field>
+    </div>
+
+
+<div >    
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="listadoAuditoriaLotes"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="10"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+        [loadingIndicator]="loading"
+      >
+      <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                {{row[col.prop]}}
+                <!-- <div *ngIf="(col.prop != 'opcion' && col.prop != 'valor_unitario_compra' && col.prop != 'valor_unitario_factura' && col.prop != 'total_costo')">
+                </div>
+    
+                <div *ngIf="(col.prop == 'valor_unitario_compra')">
+                    {{row[col.prop] | currency }}
+                </div>
+    
+                <div *ngIf="(col.prop == 'valor_unitario_factura')">
+                    {{row[col.prop] | currency }}
+                </div>
+    
+                <div *ngIf="(col.prop == 'total_costo')">
+                    {{row[col.prop] | currency }}
+                </div> -->
+                
+                <div class="div_center" *ngIf="(col.prop == 'opcion')">
+                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Menu" title="Opciones">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  <!-- <button mat-menu-item (click)="autorizar(row)">
+                    <span>Autorizar</span>
+                  </button>
+                  <button mat-menu-item (click)="noAutorizar(row)">
+                    <span>No Autorizar</span>
+                  </button> -->
+                </mat-menu>
+            </div>
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+  
+</div>

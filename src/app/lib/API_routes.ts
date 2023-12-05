@@ -1,3 +1,4 @@
+import { AuditoriaContratosComponent } from '../component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
 import Constants from './Constants';
 
 let path = "apiRoutes/";
@@ -10,6 +11,7 @@ let paramProductos = 'ParametrizacionProductosClientes';
 let bodegas = 'DocumentosBodegas';
 let dispensacionHc = 'dispensacionHC';
 let facturacionProveedores = 'facturacionProveedores';
+let auditorias = 'auditorias';
 let actasTecnicas = 'ListarActas';
 let kardex = 'ListarProductos'
 let auth = 'authentication';
@@ -308,6 +310,10 @@ const ApiRoutes = {
 
     facturacionProveedores : {
         ingresarFactura: ruta('ingresarFactura', facturacionProveedores)
+    },
+
+    auditorias : {
+        listarProdcutos: ruta('listarProdcutos', auditorias)
     }
 
 

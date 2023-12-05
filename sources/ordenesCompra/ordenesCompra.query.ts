@@ -2312,7 +2312,7 @@ class Query {
         if (transaccion)
             query.transacting(transaccion)
         let result = await this.Global.builderSelectResponse(query, true, transaccion);
-        console.log("modificarAutorizacionOrdenCompras Query ---------------------------------- ",result/*, query.toString()*/);
+        console.log("modificarAutorizacionOrdenCompras Query ---------------------------------- ", query.toString());
         return this.Global.checkQueryAll(result, 'Error al actualizar la autorizacion de la orden de compra', null, null, transaccion);
     }
 

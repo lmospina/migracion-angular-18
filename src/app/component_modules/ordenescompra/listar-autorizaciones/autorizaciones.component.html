@@ -7,7 +7,7 @@
         <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
     </div>
 
-    <h4 *ngIf="data.tipo == 2">Yo, <b>{{local.nombreUsuario}}</b> No autorizo el ingreso del producto:</h4>
+    <h4 *ngIf="data.tipo == 0">Yo, <b>{{local.nombreUsuario}}</b> No autorizo el ingreso del producto:</h4>
     <h4 *ngIf="data.tipo == 1">Yo, <b>{{local.nombreUsuario}}</b> autorizo el ingreso del producto:</h4>
 
     <div style="width: 100%; display: flex; margin-bottom: 15px;" class="table">

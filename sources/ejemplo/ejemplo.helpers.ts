@@ -1,4 +1,4 @@
-import E008Query from './E008.query';
+import E008Query from './ejemplo.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Redis from '../../config/redis';
 const { promisify } = require('util');

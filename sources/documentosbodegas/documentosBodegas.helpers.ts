@@ -404,7 +404,7 @@ class documentosBodegasHelpers {
           var centro_utilidad = documento_temporal.rows[0].centro_utilidad;
           var bodega = documento_temporal.rows[0].bodega;
 
-          return await this.documentosBodegasQuery.consultar_detalle_movimiento_bodega_temporal(obj)
+          return await this.documentosBodegasQuery.consultarDetalleMovimientoBodegaTemporal(obj.doc_tmp_id , obj.usuarioId)
             .then(async detalle_documento_temporal => {
               if (detalle_documento_temporal.rows.length <= 0) {
 
@@ -881,7 +881,7 @@ class documentosBodegasHelpers {
   async eliminarProductoMovimientoBodegaTemporal(obj: any) {
     let trx = await this.documentosBodegasQuery.knex.transaction();
     console.log("eliminarProductoMovimientoBodegaTemporal helper -------------------------- ", obj);
-    
+
     await this.documentosBodegasQuery.deleteProductoMovTem(obj, trx)
     let paramteros = {
       itemId: obj.itemId,
@@ -990,8 +990,8 @@ class documentosBodegasHelpers {
     result6[0].numero = parametros.numeracionDocumento;
 
     let result7 = await this.documentosBodegasQuery.insertarRecepcionParcialCabecera(result6[0], trx)
-    
-    console.log("result7 listarIngresosAutorizados helper -------------------------------- ", result7);    
+
+    console.log("result7 listarIngresosAutorizados helper -------------------------------- ", result7);
     resultadoProducto.recepcion_parcial_id = result7[0].recepcion_parcial_id;
 
     let result8 = await this.__insertarRecepcionParcialDetalle(resultadoProducto, trx)
@@ -1097,7 +1097,7 @@ class documentosBodegasHelpers {
       responsePdf.payload.numero_cotizacion = docTemporal[0].numero_cotizacion
       responsePdf.payload.temporalFarmacia = docTemporal[0].temporalFarmacia
 
-      
+
 
       Object.assign(responsePdf.payload, { recepcion_parcial_id: resultadoProducto.recepcion_parcial_id });
       Object.assign(responsePdf.payload, { numero_cotizacion: docTemporal[0].numero_cotizacion });

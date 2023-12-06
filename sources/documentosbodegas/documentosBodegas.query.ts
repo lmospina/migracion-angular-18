@@ -581,7 +581,7 @@ class Query {
       * @param obj array que contiene los campos doc_tmp_id y usuario_id
       * @returns array del detalle del documento temporal
       */
-    async consultar_detalle_movimiento_bodega_temporal(obj)
+    async consultarDetalleMovimientoBodegaTemporal(docTmpId, usuarioId)
     {
         var sql =`select
                     b.item_id,
@@ -619,7 +619,7 @@ class Query {
                     a.doc_tmp_id = :1
                     and a.usuario_id = :2 `
 
-        const query_0 = knex.raw(sql, { 1: obj.doc_tmp_id, 2: obj.usuarioId });
+        const query_0 = knex.raw(sql, { 1: docTmpId, 2: usuarioId });
         console.log("consulta en consultar_detalle_movimiento_bodega_temporal -->>>> ---->>>>", query_0.toString());
         const query = await query_0;
         return query;
@@ -819,7 +819,7 @@ class Query {
 
             if (transaccion)
                 query.transacting(transaccion);
-            let result = await this.Glb.builderSelectResponse(query, false, transaccion);            
+            let result = await this.Glb.builderSelectResponse(query, false, transaccion);
             return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal (inv_bodegas_movimiento_tmp_d)' , null, null, transaccion);
 
         } catch (error) {
@@ -1501,10 +1501,10 @@ class Query {
                     "inv_bodegas_movimiento_tmp_ordenes_compra" as "d"
                         on "d"."usuario_id" = "a"."usuario_id"
                         and "a"."doc_tmp_id" = "d"."doc_tmp_id"
-                left join 
+                left join
                     compras_ordenes_pedidos as e
                 	    on d.orden_pedido_id = e.orden_pedido_id
-                left join 
+                left join
                     inv_recepciones_parciales as f
                         on d.orden_pedido_id = f.orden_pedido_id) as "a"
             where
@@ -2426,9 +2426,9 @@ class Query {
             .andWhere('tercero_id', parametros.tercero_id);
 
             console.log("cosulta en listarClienteId >>>> ", query.toString());
-            
 
-        let result = await this.Glb.builderSelectResponse(query, true);        
+
+        let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result, 'Error al obtener el tercero', null, null);
     }
 
@@ -2709,7 +2709,7 @@ class Query {
     async listarDocumetosGenerados(parametros:any, transaccion = null)
     {
         console.log("parametros >>>> ", parametros);
-        
+
 
         var where = "";
         var select = "";
@@ -2743,7 +2743,7 @@ class Query {
                         c.inv_tipo_movimiento as tipo_movimiento,
                         b.tipo_doc_general_id as tipo_doc_bodega_id,
                         c.descripcion as tipo_clase_documento,
-                        b.descripcion  ${select} 
+                        b.descripcion  ${select}
                     FROM
                         inv_bodegas_movimiento as m
                         inner join inv_bodegas_documentos as a on(
@@ -2760,7 +2760,7 @@ class Query {
                         inner join tipos_doc_generales as c on(
                             c.tipo_doc_general_id = b.tipo_doc_general_id
                             AND c.inv_tipo_movimiento = :5
-                        ) ${inner} 
+                        ) ${inner}
                     WHERE
                         m.empresa_id = :1
                         AND m.centro_utilidad = :2
@@ -2780,7 +2780,7 @@ class Query {
 
     async consultarAutorizacionesIngreso(parametros:any){
 
-        var sql = `    select 
+        var sql = `    select
         empresa_id,
         numero,
         prefijo,
@@ -2801,9 +2801,9 @@ class Query {
         fecha_solicitud,
         autorizados_id,
         fc_descripcion_producto(codigo_producto) as descripcion_producto
-    from 
+    from
         inv_bodegas_movimiento_ordenes_compra_prod_autorizados
-    where 
+    where
         empresa_id = :1
         and prefijo = :2
         and numero = :3;`
@@ -2814,25 +2814,25 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result, 'Error al consultar la autorizacion de ingreso', null, null);
 
-        
+
     }
 
 
     async consultarAutorizacionesProveedor(parametros:any){
 
-        var sql = `select 
+        var sql = `select
         a.orden_pedido_id,
         (d.tipo_id_tercero || ' ' || d.tercero_id || ' : '|| d.nombre_tercero) as proveedor
-    from 
+    from
         inv_bodegas_movimiento_ordenes_compra as a
-    inner join 
-        compras_ordenes_pedidos as b 
+    inner join
+        compras_ordenes_pedidos as b
         on a.orden_pedido_id = b.orden_pedido_id
     inner join
         terceros_proveedores as c
         on b.codigo_proveedor_id = c.codigo_proveedor_id
         and c.empresa_id = :1
-    inner  join 
+    inner  join
         terceros as d
         on c. tipo_id_tercero = d.tipo_id_tercero
         and c. tercero_id = d.tercero_id
@@ -2840,14 +2840,14 @@ class Query {
         a.empresa_id = :1
         and a.prefijo = :2
         and a.numero = :3;`;
-        
+
         var query = knex.raw(sql, {1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero});
         console.log("consultarAutorizacionesProveedor Query ---------------------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result, 'Error al consultar la autorizacion de proveedor', null, null);
 
     }
-    
+
     async listarTorres(parametros:any)
     {
         var sql = `  select

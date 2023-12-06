@@ -1,28 +1,17 @@
 import {Request, Response, NextFunction} from 'express';
-import pcHelper from './pedidosCliente.helpers';
-import PedidosClienteQuery from './pedidosCliente.query';
+import PedidosClienteHelper from './pedidosCliente.helpers';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import { glob } from '../../global_helpers/glob';
-import PedidosController from './../pedidos/pedidos.controller';
-import PlanillasDespachoController from './../planillasDespacho/planillasDespacho.controller';
-import E008Controller from './../documentosbodegas/E008/E008.controller';
+
 
 export default class PedidosClienteController {
-    pcHelper: pcHelper;
-    pcClienteQuery: PedidosClienteQuery;
-    pedidosController: PedidosController;
-    e008Controller: E008Controller;
-    planillasDespachoController: PlanillasDespachoController;
+    pcHelper: PedidosClienteHelper;
     Error: Error;
     Glb: Global;
 
     constructor () {
-        this.pcHelper = new pcHelper();
-        this.pcClienteQuery = new PedidosClienteQuery();
-        this.pedidosController = new PedidosController();
-        this.planillasDespachoController = new PlanillasDespachoController();
-        this.e008Controller = new E008Controller();
+        this.pcHelper = new PedidosClienteHelper();
         this.Error = new Error();
         this.Glb = new Global();
     }
@@ -806,22 +795,13 @@ export default class PedidosClienteController {
         res.send(this.Glb.r(response));
     }
 
-    /**
-        * +Descripcion: Consulta los logs de un pedido
-        * @returns {response {error: bool, payload: any[]}}
-    */
-     async consultarLogs(req:Request, res:Response){
-        await this.pedidosController.consultarLogs(req, res);
-    }
-
-    /**
-        * +Descripcion: Hace un llamado para generar el pdf de la planilla de despacho
-        * @returns {response {error: bool, payload: any[]}}
-    */
-     async reportePlanillaDespachoPedido(req:Request, res:Response){
-        await this.planillasDespachoController.reportePlanillaDespachoPedido(req, res);
-    }
-
+    // /**
+    //     * +Descripcion: Consulta los logs de un pedido
+    //     * @returns {response {error: bool, payload: any[]}}
+    // */
+    //  async consultarLogs(req:Request, res:Response){
+    //     await this.pedidosController.consultarLogs(req, res);
+    // }
 
     /**
         * +Descripcion: Recibe la información de los productos que se cargaron desde un archivo plano
@@ -849,14 +829,6 @@ export default class PedidosClienteController {
     }
 
 
-    /**
-        * +Descripcion: Hace un llamado para generar el pdf del despacho E008
-        * @returns {response {error: bool, payload: any[]}}
-    */
-     async imprimirDocumentoDespacho(req:Request, res:Response){
-        await this.e008Controller.imprimirDocumentoDespacho(req, res);
-    }
-
 
      /**
         * +Descripcion: Lista los indicadores de los pedidos segun los filtros
@@ -876,7 +848,7 @@ export default class PedidosClienteController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pcHelper.pcQuery.listaPedidosOperarioBodega(data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId, data.terminoBusquda, data.pagina, data.pagina);
+        let response = await this.pcHelper.listaPedidosOperarioBodega(data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId, data.terminoBusqueda, data.tipo, data.pagina, data.limite);
         res.send(this.Glb.r({error: false, payload:response}));
     }
 

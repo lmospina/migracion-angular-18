@@ -1,10 +1,19 @@
 import { Router } from 'express';
 import PedidosClienteController from '../sources/pedidosCliente/pedidosCliente.controller';
+import E008Controller from '../sources/documentosbodegas/E008/E008.controller';
+import PlanillasDespachoController from '../sources/planillasDespacho/planillasDespacho.controller';
+import PedidosController from '../sources/pedidos/pedidos.controller';
 import tcWrapper from '../global_helpers/middlewares/errorHandler';
 
 const router = Router();
 const PedidosCliente:PedidosClienteController = new PedidosClienteController();
+const e008:E008Controller = new E008Controller();
+const planillasDespacho:PlanillasDespachoController = new PlanillasDespachoController();
+const pedidos:PedidosController = new PedidosController();
 const wrap:object = {ctrl: PedidosCliente, file: 'PedidosCliente'};
+const wrapE008:object = {ctrl: e008, file: 'PedidosCliente'};
+const wrapPlanillasDespacho:object = {ctrl: planillasDespacho, file: 'PedidosCliente'};
+const wrapPedidos:object = {ctrl: pedidos, file: 'PedidosCliente'};
 
 
 router.route('/listarCotizaciones')
@@ -119,7 +128,7 @@ router.route('/actualizarEstadoPedidoValidacion/:id')
     .put((req:any, res:any) => tcWrapper(PedidosCliente.actualizarEstadoPedidoValidacion, wrap, req, res)());
 
 router.route('/consultarLogs')
-    .get((req:any, res:any) => tcWrapper(PedidosCliente.consultarLogs, wrap, req, res)());
+    .get((req:any, res:any) => tcWrapper(pedidos.consultarLogs, wrapPedidos, req, res)());
 
 router.route('/cargarPoductosPlano')
     .post((req:any, res:any) => tcWrapper(PedidosCliente.cargarPoductosPlano, wrap, req, res)());
@@ -127,10 +136,10 @@ router.route('/cargarPoductosPlano')
 
 
 router.route('/reportePlanillaDespachoPedido')
-    .get((req:any, res:any) => tcWrapper(PedidosCliente.reportePlanillaDespachoPedido, wrap, req, res)());
+    .get((req:any, res:any) => tcWrapper(planillasDespacho.reportePlanillaDespachoPedido, wrapPlanillasDespacho, req, res)());
 
 router.route('/imprimirDocumentoDespacho')
-    .get((req:any, res:any) => tcWrapper(PedidosCliente.imprimirDocumentoDespacho, wrap, req, res)());
+    .get((req:any, res:any) => tcWrapper(e008.imprimirDocumentoDespacho, wrapE008, req, res)());
 
 
 

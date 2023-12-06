@@ -250,6 +250,7 @@ class Query {
             "a.urgencia_id",
             "taburg.descripcion as descripcion_urgencia",
             "taburg.icon as icono_urgencia",
+            "a.pedido_cliente_id_tmp as numero_cotizacion",
             "b.tipo_id_tercero as tipo_id_cliente",
             "b.tercero_id as identificacion_cliente",
             "b.nombre_tercero as nombre_cliente",
@@ -1601,14 +1602,14 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
-    async consultarDetallePedido(numeroPedido: string|number, empresaId = '', transaccion = null){
-        let data:any = {1: numeroPedido};
+    async consultarDetallePedido(numeroPedido: any, empresaId = '', transaccion = null){
         let sqlAux = '';
+        let data = {};
         if(empresaId){
             sqlAux = `and h.empresa_id = :2`;
             data = {...data, 2: empresaId};
         }
-        console.log("ENTRA EN PedidosClienteModel.prototype.consultar_detalle_pedido ******************************** CAMBIAR ACÁ???")
+        console.log("ENTRA EN PedidosClienteModel.prototype.consultar_detalle_pedido ******************************** CAMBIAR ACÁ???--", numeroPedido)
         var sql = ` select c.estado,
             a.pedido_cliente_id as numero_pedido,
             a.codigo_producto,
@@ -1693,13 +1694,16 @@ class Query {
             INNER join ventas_ordenes_pedidos h on h.pedido_cliente_id = a.pedido_cliente_id
             LEFT JOIN param_torreproducto i ON i.codigo_producto = a.codigo_producto AND i.empresa_id = h.empresa_id
             left join bodegas as j on  j.bodega = h.bodega_destino and j.empresa_id = h.empresa_id  and j.centro_utilidad = h.centro_destino
-            where a.pedido_cliente_id = :1 ${sqlAux}  order by e.descripcion ; `;
+            where a.pedido_cliente_id ${Array.isArray(numeroPedido) ? `in (` + numeroPedido.join(`,`) + `)` : `= ` + numeroPedido} ${sqlAux}  order by e.descripcion ; `;
 
-
+        console.log('consultar_detalle_pedido  1');
         var query = knex.raw(sql, data);
+        console.log('consultar_detalle_pedido  2');
         if (transaccion) query.transacting(transaccion);
+        console.log('consultar_detalle_pedido  3');
         //console.log('consultarCabeceraCotizacion', this.Glb.sql(query));
         let result = await this.Glb.rawSelectResponse(query, true, transaccion);
+        console.log('consultar_detalle_pedido  4');
         return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
 
@@ -2888,7 +2892,7 @@ class Query {
     }
 
 
-    async listaPedidosOperarioBodega(empresaId ,centroUtilidadId , bodegaId, usuarioId, terminoBusquda, tipo, pagina = 1){
+    async listaPedidosOperarioBodega(empresaId ,centroUtilidadId , bodegaId, usuarioId, terminoBusquda, tipo, pagina = 1, limite = null){
         let columnas = [
             "a.empresa_id as empresa_destino",
             "a.centro_destino",
@@ -2908,6 +2912,7 @@ class Query {
             "c.vendedor_id as idetificacion_vendedor",
             "c.nombre as nombre_vendedor",
             "a.estado",
+            knex.raw("(select count(*) from ventas_ordenes_pedidos_d detail where detail.pedido_cliente_id = a.pedido_cliente_id)::numeric as num_productos"),
             knex.raw("case when a.estado = '0' then 'Inactivo'\
                         when a.estado = '1' then 'Activo'\
                         when a.estado = '2' then 'Anulado'\
@@ -3089,13 +3094,13 @@ class Query {
 
             let estadoPedido = '1';
 
-            if (tipo == 'asignados')
-                this.whereRaw(" f.doc_tmp_id IS NULL and  e.usuario_id = ? ", [usuarioId]);
+            if (tipo == 'temporales')
+                this.whereRaw("  f.doc_tmp_id IS NOT NULL AND f.estado = '0' and  e.usuario_id = ? ", [usuarioId]);
             else if (tipo == 'finalizados') {
                 estadoPedido = '7';
                 this.whereRaw(" e.usuario_id = (select usuario_id from operarios_bodega where operario_id = d.responsable_id ) and  g.usuario_id = ?", [usuarioId]);
-            } else  //tipo == 'temporales'
-                this.whereRaw("  f.doc_tmp_id IS NOT NULL AND f.estado = '0' and  e.usuario_id = ? ", [usuarioId]);
+            } else  //tipo == 'asignados'
+                this.whereRaw(" f.doc_tmp_id IS NULL and  e.usuario_id = ? ", [usuarioId]);
 
             this.where("a.empresa_id", empresaId).
                     andWhere("a.centro_destino", centroUtilidadId).
@@ -3112,21 +3117,24 @@ class Query {
         });
 
         if (terminoBusquda) {
-            query.where(knex.raw("a.pedido_cliente_id :: varchar"), "=", terminoBusquda);
-        } else {
-            query.andWhere(function () {
-                this.where(knex.raw("a.pedido_cliente_id :: varchar"), Cnts.db.LIKE, "%" + terminoBusquda + "%").
-                        orWhere("b.tercero_id", Cnts.db.LIKE, "%" + terminoBusquda + "%").
-                        orWhere("b.nombre_tercero", Cnts.db.LIKE, "%" + terminoBusquda + "%").
-                        orWhere("c.vendedor_id", Cnts.db.LIKE, "%" + terminoBusquda + "%").
+            if (!isNaN(terminoBusquda) && isFinite(terminoBusquda)) {
+                query.where(knex.raw("a.pedido_cliente_id :: varchar"), "=", terminoBusquda).
+                    orWhere("b.tercero_id", Cnts.db.LIKE, "%" + terminoBusquda + "%").
+                    orWhere("c.vendedor_id", Cnts.db.LIKE, "%" + terminoBusquda + "%");
+            } else {
+                query.andWhere(function () {
+                    this.where("b.nombre_tercero", Cnts.db.LIKE, "%" + terminoBusquda + "%").
                         orWhere("c.nombre", Cnts.db.LIKE, "%" + terminoBusquda + "%");
-            });
+                });
+            }
         }
+        limite = limite || Cnts.db.limit;
         query.totalRegistros = 0;
-        query.limit(Cnts.db.limit).
-        offset((pagina-1)*Cnts.db.limit).
+        query.limit(limite).
+        offset((pagina-1)*limite).
         orderBy("d.fecha", "asc");
 
+        // console.log('listaPedidosOperarioBodega :::::::::::::::::::::::::::::::::::::::::::::::', this.Glb.sql(query));
 
 
         let result = await this.Glb.builderSelectResponse(query , true);

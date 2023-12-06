@@ -1,20 +1,16 @@
 import knex from '../../../config/db_connection';
 import Error from '../../../global_helpers/error/error.helpers';
 import Global from '../../../global_helpers/global.helpers';
-import Settings from '../../../lib/Settings';
+import Cnts from '../../../lib/Settings';
 import Constants from '../../../lib/Constants';
 
 class E008Query {
 
     Error: Error;
-    Sttgs: any;
-    Cnts: any;
-    Glb: any;
+    Glb: Global;
 
     constructor() {
         this.Error = new Error();
-        this.Sttgs = Settings;
-        this.Cnts = Constants;
         this.Glb = new Global();
     }
 
@@ -193,6 +189,56 @@ class E008Query {
         let query= knex.raw(sql, {1: numero, 2: prefijo, 3: empresaId});
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Error [[consultarDocumentoDespacho]]');
+    }
+
+
+    async consultarDocumentoTemporalClientes(numeroPedido){
+
+        var sql = ` select
+            a.doc_tmp_id as documento_temporal_id,
+            a.usuario_id,
+            b.bodegas_doc_id,
+            a.pedido_cliente_id as numero_pedido,
+            d.tipo_id_tercero as tipo_id_cliente,
+            d.tercero_id as identificacion_cliente,
+            d.nombre_tercero as nombre_cliente,
+            d.direccion as direccion_cliente,
+            d.telefono as telefono_cliente,
+            e.tipo_id_vendedor,
+            e.vendedor_id as idetificacion_vendedor,
+            e.nombre as nombre_vendedor,
+            c.estado,
+            case when c.estado = '0' then 'Inactivo'
+                    when c.estado = '1' then 'Activo' end as descripcion_estado,
+            c.estado_pedido as estado_actual_pedido,
+            case when c.estado_pedido = '0' then 'No Asignado'
+                    when c.estado_pedido = '1' then 'Asignado'
+                    when c.estado_pedido = '2' then 'Auditado'
+                    when c.estado_pedido = '3' then 'En Zona Despacho'
+                    when c.estado_pedido = '4' then 'Despachado'
+                    when c.estado_pedido = '5' then 'Despachado con Pendientes'
+                    when c.estado_pedido = '6' then 'Separacion Finalizada'
+                    when c.estado_pedido = '7' then 'En Auditoria'
+                    when c.estado_pedido = '8' then 'Auditado con pdtes'
+                    when c.estado_pedido = '9' then 'En zona con pdtes' end as descripcion_estado_actual_pedido,
+            a.estado as estado_separacion,
+            case when a.estado = '0' then 'Separacion en Proceso'
+                    when a.estado = '1' then 'Separacion Finalizada'
+                    when a.estado = '2' then 'En Auditoria' end as descripcion_estado_separacion,
+            c.fecha_registro,
+            b.fecha_registro as fecha_separacion_pedido,
+            c.centro_destino,
+            c.bodega_destino,
+            c.empresa_id
+            from inv_bodegas_movimiento_tmp_despachos_clientes a
+            inner join inv_bodegas_movimiento_tmp b on a.doc_tmp_id = b.doc_tmp_id and a.usuario_id = b.usuario_id
+            inner join ventas_ordenes_pedidos c on a.pedido_cliente_id = c.pedido_cliente_id
+            inner join terceros d on c.tipo_id_tercero = d.tipo_id_tercero and c.tercero_id = d.tercero_id
+            inner join vnts_vendedores e on c.tipo_id_vendedor = e.tipo_id_vendedor and c.vendedor_id = e.vendedor_id
+            where a.pedido_cliente_id = ? `;
+        let query = knex.raw(sql, [numeroPedido]);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, null , true);
     }
 
 

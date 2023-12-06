@@ -3,6 +3,7 @@ import Fecha from '../../../../helpers_g/fecha';
 import Texto from '../../../../helpers_g/texto';
 import Tabla from '../../../../helpers_g/tabla';
 import Form from '../../../../helpers_g/form';
+import { Router } from "@angular/router";
 import { SeparacionProductosService } from '../../../../services/pedidos/separacion-productos/separacion-productos.service';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
@@ -17,6 +18,11 @@ export class SeparacionPedidosClientesComponent implements OnInit {
     pedidos:Array<any> = [];
     columnas:any = {...this.tabla.columnas};
     filtroBusqueda:string = '';
+    tiposBusqueda:Array<any> = [
+        { text: "asignados", placeholder: "Asignados"},
+        { text: "temporales", placeholder: "Temporales" },
+    ];
+    tipoBusqueda:any = this.tiposBusqueda[0];
 
     constructor(
         private service: SeparacionProductosService,
@@ -25,10 +31,11 @@ export class SeparacionPedidosClientesComponent implements OnInit {
         public fecha: Fecha,
         public tabla: Tabla,
         public texto: Texto,
+        private router: Router,
         private _snackBar: SnackBarService,) { }
 
     ngOnInit(): void {
-
+        this.listarPedidos();
     }
 
 
@@ -40,17 +47,11 @@ export class SeparacionPedidosClientesComponent implements OnInit {
      inicializarTabla() {
         // let width = 150;
         let columns:any = [
-            {name: 'Separador', prop: 'separador', width: 350},
-            {name: 'Estado Actual', width: 100},
-            {name: 'Urgencia', prop: 'urgencia', width: 50},
-            {name: 'Pedido', prop: 'numero_pedido', width: 50},
-            {name: 'bodega', prop: 'Bodega', width: 100},
-            {name: '# Productos', prop: 'numero_producto', width: 40},
-            {name: '# Unidades', prop: 'unidades_x_producto', width: 40},
-            {name: 'Fecha', prop: 'fecha_registro', width: 150},
-            {name: 'Fecha Asignacion', prop: 'fecha_asignacion', width: 150},
-            {name: 'Zona', prop: 'zona', width: 100},
-            {name: 'Pendiente', prop: 'pendiente' , width: 40},
+            {name: 'Pedido', prop: 'numero_pedido' , width: 100},
+            {name: 'Multiple', width: 500 , val: (data)=> (data.es_pedido_destino) ? data.es_pedido_destino : (data.es_pedido_final) ? data.es_pedido_final: (data.es_pedido_origen) ? data.es_pedido_origen : 'No Multiple'},
+            {name: 'Cliente', prop: 'nombre_cliente', width: 500},
+            {name: 'Productos', width: 180, val: (row) => row.lista_productos?.length || 0},
+            {name: 'Opciones', width: 100},
         ];
         this.columnas.cols = columns;
     }
@@ -76,10 +77,20 @@ export class SeparacionPedidosClientesComponent implements OnInit {
       * @returns {void}
     */
      async listarPedidos() {
-        const listado = await this.service.get('listaPedidosClientesOperarioBodega', { terminoBusqueda: this.filtroBusqueda, pagina: 1, tipo: 'asignados'});
+        const listado = await this.service.get('listaPedidosClientesOperarioBodega', { terminoBusqueda: this.filtroBusqueda, pagina: 1, tipo: this.tipoBusqueda.text});
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
         await this.inicializarTabla();
+    }
+
+    /**
+      * +Descripcion: Redireciona la vista de separacion
+      * @param {event} event : el evento para poder identificar si es which que se requiere y obtener el valor
+      * @returns {void}
+    */
+     async separar(pedido) {
+        console.log('pedido ::::::::::::::::', pedido);
+        this.router.navigateByUrl(`/pedidos/%23/SepararcionClientes`, { state: {pedido} });
     }
 
 

@@ -7,8 +7,6 @@ import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 const { promisify } = require('util');
 import Global from '../../global_helpers/global.helpers';
-import { C, V } from '@angular/cdk/keycodes';
-import { da } from 'date-fns/locale';
 
 
 class PedidosClienteHelper {
@@ -2196,7 +2194,10 @@ class PedidosClienteHelper {
     }
 
 
-
+    /**
+      * +Descripcion: Valida el detalle de una lista de pedidos para verificar que ninguno supere el precion regulado
+      * @returns {pedidos} array[number] lista de pedidos clientes
+    */
     async validacionReguladoProductoPedido(pedidos){
         let validacion = await this.pcQuery.validacionReguladoProductoPedido(pedidos);
         console.log('validacion :::::::::::::::::::::::::::::::', validacion);
@@ -2208,6 +2209,34 @@ class PedidosClienteHelper {
         })
         if(resp.length)
             throw {msg: resp.join(',')}
+    }
+
+
+    /**
+      * +Descripcion: otiene el listado de pedidos asignados a un suaurio y le agrega el detalle
+      * @returns {pedidos} array[number] lista de pedidos asignados
+    */
+     async listaPedidosOperarioBodega(empresaId ,centroUtilidadId , bodegaId, usuarioId, terminoBusquda, tipo, pagina = 1, limite = null){
+        let objPedidos = {};
+        let pedidos = await this.pcQuery.listaPedidosOperarioBodega(empresaId ,centroUtilidadId , bodegaId, usuarioId, terminoBusquda, tipo, pagina, limite);
+        if(pedidos.length){
+            let detalleGeneral = await this.pcQuery.consultarDetallePedido(pedidos.map(item => item.numero_pedido), empresaId);
+            let error = false;
+            detalleGeneral.forEach(item => {
+                if(objPedidos[item.numero_pedido])
+                    objPedidos[item.numero_pedido].push(item);
+                else
+                    objPedidos[item.numero_pedido] = [item];
+            });
+            pedidos.forEach(item => {
+                if(item.num_productos == objPedidos[item.numero_pedido]?.length)
+                    item.lista_productos = objPedidos[item.numero_pedido];
+                else
+                    error = true
+            })
+            if(pedidos.length != Object.keys(objPedidos).length || error) throw {msg: "Error al validar el detalle"};
+        }
+        return pedidos;
     }
 
 

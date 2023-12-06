@@ -2,17 +2,23 @@ import E008Query from './E008.query';
 import documentosBodegasHelper from './../documentosBodegas.helpers';
 import Error from '../../../global_helpers/error/error.helpers';
 import Global from '../../../global_helpers/global.helpers';
+import PedidosClienteHelper from './../../pedidosCliente/pedidosCliente.helpers';
+// import PedidosFarmaciasController from './../../pedidosFarmacias/pedidosFarmacias.controller';
 
 
 class E008Helper {
-  E008Query: E008Query;
-  Err: Error;
-  Glb: Global;
-  docsBodsHelper: documentosBodegasHelper;
+    e008Query: E008Query;
+    Err: Error;
+    Glb: Global;
+    docsBodsHelper: documentosBodegasHelper;
+    pcHelper: PedidosClienteHelper;
+    // pfController: PedidosFarmaciasController;
 
     constructor() {
-        this.E008Query = new E008Query();
+        this.e008Query = new E008Query();
         this.docsBodsHelper = new documentosBodegasHelper();
+        this.pcHelper = new PedidosClienteHelper();
+        // this.pfController = new PedidosFarmaciasController();
         this.Err = new Error();
         this.Glb = new Global();
     }
@@ -80,6 +86,56 @@ class E008Helper {
         console.log('response ::::::::::::::::::::::::::::::::::::::', response);
         return response.payload;
     }
+
+    async consultarDocumentoTemporalClientes(numeroPedido, usuarioId = null, eliminarItemTablet = null){
+        let documentoTemporal = await this.e008Query.consultarDocumentoTemporalClientes(numeroPedido);
+        console.log('documentoTemporal :::::::::::::::::::::::::::::::::::', usuarioId , documentoTemporal);
+        if(documentoTemporal){
+            let detalle = await this.pcHelper.pcQuery.consultarDetallePedido(numeroPedido);
+            console.log('detalle :::::::::::::::::::::::::::::::::::::::', detalle);
+            if (eliminarItemTablet){
+                return this.generarArrayProductos(detalle);
+            }
+            let detalleTemporal = await this.docsBodsHelper.documentosBodegasQuery.consultarDetalleMovimientoBodegaTemporal(documentoTemporal.documento_temporal_id, usuarioId || documentoTemporal.usuario_id);
+            console.log('detalle :::::::::::::::::::::::::::::::::::::::', detalleTemporal);
+        } else
+            return null;
+    }
+
+    generarArrayProductos(data){
+        let itemsRecorridos = [];
+        let arrayProductos = [];
+        data.forEach(_item => {
+            if(!(itemsRecorridos.includes(_item.codigo_producto))){
+                itemsRecorridos.push(_item.codigo_producto);
+            }
+        })
+
+        itemsRecorridos.forEach(item=>{
+            let arrayMismoProducto = data.filter(_item => { return _item.codigo_producto == item });
+            if(arrayMismoProducto.length > 0){
+                let productoUnificado = this.retornarCantidadUnificarProducto(arrayMismoProducto);
+                arrayProductos.push(productoUnificado);
+            }
+        })
+
+        return arrayProductos;
+    }
+
+    retornarCantidadUnificarProducto(arrayProducto){
+        let producto = JSON.parse(JSON.stringify(arrayProducto[0]));
+        let cantidad = 0;
+
+        console.log("arrayProducto ====== ", JSON.stringify(arrayProducto));
+        arrayProducto.map(item => {
+          cantidad += Number(item.cantidad_ingresada)
+        } );
+
+        producto.cantidad_ingresada = cantidad;
+        producto.cantidad_temporalmente_separada = cantidad;
+        producto.cantidad_pendiente = producto.cantidad_solicitada - cantidad;
+        return producto
+      }
 
 }
 

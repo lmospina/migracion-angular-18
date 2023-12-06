@@ -69,6 +69,7 @@ import { RegistroEstadoSaludComponent } from './component_modules/GestionTalento
 
 import { GestionarPedidosClientesComponent } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { GestionarPedidosFarmaciasComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
+import { SepararPedidosComponent } from './component_modules/pedidos/separacion-pedidos/separar-pedidos/separar-pedidos.component';
 
 import { MoleculasComponent } from './component_modules/codificacionProductos/moleculas/moleculas.component';
 
@@ -157,12 +158,16 @@ const routes: Routes = [
     { path: 'pedidos/#/crearPedido', canActivate: [AuthGuard], component: GestionarPedidosFarmaciasComponent, pathMatch: 'full', data: {tipo: 0}},
     { path: 'pedidos/#/crearPedidos', canActivate: [AuthGuard], component: GestionarPedidosFarmaciasComponent, pathMatch: 'full', data: {tipo: 1}},
 
+    { path: 'pedidos/#/SepararcionClientes', canActivate: [AuthGuard], component: SepararPedidosComponent, pathMatch: 'full', data: {tipo: 1}},
+    { path: 'pedidos/#/SepararcionFarmacias', canActivate: [AuthGuard], component: SepararPedidosComponent, pathMatch: 'full', data: {tipo: 2}},
+
+
 
 
 
   { path: 'documentosbodegas/#/E007', canActivate: [AuthGuard], component: E007Component, pathMatch: 'full' },
   { path: 'documentosbodegas/#/I002', canActivate: [AuthGuard], component: I002Component, pathMatch: 'full' },
-  
+
   { path: 'dispensacionHc/#/dispensar-formula-detalle', canActivate: [AuthGuard], component: DispensarFormulaDetalleComponent, pathMatch: 'full' },
 
   //Otras rutas

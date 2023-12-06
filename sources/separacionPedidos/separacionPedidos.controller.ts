@@ -2,22 +2,16 @@ import {Request, Response, NextFunction} from 'express';
 import SeparacionPedidosHelper from './separacionPedidos.helpers';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
-import PedidosClienteController from './../pedidosCliente/pedidosCliente.controller';
-import PedidosFarmaciasController from './../pedidosFarmacias/pedidosFarmacias.controller';
 
 export default class SeparacionPedidosController {
     spHelper: SeparacionPedidosHelper;
     Err: any;
     Glb: any;
-    pcController: PedidosClienteController;
-    pfController: PedidosFarmaciasController;
 
     constructor () {
         this.spHelper = new SeparacionPedidosHelper();
         this.Err = new Error();
         this.Glb = new Global();
-        this.pcController = new PedidosClienteController();
-        this.pfController = new PedidosFarmaciasController();
     }
 
 
@@ -27,6 +21,17 @@ export default class SeparacionPedidosController {
         * @returns {response {error: bool, payload: any[]}}
     */
      async listaPedidosClientesOperarioBodega(req:Request, res:Response){
-        await this.pcController.listaPedidosClientesOperarioBodega(req, res);
+        await this.spHelper.pcController.listaPedidosClientesOperarioBodega(req, res);
     }
+
+    /**
+        * +Descripcion: Obtiene toda información del tempotal clientes incluido el detalle
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarDocumentoTemporalClientes(req:Request, res:Response){
+        await this.spHelper.e008Controller.consultarDocumentoTemporalClientes(req, res);
+    }
+
+
+
 }

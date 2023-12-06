@@ -1,10 +1,19 @@
 import { Router } from 'express';
 import PedidosFarmaciasController from '../sources/pedidosFarmacias/pedidosFarmacias.controller';
+import PedidosController from '../sources/pedidos/pedidos.controller';
+import PlanillasDespachoController from '../sources/planillasDespacho/planillasDespacho.controller';
+import E008Controller from '../sources/documentosbodegas/E008/E008.controller';
 import tcWrapper from '../global_helpers/middlewares/errorHandler';
 
 const router = Router();
 const PedidosFarmacias:PedidosFarmaciasController = new PedidosFarmaciasController();
+const pedidos:PedidosController = new PedidosController();
+const planillasDespacho:PlanillasDespachoController = new PlanillasDespachoController();
+const e008:E008Controller = new E008Controller();
 const wrap:object = {ctrl: PedidosFarmacias, file: 'PedidosFarmacias'};
+const wrapPedidos:object = {ctrl: pedidos, file: 'PedidosFarmacias'};
+const wrapPlanillasDespacho:object = {ctrl: planillasDespacho, file: 'PedidosFarmacias'};
+const wrapE008:object = {ctrl: e008, file: 'PedidosFarmacias'};
 
 
 
@@ -79,13 +88,13 @@ router.route('/actualizarEstadoPedidoFarmacia/:id')
     .put((req:any, res:any) => tcWrapper(PedidosFarmacias.actualizarEstadoPedidoFarmacia, wrap, req, res)());
 
 router.route('/consultarLogs')
-    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.consultarLogs, wrap, req, res)());
+    .get((req:any, res:any) => tcWrapper(pedidos.consultarLogs, wrapPedidos, req, res)());
 
 router.route('/reportePlanillaDespachoPedido')
-    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.reportePlanillaDespachoPedido, wrap, req, res)());
+    .get((req:any, res:any) => tcWrapper(planillasDespacho.reportePlanillaDespachoPedido, wrapPlanillasDespacho, req, res)());
 
 router.route('/imprimirDocumentoDespacho')
-    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.imprimirDocumentoDespacho, wrap, req, res)());
+    .get((req:any, res:any) => tcWrapper(e008.imprimirDocumentoDespacho, wrapE008, req, res)());
 
 
 

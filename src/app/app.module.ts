@@ -154,6 +154,7 @@ import { DispensarFormulaDetalleComponent } from './component_modules/dispensaci
 import { IndicadorPedidosComponent } from './component_modules/pedidos/asignar-pedidos/indicador-pedidos/indicador-pedidos.component';
 import { SeparacionPedidosClientesComponent } from './component_modules/pedidos/separacion-pedidos/separacion-pedidos-clientes/separacion-pedidos-clientes.component';
 import { SeparacionPedidosFarmaciasComponent } from './component_modules/pedidos/separacion-pedidos/separacion-pedidos-farmacias/separacion-pedidos-farmacias.component';
+import { SepararPedidosComponent } from './component_modules/pedidos/separacion-pedidos/separar-pedidos/separar-pedidos.component';
 
 @NgModule({
   declarations: [
@@ -292,6 +293,7 @@ import { SeparacionPedidosFarmaciasComponent } from './component_modules/pedidos
     IndicadorPedidosComponent,
     SeparacionPedidosClientesComponent,
     SeparacionPedidosFarmaciasComponent,
+    SepararPedidosComponent,
   ],
   imports: [
     BrowserModule,

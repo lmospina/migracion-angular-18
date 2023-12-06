@@ -105,6 +105,7 @@ export class AsignarPedidosClientesComponent implements OnInit {
     async consultarTiposUrgencia(){
        let tiposUrgencia = await this.service.get('consultarTiposUrgencia', {});
        console.log('tiposUrgencia', tiposUrgencia.payload);
+       if(this._snackBar.valError(tiposUrgencia)) return;
        this.tiposUrgencia = tiposUrgencia.payload;
        this.listarPedidos();
     }
@@ -115,6 +116,7 @@ export class AsignarPedidosClientesComponent implements OnInit {
     */
      async listarOperariosBodega(){
         let operarios = await this.service.get('listarOperariosBodega', {estadoRegistro: '1'});
+        if(this._snackBar.valError(operarios)) return;
         this.operarios = operarios.payload;
 
      }

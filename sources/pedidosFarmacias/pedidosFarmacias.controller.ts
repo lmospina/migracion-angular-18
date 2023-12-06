@@ -3,26 +3,18 @@ import pfHelper from './pedidosFarmacias.helpers';
 // import PedidosClienteQuery from './pedidosCliente.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
-import PedidosController from './../pedidos/pedidos.controller';
-import PlanillasDespachoController from './../planillasDespacho/planillasDespacho.controller';
-import E008Controller from './../documentosbodegas/E008/E008.controller';
+
 
 
 export default class PedidosFarmaciasController {
     pfHelper: pfHelper;
-    pController: PedidosController;
-    e008Controller: E008Controller;
-    planillasDespachoController: PlanillasDespachoController;
     Error: Error;
     Glb: Global;
 
     constructor () {
         this.pfHelper = new pfHelper();
-        this.pController = new PedidosController();
         this.Error = new Error();
         this.Glb = new Global();
-        this.planillasDespachoController = new PlanillasDespachoController();
-        this.e008Controller = new E008Controller();
     }
 
     /**
@@ -465,30 +457,30 @@ export default class PedidosFarmaciasController {
         res.send(this.Glb.r(response));
     }
 
-    /**
-        * +Descripcion: Consulta los logs de un pedido
-        * @returns {response {error: bool, payload: any[]}}
-    */
-     async consultarLogs(req:Request, res:Response){
-        await this.pController.consultarLogs(req, res);
-    }
+    // /**
+    //     * +Descripcion: Consulta los logs de un pedido
+    //     * @returns {response {error: bool, payload: any[]}}
+    // */
+    //  async consultarLogs(req:Request, res:Response){
+    //     await this.pController.consultarLogs(req, res);
+    // }
 
 
-    /**
-        * +Descripcion: Hace un llamado para generar el pdf de la planilla de despacho
-        * @returns {response {error: bool, payload: any[]}}
-    */
-     async reportePlanillaDespachoPedido(req:Request, res:Response){
-        await this.planillasDespachoController.reportePlanillaDespachoPedido(req, res);
-    }
+    // /**
+    //     * +Descripcion: Hace un llamado para generar el pdf de la planilla de despacho
+    //     * @returns {response {error: bool, payload: any[]}}
+    // */
+    //  async reportePlanillaDespachoPedido(req:Request, res:Response){
+    //     await this.planillasDespachoController.reportePlanillaDespachoPedido(req, res);
+    // }
 
-    /**
-        * +Descripcion: Hace un llamado para generar el pdf del despacho E008
-        * @returns {response {error: bool, payload: any[]}}
-    */
-     async imprimirDocumentoDespacho(req:Request, res:Response){
-        await this.e008Controller.imprimirDocumentoDespacho(req, res);
-    }
+    // /**
+    //     * +Descripcion: Hace un llamado para generar el pdf del despacho E008
+    //     * @returns {response {error: bool, payload: any[]}}
+    // */
+    //  async imprimirDocumentoDespacho(req:Request, res:Response){
+    //     await this.e008Controller.imprimirDocumentoDespacho(req, res);
+    // }
 
 
 

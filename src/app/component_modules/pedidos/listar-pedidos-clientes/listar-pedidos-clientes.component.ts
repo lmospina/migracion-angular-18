@@ -62,7 +62,7 @@ export class ListarPedidosClientesComponent implements OnInit {
     ];
     //model del input del flttro
     // filtroBusqueda:string = '278347';
-    filtroBusqueda:string = '290151';
+    filtroBusqueda:string = '';
     tipoOpcion = null;
     tipoBusqueda:any = this.tiposBusqueda[0];
     listadoPedidos: any[] = [];
@@ -292,7 +292,7 @@ export class ListarPedidosClientesComponent implements OnInit {
 
 
     async modificarCotizacionCliente(pedido){
-        this.router.navigateByUrl(`/pedidos/%23/ModificarPedido`, { state: {numeroCotizacion: 295867, numeroPedido: pedido.numero_pedido , modificacion: true} });
+        this.router.navigateByUrl(`/pedidos/%23/ModificarPedido`, { state: {numeroCotizacion: pedido.numero_cotizacion, numeroPedido: pedido.numero_pedido , modificacion: true} });
     }
 
 

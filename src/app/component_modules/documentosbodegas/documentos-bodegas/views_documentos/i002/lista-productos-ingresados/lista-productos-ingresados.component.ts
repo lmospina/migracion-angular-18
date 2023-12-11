@@ -68,7 +68,10 @@ export class listaProductosIngresados implements OnInit {
     }
 
     async asignarFecha(rowIndex){
+        console.log("asignarFecha ------------------------ ", rowIndex);
+        
         Object.assign(this.listaDetalleOrdenCompra[rowIndex], { fechaVencimiento: this.fechaVencimiento });
+        console.log("asignarFecha 2------------------------ ", this.listaDetalleOrdenCompra[rowIndex]);
     }
 
     async asignar(campo:string, $event){
@@ -200,6 +203,9 @@ export class listaProductosIngresados implements OnInit {
     }
 
     async addItemDocTemporal(datos){
+
+        console.log("addItemDocTemporal ------------------------- ", datos);
+        
 
         if (datos.fechaVencimiento !== null && datos.fechaVencimiento !== undefined) {
             const fecha_actual = format(new Date(), 'dd/MM/yyyy');

@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import KardexController from '../sources/kardex/kardex.controller';
 import AuthenticationController from '../sources/authentication/authentication.controller';
+import ProductosController from '../sources/productos/productos.controller';
 import tcWrapper from '../global_helpers/middlewares/errorHandler';
 
 const router = Router();
 // const OrdenesCompra:OrdenesCompraController = new OrdenesCompraController();
 const Kardex: KardexController = new KardexController();
+const Productos:ProductosController = new ProductosController();
 const wrap:object = {ctrl: Kardex, file: 'Kardex'};
 const Authentication: AuthenticationController = new AuthenticationController();
 
@@ -41,5 +43,11 @@ router.route('/guardarExistenciaBodega')
 
 router.route('/listarMovimientosProductos')
     .get((req: any, res: any) => tcWrapper(Kardex.listarMovimientosProductos, wrap, req, res)());
+
+router.route('/listarProductos')
+    .get((req: any, res: any) => tcWrapper(Kardex.listarProductos, wrap, req, res)());
+
+router.route('/consultarLogsLotes')
+    .get((req: any, res: any) => tcWrapper(Productos.consultarLogsLotes, wrap, req, res)());
 
 export default router;

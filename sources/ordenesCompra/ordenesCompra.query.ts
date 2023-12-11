@@ -1833,7 +1833,7 @@ class Query {
                     and a.codigo_proveedor_id not in (1685, 55)
                     and b.codigo_producto = :2
                     and b.numero_unidades <> coalesce(b.numero_unidades_recibidas, 0)
-                    and a.estado in('1', '6', '3')
+                    and a.estado in('1', '6', '3', '4')
                     and a.fecha_registro between (current_date - interval '3 month') and (current_date)`
 
         let parametros = {1: obj.empresaSeleccionada, 2: obj.codigoProducto}

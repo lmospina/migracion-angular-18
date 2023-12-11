@@ -32,7 +32,7 @@
                 </span>
             </div>
             <div *ngIf="col.prop === 'fecha_vencimiento_temp'" style="text-align: center; margin-top: -12px;">   
-                <app-dft-date-picker _width="75%" class="dft_mr_right_10" _typeFecha="vacio" [fechaSeleccionada]="fechaVencimiento"
+                <app-dft-date-picker _width="75%" class="dft_mr_right_10" _typeFecha="vacio" 
                 (valueChange)="asignar('fechaVencimiento', $event)" (valueChange)="asignarFecha(rowIndex)" 
                 [inputDisabled]="listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 2 || listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 0"></app-dft-date-picker>                
             </div>

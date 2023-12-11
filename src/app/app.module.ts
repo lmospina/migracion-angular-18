@@ -87,7 +87,7 @@ import { AsignacionCuentasComponent } from './component_modules/sincronizacion/a
 import { ValidacionEgresosComponent } from './component_modules/validaciondespachos/validacion-egresos/validacion-egresos.component';
 import { EntradaSalidaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida.component';
 import { AuditoriaContratosComponent } from './component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
-import { AuditoriaLotesComponent } from './component_modules/auditorias/auditoria-lotes/auditoria-lotes.component';
+import { AuditoriaLotesComponent, auditoriaLotesLogs } from './component_modules/auditorias/auditoria-lotes/auditoria-lotes.component';
 import { GestionarMensajesComponent } from './component_modules/mensajeria/gestionar-mensajes/gestionar-mensajes.component';
 import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-dusoft.component';
 import { EquiposIpComponent } from './component_modules/DireccionIp/equipos-ip/equipos-ip.component';
@@ -222,7 +222,7 @@ import { SepararPedidosComponent } from './component_modules/pedidos/separacion-
     EntradaSalidaComponent,
     ParametrizacionProductosClientesComponent,
     AuditoriaContratosComponent,
-    AuditoriaLotesComponent,
+    AuditoriaLotesComponent, auditoriaLotesLogs,
     GestionarMensajesComponent,
     ChatDusoftComponent,
     EquiposIpComponent,

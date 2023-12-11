@@ -22,8 +22,9 @@ export default class ProductosController {
         return clientes;
     }
 
-    async buscar_productos(req:Request, res:Response){        
-        let response = await this.pQuery.buscar_productos(req.query);
+    async consultarLogsLotes(req:Request, res:Response){        
+        let response = await this.pQuery.consultarLogsLotes(req.query);
         res.send(this.Global.r({ error: false, payload: response }));
     }
+    
 }

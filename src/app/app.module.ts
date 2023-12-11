@@ -19,6 +19,8 @@ import { HttpClientModule } from '@angular/common/http';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatStepperModule } from '@angular/material/stepper';
+import { ReactiveFormsModule } from '@angular/forms';
+
 
 // Component Utilities
 
@@ -85,7 +87,8 @@ import { GestionRotacionesComponent } from './component_modules/gestionRotacione
 import { SincronizacionDocumentosComponent } from './component_modules/sincronizacion/sincronizacion-documentos/sincronizacion-documentos.component';
 import { AsignacionCuentasComponent } from './component_modules/sincronizacion/asignacion-cuentas/asignacion-cuentas.component';
 import { ValidacionEgresosComponent } from './component_modules/validaciondespachos/validacion-egresos/validacion-egresos.component';
-import { EntradaSalidaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida.component';
+import { EntradaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada/entrada.component';
+import { EntradaSalidaAdministradorComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida-administrador.component';
 import { AuditoriaContratosComponent } from './component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
 import { AuditoriaLotesComponent, auditoriaLotesLogs } from './component_modules/auditorias/auditoria-lotes/auditoria-lotes.component';
 import { GestionarMensajesComponent } from './component_modules/mensajeria/gestionar-mensajes/gestionar-mensajes.component';
@@ -219,7 +222,8 @@ import { SepararPedidosComponent } from './component_modules/pedidos/separacion-
     SincronizacionDocumentosComponent,
     AsignacionCuentasComponent,
     ValidacionEgresosComponent,
-    EntradaSalidaComponent,
+    EntradaComponent,
+    EntradaSalidaAdministradorComponent,
     ParametrizacionProductosClientesComponent,
     AuditoriaContratosComponent,
     AuditoriaLotesComponent, auditoriaLotesLogs,
@@ -314,6 +318,7 @@ import { SepararPedidosComponent } from './component_modules/pedidos/separacion-
     MatSidenavModule,
     MatListModule,
     MatStepperModule ,
+    ReactiveFormsModule,
   ],
   providers: [{
     provide: MatDialogRef,

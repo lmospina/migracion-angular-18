@@ -345,7 +345,7 @@ export class I002Component implements OnInit {
                     console.log("deleteGetDocTemp -------------------------- ",  this.data.listaGetDocTempotal);
                     
                     delete this.data.validaTabla
-                    this.listarGetDocTemporal(this.valueOrdenesCompra.descripcion)
+                    await this.listarGetDocTemporal(this.valueOrdenesCompra.descripcion)
                     this.productosIngresadosTab.ngOnInit();
                     this.productosXAutorizarTab.ngOnInit();
                     this.productosIngresadosTab.listarDetalleOrdenCompra();
@@ -383,7 +383,8 @@ export class I002Component implements OnInit {
             this._snackBar.open('Se creo el temporal correctamente', 's')
             this.productosIngresadosTab.ngOnInit();
             this.productosXAutorizarTab.ngOnInit();
-            this.listarGetDocTemporal(this.valueOrdenesCompra.descripcion)
+            await this.listarGetDocTemporal(this.valueOrdenesCompra.descripcion)
+            this.productosIngresadosTab.listarDetalleOrdenCompra();
         }
         
     }

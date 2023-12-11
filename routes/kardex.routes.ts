@@ -48,6 +48,6 @@ router.route('/listarProductos')
     .get((req: any, res: any) => tcWrapper(Kardex.listarProductos, wrap, req, res)());
 
 router.route('/consultarLogsLotes')
-    .get((req: any, res: any) => tcWrapper(Productos.consultarLogsLotes, wrap, req, res)());
+    .get((req: any, res: any) => tcWrapper(Kardex.consultarLogsLotes, wrap, req, res)());
 
 export default router;

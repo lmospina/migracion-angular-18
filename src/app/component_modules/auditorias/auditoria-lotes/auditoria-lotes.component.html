@@ -2,18 +2,16 @@
 <app-dft-titulo-modulo titulo="Auditoria Lotes"></app-dft-titulo-modulo>
 
 <div class="dft_flex dft_align_flex">
-    <div class="dft_flex dft_justify_between">
-        <app-dft-date-picker _typeFecha="1D1M" class="dft_mr_right_10" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
-        <app-dft-date-picker class="dft_mr_right_10" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
-        <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="filtro"  (onValueChange)="filtro=$event"></app-dft-select-data>
-    </div>
-
+    <app-dft-date-picker _typeFecha="1D1M" class="dft_mr_right_10" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+    <app-dft-date-picker class="dft_mr_right_10" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+    <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="filtro"  (onValueChange)="filtro=$event"></app-dft-select-data>
     <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
         <mat-label>{{filtro?.placeholder || 'Buscar ...'}}</mat-label>
         <input matInput placeholder="Buscar" (keypress)="productosLotes($event)" [(ngModel)]="filtroBusqueda">
         <mat-icon class="cursor-pointer" matSuffix (click)="productosLotes($event)">search</mat-icon>
     </mat-form-field>
-    </div>
+</div>
+
 <div>    
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"

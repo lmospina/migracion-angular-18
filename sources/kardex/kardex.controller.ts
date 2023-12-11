@@ -137,11 +137,22 @@ export default class KardexController {
         else res.send(this.Global.r(movimientos_producto));
     }
 
-
+    /**
+        * +Descripcion: Lista los productos para modulo de auditoria x descripcion, molecula o codigo
+        * @returns {response {error: bool, payload: any[]}}
+    */
     async listarProductos(req:Request, res:Response){        
         let response = await this.KardexQuery.buscarProductos(req.query);
         res.send(this.Global.r({ error: false, payload: response }));
     }
 
+    /**
+        * +Descripcion: Lista los productos para modulo de auditoria x descripcion, molecula o codigo
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async consultarLogsLotes(req:Request, res:Response){        
+        let response = await this.KardexQuery.consultarLogsLotes(req.query);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
 
 }

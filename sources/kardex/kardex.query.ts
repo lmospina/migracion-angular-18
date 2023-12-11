@@ -1377,17 +1377,43 @@ class Query {
             ${and}
             limit ${elementosPorPagina}
             offset ${offset}`
-
-        
-
-        console.log("buscarProductos --------------------- ", pagina, "\n --------------- ", elementosPorPagina, "\n -------------------- ", offset);
-        
             
 
         let query =  knex.raw(sql);
-        console.log("buscarProductos Query ---------------------------------- ", query.toString());
+        // console.log("buscarProductos Query ---------------------------------- "/*, query.toString()*/);
         let result = await this.Global.rawSelectResponse(query);
         return this.Global.checkQueryAll(result);
+    }
+
+    
+    async consultarLogsLotes(obj){
+        let sql = ` SELECT
+                        a.codigo_producto,
+                        a.lote,
+                        CASE WHEN accion_id = 0
+                             THEN 'Modificar'
+                             ELSE 'Crear'
+                        END as accion,
+                        to_char(a.fecha_registro, 'YYYY-MM-DD HH24:MI:SS') as fecha_registro,
+                        a.cantidad_suma,
+                        a.cantidad_resta,
+                        a.cantidad_nueva,
+                        to_char(a.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,
+                        c.nombre
+                    FROM log_lotes_productos as a
+                    INNER JOIN system_usuarios as c
+                        ON a.usuario = c.usuario_id
+                    WHERE
+                        a.codigo_producto = '${obj.codigoProducto}'
+                        AND a.empresa_id = '${obj.empresaId}'
+                        AND a.centro_utilidad = '${obj.centroUtilidadId}'
+                        AND a.bodega = '${obj.bodegaId}'
+                        AND a.fecha_registro BETWEEN '${obj.fechaInicial}' AND '${obj.fechaFinal}'`;
+    
+        var query = knex.raw(sql);
+        // console.log("consultarLogsLotes Query ---------------------------------- "/*, query.toString()*/);
+        let result = await this.Global.rawSelectResponse(query);
+        return this.Global.checkQueryAll(result);        
     }
 
 }

@@ -66,9 +66,9 @@ export class AuditoriaLotesComponent implements OnInit {
 
     async ngOnInit(): Promise<void> { 
 
+        this.subscribeOpenedMenu()
         this.inicializarTabla();
         this.tabla.resizeTable(600);
-
     }
 
     async productosLotes(event){
@@ -88,11 +88,15 @@ export class AuditoriaLotesComponent implements OnInit {
     }
 
     verLogs(row){
-        console.log("verLogs ----------------------------- ", row);        
+        let obj = {
+            row: row,
+            fechaInicial: this.fechaInicial,
+            fechaFinal: this.fechaFinal
+        }
       
         const dialogRef = this._dialog.open(auditoriaLotesLogs,{
-            data: row,
-            maxWidth: '55vw',
+            data: obj,
+            maxWidth: '90vw',
             width: '100%',
             animation: { to: 'top' },
             disableClose: true,
@@ -128,9 +132,9 @@ export class AuditoriaLotesComponent implements OnInit {
             {name: 'Opcion', width: 15},
         ];
         this.columnas.cols = columns;
-      }
+    }
     
-      subscribeOpenedMenu(){
+    subscribeOpenedMenu(){
         this.comunicacionesService.opened_.subscribe(opened_ => {
           this.opened_ = opened_;
           this.tabla.resizeTable(600);
@@ -166,6 +170,19 @@ export class AuditoriaLotesComponent implements OnInit {
   
 export class auditoriaLotesLogs implements OnInit {
 
+    //--------------------------Variables y Constructor--------------------------//
+
+    listarLogsLotes: any    
+    columnas:any = {...this.tabla.columnas}
+    loading: boolean = false
+    paginaActual: number = 1;
+    page = {
+        limit: 17,
+        count: 34,
+        offset: 0,
+        pageSize: 10
+    };
+
     constructor(public dialogRef: MatDialogRef<AuditoriaLotesComponent>,
         @Inject(MAT_DIALOG_DATA) public data: any,
         public dialog: MatDialog,
@@ -177,9 +194,62 @@ export class auditoriaLotesLogs implements OnInit {
         private _snackBar: SnackBarService,
     ) { }
 
-    ngOnInit(): void {
+
+    //---------------------------------Funciones---------------------------------//
+
+    async ngOnInit(): Promise<void> {
         console.log("auditoriaLotesLogs ---------------------- ", this.data);
-        
+        await this.consultarLogsLotes()
+        this.inicializarTabla();
+        this.tabla.resizeTable(600);
+    }
+
+    async cambiarPagina(event: any): Promise<void> {
+        if (this.paginaActual > event.offset + 1) {
+            this.page.count -= this.page.limit
+        }else{
+            this.page.count += this.page.limit
+        }
+        this.paginaActual = event.offset + 1;
+        await this.consultarLogsLotes();
+    }
+
+    //-----------------------------------Tabla-----------------------------------//
+
+    inicializarTabla() {
+        let width = 150;
+        let columns:any = [            
+            {name: 'LOTE', prop: 'lote', width: 15},
+            {name: 'ACCION', prop: 'accion', width: 15},
+            {name: 'FECHA', prop: 'fecha_registro', width: 15},
+            {name: 'COD. PRODUCTO', prop: 'codigo_producto', width: 15},
+            {name: 'CAN. SUMA', prop: 'cantidad_suma', width: 15},
+            {name: 'CAN. RESTA', prop: 'cantidad_resta', width: 15},
+            {name: 'ACTUAL', prop: 'cantidad_nueva', width: 15},
+            {name: 'FECHA VENCIMIENTO', prop: 'fecha_vencimiento', width: 15},
+            {name: 'USUARIO', prop: 'nombre', width: 15}
+        ];
+        this.columnas.cols = columns;
+    }
+
+    //---------------------------------Servicios---------------------------------//
+
+    async consultarLogsLotes(){
+        let obj = {
+            codigoProducto: this.data.row.codigo_producto,
+            fechaInicial: this.data.fechaInicial,
+            fechaFinal: this.data.fechaFinal,
+            page: this.paginaActual,
+            pageSize: this.page.limit
+        }
+            this.loading = true;
+        console.log("consultarLogsLotes ---------------------------------- ", obj);
+        let result = await this.kardexService.get('consultarLogsLotes', obj)
+        this.listarLogsLotes = result.payload
+        this.page.count = this.listarLogsLotes.length + 1
+        this.loading = false
+        this.inicializarTabla()
+        this.tabla.resizeTable(200);
     }
 
 }

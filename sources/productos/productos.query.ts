@@ -171,36 +171,6 @@ class Query {
         return this.Glb.checkQueryAll(result, 'No se ha enontrado el producto al valdar la cantidad.');
     }
 
-    async consultarLogsLotes(parametros){
-        let sql = ` SELECT
-                        a.codigo_producto,
-                        a.lote,
-                        CASE WHEN accion_id = 0
-                             THEN 'Modificar'
-                             ELSE 'Crear'
-                        END as accion,
-                        a.fecha_registro,
-                        a.cantidad_suma,
-                        a.cantidad_resta,
-                        a.cantidad_nueva,
-                        a.fecha_vencimiento,
-                        c.nombre
-                    FROM log_lotes_productos as a
-                    INNER JOIN system_usuarios as c
-                        ON a.usuario = c.usuario_id
-                    WHERE
-                        a.codigo_producto = :1
-                        AND a.empresa_id = :4
-                        AND a.centro_utilidad = :5
-                        AND a.bodega = :6
-                        AND a.fecha_registro BETWEEN :2 AND :3`;
-    
-        var query = knex.raw(sql, {1: parametros.codigoProducto, 2: parametros.fechaInicial, 3: parametros.fechafinal, 4: parametros.empresaId, 5: parametros.centroUtilidad, 6: parametros.bodega});
-        let result = await this.Glb.rawSelectResponse(query);
-        return this.Glb.checkQueryAll(result);        
-    }
-
-
 }
 
 export default Query;

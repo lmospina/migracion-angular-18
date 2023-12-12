@@ -2,23 +2,15 @@ import {Request, Response, NextFunction} from 'express';
 import AsignacionPedidosHelper from './asignacionPedidos.helpers';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
-import PedidosClienteController from './../pedidosCliente/pedidosCliente.controller';
-import PedidosFarmaciasController from './../pedidosFarmacias/pedidosFarmacias.controller';
-import TercerosController from './../terceros/terceros.controller';
+
 
 export default class AsignacionPedidosController {
-    apHelper: AsignacionPedidosHelper;
+    anpsHlp: AsignacionPedidosHelper;
     Err: Error;
     Glb: Global;
-    pcController: PedidosClienteController;
-    pdController: PedidosFarmaciasController;
-    terController: TercerosController;
 
     constructor () {
-        this.apHelper = new AsignacionPedidosHelper();
-        this.pcController = new PedidosClienteController();
-        this.pdController = new PedidosFarmaciasController();
-        this.terController = new TercerosController();
+        this.anpsHlp = new AsignacionPedidosHelper();
         this.Err = new Error();
         this.Glb = new Global();
     }
@@ -29,7 +21,7 @@ export default class AsignacionPedidosController {
         * @returns {response {error: bool, payload: any[]}}
     */
      async consultarTiposUrgencia(req:Request, res:Response){
-        await this.pdController.consultarTiposUrgencia(req, res);
+        await this.anpsHlp.psfsCtl().consultarTiposUrgencia(req, res);
     }
 
     /**
@@ -37,7 +29,7 @@ export default class AsignacionPedidosController {
         * @returns {response {error: bool, payload: any[]}}
     */
      async listarPedidosClientes(req:Request, res:Response){
-        await this.pcController.listarPedidosClientes(req, res);
+        await this.anpsHlp.pscsCtl().listarPedidosClientes(req, res);
     }
 
     /**
@@ -45,7 +37,7 @@ export default class AsignacionPedidosController {
         * @returns {response {error: bool, payload: any[]}}
     */
      async listarPedidosFarmacias(req:Request, res:Response){
-        await this.pdController.listarPedidos(req, res);
+        await this.anpsHlp.psfsCtl().listarPedidos(req, res);
     }
 
 
@@ -54,7 +46,7 @@ export default class AsignacionPedidosController {
         * @returns {response {error: bool, payload: any[]}}
     */
      async listarOperariosBodega(req:Request, res:Response){
-        await this.terController.listarOperariosBodega(req, res);
+        await this.anpsHlp.pscsCtl().pscsHlp.tcrsCtl().listarOperariosBodega(req, res);
     }
 
 
@@ -74,7 +66,7 @@ export default class AsignacionPedidosController {
             {op: 'usuarioId', txt: 'usuario'},
         ]);
         if(validacion) throw {msg: validacion};
-        await this.apHelper.__asignarResponsables(data.responsableId, data.estadoPedido, data.pedidos, data.usuarioId);
+        await this.anpsHlp.__asignarResponsables(data.responsableId, data.estadoPedido, data.pedidos, data.usuarioId);
         res.send(this.Glb.r({error: false}));
     }
 
@@ -87,7 +79,7 @@ export default class AsignacionPedidosController {
         console.log('data ::::::::::::::::::::::::::', data);
         let validacion = this.Glb.validarCampos(data, [ {op: 'numeroPedido', txt: 'numero pedido'}, ]);
         if(validacion) throw {msg: validacion};
-        await this.apHelper.desasignarPedidoCliente(data.numeroPedido);
+        await this.anpsHlp.desasignarPedidoCliente(data.numeroPedido);
         res.send(this.Glb.r({error: false}));
     }
 
@@ -100,7 +92,7 @@ export default class AsignacionPedidosController {
         console.log('data ::::::::::::::::::::::::::', data);
         let validacion = this.Glb.validarCampos(data, [ {op: 'numeroPedido', txt: 'numero pedido'}, ]);
         if(validacion) throw {msg: validacion};
-        await this.pdController.pfHelper.eliminarResponsablesPedido(data.numeroPedido);
+        await this.anpsHlp.psfsCtl().pdfsHlp.eliminarResponsablesPedido(data.numeroPedido);
         res.send(this.Glb.r({error: false}));
     }
 
@@ -122,7 +114,7 @@ export default class AsignacionPedidosController {
             {op: 'usuarioId', txt: 'usuario'},
         ]);
         if(validacion) throw {msg: validacion};
-        await this.pdController.pfHelper.__asignarResponsablesFarmacia(data.responsableId, data.estadoPedido, data.pedidos, data.usuarioId);
+        await this.anpsHlp.psfsCtl().pdfsHlp.__asignarResponsablesFarmacia(data.responsableId, data.estadoPedido, data.pedidos, data.usuarioId);
         res.send(this.Glb.r({error: false}));
     }
 
@@ -145,7 +137,7 @@ export default class AsignacionPedidosController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.apHelper.apQuery.listarIndicadorPedidos(data.fechaInicial, data.fechaFinal, data.filtro, data.terminoBusqueda, data.estados.split(','), data.empresas.split(','), data.pagina);
+        let response = await this.anpsHlp.anpsQry.listarIndicadorPedidos(data.fechaInicial, data.fechaFinal, data.filtro, data.terminoBusqueda, data.estados.split(','), data.empresas.split(','), data.pagina);
         res.send(this.Glb.r({error: false, payload:response}));
     }
 

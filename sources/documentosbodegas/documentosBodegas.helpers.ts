@@ -406,12 +406,12 @@ class documentosBodegasHelpers {
 
           return await this.documentosBodegasQuery.consultarDetalleMovimientoBodegaTemporal(obj.doc_tmp_id , obj.usuarioId)
             .then(async detalle_documento_temporal => {
-              if (detalle_documento_temporal.rows.length <= 0) {
+              if (!detalle_documento_temporal?.length) {
 
                 throw "Se ha generado un error o el documento está vacío...";
               } else {
 
-                documento['detalle'] = detalle_documento_temporal.rows[0];
+                documento['detalle'] = detalle_documento_temporal;
                 return await this.documentosBodegasQuery.obtener_numeracion_documento(empresa_id, documento_id)
                   .then(async numeracion_documento => {
 

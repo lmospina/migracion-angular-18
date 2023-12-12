@@ -1444,7 +1444,7 @@ class Query {
         }).where('dc.solicitud_prod_a_bod_ppal_id', numeroPedido)
         .andWhere('ibm.sw_estado', '1');
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error [[consultarDespachosPedido]]');
+        return this.Glb.checkQueryAll(result);
     }
 
 
@@ -1877,6 +1877,15 @@ class Query {
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query , true, transaccion);
         return this.Glb.checkQueryAll(result, 'No fue posible eliminar el responsable del pedido.', null, null, transaccion);
+    }
+
+    async calcularCantidadReservadaTemporalesFarmaciasPorFecha(empresaId, bodegaId, codigoProducto, fechaRegistroPedido){
+        let sql = " select codigo_producto, SUM(cantidad_solic)::integer as total_reservado from solicitud_pro_a_bod_prpal_tmp where codigo_producto = :1\
+                and fecha_registro < :2 and bodega_origen_producto = :3 and bodega = :4 \
+                group by codigo_producto ";
+        let query = knex.raw(sql, {1: codigoProducto, 2: fechaRegistroPedido, 3: empresaId, 4: bodegaId});
+        let result = await this.Glb.builderSelectResponse(query , true);
+        return this.Glb.checkQueryAll(result, null, 'total_reservado');
     }
 
 

@@ -559,7 +559,7 @@ class Global {
                 if(trx) { trx.rollback(); throw  {msg: dos} } else throw {msg: dos};
             }
         }
-        return {error: false, payload: value ? (typeof value === 'boolean' ? (value ? payload[0] : payload) : payload[0][value]) : payload};
+        return {error: false, payload: value ? (typeof value === 'boolean' ? (value ? (payload.length ?  payload[0] : undefined) : payload) :(payload.length ? payload[0][value] : undefined)) : payload};
     }
 
 

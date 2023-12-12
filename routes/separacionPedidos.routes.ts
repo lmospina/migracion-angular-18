@@ -12,6 +12,12 @@ router.route('/listaPedidosClientesOperarioBodega')
 router.route('/consultarDocumentoTemporalClientes')
     .get((req:any, res:any) => tcWrapper(separacionPedidos.consultarDocumentoTemporalClientes, wrap, req, res)());
 
+router.route('/consultarDisponibilidadProducto')
+    .get((req:any, res:any) => tcWrapper(separacionPedidos.consultarDisponibilidadProducto, wrap, req, res)());
+
+router.route('/eliminarProductoDocumentoTemporal')
+    .get((req:any, res:any) => tcWrapper(separacionPedidos.eliminarProductoDocumentoTemporal, wrap, req, res)());
+
 
 
 router.route('*')

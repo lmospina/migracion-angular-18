@@ -621,8 +621,8 @@ class Query {
 
         const query_0 = knex.raw(sql, { 1: docTmpId, 2: usuarioId });
         console.log("consulta en consultar_detalle_movimiento_bodega_temporal -->>>> ---->>>>", query_0.toString());
-        const query = await query_0;
-        return query;
+        let result = await this.Glb.builderSelectResponse(query_0 , true);
+        return this.Glb.checkQueryAll(result);
     }
 
     /**

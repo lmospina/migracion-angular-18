@@ -1599,7 +1599,8 @@ class Query {
             query.where("a.empresa_id", empresaId);
 
         //console.log('consultarCabeceraCotizacion', this.Glb.sql(query));
-        return await this.Glb.rawSelectResponse(query);
+        let result =  await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'No se encontro el pedido', true);
     }
 
     async consultarDetallePedido(numeroPedido: any, empresaId = '', transaccion = null){
@@ -3138,7 +3139,18 @@ class Query {
 
 
         let result = await this.Glb.builderSelectResponse(query , true);
+
         return this.Glb.checkQueryAll(result);
+    }
+
+    async calcularCantidadReservadaTemporalesFarmaciasPorFecha(empresaId, bodegaId, codigoProducto, fechaRegistroPedido){
+        let sql = ` SELECT b.codigo_producto, sum(b.numero_unidades)::integer as total_reservado from ventas_ordenes_pedidos_tmp a
+                INNER JOIN ventas_ordenes_pedidos_d_tmp b on b.pedido_cliente_id_tmp = a.pedido_cliente_id_tmp
+                WHERE  b.codigo_producto = :1 and a.estado = '1' AND a.fecha_registro < :2 AND a.empresa_id = :3 AND a.bodega_destino = :4
+                GROUP BY b.codigo_producto`;
+        let query = knex.raw(sql, {1: codigoProducto, 2: fechaRegistroPedido, 3: empresaId, 4: bodegaId});
+        let result = await this.Glb.builderSelectResponse(query , true);
+        return this.Glb.checkQueryAll(result, null, 'total_reservado');
     }
 
 

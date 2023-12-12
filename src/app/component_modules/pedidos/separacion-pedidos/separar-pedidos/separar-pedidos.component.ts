@@ -11,6 +11,8 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import { SeparacionProductosService } from '../../../../services/pedidos/separacion-productos/separacion-productos.service';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
+import { SelcccionarLoteComponent } from './selcccionar-lote/selcccionar-lote.component';
+
 
 @Component({
   selector: 'app-separar-pedidos',
@@ -204,4 +206,80 @@ export class SepararPedidosComponent implements OnInit {
         if(response.payload)
             this.temporal = response.payload;
     }
+
+
+    /**
+      * Descripcion: Abre el modal con el cual se va a hacer la asignaicón
+      * @returns {void}
+    */
+    async abrirModalSeparar(producto){
+        this.service.comunicacionesService.showLoader();
+        let disponibilidad = await this.service.get('consultarDisponibilidadProducto', {numeroPedido: this.pedido.numero_pedido ,codigoProducto: producto.codigo_producto , identificador: this.tipo == this.CLE ? 'CL' : 'FM'})
+        disponibilidad = disponibilidad.payload;
+        if(!disponibilidad?.existenciasProductos?.length){
+            this._snackBar.open('No hay lotes disponibles');
+            this.service.comunicacionesService.hideLoader();
+        } else {
+            if(this.temporal && this.temporal?.lista_productos?.length)
+                disponibilidad.existenciasProductos = this.marcarSeparados(disponibilidad.existenciasProductos);
+
+            this.service.comunicacionesService.hideLoader();
+            if(this._snackBar.valError(disponibilidad)) return;
+            let dialogRef =  this.dialog.open(SelcccionarLoteComponent, {
+                data: {
+                    producto,
+                    disponibilidad: disponibilidad,
+                    temporal: this.temporal
+                },
+                height: 'auto',
+                width: '60%',
+                panelClass:'icon-outside',
+                animation: { to: 'bottom' }
+            });
+            dialogRef.afterClosed().subscribe(async result => {
+                if(result == true)
+                    await this.traerDocumentoTemporal();
+            })
+        }
+
+    }
+
+    marcarSeparados(lotes) {
+        let productos = this.temporal?.lista_productos;
+        if(productos?.length){
+            lotes = lotes.map(lote => {
+                let _prod = productos.find(item => lote.codigo_producto == item.codigo_producto && lote.lote == item.lote && lote.fecha_vencimiento == item.fecha_vencimiento)
+                if(_prod) lote.separado = true;
+                return lote;
+            })
+        }
+        return lotes;
+    };
+
+
+    // marcarSeparados(){
+    //     //Hay temporal disponible
+    //     if (this.temporal) {
+
+    //         //Se separaron todos los lotes
+    //         // if (!producto && pedido.getTemporalId() !== 0) {
+    //         //     AlertService.mostrarVentanaAlerta("Separación", "No hay mas productos por separar, favor revisar el detalle del temporal");
+    //         //     return;
+    //         // }
+    //         for (var i in lotes) {
+    //             var lote = lotes[i];
+
+    //             for (var ii in pedido.getProductos()) {
+    //                 var _producto = pedido.getProductos()[ii];
+    //                 var _lote = _producto.getLotesSeleccionados()[0];
+    //                 if (_lote.getCodigo() === lote.getCodigo() && _lote.getFechaVencimiento() === lote.getFechaVencimiento()
+    //                         && _producto.getCodigoProducto() === producto.getCodigoProducto()) {
+    //                     lote.setSeparado(true);
+    //                     break;
+    //                 }
+
+    //             }
+    //         }
+    //     }
+    // }
 }

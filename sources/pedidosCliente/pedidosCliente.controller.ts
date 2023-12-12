@@ -1,17 +1,16 @@
-import {Request, Response, NextFunction} from 'express';
+import {Request, Response} from 'express';
 import PedidosClienteHelper from './pedidosCliente.helpers';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
-import { glob } from '../../global_helpers/glob';
 
 
 export default class PedidosClienteController {
-    pcHelper: PedidosClienteHelper;
+    pscsHlp: PedidosClienteHelper;
     Error: Error;
     Glb: Global;
 
     constructor () {
-        this.pcHelper = new PedidosClienteHelper();
+        this.pscsHlp = new PedidosClienteHelper();
         this.Error = new Error();
         this.Glb = new Global();
     }
@@ -32,7 +31,7 @@ export default class PedidosClienteController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pcHelper.listarCotizaciones(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, 1, data.estado);
+        let response = await this.pscsHlp.listarCotizaciones(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, 1, data.estado);
         res.send(this.Glb.r(response));
     }
 
@@ -54,7 +53,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.listarPedidosClientes(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, data.estado, data.estado_pedido, 1, data.urgenciaId);
+        let response = await this.pscsHlp.listarPedidosClientes(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, data.estado, data.estado_pedido, 1, data.urgenciaId);
         res.send(this.Glb.r(response));
     }
 
@@ -66,7 +65,7 @@ export default class PedidosClienteController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarClientes(req:Request, res:Response){
-        let response = await this.pcHelper.tercerosController.listaClientes(req.query);
+        let response = await this.pscsHlp.tcrsCtl().listaClientes(req.query);
         if(response.error) throw response;
         else res.send(this.Glb.r(response));
     }
@@ -76,7 +75,7 @@ export default class PedidosClienteController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarVendedores(req:Request, res:Response){
-        let response = await this.pcHelper.tercerosController.listaVendedores();
+        let response = await this.pscsHlp.tcrsCtl().listaVendedores();
         if(response.error) throw response;
         else res.send(this.Glb.r(response));
     }
@@ -86,7 +85,7 @@ export default class PedidosClienteController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarLaboratorios(req:Request, res:Response){
-        let response = await this.pcHelper.tercerosController.listarLaboratorios();
+        let response = await this.pscsHlp.tcrsCtl().listarLaboratorios();
         if(response.error) throw response;
         else res.send(this.Glb.r(response));
     }
@@ -121,10 +120,10 @@ export default class PedidosClienteController {
         };
 
 
-        let bodegasPedidos = await this.pcHelper.listarBodegasPedidos({sw_modulo: '0'});
+        let bodegasPedidos = await this.pscsHlp.listarBodegasPedidos({sw_modulo: '0'});
         if(bodegasPedidos.error) throw bodegasPedidos;
 
-        let response = await this.pcHelper.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProducto, data.tipoPedido, data.tipoBusqueda ,data.tipoFiltro, data.terminoBusqueda, filtroAvanzado, data.pagina, bodegasPedidos.payload,data.numeroCotizacion);
+        let response = await this.pscsHlp.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProducto, data.tipoPedido, data.tipoBusqueda ,data.tipoFiltro, data.terminoBusqueda, filtroAvanzado, data.pagina, bodegasPedidos.payload,data.numeroCotizacion);
         res.send(this.Glb.r(response));
     }
 
@@ -156,7 +155,7 @@ export default class PedidosClienteController {
         data.precioVentaIva = parseFloat(data.precioVentaIva);
         data.iva = parseFloat(data.iva);
         console.log('Si por que');
-        let response = await this.pcHelper.validarViabilidadProducto(data);
+        let response = await this.pscsHlp.validarViabilidadProducto(data);
         console.log('Claro que yes por que');
         res.send(this.Glb.r(response));
     }
@@ -182,7 +181,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let insercion = await this.pcHelper.insertarCaberceraCotizacion(data);
+        let insercion = await this.pscsHlp.insertarCaberceraCotizacion(data);
         console.log('eoa *********************************+', insercion);
         res.send(this.Glb.r(insercion));
 
@@ -221,7 +220,7 @@ export default class PedidosClienteController {
         data.iva = parseFloat(data.iva);
         console.log('validacionViabilidadProducto ==========>', data);
         console.log('Si por que');
-        let response = await this.pcHelper.insertarDetalleCotizacion(data);
+        let response = await this.pscsHlp.insertarDetalleCotizacion(data);
         console.log('Claro que yes por que', response);
         res.send(this.Glb.r(response));
     }
@@ -240,7 +239,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.consultarDetalleCotizacion(data.numeroCotizacion, data.bodegaId, data.terminoBusquda, data.bodegaOrigenId);
+        let response = await this.pscsHlp.consultarDetalleCotizacion(data.numeroCotizacion, data.bodegaId, data.terminoBusquda, data.bodegaOrigenId);
         res.send(this.Glb.r(response));
     }
 
@@ -268,7 +267,7 @@ export default class PedidosClienteController {
         data.cantidadSolicitada = parseFloat(data.cantidadSolicitada);
         data.cantidad =  parseFloat(data.cantidad);
 
-        let response:any = await this.pcHelper.validarDisponibilidad(data);
+        let response:any = await this.pscsHlp.validarDisponibilidad(data);
         response = response[0];
         if(response)
             throw { msg: response };
@@ -296,7 +295,7 @@ export default class PedidosClienteController {
 
         data.cantidadSolicitada = parseFloat(data.cantidadSolicitada);
         data.cantidad =  parseFloat(data.cantidad);
-        let response:any = await this.pcHelper.validarDisponibilidadCotizacion(data);
+        let response:any = await this.pscsHlp.validarDisponibilidadCotizacion(data);
         console.log('response ********************', response);
         res.send(this.Glb.r({error: false, payload: true}));
     }
@@ -329,7 +328,7 @@ export default class PedidosClienteController {
         data.cantidad =  parseFloat(data.cantidad);
         data.precioProducto = parseFloat(data.precioProducto);
 
-        let response = await this.pcHelper.modificacionDetalleCotizacion(data);
+        let response = await this.pscsHlp.modificacionDetalleCotizacion(data);
         res.send(this.Glb.r({error: false, payload: true}));
     }
 
@@ -352,7 +351,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let insercion = await this.pcHelper.eliminarProductoCotizacion(data);
+        let insercion = await this.pscsHlp.eliminarProductoCotizacion(data);
         console.log('eoa *********************************', insercion);
         res.send(this.Glb.r(insercion));
 
@@ -381,7 +380,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.modificarEstadoCotizacion(data);
+        let response = await this.pscsHlp.modificarEstadoCotizacion(data);
         res.send(this.Glb.r(response));
     }
 
@@ -406,7 +405,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let obj = await this.pcHelper.validarDetalleCotizacion(data);
+        let obj = await this.pscsHlp.validarDetalleCotizacion(data);
         let noDisponiblles: any[] = obj.noDisponiblles;
         if(noDisponiblles.length > 0)
             response = {error: true, msg: 'No hay disponibilidad los siguiente(s) producto(s): ' + noDisponiblles.map(itm => `${itm.codigo_producto}`).join(', ')};
@@ -431,7 +430,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.solicitarAutorizacion(data);
+        let response = await this.pscsHlp.solicitarAutorizacion(data);
         res.send(this.Glb.r(response));
     }
 
@@ -450,7 +449,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.consultarEstadoCotizacion(data.numeroCotizacion);
+        let response = await this.pscsHlp.consultarEstadoCotizacion(data.numeroCotizacion);
         res.send(this.Glb.r(response));
     }
 
@@ -468,7 +467,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.consultarCabeceraCotizacion(data.numeroCotizacion, data.empresaId);
+        let response = await this.pscsHlp.consultarCabeceraCotizacion(data.numeroCotizacion, data.empresaId);
         res.send(this.Glb.r(response));
     }
 
@@ -486,7 +485,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.consultarCotizacion(data);
+        let response = await this.pscsHlp.consultarCotizacion(data);
         res.send(this.Glb.r(response));
     }
 
@@ -501,13 +500,13 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.consultarPedido(data);
-        res.send(this.Glb.r(response));
+        let payload = await this.pscsHlp.consultarPedido(data.numeroPedido, data.empresaId);
+        res.send(this.Glb.r({payload}));
     }
 
     async consultarDetallePedido(req:Request, res:Response){
         let data:any = req.query;
-        console.log('consultarPedido ==========>', data);
+        console.log('consultarDetallePedido ==========>', data);
         let campos = [
             {op: 'empresaId', txt: 'empresa'},
             {op: 'numeroPedido', txt: 'numero pedido'},
@@ -515,7 +514,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let payload = await this.pcHelper.pcQuery.consultarDetallePedido(data.numeroPedido);
+        let payload = await this.pscsHlp.pscsQry.consultarDetallePedido(data.numeroPedido);
         res.send(this.Glb.r({payload}));
     }
 
@@ -532,7 +531,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.observacionCarteraPedido(data);
+        let response = await this.pscsHlp.observacionCarteraPedido(data);
         res.send(this.Glb.r(response));
     }
 
@@ -551,7 +550,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.consultarPedidoMultipleCliente(data);
+        let response = await this.pscsHlp.consultarPedidoMultipleCliente(data);
         res.send(this.Glb.r(response));
     }
 
@@ -574,7 +573,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.observacionCarteraCotizacion(data);
+        let response = await this.pscsHlp.observacionCarteraCotizacion(data);
         res.send(this.Glb.r(response));
     }
 
@@ -589,7 +588,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.confirmacionExistenciaPedido(data.numeroCotizacion);
+        let response = await this.pscsHlp.confirmacionExistenciaPedido(data.numeroCotizacion);
         res.send(this.Glb.r(response));
     }
 
@@ -609,7 +608,7 @@ export default class PedidosClienteController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let insercion = await this.pcHelper.generarPedido(data);
+        let insercion = await this.pscsHlp.generarPedido(data);
         res.send(this.Glb.r(insercion));
 
 
@@ -630,7 +629,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let insercion = await this.pcHelper.actualizarCabeceraCotizacion(data);
+        let insercion = await this.pscsHlp.actualizarCabeceraCotizacion(data);
         console.log('eoa *********************************+', insercion);
         res.send(this.Glb.r(insercion));
 
@@ -654,7 +653,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let insercion = await this.pcHelper.generarPedidoMultiple(data);
+        let insercion = await this.pscsHlp.generarPedidoMultiple(data);
         console.log('generarPedidoMultiple *********************************+', insercion);
         res.send(this.Glb.r(insercion));
 
@@ -682,7 +681,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.listarPedidosPendientesByProducto(data);
+        let response = await this.pscsHlp.listarPedidosPendientesByProducto(data);
         res.send(this.Glb.r(response));
     }
 
@@ -697,7 +696,7 @@ export default class PedidosClienteController {
         let campos = [{op: 'numeroPedido', txt: 'numeroPedido'},];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pcHelper.listarFacturasPedido(data.numeroPedido);
+        let response = await this.pscsHlp.listarFacturasPedido(data.numeroPedido);
         res.send(this.Glb.r({error:false,  payload: response}));
     }
 
@@ -714,7 +713,7 @@ export default class PedidosClienteController {
         if(validacion) throw {msg: validacion};
         data.serverUrl = this.Glb.getReqReferer(req);
         console.log('data.serverUrl', data.serverUrl);
-        let response = await this.pcHelper.generarPdfCotizacion(data);
+        let response = await this.pscsHlp.generarPdfCotizacion(data);
         res.send(this.Glb.r(response));
     }
 
@@ -730,7 +729,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         data.serverUrl = this.Glb.getReqReferer(req);
-        let response = await this.pcHelper.generarPdfPedido(data);
+        let response = await this.pscsHlp.generarPdfPedido(data);
         res.send(this.Glb.r(response));
     }
 
@@ -751,7 +750,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.modificarDetallePedido(data);
+        let response = await this.pscsHlp.modificarDetallePedido(data);
         res.send(this.Glb.r(response));
     }
 
@@ -773,7 +772,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.eliminarProductoPedido(data);
+        let response = await this.pscsHlp.eliminarProductoPedido(data);
         res.send(this.Glb.r(response));
     }
 
@@ -791,17 +790,34 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.actualizarEstadoPedidoValidacion(data);
+        let response = await this.pscsHlp.actualizarEstadoPedidoValidacion(data);
         res.send(this.Glb.r(response));
     }
 
-    // /**
-    //     * +Descripcion: Consulta los logs de un pedido
-    //     * @returns {response {error: bool, payload: any[]}}
-    // */
-    //  async consultarLogs(req:Request, res:Response){
-    //     await this.pedidosController.consultarLogs(req, res);
-    // }
+    /**
+        * +Descripcion: Consulta los logs de un pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarLogs(req:Request, res:Response){
+        await this.pscsHlp.psCtl().consultarLogs(req, res);
+    }
+
+
+    /**
+        * +Descripcion: Consulta la planilla despacho de un pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async reportePlanillaDespachoPedido(req:Request, res:Response){
+        await this.pscsHlp.psdsCtl().reportePlanillaDespachoPedido(req, res);
+    }
+
+    /**
+        * +Descripcion: Genera el docuemento despacho de un pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async imprimirDocumentoDespacho(req:Request, res:Response){
+        await this.pscsHlp.e008Ctl().imprimirDocumentoDespacho(req, res);
+    }
 
     /**
         * +Descripcion: Recibe la información de los productos que se cargaron desde un archivo plano
@@ -824,7 +840,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pcHelper.cargarPoductosPlano(data);
+        let response = await this.pscsHlp.cargarPoductosPlano(data);
         res.send(this.Glb.r(response));
     }
 
@@ -848,7 +864,7 @@ export default class PedidosClienteController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pcHelper.listaPedidosOperarioBodega(data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId, data.terminoBusqueda, data.tipo, data.pagina, data.limite);
+        let response = await this.pscsHlp.listaPedidosOperarioBodega(data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId, data.terminoBusqueda, data.tipo, data.pagina, data.limite);
         res.send(this.Glb.r({error: false, payload:response}));
     }
 

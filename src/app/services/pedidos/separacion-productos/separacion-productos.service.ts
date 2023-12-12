@@ -20,14 +20,14 @@ export class SeparacionProductosService {
         return response;
     }
 
-    async post(api, obj: any){
-        var url = this.ruta[api];
+    async post(api, obj: any, module = null){
+        let url =module ? ApiRoutes[module][api] : this.ruta[api];
         const response = await this.comunicacionesService.postRequests(url, obj, this.emp);
         return response;
     }
 
-    async put(api, obj: any, id){
-        var url = this.ruta[api];
+    async put(api, obj: any, id, module = null){
+        let url =module ? ApiRoutes[module][api] : this.ruta[api];
         const response = await this.comunicacionesService.postRequests(url, obj, this.emp, id);
         return response;
     }

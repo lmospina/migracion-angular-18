@@ -145,6 +145,10 @@ const ApiRoutes = {
         listaPedidosClientesOperarioBodega: ruta('listaPedidosClientesOperarioBodega',separarPedidos),
         consultarDocumentoTemporalClientes: ruta('consultarDocumentoTemporalClientes',separarPedidos),
         consultarDocumentoTemporalFarmacias: ruta('consultarDocumentoTemporalFarmacias',separarPedidos),
+        consultarDisponibilidadProducto: ruta('consultarDisponibilidadProducto',separarPedidos),
+        eliminarProductoDocumentoTemporal: ruta('eliminarProductoDocumentoTemporal',separarPedidos),
+
+
 
 
     },

@@ -12,13 +12,13 @@ export class AuditoriaService {
     constructor(private comunicacionesService: ComunicacionesService) { }
 
     async get(api, obj: any){
-        var url = ApiRoutes.auditorias[api];
+        var url = ApiRoutes.kardex[api];
         const response = await this.comunicacionesService.getRequest(url, obj, this.emp);
         return response;
     }
 
     async post(api, obj: any){
-        var url = ApiRoutes.auditorias[api];
+        var url = ApiRoutes.kardex[api];
         const response = await this.comunicacionesService.postRequests(url, obj, this.emp);
         return response;
     }

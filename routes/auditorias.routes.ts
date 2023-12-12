@@ -13,10 +13,11 @@ const wrap:object = {ctrl: Auditorias, file: 'Auditorias'};
 const Authentication:AuthenticationController = new AuthenticationController();
 
 
-router.route('/listarProdcutos')
-    .get((req:any, res:any) => Productos.buscar_productos(req, res));
+// router.route('/listarProductos')
+//     .get((req:any, res:any) => Productos.listarProductos(req, res));
 
-
+// router.route('/consultarLogsLotes')
+//     .get((req:any, res:any) => Productos.consultarLogsLotes(req, res));
 
 // router.route('/actulizaEstadoProducto')
 //     .post((req:any, res:any) => codificacionProductos.actulizaEstadoProducto(req, res));

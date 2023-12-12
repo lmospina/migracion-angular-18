@@ -14,13 +14,5 @@ export default class ProductosController {
         this.Global = new Global();
     }
 
-    async validarUnidadMedidaProducto(codigo_producto: string, cantidad: number){
-        let  clientes = this.pHelper.validarUnidadMedidaProducto(codigo_producto, cantidad);
-        return clientes;
-    }
 
-    async buscar_productos(req:Request, res:Response){
-        let response = await this.pHelper.pQuery.buscar_productos(req.query);
-        res.send(this.Global.r({ error: false, payload: response }));
-    }
 }

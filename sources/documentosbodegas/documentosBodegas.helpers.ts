@@ -1032,7 +1032,7 @@ class documentosBodegasHelpers {
     });
     if(errorMsg) throw errorMsg;
 
-    // trx.commit();
+    trx.commit();
 
 
     let result10 = await this.documentosBodegasQuery.getDoc(parametros, trx)

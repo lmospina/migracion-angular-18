@@ -11,7 +11,6 @@ let paramProductos = 'ParametrizacionProductosClientes';
 let bodegas = 'DocumentosBodegas';
 let dispensacionHc = 'dispensacionHC';
 let facturacionProveedores = 'facturacionProveedores';
-let auditorias = 'auditorias';
 let actasTecnicas = 'ListarActas';
 let kardex = 'ListarProductos'
 let auth = 'authentication';
@@ -213,6 +212,8 @@ const ApiRoutes = {
         listarMovimientosLogs: ruta('listarMovimientosLogs', kardex),
         guardarExistenciaBodega: ruta('guardarExistenciaBodega', kardex),
         listarMovimientosProductos: ruta('listarMovimientosProductos', kardex),
+        listarProductos: ruta('listarProductos', kardex),
+        consultarLogsLotes: ruta('consultarLogsLotes', kardex)
     },
 
     codificacionProductos:{
@@ -318,11 +319,6 @@ const ApiRoutes = {
     facturacionProveedores : {
         ingresarFactura: ruta('ingresarFactura', facturacionProveedores)
     },
-
-    auditorias : {
-        listarProdcutos: ruta('listarProdcutos', auditorias)
-    }
-
 
 }
 

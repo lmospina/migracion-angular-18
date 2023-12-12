@@ -47,7 +47,8 @@ import { GestionRotacionesComponent } from './component_modules/gestionRotacione
 import { SincronizacionDocumentosComponent } from './component_modules/sincronizacion/sincronizacion-documentos/sincronizacion-documentos.component';
 import { AsignacionCuentasComponent } from './component_modules/sincronizacion/asignacion-cuentas/asignacion-cuentas.component';
 import { ValidacionEgresosComponent } from './component_modules/validaciondespachos/validacion-egresos/validacion-egresos.component';
-import { EntradaSalidaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida.component';
+// import { EntradaSalidaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada/entrada.component';
+import { EntradaSalidaAdministradorComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida-administrador.component';
 import { ParametrizacionProductosClientesComponent } from './component_modules/ParametrizacionProductosClientes/parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
 import { AuditoriaContratosComponent } from './component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
 import { AuditoriaLotesComponent } from './component_modules/auditorias/auditoria-lotes/auditoria-lotes.component';
@@ -126,7 +127,7 @@ const routes: Routes = [
   { path: 'sincronizacion/#/SincronizacionDocumentos', canActivate: [AuthGuard], component: SincronizacionDocumentosComponent, pathMatch: 'full' },
   { path: 'sincronizacion/#/AsignacionCuentas', canActivate: [AuthGuard], component: AsignacionCuentasComponent, pathMatch: 'full' },
   { path: 'validaciondespachos/#/ValidacionEgresos', canActivate: [AuthGuard], component: ValidacionEgresosComponent, pathMatch: 'full' },
-  { path: 'validaciondespachos/#/EntradaSalida', canActivate: [AuthGuard], component: EntradaSalidaComponent, pathMatch: 'full' },
+  { path: 'validaciondespachos/#/EntradaSalida', canActivate: [AuthGuard], component: EntradaSalidaAdministradorComponent, pathMatch: 'full' },
   { path: 'ParametrizacionProductosClientes/#/ParametrizacionProductosClientes', canActivate: [AuthGuard], component: ParametrizacionProductosClientesComponent, pathMatch: 'full' },
   { path: 'auditorias/#/AuditoriaContratos', canActivate: [AuthGuard], component: AuditoriaContratosComponent, pathMatch: 'full' },
   { path: 'auditorias/#/AuditoriaLotes', canActivate: [AuthGuard], component: AuditoriaLotesComponent, pathMatch: 'full' },

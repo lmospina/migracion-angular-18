@@ -13,7 +13,7 @@ const knex = require('knex')({
         host : '10.21.0.8',
         user : 'admin',
         password : '.123mauro*',
-        database : 'duana'
+        database : 'dusoftduana'
         } : {
         // host : '10.90.0.7',//'devdb10duana.cosmitet.net', // 10.90.0.7',http://10.90.0.4'
         host : '10.21.0.8',

@@ -68,7 +68,10 @@ export class listaProductosIngresados implements OnInit {
     }
 
     async asignarFecha(rowIndex){
+        console.log("asignarFecha ------------------------ ", rowIndex);
+        
         Object.assign(this.listaDetalleOrdenCompra[rowIndex], { fechaVencimiento: this.fechaVencimiento });
+        console.log("asignarFecha 2------------------------ ", this.listaDetalleOrdenCompra[rowIndex]);
     }
 
     async asignar(campo:string, $event){
@@ -113,6 +116,9 @@ export class listaProductosIngresados implements OnInit {
         
         if (this.data.listaGetDocTempotal == undefined) {
 
+            console.log("entra aqui 1 ----------------");
+            
+
             validaDocTemp = 0
 
             this.listaDetalleOrdenCompra.forEach(objeto => {
@@ -120,6 +126,8 @@ export class listaProductosIngresados implements OnInit {
             })
             
         }else if(this.data.listaGetDocTempotal != undefined){
+
+            console.log("entra aqui 2 ----------------");
 
             validaDocTemp = 1
 
@@ -130,6 +138,8 @@ export class listaProductosIngresados implements OnInit {
                 })
 
                 if (this.data.validaTabla) {
+
+                    console.log("entra aqui 3 ----------------");
                     
                     const itemIdsADeshabilitar = this.data.validaTabla.map(objeto => objeto.item_id_compras);
             
@@ -183,14 +193,14 @@ export class listaProductosIngresados implements OnInit {
             if (this.listaDetalleOrdenCompra.length > 0) {
                     
                 this.listaDetalleOrdenCompra.forEach(objeto => {
-                    objeto.validadetalle = 0
+                    // objeto.validadetalle = 0
+                    this.deshabilitarFilas()
                 })
 
             }
     
             console.log("listarDetalleOrdenCompra ----------------------- ", this.listaDetalleOrdenCompra);            
     
-            this.deshabilitarFilas()
     
             this.loading = false;
             this.inicializarTabla()
@@ -200,6 +210,9 @@ export class listaProductosIngresados implements OnInit {
     }
 
     async addItemDocTemporal(datos){
+
+        console.log("addItemDocTemporal ------------------------- ", datos);
+        
 
         if (datos.fechaVencimiento !== null && datos.fechaVencimiento !== undefined) {
             const fecha_actual = format(new Date(), 'dd/MM/yyyy');

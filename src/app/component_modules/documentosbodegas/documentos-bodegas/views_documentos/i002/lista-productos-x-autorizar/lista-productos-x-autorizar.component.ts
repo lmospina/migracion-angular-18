@@ -8,6 +8,7 @@ import Tabla from '../../../../../../helpers_g/tabla';
 import { SnackBarService } from '../../../../../../services/snackBar/snack-bar.service';
 import { listaBuscarProductos } from '../lista-buscar-productos/lista-buscar-productos.component'
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
+import  ComunicacionesService  from 'src/app/services/comunicaciones.service';
 
 @Component({
     selector: 'app-productos-x-autorizar',
@@ -30,6 +31,7 @@ export class listaProductosXAutorizar implements OnInit {
         private texto: Texto,
         public tabla: Tabla,
         private _snackBar: SnackBarService,
+        private ComunicacionesService: ComunicacionesService,
     ) {}
 
     // -------------------------- Funcionalidades -------------------------- \\
@@ -68,6 +70,10 @@ export class listaProductosXAutorizar implements OnInit {
             return false
         }
     }
+
+    enviarDatos(obj) {        
+        this.ComunicacionesService.sendData(obj);
+    }
     
     ngOnDestroy() {}
 
@@ -102,6 +108,7 @@ export class listaProductosXAutorizar implements OnInit {
         const response = await this.service.get('listarProductosPorAutorizar', obj);
         if(this._snackBar.valError(response)) return [];
         this.listaProductosXAutorizar = response.payload
+        await this.enviarDatos(this.listaProductosXAutorizar)        
         this.lengthProductos = this.listaProductosXAutorizar.length
         this.loading = false;
         this.disableButton()

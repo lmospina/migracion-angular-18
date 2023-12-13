@@ -6,8 +6,10 @@ import Texto from '../../../../../../helpers_g/texto';
 import Tabla from '../../../../../../helpers_g/tabla';
 import { SnackBarService } from '../../../../../../services/snackBar/snack-bar.service';
 import { TabChangeService } from 'src/app/helpers_g/tabsChange';
+import  ComunicacionesService  from 'src/app/services/comunicaciones.service';
 import { NgDialogAnimationService }  from '../../../../../../services/dialog.service';
 import { differenceInDays, format } from 'date-fns';
+import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 
 @Component({
     selector: 'app-productos-ingresados',
@@ -19,7 +21,7 @@ export class listaProductosIngresados implements OnInit {
 
     @Input() data: any;
     @Output() ejecutarEnPadre = new EventEmitter<void>();
-
+    info: any
     tablaProductos: any = {cols: [], allColumns: [] }
     listaDetalleOrdenCompra: any
     validaProductoUpdate: any
@@ -38,16 +40,32 @@ export class listaProductosIngresados implements OnInit {
         public tabla: Tabla,
         private _snackBar: SnackBarService,
         private tabChangeService: TabChangeService,
+        private ComunicacionesService: ComunicacionesService
     ) {}
 
     // -------------------------- Funcionalidad -------------------------- \\
 
     async ngOnInit(): Promise<void>  {
-        console.log("listaProductosIngresados ----------------------- ", this.data);
-
         this.listarDetalleOrdenCompra()
         this.inicializarTabla()
         this.tabla.resizeTable(200);
+    }
+
+    /**
+     * Valida los productos que se encuentren x autorizar para deshabilitar el producto
+     */
+    async validacionProductoXAutorizar(){
+        this.ComunicacionesService.data$.subscribe((data) => {
+            this.info = data;
+            if (this.info.length > 0) {
+                let productosEncontrados = this.listaDetalleOrdenCompra.filter(producto => 
+                    this.info.some(codigoBuscado => codigoBuscado.codigo_producto === producto.codigo_producto)
+                )
+                productosEncontrados.forEach(producto =>{
+                    producto.validadetalle = 2
+                })
+            }
+        });
     }
 
     updateValueProductos(event, cell, rowIndex, value){
@@ -55,7 +73,6 @@ export class listaProductosIngresados implements OnInit {
         this.editing[rowIndex + '-' + cell] = false;
         this.listaDetalleOrdenCompra[rowIndex][cell] = event;
         this.listaDetalleOrdenCompra = [...this.listaDetalleOrdenCompra];
-        // console.log('UPDATED! ---------------- ', this.listaDetalleOrdenCompra[rowIndex]);
     }
 
     onKeyPressAll(event: KeyboardEvent) {
@@ -68,10 +85,7 @@ export class listaProductosIngresados implements OnInit {
     }
 
     async asignarFecha(rowIndex){
-        console.log("asignarFecha ------------------------ ", rowIndex);
-        
         Object.assign(this.listaDetalleOrdenCompra[rowIndex], { fechaVencimiento: this.fechaVencimiento });
-        console.log("asignarFecha 2------------------------ ", this.listaDetalleOrdenCompra[rowIndex]);
     }
 
     async asignar(campo:string, $event){
@@ -110,14 +124,9 @@ export class listaProductosIngresados implements OnInit {
     }
 
     deshabilitarFilas(){
-
-        
         let validaDocTemp
         
         if (this.data.listaGetDocTempotal == undefined) {
-
-            console.log("entra aqui 1 ----------------");
-            
 
             validaDocTemp = 0
 
@@ -127,10 +136,6 @@ export class listaProductosIngresados implements OnInit {
             
         }else if(this.data.listaGetDocTempotal != undefined){
 
-            console.log("entra aqui 2 ----------------");
-
-            validaDocTemp = 1
-
             if (this.listaDetalleOrdenCompra.length > 0) {
                 
                 this.listaDetalleOrdenCompra.forEach(objeto => {
@@ -138,8 +143,6 @@ export class listaProductosIngresados implements OnInit {
                 })
 
                 if (this.data.validaTabla) {
-
-                    console.log("entra aqui 3 ----------------");
                     
                     const itemIdsADeshabilitar = this.data.validaTabla.map(objeto => objeto.item_id_compras);
             
@@ -150,12 +153,8 @@ export class listaProductosIngresados implements OnInit {
                         }
                     });                
                 }
-        
             }
         }
-
-        console.log("validaDocTemp -------------- ", this.data.istaGetDocTempotal);
-
         
     }
 
@@ -196,11 +195,8 @@ export class listaProductosIngresados implements OnInit {
                     // objeto.validadetalle = 0
                     this.deshabilitarFilas()
                 })
-
+                await this.validacionProductoXAutorizar()
             }
-    
-            console.log("listarDetalleOrdenCompra ----------------------- ", this.listaDetalleOrdenCompra);            
-    
     
             this.loading = false;
             this.inicializarTabla()
@@ -210,9 +206,6 @@ export class listaProductosIngresados implements OnInit {
     }
 
     async addItemDocTemporal(datos){
-
-        console.log("addItemDocTemporal ------------------------- ", datos);
-        
 
         if (datos.fechaVencimiento !== null && datos.fechaVencimiento !== undefined) {
             const fecha_actual = format(new Date(), 'dd/MM/yyyy');
@@ -244,7 +237,7 @@ export class listaProductosIngresados implements OnInit {
                 }
 
                 
-                if (datos.valor > (datos.valor + 0.999) || diasDiferencia >= 0 && diasDiferencia <= this.data.listaGetDocTempotal.dias_venc || datos.valor < (datos.valor - 0.999)) {
+                if (datos.valor > (datos.valor_unitario + 0.999) || diasDiferencia >= 0 && diasDiferencia <= this.data.listaGetDocTempotal.dias_venc || datos.valor < (datos.valor_unitario - 0.999)) {
                     let mensaje = "";
                     let validacionprecio = false;
                     let validacionfecha = false;
@@ -253,12 +246,12 @@ export class listaProductosIngresados implements OnInit {
                         datos.cantidad_solicitada=parseInt(datos.cantidad_recibida);
                     }
             
-                    if (datos.valor > (datos.valor + 0.999)) {
+                    if (datos.valor > (datos.valor_unitario + 0.999)) {
                         mensaje = " - El Precio Unitario es Mayor al de la Orden de Compra";
                         this._snackBar.open('El Precio Unitario es Mayor al de la Orden de Compra','w')
                         validacionprecio = true;
                     }
-                    if (datos.valor < (datos.valor - 0.999)) {
+                    if (datos.valor < (datos.valor_unitario - 0.999)) {
                         mensaje = " - El Precio Unitario es Menor al de la Orden de Compra";
                         this._snackBar.open('El Precio Unitario es Menor al de la Orden de Compra','w')
                         validacionprecio = true;
@@ -273,12 +266,9 @@ export class listaProductosIngresados implements OnInit {
                     datos.validacionprecio = validacionprecio;
                     datos.justificacionIngreso = mensaje;
                     datos.fecha_vencimiento_formato = fecha_vencimiento;
-                    // $scope.solicitar_aprobacion(productos);
+                    await this.solicitarAprobacion(datos)
                     return;
-
-                }                    
-
-                
+                }
 
                 let total_costo_ped = datos.cantidad_recibida * (parseFloat(datos.valor) + ((parseFloat(datos.valor) * datos.porc_iva) / 100));
                 let obj = {
@@ -318,6 +308,71 @@ export class listaProductosIngresados implements OnInit {
         }
         
     }
+
+    async solicitarAprobacion(datos){
+        let mensaje = ''
+        
+        if (datos.validacionfecha) {
+            mensaje = 'El Producto esta Proximo a Vencer '+datos.fechaVencimiento+'\nDesea solicitar Autorizacion?'
+        }else if(datos.validacionprecio){
+            mensaje = datos.justificacionIngreso+'\nEl precio Unitario $'+datos.valor+', Orden de compra: $'+datos.valor_unitario+ '\nDesea solicitar Autorizacion?'
+        }else if (datos.validacionfecha && datos.validacionprecio){
+            mensaje = datos.justificacionIngreso+'\nEl Producto esta Proximo a Vencer '+datos.fechaVencimiento+'\nEl precio Unitario $'+datos.valor+', Orden de compra: $'+datos.valor_unitario+ '\nDesea solicitar Autorizacion?'
+        }
+
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: 'Mensaje del Sistema', mensaje: mensaje},
+        });
+
+        dialogRef.afterClosed().subscribe(async result => {
+            if(result === true){
+                await this.guardarProducto(datos)
+                this.ejecutarEnPadre.emit()
+            }
+        })
+    }
+
+    async guardarProducto(producto){
+
+        producto.validadetalle = 2
+
+        let fechaActual: Date = new Date();
+        let fecha_actual = format(fechaActual, 'yyyy-MM-dd')
+        var valor = parseFloat(producto.valor);
+        var porcentaje = ((valor * producto.porc_iva) / 100);
+        var valorMasPorcentaje = valor + porcentaje;
+        var total_costo = valorMasPorcentaje * producto.cantidad_solicitada;
+        const porc_iva = producto.porc_iva;
+        const porc_iva_float = parseFloat(porc_iva.replace(",", ".")); 
+
+        let obj = {
+            codProducto: producto.codigo_producto,
+            cantidad: producto.cantidad_solicitada,
+            lote: producto.lote_temp,
+            fechaVencimiento: producto.fechaVencimiento,
+            docTmpId: this.data.listaGetDocTempotal.doc_tmp_id,
+            porcentajeGravamen: porc_iva_float,
+            fechaIngreso: fecha_actual,
+            justificacionIngreso: producto.justificacionIngreso,
+            ordenPedidoId: this.data.listaGetDocTempotal.orden_pedido_id,
+            totalCosto: total_costo,
+            // localProd: producto.localizacion,
+            itemId: producto.item_id,
+            valorUnitarioCompra: producto.valor_unitario,
+            valorUnitarioFactura: producto.valor,
+        }
+
+        const response = await this.service.post('insertItemFOC', obj);
+        if(this._snackBar.valError(response)) return [];
+        if (!response.error) {
+            if (response.payload === '1') {                
+                this._snackBar.open('Temporal FOC guardado correctamente', 's')
+            }else if (response.payload === '2') {
+                this._snackBar.open('El producto '+obj.codProducto+' no se encuentra en bodegas_existencias', 'e')
+            }
+        }
+    }
+
 }
 
 @Component({

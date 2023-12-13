@@ -527,7 +527,7 @@ export default class documentosbodegasController {
             {op: 'valorUnitarioCompra', txt: 'valor unitario compra'},
             {op: 'valorUnitarioFactura', txt: 'valor unitario factura'},
             {op: 'fechaIngreso', txt: 'fecha ingreso'},
-            {op: 'porcentajeGravamen', txt: 'porcentaje iva'},
+            // {op: 'porcentajeGravamen', txt: 'porcentaje iva'},
             {op: 'docTmpId', txt: 'documento temporal id'},
         ]
         let validacion = this.Global.validarCampos(data, campos);

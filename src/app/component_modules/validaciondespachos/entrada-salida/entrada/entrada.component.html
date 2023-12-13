@@ -1,6 +1,6 @@
 <div style="width: 100%; display: flex; justify-content: center; margin-top: 15px;">
     <div style="border: solid 0.5px #dcdcdc; width: 95%; border-radius: 15px;">        
-        <form [formGroup]="formulario" *ngIf="formulario">
+        <form [formGroup]="formulario" *ngIf="formulario" (ngSubmit)="enviarFormulario()">
             <div class="dft_flex dft_column dft_mr_top_10">
                 <div style="width: 100%;">
                     <span style="position: fixed; margin-left: 6px;"><b>Transportadora</b></span>
@@ -33,7 +33,7 @@
                 <div class="dft_flex_nowrap">
                 <!-- <div style="width: calc(29% - 18px);"> -->
                     <span style="position: fixed; margin-left: 6px;"><b>Tipo Empaque</b></span>
-                    <div style=" border: solid 0.5px #dcdcdc; border-radius: 15px; margin-left: 6px; width: calc(29% - 18px); display: flex;">                    
+                    <div style=" border: solid 0.5px #dcdcdc; border-radius: 15px; margin-left: 6px; width: calc(29% - 18px); display: flex; margin-bottom: 14px;">                    
                         <!-- <span style="width: 50%;"></span> -->
                         <mat-form-field appearance="fill" style="margin-left: 6px; width: calc(31% - 5px);" class="dft_mr_right_10">
                             <mat-label>Caja</mat-label>
@@ -53,25 +53,33 @@
                         </mat-form-field>    
                     </div>
 
-                    <div style="width: calc(29% - 18px);">
-                        <!-- <span style="width: 50%;">Recibe</span> -->
-                        <app-dft-select-srch-ngx _width="calc(33% - 5px)" [metodo]="listarOperarios" [value]="ValueOperarios" [config]="config" 
+                    <div style="width: calc(24% - 5px); margin-left: 13px;">
+                        <span style="position: relative;"><b>Recibe</b></span>
+                        <app-dft-select-srch-ngx _width="99%" [metodo]="listarOperarios" [value]="ValueOperarios" [config]="config" 
                         [data]="listaOperarios" placeholder = "Seleccionar Operarios" class="dft_mr_right_10" (valueChange)="asignar('ValueOperarios', $event)">
                         </app-dft-select-srch-ngx>
-                        
-                        <!-- <span style="width: 50%;">Observacion</span> -->
-                    </div>    
-    
-                    <mat-form-field appearance="fill" style="width: calc(29% - 18px);" class="dft_mr_right_10">
-                        <mat-label>Observacion</mat-label>
-                        <textarea matInput placeholder="Escribre una observacion" id="bolsa" formControlName="bolsa" ></textarea>
-                    </mat-form-field>
+                    </div>
 
+                    <div style="width: calc(46% - 5px); margin-left: 13px;">
+                        <span style="position: fixed;"><b>Observacion</b></span>
+                        <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_right_10">
+                            <mat-label>Observacion</mat-label>
+                            <textarea matInput placeholder="Escribre una observacion" id="observacion" formControlName="observacion" ></textarea>
+                        </mat-form-field>
+                    </div>
                 </div>
 
+                <div>
+                    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" type="submit" *ngIf="!modoEdicion">Enviar</button>
+                    <button mat-button class="_bg_warning _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="modificarEntrada()" *ngIf="modoEdicion">Modificar</button>
+                    <button mat-button class="_bg_danger _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="cancelarEdicion()">Cancelar</button>
+                </div>
             </div>        
-        </form>
-
-
+        </form>        
     </div>
+</div>
+
+
+<div>
+    <button mat-stroked-button color="primary" class="dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="modificar()">modificar prb</button>
 </div>

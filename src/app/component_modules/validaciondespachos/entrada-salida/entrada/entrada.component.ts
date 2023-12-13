@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { validacionDespachosService } from 'src/app/services/validacionDespachos/validacionDespachos.service'
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 
@@ -27,6 +27,7 @@ export class EntradaComponent implements OnInit {
   listaOperarios: any = []
   ValueOperarios: any
 
+  modoEdicion: boolean = false
 
   constructor(private formBuilder: FormBuilder,
     private vdService:validacionDespachosService,
@@ -37,53 +38,69 @@ export class EntradaComponent implements OnInit {
   //---------------------------------Funciones---------------------------------//
 
   async ngOnInit(): Promise<void> {
-    await this.listarOperarios()
+    // await this.listarOperarios()
     this.inicializarFormulario()
-    
   }
 
   inicializarFormulario() {
     this.formulario = new FormGroup({
-      transportadora: new FormControl({value: '', disabled: false}, Validators.required),
       numGuia: new FormControl({value: '', disabled: false}, Validators.required),
-      prefijo: new FormControl({value: '', disabled: false}),
       numDocFac: new FormControl({value: '', disabled: false}),
-      cliente: new FormControl({value: '', disabled: false}),
-      caja: new FormControl({value: '', disabled: false}),
-      nevera: new FormControl({value: '', disabled: false}),
-      bolsa: new FormControl({value: '', disabled: false}),
-      recibe: new FormControl({value: '', disabled: false}),
+      caja: new FormControl({value: '', disabled: false}, Validators.required),
+      nevera: new FormControl({value: '', disabled: false}, Validators.required),
+      bolsa: new FormControl({value: '', disabled: false}, Validators.required),
       observacion: new FormControl({value: '', disabled: false}),
-      // email: ['', [Validators.required, Validators.email]],
-      // Otros campos y validaciones aquí
     });
+
+    this.formulario.setValidators(this.alMenosUnCampoLleno);
   }
 
-  alMenosUnCampoLleno(group: FormGroup) {
-    const caja = group.get('caja').value;
-    const nevera = group.get('nevera').value;
-    const bolsa = group.get('bolsa').value;
-
-    if (!caja && !nevera && !bolsa) {
+  alMenosUnCampoLleno(control: AbstractControl): ValidationErrors | null {
+    const caja = control.get('caja').value;
+    const nevera = control.get('nevera').value;
+    const bolsa = control.get('bolsa').value;
+    const numGuia = control.get('numGuia').value;
+  
+    if (!caja && !nevera && !bolsa ) {
       return { alMenosUno: true };
-    }
-    return null;
+    }else if (!numGuia){
+      return { alMenosUno: true };
+    }  
+    return { alMenosUno: false };
   }
+  
 
   async asignar(campo:string, $event){
     this[campo] = $event;
   }
 
   enviarFormulario() {
-    if (this.formulario.valid) {
+    if (!this.formulario.errors.alMenosUno) {
       console.log('Formulario válido, se puede enviar.');
     } else {
-      console.log('Debe llenar al menos un campo.');
+      const caja = this.formulario.get('caja').value;
+      const nevera = this.formulario.get('nevera').value;
+      const bolsa = this.formulario.get('bolsa').value;
+      const numGuia = this.formulario.get('numGuia').value;
+    
+      if (!caja && !nevera && !bolsa ) {
+        this._snackBar.open('Debe digitar la Cantidad de empaque', 'e')        
+        this.formulario.controls['caja'].setValue(null);
+        this.formulario.controls['nevera'].setValue(null);
+        this.formulario.controls['bolsa'].setValue(null);
+        return ;
+      }else if (!numGuia){
+        this._snackBar.open('Debe digitar numero de Factura o numero de Guia', 'e')        
+        this.formulario.controls['numGuia'].setValue(null);
+      }
     }
   }
 
   cancelarEdicion() {
-    this.formulario.reset(); // Resetea el formulario a su estado inicial
+    console.log("this.formulario.invalid --------------------- ", this.formulario);
+    
+    this.modoEdicion = false
+    // this.formulario.reset();
   }
 
   onKeyPressAll(event: KeyboardEvent) {
@@ -93,6 +110,16 @@ export class EntradaComponent implements OnInit {
       event.preventDefault();
     }
   }
+
+  modificarEntrada() {
+    console.log('Debera modificar la entrada');
+    
+  }
+
+  modificar(){
+    this.modoEdicion = true
+  }
+  
 
   ngOnDestroy() {}
 
@@ -114,6 +141,7 @@ export class EntradaComponent implements OnInit {
   async listarOperarios(){
     let result = await this.vdService.listarOperariosBodega({estadoRegistro: '1'})
     if(this._snackBar.valError(result)) return;
+    result.payload.unshift({descripcion: '---', operario_id: null});
     this.listaOperarios = result.payload;
   }  
 

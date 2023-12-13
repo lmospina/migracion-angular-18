@@ -112,7 +112,8 @@ export class I002Component implements OnInit {
         this.bodegasFarmacia = JSON.parse(localStorage.getItem("bodegasFarmacias"));
         this.bodegasFarmacia.forEach(item => {
             item.descripcion = item.empresa + ' ' + item.descripcion
-        });        
+        });
+        this.productosXAutorizarTab.listarProductosPorAutorizar();
     }
 
     async asignar(campo:string, $event){

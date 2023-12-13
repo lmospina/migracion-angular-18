@@ -1934,6 +1934,7 @@ class Query {
                     (a.numero_unidades - coalesce(a.numero_unidades_recibidas,
                     0))::integer as cantidadPendiente,
                     a.valor,
+                    a.valor as valor_unitario,
                     a.porc_iva,
                     (a.numero_unidades::integer * a.valor) as subtotal,
                     ((a.porc_iva/100) * (a.numero_unidades::integer * a.valor) ) as valor_iva,

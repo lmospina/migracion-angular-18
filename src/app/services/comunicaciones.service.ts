@@ -34,6 +34,9 @@ export default class ComunicacionesService {
   private centroUtilidadSeleccionadoSource = new BehaviorSubject<any>("");
   private bodegaSeleccionadaSource = new BehaviorSubject<any>("");
 
+  private dataSubject = new BehaviorSubject<any>(null);
+  data$: Observable<any> = this.dataSubject.asObservable();
+
   loggedIn = this.loggedInSource.asObservable();
   opened_ = this.openedSource.asObservable();
   menu = this.menuSource.asObservable();
@@ -55,6 +58,10 @@ export default class ComunicacionesService {
     ){
         //Si se inyecta como
 
+  }
+
+  sendData(data: any) {
+    this.dataSubject.next(data);
   }
 
   async getRequest(urlString : string, parametros : object = {}, empresa = undefined){

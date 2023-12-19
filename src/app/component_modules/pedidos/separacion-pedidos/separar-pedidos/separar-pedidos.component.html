@@ -1,8 +1,11 @@
+<div style="text-align: center; padding-bottom: 5px;">
+    <h1 style="margin-bottom:5px; display: inline;">Separación Pedido |   {{ tipo == CLE ? 'Cliente: ' + pedido?.nombre_cliente : 'Farmacia: ' + pedido?.nombre_farmacia + ' - ' + pedido?.nombre_bodega }} | Pedido: {{pedido?.numero_pedido}}</h1>
+</div>
 <div class="dft_flex_nowrap dft_justify_center dft_align_center">
     <hr style="width:100%;">
         <div>
             <p></p>
-            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip-list aria-label="Fish selection" style="width: 100%;" (click)="mostrarDetallePedidos()">
                 <mat-chip
                 style="width: max-content;
                 display: block;
@@ -10,14 +13,20 @@
                 min-width: 800px;
                 color: white;
                 background: hsl(223, 61%, 47%);">
-                    Cliente: {{pedido?.nombre_cliente}} | Pedido: {{pedido?.numero_pedido}}
+                    Detalle
                 </mat-chip>
             </mat-chip-list>
             <p></p>
         </div>
     <hr style="width:100%;">
 </div>
-
+<!-- <div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%;">
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="mostrarDetallePedidos()">
+            <mat-icon>list</mat-icon> Detalle
+        </button>
+    </div>
+</div> -->
 <div>
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"
@@ -32,9 +41,17 @@
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
         <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
             <div class="div_center">
+                <div *ngIf="(col.name == 'Justificacion')" class="div_center" >
+                    <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="row.cantidad_pendiente == '0'" (click)="ventanaJustificaciones(row)">
+                        <mat-icon>add_circle</mat-icon> Justificar
+                    </button>
+                </div>
                 <div *ngIf="(col.name == 'Opciones')" class="div_center" >
-                    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="abrirModalSeparar(row)">
+                    <button *ngIf="row.descripcion_autorizacion != 'Denegado'" mat-button [class]="row.cantidad_pendiente == '0' || (row.cantidad_pendiente > '0' && row.justificacion)  ? '_bg_success _color_white dft_mr_right_5' : (row.cantidad_pendiente == row.cantidad_solicitada ? '_bg_primary _color_white dft_mr_right_5' : '_bg_warning _color_white dft_mr_right_5')" (click)="abrirModalSeparar(row)">
                         <mat-icon>add_circle</mat-icon>
+                    </button>
+                    <button *ngIf="row.descripcion_autorizacion == 'Denegado'" mat-button [class]="row.justificacion ? '_bg_success _color_white dft_mr_right_5' : '_bg_danger _color_white dft_mr_right_5'">
+                        <mat-icon>add_circle</mat-icon> Denegado
                     </button>
                 </div>
             </div>

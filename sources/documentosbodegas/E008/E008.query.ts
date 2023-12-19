@@ -8,6 +8,7 @@ class E008Query {
 
     Error: Error;
     Glb: Global;
+    knex: any = knex;
 
     constructor() {
         this.Error = new Error();
@@ -240,6 +241,224 @@ class E008Query {
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, null , true);
     }
+
+    async consultarDocumentoTemporalFarmacias(numeroPedido){
+        var sql = ` select
+            a.doc_tmp_id as documento_temporal_id,
+            a.usuario_id,
+            b.bodegas_doc_id,
+            a.solicitud_prod_a_bod_ppal_id as numero_pedido,
+            c.farmacia_id,
+            f.empresa_id,
+            c.centro_utilidad,
+            c.bodega as bodega_id,
+            f.razon_social as nombre_farmacia,
+            d.descripcion as nombre_bodega,
+            c.usuario_id as usuario_genero,
+            g.nombre as nombre_usuario,
+            c.estado as esta_actual_pedido,
+            case when c.estado = '0' then 'No Asignado'
+                when c.estado = '1' then 'Asignado'
+                when c.estado = '2' then 'Auditado'
+                when c.estado = '3' then 'En Zona Despacho'
+                when c.estado = '4' then 'Despachado'
+                when c.estado = '5' then 'Despachado con Pendientes'
+                when c.estado = '6' then 'Separacion Finalizada'
+                when c.estado = '7' then 'En Auditoria'
+                when c.estado = '8' then 'Auditado con pdtes'
+                when c.estado = '9' then 'En zona con pdtes' end as descripcion_estado_actual_pedido,
+            a.estado as estado_separacion,
+            case when a.estado = '0' then 'Separacion en Proceso'
+                when a.estado = '1' then 'Separacion Finalizada'
+                when a.estado = '2' then 'En Auditoria' end as descripcion_estado_separacion,
+            c.fecha_registro,
+            b.fecha_registro as fecha_separacion_pedido,
+            h.descripcion as zona,
+            c.centro_destino,
+            c.bodega_destino,
+            c.empresa_destino
+            from inv_bodegas_movimiento_tmp_despachos_farmacias a
+            inner join inv_bodegas_movimiento_tmp b on a.doc_tmp_id = b.doc_tmp_id and a.usuario_id = b.usuario_id
+            inner join solicitud_productos_a_bodega_principal c on a.solicitud_prod_a_bod_ppal_id = c.solicitud_prod_a_bod_ppal_id
+            inner join bodegas d on c.farmacia_id = d.empresa_id and c.centro_utilidad = d.centro_utilidad and c.bodega = d.bodega
+            inner join centros_utilidad e on d.empresa_id = e.empresa_id and d.centro_utilidad = e.centro_utilidad
+            inner join empresas f ON e.empresa_id = f.empresa_id
+            inner join system_usuarios g ON c.usuario_id = g.usuario_id
+            left join zonas_bodegas as h ON h.id = d.zona_id
+            where a.solicitud_prod_a_bod_ppal_id = ?  `;
+        let query = knex.raw(sql, [numeroPedido]);
+        console.log('consultarDocumentoTemporalFarmacias :::::::::::::::::::::::::::', this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, null , true);
+    }
+
+    /**
+        * Descripcion: Eliminar Justificacion de Producto
+        * @return {response {error: bool, payload: any[]}}
+    */
+    async eliminarJustificacionesTemporalesProducto(documentoTemporalId, codigoProducto, usuarioId, transaccion = null){
+        let sql = "DELETE FROM inv_bodegas_movimiento_tmp_justificaciones_pendientes WHERE doc_tmp_id = :1 AND usuario_id = :2 AND codigo_producto = :3;";
+        let query = knex.raw(sql, {1:documentoTemporalId, 2:usuarioId, 3:codigoProducto})
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result,null,null, null, transaccion);
+    }
+
+
+    /**
+        * Descripcion: Eliminar Justificacion de Producto
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async ingresarMovimientoTmpClientes(docTmpId, numeroPedido, tipoTerceroId, terceroId, usuarioId, transaccion = null){
+        let sql = " INSERT INTO inv_bodegas_movimiento_tmp_despachos_clientes ( doc_tmp_id, pedido_cliente_id, tipo_id_tercero, tercero_id, usuario_id) VALUES ( :1, :2, :3, :4, :5 ) ;";
+        let query = knex.raw(sql, {1:docTmpId, 2:numeroPedido, 3:tipoTerceroId, 4:terceroId, 5:usuarioId});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result,null,null, null, transaccion);
+    }
+
+    /**
+        * Descripcion: Eliminar Justificacion de Producto
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async ingresarMovimientoTmpFarmacias(movimientoTemporalId, numeroPedido, farmaciaId, usuarioId, transaccion = null){
+        let sql = "INSERT INTO inv_bodegas_movimiento_tmp_despachos_farmacias ( doc_tmp_id, farmacia_id, solicitud_prod_a_bod_ppal_id, usuario_id ) \n\
+                            VALUES ( :1, :2, :3, :4) ; ";
+        let query = knex.raw(sql, {1:movimientoTemporalId, 2:farmaciaId, 3:numeroPedido, 4:usuarioId});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result,null,null, null, transaccion);
+    }
+
+
+    /**
+        * Descripcion: Eliminar Justificacion de Producto
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async eliminarJustificacionesTemporalesPendientes(docTmpId, usuarioId, transaccion = null){
+        let sql = "DELETE FROM inv_bodegas_movimiento_tmp_justificaciones_pendientes WHERE doc_tmp_id = :1 AND usuario_id = :2;";
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result,null,null, null, transaccion);
+    }
+
+
+    /**
+        * Descripcion: Eliminar el despachos temporal
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async eliminarDespachoTemporalClientes(docTmpId, usuarioId, transaccion = null){
+        let sql = "DELETE FROM inv_bodegas_movimiento_tmp_despachos_clientes WHERE  doc_tmp_id = :1 AND usuario_id = :2;";
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'No se elimino el temporal del despacho',null, null, transaccion);
+    }
+
+    /**
+        * Descripcion: Eliminar el despachos temporal
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async eliminarDespachoTemporalFarmacias(docTmpId, usuarioId, transaccion = null){
+        var sql = "DELETE FROM inv_bodegas_movimiento_tmp_despachos_farmacias WHERE  doc_tmp_id = :1 AND usuario_id = :2 ;";
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'No se elimino el temporal del despacho',null, null, transaccion);
+    }
+
+
+    /**
+        * Descripcion: Actualizar estado documento temporal de clientes 0 = En Proceso separacion, 1 = Separacion Finalizada, 2 = En auditoria
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async actualizarEstadoDocumentoTemporalClientes(numeroPedido, estado, transaccion = null){
+        let sql = "UPDATE inv_bodegas_movimiento_tmp_despachos_clientes SET estado = :2 WHERE pedido_cliente_id = :1;";
+        let query = knex.raw(sql, {1:numeroPedido, 2:estado});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'No se acutalizo el despacho termporal',null, null, transaccion);
+    }
+
+    /**
+        * Descripcion: Actualizar estado documento temporal de clientes 0 = En Proceso separacion, 1 = Separacion Finalizada, 2 = En auditoria
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async actualizarEstadoDocumentoTemporalFarmacias(numeroPedido, estado, transaccion = null){
+        var sql = " UPDATE inv_bodegas_movimiento_tmp_despachos_farmacias SET estado = :2 WHERE solicitud_prod_a_bod_ppal_id = :1 ;";
+        let query = knex.raw(sql, {1:numeroPedido, 2:estado});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'No se acutalizo el despacho termporal',null, null, transaccion);
+    }
+
+
+    /**
+        * Descripcion: Actualizar estado documento temporal de clientes 0 = En Proceso separacion, 1 = Separacion Finalizada, 2 = En auditoria
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async obtenerJustificaciones(empresaId){
+        let query = knex.select().table("justificaciones_bodega").where({empresa_id:empresaId});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+
+     /**
+        * Descripcion:Consultar Justificacion de Productos Pendientes
+        * @return {response {error: bool, payload: any[]}}
+    */
+      async consultarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto){
+        let sql = ` SELECT * FROM inv_bodegas_movimiento_tmp_justificaciones_pendientes a
+                    WHERE a.doc_tmp_id = :1 and a.usuario_id = :2 and a.codigo_producto = :3 ;`;
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId, 3:codigoProducto});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    /**
+        * Descripcion: Actualizar Justificacion de Productos Pendientes
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async actualizarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacion, observacion, cantidadPendiente, existencia, justificacionAuditor = '', justificacionSeparador = ''){
+        let sqlAux = '';
+        let params = {1:docTmpId, 2:usuarioId, 3:codigoProducto, 4:cantidadPendiente, 5:existencia, 6:justificacion, 7:observacion};
+
+        if(justificacionSeparador){
+            sqlAux = ' ,observacion_justificacion_separador = :8 ';
+            params['8'] =  justificacionSeparador;
+        }
+
+        if(justificacionAuditor){
+            sqlAux += ' ,observacion_justificacion_auditor = :9 ';
+            params['9'] = justificacionAuditor;
+        }
+        let sql = ` UPDATE inv_bodegas_movimiento_tmp_justificaciones_pendientes SET cantidad_pendiente = :4 , existencia = :5, observacion = :6, justificacion_auditor = :7
+                    ${sqlAux}
+                    WHERE doc_tmp_id = :1 and usuario_id = :2 and codigo_producto = :3 ; `;
+        let query = knex.raw(sql, params);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar la justificacion del pendiente');
+    }
+
+
+     /**
+        * Descripcion:Ingresar Justificacion de Productos Pendientes
+        * @return {response {error: bool, payload: any[]}}
+    */
+      async ingresarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacion, observacion, cantidadPendiente, existencia, justificacionAuditor = '', justificacionSeparador = ''){
+        var sql = " INSERT INTO inv_bodegas_movimiento_tmp_justificaciones_pendientes ( doc_tmp_id, usuario_id, codigo_producto, cantidad_pendiente, observacion, existencia, justificacion_auditor,observacion_justificacion_separador, observacion_justificacion_auditor ) \
+                VALUES ( :1, :2, :3, :4, :5, :6, :7, :8, :9 ); ";
+        let query =  knex.raw(sql, {1:docTmpId, 2:usuarioId, 3:codigoProducto, 4:cantidadPendiente, 5:justificacion, 6:existencia, 7:justificacionAuditor, 8:justificacionSeparador, 9:observacion});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al ingresar la justificacion del pendiente');
+    }
+
+
+
+
+
 
 
 }

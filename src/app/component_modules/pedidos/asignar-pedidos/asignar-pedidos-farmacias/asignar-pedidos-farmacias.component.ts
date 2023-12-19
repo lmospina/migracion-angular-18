@@ -50,7 +50,7 @@ export class AsignarPedidosFarmaciasComponent implements OnInit {
         { text: "Bodega", value: 1, placeholder: "Bodega", descripcionBodega: true},
         { text: "Usuario", value: 2, placeholder: "Usuario", usuario: true}
     ];
-    filtroBusqueda:string = '350544';
+    filtroBusqueda:string = '';
     farmacia:any = {};
     busquedaAnterior:string = '';
     tipoBusqueda:any = this.tiposBusqueda[0];

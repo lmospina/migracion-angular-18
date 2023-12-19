@@ -1,17 +1,14 @@
 import {Request, Response, NextFunction} from 'express';
 import E008Helper from './E008.helpers';
-import Error from '../../../global_helpers/error/error.helpers';
 import Global from '../../../global_helpers/global.helpers';
 
 export default class E008Controller {
     e008Hlp: E008Helper;
-    Err: Error;
     Glb: Global;
 
     constructor () {
         this.Glb = new Global();
         this.e008Hlp = new E008Helper();
-        this.Err = new Error();
     }
 
 
@@ -43,6 +40,18 @@ export default class E008Controller {
     }
 
     /**
+        * +Descripcion: Obtiene toda información del tempotal clientes incluido el detalle
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarDocumentoTemporalFarmacias(req:Request, res:Response){
+        let data:any = req.query;
+        let validacion = this.Glb.validarCampos(data, [{op: 'numeroPedido', txt: 'pedido'},]);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.e008Hlp.consultarDocumentoTemporalFarmacias(data.numeroPedido, data.usuarioId, data.eliminarItemTablet);
+        res.send(this.Glb.r({payload}));
+    }
+
+    /**
         * +Descripcion: Eliminar Producto Documento Temporal CLIENTES / FARMACIAS
         * @returns {response {error: bool, payload: any[]}}
     */
@@ -53,4 +62,149 @@ export default class E008Controller {
         let payload = await this.e008Hlp.eliminarProductoDocumentoTemporal(data.documentoTemporalId, data.itemId, data.codigoProducto, data.usuarioId);
         res.send(this.Glb.r({payload}));
     }
+
+    /**
+        * +Descripcion:  Generar Cabecera del Documento Temporal de CLIENTES
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async documentoTemporalClientes(req:Request, res:Response){
+        let data:any = req.body;
+        let validacion = this.Glb.validarCampos(data, [{op: 'numeroPedido', txt: 'numero pedido'},{op: 'tipoTerceroId', txt: 'tipo tercero'},{op: 'terceroId', txt: 'tercero'},{op: 'observacion', txt: 'observacion'},{op: 'empresaId', txt: 'empresa'},{op: 'usuarioId', txt: 'usuario'}]);
+        if(validacion) throw {msg: validacion};
+        let docTmpId = await this.e008Hlp.documentoTemporalClientes(data.empresaId, data.numeroPedido, data.tipoTerceroId, data.terceroId, data.observacion, data.usuarioId);
+        res.send(this.Glb.r({payload:{docTmpId}}));
+    }
+
+     /**
+        * +Descripcion:  Generar Cabecera del Documento Temporal de CLIENTES
+        * @returns {response {error: bool, payload: any[]}}
+    */
+      async documentoTemporalFarmacias(req:Request, res:Response){
+        let data:any = req.body;
+        let validacion = this.Glb.validarCampos(data, [{op: 'numeroPedido', txt: 'numero pedido'},{op: 'observacion', txt: 'observacion'},{op: 'farmaciaId', txt: 'farmacia'},{op: 'empresaId', txt: 'empresa'},{op: 'usuarioId', txt: 'usuario'}]);
+        if(validacion) throw {msg: validacion};
+        let docTmpId = await this.e008Hlp.documentoTemporalFarmacias(data.empresaId, data.numeroPedido, data.farmaciaId, data.observacion, data.usuarioId);
+        res.send(this.Glb.r({payload:{docTmpId}}));
+    }
+
+    async detalleDocumentoTemporalConValidacionCantidadIngresada(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('consultarDetallePedido ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'centroUtilidadId', txt: 'centro utilidad'},
+            {op: 'bodegaId', txt: 'bodega'},
+            {op: 'usuarioId', txt: 'usuario'},
+            {op: 'iva', txt: 'iva', strict:false},
+            {op: 'docTmpId', txt: 'documento tempotal'},
+            {op: 'codigoProducto', txt: 'codigo producto'},
+            {op: 'lote', txt: 'lote'},
+            {op: 'fechaVencimiento', txt: 'fecha vencimiento'},
+            {op: 'cantidadIngresada', txt: 'cantidad ingresada'},
+            {op: 'valorUnitario', txt: 'valor unitario'},
+            {op: 'totalCosto', txt: 'total costo'},
+            {op: 'totalCostoPedido', txt: 'total costo pedido'},
+            {op: 'cantidadSolicitada', txt: 'cantidad solicitada'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let itemId = await this.e008Hlp.detalleDocumentoTemporalConValidacionCantidadIngresada(data.empresaId ,data.centroUtilidadId ,data.bodegaId, data.docTmpId, data.codigoProducto, data.lote, data.fechaVencimiento, data.cantidadIngresada, data.cantidadSolicitada, data.iva, data.valorUnitario, data.totalCosto, data.totalCostoPedido, data.usuarioId, data.validar);
+        res.send(this.Glb.r({payload: {itemId}}));
+    }
+
+    /**
+        * +Descripcion:  Generar Cabecera del Documento Temporal de CLIENTES
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async eliminarDocumentoTemporalClientes(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('eliminarDocumentoTemporalClientes ::::::::::::::::', data);
+        let validacion = this.Glb.validarCampos(data, [{op: 'numeroPedido', txt: 'numero pedido'}]);
+        if(validacion) throw {msg: validacion};
+        let docTmpId = await this.e008Hlp.eliminarDocumentoTemporalClientes(data.numeroPedido, data.usuarioId);
+        res.send(this.Glb.r({payload:{docTmpId}}));
+    }
+
+    /**
+        * +Descripcion:  Generar Cabecera del Documento Temporal de FARMACIAS
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async eliminarDocumentoTemporalFarmacias(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('eliminarDocumentoTemporalClientes ::::::::::::::::', data);
+        let validacion = this.Glb.validarCampos(data, [{op: 'numeroPedido', txt: 'numero pedido'}]);
+        if(validacion) throw {msg: validacion};
+        let docTmpId = await this.e008Hlp.eliminarDocumentoTemporalFarmacias(data.numeroPedido, data.usuarioId);
+        res.send(this.Glb.r({payload:{docTmpId}}));
+    }
+
+    /**
+        * +Descripcion:  Generar Cabecera del Documento Temporal de CLIENTES
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async finalizarDocumentoTemporalClientes(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('finalizarDocumentoTemporalClientes ::::::::::::::::', data);
+        let validacion = this.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'},{op: 'numeroPedido', txt: 'numero pedido'}, {op: 'docTmpId', txt: 'documento temporal'}, {op: 'usuarioId', txt: 'usuario'}]);
+        if(validacion) throw {msg: validacion};
+        let docTmpId = await this.e008Hlp.finalizarDocumentoTemporalClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.docTmpId, data.numeroPedido, data.usuarioId);
+        res.send(this.Glb.r({payload:{docTmpId}}));
+    }
+
+     /**
+        * +Descripcion:  Generar Cabecera del Documento Temporal de CLIENTES
+        * @returns {response {error: bool, payload: any[]}}
+    */
+      async finalizarDocumentoTemporalFarmacias(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('finalizarDocumentoTemporalClientes ::::::::::::::::', data);
+        let validacion = this.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'},{op: 'numeroPedido', txt: 'numero pedido'}, {op: 'docTmpId', txt: 'documento temporal'}, {op: 'usuarioId', txt: 'usuario'}]);
+        if(validacion) throw {msg: validacion};
+        let docTmpId = await this.e008Hlp.finalizarDocumentoTemporalFarmacias(data.empresaId, data.centroUtilidadId, data.bodegaId, data.docTmpId, data.numeroPedido, data.usuarioId);
+        res.send(this.Glb.r({payload:{docTmpId}}));
+    }
+
+    /**
+        * +Descripcion:  Generar Cabecera del Documento Temporal de CLIENTES
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async obtenerJustificaciones(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('obtenerJustificaciones ::::::::::::::::', data);
+        let validacion = this.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}]);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.e008Hlp.e008Qry.obtenerJustificaciones(data.empresaId);
+        res.send(this.Glb.r({payload}));
+    }
+
+    /**
+        * +Descripcion:  Generar Cabecera del Documento Temporal de CLIENTES
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async justificacionPendientes(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('justificacionPendientes -- ::::::::::::::::', data);
+        let validacion = this.Glb.validarCampos(data, [
+            {op: 'existencia', txt: 'existencia'},
+            {op: 'docTmpId', txt: 'documento temporal', strict:false},
+            {op: 'codigoProducto', txt: 'codigo producto'},
+            {op: 'cantidadPendiente', txt: 'cantidad pendiente'},
+            {op: 'justificacion', txt: 'justificacion'},
+            {op: 'justificacionAuditor', txt: 'justificacion auditor', strict:false},
+            {op: 'usuarioId', txt: 'usuario'},
+            {op: 'observacion', txt: 'observacion', strict:false}
+        ]);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.e008Hlp.gestionarJustificacionesTemporalesPendientes(data.docTmpId, data.usuarioId, data.codigoProducto, data.justificacion, data.justificacionAuditor, data.observacion, data.cantidadPendiente, data.existencia);
+        res.send(this.Glb.r({payload}));
+    }
+
+
+
+
+
+
+
+
 }

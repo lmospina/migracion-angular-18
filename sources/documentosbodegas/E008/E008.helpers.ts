@@ -1,22 +1,22 @@
 import E008Query from './E008.query';
 import Global from '../../../global_helpers/global.helpers';
-import PedidosClienteController from './../../pedidosCliente/pedidosCliente.controller';
-import DocumentosBodegasHelper from './../documentosBodegas.helpers';
+import pedidosFarmaciasController from './../../pedidosFarmacias/pedidosFarmacias.controller';
+import DocumentosBodegasController from './../documentosbodegas.controller';
 
 
 class E008Helper {
-    e008Query: E008Query;
+    e008Qry: E008Query;
     Glb: Global;
     // pfController: PedidosFarmaciasController;
 
     constructor() {
-        this.e008Query = new E008Query();
+        this.e008Qry = new E008Query();
         // this.pfController = new PedidosFarmaciasController();
         this.Glb = new Global();
     }
 
-    pscsCtl(): PedidosClienteController { return new PedidosClienteController(); }
-    dsbsCtl(): DocumentosBodegasHelper { return new DocumentosBodegasHelper(); }
+    psfsCtl(): pedidosFarmaciasController { return new pedidosFarmaciasController(); }
+    dsbsCtl(): DocumentosBodegasController { return new DocumentosBodegasController(); }
 
 
 
@@ -30,11 +30,11 @@ class E008Helper {
         * @returns {response {error: bool, payload: any[]}}
     */
     async imprimirDocumentoDespacho(empresaId: string, prefijo: string, numero: string|number, usuarioId: string|number, serverUrl: string){
-        let cabecera = await this.dsbsCtl().documentosBodegasQuery.consultarDocumentoDespacho(empresaId, prefijo, numero, usuarioId);
+        let cabecera = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDocumentoDespacho(empresaId, prefijo, numero, usuarioId);
         if(cabecera.direccion_sede) cabecera.direccion = cabecera.direccion_sede;
-        let detalle = await this.dsbsCtl().documentosBodegasQuery.consultarDetalleDocumentoDespacho(empresaId, prefijo, numero);
-        let datosAdcicionales = await this.dsbsCtl().documentosBodegasQuery.consultarDatosAdicionalesDocumento(empresaId, prefijo, numero, cabecera.tipo_doc_bodega_id);
-        datosAdcicionales = this.dsbsCtl().darFormatoTituloAdicionesDocumento(datosAdcicionales);
+        let detalle = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleDocumentoDespacho(empresaId, prefijo, numero);
+        let datosAdcicionales = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDatosAdicionalesDocumento(empresaId, prefijo, numero, cabecera.tipo_doc_bodega_id);
+        datosAdcicionales = this.dsbsCtl().dsbsHlp.darFormatoTituloAdicionesDocumento(datosAdcicionales);
         let info = {
             name: this.Glb.ramdom(10)+"_"+this.Glb.dateFrmt1(new Date()),
             htmlUrl: './sources/documentosbodegas/E008/reports/despacho.html',
@@ -85,25 +85,25 @@ class E008Helper {
     }
 
     async consultarDocumentoTemporalClientes(numeroPedido, usuarioId = null, eliminarItemTablet = null){
-        let documentoTemporal = await this.e008Query.consultarDocumentoTemporalClientes(numeroPedido);
-        console.log('documentoTemporal :::::::::::::::::::::::::::::::::::', usuarioId , documentoTemporal);
+        let documentoTemporal = await this.e008Qry.consultarDocumentoTemporalClientes(numeroPedido);
+        console.log('documentoTemporal ::::::::::::::::::::::::::::::::::: 11111', usuarioId , documentoTemporal);
         if(documentoTemporal){
-            let detalle = await this.pscsCtl().pscsHlp.pscsQry.consultarDetallePedido(numeroPedido);
+            let detalle = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarDetallePedido(numeroPedido);
             console.log('detalle :::::::::::::::::::::::::::::::::::::::', detalle);
             if (eliminarItemTablet){
                 return this.generarArrayProductos(detalle);
             }
-            let detalleTemporal = await this.dsbsCtl().documentosBodegasQuery.consultarDetalleMovimientoBodegaTemporal(documentoTemporal.documento_temporal_id, usuarioId || documentoTemporal.usuario_id);
+            let detalleTemporal = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporal(documentoTemporal.documento_temporal_id, usuarioId || documentoTemporal.usuario_id);
             console.log('detalleTemporal :::::::::::::::::::::::::::::::::::::::', detalleTemporal);
             let msg = '';
             detalleTemporal.forEach(producto => {
                 if(!msg){
                     let _prod = detalle.find(_item => _item.codigo_producto == producto.codigo_producto);
                     if(_prod){
-                        producto.cantidad_solicitada = producto.cantidad_solicitada;
-                        producto.cantidad_pendiente = producto.cantidad_solicitada - detalle.cantidad_ingresada;
-                        producto.justificacion = producto.justificacion;
-                        producto.justificacion_auditor = producto.justificacion_auditor;
+                        producto.cantidad_solicitada = _prod.cantidad_solicitada;
+                        producto.cantidad_pendiente = _prod.cantidad_solicitada - _prod.cantidad_ingresada;
+                        producto.justificacion = _prod.justificacion;
+                        producto.justificacion_auditor = _prod.justificacion_auditor;
                     } else msg = `El prodcuto ${producto.codigo_producto} no fue identificado`;
                 }
             })
@@ -114,8 +114,35 @@ class E008Helper {
             return null;
     }
 
-    eliminarProductoDocumentoTemporal(documentoTemporalId, itemId, codigoProducto, usuarioId){
 
+    async consultarDocumentoTemporalFarmacias(numeroPedido, usuarioId = null, eliminarItemTablet = null){
+        let documentoTemporal = await this.e008Qry.consultarDocumentoTemporalFarmacias(numeroPedido);
+        if(documentoTemporal){
+            let detalle = await this.psfsCtl().psfsHlp.consultarDetallePedido(numeroPedido);
+            let detalleTemporal = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporal(documentoTemporal.documento_temporal_id, usuarioId || documentoTemporal.usuario_id);
+            let msg = '';
+            detalleTemporal.forEach(producto => {
+                if(!msg){
+                    let _prod = detalle.find(_item => _item.codigo_producto == producto.codigo_producto);
+                    if(_prod){
+                        producto.cantidad_solicitada = _prod.cantidad_solicitada;
+                        producto.cantidad_pendiente = _prod.cantidad_pendiente;
+                        producto.justificacion = _prod.justificacion;
+                        producto.justificacion_auditor = _prod.justificacion_auditor;
+                    } else msg = `El prodcuto ${producto.codigo_producto} no fue identificado`;
+                }
+            })
+            if(msg) throw {msg};
+            documentoTemporal.lista_productos = detalleTemporal;
+            return documentoTemporal;
+        } else
+            return null;
+    }
+    async eliminarProductoDocumentoTemporal(documentoTemporalId, itemId, codigoProducto, usuarioId, trxn = null){
+        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
+        await this.dsbsCtl().dsbsHlp.dsbsQry.eliminarProductoMovimientoBodegaTemporal(itemId, trx);
+        await this.e008Qry.eliminarJustificacionesTemporalesProducto(documentoTemporalId, codigoProducto, usuarioId, trx)
+        if(!trxn) trx.commit();
     }
 
     generarArrayProductos(data){
@@ -151,8 +178,151 @@ class E008Helper {
         producto.cantidad_temporalmente_separada = cantidad;
         producto.cantidad_pendiente = producto.cantidad_solicitada - cantidad;
         return producto
-      }
+    }
 
+    async documentoTemporalClientes(empresaId, numeroPedido, tipoTerceroId, terceroId, observacion, usuarioId){
+        let bodegasDocId = 0;
+        let valido = await this.__validarEstadoPedidoDesasignadoClientes(numeroPedido, usuarioId);
+        if(!valido) throw {msg: 'No se puedo crear el temporal de Clientes ya que no paso la validación de estado'};
+        let docTmpId = this.ingresarDespachoClientesTemporal(bodegasDocId, empresaId, numeroPedido, tipoTerceroId, terceroId, observacion, usuarioId)
+        return docTmpId;
+    }
+
+    async documentoTemporalFarmacias(empresaId, numeroPedido, farmaciaId, observacion, usuarioId){
+        let bodegasDocId = 0;
+        let valido = await this.__validarEstadoPedidoDesasignadoFarmacias(numeroPedido, usuarioId);
+        if(!valido) throw {msg: 'No se puedo crear el temporal de Farmacias ya que no paso la validación de estado'};
+        let docTmpId = this.ingresarDespachoFarmaciasTemporal(bodegasDocId, empresaId, numeroPedido, farmaciaId, observacion, usuarioId)
+        return docTmpId;
+    }
+
+    async __validarEstadoPedidoDesasignadoClientes(numeroPedido, usuarioId){
+        let continuar = false;
+        let responsables = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.obtenerResponsablesDelPedido(numeroPedido);
+        if(responsables.length){
+            if(responsables[0].estado == '1' && responsables[0].usuario_id_responsable == usuarioId) continuar = true;
+        }
+        return continuar;
+    }
+
+    async __validarEstadoPedidoDesasignadoFarmacias(numeroPedido, usuarioId){
+        let continuar = false;
+        let responsables = await this.psfsCtl().psfsHlp.psfsQry.obtenerResponsablesDelPedido(numeroPedido);
+        console.log('responsables ::::::::::::::::::::::::::::', responsables, responsables[0].estado);
+        if(responsables.length){
+            if(responsables[0].estado == '1' && responsables[0].usuario_id_responsable == usuarioId) continuar = true;
+        }
+        return continuar;
+    }
+
+    async ingresarDespachoClientesTemporal(bodegasDocId, empresaId, numeroPedido, tipoTerceroId, terceroId, observacion, usuarioId, trxn = null){
+        const movimientoTemporalId = await this.dsbsCtl().dsbsHlp.dsbsQry.obtenerIdentificadorMovimientoTemporal();
+        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
+        await this.dsbsCtl().dsbsHlp.dsbsQry.ingresarMovimientoBodegaTemporal(movimientoTemporalId, usuarioId, bodegasDocId, observacion, trx);
+        await this.e008Qry.ingresarMovimientoTmpClientes(movimientoTemporalId, numeroPedido, tipoTerceroId, terceroId, usuarioId, trx);
+        if(!trxn) trx.commit();
+        console.log('movimientoTemporalId ::::::::::::::::::::::::::::', movimientoTemporalId);
+        return movimientoTemporalId;
+    }
+
+    async ingresarDespachoFarmaciasTemporal(bodegasDocId, empresaId, numeroPedido, farmaciaId, observacion, usuarioId, trxn = null){
+        const movimientoTemporalId = await this.dsbsCtl().dsbsHlp.dsbsQry.obtenerIdentificadorMovimientoTemporal();
+        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
+        await this.dsbsCtl().dsbsHlp.dsbsQry.ingresarMovimientoBodegaTemporal(movimientoTemporalId, usuarioId, bodegasDocId, observacion, trx);
+        await this.e008Qry.ingresarMovimientoTmpFarmacias(movimientoTemporalId, numeroPedido, farmaciaId, usuarioId, trx);
+        if(!trxn) trx.commit();
+        console.log('movimientoTemporalId ::::::::::::::::::::::::::::', movimientoTemporalId);
+        return movimientoTemporalId;
+    }
+
+    async detalleDocumentoTemporalConValidacionCantidadIngresada(empresaId ,centroUtilidadId ,bodegaId, docTmpId, codigoProducto, lote, fechaVencimiento, cantidadIngresada, cantidadSolicitada, iva, valorUnitario, totalCosto, totalCostoPedido, usuarioId, validar){
+        let cantidadTotal = await this.dsbsCtl().dsbsHlp.dsbsQry.obtenerCantidadTotalIngresada(docTmpId, empresaId, centroUtilidadId, bodegaId,codigoProducto) || 0;
+        if ((parseInt(cantidadTotal) + parseInt(cantidadIngresada) > parseInt(cantidadSolicitada)) && validar) throw {msg: 'Error la cantidad ingresada no puede ser mayor a la pendiente'};
+        let existencia = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.psCtl().psHlp.psQry.consultarExistenciasProducto(empresaId, centroUtilidadId, bodegaId, codigoProducto, {codigoLote: lote, fechaVencimiento});
+        if (existencia.length != 1) throw {msg: 'Error al constultar la dispobibilidad del lote selecionado.'};
+        if (cantidadIngresada > existencia[0].disponible) throw {msg: 'La cantidad solicitada supera la disponibilidad del lote'};
+        let itemId =  await this.dsbsCtl().dsbsHlp.dsbsQry.ingresarDetalleMovimientoBodegaTemporal(empresaId ,centroUtilidadId ,bodegaId, docTmpId, codigoProducto, cantidadIngresada, lote, fechaVencimiento, iva, valorUnitario, totalCosto, totalCostoPedido, usuarioId);
+        return itemId;
+    }
+
+    // Eliminar un definitivamente un documento temporal de CLIENTES
+    async eliminarDocumentoTemporalClientes(numeroPedido, usuarioId){
+        let documentoTemporal = await this.e008Qry.consultarDocumentoTemporalClientes(numeroPedido);
+        if(!documentoTemporal) throw {msg: 'El Documento Temporal No Existe'};
+        await this._eliminarDocumentoTemporalClientes(documentoTemporal.documento_temporal_id, usuarioId);
+    }
+
+    // Eliminar un definitivamente un documento temporal de CLIENTES
+    async eliminarDocumentoTemporalFarmacias(numeroPedido, usuarioId){
+        let documentoTemporal = await this.e008Qry.consultarDocumentoTemporalFarmacias(numeroPedido);
+        if(!documentoTemporal) throw {msg: 'El Documento Temporal No Existe'};
+        await this._eliminarDocumentoTemporalClientes(documentoTemporal.documento_temporal_id, usuarioId);
+    }
+
+    // Eliminar un definitivamente un documento temporal de CLIENTES
+    async _eliminarDocumentoTemporalClientes(docTmpId, usuarioId, trxn = null){
+        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
+        await this.dsbsCtl().dsbsHlp.dsbsQry.eliminarDetalleMovimientoBodegaTemporal(docTmpId, usuarioId, trx);
+        await this.e008Qry.eliminarJustificacionesTemporalesPendientes(docTmpId, usuarioId, trx);
+        await this.e008Qry.eliminarDespachoTemporalFarmacias(docTmpId, usuarioId, trx);
+        await this.dsbsCtl().dsbsHlp.dsbsQry.eliminarMovimientoBodegaTemporal(docTmpId, usuarioId, trx);
+        if(!trxn) trx.commit();
+    }
+
+    // Eliminar un definitivamente un documento temporal de CLIENTES
+    async finalizarDocumentoTemporalClientes(empresaId, centroUtilidadId, bodegaId, docTmpId, numeroPedido, usuarioId, trxn = null){
+        let estado = '6';
+        let noValidos = await this.validarDetalleTemporal(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioId);
+        if(noValidos.length) throw {msg: `Prductos no validos: ${noValidos.join(',')}`};
+        let operario = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
+        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
+        await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.asignarResponsablesPedidos(numeroPedido, estado, operario.operario_id, usuarioId, trx);
+        await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.terminarEstadoPedido(numeroPedido, ['1', '6'], '1', trx)
+        await this.e008Qry.actualizarEstadoDocumentoTemporalClientes(numeroPedido, '1', trx)
+        if(!trxn) trx.commit();
+    }
+
+    // Eliminar un definitivamente un documento temporal de CLIENTES
+    async finalizarDocumentoTemporalFarmacias(empresaId, centroUtilidadId, bodegaId, docTmpId, numeroPedido, usuarioId, trxn = null){
+        let estado = '6';
+        let noValidos = await this.validarDetalleTemporal(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioId);
+        if(noValidos.length) throw {msg: `Prductos no validos: ${noValidos.join(',')}`};
+        let operario = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
+        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
+        await this.psfsCtl().psfsHlp.asignarResponsablesPedidos(numeroPedido, estado, operario.operario_id, usuarioId, trx);
+        await this.psfsCtl().psfsHlp.psfsQry.terminarEstadoPedido(numeroPedido, ['1', '6'], '1', trx)
+        await this.e008Qry.actualizarEstadoDocumentoTemporalFarmacias(numeroPedido, '1', trx)
+        if(!trxn) trx.commit();
+    }
+
+
+    async validarDetalleTemporal(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioId){
+        let noValidos = [];
+        let detalleTemporal = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporal(docTmpId, usuarioId);
+        if(!detalleTemporal.length) throw {msg: 'El tempotal esta vacio'};
+        let codigosMultiples = "(a.codigo_producto, a.fecha_vencimiento, a.lote) in (" + detalleTemporal.map(el => `('${el.codigo_producto}', '${el.fv}', '${el.lote}')`).join(',') + ")";
+        let existencias = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.psCtl().psHlp.psQry.consultarExistenciasProducto(empresaId, centroUtilidadId, bodegaId, null, {tmpId: docTmpId, usuarioId, codigosMultiples});
+        if (existencias.length == 0) throw {msg: 'Error al constultar existencia'};
+        detalleTemporal.forEach((_prod) => {
+            let producto = existencias.find(el => el.codigo_producto == _prod.codigo_producto && el.lote == _prod.lote && el.fb == _prod.fv)
+            let txt = `${_prod.codigo_producto} (${_prod.lote} - ${_prod.fv})`
+            if(_prod){
+                if(_prod.cantidad_ingresada > producto.disponible) noValidos.push(`${txt}: la cantidad solicitada supera la disponibilidad del lote`)
+            } else noValidos.push(`${txt}: no fue identificado al validar`)
+        })
+        return noValidos;
+
+    }
+
+    // Ingresar las justificaciones de los productos pendientes en el desapAcho de CLIENTES / FARMACIAS
+    async gestionarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacion, justificacionAuditor, observacion, cantidadPendiente, existencia){
+        // let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
+        let justificaciones = docTmpId ?  await this.e008Qry.consultarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto) : [];
+        if(justificaciones.length) await this.e008Qry.actualizarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacion, observacion, cantidadPendiente, existencia, justificacionAuditor)
+        else await this.e008Qry.ingresarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacion, observacion, cantidadPendiente, existencia, justificacionAuditor)
+        console.log('justificaciones ::::::::::::::::::::::::::::', justificaciones);
+        // if(!trxn) trx.commit();
+    }
 }
 
 export default E008Helper;

@@ -57,8 +57,9 @@ class PedidosQuery {
             fecha_solicitud,
             empresa_id,
         estado)
-        select :2 as tipo_pedido, 356558 as pedido_id, spd.codigo_producto, CURRENT_TIMESTAMP as fecha_solicitud,spd.farmacia_id  , '0' as estado
+        select :2 as tipo_pedido, spd.solicitud_prod_a_bod_ppal_id as pedido_id, spd.codigo_producto, CURRENT_TIMESTAMP as fecha_solicitud,sp.empresa_destino, '0' as estado
         from solicitud_productos_a_bodega_principal_detalle spd
+        inner join solicitud_productos_a_bodega_principal sp on sp.solicitud_prod_a_bod_ppal_id = spd.solicitud_prod_a_bod_ppal_id
         inner join inventarios_productos ip on ip.codigo_producto = spd.codigo_producto
         left join autorizaciones_productos_pedidos as au on au.codigo_producto = spd.codigo_producto and au.pedido_id = spd.solicitud_prod_a_bod_ppal_id  and au.empresa_id = spd.farmacia_id  and au.tipo_pedido = :2
         where spd.solicitud_prod_a_bod_ppal_id = :1 and au.autorizaciones_productos_pedidos_id is null and ip.estado  = '0' `;
@@ -401,7 +402,7 @@ class PedidosQuery {
         let sqlAux: any = '';
         let vencimiento: any = '';
         let excluirTempotal: any= '';
-        let parametros = {1: empresaId, 2: codigoProducto, 3: centroUtilidadId, 4: bodegaId}
+        let parametros = {1: empresaId, 3: centroUtilidadId, 4: bodegaId}
 
         if(filtro.activos){
             sqlAux = `and a.existencia_actual > 0 and a.estado = '1'`;
@@ -460,9 +461,10 @@ class PedidosQuery {
                         c.codigo_producto = d.codigo_producto
                     where
                         a.empresa_id = :1
-                        ${vencimiento}
-                        and a.codigo_producto = :2
-                        ${sqlAux}
+                        ${vencimiento} and `
+                        + (codigoProducto ? `a.codigo_producto ${Array.isArray(codigoProducto) ? `in ('` + codigoProducto.join(`','`) + `')` : `= '` + codigoProducto + `'`}`  : ``) +
+                        (filtro.codigosMultiples ? filtro.codigosMultiples : '') +
+                        `${sqlAux}
                     order by
                         a.existencia_actual desc,
                         a.fecha_registro desc,

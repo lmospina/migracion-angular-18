@@ -1,4 +1,4 @@
-import documentosBodegasQuery from '../documentosbodegas/documentosBodegas.query'
+import DocumentosBodegasQuery from '../documentosbodegas/documentosBodegas.query'
 import Error from '../../global_helpers/error/error.helpers';
 import Redis from '../../config/redis';
 import Global from '../../global_helpers/global.helpers';
@@ -8,7 +8,7 @@ import { format } from 'date-fns';
 
 
 class facturacionProveedoresHelpers {
-  documentosBodegasQuery: documentosBodegasQuery;
+  dsbsQry: DocumentosBodegasQuery;
   fcProveedores: fcProveedores;
 //   pedidosFarmaciasQuery: any;
   Error: Error;
@@ -16,7 +16,7 @@ class facturacionProveedoresHelpers {
   Global: Global;
 
   constructor() {
-    this.documentosBodegasQuery = new documentosBodegasQuery();
+    this.dsbsQry = new DocumentosBodegasQuery();
     this.fcProveedores = new fcProveedores();
     // this.pedidosFarmaciasQuery = new pedidosFarmaciasQuery();
     this.Error = new Error();
@@ -56,8 +56,8 @@ class facturacionProveedoresHelpers {
         // protocol,
     }
 
-    
-    let result = await this.documentosBodegasQuery.listarParametrosRetencion(parametros)    
+
+    let result = await this.dsbsQry.listarParametrosRetencion(parametros)
     let parametroRetencion = result[0];
     let result2 = await this.fcProveedores.consultarTerceroProveedor(parametros)
     let result3 = await this.__impuestoProveedor(parametroRetencion, result2[0], {})
@@ -104,19 +104,19 @@ class facturacionProveedoresHelpers {
       productos.recepcion_parcial_id = productos.recepcion_parcial;
 
       let resultado = await this.fcProveedores.detalleRecepcionParcial(productos)
-      
+
       if(resultado[0].recepcion_parcial_id !== recepcioParId){
         recepcioParId=resultado[0].recepcion_parcial_id;
               // return G.Q.nfcall(__insertarDetalle, that, 0, resultado, parametros,transaccion);
         let result = this.__insertarDetalle(productos, parametros)
-      }         
-    }  
+      }
+    }
   }
 
   async __insertarDetalle(productos, parametros){
     productos.numero_factura = parametros.numero_factura
     productos.codigo_proveedor_id = parametros.codigo_proveedor_id;
-    
+
     let result = await this.fcProveedores.ingresarFacturaDetalle(productos)
 
     return result
@@ -137,7 +137,7 @@ class facturacionProveedoresHelpers {
     cabeceraFactura = resultado;
     parametros.anio = cabeceraFactura[0].anio_factura;
 
-    let result = await this.documentosBodegasQuery.listarParametrosRetencion(parametros)    
+    let result = await this.dsbsQry.listarParametrosRetencion(parametros)
     // let parametroRetencion = result[0];
     impuestos = result;
 
@@ -168,7 +168,7 @@ class facturacionProveedoresHelpers {
     // return G.Q.nfcall(__impuestos, parametros.that, 0, detalleFactura, impuestos[0], valores, cabeceraFactura[0]);
 
     valores = result4;
-    
+
     datos['cabecera'] = cabeceraFactura[0];
     datos['impuestos'] = impuestos[0];
     datos['detalle'] = detalleFactura;
@@ -179,7 +179,7 @@ class facturacionProveedoresHelpers {
     datos['valores'] = valores[0];
 
     let result5: any[]
-    
+
     if(datos.cabecera.valor_nota > 0){
       //datos.cabecera.consultarNotas = arrayDatosNotas(cabeceraFactura);
       //console.log(JSON.stringify(datos.cabecera));
@@ -187,7 +187,7 @@ class facturacionProveedoresHelpers {
       // var promesas = cabeceraFactura.map( async cabecera => {
       //     // var promesa = await G.Q.ninvoke(parametros.that.m_facturacion_proveedores, 'consultarNotaFacturaProveedor', cabecera);
       //     // return promesa.rows;
-      // })  
+      // })
       // console.log("LAS PROMESAS SON ***************************", promesas);
       // var resProm = await Promise.all(promesas);
       // console.log("LAS PROMESAS RESUELTAS = ",resProm);
@@ -204,9 +204,9 @@ class facturacionProveedoresHelpers {
       let solicitudesPorNota = [];
 
       await this.obtenerValoresNota()
-      
+
     }
-  
+
   }
 
   async obtenerValoresNota(){
@@ -233,7 +233,7 @@ class facturacionProveedoresHelpers {
 //                 const operadorSacarBase = (parseFloat(item.porcentaje_gravamen) / 100) + 1;
 //                 //iva_nota +=  Math.abs(parseFloat(item.total_costo) - (parseFloat(item.total_costo) * (((item.porcentaje_gravamen == 0 ? 0.00 : item.porcentaje_gravamen)/100) + 1)));
 //                 //subtotal_nota += parseFloat(item.total_costo) - iva_nota;//item.total_costo / operadorSacarBase;
-//                 //iva_nota += parseFloat(item.total_costo) - subtotal;//item.total_costo - subtotal_nota; 
+//                 //iva_nota += parseFloat(item.total_costo) - subtotal;//item.total_costo - subtotal_nota;
 //                 let sub_to = G.format.rround(parseFloat(item.total_costo) / operadorSacarBase);
 //                 let nota_va = G.format.rround(parseFloat(item.total_costo) - sub_to);
 //                 subtotal_nota += sub_to;
@@ -243,7 +243,7 @@ class facturacionProveedoresHelpers {
 //                 console.log("item.porcentaje_gravamen = ",item.porcentaje_gravamen," item.total_costo = ",item.total_costo);
 //                 console.log("operadorSacarBase = ",operadorSacarBase, subtotal_nota, iva_nota );
 
-//                 //subtotal = 248992 total_costo = 296300.48 || iva_nota = 296300.48 - ; 
+//                 //subtotal = 248992 total_costo = 296300.48 || iva_nota = 296300.48 - ;
 //             }else{
 //                 subtotal_nota += parseFloat(item.total_costo);
 //             }
@@ -383,8 +383,8 @@ class facturacionProveedoresHelpers {
   //       datos['detalleBonificados'] = detalleFacturaBonificado;
   //       datos['serverUrl'] = parametros.protocol + '://' + parametros.host + "/";
   //       datos['usuario'] = parametros.usuario;
-  //       datos['valores'] = valores[0];   
-        
+  //       datos['valores'] = valores[0];
+
   //       if(datos.cabecera.valor_nota > 0){
   //           //datos.cabecera.consultarNotas = arrayDatosNotas(cabeceraFactura);
   //           //console.log(JSON.stringify(datos.cabecera));
@@ -392,7 +392,7 @@ class facturacionProveedoresHelpers {
   //           var promesas = cabeceraFactura.map( async cabecera => {
   //               var promesa = await G.Q.ninvoke(parametros.that.m_facturacion_proveedores, 'consultarNotaFacturaProveedor', cabecera);
   //               return promesa.rows;
-  //           })  
+  //           })
   //           console.log("LAS PROMESAS SON ***************************", promesas);
   //           var resProm = await Promise.all(promesas);
   //           console.log("LAS PROMESAS RESUELTAS = ",resProm);
@@ -434,11 +434,11 @@ class facturacionProveedoresHelpers {
   //       //datosSolicitudPago = obtenerValoresSolicitudPago(res.rows, datos, (res != [] && res.length > 0));
   //       datos['datosSolicitudPago'] = datosSolicitudPago;
   //   })
-    
+
   //   .then(res=>{
   //       return G.Q.nfcall(__generarReporteFactura, datos);
   //   })
-    
+
   //   .then(function(resultado) {
 
   //       callback(false, resultado);

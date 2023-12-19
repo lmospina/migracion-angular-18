@@ -1,0 +1,21 @@
+<div style="width: 100%;">
+    <div style="text-align: center; padding-bottom: 5px;">
+        <h1 style="margin-bottom:5px; display: inline;">Justificar Pediente</h1>
+        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+            <mat-icon class="close-icon" color="warn">close</mat-icon>
+        </button>
+        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+    </div>
+</div>
+<div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px; padding: 1rem;">
+    <mat-form-field style="width: 100%; height: 50%;" class="dft_mr_top_15">
+        <mat-label>Observación</mat-label>
+        <textarea matInput [(ngModel)]="observacion"></textarea>
+    </mat-form-field>
+    <app-dft-select-srch-ngx _width="100%" [data]="pedido.justificaciones" [value]="justificacion" placeholder="Selecciona el reponsable"  class="dft_mr_right_5"
+                (valueChange)="asignar('justificacion',$event)" ></app-dft-select-srch-ngx>
+</div>
+<div mat-dialog-actions style="direction: rtl;">
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="justificarPendiente()">Justificar</button>
+    <button mat-button class="_bg_warning _color_white dft_mr_right_5" [mat-dialog-close]="false">Cerrar</button>
+</div>`

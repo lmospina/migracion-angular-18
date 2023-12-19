@@ -1,26 +1,22 @@
 import PedidosFarmaciasQuery from './pedidosFarmacias.query';
 import Global from '../../global_helpers/global.helpers';
-import PedidosClienteHelper from './../pedidosCliente/pedidosCliente.helpers';
-import TercerosController from '../terceros/terceros.controller';
-import PedidosController from '../pedidos/pedidos.controller';
+import PedidosClienteController from './../pedidosCliente/pedidosCliente.controller';
 import AutorizacionesHelper from '../autorizaciones/autorizaciones.helpers';
-import PlanillasDespachoController from '../planillasDespacho/planillasDespacho.controller';
-import E008Controller from '../documentosbodegas/E008/E008.controller';
 
 
 class
 PedidosFarmaciasHelper {
-    pdfsQry: PedidosFarmaciasQuery;
+    psfsQry: PedidosFarmaciasQuery;
     Global: any;
 
 
     constructor() {
-        this.pdfsQry = new PedidosFarmaciasQuery();
+        this.psfsQry = new PedidosFarmaciasQuery();
         this.Global = new Global();
     }
 
 
-    pscsHlp(): PedidosClienteHelper { return new PedidosClienteHelper(); }
+    pscsCtl(): PedidosClienteController { return new PedidosClienteController(); }
     atHlp(): AutorizacionesHelper { return new AutorizacionesHelper(); }
 
     /**
@@ -28,7 +24,7 @@ PedidosFarmaciasHelper {
         * @return {response {error: bool, payload: any[]}}
     */
     async listarPedidosPendientesByProducto(data: any) {
-        const result = await this.pdfsQry.listarPedidosPendientesByProducto(data)
+        const result = await this.psfsQry.listarPedidosPendientesByProducto(data)
         if(result.error) throw result;
         if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontraron pedidos pendientes, Farmacias'}
         return result;
@@ -40,7 +36,7 @@ PedidosFarmaciasHelper {
         * @return {response {error: bool, payload: any[]}}
     */
     async consultarTiposUrgencia() {
-        const result = await this.pdfsQry.consultarTiposUrgencia()
+        const result = await this.psfsQry.consultarTiposUrgencia()
         if(result.error) throw result;
         return result.payload;
     }
@@ -51,7 +47,7 @@ PedidosFarmaciasHelper {
     //     * @return {response {error: bool, payload: any[]}}
     // */
     // async listarPedidos(data: any) {
-    //     const result = await this.pdfsQry.listarPedidos(data);
+    //     const result = await this.psfsQry.listarPedidos(data);
     //     if(result.error) throw result;
     //     return result.payload;
     // }
@@ -71,7 +67,7 @@ PedidosFarmaciasHelper {
                 bodega_id :bodegaId
             })
         } else {
-            bodegasPedidos = await this.pscsHlp().listarBodegasPedidos({sw_modulo: '0'});
+            bodegasPedidos = await this.pscsCtl().pscsHlp.listarBodegasPedidos({sw_modulo: '0'});
             bodegasPedidos = bodegasPedidos.payload;
         }
         console.log('bodegasPedidos *******************************************************************', bodegasPedidos);
@@ -82,8 +78,8 @@ PedidosFarmaciasHelper {
             console.log('bodegasPedido', bodega);
             //const response = await this.pcQuery.listarProductosClientes(empresaId, centroUtilidadId, bodegaId, contratoClienteId, tipoProducto, tipoPedido, tipoBusqueda, tipoFiltro, terminoBusqueda, filtroAvanzado, pagina, bodega);
             let termino =  bodega.terminoBusqueda || terminoBusqueda;
-            // return await this.pdfsQry.listarProductosFarmacia(bodega.empresa_id, bodega.centro_utilidad_id, bodega.bodega_id, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, termino, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos);
-            return await this.pdfsQry.listarProductosFarmacia(bodega.empresa_id, bodega.centro_utilidad_id, bodega.bodega_id, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, termino, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos);
+            // return await this.psfsQry.listarProductosFarmacia(bodega.empresa_id, bodega.centro_utilidad_id, bodega.bodega_id, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, termino, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos);
+            return await this.psfsQry.listarProductosFarmacia(bodega.empresa_id, bodega.centro_utilidad_id, bodega.bodega_id, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, termino, tipoProductoId, tipoBusqueda, pagina, filtro, bodegasPedidos);
             });
 
         let resp = await Promise.all(response).then(async proms => {
@@ -106,8 +102,8 @@ PedidosFarmaciasHelper {
                 item.en_farmacia_seleccionada = false;
                 item.total_existencias_farmacias = 0;
             })
-            const stockProducto = await this.pscsHlp().psCtl().psHlp.psQry.consultarStockProductos(empresaDestino, bodegaDestino, strStockFrm, {activo: false});
-            const stockProductoFrm = await this.pscsHlp().psCtl().psHlp.psQry.consultarStockProductosFarmacia(empresaDestino, strStockFrm);
+            const stockProducto = await this.pscsCtl().pscsHlp.psCtl().psHlp.psQry.consultarStockProductos(empresaDestino, bodegaDestino, strStockFrm, {activo: false});
+            const stockProductoFrm = await this.pscsCtl().pscsHlp.psCtl().psHlp.psQry.consultarStockProductosFarmacia(empresaDestino, strStockFrm);
             productos.payload.forEach(item => {
                 let stock = stockProducto.find(itm => itm.codigo_producto == item.codigo_producto);
                 let stockFrm = stockProductoFrm.find(itm => itm.codigo_producto == item.codigo_producto);
@@ -126,7 +122,7 @@ PedidosFarmaciasHelper {
         * @return {response {error: bool, payload: any[]}}
     */
     //  async listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro) {
-    //     let productos:any =  await this.pdfsQry.listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro);
+    //     let productos:any =  await this.psfsQry.listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, terminoBusqueda, tipoProductoId, tipoBusqueda, pagina, filtro);
     //     if(productos.error) {msg: 'Error al buscar productos farmacia'};
     //     if(productos.payload.length){
     //         let strStock = '';
@@ -155,7 +151,7 @@ PedidosFarmaciasHelper {
     */
     async buscarUsuarioBloqueo(farmaciaId: string, centroUtilidadId: string, codigoProducto: string, empresaOrigenProducto: string, centroUtilidadOrigenProducto: string, bodegaOrigenProducto: string, usuarioId: string) {
         let codigoTemporal = farmaciaId + centroUtilidadId + codigoProducto + empresaOrigenProducto + centroUtilidadOrigenProducto + bodegaOrigenProducto ;
-        return await this.pdfsQry.buscarUsuarioBloqueo(`('${codigoTemporal}', ${usuarioId})`);
+        return await this.psfsQry.buscarUsuarioBloqueo(`('${codigoTemporal}', ${usuarioId})`);
     }
 
     /**
@@ -163,11 +159,11 @@ PedidosFarmaciasHelper {
         * @return {response {error: bool, payload: any[]}}
     */
      async guardarPedidoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaOrigen: string, centroUtilidadOrigen: string, bodegaOrigen: string, observacion: string, urgenciaId: string, tipo: number,usuarioId: string, transaccion = null) {
-        let cantidadTemporales = await this.pdfsQry.existeRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
+        let cantidadTemporales = await this.psfsQry.existeRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
         if(parseInt(cantidadTemporales) === 0){
-            await this.pdfsQry.insertarPedidoFarmaciaTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaOrigen, centroUtilidadOrigen, bodegaOrigen, observacion, urgenciaId, tipo, usuarioId, transaccion);
+            await this.psfsQry.insertarPedidoFarmaciaTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaOrigen, centroUtilidadOrigen, bodegaOrigen, observacion, urgenciaId, tipo, usuarioId, transaccion);
         } else {
-            await this.pdfsQry.actualizarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, observacion, urgenciaId, usuarioId, transaccion);
+            await this.psfsQry.actualizarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, observacion, urgenciaId, usuarioId, transaccion);
         }
         return true;
     }
@@ -192,12 +188,12 @@ PedidosFarmaciasHelper {
         * @return {response {error: bool, payload: any[]}}
     */
      async insertarDetallePedidoFarmaciaTemporal(numeroPedido: string, farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, cantidadSolicitada: number,  usuarioId: string, producto: any) {
-        let prodto:any = await this.pscsHlp().psCtl().psHlp.validarUnidadMedidaProducto(producto.codigo_producto, cantidadSolicitada);
+        let prodto:any = await this.pscsCtl().pscsHlp.psCtl().psHlp.validarUnidadMedidaProducto(producto.codigo_producto, cantidadSolicitada);
         if(prodto.payload.length == 0)
             throw {msg: 'No se pudo verificar la unidad de medida.'};
         else if(prodto.payload[0].valido != '1')
             throw {msg: `La cantidad ingresada o existente '${cantidadSolicitada}' no se admite por la Unidad de Medida.`};
-        await this.pdfsQry.insertarDetallePedidoFarmaciaTemporal(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, cantidadSolicitada, usuarioId, producto);
+        await this.psfsQry.insertarDetallePedidoFarmaciaTemporal(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, cantidadSolicitada, usuarioId, producto);
         return true;
     }
 
@@ -210,7 +206,7 @@ PedidosFarmaciasHelper {
      async generarPedidoFarmacia(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, multiple: number, tipoProductoId: string, urgenciaId: string, observacion: string, usuarioId: string) {
         let productosContaria = [];
         let pedidoCliente = null;
-        let detalle = await this.pdfsQry.listarDetallePedidoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
+        let detalle = await this.psfsQry.listarDetallePedidoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
         if(multiple == 1){
             detalle.forEach(item => {
                 if(item.empresa_origen_producto != empresaId || item.centro_utilidad_origen_producto != centroUtilidadId || item.bodega_origen_producto != bodegaId)
@@ -218,20 +214,20 @@ PedidosFarmaciasHelper {
             })
         }
 
-        let trx = await this.pdfsQry.knex.transaction();
+        let trx = await this.psfsQry.knex.transaction();
         if(productosContaria.length){
             pedidoCliente = await this.generarPedidoBodegaFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, tipoProductoId, usuarioId, productosContaria, trx);
         }
-        let numeroPedido = await this.pdfsQry.insertarPedidoFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, pedidoCliente, tipoProductoId, urgenciaId, usuarioId, trx);
+        let numeroPedido = await this.psfsQry.insertarPedidoFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, pedidoCliente, tipoProductoId, urgenciaId, usuarioId, trx);
         await this.asignarResponsablesPedidos(numeroPedido, '0', null, usuarioId, trx);
-        await this.pdfsQry.terminarEstadoPedido(numeroPedido, ['0'], '1', trx);
-        let resultDetalle = await this.pdfsQry.insertarDetallePedidoFarmacia(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, usuarioId, trx);
+        await this.psfsQry.terminarEstadoPedido(numeroPedido, ['0'], '1', trx);
+        let resultDetalle = await this.psfsQry.insertarDetallePedidoFarmacia(numeroPedido, farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, usuarioId, trx);
         if(resultDetalle != (detalle.length  - (multiple == 1 ? productosContaria.length : 0))){
             trx.rollback();
             throw {msg: 'Se ha presentado un problema con el detalle del pedido'}
         }
-        await this.pdfsQry.eliminarDetalleTemporalCompleto(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
-        await this.pdfsQry.eliminarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
+        await this.psfsQry.eliminarDetalleTemporalCompleto(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
+        await this.psfsQry.eliminarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
         await this.__guardarAutorizacionFarmacia(numeroPedido, trx);
 
         trx.commit();
@@ -245,7 +241,7 @@ PedidosFarmaciasHelper {
         let noEncontrados = [];
         let porcentaje = 0.07;
         let total = 0;
-        let bodegasPedidos:any = await this.pscsHlp().listarBodegasPedidos({sw_modulo: '0'});
+        let bodegasPedidos:any = await this.pscsCtl().pscsHlp.listarBodegasPedidos({sw_modulo: '0'});
         bodegasPedidos = bodegasPedidos.payload;
         let  bodegaPedido = bodegasPedidos.find(element => element.empresa_id != empresaId && element.centro_utilidad_id != centroUtilidadId && element.bodega_id != bodegaId)
         console.log('bodegasPedido ***********************', bodegaPedido);
@@ -266,7 +262,7 @@ PedidosFarmaciasHelper {
             centroUtilidadId: bodegaPedido.centro_utilidad_id,
             bodegaId: bodegaPedido.bodega_id,
         }
-        let autoriacionCliente = await this.pscsHlp().consultarEstadoAutorizacionCliente(data.cliente.tipo_id_tercero, data.cliente.tercero_id);
+        let autoriacionCliente = await this.pscsCtl().pscsHlp.consultarEstadoAutorizacionCliente(data.cliente.tipo_id_tercero, data.cliente.tercero_id);
 
         if(autoriacionCliente.length){
             if(autoriacionCliente[0].sw_facturacion_agrupada === '1' && autoriacionCliente[0].sw_autorizacion === '0'){
@@ -283,7 +279,7 @@ PedidosFarmaciasHelper {
         let filtroAvanzado:any = {filtroProducto: 1, tipo: 2, convencion: false};
         let cods = detalle.map((item) => item.codigo_producto);
         let terminoBusqueda = "AND (a.codigo_producto ilike '%" +  cods.join("%' OR a.codigo_producto ilike '%") + "%')";
-        let _productos:any = await this.pscsHlp().listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.cliente.contrato_cliente_id, data.tipoProductoId, data.tipo, '5' ,  null, terminoBusqueda, filtroAvanzado, '1', bodegasPedidos, null);
+        let _productos:any = await this.pscsCtl().pscsHlp.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.cliente.contrato_cliente_id, data.tipoProductoId, data.tipo, '5' ,  null, terminoBusqueda, filtroAvanzado, '1', bodegasPedidos, null);
         _productos = _productos.payload;
         detalle.forEach(producto => {
             let _producto = _productos.find(item => item.codigo_producto == producto.codigo_producto)
@@ -309,21 +305,21 @@ PedidosFarmaciasHelper {
             throw {msg: 'Prodcutos no validos: ' + invalidos.join(', ') }
         }
 
-        let numeroCotizacion = await this.pscsHlp().insertarCaberceraCotizacion(data, trx);
+        let numeroCotizacion = await this.pscsCtl().pscsHlp.insertarCaberceraCotizacion(data, trx);
         numeroCotizacion = numeroCotizacion.payload.pedido_cliente_id_tmp;
         if(numeroCotizacion.error) throw {msg: 'Error al insertar la cabera de la cotizacion'};
-        let nmroProductos = await this.pdfsQry.insertarDetalleCotizacionMultiple(numeroCotizacion, farmaciaDestino, centroUtilidadDestino, bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, usuarioId, porcentaje, trx);
+        let nmroProductos = await this.psfsQry.insertarDetalleCotizacionMultiple(numeroCotizacion, farmaciaDestino, centroUtilidadDestino, bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, usuarioId, porcentaje, trx);
         if(nmroProductos != detalle.length){
             trx.rollback();
             throw {msg: 'No se inserto el detalle del pedido por completo'};
         }
 
-        let log = this.pscsHlp().__parametrosLogs(numeroCotizacion, detalle, usuarioId, "Se solicita aprobacion", total, 0, 0);
-        await this.pscsHlp().logTrazabilidadVentas(log, trx);
-        log = this.pscsHlp().__parametrosLogs(numeroCotizacion, detalle, usuarioId, "APROBADO AUTOMATICAMENTE", total, 0, 1);
-        await this.pscsHlp().logAprobacionCotizacion(log, trx);
+        let log = this.pscsCtl().pscsHlp.__parametrosLogs(numeroCotizacion, detalle, usuarioId, "Se solicita aprobacion", total, 0, 0);
+        await this.pscsCtl().pscsHlp.logTrazabilidadVentas(log, trx);
+        log = this.pscsCtl().pscsHlp.__parametrosLogs(numeroCotizacion, detalle, usuarioId, "APROBADO AUTOMATICAMENTE", total, 0, 1);
+        await this.pscsCtl().pscsHlp.logAprobacionCotizacion(log, trx);
 
-        let pedido =  await this.pscsHlp().generarPedido({numeroCotizacion, empresaId: data.empresaId, centroUtilidadId: data.centroUtilidadId, bodegaId: data.bodegaId, usuarioId}, trx);
+        let pedido =  await this.pscsCtl().pscsHlp.generarPedido({numeroCotizacion, empresaId: data.empresaId, centroUtilidadId: data.centroUtilidadId, bodegaId: data.bodegaId, usuarioId}, trx);
         return pedido.payload;
 
     }
@@ -334,16 +330,16 @@ PedidosFarmaciasHelper {
         * @return {response {error: bool, payload: any[]}}
     */
      async asignarResponsablesPedidos(numeroPedido: string, estadoPedido: string, responsable: string, usuarioId: string, trx = null) {
-        let estados = await this.pdfsQry.consultarEstadosPedidoFarmacia(numeroPedido, estadoPedido, trx);
+        let estados = await this.psfsQry.consultarEstadosPedidoFarmacia(numeroPedido, estadoPedido, trx);
         console.log('asignarResponsablesPedidos *********************************');
         if(estados.length){
             console.log('actualizarResponsablesPedidos *********************************');
-            this.pdfsQry.actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
+            this.psfsQry.actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
         } else {
             console.log('insertarResponsablesPedidos *********************************');
             await this.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
         }
-        await this.pdfsQry.actualizarEstadoActualPedido(numeroPedido, estadoPedido, trx);
+        await this.psfsQry.actualizarEstadoActualPedido(numeroPedido, estadoPedido, trx);
         return true;
     }
 
@@ -357,16 +353,16 @@ PedidosFarmaciasHelper {
         if (estadoPedido == '9' || estadoPedido == '3'){
             return 0;
         } else {
-            solicitud_prod_a_bod_ppal_est_id = await this.pdfsQry.insertarResponsablesPedidoFarmacia(numeroPedido, estadoPedido, responsable, usuarioId, trx);
+            solicitud_prod_a_bod_ppal_est_id = await this.psfsQry.insertarResponsablesPedidoFarmacia(numeroPedido, estadoPedido, responsable, usuarioId, trx);
             if(estadoPedido === '4' || estadoPedido == '5' || estadoPedido == '3' || estadoPedido == '9'){
                 return 0;
             } else {
-                let pedidoMultiple = await this.pdfsQry.consultarPedidoMultipleFarmacia(numeroPedido, trx);
+                let pedidoMultiple = await this.psfsQry.consultarPedidoMultipleFarmacia(numeroPedido, trx);
                 if (pedidoMultiple.length > 0){
-                    await this.pdfsQry.actualizarResponsablePedidoFinalFarmacia(numeroPedido, usuarioId, trx);
+                    await this.psfsQry.actualizarResponsablePedidoFinalFarmacia(numeroPedido, usuarioId, trx);
                 }
                 // else{
-                //     await this.pdfsQry.actualizarResponsableAuditorBodegasFarmacia(numeroPedido, usuarioId, estadoPedido, trx)
+                //     await this.psfsQry.actualizarResponsableAuditorBodegasFarmacia(numeroPedido, usuarioId, estadoPedido, trx)
                 // }
             }
             return solicitud_prod_a_bod_ppal_est_id;
@@ -430,9 +426,9 @@ PedidosFarmaciasHelper {
         * @return {response {error: bool, payload: any[]}}
     */
      async eliminarPedidoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: any) {
-        let trx = await this.pdfsQry.knex.transaction();
-        await this.pdfsQry.eliminarDetalleTemporalCompleto(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
-        await this.pdfsQry.eliminarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
+        let trx = await this.psfsQry.knex.transaction();
+        await this.psfsQry.eliminarDetalleTemporalCompleto(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
+        await this.psfsQry.eliminarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
         trx.commit();
         return false;
     }
@@ -444,7 +440,7 @@ PedidosFarmaciasHelper {
     // */
     //  async __guardarAutorizacion(numeroPedido: string, trx = null) {
     //      let bloqueados = 0;
-    //      let detalle = await this.pdfsQry.consultarDetallePedido(numeroPedido, trx);
+    //      let detalle = await this.psfsQry.consultarDetallePedido(numeroPedido, trx);
     //      if(!detalle.length){
     //         if(trx) trx.rollback();
     //         throw {msg: 'Error al obtener el detalle del pedido farmacia'}
@@ -455,7 +451,7 @@ PedidosFarmaciasHelper {
     //             bloqueados++;
     //     }
     //     if(bloqueados > 0){
-    //         this.pdfsQry.actualizarEstadoActualPedido(numeroPedido, '10', trx);
+    //         this.psfsQry.actualizarEstadoActualPedido(numeroPedido, '10', trx);
     //     }
     //      console.log('detalle ***************************', detalle);
     //      return true;
@@ -467,16 +463,16 @@ PedidosFarmaciasHelper {
         * @return {response {error: bool, payload: any[]}}
     */
     async __guardarAutorizacionFarmacia(numeroPedido: string, trx = null) {
-        let bloquedos = await this.pscsHlp().psCtl().psHlp.psQry.insertarAutoriacionesFarmacia(numeroPedido, trx);
+        let bloquedos = await this.pscsCtl().pscsHlp.psCtl().psHlp.psQry.insertarAutoriacionesFarmacia(numeroPedido, trx);
         if(bloquedos > 0)
-            this.pdfsQry.actualizarEstadoActualPedido(numeroPedido, '10', trx);
+            this.psfsQry.actualizarEstadoActualPedido(numeroPedido, '10', trx);
         return true;
     }
 
     async generarPDF(numeroPedido: string, nombreEmbresa: string, nombreCentroU: string, nombreBodega: string, usuarioImprime: string, serverUrl: string){
 
-        let pedido = await this.pdfsQry.consultarPedido([numeroPedido]);
-        let detalle = await this.pdfsQry.consultarDetallePedidoFarmacia(numeroPedido);
+        let pedido = await this.psfsQry.consultarPedido([numeroPedido]);
+        let detalle = await this.psfsQry.consultarDetallePedidoFarmacia(numeroPedido);
 
 
         let info = {
@@ -524,9 +520,9 @@ PedidosFarmaciasHelper {
 
     async consultarPedido(numeroPedido: string, empresaId: string){
         console.log('consultarPedido :::::::::::::::::::::::::::::::', numeroPedido, empresaId);
-        let pedido:any = await this.pdfsQry.consultarPedido([numeroPedido], empresaId);
+        let pedido:any = await this.psfsQry.consultarPedido([numeroPedido], empresaId);
         console.log('pedido ::::::::::::::::::::::::::::', pedido);
-        let detalle = await this.pdfsQry.consultarDetallePedidoFarmacia(numeroPedido);
+        let detalle = await this.psfsQry.consultarDetallePedidoFarmacia(numeroPedido);
         console.log('detalle ::::::::::::::::::::::::::::', detalle);
         pedido.detalle = detalle;
         return pedido;
@@ -534,24 +530,24 @@ PedidosFarmaciasHelper {
 
 
     async consultarDetallePedido(numeroPedido: string){
-        let detalle = await this.pdfsQry.consultarDetallePedidoFarmacia(numeroPedido);
+        let detalle = await this.psfsQry.consultarDetallePedidoFarmacia(numeroPedido);
         return detalle;
     }
 
 
     async eliminarProductoDetallePedido(numeroPedido: string, codigoProducto: string, empresaId: string, usuarioId: string){
-        let pedido = await this.pdfsQry.consultarPedido([numeroPedido] , empresaId);
-        let detalle = await this.pdfsQry.consultarDetallePedidoFarmacia(numeroPedido);
+        let pedido = await this.psfsQry.consultarPedido([numeroPedido] , empresaId);
+        let detalle = await this.psfsQry.consultarDetallePedidoFarmacia(numeroPedido);
         if(detalle.length <= 1)
             throw {msg: 'El pedido no puede quedar vacio'};
         if(pedido.estado_actual_pedido === '0'  || pedido.estado_actual_pedido === '5' ||  pedido.estado_actual_pedido === '8' || pedido.estado_actual_pedido === '9' || pedido.estado_actual_pedido === '10'){
-            let trx = await this.pdfsQry.knex.transaction();
-            await this.pdfsQry.eliminarProductoDetallePedido(numeroPedido, codigoProducto, trx);
+            let trx = await this.psfsQry.knex.transaction();
+            await this.psfsQry.eliminarProductoDetallePedido(numeroPedido, codigoProducto, trx);
             await this.atHlp().aQuery.eliminarProductoDeAutorizaciones(numeroPedido, codigoProducto, trx);
             let productosAutorizacion = await this.atHlp().aQuery.verificarProductoAutorizadoFarmacia(numeroPedido, trx);
             if ((productosAutorizacion.numero_pendientes === null || productosAutorizacion.numero_pendientes === '0') && pedido.estado_actual_pedido !== '8') {
                 let estadoPedido = '0';
-                await this.pdfsQry.actualizarEstadoActualPedido(numeroPedido, estadoPedido, trx);
+                await this.psfsQry.actualizarEstadoActualPedido(numeroPedido, estadoPedido, trx);
             }
             console.log('productosAutorizacion', productosAutorizacion);
             trx.commit();
@@ -563,7 +559,7 @@ PedidosFarmaciasHelper {
 
 
     async actualizarCantidadesDetallePedido(numeroPedido: string, codigoProducto: string, cantidadSolicitada: number, cantidadSolic: number, cantidadPendiente: number, empresaId: string, usuarioId: string){
-        let pedido = await this.pdfsQry.consultarPedido([numeroPedido], empresaId);
+        let pedido = await this.psfsQry.consultarPedido([numeroPedido], empresaId);
         if(['0', '5', '8', '9', '10'].indexOf(pedido.estado_actual_pedido) !== -1)
             await this.updateCantidadesDetallePedido(numeroPedido, codigoProducto, cantidadSolicitada, cantidadSolic, cantidadPendiente, empresaId, usuarioId);
         else
@@ -573,14 +569,14 @@ PedidosFarmaciasHelper {
 
     async updateCantidadesDetallePedido(numeroPedido: string, codigoProducto: string, cantidadSolicitada: number, cantidadSolic: number, cantidadPendiente: number, empresaId: string, usuarioId: string){
         console.log('Yeisonn updateCantidadesDetallePedido *****************************');
-        let prodto:any = await this.pscsHlp().psCtl().psHlp.validarUnidadMedidaProducto(codigoProducto, cantidadSolicitada);
+        let prodto:any = await this.pscsCtl().pscsHlp.psCtl().psHlp.validarUnidadMedidaProducto(codigoProducto, cantidadSolicitada);
         if(prodto.payload.length == 0)
             throw {msg: 'No se pudo verificar la unidad de medida.'};
         else if(prodto.payload[0].valido != '1')
             throw {msg: `La cantidad ingresada o existente '${cantidadSolicitada}' no se admite por la Unidad de Medida.`};
-        let trx = await this.pdfsQry.knex.transaction();
-        await this.pdfsQry.updateCantidadesDetallePedido(numeroPedido, codigoProducto, cantidadSolic, cantidadPendiente, trx);
-        await this.pscsHlp().guardarLog({usuarioId, accion: '0', tipoPedido: '1', numeroPedido, empresaId, codigoProducto, cantidadSolicitada, cantidadActual: cantidadSolic} , trx);
+        let trx = await this.psfsQry.knex.transaction();
+        await this.psfsQry.updateCantidadesDetallePedido(numeroPedido, codigoProducto, cantidadSolic, cantidadPendiente, trx);
+        await this.pscsCtl().pscsHlp.guardarLog({usuarioId, accion: '0', tipoPedido: '1', numeroPedido, empresaId, codigoProducto, cantidadSolicitada, cantidadActual: cantidadSolic} , trx);
         trx.commit();
         console.log('Yeisonn updateCantidadesDetallePedido *****************************');
     }
@@ -592,7 +588,7 @@ PedidosFarmaciasHelper {
             validacion.validos = 0;
             return validacion;
         } if(esTemporal) {
-            let detalle = await this.pdfsQry.listarDetallePedidoTemporal(empresaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
+            let detalle = await this.psfsQry.listarDetallePedidoTemporal(empresaDestino, centroUtilidadDestino, bodegaDestino, usuarioId);
             cantidad = detalle.length;
         }
         if((cantidad + validacion.validos.length) > 60)
@@ -603,7 +599,7 @@ PedidosFarmaciasHelper {
         let validar = await this.__validarProductoArchivoPlano(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, tipoPedido, validacion.validos);
         console.log('validar ::::::::::::::::::::::::::::::::::', validar);
         if(validar.productosValidos.length){
-            let exitenProductos = await this.pdfsQry.existeRegistroDetalleTemporal(empresaDestino, centroUtilidadDestino, bodegaDestino, validar.productosValidos.map(item => `('${item.codigo_producto}', '${item.empresa_id }', '${item.centro_utilidad}', '${item.bodega}')`).join(','), usuarioId);
+            let exitenProductos = await this.psfsQry.existeRegistroDetalleTemporal(empresaDestino, centroUtilidadDestino, bodegaDestino, validar.productosValidos.map(item => `('${item.codigo_producto}', '${item.empresa_id }', '${item.centro_utilidad}', '${item.bodega}')`).join(','), usuarioId);
             console.log('exitenProductos ::::::::::::::::::::::::::::::::::', exitenProductos);
             console.log('validar.productosValidos ::::::::::::::::::::::::::::::::::', validar.productosValidos);
             if(exitenProductos.length){
@@ -621,9 +617,9 @@ PedidosFarmaciasHelper {
             if(validar.productosValidos.length){
                 if(!tipoProductoId)
                     tipoProductoId = validar.productosValidos[0].tipo_producto_id;
-                let trx = await this.pdfsQry.knex.transaction();
+                let trx = await this.psfsQry.knex.transaction();
                 await this.guardarPedidoTemporal(empresaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, urgenciaId, tipoPedido, usuarioId, trx);
-                let detalle = await this.pdfsQry.__productosGuardarTemporalPlano(empresaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, validar.productosValidos, trx);
+                let detalle = await this.psfsQry.__productosGuardarTemporalPlano(empresaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, validar.productosValidos, trx);
                 if(validar.productosValidos.length != detalle){
                     trx.rollback();
                     throw {msg: 'Se presento un error al insertar el detalle del temporal'};
@@ -639,7 +635,7 @@ PedidosFarmaciasHelper {
     async __validarProductosArchivoPlanoMod(productos:any, tipoProductoId:string){
         let validos = [];
         let invalidos = [];
-        let productosValidacion = await this.pscsHlp().psCtl().psHlp.psQry.validarUnidadMedidaDescipcionProductoConsolidado(productos.map(item => `'${item.codigo}'`).join(','));
+        let productosValidacion = await this.pscsCtl().pscsHlp.psCtl().psHlp.psQry.validarUnidadMedidaDescipcionProductoConsolidado(productos.map(item => `'${item.codigo}'`).join(','));
         productos.forEach(prod => {
             let producto = productosValidacion.find(item => item.codigo_producto == prod.codigo);
             let msg = '';
@@ -662,7 +658,7 @@ PedidosFarmaciasHelper {
 
     async __validarProductoArchivoPlano(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino ,tipoPedido, productos:any){
         let prodto:any = await this.listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, String(tipoPedido) , productos.map(item => `'${item.codigo_producto}'`).join(','), productos[0].tipo_producto_id, '9', 1, {});
-        let bodegasPedidos = await this.pscsHlp().listarBodegasPedidos({sw_modulo: '0'});
+        let bodegasPedidos = await this.pscsCtl().pscsHlp.listarBodegasPedidos({sw_modulo: '0'});
         bodegasPedidos = bodegasPedidos.payload;
         console.log('bodegasPedidos ::::::::::::::::::::::::::::::::::', bodegasPedidos);
         let objProductos = {};
@@ -705,7 +701,7 @@ PedidosFarmaciasHelper {
         console.log('productosInvalidos ::::::::::::::::::::::::::::::::::', productosInvalidos);
         console.log('productosTmpValidos ::::::::::::::::::::::::::::::::::', productosTmpValidos);
         if(productosTmpValidos.length){
-            let stockProductos = await this.pscsHlp().psCtl().psHlp.__consultarStockProducto(empresaDestino, bodegaDestino, productosTmpValidos.map(item => item.producto))
+            let stockProductos = await this.pscsCtl().pscsHlp.psCtl().psHlp.__consultarStockProducto(empresaDestino, bodegaDestino, productosTmpValidos.map(item => item.producto))
             productosTmpValidos.forEach(_producto => {
                 let _productoStock = stockProductos.find(item => item.codigo_producto == _producto.producto.codigo_producto);
                 if(!_productoStock){
@@ -820,22 +816,22 @@ PedidosFarmaciasHelper {
 
     async actualizarEstadoPedido(empresaId, numeroPedido, estado, usuarioId,  validacion){
         if(validacion === 'despachos'){
-            let despachos = await this.pdfsQry.consultarDespachosPedido(numeroPedido);
+            let despachos = await this.psfsQry.consultarDespachosPedido(numeroPedido);
             if(despachos.length)
                 throw {msg: 'El pedido ya tiene despachos.'}
 
         }
-        let trx = await this.pdfsQry.knex.transaction();
-        await this.pdfsQry.actualizarEstadoActualPedido(numeroPedido, estado, trx);
+        let trx = await this.psfsQry.knex.transaction();
+        await this.psfsQry.actualizarEstadoActualPedido(numeroPedido, estado, trx);
         await this.anularCantidadPendientePedidoTrans(empresaId, numeroPedido, usuarioId, trx);
         trx.commit();
         return {};
     }
 
     async anularCantidadPendientePedidoTrans(empresaId, numeroPedido, usuarioId, trx = null){
-        await this.pdfsQry.__logEliminarPedido(numeroPedido, usuarioId, trx);
-        await this.pdfsQry.anularCantidadPendientePedido(numeroPedido, null, 0, 0, trx);
-        await this.pscsHlp().guardarLog({usuarioId, accion: '2', tipoPedido: '1', numeroPedido, empresaId, codigoProducto: '0', cantidadSolicitada: 0, cantidadActual: 0} , trx);
+        await this.psfsQry.__logEliminarPedido(numeroPedido, usuarioId, trx);
+        await this.psfsQry.anularCantidadPendientePedido(numeroPedido, null, 0, 0, trx);
+        await this.pscsCtl().pscsHlp.guardarLog({usuarioId, accion: '2', tipoPedido: '1', numeroPedido, empresaId, codigoProducto: '0', cantidadSolicitada: 0, cantidadActual: 0} , trx);
     }
 
     /**
@@ -843,7 +839,7 @@ PedidosFarmaciasHelper {
       * @returns {pedidos} array[number] lista de pedidos clientes
     */
     async validacionReguladoProductoPedido(pedidos){
-        let validacion = await this.pdfsQry.validacionReguladoProductoPedido(pedidos);
+        let validacion = await this.psfsQry.validacionReguladoProductoPedido(pedidos);
         console.log('validacion :::::::::::::::::::::::::::::::', validacion);
         let resp = [];
         validacion.forEach( item => {
@@ -876,7 +872,7 @@ PedidosFarmaciasHelper {
 
     async __asignarResponsablesFarmacia(responsable, estadoPedido, pedidos, usuarioId){
         await this.validacionReguladoProductoPedido(pedidos);
-        let pedidosSeleccionados = await this.pdfsQry.consultarPedido(pedidos);
+        let pedidosSeleccionados = await this.psfsQry.consultarPedido(pedidos);
         //Esto se hace ya que la funcion consultarPedido en caso de de solo haber un elemento  dentro del array devuelve el objeto y no un array
         pedidosSeleccionados = pedidos.length == 1 ? [pedidosSeleccionados] : pedidosSeleccionados;
         console.log('pedidosSeleccionados :::::::::::::::::::::::::::::', pedidosSeleccionados);
@@ -892,7 +888,7 @@ PedidosFarmaciasHelper {
             } else
                 throw {msg: `El pedido ${numeroPedido} no pudo ser consultado.`}
         }
-        let trx = await this.pdfsQry.knex.transaction();
+        let trx = await this.psfsQry.knex.transaction();
         let asignaciones = await pedidos.map(async numeroPedido => {
                 return await this.asignarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
         });
@@ -901,20 +897,20 @@ PedidosFarmaciasHelper {
 
 
     async eliminarResponsablesPedido(numeroPedido){
-        let temporales = await this.pdfsQry.consultarTemporalPedido(numeroPedido);
+        let temporales = await this.psfsQry.consultarTemporalPedido(numeroPedido);
         if(temporales.length) throw {msg: `El pedido ${numeroPedido} ya se encuentra en proceso de separación.`}
-        let pedido = await this.pdfsQry.consultarPedido([numeroPedido]);
+        let pedido = await this.psfsQry.consultarPedido([numeroPedido]);
         if(!pedido) throw {msg: `El pedido ${numeroPedido} no se pudo consultar.`}
         if(!((pedido.estado_actual_pedido === '0' || pedido.estado_actual_pedido === '1' || pedido.estado_actual_pedido === '8') && pedido.estado_separacion === null))
             throw {msg: `El pedido ${numeroPedido} no se encuentra en un estado valido.`}
 
-        let responsables = await this.pdfsQry.obtenerResponsablesDelPedido(numeroPedido);
+        let responsables = await this.psfsQry.obtenerResponsablesDelPedido(numeroPedido);
         console.log('responsables :::::::::::::::::::::::::::::::::::::::::::::', responsables);
         if(!responsables.length || responsables.length < 2)
             throw {msg: `El pedido ${numeroPedido} no ha registrado responsables`}
-        let trx = await this.pdfsQry.knex.transaction();
-        await this.pdfsQry.eliminarResponsablesPedidos(numeroPedido, '1', trx);
-        await this.pdfsQry.actualizarEstadoActualPedido(numeroPedido, '0', trx);
+        let trx = await this.psfsQry.knex.transaction();
+        await this.psfsQry.eliminarResponsablesPedidos(numeroPedido, '1', trx);
+        await this.psfsQry.actualizarEstadoActualPedido(numeroPedido, '0', trx);
         trx.commit();
     }
 
@@ -929,6 +925,29 @@ PedidosFarmaciasHelper {
             }
             return result;
         };
+    }
+
+    async listaPedidosOperarioBodega(empresaId, centroUtilidadId, bodegaId, usuarioId, terminoBusqueda, tipo, pagina, limite){
+        let objPedidos = {};
+        let pedidos = await this.psfsQry.listaPedidosOperarioBodega(empresaId ,centroUtilidadId , bodegaId, usuarioId, terminoBusqueda, tipo, pagina, limite);
+        if(pedidos.length){
+            let detalleGeneral = await this.psfsQry.consultarDetallePedido(pedidos.map(el => el.numero_pedido))
+            let error = false;
+            detalleGeneral.forEach(item => {
+                if(objPedidos[item.numero_pedido])
+                    objPedidos[item.numero_pedido].push(item);
+                else
+                    objPedidos[item.numero_pedido] = [item];
+            });
+            pedidos.forEach(item => {
+                if(item.num_productos == objPedidos[item.numero_pedido]?.length)
+                    item.lista_productos = objPedidos[item.numero_pedido];
+                else
+                    error = true
+            })
+            if(pedidos.length != Object.keys(objPedidos).length || error) throw {msg: "Error al validar el detalle"};
+        }
+        return pedidos;
     }
 }
 

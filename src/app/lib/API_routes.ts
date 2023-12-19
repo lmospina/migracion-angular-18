@@ -142,12 +142,23 @@ const ApiRoutes = {
 
     separacionPedidos: {
         listaPedidosClientesOperarioBodega: ruta('listaPedidosClientesOperarioBodega',separarPedidos),
+        listaPedidosFarmaciasOperarioBodega: ruta('listaPedidosFarmaciasOperarioBodega',separarPedidos),
         consultarDocumentoTemporalClientes: ruta('consultarDocumentoTemporalClientes',separarPedidos),
         consultarDocumentoTemporalFarmacias: ruta('consultarDocumentoTemporalFarmacias',separarPedidos),
         consultarDisponibilidadProducto: ruta('consultarDisponibilidadProducto',separarPedidos),
         eliminarProductoDocumentoTemporal: ruta('eliminarProductoDocumentoTemporal',separarPedidos),
-
-
+        documentoTemporalClientes: ruta('documentoTemporalClientes',separarPedidos),
+        documentoTemporalFarmacias: ruta('documentoTemporalFarmacias',separarPedidos),
+        detalleDocumentoTemporalConValidacionCantidadIngresada: ruta('detalleDocumentoTemporalConValidacionCantidadIngresada',separarPedidos),
+        obtenerDetallePedidoOperarioBodegaClientes: ruta('obtenerDetallePedidoOperarioBodegaClientes',separarPedidos),
+        obtenerDetallePedidoOperarioBodegaFarmacias: ruta('obtenerDetallePedidoOperarioBodegaFarmacias',separarPedidos),
+        eliminarDocumentoTemporalClientes: ruta('eliminarDocumentoTemporalClientes',separarPedidos),
+        eliminarDocumentoTemporalFarmacias: ruta('eliminarDocumentoTemporalFarmacias',separarPedidos),
+        consultarDocumentosUsuario: ruta('consultarDocumentosUsuario',separarPedidos),
+        obtenerJustificaciones: ruta('obtenerJustificaciones',separarPedidos),
+        finalizarDocumentoTemporalClientes: ruta('finalizarDocumentoTemporalClientes',separarPedidos),
+        finalizarDocumentoTemporalFarmacias: ruta('finalizarDocumentoTemporalFarmacias',separarPedidos),
+        justificacionPendientes: ruta('justificacionPendientes',separarPedidos),
 
 
     },

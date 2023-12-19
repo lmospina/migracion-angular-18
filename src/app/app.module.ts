@@ -159,6 +159,9 @@ import { SeparacionPedidosClientesComponent } from './component_modules/pedidos/
 import { SeparacionPedidosFarmaciasComponent } from './component_modules/pedidos/separacion-pedidos/separacion-pedidos-farmacias/separacion-pedidos-farmacias.component';
 import { SepararPedidosComponent } from './component_modules/pedidos/separacion-pedidos/separar-pedidos/separar-pedidos.component';
 import { SelcccionarLoteComponent } from './component_modules/pedidos/separacion-pedidos/separar-pedidos/selcccionar-lote/selcccionar-lote.component';
+import { FinalizarSeparacionComponent } from './component_modules/pedidos/separacion-pedidos/separar-pedidos/finalizar-separacion/finalizar-separacion.component';
+import { JustificarPendienteComponent } from './component_modules/pedidos/separacion-pedidos/separar-pedidos/justificar-pendiente/justificar-pendiente.component';
+import { RotulosComponent } from './component_modules/pedidos/rotulos/rotulos.component';
 
 @NgModule({
   declarations: [
@@ -300,6 +303,9 @@ import { SelcccionarLoteComponent } from './component_modules/pedidos/separacion
     SeparacionPedidosFarmaciasComponent,
     SepararPedidosComponent,
     SelcccionarLoteComponent,
+    FinalizarSeparacionComponent,
+    JustificarPendienteComponent,
+    RotulosComponent,
   ],
   imports: [
     BrowserModule,

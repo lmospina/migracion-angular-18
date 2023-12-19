@@ -555,21 +555,35 @@ hr.style-gradient-blue {
     top:-24px;
     right:-24px;
 }
-  
+
 .close-icon {
     transition: 1s ease-in-out;
 }
-  
+
 .close-icon:hover {
     transform: rotate(180deg);
 }
-  
+
 ::ng-deep .icon-outside .close-button{
     float: right;
     top:-52px;
     right:-52px;
 }
-  
+
 ::ng-deep .icon-outside .mat-dialog-container {
    overflow: unset
 }
+
+
+.floating-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 10px;
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    /* Otros estilos según tus necesidades */
+  }

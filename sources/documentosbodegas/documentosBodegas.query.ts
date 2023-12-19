@@ -2,9 +2,8 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import knex from '../../config/db_connection';
 import { format } from 'date-fns';
-import { A } from '@angular/cdk/keycodes';
 
-class Query {
+class DocumentosBodegasQuery {
 
     Glb: Global;
     Error: Error;
@@ -20,7 +19,7 @@ class Query {
      * @param obj array {empresaId: string,centroUtilidadId: string,bodegaId: string,usuarioId: string}
      * @returns
      */
-
+    //DUPLICADOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO _consultarDocumentosUsuario
     async consultarDocumentosUsuario(obj) {
 
 
@@ -67,6 +66,36 @@ class Query {
         return query;
 
     }
+
+    async _consultarDocumentosUsuario(empresaId, centroUtilidadId, bodegaId, tipoDocumento, usuarioId) {
+        let sqlAux = tipoDocumento ? `AND c.tipo_doc_general_id = '${tipoDocumento}'` : ``;
+        let sql = ` SELECT d.inv_tipo_movimiento AS tipo_movimiento,
+                        b.bodegas_doc_id,
+                        b.empresa_id,
+                        b.centro_utilidad,
+                        b.bodega,
+                        c.tipo_doc_general_id AS tipo_doc_bodega_id,
+                        d.descripcion AS tipo_clase_documento,
+                        c.prefijo,
+                        c.descripcion
+                FROM inv_bodegas_userpermisos a
+                INNER JOIN inv_bodegas_documentos b ON a.documento_id = b.documento_id
+                AND b.empresa_id = a.empresa_id
+                AND a.centro_utilidad = b.centro_utilidad
+                AND a.bodega = b.bodega
+                INNER JOIN documentos c ON b.documento_id = c.documento_id
+                AND b.empresa_id = c.empresa_id
+                INNER JOIN tipos_doc_generales d ON c.tipo_doc_general_id = d.tipo_doc_general_id
+                WHERE a.usuario_id = :1
+                AND a.centro_utilidad = :2
+                AND a.bodega= :3 ${sqlAux}
+                AND a.empresa_id = :4
+                ORDER BY tipo_movimiento, tipo_doc_bodega_id `;
+        let query = knex.raw(sql, {1: usuarioId, 2: centroUtilidadId, 3: bodegaId, 4: empresaId});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
     async listarEgresos(obj) {
 
         var sql = `select * from inv_bodegas_conceptos_egresos`;
@@ -355,6 +384,7 @@ class Query {
 
     /**
      * Consulta SQL que ontiene el ultimo valor (id) de la tabla inv_bodegas_movimiento_tmp
+     * DUPICADO :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: obtenerIdentificadorMovimientoTemporal
      * @returns
      */
     async obtener_identificicador_movimiento_temporal() {
@@ -371,6 +401,7 @@ class Query {
 
     /**
      * Cosnutal SQL - ingresa el movimiento del temporal del documento
+     * DIPLICADO ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: ingresarMovimientoBodegaTemporal
      * @param obj array { doc_tmp_id, observacion, usuario_id, bodega_doc_id }
      * @returns
      */
@@ -595,6 +626,7 @@ class Query {
                     b.porcentaje_gravamen,
                     b.total_costo,
                     to_char(b.fecha_vencimiento, 'dd-mm-yyyy') as fecha_vencimiento,
+                    b.fecha_vencimiento::varchar as fv,
                     b.lote,
                     b.local_prod,
                     b.observacion_cambio,
@@ -2898,6 +2930,96 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al consultar la torre', null, null);
 
     }
+
+
+    async eliminarProductoMovimientoBodegaTemporal(itemId, transaccion = null){
+        let query = knex("inv_bodegas_movimiento_tmp_d").
+                    where('item_id', itemId).del();
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error Eliminado el Producto del Documento Temporal Clientes', null, null, transaccion);
+    }
+
+
+
+    /**
+     * Consulta SQL que ontiene el ultimo valor (id) de la tabla inv_bodegas_movimiento_tmp
+     * @returns
+     */
+     async obtenerIdentificadorMovimientoTemporal() {
+        let sql = `SELECT (COALESCE(MAX(doc_tmp_id),0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp;`
+        const query = knex.raw(sql);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al ontener el identificador del movimineto temporal', 'doc_tmp_id');
+    }
+
+    /**
+     * Cosnutal SQL - ingresa el movimiento del temporal del documento
+     * @param obj array { doc_tmp_id, observacion, usuario_id, bodega_doc_id }
+     * @returns
+     */
+     async ingresarMovimientoBodegaTemporal(docTmpId, usuarioId, bodegaDocId, observacion, transaccion = null) {
+        let sql = `INSERT INTO inv_bodegas_movimiento_tmp (doc_tmp_id, usuario_id, bodegas_doc_id, observacion, fecha_registro) VALUES ( :1, :2, :3, :4, now())`;
+        const query = knex.raw(sql, { 1: docTmpId, 2: usuarioId, 3: bodegaDocId, 4: observacion });
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el docuemento temporal');
+    }
+
+    /**
+     * Cosnutal SQL - valodar la cantidad de unidades en un temporal
+     * @return
+     */
+     async obtenerCantidadTotalIngresada(docTmpId, empresaId ,centroUtilidadId ,bodegaId, codigoProducto) {
+        var sql = " select coalesce(sum(cantidad), 0) as cantidad_total from inv_bodegas_movimiento_tmp_d  where doc_tmp_id = :1 and empresa_id = :2 and centro_utilidad = :3 and bodega = :4 and codigo_producto = :5";
+        const query = knex.raw(sql, {1: docTmpId, 2: empresaId, 3: centroUtilidadId, 4: bodegaId, 5: codigoProducto})
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, null, 'cantidad_total');
+    }
+
+    /**
+     * Cosnutal SQL - Inserta registros (detalle) en la tabla principal (temporal) de los detalles de movimientos de bodega
+     * @returns
+     */
+     async ingresarDetalleMovimientoBodegaTemporal(empresaId ,centroUtilidadId ,bodegaId, docTmpId, codigoProducto, cantidad, lote, fechaVencimiento, iva, valorUnitario, totalCosto, totalCostoPedido, usuarioId) {
+        console.log("entra en MovimientosBodegasModel.prototype.ingresar_detalle_movimiento_bodega_temporal ****************************************************");
+        console.log("total_costo = ",totalCosto);
+        let sql = " INSERT INTO inv_bodegas_movimiento_tmp_d (doc_tmp_id, empresa_id, centro_utilidad, bodega, codigo_producto, cantidad, \
+            porcentaje_gravamen, total_costo, fecha_vencimiento, lote, local_prod, total_costo_pedido, valor_unitario, usuario_id) \
+            VALUES ( :1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11, :12, :13, :14) RETURNING item_id; ";
+        const query= knex.raw(sql, {1: docTmpId, 2: empresaId, 3: centroUtilidadId, 4: bodegaId, 5: codigoProducto, 6: cantidad, 7: iva, 8: totalCosto, 9: fechaVencimiento, 10: lote, 11: '', 12: totalCostoPedido, 13: valorUnitario, 14: usuarioId});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al agregar item al detalle', 'item_id');
+    }
+
+
+    /**
+        * Descripcion: Eliminar Justificacion de Producto
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async eliminarDetalleMovimientoBodegaTemporal(docTmpId, usuarioId, transaccion = null){
+        let sql = "DELETE FROM inv_bodegas_movimiento_tmp_d WHERE doc_tmp_id = :1 AND usuario_id = :2 ;";
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result,'No se elimino ningun tempotal de bodega',null, null, transaccion);
+    }
+
+
+    /**
+        * Descripcion: Eliminar Justificacion de Producto
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async eliminarMovimientoBodegaTemporal(docTmpId, usuarioId, transaccion = null){
+        let sql = "DELETE FROM inv_bodegas_movimiento_tmp WHERE doc_tmp_id = :1 AND usuario_id = :2 ;";
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result,'No se elimino ningun tempotal de bodega',null, null, transaccion);
+    }
+
+
+
 }
 
-export default Query;
+export default DocumentosBodegasQuery;

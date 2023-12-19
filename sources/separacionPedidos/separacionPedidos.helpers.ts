@@ -18,7 +18,6 @@ class SeparacionPedidosHelper {
     }
 
     psfsCtl(): PedidosFarmaciasController { return new PedidosFarmaciasController(); }
-    pscsCtl(): PedidosClienteController { return new PedidosClienteController(); }
 
 
 

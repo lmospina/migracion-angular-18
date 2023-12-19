@@ -92,7 +92,7 @@ export default class AsignacionPedidosController {
         console.log('data ::::::::::::::::::::::::::', data);
         let validacion = this.Glb.validarCampos(data, [ {op: 'numeroPedido', txt: 'numero pedido'}, ]);
         if(validacion) throw {msg: validacion};
-        await this.anpsHlp.psfsCtl().pdfsHlp.eliminarResponsablesPedido(data.numeroPedido);
+        await this.anpsHlp.psfsCtl().psfsHlp.eliminarResponsablesPedido(data.numeroPedido);
         res.send(this.Glb.r({error: false}));
     }
 
@@ -114,7 +114,7 @@ export default class AsignacionPedidosController {
             {op: 'usuarioId', txt: 'usuario'},
         ]);
         if(validacion) throw {msg: validacion};
-        await this.anpsHlp.psfsCtl().pdfsHlp.__asignarResponsablesFarmacia(data.responsableId, data.estadoPedido, data.pedidos, data.usuarioId);
+        await this.anpsHlp.psfsCtl().psfsHlp.__asignarResponsablesFarmacia(data.responsableId, data.estadoPedido, data.pedidos, data.usuarioId);
         res.send(this.Glb.r({error: false}));
     }
 
@@ -126,7 +126,7 @@ export default class AsignacionPedidosController {
     */
      async listaIndicadoresPedidos(req:Request, res:Response){
         let data:any = req.query;
-        console.log('listarPedidosPendientesByProducto Farmacias ==========>', data);
+        console.log('listaIndicadoresPedidos ==========>', data);
         let campos = [
             {op: 'empresas', txt: 'empresas'},
             {op: 'estados', txt: 'estados'},

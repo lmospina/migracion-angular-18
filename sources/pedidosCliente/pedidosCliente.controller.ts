@@ -852,19 +852,36 @@ export default class PedidosClienteController {
     */
       async listaPedidosClientesOperarioBodega(req:Request, res:Response){
         let data:any = req.query;
-        console.log('listarPedidosPendientesByProducto Farmacias ==========>', data);
+        console.log('listaPedidosClientesOperarioBodega  ==========>', data);
         let campos = [
             {op: 'empresaId', txt: 'empresa'},
             {op: 'centroUtilidadId', txt: 'centro utilidad'},
             {op: 'bodegaId', txt: 'bodega'},
             {op: 'tipo', txt: 'tipo'},
-            // {op: 'terminoBusquda', txt: 'termino busqueda'},
             {op: 'usuarioId', txt: 'usuario'},
             {op: 'pagina', txt: 'pagina'},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let response = await this.pscsHlp.listaPedidosOperarioBodega(data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId, data.terminoBusqueda, data.tipo, data.pagina, data.limite);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+
+    /**
+        * +Descripcion: Lista los indicadores de los pedidos segun los filtros
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async obtenerDetallePedidoOperarioBodega(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('obtenerDetallePedidoOperarioBodega ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'numeroPedido', txt: 'numero pedido'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.pscsHlp.obtenerDetallePedidoOperarioBodega(data.empresaId, data.numeroPedido);
         res.send(this.Glb.r({error: false, payload:response}));
     }
 

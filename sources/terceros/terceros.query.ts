@@ -1,18 +1,14 @@
 import knex from '../../config/db_connection';
-import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import Settings from '../../lib/Settings';
 import Cnts from '../../lib/Constants';
 
-class Query {
-
-    Error: Error;
+class TercerosQuery {
     Settings: any;
     Cnts: any;
     Glb: any;
 
     constructor() {
-        this.Error = new Error();
         this.Settings = Settings;
         this.Cnts = Cnts;
         this.Glb = new Global();
@@ -148,6 +144,17 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
+
+    /**
+        * Descripcion: inserta los productos validos subidos de archivo plano
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async seleccionarOperarioPorUsuarioId(usuarioId: string) {
+        let query = knex.raw(`select operario_id, nombre as nombre_operario, usuario_id, estado from operarios_bodega where usuario_id = ?`, [usuarioId]);
+        let result = await this.Glb.builderSelectResponse(query ,true);
+        return this.Glb.checkQueryAll(result, 'No se ha parametrizado un operario de bodega con el usuario esoecificado', true);
+    }
+
 }
 
-export default Query;
+export default TercerosQuery;

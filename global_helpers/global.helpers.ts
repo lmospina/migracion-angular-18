@@ -386,7 +386,7 @@ class Global {
     isEmpty(param:any, strict:boolean = true) {
         if(typeof param == 'string')
             param = param.trim();
-         return param || ((param === 0 || param === false || param === '0') && !strict) ? false : true
+         return param || ((param === 0 || param === false || param === '0'|| param === '') && !strict) ? false : true
     }
 
     /**

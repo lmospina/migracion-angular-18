@@ -4,12 +4,12 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
 export default class TercerosController {
-    TercerosHelper: TercerosHelper;
+    tsHlp: TercerosHelper;
     Error: Error;
     Glb: Global;
 
     constructor () {
-        this.TercerosHelper = new TercerosHelper();
+        this.tsHlp = new TercerosHelper();
         this.Error = new Error();
         this.Glb = new Global();
     }
@@ -17,22 +17,22 @@ export default class TercerosController {
     async listaClientes(data:any){
         let validacion = this.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'},]);
         if(validacion) throw {error: true, msg: validacion};
-        let  clientes = this.TercerosHelper.listaClientes(data.empresaId, data.terminoBusqueda);
+        let  clientes = this.tsHlp.listaClientes(data.empresaId, data.terminoBusqueda);
         return clientes;
     }
 
     async listaVendedores(){
-        let  clientes = await this.TercerosHelper.listarVendedores();
+        let  clientes = await this.tsHlp.listarVendedores();
         return clientes;
     }
 
     async obtenerClientePorId(tipo_id_tercero:string, tercero_id:string){
-        let  tercero = await this.TercerosHelper.obtenerClientePorId(tipo_id_tercero, tercero_id);
+        let  tercero = await this.tsHlp.obtenerClientePorId(tipo_id_tercero, tercero_id);
         return tercero;
     }
 
     async listarLaboratorios(){
-        let  clientes = await this.TercerosHelper.listarLaboratorios();
+        let  clientes = await this.tsHlp.listarLaboratorios();
         return clientes;
     }
 
@@ -42,7 +42,7 @@ export default class TercerosController {
         let data:any = req.query;
         let validacion = this.Glb.validarCampos(data, [{op: 'estadoRegistro', txt: 'estado registro'},]);
         if(validacion) throw {error: true, msg: validacion};
-        let payload = await this.TercerosHelper.TercerosQuery.listarOperariosBodega(data.estadoRegistro, data.terminoBusqueda);
+        let payload = await this.tsHlp.tsQry.listarOperariosBodega(data.estadoRegistro, data.terminoBusqueda);
         res.send(this.Glb.r({error:false, payload}));
     }
 }

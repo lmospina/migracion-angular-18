@@ -1,24 +1,24 @@
 import { Request, Response, NextFunction } from 'express';
-import documentosBodegasHelpers from './documentosBodegas.helpers';
+import DocumentosBodegasHelpers from './documentosBodegas.helpers';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
 export default class documentosbodegasController {
 
-    documentosBodegasHelpers: any;
+    dsbsHlp: DocumentosBodegasHelpers;
     Error: any;
-    Global: Global;
+    Glb: Global;
 
 
     constructor() {
-        this.documentosBodegasHelpers = new documentosBodegasHelpers();
+        this.dsbsHlp = new DocumentosBodegasHelpers();
         this.Error = new Error();
-        this.Global = new Global();
+        this.Glb = new Global();
     }
 
      /**
      * Metodo encargado de consultar los documentos de los usuarios
-     * @returns 
+     * @returns
      */
 
     async consultarDocumentosUsuario(req: Request, res: Response) {
@@ -29,7 +29,7 @@ export default class documentosbodegasController {
         const newToken = res.getHeader("newToken");
 
         try {
-            const lista_documentos_usuario = await this.documentosBodegasHelpers.consultarDocumentosUsuario(data);
+            const lista_documentos_usuario:any = await this.dsbsHlp.consultarDocumentosUsuario(data);
             lista_documentos_usuario.newToken = newToken;
             console.log("lista_documentos_usuario >> documentosbodegasController ", lista_documentos_usuario);
             res.send(lista_documentos_usuario);
@@ -47,10 +47,10 @@ export default class documentosbodegasController {
         const newToken = res.getHeader("newToken");
 
         try {
-            var data = req.query; 
+            var data = req.query;
             console.log("data en listarEgresos >>>>>>>>>>> ", data);
-            
-            const lista_egresos = await this.documentosBodegasHelpers.listarEgresos(data);
+
+            const lista_egresos:any = await this.dsbsHlp.listarEgresos(data);
             lista_egresos.newToken = newToken;
             console.log("listarEgresos >> documentosbodegasController ", lista_egresos);
             res.send(lista_egresos);
@@ -65,10 +65,10 @@ export default class documentosbodegasController {
     }
 
     /**
-     * 
-     * @param req 
-     * @param res 
-     * @returns 
+     *
+     * @param req
+     * @param res
+     * @returns
      */
     async listarCleintesBodegas(req: Request, res: Response) {
 
@@ -76,7 +76,7 @@ export default class documentosbodegasController {
         var data = req.query;
 
         try {
-            const lista_cliente = await this.documentosBodegasHelpers.listarCleintesBodegas(data);
+            const lista_cliente:any = await this.dsbsHlp.listarCleintesBodegas(data);
             lista_cliente.newToken = newToken;
             console.log("listarCleintesBodegas >> documentosbodegasController ", lista_cliente);
             res.send(lista_cliente);
@@ -97,7 +97,7 @@ export default class documentosbodegasController {
         var data = req.query;
 
         try {
-            const lista_cliente = await this.documentosBodegasHelpers.listarTiposTerceros(data);
+            const lista_cliente:any = await this.dsbsHlp.listarTiposTerceros();
             lista_cliente.newToken = newToken;
             console.log("listarCleintesBodegas >> documentosbodegasController ", lista_cliente);
             res.send(lista_cliente);
@@ -110,10 +110,10 @@ export default class documentosbodegasController {
     }
 
     /**
-     * obtiene los producto, en caso de haber error retorna mensaje 
-     * @param req 
-     * @param res 
-     * @returns 
+     * obtiene los producto, en caso de haber error retorna mensaje
+     * @param req
+     * @param res
+     * @returns
      */
     async listarProductosBodegas(req: Request, res: Response) {
 
@@ -121,7 +121,7 @@ export default class documentosbodegasController {
         var data = req.query;
 
         try {
-            const lista_producto = await this.documentosBodegasHelpers.listarProductosBodegas(data);
+            const lista_producto:any = await this.dsbsHlp.listarProductosBodegas(data);
             lista_producto.newToken = newToken;
             console.log("listarProductosBodegas >> documentosbodegasController ", lista_producto);
             res.send(lista_producto);
@@ -137,9 +137,9 @@ export default class documentosbodegasController {
 
     /**
      * Obtiene los lotes del producto seleccionado
-     * @param req 
-     * @param res 
-     * @returns 
+     * @param req
+     * @param res
+     * @returns
      */
     async listarLotesDocumentos(req: Request, res: Response) {
 
@@ -147,7 +147,7 @@ export default class documentosbodegasController {
         var data = req.query;
 
         try {
-            const lista_lotes = await this.documentosBodegasHelpers.listarLotesDocumentos(data);
+            const lista_lotes:any = await this.dsbsHlp.listarLotesDocumentos(data);
             lista_lotes.newToken = newToken;
             console.log("listarLotesDocumentos >> documentosbodegasController ", lista_lotes);
             res.send(lista_lotes);
@@ -163,9 +163,9 @@ export default class documentosbodegasController {
 
     /**
      * registra el temporal del documento
-     * @param req 
-     * @param res 
-     * @returns 
+     * @param req
+     * @param res
+     * @returns
      */
     async newDocTemporal(req: Request, res: Response) {
 
@@ -175,7 +175,7 @@ export default class documentosbodegasController {
         var doc_tmp_id = null;
 
         try {
-            const doc_tmp_id2 = await that.documentosBodegasHelpers.obtener_identificicador_movimiento_temporal().then(async function (respuesta) {
+            const doc_tmp_id2:any = await that.dsbsHlp.obtener_identificicador_movimiento_temporal().then(async function (respuesta) {
 
                 console.log("newDocTemporal >> documentosbodegasController ", respuesta);
                 doc_tmp_id = respuesta.payload.rows[0].doc_tmp_id;
@@ -192,7 +192,7 @@ export default class documentosbodegasController {
 
                 try {
 
-                    const ingreso_mov_tmp = await that.documentosBodegasHelpers.ingresar_movimiento_bodega_temporal(obj).then(async function (resp) {
+                    const ingreso_mov_tmp = await that.dsbsHlp.ingresar_movimiento_bodega_temporal(obj).then(async function (resp) {
 
                         var parametros = {
                             doc_tmp_id: doc_tmp_id,
@@ -206,13 +206,13 @@ export default class documentosbodegasController {
                         }
 
                         try {
-                            const MovimientoConceptoEgreso_tmp = await that.documentosBodegasHelpers.generarMovimientoConceptoEgresoTmp(parametros).then(function (resulltado) {
+                            const MovimientoConceptoEgreso_tmp = await that.dsbsHlp.generarMovimientoConceptoEgresoTmp(parametros).then(function (resulltado) {
                                 // var movimiento_temporal_id = doc_tmp_id;
                                 const response = { error: false, payload: {movimiento_temporal_id : doc_tmp_id}, newToken: newToken };
                                 return response;
                             })
                             console.log( " 1 > ", MovimientoConceptoEgreso_tmp);
-                            
+
                             return MovimientoConceptoEgreso_tmp;
 
                         } catch (error) {
@@ -235,7 +235,7 @@ export default class documentosbodegasController {
             doc_tmp_id2.newToken = newToken;
 
             console.log("veamos el doc_tmp_id2 >>> ", doc_tmp_id2);
-            
+
             res.send(doc_tmp_id2);
             return true;
 
@@ -250,46 +250,46 @@ export default class documentosbodegasController {
     }
 
     /**
-     * agrega el produto al temporal 
-     * @param req 
-     * @param res 
-     * @returns 
+     * agrega el produto al temporal
+     * @param req
+     * @param res
+     * @returns
      */
     async agregarItem (req: Request, res: Response){
         var that = this;
         const newToken = res.getHeader("newToken");
-        var data = req.body; 
+        var data = req.body;
         console.log("data en agregarItem >>  ", data);
-        
-               
+
+
         var lote = null;
         lote = data.lote;
         console.log("prueba de lote >>> ", lote);
-        
+
         data.lote = JSON.parse(lote);
         try {
 
             let campos = [{op: 'empresaId', txt: 'empresa'},{op: 'doc_tmp_id', txt: 'id del temporal'},{op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodegaId'},{op: 'codigo_producto', txt: 'codigo producto'},{op: 'lote', txt: 'lote'}];
-            let validacion = this.Global.validarCampos(data, campos);
+            let validacion = this.Glb.validarCampos(data, campos);
             if(validacion) throw {msg: validacion};
             let camposLote = [{op: 'lote', txt: 'lote'},{op: 'fecha_vencimiento', txt: 'fecha vencimiento'},{op: 'Cantidad', txt: 'Cantidad'}];
-            let validacion_lote = this.Global.validarCampos(data.lote, camposLote);
+            let validacion_lote = this.Glb.validarCampos(data.lote, camposLote);
             if(validacion_lote) throw {msg: validacion_lote};
 
-            const resultado = await that.documentosBodegasHelpers.consultarItem(data);
+            const resultado:any = await that.dsbsHlp.consultarItem(data);
 
                 if (resultado.payload.rows.length >0) {
-                    throw {msg: "El producto " + data.codigo_producto + " ya se encuentra registrado en el documento de traslado."}; 
+                    throw {msg: "El producto " + data.codigo_producto + " ya se encuentra registrado en el documento de traslado."};
                 }
                 else
                 {
-                    
-                    var guardar = await that.documentosBodegasHelpers.guardarItemE007(data);
+
+                    var guardar = await that.dsbsHlp.guardarItemE007(data);
                     if(guardar.error) throw {msg: "error al guardar el producto " +data.codigo_producto };
-                    resultado.payload.msg  = "El producto " + data.codigo_producto + " se registro exitosamente.";                    
+                    resultado.payload.msg  = "El producto " + data.codigo_producto + " se registro exitosamente.";
 
                 }
-            
+
             resultado.newToken = newToken;
             console.log("agregarItem >> documentosbodegasController ", resultado);
 
@@ -298,12 +298,12 @@ export default class documentosbodegasController {
 
         } catch (error) {
             console.log("error ---------------------- ", error);
-            
+
             const response = { error: true, payload: error, newToken: newToken };
             res.send(response);
             return false;
         }
-        
+
     }
 
     async eliminarItem (req: Request, res: Response)
@@ -313,7 +313,7 @@ export default class documentosbodegasController {
         const newToken = res.getHeader("newToken");
 
         try {
-            const resultado = await this.documentosBodegasHelpers.eliminarItemE007(data);
+            const resultado:any = await this.dsbsHlp.eliminarItemE007(data);
             resultado.newToken = newToken;
             console.log('resultado de eliminarItemE007 >> ', resultado);
             res.send(resultado);
@@ -328,10 +328,10 @@ export default class documentosbodegasController {
     }
 
     /**
-     * 
-     * @param req 
-     * @param res 
-     * @returns 
+     *
+     * @param req
+     * @param res
+     * @returns
      */
     async listarProductosAdd (req: Request, res: Response)
     {
@@ -341,8 +341,8 @@ export default class documentosbodegasController {
         const newToken = res.getHeader("newToken");
 
         try {
-            const lista_Productos_seleccionados = await this.documentosBodegasHelpers.listarProductosAdd(data);
-            lista_Productos_seleccionados .newToken = newToken;
+            const lista_Productos_seleccionados:any = await this.dsbsHlp.listarProductosAdd(data);
+            lista_Productos_seleccionados.newToken = newToken;
             console.log("lista_Productos_seleccionados >> documentosbodegasController ", lista_Productos_seleccionados );
             res.send(lista_Productos_seleccionados);
             return true;
@@ -359,9 +359,9 @@ export default class documentosbodegasController {
      * agrega el detalle del documento
      * elimina los movimientos del concepto egreso
      * elimina el temporal del documento
-     * @param req 
-     * @param res 
-     * @returns 
+     * @param req
+     * @param res
+     * @returns
      */
     async crearDocumento(req: Request, res: Response)
     {
@@ -372,7 +372,7 @@ export default class documentosbodegasController {
         var trx;
 
         try {
-            const crearDocumento = await this.documentosBodegasHelpers.crearDocumento(data).then(async crear_Documento=>{
+            const crearDocumento:any = await this.dsbsHlp.crearDocumento(data).then(async (crear_Documento:any)=>{
                 console.log("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n###############################   crearDocumento    ###############################\n\n\n\n",
                  crear_Documento,"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
 
@@ -384,27 +384,27 @@ export default class documentosbodegasController {
                 parametros['numeracion_documento'] = crear_Documento.resultado.numeracion_documento;
                 parametros['sw_costo_manual'] = '0';
                 parametros['departamento'] = '011';
-                
+
                 parametros['doc_tmp_id'] = data.doc_tmp_id;
                 parametros['concepto_egreso_id'] = data.concepto_egreso_id;
                 parametros['tipo_id_tercero'] = data.tipo_id_tercero;
                 parametros['tercero_id'] = data.tercero_id;
                 parametros['usuarioId'] = data.usuarioId;
 
-                return await this.documentosBodegasHelpers.agregarMovimientoConceptoEgreso(parametros, trx);
+                return await this.dsbsHlp.agregarMovimientoConceptoEgreso(parametros, trx);
             }).then(async movimiento_conceptos_egresos_agregado =>{
 
                 trx = movimiento_conceptos_egresos_agregado.trx;
-                return await this.documentosBodegasHelpers.agregardocumento_d(parametros,trx);
+                return await this.dsbsHlp.agregardocumento_d(parametros,trx);
 
             }).then(async documento_d_agregado => {
 
                 trx = documento_d_agregado.trx;
-                return await this.documentosBodegasHelpers.eliminarMovimientoConceptoEgreso(parametros, trx);
+                return await this.dsbsHlp.eliminarMovimientoConceptoEgreso(parametros, trx);
 
             }).then(async eliminar_movimiento_concepto_egreso => {
                 trx = eliminar_movimiento_concepto_egreso.trx;
-                return this.documentosBodegasHelpers.eliminarDocumentoTemporal_d(parametros, trx);
+                return this.dsbsHlp.eliminarDocumentoTemporal_d(parametros, trx);
             }).then(async eliminar_documento_temporal_d => {
                 trx = eliminar_documento_temporal_d.trx;
                 return eliminar_documento_temporal_d;
@@ -417,15 +417,15 @@ export default class documentosbodegasController {
                     throw ' Fallo ';
                 }
             })
-            
+
             const renponse = { error: false, payload: crearDocumento, newToken: newToken };
             console.log("-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*\n\n\n\n\n\n\n\n crearDocumento FINAL!!!!!!!!! >>>> \n", renponse, "\n\n\n\n\n\n\n\n-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*");
             res.send(renponse);
             return true;
-            
+
         } catch (error) {
             console.log(`/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*\n\n\n\n\n\n\n\n\n${error}\n\n\n\n\n\n\n\n\n/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*/*`);
-            
+
             const response = { error: true, payload: error, newToken: newToken };
             res.send(response);
             return false;
@@ -436,27 +436,27 @@ export default class documentosbodegasController {
      * Genera el PDF del documento
      * @param parametros debetener los siguientes campos:
      * @param empresa_id empresa de donde se realiza la consulta
-     * @param prefijo  
+     * @param prefijo
      * @param numero
      * @param tipoEngreso
      */
 
     async generarPDfDocumentoBodega(req: Request, res: Response){
-        var parametros = req.body;        
+        var parametros = req.body;
         var tipoEngreso = null;
         tipoEngreso = parametros.tipoEngreso;
         parametros.tipoEngreso = JSON.parse(tipoEngreso)
 
-        console.log('generarPDfDocumentoBodega ************************', parametros);        
-        
-        let campos = [{op: 'empresa_id', txt: 'id empresa'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'numero', txt: 'numero de documento'}, {op: 'tipoEngreso', txt: 'tipo de engreso'}]; 
-        let validacion = this.Global.validarCampos(parametros, campos);
+        console.log('generarPDfDocumentoBodega ************************', parametros);
+
+        let campos = [{op: 'empresa_id', txt: 'id empresa'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'numero', txt: 'numero de documento'}, {op: 'tipoEngreso', txt: 'tipo de engreso'}];
+        let validacion = this.Glb.validarCampos(parametros, campos);
         if(validacion) throw {msg: validacion};
-        parametros.serverUrl = this.Global.getReqReferer(req)
+        parametros.serverUrl = this.Glb.getReqReferer(req)
         console.log('parametros.serverUrl', parametros.serverUrl);
-        let response = await this.documentosBodegasHelpers.generarPDfDocumentoBodega(parametros)
-        res.send(this.Global.r(response));
-        
+        let response = await this.dsbsHlp.generarPDfDocumentoBodega(parametros)
+        res.send(this.Glb.r(response));
+
     }
 
     /**
@@ -465,8 +465,8 @@ export default class documentosbodegasController {
      * @returns {response {error: bool, payload: any[]}}
      */
     async listarProveedores(req:Request, res:Response){
-        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarProveedores(req.query);
-        res.send(this.Global.r({error: false, payload: response}));
+        let response = await this.dsbsHlp.dsbsQry.listarProveedores(req.query);
+        res.send(this.Glb.r({error: false, payload: response}));
     }
 
     /**
@@ -474,9 +474,9 @@ export default class documentosbodegasController {
      * +Descripcion: Lista productos para ser asignados
      * @returns {response {error: bool, payload: any[]}}
      */
-    async listarProductosParaAsignar(req:Request, res:Response){        
-        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarProductosParaAsignar(req.query);
-        res.send(this.Global.r({error: false, payload: response}));
+    async listarProductosParaAsignar(req:Request, res:Response){
+        let response = await this.dsbsHlp.dsbsQry.listarProductosParaAsignar(req.query);
+        res.send(this.Glb.r({error: false, payload: response}));
     }
 
     /**
@@ -484,9 +484,9 @@ export default class documentosbodegasController {
      * +Descripcion: Lista productos por autorizar
      * @returns {response {error: bool, payload: any[]}}
      */
-    async listarProductosPorAutorizar(req:Request, res:Response){        
-        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarProductosPorAutorizar(req.query);
-        res.send(this.Global.r({error: false, payload: response}));
+    async listarProductosPorAutorizar(req:Request, res:Response){
+        let response = await this.dsbsHlp.dsbsQry.listarProductosPorAutorizar(req.query);
+        res.send(this.Glb.r({error: false, payload: response}));
     }
 
     /**
@@ -496,16 +496,16 @@ export default class documentosbodegasController {
      */
     async listarGetDocTemporal(req:Request, res:Response){
 
-        let dias_vencimiento = await this.documentosBodegasHelpers.documentosBodegasQuery.obtenerDiasVencimiento(req.query)        
+        let dias_vencimiento = await this.dsbsHlp.dsbsQry.obtenerDiasVencimiento(req.query)
         let dias_venc = dias_vencimiento.length ?  dias_vencimiento[0].valor : 45;
-        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarGetDocTemporal(req.query);
+        let response = await this.dsbsHlp.dsbsQry.listarGetDocTemporal(req.query);
 
-        if (response.length > 0) {            
+        if (response.length > 0) {
             response[0].dias_venc = dias_venc
             // console.log("listarGetDocTemporal Controller dias_venc ---------------------- ", response);
         }
 
-        res.send(this.Global.r({error: false, payload: response}));
+        res.send(this.Glb.r({error: false, payload: response}));
     }
 
     /**
@@ -513,7 +513,7 @@ export default class documentosbodegasController {
      * +Descripcion: Insertar item FOC
      * @returns {response {error: bool, payload: any[]}}
      */
-    async insertItemFOC(req:Request, res:Response){        
+    async insertItemFOC(req:Request, res:Response){
         let data: any = req.body
         let campos = [
             {op: 'cantidad', txt: 'cantidad'},
@@ -530,27 +530,27 @@ export default class documentosbodegasController {
             // {op: 'porcentajeGravamen', txt: 'porcentaje iva'},
             {op: 'docTmpId', txt: 'documento temporal id'},
         ]
-        let validacion = this.Global.validarCampos(data, campos);
+        let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.documentosBodegasHelpers.insertItemFOC(data);
-        res.send(this.Global.r({error: response.error, payload: response.payload}));
+        let response = await this.dsbsHlp.insertItemFOC(data);
+        res.send(this.Glb.r({error: response.error, payload: response.payload}));
     }
 
     /**
-     * +Documento: Es generico se puede utilizar para diferentes 
+     * +Documento: Es generico se puede utilizar para diferentes
      * +Descripcion: Eliminar item producto FOC
      * @returns {response {error: bool, payload: any[]}}
      */
-    async deleteItemProductoFOC(req:Request, res:Response){        
+    async deleteItemProductoFOC(req:Request, res:Response){
         let data: any = req.body
         let campos = [
             {op: 'codProducto', txt: 'codigo producto'},
             {op: 'itemId', txt: 'item'},
         ]
-        let validacion = this.Global.validarCampos(data, campos);
+        let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.documentosBodegasHelpers.deleteItemProducto(data);
-        res.send(this.Global.r({error: response.error, payload: response.payload}));
+        let response:any = await this.dsbsHlp.deleteItemProducto(data);
+        res.send(this.Glb.r({error: response.error, payload: response.payload}));
     }
 
     /**
@@ -558,16 +558,16 @@ export default class documentosbodegasController {
      * +Descripcion: Eliminar temporal creado
      * @returns {response {error: bool, payload: any[]}}
      */
-    async deleteGetDocTemp(req:Request, res:Response){        
+    async deleteGetDocTemp(req:Request, res:Response){
         let data: any = req.body
         let campos = [
             {op: 'ordenPedidoId', txt: 'Orden pedido Id'},
             {op: 'itemId', txt: 'item'},
         ]
-        let validacion = this.Global.validarCampos(data, campos);
+        let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let error = await this.documentosBodegasHelpers.deleteGetDocTemp(data);
-        res.send(this.Global.r({error}));
+        let error = await this.dsbsHlp.deleteGetDocTemp(data);
+        res.send(this.Glb.r({error}));
     }
 
     /**
@@ -583,11 +583,11 @@ export default class documentosbodegasController {
             {op: 'observacion', txt: 'documento bodega id'},
             {op: 'helpers', txt: 'identificador de documento'},
         ]
-        let validacion = this.Global.validarCampos(data, campos);
+        let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let funcion = 'newDocTemp'+data.helpers
-        let error = await this.documentosBodegasHelpers[funcion](data);
-        res.send(this.Global.r({error}));
+        let error = await this.dsbsHlp[funcion](data);
+        res.send(this.Glb.r({error}));
     }
 
     /**
@@ -606,20 +606,20 @@ export default class documentosbodegasController {
             {op: 'total_costo', txt: 'total costo'},
             {op: 'helpers', txt: 'identificador de documento'},
         ]
-        let validacion = this.Global.validarCampos(data, campos);
+        let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let funcion = 'addItemDocTemporal'+data.helpers
-        let error = await this.documentosBodegasHelpers[funcion](data);
-        res.send(this.Global.r({error}));
+        let error = await this.dsbsHlp[funcion](data);
+        res.send(this.Glb.r({error}));
     }
 
-    /**     
+    /**
      * +Descripcion: Lista los item temporales
      * @returns {response {error: bool, payload: any[]}}
      */
     async listarGetItemsDocTemporal(req:Request, res:Response){
-        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarGetItemsDocTemporal(req.query);        
-        res.send(this.Global.r({error: false, payload: response}));
+        let response = await this.dsbsHlp.dsbsQry.listarGetItemsDocTemporal(req.query);
+        res.send(this.Glb.r({error: false, payload: response}));
     }
 
     /**
@@ -629,13 +629,13 @@ export default class documentosbodegasController {
      */
     async eliminarProductoMovimientoBodegaTemporal(req:Request, res:Response){
         let data: any = req.body
-        let campos = [            
+        let campos = [
             {op: 'itemId', txt: 'item id'}
         ]
-        let validacion = this.Global.validarCampos(data, campos);
+        let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let error = await this.documentosBodegasHelpers.eliminarProductoMovimientoBodegaTemporal(data);
-        res.send(this.Global.r({error}));
+        let error = await this.dsbsHlp.eliminarProductoMovimientoBodegaTemporal(data);
+        res.send(this.Glb.r({error}));
     }
 
     /**
@@ -645,16 +645,16 @@ export default class documentosbodegasController {
      */
     async execCrearDocumento(req:Request, res:Response){
         let data: any = req.body
-        let campos = [            
+        let campos = [
             {op: 'docTempId', txt: 'Documento temporal id'},
             {op: 'ordenPedidoId', txt: 'Orden pedido id'},
             {op: 'bodegas_pedidos', txt: 'bodegas pedidos'},
         ]
-        let validacion = this.Global.validarCampos(data, campos);
+        let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        data.serverUrl = this.Global.getReqReferer(req)
-        let error = await this.documentosBodegasHelpers.execCrearDocumento(data);
-        res.send(this.Global.r(error));
+        data.serverUrl = this.Glb.getReqReferer(req)
+        let error = await this.dsbsHlp.execCrearDocumento(data);
+        res.send(this.Glb.r(error));
     }
 
     /**
@@ -663,8 +663,8 @@ export default class documentosbodegasController {
      */
     async listarTiposDocumentosBodegaEmpresa(req: Request, res: Response) {
         console.log("listarTiposDocumentosBodegaEmpresa --------------- ", req.query);
-        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarTiposDocumentosBodegaEmpresa(req.query);
-        res.send(this.Global.r({ error: false, payload: response }));
+        let response = await this.dsbsHlp.dsbsQry.listarTiposDocumentosBodegaEmpresa(req.query);
+        res.send(this.Glb.r({ error: false, payload: response }));
     }
 
     /*
@@ -672,66 +672,66 @@ export default class documentosbodegasController {
      * @returns {response {error: bool, payload: any[]}}
      */
     async listarDocumetosTemporales(req: Request, res: Response) {
-        var obj = req.query; 
+        var obj = req.query;
         // obj.numeroDocumento= JSON.parse(req.query.numeroDocumento.toString());
         // console.log("listarDocumetosTemporales --------------- " obj);
-        let response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarDocumetosTemporales(req.query);        
-        res.send(this.Global.r({ error: false, payload: response }));
+        let response = await this.dsbsHlp.dsbsQry.listarDocumetosTemporales(req.query);
+        res.send(this.Glb.r({ error: false, payload: response }));
     }
-   
+
     /*
      * +Descripcion: Lista proveedores por filtro de busqueda
      * @returns {response {error: bool, payload: any[]}}
      */
     async eliminarGetDocTemporal(req: Request, res: Response) {
-        var obj = req.query; 
+        var obj = req.query;
         let campos = [
             {op: 'doc_tmp_id', txt: 'bodega farmacia'},
             {op: 'usuarioId', txt: 'usuario'},
         ];
-        let validacion = this.Global.validarCampos(obj, campos);
+        let validacion = this.Glb.validarCampos(obj, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.documentosBodegasHelpers.eliminarGetDocTemporal(req.query);        
-        res.send(this.Global.r({ error: false, payload: response }));
+        let response = await this.dsbsHlp.eliminarGetDocTemporal(req.query);
+        res.send(this.Glb.r({ error: false, payload: response }));
     }
-    
+
     async listarDocumetosGenerados(req: Request, res: Response) {
-        var obj = req.query; 
+        var obj = req.query;
         let campos = [
             {op: 'tipoDocGeneralId', txt: 'documento general'},
             {op: 'invTipoMovimiento', txt: 'tipo de movimiento'},
         ];
-        let validacion = this.Global.validarCampos(obj, campos);
+        let validacion = this.Glb.validarCampos(obj, campos);
         if(validacion) throw {msg: validacion};
         let response = null
         if (obj.tipoDocGeneralId == 'I011') {
-             response = await this.documentosBodegasHelpers.listarDocumetosGenerados_I011(obj);   
+             response = await this.dsbsHlp.listarDocumetosGenerados_I011(obj);
         } else {
-             response = await this.documentosBodegasHelpers.documentosBodegasQuery.listarDocumetosGenerados(obj);   
+             response = await this.dsbsHlp.dsbsQry.listarDocumetosGenerados(obj);
         }
         // console.log("OBJ listarDocumetosGenerados ----------------> ", obj);
         // console.log("response listarDocumetosGenerados >>>> ", response);
-        res.send(this.Global.r({ error: false, payload: response }));
+        res.send(this.Glb.r({ error: false, payload: response }));
 
     }
-  
+
     async crearHtmlAutorizacion(req: Request, res: Response) {
-        var obj = req.query; 
+        var obj = req.query;
         let campos = [
             {op: 'empresa_id', txt: 'id empresa'},
             {op: 'prefijo', txt: 'prefijo'},
             {op: 'numero', txt: 'numero de documento'},
         ];
-        obj.serverUrl = this.Global.getReqReferer(req)
-        let validacion = this.Global.validarCampos(obj, campos);
+        obj.serverUrl = this.Glb.getReqReferer(req)
+        let validacion = this.Glb.validarCampos(obj, campos);
         if(validacion) throw {msg: validacion};
         console.log("prueba crearHtmlAutorizacion >>>> ", obj);
-        let response = await this.documentosBodegasHelpers.crearHtmlAutorizacion(obj);          
-        res.send(this.Global.r(response));
+        let response = await this.dsbsHlp.crearHtmlAutorizacion(obj);
+        res.send(this.Glb.r(response));
     }
-  
+
     async imprimirTorre(req: Request, res: Response) {
-        var obj = req.query; 
+        var obj = req.query;
         console.log("prueba imprimirTorre >>>> ", obj);
         let campos = [
             {op: 'prefijo', txt: 'prefijo de documento'},
@@ -740,10 +740,23 @@ export default class documentosbodegasController {
             {op: 'numeroFactura', txt: 'numero de la factura'},
             {op: 'torre', txt: 'torre'},
         ];
-        obj.serverUrl = this.Global.getReqReferer(req)
-        let validacion = this.Global.validarCampos(obj, campos);
+        obj.serverUrl = this.Glb.getReqReferer(req)
+        let validacion = this.Glb.validarCampos(obj, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.documentosBodegasHelpers.imprimirTorre(obj);          
-        res.send(this.Global.r(response));
+        let response = await this.dsbsHlp.imprimirTorre(obj);
+        res.send(this.Glb.r(response));
+    }
+
+
+    /**
+        * +Descripcion: Consultar Documentos Usuario
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async _consultarDocumentosUsuario(req:Request, res:Response){
+        let data:any = req.body;
+        let validacion = this.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'},{op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'},{op: 'tipoDocumento', txt: 'tipo documentos'},{op: 'usuarioId', txt: 'usuario'}]);
+        if(validacion) throw {msg: validacion};
+        let docTmpId = await this.dsbsHlp.dsbsQry._consultarDocumentosUsuario(data.empresaId, data.centroUtilidadId, data.bodegaId, data.tipoDocumento, data.usuarioId);
+        res.send(this.Glb.r({payload:{docTmpId}}));
     }
 }

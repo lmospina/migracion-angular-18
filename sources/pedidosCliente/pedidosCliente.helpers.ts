@@ -201,12 +201,6 @@ class PedidosClienteHelper {
         return result;
     }
 
-    async consultarResponsableEstadoPedido(numeroPedido:string|number, estadoPedido: string, trx = null){
-        const result = await this.pscsQry.consultarResponsableEstadoPedido(numeroPedido, estadoPedido, trx);
-        if(result.error) throw result;
-        return result;
-    }
-
     async consultarDetalleCotizacion(numeroCotizacion: string|number, bodegaId: string, terminoBusqueda = '', bodegaOrigenId = '') {
         const result = await this.pscsQry.consultarDetalleCotizacion(numeroCotizacion, bodegaId, terminoBusqueda, bodegaOrigenId);
         if(result.error) throw result;
@@ -307,16 +301,6 @@ class PedidosClienteHelper {
         return {error: false, payload: value ? [] : []};
     }
 
-
-    async insertResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx = null) {
-        const result = await this.pscsQry.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
-        if(result.error) throw result;
-        if(result.payload.rowCount < 1) throw {msg: 'El responsable del pedido ' + numeroPedido + ' no fue actualizado'};
-        if(result.payload.rowCount > 1) throw {msg: 'Se actualizaron mas de dos responsables del pedido.'};
-        return {error: false, payload: result.payload.rows[0].venta_orden_pedido_estado_id};
-    }
-
-
     async guardarLog(obj: any, trx){
         const result = await this.pscsQry.guardarLog(obj, trx);
         return this.checkRawInsert(result, 'Error al insetar el log del pedido', null, 'Se presento un error ya que se inserto mas de un un log', trx);
@@ -379,14 +363,6 @@ class PedidosClienteHelper {
     }
 
 
-    async actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx = null) {
-        const result = await this.pscsQry.actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
-        console.log('actualizarResponsablesPedidos ***********************', result.payload.length, result);
-        if(result.error) throw result;
-        if(result.payload.length < 1) throw {msg: 'El responsable del pedido ' + numeroPedido + ' no fue actualizado'};
-        if(result.payload.length > 1) throw {msg: 'Se actualizaron mas de dos responsables del pedido.'};
-        return {error: false, payload: result.payload[0].venta_orden_pedido_estado_id};
-    }
 
 
 
@@ -1072,7 +1048,7 @@ class PedidosClienteHelper {
         console.log('bods ***************************************', bods);
         if(producto){
             if(this.Global.isEmpty(data.contratoClienteId)){
-                let tercero = await this.tcrsCtl().TercerosHelper.obtenerClientePorId(data.tipoIdTercero, data.terceroId, data.empresaId);
+                let tercero = await this.tcrsCtl().tsHlp.obtenerClientePorId(data.tipoIdTercero, data.terceroId, data.empresaId);
                 if(tercero.payload.length <= 0) throw {msg: 'tercero no encontrado'};
                 data.contratoClienteId = tercero.payload[0].contrato_cliente_id;
             }
@@ -1320,17 +1296,14 @@ class PedidosClienteHelper {
 
         console.log('En funcion "asignar_responsables_pedidos"');
         //consulta si eñ estado ya se encuentra registrado para ese pedido
-        let responsableEstadoPedido =  await this.consultarResponsableEstadoPedido(numeroPedido, estadoPedido, trx);
+        let responsableEstadoPedido =  await this.pscsQry.consultarResponsableEstadoPedido(numeroPedido, estadoPedido, trx);
         console.log('responsableEstadoPedido ********************************', responsableEstadoPedido);
-
-        if (responsableEstadoPedido.payload.length > 0) {
-            await this.actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
+        if (responsableEstadoPedido.length > 0) {
+            await this.pscsQry.actualizarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
         } else {
-            await  this.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
+            await  this.pscsQry.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
         }
         await this.pscsQry.actualizarEstadoActualPedido(numeroPedido, estadoPedido, trx);
-
-
         /*
         query_1.then(function (responsable_estado_pedido) {
             console.log('despues de ejecutar el query_1, proximo if evalua: ', responsable_estado_pedido.length);
@@ -1380,7 +1353,7 @@ class PedidosClienteHelper {
             return {error: false, numeroPedido}
         } else {
             console.log('este es el estado', estadoPedido);
-            await  this.insertResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
+            await  this.pscsQry.insertarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
             console.log('este es el estado', estadoPedido);
             if(!(estadoPedido == '4' || estadoPedido == '5' || estadoPedido == '3' || estadoPedido == '9')){
                 let validacionMiltiple = await this.validarPedidoMultipleCliente(numeroPedido, trx);
@@ -2219,6 +2192,16 @@ class PedidosClienteHelper {
             if(pedidos.length != Object.keys(objPedidos).length || error) throw {msg: "Error al validar el detalle"};
         }
         return pedidos;
+    }
+
+
+    /**
+      * +Descripcion: otiene el listado de pedidos asignados a un suaurio y le agrega el detalle
+      * @returns {pedidos} array[number] lista de pedidos asignados
+    */
+    async obtenerDetallePedidoOperarioBodega(empresaId, nmeroPedido){
+        let detalleGeneral = await this.pscsQry.consultarDetallePedido(nmeroPedido, empresaId);
+        return detalleGeneral;
     }
 
 

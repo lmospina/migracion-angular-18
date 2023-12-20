@@ -356,7 +356,6 @@ export class listaProductosIngresados implements OnInit {
             justificacionIngreso: producto.justificacionIngreso,
             ordenPedidoId: this.data.listaGetDocTempotal.orden_pedido_id,
             totalCosto: total_costo,
-            // localProd: producto.localizacion,
             itemId: producto.item_id,
             valorUnitarioCompra: producto.valor_unitario,
             valorUnitarioFactura: producto.valor,
@@ -395,9 +394,7 @@ export class addNuevoLote implements OnInit {
         public dialog: MatDialog,){}
 
     async ngOnInit(): Promise<void>  {
-        console.log("addNuevoLote ---------------------- ", this.data);
         this.valorMaximo = this.data.cantidad_solicitada
-        
     }
 
     onKeyPressAll(event: KeyboardEvent) {

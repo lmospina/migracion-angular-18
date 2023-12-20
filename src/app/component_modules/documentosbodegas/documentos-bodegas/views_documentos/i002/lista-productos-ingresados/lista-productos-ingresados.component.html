@@ -50,13 +50,11 @@
                         <button style="font-size: x-large; color: #7c7c7c;" title="Agregar producto" 
                         [disabled]="listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 0" mat-icon-button
                         (click)="addItemDocTemporal(listaDetalleOrdenCompra[rowIndex])">
-                            <!-- <mat-icon>add_circle_outline</mat-icon> -->
                             <i class="bi bi-check-square"></i>
                         </button>
                         <button style="font-size: x-large; color: #008b05;" title="Nuevo lote" 
                         [disabled]="listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 0" mat-icon-button 
                         (click)="addNuevoLote(listaDetalleOrdenCompra[rowIndex])">
-                            <!-- <mat-icon>done</mat-icon> -->
                             <i class="bi bi-plus-square-fill"></i>
                         </button>
                     </span>

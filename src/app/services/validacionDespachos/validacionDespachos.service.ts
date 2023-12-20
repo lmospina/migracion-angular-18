@@ -29,4 +29,16 @@ export class validacionDespachosService {
         const result = this.comunicacionesService.getRequest(url, obj, this.emp)
         return result
     }
+
+    async obtenerClientes(obj: any){
+        var url = ApiRoutes.getionarPedidosClientes.listarClientes;
+        const result = await this.comunicacionesService.getRequest(url, obj, this.emp);
+        return result;
+    }
+
+    // async obtenerTransportadoras(obj: any){
+    //     var url = ApiRoutes.validaciondespachos.listar;
+    //     const result = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    //     return result;
+    // }
 }

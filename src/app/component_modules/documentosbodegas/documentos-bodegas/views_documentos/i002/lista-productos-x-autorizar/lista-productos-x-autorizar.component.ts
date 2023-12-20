@@ -103,7 +103,6 @@ export class listaProductosXAutorizar implements OnInit {
 
         let obj = {
             ordenPedidoId: this.data.valueOrdenesCompra.descripcion,
-            // ordenPedidoId: 234266, // Duana
         }
         const response = await this.service.get('listarProductosPorAutorizar', obj);
         if(this._snackBar.valError(response)) return [];

@@ -3,6 +3,9 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from '../../../../helpers_g/tabla';
 import { TemporalesDocumentosBodegasService } from 'src/app/services/bodegas/temporales-documentos-bodegas/temporales-documentos-bodegas.service';
 import { Router } from "@angular/router";
+import { MatDialog } from '@angular/material/dialog';
+import { I002Service } from 'src/app/services/bodegas/I002/i002.service';
+import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 
 @Component({
   selector: 'app-temporales-documentos-bodegas',
@@ -31,8 +34,9 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
     private TemporalesDocumentosBodegasService: TemporalesDocumentosBodegasService,
     private _snackBar: SnackBarService,
     public tabla: Tabla,
-    private router: Router
-
+    private router: Router,
+    public dialog: MatDialog,
+    private service: I002Service,
   ) { }
 
   /**
@@ -103,15 +107,42 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
 
   async eliminarItem(row)
   {
-    var obj = {
-      doc_tmp_id: row.doc_tmp_id
+    
+    if (row.tipo_doc_bodega_id == 'I002') {
+      await this.deleteGetDocTemp(row)
+      await this.listarDocumetosTemporales('');
+    }else{
+      var obj = {
+        doc_tmp_id: row.doc_tmp_id
+      }
+  
+      const eliminar_documento= await this.TemporalesDocumentosBodegasService.eliminarGetDocTemporal(obj);
+      var a =this.listarDocumetosTemporales('');
+    }
+  }
+
+  async deleteGetDocTemp(row){
+    let obj = {            
+        itemId: '-1',
+        tipoDelete: 2,
+        ordenPedidoId: row.orden,
+        docTmpId: row.doc_tmp_id
     }
 
-    const eliminar_documento= await this.TemporalesDocumentosBodegasService.eliminarGetDocTemporal(obj);
-    var a =this.listarDocumetosTemporales('');
-    
+    const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+        data: {title: 'Mensaje del Sistema', mensaje: 'Desea eliminar el documento?'},
+    });
 
-  }
+    dialogRef.afterClosed().subscribe(async result => {
+        if(result === true){
+            const response = await this.service.post('deleteGetDocTemp', obj);
+            if(this._snackBar.valError(response)) return [];
+            if (!response.error) {
+                this._snackBar.open('Se elimino el documento correctamente', 's')               
+            }
+        }
+    })
+}
 
   validarDelete(row)
   {

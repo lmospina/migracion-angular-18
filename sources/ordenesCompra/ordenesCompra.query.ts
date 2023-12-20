@@ -1844,13 +1844,26 @@ class Query {
 
     async listarOrdenCompraProveedor(obj:any){
 
-        var where = ` (SELECT (copdt.total_unidades - copdt.total_unidades_recibidas) as pendientes
+        console.log("listarOrdenCompraProveedor query -------------------------- ", obj);        
+
+        let and = ''
+
+        if (obj.valida != null) {
+            and = `a.orden_pedido_id::text = '${obj.termino_busqueda}'`
+        }else{
+            and = `a.orden_pedido_id::text ilike '%${obj.termino_busqueda}%'`
+        }
+
+        var where = `(SELECT (copdt.total_unidades - copdt.total_unidades_recibidas) as pendientes
                     FROM (
                     SELECT SUM(copd.numero_unidades) as total_unidades, 
                     SUM(COALESCE(copd.numero_unidades_recibidas,0)) as total_unidades_recibidas
                     FROM compras_ordenes_pedidos_detalle copd 
                     WHERE copd.orden_pedido_id = a.orden_pedido_id 
-                    ) as copdt ) > 0 AND a.orden_pedido_id::text ilike '%${obj.termino_busqueda}%' AND a.estado NOT IN ('2', '5') `;
+                    ) as copdt ) > 0 
+                    --AND a.orden_pedido_id::text ilike '%${obj.termino_busqueda}%' 
+                    ${and}
+                    AND a.estado NOT IN ('2', '5') `;
         if(obj.bloquearestado==='true'){
             where=`a.orden_pedido_id NOT IN 
                     (SELECT orden_pedido_id 

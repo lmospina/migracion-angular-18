@@ -5,8 +5,7 @@
                 <div style="width: 100%;">
                     <span style="position: fixed; margin-left: 6px;"><b>Transportadora</b></span>
                     <app-dft-select-srch-ngx _width="calc(28% - 5px)" style="margin-left: 6px;" [metodo]="listarTransportadoras" [value]="valueTransportadoras" [config]="config" 
-                    [data]="listaTransportadoras" placeholder = "Transportadora" class="dft_mr_right_10" (valueChange)="asignar('valueTransportadoras', $event)">
-                    </app-dft-select-srch-ngx>
+                    [data]="listaTransportadoras" placeholder = "Transportadora" class="dft_mr_right_10" (valueChange)="asignar('valueTransportadoras', $event)"></app-dft-select-srch-ngx>
                     
                     <span style="position: fixed;"><b>Numero Guía</b></span>
                     <mat-form-field appearance="fill" style="width: calc(17% - 5px);" class="dft_mr_right_10">
@@ -25,41 +24,32 @@
                     </mat-form-field>
                     
                     <span style="position: fixed;"><b>Cliente</b></span>
-                    <app-dft-select-srch-ngx _width="calc(28% - 5px)" [metodo]="listarClientes" [value]="valueClientes" [config]="config" 
-                    [data]="listaClientes" placeholder = "Seleccionar Cliente" class="dft_mr_right_10" (valueChange)="asignar('valueClientes', $event)">
-                    </app-dft-select-srch-ngx>        
+                    <app-dft-select-srch-ngx _width="calc(28% - 5px)" [metodo]="obtenerClientes" [value]="valueClientes" [config]="config" [deshabilitar]="deshabilitar"
+                    [data]="listaClientes" placeholder = "Seleccionar Cliente" class="dft_mr_right_10" (valueChange)="asignar('valueCliente', $event)"></app-dft-select-srch-ngx>
                 </div>
 
                 <div class="dft_flex_nowrap">
-                <!-- <div style="width: calc(29% - 18px);"> -->
                     <span style="position: fixed; margin-left: 6px;"><b>Tipo Empaque</b></span>
-                    <div style=" border: solid 0.5px #dcdcdc; border-radius: 15px; margin-left: 6px; width: calc(29% - 18px); display: flex; margin-bottom: 14px;">                    
-                        <!-- <span style="width: 50%;"></span> -->
+                    <div style=" border: solid 0.5px #dcdcdc; border-radius: 15px; margin-left: 6px; width: calc(29% - 18px); display: flex; margin-bottom: 14px;">                                            
                         <mat-form-field appearance="fill" style="margin-left: 6px; width: calc(31% - 5px);" class="dft_mr_right_10">
                             <mat-label>Caja</mat-label>
                             <input matInput placeholder="Caja" id="caja" formControlName="caja" (keypress)="onKeyPressAll($event)">
                         </mat-form-field>
-        
-                        <!-- <span style="width: 50%;">Nevera</span> -->
                         <mat-form-field appearance="fill" style="width: calc(31% - 5px);" class="dft_mr_right_10">
                             <mat-label>Nevera</mat-label>
                             <input matInput placeholder="Nevera" id="nevera" formControlName="nevera" (keypress)="onKeyPressAll($event)">
                         </mat-form-field>
-        
-                        <!-- <span style="width: 50%;">Bolsa</span> -->
                         <mat-form-field appearance="fill" style="width: calc(31% - 5px);" class="dft_mr_right_10">
                             <mat-label>Bolsa</mat-label>
                             <input matInput placeholder="Bolsa" id="bolsa" formControlName="bolsa" (keypress)="onKeyPressAll($event)">
                         </mat-form-field>    
                     </div>
-
                     <div style="width: calc(24% - 5px); margin-left: 13px;">
                         <span style="position: relative;"><b>Recibe</b></span>
                         <app-dft-select-srch-ngx _width="99%" [metodo]="listarOperarios" [value]="ValueOperarios" [config]="config" 
                         [data]="listaOperarios" placeholder = "Seleccionar Operarios" class="dft_mr_right_10" (valueChange)="asignar('ValueOperarios', $event)">
                         </app-dft-select-srch-ngx>
                     </div>
-
                     <div style="width: calc(46% - 5px); margin-left: 13px;">
                         <span style="position: fixed;"><b>Observacion</b></span>
                         <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_right_10">

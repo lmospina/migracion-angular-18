@@ -330,7 +330,6 @@ const ApiRoutes = {
     facturacionProveedores : {
         ingresarFactura: ruta('ingresarFactura', facturacionProveedores)
     },
-
 }
 
 export default ApiRoutes;

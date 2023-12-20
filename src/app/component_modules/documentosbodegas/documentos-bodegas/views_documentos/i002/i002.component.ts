@@ -99,6 +99,24 @@ export class I002Component implements OnInit {
     // -------------------------- Funcionalidades -------------------------- \\
 
     async ngOnInit(): Promise<void>  {
+
+        console.log("ngOnInit ------------------------ ", this.data);
+
+        if (this.data.doc_tmp_id != null && this.data.doc_tmp_id !="" && this.data.doc_tmp_id !=undefined) {
+            await this.listarProveedores('', this.data.codigo_proveedor_id)
+            this.valueListaProveedores = this.listaProveedores[0]            
+            await this.listarOrdenCompraProveedor(this.data.orden)
+            this.valueOrdenesCompra = this.listaOrdenCompraProveedor.find(item => item.numero_orden === this.data.orden)
+            await this.listarGetDocTemporal(this.data.orden)
+            if (this.productosIngresadosTab) {
+                this.productosIngresadosTab.listarDetalleOrdenCompra();
+                this.productosXAutorizarTab.listarProductosPorAutorizar();
+            }
+            await this.listarProductosTabla()
+        }
+
+        // console.log("ngOnInit ------------------------ pasa por aqui ");
+
         Object.assign(this.data, { valueListaProveedores: this.valueListaProveedores });
         Object.assign(this.data, { valueOrdenesCompra: this.valueOrdenesCompra });
         Object.assign(this.data, { valueTipoIngreso: this.valueTipoIngreso });
@@ -120,7 +138,7 @@ export class I002Component implements OnInit {
         this[campo] = $event;
         this.data[campo] = $event
         if (campo == 'valueListaProveedores') {
-            await this.listarOrdenCompraProveedor('')
+            await this.listarOrdenCompraProveedor('', true)
         }else if(campo == 'valueOrdenesCompra'){
             this.observacion = this.valueOrdenesCompra?.observacion
             this.data.observacion = this.observacion
@@ -166,11 +184,9 @@ export class I002Component implements OnInit {
           return false;
         } else if (cantidadProducto === 0) {
           this.entrar = "La Cantidad debe ser menor a ";
-        //   cantidadProducto = null;
           return true;
         } else {
           this.entrar = "La Cantidad debe ser mayor a 0 y menor que ";
-        //   cantidadProducto = null;
           return true;
         }
     }
@@ -253,8 +269,24 @@ export class I002Component implements OnInit {
 
     // -------------------------- Servicios -------------------------- \\
 
-    async listarProveedores(terminoBusqueda){
-        const response = await this.service.get('listarProveedores', {terminoBusqueda});
+    async listarProveedores(terminoBusqueda, proveedor = null){
+
+        let obj
+
+        if (proveedor != null) {
+            obj = {
+                terminoBusqueda: terminoBusqueda,
+                codigoProveedorId: proveedor
+            }
+        }else{
+            obj = {
+                terminoBusqueda: terminoBusqueda
+            }
+        }
+        
+        console.log("listarProveedores ----------------------- ", obj);
+        
+        const response = await this.service.get('listarProveedores', obj);
         if(this._snackBar.valError(response)) return;
         return this.listaProveedores = response.payload;
     }
@@ -305,13 +337,18 @@ export class I002Component implements OnInit {
         return data;
     }
 
-    async listarOrdenCompraProveedor(terminoBusqueda){
+    async listarOrdenCompraProveedor(terminoBusqueda, valida: any = null){
+
+
         let obj = {
             prefijo: this.data.prefijo,
             codigo_proveedor_id: this.valueListaProveedores.id,
             bloquearEstados: true,
-            termino_busqueda: terminoBusqueda
-        }        
+            termino_busqueda: terminoBusqueda,
+            valida: valida
+        }
+        console.log("listarOrdenCompraProveedor ++++++++++++++++++++++ ", obj);
+        
         const response = await this.service.listarOrdenCompraProveedor(obj);
         if(this._snackBar.valError(response)) return [];
         this.listaOrdenCompraProveedor = response.payload     
@@ -342,9 +379,6 @@ export class I002Component implements OnInit {
                 if(this._snackBar.valError(response)) return [];
                 if (!response.error) {
                     this._snackBar.open('Se elimino el documento correctamente', 's')
-                    // this.data.validaTabla = undefined
-                    console.log("deleteGetDocTemp -------------------------- ",  this.data.listaGetDocTempotal);
-                    
                     delete this.data.validaTabla
                     await this.listarGetDocTemporal(this.valueOrdenesCompra.descripcion)
                     this.productosIngresadosTab.ngOnInit();
@@ -422,7 +456,13 @@ export class I002Component implements OnInit {
 
             if (this.listaProductos.length > 0) {                
                 Object.assign(this.data, { validaTabla: this.listaProductos });
-                this.productosIngresadosTab.listarDetalleOrdenCompra();
+
+                if (this.data.doc_tmp_id != null && this.data.doc_tmp_id !="" && this.data.doc_tmp_id !=undefined) {
+
+                    this.productosIngresadosTab.ngOnInit();
+                }else{
+                    this.productosIngresadosTab.listarDetalleOrdenCompra();
+                }
                 this.renderGetDocItemTemporal()
             }else{
                 this.gravamen = 0
@@ -628,15 +668,15 @@ export class crearDocumentoFacturar implements OnInit {
             descripcionFija: this.obseracionDoc
         };
         
-        // const response = await this.crearDocumento()
+        const response = await this.crearDocumento()
 
         // console.log("parametros crearDocumento ----------------------- ", response);
 
-        // let datos = this.recorreProductos(parametros, response.payload.recepcion_parcial_id)
+        let datos = this.recorreProductos(parametros, response.payload.recepcion_parcial_id)
 
-        let datos = await this.recorreProductos(parametros, 1523456)
+        // let datos = await this.recorreProductos(parametros, 1523456)
 
-        let response = await this.ingresarFactura(datos)
+        // let response = await this.ingresarFactura(datos)
 
         console.log("parametros crearDocumento ----------------------- ", response);
 

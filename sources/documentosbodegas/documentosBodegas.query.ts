@@ -1034,6 +1034,20 @@ class DocumentosBodegasQuery {
 
     async listarProveedores(obj:any){
 
+        let and = ''
+        let where = ''
+
+        if (obj.codigoProveedorId != undefined) {
+            and = `and b.codigo_proveedor_id = ${obj.codigoProveedorId}`
+        }else{
+            where = `where
+            a.tipo_id_tercero ilike '%${obj.terminoBusqueda}%'
+            or a.tercero_id ilike '%${obj.terminoBusqueda}%'
+            or a.nombre_tercero ilike '%${obj.terminoBusqueda}%'
+            or a.direccion ilike '%${obj.terminoBusqueda}%'
+            or a.telefono ilike '%${obj.terminoBusqueda}%'`
+        }
+
         let sql = `select
                 b.codigo_proveedor_id as id,
                 a.tipo_id_tercero,
@@ -1048,12 +1062,8 @@ class DocumentosBodegasQuery {
                 a.tipo_id_tercero = b.tipo_id_tercero
                 and a.tercero_id = b.tercero_id
                 and b.empresa_id = '${obj.empresaId}'
-            where
-                a.tipo_id_tercero ilike '%${obj.terminoBusqueda}%'
-                or a.tercero_id ilike '%${obj.terminoBusqueda}%'
-                or a.nombre_tercero ilike '%${obj.terminoBusqueda}%'
-                or a.direccion ilike '%${obj.terminoBusqueda}%'
-                or a.telefono ilike '%${obj.terminoBusqueda}%'
+            ${and}
+            ${where}
             order by
                 4`
 

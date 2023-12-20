@@ -449,7 +449,8 @@ class OrdenesComprasHelper {
       centroUtilidad: obj.centroUtilidadId,
       bodega: obj.bodegaId,
       termino_busqueda: obj.termino_busqueda !== undefined ? obj.termino_busqueda : '',
-      filtraUnidadNegocio: obj.filtraUnidadNegocio
+      filtraUnidadNegocio: obj.filtraUnidadNegocio,
+      valida: obj.valida
     };
 
     const result = await this.OrdenesComprasQuery.listarOrdenCompraProveedor(paremetros)

@@ -65,9 +65,7 @@ export default class PedidosClienteController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarClientes(req:Request, res:Response){
-        let response = await this.pscsHlp.tcrsCtl().listaClientes(req.query);
-        if(response.error) throw response;
-        else res.send(this.Glb.r(response));
+        await this.pscsHlp.tcrsCtl().listaClientes(req, res);
     }
 
     /**
@@ -75,9 +73,7 @@ export default class PedidosClienteController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarVendedores(req:Request, res:Response){
-        let response = await this.pscsHlp.tcrsCtl().listaVendedores();
-        if(response.error) throw response;
-        else res.send(this.Glb.r(response));
+        await this.pscsHlp.tcrsCtl().listaVendedores(req, res);
     }
 
     /**
@@ -85,9 +81,7 @@ export default class PedidosClienteController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarLaboratorios(req:Request, res:Response){
-        let response = await this.pscsHlp.tcrsCtl().listarLaboratorios();
-        if(response.error) throw response;
-        else res.send(this.Glb.r(response));
+        await this.pscsHlp.tcrsCtl().listarLaboratorios(req, res);
     }
 
     /**

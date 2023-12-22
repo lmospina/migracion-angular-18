@@ -1,18 +1,13 @@
 import E008Query from './ejemplo.query';
-import Error from '../../global_helpers/error/error.helpers';
-import Redis from '../../config/redis';
-const { promisify } = require('util');
 import Global from '../../global_helpers/global.helpers';
 
 
 class E008Helper {
-  E008Query: E008Query;
-  Err: Error;
-  Glb: any;
+  E008Qry: E008Query;
+  Glb: Global;
 
   constructor() {
-    this.E008Query = new E008Query();
-    this.Err = new Error();
+    this.E008Qry = new E008Query();
     this.Glb = new Global();
   }
 

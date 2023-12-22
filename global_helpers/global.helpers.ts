@@ -51,8 +51,8 @@ class Global {
      * @param obj
      * @returns
      */
-    async generatePdf(obj: any) {
-
+    async generatePdf(obj: any, options = null) {
+        if(!options) options = null;
         return Promise.resolve().then(() => {
             let data = obj.data.info
             let htmlUrl = obj.html
@@ -82,7 +82,7 @@ class Global {
 
             promesa_2 = new Promise(function(resolve, reject){
 
-                htmlPdf.create(html).toFile('./src/assets/documents_generated/generals/'+namePdf+'.pdf', (err, res) => {
+                htmlPdf.create(html, options).toFile('./src/assets/documents_generated/generals/'+namePdf+'.pdf', (err, res) => {
                     if (err){
                         respuesta = {error: true, payload: err}
                         reject(respuesta)

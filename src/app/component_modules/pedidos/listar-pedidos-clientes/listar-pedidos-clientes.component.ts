@@ -2,15 +2,13 @@ import { Component, OnInit, Inject } from '@angular/core';
 import { ListarPedidosClientesService } from '../../../services/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.service';
 import { Router } from "@angular/router";
 import { global } from '../../../helpers_g/global';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import Fecha from '../../../helpers_g/fecha';
 import Texto from '../../../helpers_g/texto';
 import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import  { NgDialogAnimationService }  from '../../../services/dialog.service';
-import { A } from '@angular/cdk/keycodes';
 @Component({
     selector: 'app-listar-pedidos-clientes',
     templateUrl: './listar-pedidos-clientes.component.html',

@@ -4,6 +4,7 @@ import Constants from './Constants';
 let path = "apiRoutes/";
 let ordenesC = 'ListarOrdenes';
 let pedClientes = 'ListarPedidosClientes';
+let rotulos = 'rotulosDespachos';
 let pedFarmacias = 'ListarPedidosFarmacias';
 let asignarPedidos = 'AsignarPedidos';
 let separarPedidos = 'SeparacionPedidos';
@@ -153,7 +154,7 @@ const ApiRoutes = {
         obtenerDetallePedidoOperarioBodegaClientes: ruta('obtenerDetallePedidoOperarioBodegaClientes',separarPedidos),
         obtenerDetallePedidoOperarioBodegaFarmacias: ruta('obtenerDetallePedidoOperarioBodegaFarmacias',separarPedidos),
         eliminarDocumentoTemporalClientes: ruta('eliminarDocumentoTemporalClientes',separarPedidos),
-        eliminarDocumentoTemporalFarmacias: ruta('eliminarDocumentoTemporalFarmacias',separarPedidos),
+        eliminarDocumentoTemporalFarmacias: ruta('eliminarDocumentoTemporalFarmaciasf',separarPedidos),
         consultarDocumentosUsuario: ruta('consultarDocumentosUsuario',separarPedidos),
         obtenerJustificaciones: ruta('obtenerJustificaciones',separarPedidos),
         finalizarDocumentoTemporalClientes: ruta('finalizarDocumentoTemporalClientes',separarPedidos),
@@ -313,6 +314,16 @@ const ApiRoutes = {
         imprimirTorre: ruta('imprimirTorre', bodegas),
         //E008
         imprimirDocumentoDespacho: ruta('E008/imprimirDocumentoDespacho', bodegas),
+    },
+
+
+    rotulos : {
+        listarClientes: ruta('listarClientes', rotulos),
+        consultarDocumentosUsuario: ruta('consultarDocumentosUsuario', rotulos),
+        verificarDocumentos: ruta('verificarDocumentos', rotulos),
+        generarRotuloCaja: ruta('generarRotuloCaja', rotulos),
+
+
     },
 
 

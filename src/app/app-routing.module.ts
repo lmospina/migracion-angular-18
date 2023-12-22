@@ -12,6 +12,7 @@ import { DashboardComponent } from './component_modules/home/dashboard/dashboard
 
 import { ListarActasComponent } from './component_modules/ordenescompra/listar-actas/listar-actas.component';
 import { AdministracionPedidosFarmaciasComponent } from './component_modules/pedidos/administracion-pedidos-farmacias/administracion-pedidos-farmacias.component';
+import { RotulosComponent } from './component_modules/pedidos/rotulos/rotulos.component';
 import { AuditarPedidosComponent } from './component_modules/pedidos/auditar-pedidos/auditar-pedidos.component';
 import { GestionarPlanillasFarmaciasComponent } from './component_modules/planillasdespacho/gestionar-planillas-farmacias/gestionar-planillas-farmacias.component';
 import { AdministracionModulosComponent } from './component_modules/parametrizacion/administracion-modulos/administracion-modulos.component';
@@ -161,6 +162,8 @@ const routes: Routes = [
 
     { path: 'pedidos/#/SepararcionClientes', canActivate: [AuthGuard], component: SepararPedidosComponent, pathMatch: 'full', data: {tipo: 1}},
     { path: 'pedidos/#/SepararcionFarmacias', canActivate: [AuthGuard], component: SepararPedidosComponent, pathMatch: 'full', data: {tipo: 2}},
+
+    { path: 'pedidos/#/RotulosDespachos', canActivate: [AuthGuard], component: RotulosComponent, pathMatch: 'full' },
 
 
 

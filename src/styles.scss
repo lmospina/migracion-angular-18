@@ -587,3 +587,18 @@ hr.style-gradient-blue {
     cursor: pointer;
     /* Otros estilos según tus necesidades */
   }
+
+.simple-slide-toggle .mat-slide-toggle-label-content {
+    display: none; /* Oculta la etiqueta */
+}
+
+
+
+/* styles.css o styles.scss */
+.cliente-farmacias-toggle .mat-slide-toggle-thumb {
+    background-color: #5cb85c; /* Color del pulgar cuando está activo */
+}
+
+.cliente-farmacias-toggle .mat-slide-toggle-bar {
+background-color: yellowgreen; /* Color de la barra cuando está inactivo */
+}

@@ -25,6 +25,8 @@ export class MainToolbarComponent implements OnInit {
   @Input() opened_:  boolean;
   panelOpenState = false;
   empresaSeleccionada = "";
+  direccionEmpresa = "";
+  telefonosEmpresa = "";
   centroUtilidadSeleccionado = "";
   bodegaSeleccionada = "";
   empresas = [];
@@ -87,13 +89,16 @@ export class MainToolbarComponent implements OnInit {
   }
 
   seleccionarEmpresa(empresa : any){
-    //console.log("la empresa ++++++++++++++++++++++++",empresa);
+    console.log("la empresa ++++++++++++++++++++++++",empresa);
     //this.comunicacionesService.seleccionarEmpresa();
     //console.log("acaba de seleccionar la empresa")
     //this.comunicacionesService.obtenerCentrosUtilidadEmpresa('FD');
-    let nombreEmpresa = this.empresas.filter(item => { return item.empresa_id == this.empresaSeleccionada })[0].razon_social;
+    let emp = this.empresas.filter(item => { return item.empresa_id == this.empresaSeleccionada })[0];
+    let nombreEmpresa = emp.razon_social;
     this.nombreEmpresaFull = nombreEmpresa;
     this.nombreEmpresa = this.texto.recortarTexto(nombreEmpresa);
+    this.direccionEmpresa = emp.direccion;
+    this.telefonosEmpresa = emp.telefonos;
 
     this.comunicacionesService.obtenerCentrosUtilidadEmpresa(empresa);
     this.centrosUtilidad = [];
@@ -125,7 +130,7 @@ export class MainToolbarComponent implements OnInit {
   async seleccionarBodega(bodega : any){
     //console.log("la bodega ++++++++++++++++++++++++++++++",bodega)
     let nombreBodega = this.bodegas.filter(item => { return item.bodega_id == this.bodegaSeleccionada })[0].descripcion;
-    this.nombreBodegaFull = nombreBodega
+    this.nombreBodegaFull = nombreBodega;
     this.nombreBodega = this.texto.recortarTexto(nombreBodega);
     let usuario_id = JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id;
     let nombreUsuario = JSON.parse(localStorage.getItem("usuario") || '{}').rol?.nombre;
@@ -137,6 +142,8 @@ export class MainToolbarComponent implements OnInit {
       empresa_nombre: this.nombreEmpresaFull,
       centro_utilidad_id: this.centroUtilidadSeleccionado,
       centro_utilidad: this.nombreCentroUtilidad,
+      direccion: this.direccionEmpresa,
+      telefonos: this.telefonosEmpresa,
       centro_utilidad_nombre: this.nombreCentroUtilidadFull,
       bodega_id: this.bodegaSeleccionada,
       bodega: this.nombreBodega,
@@ -282,6 +289,8 @@ export class MainToolbarComponent implements OnInit {
         this.nombreEmpresa = 'DUANA & CIA LTDA';
         this.nombreEmpresaFull = 'DUANA & CIA LTDA';
         this.centroUtilidadSeleccionado = 'EC';
+        this.direccionEmpresa = 'CALLE 9B  42 - 115   LA FINCA';
+        this.telefonosEmpresa = '5185000';
         this.nombreCentroUtilidad = 'DUANA';
         this.nombreCentroUtilidadFull = 'DUANA';
         this.bodegaSeleccionada = 'EC';

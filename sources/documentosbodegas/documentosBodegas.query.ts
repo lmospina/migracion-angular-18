@@ -77,7 +77,8 @@ class DocumentosBodegasQuery {
                         c.tipo_doc_general_id AS tipo_doc_bodega_id,
                         d.descripcion AS tipo_clase_documento,
                         c.prefijo,
-                        c.descripcion
+                        c.descripcion,
+                        c.prefijo as text
                 FROM inv_bodegas_userpermisos a
                 INNER JOIN inv_bodegas_documentos b ON a.documento_id = b.documento_id
                 AND b.empresa_id = a.empresa_id

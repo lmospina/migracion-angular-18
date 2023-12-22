@@ -97,9 +97,7 @@ export default class PedidosFarmaciasController {
         * @returns {response {error: bool, payload: any[]}}
     */
      async listarLaboratorios(req:Request, res:Response){
-        let response = await this.psfsHlp.pscsCtl().pscsHlp.tcrsCtl().listarLaboratorios();
-        if(response.error) throw response;
-        else res.send(this.Glb.r(response));
+        await this.psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.listarLaboratorios();
     }
 
 

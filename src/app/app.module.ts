@@ -162,6 +162,7 @@ import { SelcccionarLoteComponent } from './component_modules/pedidos/separacion
 import { FinalizarSeparacionComponent } from './component_modules/pedidos/separacion-pedidos/separar-pedidos/finalizar-separacion/finalizar-separacion.component';
 import { JustificarPendienteComponent } from './component_modules/pedidos/separacion-pedidos/separar-pedidos/justificar-pendiente/justificar-pendiente.component';
 import { RotulosComponent } from './component_modules/pedidos/rotulos/rotulos.component';
+import { GenerarRotuloComponent } from './component_modules/pedidos/rotulos/generar-rotulo/generar-rotulo.component';
 
 @NgModule({
   declarations: [
@@ -306,6 +307,7 @@ import { RotulosComponent } from './component_modules/pedidos/rotulos/rotulos.co
     FinalizarSeparacionComponent,
     JustificarPendienteComponent,
     RotulosComponent,
+    GenerarRotuloComponent,
   ],
   imports: [
     BrowserModule,

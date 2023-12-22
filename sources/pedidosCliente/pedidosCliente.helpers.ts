@@ -579,11 +579,9 @@ class PedidosClienteHelper {
         if(producto.tiene_precio_pactado && parseFloat(data.precioProducto) > parseFloat(producto.precio_producto))
             throw {msg: 'Supera el precio pactado'};
 
-        let tercero = await this.tcrsCtl().obtenerClientePorId(data.tipoIdTercero, data.terceroId);
-        if(tercero.payload.length <= 0)
-            throw {msg: 'tercero no encontrado'};
-        if(tercero.payload[0].tipo_bloqueo_id !== '1')
-            throw {msg: 'El cliente seleccionado se encuentra bloqueado o inactivo'};
+        let tercero = await this.tcrsCtl().tsHlp.tsQry.obtenerClientePorId(data.tipoIdTercero, data.terceroId);
+        if(!tercero) throw {msg: 'tercero no encontrado'};
+        if(tercero.tipo_bloqueo_id !== '1') throw {msg: 'El cliente seleccionado se encuentra bloqueado o inactivo'};
 
         // let infoProducto = await this.productosController.pHelper.consultarPrecioReguladoProducto(data.empresa, data.codigoProducto, data.contratoClienteId);
         // if(infoProducto.error) throw infoProducto;
@@ -690,12 +688,9 @@ class PedidosClienteHelper {
         * @return {response {error: bool, payload: any[]}}
     */
     async insertarCaberceraCotizacion(cotizacion: any, trx = null){
-        let tercero = await this.tcrsCtl().obtenerClientePorId(cotizacion.cliente.tipo_id_tercero, cotizacion.cliente.tercero_id);
-        if(tercero.error) throw tercero;
-        if(tercero.payload.length <= 0)
-            throw {msg: 'tercero no encontrado'};
-        if(tercero.payload[0].tipo_bloqueo_id !== '1')
-            throw {msg: 'El cliente seleccionado se encuentra bloqueado o inactivo'};
+        let tercero = await this.tcrsCtl().tsHlp.tsQry.obtenerClientePorId(cotizacion.cliente.tipo_id_tercero, cotizacion.cliente.tercero_id);
+        if(!tercero) throw {msg: 'tercero no encontrado'};
+        if(tercero.tipo_bloqueo_id !== '1') throw {msg: 'El cliente seleccionado se encuentra bloqueado o inactivo'};
 
 
         let insercion = await this.pscsQry.insertarCaberceraCotizacion(cotizacion, trx);
@@ -1048,9 +1043,9 @@ class PedidosClienteHelper {
         console.log('bods ***************************************', bods);
         if(producto){
             if(this.Global.isEmpty(data.contratoClienteId)){
-                let tercero = await this.tcrsCtl().tsHlp.obtenerClientePorId(data.tipoIdTercero, data.terceroId, data.empresaId);
-                if(tercero.payload.length <= 0) throw {msg: 'tercero no encontrado'};
-                data.contratoClienteId = tercero.payload[0].contrato_cliente_id;
+                let tercero = await this.tcrsCtl().tsHlp.tsQry.obtenerClientePorId(data.tipoIdTercero, data.terceroId, data.empresaId);
+                if(!tercero) throw {msg: 'tercero no encontrado'};
+                data.contratoClienteId = tercero.contrato_cliente_id;
             }
             let filtroAvanzado:any = { };
             productos = await this.listarProductosClientesbodega(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProducto, data.tipoPedido, '5' , '', '', filtroAvanzado, 1, bods);
@@ -1147,9 +1142,9 @@ class PedidosClienteHelper {
 
         console.log('ValidacionValorRegulado', ValidacionValorRegulado);
 
-        let tercero = await this.tcrsCtl().obtenerClientePorId(cotizacion.tipoIdTercero, cotizacion.terceroId);
-        if(tercero.payload.length <= 0) throw {msg: 'tercero no encontrado'}
-        if(tercero.payload[0].tipo_bloqueo_id !== '1') throw {msg: 'El cliente seleccionado se encuentra bloqueado o inactivo'};
+        let tercero = await this.tcrsCtl().tsHlp.tsQry.obtenerClientePorId(cotizacion.tipoIdTercero, cotizacion.terceroId);
+        if(!tercero) throw {msg: 'tercero no encontrado'}
+        if(tercero.tipo_bloqueo_id !== '1') throw {msg: 'El cliente seleccionado se encuentra bloqueado o inactivo'};
 
         this.updateObservacionCarteraCotizacion(cotizacion);
 

@@ -753,10 +753,10 @@ export default class documentosbodegasController {
         * @returns {response {error: bool, payload: any[]}}
     */
      async _consultarDocumentosUsuario(req:Request, res:Response){
-        let data:any = req.body;
-        let validacion = this.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'},{op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'},{op: 'tipoDocumento', txt: 'tipo documentos'},{op: 'usuarioId', txt: 'usuario'}]);
+        let data:any = req.query;
+        let validacion = this.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'},{op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'},{op: 'tipoDocumento', txt: 'tipo documento'},{op: 'usuarioId', txt: 'usuario'}]);
         if(validacion) throw {msg: validacion};
-        let docTmpId = await this.dsbsHlp.dsbsQry._consultarDocumentosUsuario(data.empresaId, data.centroUtilidadId, data.bodegaId, data.tipoDocumento, data.usuarioId);
-        res.send(this.Glb.r({payload:{docTmpId}}));
+        let payload = await this.dsbsHlp.dsbsQry._consultarDocumentosUsuario(data.empresaId, data.centroUtilidadId, data.bodegaId, data.tipoDocumento, data.usuarioId);
+        res.send(this.Glb.r({payload}));
     }
 }

@@ -56,7 +56,8 @@ class TercerosQuery {
 
         let query = knex.raw(sql, {1:empresaId, 2:"%" + terminoBusqueda + "%"});
         console.log('listaClientes', this.Glb.sql(query));
-        return await this.Glb.rawSelectResponse(query);
+        let result = await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
     }
 
      /**
@@ -74,7 +75,8 @@ class TercerosQuery {
             WHERE a.estado = '1'`;
 
         let query = knex.raw(sql);
-        return await this.Glb.rawSelectResponse(query);
+        let result = await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
     }
 
     /**
@@ -84,7 +86,8 @@ class TercerosQuery {
     async listarLaboratorios(){
         let sql = `SELECT laboratorio_id, descripcion  FROM inv_laboratorios WHERE estado = '1'`;
         let query = knex.raw(sql);
-        return await this.Glb.rawSelectResponse(query);
+        let result = await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
     }
 
     /**
@@ -111,7 +114,8 @@ class TercerosQuery {
                     a.tipo_id_tercero = :2`;
 
         let query = knex.raw(sql, {1:terceroId, 2:tipoIdTercero});
-        return await this.Glb.rawSelectResponse(query);
+        let result = await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result, null, true);
     }
 
 

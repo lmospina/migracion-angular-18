@@ -164,18 +164,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
         let data = [];
         let response = await this.service.obtenerClientes({terminoBusqueda});
         if(this._snackBar.valError(response)) return [];
-        response.payload.forEach((item) => {
-            if ((item.tipo_id_tercero != 'AS' && item.tipo_id_tercero != 'CE' && item.tercero_id.length > 6) ||
-            (item.tipo_id_tercero === 'AS' && item.tercero_id === '505') ||
-            (item.tipo_id_tercero === 'CC' && item.tercero_id === '84') ||
-            (item.tipo_id_tercero === 'AS' && item.tercero_id === '258') ||
-            (item.tipo_id_tercero === 'NIT' && item.tercero_id === '17') ||
-            (item.tipo_id_tercero === 'CC' && item.tercero_id === '1083') ||
-            (item.tipo_id_tercero === 'CE' && item.tercero_id === '10365'))
-                data.push(item);
-
-        });
-        return data;
+        return this.form.validacionTercerosClientes(response.payload);
     }
 
     async listarVendedores(){

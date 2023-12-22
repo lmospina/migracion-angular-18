@@ -1,5 +1,4 @@
-import { Component, OnInit, Inject, Input } from '@angular/core';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { Component, OnInit, Inject, Input, Output, EventEmitter } from '@angular/core';
 import  { NgDialogAnimationService }  from '../../../../../../services/dialog.service';
 import { I002Service } from '../../../../../../services/bodegas/I002/i002.service'
 import { Router } from "@angular/router";
@@ -19,6 +18,7 @@ import  ComunicacionesService  from 'src/app/services/comunicaciones.service';
 export class listaProductosXAutorizar implements OnInit {
 
     @Input() data: any;
+    @Output() ejecutarEnPadre = new EventEmitter<void>();
     tablaProductos: any = {cols: [], allColumns: [] }
     listaProductosXAutorizar: any
     loading: boolean = false;
@@ -115,16 +115,16 @@ export class listaProductosXAutorizar implements OnInit {
         this.tabla.resizeTable(200);
     }
 
-    async deleteItemProductoFOC(rowIndex){
+    async deleteItemProductoFOC(value){
 
         let obj = {
-            codProducto: this.listaProductosXAutorizar[rowIndex].codigo_producto,
-            itemId: '-1',
+            codProducto: value.codigo_producto,
+            itemId: value.item_id,
             tipoDelete: 1
         }
 
         const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-            data: {title: 'Desea eliminar el siguiente producto?', mensaje: this.listaProductosXAutorizar[rowIndex].descripcion},
+            data: {title: 'Desea eliminar el siguiente producto?', mensaje: value.descripcion},
         });
 
         dialogRef.afterClosed().subscribe(async result => {

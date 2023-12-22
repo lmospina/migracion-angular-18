@@ -20,7 +20,7 @@
                 {{row[col.prop]}}
             </span>
             <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'">
-                <button mat-icon-button style="color: #db0000;" (click)="deleteItemProductoFOC(rowIndex)" [disabled]="!data.listaGetDocTempotal">                                 
+                <button mat-icon-button style="color: #db0000;" (click)="deleteItemProductoFOC(listaProductosXAutorizar[rowIndex])" [disabled]="!data.listaGetDocTempotal">                                 
                     <i class="bi bi-trash-fill"></i>
                 </button>
             </div>

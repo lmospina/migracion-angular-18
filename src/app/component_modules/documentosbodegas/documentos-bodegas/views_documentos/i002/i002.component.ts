@@ -48,6 +48,7 @@ export class I002Component implements OnInit {
     data = null;
     config  = {ctrl: this}
     opened_: boolean;
+    infoProdXAuto: any
     
     listaProveedores = []
     valueListaProveedores: any
@@ -82,6 +83,8 @@ export class I002Component implements OnInit {
     imptoCree: any = 0
     total: any = 0
 
+    buttonXAprobar: boolean = true
+
     constructor(
         private service: I002Service,
         private router: Router,
@@ -103,14 +106,22 @@ export class I002Component implements OnInit {
         console.log("ngOnInit ------------------------ ", this.data);
 
         if (this.data.doc_tmp_id != null && this.data.doc_tmp_id !="" && this.data.doc_tmp_id !=undefined) {
+            await this.valida()            
+            // this.tabs[1].title = this.tabs[1].title + ' ' + data.length
             await this.listarProveedores('', this.data.codigo_proveedor_id)
             this.valueListaProveedores = this.listaProveedores[0]            
             await this.listarOrdenCompraProveedor(this.data.orden)
             this.valueOrdenesCompra = this.listaOrdenCompraProveedor.find(item => item.numero_orden === this.data.orden)
+            this.observacion = this.valueOrdenesCompra?.observacion
             await this.listarGetDocTemporal(this.data.orden)
             if (this.productosIngresadosTab) {
+                Object.assign(this.data, { valueListaProveedores: this.valueListaProveedores });
+                Object.assign(this.data, { valueOrdenesCompra: this.valueOrdenesCompra });
+                Object.assign(this.data, { valueTipoIngreso: this.valueTipoIngreso });
+                Object.assign(this.data, { observacion: this.observacion });
                 this.productosIngresadosTab.listarDetalleOrdenCompra();
-                this.productosXAutorizarTab.listarProductosPorAutorizar();
+                this.productosXAutorizarTab.ngOnInit();
+                // this.valida()
             }
             await this.listarProductosTabla()
         }
@@ -124,6 +135,7 @@ export class I002Component implements OnInit {
         // this.valueTipoIngreso = '1'
         this.tabs.push({ index: 0, title: 'Productos Ingresados', tabKey: 'step1'});
         this.tabs.push({ index: 1, title: 'Pendientes X Autorizar', tabKey: 'step2' });
+        console.log("this.tabs ---------------------- ", this.infoProdXAuto, '\n ñ-------------------------- ', this.tabs[1].title + ' ' + this.infoProdXAuto.length);
         this.subscribeOpenedMenu()
         this.inicializarTabla()
         this.tabla.resizeTable(200);
@@ -170,11 +182,16 @@ export class I002Component implements OnInit {
         
         if (this.listaProductos) {
             if (this.listaProductos.length <= 0) {
+                this.valida()
+                console.log("validarButtons ------------1 ", false);
                 return false
             }else{
+                this.valida()
+                console.log("validarButtons ------------2 ", true);
                 return true
             }
         }else{
+            console.log("validarButtons ------------3 ", false);
             return false
         }
     }
@@ -193,6 +210,20 @@ export class I002Component implements OnInit {
 
     atras(){
         this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
+    }
+
+    valida(){
+        this.comunicacionesService.data$?.subscribe((data) => {
+            this.infoProdXAuto = data;
+            console.log(" que llega aqui  -------------------------- ", this.infoProdXAuto);
+            
+            if (this.infoProdXAuto?.length > 0) {
+                this.buttonXAprobar = false
+                return false
+            }
+            this.buttonXAprobar = true
+            return true
+        });
     }
 
     crearDocFacturar(){
@@ -283,8 +314,6 @@ export class I002Component implements OnInit {
                 terminoBusqueda: terminoBusqueda
             }
         }
-        
-        console.log("listarProveedores ----------------------- ", obj);
         
         const response = await this.service.get('listarProveedores', obj);
         if(this._snackBar.valError(response)) return;
@@ -459,7 +488,10 @@ export class I002Component implements OnInit {
 
                 if (this.data.doc_tmp_id != null && this.data.doc_tmp_id !="" && this.data.doc_tmp_id !=undefined) {
 
-                    this.productosIngresadosTab.ngOnInit();
+                    if (this.productosIngresadosTab) {                        
+                        this.productosIngresadosTab.ngOnInit();
+                    }
+                    
                 }else{
                     this.productosIngresadosTab.listarDetalleOrdenCompra();
                 }
@@ -494,6 +526,13 @@ export class I002Component implements OnInit {
 
             setTimeout(() => {
                 this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
+                this.valueCliente = null
+                this.valueListaProveedores = null
+                this.valueOrdenesCompra = null
+                this.valueProductos = null
+                this.valueTipoIngreso = null
+                this.listaProductos = null
+                this.listaDetalleOrdenCompra = null
             }, 2000);
     
             setTimeout(() => {
@@ -505,6 +544,13 @@ export class I002Component implements OnInit {
 
             setTimeout(() => {
                 this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE Y EL No DE COTIZACION ES "+ response.payload.numero_cotizacion + "...")
+                this.valueCliente = null
+                this.valueListaProveedores = null
+                this.valueOrdenesCompra = null
+                this.valueProductos = null
+                this.valueTipoIngreso = null
+                this.listaProductos = null
+                this.listaDetalleOrdenCompra = null
             }, 2000);
 
             const dialogRef = this.dialog.open(DialogConfirmarComponent, {

@@ -327,6 +327,7 @@ export class listaProductosIngresados implements OnInit {
         dialogRef.afterClosed().subscribe(async result => {
             if(result === true){
                 await this.guardarProducto(datos)
+                await this.listarDetalleOrdenCompra()
                 this.ejecutarEnPadre.emit()
             }
         })

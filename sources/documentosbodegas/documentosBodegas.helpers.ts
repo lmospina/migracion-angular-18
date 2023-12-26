@@ -1251,6 +1251,9 @@ class documentosBodegasHelpers {
     let lengthDatos = obj.length
     let count = 0
     let resultado = 0
+    
+    console.log("__ingresoAutorizacion --------------------- ", obj);
+    
 
     while (count => lengthDatos) {
       productos = obj[count]

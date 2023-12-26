@@ -96,18 +96,17 @@ export class I002Component implements OnInit {
         private tabChangeService: TabChangeService,
         private comunicacionesService:ComunicacionesService,
     
-    ) { this.data = this.router.getCurrentNavigation().extras.state; }
+    ) { this.data = this.router.getCurrentNavigation().extras.state
+        this.tabs.push({ index: 0, title: 'Productos Ingresados', tabKey: 'step1'})
+        this.tabs.push({ index: 1, title: 'Pendientes X Autorizar', tabKey: 'step2' })
+    }
 
 
     // -------------------------- Funcionalidades -------------------------- \\
 
     async ngOnInit(): Promise<void>  {
-
-        console.log("ngOnInit ------------------------ ", this.data);
-
         if (this.data.doc_tmp_id != null && this.data.doc_tmp_id !="" && this.data.doc_tmp_id !=undefined) {
-            await this.valida()            
-            // this.tabs[1].title = this.tabs[1].title + ' ' + data.length
+            await this.valida()
             await this.listarProveedores('', this.data.codigo_proveedor_id)
             this.valueListaProveedores = this.listaProveedores[0]            
             await this.listarOrdenCompraProveedor(this.data.orden)
@@ -125,17 +124,11 @@ export class I002Component implements OnInit {
             }
             await this.listarProductosTabla()
         }
-
-        // console.log("ngOnInit ------------------------ pasa por aqui ");
-
         Object.assign(this.data, { valueListaProveedores: this.valueListaProveedores });
         Object.assign(this.data, { valueOrdenesCompra: this.valueOrdenesCompra });
         Object.assign(this.data, { valueTipoIngreso: this.valueTipoIngreso });
         Object.assign(this.data, { observacion: this.observacion });
-        // this.valueTipoIngreso = '1'
-        this.tabs.push({ index: 0, title: 'Productos Ingresados', tabKey: 'step1'});
-        this.tabs.push({ index: 1, title: 'Pendientes X Autorizar', tabKey: 'step2' });
-        console.log("this.tabs ---------------------- ", this.infoProdXAuto, '\n ñ-------------------------- ', this.tabs[1].title + ' ' + this.infoProdXAuto.length);
+        
         this.subscribeOpenedMenu()
         this.inicializarTabla()
         this.tabla.resizeTable(200);
@@ -144,6 +137,7 @@ export class I002Component implements OnInit {
             item.descripcion = item.empresa + ' ' + item.descripcion
         });
         this.productosXAutorizarTab.listarProductosPorAutorizar();
+        await this.listarProductosTabla()
     }
 
     async asignar(campo:string, $event){
@@ -183,15 +177,12 @@ export class I002Component implements OnInit {
         if (this.listaProductos) {
             if (this.listaProductos.length <= 0) {
                 this.valida()
-                console.log("validarButtons ------------1 ", false);
                 return false
             }else{
                 this.valida()
-                console.log("validarButtons ------------2 ", true);
                 return true
             }
         }else{
-            console.log("validarButtons ------------3 ", false);
             return false
         }
     }
@@ -212,10 +203,13 @@ export class I002Component implements OnInit {
         this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
     }
 
+    async recargarDatos(){
+        await this.ngOnInit()
+    }
+
     valida(){
         this.comunicacionesService.data$?.subscribe((data) => {
             this.infoProdXAuto = data;
-            console.log(" que llega aqui  -------------------------- ", this.infoProdXAuto);
             
             if (this.infoProdXAuto?.length > 0) {
                 this.buttonXAprobar = false
@@ -479,7 +473,6 @@ export class I002Component implements OnInit {
         if(this._snackBar.valError(response)) return [];
         if (!response.error) {
             this.listaProductos = response.payload
-            console.log("listaProductos ------------------------------ ", this.listaProductos);            
             this.inicializarTabla()
             this.tabla.resizeTable(200);
 

@@ -43,11 +43,19 @@
         </div>
     </div>
 
+    <div class="dft_flex dft_column dft_mr_top_10">
+        <div style="width: 100%; text-align: center; margin-left: -12px;">
+            <button mat-button class="_bg_success _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="recargarDatos()">        
+                <span class="glyphicon glyphicon-plus"><i class="bi bi-arrow-repeat"></i></span> Refrescar
+            </button>
+        </div>
+    </div>
+
     <mat-divider style="margin-top: 20px;"></mat-divider>
 
     <mat-tab-group disableRipple (selectedTabChange)="tabChange($event)" [@.disabled]="true">
         <mat-tab *ngFor="let info of tabs" [label]="info.title">
-            <app-productos-ingresados #productosIngresadosTab (ejecutarEnPadre)="listarProductosTabla()" *ngIf="info.tabKey == 'step1'" [data]="data"></app-productos-ingresados>
+            <app-productos-ingresados #productosIngresadosTab (ejecutarEnPadre)="ngOnInit()" *ngIf="info.tabKey == 'step1'" [data]="data"></app-productos-ingresados>
             <app-productos-x-autorizar #productosXAutorizarTab *ngIf="info.tabKey == 'step2'" [data]="data" ></app-productos-x-autorizar>
         </mat-tab>
     </mat-tab-group>

@@ -29,7 +29,7 @@ export class listaProductosIngresados implements OnInit {
     loading: boolean = false
     fechaVencimiento: any
     entrar: any
-    deshabilitarFilasB: any
+    // deshabilitarFilasB: any
 
     constructor(
         private service: I002Service,
@@ -193,8 +193,9 @@ export class listaProductosIngresados implements OnInit {
                     
                 this.listaDetalleOrdenCompra.forEach(objeto => {
                     // objeto.validadetalle = 0
-                    this.deshabilitarFilas()
+                    // this.ejecutarEnPadre.emit()
                 })
+                await this.deshabilitarFilas()
                 await this.validacionProductoXAutorizar()
             }
     
@@ -298,7 +299,7 @@ export class listaProductosIngresados implements OnInit {
                 if (!response.error) {
                     this._snackBar.open('Se agrega producto', 's')     
                     Object.assign(this.data, { productoIngresado: obj });    
-                    this.ejecutarEnPadre.emit()   
+                    this.ejecutarEnPadre.emit()
                 }
 
 
@@ -327,7 +328,7 @@ export class listaProductosIngresados implements OnInit {
         dialogRef.afterClosed().subscribe(async result => {
             if(result === true){
                 await this.guardarProducto(datos)
-                await this.listarDetalleOrdenCompra()
+                // await this.listarDetalleOrdenCompra()
                 this.ejecutarEnPadre.emit()
             }
         })

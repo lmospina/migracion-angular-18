@@ -36,9 +36,9 @@ export class validacionDespachosService {
         return result;
     }
 
-    // async obtenerTransportadoras(obj: any){
-    //     var url = ApiRoutes.validaciondespachos.listar;
-    //     const result = await this.comunicacionesService.getRequest(url, obj, this.emp);
-    //     return result;
-    // }
+    async obtenerTransportadoras(obj: any){
+        var url = ApiRoutes.validacionDespachos.listarTransportadoras;
+        const result = await this.comunicacionesService.getRequest(url, obj, this.emp);
+        return result;
+    }
 }

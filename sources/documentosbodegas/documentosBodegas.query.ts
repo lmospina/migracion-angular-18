@@ -2714,41 +2714,6 @@ class DocumentosBodegasQuery {
     }
 
 
-
-    // DocumentoBodegaI002.prototype.ingresoAutorizacion = function(parametros, transaccion, callback) {
-
-    //     var query = G.knex("inv_bodegas_movimiento_ordenes_compra_prod_autorizados").
-    //             insert({orden_pedido_id: parametros.orden_pedido_id,
-    //         codigo_producto: parametros.codigo_producto,
-    //         justificacion_ingreso: parametros.justificacion_ingreso,
-    //         usuario_id_autorizador: parametros.usuario_id_autorizador,
-    //         usuario_id_autorizador_2: parametros.usuario_id_autorizador_2,
-    //         observacion_autorizacion: parametros.observacion_autorizacion,
-    //         lote: parametros.lote,
-    //         fecha_vencimiento: parametros.fecha_vencimiento,
-    //         cantidad: parametros.cantidad,
-    //         fecha_solicitud: parametros.fecha_ingreso,
-    //         porcentaje_gravamen: parametros.porcentaje_gravamen,
-    //         valor_unitario_compra: parametros.valor_unitario_compra,
-    //         valor_unitario_factura: parametros.valor_unitario_factura,
-    //         total_costo: parametros.total_costo,
-    //         empresa_id: parametros.empresa_id,
-    //         prefijo: parametros.prefijo,
-    //         numero: parametros.numero});
-
-    //     if (transaccion)
-    //         query.transacting(transaccion);
-
-    //     query.then(function(resultado) {
-
-    //         callback(false, resultado);
-    //     }). catch (function(err) {
-    //         console.log("Error ingresoAutorizacion", err);
-    //         callback(err);
-    //     }).done();
-
-    // };
-
     async listarDocumetosGenerados(parametros:any, transaccion = null)
     {
         console.log("parametros >>>> ", parametros);
@@ -2815,7 +2780,7 @@ class DocumentosBodegasQuery {
                         a.fecha_registro DESC`;
 
         var query = knex.raw(sql, {1: parametros.empresaId, 2: parametros.centroUtilidadId, 3: parametros.bodegaId, 4: parametros.tipoDocGeneralId, 5: parametros.invTipoMovimiento});
-        console.log("ingresoAutorizacion Query ---------------------------------- ", query.toString());
+        console.log("listarDocumetosGenerados Query ---------------------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al consultar los documentos de bodegas', null, null, transaccion);
 

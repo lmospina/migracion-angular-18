@@ -38,7 +38,7 @@ export class EntradaComponent implements OnInit {
   //---------------------------------Funciones---------------------------------//
 
   async ngOnInit(): Promise<void> {
-    // await this.listarOperarios()
+    await this.listarOperarios()
     this.inicializarFormulario()
   }
 
@@ -193,9 +193,10 @@ export class EntradaComponent implements OnInit {
 }
 
   async listarTransportadoras(terminoBusqueda){
-    // let result = await this.vdService.obtenerTransportadoras({terminoBusqueda})
-    // if(this._snackBar.valError(result)) return
-    // this.listaOperarios = result.payload
+    let result = await this.vdService.obtenerTransportadoras({terminoBusqueda})
+    if(this._snackBar.valError(result)) return
+    this.listaTransportadoras = result.payload
+    console.log("this.listaTransportadoras ------------------------- ", this.listaTransportadoras);
   }
 
   async listarOperarios(){
@@ -203,6 +204,8 @@ export class EntradaComponent implements OnInit {
     if(this._snackBar.valError(result)) return
     result.payload.unshift({descripcion: '---', operario_id: null})
     this.listaOperarios = result.payload
+    console.log("this.listaOperarios ------------------------- ", this.listaOperarios);
+    
   }  
 
 }

@@ -5,6 +5,7 @@ let path = "apiRoutes/";
 let ordenesC = 'ListarOrdenes';
 let pedClientes = 'ListarPedidosClientes';
 let rotulos = 'rotulosDespachos';
+let validacionDespachos = 'validacionDespachos';
 let pedFarmacias = 'ListarPedidosFarmacias';
 let asignarPedidos = 'AsignarPedidos';
 let separarPedidos = 'SeparacionPedidos';
@@ -340,6 +341,10 @@ const ApiRoutes = {
 
     facturacionProveedores : {
         ingresarFactura: ruta('ingresarFactura', facturacionProveedores)
+    },
+
+    validacionDespachos : {
+        listarTransportadoras: ruta('listarTransportadoras', validacionDespachos)
     },
 }
 

@@ -107,7 +107,8 @@ export class listaProductosXAutorizar implements OnInit {
         const response = await this.service.get('listarProductosPorAutorizar', obj);
         if(this._snackBar.valError(response)) return [];
         this.listaProductosXAutorizar = response.payload
-        await this.enviarDatos(this.listaProductosXAutorizar)        
+        await this.enviarDatos(this.listaProductosXAutorizar)
+        this.ejecutarEnPadre.emit()
         this.lengthProductos = this.listaProductosXAutorizar.length
         this.loading = false;
         this.disableButton()

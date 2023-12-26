@@ -3,18 +3,21 @@
         <form [formGroup]="formulario" *ngIf="formulario" (ngSubmit)="enviarFormulario()">
             <div class="dft_flex dft_column dft_mr_top_10">
                 <div style="width: 100%;">
-                    <span style="position: fixed; margin-left: 6px;"><b>Transportadora</b></span>
-                    <app-dft-select-srch-ngx _width="calc(28% - 5px)" style="margin-left: 6px;" [metodo]="listarTransportadoras" [value]="valueTransportadoras" [config]="config" 
-                    [data]="listaTransportadoras" placeholder = "Transportadora" class="dft_mr_right_10" (valueChange)="asignar('valueTransportadoras', $event)"></app-dft-select-srch-ngx>
+                    <span style="position: absolute; margin-left: 6px;"><b>Transportadora</b></span>
+                    <!-- <app-dft-select-srch-ngx _width="calc(28% - 5px)" style="margin-left: 6px;" [metodo]="listarTransportadoras" [value]="valueTransportadoras" [config]="config" 
+                    [data]="listaTransportadoras" placeholder = "Transportadora" class="dft_mr_right_10" (valueChange)="asignar('valueTransportadoras', $event)"></app-dft-select-srch-ngx> -->
+                    <app-dft-select-srch-ngx _width="calc(28% - 5px)" [metodo]="listarTransportadoras" [value]="valueTransportadoras" [config]="config" 
+                    [data]="listaTransportadoras" placeholder = "Seleccionar Operarios" class="dft_mr_right_10" (valueChange)="asignar('valueTransportadoras', $event)">
+                    </app-dft-select-srch-ngx>
                     
-                    <span style="position: fixed;"><b>Numero Guía</b></span>
+                    <span style="position: absolute;"><b>Numero Guía</b></span>
                     <mat-form-field appearance="fill" style="width: calc(17% - 5px);" class="dft_mr_right_10">
                         <mat-label>N° Guia</mat-label>
                         <input matInput placeholder="N° Guia" id="numGuia" formControlName="numGuia">
                         <!-- <input matInput placeholder="N° Guia" id="numGuia" formControlName="numGuia" (keypress)="onKeyPressAll($event)"> -->
                     </mat-form-field>
                     
-                    <span style="position: fixed;"><b>Factura/Documento</b></span>
+                    <span style="position: absolute;"><b>Factura/Documento</b></span>
                     <app-dft-select-srch-ngx _width="calc(7% - 5px)" [data]="listaPrefijos" placeholder="Prefijo" class="dft_mr_right_10" [value]="valuePrefijos"
                     (valueChange)="asignar('valuePrefijos', $event)"></app-dft-select-srch-ngx>
         
@@ -23,13 +26,13 @@
                         <input matInput placeholder="No°" id="numDocFac" formControlName="numDocFac" (keypress)="onKeyPressAll($event)">
                     </mat-form-field>
                     
-                    <span style="position: fixed;"><b>Cliente</b></span>
+                    <span style="position: absolute;"><b>Cliente</b></span>
                     <app-dft-select-srch-ngx _width="calc(28% - 5px)" [metodo]="obtenerClientes" [value]="valueClientes" [config]="config" [deshabilitar]="deshabilitar"
                     [data]="listaClientes" placeholder = "Seleccionar Cliente" class="dft_mr_right_10" (valueChange)="asignar('valueCliente', $event)"></app-dft-select-srch-ngx>
                 </div>
 
                 <div class="dft_flex_nowrap">
-                    <span style="position: fixed; margin-left: 6px;"><b>Tipo Empaque</b></span>
+                    <span style="position: absolute; margin-left: 6px;"><b>Tipo Empaque</b></span>
                     <div style=" border: solid 0.5px #dcdcdc; border-radius: 15px; margin-left: 6px; width: calc(29% - 18px); display: flex; margin-bottom: 14px;">                                            
                         <mat-form-field appearance="fill" style="margin-left: 6px; width: calc(31% - 5px);" class="dft_mr_right_10">
                             <mat-label>Caja</mat-label>
@@ -51,7 +54,7 @@
                         </app-dft-select-srch-ngx>
                     </div>
                     <div style="width: calc(46% - 5px); margin-left: 13px;">
-                        <span style="position: fixed;"><b>Observacion</b></span>
+                        <span style="position: absolute;"><b>Observacion</b></span>
                         <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_right_10">
                             <mat-label>Observacion</mat-label>
                             <textarea matInput placeholder="Escribre una observacion" id="observacion" formControlName="observacion" ></textarea>

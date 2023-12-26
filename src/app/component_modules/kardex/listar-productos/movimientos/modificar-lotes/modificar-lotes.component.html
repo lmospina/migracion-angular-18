@@ -51,7 +51,7 @@
     <div>        
         <h3>Crear Lote:</h3>
         <mat-form-field class="dft_mr_right_10">
-            <input matInput placeholder="Código Lote" [(ngModel)]="codigoLote">
+            <input matInput placeholder="Código Lote" [(ngModel)]="codigoLote" onkeydown="return /[A-Z0-9]/i.test(event.key)" onpaste="return false;">
         </mat-form-field>
 
         <app-dft-date-picker [_label]="'Fecha Vencimiento'" class="dft_mr_right_10" (valueChange)="asignar('fechaCrearLote', $event)"></app-dft-date-picker>

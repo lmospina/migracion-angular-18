@@ -511,6 +511,8 @@ export class I002Component implements OnInit {
             nombreUsuario: JSON.parse(localStorage.getItem('data')).nombreUsuario,
         }
 
+        this._snackBar.open("Se encuentra en proceso espere ......")
+
         const response = await this.service.post('execCrearDocumento', obj);
 
         let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf

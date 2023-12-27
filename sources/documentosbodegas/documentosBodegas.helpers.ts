@@ -998,8 +998,9 @@ class documentosBodegasHelpers {
 
 
     if (result9.length >= 1) {
-      result9[0].prefijo = parametros.prefijoDocumento;
-      result9[0].numero = parametros.numeracionDocumento;
+      result9.prefijo = parametros.prefijoDocumento;
+      result9.numero = parametros.numeracionDocumento;
+
       let resultIngresoAutori = this.__ingresoAutorizacion(result9, trx)
     }
 
@@ -1255,11 +1256,11 @@ class documentosBodegasHelpers {
     console.log("__ingresoAutorizacion --------------------- ", obj);
     
 
-    while (count => lengthDatos) {
+    while (count <= lengthDatos) {
       productos = obj[count]
 
-      productos.numero = obj[count].numero;
-      productos.prefijo = obj[count].prefijo;
+      productos.numero = obj.numero;
+      productos.prefijo = obj.prefijo;
 
       let result = await this.dsbsQry.ingresoAutorizacion(productos, trx)
 

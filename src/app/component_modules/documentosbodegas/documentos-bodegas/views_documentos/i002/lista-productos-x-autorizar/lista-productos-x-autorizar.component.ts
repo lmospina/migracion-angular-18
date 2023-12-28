@@ -74,6 +74,15 @@ export class listaProductosXAutorizar implements OnInit {
     enviarDatos(obj) {        
         this.ComunicacionesService.sendData(obj);
     }
+
+    async limpiarDatos(){
+        this.data.valueListaProveedores = undefined
+        this.data.valueOrdenesCompra = undefined
+        this.data.valueTipoIngreso = 1
+        this.data.observacion = undefined
+        this.listaProductosXAutorizar = undefined
+        await this.listarProductosPorAutorizar()
+    }
     
     ngOnDestroy() {}
 
@@ -99,21 +108,25 @@ export class listaProductosXAutorizar implements OnInit {
     // -------------------------- Servicios -------------------------- \\
 
     async listarProductosPorAutorizar(){
-        this.loading = true;
 
-        let obj = {
-            ordenPedidoId: this.data.valueOrdenesCompra.descripcion,
+        if (this.data.valueOrdenesCompra != undefined) {
+            this.loading = true;
+    
+            let obj = {
+                ordenPedidoId: this.data.valueOrdenesCompra.descripcion,
+            }
+            const response = await this.service.get('listarProductosPorAutorizar', obj);
+            if(this._snackBar.valError(response)) return [];
+            this.listaProductosXAutorizar = response.payload
+            await this.enviarDatos(this.listaProductosXAutorizar)
+            this.ejecutarEnPadre.emit()
+            this.lengthProductos = this.listaProductosXAutorizar.length
+            this.loading = false;
+            this.disableButton()
+            this.inicializarTabla()
+            this.tabla.resizeTable(200);
         }
-        const response = await this.service.get('listarProductosPorAutorizar', obj);
-        if(this._snackBar.valError(response)) return [];
-        this.listaProductosXAutorizar = response.payload
-        await this.enviarDatos(this.listaProductosXAutorizar)
-        this.ejecutarEnPadre.emit()
-        this.lengthProductos = this.listaProductosXAutorizar.length
-        this.loading = false;
-        this.disableButton()
-        this.inicializarTabla()
-        this.tabla.resizeTable(200);
+
     }
 
     async deleteItemProductoFOC(value){

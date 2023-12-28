@@ -158,6 +158,15 @@ export class listaProductosIngresados implements OnInit {
         
     }
 
+    async limpiarDatos(){
+        this.data.valueListaProveedores = undefined
+        this.data.valueOrdenesCompra = undefined
+        this.data.valueTipoIngreso = 1
+        this.data.observacion = undefined
+        this.listaDetalleOrdenCompra = undefined
+        await this.listarDetalleOrdenCompra()
+    }
+
     ngOnDestroy() {}
 
     // -------------------------- Tabla -------------------------- \\

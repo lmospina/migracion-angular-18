@@ -86,6 +86,7 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
 
 
   gestionar_documento(row) {
+    row.validaGD = true
     console.log("row >>>>  ", row);
 
 

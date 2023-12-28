@@ -1034,7 +1034,7 @@ class documentosBodegasHelpers {
     trx.commit();
 
 
-    let result10 = await this.dsbsQry.getDoc(parametros, trx)
+    let result10 = await this.dsbsQry.getDoc(parametros)
     cabecera = result10.payload[0];
 
     let result11 = await this.dsbsQry.consultar_detalle_documento_despacho(parametros)

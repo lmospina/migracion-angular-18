@@ -25,15 +25,14 @@ export default class TercerosController {
     }
 
     async listaVendedores(req:Request, res:Response){
-        let data:any = req.query;
-        let  payload = this.tsHlp.tsQry.listarVendedores();
+        let  payload = await this.tsHlp.tsQry.listarVendedores();
         res.send(this.Glb.r({payload}));
     }
 
 
 
     async listarLaboratorios(req:Request, res:Response){
-        let  payload = this.tsHlp.tsQry.listarLaboratorios();
+        let  payload = await this.tsHlp.tsQry.listarLaboratorios();
         res.send(this.Glb.r({payload}));
     }
 

@@ -14,6 +14,7 @@ import { ListarActasComponent } from './component_modules/ordenescompra/listar-a
 import { AdministracionPedidosFarmaciasComponent } from './component_modules/pedidos/administracion-pedidos-farmacias/administracion-pedidos-farmacias.component';
 import { RotulosComponent } from './component_modules/pedidos/rotulos/rotulos.component';
 import { AuditarPedidosComponent } from './component_modules/pedidos/auditar-pedidos/auditar-pedidos.component';
+import { AuditoriaPedidoComponent } from './component_modules/pedidos/auditar-pedidos/auditoria-pedido/auditoria-pedido.component';
 import { GestionarPlanillasFarmaciasComponent } from './component_modules/planillasdespacho/gestionar-planillas-farmacias/gestionar-planillas-farmacias.component';
 import { AdministracionModulosComponent } from './component_modules/parametrizacion/administracion-modulos/administracion-modulos.component';
 import { ListarRolesComponent } from './component_modules/parametrizacion/listar-roles/listar-roles.component';
@@ -93,6 +94,8 @@ const routes: Routes = [
   { path: 'home/#/Dashboard', canActivate: [AuthGuard], component: DashboardComponent, pathMatch: 'full' },
   { path: 'ordenescompra/#/ListarActas', canActivate: [AuthGuard], component: ListarActasComponent, pathMatch: 'full' },
   { path: 'pedidos/#/AuditarPedidos', canActivate: [AuthGuard], component: AuditarPedidosComponent, pathMatch: 'full' },
+  { path: 'pedidos/#/AuditoriaPedidosClientes', canActivate: [AuthGuard], component: AuditoriaPedidoComponent, pathMatch: 'full', data: {tipo: 1}},
+  { path: 'pedidos/#/AuditoriaPedidosFarmacias', canActivate: [AuthGuard], component: AuditoriaPedidoComponent, pathMatch: 'full', data: {tipo: 2}},
   { path: 'planillasdespacho/#/GestionarPlanillasFarmacias', canActivate: [AuthGuard], component: GestionarPlanillasFarmaciasComponent, pathMatch: 'full' },
   { path: 'parametrizacion/#/AdministracionModulos', canActivate: [AuthGuard], component: AdministracionModulosComponent, pathMatch: 'full' },
   { path: 'parametrizacion/#/ListarRoles', canActivate: [AuthGuard], component: ListarRolesComponent, pathMatch: 'full' },

@@ -51,13 +51,13 @@
                 <td colspan='3' align="center"><b>{{:~root.docs}}</b></td>
             </tr>
             <tr style="font-size: 22px;">
-                {{if ~root.embalaje == ''}}
-                    <td width=35%'><b>FECHA: {{:~root.fecha}} </b></td>
+                {{if ~root.embalaje == 'Nevera'}}
+                    <td width=35%'><b>FECHA: {{:~root.fechaActual}} </b></td>
                     <td width='15%'><b>TMP: {{:~root.temperatura}}</b></td>
                 {{else}}
-                    <td colspan='2'><b>FECHA: {{:~root.fecha}}</b></td>
+                    <td colspan='2'><b>FECHA: {{:~root.fechaActual}}</b></td>
                 {{/if}}
-                    <td width='50%'><b>IMP: {{:~root.usuario}}</b></td>
+                    <td width='50%'><b>IMP: {{:~root.nombreUsuario}}</b></td>
             </tr>
             <tr  class="especial_1">
                 <td colspan='3'><b>ORIGEN: {{:~root.origen}}</b> </td>

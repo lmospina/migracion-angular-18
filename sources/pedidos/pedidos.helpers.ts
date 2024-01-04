@@ -234,6 +234,46 @@ class PedidosHelper {
         })
         return productos;
     }
+
+    // Unifica los lotes para que no se repitan  los productos ya que puede que tengan varios lotes
+    unificarLotesDetalle(detalle) {
+        let tmpProductos = {};
+        detalle.forEach(lote => {
+            let _lote = tmpProductos[lote.codigo_producto];
+            if(_lote){
+                lote.cantidad_ingresada += _lote.cantidad_ingresada;
+                lote.cantidad_pendiente -= _lote.cantidad_ingresada;
+                if (lote.auditado === '1') lote.auditado = _lote.auditado;
+            } else tmpProductos[lote.codigo_producto] = lote;
+        })
+        return Object.values(tmpProductos);
+        // console.log('detalle:::::::::::::::::::::::::::::::::::::', detalle);
+        // var that = this;
+        // for (var i in detalle) {
+        //     var lote = detalle[i];
+        //     console.log('detalle :::::::::::::::::', detalle.length, i);
+        //     for (var ii in detalle) {
+        //         var _lote = detalle[ii];
+        //         console.log('detalle :::::::::::::::::', detalle.length, i, ii);
+        //         //se unifica el lote
+        //         if (_lote.codigo_producto === lote.codigo_producto && lote.item_id !== _lote.item_id) {
+        //             console.log('detalle yesssssssssssss', detalle.length, i, ii);
+        //             lote.cantidad_ingresada += _lote.cantidad_ingresada;
+        //             lote.cantidad_pendiente -= _lote.cantidad_ingresada;
+
+        //             if (lote.auditado === '1') {
+        //                 lote.auditado = _lote.auditado;
+        //             }
+
+        //             detalle.splice(ii, 1);
+        //             that.unificarLotesDetalle(detalle);
+        //             break;
+        //         }
+        //     }
+
+        // }
+        // return detalle;
+    }
 }
 
 export default PedidosHelper;

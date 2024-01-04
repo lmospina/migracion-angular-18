@@ -36,7 +36,7 @@ export class GenerarRotuloComponent implements OnInit {
             this._snackBar.open('El numero de cajas es requerido','w');
         else if(!this.tipoEmbalaje?.text)
             this._snackBar.open('El tipo de embalaje es necesario','w');
-        else if(this.tipoEmbalaje?.id == 2 && !this.data.temperatura)
+        else if(this.tipoEmbalaje?.id == 2 && (!this.data.temperatura && this.data.temperatura != '0'))
             this._snackBar.open('Llene los campos requeridos: temperatura','w');
         else if(this.data?.observacion?.length > 120)
             this._snackBar.open('La obsersavacion supera el numero maximo de caracteres (120)','w');

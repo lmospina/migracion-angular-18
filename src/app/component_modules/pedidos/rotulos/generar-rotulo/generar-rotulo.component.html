@@ -16,6 +16,10 @@
                     <mat-label>{{"Numero " + tipoEmbalaje?.placeholder || 'Buscar ...'}}</mat-label>
                     <input matInput placeholder="Numero"  [(ngModel)]="data.numero" type="number">
                 </mat-form-field>
+                <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" *ngIf="tipoEmbalaje.id == 2">
+                    <mat-label>Temperatura</mat-label>
+                    <input matInput placeholder="Numero"  [(ngModel)]="data.temperatura" type="number">
+                </mat-form-field>
             </div>
         </div>
     </div>

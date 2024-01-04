@@ -34,7 +34,7 @@ export default class PedidosController {
     */
     async consultarDisponibilidadProducto(req:Request, res:Response){
         let data:any = req.query;
-        console.log('reportePlanillaDespachoPedido ==========>', data);
+        console.log('consultarDisponibilidadProducto ==========>', data);
         let campos = [{op: 'empresaId', txt: 'empresa'},{op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'}, {op: 'identificador', txt: 'identificador'}, {op: 'numeroPedido', txt: 'pedido'}, {op: 'codigoProducto', txt: 'codigo producto'}];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};

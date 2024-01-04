@@ -88,7 +88,7 @@ class E008Helper {
         let documentoTemporal = await this.e008Qry.consultarDocumentoTemporalClientes(numeroPedido);
         console.log('documentoTemporal ::::::::::::::::::::::::::::::::::: 11111', usuarioId , documentoTemporal);
         if(documentoTemporal){
-            let detalle = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarDetallePedido(numeroPedido);
+            let detalle = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarDetallePedidoClientes(numeroPedido);
             console.log('detalle :::::::::::::::::::::::::::::::::::::::', detalle);
             if (eliminarItemTablet){
                 return this.generarArrayProductos(detalle);
@@ -249,6 +249,7 @@ class E008Helper {
     async eliminarDocumentoTemporalClientes(numeroPedido, usuarioId){
         let documentoTemporal = await this.e008Qry.consultarDocumentoTemporalClientes(numeroPedido);
         if(!documentoTemporal) throw {msg: 'El Documento Temporal No Existe'};
+        console.log('documentoTemporal.documento_temporal_id', documentoTemporal.documento_temporal_id);
         await this._eliminarDocumentoTemporalClientes(documentoTemporal.documento_temporal_id, usuarioId);
     }
 
@@ -256,11 +257,22 @@ class E008Helper {
     async eliminarDocumentoTemporalFarmacias(numeroPedido, usuarioId){
         let documentoTemporal = await this.e008Qry.consultarDocumentoTemporalFarmacias(numeroPedido);
         if(!documentoTemporal) throw {msg: 'El Documento Temporal No Existe'};
-        await this._eliminarDocumentoTemporalClientes(documentoTemporal.documento_temporal_id, usuarioId);
+        await this._eliminarDocumentoTemporalFarmacias(documentoTemporal.documento_temporal_id, usuarioId);
     }
 
     // Eliminar un definitivamente un documento temporal de CLIENTES
     async _eliminarDocumentoTemporalClientes(docTmpId, usuarioId, trxn = null){
+        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
+        await this.dsbsCtl().dsbsHlp.dsbsQry.eliminarDetalleMovimientoBodegaTemporal(docTmpId, usuarioId, trx);
+        await this.e008Qry.eliminarJustificacionesTemporalesPendientes(docTmpId, usuarioId, trx);
+        await this.e008Qry.eliminarDespachoTemporalClientes(docTmpId, usuarioId, trx);
+        await this.dsbsCtl().dsbsHlp.dsbsQry.eliminarMovimientoBodegaTemporal(docTmpId, usuarioId, trx);
+        if(!trxn) trx.commit();
+    }
+
+
+    // Eliminar un definitivamente un documento temporal de CLIENTES
+    async _eliminarDocumentoTemporalFarmacias(docTmpId, usuarioId, trxn = null){
         let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
         await this.dsbsCtl().dsbsHlp.dsbsQry.eliminarDetalleMovimientoBodegaTemporal(docTmpId, usuarioId, trx);
         await this.e008Qry.eliminarJustificacionesTemporalesPendientes(docTmpId, usuarioId, trx);
@@ -323,6 +335,110 @@ class E008Helper {
         console.log('justificaciones ::::::::::::::::::::::::::::', justificaciones);
         // if(!trxn) trx.commit();
     }
+
+
+
+    async consultarDocumentosTemporalesClientes(empresaId, centroUtilidadId, bodegaId ,terminoBusqueda , tipo, pagina){
+        let objTemporales:any = {};
+        let temporales = await this.e008Qry.consultarDocumentosTemporalesClientes(empresaId, centroUtilidadId, bodegaId ,terminoBusqueda , tipo, pagina);
+        console.log('temporales ::::::::::::::::::::::::::::', temporales.length , temporales);
+        if(temporales.length){
+            let detalleGeneral = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.obtenerResponsablesDelPedido(temporales.map(el => el.numero_pedido));
+            console.log('detalleGeneral ::::::::::::::::::::::::::::', detalleGeneral);
+            detalleGeneral.forEach(item => {
+                if(objTemporales[item.numero_pedido])
+                    objTemporales[item.numero_pedido].push(item);
+                else
+                    objTemporales[item.numero_pedido] = [item];
+            });
+            console.log('objTemporales ::::::::::::::::::::::::::::', objTemporales);
+            temporales.forEach(item => {
+                item.responsables = objTemporales[item.numero_pedido];
+            })
+            if(temporales.length != Object.keys(objTemporales).length) throw {msg: "Error al validar el detalle clientes"};
+
+            temporales.forEach(temporal => {
+                let auditor = temporal.responsables.find(el => parseInt(el.estado) === 7 && parseInt(el.sw_terminado) === 0);
+                temporal.auditor_responsable = auditor?.nombre_responsable || null;
+                temporal.auditor_operario_id = auditor?.operario_id || null;
+                temporal.auditor_usuario_id = auditor?.usuario_id || null;
+            })
+
+        }
+        return temporales;
+    }
+
+
+    //  Actualizar bodegas_doc_id en documento temporal farmacias.
+    async actualizarTipoDocumentoTemporalClientes(documentoTemporalId, bodegasDocId, numeroPedido, usuarioId){
+        let estado = '2';
+        let estadoPedido = '7'; //En auditora
+        let responsables = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.obtenerResponsablesDelPedido(numeroPedido);
+        let existeEstadoAuditoria = false;
+        let _responsables = [];
+        responsables.forEach(responsable => {
+            if (responsable.estado === '7' && responsable.sw_terminado === '0') existeEstadoAuditoria = true;
+            if (responsable.usuario_id_responsable === usuarioId && responsable.estado === '7' && responsable.sw_terminado === '0')
+                _responsables.push(responsable);
+        })
+        //deja asignar el documento al auditor siempre y cuando sea el mismo o no exista auditor
+        if (_responsables.length > 0 || (_responsables.length === 0 && !existeEstadoAuditoria)) {
+            let operario = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
+            let trx = await this.e008Qry.knex.transaction();
+            await this.dsbsCtl().dsbsHlp.dsbsQry.actualizarTipoDocumentoTemporal(documentoTemporalId, usuarioId, bodegasDocId, trx);
+            // Actualizar estado documento a "En Auditoria"
+            await this.e008Qry.actualizarEstadoDocumentoTemporalClientes(numeroPedido, estado, trx);
+            // Actualizar Estado Pedido. a "En Auditoria"
+            await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.asignarResponsablesPedidos(numeroPedido, estadoPedido, operario.operario_id, usuarioId, trx);
+            trx.commit();
+        } else
+            throw {msg: 'El pedido esta siendo auditado'}
+        return true;
+    }
+
+    // Ingresar las justificaciones de los productos pendientes en el desapAcho de CLIENTES / FARMACIAS
+    async auditoriaProductosClientes(numeroPedido, terminoBusqueda, filtro){
+        let listaProductos:Array<any> = [];
+        let doc = await this.e008Qry.consultarDocumentoTemporalClientes(numeroPedido);
+        console.log('doc --- :::::::::::::::::::::::::::::', doc);
+        if(!doc) throw {msg: 'El Documento Temporal No Existe'};
+        let detallePedido:any = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarDetallePedidoClientes(numeroPedido, doc.empresa_id, {...filtro, terminoBusqueda});
+        let detalleTemp = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporalPorTermino(doc.documento_temporal_id,terminoBusqueda, filtro, doc.usuario_id);
+
+        //Por el momento no se considera necesarios ya que es para si los productos del detalle estan repetidos
+        // detallePedido = this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.psCtl().psHlp.unificarLotesDetalle(detallePedido);
+        console.log('detalleTemp --- :::::::::::::::::::::::::::::', detalleTemp);
+        console.log('detallePedido --- :::::::::::::::::::::::::::::', detallePedido);
+        if(detalleTemp.length){
+            let justificaciones = await this.e008Qry.consultarJustificacionesTemporalesPendientes(doc.documento_temporal_id, doc.usuario_id,detalleTemp.length ? detalleTemp.map(el => `'${el.codigo_producto}'`) : [])
+            let error = '';
+            listaProductos = detalleTemp.map(detalle => {
+                detalle.justificaciones = justificaciones.filter(value => detalle.codigo_producto === value.codigo_producto);
+                let producto = detallePedido.find(value => detalle.codigo_producto === value.codigo_producto);
+                if (producto) {
+                    detalle.cantidad_separada = detalle.cantidad_ingresada;
+                    detalle.cantidad_solicitada = producto.cantidad_solicitada;
+                    detalle.cantidad_pendiente = producto.cantidad_pendiente;
+                    detalle.cantidad_ingresada = parseInt(producto.cantidad_ingresada);
+                    detalle.porcentaje_gravamen = producto.porcentaje_iva;
+                    return detalle;
+                } else error = `El producto ${detalle.codigo_producto} no fue indeitificado en el detalle`;
+
+            })
+            if(error) throw {msg: error}
+        }
+
+        detallePedido.forEach(producto => {
+            if(!listaProductos.find(_prod => _prod.codigo_producto == producto.codigo_producto)){
+                producto.cantidad_separada = 0;
+                listaProductos.push(producto);
+            }
+
+        })
+        return listaProductos;
+    }
+
+
 }
 
 export default E008Helper;

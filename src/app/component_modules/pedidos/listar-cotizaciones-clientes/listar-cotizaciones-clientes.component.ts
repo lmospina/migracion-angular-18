@@ -144,7 +144,7 @@ export class ListarCotizacionesClientesComponent implements OnInit {
             fechaInicial: '2022-9-1',
             //fechaInicial: this.fechaInicial,
             //fechaFinal: this.fechaFinal,
-            fechaFinal: '2023-12-29',
+            fechaFinal: '2024-12-29',
             tipoBusqueda: this.tipoBusqueda.value,
             terminoBusqueda: this.filtroBusqueda,
             estado: this.estado.value,

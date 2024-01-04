@@ -945,7 +945,7 @@ PedidosFarmaciasHelper {
                 else
                     error = true
             })
-            if(pedidos.length != Object.keys(objPedidos).length || error) throw {msg: "Error al validar el detalle"};
+            if(pedidos.length != Object.keys(objPedidos).length || error) throw {msg: "Error al validar el detalle pedidos farmacia"};
         }
         return pedidos;
     }

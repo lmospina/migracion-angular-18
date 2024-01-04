@@ -60,7 +60,7 @@ export default class SeparacionPedidosController {
         * +Descripcion: Obtiene toda información del tempotal clientes incluido el detalle
         * @returns {response {error: bool, payload: any[]}}
     */
-     async consultarDocumentoTemporalFarmacias(req:Request, res:Response){
+    async consultarDocumentoTemporalFarmacias(req:Request, res:Response){
         await this.snpsHlp.psfsCtl().psfsHlp.pscsCtl().pscsHlp.e008Ctl().consultarDocumentoTemporalFarmacias(req, res);
     }
 
@@ -73,7 +73,7 @@ export default class SeparacionPedidosController {
     }
 
     /**
-        * +Descripcion: Obtiene toda información del tempotal clientes incluido el detalle
+        * +Descripcion: ELimina un el producto especificado de un temporal en este caso osea que este separado
         * @returns {response {error: bool, payload: any[]}}
     */
      async eliminarProductoDocumentoTemporal(req:Request, res:Response){
@@ -99,7 +99,7 @@ export default class SeparacionPedidosController {
 
 
     /**
-        * +Descripcion:  Generar Cabecera del Documento Temporal de CLIENTES
+        * +Descripcion:  inserta en el detalle de un temporal pero con las validaciones de separacion
         * @returns {response {error: bool, payload: any[]}}
     */
      async detalleDocumentoTemporalConValidacionCantidadIngresada(req:Request, res:Response){

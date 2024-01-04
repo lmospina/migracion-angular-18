@@ -147,7 +147,7 @@ export class AsignarPedidosClientesComponent implements OnInit {
             fechaInicial: '2023-01-01',
             //fechaInicial: this.fechaInicial,
             //fechaFinal: this.fechaFinal,
-            fechaFinal: '2023-12-29',
+            fechaFinal: '2024-12-29',
             tipoBusqueda: this.tipoBusqueda.value,
             urgenciaId: this.tipoUrgencia?.urgencia_id,
             terminoBusqueda: this.filtroBusqueda,

@@ -9,6 +9,7 @@ let validacionDespachos = 'validacionDespachos';
 let pedFarmacias = 'ListarPedidosFarmacias';
 let asignarPedidos = 'AsignarPedidos';
 let separarPedidos = 'SeparacionPedidos';
+let auditarPedidos = 'AuditarPedidos';
 let paramProductos = 'ParametrizacionProductosClientes';
 let bodegas = 'DocumentosBodegas';
 let dispensacionHc = 'dispensacionHC';
@@ -323,6 +324,22 @@ const ApiRoutes = {
         consultarDocumentosUsuario: ruta('consultarDocumentosUsuario', rotulos),
         verificarDocumentos: ruta('verificarDocumentos', rotulos),
         generarRotuloCaja: ruta('generarRotuloCaja', rotulos),
+
+
+    },
+
+
+    auditoriapedidos : {
+        consultarDocumentosTemporalesClientes: ruta('consultarDocumentosTemporalesClientes', auditarPedidos),
+        consultarDocumentosUsuario: ruta('consultarDocumentosUsuario', auditarPedidos),
+        consultarDocumentoTemporalClientes: ruta('consultarDocumentoTemporalClientes',auditarPedidos),
+        actualizarTipoDocumentoTemporalClientes: ruta('actualizarTipoDocumentoTemporalClientes',auditarPedidos),
+        consultarProductosAuditados: ruta('consultarProductosAuditados',auditarPedidos),
+        auditoriaProductosClientes: ruta('auditoriaProductosClientes',auditarPedidos),
+        consultarDisponibilidadProducto: ruta('consultarDisponibilidadProducto',auditarPedidos),
+        buscarItemsTemporal: ruta('buscarItemsTemporal',auditarPedidos),
+        eliminarProductoDocumentoTemporal: ruta('eliminarProductoDocumentoTemporal',auditarPedidos),
+        detalleDocumentoTemporalConValidacionCantidadIngresada: ruta('detalleDocumentoTemporalConValidacionCantidadIngresada',auditarPedidos),
 
 
     },

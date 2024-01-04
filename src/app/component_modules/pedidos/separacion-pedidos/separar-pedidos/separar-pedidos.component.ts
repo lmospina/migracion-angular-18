@@ -148,11 +148,11 @@ export class SepararPedidosComponent implements OnInit {
 
 
     /**
-      * Descripcion: Abre el modal con el cual se va a hacer la asignaicón
+      * Descripcion: Abre el modal con el cual se va a hacer la justificación del pendiente
       * @returns {void}
     */
      async ventanaJustificaciones(producto){
-        if(!this.pedido.temporal?.documento_temporal_id){
+        if(!this.temporal?.documento_temporal_id){
             this._snackBar.open('Primero separe un producto para que se cree el temporal', 'w')
         } else {
             this.service.comunicacionesService.showLoader();

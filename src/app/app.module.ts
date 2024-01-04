@@ -166,6 +166,10 @@ import { GenerarRotuloComponent } from './component_modules/pedidos/rotulos/gene
 import { LotesMedicamentosFormuladosComponent } from './component_modules/dispensacionHc/lotes-medicamentos-formulados/lotes-medicamentos-formulados.component';
 import { DispensarAutorizaDispensacionComponent } from './component_modules/dispensacionHc/dispensar-autoriza-dispensacion/dispensar-autoriza-dispensacion.component';
 import { DispensacionRealizarEntregaComponent } from './component_modules/dispensacionHc/dispensacion-realizar-entrega/dispensacion-realizar-entrega.component';
+import { AuditarPedidosClientesComponent } from './component_modules/pedidos/auditar-pedidos/auditar-pedidos-clientes/auditar-pedidos-clientes.component';
+import { AuditoriaPedidoComponent } from './component_modules/pedidos/auditar-pedidos/auditoria-pedido/auditoria-pedido.component';
+import { AuditarPedidosFarmaciasComponent } from './component_modules/pedidos/auditar-pedidos/auditar-pedidos-farmacias/auditar-pedidos-farmacias.component';
+import { SeleccionLotesComponent } from './component_modules/pedidos/auditar-pedidos/auditoria-pedido/seleccion-lotes/seleccion-lotes.component';
 
 @NgModule({
   declarations: [
@@ -314,6 +318,10 @@ import { DispensacionRealizarEntregaComponent } from './component_modules/dispen
     LotesMedicamentosFormuladosComponent,
     DispensarAutorizaDispensacionComponent,
     DispensacionRealizarEntregaComponent,
+    AuditarPedidosClientesComponent,
+    AuditoriaPedidoComponent,
+    AuditarPedidosFarmaciasComponent,
+    SeleccionLotesComponent,
   ],
   imports: [
     BrowserModule,

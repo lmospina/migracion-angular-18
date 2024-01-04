@@ -174,7 +174,7 @@ export class ListarPedidosClientesComponent implements OnInit {
             fechaInicial: '2023-01-01',
             //fechaInicial: this.fechaInicial,
             //fechaFinal: this.fechaFinal,
-            fechaFinal: '2023-12-29',
+            fechaFinal: '2024-12-29',
             tipoBusqueda: this.tipoBusqueda.value,
             terminoBusqueda: this.filtroBusqueda,
             estado: this.estado.value >= 0 && this.estado.estado == true ? this.estado.value : '',

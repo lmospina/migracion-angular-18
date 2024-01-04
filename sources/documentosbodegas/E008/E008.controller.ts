@@ -89,7 +89,7 @@ export default class E008Controller {
 
     async detalleDocumentoTemporalConValidacionCantidadIngresada(req:Request, res:Response){
         let data:any = req.body;
-        console.log('consultarDetallePedido ==========>', data);
+        console.log('detalleDocumentoTemporalConValidacionCantidadIngresada ==========>', data);
         let campos = [
             {op: 'empresaId', txt: 'empresa'},
             {op: 'centroUtilidadId', txt: 'centro utilidad'},
@@ -132,7 +132,7 @@ export default class E008Controller {
     */
      async eliminarDocumentoTemporalFarmacias(req:Request, res:Response){
         let data:any = req.body;
-        console.log('eliminarDocumentoTemporalClientes ::::::::::::::::', data);
+        console.log('eliminarDocumentoTemporalFarmacias ::::::::::::::::', data);
         let validacion = this.Glb.validarCampos(data, [{op: 'numeroPedido', txt: 'numero pedido'}]);
         if(validacion) throw {msg: validacion};
         let docTmpId = await this.e008Hlp.eliminarDocumentoTemporalFarmacias(data.numeroPedido, data.usuarioId);
@@ -197,6 +197,71 @@ export default class E008Controller {
         ]);
         if(validacion) throw {msg: validacion};
         let payload = await this.e008Hlp.gestionarJustificacionesTemporalesPendientes(data.docTmpId, data.usuarioId, data.codigoProducto, data.justificacion, data.justificacionAuditor, data.observacion, data.cantidadPendiente, data.existencia);
+        res.send(this.Glb.r({payload}));
+    }
+
+
+    /**
+        * +Descripcion: Obtiene toda información del tempotal clientes incluido el detalle
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarDocumentosTemporalesClientes(req:Request, res:Response){
+        let data:any = req.query;
+        let validacion = this.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'},{op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'},{op: 'terminoBusqueda', txt: 'termino busqueda', strict: false},{op: 'pagina', txt: 'pagina'}]);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.e008Hlp.consultarDocumentosTemporalesClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.terminoBusqueda, 'finalizados', data.pagina);
+        res.send(this.Glb.r({payload}));
+    }
+
+
+    /**
+        * +Descripcion: Obtiene toda información del tempotal clientes incluido el detalle
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async actualizarTipoDocumentoTemporalClientes(req:Request, res:Response){
+        let data:any = req.body;
+        let validacion = this.Glb.validarCampos(data, [{op: 'documentoTemporalId', txt: 'Documento temporal id'},{op: 'bodegasDocId', txt: 'doc bodega id'},{op: 'numeroPedido', txt: 'pedido'},{op: 'usuarioId', txt: 'usuario'}]);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.e008Hlp.actualizarTipoDocumentoTemporalClientes(data.documentoTemporalId, data.bodegasDocId, data.numeroPedido, data.usuarioId);
+        res.send(this.Glb.r({payload}));
+    }
+
+    /**
+        * +Descripcion: Obtiene toda información del tempotal clientes incluido el detalle
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarProductosAuditados(req:Request, res:Response){
+        let data:any = req.query;
+        let validacion = this.Glb.validarCampos(data, [{op: 'documentoTemporalId', txt: 'Documento temporal id'},{op: 'usuarioId', txt: 'usuario'}]);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.e008Hlp.dsbsCtl().dsbsHlp.dsbsQry.consultarProductosAuditados(data.documentoTemporalId, data.usuarioId);
+        res.send(this.Glb.r({payload}));
+    }
+
+    /**
+        * +Descripcion: Obtiene toda información del tempotal clientes incluido el detalle
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async auditoriaProductosClientes(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('auditoriaProductosClientes ::::::>', data);
+        let validacion = this.Glb.validarCampos(data, [{op: 'numeroPedido', txt: 'pedido'}, {op: 'filtro', txt: 'filtro', obj:true}, {op: 'terminoBusqueda', txt: 'terminoBusqueda', strict:false}]);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.e008Hlp.auditoriaProductosClientes(data.numeroPedido, data.terminoBusqueda, data.filtro);
+        res.send(this.Glb.r({payload}));
+    }
+
+
+    /**
+        * +Descripcion: Obtiene toda información del tempotal clientes incluido el detalle
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async buscarItemsTemporal(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('auditoriaProductosClientes ::::::>', data);
+        let validacion = this.Glb.validarCampos(data, [{op: 'docTempId', txt: 'documento temporal'}, {op: 'filtro', txt: 'filtro', obj:true}, {op: 'terminoBusqueda', txt: 'terminoBusqueda', strict:false}, {op: 'usuarioId', txt: 'usuario'}]);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.e008Hlp.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporalPorTermino(data.docTempId, data.terminoBusqueda, data.filtro, data.usuarioId);
         res.send(this.Glb.r({payload}));
     }
 

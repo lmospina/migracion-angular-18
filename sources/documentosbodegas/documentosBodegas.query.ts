@@ -2994,6 +2994,142 @@ class DocumentosBodegasQuery {
         return this.Glb.checkQueryAll(result,'No se elimino ningun tempotal de bodega',null, null, transaccion);
     }
 
+    /**
+        * Descripcion:  Actualizar bodegas_doc_id en documento temporal.
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async actualizarTipoDocumentoTemporal(docTmpId, usuarioId, bodegasDocId, transaccion = null){
+        let sql = " update inv_bodegas_movimiento_tmp set bodegas_doc_id = :3 where doc_tmp_id = :1  and usuario_id = :2; ";
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId, 3: bodegasDocId});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result,'Error Actualizando el documento Temporal',null, null, transaccion);
+    }
+
+
+     /**
+     * Cosnutal SQL - valodar la cantidad de unidades en un temporal
+     * @return
+     */
+      async consultarProductosAuditados(docTmpId, usuarioId) {
+        var sql = `SELECT DISTINCT doc_tmp_id, *
+            FROM
+            (SELECT b.item_id,
+                    b.doc_tmp_id,
+                    b.codigo_producto,
+                    fc_descripcion_producto(b.codigo_producto) AS descripcion_producto,
+                    b.cantidad :: integer AS cantidad_ingresada,
+                    to_char(b.fecha_vencimiento, 'dd-mm-yyyy') AS fecha_vencimiento,
+                    b.lote,
+                    b.auditado,
+                    b.empresa_id,
+                    b.centro_utilidad,
+                    c.existencia_actual,
+                    d.existencia::integer AS existencia_bodega,
+                    b.numero_caja
+            FROM inv_bodegas_movimiento_tmp a
+            INNER JOIN inv_bodegas_movimiento_tmp_d b ON a.doc_tmp_id = b.doc_tmp_id
+            AND a.usuario_id = b.usuario_id
+            AND b.auditado = '1'
+            LEFT JOIN existencias_bodegas_lote_fv c ON c.empresa_id = b.empresa_id
+            AND c.centro_utilidad = b.centro_utilidad
+            AND c.codigo_producto = b.codigo_producto
+            AND c.lote = b.lote
+            AND c.fecha_vencimiento = b.fecha_vencimiento
+            AND c.bodega = b.bodega
+            LEFT JOIN existencias_bodegas d ON d.empresa_id = b.empresa_id
+            AND d.centro_utilidad = b.centro_utilidad
+            AND d.codigo_producto = b.codigo_producto
+            AND b.bodega = d.bodega
+            WHERE a.doc_tmp_id = :1
+                AND a.usuario_id = :2
+            UNION SELECT 0 AS item_id,
+                            b.doc_tmp_id,
+                            b.codigo_producto,
+                            fc_descripcion_producto(b.codigo_producto) AS descripcion_producto,
+                            0 AS cantidad_ingresada,
+                            NULL AS fecha_vencimiento,
+                            '' AS lote,
+                            '1' AS auditado,
+                            '' AS empresa_id,
+                            '' AS centro_utilidad,
+                            0 AS existencia_actual,
+                            0 AS existencia_bodega,
+                            0 AS numero_caja
+            FROM inv_bodegas_movimiento_tmp a
+            INNER JOIN inv_bodegas_movimiento_tmp_justificaciones_pendientes b ON a.doc_tmp_id = b.doc_tmp_id
+            AND a.usuario_id = b.usuario_id
+            WHERE a.doc_tmp_id = :1
+                AND a.usuario_id = :2
+                AND b.codigo_producto not in
+                (SELECT aa.codigo_producto
+                    FROM inv_bodegas_movimiento_tmp_d aa
+                    WHERE aa.doc_tmp_id = :1
+                    AND aa.usuario_id = :2 )
+                AND COALESCE(b.justificacion_auditor, '') <> '' ) AS a`;
+        const query = knex.raw(sql, {1: docTmpId, 2: usuarioId})
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+
+    async consultarDetalleMovimientoBodegaTemporalPorTermino(docTmpId, terminoBusqueda, filtro, usuarioId){
+        let sqlAux = "";
+        let termino = `%${terminoBusqueda}%`;
+
+        if (filtro.codigoBarras) {
+            termino = terminoBusqueda;
+            sqlAux = " where a.auditado = '0' and a.codigo_barras = :3";
+        } else if (filtro.descripcionProducto) {
+            sqlAux = " where a.auditado = '0' and  a.descripcion_producto ilike :3";
+        } else if (filtro.codigoProducto) {
+            termino = terminoBusqueda;
+            sqlAux = " where  a.codigo_producto = :3";
+        }
+
+        var sql = ` SELECT *
+        FROM
+          (SELECT b.item_id,
+                  b.doc_tmp_id,
+                  b.empresa_id,
+                  b.centro_utilidad AS centro_utilidad_id,
+                  b.bodega AS bodega_id,
+                  b.codigo_producto,
+                  fc_descripcion_producto(b.codigo_producto) AS descripcion_producto,
+                  b.cantidad :: integer AS cantidad_ingresada,
+                  b.porcentaje_gravamen,
+                  b.total_costo,
+                  to_char(b.fecha_vencimiento, 'dd-mm-yyyy') AS fecha_vencimiento,
+                  b.lote,
+                  b.local_prod,
+                  b.observacion_cambio,
+                  b.valor_unitario,
+                  b.total_costo_pedido,
+                  b.sw_ingresonc,
+                  b.item_id_compras,
+                  b.prefijo_temp,
+                  b.lote_devuelto,
+                  b.cantidad_sistema,
+                  b.auditado,
+                  c.codigo_barras,
+                  b.numero_caja,
+                  b.tipo_caja,
+                  '1' AS tipo_estado_auditoria
+           FROM inv_bodegas_movimiento_tmp a
+           INNER JOIN inv_bodegas_movimiento_tmp_d b ON a.doc_tmp_id = b.doc_tmp_id
+           AND a.usuario_id = b.usuario_id
+           INNER JOIN inventarios_productos c ON b.codigo_producto = c.codigo_producto
+           WHERE a.doc_tmp_id = :1
+             AND a.usuario_id = :2 ) a`;
+
+        sql += sqlAux;
+        let query = knex.raw(sql, {1: docTmpId, 2: usuarioId, 3: termino})
+        console.log('codigoProducto ::::::::::::::::::::::::::', this.Glb.sql(query));
+
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
 
 
 }

@@ -134,7 +134,7 @@ class PedidosClienteHelper {
 
     async consultarPedido(numeroPedido, empresaId = null){
         let cabecera:any = await this.pscsQry.consultarCabeceraPedido(numeroPedido, empresaId);
-        const detalle:any = await this.pscsQry.consultarDetallePedido(numeroPedido, empresaId);
+        const detalle:any = await this.pscsQry.consultarDetallePedidoClientes(numeroPedido, empresaId);
         cabecera.detalle = detalle;
         return cabecera;
     }
@@ -1224,7 +1224,7 @@ class PedidosClienteHelper {
         * @returns {response {error: bool, payload: any[]}}
     */
     async __guardarAutorizacion(empresaId, numeroPedido, tipo, trx = null){
-        let detalle = await this.pscsQry.consultarDetallePedido(numeroPedido, empresaId, trx);
+        let detalle = await this.pscsQry.consultarDetallePedidoClientes(numeroPedido, empresaId, null,trx);
         let bloqueados = [];
         console.log('detalle ::::::::::::::::::::::::::::::', detalle);
         detalle.forEach(producto => {
@@ -2169,8 +2169,10 @@ class PedidosClienteHelper {
      async listaPedidosOperarioBodega(empresaId ,centroUtilidadId , bodegaId, usuarioId, terminoBusquda, tipo, pagina = 1, limite = null){
         let objPedidos = {};
         let pedidos = await this.pscsQry.listaPedidosOperarioBodega(empresaId ,centroUtilidadId , bodegaId, usuarioId, terminoBusquda, tipo, pagina, limite);
+        console.log('pedidos :::::::::::::::::::', pedidos);
         if(pedidos.length){
-            let detalleGeneral = await this.pscsQry.consultarDetallePedido(pedidos.map(item => item.numero_pedido), empresaId);
+            let detalleGeneral = await this.pscsQry.consultarDetallePedidoClientes(pedidos.map(item => item.numero_pedido), empresaId);
+            console.log('detalleGeneral :::::::::::::::::::', detalleGeneral);
             let error = false;
             detalleGeneral.forEach(item => {
                 if(objPedidos[item.numero_pedido])
@@ -2184,7 +2186,10 @@ class PedidosClienteHelper {
                 else
                     error = true
             })
-            if(pedidos.length != Object.keys(objPedidos).length || error) throw {msg: "Error al validar el detalle"};
+            console.log('error :::::::::::::::::::::::', error);
+            console.log('error :::::::::::::::::::::::', Object.keys(objPedidos).length, pedidos.length);
+
+            if(pedidos.length != Object.keys(objPedidos).length || error) throw {msg: "Error al validar el detalle pedidos"};
         }
         return pedidos;
     }
@@ -2195,7 +2200,7 @@ class PedidosClienteHelper {
       * @returns {pedidos} array[number] lista de pedidos asignados
     */
     async obtenerDetallePedidoOperarioBodega(empresaId, nmeroPedido){
-        let detalleGeneral = await this.pscsQry.consultarDetallePedido(nmeroPedido, empresaId);
+        let detalleGeneral = await this.pscsQry.consultarDetallePedidoClientes(nmeroPedido, empresaId);
         return detalleGeneral;
     }
 

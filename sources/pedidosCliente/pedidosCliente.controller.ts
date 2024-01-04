@@ -508,7 +508,7 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let payload = await this.pscsHlp.pscsQry.consultarDetallePedido(data.numeroPedido);
+        let payload = await this.pscsHlp.pscsQry.consultarDetallePedidoClientes(data.numeroPedido);
         res.send(this.Glb.r({payload}));
     }
 

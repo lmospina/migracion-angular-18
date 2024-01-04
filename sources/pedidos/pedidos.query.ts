@@ -421,7 +421,7 @@ class PedidosQuery {
             vencimiento = "and to_char(a.fecha_vencimiento, 'yyyy-mm-dd')::DATE > to_char(now(), 'yyyy-mm-dd')::DATE ";
 
         let sql = `select
-                        (to_char(a.fecha_vencimiento, 'yyyy-mm-dd')::DATE > to_char(now(), 'yyyy-mm-dd')::DATE) as x,
+                        (to_char(a.fecha_vencimiento, 'yyyy-mm-dd')::DATE >= to_char(now(), 'yyyy-mm-dd')::DATE) as x,
                         to_char(now(), 'yyyy-mm-dd')::DATE as nowwww,
                         a.fecha_vencimiento::varchar as fb,
                         a.empresa_id,

@@ -15,3 +15,16 @@
     width: 100% !important;
   }
 }
+
+
+.table-container {
+  position: relative;
+  overflow-x: auto;
+}
+
+.sticky-header {
+  position: sticky;
+  top: 0;
+  background-color: white; /* Ajusta el color de fondo según tus necesidades */
+  z-index: 1;
+}

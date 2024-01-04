@@ -41,12 +41,13 @@
             <textarea matInput [(ngModel)]="observacion" (ngModelChange)="asignar('observacion', $event)"></textarea>
             </mat-form-field>
         </div>
+
     </div>
 
     <div class="dft_flex dft_column dft_mr_top_10">
-        <div style="width: 100%; text-align: center; margin-left: -12px;">
-            <button mat-button class="_bg_success _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="recargarDatos()">        
-                <span class="glyphicon glyphicon-plus"><i class="bi bi-arrow-repeat"></i></span> Refrescar
+        <div style="width: 100%; text-align: center; position: absolute; z-index: 999;">
+            <button mat-button class="_bg_success _color_white" (click)="recargarDatos()">        
+                <span class="glyphicon glyphicon-plus"><i class="bi bi-arrow-repeat"></i></span>
             </button>
         </div>
     </div>

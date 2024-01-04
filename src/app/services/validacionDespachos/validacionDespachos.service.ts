@@ -13,13 +13,13 @@ export class validacionDespachosService {
 
 
     async get(api, obj: any){
-        var url = ApiRoutes.kardex[api];
+        var url = ApiRoutes.validacionDespachos[api];
         const result = await this.comunicacionesService.getRequest(url, obj, this.emp);
         return result;
     }
 
     async post(api, obj: any){
-        var url = ApiRoutes.kardex[api];
+        var url = ApiRoutes.validacionDespachos[api];
         const result = await this.comunicacionesService.postRequests(url, obj, this.emp);
         return result;
     }
@@ -36,9 +36,4 @@ export class validacionDespachosService {
         return result;
     }
 
-    async obtenerTransportadoras(obj: any){
-        var url = ApiRoutes.validacionDespachos.listarTransportadoras;
-        const result = await this.comunicacionesService.getRequest(url, obj, this.emp);
-        return result;
-    }
 }

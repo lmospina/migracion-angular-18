@@ -217,6 +217,8 @@ export class listaProductosIngresados implements OnInit {
 
     async addItemDocTemporal(datos){
 
+        console.log("addItemDocTemporal ------------------------ ", datos);        
+
         if (datos.fechaVencimiento !== null && datos.fechaVencimiento !== undefined) {
             const fecha_actual = format(new Date(), 'dd/MM/yyyy');
             const fecha_vencimiento = format(new Date(datos.fechaVencimiento), 'dd/MM/yyyy');
@@ -246,6 +248,10 @@ export class listaProductosIngresados implements OnInit {
                     return
                 }
 
+                if (parseInt(datos.cantidad_recibida) > parseInt(datos.cantidadpendiente)) {                    
+                    this._snackBar.open('La cantidad de unidades ingresada es mayor a la cantidad de unidades pendientes. Cantidad Pendientes: '+datos.cantidadpendiente,'e')
+                    return;
+                }
                 
                 if (datos.valor > (datos.valor_unitario + 0.999) || diasDiferencia >= 0 && diasDiferencia <= this.data.listaGetDocTempotal.dias_venc || datos.valor < (datos.valor_unitario - 0.999)) {
                     let mensaje = "";
@@ -280,6 +286,8 @@ export class listaProductosIngresados implements OnInit {
                     return;
                 }
 
+
+
                 let total_costo_ped = datos.cantidad_recibida * (parseFloat(datos.valor) + ((parseFloat(datos.valor) * datos.porc_iva) / 100));
                 let obj = {
                     ordenPedidoId: datos.numero_orden,
@@ -310,7 +318,6 @@ export class listaProductosIngresados implements OnInit {
                     Object.assign(this.data, { productoIngresado: obj });    
                     this.ejecutarEnPadre.emit()
                 }
-
 
         }else{
             this._snackBar.open('La fecha de vencimiento es obligatoria','e')

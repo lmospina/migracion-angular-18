@@ -344,7 +344,11 @@ const ApiRoutes = {
     },
 
     validacionDespachos : {
-        listarTransportadoras: ruta('listarTransportadoras', validacionDespachos)
+        listarTransportadoras: ruta('listarTransportadoras', validacionDespachos),
+        listarRegistroEntrada: ruta('listarRegistroEntrada', validacionDespachos),
+        listarTerceros: ruta('listarTerceros', validacionDespachos),
+        listarPrefijosEspecialEmpresa: ruta('listarPrefijosEspecialEmpresa', validacionDespachos),
+        registroEntrada: ruta('registroEntrada', validacionDespachos),
     },
 }
 

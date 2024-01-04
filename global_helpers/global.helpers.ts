@@ -28,6 +28,8 @@ class Global {
     prbData = {}
     format1:string = 'MM-dd-yyyy';
     format2:string = 'MM-dd-yyyy HH:mm:ss';
+    format3:string = 'dd-MM-yyyy';
+
 
     constructor() {
         this.Libs = new Libs();
@@ -140,9 +142,33 @@ class Global {
         return fechaActual - fecha_anterior
     }
 
+    diferenciafechaActualMsDias(fecha_1: any, fecha_2 = null) {
+        const fecha1 = new Date(fecha_1);
+        const fecha2 = fecha_2? new Date(fecha_2):new Date(); 
+
+        console.log("fecha_1: ", fecha_1, "fecha1: ", fecha1);
+        console.log("fecha2: ", fecha2, "fecha2: ", fecha2);
+        
+
+        // Calcular la diferencia en milisegundos
+        const diferenciaEnMilisegundos = fecha2.getTime() - fecha1.getTime();
+
+        // Convertir la diferencia de milisegundos a días
+        const diferenciaEnDias = Math.floor(diferenciaEnMilisegundos / (1000 * 60 * 60 * 24));
+
+        return Math.floor(diferenciaEnDias);
+
+    }
+
     addDays(date: any, days: any) {
         var result = new Date(date);
         result.setDate(result.getDate() + days);
+        return result;
+    }
+    
+    restarDays(date: any, days: any) {
+        var result = new Date(date);
+        result.setDate(result.getDate() - days);
         return result;
     }
 
@@ -598,6 +624,10 @@ class Global {
 
     public dateFrmt2(date: any){
         return fnsFormat(date, this.format2)
+    }
+    
+    public dateFrmt3(date: any){
+        return fnsFormat(date, this.format3)
     }
 
     public frmt2(date: string){

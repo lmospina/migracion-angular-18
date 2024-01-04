@@ -78,6 +78,7 @@ import { MoleculasComponent } from './component_modules/codificacionProductos/mo
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
 import { I002Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/i002.component';
 
+import { DispensarFormulaComponent } from './component_modules/dispensacionHc/dispensar-formula/dispensar-formula.component';
 import { DispensarFormulaDetalleComponent } from './component_modules/dispensacionHc/dispensar-formula-detalle/dispensar-formula-detalle.component';
 
 
@@ -171,7 +172,8 @@ const routes: Routes = [
 
   { path: 'documentosbodegas/#/E007', canActivate: [AuthGuard], component: E007Component, pathMatch: 'full' },
   { path: 'documentosbodegas/#/I002', canActivate: [AuthGuard], component: I002Component, pathMatch: 'full' },
-
+  
+  { path: 'dispensacionHc/#/dispensar-formula', canActivate: [AuthGuard], component: DispensarFormulaComponent, pathMatch: 'full' },
   { path: 'dispensacionHc/#/dispensar-formula-detalle', canActivate: [AuthGuard], component: DispensarFormulaDetalleComponent, pathMatch: 'full' },
 
   //Otras rutas

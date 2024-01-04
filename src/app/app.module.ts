@@ -163,6 +163,9 @@ import { FinalizarSeparacionComponent } from './component_modules/pedidos/separa
 import { JustificarPendienteComponent } from './component_modules/pedidos/separacion-pedidos/separar-pedidos/justificar-pendiente/justificar-pendiente.component';
 import { RotulosComponent } from './component_modules/pedidos/rotulos/rotulos.component';
 import { GenerarRotuloComponent } from './component_modules/pedidos/rotulos/generar-rotulo/generar-rotulo.component';
+import { LotesMedicamentosFormuladosComponent } from './component_modules/dispensacionHc/lotes-medicamentos-formulados/lotes-medicamentos-formulados.component';
+import { DispensarAutorizaDispensacionComponent } from './component_modules/dispensacionHc/dispensar-autoriza-dispensacion/dispensar-autoriza-dispensacion.component';
+import { DispensacionRealizarEntregaComponent } from './component_modules/dispensacionHc/dispensacion-realizar-entrega/dispensacion-realizar-entrega.component';
 
 @NgModule({
   declarations: [
@@ -308,6 +311,9 @@ import { GenerarRotuloComponent } from './component_modules/pedidos/rotulos/gene
     JustificarPendienteComponent,
     RotulosComponent,
     GenerarRotuloComponent,
+    LotesMedicamentosFormuladosComponent,
+    DispensarAutorizaDispensacionComponent,
+    DispensacionRealizarEntregaComponent,
   ],
   imports: [
     BrowserModule,

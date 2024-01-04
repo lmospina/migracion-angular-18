@@ -19,6 +19,11 @@ export class DispensarFormulangService {
     const response = await this.comunicacionesService.getRequest(url, obj, this.emp);    
     return response;
   }
+  async getAUTH(api, obj: any) {
+    var url = ApiRoutes.authentication[api];
+    const response = await this.comunicacionesService.getRequest(url, obj, this.emp);    
+    return response;
+  }
 
   async post(api, obj: any) {    
     var url = ApiRoutes.dispensacionHc[api];

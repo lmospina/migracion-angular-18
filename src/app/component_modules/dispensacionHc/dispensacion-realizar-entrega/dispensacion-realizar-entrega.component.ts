@@ -1,0 +1,149 @@
+import { Component, Inject, OnInit } from '@angular/core';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { DispensarFormulangService } from 'src/app/services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
+import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
+import Tabla from 'src/app/helpers_g/tabla';
+import { DispensarFormulaDetalleComponent } from '../dispensar-formula-detalle/dispensar-formula-detalle.component';
+import { Router } from "@angular/router";
+
+
+
+@Component({
+  selector: 'app-dispensacion-realizar-entrega',
+  templateUrl: './dispensacion-realizar-entrega.component.html',
+  styleUrls: ['./dispensacion-realizar-entrega.component.scss']
+})
+export class DispensacionRealizarEntregaComponent implements OnInit {
+
+  todoPendiente: number;
+  estadoEntregaFormula: number;
+  tipoEstadoFormula: string = "";
+  tienePedientes: boolean = false;
+  sw_domicilio: boolean = false;
+  numero_domicilio: string = "";
+  direccion_domicilio: string = "";
+  observacion_domicilio: string = "";
+  numeroReceratio: number;
+  observacion: string = "";
+  tipoFormula: any = [];
+  listaTipoFormula: any = [];
+
+  constructor(
+    public tabla: Tabla,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    private service: DispensarFormulangService,
+    private _snackBar: SnackBarService,
+    private dialogRef: MatDialogRef<DispensarFormulaDetalleComponent>,
+    private router: Router,
+
+  ) { }
+
+  onChangeDomicilio()
+  {
+    this.sw_domicilio = !this.sw_domicilio;
+  }
+
+  async listarTipoFormula()
+  {
+    let lista_tipo_formula = await this.service.get('listarTipoFormula', {});
+    if (this._snackBar.valError(lista_tipo_formula)) return;
+    this.listaTipoFormula = lista_tipo_formula.payload;
+    console.log("listaTipoFormula >>>> ", this.listaTipoFormula);
+    this.inicializarTabla();
+  }
+
+  asignar(model: string, event: any) {
+    console.log(`asignar: \n model: ${model} \n event: ${event} `);
+    this[model] = event;
+  }
+
+  TFseleccionado(row){
+    console.log("row>>>>>>>>>>>>>> ", row);
+    console.log("this.observacion >>>>>>>>>>>>>> ", this.observacion);
+    return (row.id == this.observacion['id']?true:false);
+  }
+
+  async realizarEntregaFormula()
+  {
+    console.log("numeroReceratio >>>>>>>>>>>>>> ",this.numeroReceratio);
+    console.log("observacion >>>>>>>>>>>>>> ",this.observacion);
+
+    var obj = {
+      variable: 'ParametrizacionReformular',
+      evolucion_id: this.data.evolucion_id,
+      observacion: this.observacion+' No. Formula: '+ this.data.numero_formula 
+      +" No. Evolucion: "+ this.data.evolucion_id
+      + " Paciente " +this.data.tipo_id_paciente+ " " +this.data.paciente_id
+      + " "+ this.data.nombres
+      + " "+ this.data.apellidos,
+      tipoFormula: this.tipoFormula,
+      sw_domicilio: this.sw_domicilio,
+      numero_recetario: this.numeroReceratio,
+      formulaId: this.data.numero_formula,
+      todoPendiente:0,
+      tipoEstadoFormula: this.tipoEstadoFormula,
+
+      tipoIdPaciente: this.data.tipo_id_paciente,
+      pacienteId: this.data.paciente_id,
+    }
+
+
+    if ( (this.todoPendiente == 2 || this.tienePedientes == true )&& this.sw_domicilio == true ) {
+
+      obj['tipoDptoId'] = this.data.tipo_pais_id;
+      obj['tipoMpioId'] = this.data.tipo_dpto_id;
+      obj['telefono'] = this.numero_domicilio;
+      obj['dirrecion'] = this.direccion_domicilio;
+      obj['observacionDomicilio'] = this.observacion_domicilio;
+      
+    }
+
+
+    
+
+    if(this.estadoEntregaFormula === 0){
+      if(this.todoPendiente == 1) {
+          let guardar_todo_pendiente = await this.service.post('dispensacionNormal', obj);
+          if (this._snackBar.valError(guardar_todo_pendiente)) return;
+      }else{
+        let guardar_todo_pendiente = await this.service.post('guardarTodoPendiente', obj);
+        if (this._snackBar.valError(guardar_todo_pendiente)) return;
+      }
+    }  
+
+    this.onClose();
+    // const ruta = `dispensacionHc/#/dispensar-formula`;
+    // this.router.navigate([ruta], { });
+  }
+
+  onClose() {
+    this.dialogRef.close();
+  }
+
+  ngOnInit(): void {
+    console.log("data ----------------->>>>> ", this.data);
+    this.todoPendiente = this.data.todoPendiente;
+    this.tienePedientes = this.data.tienePedientes;
+    this.estadoEntregaFormula = this.data.pendientes;
+    this.tipoEstadoFormula= this.data.estado_entrega;
+    this.listarTipoFormula();
+  }
+
+   /********************** INICIA CODIGO TABLA **********************/
+  
+   columnas:any = {...this.tabla.columnas};
+
+   /**
+           * Descripcion: funcion encargada de settear los campos de la tabla
+           * @returns {void}
+         */
+    inicializarTabla() {
+     // let width = 150;
+     let columns:any = [
+         {name: 'descripcion', prop: 'descripcion', with:150},
+     ];
+     this.columnas.cols = columns;
+   }
+ 
+
+}

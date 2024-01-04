@@ -335,7 +335,20 @@ const ApiRoutes = {
 
     dispensacionHc : {
         listarTipoDocumento: ruta('listarTipoDocumento', dispensacionHc),
+        esUsuarioFarmaciaApoyo: ruta('esUsuarioFarmaciaApoyo', dispensacionHc),
+        esFormulaFarmaciaApoyo: ruta('esFormulaFarmaciaApoyo', dispensacionHc),
         listarFormulas: ruta('listarFormulas', dispensacionHc),
+        listarMedicamentosFormulados: ruta('listarMedicamentosFormulados', dispensacionHc),
+        consultarProductoTemporal: ruta('consultarProductoTemporal', dispensacionHc),
+        eliminarTemporalFormula: ruta('eliminarTemporalFormula', dispensacionHc),
+        cantidadProductoTemporal: ruta('cantidadProductoTemporal', dispensacionHc),
+        existenciasBodegas: ruta('existenciasBodegas', dispensacionHc),
+        autorizarDispensacionMedicamento: ruta('autorizarDispensacionMedicamento', dispensacionHc),
+        listarMedicamentosFormuladosPendientes: ruta('listarMedicamentosFormuladosPendientes', dispensacionHc),
+        temporalLotes: ruta('temporalLotes', dispensacionHc),
+        listarTipoFormula: ruta('listarTipoFormula', dispensacionHc),
+        guardarTodoPendiente: ruta('guardarTodoPendiente', dispensacionHc),
+        dispensacionNormal: ruta('dispensacionNormal', dispensacionHc),
 
     },
 

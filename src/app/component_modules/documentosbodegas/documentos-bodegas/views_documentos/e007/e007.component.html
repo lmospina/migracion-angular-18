@@ -23,16 +23,16 @@
                     <div class="quadrant mat-form-field">
                     <fieldset>
                         <!-- <legend style="width: 97%;">Tipo Egreso</legend> -->
-                        <app-dft-select-srch-ngx _width="calc(100% - 5px)" [data]="listaEgresos" [value]="tipoEngreso['concepto_egreso_id']" placeholder="Tipo Egreso" class="dft_mr_right_10"
-                        (valueChange) = "asignar('tipoEngreso', $event)"></app-dft-select-srch-ngx>
+                        <app-dft-select-srch-ngx _width="calc(100% - 5px)" [data]="listaEgresos" [value]="tipoEngreso" placeholder="Tipo Egreso" class="dft_mr_right_10"
+                        (valueChange) = "asignar('tipoEngreso', $event)" [activo]="esTemporal()"></app-dft-select-srch-ngx>
                     </fieldset>
                 </div>
 
                 <div class="quadrant mat-form-field" >
                         <fieldset>
                             <!-- <legend style="width: 97%;">Cliente</legend> -->
-                            <app-dft-select-srch-ngx [metodo]="buscarCliente" [config]="config" [data]="listaClientes" placeholder="Cliente"
-                                class="dft_mr_right_10" _width="calc(100% - 5px)" [deshabilitar]="deshabilitar" (valueChange)="asignar('cliente',$event)">
+                            <app-dft-select-srch-ngx [metodo]="buscarCliente" [config]="config" [data]="listaClientes" [value]="cliente" placeholder="Cliente"
+                                class="dft_mr_right_10" _width="calc(100% - 5px)" [deshabilitar]="deshabilitar" (valueChange)="asignar('cliente',$event)" [activo]="esTemporal()">
                             </app-dft-select-srch-ngx>
                         </fieldset>
 
@@ -43,7 +43,7 @@
                             <!-- <legend style="width: 97%;">Observación</legend> -->
                             <div>
                                 <textarea style=" width: calc(100% - 5px); height: 100%; position: relative;"  rows="4" [(ngModel)]='observacion'
-                                    placeholder="Ingresar Observación" ng-disabled="    "></textarea>
+                                    placeholder="Ingresar Observación" [disabled]="esTemporal()"></textarea>
                             </div>
                         </fieldset>
                 </div>
@@ -105,9 +105,13 @@
             <br>
             <div class="dft_row">
         
-                <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" [disabled]="!esTemporal()"
                      (click)="crearDocumento()">
                     <span class="glyphicon glyphicon-plus"></span> Crear Documento
+                </button>
+                <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" [disabled]="!esTemporal()"
+                    (click)="eliminarGetDocTemporal()">
+                    <span class="glyphicon glyphicon-plus"></span> Eliminar Temporal
                 </button>
             </div>
         

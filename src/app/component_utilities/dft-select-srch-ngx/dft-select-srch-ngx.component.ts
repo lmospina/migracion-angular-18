@@ -18,6 +18,8 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     @Input() metodo: any = null;
     @Input() config: any;
     @Input() deshabilitar: any = null;
+    @Input() multiple: boolean = false;
+
 
 
 
@@ -154,8 +156,8 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
                 );
             }
         } else {
-        if (search.length > 3) {
-            
+        if (search.length > 2) {
+
             this.data = await this.metodo.apply(this.config.ctrl, [search]);
             console.log("this.data search ---------------------------- ", this.data);
 
@@ -175,8 +177,13 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
     }
 
     itemSeleccionado($event){
+        console.log('temmmmmmmmmmmmmmmmmmmmm ::::::::::::::..', $event);
+
         this.selectedItem = $event.value;
-        if(this.objData[$event.value])
+        if(Array.isArray(this.selectedItem)){
+            let values = this.selectedItem.map(item => this.objData[item])
+            this.valueChange.emit(values);
+        } else if(this.objData[$event.value])
             this.valueChange.emit(this.objData[$event.value]);
     }
     //La solcion va a ser convertiala en un objeto

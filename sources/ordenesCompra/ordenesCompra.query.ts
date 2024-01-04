@@ -1833,7 +1833,7 @@ class Query {
                     and a.codigo_proveedor_id not in (1685, 55)
                     and b.codigo_producto = :2
                     and b.numero_unidades <> coalesce(b.numero_unidades_recibidas, 0)
-                    and a.estado in('1', '6', '3')
+                    and a.estado in('1', '6', '3', '4')
                     and a.fecha_registro between (current_date - interval '3 month') and (current_date)`
 
         let parametros = {1: obj.empresaSeleccionada, 2: obj.codigoProducto}
@@ -1844,13 +1844,26 @@ class Query {
 
     async listarOrdenCompraProveedor(obj:any){
 
-        var where = ` (SELECT (copdt.total_unidades - copdt.total_unidades_recibidas) as pendientes
+        console.log("listarOrdenCompraProveedor query -------------------------- ", obj);        
+
+        let and = ''
+
+        if (obj.valida != null) {
+            and = `a.orden_pedido_id::text = '${obj.termino_busqueda}'`
+        }else{
+            and = `a.orden_pedido_id::text ilike '%${obj.termino_busqueda}%'`
+        }
+
+        var where = `(SELECT (copdt.total_unidades - copdt.total_unidades_recibidas) as pendientes
                     FROM (
                     SELECT SUM(copd.numero_unidades) as total_unidades, 
                     SUM(COALESCE(copd.numero_unidades_recibidas,0)) as total_unidades_recibidas
                     FROM compras_ordenes_pedidos_detalle copd 
                     WHERE copd.orden_pedido_id = a.orden_pedido_id 
-                    ) as copdt ) > 0 AND a.orden_pedido_id::text ilike '%${obj.termino_busqueda}%' AND a.estado NOT IN ('2', '5') `;
+                    ) as copdt ) > 0 
+                    --AND a.orden_pedido_id::text ilike '%${obj.termino_busqueda}%' 
+                    ${and}
+                    AND a.estado NOT IN ('2', '5') `;
         if(obj.bloquearestado==='true'){
             where=`a.orden_pedido_id NOT IN 
                     (SELECT orden_pedido_id 
@@ -1934,6 +1947,7 @@ class Query {
                     (a.numero_unidades - coalesce(a.numero_unidades_recibidas,
                     0))::integer as cantidadPendiente,
                     a.valor,
+                    a.valor as valor_unitario,
                     a.porc_iva,
                     (a.numero_unidades::integer * a.valor) as subtotal,
                     ((a.porc_iva/100) * (a.numero_unidades::integer * a.valor) ) as valor_iva,
@@ -2028,7 +2042,7 @@ class Query {
         let query = knex.raw(sql)
         let result = await this.Global.builderSelectResponse(query, true);
         // console.log("consultarProductosBloqueo Query ---------------------------------- ", query.toString());
-        return this.Global.checkQueryAll(result, 'Error al obtener productos bloqueados');
+        return this.Global.checkQueryAll(result);
     }
 
     async insertarDetalleOrdenCompra(obj: any, transaccion = null) {
@@ -2189,6 +2203,131 @@ class Query {
         let result = await this.Global.builderSelectResponse(query, true);
         // console.log("consultaDetalleOrdenCompra Query ---------------------------------- ", query.toString());
         return this.Global.checkQueryAll(result, 'Error al obtener detalle orden compra');
+    }
+
+    async listarAutorizacionCompras(obj:any){
+
+        // if (autorizacion.filtro === '1' && autorizacion.terminoBusqueda !== '') {
+        //     this.where(G.knex.raw("a.descripcion :: varchar"), G.constants.db().LIKE, "%" + autorizacion.terminoBusqueda + "%");
+        // } else if (autorizacion.filtro === '0' && autorizacion.terminoBusqueda !== '') {
+        //     this.where(G.knex.raw("b.orden_pedido_id :: varchar"), G.constants.db().LIKE, "%" + autorizacion.terminoBusqueda + "%");
+        // }
+
+        let where = ``
+
+        if (obj.filtro === '1' && obj.terminoBusqueda !== '') {
+            where = `and a.descripcion ilike (%'${obj.terminoBusqueda}'%)`
+        }else if(obj.filtro === '0' && obj.terminoBusqueda !== ''){
+            where = `and b.orden_pedido_id ilike (%'${obj.terminoBusqueda}'%)`
+        }
+
+        var estado = '0';
+        let sql = `select
+            "b"."codigo_producto",
+            "b"."doc_tmp_id",
+            "b"."empresa_id",
+            "b"."centro_utilidad",
+            "b"."bodega",
+            "b"."orden_pedido_id",
+            "b"."usuario_id",
+            "b"."justificacion_ingreso",
+            to_char("b"."fecha_ingreso", 'YYYY-MM-DD') as fecha_ingreso,
+            "b"."cantidad",
+            "b"."lote",            
+            to_char("b"."fecha_vencimiento", 'YYYY-MM-DD') as fecha_vencimiento,
+            "b"."porcentaje_gravamen",
+            "b"."total_costo",
+            "b"."local_prod",
+            "b"."sw_autorizado",
+            "b"."item_id",
+            "b"."sw_no_autoriza",
+            "b"."valor_unitario_compra",
+            "b"."valor_unitario_factura",
+            fc_descripcion_producto(b.codigo_producto) as producto,
+            "c"."nombre" as "usuario_ingreso",
+            "b"."observacion_autorizacion",
+            "b"."usuario_id_autorizador",
+            "b"."usuario_id_autorizador_2",
+            "d"."nombre" as "nombre_autorizador",
+            "e"."nombre" as "nombre_autorizador2",
+            'zzz' as opcion
+        from
+            "inventarios_productos" as "a"
+        inner join
+            "compras_ordenes_pedidos_productosfoc" as "b"
+                on "a"."codigo_producto" = "b"."codigo_producto"
+        inner join
+            "system_usuarios" as "c"
+                on "b"."usuario_id" = "c"."usuario_id"
+        left join
+            "system_usuarios" as "d"
+                on "b"."usuario_id_autorizador" = "d"."usuario_id"
+        left join
+            "system_usuarios" as "e"
+                on "b"."usuario_id_autorizador_2" = "e"."usuario_id"
+        where
+            "b"."empresa_id" = '${obj.empresa}' 
+            ${where}
+            and "b"."sw_autorizado" = '${estado}'`
+
+        let query = knex.raw(sql)
+        let result = await this.Global.builderSelectResponse(query, true);
+        console.log("listarAutorizacionCompras Query ---------------------------------- "/*, query.toString()*/);
+        return this.Global.checkQueryAll(result);
+    }
+
+    async ingresarBodegaMovimientoTmpOrden(datos: any, transaccion = null){
+        var sql = ` insert into 
+            inv_bodegas_movimiento_tmp_d ( 
+                    usuario_id,
+                    doc_tmp_id,
+                    empresa_id,
+                    centro_utilidad,
+                    bodega,
+                    codigo_producto,
+                    cantidad,
+                    porcentaje_gravamen,
+                    total_costo,
+                    fecha_vencimiento,
+                    lote,
+                    total_costo_pedido,
+                    valor_unitario,
+                    item_id_compras
+                    )
+            values( ${datos.usuarioId}, ${datos.docTmpId}, '${datos.empresaId}', '${datos.centroUtilidadId}', '${datos.bodegaId}',
+                '${datos.codProducto}', ${datos.cantidad}, ${datos.porcentajeGravamen}, ${datos.totalCosto}, '${datos.fechaVencimiento}',
+                '${datos.lote}', ${datos.totalCostoPed}, ${datos.valorUnitario}, ${datos.itemIdCompras})`
+
+        var query = knex.raw(sql)
+        if (transaccion)
+            query.transacting(transaccion)
+        let result = await this.Global.builderSelectResponse(query, true, transaccion);
+        console.log("ingresarBodegaMovimientoTmpOrden Query ---------------------------------- ",result/*, query.toString()*/);
+        return this.Global.checkQueryAll(result, 'Error al insertar el movimiento temporal', null, null, transaccion);
+    }
+
+
+    async modificarAutorizacionOrdenCompras(datos: any, transaccion = null){
+        
+        var sql = ` update compras_ordenes_pedidos_productosfoc set 
+                usuario_id_autorizador = ${datos.usuarioAutorizador},
+                sw_autorizado = '${datos.swAutorizado}',
+                observacion_autorizacion = '${datos.observacion}',
+                usuario_id_autorizador_2 = ${datos.usuarioAutorizador2},
+                sw_no_autoriza = '${datos.swNoAutoriza == null? '': datos.swNoAutoriza}'
+            where empresa_id = '${datos.empresaId}'
+                and centro_utilidad = '${datos.centroUtilidadId}' 
+                and bodega = '${datos.bodegaId}'
+                and orden_pedido_id = ${datos.orden} 
+                and codigo_producto = '${datos.codProducto}' 
+                and lote = '${datos.lote}' `
+
+        var query = knex.raw(sql)
+        if (transaccion)
+            query.transacting(transaccion)
+        let result = await this.Global.builderSelectResponse(query, true, transaccion);
+        console.log("modificarAutorizacionOrdenCompras Query ---------------------------------- ", query.toString());
+        return this.Global.checkQueryAll(result, 'Error al actualizar la autorizacion de la orden de compra', null, null, transaccion);
     }
 
 }

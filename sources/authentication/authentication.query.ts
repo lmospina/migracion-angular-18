@@ -76,7 +76,7 @@ class Query {
             sqlAdc = `,(select STRING_AGG(ruta, ',') from rutas_api ra where ra.modulo_id = b.modulo_id) as api`;
 
         var sql = ` SELECT a.*, c.parent, b.modulo_id, b.estado as estado_modulo_usuario, c.nombre, c.state, c.url, c.icon, c.carpeta_raiz, c.alias,
-                    b.id as login_modulos_empresas_id,
+                    b.id as login_modulos_empresas_id,rutas_adicionales ,
                     CASE WHEN COALESCE(( SELECT bb.id FROM modulos aa
                                          INNER join modulos bb on aa.id = bb.parent
                                          WHERE aa.id = b.modulo_id limit 1 ), 0) > 0 THEN '1' ELSE '0' END as es_padre
@@ -184,7 +184,7 @@ class Query {
     };
 
     async obtenerEmpresasUsuario(usuario_id: any) {
-        var sql = "SELECT DISTINCT b.empresa_id, b.razon_social, b.razon_social as descripcion, b.sw_tipo_empresa FROM login_empresas a \
+        var sql = "SELECT DISTINCT b.empresa_id, b.razon_social, b.razon_social as descripcion, b.sw_tipo_empresa, b.direccion, b.telefonos FROM login_empresas a \
                 INNER JOIN empresas b ON b.empresa_id = a.empresa_id\
                     WHERE a.login_id = :1  AND a.estado= '1'";
 
@@ -248,7 +248,32 @@ class Query {
         return await this.Global.rawSelectResponse(query);
     }
 
-}
+
+    async obtenerTiposDocumentoUsuario(usuarioId: number, empresaId: number, centroUtilidadId: number, bodegaId: number){
+        let obj = {};
+        let sql = `
+            select distinct
+            d.inv_tipo_movimiento as tipo_movimiento,
+            c.tipo_doc_general_id as tipo_doc_bodega_id,
+            d.descripcion as tipo_clase_documento,
+            (select STRING_AGG('/' || ra.tipo_doc_general_id || ruta, ',') from rutas_api ra where ra.tipo_doc_general_id = c.tipo_doc_general_id) as api
+            from inv_bodegas_userpermisos a
+            inner join documentos c on a.documento_id = c.documento_id and a.empresa_id = c.empresa_id
+            inner join tipos_doc_generales d on c.tipo_doc_general_id = d.tipo_doc_general_id
+            where a.usuario_id = :1 and a.empresa_id  = :2 `;
+        if(centroUtilidadId && bodegaId){
+            sql += `and a.centro_utilidad = :3 and a.bodega= :4`;
+            obj = {1: usuarioId, 2: empresaId ,3: centroUtilidadId, 4: bodegaId};
+        } else
+            obj = {1: usuarioId, 2: empresaId}
+
+        let query = knex.raw(sql, obj);
+        let result = await this.Global.builderSelectResponse(query ,true);
+        return this.Global.checkQueryAll(result);
+
+      }
+
+    }
 
 export default Query;
 

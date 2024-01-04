@@ -1,1 +1,25 @@
-<p>auditar-pedidos works!</p>
+<app-dft-titulo-modulo titulo="Auditar Pedidos"></app-dft-titulo-modulo>
+
+<mat-tab-group [selectedIndex]="step"  (selectedIndexChange)="step = $event;">
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">list</mat-icon>
+                Cientes
+        </ng-template>
+        <app-auditar-pedidos-clientes *ngIf="step == 0"></app-auditar-pedidos-clientes>
+    </mat-tab>
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">list</mat-icon>
+                Farmacias
+        </ng-template>
+        <app-separacion-pedidos-clientes *ngIf="step == 1"></app-separacion-pedidos-clientes>
+    </mat-tab>
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">list</mat-icon>
+                Despachos
+        </ng-template>
+        <app-separacion-pedidos-clientes *ngIf="step == 2"></app-separacion-pedidos-clientes>
+    </mat-tab>
+</mat-tab-group>

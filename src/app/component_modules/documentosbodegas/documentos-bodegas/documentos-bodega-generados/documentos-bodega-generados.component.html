@@ -1,0 +1,68 @@
+<!-- <p>temporales-documentos-bodegas works!</p> -->
+
+<div style="width:100%;">
+    <br>
+    <div class="contenedor">
+        <div class="quadrant mat-form-field">
+            <app-dft-select-srch-ngx _width="calc(100% - 5px)" [data]="listaClaseDocumentos"
+                placeholder="Clase Documento" class="dft_mr_right_10"
+                (valueChange)="asignar('claseDocumento', $event); listarTiposDocumentosBodegaEmpresa()">
+            </app-dft-select-srch-ngx>
+        </div>
+
+        <div class="quadrant mat-form-field">
+            <app-dft-select-srch-ngx _width="calc(100% - 5px)"  [data]="listaTipoDocumento" placeholder="Tipo de Documento" class="dft_mr_right_10"  (valueChange) = "asignar('tipoDocumento', $event); listarDocumetosGenerados('')">
+            </app-dft-select-srch-ngx>
+        </div>
+
+        <div class="quadrant mat-form-field" >
+            <mat-form-field appearance="outline">
+                <mat-label>No. Orden</mat-label>
+                <input matInput placeholder="Buscar" (keydown.enter)="listarDocumetosGenerados(filtroTemporal_id)" [(ngModel)]="filtroTemporal_id">
+                <mat-icon class="cursor-pointer" matSuffix (click)="listarDocumetosGenerados(filtroTemporal_id)">search</mat-icon>
+            </mat-form-field>
+        </div>
+    
+    <div>
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
+            [rows]="listadoDocumentosGenerados" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
+            [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
+            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"
+                [name]="col['name']" [width]="col['width']">
+        
+                <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opcion')"
+                        style="padding:0px; text-align: center;">
+                        {{row[col['prop']]}}
+                    </span>
+                    <span title="row[col.prop]" class="ng-star-inserted"
+                        *ngIf="(col['name'] === 'Acciones')"
+                        style="padding:0px; text-align: center;">
+                        <button mat-icon-button style="color: #2a4fc6; text-align: center;" (click)="generarPDfDocumentoBodega(row)" title="ver PDF">
+                            <i class="bi bi-file-earmark-pdf-fill"></i>
+                        </button>                    
+                    </span>
+                    <span title="row[col.prop]" class="ng-star-inserted"
+                        *ngIf="(col['name'] === 'Autoriacion')"
+                        style="padding:0px; text-align: center;">
+                        <button *ngIf="ocultarAutorizacion(row)" mat-icon-button style="color: #2a4fc6; text-align: center;" (click)="crearHtmlAutorizacion(row)">
+                            <i class="bi bi-clipboard2-check-fill"></i>
+                        </button>
+                        
+                        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones" *ngIf="ocultarTorre(row)">
+                            <mat-icon>more_vert</mat-icon>
+                        </button>
+                        <mat-menu #menu="matMenu">
+                            <button mat-menu-item  *ngFor="let item of row.torres" (click)="imprimirTorre(row,item)">
+                                <span>{{item['torre']}}</span>
+                            </button>
+                        </mat-menu>
+                    </span>
+        
+                </ng-template>
+        
+            </ngx-datatable-column>
+        </ngx-datatable>
+        </div>
+    </div>
+</div>

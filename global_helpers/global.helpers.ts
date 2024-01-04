@@ -28,6 +28,8 @@ class Global {
     prbData = {}
     format1:string = 'MM-dd-yyyy';
     format2:string = 'MM-dd-yyyy HH:mm:ss';
+    format3:string = 'dd-MM-yyyy';
+
 
     constructor() {
         this.Libs = new Libs();
@@ -51,8 +53,8 @@ class Global {
      * @param obj
      * @returns
      */
-    async generatePdf(obj: any) {
-
+    async generatePdf(obj: any, options = null) {
+        if(!options) options = null;
         return Promise.resolve().then(() => {
             let data = obj.data.info
             let htmlUrl = obj.html
@@ -82,7 +84,7 @@ class Global {
 
             promesa_2 = new Promise(function(resolve, reject){
 
-                htmlPdf.create(html).toFile('./src/assets/documents_generated/generals/'+namePdf+'.pdf', (err, res) => {
+                htmlPdf.create(html, options).toFile('./src/assets/documents_generated/generals/'+namePdf+'.pdf', (err, res) => {
                     if (err){
                         respuesta = {error: true, payload: err}
                         reject(respuesta)
@@ -140,9 +142,33 @@ class Global {
         return fechaActual - fecha_anterior
     }
 
+    diferenciafechaActualMsDias(fecha_1: any, fecha_2 = null) {
+        const fecha1 = new Date(fecha_1);
+        const fecha2 = fecha_2? new Date(fecha_2):new Date(); 
+
+        console.log("fecha_1: ", fecha_1, "fecha1: ", fecha1);
+        console.log("fecha2: ", fecha2, "fecha2: ", fecha2);
+        
+
+        // Calcular la diferencia en milisegundos
+        const diferenciaEnMilisegundos = fecha2.getTime() - fecha1.getTime();
+
+        // Convertir la diferencia de milisegundos a días
+        const diferenciaEnDias = Math.floor(diferenciaEnMilisegundos / (1000 * 60 * 60 * 24));
+
+        return Math.floor(diferenciaEnDias);
+
+    }
+
     addDays(date: any, days: any) {
         var result = new Date(date);
         result.setDate(result.getDate() + days);
+        return result;
+    }
+    
+    restarDays(date: any, days: any) {
+        var result = new Date(date);
+        result.setDate(result.getDate() - days);
         return result;
     }
 
@@ -300,8 +326,7 @@ class Global {
     */
      async builderSelectResponse(query: any, raw = false, transaccion = null){
         return await query.then((res: any) => {
-            // console.log('res **********************************', res);
-        return {error:false, payload:  typeof res == 'number' ? res : ('command' in res ? (res.command == 'INSERT' || res.command == 'UPDATE' ? (res.rows.length ?  res.rows : res.rowCount) : res.rows) : res)};
+            return {error:false, payload:  typeof res == 'number' ? res : ('command' in res ? (res.command == 'INSERT' || res.command == 'UPDATE' || res.command == 'DELETE' ? (res.rows.length ?  res.rows : res.rowCount) : res.rows) : res)};
         }).catch((err: any) => {
             console.log('[builderSelectResponse ERRROR]', err);
             if(transaccion){
@@ -387,7 +412,7 @@ class Global {
     isEmpty(param:any, strict:boolean = true) {
         if(typeof param == 'string')
             param = param.trim();
-         return param || ((param === 0 || param === false || param === '0') && !strict) ? false : true
+         return param || ((param === 0 || param === false || param === '0'|| param === '') && !strict) ? false : true
     }
 
     /**
@@ -545,9 +570,9 @@ class Global {
         // console.log('checkRawInsert', result);
         if(result.error) {
             if(trx){ if(!trx.isCompleted()) trx.rollback(); }
-            throw result;
+            throw cero ? {...result, msg: cero} : result;
         }
-        let rowCount = typeof result.payload == 'number' ? result.payload : result.payload.rowCount;
+        let rowCount = typeof result.payload == 'number' ? result.payload : (Array.isArray(result.payload) ? result.payload.length : result.payload.rows.length);
         let payload = typeof result.payload == 'number' ? result.payload : (Array.isArray(result.payload) ? result.payload : result.payload.rows);
         // console.log('payload', payload);
         if(cero){
@@ -560,8 +585,7 @@ class Global {
                 if(trx) { trx.rollback(); throw  {msg: dos} } else throw {msg: dos};
             }
         }
-
-        return {error: false, payload: value ? (typeof value === 'boolean' ? payload[0] : payload[0][value]) : payload};
+        return {error: false, payload: value ? (typeof value === 'boolean' ? (value ? (payload.length ?  payload[0] : undefined) : payload) :(payload.length ? payload[0][value] : undefined)) : payload};
     }
 
 
@@ -600,6 +624,10 @@ class Global {
 
     public dateFrmt2(date: any){
         return fnsFormat(date, this.format2)
+    }
+    
+    public dateFrmt3(date: any){
+        return fnsFormat(date, this.format3)
     }
 
     public frmt2(date: string){

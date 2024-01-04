@@ -1,21 +1,17 @@
 import {Request, Response, NextFunction} from 'express';
-import pfHelper from './pedidosFarmacias.helpers';
-// import PedidosClienteQuery from './pedidosCliente.query';
+import PedidosFarmaciasHelper from './pedidosFarmacias.helpers';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
-import { glob } from '../../global_helpers/glob';
-import PedidosController from './../pedidos/pedidos.controller';
+
 
 
 export default class PedidosFarmaciasController {
-    pfHelper: pfHelper;
-    pController: PedidosController;
+    psfsHlp: PedidosFarmaciasHelper;
     Error: Error;
     Glb: Global;
 
     constructor () {
-        this.pfHelper = new pfHelper();
-        this.pController = new PedidosController();
+        this.psfsHlp = new PedidosFarmaciasHelper();
         this.Error = new Error();
         this.Glb = new Global();
     }
@@ -35,7 +31,7 @@ export default class PedidosFarmaciasController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pfHelper.listarPedidosPendientesByProducto(data);
+        let response = await this.psfsHlp.listarPedidosPendientesByProducto(data);
         res.send(this.Glb.r(response));
     }
 
@@ -46,18 +42,17 @@ export default class PedidosFarmaciasController {
     */
      async listarPedidos(req:Request, res:Response){
         let data:any = req.query;
-        console.log('listarPedidosPendientesByProducto Farmacias ==========>', data);
+        console.log('listarPedidos ==========>', data);
         let campos = [
             {op: 'empresaId', txt: 'empresa'},
             {op: 'empresaIdSeleccionada', txt: 'empresa seleccionada'},
             {op: 'filtro', txt: 'filtro'},
             {op: 'paginaActual', txt: 'pagina'},
-            {op: 'urgenciaId', txt: 'urgencia', strict: false},
         ];
         data.urgenciaId = parseInt(data.urgenciaId);8
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pfHelper.pfQuery.listarPedidos(data);
+        let response = await this.psfsHlp.psfsQry.listarPedidos(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
@@ -68,7 +63,7 @@ export default class PedidosFarmaciasController {
     */
      async listarPedidosTemporales(req:Request, res:Response){
         let data:any = req.query;
-        console.log('listarPedidosPendientesByProducto Farmacias ==========>', data);
+        console.log('listarPedidosTemporales ==========>', data);
         let campos = [
             {op: 'empresaId', txt: 'empresa'},
             {op: 'empresaIdSeleccionada', txt: 'empresa seleccionada'},
@@ -78,7 +73,7 @@ export default class PedidosFarmaciasController {
         data.urgenciaId = parseInt(data.urgenciaId);8
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pfHelper.pfQuery.listarPedidosTemporales(data);
+        let response = await this.psfsHlp.psfsQry.listarPedidosTemporales(data);
         console.log('response ********************************', response);
 
         res.send(this.Glb.r(response));
@@ -92,7 +87,7 @@ export default class PedidosFarmaciasController {
      async consultarTiposUrgencia(req:Request, res:Response){
         let data:any = req.query;
         console.log('consultarTiposUrgencia ==========>', data);
-        let response = await this.pfHelper.consultarTiposUrgencia();
+        let response = await this.psfsHlp.consultarTiposUrgencia();
         res.send(this.Glb.r({error:false, payload: response}));
     }
 
@@ -102,9 +97,7 @@ export default class PedidosFarmaciasController {
         * @returns {response {error: bool, payload: any[]}}
     */
      async listarLaboratorios(req:Request, res:Response){
-        let response = await this.pfHelper.tercerosController.listarLaboratorios();
-        if(response.error) throw response;
-        else res.send(this.Glb.r(response));
+        await this.psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.listarLaboratorios();
     }
 
 
@@ -130,7 +123,7 @@ export default class PedidosFarmaciasController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pfHelper.listarProductosFarmacia(data.empresaId, data.centroUtilidadId, data.bodegaId, data.empresaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.tipoPedido, data.terminoBusqueda, data.tipoProductoId, data.tipoBusqueda, data.pagina, {});
+        let response = await this.psfsHlp.listarProductosFarmacia(data.empresaId, data.centroUtilidadId, data.bodegaId, data.empresaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.tipoPedido, data.terminoBusqueda, data.tipoProductoId, data.tipoBusqueda, data.pagina, {});
         if(response.error) throw response;
         res.send(this.Glb.r({error: false, payload:response}));
     }
@@ -154,7 +147,7 @@ export default class PedidosFarmaciasController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pfHelper.buscarUsuarioBloqueo(data.farmaciaId, data.centroUtilidadDestino, data.codigoProducto, data.empresaOrigenProducto, data.centroUtilidadOrigenProducto, data.bodegaOrigenProducto, data.usuarioId);
+        let response = await this.psfsHlp.buscarUsuarioBloqueo(data.farmaciaId, data.centroUtilidadDestino, data.codigoProducto, data.empresaOrigenProducto, data.centroUtilidadOrigenProducto, data.bodegaOrigenProducto, data.usuarioId);
         console.log('response ****************', response);
         res.send(this.Glb.r({error: false, payload: response}));
     }
@@ -180,7 +173,7 @@ export default class PedidosFarmaciasController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        await this.pfHelper.guardarPedidoTemporal(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaOrigen, data.centroUtilidadOrigen, data.bodegaOrigen, data.observacion, data.urgenciaId, data.tipo, data.usuarioId);
+        await this.psfsHlp.guardarPedidoTemporal(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaOrigen, data.centroUtilidadOrigen, data.bodegaOrigen, data.observacion, data.urgenciaId, data.tipo, data.usuarioId);
         res.send(this.Glb.r({error: false, payload: true}));
     }
 
@@ -202,7 +195,7 @@ export default class PedidosFarmaciasController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        await this.pfHelper.ingresarDetallePedidoTemporal(data.numeroPedido, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.cantidadSolicitada, data.usuarioId, data.producto);
+        await this.psfsHlp.ingresarDetallePedidoTemporal(data.numeroPedido, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.cantidadSolicitada, data.usuarioId, data.producto);
         res.send(this.Glb.r({error: false, payload: true}));
     }
 
@@ -223,7 +216,7 @@ export default class PedidosFarmaciasController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pfHelper.pfQuery.consultarPedidoFarmaciaTemporal(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.usuarioId);
+        let response = await this.psfsHlp.psfsQry.consultarPedidoFarmaciaTemporal(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.usuarioId);
         res.send(this.Glb.r({error: false, payload: response}));
     }
 
@@ -243,7 +236,7 @@ export default class PedidosFarmaciasController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pfHelper.pfQuery.listarDetallePedidoTemporal(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.usuarioId);
+        let response = await this.psfsHlp.psfsQry.listarDetallePedidoTemporal(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.usuarioId);
         res.send(this.Glb.r({error: false, payload: response}));
     }
 
@@ -267,7 +260,7 @@ export default class PedidosFarmaciasController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pfHelper.pfQuery.eliminarRegistroDetalleTemporal(data.codigoProducto, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaOrigenProducto, data.centroUtilidadOrigenProducto, data.bodegaOrigenProducto, data.usuarioId);
+        let response = await this.psfsHlp.psfsQry.eliminarRegistroDetalleTemporal(data.codigoProducto, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaOrigenProducto, data.centroUtilidadOrigenProducto, data.bodegaOrigenProducto, data.usuarioId);
         res.send(this.Glb.r({error: false, payload: response}));
     }
 
@@ -291,7 +284,7 @@ export default class PedidosFarmaciasController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pfHelper.pfQuery.actualizarCabeceraTemporal(data.observacion, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId);
+        let response = await this.psfsHlp.psfsQry.actualizarCabeceraTemporal(data.observacion, data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId);
         res.send(this.Glb.r({error: false, payload: response}));
     }
 
@@ -314,7 +307,7 @@ export default class PedidosFarmaciasController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pfHelper.generarPedidoFarmacia(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, data.multiple, data.tipoProductoId, data.urgenciaId, data.observacion, data.usuarioId);
+        let response = await this.psfsHlp.generarPedidoFarmacia(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.empresaId, data.centroUtilidadId, data.bodegaId, data.multiple, data.tipoProductoId, data.urgenciaId, data.observacion, data.usuarioId);
         res.send(this.Glb.r({error: false, payload: response}));
     }
 
@@ -333,7 +326,7 @@ export default class PedidosFarmaciasController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let error = await this.pfHelper.eliminarPedidoTemporal(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.usuarioId);
+        let error = await this.psfsHlp.eliminarPedidoTemporal(data.farmaciaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.usuarioId);
         res.send(this.Glb.r({error}));
     }
 
@@ -356,7 +349,7 @@ export default class PedidosFarmaciasController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let serverUrl = this.Glb.getReqReferer(req);
-        let response = await this.pfHelper.generarPDF(data.numeroPedido, data.nombreEmbresa, data.nombreCentroU, data.nombreBodega, data.nombreUsuario, serverUrl);
+        let response = await this.psfsHlp.generarPDF(data.numeroPedido, data.nombreEmbresa, data.nombreCentroU, data.nombreBodega, data.nombreUsuario, serverUrl);
         res.send(this.Glb.r(response));
     }
 
@@ -370,7 +363,7 @@ export default class PedidosFarmaciasController {
         let campos = [ {op: 'numeroPedido', txt: 'numero pedido'}, {op: 'empresaId', txt: 'empresa'},];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let payload = await this.pfHelper.consultarPedido(data.numeroPedido, data.empresaId);
+        let payload = await this.psfsHlp.consultarPedido(data.numeroPedido, data.empresaId);
         res.send(this.Glb.r({payload}));
     }
 
@@ -385,7 +378,7 @@ export default class PedidosFarmaciasController {
         let campos = [ {op: 'numeroPedido', txt: 'numero pedido'}];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let payload = await this.pfHelper.consultarDetallePedido(data.numeroPedido);
+        let payload = await this.psfsHlp.consultarDetallePedido(data.numeroPedido);
         res.send(this.Glb.r({payload}));
     }
 
@@ -401,7 +394,7 @@ export default class PedidosFarmaciasController {
         let campos = [ {op: 'numeroPedido', txt: 'numero pedido'}, {op: 'codigoProducto', txt: 'codigo prodcuto'}, {op: 'empresaId', txt: 'empresa'} , {op: 'usuarioId', txt: 'usuario'}];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let payload = await this.pfHelper.eliminarProductoDetallePedido(data.numeroPedido, data.codigoProducto, data.empresaId,data.usuarioId);
+        let payload = await this.psfsHlp.eliminarProductoDetallePedido(data.numeroPedido, data.codigoProducto, data.empresaId,data.usuarioId);
         res.send(this.Glb.r({payload}));
     }
 
@@ -416,7 +409,7 @@ export default class PedidosFarmaciasController {
         let campos = [ {op: 'numeroPedido', txt: 'numero pedido'}, {op: 'codigoProducto', txt: 'codigo prodcuto'}, {op: 'cantidadSolicitada', txt: 'cantidad solicitada'}, {op: 'cantidadSolic', txt: 'cantidad modificada'}, {op: 'cantidadPendiente', txt: 'cantidad pendiente'}, {op: 'empresaId', txt: 'empresa'} , {op: 'usuarioId', txt: 'usuario'}];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let payload = await this.pfHelper.actualizarCantidadesDetallePedido(data.numeroPedido, data.codigoProducto, data.cantidadSolicitada, data.cantidadSolic, data.cantidadPendiente, data.empresaId,data.usuarioId);
+        let payload = await this.psfsHlp.actualizarCantidadesDetallePedido(data.numeroPedido, data.codigoProducto, data.cantidadSolicitada, data.cantidadSolic, data.cantidadPendiente, data.empresaId,data.usuarioId);
         res.send(this.Glb.r({payload}));
     }
 
@@ -440,8 +433,8 @@ export default class PedidosFarmaciasController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let payload = await this.pfHelper.cargarPoductosPlano(data.empresaId, data.centroUtilidadId, data.bodegaId, data.empresaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.productos,data.tipo, data.tipoProductoId, data.esTemporal, data.observacion, data.urgenciaId, data.usuarioId);
-        res.send(this.Glb.r(payload));
+        let payload = await this.psfsHlp.cargarPoductosPlano(data.empresaId, data.centroUtilidadId, data.bodegaId, data.empresaDestino, data.centroUtilidadDestino, data.bodegaDestino, data.productos,data.tipo, data.tipoProductoId, data.esTemporal, data.observacion, data.urgenciaId, data.usuarioId);
+        res.send(this.Glb.r({payload}));
     }
 
 
@@ -457,7 +450,7 @@ export default class PedidosFarmaciasController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pfHelper.actualizarEstadoPedido(data.empresaId, data.numeroPedido, data.estado, data.usuarioId, data.validacion);
+        let response = await this.psfsHlp.actualizarEstadoPedido(data.empresaId, data.numeroPedido, data.estado, data.usuarioId, data.validacion);
         res.send(this.Glb.r(response));
     }
 
@@ -466,7 +459,46 @@ export default class PedidosFarmaciasController {
         * @returns {response {error: bool, payload: any[]}}
     */
      async consultarLogs(req:Request, res:Response){
-        await this.pController.consultarLogs(req, res);
+        await this.psfsHlp.pscsCtl().pscsHlp.psCtl().consultarLogs(req, res);
+    }
+
+
+    /**
+        * +Descripcion: Hace un llamado para generar el pdf de la planilla de despacho
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async reportePlanillaDespachoPedido(req:Request, res:Response){
+        await this.psfsHlp.pscsCtl().pscsHlp.psdsCtl().reportePlanillaDespachoPedido(req, res);
+    }
+
+    /**
+        * +Descripcion: Hace un llamado para generar el pdf del despacho E008
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async imprimirDocumentoDespacho(req:Request, res:Response){
+        await this.psfsHlp.pscsCtl().pscsHlp.e008Ctl().imprimirDocumentoDespacho(req, res);
+    }
+
+
+    /**
+        * +Descripcion: Lista los indicadores de los pedidos segun los filtros
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listaPedidosClientesOperarioBodega(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listaPedidosClientesOperarioBodega ==========>', data);
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'centroUtilidadId', txt: 'centro utilidad'},
+            {op: 'bodegaId', txt: 'bodega'},
+            {op: 'tipo', txt: 'tipo'},
+            {op: 'usuarioId', txt: 'usuario'},
+            {op: 'pagina', txt: 'pagina'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.psfsHlp.listaPedidosOperarioBodega(data.empresaId, data.centroUtilidadId, data.bodegaId, data.usuarioId, data.terminoBusqueda, data.tipo, data.pagina, data.limite);
+        res.send(this.Glb.r({error: false, payload:response}));
     }
 
 

@@ -34,6 +34,9 @@ export default class ComunicacionesService {
   private centroUtilidadSeleccionadoSource = new BehaviorSubject<any>("");
   private bodegaSeleccionadaSource = new BehaviorSubject<any>("");
 
+  private dataSubject = new BehaviorSubject<any>(null);
+  data$: Observable<any> = this.dataSubject.asObservable();
+
   loggedIn = this.loggedInSource.asObservable();
   opened_ = this.openedSource.asObservable();
   menu = this.menuSource.asObservable();
@@ -57,6 +60,10 @@ export default class ComunicacionesService {
 
   }
 
+  sendData(data: any) {
+    this.dataSubject.next(data);
+  }
+
   async getRequest(urlString : string, parametros : object = {}, empresa = undefined){
     if (typeof empresa === 'undefined')
         empresa = {};
@@ -70,6 +77,7 @@ export default class ComunicacionesService {
       params.centroUtilidadId = data?.centro_utilidad_id;
       params.bodegaId = data?.bodega_id;
       params.usuarioId = JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.usuario_id;
+    //   params.nombreUsuario = JSON.parse(localStorage.getItem("usuario")  || '{}').rol?.nombre;
 
       var url = this.texto.obtenerUrlParametros(urlString, params);
       //Valida que la empresa no haya cambiado
@@ -354,20 +362,20 @@ export default class ComunicacionesService {
                 empresas[_centro.empresa_id].centros.push(centro);
             }
 
-            
+
 
             let empresaId = JSON.parse(localStorage.getItem("usuario")).rol.empresa_id;
             let empresa = bodegasPedidos.length ? bodegasPedidos.filter(item => item.empresa_id != empresaId)[0].empresa_id : '';
-                        
+
             if (_centro.empresa_id != empresa) {
               _centro.bodegas.forEach(bod => {
                 bod.frm = _centro.empresa_id + ',' + _centro.centro_utilidad_id + ',' + bod.bodega_id
                 bod.empresa = _centro.nombre_empresa
                 bodegasFrm.push(bod)
               });
-              
+
             }
-            
+
             // for (var i in centros) {
             //     var _empresa = centros[i];
             //     //se instancia las emrpesas del usuario
@@ -405,7 +413,7 @@ export default class ComunicacionesService {
             //     }
             // }
         })
-        
+
         localStorage.setItem('farmacias', JSON.stringify(Object.keys(empresas).map(i => empresas[i])));
         localStorage.setItem('bodegasFarmacias', JSON.stringify(bodegasFrm));
 
@@ -603,6 +611,12 @@ export default class ComunicacionesService {
             modulos.map((item, index) => {
               if (!(item.esPadre)) {
                 rutas[`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`] = item;
+                if(item.rutas_adicionales){
+                    item.rutas_adicionales.split(',').forEach(route => {
+                        console.log('item.rutas_adicionales ::::::::::::::::::::::::::', item.rutas_adicionales);
+                        rutas[`${item.carpeta_raiz}/#/${(route[0] == "/") ? (route).substr(1) : route}`] = item;
+                    });
+                }
                 item.opciones.map((row) => {
                     if(row.ruta && row.rol_id){
                         row.ruta.split(',').forEach(route => {

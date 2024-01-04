@@ -10,12 +10,13 @@ const knex = require('knex')({
     client: 'pg',
     version: '10.6',
     connection: prod ? {
-        host : 'db.duanaltda.com',
+        host : '10.21.0.8',
         user : 'admin',
-        password : 'Duana123',
-        database : 'duana'
+        password : '.123mauro*',
+        database : 'dusoftduana'
         } : {
-        host : '10.90.0.7',//'devdb10duana.cosmitet.net', // 10.90.0.7',http://10.90.0.4'
+        // host : '10.90.0.7',//'devdb10duana.cosmitet.net', // 10.90.0.7',http://10.90.0.4'
+        host : '10.21.0.8',
         user : 'admin',//'dusoft',
         password : '.123mauro*',//'P3qRZavtsm5UBxxP',
         database : 'duana'//'duana',

@@ -449,7 +449,8 @@ class OrdenesComprasHelper {
       centroUtilidad: obj.centroUtilidadId,
       bodega: obj.bodegaId,
       termino_busqueda: obj.termino_busqueda !== undefined ? obj.termino_busqueda : '',
-      filtraUnidadNegocio: obj.filtraUnidadNegocio
+      filtraUnidadNegocio: obj.filtraUnidadNegocio,
+      valida: obj.valida
     };
 
     const result = await this.OrdenesComprasQuery.listarOrdenCompraProveedor(paremetros)
@@ -622,6 +623,20 @@ class OrdenesComprasHelper {
     await this.OrdenesComprasQuery.insertarBodegaMovimientoTmpProducto(obj, trx)
 
     trx.commit();
+    return false
+  }
+
+  async ingresarBodegaMovimientoTmpOrden(obj:any){
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
+    await this.OrdenesComprasQuery.ingresarBodegaMovimientoTmpOrden(obj, trx)
+    trx.commit()
+    return false
+  }
+
+  async modificarAutorizacionOrdenCompras(obj:any){
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
+    await this.OrdenesComprasQuery.modificarAutorizacionOrdenCompras(obj, trx)
+    trx.commit()
     return false
   }
 }

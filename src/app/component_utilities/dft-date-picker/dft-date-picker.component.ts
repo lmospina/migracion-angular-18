@@ -2,6 +2,7 @@ import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges, OnChange
 import { FormControl } from '@angular/forms';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import Fecha from '../../helpers_g/fecha';
+import { MatFormFieldAppearance } from '@angular/material/form-field';
 
 @Component({
   selector: 'app-dft-date-picker',
@@ -14,16 +15,23 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
 
   // Crear una instancia de FormControl y asignarla a la propiedad 'date'
   date = new FormControl(new Date());
+  aparienciaPredeterminada: MatFormFieldAppearance = 'standard';
 
   @Output() valueChange = new EventEmitter<string>(); // Crear un EventEmitter para emitir el valor de la fecha seleccionada
   @Input() _width: any; // Propiedad de ancho del componente (puede ser de cualquier tipo)
   @Input() _label: any; // Propiedad de etiqueta del componente (puede ser de cualquier tipo)
   @Input() _typeFecha: string; // Propiedad que indica el tipo de fecha a utilizar
+  @Input() appearance: MatFormFieldAppearance; // Propiedad que indica la apariencia a utilizar 
   @Input() fechaSeleccionada: string = ""; // Propiedad para almacenar la fecha seleccionada
   @Input() inputDisabled: boolean = false;
+  
 
   ngOnInit(): void {
-      console.log("ngOnInit fechaSeleccionada ------------------------ ", this.fechaSeleccionada);
+    console.log("ngOnInit fechaSeleccionada ------------------------ ", this.fechaSeleccionada);
+
+    // if (condicion) {
+      // this._appearance = 'fill'; // o cualquier otro valor deseado
+    // }
       
     
     if (this._typeFecha === "vacio" ) {
@@ -37,7 +45,8 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
         'I': this.fecha.getFechaIncial(),
         'T': this.fecha.getFechaMenosMeses(),
         '3M': this.fecha.getFechaMenos3Meses(),
-        'A': this.fecha.getFechaActual()
+        'A': this.fecha.getFechaActual(),
+        '1D1M': this.fecha.getPrimerDiaPrimerMes()
       };
       _date = fechas[this._typeFecha];
   
@@ -56,6 +65,10 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
       // Si la propiedad fechaSeleccionada cambió y tiene un valor, establece la fecha en el FormControl
       this.date.setValue(new Date(changes.fechaSeleccionada.currentValue));
     }
+  }
+
+  obtenerApariencia(): MatFormFieldAppearance {
+    return this.appearance || this.aparienciaPredeterminada;
   }
 
   /**

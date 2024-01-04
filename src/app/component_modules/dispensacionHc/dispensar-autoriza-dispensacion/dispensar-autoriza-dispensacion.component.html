@@ -1,0 +1,66 @@
+<div style="width: 100%;">
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+        <div>
+            <p></p>
+            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip style="width: max-content;
+                            display: block;
+                            text-align: center;">
+                    Autorizar despacho del medicamento</mat-chip>
+            </mat-chip-list>
+            <p></p>
+        </div>
+        <hr style="width:100%;">
+    </div>
+    <div style="height: 88%;">
+        <div style="width: 100%;">
+            <div>
+
+                <fieldset>
+                    <legend style="color: #dc2c0f">Este medicamento fue despachado hace menos de 25 dias</legend>                    
+                </fieldset>
+            </div>
+            <div class="container">
+                <div class="quadrant mat-form-field">
+                    <legend>No formula / F. entrega</legend> 
+                    <h5>{{data.no_formula}}</h5>
+                    <h5>{{data.fecha_registro}}</h5>
+
+                </div>
+                <div class="quadrant mat-form-field">
+                    <legend>Usuario que despacho</legend> 
+                    <h5>{{data.nombre}}</h5>
+
+                </div>
+                <div class="quadrant mat-form-field">
+                    <legend>Lugar de despacho</legend> 
+                    <h5>{{data.razon_social}}</h5>
+                </div>
+                <div class="quadrant mat-form-field">
+                    <legend>Ultima entrega</legend> 
+                    <h5>{{data.unidades}} Unid {{data.formulacion}}</h5>
+                </div>
+
+            </div>
+
+            <div style="width:100%;">
+                <app-dft-select-srch-ngx class="dft_mr_right_10"  _width="calc(100% - 5px)" [data]="tipoObservacion" class="dft_mr_right_10" [value]="tipoObservacion" (valueChange)="asignar('Observacion', $event)" >
+                </app-dft-select-srch-ngx>
+            </div>
+
+            <div style="width:100%;">
+                <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" 
+                    (click)="realizarEntregaFormula()">
+                    <span class="glyphicon glyphicon-plus"></span> Aceptar
+                </button>
+                <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                    (click)="onClose()">
+                    <span class="glyphicon glyphicon-plus"></span> Cancelar
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+</div>

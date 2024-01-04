@@ -36,14 +36,36 @@ export class TemporalesDocumentosBodegasService {
     var url = ApiRoutes.bodegas.listarDocumetosTemporales;
 
     const listaDocumetosTemporales = await this.comunicacionesService.getRequest(url, obj, this.emp);
-
+    console.log("respuesta en listaDocumetosTemporales >>>> ", listaDocumetosTemporales);
+    
     try {
       if (!listaDocumetosTemporales.error) {
 
-        return listaDocumetosTemporales;
+        return listaDocumetosTemporales.payload;
 
       } else {
         throw listaDocumetosTemporales;
+      }
+    } catch (error) {
+      return error;
+    }
+  }
+  
+  
+  async eliminarGetDocTemporal(obj) {
+
+    var url = ApiRoutes.bodegas.eliminarGetDocTemporal;
+
+    const eliminarGetDocTemporal = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    console.log("respuesta en eliminarGetDocTemporal >>>> ", eliminarGetDocTemporal);
+    
+    try {
+      if (!eliminarGetDocTemporal.error) {
+
+        return eliminarGetDocTemporal.payload;
+
+      } else {
+        throw eliminarGetDocTemporal;
       }
     } catch (error) {
       return error;

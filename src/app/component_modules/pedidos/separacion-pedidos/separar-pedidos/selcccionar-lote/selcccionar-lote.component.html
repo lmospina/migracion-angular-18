@@ -1,0 +1,71 @@
+<div style="width: 100%;">
+    <div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px; padding: 1rem;">
+
+        <!-- Titulo Formulario -->
+        <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+            <mat-toolbar>
+                <span style="margin-inline: auto;">Selección Lotes</span>
+            </mat-toolbar>
+        </div>
+    </div>
+    <div style="width: 100%; display: flex; margin-bottom: 15px;" class="table">
+        <div style="width: 15%; display: grid;">
+            <h4 style="display: contents;"><b>Codigo</b></h4>
+            <span>{{pedido.producto.codigo_producto}}</span>
+        </div>
+        <div style="width: 55%; display: grid;">
+            <h4 style="display: contents;"><b>Descripción</b></h4>
+            <span>{{pedido.producto.descripcion_producto}}</span>
+        </div>
+        <div style="width: 15%; display: grid;">
+            <h4 style="display: contents;"><b>Stock</b></h4>
+            <span>{{pedido.disponibilidad.stock}}</span>
+        </div>
+        <div style="width: 15%; display: grid;">
+            <h4 style="display: contents;"><b>Pendiente</b></h4>
+            <span>{{pedido.producto.cantidad_pendiente}}</span>
+        </div>
+        <!-- <div style="width: 15%; display: grid;">
+            <h4 style="display: contents;"><b>Disponibilidad</b></h4>
+            <span>{{pedido.disponibilidad.disponibilidad_bodega}}</span>
+        </div> -->
+    </div>
+    <div>
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+            #my_table_ class="material striped"
+            [rows]="pedido.disponibilidad?.existenciasProductos"
+            [headerHeight]="50"
+            [columnMode]="tabla.ColumnMode.force"
+            [rowHeight]="32"
+            [limit]="tabla.limit"
+            [footerHeight]="50"
+            [scrollbarH]="tabla.scrollH"
+            [loadingIndicator]="loading"
+        >
+            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+            <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
+                <div class="div_center">
+                    <div *ngIf="(col.name == ' ')">
+                        <input type="checkbox" [disabled]="!row.separado" [(ngModel)]="row.separado" (click)="confirmAnularSeparacion(row)" />
+                    </div>
+                    <div *ngIf="(col.name == 'Cantidad')">
+                        <input step="any" class="_input" type="text" [(ngModel)]="row.cantidad" [disabled]="row.separado" />
+                    </div>
+                    <div *ngIf="(col.name == 'Opciones')" class="div_center" >
+                        <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="row.separado" (click)="row.separado ? null : onGuardarCantidad(row)">
+                            <mat-icon>check</mat-icon>
+                        </button>
+                        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="duplicarLote(rowIndex, row)">
+                            <mat-icon>add_circle</mat-icon>
+                        </button>
+                    </div>
+                </div>
+                <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+            </ng-template>
+            </ngx-datatable-column>
+        </ngx-datatable>
+    </div>
+    <div mat-dialog-actions style="direction: rtl;">
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="false">Cerar</button>
+    </div>
+</div>

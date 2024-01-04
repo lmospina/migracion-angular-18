@@ -14,8 +14,8 @@ export class ListarPedidosFarmaciasService {
 
     constructor(private comunicacionesService: ComunicacionesService) { }
 
-    async get(api, obj: any){
-        var url = ApiRoutes.gestionarPedidosFarmacias[api];
+    async get(api, obj: any, module = null){
+        let url =module ? ApiRoutes[module][api] : ApiRoutes.gestionarPedidosFarmacias[api];
         const response = await this.comunicacionesService.getRequest(url, obj, this.emp);
         return response;
     }

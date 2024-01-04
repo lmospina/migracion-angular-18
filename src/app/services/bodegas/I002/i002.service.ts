@@ -54,4 +54,10 @@ export class I002Service {
         const insertDetalleOC = await this.comunicacionesService.postRequests(url, obj, this.emp);
         return insertDetalleOC;
     }
+
+    async ingresarFactura(obj: {}){
+        var url = ApiRoutes.facturacionProveedores.ingresarFactura;
+        const insertDetalleOC = await this.comunicacionesService.postRequests(url, obj, this.emp);
+        return insertDetalleOC;
+    }
 }

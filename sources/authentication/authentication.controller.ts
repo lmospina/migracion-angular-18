@@ -151,7 +151,7 @@ export default class AuthenticationController {
         let validacion = this.Global.validarCampos(data, campos);
         if(validacion){ res.status(402).send({error:true, payload: {msg: validacion}}); return;}
 
-        const parametrizacionUsuario = await this.AuthenticationHelper.generarObjParametrizacionUsuario({usuario_id:data.usuarioId, empresa_id:data.empresaId, modulos:[]}, true);
+        const parametrizacionUsuario = await this.AuthenticationHelper.generarObjParametrizacionUsuario({usuario_id:data.usuarioId, empresa_id:data.empresaId, centro_utilidad_id:data.centroUtilidadId, bodega_id:data.bodegaId, modulos:[]}, true);
         if(parametrizacionUsuario.error){ throw parametrizacionUsuario };
         let parametrizacion = parametrizacionUsuario.payload;
 

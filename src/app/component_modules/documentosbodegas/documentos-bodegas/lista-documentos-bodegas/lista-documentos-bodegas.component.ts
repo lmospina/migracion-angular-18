@@ -66,7 +66,7 @@ export class ListaDocumentosBodegasComponent implements OnInit {
       }      
     }
     console.log("element >>>>>>>>>>>> ", element);
-    console.log(`/documentosbodegas/#/${prefijo}`);
+    console.log(`documentosbodegas/#/${row.tipo}`);
 
     // const dialogRef = this.dialog.open(E007Component, {
     //   height: '100%',

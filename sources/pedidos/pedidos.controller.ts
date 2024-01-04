@@ -4,12 +4,12 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
 export default class PedidosController {
-    pHelper: PedidosHelper;
+    psHlp: PedidosHelper;
     Error: Error;
     Glb: Global;
 
     constructor () {
-        this.pHelper = new PedidosHelper();
+        this.psHlp = new PedidosHelper();
         this.Error = new Error();
         this.Glb = new Global();
     }
@@ -21,10 +21,37 @@ export default class PedidosController {
     async consultarLogs(req:Request, res:Response){
         let data:any = req.query;
         console.log('reportePlanillaDespachoPedido ==========>', data);
-        let campos = [{op: 'empresaId', txt: 'empresa'},{op: 'numeroPedido', txt: 'numero pedido'}, ,{op: 'tipoPedido', txt: 'tipo pedido'}];
+        let campos = [{op: 'empresaId', txt: 'empresa'},{op: 'numeroPedido', txt: 'numero pedido'},{op: 'tipoPedido', txt: 'tipo pedido'}];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pHelper.consultarLogs(data);
+        let response = await this.psHlp.consultarLogs(data);
         res.send(this.Glb.r(response));
+    }
+
+    /**
+        * +Descripcion: Consulta la disponibilidad de un producto
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async consultarDisponibilidadProducto(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('consultarDisponibilidadProducto ==========>', data);
+        let campos = [{op: 'empresaId', txt: 'empresa'},{op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'}, {op: 'identificador', txt: 'identificador'}, {op: 'numeroPedido', txt: 'pedido'}, {op: 'codigoProducto', txt: 'codigo producto'}];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.psHlp.consultarDisponibilidadProducto(data.empresaId, data.centroUtilidadId, data.bodegaId, data.identificador, data.numeroPedido, data.codigoProducto);
+        res.send(this.Glb.r({payload}));
+    }
+
+
+
+
+    //------------------------------------------------------------------------------------------------
+    //Productos
+    //------------------------------------------------------------------------------------------------
+
+
+    async buscar_productos(req:Request, res:Response){
+        let response = await this.psHlp.psQry.buscar_productos(req.query);
+        res.send(this.Glb.r({ error: false, payload: response }));
     }
 }

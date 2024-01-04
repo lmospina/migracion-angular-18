@@ -1,0 +1,118 @@
+<!-- <p>dispensar-formula works!</p> -->
+<div style="width:100%;">
+
+    <!-- <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;">
+        <div class="interrutorPendiente">
+            <div class="divPendiete dft_mr_right_10 dft_mr_left_10" >
+                <button mat-icon-button>
+                    Sin Dispensar
+                </button>
+            </div>
+            <div class="divPendiete  dft_mr_right_5" >
+                <button mat-icon-button>
+                    Pendientes
+                </button>
+            </div>
+        </div>
+    </div> -->
+
+    <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;">
+        <div>
+            <button class="divPendiete" [class]="claseInterrutor(0)" (click)="asignar('estadoFormula', 0)">Sin Dispensar</button>
+            <button class="divPendiete"  [class]="claseInterrutor(1)" (click)="asignar('estadoFormula', 1)">Pendientes</button>
+        </div>
+    </div>
+
+    <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;">
+        <div>
+            <app-dft-date-picker _typeFecha="3M" class="dft_mr_right_10 dft_mr_left_10" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+            <app-dft-date-picker _typeFecha="A" class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+        </div>
+        <div>
+            <app-dft-select-srch-ngx [data]="tiposBusqueda" class="dft_mr_right_10" [value]="tipoBusqueda" (valueChange)="asignar('tipoBusqueda', $event)" >
+            </app-dft-select-srch-ngx>
+
+            <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+                <mat-label>Buscar</mat-label>
+                <input matInput placeholder="Buscar"  [(ngModel)]="filtroBusqueda" (keydown.enter)="listarFormulas(filtroBusqueda)">
+                <mat-icon class="cursor-pointer" matSuffix (click)="listarFormulas(filtroBusqueda)" >search</mat-icon>
+            </mat-form-field>
+        </div>
+    </div>
+
+    <div><ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
+        [rows]="listaFormulas" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
+        [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
+        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"
+            [name]="col['name']" [width]="col['width']">
+
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opcion')"
+                    style="padding:0px; text-align: center;">
+                    {{row[col['prop']]}}
+                </span>
+                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === '#Entregas')"
+                    style="padding:0px; text-align: center;">
+                    {{row['numero_entrega_actual']}} - {{row['numero_total_entregas']}}
+                </span>
+                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Ajuste')"
+                    style="padding:0px; text-align: center;">
+                    <input matInput type="number" placeholder="0" [(ngModel)]="row.Ajuste">
+                </span>
+
+
+
+
+
+
+                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Opc')"
+                    style="padding:0px; text-align: center;">
+                    <!-- <button mat-icon-button style="color: #2a4fc6; text-align: center;" (click)="prueba(row)" title="Estado">
+                        <i class="bi bi-file-earmark-pdf-fill"></i>
+                    </button> -->
+
+                    <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <button mat-menu-item *ngIf="((row['estado_entrega']==0) && (estadoFormula==0) && (row['formula_en_proceso']==0) && (row['sw_entrega_med'] =='1'))" (click)="dispensar_formula(row,0)">
+                            <i class="bi bi-menu-button-wide-fill"></i> <span> Dispensaci&oacute;n</span>
+                        </button>
+                        <button mat-menu-item  *ngIf="(row['sw_estado']==1 || row['sw_estado']==2) && (row['formula_en_proceso']==0 && estadoFormula==1)" (click)="dispensar_formula(row,1)">
+                            <i class="bi bi-eye-fill"></i> <span> Pendientes</span>
+                        </button>
+                        <button mat-menu-item  *ngIf="(row['numero_entrega_actual'] > 0 )" (click)="prueba(row)">
+                            <i class="bi bi-file-earmark-pdf-fill"></i> <span> Todo</span>
+                        </button>
+                        <button mat-menu-item  *ngIf="(row['numero_entrega_actual'] > 0 && (row['sw_estado']==1 || row['sw_estado']==2) )" (click)="prueba(row)">
+                            <i class="bi bi-file-earmark-pdf-fill"></i> <span> Pendientes</span>
+                        </button>
+                        <button mat-menu-item  *ngIf="(row['numero_entrega_actual'] > 0 )" (click)="prueba(row)">
+                            <i class="bi bi-file-earmark-pdf-fill"></i> <span> Ultima entrega</span>
+                        </button>
+                        <button mat-menu-item  (click)="prueba(row)">
+                            <i class="bi bi-folder2-open"></i> <span> Movimiento</span>
+                        </button>
+                        <button mat-menu-item  *ngIf="row['sw_entrega_med'] =='1'" (click)="prueba(row)">
+                            <i class="bi bi-tools"></i> <span> Ajustar formula</span>
+                        </button>
+                    </mat-menu>
+                </span>
+               
+                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Estado')"
+                    style="padding:0px; text-align: center;">
+                    <button [class]="tabla.getDescripcionEstadFormulas(row.estado_entrega)">{{ row.descripcion_estado_entrega }}</button>
+                </span>
+            </ng-template>
+    
+        </ngx-datatable-column>
+    </ngx-datatable>
+    </div>
+
+
+
+
+
+
+
+</div>

@@ -180,6 +180,7 @@ export class movimientos implements OnInit {
                 data: data,
                 maxWidth: '55vw',
                 width: '100%',
+                height: '95%',
                 disableClose: true,
                 panelClass:'icon-outside',
                 animation: { to: 'bottom' }});

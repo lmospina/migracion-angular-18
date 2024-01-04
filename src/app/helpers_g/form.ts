@@ -18,5 +18,25 @@ export default class Form {
     // compareById(f1: Object, f2: Object): boolean {
     //     return f1 && f2 && f1.id === f2.id;
     // }
+
+
+    public validacionTercerosClientes(clientes){
+        let data = [];
+        clientes.forEach((item) => {
+            if ((item.tipo_id_tercero != 'AS' && item.tipo_id_tercero != 'CE' && item.tercero_id.length > 6) ||
+            (item.tipo_id_tercero === 'AS' && item.tercero_id === '505') ||
+            (item.tipo_id_tercero === 'CC' && item.tercero_id === '84') ||
+            (item.tipo_id_tercero === 'AS' && item.tercero_id === '258') ||
+            (item.tipo_id_tercero === 'NIT' && item.tercero_id === '17') ||
+            (item.tipo_id_tercero === 'CC' && item.tercero_id === '1083') ||
+            (item.tipo_id_tercero === 'CE' && item.tercero_id === '10365'))
+                data.push(item);
+
+        });
+        return data;
+    }
+
+
+
 }
 

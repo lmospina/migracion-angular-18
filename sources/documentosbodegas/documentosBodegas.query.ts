@@ -3,7 +3,7 @@ import Global from '../../global_helpers/global.helpers';
 import knex from '../../config/db_connection';
 import { format } from 'date-fns';
 
-class Query {
+class DocumentosBodegasQuery {
 
     Glb: Global;
     Error: Error;
@@ -17,9 +17,9 @@ class Query {
     /**
      * consulta SQL que obtiene los documentos bodegas
      * @param obj array {empresaId: string,centroUtilidadId: string,bodegaId: string,usuarioId: string}
-     * @returns 
+     * @returns
      */
-
+    //DUPLICADOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO _consultarDocumentosUsuario
     async consultarDocumentosUsuario(obj) {
 
 
@@ -66,9 +66,48 @@ class Query {
         return query;
 
     }
-    async listarEgresos() {
 
-        var sql = `select * from inv_bodegas_conceptos_egresos where sw_estado = '1';`;
+    async _consultarDocumentosUsuario(empresaId, centroUtilidadId, bodegaId, tipoDocumento, usuarioId) {
+        let sqlAux = tipoDocumento ? `AND c.tipo_doc_general_id = '${tipoDocumento}'` : ``;
+        let sql = ` SELECT d.inv_tipo_movimiento AS tipo_movimiento,
+                        b.bodegas_doc_id,
+                        b.empresa_id,
+                        b.centro_utilidad,
+                        b.bodega,
+                        c.tipo_doc_general_id AS tipo_doc_bodega_id,
+                        d.descripcion AS tipo_clase_documento,
+                        c.prefijo,
+                        c.descripcion,
+                        c.prefijo as text
+                FROM inv_bodegas_userpermisos a
+                INNER JOIN inv_bodegas_documentos b ON a.documento_id = b.documento_id
+                AND b.empresa_id = a.empresa_id
+                AND a.centro_utilidad = b.centro_utilidad
+                AND a.bodega = b.bodega
+                INNER JOIN documentos c ON b.documento_id = c.documento_id
+                AND b.empresa_id = c.empresa_id
+                INNER JOIN tipos_doc_generales d ON c.tipo_doc_general_id = d.tipo_doc_general_id
+                WHERE a.usuario_id = :1
+                AND a.centro_utilidad = :2
+                AND a.bodega= :3 ${sqlAux}
+                AND a.empresa_id = :4
+                ORDER BY tipo_movimiento, tipo_doc_bodega_id `;
+        let query = knex.raw(sql, {1: usuarioId, 2: centroUtilidadId, 3: bodegaId, 4: empresaId});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async listarEgresos(obj) {
+
+        var sql = `select * from inv_bodegas_conceptos_egresos`;
+
+        // if (obj.) {
+        //     sql+= ` where concepto_egreso_id = ${obj.concepto_egreso_id}`;
+        // } else {
+        //     sql += ` where sw_estado = '1';`;
+        // }
+
+        sql += (obj.concepto_egreso_id? ` where concepto_egreso_id = '${obj.concepto_egreso_id}'` : ` where sw_estado = '1';` );
 
         const query_0 = knex.raw(sql);
         console.log("consulta en listarEgresos -->>>> ---->>>>", query_0.toString());
@@ -79,13 +118,14 @@ class Query {
     /**
      * consulta SQL que obtiene el clientes
      * @param obj array {filtroBusqueda}
-     * @returns 
+     * @returns
      */
     async listarCleintesBodegas(obj) {
 
 
         console.log("-----/////-----/////-----/////-----/////-----/////-----/////-----/////-----/////-----/////", obj);
-        
+        var where = (obj.esTemporal==true)?`ter.tercero_id ilike '%${obj.filtroBusqueda}%'`: `ter.nombre_tercero ilike '%${obj.filtroBusqueda}%' or ter.tercero_id ilike '%${obj.filtroBusqueda}%'`
+
         let sql = `select
                         distinct ter.*,
                         concat(ter.tipo_id_tercero ,' ', ter.tercero_id, ' - ', nombre_tercero) as descripcion
@@ -97,8 +137,7 @@ class Query {
                         inner join tipo_pais as tp on ter.tipo_pais_id = tp.tipo_pais_id
                     where
                         (
-                            ter.nombre_tercero ilike '%${obj.filtroBusqueda}%'
-                            or ter.tercero_id ilike '%${obj.filtroBusqueda}%'
+                            ${where}
                         )
                     order by
                         ter.nombre_tercero asc`
@@ -140,7 +179,7 @@ class Query {
     /**
      * Consulta SQL que lista productos bodegas
      * @param obj array { empresaId, centroUtilidadId, bodegaId, filtroBusqueda, filtroBusqueda }
-     * @returns 
+     * @returns
      */
     async listarProductosBodegas(obj) {
 
@@ -293,7 +332,7 @@ class Query {
             and "subclase"."clase_id" = "invenPro"."clase_id"
             and "subclase"."subclase_id" = "invenPro"."subclase_id"
     where
-        "exisBodega"."empresa_id" = :1 
+        "exisBodega"."empresa_id" = :1
         and "exisBodega"."centro_utilidad" = :2
         and "exisBodega"."bodega" = :3
         and "exisBodega"."existencia" > '0'
@@ -314,7 +353,7 @@ class Query {
     /**
      * consulta SQL que lista los lotes del producto
      * @param obj array {codigo, empresaId, centroUtilidadId, bodegaId}
-     * @returns 
+     * @returns
      */
     async listarLotesDocumentos(obj) {
 
@@ -346,7 +385,8 @@ class Query {
 
     /**
      * Consulta SQL que ontiene el ultimo valor (id) de la tabla inv_bodegas_movimiento_tmp
-     * @returns 
+     * DUPICADO :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: obtenerIdentificadorMovimientoTemporal
+     * @returns
      */
     async obtener_identificicador_movimiento_temporal() {
 
@@ -362,8 +402,9 @@ class Query {
 
     /**
      * Cosnutal SQL - ingresa el movimiento del temporal del documento
+     * DIPLICADO ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: ingresarMovimientoBodegaTemporal
      * @param obj array { doc_tmp_id, observacion, usuario_id, bodega_doc_id }
-     * @returns 
+     * @returns
      */
     async ingresar_movimiento_bodega_temporal(obj) {
 
@@ -378,9 +419,9 @@ class Query {
     }
 
     /**
-     * 
+     *
      * @param obj array {usuario_id,doc_tmp_id,sw_costo_manual,concepto_egreso_id,tipo_id_tercero,tercero_id }
-     * @returns 
+     * @returns
      */
     async generarMovimientoConceptoEgresoTmp(obj) {
 
@@ -407,7 +448,7 @@ class Query {
         try {
             console.log("esperemos llegar aqui >>> ",parametros);
 
-            var sql = `select * from inv_bodegas_movimiento_tmp_d where 
+            var sql = `select * from inv_bodegas_movimiento_tmp_d where
             empresa_id = :1
             and doc_tmp_id = :2
             and centro_utilidad = :3
@@ -421,23 +462,23 @@ class Query {
             console.log("consulta en consultarItem >>> ", query_0.toString());
             const query = await query_0;
             return query;
-        
+
 
         } catch (error) {
             console.log("error sql >>>>>>>>>>>>>>>> ", error);
-            
+
         }
     }
 /**
      * Consulta SQL para guardar los productos en temporal de movimiento de bodega
-     * @param parametros array que contiene los campos 
+     * @param parametros array que contiene los campos
      * (empresaId, doc_tmp_id, centroUtilidadI bodegaId, codigo_producto lote.lote, lote.Fecha_Venc lote.Cantidad, usuarioId, disponibley total_costo)
      * @returns producto guardado en el temporal del movimiento bodega
      */
     async guardarItemE007(parametros) {
 
         console.log("parametros en guardarItemE007 >>> ", parametros);
-        
+
         try {
             var sql = `insert into
         "inv_bodegas_movimiento_tmp_d" (
@@ -472,12 +513,12 @@ class Query {
             });
 
             console.log("consulta en guardarItemE007 >>> ", query_0.toString());
-            
+
             const query = await query_0;
             return query;
         } catch (error) {
             console.log("parametros en guardarItemE007 >>> ", parametros);
-            
+
             console.log("error sql >>>>>>>>>>>>>>>> ", error);
             return error;
 
@@ -496,8 +537,8 @@ class Query {
             doc_tmp_id = :1
             and usuario_id = :2
             and item_id = :3`;
-        
-        
+
+
         const query_0 = knex.raw(sql, { 1: obj.doc_tmp_id, 2: obj.usuarioId, 3: obj.item_id  });
         console.log("consulta en eliminarItemE007 -->>>> ---->>>>", query_0.toString());
         const query = await query_0;
@@ -564,7 +605,7 @@ class Query {
         console.log("consulta en consultar_documento_bodega_temporal -->>>> ---->>>>", query_0.toString());
         const query = await query_0;
         return query;
-    
+
     }
 
      /**
@@ -572,7 +613,7 @@ class Query {
       * @param obj array que contiene los campos doc_tmp_id y usuario_id
       * @returns array del detalle del documento temporal
       */
-    async consultar_detalle_movimiento_bodega_temporal(obj)
+    async consultarDetalleMovimientoBodegaTemporal(docTmpId, usuarioId)
     {
         var sql =`select
                     b.item_id,
@@ -586,6 +627,7 @@ class Query {
                     b.porcentaje_gravamen,
                     b.total_costo,
                     to_char(b.fecha_vencimiento, 'dd-mm-yyyy') as fecha_vencimiento,
+                    b.fecha_vencimiento::varchar as fv,
                     b.lote,
                     b.local_prod,
                     b.observacion_cambio,
@@ -610,12 +652,12 @@ class Query {
                     a.doc_tmp_id = :1
                     and a.usuario_id = :2 `
 
-        const query_0 = knex.raw(sql, { 1: obj.doc_tmp_id, 2: obj.usuarioId });
+        const query_0 = knex.raw(sql, { 1: docTmpId, 2: usuarioId });
         console.log("consulta en consultar_detalle_movimiento_bodega_temporal -->>>> ---->>>>", query_0.toString());
-        const query = await query_0;
-        return query;    
+        let result = await this.Glb.builderSelectResponse(query_0 , true);
+        return this.Glb.checkQueryAll(result);
     }
-    
+
     /**
      * obtiene el prefijo y la numeracion del documento solicitado
      * @param empresa_id en la que se realizo el documento
@@ -623,19 +665,19 @@ class Query {
      * @returns el prefijo y la numeracion del documento
      */
     async obtener_numeracion_documento(empresa_id, documento_id){
-        
+
         var sql =`SELECT prefijo, numeracion FROM documentos WHERE  empresa_id = :1 AND documento_id = :2;`;
         const query_0 = knex.raw(sql, { 1: empresa_id, 2: documento_id });
         console.log("consulta en obtener_numeracion_documento -->>>> ---->>>>", query_0.toString());
         const query = await query_0;
-        return query; 
+        return query;
     }
 
     /**
-     * 
+     *
      * @param empresa_id en la que se realizo el documento
      * @param documento_id id del documento
-     * @returns # de registros que se actualizaron 
+     * @returns # de registros que se actualizaron
      */
     async actualizar_numeracion_documento(empresa_id, documento_id, transaccion:any = null){
         var sql =`UPDATE documentos SET numeracion = numeracion + 1 WHERE empresa_id = :1 AND  documento_id = :2 ;`;
@@ -656,7 +698,7 @@ class Query {
      * @param bodega bodega donde se registro el documento
      * @param prefijo prefijo del documento
      * @param numero numero del documento
-     * @param observacion 
+     * @param observacion
      * @param usuario_id id del usuario quien registro el documento
      * @returns # de registros insertados
      */
@@ -664,7 +706,7 @@ class Query {
     {
 
         console.log(`documento_id: ${documento_id}, empresa_id: ${empresa_id}, centro_utilidad: ${centro_utilidad}, bodega: ${bodega}, prefijo: ${prefijo}, numero: ${numero}, observacion: ${observacion}, usuario_id: ${usuario_id}`);
-        
+
         var sql=`INSERT INTO
                     inv_bodegas_movimiento(
                     documento_id,
@@ -684,7 +726,7 @@ class Query {
 
         const query_0 = knex.raw(sql, { 1: documento_id, 2: empresa_id, 3: centro_utilidad, 4: bodega, 5: prefijo, 6: numero, 7: observacion, 8: usuario_id });
         console.log("consulta en obtener_numeracion_documento -->>>> ---->>>>", query_0.toString());
-        
+
         if (transaccion)
             query_0.transacting(transaccion);
         return await this.Glb.builderSelectResponse(query_0, false, transaccion);
@@ -693,7 +735,7 @@ class Query {
 
     async agregarMovimientoConceptoEgreso(parametros, transaccion: any = null) {
     console.log("parametros en agregarMovimientoConceptoEgreso >>> ", parametros);
-        
+
         var sql = `insert into
                     inv_bodegas_movimiento_conceptos_egresos (
                     concepto_egreso_id,
@@ -778,8 +820,8 @@ class Query {
             console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
             return { error: true, payload: error }
         }
-    } 
-    
+    }
+
     async eliminarMovimientoConceptoEgreso(parametros, transaccion: any = null)
     {
         try {
@@ -788,9 +830,10 @@ class Query {
                 .andWhere('usuario_id', parametros.usuarioId)
                 .del();
 
-            console.log("consulta en eliminarMovimientoConceptoEgreso >>> ", query.toString());
-
-            return await this.Glb.builderSelectResponse(query, false, transaccion);
+            if (transaccion)
+                query.transacting(transaccion);
+            let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+            return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal (inv_bodegas_movimiento_tmp_conceptos_egresos)', null, null, transaccion);
         } catch (error) {
             console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
             return { error: true, payload: error }
@@ -799,15 +842,38 @@ class Query {
 
     async eliminarDocumentoTemporal_d(parametros, transaccion: any = null)
     {
+        console.log("parametros en eliminarDocumentoTemporal_d >>> ", parametros );
+        // var doc_tmp_id = parametros.doc_tmp_id
         try {
             var query = knex('inv_bodegas_movimiento_tmp_d')
                 .where('doc_tmp_id', parametros.doc_tmp_id)
                 .andWhere('usuario_id', parametros.usuarioId)
                 .del();
 
-            console.log("consulta en eliminarDocumentoTemporal_d >>> ", query.toString());
+            if (transaccion)
+                query.transacting(transaccion);
+            let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+            return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal (inv_bodegas_movimiento_tmp_d)' , null, null, transaccion);
 
-            return await this.Glb.builderSelectResponse(query, false, transaccion);
+        } catch (error) {
+            console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
+            return { error: true, payload: error }
+        }
+    }
+
+    async deleteDocumentoTemporal(parametros:any, transaccion = null){
+
+        try {
+            var query = knex('inv_bodegas_movimiento_tmp')
+                .where('doc_tmp_id', parametros.doc_tmp_id)
+                .andWhere('usuario_id', parametros.usuarioId)
+                .del();
+
+            if (transaccion)
+                query.transacting(transaccion);
+            let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+            // return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal (inv_bodegas_movimiento_tmp)', null, null, transaccion);
+            return this.Glb.checkQueryAll(result);
         } catch (error) {
             console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
             return { error: true, payload: error }
@@ -913,7 +979,7 @@ class Query {
             inner join system_usuarios k on (k.usuario_id = y.usuario_id)
         group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26;`
 
-        const query = knex.raw(sql, { 1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero});
+        const query = knex.raw(sql, { 1: parametros.empresa_id || parametros.empresaId, 2: parametros.prefijo, 3: parametros.numero});
 
         if (transaccion)
             query.transacting(transaccion);
@@ -924,7 +990,7 @@ class Query {
             console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
             return { error: true, payload: error }
         }
-        
+
     }
 
 
@@ -953,7 +1019,7 @@ class Query {
             and "a"."numero" = :3
         order by
             "param"."torre" asc`;
-        
+
             const query = knex.raw(sql, { 1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero });
 
             if (transaccion)
@@ -969,6 +1035,20 @@ class Query {
 
     async listarProveedores(obj:any){
 
+        let and = ''
+        let where = ''
+
+        if (obj.codigoProveedorId != undefined) {
+            and = `and b.codigo_proveedor_id = ${obj.codigoProveedorId}`
+        }else{
+            where = `where
+            a.tipo_id_tercero ilike '%${obj.terminoBusqueda}%'
+            or a.tercero_id ilike '%${obj.terminoBusqueda}%'
+            or a.nombre_tercero ilike '%${obj.terminoBusqueda}%'
+            or a.direccion ilike '%${obj.terminoBusqueda}%'
+            or a.telefono ilike '%${obj.terminoBusqueda}%'`
+        }
+
         let sql = `select
                 b.codigo_proveedor_id as id,
                 a.tipo_id_tercero,
@@ -983,17 +1063,13 @@ class Query {
                 a.tipo_id_tercero = b.tipo_id_tercero
                 and a.tercero_id = b.tercero_id
                 and b.empresa_id = '${obj.empresaId}'
-            where
-                a.tipo_id_tercero ilike '%${obj.terminoBusqueda}%'
-                or a.tercero_id ilike '%${obj.terminoBusqueda}%'
-                or a.nombre_tercero ilike '%${obj.terminoBusqueda}%'
-                or a.direccion ilike '%${obj.terminoBusqueda}%'
-                or a.telefono ilike '%${obj.terminoBusqueda}%'
+            ${and}
+            ${where}
             order by
                 4`
-    
+
         let query = knex.raw(sql)
-    
+
         let result = await this.Glb.builderSelectResponse(query);
         console.log("listarProveedores Query ---------------------------------- "/*, result.toString()*/);
         return this.Glb.checkQueryAll(result);
@@ -1002,20 +1078,20 @@ class Query {
     async listarProductosParaAsignar(obj:any){
 
         console.log("listarProductosParaAsignar --------- ", obj);
-        
+
 
         let sqlAdd = ''
         let sqlTipoC = ''
 
         if (!this.Glb.isEmpty(obj.laboratorio)) {
-            sqlAdd = `and "fabricante_id" = '${obj.laboratorio}'`            
+            sqlAdd = `and "fabricante_id" = '${obj.laboratorio}'`
         }
 
         if (obj.tipoBusqueda == 1) {
             sqlTipoC = `"c"."descripcion" ilike '%${obj.terminoBusqueda}%'`
         }
         if (obj.tipoBusqueda == 2) {
-            sqlTipoC = `"c"."codigo_producto" = '${obj.terminoBusqueda}'`            
+            sqlTipoC = `"c"."codigo_producto" = '${obj.terminoBusqueda}'`
         }
 
 
@@ -1061,7 +1137,7 @@ class Query {
             from
                 1 for 2) <> 'FO'`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
         console.log("listarProductosParaAsignar Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
@@ -1110,7 +1186,7 @@ class Query {
                 and "d"."orden_pedido_id" = '${obj.ordenPedidoId}'
                 and "d"."sw_autorizado" = '0'`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
         // console.log("listarProductosPorAutorizar Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result);
@@ -1202,7 +1278,7 @@ class Query {
                 "a"."usuario_id" = '${obj.usuarioId}'
                 and "a"."orden_pedido_id" = '${obj.ordenPedidoId}'`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
         console.log("listarGetDocTemporal Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
@@ -1219,10 +1295,10 @@ class Query {
                 and "a"."centro_utilidad" = '${obj.centroUtilidadId}'
                 and "a"."bodega" = '${obj.bodegaId}'`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query, true);
         // console.log("isExistenciaEnBodegaDestino Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'El producto '+obj.codProducto+' no se encuentra en bodegas_existencias');
+        return this.Glb.checkQueryAll(result, 'El producto '+obj.codProducto+' no se encuentra en existencias_bodegas');
     }
 
     async insertItemFOC(obj:any, transaccion = null){
@@ -1230,7 +1306,7 @@ class Query {
             into
                 "compras_ordenes_pedidos_productosfoc"
                 ("bodega", "cantidad", "centro_utilidad", "codigo_producto", "doc_tmp_id", "empresa_id", "fecha_ingreso", "fecha_vencimiento",
-                "item_id", "justificacion_ingreso", "lote", "orden_pedido_id", "porcentaje_gravamen", "total_costo", "usuario_id", 
+                "item_id", "justificacion_ingreso", "lote", "orden_pedido_id", "porcentaje_gravamen", "total_costo", "usuario_id",
                 "valor_unitario_compra", "valor_unitario_factura")
             values ('${obj.bodegaId}','${obj.cantidad}', '${obj.centroUtilidadId}', '${obj.codProducto}', '${obj.docTmpId}', '${obj.empresaId}', '${obj.fechaIngreso}',
                 '${obj.fechaVencimiento}', '${obj.itemId}', '${obj.justificacionIngreso}', '${obj.lote}', '${obj.ordenPedidoId}', '${obj.porcentajeGravamen}', '${obj.totalCosto}',
@@ -1255,8 +1331,9 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        // console.log("deleteProductoMovTem Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el producto '+obj.codProducto, null, null, transaccion);
+        console.log("deleteProductoMovTem Query ---------------------------------- ", query.toString());
+        // return this.Glb.checkQueryAll(result, 'Error al eliminar el movimiento del producto', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
     }
 
     async deleteItemProductoFOC(obj:any, transaccion = null){
@@ -1280,8 +1357,9 @@ class Query {
         if (transaccion)
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        // console.log("deleteItemProductoFOC Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el producto '+obj.codProducto, null, null, transaccion);
+        console.log("deleteItemProductoFOC Query ---------------------------------- ", query.toString());
+        // return this.Glb.checkQueryAll(result, 'Error al eliminar el producto', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
     }
 
     async deleteDocTemporal(obj:any, transaccion = null){
@@ -1297,20 +1375,20 @@ class Query {
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         // console.log("deleteDocTemporal Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
     }
 
     async newDocTemp(obj:any, transaccion = null){
-        let sql = `INSERT INTO inv_bodegas_movimiento_tmp 
+        let sql = `INSERT INTO inv_bodegas_movimiento_tmp
                 (doc_tmp_id, usuario_id, bodegas_doc_id, fecha_registro)
             VALUES ( (SELECT (COALESCE(MAX(doc_tmp_id),0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp),${obj.usuarioId}, ${obj.bodegasDocId}, now()) returning doc_tmp_id`
 
         let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
+            query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         // console.log("newDocTemp Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'Error al einsertar un temporal nuevo', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar un temporal nuevo', null, null, transaccion);
     }
 
     async obtenerDiasVencimiento(obj:any){
@@ -1324,7 +1402,7 @@ class Query {
 
         let query = knex.raw(sql)
         console.log("obtenerDiasVencimiento Query ---------------------------------- "/*, query.toString()*/);
-        let result = await this.Glb.builderSelectResponse(query, true);        
+        let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result, 'Error al obtener los dias vencimiento');
     }
 
@@ -1341,10 +1419,11 @@ class Query {
 
         let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         // console.log("updateMovimientoBodegaTemp Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'Error al actualizar movimiento bodega temporal', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
+        // return this.Glb.checkQueryAll(result, 'Error al actualizar movimiento bodega temporal', null, null, transaccion);
     }
 
     async insertBodegasMovimientoOrdenesCompraTmp(obj:any, transaccion = null){
@@ -1365,8 +1444,8 @@ class Query {
 
         let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         // console.log("insertBodegasMovimientoOrdenesCompraTmp Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result, 'Error al insertar movimiento bodegas ordenes compra temporal', null, null, transaccion);
     }
@@ -1392,8 +1471,8 @@ class Query {
                 and "a"."doc_tmp_id" = '${obj.docTmpId}'
                 and "c"."codigo_producto" = '${obj.codProducto}'`
 
-        let query = knex.raw(sql)                                 
-        let result = await this.Glb.builderSelectResponse(query, true);        
+        let query = knex.raw(sql)
+        let result = await this.Glb.builderSelectResponse(query, true);
         console.log("isExistenciaBodega Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result, 'Error al consultar existencia bodega');
 
@@ -1408,10 +1487,10 @@ class Query {
                 "a"."usuario_id" = '${obj.usuarioId}'
                 and "a"."doc_tmp_id" = '${obj.docTmpId}'`
 
-        let query = knex.raw(sql)                                 
-        let result = await this.Glb.builderSelectResponse(query, true);        
-        console.log("isBodegaDestino Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result, 'Error al consultar existencia bodega');
+        let query = knex.raw(sql)
+        let result = await this.Glb.builderSelectResponse(query, true);
+        // console.log("isBodegaDestino Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result);
     }
 
     async listarGetItemsDocTemporal(obj:any){
@@ -1450,7 +1529,9 @@ class Query {
                     (((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad) as valor_unit,
                     ((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)) as iva,
                     ((((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)*a.cantidad) as valor_total,
-                    (((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad))*a.cantidad) as iva_total
+                    (((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad))*a.cantidad) as iva_total,
+                    e.codigo_proveedor_id,
+                    f.recepcion_parcial_id
                 from
                     "inv_bodegas_movimiento_tmp_d" as "a"
                 inner join
@@ -1462,16 +1543,22 @@ class Query {
                 inner join
                     "inv_bodegas_movimiento_tmp_ordenes_compra" as "d"
                         on "d"."usuario_id" = "a"."usuario_id"
-                        and "a"."doc_tmp_id" = "d"."doc_tmp_id") as "a"
+                        and "a"."doc_tmp_id" = "d"."doc_tmp_id"
+                left join
+                    compras_ordenes_pedidos as e
+                	    on d.orden_pedido_id = e.orden_pedido_id
+                left join
+                    inv_recepciones_parciales as f
+                        on d.orden_pedido_id = f.orden_pedido_id) as "a"
             where
                 "a"."usuario_id" = '${obj.usuarioId}'
                 and "a"."orden_pedido_id" = '${obj.ordenPedidoId}'
             order by
                 "a"."item_id" desc`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("listarGetItemsDocTemporal Query ---------------------------------- "/*, query.toString()*/);
+        // console.log("listarGetItemsDocTemporal Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result);
     }
 
@@ -1493,9 +1580,9 @@ class Query {
                 INNER JOIN tipos_doc_generales c ON b.tipo_doc_general_id = c.tipo_doc_general_id
             WHERE doc_tmp_id = ${obj.docTempId} AND usuario_id = ${obj.usuarioId};`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("__consultar_documento_bodega_temporal Query ---------------------------------- "/*, query.toString()*/);
+        // console.log("__consultar_documento_bodega_temporal Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
     }
 
@@ -1524,102 +1611,106 @@ class Query {
                 b.cantidad_sistema,
                 b.auditado,
                 c.codigo_barras,
-                b.numero_caja, 
+                b.numero_caja,
                 c.porc_iva as porcentaje_gravament,
                 a.usuario_id
-            from inv_bodegas_movimiento_tmp a 
+            from inv_bodegas_movimiento_tmp a
                 inner join inv_bodegas_movimiento_tmp_d b on a.doc_tmp_id = b.doc_tmp_id and a.usuario_id = b.usuario_id
                 inner join inventarios_productos c on b.codigo_producto = c.codigo_producto
             where a.doc_tmp_id = ${obj.docTempId} and a.usuario_id = ${obj.usuarioId} `
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("__consultar_detalle_movimiento_bodega_temporal Query ---------------------------------- "/*, query.toString()*/);
+        // console.log("__consultar_detalle_movimiento_bodega_temporal Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
     }
 
-    async __obtener_numeracion_documento(empresaId:any, documentoId:any){
+    async __obtener_numeracion_documento(empresaId:any, documentoId:any, transaccion = null){
         let sql = `SELECT prefijo, numeracion FROM documentos WHERE  empresa_id = '${empresaId}' AND documento_id = ${documentoId} `
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
+
+        let sql2 = `UPDATE documentos SET numeracion = numeracion + 1 WHERE empresa_id = '${empresaId}' AND  documento_id = ${documentoId}`
+        let query2 = knex.raw(sql2)
+
+        // console.log("__obtener_numeracion_documento Query ---------------------------------- ", query.toString());
+        if (transaccion)
+        query.transacting(transaccion);
+        let result2 = await this.Glb.builderSelectResponse(query2, true, transaccion);
+        this.Glb.checkQueryAll(result2);
+        // this.Glb.checkQueryAll(result2, 'Error al actualizar la numeracion de la tabla documentos' , null, null, transaccion);
+
         let result = await this.Glb.builderSelectResponse(query);
-
-        let sql2 = `UPDATE documentos SET numeracion = numeracion + 1 WHERE empresa_id = '${empresaId}' AND  documento_id = ${documentoId}` 
-        let query2 = knex.raw(sql2)    
-        let result2 = await this.Glb.builderSelectResponse(query2);
-
-        console.log("__obtener_numeracion_documento Query ---------------------------------- ", query.toString());
         let response1 = this.Glb.checkQueryAll(result);
-        let response2 = this.Glb.checkQueryAll(result2);
-        return response1
+        return response1;
     }
 
     async __ingresar_movimiento_bodega(documento_id:any, empresa_id:any, centro_utilidad:any, bodega:any, prefijo:any, numero:any, observacion:any, usuario_id:any, transaccion = null){
         let sql = ` INSERT INTO inv_bodegas_movimiento (documento_id, empresa_id, centro_utilidad, bodega, prefijo, numero, observacion, sw_estado, usuario_id, fecha_registro, abreviatura ) \
             VALUES ( ${documento_id}, '${empresa_id}', '${centro_utilidad}', '${bodega}', '${prefijo}', ${numero}, '${observacion}', '1', ${usuario_id}, NOW(), NULL)`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
-        console.log("__ingresar_movimiento_bodega Query ---------------------------------- "/*, query.toString()*/);
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // console.log("__ingresar_movimiento_bodega Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result, 'Error al insertar movimiento bodega', null, null, transaccion);
     }
 
     async __ingresar_detalle_movimiento_bodega(documento_temporal_id:any, usuario_id:any, empresa_id:any, prefijo_documento:any, numeracion_documento:any, transaccion = null){
-        let sql = ` INSERT INTO inv_bodegas_movimiento_d ( 
-            empresa_id, 
-            prefijo, 
-            numero, 
-            centro_utilidad, 
-            bodega, 
-            codigo_producto, 
-            cantidad, 
-            porcentaje_gravamen, 
-            total_costo, 
-            fecha_vencimiento, 
-            lote, 
-            observacion_cambio, 
-            total_costo_pedido, 
-            valor_unitario, 
+        let sql = ` INSERT INTO inv_bodegas_movimiento_d (
+            empresa_id,
+            prefijo,
+            numero,
+            centro_utilidad,
+            bodega,
+            codigo_producto,
+            cantidad,
+            porcentaje_gravamen,
+            total_costo,
+            fecha_vencimiento,
+            lote,
+            observacion_cambio,
+            total_costo_pedido,
+            valor_unitario,
             cantidad_sistema,
             numero_caja,
-            tipo_caja 
+            tipo_caja
         )
-            SELECT  
-            '${empresa_id}' AS empresa_id, 
-            '${prefijo_documento}' AS prefijo, 
-            '${numeracion_documento}' AS numeracion, 
-            a.centro_utilidad, 
-            a.bodega, 
-            a.codigo_producto, 
-            a.cantidad, 
+            SELECT
+            '${empresa_id}' AS empresa_id,
+            '${prefijo_documento}' AS prefijo,
+            '${numeracion_documento}' AS numeracion,
+            a.centro_utilidad,
+            a.bodega,
+            a.codigo_producto,
+            a.cantidad,
             a.porcentaje_gravamen,
             a.total_costo,
-            a.fecha_vencimiento, 
-            a.lote, 
+            a.fecha_vencimiento,
+            a.lote,
             a.observacion_cambio,
-            a.total_costo_pedido,         
-            CASE WHEN es_farmacia.doc_tmp_id IS NOT NULL 
-                THEN (a.total_costo/a.cantidad) 
-                ELSE ((a.total_costo/a.cantidad) ) 
-                END as valor_unitario, 
-            COALESCE(a.cantidad_sistema,0) AS cantidad_sistema, 
+            a.total_costo_pedido,
+            CASE WHEN es_farmacia.doc_tmp_id IS NOT NULL
+                THEN (a.total_costo/a.cantidad)
+                ELSE ((a.total_costo/a.cantidad) )
+                END as valor_unitario,
+            COALESCE(a.cantidad_sistema,0) AS cantidad_sistema,
             a.numero_caja,
-            a.tipo_caja 
+            a.tipo_caja
             FROM inv_bodegas_movimiento_tmp_d a
             inner join inventarios_productos b on a.codigo_producto = b.codigo_producto
-            inner join unidades c on b.unidad_id = c.unidad_id 
-            LEFT JOIN (SELECT ibmtdf.* FROM inv_bodegas_movimiento_tmp_despachos_farmacias as ibmtdf 
-            WHERE ibmtdf.doc_tmp_id = ${documento_temporal_id}  AND ibmtdf.usuario_id = ${usuario_id} LIMIT 1) as es_farmacia ON 1 = 1 
+            inner join unidades c on b.unidad_id = c.unidad_id
+            LEFT JOIN (SELECT ibmtdf.* FROM inv_bodegas_movimiento_tmp_despachos_farmacias as ibmtdf
+            WHERE ibmtdf.doc_tmp_id = ${documento_temporal_id}  AND ibmtdf.usuario_id = ${usuario_id} LIMIT 1) as es_farmacia ON 1 = 1
             WHERE a.doc_tmp_id = ${documento_temporal_id}  AND a.usuario_id = ${usuario_id} RETURNING numero;`
 
         // var query = G.knex.raw(sql, {1: documento_temporal_id, 2: usuario_id, 3: empresa_id, 4: prefijo_documento, 5: numeracion_documento});
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
-        console.log("__ingresar_detalle_movimiento_bodega Query ---------------------------------- "/*, query.toString()*/);
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // console.log("__ingresar_detalle_movimiento_bodega Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result, 'Error al insertar detalle movimiento bodega', null, null, transaccion);
     }
 
@@ -1634,18 +1725,18 @@ class Query {
                 "inv_bodegas_movimiento_ordenes_compra"
                 ("contrato_id_legalizacion", "empresa_id", "numero", "orden_pedido_id", "ped_farmacia", "prefijo")
             values
-                (${obj.contrato_id_legalizacion ? obj.contrato_id_legalizacion : null }, 
-                    '${obj.empresaId}', 
-                    '${obj.numeracionDocumento}', 
-                    '${obj.ordenPedidoId}', 
-                    ${validaPedFarmacia}, 
+                (${obj.contrato_id_legalizacion ? obj.contrato_id_legalizacion : null },
+                    '${obj.empresaId}',
+                    '${obj.numeracionDocumento}',
+                    '${obj.ordenPedidoId}',
+                    ${validaPedFarmacia},
                     '${obj.prefijoDocumento}')`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
+            query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
-        console.log("agregarBodegasMovimientoOrdenesCompras Query ---------------------------------- "/*, query.toString()*/);
+        // console.log("agregarBodegasMovimientoOrdenesCompras Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result, 'Error al insertar bodegas movimientos orden de compra', null, null, transaccion);
     }
 
@@ -1662,12 +1753,13 @@ class Query {
                 and "empresa_id" = '${obj.empresaId}'
                 and "numero" = '${obj.numeracionDocumento}'`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
-        console.log("updateInvBodegasMovimiento Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result, 'Error al insertar bodegas movimientos orden de compra', null, null, transaccion);
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // console.log("updateInvBodegasMovimiento Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
+        // return this.Glb.checkQueryAll(result, 'Error al insertar bodegas movimientos orden de compra', null, null, transaccion);
     }
 
     async eliminarOrdenPedidoProductosFoc(obj:any , transaccion = null){
@@ -1678,12 +1770,13 @@ class Query {
                 "orden_pedido_id" = '${obj.ordenPedidoId}'
                 and "sw_autorizado" = '0'`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
-        console.log("eliminarOrdenPedidoProductosFoc Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar productos orden pedidos foc', null, null, transaccion);
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // console.log("eliminarOrdenPedidoProductosFoc Query ---------------------------------- "/*, query.toString()*/);
+        // return this.Glb.checkQueryAll(result, 'Error al eliminar productos orden pedidos foc', null, null, transaccion);
+        return this.Glb.checkQueryAll(result);
     }
 
     async eliminar_documento_temporal_d(obj:any , transaccion = null){
@@ -1692,12 +1785,13 @@ class Query {
                 doc_tmp_id = ${obj.docTempId}
                 and usuario_id = ${obj.usuarioId}`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
-        console.log("eliminar_documento_temporal_d Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar documento temporal detalle', null, null, transaccion);
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // console.log("eliminar_documento_temporal_d Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
+        // return this.Glb.checkQueryAll(result, 'Error al eliminar documento temporal detalle', null, null, transaccion);
     }
 
     async fecha_ingreso_orden_compra(obj:any , transaccion = null){
@@ -1712,12 +1806,13 @@ class Query {
             where
                 "orden_pedido_id" = '${obj.ordenPedidoId}'`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
-        console.log("fecha_ingreso_orden_compra Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar la fecha de ingreso de la orden de compra', null, null, transaccion);
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // console.log("fecha_ingreso_orden_compra Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
+        // return this.Glb.checkQueryAll(result, 'Error al actualizar la fecha de ingreso de la orden de compra', null, null, transaccion);
     }
 
     async updateComprasOrdenesPedidosDetalle(obj:any , transaccion = null){
@@ -1726,7 +1821,7 @@ class Query {
         let result: any
 
         if(dato.length===0){
-            return 1; 
+            return 1;
         }else{
             obj.dato = dato[0].valores;
             result = await this.updateComprasOrdenesPedidosDetalles(obj, transaccion)
@@ -1750,9 +1845,9 @@ class Query {
                     and "item_id" = '${obj.item_id_compras}'
                 )`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("valorCantidad Query ---------------------------------- "/*, query.toString()*/);
+        // console.log("valorCantidad Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
     }
 
@@ -1767,12 +1862,13 @@ class Query {
                 and "codigo_producto" = '${obj.codigo_producto}'
                 and "item_id" = '${obj.item_id_compras}'`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
-        console.log("updateComprasOrdenesPedidosDetalles Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el detalle de la orden de compra', null, null, transaccion);
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // console.log("updateComprasOrdenesPedidosDetalles Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
+        // return this.Glb.checkQueryAll(result, 'Error al actualizar el detalle de la orden de compra', null, null, transaccion);
     }
 
     async listarDocumentoTempIngresoCompras(obj: any){
@@ -1808,12 +1904,12 @@ class Query {
                 "usuario_id" = '${obj.usuarioId}'
                 and "doc_tmp_id" = '${obj.docTempId}'`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("listarDocumentoTempIngresoCompras Query ---------------------------------- "/*, query.toString()*/);
+        // console.log("listarDocumentoTempIngresoCompras Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
     }
-    
+
     async insertarRecepcionParcialCabecera(obj: any, transaccion = null){
         let sql = `insert
             into
@@ -1822,14 +1918,14 @@ class Query {
             values
                 ('${obj.bodega}', '${obj.centro_utilidad}', '${obj.empresa_id}', '${obj.numero}', '${obj.orden_pedido_id}', '${obj.prefijo}', '${obj.usuario_id}') returning "recepcion_parcial_id"`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
-        console.log("insertarRecepcionParcialCabecera Query ---------------------------------- "/*, query.toString()*/);
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // console.log("insertarRecepcionParcialCabecera Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result, 'Error al insertar recepcion parcial cabecera', null, null, transaccion);
     }
-    
+
     async insertarRecepcionParcialDetalle(obj: any, transaccion = null){
         let sql = `insert
         into
@@ -1838,11 +1934,11 @@ class Query {
         values
             ('${obj.cantidad}', '${obj.codigo_producto}', '${obj.fecha_vencimiento}', '${obj.lote}', '${obj.porcentaje_gravamen}', '${obj.recepcion_parcial_id}', '${(obj.total_costo / obj.cantidad)}')`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);        
-        console.log("insertarRecepcionParcialDetalle Query ---------------------------------- "/*, query.toString()*/);
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // console.log("insertarRecepcionParcialDetalle Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result, 'Error al insertar recepcion parcial cabecera', null, null, transaccion);
     }
 
@@ -1884,9 +1980,9 @@ class Query {
                 and "orden_pedido_id" = '${obj.orden_pedido_id}'
                 and "sw_autorizado" = '1'`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("listarIngresosAutorizados Query ---------------------------------- "/*, query.toString()*/);
+        // console.log("listarIngresosAutorizados Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
     }
 
@@ -1935,11 +2031,11 @@ class Query {
                 d.sw_medicamento,
                 f.sw_entregado_off
             FROM
-                inv_bodegas_movimiento_d as a 
+                inv_bodegas_movimiento_d as a
                 inner join inventarios_productos as b on b.codigo_producto = a.codigo_producto
                 inner join unidades as c on c.unidad_id = b.unidad_id
                 inner join inv_grupos_inventarios as d on  d.grupo_id = b.grupo_id
-                LEFT JOIN inv_bodegas_movimiento_despachos_farmacias as f  
+                LEFT JOIN inv_bodegas_movimiento_despachos_farmacias as f
                 ON f.numero = (${obj.numeracionDocumento})::integer AND f.prefijo = '${obj.prefijoDocumento}' AND f.empresa_id = '${obj.empresaId}'
             WHERE
                 a.empresa_id = '${obj.empresaId}'
@@ -1947,9 +2043,9 @@ class Query {
                 AND a.numero = ${obj.numeracionDocumento}
                 ORDER BY a.codigo_producto`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("consultar_detalle_documento_despacho Query ---------------------------------- "/*, query.toString()*/);
+        // console.log("consultar_detalle_documento_despacho Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
     }
 
@@ -1974,10 +2070,10 @@ class Query {
                 and "a"."prefijo" = '${obj.prefijoDocumento}'
                 and "a"."numero" = ${obj.numeracionDocumento}`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("ordenTercero Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result);     
+        // console.log("ordenTercero Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result);
     }
 
     async listarParametrosRetencion(obj:any){
@@ -2011,17 +2107,17 @@ class Query {
                 and "a"."empresa_id" = '${obj.empresaId}'
                 and "a"."anio" = '${anio}'`
 
-        let query = knex.raw(sql)    
+        let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("listarParametrosRetencion Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result);  
+        // console.log("listarParametrosRetencion Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
     }
-    
+
     async listarTiposDocumentosBodegaEmpresa(obj:any){
 
         let sql = `SELECT
         DISTINCT b.tipo_doc_general_id as tipo_doc_bodega_id,
-        c.descripcion
+        CONCAT( b.tipo_doc_general_id ,' - ', c.descripcion) as descripcion
     FROM
         inv_bodegas_documentos as a
         inner join documentos as b on(
@@ -2036,18 +2132,18 @@ class Query {
         a.empresa_id =:1
         AND a.centro_utilidad =:2
         AND a.bodega =:3`;
-    
+
         let query = knex.raw(sql,  { 1: obj.empresaId, 2: obj.centroUtilidadId, 3: obj.bodegaId,  4: obj.invTipoMovimiento })
-    
+
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("listarTiposDocumentosBodegaEmpresa Query ---------------------------------- ", result.toString());
+        // console.log("listarTiposDocumentosBodegaEmpresa Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result);
     }
 
     async listarDocumetosTemporales(obj:any){
 
         console.log("contenido en obj de listarDocumetosTemporales >>> ", obj);
-        
+
 
     var inner = '';
     var select = "''";
@@ -2068,12 +2164,12 @@ class Query {
         inner = " join inv_bodegas_movimiento_tmp_ordenes_compra as oc on (t.usuario_id=oc.usuario_id and t.doc_tmp_id=oc.doc_tmp_id) ";
         inner += " join compras_ordenes_pedidos as cop on (oc.orden_pedido_id=cop.orden_pedido_id)";
     }
-    
+
     if (obj.tipoDocGeneralId === 'I007') {
         select4 = " tp.tipo_id_tercero, tp.tercero_id, tp.tipo_prestamo_id";
         inner = " join inv_bodegas_movimiento_tmp_prestamo as tp on (t.usuario_id = tp.usuario_id and t.doc_tmp_id = tp.doc_tmp_id)";
     }
-    
+
     if (obj.tipoDocGeneralId === 'I011') {
         select2 = " df.numero as numero_edb, df.farmacia_id, df.prefijo";
         inner = " join inv_bodegas_movimiento_tmp_devolucion_farmacia as df on (t.usuario_id=df.usuario_id and t.doc_tmp_id=df.doc_tmp_id)";
@@ -2095,41 +2191,947 @@ class Query {
     if (obj.numeroDocumento !== '') {
         where = ` AND t.doc_tmp_id = ${obj.numeroDocumento}`;
     }
-    
-    var sql2 = `select 
-		t.*, 
-		c.inv_tipo_movimiento AS tipo_movimiento, 
-		b.tipo_doc_general_id AS tipo_doc_bodega_id, 
-		c.descripcion AS tipo_clase_documento, 
-		b.prefijo, 
-		b.descripcion, 
-		a.empresa_id, 
-		a.centro_utilidad, 
-		a.bodega, 
-		SU.nombre, 
+
+    var sql2 = `select
+		t.*,
+		c.inv_tipo_movimiento AS tipo_movimiento,
+		b.tipo_doc_general_id AS tipo_doc_bodega_id,
+		c.descripcion AS tipo_clase_documento,
+		b.prefijo,
+		b.descripcion,
+		a.empresa_id,
+		a.centro_utilidad,
+		a.bodega,
+		SU.nombre,
                  ${select2} as prefijo_edb,
                  ${select3} as prefijo_idc,
                  ${select4} as bodegaTf,
                  ${select} as orden
-		FROM inv_bodegas_movimiento_tmp t 
-		JOIN inv_bodegas_documentos as a ON (t.bodegas_doc_id = a.bodegas_doc_id) 
+		FROM inv_bodegas_movimiento_tmp t
+		JOIN inv_bodegas_documentos as a ON (t.bodegas_doc_id = a.bodegas_doc_id)
 		JOIN documentos as b  ON (a.documento_id = b.documento_id)
 		AND (a.empresa_id = b.empresa_id)
-		JOIN tipos_doc_generales as c ON (b.tipo_doc_general_id = c.tipo_doc_general_id) 
+		JOIN tipos_doc_generales as c ON (b.tipo_doc_general_id = c.tipo_doc_general_id)
 		JOIN system_usuarios as SU ON (t.usuario_id = SU.usuario_id)
-        ${inner} 
+        ${inner}
         WHERE TRUE AND a.empresa_id ='${obj.empresaId}' AND a.centro_utilidad = '${obj.centroUtilidadId}' AND a.bodega =  '${obj.bodegaId}' AND b.tipo_doc_general_id = '${obj.tipoDocGeneralId}' AND c.inv_tipo_movimiento = '${obj.invTipoMovimiento}' ${where}
                 ORDER BY t.fecha_registro desc`;
                 // WHERE TRUE AND a.empresa_id = :1 AND a.centro_utilidad = :2 AND a.bodega = :3 AND b.tipo_doc_general_id = :4 AND c.inv_tipo_movimiento = :5 ${where}
 
-                
+
         let query = knex.raw(sql2,  { 1: obj.empresaId, 2: obj.centroUtilidadId, 3: obj.bodegaId,  5: obj.invTipoMovimiento, 4: obj.tipoDocGeneralId})
-    
+
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("listarDocumetosTemporales Query ---------------------------------- ", query.toString());
-        console.log("listarDocumetosTemporales resultado  >>>>>>>>>>>  ", result);
+        // console.log("listarDocumetosTemporales Query ---------------------------------- ", query.toString());
+        // console.log("listarDocumetosTemporales resultado  >>>>>>>>>>>  ", result);
         return this.Glb.checkQueryAll(result);
     }
+
+    async insertarCabeceraCotizacionIngreso(parametros:any, transaccion = null){
+        let sq = "(select <bloque> from bodegas_pedidos  where sw_modulo = '1' AND concat(empresa_id, '-', centro_utilidad,'-', bodega) <> '"  + parametros.empresa_id + "-" + parametros.centro_utilidad + '-' + parametros.bodega + "')";
+        var inserts = {
+            empresa_id: parametros.multiple ? knex.raw(sq.replace('<bloque>', 'empresa_id')) : parametros.empresa_id,
+            tipo_id_tercero: parametros.cot_tipo_id_tercero,
+            tercero_id: parametros.cot_tercero_id,
+            usuario_id: 4401,
+            fecha_envio: null,
+            estado_multiple_pedido: parametros.multiple ? '1' : '0',
+            tipo_id_vendedor: 'NIT',
+            vendedor_id: '830080649',
+            estado: '1',
+            observaciones: 'LEGALIZACION ORDEN DE COMPRA # ' + parametros.orden_pedido_id,
+            tipo_producto: parametros.tipo_prodcuto,
+            centro_utilidad_id: parametros.multiple ? knex.raw(sq.replace('<bloque>', 'centro_utilidad')) : parametros.centro_utilidad,
+            bodega_id: parametros.multiple ? knex.raw(sq.replace('<bloque>', 'bodega')) : parametros.bodega,
+            observacion_cartera: '',
+            sw_aprobado_cartera: '0',
+            centro_destino: parametros.multiple ? knex.raw(sq.replace('<bloque>', 'centro_utilidad')) : parametros.centro_utilidad,
+            bodega_destino: parametros.multiple ? knex.raw(sq.replace('<bloque>', 'bodega')) : parametros.bodega,
+            urgencia_id:0
+        };
+
+        var query = knex("ventas_ordenes_pedidos_tmp").returning('pedido_cliente_id_tmp').insert(inserts);
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // console.log("insertarCabeceraCotizacionIngreso Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result, 'Error al insertar cabecera cotizacion ingreso', null, null, transaccion);
+    }
+
+    async insertarDestalleCotizacionIngreso(parametros:any, transaccion = null){
+        var params = {1: parametros.doc_tmp_id, 2: parametros.usuario_id};
+        var sql = ` INSERT INTO ventas_ordenes_pedidos_d_tmp(
+                   pedido_cliente_id_tmp,
+                   codigo_producto,
+                   porc_iva,
+                   numero_unidades,
+                   valor_unitario,
+                   fecha_registro,
+                   usuario_id,
+                   empresa_origen_producto,
+                   centro_utilidad_origen_producto,
+                   bodega_origen_producto,
+                   pedido_farmacia,
+                   costo_unitario,
+                   sw_cotizacion_destino
+               )(
+                select ${parametros.numero_cotizacion} as pedido_cliente_id_tmp,
+                a.codigo_producto,
+                a.porcentaje_gravamen as porc_iva,
+                a.numero_unidades,
+                split_part(coalesce(fc_precio_producto_contrato_cliente( '${parametros.contrato_id_legalizacion}',
+                a.codigo_producto,
+                '${parametros.empresa_id}' ),
+                '0'),
+                '@',
+                1)::numeric as valor_unitario,
+                now() as fecha_registro,
+                4401 as usuario_id,
+                '${parametros.empresa_id}' as empresa_origen_producto,
+                '${parametros.centro_utilidad}' as centro_utilidad_origen_producto,
+                '${parametros.bodega}' as bodega_origen_producto,
+                0 as pedido_farmacia,
+                (select b.total_costo/b.cantidad from inv_bodegas_movimiento_tmp_d b where b.doc_tmp_id = :1 and b.usuario_id = :2 and b.codigo_producto = a.codigo_producto limit 1) as costo_unitario,
+                0 as sw_cotizacion_destino
+                from ( select c.codigo_producto, c.porcentaje_gravamen, sum(c.cantidad) as numero_unidades from inv_bodegas_movimiento_tmp_d c where c.doc_tmp_id = :1 and c.usuario_id = :2 group by 1,2 ) a
+               ) ;`;
+
+        let query = knex.raw(sql, params)
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("insertarDestalleCotizacionIngreso Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result, 'Error al insertar recepcion parcial cabecera', null, null, transaccion);
+    }
+
+    async insertarCabecerTemporalFarmacia(obj:any, transaccion = null){
+        var sql = " INSERT INTO solicitud_Bodega_principal_aux ( farmacia_id, centro_utilidad, bodega, empresa_destino, centro_destino, bogega_destino, observacion, usuario_id, urgencia_id )\
+                VALUES( :1, :2, :3, :4, :5, :6, :7, :8, :9 );";
+
+        var query = knex.raw(sql, {1: obj.empresaDestino, 2: obj.centroDestino, 3: obj.bodegaDestino, 4: obj.empresaId, 5: obj.centroUtilidadId,
+            6: obj.bodegaId, 7: obj.observacion, 8: obj.usuario_id, 9: obj.urgencia_id})
+
+        if (transaccion)
+        query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("insertarCabecerTemporalFarmacia Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result, 'Error al insertar recepcion parcial cabecera', null, null, transaccion);
+    }
+
+    async insertarDestalleTemporalFarmacia(obj:any, transaccion = null){
+        var sql = `INSERT INTO solicitud_pro_a_bod_prpal_tmp ( soli_a_bod_prpal_tmp_id, farmacia_id, centro_utilidad, bodega, codigo_producto, cantidad_solic,
+            tipo_producto, cantidad_pendiente, usuario_id,empresa_origen_producto,centro_utilidad_origen_producto,bodega_origen_producto,nombre_bodega)
+                (SELECT
+                    '${obj.empresaDestino}${obj.centroDestino}' || a.codigo_producto || '${obj.empresa_id}${obj.centro_utilidad}${obj.bodega}' as numero_pedido,
+                    '${obj.empresaDestino}' as farmacia_id,
+                    '${obj.centroDestino}' as centro_utilidad,
+                    '${obj.bodegaDestino}' as bodega,
+                    a.codigo_producto,
+                    a.cantidad as cantidad_solic,
+                    ip.tipo_producto_id  as tipo_producto,
+                    0 as cantidad_pendiente,
+                    a.usuario_id,
+                    '${obj.empresa_id}' as empresa_origen_producto,
+                    '${obj.centro_utilidad}'  as centro_utilidad_origen_producto,
+                    '${obj.bodega}' as bodega_origen_producto,
+                    b.descripcion as nombre_bodega
+                from (select codigo_producto, sum(cantidad) as cantidad , usuario_id from inv_bodegas_movimiento_tmp_d where doc_tmp_id = ${obj.doc_tmp_id} and usuario_id = ${obj.usuario_id} group by 1, 3) as a
+                inner join inventarios_productos ip on ip.codigo_producto  = a.codigo_producto
+                inner join bodegas b on b.empresa_id = '${obj.empresa_id}' and b.centro_utilidad  = '${obj.centro_utilidad}' and b.bodega = '${obj.bodega}'
+            )`;
+
+        var query = knex.raw(sql)
+
+        if (transaccion)
+        query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("insertarDestalleTemporalFarmacia Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result, 'Error al insertar recepcion parcial cabecera', null, null, transaccion);
+    }
+
+    async consultar_detalle_documento_despacho_trx(numero:any, prefijo:any, empresa:any, transaccion = null){
+        var sql = "SELECT\
+               a.codigo_producto,\
+               a.lote,\
+               a.cantidad::integer,\
+               to_char(a.fecha_vencimiento, 'dd-mm-yyyy') as fecha_vencimiento,\
+                b.descripcion,\
+                b.unidad_id,\
+                b.contenido_unidad_venta,\
+                c.descripcion as descripcion_unidad,\
+                b.codigo_invima,\
+                b.codigo_cum,\
+                fc_descripcion_producto(b.codigo_producto) as nombre,\
+                a.porcentaje_gravamen,\
+                a.total_costo,\
+                \
+                \
+                (\
+                    CASE WHEN a.porcentaje_gravamen > 0 AND f.sw_entregado_off  IS NOT NULL\
+                    THEN replace(to_char( ( (a.valor_unitario / ((a.porcentaje_gravamen / 100) + 1)) * (a.porcentaje_gravamen/100) ) , '9999999999999999999999999999999999999999999999999999999999999999999999999999.99'),' ','')::numeric\
+                    ELSE (a.valor_unitario*(a.porcentaje_gravamen/100))\
+                    END\
+                )as iva,\
+                \
+                (a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100))) as valor_unitario_iva,\
+                ((a.cantidad)*(a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100)))) as valor_total_iva_anterior,\
+                \
+                \
+                (\
+                    CASE WHEN a.porcentaje_gravamen > 0 AND f.sw_entregado_off  IS NOT NULL\
+                    THEN a.cantidad * a.valor_unitario\
+                    ELSE ((a.cantidad)*(a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100))))\
+                    END\
+                )as valor_total_iva,\
+                \
+                \
+                (((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad) as valor_unit_1,\
+                ((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)) as iva_1,\
+                ((((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)*a.cantidad) as valor_total_1,\
+                (((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad))*a.cantidad) as iva_total_1,\
+                (\
+                    CASE WHEN a.porcentaje_gravamen > 0 AND f.sw_entregado_off  IS NOT NULL\
+                    THEN replace(to_char( ( (a.valor_unitario / ((a.porcentaje_gravamen / 100) + 1)) ) , '9999999999999999999999999999999999999999999999999999999999999999999999999999.99'),' ','')::numeric\
+                    ELSE a.valor_unitario\
+                    END\
+                )as valor_unitario,\
+                a.numero_caja,\
+                d.sw_insumos,\
+                d.sw_medicamento,\
+                f.sw_entregado_off\
+                FROM\
+                    inv_bodegas_movimiento_d as a \
+                    inner join inventarios_productos as b on b.codigo_producto = a.codigo_producto\
+                    inner join unidades as c on c.unidad_id = b.unidad_id\
+                    inner join inv_grupos_inventarios as d on  d.grupo_id = b.grupo_id\
+                    LEFT JOIN inv_bodegas_movimiento_despachos_farmacias as f  \
+                    ON f.numero = (:1)::integer AND f.prefijo = :2 AND f.empresa_id = :3 \
+                WHERE\
+                a.empresa_id = :3\
+                AND a.prefijo = :2\
+                AND a.numero = :1\
+                ORDER BY a.codigo_producto";
+
+        var query = knex.raw(sql, {1: numero, 2: prefijo, 3: empresa});
+
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("consultar_detalle_documento_despacho_trx Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result, 'Error al insertar recepcion parcial cabecera', null, null, transaccion);
+    }
+
+    async productos_ingreso_ingreso_orden_compra(ordenPedidoId:any){
+        let sql = `select ibmd.codigo_producto , sum(ibmd.cantidad) as cantidad
+                from inv_bodegas_movimiento_ordenes_compra ibmoc
+                inner join inv_bodegas_movimiento_d ibmd on ibmd.prefijo = ibmoc.prefijo and ibmd.numero = ibmoc.numero and ibmd.empresa_id = ibmoc.empresa_id
+                where ibmoc.orden_pedido_id = :1
+                group  by 1;`;
+
+        var query = knex.raw(sql, {1: ordenPedidoId});
+        let result = await this.Glb.builderSelectResponse(query);
+        console.log("productos_ingreso_ingreso_orden_compra Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async ingresoAutorizacion(parametros:any, transaccion = null){
+        var query = knex("inv_bodegas_movimiento_ordenes_compra_prod_autorizados").
+                insert({orden_pedido_id: parametros.orden_pedido_id,
+            codigo_producto: parametros.codigo_producto,
+            justificacion_ingreso: parametros.justificacion_ingreso,
+            usuario_id_autorizador: parametros.usuario_id_autorizador,
+            usuario_id_autorizador_2: parametros.usuario_id_autorizador_2,
+            observacion_autorizacion: parametros.observacion_autorizacion,
+            lote: parametros.lote,
+            fecha_vencimiento: parametros.fecha_vencimiento,
+            cantidad: parametros.cantidad,
+            fecha_solicitud: parametros.fecha_ingreso,
+            porcentaje_gravamen: parametros.porcentaje_gravamen,
+            valor_unitario_compra: parametros.valor_unitario_compra,
+            valor_unitario_factura: parametros.valor_unitario_factura,
+            total_costo: parametros.total_costo,
+            empresa_id: parametros.empresa_id,
+            prefijo: parametros.prefijo,
+            numero: parametros.numero});
+
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("ingresoAutorizacion Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result, 'Error al insertar en inv_bodegas_movimiento_ordenes_compra_prod_autorizados', null, null, transaccion);
+    }
+
+    async listarClienteId(parametros) {
+
+        var query = knex('terceros')
+            .select()
+            .where('tipo_id_tercero', parametros.tipo_id_tercero)
+            .andWhere('tercero_id', parametros.tercero_id);
+
+            console.log("cosulta en listarClienteId >>>> ", query.toString());
+
+
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al obtener el tercero', null, null);
+    }
+
+
+    /**
+        * +Descripcion: Obtiene la información de un documento de despacho
+        * @param {empresaId} string: empresa id del documento
+        * @param {prefijo} string : prefijo del documento
+        * @param {numero} string :  numero del documento
+        * @param {usuarioId} string : usuario que imprime
+    */
+     async consultarDocumentoDespacho(empresaId: string, prefijo: string, numero: string|number, usuarioId: string|number){
+        let sql = `select to_char(a.fecha_registro, 'dd-mm-yyyy hh:mi am') as fecha_registro,
+        a.prefijo,
+        a.numero,
+        j.pedido_cliente_id as numero_pedido,
+        j.estado_pedido,
+        d.inv_tipo_movimiento as tipo_movimiento , d.descripcion as tipo_clase_documento,
+        c.descripcion, e.pedido_cliente_id as numero_pedido,
+        c.tipo_doc_general_id as tipo_doc_bodega_id,
+        na.nombre_auditor as nombre_usuario,
+        g.razon_social as nombre_empresa_destino,
+        h.descripcion as nombre_bodega_destino,
+        i.descripcion as nombre_centro_utilidad,
+        (select nombre from system_usuarios where usuario_id = :4) as usuario_imprime,
+        to_char(now(), 'dd-mm-yyyy hh:mi AM') as fecha_impresion,
+        to_char(j.fecha_registro, 'dd-mm-yyyy hh:mi AM') as fecha_pedido,
+        '1' as tipo_pedido,
+        '' as farmacia_id,
+        j.observacion as descripcion_pedido,
+        (SELECT terc.direccion FROM terceros as terc WHERE terc.tipo_id_tercero = j.tipo_id_tercero AND terc.tercero_id = j.tercero_id) as direccion,
+        (SELECT terc.direccion FROM terceros as terc WHERE terc.tipo_id_tercero = j.tipo_id_sede AND terc.tercero_id = j.sede_id) as direccion_sede,
+        (SELECT k.departamento FROM terceros as a  left join tipo_dptos as k on k.tipo_pais_id=a.tipo_pais_id and k.tipo_dpto_id =a.tipo_dpto_id WHERE  a.tipo_id_tercero = j.tipo_id_sede AND a.tercero_id = j.sede_id ) as departamento,
+        (SELECT ob.nombre FROM ventas_ordenes_pedidos_estado as vope LEFT JOIN operarios_bodega as ob ON ob.operario_id = vope.responsable_id WHERE vope.pedido_cliente_id = j.pedido_cliente_id AND vope.estado = '6' ORDER BY vope.fecha_registro DESC limit 1) as nombre_separador
+        from  inv_bodegas_movimiento as a
+        inner join inv_bodegas_documentos as b on  a.documento_id = b.documento_id AND a.empresa_id = b.empresa_id AND a.centro_utilidad = b.centro_utilidad AND a.bodega = b.bodega
+        inner join documentos as c on  c.documento_id = a.documento_id AND c.empresa_id = a.empresa_id
+        inner join tipos_doc_generales as d on  d.tipo_doc_general_id = c.tipo_doc_general_id
+        inner join inv_bodegas_movimiento_despachos_clientes as e on  e.empresa_id = a.empresa_id AND e.prefijo = a.prefijo AND e.numero = a.numero
+        inner join system_usuarios f on a.usuario_id = f.usuario_id
+        inner join empresas g on g.empresa_id = a.empresa_id
+        inner join bodegas h on h.bodega = a.bodega and h.centro_utilidad = a.centro_utilidad and h.empresa_id = a.empresa_id
+        inner join centros_utilidad i on  i.centro_utilidad = a.centro_utilidad and i.empresa_id = a.empresa_id
+        inner join ventas_ordenes_pedidos j on j.pedido_cliente_id = e.pedido_cliente_id
+        left join(
+             select distinct on (a1.pedido_cliente_id)
+             b.nombre as nombre_auditor,
+             a1.pedido_cliente_id
+             from ventas_ordenes_pedidos a1
+                     inner JOIN ventas_ordenes_pedidos_estado aa ON aa.pedido_cliente_id = a1.pedido_cliente_id
+             inner join system_usuarios as b
+             on aa.usuario_id = b.usuario_id
+             WHERE a1.pedido_cliente_id = aa.pedido_cliente_id
+             and aa.estado  in ('2','8')
+             order by a1.pedido_cliente_id, aa.fecha
+        ) as na on e.pedido_cliente_id = na.pedido_cliente_id
+        where a.empresa_id = :3
+        and a.prefijo = :2
+        and a.numero = :1
+    union
+        select to_char(a.fecha_registro, 'dd-mm-yyyy hh:mi am') as fecha_registro,
+        a.prefijo,
+        a.numero,
+        j.solicitud_prod_a_bod_ppal_id as numero_pedido,
+        j.estado as estado_pedido,
+        d.inv_tipo_movimiento as tipo_movimiento , d.descripcion as tipo_clase_documento,
+        c.descripcion, e.solicitud_prod_a_bod_ppal_id as numero_pedido,
+        c.tipo_doc_general_id as tipo_doc_bodega_id,
+        na.nombre_auditor as nombre_usuario,
+        g.razon_social as nombre_empresa_destino,
+        h.descripcion as nombre_bodega_destino,
+        i.descripcion as nombre_centro_utilidad,
+        (select nombre from system_usuarios where usuario_id = :4) as usuario_imprime,
+        to_char(now(), 'dd-mm-yyyy hh:mi AM') as fecha_impresion,
+        to_char(j.fecha_registro, 'dd-mm-yyyy hh:mi AM') as fecha_pedido,
+        '2' as tipo_pedido,
+        j.farmacia_id,
+        j.observacion as descripcion_pedido,
+        '' as direccion,
+        null as direccion_sede,
+        null as departamento,
+        (SELECT ob.nombre FROM solicitud_productos_a_bodega_principal_estado as spbpe LEFT JOIN operarios_bodega as ob ON ob.operario_id = spbpe.responsable_id WHERE spbpe.solicitud_prod_a_bod_ppal_id = j.solicitud_prod_a_bod_ppal_id AND spbpe.estado = '6' ORDER BY spbpe.fecha_registro DESC limit 1) as nombre_separador
+        from  inv_bodegas_movimiento as a
+        inner join inv_bodegas_documentos as b on  a.documento_id = b.documento_id AND a.empresa_id = b.empresa_id AND a.centro_utilidad = b.centro_utilidad AND a.bodega = b.bodega
+        inner join documentos as c on  c.documento_id = a.documento_id AND c.empresa_id = a.empresa_id
+        inner join tipos_doc_generales as d on  d.tipo_doc_general_id = c.tipo_doc_general_id
+        inner join inv_bodegas_movimiento_despachos_farmacias as e on  e.empresa_id = a.empresa_id AND e.prefijo = a.prefijo AND e.numero = a.numero
+        inner join system_usuarios f on a.usuario_id = f.usuario_id
+        inner join empresas g on g.empresa_id = a.empresa_id
+        inner join bodegas h on h.bodega = a.bodega and h.centro_utilidad = a.centro_utilidad and h.empresa_id = a.empresa_id
+        inner join centros_utilidad i on  i.centro_utilidad = a.centro_utilidad and i.empresa_id = a.empresa_id
+        inner join solicitud_productos_a_bodega_principal j on j.solicitud_prod_a_bod_ppal_id = e.solicitud_prod_a_bod_ppal_id
+        left join(
+            select distinct on (a.solicitud_prod_a_bod_ppal_id)
+               b.nombre as nombre_auditor,
+               a.solicitud_prod_a_bod_ppal_id
+               from solicitud_productos_a_bodega_principal a
+                       inner JOIN solicitud_productos_a_bodega_principal_estado aa ON aa.solicitud_prod_a_bod_ppal_id = a.solicitud_prod_a_bod_ppal_id
+               inner join system_usuarios as b
+               on aa.usuario_id = b.usuario_id
+               WHERE a.solicitud_prod_a_bod_ppal_id = aa.solicitud_prod_a_bod_ppal_id
+               and aa.estado in ('2','8')
+               order by a.solicitud_prod_a_bod_ppal_id, aa.fecha
+        ) as na on e.solicitud_prod_a_bod_ppal_id = na.solicitud_prod_a_bod_ppal_id
+        where a.empresa_id = :3
+        and a.prefijo = :2
+        and a.numero = :1`;
+        let query = knex.raw(sql, {1:numero, 2:prefijo, 3:empresaId, 4:usuarioId});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error [[consultarDocumentoDespacho]]', true);
+    }
+
+
+    /**
+        * +Descripcion: Obtiene la información de un documento de despacho
+        * @param {empresaId} string: empresa id del documento
+        * @param {prefijo} string : prefijo del documento
+        * @param {numero} string :  numero del documento
+    */
+     async consultarDetalleDocumentoDespacho(empresaId: string, prefijo: string, numero: string|number){
+        let sql = `SELECT
+        a.codigo_producto,
+        a.lote,
+        a.cantidad::integer,
+        to_char(a.fecha_vencimiento, 'dd-mm-yyyy') as fecha_vencimiento,
+         b.descripcion,
+         b.unidad_id,
+         b.contenido_unidad_venta,
+         c.descripcion as descripcion_unidad,
+         b.codigo_invima,
+         b.codigo_cum,
+         fc_descripcion_producto(b.codigo_producto) as nombre,
+         a.porcentaje_gravamen,
+         a.total_costo,
+
+
+         (
+             CASE WHEN a.porcentaje_gravamen > 0 AND f.sw_entregado_off  IS NOT NULL
+             THEN replace(to_char( ( (a.valor_unitario / ((a.porcentaje_gravamen / 100) + 1)) * (a.porcentaje_gravamen/100) ) , '9999999999999999999999999999999999999999999999999999999999999999999999999999.99'),' ','')::numeric
+             ELSE (a.valor_unitario*(a.porcentaje_gravamen/100))
+             END
+         )as iva,
+
+         (a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100))) as valor_unitario_iva,
+         ((a.cantidad)*(a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100)))) as valor_total_iva_anterior,
+
+
+         (
+             CASE WHEN a.porcentaje_gravamen > 0 AND f.sw_entregado_off  IS NOT NULL
+             THEN a.cantidad * a.valor_unitario
+             ELSE ((a.cantidad)*(a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100))))
+             END
+         )as valor_total_iva,
+
+
+         (((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad) as valor_unit_1,
+         ((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)) as iva_1,
+         ((((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)*a.cantidad) as valor_total_1,
+         (((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad))*a.cantidad) as iva_total_1,
+         (
+             CASE WHEN a.porcentaje_gravamen > 0 AND f.sw_entregado_off  IS NOT NULL
+             THEN replace(to_char( ( (a.valor_unitario / ((a.porcentaje_gravamen / 100) + 1)) ) , '9999999999999999999999999999999999999999999999999999999999999999999999999999.99'),' ','')::numeric
+             ELSE a.valor_unitario
+             END
+         )as valor_unitario,
+         a.numero_caja,
+         d.sw_insumos,
+         d.sw_medicamento,
+         f.sw_entregado_off
+         FROM
+             inv_bodegas_movimiento_d as a
+             inner join inventarios_productos as b on b.codigo_producto = a.codigo_producto
+             inner join unidades as c on c.unidad_id = b.unidad_id
+             inner join inv_grupos_inventarios as d on  d.grupo_id = b.grupo_id
+             LEFT JOIN inv_bodegas_movimiento_despachos_farmacias as f
+             ON f.numero = (:1)::integer AND f.prefijo = :2 AND f.empresa_id = :3
+         WHERE
+         a.empresa_id = :3
+         AND a.prefijo = :2
+         AND a.numero = :1
+         ORDER BY a.codigo_producto`;
+        let query= knex.raw(sql, {1: numero, 2: prefijo, 3: empresaId});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error [[consultarDocumentoDespacho]]');
+    }
+
+
+    /**
+        * +Descripcion: Obtiene la información adicional segun el documento
+        * @param {empresaId} string: empresa id del documento
+        * @param {prefijo} string : prefijo del documento
+        * @param {numero} string|number :  numero del documento
+        * @param {tipoDocumento} string : tipo de documento E008, E007)
+    */
+     async consultarDatosAdicionalesDocumento(empresaId: string, prefijo: string, numero: string|number, tipoDocumento: string){
+        let cases = ['E008'];
+        let sql = "";
+        switch (tipoDocumento) {
+            case 'E008':
+                sql = "select * From\
+                        (\
+                            (\
+                            SELECT  'CLIENTES'  as tipo_de_despacho,\
+                                a.tipo_id_tercero || ' ' || a.tercero_id || ' : '|| b.nombre_tercero as cliente,\
+                                d.nombre_tercero as sede,k.departamento\
+                                FROM    inv_bodegas_movimiento_despachos_clientes as a\
+                                inner join terceros as b on (b.tipo_id_tercero = a.tipo_id_tercero AND b.tercero_id = a.tercero_id )\
+                                left join ventas_ordenes_pedidos as c on (c.pedido_cliente_id = a.pedido_cliente_id)\
+                                left join terceros as d on (d.tipo_id_tercero = c.tipo_id_sede AND d.tercero_id = c.sede_id)\
+                                left join tipo_dptos as k on k.tipo_pais_id=b.tipo_pais_id and k.tipo_dpto_id =b.tipo_dpto_id\
+                                WHERE   a.empresa_id = :3\
+                                AND a.prefijo = :2\
+                                AND a.numero = :1\
+                            )\
+                            UNION ALL\
+                            (\
+                                SELECT  'FARMACIAS'  as tipo_de_despacho,\
+                                e.empresa_id || ' - '|| e.razon_social ||' ::: '||c.descripcion as farmacia,\
+                                null as sede,f.departamento\
+                                FROM    inv_bodegas_movimiento_despachos_farmacias as a\
+                                JOIN solicitud_productos_a_bodega_principal as b ON (a.solicitud_prod_a_bod_ppal_id = b.solicitud_prod_a_bod_ppal_id)\
+                                JOIN bodegas as c ON (b.farmacia_id = c.empresa_id)\
+                                AND (b.centro_utilidad = c.centro_utilidad)\
+                                AND (b.bodega = c.bodega)\
+                                JOIN centros_utilidad as d ON (c.centro_utilidad = d.centro_utilidad)\
+                                AND (c.empresa_id = d.empresa_id)\
+                                JOIN empresas as e ON (d.empresa_id = e.empresa_id)\
+                                left JOIN tipo_dptos as f on f.tipo_pais_id=d.tipo_pais_id and f.tipo_dpto_id =d.tipo_dpto_id\
+                                WHERE   a.empresa_id = :3\
+                                AND a.prefijo = :2\
+                                AND a.numero = :1\
+                            )\
+                        )as x";
+                break;
+        }
+
+        let query = knex.raw(sql, {1: numero, 2: prefijo, 3: empresaId});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, cases.includes(tipoDocumento) ? 'Error [[consultarDatosAdicionalesDocumento]]' : false, cases.includes(tipoDocumento));
+    }
+
+
+    async listarDocumetosGenerados(parametros:any, transaccion = null)
+    {
+        console.log("parametros >>>> ", parametros);
+
+
+        var where = "";
+        var select = "";
+        var inner = "";
+
+        if (parametros.numeroDocumento !== '') {
+            where = " WHERE numero_doc ilike '%" + parametros.numeroDocumento + "%' ";
+        }
+
+        if (parametros.tipoDocGeneralId === 'I012' || parametros.tipoDocGeneralId === 'I014') {
+            select = ", dc.numero_doc_cliente, dc.tercero_id, dc.tipo_id_tercero, dc.prefijo_doc_cliente";
+            inner = " join inv_bodegas_movimiento_devolucion_cliente as dc on (m.prefijo = dc.prefijo and m.numero = dc.numero)";
+        } else if (parametros.tipoDocGeneralId === 'E007') {
+            select = ", ce.concepto_egreso_id as numero_doc_cliente, ce.tercero_id, ce.tipo_id_tercero";
+            inner = " join inv_bodegas_movimiento_conceptos_egresos as ce on (m.prefijo = ce.prefijo and m.numero = ce.numero and ce.empresa_id = m.empresa_id)";
+        } else if (parametros.tipoDocGeneralId === 'I007') {
+            select = ", mp.tipo_prestamo_id as numero_doc_cliente, mp.tercero_id, mp.tipo_id_tercero";
+            inner = " join inv_bodegas_movimiento_prestamos as mp on (m.prefijo = mp.prefijo and m.numero = mp.numero)";
+        } else if (parametros.tipoDocGeneralId === 'I011') {
+            select = ", df.numero_doc_farmacia as numero_doc_cliente, df.prefijo_doc_farmacia as prefijo_doc_cliente";
+            inner = " join inv_bodegas_movimiento_devolucion_farmacia as df on (m.prefijo = df.prefijo and m.numero = df.numero)";
+        } else if (parametros.tipoDocGeneralId === 'I015') {
+            select = ", itf.numero_doc_farmacia as numero_doc_cliente, itf.prefijo_doc_farmacia as prefijo_doc_cliente";
+            inner = " join inv_bodegas_movimiento_ingresos_traslados_farmacia as itf on (m.prefijo = itf.prefijo and m.numero = itf.numero)";
+        }
+
+        var sql = `select DISTINCT * from(
+                    select
+                        m.*,
+                        m.prefijo || '-' || m.numero as numero_doc,
+                        c.inv_tipo_movimiento as tipo_movimiento,
+                        b.tipo_doc_general_id as tipo_doc_bodega_id,
+                        c.descripcion as tipo_clase_documento,
+                        b.descripcion  ${select}
+                    FROM
+                        inv_bodegas_movimiento as m
+                        inner join inv_bodegas_documentos as a on(
+                            a.documento_id = m.documento_id
+                            AND a.empresa_id = m.empresa_id
+                            AND a.centro_utilidad = m.centro_utilidad
+                            AND a.bodega = m.bodega
+                        )
+                        inner join documentos as b on(
+                            b.documento_id = a.documento_id
+                            AND b.empresa_id = a.empresa_id
+                            AND b.tipo_doc_general_id = :4
+                        )
+                        inner join tipos_doc_generales as c on(
+                            c.tipo_doc_general_id = b.tipo_doc_general_id
+                            AND c.inv_tipo_movimiento = :5
+                        ) ${inner}
+                    WHERE
+                        m.empresa_id = :1
+                        AND m.centro_utilidad = :2
+                        AND m.bodega = :3
+                    ORDER BY
+                        m.fecha_registro DESC
+                    ) as a ${where}
+                    ORDER BY
+                        a.fecha_registro DESC`;
+
+        var query = knex.raw(sql, {1: parametros.empresaId, 2: parametros.centroUtilidadId, 3: parametros.bodegaId, 4: parametros.tipoDocGeneralId, 5: parametros.invTipoMovimiento});
+        console.log("listarDocumetosGenerados Query ---------------------------------- ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al consultar los documentos de bodegas', null, null, transaccion);
+
+    }
+
+    async consultarAutorizacionesIngreso(parametros:any){
+
+        var sql = `    select
+        empresa_id,
+        numero,
+        prefijo,
+        orden_pedido_id,
+        codigo_producto,
+        lote,
+        to_char(fecha_vencimiento,'DD/MM/YYYY') as fecha_vencimiento,
+        (select nombre from system_usuarios where usuario_id = usuario_id_autorizador)  as usuario_id_autorizadors_1,
+        (select nombre from system_usuarios where usuario_id = usuario_id_autorizador_2)  as usuario_id_autorizadors_2,
+        usuario_id_autorizador_2,
+        observacion_autorizacion,
+        porcentaje_gravamen,
+        valor_unitario_compra,
+        valor_unitario_factura,
+        justificacion_ingreso,
+        cantidad,
+        total_costo,
+        fecha_solicitud,
+        autorizados_id,
+        fc_descripcion_producto(codigo_producto) as descripcion_producto
+    from
+        inv_bodegas_movimiento_ordenes_compra_prod_autorizados
+    where
+        empresa_id = :1
+        and prefijo = :2
+        and numero = :3;`
+
+
+        var query = knex.raw(sql, {1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero});
+        console.log("consultarAutorizacionesIngreso Query ---------------------------------- ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al consultar la autorizacion de ingreso', null, null);
+
+
+    }
+
+
+    async consultarAutorizacionesProveedor(parametros:any){
+
+        var sql = `select
+        a.orden_pedido_id,
+        (d.tipo_id_tercero || ' ' || d.tercero_id || ' : '|| d.nombre_tercero) as proveedor
+    from
+        inv_bodegas_movimiento_ordenes_compra as a
+    inner join
+        compras_ordenes_pedidos as b
+        on a.orden_pedido_id = b.orden_pedido_id
+    inner join
+        terceros_proveedores as c
+        on b.codigo_proveedor_id = c.codigo_proveedor_id
+        and c.empresa_id = :1
+    inner  join
+        terceros as d
+        on c. tipo_id_tercero = d.tipo_id_tercero
+        and c. tercero_id = d.tercero_id
+    where
+        a.empresa_id = :1
+        and a.prefijo = :2
+        and a.numero = :3;`;
+
+        var query = knex.raw(sql, {1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero});
+        console.log("consultarAutorizacionesProveedor Query ---------------------------------- ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al consultar la autorizacion de proveedor', null, null);
+
+    }
+
+    async listarTorres(parametros:any)
+    {
+        var sql = `  select
+                        distinct case
+                            when t.torre is null then 'Sin Torre'
+                            else t.torre
+                        end as torre
+                    from
+                        "inv_bodegas_movimiento_d" as "d"
+                    left join
+                            "param_torreproducto" as "t"
+                                on
+                        "d"."codigo_producto" = "t"."codigo_producto"
+                    where
+                        "d"."prefijo" = :1
+                        and "d"."numero" = :2`;
+
+        var query = knex.raw(sql, {1: parametros.prefijo, 2: parametros.numero});
+        // console.log("listarTorres Query ---------------------------------- ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al consultar las torres del documento', null, null);
+
+    }
+
+    async consultar_torre_documento(parametros:any)
+    {
+        var sql = `select
+                        "a"."codigo_producto",
+                        "a"."lote",
+                        "a"."cantidad"::integer,
+                        to_char("a"."fecha_vencimiento", 'dd-mm-yyyy') as fecha_vencimiento,
+                        fc_descripcion_producto("b"."codigo_producto") as nombre,
+                        "param"."torre"
+                    from
+                        "inv_bodegas_movimiento_d" as "a"
+                        inner join "inventarios_productos" as "b" on "a"."codigo_producto" = "b"."codigo_producto"
+                        left join "param_torreproducto" as "param" on "param"."codigo_producto" = "a"."codigo_producto"
+                    where
+                        "a"."empresa_id" = :1
+                        and "a"."prefijo" = :2
+                        and "a"."numero" = :3
+                        and "param"."torre" = :4
+                    order by
+                        "param"."torre" asc`;
+
+        var query = knex.raw(sql, {1: parametros.empresaId, 2: parametros.prefijo, 3: parametros.numero, 4: parametros.torre});
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al consultar la torre', null, null);
+
+    }
+
+
+    async eliminarProductoMovimientoBodegaTemporal(itemId, transaccion = null){
+        let query = knex("inv_bodegas_movimiento_tmp_d").
+                    where('item_id', itemId).del();
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error Eliminado el Producto del Documento Temporal Clientes', null, null, transaccion);
+    }
+
+
+
+    /**
+     * Consulta SQL que ontiene el ultimo valor (id) de la tabla inv_bodegas_movimiento_tmp
+     * @returns
+     */
+     async obtenerIdentificadorMovimientoTemporal() {
+        let sql = `SELECT (COALESCE(MAX(doc_tmp_id),0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp;`
+        const query = knex.raw(sql);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al ontener el identificador del movimineto temporal', 'doc_tmp_id');
+    }
+
+    /**
+     * Cosnutal SQL - ingresa el movimiento del temporal del documento
+     * @param obj array { doc_tmp_id, observacion, usuario_id, bodega_doc_id }
+     * @returns
+     */
+     async ingresarMovimientoBodegaTemporal(docTmpId, usuarioId, bodegaDocId, observacion, transaccion = null) {
+        let sql = `INSERT INTO inv_bodegas_movimiento_tmp (doc_tmp_id, usuario_id, bodegas_doc_id, observacion, fecha_registro) VALUES ( :1, :2, :3, :4, now())`;
+        const query = knex.raw(sql, { 1: docTmpId, 2: usuarioId, 3: bodegaDocId, 4: observacion });
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el docuemento temporal');
+    }
+
+    /**
+     * Cosnutal SQL - valodar la cantidad de unidades en un temporal
+     * @return
+     */
+     async obtenerCantidadTotalIngresada(docTmpId, empresaId ,centroUtilidadId ,bodegaId, codigoProducto) {
+        var sql = " select coalesce(sum(cantidad), 0) as cantidad_total from inv_bodegas_movimiento_tmp_d  where doc_tmp_id = :1 and empresa_id = :2 and centro_utilidad = :3 and bodega = :4 and codigo_producto = :5";
+        const query = knex.raw(sql, {1: docTmpId, 2: empresaId, 3: centroUtilidadId, 4: bodegaId, 5: codigoProducto})
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, null, 'cantidad_total');
+    }
+
+    /**
+     * Cosnutal SQL - Inserta registros (detalle) en la tabla principal (temporal) de los detalles de movimientos de bodega
+     * @returns
+     */
+     async ingresarDetalleMovimientoBodegaTemporal(empresaId ,centroUtilidadId ,bodegaId, docTmpId, codigoProducto, cantidad, lote, fechaVencimiento, iva, valorUnitario, totalCosto, totalCostoPedido, usuarioId) {
+        console.log("entra en MovimientosBodegasModel.prototype.ingresar_detalle_movimiento_bodega_temporal ****************************************************");
+        console.log("total_costo = ",totalCosto);
+        let sql = " INSERT INTO inv_bodegas_movimiento_tmp_d (doc_tmp_id, empresa_id, centro_utilidad, bodega, codigo_producto, cantidad, \
+            porcentaje_gravamen, total_costo, fecha_vencimiento, lote, local_prod, total_costo_pedido, valor_unitario, usuario_id) \
+            VALUES ( :1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11, :12, :13, :14) RETURNING item_id; ";
+        const query= knex.raw(sql, {1: docTmpId, 2: empresaId, 3: centroUtilidadId, 4: bodegaId, 5: codigoProducto, 6: cantidad, 7: iva, 8: totalCosto, 9: fechaVencimiento, 10: lote, 11: '', 12: totalCostoPedido, 13: valorUnitario, 14: usuarioId});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al agregar item al detalle', 'item_id');
+    }
+
+
+    /**
+        * Descripcion: Eliminar Justificacion de Producto
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async eliminarDetalleMovimientoBodegaTemporal(docTmpId, usuarioId, transaccion = null){
+        let sql = "DELETE FROM inv_bodegas_movimiento_tmp_d WHERE doc_tmp_id = :1 AND usuario_id = :2 ;";
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result,'No se elimino ningun tempotal de bodega',null, null, transaccion);
+    }
+
+
+    /**
+        * Descripcion: Eliminar Justificacion de Producto
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async eliminarMovimientoBodegaTemporal(docTmpId, usuarioId, transaccion = null){
+        let sql = "DELETE FROM inv_bodegas_movimiento_tmp WHERE doc_tmp_id = :1 AND usuario_id = :2 ;";
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result,'No se elimino ningun tempotal de bodega',null, null, transaccion);
+    }
+
+    /**
+        * Descripcion:  Actualizar bodegas_doc_id en documento temporal.
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async actualizarTipoDocumentoTemporal(docTmpId, usuarioId, bodegasDocId, transaccion = null){
+        let sql = " update inv_bodegas_movimiento_tmp set bodegas_doc_id = :3 where doc_tmp_id = :1  and usuario_id = :2; ";
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId, 3: bodegasDocId});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result,'Error Actualizando el documento Temporal',null, null, transaccion);
+    }
+
+
+     /**
+     * Cosnutal SQL - valodar la cantidad de unidades en un temporal
+     * @return
+     */
+      async consultarProductosAuditados(docTmpId, usuarioId) {
+        var sql = `SELECT DISTINCT doc_tmp_id, *
+            FROM
+            (SELECT b.item_id,
+                    b.doc_tmp_id,
+                    b.codigo_producto,
+                    fc_descripcion_producto(b.codigo_producto) AS descripcion_producto,
+                    b.cantidad :: integer AS cantidad_ingresada,
+                    to_char(b.fecha_vencimiento, 'dd-mm-yyyy') AS fecha_vencimiento,
+                    b.lote,
+                    b.auditado,
+                    b.empresa_id,
+                    b.centro_utilidad,
+                    c.existencia_actual,
+                    d.existencia::integer AS existencia_bodega,
+                    b.numero_caja
+            FROM inv_bodegas_movimiento_tmp a
+            INNER JOIN inv_bodegas_movimiento_tmp_d b ON a.doc_tmp_id = b.doc_tmp_id
+            AND a.usuario_id = b.usuario_id
+            AND b.auditado = '1'
+            LEFT JOIN existencias_bodegas_lote_fv c ON c.empresa_id = b.empresa_id
+            AND c.centro_utilidad = b.centro_utilidad
+            AND c.codigo_producto = b.codigo_producto
+            AND c.lote = b.lote
+            AND c.fecha_vencimiento = b.fecha_vencimiento
+            AND c.bodega = b.bodega
+            LEFT JOIN existencias_bodegas d ON d.empresa_id = b.empresa_id
+            AND d.centro_utilidad = b.centro_utilidad
+            AND d.codigo_producto = b.codigo_producto
+            AND b.bodega = d.bodega
+            WHERE a.doc_tmp_id = :1
+                AND a.usuario_id = :2
+            UNION SELECT 0 AS item_id,
+                            b.doc_tmp_id,
+                            b.codigo_producto,
+                            fc_descripcion_producto(b.codigo_producto) AS descripcion_producto,
+                            0 AS cantidad_ingresada,
+                            NULL AS fecha_vencimiento,
+                            '' AS lote,
+                            '1' AS auditado,
+                            '' AS empresa_id,
+                            '' AS centro_utilidad,
+                            0 AS existencia_actual,
+                            0 AS existencia_bodega,
+                            0 AS numero_caja
+            FROM inv_bodegas_movimiento_tmp a
+            INNER JOIN inv_bodegas_movimiento_tmp_justificaciones_pendientes b ON a.doc_tmp_id = b.doc_tmp_id
+            AND a.usuario_id = b.usuario_id
+            WHERE a.doc_tmp_id = :1
+                AND a.usuario_id = :2
+                AND b.codigo_producto not in
+                (SELECT aa.codigo_producto
+                    FROM inv_bodegas_movimiento_tmp_d aa
+                    WHERE aa.doc_tmp_id = :1
+                    AND aa.usuario_id = :2 )
+                AND COALESCE(b.justificacion_auditor, '') <> '' ) AS a`;
+        const query = knex.raw(sql, {1: docTmpId, 2: usuarioId})
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+
+    async consultarDetalleMovimientoBodegaTemporalPorTermino(docTmpId, terminoBusqueda, filtro, usuarioId){
+        let sqlAux = "";
+        let termino = `%${terminoBusqueda}%`;
+
+        if (filtro.codigoBarras) {
+            termino = terminoBusqueda;
+            sqlAux = " where a.auditado = '0' and a.codigo_barras = :3";
+        } else if (filtro.descripcionProducto) {
+            sqlAux = " where a.auditado = '0' and  a.descripcion_producto ilike :3";
+        } else if (filtro.codigoProducto) {
+            termino = terminoBusqueda;
+            sqlAux = " where  a.codigo_producto = :3";
+        }
+
+        var sql = ` SELECT *
+        FROM
+          (SELECT b.item_id,
+                  b.doc_tmp_id,
+                  b.empresa_id,
+                  b.centro_utilidad AS centro_utilidad_id,
+                  b.bodega AS bodega_id,
+                  b.codigo_producto,
+                  fc_descripcion_producto(b.codigo_producto) AS descripcion_producto,
+                  b.cantidad :: integer AS cantidad_ingresada,
+                  b.porcentaje_gravamen,
+                  b.total_costo,
+                  to_char(b.fecha_vencimiento, 'dd-mm-yyyy') AS fecha_vencimiento,
+                  b.lote,
+                  b.local_prod,
+                  b.observacion_cambio,
+                  b.valor_unitario,
+                  b.total_costo_pedido,
+                  b.sw_ingresonc,
+                  b.item_id_compras,
+                  b.prefijo_temp,
+                  b.lote_devuelto,
+                  b.cantidad_sistema,
+                  b.auditado,
+                  c.codigo_barras,
+                  b.numero_caja,
+                  b.tipo_caja,
+                  '1' AS tipo_estado_auditoria
+           FROM inv_bodegas_movimiento_tmp a
+           INNER JOIN inv_bodegas_movimiento_tmp_d b ON a.doc_tmp_id = b.doc_tmp_id
+           AND a.usuario_id = b.usuario_id
+           INNER JOIN inventarios_productos c ON b.codigo_producto = c.codigo_producto
+           WHERE a.doc_tmp_id = :1
+             AND a.usuario_id = :2 ) a`;
+
+        sql += sqlAux;
+        let query = knex.raw(sql, {1: docTmpId, 2: usuarioId, 3: termino})
+        console.log('codigoProducto ::::::::::::::::::::::::::', this.Glb.sql(query));
+
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+
+
 }
 
-export default Query;
+export default DocumentosBodegasQuery;

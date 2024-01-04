@@ -1,0 +1,68 @@
+<br>
+<div class="dft_flex dft_column dft_mr_top_'1'0">
+    <div style="width: 100%;">
+        <div style="margin: 0em 0.5em">
+
+    <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="habilidarAsignar()" *ngIf="permisos.asignarPedido" (click)="abrirModalAsignar()">
+            <mat-icon>add_circle</mat-icon>
+            Asignar
+        </button>
+        <app-dft-select-srch-ngx _width="10%" [data]="estadosPedido" [value]="estadoSeleccionado" placeholder="Estado Pedido" class="dft_mr_right_5"
+                (valueChange)="asignar('farmacia',$event);"></app-dft-select-srch-ngx>
+        <app-dft-select-srch-ngx _width="19%" [data]="tiposUrgencia" [value]="tipoUrgencia" placeholder="Prioridades pedido"  class="dft_mr_right_5"
+                (valueChange)="asignar('tipoUrgencia',$event)" ></app-dft-select-srch-ngx>
+        <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+        <app-dft-date-picker class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+        <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="tipoBusqueda"  (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
+        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+            <mat-label>{{tipoBusqueda?.placeholder || 'Buscar ...'}}</mat-label>
+            <input matInput placeholder="Buscar" (keypress)="buscadorPedidos($event)" [(ngModel)]="filtroBusqueda">
+            <mat-icon matSuffix (click)="buscadorPedidos($event)">search</mat-icon>
+        </mat-form-field>
+    </div>
+</div></div></div>
+
+
+<div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="pedidos"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="32"
+        [limit]="tabla.limit"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+        <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
+            <div *ngIf="(col.name == 'Sel')" class="div_center">
+                <input type="checkbox" [disabled]="habilitarAsignacionPedidos(row) || row.estado != '1'" (click)="onPedidoSeleccionado($event, row)" />
+            </div>
+            <div *ngIf="(col.name == 'Estado Actual')" class="div_center">
+                <button mat-button [class]="tabla.getDescripcionEstadoPedido(row.estado_actual_pedido)">
+                    <mat-icon *ngIf="(row.estado_separacion)" class="example-tab-icon">lock</mat-icon>
+                    <mat-icon *ngIf="(row.estado != '1' && row.estado != '3')" class="example-tab-icon">remove_circle</mat-icon>
+                    {{ row.descripcion_estado_actual_pedido }}
+                </button>
+            </div>
+            <div *ngIf="(col.name == 'Urgencia')" class="div_center">
+                <mat-icon [matTooltip]="row.descripcion_urgencia" matTooltipPosition= "right">{{ row.icono_urgencia }} </mat-icon>
+            </div>
+            <div class="div_center">
+                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opciones')" title="Opciones" [disabled]="habilitarOpciones(row)">
+                    <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                    <button mat-menu-item *ngIf="permisos.asignarPedido" (click)="confirmarDesasignarProducto(row)">
+                        <span>Desasignar</span>
+                    </button>
+                </mat-menu>
+            </div>
+            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+        </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+    </div>
+

@@ -12,7 +12,9 @@ import { DashboardComponent } from './component_modules/home/dashboard/dashboard
 
 import { ListarActasComponent } from './component_modules/ordenescompra/listar-actas/listar-actas.component';
 import { AdministracionPedidosFarmaciasComponent } from './component_modules/pedidos/administracion-pedidos-farmacias/administracion-pedidos-farmacias.component';
+import { RotulosComponent } from './component_modules/pedidos/rotulos/rotulos.component';
 import { AuditarPedidosComponent } from './component_modules/pedidos/auditar-pedidos/auditar-pedidos.component';
+import { AuditoriaPedidoComponent } from './component_modules/pedidos/auditar-pedidos/auditoria-pedido/auditoria-pedido.component';
 import { GestionarPlanillasFarmaciasComponent } from './component_modules/planillasdespacho/gestionar-planillas-farmacias/gestionar-planillas-farmacias.component';
 import { AdministracionModulosComponent } from './component_modules/parametrizacion/administracion-modulos/administracion-modulos.component';
 import { ListarRolesComponent } from './component_modules/parametrizacion/listar-roles/listar-roles.component';
@@ -47,9 +49,11 @@ import { GestionRotacionesComponent } from './component_modules/gestionRotacione
 import { SincronizacionDocumentosComponent } from './component_modules/sincronizacion/sincronizacion-documentos/sincronizacion-documentos.component';
 import { AsignacionCuentasComponent } from './component_modules/sincronizacion/asignacion-cuentas/asignacion-cuentas.component';
 import { ValidacionEgresosComponent } from './component_modules/validaciondespachos/validacion-egresos/validacion-egresos.component';
-import { EntradaSalidaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida.component';
+// import { EntradaSalidaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada/entrada.component';
+import { EntradaSalidaAdministradorComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida-administrador.component';
 import { ParametrizacionProductosClientesComponent } from './component_modules/ParametrizacionProductosClientes/parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
 import { AuditoriaContratosComponent } from './component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
+import { AuditoriaLotesComponent } from './component_modules/auditorias/auditoria-lotes/auditoria-lotes.component';
 import { GestionarMensajesComponent } from './component_modules/mensajeria/gestionar-mensajes/gestionar-mensajes.component';
 import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-dusoft.component';
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
@@ -68,11 +72,15 @@ import { RegistroEstadoSaludComponent } from './component_modules/GestionTalento
 
 import { GestionarPedidosClientesComponent } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { GestionarPedidosFarmaciasComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
+import { SepararPedidosComponent } from './component_modules/pedidos/separacion-pedidos/separar-pedidos/separar-pedidos.component';
 
 import { MoleculasComponent } from './component_modules/codificacionProductos/moleculas/moleculas.component';
 
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
 import { I002Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/i002.component';
+
+import { DispensarFormulaComponent } from './component_modules/dispensacionHc/dispensar-formula/dispensar-formula.component';
+import { DispensarFormulaDetalleComponent } from './component_modules/dispensacionHc/dispensar-formula-detalle/dispensar-formula-detalle.component';
 
 
 //DialogOverviewExampleDialog
@@ -86,6 +94,8 @@ const routes: Routes = [
   { path: 'home/#/Dashboard', canActivate: [AuthGuard], component: DashboardComponent, pathMatch: 'full' },
   { path: 'ordenescompra/#/ListarActas', canActivate: [AuthGuard], component: ListarActasComponent, pathMatch: 'full' },
   { path: 'pedidos/#/AuditarPedidos', canActivate: [AuthGuard], component: AuditarPedidosComponent, pathMatch: 'full' },
+  { path: 'pedidos/#/AuditoriaPedidosClientes', canActivate: [AuthGuard], component: AuditoriaPedidoComponent, pathMatch: 'full', data: {tipo: 1}},
+  { path: 'pedidos/#/AuditoriaPedidosFarmacias', canActivate: [AuthGuard], component: AuditoriaPedidoComponent, pathMatch: 'full', data: {tipo: 2}},
   { path: 'planillasdespacho/#/GestionarPlanillasFarmacias', canActivate: [AuthGuard], component: GestionarPlanillasFarmaciasComponent, pathMatch: 'full' },
   { path: 'parametrizacion/#/AdministracionModulos', canActivate: [AuthGuard], component: AdministracionModulosComponent, pathMatch: 'full' },
   { path: 'parametrizacion/#/ListarRoles', canActivate: [AuthGuard], component: ListarRolesComponent, pathMatch: 'full' },
@@ -122,9 +132,10 @@ const routes: Routes = [
   { path: 'sincronizacion/#/SincronizacionDocumentos', canActivate: [AuthGuard], component: SincronizacionDocumentosComponent, pathMatch: 'full' },
   { path: 'sincronizacion/#/AsignacionCuentas', canActivate: [AuthGuard], component: AsignacionCuentasComponent, pathMatch: 'full' },
   { path: 'validaciondespachos/#/ValidacionEgresos', canActivate: [AuthGuard], component: ValidacionEgresosComponent, pathMatch: 'full' },
-  { path: 'validaciondespachos/#/EntradaSalida', canActivate: [AuthGuard], component: EntradaSalidaComponent, pathMatch: 'full' },
+  { path: 'validaciondespachos/#/EntradaSalida', canActivate: [AuthGuard], component: EntradaSalidaAdministradorComponent, pathMatch: 'full' },
   { path: 'ParametrizacionProductosClientes/#/ParametrizacionProductosClientes', canActivate: [AuthGuard], component: ParametrizacionProductosClientesComponent, pathMatch: 'full' },
   { path: 'auditorias/#/AuditoriaContratos', canActivate: [AuthGuard], component: AuditoriaContratosComponent, pathMatch: 'full' },
+  { path: 'auditorias/#/AuditoriaLotes', canActivate: [AuthGuard], component: AuditoriaLotesComponent, pathMatch: 'full' },
   { path: 'mensajeria/#/GestionarMensajes', canActivate: [AuthGuard], component: GestionarMensajesComponent, pathMatch: 'full' },
   { path: 'chat/#/ChatDusoft', canActivate: [AuthGuard], component: ChatDusoftComponent, pathMatch: 'full' },
   { path: 'DireccionIp/#/DireccionIp', canActivate: [AuthGuard], component: EquiposIpComponent, pathMatch: 'full' },
@@ -153,11 +164,20 @@ const routes: Routes = [
     { path: 'pedidos/#/crearPedido', canActivate: [AuthGuard], component: GestionarPedidosFarmaciasComponent, pathMatch: 'full', data: {tipo: 0}},
     { path: 'pedidos/#/crearPedidos', canActivate: [AuthGuard], component: GestionarPedidosFarmaciasComponent, pathMatch: 'full', data: {tipo: 1}},
 
+    { path: 'pedidos/#/SepararcionClientes', canActivate: [AuthGuard], component: SepararPedidosComponent, pathMatch: 'full', data: {tipo: 1}},
+    { path: 'pedidos/#/SepararcionFarmacias', canActivate: [AuthGuard], component: SepararPedidosComponent, pathMatch: 'full', data: {tipo: 2}},
+
+    { path: 'pedidos/#/RotulosDespachos', canActivate: [AuthGuard], component: RotulosComponent, pathMatch: 'full' },
 
 
 
-  { path: 'documentosbodegas/#/E007', component: E007Component, pathMatch: 'full' },
-  { path: 'documentosbodegas/#/I002', component: I002Component, pathMatch: 'full' },
+
+
+  { path: 'documentosbodegas/#/E007', canActivate: [AuthGuard], component: E007Component, pathMatch: 'full' },
+  { path: 'documentosbodegas/#/I002', canActivate: [AuthGuard], component: I002Component, pathMatch: 'full' },
+  
+  { path: 'dispensacionHc/#/dispensar-formula', canActivate: [AuthGuard], component: DispensarFormulaComponent, pathMatch: 'full' },
+  { path: 'dispensacionHc/#/dispensar-formula-detalle', canActivate: [AuthGuard], component: DispensarFormulaDetalleComponent, pathMatch: 'full' },
 
   //Otras rutas
   { path: 'no_autorizado', component: RutaNoAutorizadaContenedor, pathMatch: 'full' },

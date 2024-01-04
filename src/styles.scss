@@ -308,6 +308,11 @@ hr.style-gradient {
     height: 2px;
     background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
 }
+hr.style-gradient-blue {
+    border: 0;
+    height: 2px;
+    background-image: linear-gradient(to right, rgba(0, 0, 0, 0), #004fc6, rgba(0, 0, 0, 0));
+}
 
 .custom_modificar{
     opacity: 0.1;
@@ -543,4 +548,57 @@ hr.style-gradient {
 .row {
     margin-left: -20px;
     *zoom: 1;
-} 
+}
+
+.close-button{
+    float: right;
+    top:-24px;
+    right:-24px;
+}
+
+.close-icon {
+    transition: 1s ease-in-out;
+}
+
+.close-icon:hover {
+    transform: rotate(180deg);
+}
+
+::ng-deep .icon-outside .close-button{
+    float: right;
+    top:-52px;
+    right:-52px;
+}
+
+::ng-deep .icon-outside .mat-dialog-container {
+   overflow: unset
+}
+
+
+.floating-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 10px;
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    /* Otros estilos según tus necesidades */
+  }
+
+.simple-slide-toggle .mat-slide-toggle-label-content {
+    display: none; /* Oculta la etiqueta */
+}
+
+
+
+/* styles.css o styles.scss */
+.cliente-farmacias-toggle .mat-slide-toggle-thumb {
+    background-color: #5cb85c; /* Color del pulgar cuando está activo */
+}
+
+.cliente-farmacias-toggle .mat-slide-toggle-bar {
+    background-color: yellowgreen; /* Color de la barra cuando está inactivo */
+}

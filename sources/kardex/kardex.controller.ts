@@ -2,16 +2,19 @@ import {Request, Response, NextFunction} from 'express';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import KardexHelper from './kardex.helpers'
+import KardexQuery from './kardex.query'
 
 export default class KardexController {
     Error: Error;
     Global: Global;
     KardexHelper: any
+    KardexQuery: any
 
     constructor () {
         this.Error = new Error();
         this.Global = new Global();
         this.KardexHelper = new KardexHelper()
+        this.KardexQuery = new KardexQuery()
     }
 
     /**
@@ -134,5 +137,22 @@ export default class KardexController {
         else res.send(this.Global.r(movimientos_producto));
     }
 
+    /**
+        * +Descripcion: Lista los productos para modulo de auditoria x descripcion, molecula o codigo
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarProductos(req:Request, res:Response){        
+        let response = await this.KardexQuery.buscarProductos(req.query);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Lista los productos para modulo de auditoria x descripcion, molecula o codigo
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async consultarLogsLotes(req:Request, res:Response){        
+        let response = await this.KardexQuery.consultarLogsLotes(req.query);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
 
 }

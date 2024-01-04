@@ -1,5 +1,4 @@
-import { Component, OnInit, Inject, Input } from '@angular/core';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { Component, OnInit, Inject, Input, Output, EventEmitter } from '@angular/core';
 import  { NgDialogAnimationService }  from '../../../../../../services/dialog.service';
 import { I002Service } from '../../../../../../services/bodegas/I002/i002.service'
 import { Router } from "@angular/router";
@@ -8,6 +7,7 @@ import Tabla from '../../../../../../helpers_g/tabla';
 import { SnackBarService } from '../../../../../../services/snackBar/snack-bar.service';
 import { listaBuscarProductos } from '../lista-buscar-productos/lista-buscar-productos.component'
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
+import  ComunicacionesService  from 'src/app/services/comunicaciones.service';
 
 @Component({
     selector: 'app-productos-x-autorizar',
@@ -18,6 +18,7 @@ import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-con
 export class listaProductosXAutorizar implements OnInit {
 
     @Input() data: any;
+    @Output() ejecutarEnPadre = new EventEmitter<void>();
     tablaProductos: any = {cols: [], allColumns: [] }
     listaProductosXAutorizar: any
     loading: boolean = false;
@@ -30,6 +31,7 @@ export class listaProductosXAutorizar implements OnInit {
         private texto: Texto,
         public tabla: Tabla,
         private _snackBar: SnackBarService,
+        private ComunicacionesService: ComunicacionesService,
     ) {}
 
     // -------------------------- Funcionalidades -------------------------- \\
@@ -54,7 +56,7 @@ export class listaProductosXAutorizar implements OnInit {
         });
           dialogRef.afterClosed().subscribe(async result => {
             this.listarProductosPorAutorizar()
-          })
+        })
     }
     
     disableButton(){
@@ -67,6 +69,19 @@ export class listaProductosXAutorizar implements OnInit {
         }else{
             return false
         }
+    }
+
+    enviarDatos(obj) {        
+        this.ComunicacionesService.sendData(obj);
+    }
+
+    async limpiarDatos(){
+        this.data.valueListaProveedores = undefined
+        this.data.valueOrdenesCompra = undefined
+        this.data.valueTipoIngreso = 1
+        this.data.observacion = undefined
+        this.listaProductosXAutorizar = undefined
+        await this.listarProductosPorAutorizar()
     }
     
     ngOnDestroy() {}
@@ -93,32 +108,37 @@ export class listaProductosXAutorizar implements OnInit {
     // -------------------------- Servicios -------------------------- \\
 
     async listarProductosPorAutorizar(){
-        this.loading = true;
 
-        let obj = {
-            ordenPedidoId: this.data.valueOrdenesCompra.descripcion,
-            // ordenPedidoId: 234266, // Duana
+        if (this.data.valueOrdenesCompra != undefined) {
+            this.loading = true;
+    
+            let obj = {
+                ordenPedidoId: this.data.valueOrdenesCompra.descripcion,
+            }
+            const response = await this.service.get('listarProductosPorAutorizar', obj);
+            if(this._snackBar.valError(response)) return [];
+            this.listaProductosXAutorizar = response.payload
+            await this.enviarDatos(this.listaProductosXAutorizar)
+            this.ejecutarEnPadre.emit()
+            this.lengthProductos = this.listaProductosXAutorizar.length
+            this.loading = false;
+            this.disableButton()
+            this.inicializarTabla()
+            this.tabla.resizeTable(200);
         }
-        const response = await this.service.get('listarProductosPorAutorizar', obj);
-        if(this._snackBar.valError(response)) return [];
-        this.listaProductosXAutorizar = response.payload
-        this.lengthProductos = this.listaProductosXAutorizar.length
-        this.loading = false;
-        this.disableButton()
-        this.inicializarTabla()
-        this.tabla.resizeTable(200);
+
     }
 
-    async deleteItemProductoFOC(rowIndex){
+    async deleteItemProductoFOC(value){
 
         let obj = {
-            codProducto: this.listaProductosXAutorizar[rowIndex].codigo_producto,
-            itemId: '-1',
+            codProducto: value.codigo_producto,
+            itemId: value.item_id,
             tipoDelete: 1
         }
 
         const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-            data: {title: 'Desea eliminar el siguiente producto?', mensaje: this.listaProductosXAutorizar[rowIndex].descripcion},
+            data: {title: 'Desea eliminar el siguiente producto?', mensaje: value.descripcion},
         });
 
         dialogRef.afterClosed().subscribe(async result => {

@@ -57,6 +57,12 @@ export class modificarLotes implements OnInit {
             existencias: this.listarlotesProducto
         }
 
+        obj.existencias.forEach(element => {
+            if (element.cantidad_nueva == 0 && element.cantidad_restar == 0) {
+                element.cantidad_nueva = element.existencia_actual
+            }            
+        });
+
         const result = await this.kardexService.actualizarExistenciasProductos(obj)
         if(this._snackBar.valError(result)) return;
 
@@ -69,6 +75,8 @@ export class modificarLotes implements OnInit {
     }
 
     async consultarExistenciasProducto(){
+        this.cantidadTotal = 0
+
         let obj = {
             empresaSeleccionada: this.data.dataProducto.empresa_id,
             centroUtilidadSeleccionado: this.data.dataProducto.centro_utilidad,

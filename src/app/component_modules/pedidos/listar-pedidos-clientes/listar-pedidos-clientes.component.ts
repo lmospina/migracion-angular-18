@@ -2,15 +2,13 @@ import { Component, OnInit, Inject } from '@angular/core';
 import { ListarPedidosClientesService } from '../../../services/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.service';
 import { Router } from "@angular/router";
 import { global } from '../../../helpers_g/global';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import Fecha from '../../../helpers_g/fecha';
 import Texto from '../../../helpers_g/texto';
 import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import  { NgDialogAnimationService }  from '../../../services/dialog.service';
-import { A } from '@angular/cdk/keycodes';
 @Component({
     selector: 'app-listar-pedidos-clientes',
     templateUrl: './listar-pedidos-clientes.component.html',
@@ -139,19 +137,19 @@ export class ListarPedidosClientesComponent implements OnInit {
       this[model] = event;
   }
 
-  /**
+    /**
       * +Descripcion: funcion que es llamada al buscar cotizaciones ya sea mediante enter o click en el icono de buscar
       * @param {event} event : el evento para poder identificar si es which que se requiere y obtener el valor
       * @returns {void}
-  */
-  async buscadorPedidos(event: any) {
+    */
+    async buscadorPedidos(event: any) {
       console.log('event ============================================', event );
 
       if (this.form.enterOrNoButton(event.which)) {
           await this.listarPedidos();
           //this.tabla.resizeTable(600);
       }
-  }
+    }
 
 
     async generarObservacionCartera(pedido){
@@ -164,11 +162,11 @@ export class ListarPedidosClientesComponent implements OnInit {
         }
     }
 
-  /**
+    /**
       * +Descripcion: Funcion encargada de consultar la lista de cotizaciones
       * @param {type} estado
       * @returns {void}
-  */
+    */
     async listarPedidos() {
         console.log('localStorage.getItem("data")', localStorage.getItem("data"));
         let obj = {
@@ -176,7 +174,7 @@ export class ListarPedidosClientesComponent implements OnInit {
             fechaInicial: '2023-01-01',
             //fechaInicial: this.fechaInicial,
             //fechaFinal: this.fechaFinal,
-            fechaFinal: '2023-12-29',
+            fechaFinal: '2024-12-29',
             tipoBusqueda: this.tipoBusqueda.value,
             terminoBusqueda: this.filtroBusqueda,
             estado: this.estado.value >= 0 && this.estado.estado == true ? this.estado.value : '',
@@ -292,7 +290,16 @@ export class ListarPedidosClientesComponent implements OnInit {
 
 
     async modificarCotizacionCliente(pedido){
-        this.router.navigateByUrl(`/pedidos/%23/ModificarPedido`, { state: {numeroCotizacion: 295867, numeroPedido: pedido.numero_pedido , modificacion: true} });
+        this.router.navigateByUrl(`/pedidos/%23/ModificarPedido`, { state: {numeroCotizacion: pedido.numero_cotizacion, numeroPedido: pedido.numero_pedido , modificacion: true} });
+    }
+
+
+    async imprimirDespacho(row){
+        let reporte = await this.service.get('imprimirDocumentoDespacho', {numero: row.despacho_numero, prefijo: row.despacho_prefijo});
+        console.log('reporte.payload', reporte.payload);
+        if(this._snackBar.valError(reporte)) return;
+        let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf
+        window.open(namePdf, '_blank')
     }
 
 

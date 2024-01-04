@@ -1,0 +1,188 @@
+import knex from '../../config/db_connection';
+import Global from '../../global_helpers/global.helpers';
+import Sttgs from '../../lib/Settings';
+import Cnts from '../../lib/Constants';
+
+class ValidacionDespachosQuery {
+
+    Glb: Global;
+    knex: any = knex;
+
+    constructor() {
+        this.Glb = new Global();
+    }
+
+    async listarTransportadoras(obj:any){
+        let sql = `select
+                a.transportadora_id,
+                a.descripcion,
+                a.placa_vehiculo as placa,
+                COALESCE(a.sw_solicitar_guia,
+                '') as sw_solicitar_guia,
+                a.estado
+            from
+                inv_transportadoras a
+            where
+                a.estado=  '1'
+                and a.descripcion ilike '%${obj.terminoBusqueda}%'`
+
+        let query = knex.raw(sql)
+        let result = await this.Glb.builderSelectResponse(query, true);
+        console.log("listarTransportadoras Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async listarRegistroEntrada(obj:any){
+        const pagina = obj.page || 1; // Puedes ajustar la variable según tu implementación
+        const elementosPorPagina = obj.pageSize ; // Puedes ajustar la variable según tu implementación
+        const offset = (pagina - 1) * elementosPorPagina;
+        let where = ''
+
+        if (obj.busqueda !== undefined && obj.busqueda.trim() !== "") {
+            where = `where numero_guia ilike '%${obj.busqueda}%'
+                    or numero ilike '%${obj.busqueda}%'
+                    or d.nombre ilike '%${obj.busqueda}%'
+                    or c.descripcion ilike '%${obj.busqueda}%'
+                    or e.nombre ilike '%${obj.busqueda}%'
+                    or b.nombre_tercero ilike '%${obj.busqueda}%'`
+        }
+        obj.busqueda 
+
+        let sql = `select
+                "a"."prefijo_id",
+                "a"."numero",
+                "a"."numero_guia",
+                "a"."tipo_id_tercero",
+                "a"."tercero_id",
+                "a"."cantidad_caja",
+                "a"."cantidad_nevera",
+                "a"."cantidad_bolsa",
+                "a"."transportadora_id",
+                "a"."usuario_id",
+                "a"."observacion",
+                "c"."descripcion" as "nombre_transportadora",
+                "d"."nombre" as "nombre_usuario",
+                "b"."nombre_tercero",
+                "a"."registro_entrada_bodega_id",
+                "a"."operario_id",
+                "e"."nombre" as "nombre_operario",
+                to_char("a"."fecha_registro", 'dd-mm-yyyy hh:mm:ss') as fecha_registro
+            from
+                "inv_registro_entrada_bodega" as "a"
+            inner join
+                "terceros" as "b"
+                    on "b"."tipo_id_tercero" = "a"."tipo_id_tercero"
+                    and "b"."tercero_id" = "a"."tercero_id"
+            left join
+                "inv_transportadoras" as "c"
+                    on "c"."transportadora_id" = "a"."transportadora_id"
+            inner join
+                "system_usuarios" as "d"
+                    on "d"."usuario_id" = "a"."usuario_id"
+            inner join
+                "operarios_bodega" as "e"
+                    on "e"."operario_id" = "a"."operario_id"
+            ${where}
+            order by
+                "a"."fecha_registro" desc
+            limit ${elementosPorPagina}
+            offset ${offset}`
+    
+        let query =  knex.raw(sql);
+        console.log("listarRegistroEntrada Query ---------------------------------- ", query.toString());
+        let result = await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    /**
+        * Descripcion: Obtiene los tercerlos en lista
+        * @return {response {error: bool, payload: any[]}}
+    */
+    async listarTerceros(parametros: any) {
+        var columnas = [
+            "tipo_id_tercero",
+            "tercero_id",
+            "direccion",
+            knex.raw("nombre_tercero as descripcion" ),
+            "telefono",
+            "email"
+        ];
+    
+        var query = knex.select(columnas).
+                from('terceros')
+                .where(function () {
+                    if (parametros.empresaId !== undefined) {
+                        this.andWhere('empresa_id', parametros.empresaId)                       
+                    }
+                });
+                
+        query.andWhere("nombre_tercero", Cnts.db.LIKE, "%" + parametros.terminoBusqueda + "%");
+        query.orWhere("tercero_id", Cnts.db.LIKE, "%" + parametros.terminoBusqueda + "%")
+
+
+        console.log("listarTerceros Query ---------------------------------- ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query ,true);
+        return this.Glb.checkQueryAll(result);
+    }
+
+
+    async listarPrefijosEspecialEmpresa(obj:any){
+        let sql = `select
+                distinct ("a"."prefijo"),
+                "a"."prefijo" as descripcion,
+                "a"."tipo_doc_general_id",
+                "a"."texto1",
+                "a"."sw_ingreso_automatico_datos"
+            from
+                "documentos" as "a"
+            where
+                a.empresa_id in (
+                    '03','FD'
+                )
+            union
+            select
+                "a"."prefijo",
+                "a"."prefijo" as descripcion,
+                '' as tipo_doc_general_id,
+                "a"."texto1",
+                "a"."sw_ingreso_automatico_datos"
+            from
+                "prefijos_especiales" as "a"`
+
+        let query =  knex.raw(sql);
+        console.log("listarPrefijosEspecialEmpresa Query ---------------------------------- ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query ,true);
+        return this.Glb.checkQueryAll(result);
+    }
+
+
+    async registroEntrada(obj: any, transaccion = null){
+        var sql = knex("inv_registro_entrada_bodega").
+            insert(
+                {
+                    "prefijo_id": obj.prefijo,
+                    "numero": obj.numero,
+                    "numero_guia": obj.numeroGuia,
+                    "tipo_id_tercero": obj.tipoIdtercero,
+                    "tercero_id": obj.terceroId,
+                    "cantidad_caja": obj.tipoEmpaque.cantidadCaja,
+                    "cantidad_nevera": obj.tipoEmpaque.cantidadNevera,
+                    "cantidad_bolsa": obj.tipoEmpaque.cantidadBolsa,
+                    "transportadora_id ": obj.transportadoraId,
+                    "usuario_id": obj.usuarioId,
+                    "fecha_registro": 'now()',
+                    "observacion": obj.observacion,
+                    "operario_id": obj.operario_id
+                });
+
+        let query = knex.raw(sql)
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("registroEntrada Query ---------------------------------- ", query.toString());
+        return this.Glb.checkQueryAll(result);
+    }
+
+}
+
+export default ValidacionDespachosQuery;

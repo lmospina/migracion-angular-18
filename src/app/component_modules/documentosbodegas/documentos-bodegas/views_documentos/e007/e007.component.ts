@@ -23,7 +23,7 @@ export class E007Component implements OnInit {
 
   data = null;
   listaEgresos: any = [];
-  tipoEngreso: any = [];
+  tipoEngreso: Array<any> = [];
   doc_tmp_id: string = "";
   cliente: object = {};
   listProductoAdd: any = [];
@@ -61,6 +61,9 @@ export class E007Component implements OnInit {
    */
   async listarEgresos() {
     var obj = {};
+    if (this.doc_tmp_id != null && this.doc_tmp_id !="") {
+      obj['concepto_egreso_id'] = this.data.bodegatf;
+    }
     const listar_Egresos = await this.E007Service.obtenerEgresos(obj);
     this.listaEgresos = await this.E007Service.listarEgresos(listar_Egresos);
 
@@ -105,7 +108,8 @@ export class E007Component implements OnInit {
     console.log("event >>> ", prove);
     
     var obj = {
-      filtroBusqueda: prove
+      filtroBusqueda: prove,
+      esTemporal: this.esTemporal()
     }
 
     this.listaClientes = await this.E007Service.buscarCliente(obj);
@@ -153,7 +157,7 @@ export class E007Component implements OnInit {
   habilitar_btn_seleccionar_productos() {
 
     if (
-      (this.tipoEngreso == "" || this.tipoEngreso == null || this.tipoEngreso == undefined) ||
+      (this.tipoEngreso ==  [] || this.tipoEngreso == null || this.tipoEngreso == undefined) ||
       (this.cliente == {} || this.cliente == null || this.cliente == undefined || this.cliente['nombre'] == 'no hay cliente seleccionado') ||
       (this.observacion == "" || this.observacion == null || this.observacion == undefined)) {
       return true;
@@ -206,7 +210,10 @@ export class E007Component implements OnInit {
         empresa_id:documentoCreado.payload.empresa_id, 
         prefijo: documentoCreado.payload.prefijo_documento,
         numero: documentoCreado.payload.numeracion_documento,
-        tipoEngreso: JSON.stringify(this.tipoEngreso)
+        tipo_id_tercero: this.cliente['tipo_id_tercero'],
+        tercero_id: this.cliente['tercero_id'],
+        tipoEngreso: JSON.stringify(this.tipoEngreso),
+        tipo_doc_bodega_id: 'E007'
       });
 
       if(this._snackBar.valError(pdf)) return;
@@ -215,8 +222,23 @@ export class E007Component implements OnInit {
         window.open(namePdf, '_blank')
       
     }
+    this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
     
     
+  }
+
+  async eliminarGetDocTemporal()
+  {
+    var obj = {
+      doc_tmp_id: this.doc_tmp_id
+    }
+
+    const eliminar_documento= await this.E007Service.eliminarGetDocTemporal(obj).then(result=>{
+      this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
+
+    })
+
+
   }
 
   /**
@@ -236,15 +258,27 @@ export class E007Component implements OnInit {
     return item.tipo_bloqueo_id != '1';
   }
 
+  esTemporal()
+  {
+    return (this.doc_tmp_id != null && this.doc_tmp_id !="" )?true:false;
+  }
+
   async ngOnInit(): Promise<void>  {
     console.log(">>>>>>>>>>> ", this.data);
-    this.listarEgresos();
+    this.doc_tmp_id = ( this.data.doc_tmp_id != null && this.data.doc_tmp_id !="")? this.data.doc_tmp_id : this.doc_tmp_id;
+
+    await this.listarEgresos();
+    await this.buscarCliente(this.data.tercero_id)
     if (this.doc_tmp_id != null && this.doc_tmp_id !="" ) {
       this.buscarlistProductoSeleccionados();
+      this.tipoEngreso = this.listaEgresos[0];
+      this.cliente = this.listaClientes[0];
+      this.observacion = this.data.observacion
+      
     }
-    this.cliente = { nombre: "no hay cliente seleccionado" }
-
-
+    else{
+      this.cliente = { nombre: "no hay cliente seleccionado" }
+    }
   }
 
 

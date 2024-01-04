@@ -19,6 +19,8 @@ import { HttpClientModule } from '@angular/common/http';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatStepperModule } from '@angular/material/stepper';
+import { ReactiveFormsModule } from '@angular/forms';
+
 
 // Component Utilities
 
@@ -73,7 +75,7 @@ import { ListarPedidosClientesComponent } from './component_modules/pedidos/list
 import { ListarFacturasPedidoComponent } from './component_modules/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.component';
 import { ListarLogsPedidoComponent } from './component_modules/pedidos/listar-pedidos-clientes/listar-pedidos-clientes.component';
 import { ParametrizacionProductosClientesComponent } from './component_modules/ParametrizacionProductosClientes/parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
-import { ListarAutorizacionesComponent } from './component_modules/ordenescompra/listar-autorizaciones/listar-autorizaciones.component';
+import { ListarAutorizacionesComponent, autorizaciones } from './component_modules/ordenescompra/listar-autorizaciones/listar-autorizaciones.component';
 import { CajaGeneralComponent } from './component_modules/FacturacionDespachos/caja-general/caja-general.component';
 import { LogsComponent } from './component_modules/sistema/logs/logs.component';
 import { SistemaComponent } from './component_modules/sistema/sistema/sistema.component';
@@ -85,8 +87,10 @@ import { GestionRotacionesComponent } from './component_modules/gestionRotacione
 import { SincronizacionDocumentosComponent } from './component_modules/sincronizacion/sincronizacion-documentos/sincronizacion-documentos.component';
 import { AsignacionCuentasComponent } from './component_modules/sincronizacion/asignacion-cuentas/asignacion-cuentas.component';
 import { ValidacionEgresosComponent } from './component_modules/validaciondespachos/validacion-egresos/validacion-egresos.component';
-import { EntradaSalidaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida.component';
+import { EntradaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada/entrada.component';
+import { EntradaSalidaAdministradorComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida-administrador.component';
 import { AuditoriaContratosComponent } from './component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
+import { AuditoriaLotesComponent, auditoriaLotesLogs } from './component_modules/auditorias/auditoria-lotes/auditoria-lotes.component';
 import { GestionarMensajesComponent } from './component_modules/mensajeria/gestionar-mensajes/gestionar-mensajes.component';
 import { ChatDusoftComponent } from './component_modules/chat/chat-dusoft/chat-dusoft.component';
 import { EquiposIpComponent } from './component_modules/DireccionIp/equipos-ip/equipos-ip.component';
@@ -121,11 +125,10 @@ import { ConfirmModificarProductoCLiente } from './component_modules/pedidos/ges
 import { ConfirmEliminarProductoCLiente } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListaDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/lista-documentos-bodegas/lista-documentos-bodegas.component';
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
-import { I002Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/i002.component';
+import { I002Component, crearDocumentoFacturar } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/i002.component';
 import { listaProductosIngresados, addNuevoLote } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-ingresados/lista-productos-ingresados.component';
 import { listaProductosXAutorizar } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-x-autorizar/lista-productos-x-autorizar.component';
 import { listaBuscarProductos } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-buscar-productos/lista-buscar-productos.component';
-import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ErroresArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
 import { ListarProductosCPComponent, factorConversion, LogsCP } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component'
@@ -142,6 +145,30 @@ import { DialogConfirmacionComponent } from './component_utilities/dialog-confir
 import { DialogConfirmarComponent } from './component_utilities/dialog-confirmar/dialog-confirmar.component';
 import { DialogExcelUploadComponent } from './component_utilities/dialog-excel-upload/dialog-excel-upload.component';
 import { TemporalesDocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/temporales-documentos-bodegas/temporales-documentos-bodegas.component';
+import { DialogUploadXmlComponent } from './component_utilities/dialog-xml-upload/dialog-upload-xml/dialog-upload-xml.component'
+import { DialogXmlUploadComponent } from './component_utilities/dialog-xml-upload/dialog-xml-upload.component';
+import { DocumentosBodegaGeneradosComponent } from './component_modules/documentosbodegas/documentos-bodegas/documentos-bodega-generados/documentos-bodega-generados.component';
+import { DispensarFormulaComponent } from './component_modules/dispensacionHc/dispensar-formula/dispensar-formula.component';
+import { AsignarPedidosClientesComponent } from './component_modules/pedidos/asignar-pedidos/asignar-pedidos-clientes/asignar-pedidos-clientes.component';
+import { AsignarPedidoComponent } from './component_modules/pedidos/asignar-pedidos/asignar-pedidos-clientes/asignar-pedido/asignar-pedido.component';
+import { AsignarPedidosFarmaciasComponent } from './component_modules/pedidos/asignar-pedidos/asignar-pedidos-farmacias/asignar-pedidos-farmacias.component';
+import { DispensarFormulaDetalleComponent } from './component_modules/dispensacionHc/dispensar-formula-detalle/dispensar-formula-detalle.component';
+import { IndicadorPedidosComponent } from './component_modules/pedidos/asignar-pedidos/indicador-pedidos/indicador-pedidos.component';
+import { SeparacionPedidosClientesComponent } from './component_modules/pedidos/separacion-pedidos/separacion-pedidos-clientes/separacion-pedidos-clientes.component';
+import { SeparacionPedidosFarmaciasComponent } from './component_modules/pedidos/separacion-pedidos/separacion-pedidos-farmacias/separacion-pedidos-farmacias.component';
+import { SepararPedidosComponent } from './component_modules/pedidos/separacion-pedidos/separar-pedidos/separar-pedidos.component';
+import { SelcccionarLoteComponent } from './component_modules/pedidos/separacion-pedidos/separar-pedidos/selcccionar-lote/selcccionar-lote.component';
+import { FinalizarSeparacionComponent } from './component_modules/pedidos/separacion-pedidos/separar-pedidos/finalizar-separacion/finalizar-separacion.component';
+import { JustificarPendienteComponent } from './component_modules/pedidos/separacion-pedidos/separar-pedidos/justificar-pendiente/justificar-pendiente.component';
+import { RotulosComponent } from './component_modules/pedidos/rotulos/rotulos.component';
+import { GenerarRotuloComponent } from './component_modules/pedidos/rotulos/generar-rotulo/generar-rotulo.component';
+import { LotesMedicamentosFormuladosComponent } from './component_modules/dispensacionHc/lotes-medicamentos-formulados/lotes-medicamentos-formulados.component';
+import { DispensarAutorizaDispensacionComponent } from './component_modules/dispensacionHc/dispensar-autoriza-dispensacion/dispensar-autoriza-dispensacion.component';
+import { DispensacionRealizarEntregaComponent } from './component_modules/dispensacionHc/dispensacion-realizar-entrega/dispensacion-realizar-entrega.component';
+import { AuditarPedidosClientesComponent } from './component_modules/pedidos/auditar-pedidos/auditar-pedidos-clientes/auditar-pedidos-clientes.component';
+import { AuditoriaPedidoComponent } from './component_modules/pedidos/auditar-pedidos/auditoria-pedido/auditoria-pedido.component';
+import { AuditarPedidosFarmaciasComponent } from './component_modules/pedidos/auditar-pedidos/auditar-pedidos-farmacias/auditar-pedidos-farmacias.component';
+import { SeleccionLotesComponent } from './component_modules/pedidos/auditar-pedidos/auditoria-pedido/seleccion-lotes/seleccion-lotes.component';
 
 @NgModule({
   declarations: [
@@ -194,7 +221,7 @@ import { TemporalesDocumentosBodegasComponent } from './component_modules/docume
     FacturacionProveedoresComponent,
     ListarPedidosClientesComponent,
     ParametrizacionProductosClientesComponent,
-    ListarAutorizacionesComponent,
+    ListarAutorizacionesComponent, autorizaciones,
     CajaGeneralComponent,
     LogsComponent,
     SistemaComponent,
@@ -206,9 +233,11 @@ import { TemporalesDocumentosBodegasComponent } from './component_modules/docume
     SincronizacionDocumentosComponent,
     AsignacionCuentasComponent,
     ValidacionEgresosComponent,
-    EntradaSalidaComponent,
+    EntradaComponent,
+    EntradaSalidaAdministradorComponent,
     ParametrizacionProductosClientesComponent,
     AuditoriaContratosComponent,
+    AuditoriaLotesComponent, auditoriaLotesLogs,
     GestionarMensajesComponent,
     ChatDusoftComponent,
     EquiposIpComponent,
@@ -242,11 +271,10 @@ import { TemporalesDocumentosBodegasComponent } from './component_modules/docume
     ConfirmEliminarProductoCLiente,
     ListaDocumentosBodegasComponent,
     E007Component,
-    I002Component,
+    I002Component, crearDocumentoFacturar,
     listaProductosIngresados, addNuevoLote,
     listaProductosXAutorizar,
     listaBuscarProductos,
-    confirmAprobarCotizacion,
     ListarFacturasPedidoComponent,
     ListarCodificacionProductosComponent,
     ListarProductosCPComponent, factorConversion, LogsCP,
@@ -267,7 +295,31 @@ import { TemporalesDocumentosBodegasComponent } from './component_modules/docume
     DialogExcelUploadComponent,
     ErroresArchivoPlanoFarmacias,
     TemporalesDocumentosBodegasComponent,
-    ListarLogsPedidoFarmaciaComponent
+    ListarLogsPedidoFarmaciaComponent,
+    DialogUploadXmlComponent,
+    DialogXmlUploadComponent,
+    DocumentosBodegaGeneradosComponent,
+    DispensarFormulaComponent,
+    AsignarPedidosClientesComponent,
+    AsignarPedidoComponent,
+    AsignarPedidosFarmaciasComponent,
+    DispensarFormulaDetalleComponent,
+    IndicadorPedidosComponent,
+    SeparacionPedidosClientesComponent,
+    SeparacionPedidosFarmaciasComponent,
+    SepararPedidosComponent,
+    SelcccionarLoteComponent,
+    FinalizarSeparacionComponent,
+    JustificarPendienteComponent,
+    RotulosComponent,
+    GenerarRotuloComponent,
+    LotesMedicamentosFormuladosComponent,
+    DispensarAutorizaDispensacionComponent,
+    DispensacionRealizarEntregaComponent,
+    AuditarPedidosClientesComponent,
+    AuditoriaPedidoComponent,
+    AuditarPedidosFarmaciasComponent,
+    SeleccionLotesComponent,
   ],
   imports: [
     BrowserModule,
@@ -288,6 +340,7 @@ import { TemporalesDocumentosBodegasComponent } from './component_modules/docume
     MatSidenavModule,
     MatListModule,
     MatStepperModule ,
+    ReactiveFormsModule,
   ],
   providers: [{
     provide: MatDialogRef,

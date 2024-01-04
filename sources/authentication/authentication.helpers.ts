@@ -7,6 +7,7 @@ import Redis from '../../config/redis';
 import { promisify } from 'util';
 import { IPayload } from './authentication.interface';
 import Global from '../../global_helpers/global.helpers';
+import { concat } from 'rxjs';
 
 
 class AuthenticationHelper {
@@ -293,6 +294,29 @@ class AuthenticationHelper {
     const asignarVariablesModulo = await this.asignarVariablesModulo(asignarOpcionesModulo.payload);
     //si da error ...
     if (asignarVariablesModulo.error) { return asignarVariablesModulo; }
+
+    //Seccion para obtener los tipo doc del usuaro para asi agrgegarlos en el listado de modulos y que asi sean validados en el front
+    let idxModuloDocumentos = asignarVariablesModulo.payload.findIndex(item => item.modulo_id == 40)
+    if(idxModuloDocumentos >= 0){
+        const obtenerTipoDocumento = await this.AuthenticationQuery.obtenerTiposDocumentoUsuario(params.usuario_id, params.empresa_id, params.centro_utilidad_id ,params.bodega_id);
+        const tiposDoc = obtenerTipoDocumento.map(item => {
+            return {
+                "id":null,
+                "nombre":item.tipo_doc_bodega_id,
+                "alias":item.tipo_doc_bodega_id,
+                "modulo_id":asignarVariablesModulo.payload[idxModuloDocumentos].modulo_id,
+                "observacion":item.tipo_doc_bodega_id,
+                "usuario_id":params.usuario_id,
+                "estado":"1",
+                "ruta":item.tipo_doc_bodega_id,
+                "rol_id":asignarVariablesModulo.payload[idxModuloDocumentos].rol_id,
+                "estado_opcion_rol":"1",
+                "api": item.api
+            };
+        })
+        asignarVariablesModulo.payload[idxModuloDocumentos].opciones = [...asignarVariablesModulo.payload[idxModuloDocumentos].opciones, ...tiposDoc];
+    }
+
     parametrizacion.modulos = asignarVariablesModulo.payload;
     parametrizacion.modulosJson = this.serializarJson(parametrizacion.modulos);
 

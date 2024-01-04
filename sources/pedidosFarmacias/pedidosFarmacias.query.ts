@@ -7,7 +7,6 @@ import Cnts from '../../lib/Constants';
 class Query {
 
     Error: Error;
-    Settings: any;
     Glb: Global;
     knex: any = knex;
 
@@ -298,6 +297,8 @@ class Query {
         ]).from(query).
                 leftJoin("inv_bodegas_movimiento_despachos_farmacias as g", "a.numero_pedido", "g.solicitud_prod_a_bod_ppal_id ");
         let result =  await this.Glb.builderSelectResponse(queryPrincipal);
+
+        console.log('listar_farmacia', this.Glb.sql(queryPrincipal));
         return this.Glb.checkQueryAll(result);
 
     }
@@ -415,7 +416,7 @@ class Query {
             sqlFiltro2 = " and fc_descripcion_producto(xa.codigo_producto) " + Cnts.db.LIKE + "  :7 ";
         } else if (tipoBusqueda === '1') {
             sqlFiltro = " and e.descripcion " + Cnts.db.LIKE + " :7 ";
-            //sqlFiltro2 = " and xa.descripcion " + G.constants.db().LIKE + " :7 ";
+            //sqlFiltro2 = " and xa.descripcion " + constants.db().LIKE + " :7 ";
         } else if (tipoBusqueda === '5') {
             sqlFiltro = " and a.codigo_producto = :8 ";
             sqlFiltro2 =   " and xa.codigo_producto = :8 ";
@@ -715,7 +716,7 @@ class Query {
     //         sqlFiltro2 = " and fc_descripcion_producto(xa.codigo_producto) " + Cnts.db.LIKE + "  :7 ";
     //     } else if (tipoBusqueda === '1') {
     //         sqlFiltro = " and e.descripcion " + Cnts.db.LIKE + " :7 ";
-    //         //sqlFiltro2 = " and xa.descripcion " + G.constants.db().LIKE + " :7 ";
+    //         //sqlFiltro2 = " and xa.descripcion " + constants.db().LIKE + " :7 ";
     //     } else if (tipoBusqueda === '5') {
     //         sqlFiltro = " and a.codigo_producto = :8 ";
     //         sqlFiltro2 =   " and xa.codigo_producto = :8 ";
@@ -974,7 +975,7 @@ class Query {
         VALUES( :1, :2, :3, :4, :5, :6, :7, :8, :9, :10 );`;
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: empresaOrigen, 5: centroUtilidadOrigen,6: bodegaOrigen, 7: observacion, 8: usuarioId, 9: urgenciaId, 10: tipo});
         if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar el temporal farmacia.', null, null, transaccion);
     }
 
@@ -983,7 +984,7 @@ class Query {
                farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4`;
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId, 5: observacion, 6: urgenciaId});
         if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar el temporal farmacia.', null, null, transaccion);
     }
 
@@ -1061,10 +1062,10 @@ class Query {
      async eliminarDetalleTemporalCompleto(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: string, transaccion = null) {
         var sql = "DELETE FROM solicitud_pro_a_bod_prpal_tmp WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4";
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId})
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false , transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', null, null, transaccion);
+        console.log('result ::::::::::::::::::::::::::::::::::::::::::', result);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el detalle del temporal temporal', null, null, transaccion);
     }
 
     /**
@@ -1074,8 +1075,7 @@ class Query {
      async eliminarRegistroEncabezadoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: string, transaccion = null) {
         let sql = "DELETE FROM solicitud_Bodega_principal_aux WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4";
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId})
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false , transaccion);
         return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', null, null, transaccion);
     }
@@ -1092,10 +1092,9 @@ class Query {
                     RETURNING solicitud_prod_a_bod_ppal_id`;
 
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId, 5: observacion || "", 6: tipoProductoId, 7: pedidoCliente, 8: urgenciaId, 9: empresaId, 10: centroUtilidadId, 11: bodegaId});
-        if (transaccion)
-            query.transacting(transaccion);
-        let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal', 'solicitud_prod_a_bod_ppal_id', null, transaccion);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query ,true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al crear el pedido farmacia', 'solicitud_prod_a_bod_ppal_id', null, transaccion);
     }
 
 
@@ -1112,8 +1111,7 @@ class Query {
             andWhere("a.estado", estadoPedido).
             whereRaw("(a.sw_terminado is null or a.sw_terminado = '0')");
         console.log('consultarEstadosPedidoFarmacia', this.Glb.sql(query));
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
@@ -1136,8 +1134,7 @@ class Query {
                 whereRaw("(sw_terminado is null or sw_terminado = '0')").
                 returning('solicitud_prod_a_bod_ppal_est_id').
                 update({responsable_id: resp, fecha: 'NOW()', usuario_id: usuarioId});
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el responsable del pedido', null, null, transaccion);
     }
@@ -1159,8 +1156,7 @@ class Query {
                 whereRaw("(sw_terminado is null or sw_terminado = '0')").
                 returning('solicitud_prod_a_bod_ppal_est_id').
                 update({responsable_id: resp, fecha: 'NOW()', usuario_id: usuarioId});
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el responsable del pedido', null, null, transaccion);
     }
@@ -1180,8 +1176,7 @@ class Query {
                     RETURNING
                         solicitud_prod_a_bod_ppal_est_id`;
         let query = knex.raw(sql);
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         console.log('insertarResponsablesPedidoFarmacia', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insetar el responsable', 'solicitud_prod_a_bod_ppal_est_id', null, transaccion);
@@ -1197,8 +1192,7 @@ class Query {
                 from("ventas_ordenes_pedido_multiple_clientes as a").
                 where("a.id_orden_pedido_final", numeroPedido)
                 .andWhere('a.sw_tipo_pedido', 0);
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
@@ -1215,8 +1209,7 @@ class Query {
                     returning("solicitud_prod_a_bod_ppal_id").
                     where("solicitud_prod_a_bod_ppal_id", numeroPedido).
                     update("responsable_id", subsql);
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el responsable del pedido final', null, null, transaccion);
     }
@@ -1226,7 +1219,7 @@ class Query {
         * @return {response {error: bool, payload: any[]}}
     */
      async actualizarResponsableAuditorBodegasFarmacia(numeroPedido: string, usuarioId: string, estadoPedido: string, transaccion = null) {
-        //var numeroConsecutivo =  (G.program.prod) ? 45000 : 45000;//20 se comenta porque interpreta que no es prod;
+        //var numeroConsecutivo =  (program.prod) ? 45000 : 45000;//20 se comenta porque interpreta que no es prod;
         let subsql;
         if (estadoPedido === '0'){
             subsql = knex.raw(`(SELECT numero FROM inv_bodegas_movimiento_despachos_farmacias WHERE solicitud_prod_a_bod_ppal_id = '${numeroPedido}' order by 1 desc limit 1)`);
@@ -1252,8 +1245,7 @@ class Query {
                     returning("usuario_id").
                     where("numero", subsql).
                     update("usuario_id", usuarioId);
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el auditor del pedido final', null, null, transaccion);
     }
@@ -1266,8 +1258,7 @@ class Query {
         let sql = `update solicitud_productos_a_bodega_principal_estado set sw_terminado = :2
                 where solicitud_prod_a_bod_ppal_id  = :1 and estado::integer in(${estados.join(",")}) and (sw_terminado is null or sw_terminado = '0')`;
         let query = knex.raw(sql, {1: numeroPedido, 2: terminado});
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
         return this.Glb.checkQueryAll(result, 'Error al finalizar los estados del pedido', null, null, transaccion);
     }
@@ -1296,89 +1287,87 @@ class Query {
         * @return {response {error: bool, payload: any[]}}
     */
      async consultarDetallePedido(numeroPedido: string, transaccion = null) {
-        if (this.Glb.isEmpty(numeroPedido))
-            throw {msg: 'No se pudo listar el detalle ya que el numero pedido es requierido'};
+        // if (this.Glb.isEmpty(numeroPedido))
+        //     throw {msg: 'No se pudo listar el detalle ya que el numero pedido es requierido'};
 
-        let sql = " select \
-            a.solicitud_prod_a_bod_ppal_id as numero_pedido,\
-            a.codigo_producto,\
-            fc_descripcion_producto(a.codigo_producto) as descripcion_producto,\
-            molecula(a.codigo_producto) as descripcion_molecula, \
-            COALESCE((trunc((a.cantidad_solic::numeric / c.unidad_medida::numeric),1)::double precision::text), 'Sin unidad de medida') as cantidad_cajas_necesarias,\
-            a.cantidad_solic::integer as cantidad_solicitada,\
-            (a.cantidad_solic - a.cantidad_pendiente)::integer as cantidad_despachada_real,\
-            a.cantidad_pendiente::integer as cantidad_pendiente_real,\
-            COALESCE(b.cantidad_temporalmente_separada,0)::integer as cantidad_temporalmente_separada,\
-            ABS( (a.cantidad_solic - a.cantidad_pendiente) +  COALESCE(b.cantidad_temporalmente_separada,0) )::integer as cantidad_despachada,\
-            (a.cantidad_solic - ABS( (a.cantidad_solic - a.cantidad_pendiente) +  COALESCE(b.cantidad_temporalmente_separada,0) ))::integer as cantidad_pendiente,\
-            (\
-                CASE WHEN c.porc_iva > 0\
-                THEN replace(to_char( ( (f.costo / ((c.porc_iva / 100) + 1)) ) , '9999999999999999999999999999999999999999999999999999999999999999999999999999.99'),' ','')::numeric\
-                ELSE f.costo\
-                END\
-            )as valor_unitario_2,\
-            f.costo as valor_unitario,\
-            c.porc_iva as porcentaje_iva,\
-            (f.costo+(f.costo*(c.porc_iva/100)))as valor_unitario_con_iva,\
-            (a.cantidad_solic*(f.costo*(c.porc_iva/100))) as valor_iva,\
-            COALESCE(b.justificacion, '') as justificacion, \
-            COALESCE(b.justificacion_auditor, '') as justificacion_auditor, \
-            COALESCE(b.lote, '') as lote,\
-            b.fecha_vencimiento,\
-            b.item_id,\
-            b.tipo_estado_auditoria,\
-            b.cantidad_ingresada,\
-            COALESCE(b.auditado, '0') as auditado,\
-            a.tipo_producto as tipo_producto_id,\
-            c.codigo_barras,\
-            h.existencia_actual,\
-            i.existencia as existencia_bodega,\
-            c.estado as bloqueado,\
-            (\
-                select case when j.estado = '1' then 'Aprobado' when j.estado = '2' then 'Denegado' end as descripcion_autorizacion from autorizaciones_productos_pedidos  as j\
-                where  tipo_pedido = '1' and j.codigo_producto = a.codigo_producto and j.pedido_id = a.solicitud_prod_a_bod_ppal_id\
-                order by fecha_verificacion desc limit 1\
-            ) as descripcion_autorizacion,\
-            b.observacion_justificacion_separador,\
-            b.observacion_justificacion_auditor,\
-            COALESCE(j.torre, '1') AS torre\
-            from solicitud_productos_a_bodega_principal_detalle a\
-            inner join solicitud_productos_a_bodega_principal g on a.solicitud_prod_a_bod_ppal_id = g.solicitud_prod_a_bod_ppal_id\
-            left join inventarios f on a.codigo_producto = f.codigo_producto and g.empresa_destino = f.empresa_id\
-            left join inventarios_productos c on f.codigo_producto = c.codigo_producto \
-            left join inv_clases_inventarios e on c.grupo_id = e.grupo_id and c.clase_id = e.clase_id \
-            left join (\
-                SELECT a.numero_pedido, a.codigo_producto, a.justificacion, a.justificacion_auditor, sum(a.cantidad_temporalmente_separada) as cantidad_temporalmente_separada,\
-                a.lote, a.fecha_vencimiento, a.item_id, a.tipo_estado_auditoria, a.cantidad_ingresada, a.auditado, a.empresa_id, a.centro_utilidad, a.bodega, \
-                a.observacion_justificacion_separador, a.observacion_justificacion_auditor\
-                FROM ( \
-                  select a.solicitud_prod_a_bod_ppal_id as numero_pedido, b.codigo_producto, c.observacion as justificacion, \
-                  c.justificacion_auditor, SUM(b.cantidad) as cantidad_temporalmente_separada, b.lote, to_char(b.fecha_vencimiento, 'dd-mm-yyyy') as fecha_vencimiento,\
-                  b.item_id, '2' as tipo_estado_auditoria, b.cantidad :: integer as cantidad_ingresada, b.auditado, b.empresa_id, b.centro_utilidad, b.bodega,\
-                  c.observacion_justificacion_separador, c.observacion_justificacion_auditor\
-                  from inv_bodegas_movimiento_tmp_despachos_farmacias a\
-                  inner join inv_bodegas_movimiento_tmp_d b on a.usuario_id = b.usuario_id and a.doc_tmp_id = b.doc_tmp_id\
-                  left join inv_bodegas_movimiento_tmp_justificaciones_pendientes c on b.doc_tmp_id = c.doc_tmp_id and b.usuario_id = c.usuario_id and b.codigo_producto = c.codigo_producto\
-                  group by 1,2,3,4,6,7, 8,9, 10, 11,12,13,14,15,16\
-                  UNION\
-                  select a.solicitud_prod_a_bod_ppal_id  as numero_pedido, b.codigo_producto, b.observacion as justificacion, b.justificacion_auditor,\
-                  0 as cantidad_temporalmente_separada, '' as lote, null as fecha_vencimiento,  0 as item_id, '3' as tipo_estado_auditoria,\
-                  0 as cantidad_ingresada, '0' as auditado, '' as empresa_id, '' as centro_utilidad, '' as bodega,  b.observacion_justificacion_separador, b.observacion_justificacion_auditor  \
-                  from inv_bodegas_movimiento_tmp_despachos_farmacias a \
-                  left join inv_bodegas_movimiento_tmp_justificaciones_pendientes b on a.doc_tmp_id = b.doc_tmp_id and a.usuario_id = b.usuario_id\
-                   and b.codigo_producto not in(\
-                        select aa.codigo_producto from inv_bodegas_movimiento_tmp_d aa where aa.doc_tmp_id = b.doc_tmp_id and aa.usuario_id = b.usuario_id\
-                   )\
-                ) a group by 1,2,3,4, 6, 7, 8,9, 10, 11,12,13,14,15,16\
-            ) as b on a.solicitud_prod_a_bod_ppal_id = b.numero_pedido and a.codigo_producto = b.codigo_producto\
-            left join existencias_bodegas_lote_fv h on h.empresa_id = b.empresa_id and h.centro_utilidad = b.centro_utilidad and h.codigo_producto = b.codigo_producto and h.lote = b.lote and h.fecha_vencimiento = b.fecha_vencimiento :: date and  h.bodega = b.bodega\
-            left join existencias_bodegas i on i.empresa_id = b.empresa_id and i.centro_utilidad = b.centro_utilidad and i.codigo_producto = b.codigo_producto and i.bodega = b.bodega\
-            LEFT JOIN param_torreproducto j ON j.codigo_producto = a.codigo_producto AND j.empresa_id = g.empresa_destino\
-            where a.solicitud_prod_a_bod_ppal_id= ? order by e.descripcion ; ";
-
-        let query = knex.raw(sql, [numeroPedido]);
-        if (transaccion)
-            query.transacting(transaccion);
+        let sql = ` select
+            a.solicitud_prod_a_bod_ppal_id as numero_pedido,
+            a.codigo_producto,
+            fc_descripcion_producto(a.codigo_producto) as descripcion_producto,
+            molecula(a.codigo_producto) as descripcion_molecula,
+            COALESCE((trunc((a.cantidad_solic::numeric / c.unidad_medida::numeric),1)::double precision::text), 'Sin unidad de medida') as cantidad_cajas_necesarias,
+            a.cantidad_solic::integer as cantidad_solicitada,
+            (a.cantidad_solic - a.cantidad_pendiente)::integer as cantidad_despachada_real,
+            a.cantidad_pendiente::integer as cantidad_pendiente_real,
+            COALESCE(b.cantidad_temporalmente_separada,0)::integer as cantidad_temporalmente_separada,
+            ABS( (a.cantidad_solic - a.cantidad_pendiente) +  COALESCE(b.cantidad_temporalmente_separada,0) )::integer as cantidad_despachada,
+            (a.cantidad_solic - ABS( (a.cantidad_solic - a.cantidad_pendiente) +  COALESCE(b.cantidad_temporalmente_separada,0) ))::integer as cantidad_pendiente,
+            (
+                CASE WHEN c.porc_iva > 0
+                THEN replace(to_char( ( (f.costo / ((c.porc_iva / 100) + 1)) ) , '9999999999999999999999999999999999999999999999999999999999999999999999999999.99'),' ','')::numeric
+                ELSE f.costo
+                END
+            )as valor_unitario_2,
+            f.costo as valor_unitario,
+            c.porc_iva as porcentaje_iva,
+            (f.costo+(f.costo*(c.porc_iva/100)))as valor_unitario_con_iva,
+            (a.cantidad_solic*(f.costo*(c.porc_iva/100))) as valor_iva,
+            COALESCE(b.justificacion, '') as justificacion,
+            COALESCE(b.justificacion_auditor, '') as justificacion_auditor,
+            COALESCE(b.lote, '') as lote,
+            b.fecha_vencimiento,
+            b.item_id,
+            b.tipo_estado_auditoria,
+            b.cantidad_ingresada,
+            COALESCE(b.auditado, '0') as auditado,
+            a.tipo_producto as tipo_producto_id,
+            c.codigo_barras,
+            h.existencia_actual,
+            i.existencia as existencia_bodega,
+            c.estado as bloqueado,
+            (
+                select case when j.estado = '1' then 'Aprobado' when j.estado = '2' then 'Denegado' end as descripcion_autorizacion from autorizaciones_productos_pedidos  as j
+                where  tipo_pedido = '1' and j.codigo_producto = a.codigo_producto and j.pedido_id = a.solicitud_prod_a_bod_ppal_id
+                order by fecha_verificacion desc limit 1
+            ) as descripcion_autorizacion,
+            b.observacion_justificacion_separador,
+            b.observacion_justificacion_auditor,
+            COALESCE(j.torre, '1') AS torre
+            from solicitud_productos_a_bodega_principal_detalle a
+            inner join solicitud_productos_a_bodega_principal g on a.solicitud_prod_a_bod_ppal_id = g.solicitud_prod_a_bod_ppal_id
+            left join inventarios f on a.codigo_producto = f.codigo_producto and g.empresa_destino = f.empresa_id
+            left join inventarios_productos c on f.codigo_producto = c.codigo_producto
+            left join inv_clases_inventarios e on c.grupo_id = e.grupo_id and c.clase_id = e.clase_id
+            left join (
+                SELECT a.numero_pedido, a.codigo_producto, a.justificacion, a.justificacion_auditor, sum(a.cantidad_temporalmente_separada) as cantidad_temporalmente_separada,
+                a.lote, a.fecha_vencimiento, a.item_id, a.tipo_estado_auditoria, a.cantidad_ingresada, a.auditado, a.empresa_id, a.centro_utilidad, a.bodega,
+                a.observacion_justificacion_separador, a.observacion_justificacion_auditor
+                FROM (
+                select a.solicitud_prod_a_bod_ppal_id as numero_pedido, b.codigo_producto, c.observacion as justificacion,
+                c.justificacion_auditor, SUM(b.cantidad) as cantidad_temporalmente_separada, b.lote, to_char(b.fecha_vencimiento, 'dd-mm-yyyy') as fecha_vencimiento,
+                b.item_id, '2' as tipo_estado_auditoria, b.cantidad :: integer as cantidad_ingresada, b.auditado, b.empresa_id, b.centro_utilidad, b.bodega,
+                c.observacion_justificacion_separador, c.observacion_justificacion_auditor
+                from inv_bodegas_movimiento_tmp_despachos_farmacias a
+                inner join inv_bodegas_movimiento_tmp_d b on a.usuario_id = b.usuario_id and a.doc_tmp_id = b.doc_tmp_id
+                left join inv_bodegas_movimiento_tmp_justificaciones_pendientes c on b.doc_tmp_id = c.doc_tmp_id and b.usuario_id = c.usuario_id and b.codigo_producto = c.codigo_producto
+                group by 1,2,3,4,6,7, 8,9, 10, 11,12,13,14,15,16
+                UNION
+                select a.solicitud_prod_a_bod_ppal_id  as numero_pedido, b.codigo_producto, b.observacion as justificacion, b.justificacion_auditor,
+                0 as cantidad_temporalmente_separada, '' as lote, null as fecha_vencimiento,  0 as item_id, '3' as tipo_estado_auditoria,
+                0 as cantidad_ingresada, '0' as auditado, '' as empresa_id, '' as centro_utilidad, '' as bodega,  b.observacion_justificacion_separador, b.observacion_justificacion_auditor
+                from inv_bodegas_movimiento_tmp_despachos_farmacias a
+                left join inv_bodegas_movimiento_tmp_justificaciones_pendientes b on a.doc_tmp_id = b.doc_tmp_id and a.usuario_id = b.usuario_id
+                and b.codigo_producto not in(
+                        select aa.codigo_producto from inv_bodegas_movimiento_tmp_d aa where aa.doc_tmp_id = b.doc_tmp_id and aa.usuario_id = b.usuario_id
+                )
+                ) a group by 1,2,3,4, 6, 7, 8,9, 10, 11,12,13,14,15,16
+            ) as b on a.solicitud_prod_a_bod_ppal_id = b.numero_pedido and a.codigo_producto = b.codigo_producto
+            left join existencias_bodegas_lote_fv h on h.empresa_id = b.empresa_id and h.centro_utilidad = b.centro_utilidad and h.codigo_producto = b.codigo_producto and h.lote = b.lote and h.fecha_vencimiento = b.fecha_vencimiento :: date and  h.bodega = b.bodega
+            left join existencias_bodegas i on i.empresa_id = b.empresa_id and i.centro_utilidad = b.centro_utilidad and i.codigo_producto = b.codigo_producto and i.bodega = b.bodega
+            LEFT JOIN param_torreproducto j ON j.codigo_producto = a.codigo_producto AND j.empresa_id = g.empresa_destino
+            where a.solicitud_prod_a_bod_ppal_id ${Array.isArray(numeroPedido) ? `in (` + numeroPedido.join(`,`) + `)` : `= ` + numeroPedido} order by e.descripcion ; `;
+        let query = knex.raw(sql);
+        if (transaccion) query.transacting(transaccion);
         console.log('insertarDetallePedidoFarmacia *****************************************', numeroPedido,this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         console.log('result **************', result);
@@ -1391,14 +1380,13 @@ class Query {
         * @return {response {error: bool, payload: any[]}}
     */
      async actualizarEstadoActualPedido(numeroPedido: string, estadoPedido: string, transaccion = null) {
-        //var numeroConsecutivo =  (G.program.prod) ? 45000 : 45000;//20 se comenta porque interpreta que no es prod;
+        //var numeroConsecutivo =  (program.prod) ? 45000 : 45000;//20 se comenta porque interpreta que no es prod;
         let query = knex("solicitud_productos_a_bodega_principal").
             where("solicitud_prod_a_bod_ppal_id", numeroPedido).
             update({estado: estadoPedido});
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el auditor del pedido final', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el estado actual del pedido', null, null, transaccion);
     }
 
 
@@ -1455,7 +1443,7 @@ class Query {
         }).where('dc.solicitud_prod_a_bod_ppal_id', numeroPedido)
         .andWhere('ibm.sw_estado', '1');
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error [[consultarDespachosPedido]]');
+        return this.Glb.checkQueryAll(result);
     }
 
 
@@ -1504,8 +1492,7 @@ class Query {
                     AND bodega_origen_producto = :8; `;
 
         var query = knex.raw(sql, {1: numeroCotiacion, 2: farmaciaDestino, 3: centroUtilidadDestino, 4: bodegaDestino, 5: usuarioId, 6: empresaId, 7: centroUtilidadId, 8: bodegaId});
-        if (transaccion)
-            query.transacting(transaccion);
+        if (transaccion) query.transacting(transaccion);
         console.log('insertarDetalleCotizacionMultiple *****************************************', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insertar de detalle de la cotización', null, null, transaccion);
@@ -1516,7 +1503,7 @@ class Query {
         * Descripcion: Permite seleccionar Pedido Por un numero de pedido
         * @return {response {error: bool, payload: any[]}}
     */
-     async consultarPedido(numeroPedido: string, empresaId: string = null, transaccion = null) {
+     async consultarPedido(pedidos: any, empresaId: string = null, transaccion = null) {
 
         var columnas = [
             "a.solicitud_prod_a_bod_ppal_id as numero_pedido",
@@ -1567,14 +1554,14 @@ class Query {
                 innerJoin("empresas as d", "c.empresa_id", "d.empresa_id").
                 innerJoin("system_usuarios as e", "a.usuario_id", "e.usuario_id").
                 leftJoin("inv_bodegas_movimiento_tmp_despachos_farmacias as f", "a.solicitud_prod_a_bod_ppal_id", "f.solicitud_prod_a_bod_ppal_id").
-                where("a.solicitud_prod_a_bod_ppal_id", numeroPedido).
+                where(knex.raw(`a.solicitud_prod_a_bod_ppal_id in (${pedidos.join(',')})`)).
                 orderByRaw("1 desc");
         if(empresaId)
             query.where('empresa_destino', empresaId)
         if (transaccion) query.transacting(transaccion);
         console.log('consultarPedido', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
-        return this.Glb.checkQueryAll(result, 'No se encontro el pedido', true, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'No se encontro el pedido', pedidos.length == 1 ? true : null, null, transaccion);
     }
 
 
@@ -1814,6 +1801,327 @@ class Query {
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insertar el detalle del plano', null, null, transaccion);
+    }
+
+
+    async validacionReguladoProductoPedido(pedidos){
+        let sql = ` select sbpd.codigo_producto, ip.sw_regulado, sbp.empresa_destino as empresa_id,i.precio_regulado::numeric,  i.costo::numeric as valor_unitario
+                    from solicitud_productos_a_bodega_principal sbp
+                    inner join solicitud_productos_a_bodega_principal_detalle sbpd on sbpd.solicitud_prod_a_bod_ppal_id = sbp.solicitud_prod_a_bod_ppal_id
+                    inner join inventarios_productos ip on sbpd.codigo_producto = ip.codigo_producto
+                    inner join inventarios i on sbpd.codigo_producto = i.codigo_producto and sbp.empresa_destino = i.empresa_id
+                    where sbp.solicitud_prod_a_bod_ppal_id in (${pedidos.join(',')}) `;
+        let query = knex.raw(sql);
+        let result = await this.Glb.builderSelectResponse(query ,true);
+        return this.Glb.checkQueryAll(result, 'No se encontro ningun pedido al validar el regulado');
+    }
+
+
+    async consultarTemporalPedido(numeroPedido, transaccion = null){
+        var query = knex.column("ibmt.doc_tmp_id").
+        from("inv_bodegas_movimiento_tmp as ibmt").
+        innerJoin("inv_bodegas_movimiento_tmp_despachos_farmacias as ibmtdf", function () {
+            this.on("ibmt.doc_tmp_id", "ibmtdf.doc_tmp_id")}).
+        where("ibmtdf.solicitud_prod_a_bod_ppal_id ", numeroPedido);
+
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query ,true, transaccion);
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
+    }
+
+
+    async obtenerResponsablesDelPedido(numeroPedido){
+        let columnas = [
+            "a.solicitud_prod_a_bod_ppal_id as numero_pedido",
+            "a.estado",
+            knex.raw("case when a.estado='0' then 'Registrado'\
+                 when a.estado='1' then 'Asignado'\
+                 when a.estado='2' then 'Auditado'\
+                 when a.estado='3' then 'En Zona Despacho'\
+                 when a.estado='4' then 'Despachado'\
+                 when a.estado='5' then 'Despachado con Pendientes'\
+                 when a.estado='6' then 'Separacion Finalizada'\
+                 when a.estado='7' then 'En Auditoria'\
+                 when a.estado='8' then 'Auditado con pdtes'\
+                 when a.estado='9' then 'En zona con pdtes'\
+                 when a.estado='11' then 'Anulado' end as descripcion_estado"),
+            "b.operario_id",
+            "b.nombre as nombre_responsable",
+            "b.usuario_id as usuario_id_responsable",
+            "a.usuario_id",
+            "c.nombre as nombre_usuario",
+            "a.fecha as fecha_asignacion",
+            "a.fecha_registro",
+            knex.raw("COALESCE(a.sw_terminado,'0') as sw_terminado")
+        ];
+
+       let query = knex.column(columnas).
+                from("solicitud_productos_a_bodega_principal_estado as a").
+                innerJoin("system_usuarios as c", "a.usuario_id", "c.usuario_id").
+                leftJoin("operarios_bodega as b", "a.responsable_id", "b.operario_id").
+                where("a.solicitud_prod_a_bod_ppal_id", numeroPedido).
+                orderBy("a.fecha_registro", "desc");
+
+        let result = await this.Glb.builderSelectResponse(query ,true);
+        return this.Glb.checkQueryAll(result);
+    }
+
+
+    async eliminarResponsablesPedidos(numeroPedido, estado = null, transaccion = null){
+        let query = knex("solicitud_productos_a_bodega_principal_estado").
+        where("solicitud_prod_a_bod_ppal_id", numeroPedido).
+        whereRaw("(sw_terminado is null or sw_terminado = '0')").del();
+        if(estado || estado == '0')
+            query.where("estado", estado);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query , true, transaccion);
+        return this.Glb.checkQueryAll(result, 'No fue posible eliminar el responsable del pedido.', null, null, transaccion);
+    }
+
+    async calcularCantidadReservadaTemporalesFarmaciasPorFecha(empresaId, bodegaId, codigoProducto, fechaRegistroPedido){
+        let sql = " select codigo_producto, SUM(cantidad_solic)::integer as total_reservado from solicitud_pro_a_bod_prpal_tmp where codigo_producto = :1\
+                and fecha_registro < :2 and bodega_origen_producto = :3 and bodega = :4 \
+                group by codigo_producto ";
+        let query = knex.raw(sql, {1: codigoProducto, 2: fechaRegistroPedido, 3: empresaId, 4: bodegaId});
+        let result = await this.Glb.builderSelectResponse(query , true);
+        return this.Glb.checkQueryAll(result, null, 'total_reservado');
+    }
+
+    async listaPedidosOperarioBodega(empresaId ,centroUtilidadId , bodegaId, usuarioId, terminoBusquda, tipo, pagina = 1, limite = null){
+        limite = limite || Cnts.db.limit;
+        var columnas = [
+            "h.doc_tmp_id as documento_temporal_id",
+            "h.usuario_id",
+            "a.solicitud_prod_a_bod_ppal_id as numero_pedido",
+            "a.farmacia_id",
+            "d.empresa_id",
+            "a.centro_utilidad",
+            "a.bodega as bodega_id",
+            "a.empresa_destino",
+            "a.centro_destino",
+            "a.bodega_destino",
+            "d.razon_social as nombre_farmacia",
+            "b.descripcion as nombre_bodega",
+            "a.usuario_id",
+            "e.nombre as nombre_usuario",
+            "a.estado as estado_actual_pedido",
+            knex.raw("case when a.estado = '0' then 'No Asignado'\
+                 when a.estado = '1' then 'Asignado'\
+                 when a.estado = '2' then 'Auditado'\
+                 when a.estado = '3' then 'En Zona Despacho'\
+                 when a.estado = '4' then 'Despachado'\
+                 when a.estado = '5' then 'Despachado con Pendientes'\
+                 when a.estado = '6' then 'Separacion Finalizada'\
+                 when a.estado = '7' then 'En Auditoria'\
+                 when a.estado = '8' then 'Auditado con pdtes'\
+                 when a.estado = '9' then 'En zona con pdtes' end as descripcion_estado_actual_pedido"),
+            "h.estado as estado_separacion",
+            knex.raw("case when h.estado = '0' then 'Separacion en Proceso'\
+                 when h.estado = '1' then 'Separacion Finalizada'\
+                 when h.estado = '2' then 'En Auditoria' end as descripcion_estado_separacion"),
+            knex.raw("a.fecha_registro::date as fecha_registro"),
+            knex.raw("(select count(*) from solicitud_productos_a_bodega_principal_detalle x where x.solicitud_prod_a_bod_ppal_id = a.solicitud_prod_a_bod_ppal_id) as num_productos"),
+            "f.responsable_id",
+            "g.nombre as responsable_pedido",
+            "f.fecha as fecha_asignacion_pedido",
+            "i.fecha_registro as fecha_separacion_pedido",
+            "j.descripcion as zona",
+            "a.observacion",
+            knex.raw("(select\
+               CASE\
+                   WHEN id_orden_pedido_origen IS NULL THEN (select\
+                       'CT' || cast(id_orden_cotizacion_origen as text)\
+                   from\
+                       ventas_ordenes_pedido_multiple_clientes\
+                   where\
+                       id_orden_pedido_origen = a.solicitud_prod_a_bod_ppal_id and sw_tipo_pedido = '0' limit 1)\
+                   ELSE cast(id_orden_pedido_origen as text)\
+               END   || ' - ' ||                         CASE\
+                   WHEN id_orden_pedido_destino IS NULL THEN 'PP'\
+                   ELSE cast(id_orden_pedido_destino as text)\
+               END  || ' - ' ||                         CASE\
+                   WHEN id_orden_pedido_final IS NULL OR id_orden_pedido_final = 0 THEN 'PP'\
+                   ELSE cast(id_orden_pedido_final as text)\
+               END || ' - ' || cast(coalesce(t.nombre_tercero,\
+               '') as text) || '' || cast(coalesce(b.descripcion,\
+               '') as text) as destino\
+           from\
+               ventas_ordenes_pedido_multiple_clientes as vopmc\
+           left join\
+               ventas_ordenes_pedidos_tmp vopt\
+                   on (\
+                       vopmc.id_orden_cotizacion_origen = vopt.pedido_cliente_id_tmp\
+                   )\
+           left join\
+               terceros t\
+                   on (\
+                       vopt.tercero_id = t.tercero_id\
+                       and vopt.tipo_id_tercero = t.tipo_id_tercero\
+                   )\
+           left join\
+               bodegas b\
+                   on (\
+                       vopmc.farmacia_id = b.empresa_id\
+                       and vopmc.centro_utilidad = b.centro_utilidad\
+                       and vopmc.bodega = b.bodega\
+                   )\
+           where\
+               id_orden_pedido_origen = a.solicitud_prod_a_bod_ppal_id and vopmc.sw_tipo_pedido = '0' limit 1\
+           ) as es_pedido_origen"),
+            knex.raw("(\
+               SELECT\
+                   CASE\
+                       WHEN id_orden_pedido_origen IS NULL and id_orden_cotizacion_origen IS NOT NULL  THEN (select 'CT' || cast(id_orden_cotizacion_origen as text)\
+                       from\
+                           ventas_ordenes_pedido_multiple_clientes\
+                       where\
+                           id_orden_pedido_destino = a.solicitud_prod_a_bod_ppal_id and sw_tipo_pedido = '0' limit 1)\
+                   WHEN id_orden_pedido_origen IS NULL and id_orden_cotizacion_origen IS NULL  THEN \
+                           'PF'\
+                       ELSE cast(id_orden_pedido_origen as text)\
+                   END   || ' - ' || CASE\
+                       WHEN id_orden_pedido_destino IS NULL THEN 'PP'\
+                       ELSE cast(id_orden_pedido_destino as text)\
+                   END  || ' - ' || CASE\
+                       WHEN id_orden_pedido_final IS NULL OR id_orden_pedido_final = 0 THEN 'PP'\
+                       ELSE cast(id_orden_pedido_final as text)\
+                   END || ' - ' || cast(coalesce(t.nombre_tercero,\
+                   '') as text) || '' || cast(coalesce(b.descripcion,\
+                   '') as text) as destino\
+               from\
+                   ventas_ordenes_pedido_multiple_clientes as vopmc\
+               left join\
+                   ventas_ordenes_pedidos_tmp vopt\
+                       on (\
+                           vopmc.id_orden_cotizacion_origen = vopt.pedido_cliente_id_tmp\
+                       )\
+               left join\
+                   terceros t\
+                       on (\
+                           vopt.tercero_id = t.tercero_id\
+                           and vopt.tipo_id_tercero = t.tipo_id_tercero\
+                       )\
+               left join\
+                   bodegas b\
+                       on (\
+                           vopmc.farmacia_id = b.empresa_id\
+                           and vopmc.centro_utilidad = b.centro_utilidad\
+                           and vopmc.bodega = b.bodega\
+                       )\
+               where\
+                   id_orden_pedido_destino = a.solicitud_prod_a_bod_ppal_id and vopmc.sw_tipo_pedido = '0' limit 1\
+               ) as es_pedido_destino"),
+            knex.raw("(\
+                   select\
+                       CASE\
+                           WHEN id_orden_pedido_origen IS NULL THEN (select\
+                               'CT' || cast(id_orden_cotizacion_origen as text)\
+                           from\
+                               ventas_ordenes_pedido_multiple_clientes\
+                           where\
+                               id_orden_pedido_final = a.solicitud_prod_a_bod_ppal_id and sw_tipo_pedido = '0' limit 1)\
+                           ELSE cast(id_orden_pedido_origen as text)\
+                       END   || ' - ' || CASE\
+                           WHEN id_orden_pedido_destino IS NULL THEN 'PP'\
+                           ELSE cast(id_orden_pedido_destino as text)\
+                       END  || ' - ' || CASE\
+                           WHEN id_orden_pedido_final IS NULL OR id_orden_pedido_final = 0 THEN 'PP'\
+                           ELSE cast(id_orden_pedido_final as text)\
+                       END || ' - ' || cast(coalesce(t.nombre_tercero,\
+                       '') as text) || '' || cast(coalesce(b.descripcion,\
+                       '') as text) as destino\
+                   from\
+                       ventas_ordenes_pedido_multiple_clientes as vopmc\
+                   left join\
+                       ventas_ordenes_pedidos_tmp vopt\
+                           on (\
+                               vopmc.id_orden_cotizacion_origen = vopt.pedido_cliente_id_tmp\
+                           )\
+                   left join\
+                       terceros t\
+                           on (\
+                               vopt.tercero_id = t.tercero_id\
+                               and vopt.tipo_id_tercero = t.tipo_id_tercero\
+                           )\
+                   left join\
+                       bodegas b\
+                           on (\
+                               vopmc.farmacia_id = b.empresa_id\
+                               and vopmc.centro_utilidad = b.centro_utilidad\
+                               and vopmc.bodega = b.bodega\
+                           )\
+                   where\
+                       id_orden_pedido_final = a.solicitud_prod_a_bod_ppal_id and vopmc.sw_tipo_pedido = '0' limit 1\
+                   ) as es_pedido_final")
+        ];
+
+        let query = knex("solicitud_productos_a_bodega_principal as a").
+            distinct(columnas).select().
+            innerJoin("bodegas as b", function () {
+                this.on("a.farmacia_id", "b.empresa_id").
+                        on("a.centro_utilidad", "b.centro_utilidad").
+                        on("a.bodega", "b.bodega");
+            }).
+            innerJoin("centros_utilidad as c", function () {
+                this.on("b.empresa_id", "c.empresa_id").
+                        on("b.centro_utilidad", "c.centro_utilidad");
+            }).
+            innerJoin("empresas as d", "c.empresa_id", "d.empresa_id").
+            innerJoin("system_usuarios as e", "a.usuario_id", "e.usuario_id").
+            innerJoin("solicitud_productos_a_bodega_principal_estado as f", function () {
+                this.on("a.solicitud_prod_a_bod_ppal_id", "f.solicitud_prod_a_bod_ppal_id").
+                        on("a.estado", "f.estado").
+                        on(knex.raw("(f.sw_terminado is null or f.sw_terminado = ?)", ['0']));
+            }).
+            innerJoin("operarios_bodega as g", "f.responsable_id", "g.operario_id").
+            leftJoin("inv_bodegas_movimiento_tmp_despachos_farmacias as h", "a.solicitud_prod_a_bod_ppal_id", "h.solicitud_prod_a_bod_ppal_id").
+            leftJoin("inv_bodegas_movimiento_tmp as i", function () {
+                this.on("h.doc_tmp_id", "i.doc_tmp_id").
+                        on("h.usuario_id", "i.usuario_id");
+            }).
+            leftJoin("zonas_bodegas as j", "b.zona_id", "j.id").
+            where(function () {
+
+                this.where(knex.raw("a.fecha_registro >= ?", [(new Date().getFullYear() - 1) + "-01-12 00:00:00"]));
+
+                /*=========================================================================*/
+                // Se implementa este filtro, para poder filtrar los pedidos del clientes
+                // asignados al operario de bodega y saber si el pedido tiene temporales o
+                // fue finalizado correctamente.
+                /*=========================================================================*/
+
+                let estadoPedido = '1';
+                if(tipo == 'finalizados'){
+                    estadoPedido = '7';
+                    this.whereRaw(" g.usuario_id = (select usuario_id from operarios_bodega where operario_id = f.responsable_id ) and  i.usuario_id = ?", [usuarioId]);
+                } else if (tipo == 'temporales')
+                    this.whereRaw("  h.doc_tmp_id IS NOT NULL AND h.estado = '0' and g.usuario_id = ? ", [usuarioId]);
+                else
+                    this.whereRaw("  h.doc_tmp_id IS NULL and  g.usuario_id  = ? ", [usuarioId]);
+
+                if(empresaId && centroUtilidadId && bodegaId) {
+                    this.where("a.empresa_destino", empresaId).
+                        andWhere("a.centro_destino", centroUtilidadId).
+                        andWhere("a.bodega_destino", bodegaId);
+                }
+
+                this.where("a.estado", estadoPedido);
+
+            }).
+            andWhere(function () {
+                if(terminoBusquda){
+                    if (!isNaN(terminoBusquda) && isFinite(terminoBusquda))
+                        this.where(knex.raw("a.solicitud_prod_a_bod_ppal_id :: varchar"), "=", terminoBusquda);
+                    else {
+                        this.where("d.razon_social", Cnts.db.LIKE, "%" + terminoBusquda + "%").
+                            orWhere("b.descripcion", Cnts.db.LIKE, "%" + terminoBusquda + "%").
+                            orWhere("e.nombre", Cnts.db.LIKE, "%" + terminoBusquda + "%");
+                    }
+                }
+            });
+        query.limit(limite).offset((pagina-1)*limite).orderBy("f.fecha", "asc");
+        let result = await this.Glb.builderSelectResponse(query , true);
+        return this.Glb.checkQueryAll(result);
     }
 
 

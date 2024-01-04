@@ -1,11 +1,19 @@
+import { AuditoriaContratosComponent } from '../component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
 import Constants from './Constants';
 
 let path = "apiRoutes/";
 let ordenesC = 'ListarOrdenes';
 let pedClientes = 'ListarPedidosClientes';
+let rotulos = 'rotulosDespachos';
+let validacionDespachos = 'validacionDespachos';
 let pedFarmacias = 'ListarPedidosFarmacias';
+let asignarPedidos = 'AsignarPedidos';
+let separarPedidos = 'SeparacionPedidos';
+let auditarPedidos = 'AuditarPedidos';
 let paramProductos = 'ParametrizacionProductosClientes';
 let bodegas = 'DocumentosBodegas';
+let dispensacionHc = 'dispensacionHC';
+let facturacionProveedores = 'facturacionProveedores';
 let actasTecnicas = 'ListarActas';
 let kardex = 'ListarProductos'
 let auth = 'authentication';
@@ -73,6 +81,9 @@ const ApiRoutes = {
         listarDetalleOrdenCompra: ruta('listarDetalleOrdenCompra', ordenesC),
         insertarDetalleOrdenCompra: ruta('insertarDetalleOrdenCompra', ordenesC),
         insertarBodegaMovimientoTmpProducto: ruta('insertarBodegaMovimientoTmpProducto', ordenesC),
+        listarAutorizacionCompras: ruta('listarAutorizacionCompras', ordenesC),
+        ingresarBodegaMovimientoTmpOrden: ruta('ingresarBodegaMovimientoTmpOrden', ordenesC),
+        modificarAutorizacionCompras: ruta('modificarAutorizacionCompras', ordenesC),
     },
 
     getionarPedidosClientes : {
@@ -114,6 +125,44 @@ const ApiRoutes = {
         actualizarEstadoPedidoValidacion: ruta('actualizarEstadoPedidoValidacion',pedClientes),
         consultarLogs: ruta('consultarLogs',pedClientes),
         cargarPoductosPlano: ruta('cargarPoductosPlano',pedClientes),
+        imprimirDocumentoDespacho: ruta('imprimirDocumentoDespacho', pedClientes),
+
+    },
+
+    asginacionPedidos : {
+        consultarTiposUrgencia: ruta('consultarTiposUrgencia',asignarPedidos),
+        listarPedidosClientes: ruta('listarPedidosClientes',asignarPedidos),
+        listarOperariosBodega: ruta('listarOperariosBodega',asignarPedidos),
+        asignarResponsableCliente: ruta('asignarResponsableCliente',asignarPedidos),
+        desasignarPedidoCliente: ruta('desasignarPedidoCliente',asignarPedidos),
+
+        listarPedidosFarmacias: ruta('listarPedidosFarmacias',asignarPedidos),
+        asignarResponsableFarmacias: ruta('asignarResponsableFarmacias',asignarPedidos),
+        eliminarResponsablesPedidoFarmacia: ruta('eliminarResponsablesPedidoFarmacia',asignarPedidos),
+
+        listaIndicadoresPedidos: ruta('listaIndicadoresPedidos',asignarPedidos),
+    },
+
+    separacionPedidos: {
+        listaPedidosClientesOperarioBodega: ruta('listaPedidosClientesOperarioBodega',separarPedidos),
+        listaPedidosFarmaciasOperarioBodega: ruta('listaPedidosFarmaciasOperarioBodega',separarPedidos),
+        consultarDocumentoTemporalClientes: ruta('consultarDocumentoTemporalClientes',separarPedidos),
+        consultarDocumentoTemporalFarmacias: ruta('consultarDocumentoTemporalFarmacias',separarPedidos),
+        consultarDisponibilidadProducto: ruta('consultarDisponibilidadProducto',separarPedidos),
+        eliminarProductoDocumentoTemporal: ruta('eliminarProductoDocumentoTemporal',separarPedidos),
+        documentoTemporalClientes: ruta('documentoTemporalClientes',separarPedidos),
+        documentoTemporalFarmacias: ruta('documentoTemporalFarmacias',separarPedidos),
+        detalleDocumentoTemporalConValidacionCantidadIngresada: ruta('detalleDocumentoTemporalConValidacionCantidadIngresada',separarPedidos),
+        obtenerDetallePedidoOperarioBodegaClientes: ruta('obtenerDetallePedidoOperarioBodegaClientes',separarPedidos),
+        obtenerDetallePedidoOperarioBodegaFarmacias: ruta('obtenerDetallePedidoOperarioBodegaFarmacias',separarPedidos),
+        eliminarDocumentoTemporalClientes: ruta('eliminarDocumentoTemporalClientes',separarPedidos),
+        eliminarDocumentoTemporalFarmacias: ruta('eliminarDocumentoTemporalFarmaciasf',separarPedidos),
+        consultarDocumentosUsuario: ruta('consultarDocumentosUsuario',separarPedidos),
+        obtenerJustificaciones: ruta('obtenerJustificaciones',separarPedidos),
+        finalizarDocumentoTemporalClientes: ruta('finalizarDocumentoTemporalClientes',separarPedidos),
+        finalizarDocumentoTemporalFarmacias: ruta('finalizarDocumentoTemporalFarmacias',separarPedidos),
+        justificacionPendientes: ruta('justificacionPendientes',separarPedidos),
+
 
     },
 
@@ -145,7 +194,8 @@ const ApiRoutes = {
         listarPedidosTemporales: ruta('listarPedidosTemporales', pedFarmacias),
         actualizarEstadoPedidoFarmacia: ruta('actualizarEstadoPedidoFarmacia', pedFarmacias),
         consultarLogs: ruta('consultarLogs', pedFarmacias),
-
+        reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido', pedFarmacias),
+        imprimirDocumentoDespacho: ruta('imprimirDocumentoDespacho', pedFarmacias),
 
 
 
@@ -176,6 +226,8 @@ const ApiRoutes = {
         listarMovimientosLogs: ruta('listarMovimientosLogs', kardex),
         guardarExistenciaBodega: ruta('guardarExistenciaBodega', kardex),
         listarMovimientosProductos: ruta('listarMovimientosProductos', kardex),
+        listarProductos: ruta('listarProductos', kardex),
+        consultarLogsLotes: ruta('consultarLogsLotes', kardex)
     },
 
     codificacionProductos:{
@@ -258,14 +310,76 @@ const ApiRoutes = {
         execCrearDocumento: ruta('execCrearDocumento', bodegas),
         listarTiposDocumentosBodegaEmpresa: ruta('listarTiposDocumentosBodegaEmpresa', bodegas),
         listarDocumetosTemporales: ruta('listarDocumetosTemporales', bodegas),
+        eliminarGetDocTemporal: ruta('eliminarGetDocTemporal', bodegas),
+        listarDocumetosGenerados: ruta('listarDocumetosGenerados', bodegas),
+        crearHtmlAutorizacion: ruta('crearHtmlAutorizacion', bodegas),
+        imprimirTorre: ruta('imprimirTorre', bodegas),
+        //E008
+        imprimirDocumentoDespacho: ruta('E008/imprimirDocumentoDespacho', bodegas),
+    },
+
+
+    rotulos : {
+        listarClientes: ruta('listarClientes', rotulos),
+        consultarDocumentosUsuario: ruta('consultarDocumentosUsuario', rotulos),
+        verificarDocumentos: ruta('verificarDocumentos', rotulos),
+        generarRotuloCaja: ruta('generarRotuloCaja', rotulos),
+
+
+    },
+
+
+    auditoriapedidos : {
+        consultarDocumentosTemporalesClientes: ruta('consultarDocumentosTemporalesClientes', auditarPedidos),
+        consultarDocumentosUsuario: ruta('consultarDocumentosUsuario', auditarPedidos),
+        consultarDocumentoTemporalClientes: ruta('consultarDocumentoTemporalClientes',auditarPedidos),
+        actualizarTipoDocumentoTemporalClientes: ruta('actualizarTipoDocumentoTemporalClientes',auditarPedidos),
+        consultarProductosAuditados: ruta('consultarProductosAuditados',auditarPedidos),
+        auditoriaProductosClientes: ruta('auditoriaProductosClientes',auditarPedidos),
+        consultarDisponibilidadProducto: ruta('consultarDisponibilidadProducto',auditarPedidos),
+        buscarItemsTemporal: ruta('buscarItemsTemporal',auditarPedidos),
+        eliminarProductoDocumentoTemporal: ruta('eliminarProductoDocumentoTemporal',auditarPedidos),
+        detalleDocumentoTemporalConValidacionCantidadIngresada: ruta('detalleDocumentoTemporalConValidacionCantidadIngresada',auditarPedidos),
+
+
     },
 
 
 
     parametrizacionProductos : {
         listarContratos: ruta('listarContratos', paramProductos),
-    }
+    },
 
+    dispensacionHc : {
+        listarTipoDocumento: ruta('listarTipoDocumento', dispensacionHc),
+        esUsuarioFarmaciaApoyo: ruta('esUsuarioFarmaciaApoyo', dispensacionHc),
+        esFormulaFarmaciaApoyo: ruta('esFormulaFarmaciaApoyo', dispensacionHc),
+        listarFormulas: ruta('listarFormulas', dispensacionHc),
+        listarMedicamentosFormulados: ruta('listarMedicamentosFormulados', dispensacionHc),
+        consultarProductoTemporal: ruta('consultarProductoTemporal', dispensacionHc),
+        eliminarTemporalFormula: ruta('eliminarTemporalFormula', dispensacionHc),
+        cantidadProductoTemporal: ruta('cantidadProductoTemporal', dispensacionHc),
+        existenciasBodegas: ruta('existenciasBodegas', dispensacionHc),
+        autorizarDispensacionMedicamento: ruta('autorizarDispensacionMedicamento', dispensacionHc),
+        listarMedicamentosFormuladosPendientes: ruta('listarMedicamentosFormuladosPendientes', dispensacionHc),
+        temporalLotes: ruta('temporalLotes', dispensacionHc),
+        listarTipoFormula: ruta('listarTipoFormula', dispensacionHc),
+        guardarTodoPendiente: ruta('guardarTodoPendiente', dispensacionHc),
+        dispensacionNormal: ruta('dispensacionNormal', dispensacionHc),
+
+    },
+
+    facturacionProveedores : {
+        ingresarFactura: ruta('ingresarFactura', facturacionProveedores)
+    },
+
+    validacionDespachos : {
+        listarTransportadoras: ruta('listarTransportadoras', validacionDespachos),
+        listarRegistroEntrada: ruta('listarRegistroEntrada', validacionDespachos),
+        listarTerceros: ruta('listarTerceros', validacionDespachos),
+        listarPrefijosEspecialEmpresa: ruta('listarPrefijosEspecialEmpresa', validacionDespachos),
+        registroEntrada: ruta('registroEntrada', validacionDespachos),
+    },
 }
 
 export default ApiRoutes;

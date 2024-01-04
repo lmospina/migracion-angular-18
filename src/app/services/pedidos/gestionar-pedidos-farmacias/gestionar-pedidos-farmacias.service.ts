@@ -8,7 +8,7 @@ import { global } from '../../../helpers_g/global';
 })
 export class GestionarPedidosFarmaciasService {
 
-    constructor(private comunicacionesService: ComunicacionesService) { }
+    constructor(public comunicacionesService: ComunicacionesService) { }
 
     emp: any = JSON.parse(localStorage.getItem('data') || '{}');
     modulo: any = {...global.modulo};

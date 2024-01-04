@@ -1,0 +1,75 @@
+import {Request, Response} from 'express';
+import validacionDespachosHelper from './validacionDespachos.helpers';
+import validacionDespachosQuery from './validacionDespachos.query';
+import Error from '../../global_helpers/error/error.helpers';
+import Global from '../../global_helpers/global.helpers';
+
+export default class validacionDespachosController {
+    vdHlp: validacionDespachosHelper;
+    vdQry: validacionDespachosQuery;
+    Error: Error;
+    Global: Global;
+
+    constructor () {
+        this.Error = new Error();
+        this.Global = new Global();
+        this.vdHlp = new validacionDespachosHelper();
+        this.vdQry = new validacionDespachosQuery();
+    }
+
+    /**
+        * +Descripcion: Lista los productos para modulo de auditoria x descripcion, molecula o codigo
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarTransportadoras(req:Request, res:Response){        
+        let response = await this.vdQry.listarTransportadoras(req.query);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Lista los productos para modulo de auditoria x descripcion, molecula o codigo
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarRegistroEntrada(req:Request, res:Response){        
+        let response = await this.vdQry.listarRegistroEntrada(req.query);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Lista los terceros x descripcion o terceroId y empresa
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarTerceros(req:Request, res:Response){
+        let data:any = req.query;
+        let payload = await this.vdQry.listarTerceros(data);
+        res.send(this.Global.r({error:false, payload}));
+    }
+
+    /**
+        * +Descripcion: Lista los prefijos x empresa
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarPrefijosEspecialEmpresa(req:Request, res:Response){
+        let data:any = req.query;
+        let payload = await this.vdQry.listarPrefijosEspecialEmpresa(data);
+        res.send(this.Global.r({error:false, payload}));
+    }
+
+    /**
+        * +Descripcion: Crear un registro de entrada
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async registroEntrada(req:Request, res:Response){
+        console.log("registroEntrada controller  ---------------------- ",req.body);        
+        let data: any = req.body
+        let campos = [
+            {op: 'tipoEmpaque', txt: 'Tipo de empaque'},
+            {op: 'numeroGuia', txt: 'Numero Guia'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let error = await this.vdQry.registroEntrada(data)
+        // trx.commit()
+        res.send(this.Global.r({error}))
+    }
+}

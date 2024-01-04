@@ -1280,6 +1280,142 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
+    
+    async buscarProductos(obj:any){
+
+        const pagina = obj.page || 1; // Puedes ajustar la variable según tu implementación
+        const elementosPorPagina = obj.pageSize || 17; // Puedes ajustar la variable según tu implementación
+        const offset = (pagina - 1) * elementosPorPagina;
+
+        let and = ''
+
+        if (obj.tipoBusqueda == 0) {
+            and = `and (
+                fc_descripcion_producto(b.codigo_producto) ilike '%${obj.terminoBusqueda}%'
+            )`
+        }else if (obj.tipoBusqueda == 1){
+            and = `and (
+                e.descripcion ilike '%${obj.terminoBusqueda}%'
+            )`
+        }else if (obj.tipoBusqueda == 2){
+            and = `and (
+                "a"."codigo_producto" ilike '%${obj.terminoBusqueda}%'
+            )`
+        }      
+
+        let sql = `select
+            "a"."empresa_id",
+            "a"."centro_utilidad",
+            "a"."bodega",
+            "f"."descripcion" as "descripcion_laboratorio",
+            "e"."descripcion" as "descripcion_molecula",
+            "b"."codigo_producto",
+            fc_descripcion_producto(b.codigo_producto) as nombre_producto,
+            "b"."unidad_id",
+            "b"."estado",
+            "b"."codigo_invima",
+            "b"."contenido_unidad_venta",
+            "b"."sw_control_fecha_vencimiento",
+            "b"."codigo_cum",
+            "a"."existencia_minima",
+            "a"."existencia_maxima",
+            a.existencia :: integer  as existencia,
+            "c"."existencia" as "existencia_total",
+            "c"."costo_anterior",
+            "c"."costo",
+            CASE
+                WHEN c.costo > 0 THEN ROUND(((c.precio_venta/c.costo)-1) * 100)
+                ELSE NULL
+            END as porcentaje_utilidad,
+            "c"."costo_penultima_compra",
+            "c"."costo_ultima_compra",
+            "c"."precio_venta_anterior",
+            "c"."precio_venta",
+            "c"."precio_minimo",
+            "c"."precio_maximo",
+            "c"."sw_vende",
+            "c"."grupo_contratacion_id",
+            "c"."nivel_autorizacion_id",
+            "b"."grupo_id",
+            "b"."clase_id",
+            "b"."subclase_id",
+            "b"."porc_iva",
+            "b"."tipo_producto_id",
+            0 as valor_pactado,
+            "c"."precio_regulado",
+            "x"."codigo" as "codigo_riesgo"
+        from
+            "existencias_bodegas" as "a"
+        inner join
+            "inventarios_productos" as "b"
+                on "a"."codigo_producto" = "b"."codigo_producto"
+        inner join
+            "inventarios" as "c"
+                on "b"."codigo_producto" = "c"."codigo_producto"
+                and "a"."empresa_id" = "c"."empresa_id"
+        inner join
+            "inv_tipo_producto" as "d"
+                on "b"."tipo_producto_id" = "d"."tipo_producto_id"
+        inner join
+            "inv_subclases_inventarios" as "e"
+                on "b"."grupo_id" = "e"."grupo_id"
+                and "b"."clase_id" = "e"."clase_id"
+                and "b"."subclase_id" = "e"."subclase_id"
+        inner join
+            "inv_clases_inventarios" as "f"
+                on "e"."grupo_id" = "f"."grupo_id"
+                and "e"."clase_id" = "f"."clase_id"
+        left join
+            "inv_tipos_riesgos_insumos" as "x"
+                on "b"."tipo_riesgo_id" = "x"."id"
+        where
+            (
+                "a"."empresa_id" = '${obj.empresaId}'
+                and "a"."centro_utilidad" = '${obj.centroUtilidadId}'
+                and "a"."bodega" = '${obj.bodegaId}'
+            )
+            ${and}
+            limit ${elementosPorPagina}
+            offset ${offset}`
+            
+
+        let query =  knex.raw(sql);
+        // console.log("buscarProductos Query ---------------------------------- "/*, query.toString()*/);
+        let result = await this.Global.rawSelectResponse(query);
+        return this.Global.checkQueryAll(result);
+    }
+
+    
+    async consultarLogsLotes(obj){
+        let sql = ` SELECT
+                        a.codigo_producto,
+                        a.lote,
+                        CASE WHEN accion_id = 0
+                             THEN 'Modificar'
+                             ELSE 'Crear'
+                        END as accion,
+                        to_char(a.fecha_registro, 'YYYY-MM-DD HH24:MI:SS') as fecha_registro,
+                        a.cantidad_suma,
+                        a.cantidad_resta,
+                        a.cantidad_nueva,
+                        to_char(a.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,
+                        c.nombre
+                    FROM log_lotes_productos as a
+                    INNER JOIN system_usuarios as c
+                        ON a.usuario = c.usuario_id
+                    WHERE
+                        a.codigo_producto = '${obj.codigoProducto}'
+                        AND a.empresa_id = '${obj.empresaId}'
+                        AND a.centro_utilidad = '${obj.centroUtilidadId}'
+                        AND a.bodega = '${obj.bodegaId}'
+                        AND a.fecha_registro BETWEEN '${obj.fechaInicial}' AND '${obj.fechaFinal}'`;
+    
+        var query = knex.raw(sql);
+        // console.log("consultarLogsLotes Query ---------------------------------- "/*, query.toString()*/);
+        let result = await this.Global.rawSelectResponse(query);
+        return this.Global.checkQueryAll(result);        
+    }
+
 }
 
 export default Query;

@@ -12,19 +12,19 @@
 <div>
     <h2>Contratos encontrados</h2>
     <ngx-datatable  [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
-                    [rows]="listadoContratos" 
-                    [headerHeight]="50" 
-                    [columnMode]="tabla.ColumnMode.force" 
+                    [rows]="listadoContratos"
+                    [headerHeight]="50"
+                    [columnMode]="tabla.ColumnMode.force"
                     [rowHeight]="32"
-                    [limit]="tabla.limit" 
-                    [footerHeight]="50" 
+                    [limit]="tabla.limit"
+                    [footerHeight]="50"
                     [scrollbarH]="tabla.scrollH">
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                 <div *ngIf="(col.name == 'Modificar')" class="div_center">
-                    <button style="height: 30px; width: 30px;"><span><mat-icon> border_color</mat-icon></span></button>
+                    <button style="height: 30px; width: 30px;" (click)="modificarContratoClien(row)"><span><mat-icon> border_color</mat-icon></span></button>
                 </div>
-                    <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+                <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
             </ng-template>
         </ngx-datatable-column>
     </ngx-datatable>

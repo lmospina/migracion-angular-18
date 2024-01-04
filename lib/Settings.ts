@@ -1,7 +1,7 @@
 const Settings = {
     //Paginacion
     frontendPort : '4200',
-    limit : 25,
+    limit : 30,
     email_host : /*"exodo.colombiahosting.com.co"*/ "smtp.gmail.com",
     email_port : 465,
     email_sistema: /*"rotaciones@duanaltda.net","info@duanaltda.net"*/"desarrollo2@duanaltda.com",

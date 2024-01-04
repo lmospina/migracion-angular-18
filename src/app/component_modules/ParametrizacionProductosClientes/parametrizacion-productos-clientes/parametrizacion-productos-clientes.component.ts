@@ -1,11 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { ParametrizacionProductosClientesService } from '../../../services/parametrizacion/parametrizacion-productos-clientes/parametrizacion-productos-clientes.service';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from "@angular/router";
 import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
+import { ModificarContratosComponent } from '../modificar-contrato/modificar-contrato.component';
 //import HttpParams  from 'winston/lib/winston/transports';
 
 interface Food {
@@ -27,8 +27,8 @@ export class ParametrizacionProductosClientesComponent implements OnInit {
   ];
 
   buscador: any = {};
-  tipoBusqueda:any = this.tiposBusqueda[0];
-  filtroBusqueda:string = '1143854133';
+  //tipoBusqueda:any = this.tiposBusqueda[0];
+  filtroBusqueda:string = 'valle del lili';
   listadoContratos: any[] = [];
 
   ColumnName = {};
@@ -57,21 +57,18 @@ export class ParametrizacionProductosClientesComponent implements OnInit {
       this.tabla.resizeTable(600);
     }
   }
- 
+
   async listarContratos(){
     let obj = {
-      tipoBusqueda: this.tipoBusqueda.value,
+      //tipoBusqueda: this.tipoBusqueda.value,
       terminoBusqueda: this.filtroBusqueda,
       empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
       bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id
     };
-    
     const listar = await this.ParametrizacionProductosClientesService.obtenerContrato(obj);
-    //console.log('listadoContratos ................***', listar.payload);
     if(this._snackBar.valError(listar)) return;
     this.listadoContratos = listar.payload;
     await this.inicializarTabla();
-    console.log('listadoContratos ................***', listar.payload);
   }
 
   administrarVisibilidad(administrarColumnas) {
@@ -79,9 +76,20 @@ export class ParametrizacionProductosClientesComponent implements OnInit {
     administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
     this.tabla.resizeTable(100);
   }
-  async modificarContrato (modificar){
-    console.log("funciona el boton");
-    console.log("funciona el boton row", modificar);
+  modificarContratoClien (row){
+   // let obj:any = {nombreTercero: row.nombre_tercero}
+    const dialogRef = this.dialog.open(ModificarContratosComponent, {
+            data: row,
+            maxWidth: '70vw',
+            maxHeight: '70vh',
+            height: 'auto',
+            width: '110%',
+            panelClass:'icon-outside'
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+        console.log('The dialog was closed');
+      });
   }
 
   inicializarTabla() {
@@ -89,7 +97,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit {
     let columns:any = [
         {name: 'Contrato', prop: 'numero_contrato', width: 120},
         {name: 'Cliente', prop: 'nombre_tercero', width: 450},
-        {name: 'Fecha inicio', prop: 'fecha_inicio', width: 200}, 
+        {name: 'Fecha inicio', prop: 'fecha_inicio', width: 200},
         {name: 'Fecha fin', prop: 'fecha_final', width: 200},
         {name: 'Valor', prop: 'valor_contrato', width: 150},
         {name: 'Descripcion contrato', prop: 'descripcion_contrato', width: 350},

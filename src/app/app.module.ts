@@ -104,6 +104,7 @@ import { BalanceCalificacionesComponent } from './component_modules/GestionTalen
 import { CargosComponent } from './component_modules/GestionTalentoHumano/cargos/cargos.component';
 import { RegistroEstadoSaludComponent } from './component_modules/GestionTalentoHumano/registro-estado-salud/registro-estado-salud.component';
 import { FormActaTecnicaRecepcionProductosComponent } from './component_modules/ordenescompra/listar-actas/form-acta-tecnica-recepcion-productos/form-acta-tecnica-recepcion-productos.component';
+import { ModificarContratosComponent } from './component_modules/ParametrizacionProductosClientes/modificar-contrato/modificar-contrato.component';
 import { FormCrearRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-crear-registro-recepcion/form-crear-registro-recepcion.component';
 import { FormVerificarRegistroRecepcionComponent } from './component_modules/ordenescompra/listar-recepciones/form-verificar-registro-recepcion/form-verificar-registro-recepcion.component';
 import { FormCrearOrdenCompraComponent, eliminarProducto, novedadesProductos, mensajeAlerta } from './component_modules/ordenescompra/listar-ordenes/form-crear-orden-compra/form-crear-orden-compra.component';
@@ -251,6 +252,7 @@ import { SeleccionLotesComponent } from './component_modules/pedidos/auditar-ped
     CargosComponent,
     RegistroEstadoSaludComponent,
     FormActaTecnicaRecepcionProductosComponent,
+    ModificarContratosComponent,
     FormCrearRegistroRecepcionComponent,
     FormVerificarRegistroRecepcionComponent,
     FormCrearOrdenCompraComponent, eliminarProducto, novedadesProductos, mensajeAlerta,
@@ -326,7 +328,6 @@ import { SeleccionLotesComponent } from './component_modules/pedidos/auditar-ped
     AppRoutingModule,
     BrowserAnimationsModule,
     MatSlideToggleModule,
-
     MaterialModule,
     FormsModule,
     MatChipsModule,

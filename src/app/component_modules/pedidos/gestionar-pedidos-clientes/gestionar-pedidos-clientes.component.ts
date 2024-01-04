@@ -12,7 +12,7 @@ import { GestionarPedidosClientesService } from '../../../services/pedidos/gesti
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import { ListarProductosClientesComponent } from './listar-productos-clientes/listar-productos-clientes.component';
 import { DialogExcelUploadComponent } from '../../../component_utilities/dialog-excel-upload/dialog-excel-upload.component';
-import { toJSDate } from '@ng-bootstrap/ng-bootstrap/datepicker/ngb-calendar';
+import { DialogConfirmarComponent } from '../../../component_utilities/dialog-confirmar/dialog-confirmar.component';
 @Component({
     selector: 'app-gestionar-pedidos-clientes',
     templateUrl: './gestionar-pedidos-clientes.component.html',
@@ -569,16 +569,15 @@ export class GestionarPedidosClientesComponent implements OnInit {
         //Hace la consulta pero no la esta utilizando por eso se comenta
         //let response = await this.service.consultarPedidoMultipleCliente({numeroCotizacion: this.pedido.numeroCotizacion});
         //if(this._snackBar.valError(response)) return [];
-        const dialogRef = this.dialog.open(confirmAprobarCotizacion, {
-            data: {descripcion: this.pedido.cliente.descripcion}, width: '100%', maxWidth: '32vw', maxHeight: '22vh', height: '100%',
-        });
 
+
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: {title: `Desea generar ${aprobado == 1 ? 'Aprobar' : 'Denegar'} el pedido cliente?`, mensaje: `Esta seguro que desea ${aprobado == 1 ? 'Aprobar' : 'Denegar'} el pedido a ${this.pedido.cliente.descripcion}?`} });
         dialogRef.afterClosed().subscribe(async result => {
             console.log('result ===============>', typeof result);
             console.log('result ===============>', result);
             if(typeof result == 'boolean' && result === true)
                 this.autorizarCotizacionCartera(aprobado, denegar);
-        });
+        })
 
     }
 
@@ -765,39 +764,6 @@ export class ConfirmEliminarProductoCLiente {
         this.dialogRef.close();
     }
 }
-
-
-
-
-@Component({
-    selector: 'confirm-aprobar-cotizacion',
-    template: `
-            <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-                <mat-toolbar>
-                    <span style="margin-inline: auto;">Desea Denegar la cotizacion?</span>
-                </mat-toolbar>
-            </div>
-            <div mat-dialog-content>
-                <h4>{{ data.descripcion }}?</h4>
-            </div>
-            <div mat-dialog-actions style="direction: rtl;">
-                <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="true">Si</button>
-                <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="false">No</button>
-            </div>`,
-})
-export class confirmAprobarCotizacion {
-
-
-    constructor(
-    public dialogRef: MatDialogRef<confirmAprobarCotizacion>,
-    @Inject(MAT_DIALOG_DATA) public data: any,
-    ) { }
-
-    onNoClick(): void {
-        this.dialogRef.close();
-    }
-}
-
 
 
 @Component({

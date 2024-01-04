@@ -129,7 +129,6 @@ import { I002Component, crearDocumentoFacturar } from './component_modules/docum
 import { listaProductosIngresados, addNuevoLote } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-ingresados/lista-productos-ingresados.component';
 import { listaProductosXAutorizar } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-productos-x-autorizar/lista-productos-x-autorizar.component';
 import { listaBuscarProductos } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/lista-buscar-productos/lista-buscar-productos.component';
-import { confirmAprobarCotizacion } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ErroresArchivoPlanoClientes } from './component_modules/pedidos/gestionar-pedidos-clientes/gestionar-pedidos-clientes.component';
 import { ListarCodificacionProductosComponent } from './component_modules/ordenescompra/listar-codificacion-productos/listar-codificacion-productos.component'
 import { ListarProductosCPComponent, factorConversion, LogsCP } from './component_modules/ordenescompra/listar-codificacion-productos/productos/listar-productos.component'
@@ -276,7 +275,6 @@ import { SeleccionLotesComponent } from './component_modules/pedidos/auditar-ped
     listaProductosIngresados, addNuevoLote,
     listaProductosXAutorizar,
     listaBuscarProductos,
-    confirmAprobarCotizacion,
     ListarFacturasPedidoComponent,
     ListarCodificacionProductosComponent,
     ListarProductosCPComponent, factorConversion, LogsCP,

@@ -1604,7 +1604,7 @@ class PedidosClienteHelper {
                 obj.numeroCotizacionAutomatica = data.numeroCotizacion;
 
             }
-            let total = grupos[key].map(item => item.total).reduce((value, current) => current + value ,0);
+            let total = grupos[key].map(item => item.total).reduce((value, current) => parseFloat(current) + value ,0);
             console.log('todo ****************************',  total, todo);
             let pedido:any = await this.__generarPedidoCliente({numeroCotizacion: obj.numeroCotizacionAutomatica, empresaId: obj.empresa, centroUtilidadId: obj.centroUtilidad, bodegaId: obj.bodega, total}, trx);
             pedido = pedido.payload;

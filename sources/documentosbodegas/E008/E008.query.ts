@@ -301,7 +301,7 @@ class E008Query {
         let query = knex.raw(sql, {1:documentoTemporalId, 2:usuarioId, 3:codigoProducto})
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result,null,null, null, transaccion);
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
 
 
@@ -410,8 +410,9 @@ class E008Query {
         * @return {response {error: bool, payload: any[]}}
     */
       async consultarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto){
+        console.log('consultarJustificacionesTemporalesPendientes :::::::::::::::::');
         let sql = ` SELECT * FROM inv_bodegas_movimiento_tmp_justificaciones_pendientes a
-                    WHERE a.doc_tmp_id = :1 and a.usuario_id = :2 and a.codigo_producto ${Array.isArray(codigoProducto) ? `in (${codigoProducto.join(',')})` :`= ${codigoProducto}`} ;`;
+                    WHERE a.doc_tmp_id = :1 and a.usuario_id = :2 and a.codigo_producto ${Array.isArray(codigoProducto) ? `in (${codigoProducto.join(',')})` :`= '${codigoProducto}'`} ;`;
         let query = knex.raw(sql, {1:docTmpId, 2:usuarioId});
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
@@ -419,40 +420,44 @@ class E008Query {
 
     /**
         * Descripcion: Actualizar Justificacion de Productos Pendientes
+        * IMPORTANTE: en el campo observacion se guarda la justificación del separador y en el campo justificacion_auditor la del auditor
         * @return {response {error: bool, payload: any[]}}
     */
-     async actualizarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacion, observacion, cantidadPendiente, existencia, justificacionAuditor = '', justificacionSeparador = ''){
+     async actualizarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionAuditor, cantidadPendiente, existencia, observacionSeparador = '', observacionAuditor = '', transaccion = null){
         let sqlAux = '';
-        let params = {1:docTmpId, 2:usuarioId, 3:codigoProducto, 4:cantidadPendiente, 5:existencia, 6:justificacion, 7:observacion};
-
+        let params = {1:docTmpId, 2:usuarioId, 3:codigoProducto, 4:cantidadPendiente, 5:existencia,};
         if(justificacionSeparador){
-            sqlAux = ' ,observacion_justificacion_separador = :8 ';
-            params['8'] =  justificacionSeparador;
+            sqlAux = 'observacion = :6 ,observacion_justificacion_separador = :8 ';
+            params['6'] =  justificacionSeparador;
+            params['8'] =  observacionSeparador || null;
+        } else //(justificacionAuditor)
+        {
+            sqlAux += 'justificacion_auditor = :7 ,observacion_justificacion_auditor = :9 ';
+            params['7'] = justificacionAuditor;
+            params['9'] = observacionAuditor || null;
         }
-
-        if(justificacionAuditor){
-            sqlAux += ' ,observacion_justificacion_auditor = :9 ';
-            params['9'] = justificacionAuditor;
-        }
-        let sql = ` UPDATE inv_bodegas_movimiento_tmp_justificaciones_pendientes SET cantidad_pendiente = :4 , existencia = :5, observacion = :6, justificacion_auditor = :7
+        let sql = ` UPDATE inv_bodegas_movimiento_tmp_justificaciones_pendientes SET cantidad_pendiente = :4 , existencia = :5,
                     ${sqlAux}
                     WHERE doc_tmp_id = :1 and usuario_id = :2 and codigo_producto = :3 ; `;
         let query = knex.raw(sql, params);
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar la justificacion del pendiente');
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar la justificacion del pendiente', null, null, transaccion);
     }
 
 
      /**
         * Descripcion:Ingresar Justificacion de Productos Pendientes
+        * * IMPORTANTE: en el campo observacion se guarda la justificación del separador y en el campo justificacion_auditor la del auditor
         * @return {response {error: bool, payload: any[]}}
     */
-      async ingresarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacion, observacion, cantidadPendiente, existencia, justificacionAuditor = '', justificacionSeparador = ''){
-        var sql = " INSERT INTO inv_bodegas_movimiento_tmp_justificaciones_pendientes ( doc_tmp_id, usuario_id, codigo_producto, cantidad_pendiente, observacion, existencia, justificacion_auditor,observacion_justificacion_separador, observacion_justificacion_auditor ) \
-                VALUES ( :1, :2, :3, :4, :5, :6, :7, :8, :9 ); ";
-        let query =  knex.raw(sql, {1:docTmpId, 2:usuarioId, 3:codigoProducto, 4:cantidadPendiente, 5:justificacion, 6:existencia, 7:justificacionAuditor, 8:justificacionSeparador, 9:observacion});
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al ingresar la justificacion del pendiente');
+      async ingresarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionAuditor, cantidadPendiente, existencia, observacionSeparador = '', observacionAuditor = '', transaccion = null){
+        var sql = ` INSERT INTO inv_bodegas_movimiento_tmp_justificaciones_pendientes ( doc_tmp_id, usuario_id, codigo_producto, cantidad_pendiente, observacion, existencia, justificacion_auditor,observacion_justificacion_separador, observacion_justificacion_auditor )
+                    VALUES ( :1, :2, :3, :4, :5, :6, :7, :8, :9 ); `;
+        let query =  knex.raw(sql, {1:docTmpId, 2:usuarioId, 3:codigoProducto, 4:cantidadPendiente, 5:justificacionSeparador, 6:existencia, 7:justificacionAuditor, 8:observacionSeparador || null, 9:observacionAuditor || null});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al ingresar la justificacion del pendiente', null, null, transaccion);
     }
 
 

@@ -18,6 +18,7 @@ export class AuditoriaPedidoComponent implements OnInit {
     readonly CLE = 1;
     readonly FSA = 2;
     documentos:Array<any> = [];
+    justificaciones:Array<any> = [];
     documento:any = null;
     pedido:any = null;
     temporal:any;
@@ -120,6 +121,7 @@ export class AuditoriaPedidoComponent implements OnInit {
                 this.pedido.tipo = data.tipo;
             });
             this.traerDocumentoTemporal();
+            this.obtenerJustificaciones();
             this.consultarProductosAuditados();
             this.inicializarTablaAuditados();
             this.inicializarTablaSeparados();
@@ -268,6 +270,7 @@ export class AuditoriaPedidoComponent implements OnInit {
                 producto,
                 temporal: this.temporal,
                 esCliente: this.CLE == this.pedido.tipo,
+                justificaciones: this.justificaciones
             },
             height: 'auto',
             width: '60%',
@@ -277,6 +280,23 @@ export class AuditoriaPedidoComponent implements OnInit {
         });
         dialogRef.afterClosed().subscribe(async result => {
 
+        })
+    }
+
+    async obtenerJustificaciones(){
+        let justificaciones = await this.srvc.get('obtenerJustificaciones', {})
+        if(this._snackBar.valError(justificaciones)) return {};
+        this.justificaciones = justificaciones.payload;
+    }
+
+    auditarPedido(producto, auditado){
+        this.srvc.post('auditarProductoDocumentoTemporal', {
+            docTmpId: this.pedido.temporal.documento_temporal_id,
+            numeroPedido: this.pedido.temporal.numero_pedido,
+            justificacion: {},
+            codigoProducto: producto.codigo_producto,
+            itemId: producto.item_id,
+            auditado: auditado
         })
     }
 

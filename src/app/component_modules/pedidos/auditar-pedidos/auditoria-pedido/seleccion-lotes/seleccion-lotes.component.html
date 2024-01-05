@@ -38,13 +38,15 @@
         <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
             #my_table_ class="material striped"
             [rows]="pedido.disponibilidad?.existenciasProductos"
-            [headerHeight]="50"
             [columnMode]="tabla.ColumnMode.force"
-            [rowHeight]="32"
             [limit]="tabla.limit"
-            [footerHeight]="50"
             [scrollbarH]="tabla.scrollH"
             [loadingIndicator]="loading"
+            class="material"
+            [headerHeight]="50"
+            [footerHeight]="50"
+            rowHeight="auto"
+            [reorderable]="true"
         >
             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
             <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
@@ -57,7 +59,7 @@
                         <button mat-button [class]="row.seleccionado ? '_bg_success _color_white dft_mr_right_5' : '_bg_primary _color_white dft_mr_right_5'" (click)="row.seleccionado ? anularSeparacion(row) : agregarItemADocumento(row)">
                             <mat-icon>check</mat-icon>
                         </button>
-                        <button mat-button class="_bg_primary _color_white dft_mr_right_5" >
+                        <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="!row.seleccionado || row.replica" (click)="!row.seleccionado || row.replica ? null : duplicarLote(rowIndex,row)">
                             <mat-icon>add_circle</mat-icon>
                         </button>
                     </div>
@@ -67,7 +69,27 @@
             </ngx-datatable-column>
         </ngx-datatable>
     </div>
+    <div *ngIf="(pedido.producto.cantidad_pendiente > 0)">
+        <div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px;">
+
+            <!-- Titulo Formulario -->
+            <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+                <mat-toolbar>
+                    <span style="margin-inline: auto;">justificación Pendientes</span>
+                </mat-toolbar>
+            </div>
+        </div>
+        <div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px; ">
+            <mat-form-field style="width: 100%; height: 50%;" class="dft_mr_top_15">
+                <mat-label>Observación</mat-label>
+                <textarea matInput [(ngModel)]="pedido.observacionAuditor"></textarea>
+            </mat-form-field>
+            <app-dft-select-srch-ngx _width="100%" [data]="pedido.justificaciones" [value]="pedido.justificacion" placeholder="Selecciona una justificación"  class="dft_mr_right_5"
+                        (valueChange)="asignar('justificacion',$event, 'pedido')" ></app-dft-select-srch-ngx>
+        </div>
+    </div>
     <div mat-dialog-actions style="direction: rtl;">
-        <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="false">Cerar</button>
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="auditarPedido()">Auditar</button>
+        <button mat-button class="_bg_warning _color_white dft_mr_right_5" [mat-dialog-close]="false">Cerar</button>
     </div>
 </div>

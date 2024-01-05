@@ -90,6 +90,24 @@ export default class AuditoriaPedidosController {
         await this.aapdHlp.psfsCtl().psfsHlp.pscsCtl().pscsHlp.e008Ctl().detalleDocumentoTemporalConValidacionCantidadIngresada(req, res);
     }
 
+    /**
+        * +Descripcion:  obtiene las justificacion para productos pendientes en pedidos por empresa
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async obtenerJustificaciones(req:Request, res:Response){
+        await this.aapdHlp.psfsCtl().psfsHlp.pscsCtl().pscsHlp.e008Ctl().obtenerJustificaciones(req, res);
+    }
+
+
+    /**
+        * +Descripcion: ELimina un el producto especificado de un temporal en este caso osea que este separado
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async auditarProductoDocumentoTemporal(req:Request, res:Response){
+        await this.aapdHlp.psfsCtl().psfsHlp.pscsCtl().pscsHlp.e008Ctl().auditarProductoDocumentoTemporal(req, res);
+    }
+
+
 
 
 

@@ -25,6 +25,7 @@ export class SeleccionLotesComponent implements OnInit {
         public tabla: Tabla,
         public dialog: NgDialogAnimationService,
     ) {
+        pedido.observacionAuditor = '';
         this.inicializarTabla();
      }
 
@@ -51,7 +52,7 @@ export class SeleccionLotesComponent implements OnInit {
       * @returns {void}
     */
      async buscarItemsTemporal() {
-        const listado = await this.service.post('buscarItemsTemporal', { docTempId: this.pedido.temporal.documento_temporal_id, terminoBusqueda: this.pedido.producto.codigo_producto, filtro: {codigoProducto: true}});
+        const listado = await this.service.post('buscarItemsTemporal', { docTempId: this.pedido.temporal.documento_temporal_id, terminoBusqueda: this.pedido.producto.codigo_producto, filtro: {codigoProducto: true, noAuditados: true}});
         if(this._snackBar.valError(listado)) return;
         this.productos = listado.payload;
         this.pedido.disponibilidad.existenciasProductos = this.marcarSeparados(this.pedido.disponibilidad?.existenciasProductos);
@@ -71,52 +72,117 @@ export class SeleccionLotesComponent implements OnInit {
     }
 
     marcarSeparados(lotes) {
-        if(this.productos?.length){
-            lotes = lotes.map(lote => {
-                let _prod = this.productos.find(item => lote.codigo_producto == item.codigo_producto && lote.lote == item.lote && lote.fecha_vencimiento == item.fecha_vencimiento)
-                if(_prod) {
-                    lote.seleccionado = true;
-                    lote.item_id = _prod.item_id;
-                    lote.cantidad = _prod.cantidad_ingresada;
-                } else {
-                    lote.seleccionado = false;
-                    lote.item_id = null;
-                    lote.cantidad = '';
-                }
-                return lote;
-            })
-        }
-        console.log('lotes :::::::::::::::::::::::::::::::::::::', lotes);
+        let existencias = [];
 
-        return lotes;
+        lotes.forEach(lote => {
+            let encontrado = false;
+            this.productos.forEach(item => {
+                if(lote.codigo_producto == item.codigo_producto && lote.lote == item.lote && lote.fecha_vencimiento == item.fecha_vencimiento){
+                    lote = {...lote};
+                    encontrado = true;
+                    lote.seleccionado = true;
+                    lote.item_id = item.item_id;
+                    lote.cantidad = item.cantidad_ingresada;
+                    existencias.push(lote);
+                }
+            })
+            if(!encontrado){
+                lote.seleccionado = false;
+                lote.item_id = null;
+                lote.cantidad = 0;
+                existencias.push(lote);
+            }
+        })
+
+        console.log('lotes :::::::::::::::::::::::::::::::::::::', existencias);
+        return existencias;
     }
 
 
     async anularSeparacion(row){
+        console.log('row :::::::::::::::::::::::', row);
         let response = await this.service.post('eliminarProductoDocumentoTemporal', {itemId: row.item_id, documentoTemporalId: this.pedido.temporal.documento_temporal_id, codigoProducto: row.codigo_producto});
         if(this._snackBar.valError(response)) return false;
         this._snackBar.open('Se ha eliminado correctamente el producto');
+        this.pedido.producto.cantidad_separada = parseInt(this.pedido.producto.cantidad_separada) - parseInt(row.cantidad);
+        this.pedido.producto.cantidad_pendiente = parseInt(this.pedido.producto.cantidad_pendiente) + parseInt(row.cantidad);
         await this.consultarDisponibilidadProducto();
     }
 
     async agregarItemADocumento(row){
-        let response = await this.service.post('detalleDocumentoTemporalConValidacionCantidadIngresada', {
-            docTmpId: this.pedido.temporal.documento_temporal_id,
-            codigoProducto: row.codigo_producto,
-            lote: row.lote,
-            fechaVencimiento: row.fb,
-            cantidadIngresada: row.cantidad,
-            valorUnitario: this.pedido.producto.valor_unitario,
-            iva: this.pedido.producto.porcentaje_iva,
-            totalCosto:  this.pedido.producto.valor_unitario * row.cantidad,
-            totalCostoPedido: this.pedido.producto.valor_unitario,
-            cantidadSolicitada: this.pedido.producto.cantidad_solicitada,
-            validar: true
-        });
-        if(this._snackBar.valError(response)) return false;
-        this._snackBar.open('Se ha agregado el producto correctamente')
-        console.log('response.payload?.docTmpId :::::::::::::::::::::::::::::::', response.payload?.itemId);
-        return response.payload?.itemId;
+        console.log('row ::::::::::::::::::::::::', this.pedido.producto.porcentaje_gravamen, this.pedido.producto);
+        if(this.pedido.producto.cantidad_pendiente >= parseInt(this.pedido.producto.cantidad_separada) + parseInt(row.cantidad)){
+            let response = await this.service.post('detalleDocumentoTemporalConValidacionCantidadIngresada', {
+                docTmpId: this.pedido.temporal.documento_temporal_id,
+                codigoProducto: row.codigo_producto,
+                lote: row.lote,
+                fechaVencimiento: row.fb,
+                cantidadIngresada: row.cantidad,
+                valorUnitario: this.pedido.producto.valor_unitario,
+                iva: this.pedido.producto.porcentaje_gravamen,
+                totalCosto:  this.pedido.producto.valor_unitario * row.cantidad,
+                totalCostoPedido: this.pedido.producto.valor_unitario,
+                cantidadSolicitada: this.pedido.producto.cantidad_solicitada,
+                validar: true
+            });
+            if(this._snackBar.valError(response)) return false;
+            this._snackBar.open('Se ha agregado el producto correctamente')
+            this.pedido.producto.cantidad_separada = parseInt(this.pedido.producto.cantidad_separada) + parseInt(row.cantidad);
+            this.pedido.producto.cantidad_pendiente = parseInt(this.pedido.producto.cantidad_pendiente) - parseInt(row.cantidad);
+            await this.consultarDisponibilidadProducto();
+            return response.payload?.itemId;
+        } else this._snackBar.open('La cantidad ingresada no puede ser mayor a la pendiente', 'w');
+    }
+
+    auditarPedido(){
+        let _prod = this.pedido.producto;
+        if((_prod.cantidad_pendiente > 0 || _prod.cantidad_separada === 0) && !this.pedido.justificacion)
+            this._snackBar.open('Hay unidades pendiente por favor seleccionelas o justifique la razon', 'w');
+        if(!this.esCantidadIngresadaValida()) return;
+        else {
+            this.service.post('auditarProductoDocumentoTemporal', {
+                docTmpId: this.pedido.temporal.documento_temporal_id,
+                numeroPedido: this.pedido.temporal.numero_pedido,
+                justificacion: {justificacionAuditor: this.pedido.justificacion?.descripcion, observacionAuditor: this.pedido.observacionAuditor},
+                codigoProducto: this.pedido.producto.codigo_producto,
+                auditado: true
+            })
+        }
+    }
+
+    esCantidadIngresadaValida():boolean{
+        let _prod = this.pedido.producto;
+        _prod.cantidad_separada = parseInt(_prod.cantidad_separada);
+        if(_prod.cantidad_separada > _prod.cantidad_solicitada)
+            this._snackBar.open('La cantidad ingresada, debe ser menor o igual a la cantidad solicitada!!.', 'w')
+        else if(_prod.cantidad_separada > _prod.disponibilidad_bodega)
+            this._snackBar.open('La cantidad ingresada, NO PUEDE SER MAYOR A la Disponibilidad en BODEGA!!', 'w')
+        else
+            return true
+        return false;
+    }
+
+    duplicarLote(idx, row){
+        let lote = {...row};
+        lote.seleccionado = false;
+        lote.replica = true;
+        lote.item_id = null;
+        lote.cantidad = '';
+        let _lotes = [...this.pedido.disponibilidad.existenciasProductos];
+        _lotes.splice(idx + 1, 0, lote);
+        this.pedido.disponibilidad.existenciasProductos = _lotes;
+    }
+
+    /**
+      * +Descripcion: asgina un valor a una variable de la clase, (usualmente se usa en onchange para campos difrerentes a inputs)
+      * @param {campo} string : nombre de la variable a la cual se le va a asignar el valor
+      * @param {event} event : el evento para poder obtener el valor
+      * @param {padre} string : en caso de que le variable este dentro de un objecto en este cmapo se envia el nombre del objeto
+      * @returns {void}
+    */
+     asignar(campo:string, $event, padre = undefined){
+        if(padre) this[padre][campo] = $event;
+        else this[campo] = $event;
     }
 
 }

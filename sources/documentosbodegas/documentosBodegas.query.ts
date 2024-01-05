@@ -3079,13 +3079,15 @@ class DocumentosBodegasQuery {
 
         if (filtro.codigoBarras) {
             termino = terminoBusqueda;
-            sqlAux = " where a.auditado = '0' and a.codigo_barras = :3";
+            sqlAux = ` where a.codigo_barras = :3 ${filtro.sinAuditar ? "" : "and a.auditado = '0'"}`;
         } else if (filtro.descripcionProducto) {
-            sqlAux = " where a.auditado = '0' and  a.descripcion_producto ilike :3";
+            sqlAux = ` where a.descripcion_producto ilike :3 ${filtro.sinAuditar ? "" : "and a.auditado = '0'"}`;
         } else if (filtro.codigoProducto) {
             termino = terminoBusqueda;
             sqlAux = " where  a.codigo_producto = :3";
         }
+
+        if(filtro.noAuditados) sqlAux += " and a.auditado = '0' ";
 
         var sql = ` SELECT *
         FROM
@@ -3120,14 +3122,22 @@ class DocumentosBodegasQuery {
            AND a.usuario_id = b.usuario_id
            INNER JOIN inventarios_productos c ON b.codigo_producto = c.codigo_producto
            WHERE a.doc_tmp_id = :1
-             AND a.usuario_id = :2 ) a`;
-
-        sql += sqlAux;
+             AND a.usuario_id = :2 ) a ${sqlAux}
+           order by a.codigo_producto`;
         let query = knex.raw(sql, {1: docTmpId, 2: usuarioId, 3: termino})
-        console.log('codigoProducto ::::::::::::::::::::::::::', this.Glb.sql(query));
 
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
+    }
+
+    // Auditar Producto del Documento Temporal 0 = false ; 1 = true
+    async auditarProductoMovimientoBodegaTemporal(docTmpId, codigoProducto, itemId, auditado, transaccion = null){
+        let sql = ` UPDATE  inv_bodegas_movimiento_tmp_d SET auditado = :1, numero_caja = 1 WHERE ${codigoProducto && !itemId ? " codigo_producto = '" + codigoProducto + "' and auditado = '0'" : ' item_id = ' + itemId }   and  doc_tmp_id = ${docTmpId}; `;
+        let query = knex.raw(sql, {1: auditado ? 1 : 0});
+        console.log('auditarProductoMovimientoBodegaTemporal :::::::::::::::::..', this.Glb.sql(query));
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al auditar el producto', null, null, transaccion);
     }
 
 

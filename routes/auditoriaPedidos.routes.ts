@@ -36,6 +36,12 @@ router.route('/eliminarProductoDocumentoTemporal')
 router.route('/detalleDocumentoTemporalConValidacionCantidadIngresada')
     .post((req:any, res:any) => tcWrapper(auditoriaPedidos.detalleDocumentoTemporalConValidacionCantidadIngresada, wrap, req, res)());
 
+router.route('/obtenerJustificaciones')
+    .get((req:any, res:any) => tcWrapper(auditoriaPedidos.obtenerJustificaciones, wrap, req, res)());
+
+router.route('/auditarProductoDocumentoTemporal')
+    .post((req:any, res:any) => tcWrapper(auditoriaPedidos.auditarProductoDocumentoTemporal, wrap, req, res)());
+
 
 
 

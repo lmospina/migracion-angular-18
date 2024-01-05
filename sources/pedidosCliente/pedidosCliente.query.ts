@@ -2046,7 +2046,7 @@ class Query {
         let query = knex.raw(sql, {1: cotizacion.numeroCotizacion, 2: cotizacion.total});
         console.log('__insertarEncabezadoPedidoCliente', this.Glb.sql(query));
         if (transaccion) query.transacting(transaccion);
-        return await this.Glb.rawSelectResponse(query, false, transaccion);
+        return await this.Glb.builderSelectResponse(query, false, transaccion);
     }
 
     async __generar_detalle_pedido_cliente(cotizacion:any, transaccion:any = null){

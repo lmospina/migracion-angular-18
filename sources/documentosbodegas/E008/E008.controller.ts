@@ -190,13 +190,11 @@ export default class E008Controller {
             {op: 'docTmpId', txt: 'documento temporal', strict:false},
             {op: 'codigoProducto', txt: 'codigo producto'},
             {op: 'cantidadPendiente', txt: 'cantidad pendiente'},
-            {op: 'justificacion', txt: 'justificacion'},
-            {op: 'justificacionAuditor', txt: 'justificacion auditor', strict:false},
             {op: 'usuarioId', txt: 'usuario'},
-            {op: 'observacion', txt: 'observacion', strict:false}
         ]);
+        if(!data.justificacionSeparador && !data.justificacionAuditor) throw {msg: 'La justificación es necesaria'}
         if(validacion) throw {msg: validacion};
-        let payload = await this.e008Hlp.gestionarJustificacionesTemporalesPendientes(data.docTmpId, data.usuarioId, data.codigoProducto, data.justificacion, data.justificacionAuditor, data.observacion, data.cantidadPendiente, data.existencia);
+        let payload = await this.e008Hlp.gestionarJustificacionesTemporalesPendientes(data.docTmpId, data.usuarioId, data.codigoProducto, data.justificacionSeparador, data.observacionSeparador, data.justificacionAuditor, data.observacionAuditor, data.cantidadPendiente, data.existencia);
         res.send(this.Glb.r({payload}));
     }
 
@@ -262,6 +260,20 @@ export default class E008Controller {
         let validacion = this.Glb.validarCampos(data, [{op: 'docTempId', txt: 'documento temporal'}, {op: 'filtro', txt: 'filtro', obj:true}, {op: 'terminoBusqueda', txt: 'terminoBusqueda', strict:false}, {op: 'usuarioId', txt: 'usuario'}]);
         if(validacion) throw {msg: validacion};
         let payload = await this.e008Hlp.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporalPorTermino(data.docTempId, data.terminoBusqueda, data.filtro, data.usuarioId);
+        res.send(this.Glb.r({payload}));
+    }
+
+
+    /**
+        * +Descripcion: Eliminar Producto Documento Temporal CLIENTES / FARMACIAS
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async auditarProductoDocumentoTemporal(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('auditarProductoDocumentoTemporal ====================>', data);
+        let validacion = this.Glb.validarCampos(data, [{op: 'docTmpId', txt: 'Documento temporal id'},{op: 'codigoProducto', txt: 'codigo producto'},{op: 'justificacion', txt: 'justificacion', obj: true},{op: 'numeroPedido', txt: 'numero pedido'}, {op: 'auditado', txt: 'auditado', strict: false}, {op: 'usuarioId', txt: 'usuario'}]);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.e008Hlp.auditarProductoDocumentoTemporal(data.docTmpId, data.usuarioId, data.codigoProducto, data.itemId, data.numeroPedido, data.auditado, data.justificacion);
         res.send(this.Glb.r({payload}));
     }
 

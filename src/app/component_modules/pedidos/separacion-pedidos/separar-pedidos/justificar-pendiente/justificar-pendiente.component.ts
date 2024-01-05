@@ -40,11 +40,10 @@ export class JustificarPendienteComponent implements OnInit {
         if(this.justificacion?.descripcion){
             console.log('producto :::::::::::::::::::::::', this.pedido.temporal);
             let response = await this.service.post('justificacionPendientes', {
-                observacion: this.observacion,
-                justificacion: this.justificacion.descripcion,
+                observacionSeparador: this.observacion,
+                justificacionSeparador: this.justificacion.descripcion,
                 docTmpId: this.pedido?.temporal?.documento_temporal_id || '',
                 codigoProducto: this.pedido?.producto?.codigo_producto,
-                justificacionAuditor: '',
                 cantidadPendiente: this.pedido?.producto?.cantidad_pendiente,
                 existencia: this.pedido.disponibilidad.stock,
             })

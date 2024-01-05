@@ -340,6 +340,8 @@ const ApiRoutes = {
         buscarItemsTemporal: ruta('buscarItemsTemporal',auditarPedidos),
         eliminarProductoDocumentoTemporal: ruta('eliminarProductoDocumentoTemporal',auditarPedidos),
         detalleDocumentoTemporalConValidacionCantidadIngresada: ruta('detalleDocumentoTemporalConValidacionCantidadIngresada',auditarPedidos),
+        obtenerJustificaciones: ruta('obtenerJustificaciones',auditarPedidos),
+        auditarProductoDocumentoTemporal: ruta('auditarProductoDocumentoTemporal',auditarPedidos),
 
 
     },

@@ -327,13 +327,12 @@ class E008Helper {
     }
 
     // Ingresar las justificaciones de los productos pendientes en el desapAcho de CLIENTES / FARMACIAS
-    async gestionarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacion, justificacionAuditor, observacion, cantidadPendiente, existencia){
-        // let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
+    async gestionarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, observacionSeparador, justificacionAuditor, observacionAuditor, cantidadPendiente, existencia, trxn = null){
+        let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
         let justificaciones = docTmpId ?  await this.e008Qry.consultarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto) : [];
-        if(justificaciones.length) await this.e008Qry.actualizarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacion, observacion, cantidadPendiente, existencia, justificacionAuditor)
-        else await this.e008Qry.ingresarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacion, observacion, cantidadPendiente, existencia, justificacionAuditor)
-        console.log('justificaciones ::::::::::::::::::::::::::::', justificaciones);
-        // if(!trxn) trx.commit();
+        if(justificaciones.length) await this.e008Qry.actualizarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionAuditor, cantidadPendiente, existencia, observacionSeparador, observacionAuditor, trx);
+        else await this.e008Qry.ingresarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionSeparador, cantidadPendiente, existencia, justificacionAuditor)
+        if(!trxn) trx.commit();
     }
 
 
@@ -403,7 +402,7 @@ class E008Helper {
         console.log('doc --- :::::::::::::::::::::::::::::', doc);
         if(!doc) throw {msg: 'El Documento Temporal No Existe'};
         let detallePedido:any = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarDetallePedidoClientes(numeroPedido, doc.empresa_id, {...filtro, terminoBusqueda});
-        let detalleTemp = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporalPorTermino(doc.documento_temporal_id,terminoBusqueda, filtro, doc.usuario_id);
+        let detalleTemp = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporalPorTermino(doc.documento_temporal_id,terminoBusqueda, {...filtro, sinAuditar: true}, doc.usuario_id);
 
         //Por el momento no se considera necesarios ya que es para si los productos del detalle estan repetidos
         // detallePedido = this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.psCtl().psHlp.unificarLotesDetalle(detallePedido);
@@ -413,29 +412,58 @@ class E008Helper {
             let justificaciones = await this.e008Qry.consultarJustificacionesTemporalesPendientes(doc.documento_temporal_id, doc.usuario_id,detalleTemp.length ? detalleTemp.map(el => `'${el.codigo_producto}'`) : [])
             let error = '';
             listaProductos = detalleTemp.map(detalle => {
-                detalle.justificaciones = justificaciones.filter(value => detalle.codigo_producto === value.codigo_producto);
-                let producto = detallePedido.find(value => detalle.codigo_producto === value.codigo_producto);
-                if (producto) {
-                    detalle.cantidad_separada = detalle.cantidad_ingresada;
-                    detalle.cantidad_solicitada = producto.cantidad_solicitada;
-                    detalle.cantidad_pendiente = producto.cantidad_pendiente;
-                    detalle.cantidad_ingresada = parseInt(producto.cantidad_ingresada);
-                    detalle.porcentaje_gravamen = producto.porcentaje_iva;
-                    return detalle;
-                } else error = `El producto ${detalle.codigo_producto} no fue indeitificado en el detalle`;
-
+                if(detalle.auditado == '0'){
+                    detalle.justificaciones = justificaciones.filter(value => detalle.codigo_producto === value.codigo_producto);
+                    let producto = detallePedido.find(value => detalle.codigo_producto === value.codigo_producto);
+                    if (producto) {
+                        detalle.cantidad_separada = parseInt(producto.cantidad_ingresada);
+                        detalle.cantidad_solicitada = producto.cantidad_solicitada;
+                        detalle.cantidad_pendiente = producto.cantidad_pendiente;
+                        detalle.cantidad_ingresada = parseInt(producto.cantidad_ingresada);
+                        detalle.porcentaje_gravamen = producto.porcentaje_iva;
+                        detalle.valor_unitario = producto.valor_unitario;
+                        detalle.porcentaje_iva = producto.porcentaje_gravamen;
+                        return detalle;
+                    } else error = `El producto ${detalle.codigo_producto} no fue indeitificado en el detalle`;
+                }
             })
             if(error) throw {msg: error}
+        } else {
+            detallePedido.forEach(producto => {
+
+                if(!listaProductos.find(_prod => _prod.codigo_producto == producto.codigo_producto)){
+                    producto.cantidad_separada = 0;
+                    listaProductos.push(producto);
+                }
+
+            })
         }
-
-        detallePedido.forEach(producto => {
-            if(!listaProductos.find(_prod => _prod.codigo_producto == producto.codigo_producto)){
-                producto.cantidad_separada = 0;
-                listaProductos.push(producto);
-            }
-
-        })
         return listaProductos;
+    }
+
+
+    /**
+        * +Descripcion: Datos requeridos para auditar con la justificacion
+        * IMPORTANTE: En caso de no enviarse el itemId , pero si el codigoProducto auditara todo el codigo
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async auditarProductoDocumentoTemporal(docTmpId, usuarioId, codigoProducto, itemId, numeroPedido, auditado, justificacion){
+        let trx =  await this.e008Qry.knex.transaction();
+        if(auditado){
+            if(codigoProducto && !itemId){
+                let producto:any = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarDetallePedidoClientes(numeroPedido, null, {codigoProducto: true, terminoBusqueda:codigoProducto});
+                if(producto.length == 0 || producto.length > 1) {trx.rollback(); throw {msg: 'Error al validar producto detalle'};}
+                producto = producto[0];
+                if(producto.cantidad_pendiente > 0){
+                    console.log('Aquii voy :::::::::::::::::::::::::::::::::::::');
+                    if(!justificacion.justificacionAuditor) {trx.rollback(); throw {msg: 'Hay pendientes la justificación es necesaria'}}
+                    await this.gestionarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, '', '', justificacion.justificacionAuditor, justificacion.observacionAuditor, producto.cantidad_pendiente, producto.existencia_bodega, trx);
+                }
+            }
+        } else await this.e008Qry.eliminarJustificacionesTemporalesProducto(docTmpId, codigoProducto, usuarioId, trx);
+        await this.dsbsCtl().dsbsHlp.dsbsQry.auditarProductoMovimientoBodegaTemporal(docTmpId, codigoProducto, itemId, auditado, trx)
+        trx.commit();
+
     }
 
 

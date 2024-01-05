@@ -12,7 +12,7 @@
         <mat-label>Observación</mat-label>
         <textarea matInput [(ngModel)]="observacion"></textarea>
     </mat-form-field>
-    <app-dft-select-srch-ngx _width="100%" [data]="pedido.justificaciones" [value]="justificacion" placeholder="Selecciona el reponsable"  class="dft_mr_right_5"
+    <app-dft-select-srch-ngx _width="100%" [data]="pedido.justificaciones" [value]="justificacion" placeholder="Selecciona una justificación"  class="dft_mr_right_5"
                 (valueChange)="asignar('justificacion',$event)" ></app-dft-select-srch-ngx>
 </div>
 <div mat-dialog-actions style="direction: rtl;">

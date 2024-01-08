@@ -53,6 +53,9 @@ router.route('/guardarTodoPendiente')
 router.route('/dispensacionNormal')
     .post((req: any, res: any) => tcWrapper(dispensacionHC.dispensacionNormal, wrap, req, res)());
 
+router.route('/dispensacionPendientes')
+    .post((req: any, res: any) => tcWrapper(dispensacionHC.dispensacionPendientes, wrap, req, res)());
+
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));
 

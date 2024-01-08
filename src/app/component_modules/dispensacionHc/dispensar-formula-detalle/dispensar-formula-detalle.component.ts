@@ -61,12 +61,13 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       evolucion_id: this.data.evolucion_id
     }
     let listaMedicamentosFormuladosPendientes = await this.service.get('listarMedicamentosFormuladosPendientes', obj);
-
+    console.log("@@@@@@@@@@@@@@@@@listaMedicamentosFormuladosPendientes>>>>>>>>>>>>>    ",listaMedicamentosFormuladosPendientes);
+    
     if (this._snackBar.valError(listaMedicamentosFormuladosPendientes)) return;
-    this.medicamentosFormuladosPendientes = listaMedicamentosFormuladosPendientes.payload;
+    this.medicamentosFormulados = listaMedicamentosFormuladosPendientes.payload;
     console.log("veamos que hay en el listadoTipoDocumento >>>> ", this.medicamentosFormulados);
 
-    // await this.inicializarTabla();
+    await this.inicializarTabla();
   }
 
   async consultarProductoTemporal() {
@@ -96,7 +97,14 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     let eliminarItem = await this.service.post('eliminarTemporalFormula', obj);
     if (this._snackBar.valError(eliminarItem)) return;
 
-    await this.listarMedicamentosFormulados();
+    if (this.data.pendientes=== 0) {
+      await this.listarMedicamentosFormulados();
+
+    } else if(this.data.pendientes=== 1) {
+
+      await this.listarMedicamentosFormuladosPendientes();
+
+    }
     await this.consultarProductoTemporal();
 
   }
@@ -173,10 +181,14 @@ export class DispensarFormulaDetalleComponent implements OnInit {
         });
         dialogRef.afterClosed().subscribe(async result => {
           console.log("resultado en >>< ", result);
+          console.log("this.data.pendientes ", this.data.pendientes);
           if (this.data.pendientes == 0) {
             this.listarMedicamentosFormulados() 
           }else{
               // bla bla bla 
+                await this.listarMedicamentosFormuladosPendientes();
+          
+              
           }
           
         })
@@ -201,7 +213,14 @@ export class DispensarFormulaDetalleComponent implements OnInit {
           animation: { to: 'left' }
         });
         dialogRef.afterClosed().subscribe(async result => {
-          await this.listarMedicamentosFormulados();
+          if (this.data.pendientes=== 0) {
+            await this.listarMedicamentosFormulados();
+      
+          } else if(this.data.pendientes=== 1) {
+      
+            await this.listarMedicamentosFormuladosPendientes();
+      
+          }
           await this.consultarProductoTemporal();
         })
       } else {
@@ -240,7 +259,14 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       animation: { to: 'left' }
     });
     dialogRef.afterClosed().subscribe(async result => {
-      await this.listarMedicamentosFormulados();
+      if (this.data.pendientes=== 0) {
+        await this.listarMedicamentosFormulados();
+  
+      } else if(this.data.pendientes=== 1) {
+  
+        await this.listarMedicamentosFormuladosPendientes();
+  
+      }
       await this.consultarProductoTemporal();
     })
     
@@ -255,7 +281,14 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     this.evolucion = this.data.evolucion_id;
     this.tabla.resizeTable(600);
 
-    await this.listarMedicamentosFormulados();
+    if (this.data.pendientes=== 0) {
+      await this.listarMedicamentosFormulados();
+
+    } else if(this.data.pendientes=== 1) {
+
+      await this.listarMedicamentosFormuladosPendientes();
+
+    }
     await this.consultarProductoTemporal();
 
   }

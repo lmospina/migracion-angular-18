@@ -649,6 +649,13 @@ class Global {
         return `${req.protocol}://${req.hostname}:${Settings.frontendPort}${slash == true ? '/' : ''}`;
     }
 
+    public DOCUMENTO_ID_FARMACIA_APOYO()
+    {
+        return{
+            docuemnto_id: "801",
+        } 
+    }
+
 }
 
 export default Global;

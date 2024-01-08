@@ -78,7 +78,7 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
       + " "+ this.data.apellidos,
       tipoFormula: this.tipoFormula,
       sw_domicilio: this.sw_domicilio,
-      numero_recetario: this.numeroReceratio,
+      numero_recetario: this.numeroReceratio || null,
       formulaId: this.data.numero_formula,
       todoPendiente:0,
       tipoEstadoFormula: this.tipoEstadoFormula,
@@ -99,21 +99,28 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
     }
 
 
+    console.log("this.estadoEntregaFormula >>> ", this.estadoEntregaFormula);
     
 
     if(this.estadoEntregaFormula === 0){
       if(this.todoPendiente == 1) {
-          let guardar_todo_pendiente = await this.service.post('dispensacionNormal', obj);
-          if (this._snackBar.valError(guardar_todo_pendiente)) return;
+          let dispensacion_normal = await this.service.post('dispensacionNormal', obj);
+          if (this._snackBar.valError(dispensacion_normal)) return;
       }else{
         let guardar_todo_pendiente = await this.service.post('guardarTodoPendiente', obj);
         if (this._snackBar.valError(guardar_todo_pendiente)) return;
       }
     }  
 
+    if(this.estadoEntregaFormula === 1){
+      let dispensacion_pendientes = await this.service.post('dispensacionPendientes', obj);
+      if (this._snackBar.valError(dispensacion_pendientes)) return;
+
+    }
+
     this.onClose();
-    // const ruta = `dispensacionHc/#/dispensar-formula`;
-    // this.router.navigate([ruta], { });
+    const ruta = `dispensacionHc/#/dispensar-formula`;
+    this.router.navigate([ruta], { });
   }
 
   onClose() {

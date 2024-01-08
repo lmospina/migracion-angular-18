@@ -253,5 +253,23 @@ export default class dispensacionHCController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
     
+    async dispensacionPendientes(req:Request, res:Response){
+        let data:any = req.body;
+        let campos = [
+            {op: 'evolucion_id', txt: 'evolucion'},
+            {op: 'variable', txt: 'variable'},
+            {op: 'tipoFormula', txt: 'tipo formula'},
+            // {op: 'tipoEstadoFormula', txt: 'tipo estado formula'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        console.log("dispensacionPendientes - data XD>>>XD>>>XD>>>XD>>>XD>>>XD>>>XD>>>XD>>> ", data);
+        
+
+        let response = await this.chHelper.dispensacionPendientes(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+    
 
 }

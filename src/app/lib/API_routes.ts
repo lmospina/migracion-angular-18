@@ -368,6 +368,7 @@ const ApiRoutes = {
         listarTipoFormula: ruta('listarTipoFormula', dispensacionHc),
         guardarTodoPendiente: ruta('guardarTodoPendiente', dispensacionHc),
         dispensacionNormal: ruta('dispensacionNormal', dispensacionHc),
+        dispensacionPendientes: ruta('dispensacionPendientes', dispensacionHc),
 
     },
 

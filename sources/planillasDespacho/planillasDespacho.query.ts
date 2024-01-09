@@ -363,6 +363,10 @@ class PlanillasDespachoQuery {
         var query = knex.raw(sql, {1: planillaId, 2: terminoBusqueda});
         return await this.Glb.builderSelectResponse(query);
     }
+
+    async consultarDocumentosPlanillaDespachoDetalle(obj:any){
+        //queda pendiente para finalizar
+    }
 }
 export default PlanillasDespachoQuery;
 

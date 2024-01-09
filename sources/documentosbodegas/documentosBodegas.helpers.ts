@@ -1044,6 +1044,8 @@ class documentosBodegasHelpers {
     consulta = result12;
 
     let result13 = await this.dsbsQry.listarParametrosRetencion(parametros)
+    console.log("result13 ----------------------------- ", result13);
+    
     impuesto = result13;
 
     var valores = {

@@ -88,6 +88,7 @@ import { SincronizacionDocumentosComponent } from './component_modules/sincroniz
 import { AsignacionCuentasComponent } from './component_modules/sincronizacion/asignacion-cuentas/asignacion-cuentas.component';
 import { ValidacionEgresosComponent } from './component_modules/validaciondespachos/validacion-egresos/validacion-egresos.component';
 import { EntradaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada/entrada.component';
+import { SalidaComponent } from './component_modules/validaciondespachos/entrada-salida/salida/salida.component';
 import { EntradaSalidaAdministradorComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida-administrador.component';
 import { AuditoriaContratosComponent } from './component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
 import { AuditoriaLotesComponent, auditoriaLotesLogs } from './component_modules/auditorias/auditoria-lotes/auditoria-lotes.component';
@@ -234,6 +235,7 @@ import { SeleccionLotesComponent } from './component_modules/pedidos/auditar-ped
     AsignacionCuentasComponent,
     ValidacionEgresosComponent,
     EntradaComponent,
+    SalidaComponent,
     EntradaSalidaAdministradorComponent,
     ParametrizacionProductosClientesComponent,
     AuditoriaContratosComponent,

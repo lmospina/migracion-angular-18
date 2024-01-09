@@ -1,12 +1,16 @@
-import { Component, OnInit } from '@angular/core'
+import { Component, NgModule, OnInit } from '@angular/core'
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms'
 import { validacionDespachosService } from 'src/app/services/validacionDespachos/validacionDespachos.service'
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import Form from '../../../../helpers_g/form';
 import Tabla from '../../../../helpers_g/tabla';
 import  ComunicacionesService  from '../../../../services/comunicaciones.service';
+import { MainToolbarComponent } from 'src/app/component_utilities/main-toolbar/main-toolbar.component'
 
-
+// @NgModule({
+//   providers: [MainToolbarComponent],
+//   // ...
+// })
 @Component({
   selector: 'app-entrada',
   templateUrl: './entrada.component.html',
@@ -25,7 +29,7 @@ export class EntradaComponent implements OnInit {
   listaClientes: any = []
   valueClientes: any
   listaOperarios: any = []
-  ValueOperarios: any
+  valueOperarios: any
   listaRegistroEntrada: any []
   modoEdicion: boolean = false
   paginaActual: number = 1;
@@ -40,6 +44,7 @@ export class EntradaComponent implements OnInit {
   opened_:  boolean
   loading: boolean = false
   modificarDatos: any
+  registroEntradaId: any
 
   constructor(private formBuilder: FormBuilder,
     private comunicacionesService:ComunicacionesService,
@@ -47,27 +52,33 @@ export class EntradaComponent implements OnInit {
     private _snackBar: SnackBarService,
     public form: Form,
     public tabla: Tabla,
+    private MainToolbarComponent: MainToolbarComponent
   ) { }
 
 
   //---------------------------------Funciones---------------------------------//
 
   async ngOnInit(): Promise<void> {
-    await this.listarOperarios()
-    await this.listarPrefijos()
+    this.MainToolbarComponent.toggleMenu()
+    // await this.listarOperarios()
+    // await this.listarPrefijos()
     this.inicializarFormulario()
     this.subscribeOpenedMenu()
     this.inicializarTabla();
     this.tabla.resizeTable(600);
   }
 
+  // toggleMenu(){
+  //   this.comunicacionesService.toggleMenu(!(this.opened_))
+  // }
+
   inicializarFormulario() {
     this.formulario = new FormGroup({
       numGuia: new FormControl({value: '', disabled: false}, Validators.required),
       numDocFac: new FormControl({value: '', disabled: false}),
-      caja: new FormControl({value: '', disabled: false}, Validators.required),
-      nevera: new FormControl({value: '', disabled: false}, Validators.required),
-      bolsa: new FormControl({value: '', disabled: false}, Validators.required),
+      caja: new FormControl({value: null, disabled: false}, Validators.required),
+      nevera: new FormControl({value: null, disabled: false}, Validators.required),
+      bolsa: new FormControl({value: null, disabled: false}, Validators.required),
       observacion: new FormControl({value: '', disabled: false}),
     })
 
@@ -99,18 +110,66 @@ export class EntradaComponent implements OnInit {
         prefijo : this.valuePrefijos?.prefijo,
         numero : this.formulario.get('numDocFac').value,
         numeroGuia : this.formulario.get('numGuia').value,
-        tipoEmpaque : {cantidadCaja:this.formulario.get('caja').value,
-          cantidadNevera: this.formulario.get('nevera').value,
-          cantidadBolsa: this.formulario.get('bolsa').value},
+        tipoEmpaque : {
+          cantidadCaja: this.formulario.get('caja').value != null ? parseInt(this.formulario.get('caja').value) : this.formulario.get('caja').value,
+          cantidadNevera: this.formulario.get('nevera').value != null ? parseInt(this.formulario.get('nevera').value) : this.formulario.get('nevera').value,
+          cantidadBolsa: this.formulario.get('bolsa').value != null ? parseInt(this.formulario.get('bolsa').value) : this.formulario.get('bolsa').value
+        },
         tipoIdtercero : this.valueClientes?.tipo_id_tercero,
         terceroId : this.valueClientes?.tercero_id,
         transportadoraId : this.valueTransportadoras?.transportadora_id,
         observacion : this.formulario.get('observacion').value,
-        operario_id : this.ValueOperarios?.operario_id
+        operario_id : this.valueOperarios?.operario_id
       }
 
       await this.registroEntrada(obj)
-      // cargar formulario
+    } else {
+      const caja = this.formulario.get('caja').value
+      const nevera = this.formulario.get('nevera').value
+      const bolsa = this.formulario.get('bolsa').value
+      const numGuia = this.formulario.get('numGuia').value
+    
+      if (!caja && !nevera && !bolsa) {
+        this.actualizarValidators('colocar1')
+        this._snackBar.open('Debe digitar la Cantidad de empaque', 'e')
+        this.formulario.controls['caja'].setValue(null)
+        this.formulario.controls['nevera'].setValue(null)
+        this.formulario.controls['bolsa'].setValue(null)
+        return 
+      }else if (!numGuia){
+        this.actualizarValidators('colocar2')
+        this._snackBar.open('Debe digitar numero de Factura o numero de Guia', 'e')
+        this.formulario.controls['numGuia'].setValue(null)
+        return
+      }else if (!caja && !nevera && !bolsa && !numGuia){
+        this.actualizarValidators('todos')
+        this._snackBar.open('Diligenciar los campos obligatorios', 'e')
+        return
+      }
+    }
+  }
+
+  async actualizarEntrada(){
+    if (!this.formulario.errors.alMenosUno) {
+      this.actualizarValidators('quitar')
+      let obj = {
+        registro_entrada_bodega_id: this.registroEntradaId,
+        prefijo : this.valuePrefijos?.prefijo,
+        numero : this.formulario.get('numDocFac').value,
+        numeroGuia : this.formulario.get('numGuia').value,
+        tipoEmpaque : {
+          cantidadCaja: this.formulario.get('caja').value != null ? parseInt(this.formulario.get('caja').value) : this.formulario.get('caja').value,
+          cantidadNevera: this.formulario.get('nevera').value != null ? parseInt(this.formulario.get('nevera').value) : this.formulario.get('nevera').value,
+          cantidadBolsa: this.formulario.get('bolsa').value != null ? parseInt(this.formulario.get('bolsa').value) : this.formulario.get('bolsa').value
+        },
+        tipoIdtercero : this.valueClientes?.tipo_id_tercero,
+        terceroId : this.valueClientes?.tercero_id,
+        transportadoraId : this.valueTransportadoras?.transportadora_id,
+        observacion : this.formulario.get('observacion').value,
+        operario_id : this.valueOperarios?.operario_id
+      }
+
+      await this.modificarEntrada(obj)
     } else {
       const caja = this.formulario.get('caja').value
       const nevera = this.formulario.get('nevera').value
@@ -176,7 +235,7 @@ export class EntradaComponent implements OnInit {
     this.valueClientes = null
     this.valuePrefijos = null
     this.valueTransportadoras = null
-    this.ValueOperarios = null
+    this.valueOperarios = null
   }
 
   onKeyPressAll(event: KeyboardEvent) {
@@ -189,6 +248,7 @@ export class EntradaComponent implements OnInit {
 
   async modificar(row){
     this.cancelarEdicion()
+    this.registroEntradaId = null
     this.formulario.setValue({
       numGuia: row.numero_guia,
       numDocFac: row.numero,
@@ -214,9 +274,10 @@ export class EntradaComponent implements OnInit {
     }
 
     if(row.operario_id != null){
-      this.ValueOperarios = this.listaOperarios.find(item => item.operario_id === row.operario_id)
+      this.valueOperarios = this.listaOperarios.find(item => item.operario_id === row.operario_id)
     }
     
+    this.registroEntradaId = row.registro_entrada_bodega_id
     this.modoEdicion = true
   }
 
@@ -313,15 +374,15 @@ export class EntradaComponent implements OnInit {
   }
   
   async listarRegistroEntrada(){
-
+    this.loading = true
     let obj = {
       busqueda: this.filtroBusqueda,
       page: this.paginaActual,
       pageSize: this.page.limit
     }
-
     let result = await this.vdService.get('listarRegistroEntrada', obj)
     if(this._snackBar.valError(result)) return []
+    this.loading = false
     this.listaRegistroEntrada = result.payload
     return this.listaRegistroEntrada
   }
@@ -341,9 +402,12 @@ export class EntradaComponent implements OnInit {
     return result
   }
 
-  async modificarEntrada() {
-    console.log('Debera modificar la entrada')
-    
+  async modificarEntrada(obj) {    
+    let result = await this.vdService.post('modificarRegistroEntradaBodega', obj)
+    if(this._snackBar.valError(result)) return []
+    this.cancelarEdicion()
+    this._snackBar.open('Actualizado Correctamente', 's')
+    return result
   }
 
 }

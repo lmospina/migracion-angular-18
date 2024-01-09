@@ -1,11 +1,9 @@
 import { Router } from 'express';
 import ValidacionDespachosController from '../sources/validacionDespachos/validacionDespachos.controller';
-// import TercerosController from '../sources/terceros/terceros.controller';
 import tcWrapper from '../global_helpers/middlewares/errorHandler';
 
 const router = Router();
 const validacionD:ValidacionDespachosController = new ValidacionDespachosController();
-// const terceros:TercerosController = new TercerosController();
 const wrap:object = {ctrl: validacionD, file: 'validacionD'};
 
 router.route('/listarTransportadoras')
@@ -20,8 +18,17 @@ router.route('/listarTerceros')
 router.route('/listarPrefijosEspecialEmpresa')
     .get((req:any, res:any) => tcWrapper(validacionD.listarPrefijosEspecialEmpresa, wrap, req, res)());
 
+router.route('/listarCiudadesPais')
+    .get((req:any, res:any) => tcWrapper(validacionD.listarCiudadesPais, wrap, req, res)());
+
+router.route('/listarRegistroSalida')
+    .get((req:any, res:any) => tcWrapper(validacionD.listarRegistroSalida, wrap, req, res)());
+
 router.route('/registroEntrada')
     .post((req:any, res:any) => tcWrapper(validacionD.registroEntrada, wrap, req, res)());
+
+router.route('/modificarRegistroEntradaBodega')
+    .post((req:any, res:any) => tcWrapper(validacionD.modificarRegistroEntradaBodega, wrap, req, res)());
 
 
 router.route('*')

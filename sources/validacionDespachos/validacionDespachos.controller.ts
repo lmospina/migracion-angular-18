@@ -27,7 +27,7 @@ export default class validacionDespachosController {
     }
 
     /**
-        * +Descripcion: Lista los productos para modulo de auditoria x descripcion, molecula o codigo
+        * +Descripcion: Lista las entradas x descripcion, molecula o codigo
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarRegistroEntrada(req:Request, res:Response){        
@@ -60,7 +60,7 @@ export default class validacionDespachosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async registroEntrada(req:Request, res:Response){
-        console.log("registroEntrada controller  ---------------------- ",req.body);        
+        let trx = await this.vdQry.knex.transaction()
         let data: any = req.body
         let campos = [
             {op: 'tipoEmpaque', txt: 'Tipo de empaque'},
@@ -68,8 +68,46 @@ export default class validacionDespachosController {
         ]
         let validacion = this.Global.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}
-        let error = await this.vdQry.registroEntrada(data)
-        // trx.commit()
-        res.send(this.Global.r({error}))
+        let payload = await this.vdQry.registroEntrada(data)
+        trx.commit()
+        res.send(this.Global.r({error:false, payload}))
     }
+
+    /**
+        * +Descripcion: Crear un registro de entrada
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async modificarRegistroEntradaBodega(req:Request, res:Response){
+        let trx = await this.vdQry.knex.transaction()
+        let data: any = req.body
+        let campos = [
+            {op: 'registro_entrada_bodega_id', txt: 'Id registro entrada'},
+            {op: 'tipoEmpaque', txt: 'Tipo de empaque'},
+            {op: 'numeroGuia', txt: 'Numero Guia'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let payload = await this.vdQry.modificarRegistroEntradaBodega(data)
+        trx.commit()
+        res.send(this.Global.r({error:false, payload}))
+    }
+
+    /**
+        * +Descripcion: Crear un registro de entrada
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarCiudadesPais(req:Request, res:Response){
+       await this.vdHlp.cdsCtl().listarCiudadesPais(req, res)
+    }
+
+    
+    /**
+        * +Descripcion: Lista las salidas x descripcion, molecula o codigo
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarRegistroSalida(req:Request, res:Response){        
+        let response = await this.vdQry.listarRegistroSalida(req.query);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
 }

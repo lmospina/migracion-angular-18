@@ -382,6 +382,9 @@ const ApiRoutes = {
         listarTerceros: ruta('listarTerceros', validacionDespachos),
         listarPrefijosEspecialEmpresa: ruta('listarPrefijosEspecialEmpresa', validacionDespachos),
         registroEntrada: ruta('registroEntrada', validacionDespachos),
+        modificarRegistroEntradaBodega: ruta('modificarRegistroEntradaBodega', validacionDespachos),
+        listarCiudadesPais: ruta('listarCiudadesPais', validacionDespachos),
+        listarRegistroSalida: ruta('listarRegistroSalida', validacionDespachos),
     },
 }
 

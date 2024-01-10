@@ -17,7 +17,7 @@ export default class facturacionProveedoresController {
 
     async ingresarFactura(req: Request, res: Response) {
         let data: any = req.body
-        let campos = [            
+        let campos = [
             {op: 'numeroFactura', txt: 'Numero Factura'},
             {op: 'descripcionFactura', txt: 'Descripcion Factura'},
             {op: 'fechaRadicacion', txt: 'Fecha Radicacion'},
@@ -28,7 +28,7 @@ export default class facturacionProveedoresController {
         if(validacion) throw {msg: validacion};
         data.serverUrl = this.Global.getReqReferer(req)
         let error = await this.facturacionProveedoresHelpers.ingresarFactura(data);
-        res.send(this.Global.r({error}));
+        res.send(this.Global.r(error));
     }
 
 }

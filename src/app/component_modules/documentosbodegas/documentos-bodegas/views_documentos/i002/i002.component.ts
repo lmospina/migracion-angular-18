@@ -243,7 +243,7 @@ export class I002Component implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe(async result => {
-            
+            this.limpiarDatos()
         })
     }
 
@@ -727,22 +727,16 @@ export class crearDocumentoFacturar implements OnInit {
             numeroFactura: this.numeroFactura,
             totalDescuento: this.ttalDescuento,
             descripcionFactura: this.observacionFac,
-            descripcionFija: this.obseracionDoc
+            descripcionFija: this.obseracionDoc,
+            nombreUsuario: JSON.parse(localStorage.getItem('data')).nombreUsuario,
         };
         
         const response = await this.crearDocumento()
 
-        // console.log("parametros crearDocumento ----------------------- ", response);
+        let datos = await this.recorreProductos(parametros, response.payload.recepcion_parcial_id)
 
-        let datos = this.recorreProductos(parametros, response.payload.recepcion_parcial_id)
-
-        // let datos = await this.recorreProductos(parametros, 1523456)
-
-        // let response = await this.ingresarFactura(datos)
-
-        console.log("parametros crearDocumento ----------------------- ", response);
-
-           
+        let responseF = await this.ingresarFactura(datos)
+        this.dialogRef.close()
     }
 
     totalFacturaValida: boolean = true;
@@ -771,29 +765,7 @@ export class crearDocumentoFacturar implements OnInit {
         }else
             this.numeroFacturaValida = true
     }
-      
 
-
-    // that.recorreProductos = function(datos, recepcion_parcial_id, callback) {
-    //     var i = 0;
-
-    //     datos.recepciones.forEach(function(data) {
-    //         datos.recepciones[i].recepcion_parcial = recepcion_parcial_id;
-    //         i++;
-    //     });
-    //         datos
-    //     console.log("que envia aqui ------------------------ ", datos);
-    //     callback(datos);
-    // };
-
-    
-
-    async crearDocFactura(){
-
-        await this.crearDocumento()
-
-        // await this.recorreProductos
-    }
 
     async recorreProductos(datos,recepcion_parcial_id){
         let i = 0
@@ -806,15 +778,21 @@ export class crearDocumentoFacturar implements OnInit {
         return datos
     }
 
-    async ingresarFactura(obj){
-        // let obj = {
-        //     prefijo: this.data.prefijo,
-        //     codigo_proveedor_id: this.valueListaProveedores.id,
-        //     bloquearEstados: true,
-        //     termino_busqueda: terminoBusqueda
-        // }        
+    async ingresarFactura(obj){              
         const response = await this.service.ingresarFactura(obj);
-        if(this._snackBar.valError(response)) return [];
+        // if(this._snackBar.valError(response)) return [];
+        console.log("ingresarFactura ----------------------------------------- ", response);
+
+        let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf
+
+        setTimeout(() => {
+            this._snackBar.open("SE CREO LA FACTURACION CORRECTAMENTE...")
+        }, 2000);
+
+        setTimeout(() => {
+            var response_html = namePdf.replace('.pdf', '.pdf')
+            window.open(response_html, '_blank')
+        }, 4000);
         // this.listaOrdenCompraProveedor = response.payload     
     }
 

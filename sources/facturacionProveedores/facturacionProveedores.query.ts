@@ -84,7 +84,7 @@ class Query {
             knex.raw("fc_descripcion_producto(a.codigo_producto) as descripcion")
         ];
     
-        var sql = knex.select(columnas)
+        var query = knex.select(columnas)
                 .from('inv_recepciones_parciales_d as a')
                 .innerJoin('inv_recepciones_parciales as irp', function () {
                     this.on("a.recepcion_parcial_id", "irp.recepcion_parcial_id")
@@ -92,7 +92,7 @@ class Query {
                 .where("a.recepcion_parcial_id", obj.recepcion_parcial_id)
                 .orderBy("a.codigo_producto");
 
-        let query = knex.raw(sql)
+        // let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
         console.log("consultarTerceroProveedor Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
@@ -102,10 +102,10 @@ class Query {
         var query= knex("inv_facturas_proveedores_d").insert({
         
             codigo_producto: obj.codigo_producto,
-            porc_iva: obj.porc_iva,
+            porc_iva: obj.porcentaje_gravamen,
             recepcion_parcial_id: obj.recepcion_parcial_id,
             cantidad: obj.cantidad,
-            valor: obj.valor,
+            valor: obj.valor_unit,
             lote: obj.lote,
             fecha_vencimiento: obj.fecha_vencimiento,
             numero_factura: obj.numero_factura,
@@ -233,7 +233,7 @@ class Query {
     
     
         
-        var sql = knex.select(columnas)
+        var query = knex.select(columnas)
             .from('inv_facturas_proveedores as a')
             .innerJoin('system_usuarios as b', function() {
                 this.on("a.usuario_id", "b.usuario_id");
@@ -330,7 +330,7 @@ class Query {
             })
             .andWhere('a.empresa_id', obj.empresaId);
 
-        let query = knex.raw(sql)
+        // let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
         console.log("consultarFacturaProveedor Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
@@ -360,13 +360,17 @@ class Query {
             knex.raw("(a.valor/((a.porc_iva/100)+1)) as valor_unitario"),
             knex.raw("(a.valor-(a.valor/((a.porc_iva/100)+1))) as iva"),
             knex.raw("((a.valor/((a.porc_iva/100)+1))*a.cantidad) as subtotal"),
-            knex.raw("((a.valor-(a.valor/((a.porc_iva/100)+1)))*a.cantidad) as iva_total"),
-            knex.raw("(a.valor * a.cantidad) as total"),
-            knex.raw("(a.valor * a.cantidad) as total1"),
+            knex.raw("(a.valor * a.cantidad) as subtotal"),
+            // knex.raw("((a.valor-(a.valor/((a.porc_iva/100)+1)))*a.cantidad) as iva_total"),
+            knex.raw("(a.valor * a.cantidad)*(a.porc_iva / 100) as iva_total"),            
+            // knex.raw("(a.valor * a.cantidad) as total"),
+            knex.raw("(a.valor * a.cantidad)+(a.valor * a.cantidad*(a.porc_iva / 100)) as total"),
+            // knex.raw("(a.valor * a.cantidad) as total1"),
+            knex.raw("(a.valor * a.cantidad)+(a.valor * a.cantidad*(a.porc_iva / 100)) as total1"),
             knex.raw("c.descripcion as documento")
         ];
         
-        var sql = knex.select(columnas)
+        var query = knex.select(columnas)
                 .from('inv_facturas_proveedores_d as a')
                     .innerJoin('inventarios_productos as d', function() {
                 this.on("a.codigo_producto", "d.codigo_producto")
@@ -395,7 +399,7 @@ class Query {
             }
         });
 
-        let query = knex.raw(sql)
+        // let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
         console.log("consultarFacturaProveedorDetalle Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
@@ -416,7 +420,7 @@ class Query {
             "a.prefijo"
         ];
         
-        var sql = knex.select(columnas)
+        var query = knex.select(columnas)
                 .from('inv_bodegas_movimiento_d as a')
                     .innerJoin('inv_recepciones_parciales as b', function() {
                 this.on("a.prefijo", "b.prefijo_bonificado")
@@ -431,7 +435,7 @@ class Query {
             .andWhere('c.numero_factura', obj.numero_factura)
             .groupBy(1,2,3,4,5,6,7,8,9,10,11);
 
-        let query = knex.raw(sql)
+        // let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
         console.log("consultarFacturaProveedorDetalleBonificado Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
@@ -442,7 +446,7 @@ class Query {
         const columna_costo = (obj.nombre_tabla_cabecera == 'inv_bodegas_movimiento')? `((b.valor_unitario * b.cantidad) * (1  + (porcentaje_gravamen/100)))` :'b.valor_concepto';
         const columna_porc_iva = (obj.nombre_tabla_cabecera == 'inv_bodegas_movimiento')?'porcentaje_gravamen':'porc_iva';
 
-        const sql = knex.raw(
+        let query = knex.raw(
             `SELECT
             b.${columna_porc_iva} as porcentaje_gravamen,
             ${columna_costo} as total_costo,
@@ -459,12 +463,47 @@ class Query {
             ${subQuery}
             `);
         
-        let query = knex.raw(sql)
+        // let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
         console.log("consultarFacturaProveedorDetalleBonificado Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
     }
 
+    async updateEstadoRecepcionParcial(obj: any, transaccion = null){
+        let query = knex("inv_recepciones_parciales").
+            where('recepcion_parcial_id', obj.recepcion_parcial_id).
+            update({
+                sw_facturado: '1'
+            });
+        
+        if (transaccion)
+        query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("updateEstadoRecepcionParcial Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async eliminarFacturaDetalle(obj: any){
+        let query = knex('inv_facturas_proveedores_d')
+        .where('codigo_proveedor_id', obj.codigo_proveedor_id)
+        .andWhere('numero_factura', obj.numero_factura)
+        .del()
+
+        let result = await this.Glb.builderSelectResponse(query, true);
+        console.log("eliminarFacturaDetalle Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async eliminarFactura(obj: any){
+        let query = knex('inv_facturas_proveedores')
+        .where('codigo_proveedor_id', obj.codigo_proveedor_id)
+        .andWhere('numero_factura', obj.numero_factura)
+        .del()
+
+        let result = await this.Glb.builderSelectResponse(query, true);
+        console.log("eliminarFactura Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
+    }
 }
 
 export default Query;

@@ -42,7 +42,7 @@ class facturacionProveedoresHelpers {
         fecha_radicacion_factura: obj.fechaRadicacion,
         fecha_vencimiento: obj.fechaVencimiento,
         fecha: obj.fechaFactura,
-        numero_orden: obj.recepciones.orden_pedido_id,
+        numero_orden: obj.recepciones[0].orden_pedido_id,
         usuario_id: obj.usuarioId,
         usuario: obj.usuarioId,
         terminoBusqueda: "",
@@ -52,31 +52,31 @@ class facturacionProveedoresHelpers {
         anio: "",
         porc_ica: 0,
         porc_rtf: 0,
-        porc_rtiva: 0
+        porc_rtiva: 0,
+        serverUrl: obj.serverUrl,
+        nombreUsuario: obj.nombreUsuario
         // protocol,
     }
 
-
     let result = await this.dsbsQry.listarParametrosRetencion(parametros)
     let parametroRetencion = result[0];
+
     let result2 = await this.fcProveedores.consultarTerceroProveedor(parametros)
     let result3 = await this.__impuestoProveedor(parametroRetencion, result2[0], {})
-
+    
     const verificarICD = obj.recepciones[0].prefijo == 'ICD';
     const verificarBodegaDuana = obj.bodega == '03';
-
+    
     parametros.porc_ica = result3.ica;
     parametros.porc_rtf = result3.rtf;
     parametros.porc_rtiva = (verificarICD || verificarBodegaDuana) ? 0 : result3.iva;
-
     await this.fcProveedores.ingresarFacturaCabecera(parametros, trx)
+    trx.commit()
 
     await this.__ingresarFacturaDetalle(0, obj.recepciones, parametros)
-
-    // trx.commit()
-    trx.rollback()
-
-    let reportefacturacion = this.__reporteFactura(parametros)
+    // return that.c_SincronizacionDoc.sincronizarDocumentos(req, res);
+    let reportefacturacion = await this.__reporteFactura(parametros)
+    return reportefacturacion
   }
 
   __impuestoProveedor(impuesto, impuestoProveedor, resultado){
@@ -98,18 +98,34 @@ class facturacionProveedoresHelpers {
     let lengthDatos = detalle.length
     let count = 0
 
+    
     while (count <= lengthDatos) {
       productos = detalle[count]
-
+      
       productos.recepcion_parcial_id = productos.recepcion_parcial;
-
+      
       let resultado = await this.fcProveedores.detalleRecepcionParcial(productos)
+      let result = await this.__insertarDetalle(productos, parametros)
+      let resultU = await this.fcProveedores.updateEstadoRecepcionParcial(productos)
 
-      if(resultado[0].recepcion_parcial_id !== recepcioParId){
-        recepcioParId=resultado[0].recepcion_parcial_id;
-              // return G.Q.nfcall(__insertarDetalle, that, 0, resultado, parametros,transaccion);
-        let result = this.__insertarDetalle(productos, parametros)
+      count++
+      if(count == lengthDatos){
+        return 
       }
+      // if (resultU < 1) {
+      //   let resultE = await this.__eliminarFactura(productos)
+      //   return
+      // }
+    }
+  }
+
+  async __eliminarFactura(parametros){
+    let resultED = await this.fcProveedores.eliminarFacturaDetalle(parametros)
+
+    if (resultED > 0) {
+      let resultEC = await this.fcProveedores.eliminarFactura(parametros)
+
+      return resultEC
     }
   }
 
@@ -123,30 +139,39 @@ class facturacionProveedoresHelpers {
   }
 
   async __reporteFactura(parametros){
+    let datosSolicitudPago
     var cabeceraFactura;
     var detalleFactura = [];
     var impuestos;
     var detalleFacturaBonificado;
     var esBonificado;
     var valores;
-    var datos;
+    var datos = {
+      cabecera: null,
+      impuestos: null,
+      detalle: null,
+      detalleBonificados: null,
+      esBonificado: null,
+      usuario: null,
+      valores: null,
+      datosSolicitudPago: null,
+      serverUrl: null,
+      nombreUsuario: null}
     var info_nota = {};
 
-    let resultado = this.fcProveedores.consultarFacturaProveedor(parametros)
-
+    let resultado = await this.fcProveedores.consultarFacturaProveedor(parametros)
     cabeceraFactura = resultado;
     parametros.anio = cabeceraFactura[0].anio_factura;
 
     let result = await this.dsbsQry.listarParametrosRetencion(parametros)
-    // let parametroRetencion = result[0];
     impuestos = result;
 
     let result2 = await this.fcProveedores.consultarFacturaProveedorDetalle(parametros)
-
     detalleFactura = result2;
 
     let result3 = await this.fcProveedores.consultarFacturaProveedorDetalleBonificado(parametros)
-      detalleFacturaBonificado = resultado;
+      detalleFacturaBonificado = result3;
+      
       esBonificado = false;
       if (detalleFacturaBonificado != null  && detalleFacturaBonificado != undefined && detalleFacturaBonificado.length !==0 ) {
           esBonificado = true;
@@ -164,115 +189,197 @@ class facturacionProveedoresHelpers {
     };
 
     let result4 = await this.__impuestos(detalleFactura, impuestos[0], valores2, cabeceraFactura[0])
-
-    // return G.Q.nfcall(__impuestos, parametros.that, 0, detalleFactura, impuestos[0], valores, cabeceraFactura[0]);
-
     valores = result4;
 
-    datos['cabecera'] = cabeceraFactura[0];
-    datos['impuestos'] = impuestos[0];
-    datos['detalle'] = detalleFactura;
-    datos['detalleBonificados'] = detalleFacturaBonificado;
-    datos['esBonificado'] = esBonificado;
+    datos.cabecera = cabeceraFactura[0];
+    datos.impuestos = impuestos[0];
+    datos.detalle = detalleFactura;
+    console.log("datos.detalle ------------------------------  ", datos.detalle);
+    
+    datos.detalleBonificados = detalleFacturaBonificado;
+    datos.esBonificado = esBonificado;
     // datos['serverUrl'] = parametros.protocol + '://' + parametros.host + "/";
-    datos['usuario'] = parametros.usuario;
-    datos['valores'] = valores[0];
-
+    datos.serverUrl = parametros.serverUrl
+    datos.usuario = parametros.usuario;
+    datos.valores = valores[0];
     let result5: any[]
 
     if(datos.cabecera.valor_nota > 0){
-      //datos.cabecera.consultarNotas = arrayDatosNotas(cabeceraFactura);
-      //console.log(JSON.stringify(datos.cabecera));
-      // console.log("VA A MIRAR LAS PROMESAS");
-      // var promesas = cabeceraFactura.map( async cabecera => {
-      //     // var promesa = await G.Q.ninvoke(parametros.that.m_facturacion_proveedores, 'consultarNotaFacturaProveedor', cabecera);
-      //     // return promesa.rows;
-      // })
-      // console.log("LAS PROMESAS SON ***************************", promesas);
-      // var resProm = await Promise.all(promesas);
-      // console.log("LAS PROMESAS RESUELTAS = ",resProm);
-
-      // return resProm
-      //return G.Q.ninvoke(parametros.that.m_facturacion_proveedores, 'consultarNotaFacturaProveedor', datos['cabecera'])
-
-      result5 = await this.fcProveedores.consultarNotaFacturaProveedor(datos['cabecera'])
-
+      result5 = await this.fcProveedores.consultarNotaFacturaProveedor(datos.cabecera)
+    }else{
+      result5 = []
     }
 
     if(result5.length > 0){
 
       let solicitudesPorNota = [];
 
-      await this.obtenerValoresNota()
+      result5.map(item => {
+        solicitudesPorNota.push(        
+          this.obtenerValoresNota(item, datos, true)
+        )
+      })
+      
+      let valoresNotaUnificados = await this.unificarValoresNota(solicitudesPorNota)
+      datosSolicitudPago = await this.obtenerValoresSolicitudPago(valoresNotaUnificados, datos, true)
 
+    }else {
+      datosSolicitudPago = await this.obtenerValoresSolicitudPago(result5, datos)
     }
 
+    datos.datosSolicitudPago = datosSolicitudPago
+
+    let resultReporte = await this.__generarReporteFactura(datos)
+    return resultReporte
+
   }
 
-  async obtenerValoresNota(){
+  async __generarReporteFactura(rows){
 
+    let urlHtml = ''
+
+    if (rows.esBonificado == true) {
+      urlHtml = './sources/documentosbodegas/reports/facturaBonificados.html'
+    }else{
+      urlHtml = './sources/documentosbodegas/reports/factura.html'
+    }
+    
+    let obj = {
+      cabecera: rows.cabecera,
+      detalle: rows.detalle,
+      detalleFacturaBonificado: rows.detalleBonificados,
+      esBonificado: rows.esBonificado,
+      valores: rows.valores,
+      datosSolicitudPago: rows.datosSolicitudPago,
+      fecha_actual: this.Global.dateFrmt2(new Date()),
+      usuario_imprime: rows.usuario,
+      serverUrl: rows.serverUrl
+    }
+
+    try {
+      let data = {
+        name: this.Global.ramdom(5) + "_" + this.Global.dateFrmt1(new Date()),
+        html: urlHtml, //-----------------
+        helpers: { formatMoney: this.Global.formatMoney },
+        fechaActual: this.Global.dateFrmt2(new Date()),
+        data: {info: obj},
+        makeHtml: true,
+        serverUrl: obj.serverUrl,
+        margin: "100px",
+        footer: {
+          contents: {
+            default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+          }
+        },
+      }
+
+      const response = await this.Global.generatePdf(data);
+      return response;
+    } catch (error) {
+      console.log("algo esta mal >>> ", error);
+    }
   }
 
-//   function obtenerValoresNota(nota, datos, obtenerValoresNota){
-//     //sacar el iva al valor de la nota
-//     var iva_nota = parseFloat(0);
-//     var subtotal_nota = parseFloat(0);
-//     var valor_nota = parseFloat(0);
-//     var suma = (nota[0].prefijo == 'NDC' || nota[0].prefijo == 'NDD' || nota[0].prefijo == 'EDP')?false:true;//var suma = (nota[0].prefijo == 'NDD')?true:false;
+  async unificarValoresNota(arrayValoresNota){
+    let datosNota = {
+        prefijoNota:arrayValoresNota[0].prefijoNota,
+        numeroNota:arrayValoresNota[0].numeroNota,
+        valorNota:0,
+        subtotalNota: 0,
+        ivaNota: 0
+    }
+    arrayValoresNota.map(valor => {
+        datosNota.subtotalNota += (!valor.suma && valor.subtotalNota > 0) ? valor.subtotalNota * -1 : valor.subtotalNota;
+        datosNota.ivaNota += (!valor.suma && valor.ivaNota > 0) ? valor.ivaNota * -1 : valor.ivaNota;
+        datosNota.valorNota += (!valor.suma && valor.valorNota > 0) ? valor.valorNota * -1 : valor.valorNota; 
+    })
+    return datosNota;
+  }
 
-//     console.log(JSON.stringify(nota));
+  async obtenerValoresSolicitudPago(valoresNotaUnificados, datos, obtenerValoresNota = false){
+    //verifica si hay una nota y de ser el caso, opera su valor como es requerido con los de la factura    
+    var iva_nota = (obtenerValoresNota) ? valoresNotaUnificados.ivaNota : 0;
+    var subtotal_nota = (obtenerValoresNota) ? parseFloat(valoresNotaUnificados.subtotalNota) : 0;
+    var valorNota = (obtenerValoresNota) ? valoresNotaUnificados.valorNota : 0;
+    var iva_solicitud_pago = datos.valores._iva + iva_nota; //se suma sea debito o crédito, porque si es crédito el valor será negativo y por tanto se hará la resta
+    var subtotal_solicitud_pago = datos.valores.SubTotal + subtotal_nota; //se suma sea debito o crédito, porque si es crédito el valor será negativo y por tanto se hará la resta
+    subtotal_solicitud_pago = subtotal_solicitud_pago < 0 ? 0 : subtotal_solicitud_pago;
+    // console.log("valoresNotaUnificados = ",valoresNotaUnificados, "obtenerValoresNota = ", obtenerValoresNota);
+    var datosSolicitudPago = {
+        subtotalNota: subtotal_nota,
+        subtotal: subtotal_solicitud_pago,
+        iva: iva_solicitud_pago,
+        rtFte: (datos.valores.valorRetFte > 0) ? ((subtotal_solicitud_pago * parseFloat(datos.cabecera.porcentajeRtf)) / 100) : 0,
+        
+        rtIca: (datos.valores.valorRetIca > 0) ? ((subtotal_solicitud_pago * parseFloat(datos.cabecera.porcentajeIca)) / 1000) : 0,
+        rtIva: (datos.valores.valorRetIva > 0) ? ((iva_solicitud_pago * parseFloat(datos.cabecera.porcentajeReteiva)) / 100) : 0,
+        valorDescuento: (datos.cabecera.descuento > 0) ? ((subtotal_solicitud_pago * datos.cabecera.descuento) / 100) : 0,
+        valorNota: (subtotal_nota <= 0) ? subtotal_nota * -1 : subtotal_nota,
+        total: null
+    }
+    // console.log("------------------------------------ datosSolicitudPago = ",datosSolicitudPago," datos.valores.valorRetFte = ",datos.valores.valorRetFte);
+    // console.log("-------------------------subtotal_solicitud_pago = ",subtotal_solicitud_pago," datos.cabecera.porcentajeRtf = ",datos.cabecera.porcentajeRtf);
+    datosSolicitudPago.total = ((datosSolicitudPago.subtotal + datosSolicitudPago.iva) - datosSolicitudPago.valorDescuento) - (datosSolicitudPago.rtFte + datosSolicitudPago.rtIca + datosSolicitudPago.rtIva);
+    datosSolicitudPago.total = datosSolicitudPago.total < 0 ? 0 : datosSolicitudPago.total;
+    // console.log("datosSolicitudPago = ",datosSolicitudPago);
+    return datosSolicitudPago;
+  }
 
-//     //Hay una nota, ingresa a calcular sus valores correspondiente
-//     if(obtenerValoresNota){
-//         console.log("-------------------------------------------------------");
-//         nota.map(item => {
-//             console.log("este es item = ",item);
-//             item.porcentaje_gravamen = parseFloat(item.porcentaje_gravamen);
-//             if(item.porcentaje_gravamen > 0){
-//                 //sacar el iva de total_costo
-//                 const operadorSacarBase = (parseFloat(item.porcentaje_gravamen) / 100) + 1;
-//                 //iva_nota +=  Math.abs(parseFloat(item.total_costo) - (parseFloat(item.total_costo) * (((item.porcentaje_gravamen == 0 ? 0.00 : item.porcentaje_gravamen)/100) + 1)));
-//                 //subtotal_nota += parseFloat(item.total_costo) - iva_nota;//item.total_costo / operadorSacarBase;
-//                 //iva_nota += parseFloat(item.total_costo) - subtotal;//item.total_costo - subtotal_nota;
-//                 let sub_to = G.format.rround(parseFloat(item.total_costo) / operadorSacarBase);
-//                 let nota_va = G.format.rround(parseFloat(item.total_costo) - sub_to);
-//                 subtotal_nota += sub_to;
-//                 iva_nota += nota_va;
-//                 console.log("subtotal_nota {==============================================} ", sub_to);
-//                 console.log("iva_nota {==============================================} ", nota_va);
-//                 console.log("item.porcentaje_gravamen = ",item.porcentaje_gravamen," item.total_costo = ",item.total_costo);
-//                 console.log("operadorSacarBase = ",operadorSacarBase, subtotal_nota, iva_nota );
+  async obtenerValoresNota(nota, datos, obtenerValoresNota){
+    var iva_nota = parseFloat("0");
+    var subtotal_nota = parseFloat("0");
+    var valor_nota = parseFloat("0");
+    var suma = (nota[0].prefijo == 'NDC' || nota[0].prefijo == 'NDD' || nota[0].prefijo == 'EDP')?false:true;//var suma = (nota[0].prefijo == 'NDD')?true:false;
 
-//                 //subtotal = 248992 total_costo = 296300.48 || iva_nota = 296300.48 - ;
-//             }else{
-//                 subtotal_nota += parseFloat(item.total_costo);
-//             }
-//             console.log("valor_nota ================================ ",valor_nota);
-//             console.log("le va a sumar item.total_costo que es igual a = ",item.total_costo);
-//             valor_nota = valor_nota + parseFloat(item.total_costo); //esto incluye iva
-//             //valor_nota = valor_nota + subtotal_nota;
-//             //valor_nota = valor_nota + parseFloat(item.valor_unitario * Number(item.cantidad));
-//             //VALOR NOTA DEBE IR SIN IVA, SUMAR VALOR UNITARIO POR CANTIDAD Y NO TOTAL COSTO
-//             console.log("y ahora valor_nota = ",valor_nota);
-//         })
-//     }
+    if(obtenerValoresNota){
+      nota.map(item => {
+        console.log("este es item = ",item);
+        item.porcentaje_gravamen = parseFloat(item.porcentaje_gravamen);
+        if(item.porcentaje_gravamen > 0){
+            //sacar el iva de total_costo
+            const operadorSacarBase = (parseFloat(item.porcentaje_gravamen) / 100) + 1;
+            //iva_nota +=  Math.abs(parseFloat(item.total_costo) - (parseFloat(item.total_costo) * (((item.porcentaje_gravamen == 0 ? 0.00 : item.porcentaje_gravamen)/100) + 1)));
+            //subtotal_nota += parseFloat(item.total_costo) - iva_nota;//item.total_costo / operadorSacarBase;
+            //iva_nota += parseFloat(item.total_costo) - subtotal;//item.total_costo - subtotal_nota; 
+            let sub_to = Math.round(parseFloat(item.total_costo) / operadorSacarBase);
+            let nota_va = Math.round(parseFloat(item.total_costo) - sub_to);
+            subtotal_nota += sub_to;
+            iva_nota += nota_va;
+            // console.log("subtotal_nota {==============================================} ", sub_to);
+            // console.log("iva_nota {==============================================} ", nota_va);
+            // console.log("item.porcentaje_gravamen = ",item.porcentaje_gravamen," item.total_costo = ",item.total_costo);
+            // console.log("operadorSacarBase = ",operadorSacarBase, subtotal_nota, iva_nota );
 
-//     var datosNota = {
-//         prefijoNota:nota[0].prefijo,
-//         numeroNota:nota[0].numero,
-//         subtotalNota: subtotal_nota,
-//         ivaNota: iva_nota,
-//         valorNota: parseFloat(valor_nota),
-//         suma
-//     }
+            //subtotal = 248992 total_costo = 296300.48 || iva_nota = 296300.48 - ; 
+        }else{
+            subtotal_nota += parseFloat(item.total_costo);
+        }
+        // console.log("valor_nota ================================ ",valor_nota);
+        // console.log("le va a sumar item.total_costo que es igual a = ",item.total_costo);
+        valor_nota = valor_nota + parseFloat(item.total_costo); //esto incluye iva
+        //valor_nota = valor_nota + subtotal_nota;
+        //valor_nota = valor_nota + parseFloat(item.valor_unitario * Number(item.cantidad));
+        //VALOR NOTA DEBE IR SIN IVA, SUMAR VALOR UNITARIO POR CANTIDAD Y NO TOTAL COSTO
+        // console.log("y ahora valor_nota = ",valor_nota);
+      })
+    }
 
-//     console.log("valores nota ------------------------",datosNota)
+    var datosNota = {
+      prefijoNota:nota[0].prefijo,
+      numeroNota:nota[0].numero,
+      subtotalNota: subtotal_nota,
+      ivaNota: iva_nota,
+      valorNota: valor_nota,
+      suma
+    }
 
-//     return datosNota;
-// }
+    console.log("valores nota ------------------------",datosNota)
 
+    return datosNota;
+  }
 
   async __impuestos(detalle, impuesto, valores, cabecera) {
+
     let producto
     let lengthDatos = detalle.length
     let count = 0
@@ -283,173 +390,59 @@ class facturacionProveedoresHelpers {
 
       if (!producto) {
 
-        if (impuesto.sw_rtf === '2' || impuesto.sw_rtf === '3')
-          if (valores.subtotal >= parseFloat(impuesto.base_rtf)) {
-            valores.valorRetFte = valores.subtotal * (cabecera.porcentaje_rtf / 100);
+        if (impuesto.sw_rtf === '2' || impuesto.sw_rtf === '3'){
+          if (valores._subTotal >= parseFloat(impuesto.base_rtf)) {
+            valores.valorRetFte = valores._subTotal * (cabecera.porcentajeRtf / 100);
           } else {
             valores.valorRetFte = 0;
           }
-
-        if (impuesto.sw_ica === '2' || impuesto.sw_ica === '3') {
-          if (valores.subtotal >= parseFloat(impuesto.base_ica)) {
-            valores.valorRetIca = valores.subtotal * (cabecera.porcentaje_ica / 100);
-          } else {
-            valores.valorRetIca = 0;
-          }
+        }
+        if (impuesto.sw_ica === '2' || impuesto.sw_ica === '3'){
+            if (valores._subTotal >= parseFloat(impuesto.base_ica)) {
+              valores.valorRetIca = valores._subTotal * (cabecera.porcentajeIca / 1000);
+            } else {
+              valores.valorRetIca = 0;
+            }
+        }
+        if (impuesto.sw_reteiva == '1'){
+          valores.valorRetIva = 0;
+        }
+        if (impuesto.sw_reteiva === '2' || impuesto.sw_reteiva === '3'){
+          
+            if (valores._iva  >= parseFloat(impuesto.base_reteiva)) {
+              valores.valorRetIva = valores._iva * (cabecera.porcentajeReteiva / 100);
+            } else {
+              valores.valorRetIva = 0;
+            }
+        }
+        if (cabecera.porcentajeCree > 0) {
+          valores.impuesto_cree = ((cabecera.porcentajeCree / 100) * valores._subTotal);
+        } else {
+          valores.impuesto_cree = 0;
         }
 
-        if (impuesto.sw_reteiva === '2' || impuesto.sw_reteiva === '3')
-          if (valores.IvaTotal >= parseFloat(impuesto.base_reteiva)) {
-            valores.valorRetIva = valores.IvaTotal * (cabecera.porcentaje_reteiva / 100);
-          } else {
-            valores.valorRetIva = 0;
-          }
-
-        valores.total = ((((valores.subtotal + valores.IvaTotal) - valores.valorRetFte) - valores.valorRetIca) - valores.valorRetIva);
+        valores.total = (((((valores._subTotal + valores._iva) - valores.valorRetFte) - valores.valorRetIca) - valores.valorRetIva) - valores.impuesto_cree);
         return [valores]
 
       }
 
       count++
-      valores.valorTotal += parseFloat(producto.valor_total_1);
-      valores.porc_iva = (producto.porcentaje_gravamen / 100) + 1;
-      valores.ValorSubTotal = (producto.total_costo / valores.porc_iva);
-      valores.IvaProducto = producto.total_costo - valores.ValorSubTotal;
-      valores.IvaTotal = parseFloat(valores.IvaTotal + (valores.IvaProducto));
-      valores.subtotal += parseFloat(valores.ValorSubTotal);
+      valores.Total = valores.Total + (producto.valor * parseInt(producto.cantidad));
+      valores.porcIva = (producto.porc_iva / 100) + 1;
+      valores.SubTotal += (producto.valor * parseInt(producto.cantidad));
+      valores.TotalF = (producto.valor * parseInt(producto.cantidad)) + ((producto.valor * parseInt(producto.cantidad))*(producto.porc_iva / 100));
+      valores.Iva = valores.Iva + (valores.SubTotal - (valores.SubTotal / parseFloat(valores.porcIva)));
+      valores.Cantidad += parseInt(producto.cantidad);
+      valores._subTotal += (producto.valor * parseInt(producto.cantidad)) / ((producto.porc_iva / 100) + 1);
+      // valores._iva += (producto.valor * parseInt(producto.cantidad)) - (producto.valor * parseInt(producto.cantidad)) / ((producto.porc_iva / 100) + 1);
+      valores._iva += ((producto.valor * parseInt(producto.cantidad))*(producto.porc_iva / 100));
+
+      console.log("valores ------------------------ ", valores);
+      
     }
 
   }
 
-
-  // function __reporteFactura(parametros, callback) {
-
-  //   console.log("Metodo_______________________reporteFactura");
-  //   var cabeceraFactura = [];
-  //   var detalleFactura = [];
-  //   var impuestos = [];
-  //   var valores = [];
-  //   var datos = [];
-  //   var info_nota = {};
-
-  //   G.Q.ninvoke(parametros.that.m_facturacion_proveedores, 'consultarFacturaProveedor', parametros).then(function(resultado) {
-
-  //       cabeceraFactura = resultado;
-  //       parametros.anio = cabeceraFactura[0].anio_factura;
-
-  //       return G.Q.ninvoke(parametros.that.m_facturacion_proveedores, "listarParametrosRetencion", parametros);
-
-  //   }).then(function(resultado) {
-
-  //       impuestos = resultado;
-  //       console.log("LOS IMPUESTOS ANTES = ",impuestos);
-  //       return G.Q.ninvoke(parametros.that.m_facturacion_proveedores, "consultarFacturaProveedorDetalle", parametros);
-
-  //   }).then(function(resultado) {
-  //       detalleFactura = resultado;
-
-  //       return G.Q.ninvoke(parametros.that.m_facturacion_proveedores, "consultarFacturaProveedorDetalleBonificado", parametros);
-
-  //   }).then(function(resultado) {
-  //       detalleFacturaBonificado = resultado;
-  //       esBonificado = false;
-  //       if (detalleFacturaBonificado != null  && detalleFacturaBonificado != undefined && detalleFacturaBonificado.length !==0 ) {
-  //           esBonificado = true;
-  //       }
-  //       console.log("condicional en esBonificado *******************************", esBonificado);
-
-  //       var valores = {
-  //           Total: 0,
-  //           porcIva: 0,
-  //           SubTotal: 0,
-  //           Iva: 0,
-  //           Cantidad: 0,
-  //           _subTotal: 0,
-  //           _iva: 0,
-  //           impuesto_cree: 0,
-  //           Cantidad:0
-
-  //       };
-
-  //       return G.Q.nfcall(__impuestos, parametros.that, 0, detalleFactura, impuestos[0], valores, cabeceraFactura[0]);
-
-  //   }).then(async function(resultado) {
-
-  //       valores = resultado;
-  //       //var datos = [];
-  //       datos['cabecera'] = cabeceraFactura[0];
-  //       datos['impuestos'] = impuestos[0];
-  //       datos['detalle'] = detalleFactura;
-  //       datos['detalleBonificados'] = detalleFacturaBonificado;
-  //       datos['serverUrl'] = parametros.protocol + '://' + parametros.host + "/";
-  //       datos['usuario'] = parametros.usuario;
-  //       datos['valores'] = valores[0];
-
-  //       if(datos.cabecera.valor_nota > 0){
-  //           //datos.cabecera.consultarNotas = arrayDatosNotas(cabeceraFactura);
-  //           //console.log(JSON.stringify(datos.cabecera));
-  //           console.log("VA A MIRAR LAS PROMESAS");
-  //           var promesas = cabeceraFactura.map( async cabecera => {
-  //               var promesa = await G.Q.ninvoke(parametros.that.m_facturacion_proveedores, 'consultarNotaFacturaProveedor', cabecera);
-  //               return promesa.rows;
-  //           })
-  //           console.log("LAS PROMESAS SON ***************************", promesas);
-  //           var resProm = await Promise.all(promesas);
-  //           console.log("LAS PROMESAS RESUELTAS = ",resProm);
-
-  //           return resProm
-  //           //return G.Q.ninvoke(parametros.that.m_facturacion_proveedores, 'consultarNotaFacturaProveedor', datos['cabecera'])
-  //       }else{
-  //           return {rows:[]}
-  //       }
-  //   })
-
-  //   .then(res=>{
-  //       console.log("RESULTADO DE consultarNotaFacturaProveedor", res);
-  //       //envía un boolean. true calcula valores a raiz de nota, false, no tiene en cuenta la nota
-
-  //       //(res != [] && res.length > 0) evalua si tiene o no notas.
-
-  //       if(res != [] && res.length > 0){
-  //           //tiene una o más notas
-  //           let solicitudesPorNota = [];
-  //           //obtiene un array
-  //           res.map(item => {
-  //               solicitudesPorNota.push(
-  //                   obtenerValoresNota(item, datos, true)
-  //               )
-
-
-  //               //poner acá valor nota
-  //           });
-  //           //deja un único objeto con los valores a operar con la factura
-  //           let valoresNotaUnificados = unificarValoresNota(solicitudesPorNota);
-  //           console.log("valoresNotaUnificados = ",valoresNotaUnificados);
-  //           datosSolicitudPago = obtenerValoresSolicitudPago(valoresNotaUnificados, datos, true);
-  //           console.log("LISTADO DE LAS SOLICITUDES POR NOTA PRODUCTO DEL ARRAY",solicitudesPorNota);
-  //       }else{
-  //           //no tiene notas
-  //           datosSolicitudPago = obtenerValoresSolicitudPago(res, datos);
-  //       }
-  //       //datosSolicitudPago = obtenerValoresSolicitudPago(res.rows, datos, (res != [] && res.length > 0));
-  //       datos['datosSolicitudPago'] = datosSolicitudPago;
-  //   })
-
-  //   .then(res=>{
-  //       return G.Q.nfcall(__generarReporteFactura, datos);
-  //   })
-
-  //   .then(function(resultado) {
-
-  //       callback(false, resultado);
-
-  //   }).fail(function(err) {
-  //       console.log("Error reporteFacturaProveedor ", err);
-  //       callback(true, err);
-
-  //   }).done();
-
-  // }
 }
 
 

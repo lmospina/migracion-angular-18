@@ -8,8 +8,7 @@
     <!--[if IE]>
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
     <![endif]-->
-    <title>Orden Compra</title>
-    <link rel="stylesheet" href="{{:style}}" />
+    <title>Orden Compra</title>    
     <link href='http://fonts.googleapis.com/css?family=Open+Sans:400,700,300' rel='stylesheet' type='text/css' />
     <style>
 
@@ -121,6 +120,7 @@
                         <th width='8%'>Unitario</th>
                         <th width='5%'>%Iva</th>
                         <th width='8%'>Subtotal</th>
+                        <th width='8%'>Iva</th>
                         <th width='8%'>Total</th>
                     </tr>
                     </thead>
@@ -133,9 +133,10 @@
                         <!-- <td align='left'>{{:codigo_cum}}</td> //-->
                         <td align='center'>{{:fecha_vencimiento}}</td>
                         <td align='right'HEIGHT="5">{{:cantidad}}</td>
-                        <td align='right'HEIGHT="10">{{:~formatMoney(valor_unitario)}}</td>
+                        <td align='right'HEIGHT="10">{{:~formatMoney(valor)}}</td>
                         <td align='right'>{{:porc_iva}}%</td>
                         <td align='right'>{{:~formatMoney(subtotal)}}</td>
+                        <td align='right'>{{:~formatMoney(iva_total)}}</td>
                         <td align='right'>{{:~formatMoney(total)}}</td>
                     </tr>
                     <tr>
@@ -160,13 +161,13 @@
                 </thead>
                 <tbody>
                 <tr>
-                    <td align='center'>{{:~formatMoney(valores._subTotal)}}</td>
+                    <td align='center'>{{:~formatMoney(valores.SubTotal)}}</td>
                     <td align='center'>{{:~formatMoney(valores._iva)}}</td>
                     <td align='center'>{{:~formatMoney(valores.valorRetFte)}}</td>
                     <td align='center'>{{:~formatMoney(valores.valorRetIca)}}</td>
                     <td align='center'>{{:~formatMoney(valores.valorRetIva)}}</td>
                     <td align='center'>{{:cabecera.valor_descuento}}</td>
-                    <td align='center'>{{:~formatMoney(valores.total - cabecera.valor_descuento)}}</td>
+                    <td align='center'>{{:~formatMoney(valores.TotalF - cabecera.valor_descuento)}}</td>
                 </tr>
                 </tbody>
             </table>

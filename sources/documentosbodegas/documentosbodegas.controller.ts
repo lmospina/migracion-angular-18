@@ -31,7 +31,7 @@ export default class documentosbodegasController {
         try {
             const lista_documentos_usuario:any = await this.dsbsHlp.consultarDocumentosUsuario(data);
             lista_documentos_usuario.newToken = newToken;
-            console.log("lista_documentos_usuario >> documentosbodegasController ", lista_documentos_usuario);
+            // console.log("lista_documentos_usuario >> documentosbodegasController ", lista_documentos_usuario);
             res.send(lista_documentos_usuario);
             return true;
         } catch (err) {

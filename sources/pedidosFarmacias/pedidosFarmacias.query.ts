@@ -403,6 +403,7 @@ class Query {
             })
         } else
             existe = bodegasPedidos[0];
+        console.log('Existe ::::::::::::::::::::::::::', existe);
 
         // Se realiza este cambio para permitir buscar productos de un determiando tipo.
         if (parseInt(tipoProductoId)) {
@@ -512,6 +513,8 @@ class Query {
                     case when exists(select * from existencias_bodegas where empresa_id='" + existe.empresa_id + "' and centro_utilidad='" + existe.centro_utilidad_id + "' and bodega='" + existe.bodega_id + "' and codigo_producto=a.codigo_producto) then 1 else 0 end as existe_producto_bodega_actual,\
                     b.sw_regulado,\
                     c.precio_regulado,\
+                    case when exists(select * from inventarios where empresa_id='" + existe.empresa_id + "' and costo > 0 and costo_ultima_compra > 0 and codigo_producto=a.codigo_producto) then true else false end as costo_contraria,\
+                    case when c.costo_ultima_compra <= 0 or c.costo <= 0 then false else true end tiene_costos,\
                     0 as cantidad_solicitada\
                     from existencias_bodegas a\
                     inner join inventarios_productos b on a.codigo_producto = b.codigo_producto\
@@ -641,41 +644,6 @@ class Query {
                 offset((pagina - 1) * Cnts.db.limit).orderBy("b.codigo_producto", "ASC");
         console.log('listar_farmacia', this.Glb.sql(query));
         return await this.Glb.builderSelectResponse(query);
-    }
-
-
-    /**
-        * +Descripcion: consulta del listado de empresas (o bodegas) que son las permitidas para pedidos multiple
-        * @param {obj} {}any : {sw_modulo: '0-modulo farmacia 1-modulo cliente'}
-        * @returns {response {error: bool, payload: any[]}}
-    */
-     async listarBodegasPedidos(obj:any){
-        let estado = '1';
-        let columnas = [
-            "a.empresa_id",
-            "a.centro_utilidad as centro_utilidad_id",
-            "a.bodega as bodega_id",
-            "a.orden",
-            "a.tercero_id",
-            "a.codigo_unidad_negocio",
-            "a.codigo_proveedor_id",
-            "a.bodegas_doc_id"
-        ];
-        let query =  knex.column(columnas).
-            from("bodegas_pedidos as a").
-            where("a.estado", estado).
-            andWhere("a.sw_modulo", obj.sw_modulo).
-            orderByRaw("orden desc");
-
-        return await this.Glb.rawSelectResponse(query);
-    }
-
-
-    async listaBodegasPedidos(obj:any){
-        const result = await this.listarBodegasPedidos(obj);
-        if(result.error) throw result;
-        if(result.payload.length <= 0) throw {error:true,  msg: 'No hay bodegas parametrizadas'}
-        return result.payload;
     }
 
 

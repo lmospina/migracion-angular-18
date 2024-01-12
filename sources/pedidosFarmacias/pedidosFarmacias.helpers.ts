@@ -66,10 +66,8 @@ PedidosFarmaciasHelper {
                 centro_utilidad_id :centroUtilidadId,
                 bodega_id :bodegaId
             })
-        } else {
-            bodegasPedidos = await this.pscsCtl().pscsHlp.listarBodegasPedidos({sw_modulo: '0'});
-            bodegasPedidos = bodegasPedidos.payload;
-        }
+        } else bodegasPedidos = await this.pscsCtl().pscsHlp.pscsQry.listarBodegasPedidos({sw_modulo: '0'});
+
         console.log('bodegasPedidos *******************************************************************', bodegasPedidos);
 
         filtro.existenciaCero = (bodegasPedidos.length > 1) ? true : false;
@@ -241,8 +239,7 @@ PedidosFarmaciasHelper {
         let noEncontrados = [];
         let porcentaje = 0.07;
         let total = 0;
-        let bodegasPedidos:any = await this.pscsCtl().pscsHlp.listarBodegasPedidos({sw_modulo: '0'});
-        bodegasPedidos = bodegasPedidos.payload;
+        let bodegasPedidos:any = await this.pscsCtl().pscsHlp.pscsQry.listarBodegasPedidos({sw_modulo: '0'});
         let  bodegaPedido = bodegasPedidos.find(element => element.empresa_id != empresaId && element.centro_utilidad_id != centroUtilidadId && element.bodega_id != bodegaId)
         console.log('bodegasPedido ***********************', bodegaPedido);
         let data: any = {
@@ -658,8 +655,7 @@ PedidosFarmaciasHelper {
 
     async __validarProductoArchivoPlano(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino ,tipoPedido, productos:any){
         let prodto:any = await this.listarProductosFarmacia(empresaId, centroUtilidadId, bodegaId, empresaDestino, centroUtilidadDestino, bodegaDestino, String(tipoPedido) , productos.map(item => `'${item.codigo_producto}'`).join(','), productos[0].tipo_producto_id, '9', 1, {});
-        let bodegasPedidos = await this.pscsCtl().pscsHlp.listarBodegasPedidos({sw_modulo: '0'});
-        bodegasPedidos = bodegasPedidos.payload;
+        let bodegasPedidos = await this.pscsCtl().pscsHlp.pscsQry.listarBodegasPedidos({sw_modulo: '0'});
         console.log('bodegasPedidos ::::::::::::::::::::::::::::::::::', bodegasPedidos);
         let objProductos = {};
         prodto.forEach(producto => {

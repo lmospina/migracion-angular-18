@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
 import process from 'process';
 
 export default class AuthenticationController {
-    AuthenticationHelper: any;
+    AuthenticationHelper: AuthenticationHelper;
     Error: any;
     Global: any;
 
@@ -108,7 +108,9 @@ export default class AuthenticationController {
 
 
             //Obtiene las bodegas en las cuales se pueden hacer pedidos
-            const bodegasPedidos = await this.AuthenticationHelper.listarBodegasPedidos();
+            const bodegasPedidos = await this.AuthenticationHelper.AuthenticationQuery.listarBodegasPedidos();
+            console.log('bodegasPedidos ::::::::::::::::::::::::::::::', bodegasPedidos);
+
             parametrizacionUsuario.payload.bodegasPedidos = bodegasPedidos;
 
 
@@ -234,7 +236,7 @@ export default class AuthenticationController {
             //codifica la password válida a md5
             obj.passNueva = await md5(req.body.passNueva);
 
-            const cambiarPassword = await this.AuthenticationHelper.cambiarPassword(obj);
+            const cambiarPassword:any = await this.AuthenticationHelper.cambiarPassword(obj);
             if(cambiarPassword.error){throw cambiarPassword};
             res.send(cambiarPassword);
         }catch(err){
@@ -254,7 +256,7 @@ export default class AuthenticationController {
 
         //console.log("los parametros de obtenerEmpresasUsuario: ", usuario_id);
         try{
-            const empresasUsuario = await this.AuthenticationHelper.obtenerEmpresasUsuario(usuario_id);
+            const empresasUsuario:any = await this.AuthenticationHelper.obtenerEmpresasUsuario(usuario_id);
             //console.log("respuesta de empresasUsuario : ", empresasUsuario);
             empresasUsuario.newToken = newToken;
             res.send(empresasUsuario);
@@ -276,7 +278,7 @@ export default class AuthenticationController {
         const empresa_id = req.query['empresa_id'];
         console.log("los parametros de obtenerCentroUtilidadEmpresa: ", empresa_id);
         try{
-            const centrosUtilidadEmpresa = await this.AuthenticationHelper.obtenerCentrosUtilidadEmpresa(empresa_id);
+            const centrosUtilidadEmpresa:any = await this.AuthenticationHelper.obtenerCentrosUtilidadEmpresa(empresa_id);
             //console.log("respuesta de centrosUtilidadEmpresa : ", centrosUtilidadEmpresa);
             centrosUtilidadEmpresa.newToken = newToken;
             res.send(centrosUtilidadEmpresa);
@@ -303,7 +305,7 @@ export default class AuthenticationController {
         const empresa_id_perfil = req.query['empresa_id_perfil'] || req.query['empresaId'];
 
         try{
-            const bodegasEmpresaCentroUtilidad = await this.AuthenticationHelper.obtenerBodegasEmpresaCentroUtilidad(empresa_id, centro_utilidad_id, login_id, empresa_id_perfil);
+            const bodegasEmpresaCentroUtilidad:any = await this.AuthenticationHelper.obtenerBodegasEmpresaCentroUtilidad(empresa_id, centro_utilidad_id, login_id, empresa_id_perfil);
             //console.log("respuesta de bodegasEmpresaCentroUtilidad : ", bodegasEmpresaCentroUtilidad);
             bodegasEmpresaCentroUtilidad.newToken = newToken;
             res.send(bodegasEmpresaCentroUtilidad);
@@ -356,7 +358,7 @@ export default class AuthenticationController {
                 //incluso desde aca podrias enviarle la parametrizacion y sacar esa parte del helper
                 //Se verifico el token, se genera uno nuevo, actuliza sesión de usuario y se añade al header para ser leido por
                 //el siguiente controlador
-                const tokenRefresh = await this.AuthenticationHelper.generarTokenRefresh(token, verificarToken._id);
+                const tokenRefresh:any = await this.AuthenticationHelper.generarTokenRefresh(token, verificarToken._id);
                 //console.log("resultado de tokenRefresh antes del next: ",tokenRefresh);
                 res.setHeader("newToken", tokenRefresh.payload);
                 glob.newToken = tokenRefresh.payload;

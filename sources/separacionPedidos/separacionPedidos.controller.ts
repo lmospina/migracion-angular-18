@@ -1,18 +1,11 @@
 import {Request, Response, NextFunction} from 'express';
 import SeparacionPedidosHelper from './separacionPedidos.helpers';
-import Error from '../../global_helpers/error/error.helpers';
-import Global from '../../global_helpers/global.helpers';
-import { C } from '@angular/cdk/keycodes';
 
 export default class SeparacionPedidosController {
     snpsHlp: SeparacionPedidosHelper;
-    Err: any;
-    Glb: any;
 
     constructor () {
         this.snpsHlp = new SeparacionPedidosHelper();
-        this.Err = new Error();
-        this.Glb = new Global();
     }
 
     /**
@@ -152,7 +145,7 @@ export default class SeparacionPedidosController {
 
 
     /**
-        * +Descripcion:  Generar Cabecera del Documento Temporal de CLIENTES
+        * +Descripcion:  obtiene las justificacion para productos pendientes en pedidos por empresa
         * @returns {response {error: bool, payload: any[]}}
     */
      async obtenerJustificaciones(req:Request, res:Response){

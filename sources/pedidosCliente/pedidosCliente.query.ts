@@ -524,7 +524,8 @@ class Query {
             andWhere("a.sw_modulo", obj.sw_modulo).
             orderByRaw("orden asc");
 
-        return await this.Glb.rawSelectResponse(query);
+        let result =  await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'No hay bodegas pedidos parametrizados');
     }
 
     /**
@@ -545,6 +546,8 @@ class Query {
     */
     async listarProductosClientes(empresaId:string, centroUtilidadId:string, bodegaId:string, contratoClienteId:string, tipoProducto:string,tipoPedido: string,tipoBusqueda:string, tipoFiltro:string, terminoBusqueda:string, filtroAvanzado: any, pagina:string|number, bodega:any, disponibleEnCero = false){
         console.log('estes es el termino *********************************************', bodega,contratoClienteId, terminoBusqueda);
+        console.log('En cuanto a las empresas ::::::::::::::::::::', empresaId, centroUtilidadId, bodegaId, bodega);
+
         let filtroProducto = "";
         // let filtroNumeroCotizacion = "";
         // let filtroNumeroPedido = "";
@@ -553,6 +556,7 @@ class Query {
         let sql_limit = 'LIMIT 25';
         let sql_order = '';
         let porcentaje = empresaId && empresaId != bodega.empresa_id ? 1.07 : 1;
+        //IMPORTANTE LA INFORMACION DE LA EMPRESA QUE VA A OBTENER ES LA QUE LLEGA EN EL PARAMETRO bodega
         let parametros = {1: bodega.empresa_id, 2: bodega.centro_utilidad_id, 3: bodega.bodega_id, 4: contratoClienteId};
         let validacion = Cnts.db.LIKE;
 
@@ -688,6 +692,8 @@ class Query {
                 a.bodega,
                 (select alias from bodegas where bodega = a.bodega and empresa_id = a.empresa_id and centro_utilidad = a.centro_utilidad) as nombre_bodega,
                 case when exists(select * from existencias_bodegas where empresa_id='${empresaId}' and centro_utilidad='${centroUtilidadId}' and bodega='${bodegaId}' and codigo_producto=a.codigo_producto) then 1 else 0 end as existe_producto_bodega_actual,
+                case when exists(select * from inventarios where empresa_id='${empresaId}' and codigo_producto=a.codigo_producto and costo > 0 and costo_ultima_compra > 0) then true else false end as costo_contraria,
+                case when c.costo_ultima_compra <=0 or c.costo <= 0 then false else true end tiene_costos,
                 0 as cantidad_solicitada
             from inventarios_productos as b
             inner join existencias_bodegas as a
@@ -1618,6 +1624,7 @@ class Query {
             sqlAux += ` and  a.codigo_producto = '${filtro.terminoBusqueda}'`;
 
         console.log("ENTRA EN PedidosClienteModel.prototype.consultar_detalle_pedido ******************************** CAMBIAR ACÁ???--", numeroPedido)
+        let validacion = Array.isArray(numeroPedido) ? `in (` + numeroPedido.join(`,`) + `)` : `= ` + numeroPedido;
         var sql = ` select c.estado,
             a.pedido_cliente_id as numero_pedido,
             a.codigo_producto,
@@ -1672,7 +1679,7 @@ class Query {
             inner join inv_clases_inventarios e on d.grupo_id = e.grupo_id and d.clase_id = e.clase_id
             left join (
                 select a.numero_pedido, a.codigo_producto, a.justificacion, a.justificacion_auditor, sum(a.cantidad_temporalmente_separada) as cantidad_temporalmente_separada,
-                sum(a.cantidad_temporalmente_separada) as cantidad_ingresada, a.tipo_estado_auditoria, a.auditado, a.empresa_id, a.centro_utilidad, a.bodega, a.observacion_justificacion_separador, a.observacion_justificacion_auditor
+                sum(a.cantidad_temporalmente_separada) as cantidad_ingresada, a.tipo_estado_auditoria, min(a.auditado) as auditado, a.empresa_id, a.centro_utilidad, a.bodega, a.observacion_justificacion_separador, a.observacion_justificacion_auditor
                 from (
                     select
                     a.pedido_cliente_id as numero_pedido,
@@ -1681,7 +1688,7 @@ class Query {
                     c.justificacion_auditor,
                     SUM(b.cantidad) as cantidad_temporalmente_separada,
                     '2' as tipo_estado_auditoria,
-                    b.auditado,
+                    min(b.auditado) as auditado,
                     b.empresa_id,
                     b.centro_utilidad,
                     b.bodega,
@@ -1694,7 +1701,8 @@ class Query {
                     left join inv_bodegas_movimiento_tmp_justificaciones_pendientes c on b.doc_tmp_id = c.doc_tmp_id
                     and b.usuario_id = c.usuario_id
                     and b.codigo_producto = c.codigo_producto
-                  group by 1,2,3,4,6,7,8,9,10,11,12
+                    where a.pedido_cliente_id ${validacion}
+                  group by 1,2,3,4,6,8,9,10,11,12
                   union
                   select
                     a.pedido_cliente_id as numero_pedido,
@@ -1703,7 +1711,7 @@ class Query {
                     b.justificacion_auditor,
                     0 as cantidad_temporalmente_separada,
                     '3' as tipo_estado_auditoria,
-                    '0' as auditado,
+                    '1' as auditado,
                     '' as empresa_id,
                     '' as centro_utilidad,
                     '' as bodega,
@@ -1722,22 +1730,19 @@ class Query {
                         aa.doc_tmp_id = b.doc_tmp_id
                         and aa.usuario_id = b.usuario_id
                     )
-                ) a group by 1,2,3,4, 7, 8, 9, 10, 11,12,13
+                    where a.pedido_cliente_id ${validacion} and b.codigo_producto is not null
+                ) a group by 1,2,3,4, 7, 9, 10, 11,12,13
             ) as b on a.pedido_cliente_id = b.numero_pedido and a.codigo_producto = b.codigo_producto
             left join existencias_bodegas g on g.empresa_id = b.empresa_id and g.centro_utilidad = b.centro_utilidad and g.codigo_producto = b.codigo_producto and g.bodega = b.bodega
             INNER join ventas_ordenes_pedidos h on h.pedido_cliente_id = a.pedido_cliente_id
             LEFT JOIN param_torreproducto i ON i.codigo_producto = a.codigo_producto AND i.empresa_id = h.empresa_id
             left join bodegas as j on  j.bodega = h.bodega_destino and j.empresa_id = h.empresa_id  and j.centro_utilidad = h.centro_destino
-            where a.pedido_cliente_id ${Array.isArray(numeroPedido) ? `in (` + numeroPedido.join(`,`) + `)` : `= ` + numeroPedido} ${sqlAux}  order by e.descripcion ; `;
+            where a.pedido_cliente_id ${validacion}  ${sqlAux} order by e.descripcion ; `;
 
-        console.log('consultar_detalle_pedido  1');
         var query = knex.raw(sql, data);
-        console.log('consultar_detalle_pedido  2', this.Glb.sql(query));
-        if (transaccion) query.transacting(transaccion);
-        console.log('consultar_detalle_pedido  3');
         //console.log('consultarCabeceraCotizacion', this.Glb.sql(query));
+        if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.rawSelectResponse(query, true, transaccion);
-        console.log('consultar_detalle_pedido  4');
         return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
 
@@ -1748,8 +1753,12 @@ class Query {
         * @param {data} any{} : numero de pedido o de cotizacion
     */
      async tipoPedido(data){
+        let columns = ['sw_tipo_pedido'];
+        if(data?.camposAdicionales){
+            columns = ['sw_tipo_pedido', 'id_orden_pedido_destino']
+        }
         let query = knex
-        .select('sw_tipo_pedido')
+        .select().column(columns)
         .from('ventas_ordenes_pedido_multiple_clientes')
         .where(function () {
             if (data.numeroPedido) {
@@ -1764,11 +1773,9 @@ class Query {
         }).andWhere('sw_tipo_pedido', !this.Glb.isEmpty(data.tipoPedido, false) ? data.tipoPedido : '1')
         .orderBy('ventas_ordenes_pedido_multiple_clientes_id', 'desc')
         .limit(1);
-
-
-
         console.log('query', this.Glb.sql(query));
-        return await this.Glb.builderSelectResponse(query);
+        let result =  await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, null, columns.length == 1 ? 'sw_tipo_pedido' : null);
     }
 
 
@@ -1776,7 +1783,7 @@ class Query {
         * +Descripcion: consulta encargado de insertar los registros a una tabla log de seguimiento
         * @param {data} any{} : numero de pedido o de cotizacion
     */
-     async consultarPedidoMultipleCliente(data){
+     async consultarPedidoMultipleCliente(data, transaccion=null){
          let _this = this;
         console.log('En consultarPedidoMultipleCliente', 'data', data);
         // let numeroConsecutivo =  (Stns.prod) ? 45000 : 45000;
@@ -1842,7 +1849,9 @@ class Query {
 
 
         console.log('consultarPedidoMultipleCliente *********************************', this.Glb.sql(query));
-        return await this.Glb.builderSelectResponse(query);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, transaccion})
+
     }
 
 
@@ -1862,7 +1871,27 @@ class Query {
         let query = knex.raw(sql, {1: data.numeroCotizacion});
         if(transaccion) query.transacting(transaccion);
         //console.log('validacionReguladoProductoCotizacion', this.Glb.sql(query));
-        return await this.Glb.rawSelectResponse(query, false, transaccion);
+        let result = await this.Glb.rawSelectResponse(query, false, transaccion);
+        return this.Glb.checkQueryAll(result, 'La lista de productos para la validacoón del precio regulado esta vacia.', null, null, transaccion);
+    }
+
+    /**
+        * +Descripcion: consulta el valor_unitario, precio_regulado de los productos de una cotizacion
+        * @param {numeroCotizacion} stringnumber : numero de cotizacion a verificar
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async ValidacionValorUnitarioProductoCotizacion(numeroCotizacion, transaccion = null){
+        let sql = ` select * from (
+                        select a.*, case when a.valor_unitario <= 0 then true else false end as sin_valor, case when i.costo <= 0 or i.costo_ultima_compra <= 0 then true else false end as sin_costos
+                        from ventas_ordenes_pedidos_d_tmp a
+                        left join inventarios i on a.codigo_producto = i.codigo_producto and a.empresa_origen_producto = i.empresa_id
+                        where  a.pedido_cliente_id_tmp = :1
+                    ) a where a.sin_valor = true or  a.sin_costos = true; `;
+        let query = knex.raw(sql, {1: numeroCotizacion});
+        if(transaccion) query.transacting(transaccion);
+        //console.log('validacionReguladoProductoCotizacion', this.Glb.sql(query));
+        let result = await this.Glb.rawSelectResponse(query, false, transaccion);
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
 
 
@@ -3185,6 +3214,52 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query , true);
         return this.Glb.checkQueryAll(result, null, 'total_reservado');
     }
+
+
+    async actualizarDespachosPedidosCliente(numeroPedido, prefijoDocumento, numeroDocumento, transaccion = null){
+        var sql = ` UPDATE ventas_ordenes_pedidos_d
+                    SET cantidad_despachada = cantidad_total_despachada
+                    FROM (select b.codigo_producto as codigo, sum(b.cantidad) AS cantidad_total_despachada, b.prefijo, b.numero
+                        from inv_bodegas_movimiento_despachos_clientes a
+                        inner join inv_bodegas_movimiento_d b on a.empresa_id =b.empresa_id and a.prefijo = b.prefijo and a.numero = b.numero
+                        where a.pedido_cliente_id = :1 and a.numero = :3 and a.prefijo= :2 group by 1,3,4) c
+                   where pedido_cliente_id = :1 and codigo_producto = codigo; `;
+        var query = knex.raw(sql, {1: numeroPedido, 2: prefijoDocumento, 3: numeroDocumento})
+        console.log('actualizarDespachosPedidosCliente :::::::::::::::::::::: ', this.Glb.sql(query));
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el despacho del pedidos cliente', null, null, transaccion);
+    }
+
+
+    async validacionValorProductoPedidoDespacho(docTmpId, usuarioId, numeroPedido){
+        var sql = ` select DISTINCT mtd.codigo_producto, mtd.empresa_id as empresa_origen_producto, mtd.empresa_id, vopd.valor_unitario
+                    from inv_bodegas_movimiento_tmp_d mtd
+                    left join ventas_ordenes_pedidos_d vopd on  vopd.codigo_producto = mtd.codigo_producto and vopd.pedido_cliente_id = :1
+                    where mtd.usuario_id = :2 and mtd.doc_tmp_id = :3; `;
+        var query = knex.raw(sql, {1: numeroPedido, 2: usuarioId, 3: docTmpId})
+        console.log('validacionValorProductoPedidoDespacho :::::::::::::::::::::: ', this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'La lista de productos de la validacion del valor u esta vacia ');
+    }
+
+    async validacionCostoOrigenDestinoDespacho(docTmpId, usuarioId){
+        var sql = ` select mtd.codigo_producto,
+                    sum(case when mtd.empresa_id = bp.empresa_id then i.costo else 0 end) as costo_origen,
+                    sum(case when mtd.empresa_id <> bp.empresa_id then i.costo else 0 end) as costo_destino,
+                    sum(case when mtd.empresa_id = bp.empresa_id then i.costo_ultima_compra else 0 end) as costo_ultima_origen,
+                    sum(case when mtd.empresa_id <> bp.empresa_id then i.costo_ultima_compra else 0 end) as costo_ultima_destino
+                    from inv_bodegas_movimiento_tmp_d mtd
+                    inner join bodegas_pedidos bp on sw_modulo = '0'
+                    inner join inventarios i on i.codigo_producto = mtd.codigo_producto and bp.empresa_id = i.empresa_id
+                    where mtd.usuario_id = :1 and mtd.doc_tmp_id = :2
+                    group by 1; `;
+        var query = knex.raw(sql,{1: usuarioId, 2: docTmpId})
+        // console.log('validacionCostoOrigenDestinoDespacho :::::::::::::::::::::: ', this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Se presento un error al validar el costo origen destino');
+    }
+
 
 
 

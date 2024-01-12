@@ -254,6 +254,10 @@ export class ListarProductosClientesComponent implements OnInit {
                 this._snackBar.open("El preio producto supera el regulado", 'w'); return;
             }else if(!tipo_producto?.cod){
                 this._snackBar.open("No se pudo identificar el tipo de producto del producto", 'w'); return;
+            } else if (!producto.tiene_costos){
+                this._snackBar.open(`EL PRODUCTO NO TIENE COSTO DEFINIDO`, 'e'); return;
+            } else if (!producto.costo_contraria && this.data.tipo == 1) {
+                this._snackBar.open(`EL PRODUCTO NO TIENE COSTO EN LA BODEGA CONTRARIA`, 'e'); return;
             }
             //Esto se necisia?
             // else{

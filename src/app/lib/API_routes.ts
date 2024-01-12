@@ -342,6 +342,8 @@ const ApiRoutes = {
         detalleDocumentoTemporalConValidacionCantidadIngresada: ruta('detalleDocumentoTemporalConValidacionCantidadIngresada',auditarPedidos),
         obtenerJustificaciones: ruta('obtenerJustificaciones',auditarPedidos),
         auditarProductoDocumentoTemporal: ruta('auditarProductoDocumentoTemporal',auditarPedidos),
+        generarDocumentoDespachoClientes: ruta('generarDocumentoDespachoClientes',auditarPedidos),
+
 
 
     },

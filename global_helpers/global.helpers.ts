@@ -144,11 +144,11 @@ class Global {
 
     diferenciafechaActualMsDias(fecha_1: any, fecha_2 = null) {
         const fecha1 = new Date(fecha_1);
-        const fecha2 = fecha_2? new Date(fecha_2):new Date(); 
+        const fecha2 = fecha_2? new Date(fecha_2):new Date();
 
         console.log("fecha_1: ", fecha_1, "fecha1: ", fecha1);
         console.log("fecha2: ", fecha2, "fecha2: ", fecha2);
-        
+
 
         // Calcular la diferencia en milisegundos
         const diferenciaEnMilisegundos = fecha2.getTime() - fecha1.getTime();
@@ -165,7 +165,7 @@ class Global {
         result.setDate(result.getDate() + days);
         return result;
     }
-    
+
     restarDays(date: any, days: any) {
         var result = new Date(date);
         result.setDate(result.getDate() - days);
@@ -604,6 +604,22 @@ class Global {
     }
 
 
+    /**
+        * Descripcion: valida el resultado de una consulta y devuelve solo el resultado
+        * @param {result} url : obj resultado de la consulta
+        * @param {cero} data : string mensaje de errror en caso de que el rowcout sea 0
+        * @param {value} data : string|boolean si el campo tiene valor define queq quiere que se retorne el valor de la consulta, true el isx - string valor esoecifico
+        * @param {dos} data : string mensaje de error en caso de que el resultado sea mayor que 2  aplica mas que todo para insert ,update y delete
+        * @param {array} trx : transaction transaccion en caso de que tenga
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async query(obj){
+        let resp:any = this.checkQuery(obj.result, obj.cero, obj.value, obj.dos, obj.transaccion);
+        return resp.payload;
+    }
+
+
+
 
 
 
@@ -625,7 +641,7 @@ class Global {
     public dateFrmt2(date: any){
         return fnsFormat(date, this.format2)
     }
-    
+
     public dateFrmt3(date: any){
         return fnsFormat(date, this.format3)
     }
@@ -653,7 +669,7 @@ class Global {
     {
         return{
             docuemnto_id: "801",
-        } 
+        }
     }
 
 }

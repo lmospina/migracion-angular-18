@@ -69,6 +69,8 @@ export class AsignarPedidosClientesComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
+        console.log('this.service.modulo', this.service.modulo);
+
         this.consultarTiposUrgencia();
         this.listarOperariosBodega();
         console.log('this.service.modulo.opciones', this.service.modulo.opciones);

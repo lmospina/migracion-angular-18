@@ -42,6 +42,10 @@ router.route('/obtenerJustificaciones')
 router.route('/auditarProductoDocumentoTemporal')
     .post((req:any, res:any) => tcWrapper(auditoriaPedidos.auditarProductoDocumentoTemporal, wrap, req, res)());
 
+router.route('/generarDocumentoDespachoClientes')
+    .post((req:any, res:any) => tcWrapper(auditoriaPedidos.generarDocumentoDespachoClientes, wrap, req, res)());
+
+
 
 
 

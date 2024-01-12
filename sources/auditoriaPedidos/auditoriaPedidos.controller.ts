@@ -107,6 +107,14 @@ export default class AuditoriaPedidosController {
         await this.aapdHlp.psfsCtl().psfsHlp.pscsCtl().pscsHlp.e008Ctl().auditarProductoDocumentoTemporal(req, res);
     }
 
+    /**
+        * +Descripcion: Generar Documento Despacho Clientes
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async generarDocumentoDespachoClientes(req:Request, res:Response){
+        await this.aapdHlp.psfsCtl().psfsHlp.pscsCtl().pscsHlp.e008Ctl().generarDocumentoDespachoClientes(req, res);
+    }
+
 
 
 

@@ -582,7 +582,7 @@ class DocumentosBodegasQuery {
      * @param obj array que contiene los campos doc_tmp_id y usuario_id
      * @returns array de la cebacera del documento temporal
      */
-    async consultar_documento_bodega_temporal(obj)
+    async consultarDocumentoBodegaTemporal(obj)
     {
         var sql =`SELECT
                     t.*,
@@ -1562,7 +1562,7 @@ class DocumentosBodegasQuery {
         return this.Glb.checkQueryAll(result);
     }
 
-    async __consultar_documento_bodega_temporal(obj:any){
+    async __consultarDocumentoBodegaTemporal(obj:any){
         let sql = `SELECT
                 t.*,
                 c.inv_tipo_movimiento as tipo_movimiento,
@@ -1583,10 +1583,10 @@ class DocumentosBodegasQuery {
         let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
         // console.log("__consultar_documento_bodega_temporal Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result);
+        return this.Glb.checkQueryAll(result, 'Error al consultar el documento termporal', true);
     }
 
-    async __consultar_detalle_movimiento_bodega_temporal(obj:any){
+    async __consultarDetalleMovimientoBodegaTemporal(obj:any){
         let sql = `select
                 b.item_id,
                 b.doc_tmp_id,
@@ -1625,7 +1625,7 @@ class DocumentosBodegasQuery {
         return this.Glb.checkQueryAll(result);
     }
 
-    async __obtener_numeracion_documento(empresaId:any, documentoId:any, transaccion = null){
+    async __obtenerNumeracionDocumento(empresaId:any, documentoId:any, transaccion = null){
         let sql = `SELECT prefijo, numeracion FROM documentos WHERE  empresa_id = '${empresaId}' AND documento_id = ${documentoId} `
         let query = knex.raw(sql)
 
@@ -1633,18 +1633,19 @@ class DocumentosBodegasQuery {
         let query2 = knex.raw(sql2)
 
         // console.log("__obtener_numeracion_documento Query ---------------------------------- ", query.toString());
-        if (transaccion)
-        query.transacting(transaccion);
+        if (transaccion){
+           query.transacting(transaccion);
+           query2.transacting(transaccion);
+        }
         let result2 = await this.Glb.builderSelectResponse(query2, true, transaccion);
         this.Glb.checkQueryAll(result2);
         // this.Glb.checkQueryAll(result2, 'Error al actualizar la numeracion de la tabla documentos' , null, null, transaccion);
 
-        let result = await this.Glb.builderSelectResponse(query);
-        let response1 = this.Glb.checkQueryAll(result);
-        return response1;
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al validar numeracion', true);
     }
 
-    async __ingresar_movimiento_bodega(documento_id:any, empresa_id:any, centro_utilidad:any, bodega:any, prefijo:any, numero:any, observacion:any, usuario_id:any, transaccion = null){
+    async __ingresarMovimientoBodega(documento_id:any, empresa_id:any, centro_utilidad:any, bodega:any, prefijo:any, numero:any, observacion:any, usuario_id:any, transaccion = null){
         let sql = ` INSERT INTO inv_bodegas_movimiento (documento_id, empresa_id, centro_utilidad, bodega, prefijo, numero, observacion, sw_estado, usuario_id, fecha_registro, abreviatura ) \
             VALUES ( ${documento_id}, '${empresa_id}', '${centro_utilidad}', '${bodega}', '${prefijo}', ${numero}, '${observacion}', '1', ${usuario_id}, NOW(), NULL)`
 
@@ -1656,7 +1657,7 @@ class DocumentosBodegasQuery {
         return this.Glb.checkQueryAll(result, 'Error al insertar movimiento bodega', null, null, transaccion);
     }
 
-    async __ingresar_detalle_movimiento_bodega(documento_temporal_id:any, usuario_id:any, empresa_id:any, prefijo_documento:any, numeracion_documento:any, transaccion = null){
+    async __ingresarDetalleMovimientoBodega(documento_temporal_id:any, usuario_id:any, empresa_id:any, prefijo_documento:any, numeracion_documento:any, transaccion = null){
         let sql = ` INSERT INTO inv_bodegas_movimiento_d (
             empresa_id,
             prefijo,
@@ -2978,7 +2979,7 @@ class DocumentosBodegasQuery {
         let query = knex.raw(sql, {1:docTmpId, 2:usuarioId});
         if(transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result,'No se elimino ningun tempotal de bodega',null, null, transaccion);
+        return this.Glb.checkQueryAll(result,'No se elimino ningun producto del temporal de bodega',null, null, transaccion);
     }
 
 
@@ -3134,10 +3135,9 @@ class DocumentosBodegasQuery {
     async auditarProductoMovimientoBodegaTemporal(docTmpId, codigoProducto, itemId, auditado, transaccion = null){
         let sql = ` UPDATE  inv_bodegas_movimiento_tmp_d SET auditado = :1, numero_caja = 1 WHERE ${codigoProducto && !itemId ? " codigo_producto = '" + codigoProducto + "' and auditado = '0'" : ' item_id = ' + itemId }   and  doc_tmp_id = ${docTmpId}; `;
         let query = knex.raw(sql, {1: auditado ? 1 : 0});
-        console.log('auditarProductoMovimientoBodegaTemporal :::::::::::::::::..', this.Glb.sql(query));
         if(transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al auditar el producto', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
 
 

@@ -51,14 +51,6 @@ class PedidosClienteHelper {
         return result;
     }
 
-
-    async listarBodegasPedidos(obj:any){
-        const result = await this.pscsQry.listarBodegasPedidos(obj);
-        if(result.error) throw result;
-        if(result.payload.length <= 0) throw {error:true,  msg: 'No hay bodegas parametrizadas'}
-        return result;
-    }
-
     async consultarEstadoPedidoEstado(nameroPedido:any){
         const result = await this.pscsQry.consultarEstadoPedidoEstado(nameroPedido);
         if(result.error) throw {error:true,  msg: 'Error al obtener el estado del pedido'};
@@ -156,7 +148,7 @@ class PedidosClienteHelper {
         return result.payload.length > 0;
     }
 
-
+    //FAlSE en caso que tenga pedido o ya este aprobado y TRUE en caso de que este limpio
     async confirmacionExistenciaPedido(numeroCotizacion:string|number){
         const result = await this.pscsQry.confirmacionExistenciaPedido(numeroCotizacion);
         console.log('result *********************', result);
@@ -164,7 +156,9 @@ class PedidosClienteHelper {
         if(result.payload.length <= 0) throw {error:true,  msg: 'no se encontro la cotizacion'};
         let resultado = result.payload[0];
         console.log('confirmacionExistenciaPedido ***************', resultado);
-        if ((resultado.observacion_cartera === '' || resultado.sw_aprobado_cartera === '4') && !resultado.pedido_cliente_id)
+        // NUEVO Se le realiza un ajuste para que no valide la observación cartera y deje continuar
+        // if ((resultado.observacion_cartera === '' || resultado.sw_aprobado_cartera === '4') && !resultado.pedido_cliente_id)
+        if (!resultado.pedido_cliente_id)
             return {error: false, payload: true}
         else
             return {error: false, payload: false}
@@ -173,25 +167,10 @@ class PedidosClienteHelper {
     }
 
 
-
-    async tipoPedido(data:any){
-        const result = await this.pscsQry.tipoPedido(data);
-        if(result.error) throw result;
-        result.payload = result.payload.length > 0 ? result.payload[0].sw_tipo_pedido : '';
-        return result;
-    }
-
-    async consultaPedidoMultipleCliente(data:any){
-        const result = await this.pscsQry.consultarPedidoMultipleCliente(data);
-        if(result.error) throw result;
-        return result;
-    }
-
-
     async consultarPedidoMultipleCliente(data:any){
-        const tipoPedido = await this.tipoPedido(data);
-        data.swTipoPedido = tipoPedido.payload;
-        const result = await this.consultaPedidoMultipleCliente(data);
+        const tipoPedido = await this.pscsQry.tipoPedido(data);
+        data.swTipoPedido = tipoPedido || '1';
+        const result = await this.pscsQry.consultarPedidoMultipleCliente(data);
         return result;
     }
 
@@ -501,7 +480,7 @@ class PedidosClienteHelper {
     async listarProductosClientesbodega(empresaId:string, centroUtilidadId:string, bodegaId:string, contratoClienteId:string, tipoProducto:string,tipoPedido: string,tipoBusqueda:string, tipoFiltro:string, terminoBusqueda:string, filtroAvanzado: any, pagina:string|number, bodegasPedidos:any, disponibleEnCero = false){
         let productos = [];
         let reponse = bodegasPedidos.map(async bodega => {
-            console.log('bodegasPedido', bodega);
+            console.log('bodegasPedido :::::::::::::::::::::::::::::::', bodega);
             //const response = await this.pscsQry.listarProductosClientes(empresaId, centroUtilidadId, bodegaId, contratoClienteId, tipoProducto, tipoPedido, tipoBusqueda, tipoFiltro, terminoBusqueda, filtroAvanzado, pagina, bodega);
             let termino =  bodega.terminoBusqueda || terminoBusqueda;
             return await this.pscsQry.listarProductosClientes(empresaId, centroUtilidadId, bodegaId, contratoClienteId, tipoProducto, tipoPedido, tipoBusqueda, tipoFiltro, termino, filtroAvanzado, pagina, bodega, disponibleEnCero);
@@ -545,10 +524,7 @@ class PedidosClienteHelper {
 
         //let data:any = req.query;
 
-        let bodegasPedidos = await this.listarBodegasPedidos({sw_modulo: '0'});
-        bodegasPedidos = bodegasPedidos.payload;
-
-
+        let bodegasPedidos = await this.pscsQry.listarBodegasPedidos({sw_modulo: '0'});
         let valUnidadMedidaProducto = await this.validarUnidadMedida(data.codigoProducto, data.cantidadSolicitada, data.swUnidadMedida);
         if(valUnidadMedidaProducto) throw {msg: valUnidadMedidaProducto};
 
@@ -901,17 +877,23 @@ class PedidosClienteHelper {
 
 
     async validacionReguladoProductoCotizacion(data, trx = null){
-        const result = await this.pscsQry.validacionReguladoProductoCotizacion(data, trx);
+        const result:any = await this.pscsQry.validacionReguladoProductoCotizacion(data, trx);
         console.log('result *************', result);
-        if(result.payload.length <= 0) throw {msg: 'La lista de productos esta vacia'};
         let resp = [];
-        result.payload.forEach( item => {
+        result.forEach( item => {
             resp = [...resp, ...this.validacionesRegulados(item, true)];
         })
         let texto = resp.join(', ');
         if(texto) throw {msg: texto};
         return {error: false, payload: texto};
     }
+
+    async ValidacionValorUnitarioProductoCotizacion(numeroCotizacion, trx = null){
+        const result = await this.pscsQry.ValidacionValorUnitarioProductoCotizacion(numeroCotizacion, trx);
+        if(result.length > 0) throw {msg: `Los siguientes codigos tiene valor unitario o costos en 0: ${result.map(item => item.codigo_producto).join(', ')}`};
+        return {error: false, data: ''};
+    }
+
 
 
     validacionesRegulados(item, esCotizacion = false){
@@ -1200,6 +1182,7 @@ class PedidosClienteHelper {
      async generarPedido(data:any, transaccion = null){
         let trx = transaccion ? transaccion : await this.pscsQry.knex.transaction();
         await this.validacionReguladoProductoCotizacion(data, trx);
+        await this.ValidacionValorUnitarioProductoCotizacion(data.numeroCotizacion, trx);
         await this.consultarExistenciaPedidoCotizacion(data.numeroCotizacion,true, trx);
         let consultaEstado  = await this.consultarEstadoCotizacion(data.numeroCotizacion, trx);
         data.total = consultaEstado.payload.total;
@@ -1420,6 +1403,7 @@ class PedidosClienteHelper {
 
     async generarPedidoMultiple(data:any){
         await this.validacionReguladoProductoCotizacion(data);
+        await this.ValidacionValorUnitarioProductoCotizacion(data.numeroCotizacion);
         let insercion = await this.__insertarCabeceraDetalleBodegasMultiple(data);
         return insercion;
     }
@@ -1793,8 +1777,10 @@ class PedidosClienteHelper {
         let prods = productosValidosIniciales.map((item) => item.codigoProducto);
         let terminoBusqueda = "AND (a.codigo_producto ilike '%" +  prods.join("%' OR a.codigo_producto ilike '%") + "%')";
         let filtroAvanzado:any = {filtroProducto: 1, tipo: 2, convencion: false};
-        let bodegasPedidos = await this.listarBodegasPedidos({sw_modulo: '0'});
-        let _productos:any = await this.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.cliente.contrato_cliente_id, data.tipoProductoId, data.tipo, '5' ,  null, terminoBusqueda, filtroAvanzado, '1', bodegasPedidos.payload,data.numeroCotizacion);
+        let bodegasPedidos = await this.pscsQry.listarBodegasPedidos({sw_modulo: '0'});
+        console.log('bodegasPedidos :::::::::---' , bodegasPedidos);
+
+        let _productos:any = await this.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.cliente.contrato_cliente_id, data.tipoProductoId, data.tipo, '5' ,  null, terminoBusqueda, filtroAvanzado, '1', bodegasPedidos,data.numeroCotizacion);
         _productos = _productos.payload;
 
         //Recorrido para verficar que los producto hayan sido encontrados , y validando la cantidad para en caso de que sea multiple solo agregar uno de los dos y ademas agrega la cantidad solicitda al producto para usuarla en el paso siguiente.
@@ -2203,6 +2189,36 @@ class PedidosClienteHelper {
         let detalleGeneral = await this.pscsQry.consultarDetallePedidoClientes(nmeroPedido, empresaId);
         return detalleGeneral;
     }
+
+    /**
+      * +Descripcion: Valida el valor unitario de los productos separados en un temporal de bodega
+    */
+     async validacionValorProductoPedidoDespacho(docTmpId, usuarioId, nmeroPedido){
+        let productos = await this.pscsQry.validacionValorProductoPedidoDespacho(docTmpId, usuarioId, nmeroPedido);
+        let resp = [];
+        productos.forEach( item => {
+            if(item.valor_unitario <= 0) resp.push(item.codigo_producto);
+        })
+        if(resp.length) throw { msg: `Los siguientes productos tiene el valor unitario en 0: ${resp.join(', ')}` };
+    }
+
+    async validacionCostoOrigenDestinoDespacho(docTmpId, usuarioId, multiple){
+        let malos = [];
+        let productos = await this.pscsQry.validacionCostoOrigenDestinoDespacho(docTmpId, usuarioId);
+        console.log('multiple :::::::::::::::::::', multiple);
+        console.log('productos :::::::::::::::::::', productos);
+
+        productos.forEach((item) => {
+            if(item.costo_origen <= 0 || item.costo_ultima_origen <= 0)
+                malos.push(`${item.codigo_producto} (origen)`);
+            if((item.costo_destino <= 0 || item.costo_ultima_destino <= 0) && multiple)
+                malos.push(`${item.codigo_producto} (destino)`);
+        })
+        if(malos.length) throw {msg: `Los siguientes productos tiene costo en 0: ${malos.join(', ')}`};
+    }
+
+
+
 
 
 

@@ -129,8 +129,14 @@ class Query {
                         WHERE aa.empresa_id = :3   AND aa.rol_id = :2 AND aa.login_id = :4 \
                 ) as b ON b.modulo_id = a.modulo_id AND b.modulos_opcion_id = a.id\
                 WHERE a.modulo_id =  :1 "+sqlAux+" ORDER BY a.id DESC";
-        const query = await knex.raw(sql, {1:modulo_id, 2:rol_id, 3:empresa_id, 4:usuario_id});
-        return query;
+        const query =  knex.raw(sql, {1:modulo_id, 2:rol_id, 3:empresa_id, 4:usuario_id});
+        if(modulo_id == 9){
+            console.log('MODULOSSSSSSSSSSSSSSSSSS ::::::::::::::::::::::::::');
+            console.log('MODULOSSSSSSSSSSSSSSSSSS ::::::::::::::::::::::::::' , this.Global.sql(query));
+
+        }
+        let result = await query;
+        return result;
     };
 
     async listarVariablesPorModulo(modulo_id: any) {
@@ -245,7 +251,8 @@ class Query {
             where("a.estado", estado).
             andWhere("a.sw_modulo", swModulo).
             orderByRaw("orden");
-        return await this.Global.rawSelectResponse(query);
+        let result =  await this.Global.builderSelectResponse(query);
+        return this.Global.checkQueryAll(result, 'No hay bodegas pedidos parametrizados');
     }
 
 

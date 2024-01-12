@@ -111,7 +111,7 @@ export class SeleccionLotesComponent implements OnInit {
 
     async agregarItemADocumento(row){
         console.log('row ::::::::::::::::::::::::', this.pedido.producto.porcentaje_gravamen, this.pedido.producto);
-        if(this.pedido.producto.cantidad_pendiente >= parseInt(this.pedido.producto.cantidad_separada) + parseInt(row.cantidad)){
+        if(this.pedido.producto.cantidad_pendiente >= parseInt(row.cantidad)){
             let response = await this.service.post('detalleDocumentoTemporalConValidacionCantidadIngresada', {
                 docTmpId: this.pedido.temporal.documento_temporal_id,
                 codigoProducto: row.codigo_producto,
@@ -119,7 +119,7 @@ export class SeleccionLotesComponent implements OnInit {
                 fechaVencimiento: row.fb,
                 cantidadIngresada: row.cantidad,
                 valorUnitario: this.pedido.producto.valor_unitario,
-                iva: this.pedido.producto.porcentaje_gravamen,
+                iva: this.pedido.producto.porcentaje_iva,
                 totalCosto:  this.pedido.producto.valor_unitario * row.cantidad,
                 totalCostoPedido: this.pedido.producto.valor_unitario,
                 cantidadSolicitada: this.pedido.producto.cantidad_solicitada,
@@ -134,19 +134,22 @@ export class SeleccionLotesComponent implements OnInit {
         } else this._snackBar.open('La cantidad ingresada no puede ser mayor a la pendiente', 'w');
     }
 
-    auditarPedido(){
+    async auditarPedido(){
         let _prod = this.pedido.producto;
         if((_prod.cantidad_pendiente > 0 || _prod.cantidad_separada === 0) && !this.pedido.justificacion)
             this._snackBar.open('Hay unidades pendiente por favor seleccionelas o justifique la razon', 'w');
         if(!this.esCantidadIngresadaValida()) return;
         else {
-            this.service.post('auditarProductoDocumentoTemporal', {
+            let auditar = await this.service.post('auditarProductoDocumentoTemporal', {
                 docTmpId: this.pedido.temporal.documento_temporal_id,
                 numeroPedido: this.pedido.temporal.numero_pedido,
                 justificacion: {justificacionAuditor: this.pedido.justificacion?.descripcion, observacionAuditor: this.pedido.observacionAuditor},
                 codigoProducto: this.pedido.producto.codigo_producto,
                 auditado: true
             })
+            if(this._snackBar.valError(auditar)) return false;
+            this._snackBar.open('Se ha aduditado correctamente');
+            this.dialogRef.close();
         }
     }
 

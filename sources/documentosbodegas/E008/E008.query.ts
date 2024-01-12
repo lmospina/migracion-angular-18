@@ -193,7 +193,7 @@ class E008Query {
     }
 
 
-    async consultarDocumentoTemporalClientes(numeroPedido){
+    async consultarDocumentoTemporalClientes(numeroPedido, empresaId = null){
 
         var sql = ` select
             a.doc_tmp_id as documento_temporal_id,
@@ -236,7 +236,7 @@ class E008Query {
             inner join ventas_ordenes_pedidos c on a.pedido_cliente_id = c.pedido_cliente_id
             inner join terceros d on c.tipo_id_tercero = d.tipo_id_tercero and c.tercero_id = d.tercero_id
             inner join vnts_vendedores e on c.tipo_id_vendedor = e.tipo_id_vendedor and c.vendedor_id = e.vendedor_id
-            where a.pedido_cliente_id = ? `;
+            where a.pedido_cliente_id = ? ${empresaId ? `and c.empresa_id = '${empresaId}'` : ''}  `;
         let query = knex.raw(sql, [numeroPedido]);
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, null , true);
@@ -424,6 +424,8 @@ class E008Query {
         * @return {response {error: bool, payload: any[]}}
     */
      async actualizarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionAuditor, cantidadPendiente, existencia, observacionSeparador = '', observacionAuditor = '', transaccion = null){
+        // console.log('docTmpId: ' + docTmpId, 'usuarioId: ' + usuarioId, 'codigoProducto: ' + codigoProducto, 'justificacionSeparador: ' + justificacionSeparador, 'justificacionAuditor: ' + justificacionAuditor, 'cantidadPendiente: ' + cantidadPendiente, 'existencia: ' + existencia, 'observacionSeparador: ' + observacionSeparador, 'observacionAuditor: ' + observacionAuditor);
+
         let sqlAux = '';
         let params = {1:docTmpId, 2:usuarioId, 3:codigoProducto, 4:cantidadPendiente, 5:existencia,};
         if(justificacionSeparador){
@@ -441,6 +443,7 @@ class E008Query {
                     WHERE doc_tmp_id = :1 and usuario_id = :2 and codigo_producto = :3 ; `;
         let query = knex.raw(sql, params);
         if(transaccion) query.transacting(transaccion);
+        console.log('actualizarJustificacionesTemporalesPendientes :::::::::::::::::..', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar la justificacion del pendiente', null, null, transaccion);
     }
@@ -478,8 +481,9 @@ class E008Query {
             "d.telefono as telefono_cliente",
             "e.tipo_id_vendedor",
             "e.vendedor_id as idetificacion_vendedor",
-            "e.nombre as nombre_vendedor",
+            "e.nombre_corto as nombre_vendedor",
             "c.estado",
+            "c.observacion",
             knex.raw("case when c.estado = '0' then 'Inactivo' when c.estado = '1' then 'Activo' end as descripcion_estado"),
             "c.estado_pedido as estado_actual_pedido",
             knex.raw(`case when c.estado_pedido = '0' then 'No Asignado' when c.estado_pedido = '1' then 'Asignado'
@@ -667,9 +671,154 @@ class E008Query {
     }
 
 
+    async __asignarResponsableDespacho(empresaId, prefijoDocumento, numeroDocumento, usuarioIdAuditor, transaccion = null){
+        let sql = ` UPDATE inv_bodegas_movimiento SET usuario_id = :4 WHERE empresa_id = :1 AND prefijo = :2 AND numero = :3 ; `;
+        let query =  knex.raw(sql, {1:empresaId, 2:prefijoDocumento, 3:numeroDocumento, 4:usuarioIdAuditor});
+        if(transaccion) query.transacting(transaccion);
+        console.log('__asignarResponsableDespacho :::::::::::::::::::::: ', this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al asignar responsable despacho', null, null, transaccion);
+    }
+
+    async __ingresarDocumentoDespachoClientes(docTmpId, usuarioId, empresaId, prefijoDocumento, numeroDocumento, transaccion = null){
+        let sql = " INSERT INTO inv_bodegas_movimiento_despachos_clientes(empresa_id, prefijo, numero, tipo_id_tercero, tercero_id, pedido_cliente_id, rutaviaje_destinoempresa_id, observacion, fecha_registro, usuario_id )\
+                SELECT :3 as empresa_id, :4 as prefijo, :5 as numero, a.tipo_id_tercero, a.tercero_id, a.pedido_cliente_id, a.rutaviaje_destinoempresa_id, a.observacion, NOW() as fecha_registro, :2 as usuario_id \
+                FROM inv_bodegas_movimiento_tmp_despachos_clientes a WHERE a.doc_tmp_id = :1 AND a.usuario_id = :2 ";
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId, 3:empresaId, 4:prefijoDocumento, 5:numeroDocumento});
+        if(transaccion) query.transacting(transaccion);
+        console.log('__ingresarDocumentoDespachoClientes :::::::::::::::::::::: ', this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al ingresar documento despacho clientes', null, null, transaccion);
+    }
+
+
+    async __ingresarJustificacionesDespachos(docTmpId, usuarioId, empresaId, prefijoDocumento, numeroDocumento, transaccion = null){
+        let sql = " INSERT INTO inv_bodegas_movimiento_justificaciones_pendientes ( empresa_id, prefijo, numero, codigo_producto, cantidad_pendiente, observacion, existencia, usuario_id, justificacion_auditor, observacion_justificacion_separador, observacion_justificacion_auditor ) \
+                SELECT :3 AS empresa_id, :4 AS prefijo, :5 AS numero, codigo_producto, cantidad_pendiente, observacion, existencia, usuario_id, justificacion_auditor, observacion_justificacion_separador, observacion_justificacion_auditor  FROM inv_bodegas_movimiento_tmp_justificaciones_pendientes\
+                WHERE doc_tmp_id = :1 AND usuario_id = :2 ;  ";
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId, 3:empresaId, 4:prefijoDocumento, 5:numeroDocumento});
+        if(transaccion) query.transacting(transaccion);
+        console.log('__ingresarJustificacionesDespachos :::::::::::::::::::::: ', this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result,transaccion});
+    }
 
 
 
+
+    async obtenerTotalDetalleDespacho(empresaId, prefijoDocumento, numeroDocumento, transaccion = null){
+        let sql = ` SELECT
+                    a.*,
+                    to_char(a.fecha_vencimiento, 'YYYY-MM-DD 11:59:00') AS fecha_vencimiento_producto,
+                    b.descripcion,
+                    b.unidad_id,
+		    b.contenido_unidad_venta,
+		    b.codigo_cum,
+		    b.codigo_invima,
+                    c.descripcion as descripcion_unidad,
+                    fc_descripcion_producto(b.codigo_producto) as nombre,
+                    (a.porcentaje_gravamen) as porcentaje_gravamen,
+                    (a.valor_unitario*(a.porcentaje_gravamen/100)) as iva,
+                    (a.valor_unitario) as valor_unitario_sin_iva,
+                    (a.valor_unitario*a.cantidad) as valor_total_sin_iva,
+                    (a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100))) as valor_unitario_iva,
+                    ((a.cantidad)*(a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100)))) as valor_total_iva,
+                    (((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad) as valor_unit_1,
+                    ((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)) as iva_1,
+                    ((((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)*a.cantidad) as valor_total_1,
+                    (((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad))*a.cantidad) as iva_total_1,
+                    to_char(((a.cantidad)*(a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100)))),'LFM9,999,999.00') as valor_total_iva_2,
+                    round(((a.cantidad)*(a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100))))::numeric, 2) AS valor_total_iva_3,
+                    to_char((a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100))),'LFM9,999,999.00') as valor_unitario_iva_2,
+                    round((a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100)))::numeric,2) as valor_unitario_iva_3,
+                    to_char(a.valor_unitario,'LFM9,999,999.00') as valor_unitario_2,(a.total_costo/a.cantidad) as costo
+                FROM
+                    inv_bodegas_movimiento_d as a,
+                    inventarios_productos as b,
+                    unidades as c
+                WHERE
+                    a.empresa_id = :1
+                    AND a.prefijo = :2
+                    AND a.numero = :3
+                    AND b.codigo_producto = a.codigo_producto
+                    AND c.unidad_id = b.unidad_id
+                    ORDER BY a.codigo_producto `;
+        let query = knex.raw(sql, {1:empresaId, 2:prefijoDocumento, 3:numeroDocumento});
+        if(transaccion) query.transacting(transaccion);
+        console.log('obtenerTotalDetalleDespacho :::::::::::::::::::::: ', this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, transaccion});
+    }
+
+
+
+    async obtenerTotalDetalleDespachoAutomatico(empresaId, prefijoDocumento, numeroDocumento, transaccion = null){
+        let sql = `SELECT
+                    a.movimiento_id,
+                    a.empresa_id,
+                    a.prefijo,
+                    a.numero,
+                    a.centro_utilidad,
+                    a.bodega,
+                    a.codigo_producto,
+                    a.cantidad,
+                    a.porcentaje_gravamen,
+
+                    (
+                        CASE WHEN a.porcentaje_gravamen > 0 AND d.sw_entregado_off  IS NOT NULL
+                        THEN replace(to_char( ( (a.total_costo / ((a.porcentaje_gravamen / 100) + 1)) ) , '9999999999999999999999999999999999999999999999999999999999999999999999999999.99'),' ','')::numeric
+                        ELSE a.total_costo
+                        END
+                    )as total_costo,
+
+                    a.existencia_bodega,
+                    a.existencia_inventario,
+                    a.costo_inventario,
+                    a.fecha_vencimiento,
+                    a.lote,
+                    a.observacion_cambio,
+                    a.valor_unitario,
+                    a.total_costo_pedido,
+                    a.cantidad_recibida,
+                    a.cantidad_sistema,
+                    a.numero_caja,
+                    a.tipo_caja,
+                    a.cantidad_facturada,
+                    a.cantidad_pendiente_por_facturar,
+                    to_char(a.fecha_vencimiento, 'YYYY-MM-DD 11:59:00') AS fecha_vencimiento_producto,
+                    b.descripcion,
+                    b.unidad_id,
+            b.contenido_unidad_venta,
+            b.codigo_cum,
+            b.codigo_invima,
+                    c.descripcion as descripcion_unidad,
+                    fc_descripcion_producto(b.codigo_producto) as nombre,
+                    (a.valor_unitario*(a.porcentaje_gravamen/100)) as iva,
+                    (a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100))) as valor_unitario_iva,
+                    ((a.cantidad)*(a.valor_unitario+(a.valor_unitario*(a.porcentaje_gravamen/100)))) as valor_total_iva,
+                    (((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad) as valor_unit_1,
+                    ((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)) as iva_1,
+                    ((((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)*a.cantidad) as valor_total_1,
+                    d.sw_entregado_off
+                    FROM
+                    inv_bodegas_movimiento_d as a
+                        INNER JOIN inventarios_productos as b
+                            ON b.codigo_producto = a.codigo_producto
+                        INNER JOIN unidades as c
+                            ON c.unidad_id = b.unidad_id
+                    LEFT JOIN inv_bodegas_movimiento_despachos_farmacias as d
+                            ON d.numero = :4 AND d.prefijo = :2 AND d.empresa_id = :1
+                    WHERE
+                        a.empresa_id = :1
+                        AND a.prefijo = :2
+                        AND a.numero = :3
+                    ORDER BY a.codigo_producto;`;
+
+        let query = knex.raw(sql, {1:empresaId, 2:prefijoDocumento, 3:numeroDocumento, 4:Number(numeroDocumento)});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, transaccion});
+    }
 
 
 }

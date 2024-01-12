@@ -114,10 +114,9 @@ export default class PedidosClienteController {
         };
 
 
-        let bodegasPedidos = await this.pscsHlp.listarBodegasPedidos({sw_modulo: '0'});
-        if(bodegasPedidos.error) throw bodegasPedidos;
+        let bodegasPedidos = await this.pscsHlp.pscsQry.listarBodegasPedidos({sw_modulo: '0'});
 
-        let response = await this.pscsHlp.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProducto, data.tipoPedido, data.tipoBusqueda ,data.tipoFiltro, data.terminoBusqueda, filtroAvanzado, data.pagina, bodegasPedidos.payload,data.numeroCotizacion);
+        let response = await this.pscsHlp.listarProductosClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.contratoClienteId, data.tipoProducto, data.tipoPedido, data.tipoBusqueda ,data.tipoFiltro, data.terminoBusqueda, filtroAvanzado, data.pagina, bodegasPedidos,data.numeroCotizacion);
         res.send(this.Glb.r(response));
     }
 
@@ -544,8 +543,8 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pscsHlp.consultarPedidoMultipleCliente(data);
-        res.send(this.Glb.r(response));
+        let payload = await this.pscsHlp.consultarPedidoMultipleCliente(data);
+        res.send(this.Glb.r(payload));
     }
 
 
@@ -869,14 +868,11 @@ export default class PedidosClienteController {
      async obtenerDetallePedidoOperarioBodega(req:Request, res:Response){
         let data:any = req.query;
         console.log('obtenerDetallePedidoOperarioBodega ==========>', data);
-        let campos = [
-            {op: 'empresaId', txt: 'empresa'},
-            {op: 'numeroPedido', txt: 'numero pedido'},
-        ];
+        let campos = [ {op: 'empresaId', txt: 'empresa'}, {op: 'numeroPedido', txt: 'numero pedido'} ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pscsHlp.obtenerDetallePedidoOperarioBodega(data.empresaId, data.numeroPedido);
-        res.send(this.Glb.r({error: false, payload:response}));
+        let payload = await this.pscsHlp.obtenerDetallePedidoOperarioBodega(data.empresaId, data.numeroPedido);
+        res.send(this.Glb.r({payload}));
     }
 
 

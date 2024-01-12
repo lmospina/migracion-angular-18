@@ -41,13 +41,14 @@ export class AuditarPedidosClientesComponent implements OnInit {
             {name: 'Pedido', width: 100},
             {name: 'Multiple', width: 350 , val: (data)=> (data.es_pedido_destino) ? data.es_pedido_destino : (data.es_pedido_final) ? data.es_pedido_final: (data.es_pedido_origen) ? data.es_pedido_origen : 'No Multiple'},
             {name: 'Cliente', prop: 'nombre_cliente', width: 300},
-            {name: 'Vendedor', prop: 'nombre_vendedor', width: 200},
-            {name: 'Separador', prop: 'nombre_operario', width: 200},
-            {name: 'Auditor', prop: 'nombre_responsable', width: 200},
+            {name: 'Vendedor', prop: 'nombre_vendedor', width: 100},
+            {name: 'Separador - Auditor', width: 250, val: (row) => `${row.separador_responsable} - ${row.auditor_responsable}`},
+            {name: 'Observación', prop: 'observacion', width: 250},
             {name: 'Fecha Separación', prop: 'fecha_separacion_pedido', width: 150},
             {name: 'Opciones', width: 100},
         ];
         this.columnas.cols = columns;
+        this.columnas.allColumns = columns;
     }
 
 
@@ -82,6 +83,26 @@ export class AuditarPedidosClientesComponent implements OnInit {
     auditar(pedido) {
         if (!pedido.auditor_usuario_id || pedido.auditor_usuario_id == this.rolUsuario.usuario_id)
             this.router.navigateByUrl(`/pedidos/%23/AuditoriaPedidosClientes`, { state: {pedido} });
+    }
+
+    toggle(col) {
+        const isChecked = this.isChecked(col);
+
+        if (isChecked) {
+            this.columnas.cols = this.columnas.cols.filter(c => {
+            return c.name !== col.name;
+            });
+        } else {
+            this.columnas.cols = [...this.columnas.cols, col];
+        }
+    }
+
+    isChecked(col) {
+        return (
+          this.columnas.cols.find(c => {
+            return c.name === col.name;
+          }) !== undefined
+        );
     }
 
 }

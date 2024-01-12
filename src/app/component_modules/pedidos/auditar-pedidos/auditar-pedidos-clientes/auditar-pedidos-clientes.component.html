@@ -11,6 +11,20 @@
 
 
 <div>
+    <div class="material" style="position:relative; direction: rtl;">
+        <button mat-stroked-button [matMenuTriggerFor]="menu" style="width: 38px !important; min-width: unset !important;"
+            color="primary" title="Columnas disponibles">
+            <mat-icon style="margin-right: -10px;">visibility</mat-icon>
+            <mat-menu #menu="matMenu" >
+                <ul>
+                    <li *ngFor="let col of columnas.allColumns">
+                        <input type="checkbox" [id]="col.name" (click)="toggle(col)" [checked]="isChecked(col)" />
+                        <label [attr.for]="col.name">{{ col.name }}</label>
+                    </li>
+                </ul>
+            </mat-menu>
+        </button>
+    </div>
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"
         [rows]="pedidos"

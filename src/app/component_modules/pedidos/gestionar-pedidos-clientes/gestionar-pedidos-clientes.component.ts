@@ -593,6 +593,8 @@ export class GestionarPedidosClientesComponent implements OnInit {
             await this.generarObservacionCartera(aprobado);
         else if(aprobado === 1){
             let sinPedido = await this.service.get('confirmacionExistenciaPedido', {numeroCotizacion: this.pedido.numeroCotizacion || this.pedido.numeroCot });
+            console.log(sinPedido.payload,  this.pedido.numeroPedido > 0);
+
             if(this._snackBar.valError(sinPedido)) return;
             if(sinPedido.payload || (!sinPedido.payload && this.pedido.numeroPedido > 0))
                 await this.generarPedidoCartera(aprobado, denegar);

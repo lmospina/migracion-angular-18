@@ -1,0 +1,6 @@
+<mat-form-field [ngStyle]="{'width': _width}" [appearance]="obtenerApariencia()">
+    <mat-label>{{_label}}</mat-label>
+    <input matInput [ngxMatTimepicker]="picker" [formControl]="time" (ngModelChange)="onTimeChange($event)" [disabled]="inputDisabled">
+    <ngx-mat-timepicker-toggle matSuffix [for]="picker"></ngx-mat-timepicker-toggle>
+    <ngx-mat-timepicker #picker></ngx-mat-timepicker>
+</mat-form-field>

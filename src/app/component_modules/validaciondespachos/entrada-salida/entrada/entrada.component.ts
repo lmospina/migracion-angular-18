@@ -5,12 +5,7 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import Form from '../../../../helpers_g/form';
 import Tabla from '../../../../helpers_g/tabla';
 import  ComunicacionesService  from '../../../../services/comunicaciones.service';
-import { MainToolbarComponent } from 'src/app/component_utilities/main-toolbar/main-toolbar.component'
 
-// @NgModule({
-//   providers: [MainToolbarComponent],
-//   // ...
-// })
 @Component({
   selector: 'app-entrada',
   templateUrl: './entrada.component.html',
@@ -52,25 +47,19 @@ export class EntradaComponent implements OnInit {
     private _snackBar: SnackBarService,
     public form: Form,
     public tabla: Tabla,
-    private MainToolbarComponent: MainToolbarComponent
   ) { }
 
 
   //---------------------------------Funciones---------------------------------//
 
   async ngOnInit(): Promise<void> {
-    this.MainToolbarComponent.toggleMenu()
-    // await this.listarOperarios()
-    // await this.listarPrefijos()
+    await this.listarOperarios()
+    await this.listarPrefijos()
     this.inicializarFormulario()
     this.subscribeOpenedMenu()
     this.inicializarTabla();
     this.tabla.resizeTable(600);
   }
-
-  // toggleMenu(){
-  //   this.comunicacionesService.toggleMenu(!(this.opened_))
-  // }
 
   inicializarFormulario() {
     this.formulario = new FormGroup({

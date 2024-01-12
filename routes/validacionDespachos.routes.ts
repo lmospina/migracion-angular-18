@@ -24,11 +24,17 @@ router.route('/listarCiudadesPais')
 router.route('/listarRegistroSalida')
     .get((req:any, res:any) => tcWrapper(validacionD.listarRegistroSalida, wrap, req, res)());
 
+router.route('/consultarDocumentosPlanillaDespachoDetalle')
+    .post((req:any, res:any) => tcWrapper(validacionD.consultarDocumentosPlanillaDespachoDetalle, wrap, req, res)());
+
 router.route('/registroEntrada')
     .post((req:any, res:any) => tcWrapper(validacionD.registroEntrada, wrap, req, res)());
 
 router.route('/modificarRegistroEntradaBodega')
     .post((req:any, res:any) => tcWrapper(validacionD.modificarRegistroEntradaBodega, wrap, req, res)());
+
+router.route('/registroSalidaBodega')
+    .post((req:any, res:any) => tcWrapper(validacionD.registroSalidaBodega, wrap, req, res)());
 
 
 router.route('*')

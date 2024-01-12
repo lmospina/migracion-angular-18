@@ -13,7 +13,9 @@ import { FormsModule } from '@angular/forms';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-
+import { NgxMatTimepickerModule } from "ngx-mat-timepicker";
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { HttpClientModule } from '@angular/common/http';
 import { MatRadioModule } from '@angular/material/radio';
@@ -37,6 +39,7 @@ import { RutaNoAutorizadaDialog } from './component_utilities/ruta-no-autorizada
 import { DftAlertMessageOneBtnComponent } from './component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 import { DftSelectSearchNgxComponent } from './component_utilities/dft-select-search-ngx/dft-select-search-ngx.component';
 import { DftSelectSrchNgxComponent } from './component_utilities/dft-select-srch-ngx/dft-select-srch-ngx.component';
+import { DftTimePickerComponent } from './component_utilities/dft-time-picker/dft-time-picker.component';
 import { CambiarPasswordComponent } from './component_utilities/cambiar-password/cambiar-password.component';
 import { AuthGuard } from './app-guard.service';
 
@@ -188,6 +191,7 @@ import { SeleccionLotesComponent } from './component_modules/pedidos/auditar-ped
     CambiarPasswordComponent,
     DftSelectSearchNgxComponent,
     DftSelectSrchNgxComponent,
+    DftTimePickerComponent,
     LoginComponent,
     SismedComponent,
     ListarRecepcionesComponent,
@@ -336,6 +340,9 @@ import { SeleccionLotesComponent } from './component_modules/pedidos/auditar-ped
     MatAutocompleteModule,
     MatListModule,
     NgxDatatableModule,
+    NgxMatTimepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
     HttpClientModule,
     MatSnackBarModule,
     MatRadioModule,

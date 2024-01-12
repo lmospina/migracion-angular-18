@@ -5,7 +5,7 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import Form from '../../../../helpers_g/form';
 import Tabla from '../../../../helpers_g/tabla';
 import  ComunicacionesService  from '../../../../services/comunicaciones.service';
-
+import { format, parse } from 'date-fns';
 
 @Component({
   selector: 'app-salida',
@@ -28,9 +28,10 @@ export class SalidaComponent implements OnInit {
   valueConductor: any
   listaCiudades: any
   valueCiudades: any
-  fechaEnvio: any  
+  fechaEnvio: any = ''
+  horaEnvio: any
   modoEdicion: boolean = false
-  paginaActual: number = 1;
+  paginaActual: number = 1
   page = {
       limit: 17,
       count: 34,
@@ -39,9 +40,13 @@ export class SalidaComponent implements OnInit {
   };
   filtroBusqueda:string
   columnas:any = {...this.tabla.columnas}
+  columnasDetalle:any = {...this.tabla.columnas}
   opened_:  boolean
   loading: boolean = false
-  listaRegistroSalida: any = [];
+  listaRegistroSalida: any = []
+  listaPlatillasDespachoDetalle: any = []
+  empaqueNumero: any
+  listaAgrupados: any = []
 
   constructor(private formBuilder: FormBuilder,
     private comunicacionesService:ComunicacionesService,
@@ -88,6 +93,8 @@ export class SalidaComponent implements OnInit {
   
     if (!caja && !nevera && !bolsa ) {
       return { alMenosUno: true }
+    }else if (!(caja > 0 || nevera > 0 || bolsa > 0)){
+      return { alMenosUno: true }
     }else if (!numGuia && !numDocFac){
       return { alMenosUno: true }
     }else if (!placa){
@@ -96,7 +103,7 @@ export class SalidaComponent implements OnInit {
     return { alMenosUno: false }
   }
 
-  async asignar(campo:string, $event){
+  async asignar(campo:string, $event){    
     this[campo] = $event
   }
 
@@ -131,11 +138,34 @@ export class SalidaComponent implements OnInit {
   }
 
   async enviarFormulario() {
-    if (!this.formulario.errors.alMenosUno) {
+    if (!this.formulario.errors.alMenosUno && this.horaEnvio != undefined ) {
       this.actualizarValidators('quitar')
-      console.log("pasa por aqui  ---------------------------- ");
+      const fechaFormateada = format(new Date(this.fechaEnvio), 'yyyy-M-d');
+      const hora24 = format(parse(this.horaEnvio, 'h:mm a', new Date()), 'HH:mm:ss');
+      let fechaYHora = `${fechaFormateada} ${hora24}`;
+      let obj = {
+        prefijo: this.valuePrefijos?.prefijo,
+        numero : this.formulario.get('numDocFac').value,
+        numeroGuia : this.formulario.get('numGuia').value,
+        tipoEmpaque : {
+          cantidadCaja: this.formulario.get('caja').value != null ? parseInt(this.formulario.get('caja').value) : this.formulario.get('caja').value,
+          cantidadNevera: this.formulario.get('nevera').value != null ? parseInt(this.formulario.get('nevera').value) : this.formulario.get('nevera').value,
+          cantidadBolsa: this.formulario.get('bolsa').value != null ? parseInt(this.formulario.get('bolsa').value) : this.formulario.get('bolsa').value
+        },
+        tipoIdtercero : this.valueClientes?.tipo_id_tercero,
+        terceroId : this.valueClientes?.tercero_id,
+        observacion : this.formulario.get('observacion').value,
+        operarioId : this.valueDespachador?.operario_id,
+        conductor : this.valueConductor?.operario_id,
+        ayudante : this.valueAyudante?.operario_id,
+        placa : this.formulario.get('placa').value,
+        fechaEnvio : fechaYHora,
+        ciudad : this.valueCiudades,
+        documentos :  this.listaAgrupados.length === 0 ? [] : this.listaAgrupados
+      }
       
-      // await this.registroEntrada(obj)
+      console.log("pasa por aqui  ---------------------------- ", obj);
+      await this.registroSalidaBodega(obj)
     } else {
       const caja = this.formulario.get('caja').value
       const nevera = this.formulario.get('nevera').value
@@ -176,6 +206,16 @@ export class SalidaComponent implements OnInit {
         this.formulario.controls['nevera'].setValue(null)
         this.formulario.controls['bolsa'].setValue(null)
         return 
+      }else if (!(caja > 0 || nevera > 0 || bolsa > 0)) {
+        this.actualizarValidators('colocar1')
+        this._snackBar.open('La cantidad debe ser mayor a Cero', 'e')
+        this.formulario.controls['caja'].setValue(null)
+        this.formulario.controls['nevera'].setValue(null)
+        this.formulario.controls['bolsa'].setValue(null)
+        return 
+      }else if (!this.horaEnvio){        
+        this._snackBar.open('Debe ingresar la hora del envio', 'e')
+        return
       }
     }
   }
@@ -224,8 +264,8 @@ export class SalidaComponent implements OnInit {
   }
 
   async visualizar(row){
-    console.log("visualizar ----------------------- ", row);    
-
+    console.log("visualizar ------------------------------- ", row);
+    
     this.formulario.setValue({
       numGuia: row.numero_guia,
       numDocFac: row.numero,
@@ -261,7 +301,18 @@ export class SalidaComponent implements OnInit {
       this.valueCiudades = this.listaCiudades.find(item => item.id === row.tipo_mpio_id && item.departamento_id === row.tipo_dpto_id)
     }
 
+    if (row.fecha_envio != null) {
+      this.fechaEnvio = row.fecha_envio
+      this.horaEnvio = row.hora_envio
+    }
+
     this.modoEdicion = true
+    
+    if (parseInt(row.guia_multiple) >= 0) { //se agrega igual a cero para que liste las planillas 100  
+      // $scope.root.isGuia = false;
+      Object.assign(row, { modificar: 1 });
+      this.consultarDocumentosPlanillaDespachoDetalle(row)
+    }
   }
 
   cancelar(){
@@ -274,6 +325,22 @@ export class SalidaComponent implements OnInit {
     this.valueConductor = null
     this.valueDespachador = null
     this.valueCiudades = null
+    this.fechaEnvio = null
+    this.horaEnvio = null
+    this.listaPlatillasDespachoDetalle = []
+  }
+
+  async numeroEmpaque(datos, empaque){
+    datos.forEach(dato => {
+      if (dato.chequeado === true) {
+        this.listaAgrupados.push(dato)
+      }
+      empaque.caja += dato.cantidad_cajas;
+      empaque.nevera += dato.cantidad_neveras;
+      empaque.bolsa += dato.cantidad_bolsas;
+    });
+
+    return empaque
   }
 
   ngOnDestroy() {}
@@ -307,8 +374,24 @@ export class SalidaComponent implements OnInit {
         this.opened_ = opened_;
         this.tabla.resizeTable(600);
       })
-  } 
-
+  }
+  
+  inicializarTablaDetalle() {
+    let width = 150;
+    let columns:any = [            
+        {name: '', width: 1},
+        {name: 'Cliente', prop: 'descripcion_destino', width: 0},
+        {name: 'Factura', prop: 'factura', width: 3},
+        {name: 'Prefijo', prop: 'prefijo', width: 2},
+        {name: 'Documento', prop: 'numero', width: 3},
+        {name: 'Caja', prop: 'cantidad_cajas', width: 1},
+        {name: 'Nevera', prop: 'cantidad_neveras', width: 1},
+        {name: 'Bolsa', prop: 'cantidad_bolsas', width: 1},
+        {name: '°C', prop: 'temperatura_neveras', width: 1},
+        {name: 'Ciudad', prop: 'ciudad', width: 3},
+    ];
+    this.columnasDetalle.cols = columns;
+  }
 
 
   //---------------------------------Servicios---------------------------------//
@@ -354,4 +437,28 @@ export class SalidaComponent implements OnInit {
     return this.listaRegistroSalida
   }
 
+  async consultarDocumentosPlanillaDespachoDetalle(row){
+    let obj = {
+      planilla_id: row.numero_guia,
+      termino_busqueda: '',
+      tercero: {tercero_id: row.tercero_id , tipo_id_tercero : row.tipo_id_tercero},
+      modificar: row.modificar,
+      registro_salida_bodega_id: row.registro_salida_bodega_id
+    }
+    let result = await this.vdService.post('consultarDocumentosPlanillaDespachoDetalle', obj)
+    if(this._snackBar.valError(result)) return []
+    this.listaPlatillasDespachoDetalle = result.payload
+    if (this.listaPlatillasDespachoDetalle.length > 0) {
+      this.inicializarTablaDetalle();
+      this.tabla.resizeTable(600);
+      this.empaqueNumero = await this.numeroEmpaque(this.listaPlatillasDespachoDetalle, {caja: 0, nevera: 0, bolsa:0})
+    }
+  }
+
+  async registroSalidaBodega(obj){
+    let result = await this.vdService.post('registroSalidaBodega', obj)
+    if(this._snackBar.valError(result)) return []
+    console.log("registroSalidaBodega ---------------------- ", result);
+    
+  }
 }

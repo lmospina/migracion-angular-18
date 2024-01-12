@@ -29,35 +29,40 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     console.log("ngOnInit fechaSeleccionada ------------------------ ", this.fechaSeleccionada);
 
-    // if (condicion) {
+    if (this.fechaSeleccionada != '' && this.fechaSeleccionada != undefined) {
       // this._appearance = 'fill'; // o cualquier otro valor deseado
-    // }
+      console.log("entra aqui  --------------------- ");
+      
+    }else{
+      console.log("sigue normal ---------------------- ");
+      
+      if (this._typeFecha === "vacio" ) {
+        // Si _typeFecha está vacío, no se establecerá ninguna fecha en el FormControl
+        this.date.setValue(null);
+      } else {
+        let _date: Date;
+        console.log('this._typeFecha', this._typeFecha);
+        let fechas = {
+          '_fechaInicial': this.fecha.getFechaIncial(),
+          'I': this.fecha.getFechaIncial(),
+          'T': this.fecha.getFechaMenosMeses(),
+          '3M': this.fecha.getFechaMenos3Meses(),
+          'A': this.fecha.getFechaActual(),
+          '1D1M': this.fecha.getPrimerDiaPrimerMes()
+        };
+        _date = fechas[this._typeFecha];
+    
+        // Actualización: Vaciar la propiedad fechaSeleccionada para que el input esté vacío
+        // this.fechaSeleccionada = "";
+    
+        // Si no se ha seleccionado una fecha, se establece el valor predeterminado (_date o nueva fecha actual)
+        this.date.setValue(_date || new Date());
+    
+        this.obtenerFecha(); // Llamar al método para obtener la fecha y emitir el evento
+      }
+    }
       
     
-    if (this._typeFecha === "vacio" ) {
-      // Si _typeFecha está vacío, no se establecerá ninguna fecha en el FormControl
-      this.date.setValue(null);
-    } else {
-      let _date: Date;
-      console.log('this._typeFecha', this._typeFecha);
-      let fechas = {
-        '_fechaInicial': this.fecha.getFechaIncial(),
-        'I': this.fecha.getFechaIncial(),
-        'T': this.fecha.getFechaMenosMeses(),
-        '3M': this.fecha.getFechaMenos3Meses(),
-        'A': this.fecha.getFechaActual(),
-        '1D1M': this.fecha.getPrimerDiaPrimerMes()
-      };
-      _date = fechas[this._typeFecha];
-  
-      // Actualización: Vaciar la propiedad fechaSeleccionada para que el input esté vacío
-      // this.fechaSeleccionada = "";
-  
-      // Si no se ha seleccionado una fecha, se establece el valor predeterminado (_date o nueva fecha actual)
-      this.date.setValue(_date || new Date());
-  
-      this.obtenerFecha(); // Llamar al método para obtener la fecha y emitir el evento
-    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {

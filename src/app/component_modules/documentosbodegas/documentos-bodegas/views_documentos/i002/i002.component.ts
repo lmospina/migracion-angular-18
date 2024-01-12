@@ -734,7 +734,7 @@ export class crearDocumentoFacturar implements OnInit {
         const response = await this.crearDocumento()
 
         let datos = await this.recorreProductos(parametros, response.payload.recepcion_parcial_id)
-
+        
         let responseF = await this.ingresarFactura(datos)
         this.dialogRef.close()
     }

@@ -70,8 +70,8 @@
 </div>
 
 
-<div style="width: 100%; display: flex; justify-content: center; margin-top: 15px;">
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+<div style="width: 100%; display: flex; justify-content: center;">
+    <mat-form-field appearance="outline" style="margin-bottom: -10px !important; margin-top: 5px !important;" >
         <mat-label>Buscar ...</mat-label>
         <input matInput placeholder="Buscar" (keypress)="buscarRegistrosEntrada($event)" [(ngModel)]="filtroBusqueda">
         <mat-icon class="cursor-pointer" matSuffix (click)="buscarRegistrosEntrada($event)">search</mat-icon>

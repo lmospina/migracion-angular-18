@@ -120,7 +120,7 @@ class ValidacionDespachosQuery {
         query.orWhere("tercero_id", Cnts.db.LIKE, "%" + parametros.terminoBusqueda + "%")
 
 
-        // console.log("listarTerceros Query ---------------------------------- "/*, query.toString()*/);
+        // console.log("listarTerceros Query ---------------------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query ,true);
         return this.Glb.checkQueryAll(result);
     }
@@ -238,7 +238,11 @@ class ValidacionDespachosQuery {
                 "a"."conductor",
                 "a"."ayudante",
                 to_char(a.fecha_envio,
-                'YYYY-MM-DD HH24:MI:SS') as fecha_envio,
+                    'YYYY-FMMM-FMDD') as fecha_envio,
+                to_char(a.fecha_envio,
+                    'HH12:MI AM') as hora_envio, 
+                to_char(a.fecha_envio,
+                    'YYYY-MM-DD HH24:MI:SS') as fecha_envio2,
                 (select
                     count(*)
                 from
@@ -290,6 +294,43 @@ class ValidacionDespachosQuery {
         let result = await this.Glb.rawSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }
+
+    async listarOneSalidaDetalle(obj){
+        var column = ["a.registro_salida_bodega_id"];
+        var query = knex.column(column)
+                .select()
+                .from('inv_registro_salida_bodega as a')
+                .where(function () {
+                    this.andWhere("a.numero_guia", obj.numeroGuia);
+                    this.andWhere(knex.raw("a.numero_guia not in ('100')"));
+                });
+
+        console.log("listarOneSalidaDetalle Query ---------------------------------- "/*, query.toString()*/);
+        let result = await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    // ValidacionDespachosModel.prototype.listarOneSalidaDetalle = function (obj, callback) {
+
+    //     var column = ["a.registro_salida_bodega_id"];
+    //     var query = G.knex.column(column)
+    //             .select()
+    //             .from('inv_registro_salida_bodega as a')
+    //             .where(function () {
+    //                 this.andWhere("a.numero_guia", obj.numeroGuia);
+    //                 this.andWhere(G.knex.raw("a.numero_guia not in ('100')"));
+    //             });
+    
+    //     console.log('Sql en listarOneSalidaDetalle: ', G.format.sql(query));
+    //     query.then(function (resultado) {
+    
+    //         callback(false, resultado);
+    
+    //     }).catch(function (err) {
+    //         console.log("error sql listarRegistroSalida", err);
+    //         callback(err);
+    //     });
+    // };
 
 }
 

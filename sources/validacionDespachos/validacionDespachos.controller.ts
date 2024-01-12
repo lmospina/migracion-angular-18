@@ -74,7 +74,7 @@ export default class validacionDespachosController {
     }
 
     /**
-        * +Descripcion: Crear un registro de entrada
+        * +Descripcion: Actualiza los registros de entrada
         * @returns {response {error: bool, payload: any[]}}
     */
     async modificarRegistroEntradaBodega(req:Request, res:Response){
@@ -93,13 +93,20 @@ export default class validacionDespachosController {
     }
 
     /**
-        * +Descripcion: Crear un registro de entrada
+        * +Descripcion: lista las ciudades x pais CO
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarCiudadesPais(req:Request, res:Response){
        await this.vdHlp.cdsCtl().listarCiudadesPais(req, res)
     }
 
+    /**
+        * +Descripcion: Consulta el detalle de las plantillas 
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async consultarDocumentosPlanillaDespachoDetalle(req:Request, res:Response){
+       await this.vdHlp.vdsCtl().consultarDocumentosPlanillaDespachoDetalle(req, res)
+    }
     
     /**
         * +Descripcion: Lista las salidas x descripcion, molecula o codigo
@@ -107,6 +114,29 @@ export default class validacionDespachosController {
     */
     async listarRegistroSalida(req:Request, res:Response){        
         let response = await this.vdQry.listarRegistroSalida(req.query);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Crear registro de salida
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async registroSalidaBodega(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'operarioId', txt: 'Despachador'},
+            {op: 'conductor', txt: 'Conductor'},
+            {op: 'ayudante', txt: 'Ayudante'},
+            {op: 'placa', txt: 'Placa'},
+            {op: 'ciudad', txt: 'Ciudad'},
+            {op: 'fechaEnvio', txt: 'Fecha y hora'},
+            {op: 'terceroId', txt: 'Cliente'},
+            {op: 'tipoEmpaque', txt: 'Tipo de empaque'},
+            {op: 'numeroGuia', txt: 'Numero Guia'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.vdHlp.registroSalidaBodega(data);
         res.send(this.Global.r({ error: false, payload: response }));
     }
 

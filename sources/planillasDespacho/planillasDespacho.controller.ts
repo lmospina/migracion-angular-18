@@ -1,5 +1,6 @@
 import {Request, Response, NextFunction} from 'express';
 import PlanillasDespachoHelper from './planillasDespacho.helpers';
+import PlanillasDespachoQuery from './planillasDespacho.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
@@ -9,11 +10,13 @@ import Global from '../../global_helpers/global.helpers';
 */
 export default class PlanillasDespachoController {
     pdHelper: PlanillasDespachoHelper;
+    pdQuery: PlanillasDespachoQuery;
     Error: Error;
     Glb: Global;
 
     constructor () {
         this.pdHelper = new PlanillasDespachoHelper();
+        this.pdQuery = new PlanillasDespachoQuery();
         this.Error = new Error();
         this.Glb = new Global();
     }
@@ -32,4 +35,34 @@ export default class PlanillasDespachoController {
         let response = await this.pdHelper.reportePlanillaDespachoPedido(data);
         res.send(this.Glb.r(response));
     }
+    
+    /**
+        * +Descripcion: Consulta el detalle de la planilla despacho
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarDocumentosPlanillaDespachoDetalle(req:Request, res:Response){
+        let data:any = req.body;
+        let campos = [
+            {op: 'planilla_id', txt: 'Platilla id'},
+            {op: 'tercero', txt: 'Tercero id y tipo tercero'},
+            {op: 'registro_salida_bodega_id', txt: 'Registro salida id'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        var planilla_id = data.planilla_id;
+        var termino_busqueda = data.termino_busqueda;
+        var obj = data.tercero;
+        obj.registro_salida_bodega_id = data.registro_salida_bodega_id;
+
+        if (data.tercero !== undefined) {
+            obj = data.tercero;
+        }
+        if (data.modificar !== undefined) {
+            obj.modificar = data.modificar;
+        }
+        let response = await this.pdQuery.consultarDocumentosPlanillaDespachoDetalle(data.planilla_id, data.termino_busqueda, obj);
+        res.send(this.Glb.r(response));
+    }
+
 }

@@ -205,15 +205,15 @@ export class AuditoriaPedidoComponent implements OnInit {
             "separador_usuario_id": 1350
         }
         this.pedido = {
-            "documento_temporal_id": 134481,
+            "documento_temporal_id": 134483,
             "usuario_id": 1350,
             "bodegas_doc_id": 0,
-            "numero_pedido": 273652,
+            "numero_pedido": 273683,
             "tipo_id_cliente": "NIT",
-            "identificacion_cliente": "830023202",
-            "nombre_cliente": "COSMITET LTDA CORPORACION DE SERVICIOS MEDICOS INTERNACIONALES THEM Y COMPAÑIA LTDA",
-            "direccion_cliente": "CL 64 G 88 A 88",
-            "telefono_cliente": "7422299",
+            "identificacion_cliente": "830080649",
+            "nombre_cliente": "DUANA Y CIA LTDA",
+            "direccion_cliente": "avenida 2c norte calle 73 esquina, brisas de los álamos",
+            "telefono_cliente": "4882020",
             "tipo_id_vendedor": "CC ",
             "idetificacion_vendedor": "67039648",
             "nombre_vendedor": "TATIANA C",
@@ -224,15 +224,15 @@ export class AuditoriaPedidoComponent implements OnInit {
             "descripcion_estado_actual_pedido": "Separacion Finalizada",
             "estado_separacion": "1",
             "descripcion_estado_separacion": "Separacion Finalizada",
-            "fecha_registro": "11-12-2023",
-            "fecha_separacion_pedido": "11-01-2024",
-            "empresa_id": "03",
+            "fecha_registro": "12-01-2024",
+            "fecha_separacion_pedido": "12-01-2024",
+            "empresa_id": "EC",
             "es_pedido_origen": null,
-            "es_pedido_destino": "273653 - 273652 - PP - DUMIAN MEDICAL S.A.S",
+            "es_pedido_destino": "273682 - 273683 - PP - YEISON STIVEN MANCILLA ORDOÑEZ",
             "es_pedido_final": null,
             "responsables": [
                 {
-                    "numero_pedido": 273652,
+                    "numero_pedido": 273683,
                     "estado": "6",
                     "descripcion_estado": "Separacion Finalizada",
                     "operario_id": 24,
@@ -240,12 +240,12 @@ export class AuditoriaPedidoComponent implements OnInit {
                     "usuario_id_responsable": 1350,
                     "usuario_id": 1350,
                     "nombre_usuario": "MAURICIO BARRIOS",
-                    "fecha_asignacion": "2024-01-11T22:25:56.999Z",
-                    "fecha_registro": "2024-01-11T22:25:56.999Z",
+                    "fecha_asignacion": "2024-01-12T21:33:19.417Z",
+                    "fecha_registro": "2024-01-12T21:33:19.417Z",
                     "sw_terminado": "1"
                 },
                 {
-                    "numero_pedido": 273652,
+                    "numero_pedido": 273683,
                     "estado": "1",
                     "descripcion_estado": "Asignado",
                     "operario_id": 206,
@@ -253,8 +253,8 @@ export class AuditoriaPedidoComponent implements OnInit {
                     "usuario_id_responsable": 1350,
                     "usuario_id": 1350,
                     "nombre_usuario": "MAURICIO BARRIOS",
-                    "fecha_asignacion": "2024-01-11T22:25:09.523Z",
-                    "fecha_registro": "2024-01-11T22:25:09.523Z",
+                    "fecha_asignacion": "2024-01-12T21:32:59.216Z",
+                    "fecha_registro": "2024-01-12T21:32:59.216Z",
                     "sw_terminado": "1"
                 }
             ],
@@ -262,6 +262,7 @@ export class AuditoriaPedidoComponent implements OnInit {
             "separador_operario_id": 206,
             "separador_usuario_id": 1350
         };
+
 
         if(true){
         // if(state?.pedido){

@@ -820,6 +820,96 @@ class E008Query {
         return this.Glb.query({result, transaccion});
     }
 
+    async __insertarOrdenCompraAutomatica(obj){
+        let tercero = {tercero_id :null, tipo_id: null};
+        if(obj.terceroDestino){
+            tercero.tercero_id = obj.terceroDestino.tercero_id;
+            tercero.tipo_id = obj.terceroDestino.tipo_id_tercero;
+        }
+        let parametros:any = {
+            orden_pedido_id: knex.raw("(select max(orden_pedido_id) +1 from compras_ordenes_pedidos)"),
+            codigo_unidad_negocio: obj.unidadNegocio,
+            codigo_proveedor_id: obj.codigoProveedor,
+            empresa_id: knex.raw(`(select empresa_id from unidades_negocio where codigo_unidad_negocio = '${obj.unidadNegocio}' and empresa_id = '${obj.empresaPedido}') `),
+            observacion: obj.observacion,
+            usuario_id: obj.usuarioId,
+            estado: '1',
+            fecha_orden: 'now()',
+            empresa_id_pedido: knex.raw(`(select empresa_id from unidades_negocio where codigo_unidad_negocio = '${obj.unidadNegocio}' and empresa_id = '${obj.empresaPedido}') `),
+            centro_utilidad_pedido: obj.centroUtilidadPedido || null,
+            bodega_pedido: obj.bodegaPedido || null,
+            tercero_id: tercero.tercero_id,
+            tipo_id_tercero: tercero.tipo_id
+        };
+
+        if(obj.terminarOrden) parametros = {...parametros, estado: '0', fecha_verificado: 'now()', fecha_ingreso: 'now()', fecha_recibido: 'now()',}
+        var query = knex("compras_ordenes_pedidos").returning("orden_pedido_id").insert(parametros);
+        console.log('__insertarOrdenCompraAutomatica :::::::::::::::::::::: ', this.Glb.sql(query));
+        if(obj.trx) query.transacting(obj.trx);
+        let result = await this.Glb.builderSelectResponse(query, true, obj.trx);
+        return this.Glb.checkQueryAll(result, 'Error al insertar la orden de compra automatica', 'orden_pedido_id', null, obj.trx);
+    }
+
+    async __gestionaDetalleOrdenCompraAutomatica(obj){
+        let sql = ` INSERT INTO compras_ordenes_pedidos_detalle ( orden_pedido_id,codigo_producto,numero_unidades,valor,porc_iva,estado, lote_temp, fecha_vencimiento_temp)
+                    select  :4 as orden_pedido_id, codigo_producto, cantidad  as numero_unidades, valor_unitario as valor, porcentaje_gravamen as porc_iva, 1 as estado,   lote as lote_temp , fecha_vencimiento  as fecha_vencimiento_temp
+                    from inv_bodegas_movimiento_d ibmd where empresa_id = :1 and  prefijo = :2 and numero =  :3 `;
+        let query = knex.raw(sql, {1:obj.empresaId, 2:obj.prefijoDocumento, 3:obj.numeracionDocumento, 4:obj.ordenCompraId});
+        if(obj.trx) query.transacting(obj.trx);
+        let result = await this.Glb.builderSelectResponse(query, true, obj.trx);
+        return this.Glb.checkQueryAll(result, 'Error al insertar la orden de compra automatica', null, null, obj.trx);
+    }
+
+    async finalizarOrdenCompra(ordenCompraId, ordenCompraFinalizada, transaccion){
+        let sql = `  update compras_ordenes_pedidos set sw_orden_compra_finalizada = :2 where orden_pedido_id = :1  -- and estado='1'`;
+        let query = knex.raw(sql, {1:ordenCompraId, 2:ordenCompraFinalizada});
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al finalizar la orden de compra automatica', null, null, transaccion);
+    }
+
+
+    async listarProductosParaActas(ordenCompraId, transaccion){
+        var columna = [
+            "a.empresa_id_pedido",
+            "a.centro_utilidad_pedido",
+            "a.bodega_pedido",
+            "b.orden_pedido_id",
+            "b.codigo_producto",
+            knex.raw("fc_descripcion_producto_alterno(b.codigo_producto) AS descripcion"),
+            "b.numero_unidades",
+            "b.valor",
+            "b.porc_iva",
+            "b.fecha_vencimiento_temp",
+            "b.lote_temp",
+            "b.item_id",
+            knex.raw(`CASE WHEN  b.codigo_producto in (
+                                 select a.codigo_producto
+                                 from esm_acta_tecnica a
+                                 WHERE   \
+                                 a.orden_pedido_id=b.orden_pedido_id
+                                )
+                               THEN '1' ELSE '0' END AS estado_acta `)
+        ];
+
+        var query = knex.select(columna)
+            .from('compras_ordenes_pedidos_detalle as b')
+            .innerJoin('compras_ordenes_pedidos as a',
+                    function () {
+                        this.on("b.orden_pedido_id", "a.orden_pedido_id");
+                    })
+            .where(function () {
+                this.andWhere("b.orden_pedido_id", ordenCompraId);
+            });
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al listar productos para actas', null, null, transaccion);
+    }
+
+
+
+
+
 
 }
 

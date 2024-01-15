@@ -5,6 +5,7 @@ import Global from '../../global_helpers/global.helpers';
 import ordenesComprasQuery from '../ordenesCompra/ordenesCompra.query';
 import pedidosFarmaciasQuery from '../pedidosFarmacias/pedidosFarmacias.query';
 import { format } from 'date-fns';
+import { isNullOrUndefined } from '@swimlane/ngx-datatable';
 
 
 class documentosBodegasHelpers {
@@ -843,7 +844,7 @@ class documentosBodegasHelpers {
       ordenPedidoId: obj.ordenPedidoId
     }
     await this.dsbsQry.updateMovimientoBodegaTemp(datos, trx)
-    await this.dsbsQry.insertBodegasMovimientoOrdenesCompraTmp(datos, trx)
+    await this.dsbsQry.I002InsertBodegasMovimientoOrdenesCompraTmp(datos, trx)
     trx.commit();
     return false
   }
@@ -906,8 +907,7 @@ class documentosBodegasHelpers {
 
     let resultadoRowOc = await this.ordenesComprasQuery.raw_detalle_orden_compra(obj)
     detalleOc = resultadoRowOc[0]
-    if (detalleOc.length)
-      throw 'Error al consultar raw_detalle_orden_compra'
+    if (detalleOc.length) { trx.rollback();  throw 'Error al consultar raw_detalle_orden_compra' }
 
     let result = await this._crearDocumento(obj, trx)
 
@@ -926,14 +926,13 @@ class documentosBodegasHelpers {
     let result2 = await this.dsbsQry.listarGetDocTemporal(parametros)
 
 
-    if (!result2.length) {
-      throw 'Error al consultar listarGetDocTemporal';
-    } else {
+    if (!result2.length) { trx.rollback(); throw 'Error al consultar listarGetDocTemporal'; }
+    else {
       docTemporal = result2;
       parametros.contrato_id_legalizacion = docTemporal[0].contrato_id_legalizacion;
       parametros.ped_farmacia = docTemporal[0].ped_farmacia;
 
-      await this.dsbsQry.agregarBodegasMovimientoOrdenesCompras(parametros)
+      await this.dsbsQry.agregarBodegasMovimientoOrdenesCompras(parametros, trx)
     }
 
     if (docTemporal[0].tipo_ingreso == 2)
@@ -1144,7 +1143,7 @@ class documentosBodegasHelpers {
     }
   }
 
-  async _crearDocumento(obj: any, trx) {
+  async _crearDocumento(obj: any, trx=null) {
     // let trx = await this.dsbsQry.knex.transaction();
 
     let documento_temporal = await this.dsbsQry.__consultarDocumentoBodegaTemporal(obj)
@@ -1166,8 +1165,8 @@ class documentosBodegasHelpers {
     var numeracion_documento = numeracion.numeracion;
     var observacion = documento_temporal.observacion;
 
-    await this.dsbsQry.__ingresarMovimientoBodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo_documento, numeracion_documento, observacion, obj.usuarioId)
-    await this.dsbsQry.__ingresarDetalleMovimientoBodega(doc_tmp_id, obj.usuarioId, empresa_id, prefijo_documento, numeracion_documento)
+    await this.dsbsQry.__ingresarMovimientoBodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo_documento, numeracion_documento, observacion, obj.usuarioId, trx)
+    await this.dsbsQry.__ingresarDetalleMovimientoBodega(doc_tmp_id, obj.usuarioId, empresa_id, prefijo_documento, numeracion_documento, trx)
 
     // trx.commit();
     return { empresaId: empresa_id, prefijoDocumento: prefijo_documento, numeracionDocumento: numeracion_documento };
@@ -1327,41 +1326,41 @@ class documentosBodegasHelpers {
 
   async __generarPedidoFarmaciaAutomaticoIngreso(obj, trx){
 
-    let frm = obj.ped_farmacia.split(',');
-    obj.empresaDestino = frm[0];
-    obj.centroDestino = frm[1];
-    obj.bodegaDestino = frm[2];
-    obj.urgencia_id = 0;
+        let frm = obj.ped_farmacia.split(',');
+        obj.empresaDestino = frm[0];
+        obj.centroDestino = frm[1];
+        obj.bodegaDestino = frm[2];
+        obj.urgencia_id = 0;
 
-      if(obj.multiple == true){
-        let bod = obj.bodegas_pedidos.filter(item => item.empresa_id != obj.empresa_id);
-        if(bod.length == 1){
-            obj.empresaId = bod[0].empresa_id;
-            obj.centroUtilidadId = bod[0].centro_utilidad_id;
-            obj.bodegaId = bod[0].bodega_id;
-        } else
+        if(obj.multiple == true){
+            let bod = obj.bodegas_pedidos.filter(item => item.empresa_id != obj.empresa_id);
+            if(bod.length == 1){
+                obj.empresaId = bod[0].empresa_id;
+                obj.centroUtilidadId = bod[0].centro_utilidad_id;
+                obj.bodegaId = bod[0].bodega_id;
+            } else
+                throw 'Error al consultar temporales farmacia';
+        } else {
+            obj.empresaId = obj.empresa_id;
+            obj.centroUtilidadId = obj.centro_utilidad;
+            obj.bodegaId = obj.bodega;
+        }
+
+        let resultado = await this.pedidosFarmaciasQuery.existeRegistroEncabezadoTemporal(obj.empresaDestino, obj.centroDestino, obj.bodegaDestino, obj.usuario_id)
+        console.log('parseInt(resultado[0].cantidad_registros)', parseInt(resultado[0].cantidad_registros), !(parseInt(resultado[0].cantidad_registros) == 0));
+        if(!resultado.length)
             throw 'Error al consultar temporales farmacia';
-      } else {
-        obj.empresaId = obj.empresa_id;
-        obj.centroUtilidadId = obj.centro_utilidad;
-        obj.bodegaId = obj.bodega;
-      }
+        if(!(parseInt(resultado[0].cantidad_registros) == 0))
+            throw 'Ya cuenta con un temporal para esta farmacia cree el pedido o elimine el temporal para poder continuar';
+        // return G.Q.ninvoke(that.m_I002, "insertarCabecerTemporalFarmacia", parametros, transaccion);
+        let resul = await this.dsbsQry.insertarCabecerTemporalFarmacia(obj, trx)
 
-    let resultado = await this.pedidosFarmaciasQuery.existeRegistroEncabezadoTemporal(obj.empresaDestino, obj.centroDestino, obj.bodegaDestino, obj.usuario_id)
-    console.log('parseInt(resultado[0].cantidad_registros)', parseInt(resultado[0].cantidad_registros), !(parseInt(resultado[0].cantidad_registros) == 0));
-    if(!resultado.length)
-        throw 'Error al consultar temporales farmacia';
-    if(!(parseInt(resultado[0].cantidad_registros) == 0))
-        throw 'Ya cuenta con un temporal para esta farmacia cree el pedido o elimine el temporal para poder continuar';
-    // return G.Q.ninvoke(that.m_I002, "insertarCabecerTemporalFarmacia", parametros, transaccion);
-    let resul = await this.dsbsQry.insertarCabecerTemporalFarmacia(obj, trx)
-
-    if(resul.rowCount > 0)
-        // return G.Q.ninvoke(that.m_I002, "insertarDestalleTemporalFarmacia", parametros, transaccion);
-        await this.dsbsQry.insertarDestalleTemporalFarmacia(obj, trx)
-    else
-        throw 'Error al insertar la cabecera';
-  }
+        if(resul.rowCount > 0)
+            // return G.Q.ninvoke(that.m_I002, "insertarDestalleTemporalFarmacia", parametros, transaccion);
+            await this.dsbsQry.insertarDestalleTemporalFarmacia(obj, trx)
+        else
+            throw 'Error al insertar la cabecera';
+    }
 
     darFormatoTituloAdicionesDocumento(adicionales){
         let obj = {};

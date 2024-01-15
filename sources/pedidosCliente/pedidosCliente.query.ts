@@ -1850,7 +1850,7 @@ class Query {
 
         console.log('consultarPedidoMultipleCliente *********************************', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.query({result, transaccion})
+        return this.Glb.query({result, value: true, transaccion})
 
     }
 
@@ -3259,6 +3259,21 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Se presento un error al validar el costo origen destino');
     }
+
+
+    async verificarPedidoMultiple(numeroPedido){
+        let query = knex('ventas_ordenes_pedido_multiple_clientes')
+            .where(function () {
+                this.andWhere("id_orden_pedido_destino", numeroPedido);
+            })
+            .select('*')
+            .orderBy('ventas_ordenes_pedido_multiple_clientes_id', 'desc')
+            .limit(1);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+
 
 
 

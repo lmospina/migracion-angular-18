@@ -285,7 +285,7 @@ class E008Helper {
     async finalizarDocumentoTemporalClientes(empresaId, centroUtilidadId, bodegaId, docTmpId, numeroPedido, usuarioId, trxn = null){
         let estado = '6';
         let noValidos = await this.validarDetalleTemporal(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioId);
-        if(noValidos.length) throw {msg: `Prductos no validos: ${noValidos.join(',')}`};
+        if(noValidos.length) throw {msg: `Prductos no Validos: ${noValidos.join(',')}`};
         let operario = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
         let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
         await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.asignarResponsablesPedidos(numeroPedido, estado, operario.operario_id, usuarioId, trx);
@@ -298,7 +298,7 @@ class E008Helper {
     async finalizarDocumentoTemporalFarmacias(empresaId, centroUtilidadId, bodegaId, docTmpId, numeroPedido, usuarioId, trxn = null){
         let estado = '6';
         let noValidos = await this.validarDetalleTemporal(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioId);
-        if(noValidos.length) throw {msg: `Prductos no validos: ${noValidos.join(',')}`};
+        if(noValidos.length) throw {msg: `Prductos no validos : ${noValidos.join(',')}`};
         let operario = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
         let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
         await this.psfsCtl().psfsHlp.asignarResponsablesPedidos(numeroPedido, estado, operario.operario_id, usuarioId, trx);
@@ -486,13 +486,13 @@ class E008Helper {
         await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.validacionReguladoProductoPedido([numeroPedido]);
         await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.validacionValorProductoPedidoDespacho(docTmpId, usuarioId, numeroPedido)
         let noValidos = await this.validarDetalleTemporal(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioId);
-        if(noValidos.length) throw {msg: `Prductos no validos: ${noValidos.join(',')}`};
+        if(noValidos.length) throw {msg: `prductos no validos: ${noValidos.join(',')}`};
+        console.log('Mirame aquiiiiiii');
+
         let bodegasPedidos:any = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.listarBodegasPedidos({sw_modulo: '0'});
         if(!(bodegaId.includes(['03', 'BQ', 'HC', 'CH', 'CV'])) && !(bodegasPedidos.map(item => item.bodega_id).includes(bodegaId)))
             throw {msg: "No llega la bodega de session (Comunicarse con Sistemas)1", status: 404};
         let tipoPedido:any = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.tipoPedido({numeroPedido, camposAdicionales: true});
-        console.log('swTipoPedido :::::::::::', tipoPedido[0]?.sw_tipo_pedido,tipoPedido[0]?.id_orden_pedido_destino, numeroPedido, tipoPedido);
-
         await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.validacionCostoOrigenDestinoDespacho(docTmpId, usuarioId, tipoPedido[0]?.id_orden_pedido_destino == numeroPedido)
 
         let pedido:any = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarCabeceraPedido(numeroPedido, empresaId);
@@ -516,22 +516,126 @@ class E008Helper {
         console.log('Antes del E008', operario);
         let trx =  await this.e008Qry.knex.transaction();
         let doc = await this._generarDocumentoDespachoClientes(docTmpId, usuarioId, numeroPedido, operario.operario_id, trx);
-        let detalle:any = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarDetallePedidoClientes(numeroPedido, empresaId, trx);
+        let detalle:any = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarDetallePedidoClientes(numeroPedido, empresaId, null,trx);
         if(detalle.filter(el => el.cantidad_pendiente_real > 0).length) estado =  '8';
         await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.asignarResponsablesPedidos(numeroPedido, estado, operario.operario_id, usuarioId, trx);
         await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.terminarEstadoPedido(numeroPedido, [estado, '7'], '1', trx);
         //PENDIENTEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE -> no se toma en cuenta por ahora
         //marcar_cajas_como_despachadas
-        let pedidoMultiple = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.consultarPedidoMultipleCliente({empresaId, numeroPedido, swTipoPedido: tipoPedido[0]?.sw_tipo_pedido || '1'});
-        if(pedidoMultiple.length){
-            let detalleDocumento = await this.e008Qry.obtenerTotalDetalleDespachoAutomatico(doc.empresaId , doc.prefijoDocumento, doc.numeracionDocumento, trx);
-            //nos fuimos con multiple
-            throw {msg: 'Calmado que es multiple'};
+        let pedidoMultiple = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarPedidoMultipleCliente({empresaId, numeroPedido, swTipoPedido: tipoPedido[0]?.sw_tipo_pedido || '1'});
+
+
+        if(pedidoMultiple){
+            let pedidoDestino = await await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple(numeroPedido);
+
+            if(pedidoDestino.length){
+                //nos fuimos con multiple
+                await this.generarOrdenDeCompraAuditado({
+                    trx,
+                    bodegasPedidos,
+                    numeroPedido,
+                    usuarioId,
+                    empresaId,
+                    centroUtilidadId,
+                    bodegaId,
+                    prefijoDocumento: doc.prefijoDocumento,
+                    numeracionDocumento: doc.numeracionDocumento,
+                    pedidoMultiple,
+                    noValidarOC: true
+
+                });
+                await trx.rollback();
+                throw {msg: 'Calmado que es multiple'};
+            } else { await  trx.rollback(); throw { msg: 'Es multiple pero no cumple la validacion de pedido destino' } }
+
+        } else {
+            await trx.rollback();
         }
-        trx.rollback();
+
         return doc;
     }
 //
+    async generarOrdenDeCompraAuditado(obj){
+        if(!obj.bodegasPedidos?.length)
+            obj.bodegasPedidos = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.listarBodegasPedidos({sw_modulo: '0'});
+        if(!obj.pedidoMultiple){
+            obj.pedidoMultiple = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.consultarPedidoMultipleCliente({empresaId: obj.empresaId, numeroPedido: obj.numeroPedido});
+            if(!obj.pedidoMultiple) { obj.trx.rollback(); throw { msg: 'El pedido no es multiple' } }
+        }
+        console.log('obj.pedidoMultiple :::::::::::::', obj.pedidoMultiple);
+
+        let empresaContraria = obj.bodegasPedidos.find(el => el.empresa_id != obj.empresaId);
+        let detalle:any = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarDetallePedidoClientes(obj.numeroPedido, obj.empresaId, null, obj.trx);
+        let cantidadPendiente = detalle.reduce((acc , currentValue) => acc  + currentValue.cantidad_pendiente_real, 0);
+        if(!empresaContraria) { obj.trx.rollback(); throw { msg: 'Error al idenficar la bodega contraria' } }
+        let productos = await this.e008Qry.obtenerTotalDetalleDespachoAutomatico(obj.empresaId , obj.prefijoDocumento, obj.numeracionDocumento, obj.trx);
+        console.log('productos :::::::::::::::::', productos);
+        //cuandp se toma bodegasPedidos[0] es sabiendo que con el {sw_modulo: '0'} se esta onteniendo la ppal (Duana) en el idx 0 y la segundaria(Cosmitet) en el 1
+        //sw_origen_destino ::::::::::  0 => pedido multiple de Duana a Cosmitet, 1 => pedido multiple de Cosmitet a Duana.
+        obj = {...obj,
+            productos,
+            codigoProveedor: (obj.pedidoMultiple.sw_origen_destino == 0 ? obj.bodegasPedidos[1] : obj.bodegasPedidos[0]).codigo_proveedor_id,
+            bodegasDocId: (obj.pedidoMultiple.sw_origen_destino == 1 ? obj.bodegasPedidos[1] : obj.bodegasPedidos[0]).bodegas_doc_id, //'1634' : '80' ojo en produccion va 1634 en pruebas 1541
+            unidadNegocio: empresaContraria.codigo_unidad_negocio,
+            empresaPedido: empresaContraria.empresa_id,
+            centroUtilidadPedido: empresaContraria.centro_utilidad_id,
+            bodegaPedido: empresaContraria.bodega_id,
+            observacion: this.observacionPedidoAutomatico(obj.prefijoDocumento, obj.numeracionDocumento),
+            cantidadPendiente,
+            terceroDestino: null,
+            terminarOrden: true
+        }
+        console.log('cantidadPendiente ....:::::::::::::::', cantidadPendiente);
+        obj.ordenCompraId = await this.e008Qry.__insertarOrdenCompraAutomatica(obj);
+        let insertProductos =  await this.e008Qry.__gestionaDetalleOrdenCompraAutomatica(obj);
+        if(insertProductos != productos.length) { obj.trx.rollback(); throw { msg: 'Error al insertar el detalle de la orden de compra automatica' } }
+        await this.e008Qry.finalizarOrdenCompra(obj.ordenCompraId, 1, obj.trx);
+        let productosActas = await this.e008Qry.listarProductosParaActas(obj.ordenCompraId, obj.trx);
+        await this.__generacionAutomatica(obj);
+
+    }
+
+
+    async __generacionAutomatica(obj){
+        let ejecutar = true;
+        console.log('obj.pedidoMultiple.sw_estado', obj.pedidoMultiple.sw_estado);
+        console.log('bodegasPedidos', obj.bodegasPedidos);
+        if (ejecutar && obj.pedidoMultiple.sw_estado === '0' && ((obj.bodegaId === obj.bodegasPedidos[0].bodega_id && obj.pedidoMultiple.sw_origen_destino === 1) || (obj.bodegaId === obj.bodegasPedidos[1].bodega_id && obj.pedidoMultiple.sw_origen_destino === 0) || (obj.bodegaId === obj.bodegasPedidos[1].bodega_id && obj.pedidoMultiple.sw_origen_destino === 1))) {
+            await this.__newDocTemporalI002(obj);
+        } else { obj.trx.rollback(); throw { msg: 'No cumple los criterios para hacer el ingreso automatico' } }
+
+
+    }
+
+    async __newDocTemporalI002(obj){
+        console.log('bodegasDocId :::::::::::::::::::::::::::::::', obj.bodegasDocId);
+        let docTmpId = await this.dsbsCtl().dsbsHlp.dsbsQry.obtenerIdentificadorMovimientoTemporalReturning(obj.bodegasDocId, obj.usuarioId);
+        //Despues del insert hace modificar_movimiento_bodega_temporal,  pero actualiza los mismos campos que se insertaron
+        await this.dsbsCtl().dsbsHlp.dsbsQry.I002InsertBodegasMovimientoOrdenesCompraTmp({docTmpId, usuarioId: obj.usuarioId, ordenPedidoId: obj.ordenCompraId}, obj.trx);
+        console.log('docTmpId :::::::::::::::::::::::::::::::', docTmpId);
+    }
+
+            // [
+        //         {
+        //           empresa_id: '03',
+        //           centro_utilidad_id: '1 ',
+        //           bodega_id: '03',
+        //           orden: '0',
+        //           tercero_id: '830023202',
+        //           codigo_unidad_negocio: '4',
+        //           codigo_proveedor_id: 2071,
+        //           bodegas_doc_id: 80
+        //         },
+        // ]
+
+
+
+
+    observacionPedidoAutomatico(prefijoDocumento, numeracionDocumento){
+        return `Orden Generada por documento:  ${prefijoDocumento} - ${numeracionDocumento}`;
+    }
+
+
     async _generarDocumentoDespachoClientes(docTmpId, usuarioId, numeroPedido, auditorId, trx){
         let doc = await this.dsbsCtl().dsbsHlp._crearDocumento({docTempId: docTmpId, usuarioId}, trx);
         await this.e008Qry.__asignarResponsableDespacho(doc.empresaId, doc.prefijoDocumento, doc.numeracionDocumento, usuarioId, trx);

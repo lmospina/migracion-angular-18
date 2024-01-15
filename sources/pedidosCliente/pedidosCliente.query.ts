@@ -3273,6 +3273,18 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
+    async actualizarEstadoActualPedidoCliente(obj:any, transaccion = null){
+        var query = knex("ventas_ordenes_pedidos").
+            where("pedido_cliente_id", obj.numero_pedido).
+            update({estado_pedido: obj.estado_pedido, estado: obj.estadoEntrega});
+    
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query ,true);
+        // console.log("actualizarEstadoActualPedidoCliente Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);    
+    }
+
 
 
 

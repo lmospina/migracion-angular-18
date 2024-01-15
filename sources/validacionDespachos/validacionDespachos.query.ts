@@ -305,32 +305,64 @@ class ValidacionDespachosQuery {
                     this.andWhere(knex.raw("a.numero_guia not in ('100')"));
                 });
 
-        console.log("listarOneSalidaDetalle Query ---------------------------------- "/*, query.toString()*/);
+        // console.log("listarOneSalidaDetalle Query ---------------------------------- "/*, query.toString()*/);
         let result = await this.Glb.rawSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }
 
-    // ValidacionDespachosModel.prototype.listarOneSalidaDetalle = function (obj, callback) {
+    async registroSalida(obj: any, transaccion = null ){
+        var query = knex("inv_registro_salida_bodega").
+            insert(
+                    {
+                        "prefijo_id": obj.prefijo,
+                        "numero": obj.numero,
+                        "numero_guia": obj.numeroGuia,
+                        "tipo_id_tercero": obj.tipoIdtercero,
+                        "tercero_id": obj.terceroId,
+                        "cantidad_caja": obj.cantidadCaja,
+                        "cantidad_nevera": obj.cantidadNevera,
+                        "cantidad_bolsa": obj.cantidadBolsa,
+                        "tipo_pais_id": obj.tipoPaisId,
+                        "tipo_dpto_id": obj.tipoDptoid,
+                        "tipo_mpio_id": obj.tipoMpioId,
+                        "placa": obj.placa,
+                        "conductor": obj.conductor,
+                        "ayudante": obj.ayudante,
+                        "usuario_id": obj.usuarioId,
+                        "fecha_envio": obj.fechaEnvio,
+                        "fecha_registro": 'now()',
+                        "observacion": obj.observacion,
+                        "operario_id": obj.operarioId
+                    }).returning('registro_salida_bodega_id');
 
-    //     var column = ["a.registro_salida_bodega_id"];
-    //     var query = G.knex.column(column)
-    //             .select()
-    //             .from('inv_registro_salida_bodega as a')
-    //             .where(function () {
-    //                 this.andWhere("a.numero_guia", obj.numeroGuia);
-    //                 this.andWhere(G.knex.raw("a.numero_guia not in ('100')"));
-    //             });
-    
-    //     console.log('Sql en listarOneSalidaDetalle: ', G.format.sql(query));
-    //     query.then(function (resultado) {
-    
-    //         callback(false, resultado);
-    
-    //     }).catch(function (err) {
-    //         console.log("error sql listarRegistroSalida", err);
-    //         callback(err);
-    //     });
-    // };
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // console.log("registroSalida Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async registroSalidaDetalle(obj: any, transaccion = null ){
+        var query = knex("inv_registro_salida_bodega_detalle").
+        insert(
+                {
+                    "prefijo_id": obj.prefijo,
+                    "numero": obj.numero,
+                    "tipo": obj.tipo,
+                    "id": obj.id,
+                    "planilla_id": obj.planilla_id,
+                    "empresa_id": obj.empresa_id,
+                    "fecha_registro": 'now()',
+                    "registro_salida_bodega_id": obj.registro_salida_bodega_id
+                });
+
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // console.log("registroSalidaDetalle Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
+        
+    }
 
 }
 

@@ -2092,7 +2092,28 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
+    async consultarEstadoActualPedidoFarmacia(obj){
+        let query = knex("solicitud_productos_a_bodega_principal").
+                where("solicitud_prod_a_bod_ppal_id", obj.numero_pedido).
+                select(['estado'])
+                
+        let result = await this.Glb.builderSelectResponse(query ,true);
+        // console.log("consultarEstadoActualPedidoFarmacia Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
+    }
 
+
+    async actualizarEstadoActualPedidoFarmacia(obj: any, transaccion = null){
+        let query = knex("solicitud_productos_a_bodega_principal").
+            where("solicitud_prod_a_bod_ppal_id", obj.numero_pedido).
+            update({estado: obj.sw_estado,sw_despacho: obj.sw_despacho});
+
+        if (transaccion)
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query ,true);
+        // console.log("actualizarEstadoActualPedidoFarmacia Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result);
+    }
 
 }
 

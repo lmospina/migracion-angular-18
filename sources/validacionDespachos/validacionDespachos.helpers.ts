@@ -1,16 +1,25 @@
 import ValidacionDespachosQuery from './validacionDespachos.query';
 import CiudadesController from './../ciudades/ciudades.controller';
 import PlanillasDespachoController from './../planillasDespacho/planillasDespacho.controller';
+import TercerosQuery from './../terceros/terceros.query'
+import PedFarmaciaQuery from './../pedidosFarmacias/pedidosFarmacias.query'
+import PedClienteQuery from './../pedidosCliente/pedidosCliente.query'
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
 class RotulosHelper {
     vdQry: ValidacionDespachosQuery;
+    trcQry: TercerosQuery;
+    pdfQry: PedFarmaciaQuery;
+    pdcQry: PedClienteQuery;
     Err: Error;
     Glb: Global;
 
     constructor() {
         this.vdQry = new ValidacionDespachosQuery()
+        this.trcQry = new TercerosQuery()
+        this.pdfQry = new PedFarmaciaQuery()
+        this.pdcQry = new PedClienteQuery()
         this.Err = new Error()
         this.Glb = new Global()
     }
@@ -19,9 +28,12 @@ class RotulosHelper {
     cdsCtl(): CiudadesController { return new CiudadesController(); }
     vdsCtl(): PlanillasDespachoController { return new PlanillasDespachoController(); }
 
-
     async registroSalidaBodega(args:any){
-        // let trx = await this.vdQry.knex.transaction()
+        let trx = await this.vdQry.knex.transaction()
+
+        let registro_salida_bodega_id
+        let registroSalida
+
         var obj = {
             prefijo: args.prefijo,
             numero: args.numero,
@@ -38,28 +50,118 @@ class RotulosHelper {
             tipoPaisId: args.ciudad.pais_id,
             tipoDptoid: args.ciudad.departamento_id,
             tipoMpioId: args.ciudad.id,
-            usuarioId: args.usuario_id,
+            usuarioId: args.usuarioId,
             observacion: args.observacion,
             operarioId: args.operarioId,
-            listaAgrupados: args.documentos
+            listaAgrupados: args.documentos,
+            operario: '',
+            registro_salida_bodega_id: ''
         }
-
+        
         let resultado = await this.vdQry.listarOneSalidaDetalle(obj)
 
         if (resultado.length === 0 || obj.numeroGuia.trim() === "") {
             console.log("Entrando al modal de registroSalida ..... ");
-            // return G.Q.ninvoke(that.m_ValidacionDespachos, 'registroSalida', obj);
+            registroSalida = await this.vdQry.registroSalida(obj, trx)
         } else {
             throw {msg: 'La Guia ya se encuentra registrada'};
         }
 
-        
-        console.log("registroSalidaBodega helper ---------------------------- ", obj);
+        registro_salida_bodega_id = registroSalida
 
-        
+        let result = await this.trcQry.seleccionarOperarioPorUsuarioId(args.usuarioId)
 
-        // trx.commit()
-        
+        if (args.documentos.length > 0) {
+            obj.operario = result[0].operario_id;
+            obj.registro_salida_bodega_id = registro_salida_bodega_id;
+            await this.__registroSalidaDetalle(obj, trx)
+        }else {
+
+        }
+        trx.commit()
+    }
+
+    async __registroSalidaDetalle(obj, trx){
+        let detalle
+        let lengthDatos = obj.length
+        let count = 0
+        let estadoAc
+
+        while (count <= lengthDatos) {
+            detalle = obj.listaAgrupados[count]
+
+            detalle.registro_salida_bodega_id = obj.registro_salida_bodega_id;
+
+            let result = await this.vdQry.registroSalidaDetalle(detalle)
+            console.log("registroSalidaDetalle ---------------------- ", result);
+            
+
+            if (detalle.tipo === '0') {//0-farmacia 1-cliente 2-empresa
+                estadoAc = await this.pdfQry.consultarEstadoActualPedidoFarmacia(detalle)
+            }else if(detalle.tipo === '1'){
+                let numeroPedido = detalle.numero_pedido
+                estadoAc = await this.pdcQry.consultarEstadoPedidoEstado(numeroPedido)
+            }else{
+                estadoAc = true
+            }
+
+            if (detalle.tipo === '0') {
+                if (estadoAc[0].estado === '3' || estadoAc[0].estado === '2') {
+                    detalle.sw_estado = 4;
+                    detalle.estado_pedido = 4;
+                } else if (estadoAc[0].estado === '9' || estadoAc[0].estado === '8') {    
+                    detalle.sw_estado = 5;
+                    detalle.estado_pedido = 5;
+                } else {
+                    if(estadoAc[0].estado === '4' || estadoAc[0].estado === '5'){
+                        detalle.sw_estado = estadoAc[0].estado;
+                        detalle.estado_pedido = estadoAc[0].estado;
+                        return true;
+                    }else{
+                        throw {status: 403, msg: "El Documento " + detalle.prefijo + "-" + detalle.numero + " se encuentra en estado farmacia: " + estadoAc[0].estado};
+                    }
+                }
+                detalle.sw_despacho = 1;
+                let result = await this.pdfQry.actualizarEstadoActualPedidoFarmacia(detalle)
+            }else if (detalle.tipo === '1') {
+                if (estadoAc[0].estado_pedido === '3' || estadoAc[0].estado_pedido === '2') {
+                    detalle.sw_estado = 4;
+                    detalle.estado_pedido = 4;
+                } else if (estadoAc[0].estado_pedido === '9' || estadoAc[0].estado_pedido === '8') {
+                    detalle.sw_estado = 5;
+                    detalle.estado_pedido = 5;
+                } else {
+                    if(estadoAc[0].estado_pedido === '4' || estadoAc[0].estado_pedido === '5'){
+                        detalle.sw_estado = estadoAc[0].estado_pedido;
+                        detalle.estado_pedido = estadoAc[0].estado_pedido;
+                        return true;
+                    }else{
+                        throw {status: 403, msg: "El Document**o " + detalle.prefijo + "-" + detalle.numero + " se encuentra en estado : " + estadoAc[0].estado_pedido};                
+                    }
+                }
+                detalle.estadoEntrega = 3;
+                let result = await this.pdcQry.actualizarEstadoActualPedidoCliente(detalle)
+            }else {
+                true
+            }
+
+            detalle.usuario = obj.usuarioId;
+
+            if (detalle.tipo === '0') {//0-farmacia 1-cliente 2-empresa      
+                // obj.that.e_pedidos_farmacias.onNotificarPedidosActualizados({numero_pedido: detalle.numero_pedido});                    
+                await this.pdfQry.insertarResponsablesPedidos(detalle.numero_pedido, detalle.sw_estado, obj.operario, detalle.usuario)
+            } else if (detalle.tipo === '1') {            
+                // obj.that.e_pedidos_clientes.onNotificarPedidosActualizados({numero_pedido: detalle.numero_pedido});
+                await this.pdcQry.insertarResponsablesPedidos(detalle.numero_pedido, detalle.sw_estado, obj.operario, detalle.usuario)    
+            } else {
+                return true;
+            }
+
+            count++
+            if (count == lengthDatos) {
+                return result;
+            }
+        }
     }
 
 }

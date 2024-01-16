@@ -361,7 +361,105 @@ class ValidacionDespachosQuery {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         // console.log("registroSalidaDetalle Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
-        
+    }
+
+    async listarEmpresas(empresaNombre:String){
+        var column = [
+            "empresa_id",
+            "razon_social as descripcion"  
+        ];
+    
+        var query = knex.column(column)
+            .select()
+            .from('empresas')
+            .where(knex.raw("razon_social :: varchar"), Cnts.db.LIKE, "%" + empresaNombre + "%")
+
+        // console.log("listarOneSalidaDetalle Query ---------------------------------- "/*, query.toString()*/);
+        let result = await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async listarDespachosAprobados(obj:any){
+        const pagina = obj.page || 1; // Puedes ajustar la variable según tu implementación
+        const elementosPorPagina = obj.pageSize ; // Puedes ajustar la variable según tu implementación
+        const offset = (pagina - 1) * elementosPorPagina;
+
+        // to_char(fecha_registro, 'dd-mm-yyyy hh:mm:ss') as fecha_registro
+        var columnas = [
+            knex.raw("distinct on (todo.fecha_registro, todo.id_aprobacion_planillas,todo.observacion, todo.empresa_id,todo.razon_social,\
+                    todo.nombre, todo.sw_otras_salidas, todo.cantidad_cajas, todo.cantidad_neveras, todo.cantidad_bolsas) todo.fecha_registro"),
+            "todo.fecha_registro1",
+            "todo.id_aprobacion_planillas",
+            "todo.observacion",
+            "todo.empresa_id",
+            "todo.razon_social",
+            "todo.nombre",
+            "todo.sw_otras_salidas",
+            "todo.cantidad_cajas",
+            "todo.cantidad_neveras",
+            "todo.cantidad_bolsas",
+            "todo.prefijo",
+            "todo.numero"
+        ];
+    
+        var columnas_subquery = [
+            knex.raw("distinct on (fecha_registro, a.id_aprobacion_planillas, observacion, b.empresa_id, b.razon_social, c.nombre, a.sw_otras_salidas,\
+                        a.cantidad_cajas, a.cantidad_neveras, a.cantidad_bolsas) fecha_registro"),
+            "to_char(fecha_registro, 'dd-mm-yyyy hh:mm:ss') as fecha_registro1",
+            "a.id_aprobacion_planillas",
+            "observacion",
+            "b.empresa_id",
+            "b.razon_social",
+            "c.nombre",
+            "a.sw_otras_salidas",
+            "a.cantidad_cajas",
+            "a.cantidad_neveras",
+            "a.cantidad_bolsas"
+        ];
+    
+        var subQuery = knex.select(knex.raw(columnas_subquery + ", d.prefijo,d.numero"))
+                .from('aprobacion_despacho_planillas as a')
+                .innerJoin("empresas as b", "b.empresa_id", "a.empresa_id")
+                .innerJoin("system_usuarios as c", "c.usuario_id", "a.usuario_id")
+                .innerJoin("aprobacion_despacho_planillas_d as d", "d.id_aprobacion_planillas", "a.id_aprobacion_planillas")
+                .where(function () {
+                    if (obj.prefijo){
+                        this.andWhere(knex.raw("d.prefijo :: varchar " + Cnts.db.LIKE + "'%" + obj.prefijo + "%'"));
+                    }else if (obj.numero){
+                        this.andWhere(knex.raw("d.numero  :: varchar " + Cnts.db.LIKE + "'%" + obj.numero + "%'"));
+                    }
+                })
+                .union(function () {
+                    this.select(knex.raw(columnas_subquery + ", a.prefijo,a.numero"))
+                            .from('aprobacion_despacho_planillas as a')
+                            .innerJoin("empresas as b", "b.empresa_id", "a.empresa_id")
+                            .innerJoin("system_usuarios as c", "c.usuario_id", "a.usuario_id")
+                            .leftJoin("aprobacion_despacho_planillas_d as d", "d.id_aprobacion_planillas", "a.id_aprobacion_planillas")
+                            .where(function () {
+                                if (obj.prefijo){
+                                    this.andWhere(knex.raw("a.prefijo :: varchar " + Cnts.db.LIKE + "'%" + obj.prefijo + "%'"));
+                                }else if (obj.numero){
+                                    this.andWhere(knex.raw("a.numero  :: varchar " + Cnts.db.LIKE + "'%" + obj.numero + "%'"));
+                                }
+                            });
+                });
+    
+        var query = knex.select(columnas)
+                .from(knex.raw("( " + subQuery + " ) as todo"))
+                .where(function () {
+                    if (!obj.registroUnico) {
+                        this.andWhere(knex.raw("todo.fecha_registro between '" + obj.fechaInicial + "' and '" + obj.fechaFinal + "'"));
+                    } else {
+                        this.andWhere('todo.id_aprobacion_planillas', obj.idPlantilla);
+                    }
+    
+                });
+        query.limit(elementosPorPagina).
+        offset(offset).orderBy("fecha_registro", "desc");
+
+        console.log("listarDespachosAprobados Query ---------------------------------- "/*, query.toString()*/);
+        let result = await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
     }
 
 }

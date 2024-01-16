@@ -89,7 +89,7 @@ import { NotasComponent } from './component_modules/FacturacionDespachos/notas/n
 import { GestionRotacionesComponent } from './component_modules/gestionRotaciones/gestion-rotaciones/gestion-rotaciones.component';
 import { SincronizacionDocumentosComponent } from './component_modules/sincronizacion/sincronizacion-documentos/sincronizacion-documentos.component';
 import { AsignacionCuentasComponent } from './component_modules/sincronizacion/asignacion-cuentas/asignacion-cuentas.component';
-import { ValidacionEgresosComponent } from './component_modules/validaciondespachos/validacion-egresos/validacion-egresos.component';
+import { ValidacionEgresosComponent, AprobacionDespachoComponent } from './component_modules/validaciondespachos/validacion-egresos/validacion-egresos.component';
 import { EntradaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada/entrada.component';
 import { SalidaComponent } from './component_modules/validaciondespachos/entrada-salida/salida/salida.component';
 import { EntradaSalidaAdministradorComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida-administrador.component';
@@ -237,7 +237,7 @@ import { SeleccionLotesComponent } from './component_modules/pedidos/auditar-ped
     GestionRotacionesComponent,
     SincronizacionDocumentosComponent,
     AsignacionCuentasComponent,
-    ValidacionEgresosComponent,
+    ValidacionEgresosComponent, AprobacionDespachoComponent,
     EntradaComponent,
     SalidaComponent,
     EntradaSalidaAdministradorComponent,

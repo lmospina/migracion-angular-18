@@ -140,4 +140,40 @@ export default class validacionDespachosController {
         res.send(this.Global.r({ error: false, payload: response }));
     }
 
+    /**
+        * +Descripcion: Lista las empresas x razon social
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarEmpresas(req:Request, res:Response){
+        let data: any = req.query
+        let response = await this.vdQry.listarEmpresas(data.empresaNombre);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Lista los despachos aprobados 
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarDespachosAprobados(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            // {op: 'idPlantilla', txt: 'Id plantilla'},
+            {op: 'fechaInicial', txt: 'Fecha Inicial'},
+            {op: 'fechaFinal', txt: 'Fecha Final'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.vdQry.listarDespachosAprobados(data);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    
+    /**
+        * +Descripcion: lista las ciudades x pais CO
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async consultarDocumentosUsuario(req:Request, res:Response){
+        await this.vdHlp.bdcCtl().consultarDocumentosUsuario(req, res)
+     }
+
 }

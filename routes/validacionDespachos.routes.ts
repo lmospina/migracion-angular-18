@@ -24,6 +24,12 @@ router.route('/listarCiudadesPais')
 router.route('/listarRegistroSalida')
     .get((req:any, res:any) => tcWrapper(validacionD.listarRegistroSalida, wrap, req, res)());
 
+router.route('/listarEmpresas')
+    .get((req:any, res:any) => tcWrapper(validacionD.listarEmpresas, wrap, req, res)());
+
+router.route('/listarDespachosAprobados')
+    .post((req:any, res:any) => tcWrapper(validacionD.listarDespachosAprobados, wrap, req, res)());
+
 router.route('/consultarDocumentosPlanillaDespachoDetalle')
     .post((req:any, res:any) => tcWrapper(validacionD.consultarDocumentosPlanillaDespachoDetalle, wrap, req, res)());
 

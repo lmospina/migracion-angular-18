@@ -4,6 +4,7 @@ import PlanillasDespachoController from './../planillasDespacho/planillasDespach
 import TercerosQuery from './../terceros/terceros.query'
 import PedFarmaciaQuery from './../pedidosFarmacias/pedidosFarmacias.query'
 import PedClienteQuery from './../pedidosCliente/pedidosCliente.query'
+import documentosbodegasController from './../documentosbodegas/documentosbodegas.controller'
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
@@ -12,6 +13,7 @@ class RotulosHelper {
     trcQry: TercerosQuery;
     pdfQry: PedFarmaciaQuery;
     pdcQry: PedClienteQuery;
+    // bdcQry: bodegasDocumentoQuery;
     Err: Error;
     Glb: Global;
 
@@ -20,6 +22,7 @@ class RotulosHelper {
         this.trcQry = new TercerosQuery()
         this.pdfQry = new PedFarmaciaQuery()
         this.pdcQry = new PedClienteQuery()
+        // this.bdcQry = new bodegasDocumentoQuery()
         this.Err = new Error()
         this.Glb = new Global()
     }
@@ -27,6 +30,7 @@ class RotulosHelper {
 
     cdsCtl(): CiudadesController { return new CiudadesController(); }
     vdsCtl(): PlanillasDespachoController { return new PlanillasDespachoController(); }
+    bdcCtl(): documentosbodegasController { return new documentosbodegasController(); }
 
     async registroSalidaBodega(args:any){
         let trx = await this.vdQry.knex.transaction()

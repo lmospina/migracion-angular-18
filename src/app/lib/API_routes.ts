@@ -389,6 +389,8 @@ const ApiRoutes = {
         listarRegistroSalida: ruta('listarRegistroSalida', validacionDespachos),
         consultarDocumentosPlanillaDespachoDetalle: ruta('consultarDocumentosPlanillaDespachoDetalle', validacionDespachos),
         registroSalidaBodega: ruta('registroSalidaBodega', validacionDespachos),
+        listarEmpresas: ruta('listarEmpresas', validacionDespachos),
+        listarDespachosAprobados: ruta('listarDespachosAprobados', validacionDespachos),
     },
 }
 

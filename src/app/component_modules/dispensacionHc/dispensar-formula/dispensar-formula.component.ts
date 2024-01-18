@@ -1,9 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input  } from '@angular/core';
 import { DispensarFormulangService } from 'src/app/services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
 import Tabla from '../../../helpers_g/tabla';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { Router } from "@angular/router";
-
+import { NgDialogAnimationService } from 'src/app/services/dialog.service';
+import { JustificacionDispensacionComponent } from '../justificacion-dispensacion/justificacion-dispensacion.component';
+import { DispensacionMovimientoFormulasPacienteComponent } from '../dispensacion-movimiento-formulas-paciente/dispensacion-movimiento-formulas-paciente.component';
+import { ObservacioncancelDomicilioComponent } from '../observacioncancel-domicilio/observacioncancel-domicilio.component';
+import { global } from '../../../helpers_g/global';
 
 
 
@@ -14,13 +18,23 @@ import { Router } from "@angular/router";
 })
 export class DispensarFormulaComponent implements OnInit {
 
+  @Input() vistaPestana: string;
+  @Input() dataPrincipal: any = [];;
   loading: boolean = false;
+  config  = {ctrl: this};
   // filtroBusqueda: string = '';
   filtroBusqueda: string = '37326051';
   tipoBusqueda: any = [];
   fechaInicial: string = '';
   fechaFinal: string = '';
   estadoFormula: any = 0;
+  listaFormulas: any = [];
+  listaFarmaciasApoyo: any = [];
+  listaFormulasPendientes: any = [];
+  listaFormulasDomicilios: any = [];
+  listaFarmaciasDuana: any = [];
+  esUsuarioFarmaciaApoyo: boolean = false;
+
   tiposBusqueda = [
     { id: 'EV', descripcion: 'Evolucion' },
     { id: '0', descripcion: 'Formulacion' },
@@ -28,26 +42,46 @@ export class DispensarFormulaComponent implements OnInit {
     { id: '2', descripcion: 'Form. Insumo' },
     { id: '3', descripcion: 'Trans. Insumo' },
   ];
-  listaFormulas: any = [];
+  estadosDomicilios = [
+    "Activo",
+    "Cancelado",
+    "Dispensado",
+    "Pendiente",
+    "Finalizado",
+]
 
+  permisos: any = {
+    entregarFormula: global.obtenerPermiso(this.service.modulo.opciones, 'sw_ajustar_entrega_formula'),
+  };
+  
   colums: any = { ...this.tabla.columnas };
 
-  listaTipoDocumento: any = [];
 
   constructor(
     private service: DispensarFormulangService,
     public tabla: Tabla,
     private _snackBar: SnackBarService,
     private router: Router,
+    public _dialog: NgDialogAnimationService,
 
 
   ) { }
 
+  /**
+   * asigna valor a las valirables
+   * @param model nombre de la variable
+   * @param event valor que se quiere asignar
+   */
   asignar(model: string, event: any) {
     console.log(`asignar: \n model: ${model} \n event: ${event} `);
     this[model] = event;
   }
 
+  /**
+   * 
+   * @param dispensacion cambia de color el swicht dependiento al seleccionado (dispensacion/pendiente)
+   * @returns retorna una clase para el componente (SCSS)
+   */
   claseInterrutor(dispensacion) {
     if (dispensacion == 0 && this.estadoFormula == 0) {
       return "buttonEstdos _color_white _bg_success btn-xs";
@@ -59,86 +93,469 @@ export class DispensarFormulaComponent implements OnInit {
     }
   }
 
-  async listarTipoDocumento() {
-    let listadoTipoDocumento = await this.service.get('listarTipoDocumento', {});
-
-    if (this._snackBar.valError(listadoTipoDocumento)) return;
-    this.listaTipoDocumento = listadoTipoDocumento.payload;
-    console.log("veamos que hay en el listadoTipoDocumento >>>> ", this.listaTipoDocumento);
+  /**
+   * si es domicilio deja solamente los tipo de indentificacion del paciente para buscar
+   * si no es domicilio, deja todos los tipos (tipo de formula e identificacion del paciente)
+   */
+  obtenerTiposBusqueda()
+  {
+    if (this.vistaPestana == 'domicilios') {
+      this.tiposBusqueda = this.dataPrincipal.listaTipoDocumento;
+    } else {
+      this.tiposBusqueda = this.tiposBusqueda.concat(this.dataPrincipal.listaTipoDocumento);
+    }
   }
 
-  async listarFormulas(filtro) {
+  /**
+   * muestra cual es la farmacia  de apoyo a la cual esta asiganada la formula
+   * @param farmaciaApoyo farmcia de apoyo de la formula
+   * @returns 
+   */
+  mostrarFarmaicaApoyoSeleccionada(farmaciaApoyo)
+  {
+    if (farmaciaApoyo == null) {
+      return this.listaFarmaciasApoyo[0];
+    } else {
 
-    if (filtro == "") {
+      var farmaciaSeleccionada = null;
+      this.listaFarmaciasApoyo.forEach(function (element) {
+        if (element.id == farmaciaApoyo) {
+          farmaciaSeleccionada = element;
+        }
+      });
+      return farmaciaSeleccionada;
 
-      this._snackBar.valError({ error: true, msg: "El campo buscar esta vacio." });
-      return;
     }
-    this.loading = true;
+    
+  }
+
+
+  /**
+   * lista la formula buscada
+   * @param filtro valor a buccar
+   * @param esListarSoloPendiente si solo se requiere formulas con pendientes (solo para farmacia de apoyo)
+   * @returns 
+   */
+  async listarFormulas(filtro, esListarSoloPendiente = false) {
 
     var obj = {
-      // tipoBusqueda: this.tipoBusqueda.id,
+      // tipoBusqueda: this.tipoBusqueda.id, /*>>>>>>>>>>>>>>>>>>>>>>>>>>>>> es el oficial ERICK!!!!!!!!!!!*/
       tipoBusqueda: '0',
       filtroBusqueda: filtro,
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
-      esListarSoloPendiente: false,
+      esListarSoloPendiente: esListarSoloPendiente,
     }
     this.listaFormulas = [];
 
     console.log(" >>>>>>>>>>>>>>>> obj:", obj);
 
     let listadoFormulas = await this.service.get('listarFormulas', obj);
+    this.loading = false;
     if (this._snackBar.valError(listadoFormulas)) return;
     console.log("enserio > listadoFormulas %%%%%%%%%%%%%% ", listadoFormulas);
 
     this.listaFormulas = listadoFormulas.payload;
     console.log("listadoFormulas>>>> ", this.listaFormulas);
-    this.loading = false;
     this.inicializarTabla()
+  }
+
+  /**
+   *  lista la formula con pendientes buscada
+   * @param filtro valor a buccar
+   * @returns 
+   */
+  async listarFormulasPendientes(filtro) {
+
+    var obj = {
+      tipoBusqueda: this.tipoBusqueda.id, 
+      filtroBusqueda: filtro,
+      fechaInicial: this.fechaInicial,
+      fechaFinal: this.fechaFinal,
+    }
+
+    let listadoFormulaspendientes = await this.service.get('listarFormulasPendientes', obj);
+    this.loading = false
+    if (this._snackBar.valError(listadoFormulaspendientes)) return;
+    console.log("enserio > listadoFormulas %%%%%%%%%%%%%% ", listadoFormulaspendientes);
+    
+    this.listaFormulasPendientes = listadoFormulaspendientes.payload;
+    console.log("listaFormulasPendientes>>>> ", this.listaFormulasPendientes);
+    this.inicializarTabla();
+  }
+
+
+  async listarFormulasDomicilios(filtro) {
+  
+    var obj = {
+      tipoBusqueda: this.tipoBusqueda.id, /* >>>>>>>>>>>>>>>>>>>>>>>>>>>>> es el oficial ERICK!!!!!!!!!!!*/
+      filtroBusqueda: filtro,
+      fechaInicial: this.fechaInicial,
+      fechaFinal: this.fechaFinal,
+    }
+
+    let listadoFormulasDomicilios = await this.service.get('listarFormulasDomicilios', obj);
+    this.loading = false;
+    if (this._snackBar.valError(listadoFormulasDomicilios)) return;
+    console.log("enserio > listadoFormulas %%%%%%%%%%%%%% ", listadoFormulasDomicilios);
+    
+    this.listaFormulasDomicilios = listadoFormulasDomicilios.payload;
+    console.log("listaFormulasDomicilios>>>> ", this.listaFormulasDomicilios);
+    this.inicializarTabla();
+  }
+
+  /**
+   * 
+   */
+  async busquedaOnclick(filtro) {
+    console.log("pasamos por busquedaOnclick jejejeje");
+
+    if (filtro == "" && this.vistaPestana != 'FA') {
+      this._snackBar.valError({ error: true, msg: "El campo buscar esta vacio." });
+      return;
+    }
+
+    this.loading = true;
+
+    if (this.vistaPestana == 'dispensacion') {
+      this.listarFormulas(filtro);
+    }
+    else if (this.vistaPestana == 'pendientes') {
+      this.listarFormulasPendientes(filtro)
+    }
+    else if (this.vistaPestana == 'domicilios') {
+      this.listarFormulasDomicilios(filtro)
+    }
+    else if (this.vistaPestana == 'FA') {
+      this.listarFormulas(filtro, true)
+    }
+
   }
   prueba(row) {
     console.log("row >>>>>>>>>>>>>>", row);
 
   }
 
-  async dispensar_formula(row, pendientes) {
+  /**
+   * se direge a la seccion del detalle de la formula
+   * @param row 
+   * @param pendientes 
+   * @param domicilio 
+   * @param citas 
+   * @returns 
+   */
+  async dispensar_formula(row, pendientes, domicilio=false, citas=false) {
 
     let esFormulaFarmaciaApoyo = await this.service.get('esFormulaFarmaciaApoyo', { evolucion_id: row.evolucion_id });
     console.log("esFormulaFarmaciaApoyo >>> ", esFormulaFarmaciaApoyo);
     
     if (this._snackBar.valError(esFormulaFarmaciaApoyo)) return;
 
-    row.pendientes = pendientes
+    row.esFormulaFarmaciaApoyo = esFormulaFarmaciaApoyo.payload;
+    row.pendientes = pendientes;
+    row.domicilio = domicilio;
+    row.citas = citas;
+    console.log("veamos los pendietes >>>>> ", row);
+    
+
     const ruta = `dispensacionHc/#/dispensar-formula-detalle`;
     this.router.navigate([ruta], { state: row });
   }
 
+  async listarFarmaciasApoyo(value=null)
+  {
+
+    var obj = {
+      filtro: value
+    }
+    let listaFA = await this.service.get('listarFarmaciasApoyo', {});
+    
+    
+    this.listaFarmaciasApoyo = listaFA.payload;
+    console.log("listarFarmaciasApoyo>>>> ", this.listaFarmaciasApoyo);
+  }
+
+  async asignarPendientesFarmaciaApoyo(formula)
+  {
+    
+    var obj = {
+      evolucion_id: formula.evolucion_id,
+      farmaciaApoyo: this.mostrarFarmaicaApoyoSeleccionada(formula.farmacia_apoyo)
+    }
+
+    console.log("formula #### ", obj);
+
+    let asignacion = await this.service.post('asignarPendientesFarmaciaApoyo', obj);
+    console.log("asignarPendientesFarmaciaApoyo>>>> ", asignacion);
+    if (this._snackBar.valError(asignacion)) return;
+    this._snackBar.open(asignacion.payload, 's');
+  }
+
+  async obtenerBodegasFD()
+  {
+    let bodegasFD = await this.service.get('obtenerBodegasFD', {});
+    if (this._snackBar.valError(bodegasFD)) return;
+    this.listaFarmaciasDuana = bodegasFD.payload;
+    console.log("obtenerBodegasFD>>>> ", this.listaFarmaciasDuana);
+  }
+
+  obenterlistaFarmacia(bodega)
+  {
+    console.log("bodega >>>> ", bodega);
+
+    if (bodega == '') {
+      return "";
+    } else {
+      const resultados = this.listaFarmaciasDuana.filter(objeto => objeto.centro_utilidad === bodega);
+      console.log("resultados >>>> ", resultados);
+      console.log("bodega >>>> ", bodega);
+      return resultados[0].descripcion;
+    }
+                }
+
+  descartarFormula(obj)
+  {
+    console.log("filtroBusqueda >>>>>>>>> ", this.filtroBusqueda);
+    const dialogRef = this._dialog.open(JustificacionDispensacionComponent, {
+      data: obj,
+      maxWidth: 'none !important',
+      // maxHeight: '70vh',
+      width: '30%',
+      // disableClose: true,
+      animation: { to: 'left' }
+    });
+    dialogRef.afterClosed().subscribe(async result => {
+
+      this.listarFormulasPendientes(this.filtroBusqueda)
+      
+    })
+  }
+
+  /**
+   * metodo encargado de abrir una ventana para visualizar los movimientos de un medicamento
+   * @param row datos de la fila seleccionada
+   */
+  async ventanaMovimiento(row)
+  {
+    console.log("veamos el row >>> ", row);
+    var obj = {
+      tipoPacienteId: row.tipo_id_paciente,
+      pacienteId: row.paciente_id,
+    }
+
+    const dialogRef = this._dialog.open(DispensacionMovimientoFormulasPacienteComponent, {
+      data: row,
+      maxWidth: 'none !important',
+      // maxHeight: '70vh',
+      width: '80%',
+      // disableClose: true,
+      animation: { to: 'left' }
+    });
+    dialogRef.afterClosed().subscribe(async result => {
+    })
+  }
+
+  /**
+   * 
+   * @param row metodo encargado de abrir la ventana para cancelar el domicilio
+   * @param domicilio indica si se quiere cancelar el domicilio o una cita
+   * (true es domicilio)
+   * (false es cita agenda) 
+   */
+  ventanaCancelarDomicilio(row, domicilio) {
+    
+    row.domicilio = domicilio;
+    const dialogRef = this._dialog.open(ObservacioncancelDomicilioComponent, {
+      data: row,
+      maxWidth: 'none !important',
+      // maxHeight: '70vh',
+      width: '60%',
+      // disableClose: true,
+      animation: { to: 'left' }
+    });
+    dialogRef.afterClosed().subscribe(async result => {
+      this.listarFormulasDomicilios(this.filtroBusqueda)
+    })
+  }
+
+/**
+ * metodo encargado de calcular las horas que transcurrieron desde que se 
+ * dejo como pendiente la formula a la horas actual
+ * @param fechaPen decha pendiente
+ * @returns 
+ */
+  calcularhoras(fechaPen)
+  {
+    
+    var fechaActual = new Date();
+    var fechaPendiente = new Date(fechaPen);
+    var diferencia = fechaActual.getTime() - fechaPendiente.getTime();
+    var horasTranscurridas = Math.floor(diferencia / (1000 * 60 * 60));
+    return horasTranscurridas;
+  }
+
+  /**
+   * metodo encargado para dar la clase (color) 
+   * deacuerdo a cuanto tiempo ha trascurrido 
+   * desde que se dejo una formula como pendiente 
+   * con respeto a la hora acutal
+   * @param fecha fecha del pendiente
+   * @returns 
+   */
+  clase_by_time(fecha) {
+    var horas = this.calcularhoras(fecha)
+    var index = (horas > 46) ? 0: (horas > 40 && horas <= 46)? 4: 5;
+    return this.tabla.getDescripcionEstadFormulas(index);
+  };
+
+  seleccionarFarmaciaApoyo(index, farmacia)
+  {
+    this.listaFormulas[index].farmacia_apoyo = farmacia.id
+  }
+
+
+  async ajustarNumeroEntregaFormula(formula)
+  {
+
+    console.log("permisos >>>> ", this.permisos.entregarFormula);
+    console.log("formula >>>> ", formula);
+
+    if (formula.ajuste ==undefined || formula.ajuste == null ) {
+      this._snackBar.open("el campo 'ajuste' esta vacio", 'w');
+      return;
+    }
+
+    var obj = {
+      evolucion_id: formula.evolucion_id,
+      numero_entrega: formula.ajuste,
+      ParametrizacionUsuario: this.permisos.entregarFormula
+    }
+
+    let ajusteFormula = await this.service.post('ajustarNumeroEntregaFormula', obj);
+    console.log("ajustarNumeroEntregaFormula>>>> ", ajusteFormula);
+    if (this._snackBar.valError(ajusteFormula)) return;
+    this._snackBar.open(ajusteFormula.payload, 's');
+    
+  }
+
+  /* ------------------------------------------------------------------------------ */
+  /* -------------------------------- METODOS PDS --------------------------------- */
+  /* ------------------------------------------------------------------------------ */
+
+  async generarPDfPendientes(row)
+  {
+    console.log("row - generarPDfPendientes >>>>> ", row);
+    
+    var obj = {
+      evolucion_id: row.evolucion_id,
+      tipoPacienteId: row.tipo_id_paciente,
+      pacienteId: row.paciente_id
+    }
+    let pendietes_hc_PDF = await this.service.post('generarPDfPendientes', obj);
+    if (this._snackBar.valError(pendietes_hc_PDF)) return;
+    console.log("pendietes_hc_PDF >>>>>>>>> ",pendietes_hc_PDF );
+    
+    // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
+    let namePdf = '../../../assets/documents_generated/generals/' + pendietes_hc_PDF.payload.namePdf;
+    console.log("namePdf>>>>>>>>> ", namePdf);
+
+    window.open(namePdf, '_blank')
+  }
+
   async ngOnInit(): Promise<void> {
-    await this.listarTipoDocumento();
-    this.tiposBusqueda = this.tiposBusqueda.concat(this.listaTipoDocumento);
-    console.log("this.tiposBusqueda >>>> ", this.tiposBusqueda);
+    this.esUsuarioFarmaciaApoyo = this.dataPrincipal.esUsuarioFarmaciaApoyo;
+    this.listaFarmaciasApoyo = this.dataPrincipal.farmaciasApoyo;
+
+    if (this.esUsuarioFarmaciaApoyo == true) {
+      this.asignar('estadoFormula', 1)
+      this.obtenerBodegasFD();
+    }
+
     this.tabla.resizeTable(600);
+    await this.obtenerTiposBusqueda();
+
   }
 
   /********************** INICIA CODIGO TABLA **********************/
   inicializarTabla() {
+    console.log("vistaPestaña >>>>>>>>>>>>>>> ", this.vistaPestana);
+
     let width = 150;
-    let columns: any = [
-      { name: '#Evo', prop: 'evolucion_id', width: 140 },
-      { name: '#Formula', prop: 'numero_formula', width: 140 },
-      { name: '#Identificacio', prop: 'tipo_id_paciente', width: 140 },
-      { name: 'Paciente', prop: 'paciente_id', width: 140 },
-      { name: 'F.Formulacion', prop: 'fecha_formulacion', width: 140 },
-      { name: 'F.Finalizacion', prop: 'fecha_finalizacion', width: 140 },
-      { name: '#Entregas', prop: '', width: 140 },
-      { name: 'Ajuste', prop: '', width: 140 },
-      { name: 'Plan', prop: 'plan_descripcion', width: 140 },
-      { name: 'Tipo', prop: 'descripcion_tipo_formula', width: 140 },
-      { name: 'Prefijo Empresa', prop: 'prefijo_empresa', width: 140 },
-      { name: 'Opc', prop: 'tipo_movimiento', width: 140 },
-      { name: 'Estado', prop: '', width: 140 },
-    ];
+    let columns: any  = [];
+
+    if (this.vistaPestana == 'dispensacion') {
+      columns = [
+        { name: '#Evo', prop: 'evolucion_id', width: 140 },
+        { name: '#Formula', prop: 'numero_formula', width: 140 },
+        { name: '#Identificacion', prop: '', width: 140 },
+        { name: 'Paciente', prop: '', width: 140 },
+        { name: 'F.Formulacion', prop: 'fecha_formulacion', width: 140 },
+        { name: 'F.Finalizacion', prop: 'fecha_finalizacion', width: 140 },
+        { name: '#Entregas', prop: '', width: 140 },
+        { name: 'Ajuste', prop: '', width: 140 },
+        { name: 'Plan', prop: 'plan_descripcion', width: 140 },
+        { name: 'Tipo', prop: 'descripcion_tipo_formula', width: 140 },
+        { name: 'Prefijo Empresa', prop: 'prefijo_empresa', width: 140 },
+        { name: 'Opc', prop: 'tipo_movimiento', width: 140 },
+        { name: 'Estado', prop: '', width: 140 },
+      ];
+    } else if (this.vistaPestana == 'pendientes') {
+      columns = [
+        { name: '#Evo', prop: 'evolucion_id', width: 140 },
+        { name: '#Formula', prop: 'numero_formula', width: 140 },
+        { name: '#Identificacion', prop: 'tipo_id_paciente', width: 140 },
+        { name: 'Paciente', prop: 'paciente_id', width: 140 },
+        { name: 'Edad', prop: 'edad', width: 140 },
+        { name: 'Sexo', prop: 'sexo', width: 140 },
+        { name: 'Codigo', prop: 'codigo_medicamento', width: 140 },
+        { name: 'Descripcion', prop: 'descripcion', width: 140 },
+        { name: 'Cantidad', prop: 'cantidad', width: 140 },
+        { name: 'Opciones', prop: '', width: 140 },
+      ];
+    } else if (this.vistaPestana == 'domicilios') {
+       columns = [
+        { name: '#Evo', prop: 'evolucion_id', width: 140 },
+        { name: '#Identificacion', prop: 'tipo_id_paciente', width: 140 },
+        { name: 'Paciente', prop: 'paciente_id', width: 140 },
+        { name: 'Direccion', prop: 'residencia_direccion', width: 140 },
+        { name: 'Telefono', prop: 'telefono_domicilio', width: 140 },
+        { name: 'Farmacia', prop: 'farmacianame', width: 140 },
+        { name: 'Plan', prop: 'plan_descripcion', width: 140 },
+        { name: 'Observación1', prop: 'observacion', width: 140 },
+        { name: 'Estado', prop: '', width: 140 },
+        { name: 'Estado Dom', prop: '', width: 140 },
+        { name: 'Opciones', prop: 'tipo_movimiento', width: 140 },
+
+      ];
+    } else if (this.vistaPestana == 'FA' && this.esUsuarioFarmaciaApoyo == false) {
+      columns = [
+        { name: '#Evo', prop: 'evolucion_id', width: 140 },
+        { name: '#Formula', prop: 'numero_formula', width: 140 },
+        { name: '#Identificacion', prop: '', width: 140 },
+        { name: 'Paciente', prop: '', width: 140 },
+        { name: 'F.Formulacion', prop: 'fecha_formulacion', width: 140 },
+        { name: 'Pendientes', prop: 'cantidad_pendientes', width: 140 },
+        // { name: 'Ver Pendientes', prop: '', width: 140 },
+        { name: 'tiempo trascurrido', prop: '', width: 140 },
+        { name: 'Farmacias Apoyo', prop: '', width: 140 },
+        { name: 'Enviar', prop: '', width: 140 },
+      ];
+    } else if (this.vistaPestana == 'FA' && this.esUsuarioFarmaciaApoyo == true) {
+      columns = [
+
+        { name: '#Evo', prop: 'evolucion_id', width: 140 },
+        { name: '#Formula', prop: 'numero_formula', width: 140 },
+        { name: '#Identificacion', prop: '', width: 140 },
+        { name: 'Paciente', prop: '', width: 140 },
+        { name: 'F.Formulacion', prop: 'fecha_formulacion', width: 140 },
+        { name: 'Pendientes', prop: 'cantidad_pendientes', width: 140 },
+        { name: 'Empresa origen', prop: '', width: 140 },
+        { name: 'Estado', prop: '', width: 140 },
+        { name: 'Opc', prop: 'tipo_movimiento', width: 140 },
+      ];
+    }
+    
+    
     this.colums.cols = columns;
     console.log('this.colums.cols', this.colums.cols);
   }

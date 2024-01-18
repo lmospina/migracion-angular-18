@@ -173,6 +173,9 @@ import { AuditarPedidosClientesComponent } from './component_modules/pedidos/aud
 import { AuditoriaPedidoComponent } from './component_modules/pedidos/auditar-pedidos/auditoria-pedido/auditoria-pedido.component';
 import { AuditarPedidosFarmaciasComponent } from './component_modules/pedidos/auditar-pedidos/auditar-pedidos-farmacias/auditar-pedidos-farmacias.component';
 import { SeleccionLotesComponent } from './component_modules/pedidos/auditar-pedidos/auditoria-pedido/seleccion-lotes/seleccion-lotes.component';
+import { JustificacionDispensacionComponent } from './component_modules/dispensacionHc/justificacion-dispensacion/justificacion-dispensacion.component';
+import { DispensacionMovimientoFormulasPacienteComponent } from './component_modules/dispensacionHc/dispensacion-movimiento-formulas-paciente/dispensacion-movimiento-formulas-paciente.component';
+import { ObservacioncancelDomicilioComponent } from './component_modules/dispensacionHc/observacioncancel-domicilio/observacioncancel-domicilio.component';
 
 @NgModule({
   declarations: [
@@ -326,6 +329,9 @@ import { SeleccionLotesComponent } from './component_modules/pedidos/auditar-ped
     AuditoriaPedidoComponent,
     AuditarPedidosFarmaciasComponent,
     SeleccionLotesComponent,
+    JustificacionDispensacionComponent,
+    DispensacionMovimientoFormulasPacienteComponent,
+    ObservacioncancelDomicilioComponent,
   ],
   imports: [
     BrowserModule,

@@ -11,6 +11,9 @@ const wrap: object = { ctrl: dispensacionHC, file: 'dispensacionHC' };
 router.route('/listarTipoDocumento')
     .get((req: any, res: any) => tcWrapper(dispensacionHC.listarTipoDocumento, wrap, req, res)());
     
+router.route('/listarFarmaciasApoyo')
+        .get((req: any, res: any) => tcWrapper(dispensacionHC.listarFarmaciasApoyo, wrap, req, res)());
+
 router.route('/esUsuarioFarmaciaApoyo')
         .get((req: any, res: any) => tcWrapper(dispensacionHC.esUsuarioFarmaciaApoyo, wrap, req, res)());
 
@@ -55,6 +58,36 @@ router.route('/dispensacionNormal')
 
 router.route('/dispensacionPendientes')
     .post((req: any, res: any) => tcWrapper(dispensacionHC.dispensacionPendientes, wrap, req, res)());
+
+router.route('/listarFormulasPendientes')
+    .get((req: any, res: any) => tcWrapper(dispensacionHC.listarFormulasPendientes, wrap, req, res)());
+
+router.route('/descartarProductoPendiente')
+    .post((req: any, res: any) => tcWrapper(dispensacionHC.descartarProductoPendiente, wrap, req, res)());
+
+router.route('/listarFormulasDomicilios')
+    .get((req: any, res: any) => tcWrapper(dispensacionHC.listarFormulasDomicilios, wrap, req, res)());
+
+router.route('/consultarMovimientoFormulasPaciente')
+    .get((req: any, res: any) => tcWrapper(dispensacionHC.consultarMovimientoFormulasPaciente, wrap, req, res)());
+
+router.route('/cancelarDomicilioJustify')
+    .post((req: any, res: any) => tcWrapper(dispensacionHC.cancelarDomicilioJustify, wrap, req, res)());
+
+router.route('/asignarPendientesFarmaciaApoyo')
+    .post((req: any, res: any) => tcWrapper(dispensacionHC.asignarPendientesFarmaciaApoyo, wrap, req, res)());
+
+router.route('/obtenerBodegasFD')
+    .get((req: any, res: any) => tcWrapper(dispensacionHC.obtenerBodegasFD, wrap, req, res)());
+
+router.route('/registrarEvento')
+    .post((req: any, res: any) => tcWrapper(dispensacionHC.registrarEvento, wrap, req, res)());
+
+router.route('/ajustarNumeroEntregaFormula')
+    .post((req: any, res: any) => tcWrapper(dispensacionHC.ajustarNumeroEntregaFormula, wrap, req, res)());
+
+router.route('/generarPDfPendientes')
+    .post((req: any, res: any) => tcWrapper(dispensacionHC.generarPDfPendientes, wrap, req, res)());
 
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));

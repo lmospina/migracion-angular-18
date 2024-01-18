@@ -1,37 +1,43 @@
 <!-- <p>---dispensacion-hc works!</p> -->
 <app-dft-titulo-modulo titulo="DispensacionHc"></app-dft-titulo-modulo>
-<mat-tab-group>
-    <mat-tab>
+<mat-tab-group [selectedIndex]="step" (selectedIndexChange)="step = $event;">>
+    <!-- <mat-tab (click)="onTabClick('pendientes')"> -->
+    <mat-tab *ngIf="!esUsuarioFarmaciaApoyo">
         <ng-template mat-tab-label>
             <mat-icon class="example-tab-icon">search</mat-icon>
             Dispensacion formula
         </ng-template>
-        <!-- <h1>Coming soon!</h1> -->
-        <app-dispensar-formula></app-dispensar-formula>
+        <app-dispensar-formula *ngIf="step == 0 && waitDatos == 1" [dataPrincipal]="dataPrincipal" [vistaPestana]="'dispensacion'"></app-dispensar-formula>
     </mat-tab>
-    <mat-tab>
+    <mat-tab *ngIf="!esUsuarioFarmaciaApoyo">
         <ng-template mat-tab-label>
             <mat-icon class="example-tab-icon">search</mat-icon>
             Descartar pendientes
         </ng-template>
-        <h1>Coming soon!</h1>
-        <!-- <app-documentos-bodega-generados></app-documentos-bodega-generados> -->
+        <app-dispensar-formula *ngIf="step == 1 && waitDatos == 1" [dataPrincipal]="dataPrincipal" [vistaPestana]="'pendientes'"></app-dispensar-formula>
     </mat-tab>
-    <mat-tab>
+    <mat-tab *ngIf="!esUsuarioFarmaciaApoyo">
         <ng-template mat-tab-label>
             <mat-icon class="example-tab-icon">search</mat-icon>
             Dispensar domicilios
         </ng-template>
-        <h1>Coming soon!</h1>
-        <!-- <app-documentos-bodega-generados></app-documentos-bodega-generados> -->
+        <app-dispensar-formula *ngIf="step == 2 && waitDatos == 1" [dataPrincipal]="dataPrincipal" [vistaPestana]="'domicilios'"></app-dispensar-formula>
     </mat-tab>
-    <mat-tab>
+    <mat-tab *ngIf="!esUsuarioFarmaciaApoyo">
         <ng-template mat-tab-label>
             <mat-icon class="example-tab-icon">search</mat-icon>
             Dispensar Citas Agendadas
         </ng-template>
         <h1>Coming soon!</h1>
-        <!-- <app-documentos-bodega-generados></app-documentos-bodega-generados> -->
+    </mat-tab>
+    <mat-tab *ngIf="true">
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">search</mat-icon>
+            Farmacia de apoyo
+        </ng-template>
+        <app-dispensar-formula *ngIf="(step == 4 || esUsuarioFarmaciaApoyo ==true)&& waitDatos == 1" [dataPrincipal]="dataPrincipal" [vistaPestana]="'FA'">
+        </app-dispensar-formula>
+
     </mat-tab>
 
 </mat-tab-group>

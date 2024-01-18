@@ -15,8 +15,25 @@ class Query {
         this.Glb = new Global();
     }
 
+    async listarFarmaciasApoyo(obj) {
+        var where = (obj.filtro != null && obj.filtro != undefined && obj.filtro != '') ? ` and descripcion ilike '%${obj.filtro}%'` : ` and true`;
 
-    async listarTipoDocumento(data: any){
+        var sql = ` select
+                        *
+                    from
+                        farmacias_apoyo fa
+                    where
+                        estado = '1'${where}`;
+
+        const query = knex.raw(sql, { 1: obj.usuarioId });
+        console.log("Query de listarFarmaciasApoyo >>> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+
+    }
+
+
+    async listarTipoDocumento(data: any) {
 
         let sql = `select
         "tipo_id_tercero" as "id",
@@ -27,7 +44,7 @@ class Query {
         "tipo_id_tercero" asc`;
         const query = knex.raw(sql, {});
         console.log("Query de listarTipoDocumento", query.toString());
-        let result =  await this.Glb.builderSelectResponse(query);
+        let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Error al listar los tipos de documentos', null, null);
     }
 
@@ -40,14 +57,13 @@ class Query {
                     usuario_id = :1
                     and estado = '1'`;
 
-        const query = knex.raw(sql, {1: obj.usuarioId});
+        const query = knex.raw(sql, { 1: obj.usuarioId });
         console.log("Query de esUsuarioFarmaciaApoyo", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }
 
-    async esFormulaFarmaciaApoyo (obj: any)
-    {
+    async esFormulaFarmaciaApoyo(obj: any) {
 
         let sql = `select
         pfa.pendientes_farmacias_apoyo_id,
@@ -69,7 +85,7 @@ class Query {
         and pfa.estado = '1'
         and pfa.tipo_formula = '0';`;
 
-        const query = knex.raw(sql, {1: obj.usuarioId, 2: obj.evolucion_id});
+        const query = knex.raw(sql, { 1: obj.usuarioId, 2: obj.evolucion_id });
         console.log("Query de esFormulaFarmaciaApoyo", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
@@ -77,60 +93,59 @@ class Query {
     }
 
 
-    async listarMedicamentosFormulados(obj: any)
-    {
+    async listarMedicamentosFormulados(obj: any) {
         var colSubQuery = ["hc.codigo_medicamento",
-        knex.raw("ceiling(ceiling(hc.fecha_finalizacion - hc.fecha_registro)/30)  as numero_entregas"),
-        knex.raw("(hc.fecha_finalizacion - hc.fecha_registro)  as diferencia_final_inicio"),
-        "hc.fecha_registro",
-        "hc.fecha_finalizacion",
-        "hc.dosis",
-        "hc.unidad_dosificacion",
-        "hc.frecuencia",
-        "hc.tiempo_total",
-        "hc.perioricidad_entrega",
-        "hc.descripcion",
-        "hc.tiempo_perioricidad_entrega",
-        "hc.unidad_perioricidad_entrega",
-        knex.raw("round(hc.cantidad) as cantidad"),
-        knex.raw("round(a.cantidad) as  cantidad_entrega"),
-        "hc.fecha_modificacion",
-        "pric.descripcion as principio_activo",
-        "pric.cod_principio_activo",
-        knex.raw("fc_descripcion_producto_alterno(hc.codigo_medicamento) as descripcion_prod"),
-        "hc.sw_autorizado",
-        "hc.tipo_id_paciente",
-        "hc.paciente_id",
-        knex.raw("TO_CHAR(hc.fecha_formulacion,'YYYY-MM-DD') AS fecha_formulacion"),
-        "refrendar",
-        "hc.numero_formula",
-        "invp.cod_forma_farmacologica",
-        knex.raw("CASE WHEN (  \
+            knex.raw("ceiling(ceiling(hc.fecha_finalizacion - hc.fecha_registro)/30)  as numero_entregas"),
+            knex.raw("(hc.fecha_finalizacion - hc.fecha_registro)  as diferencia_final_inicio"),
+            "hc.fecha_registro",
+            "hc.fecha_finalizacion",
+            "hc.dosis",
+            "hc.unidad_dosificacion",
+            "hc.frecuencia",
+            "hc.tiempo_total",
+            "hc.perioricidad_entrega",
+            "hc.descripcion",
+            "hc.tiempo_perioricidad_entrega",
+            "hc.unidad_perioricidad_entrega",
+            knex.raw("round(hc.cantidad) as cantidad"),
+            knex.raw("round(a.cantidad) as  cantidad_entrega"),
+            "hc.fecha_modificacion",
+            "pric.descripcion as principio_activo",
+            "pric.cod_principio_activo",
+            knex.raw("fc_descripcion_producto_alterno(hc.codigo_medicamento) as descripcion_prod"),
+            "hc.sw_autorizado",
+            "hc.tipo_id_paciente",
+            "hc.paciente_id",
+            knex.raw("TO_CHAR(hc.fecha_formulacion,'YYYY-MM-DD') AS fecha_formulacion"),
+            "refrendar",
+            "hc.numero_formula",
+            "invp.cod_forma_farmacologica",
+            knex.raw("CASE WHEN (  \
             SELECT sum(tmp.cantidad_despachada) FROM hc_dispensacion_medicamentos_tmp tmp  \
             WHERE tmp.evolucion_id = hc.evolucion_id AND tmp.codigo_formulado = hc.codigo_medicamento   \
             GROUP BY tmp.codigo_formulado   \
             ) = a.cantidad THEN '1' ELSE '0' END  AS sw_seleccionar_tmp")
-    ];
-    
-    var subQuery = knex.select(colSubQuery)
-        .from("hc_formulacion_antecedentes AS hc")
-        .leftJoin("medicamentos AS med",
-            function () {
-                this.on("hc.codigo_medicamento", "med.codigo_medicamento");
+        ];
 
-            }).leftJoin("inv_med_cod_principios_activos AS pric",
+        var subQuery = knex.select(colSubQuery)
+            .from("hc_formulacion_antecedentes AS hc")
+            .leftJoin("medicamentos AS med",
                 function () {
-                    this.on("med.cod_principio_activo", "pric.cod_principio_activo");
+                    this.on("hc.codigo_medicamento", "med.codigo_medicamento");
 
-                }).leftJoin("inventarios_productos AS invp",
+                }).leftJoin("inv_med_cod_principios_activos AS pric",
                     function () {
-                        this.on("hc.codigo_medicamento", "invp.codigo_producto");
-                    }).join("hc_medicamentos_recetados_amb AS a", function () {
-                        this.on("hc.codigo_medicamento ", "=", "a.codigo_producto")
-                            .on("hc.evolucion_id", "=", "a.evolucion_id");
-                    }).where("hc.evolucion_id", obj.evolucion_id)
-        .orderBy(knex.raw("ceiling(ceiling(hc.fecha_finalizacion - hc.fecha_registro)/30)"))
-        .as("A");
+                        this.on("med.cod_principio_activo", "pric.cod_principio_activo");
+
+                    }).leftJoin("inventarios_productos AS invp",
+                        function () {
+                            this.on("hc.codigo_medicamento", "invp.codigo_producto");
+                        }).join("hc_medicamentos_recetados_amb AS a", function () {
+                            this.on("hc.codigo_medicamento ", "=", "a.codigo_producto")
+                                .on("hc.evolucion_id", "=", "a.evolucion_id");
+                        }).where("hc.evolucion_id", obj.evolucion_id)
+            .orderBy(knex.raw("ceiling(ceiling(hc.fecha_finalizacion - hc.fecha_registro)/30)"))
+            .as("A");
 
         var subQueryB = knex.select("numero_entrega_actual").from("dispensacion_estados").where("evolucion_id", obj.evolucion_id);
 
@@ -140,7 +155,7 @@ class Query {
         console.log("Query de listarMedicamentosFormulados", sql.toString());
         let result = await this.Glb.builderSelectResponse(sql);
         return this.Glb.checkQueryAll(result, 'Error al listar los medicamentos formulados', null, null);
-        
+
     }
 
     async consultarProductoTemporal(obj: any, estado: number) {
@@ -195,10 +210,10 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
-     async listarFormulas(obj: any){
-         console.log("obj en listarFormulas >>> ", obj);
-         
-     
+    async listarFormulas(obj: any) {
+        console.log("obj en listarFormulas >>> ", obj);
+
+
         var columnas_0 = [
             knex.raw(`(SELECT plan_atencion FROM eps_afiliados where afiliado_tipo_id=a.tipo_id_paciente AND afiliado_id=a.paciente_id ORDER BY fecha_ultima_actualizacion DESC, eps_afiliacion_id DESC LIMIT 1) as plan_atencion`),
             knex.raw(`(SELECT tipo_afiliado_atencion FROM eps_afiliados where afiliado_tipo_id=a.tipo_id_paciente AND afiliado_id=a.paciente_id ORDER BY fecha_ultima_actualizacion DESC, eps_afiliacion_id DESC LIMIT 1) as tipo_afiliado_atencion`),
@@ -422,162 +437,162 @@ class Query {
             .from("dispensacion_estados as a")
             .innerJoin("pacientes as b", function () {
                 this.on("a.tipo_id_paciente", "b.tipo_id_paciente")
-                .on("a.paciente_id", "b.paciente_id");
+                    .on("a.paciente_id", "b.paciente_id");
             })
             .leftJoin("inv_tipos_bloqueos AS f", function () {
                 this.on("b.tipo_bloqueo_id", "f.tipo_bloqueo_id")
-                .on(knex.raw("f.estado='1'"));
+                    .on(knex.raw("f.estado='1'"));
             })
             .leftJoin("medico_formula AS e", function () {
                 this.on("a.medico_id", "e.tercero_id")
                     .on("a.evolucion_id", "e.evolucion_id");
             });
 
-            if (obj.domicilio){
-            
-                query_0.innerJoin("domicilios_formula AS j", function () {
-                    this.on("a.formula_id", "j.formula_id").on(knex.raw("(j.estado != '1' and j.estado != '2' and j.estado != '4')"));
-                });
-            } else {   
-                query_0.leftJoin("domicilios_formula AS j", function () {
-                    this.on("a.formula_id", "j.formula_id").on(knex.raw("(j.estado != '1' and j.estado != '2' and j.estado != '4')"));
-                });
-            }
+        if (obj.domicilio) {
 
-            if (obj.citas){
-            
-                query_0.innerJoin("citas_formula AS j", function () {
-                    this.on("a.formula_id", "j.formula_id");
-                });
-            }
+            query_0.innerJoin("domicilios_formula AS j", function () {
+                this.on("a.formula_id", "j.formula_id").on(knex.raw("(j.estado != '1' and j.estado != '2' and j.estado != '4')"));
+            });
+        } else {
+            query_0.leftJoin("domicilios_formula AS j", function () {
+                this.on("a.formula_id", "j.formula_id").on(knex.raw("(j.estado != '1' and j.estado != '2' and j.estado != '4')"));
+            });
+        }
 
-         if ((obj.tipoBusqueda === '0' || obj.tipoBusqueda === '1' || obj.tipoBusqueda === '2' || obj.tipoBusqueda === '3') && obj.filtroBusqueda !== "") {
-             query_0.andWhere(knex.raw("a.formula_id = " + obj.filtroBusqueda))
-             .andWhere(knex.raw("a.tipo_formula = '" + obj.tipoBusqueda + "'"));
-         } 
-         else if ((obj.tipoBusqueda !== '0' && obj.tipoBusqueda !== '1' && obj.tipoBusqueda !== '2' && obj.tipoBusqueda !== '3' && obj.tipoBusqueda !== 'EV') && obj.filtroBusqueda !== "" && obj.filtroBusqueda !== undefined ) {
-             console.log( "\n\n\n\n\n\n\n\n\n!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!RELLYYYY!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n\n\n\n\n\n\n\n\n ");
-             
-             
+        if (obj.citas) {
+
+            query_0.innerJoin("citas_formula AS j", function () {
+                this.on("a.formula_id", "j.formula_id");
+            });
+        }
+
+        if ((obj.tipoBusqueda === '0' || obj.tipoBusqueda === '1' || obj.tipoBusqueda === '2' || obj.tipoBusqueda === '3') && obj.filtroBusqueda !== "") {
+            query_0.andWhere(knex.raw("a.formula_id = " + obj.filtroBusqueda))
+                .andWhere(knex.raw("a.tipo_formula = '" + obj.tipoBusqueda + "'"));
+        }
+        else if ((obj.tipoBusqueda !== '0' && obj.tipoBusqueda !== '1' && obj.tipoBusqueda !== '2' && obj.tipoBusqueda !== '3' && obj.tipoBusqueda !== 'EV') && obj.filtroBusqueda !== "" && obj.filtroBusqueda !== undefined) {
+            console.log("\n\n\n\n\n\n\n\n\n!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!RELLYYYY!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n\n\n\n\n\n\n\n\n ");
+
+
             //  query_0.andWhere(knex.raw("a.fecha_registro between '"  + obj.fechaInicial+ " 00:00:00' and '" + obj.fechaFinal + " 23:59:59'"))
-            query_0.andWhere(knex.raw("a.tipo_id_paciente = '"+ obj.tipoBusqueda +"'") )
-                 .andWhere(knex.raw("a.paciente_id::varchar = '" + obj.filtroBusqueda + "'"));
-         }
-         else if (obj.tipoBusqueda === 'EV' && obj.filtroBusqueda !== "") {
+            query_0.andWhere(knex.raw("a.tipo_id_paciente = '" + obj.tipoBusqueda + "'"))
+                .andWhere(knex.raw("a.paciente_id::varchar = '" + obj.filtroBusqueda + "'"));
+        }
+        else if (obj.tipoBusqueda === 'EV' && obj.filtroBusqueda !== "") {
             query_0.andWhere(knex.raw("a.evolucion_id = " + obj.filtroBusqueda));
-         }
+        }
 
-         query_0.as("a");
+        query_0.as("a");
 
-         const columnas_1 = [
+        const columnas_1 = [
             knex.raw(`(CASE WHEN (a.estado_afiliado_id != 'RE') THEN '1' ELSE '0' END) as sw_entrega_med`),
             knex.raw(`COALESCE(i.plan_id, 0) as plan_id`),
             "i.plan_descripcion",
-            "c.numero_recetario",            
+            "c.numero_recetario",
             knex.raw(`(CASE c.prefijo_empresa WHEN 'SAS' then 'CSSP' ELSE 'COS' END ) as prefijo_empresas`),
             "*"
         ];
 
-         var query_1 = knex.column(columnas_1)
-                .from(query_0).as("a")
-                .innerJoin("planes_rangos AS h", function () {
-                    this.on("a.plan_atencion", "h.plan_id")
-                        .on("a.tipo_afiliado_atencion", "h.tipo_afiliado_id")
-                        .on("a.rango_afiliado_atencion", "h.rango");
-                })
-                .innerJoin("planes AS i", "h.plan_id", "i.plan_id")  
-                .innerJoin("hc_evoluciones AS c", "c.evolucion_id", "a.evolucion_id");
+        var query_1 = knex.column(columnas_1)
+            .from(query_0).as("a")
+            .innerJoin("planes_rangos AS h", function () {
+                this.on("a.plan_atencion", "h.plan_id")
+                    .on("a.tipo_afiliado_atencion", "h.tipo_afiliado_id")
+                    .on("a.rango_afiliado_atencion", "h.rango");
+            })
+            .innerJoin("planes AS i", "h.plan_id", "i.plan_id")
+            .innerJoin("hc_evoluciones AS c", "c.evolucion_id", "a.evolucion_id");
 
 
 
-        // if ((obj.tipoBusqueda === '0' || obj.tipoBusqueda === '1' || obj.tipoBusqueda === '2' || obj.tipoBusqueda === '3') && obj.filtroBusqueda !== "") {
-        //     query_1.andWhere(knex.raw("a.formula_id = " + obj.filtroBusqueda))
-        //     .andWhere(knex.raw("a.tipo_formula = '" + obj.tipoBusqueda + "'"));
-        // } else if (obj.tipoBusqueda === 'EV') {
-        //     query_1.andWhere(knex.raw("a.evolucion_id = " + obj.filtroBusqueda));
-        // }
-        // else if ((obj.tipoBusqueda !== '0' && obj.tipoBusqueda !== '1' && obj.tipoBusqueda !== '2' && obj.tipoBusqueda !== '3' && obj.tipoBusqueda !== 'EV') && obj.filtroBusqueda !== "") {
-                    
-        //    //  query_0.andWhere(knex.raw("a.fecha_registro between '"  + obj.fechaInicial+ " 00:00:00' and '" + obj.fechaFinal + " 23:59:59'"))
-        //    query_1.andWhere(knex.raw("a.tipo_id_paciente = '"+ obj.tipoBusqueda +"'") )
-        //         .andWhere(knex.raw("a.paciente_id::varchar = '" + obj.filtroBusqueda + "'"));
-        // }
+        if ((obj.tipoBusqueda === '0' || obj.tipoBusqueda === '1' || obj.tipoBusqueda === '2' || obj.tipoBusqueda === '3') && obj.filtroBusqueda !== "") {
+            query_1.andWhere(knex.raw("a.formula_id = " + obj.filtroBusqueda))
+                .andWhere(knex.raw("a.tipo_formula = '" + obj.tipoBusqueda + "'"));
+        } else if (obj.tipoBusqueda === 'EV') {
+            query_1.andWhere(knex.raw("a.evolucion_id = " + obj.filtroBusqueda));
+        }
+        else if ((obj.tipoBusqueda !== '0' && obj.tipoBusqueda !== '1' && obj.tipoBusqueda !== '2' && obj.tipoBusqueda !== '3' && obj.tipoBusqueda !== 'EV') && obj.filtroBusqueda !== "") {
+
+            query_1.andWhere(knex.raw("a.fecha_registro between '" + obj.fechaInicial + " 00:00:00' and '" + obj.fechaFinal + " 23:59:59'"))
+            query_1.andWhere(knex.raw("a.tipo_id_paciente = '" + obj.tipoBusqueda + "'"))
+                .andWhere(knex.raw("a.paciente_id::varchar = '" + obj.filtroBusqueda + "'"));
+        }
+        else if (obj.fechaInicial !== "" && obj.fechaFinal !== "" && obj.filtroBusqueda === "" || obj.filtroBusqueda === "") {
+            query_1.andWhere(knex.raw("a.fecha_registro between '" + obj.fechaInicial + "' and '" + obj.fechaFinal + "'"));
+        }
 
 
 
-        var bodega_farmacia_Duana=obj.esUsuarioFarmaciaApoyo?"pfa.bodega":"true";
+        var bodega_farmacia_Duana = obj.esUsuarioFarmaciaApoyo ? "pfa.bodega" : "true";
 
         /**
          * consulta que obtiene TODOS los pendientes - solamente debe funcionar para usuarios de FD Y FA
          */
-        var yQuery = knex.select([knex.raw(`x.*`),  knex.raw(`${bodega_farmacia_Duana} as bodega_farmacia_Duana`), knex.raw(`pfa.farmacia_apoyo`), knex.raw(`count (hppd.cantidad) as cantidad_pendientes`)])
-        .from(knex.raw(`(${query_1.toString()}) as x`))
+        var yQuery = knex.select([knex.raw(`x.*`), knex.raw(`${bodega_farmacia_Duana} as bodega_farmacia_Duana`), knex.raw(`pfa.farmacia_apoyo`), knex.raw(`count (hppd.cantidad) as cantidad_pendientes`)])
+            .from(knex.raw(`(${query_1.toString()}) as x`))
 
-        .groupBy(knex.raw(`1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,126,127,128, 129, 130, 131, 132, 133, 134, 135`));
+            .groupBy(knex.raw(`1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,126,127,128, 129, 130, 131, 132, 133, 134, 135`));
 
 
 
         if (obj.esUsuarioFarmaciaApoyo) {
             yQuery.innerJoin("pendientes_farmacias_apoyo AS pfa", function () {
                 this.on("pfa.evolucion_id", "x.evo_id")
-                .on(knex.raw(`(pfa."estado" = '1')`))
-                .on("pfa.farmacia_apoyo", obj.farmacia_apoyo)
-                .on(knex.raw(`(pfa."tipo_formula" = '0')`))
+                    .on(knex.raw(`(pfa."estado" = '1')`))
+                    .on("pfa.farmacia_apoyo", obj.farmacia_apoyo)
+                    .on(knex.raw(`(pfa."tipo_formula" = '0')`))
             }).leftJoin("hc_pendientes_por_dispensar AS hppd", function () {
-                        this.on("hppd.evolucion_id", "x.evo_id")
-                            .on(knex.raw(`(hppd."sw_estado" = '0' or hppd."sw_estado" = '3')`));
-                    })
-        }else {
-            yQuery.innerJoin("hc_pendientes_por_dispensar AS hppd", function () {
-                        this.on("hppd.evolucion_id", "x.evo_id")
-                    })
-
-            .leftJoin("pendientes_farmacias_apoyo AS pfa",function () {
-                this.on("pfa.evolucion_id", "x.evo_id")
-                .on(knex.raw(`(pfa."estado" = '1')`))            
-                .on(knex.raw(`(pfa."tipo_formula" = '0')`))            
+                this.on("hppd.evolucion_id", "x.evo_id")
+                    .on(knex.raw(`(hppd."sw_estado" = '0' or hppd."sw_estado" = '3')`));
             })
-            .where(knex.raw(`hppd.cantidad > 0`))
+        } else {
+            yQuery.innerJoin("hc_pendientes_por_dispensar AS hppd", function () {
+                this.on("hppd.evolucion_id", "x.evo_id")
+            })
+
+                .leftJoin("pendientes_farmacias_apoyo AS pfa", function () {
+                    this.on("pfa.evolucion_id", "x.evo_id")
+                        .on(knex.raw(`(pfa."estado" = '1')`))
+                        .on(knex.raw(`(pfa."tipo_formula" = '0')`))
+                })
+                .where(knex.raw(`hppd.cantidad > 0`))
 
         }
 
 
-        var xQuery = 'esListarSoloPendiente' in obj && obj.esListarSoloPendiente==true? yQuery:query_1;
-        
-        console.log('listarFormulas >>> ', this.Glb.sql(xQuery));
-        console.log("obj.esListarSoloPendiente >>>>>>>>> ",obj.esListarSoloPendiente);
-        console.log("obj.filtroBusqueda >>>>>>>>> ",obj.filtroBusqueda);
+        var xQuery = 'esListarSoloPendiente' in obj && obj.esListarSoloPendiente == true ? yQuery : query_1;
 
-        let result =  await this.Glb.builderSelectResponse(xQuery);
-        
+        console.log('listarFormulas >>> ', this.Glb.sql(xQuery));
+        console.log("obj.esListarSoloPendiente >>>>>>>>> ", obj.esListarSoloPendiente);
+        console.log("obj.filtroBusqueda >>>>>>>>> ", obj.filtroBusqueda);
+
+        let result = await this.Glb.builderSelectResponse(xQuery);
+
         return this.Glb.checkQueryAll(result, 'NO se encontro la formula', null, null);
 
     }
 
-    
-    
-    async eliminarTemporalFormula(obj, transaccion: any = null)
-    {
-        var sql = `delete from
-                        "hc_dispensacion_medicamentos_tmp"
-                    where
-                        (
-                            "evolucion_id" = :1
-                            and "codigo_producto" = :2
-                            and "hc_dispen_tmp_id" = :3
-                        ) returning "codigo_formulado"`;
 
-        const query = knex.raw(sql, { 1: obj.evolucion_id, 2: obj.codigo_producto, 3: obj.hc_dispen_tmp_id  });
+
+    async eliminarTemporalFormula(obj, transaccion = null) {
+        var query = knex('hc_dispensacion_medicamentos_tmp').returning("codigo_formulado")
+        .where(function () {
+            this.where('evolucion_id', obj.evolucion_id)
+                .andWhere('codigo_producto', obj.codigo_producto)
+            if (obj.hc_dispen_tmp_id > 0) {
+                this.where("hc_dispen_tmp_id", obj.hc_dispen_tmp_id);
+            }
+        }).del();
+
         if (transaccion) query.transacting(transaccion);
         console.log("Query de eliminarTemporalFormula", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al elminar los temporales', null, null, transaccion);
     }
-    
-    async autorizarDispensacionMedicamento(obj, transaccion: any = null)
-    {
+
+    async autorizarDispensacionMedicamento(obj, transaccion = null) {
         console.log("veamos mi obj en autorizarDispensacionMedicamento >>> ", obj);
-        
+
         var sql = `update
                         "hc_formulacion_antecedentes"
                     set
@@ -589,7 +604,7 @@ class Query {
                         "evolucion_id" = :1
                         and "codigo_medicamento" = :2 returning "evolucion_id"`;
 
-        const query = knex.raw(sql, { 1: obj.evolucion_id, 2: obj.producto, 3: obj.observacion , 4: obj.autorizado, 5: obj.usuario });
+        const query = knex.raw(sql, { 1: obj.evolucion_id, 2: obj.producto, 3: obj.observacion, 4: obj.autorizado, 5: obj.usuario });
         console.log("Query de autorizarDispensacionMedicamento", query.toString());
         if (transaccion)
             query.transacting(transaccion);
@@ -599,11 +614,10 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al elminar los temporales', null, null, transaccion);
     }
 
-    async cantidadProductoTemporal(obj, transaccion: any = null)
-    {
+    async cantidadProductoTemporal(obj, transaccion = null) {
         console.log("veamos mi obj en cantidadProductoTemporal >>> ", obj);
-        
-        var where =`true`;
+
+        var where = `true`;
         var parametro = null;
 
         if (obj.principioActivo !== null) {
@@ -628,16 +642,15 @@ class Query {
                     group by
                         "codigo_formulado";`;
 
-        const query = knex.raw(sql, { 1: obj.evolucion_id, 2: obj.codigo_producto, 3: parametro});
+        const query = knex.raw(sql, { 1: obj.evolucion_id, 2: obj.codigo_producto, 3: parametro });
         console.log("Query de cantidadProductoTemporal", query.toString());
 
         let result = await this.Glb.builderSelectResponse(query);
         // let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }
-   
-    async existenciasBodegas(obj, transaccion: any = null)
-    {
+
+    async existenciasBodegas(obj, transaccion = null) {
         console.log("veamos mi obj en existenciasBodegas >>> ", obj);
 
         var where = `true`;
@@ -663,6 +676,7 @@ class Query {
             "fv.codigo_producto",
             "fv.bodega",
             "fv.estado",
+            knex.raw("false as loteSeleccionado"),
             "fv.existencia_actual",
             "fv.existencia_inicial",
             knex.raw("to_char(fv.fecha_registro,'YYYY-MM-DD') AS fecha_registro"),
@@ -673,55 +687,55 @@ class Query {
         and extract(days from (fv.fecha_vencimiento - timestamp 'now()')) > 1 THEN 0 \
         WHEN extract(days from (fv.fecha_vencimiento - timestamp 'now()')) <= 1 THEN 1\
         WHEN extract(days from (fv.fecha_vencimiento - timestamp 'now()')) > 30 THEN 2 END as estado_producto"),
-            knex.raw("extract(days from (fv.fecha_vencimiento - timestamp 'now()')) as cantidad_dias")
+            knex.raw("extract(days from (fv.fecha_vencimiento - timestamp 'now()')) as cantidad_dias"),
         ];
 
         if (obj.esUsuarioFarmaciaApoyo == true) {
-            columna.splice(11)
+            columna.splice(12)
         }
 
         var sql = knex.column(columna)
-        .select()
-        .from('existencias_bodegas_lote_fv as fv')
-        .join('existencias_bodegas as ext', function () {
-            this.on("fv.empresa_id", "=", "ext.empresa_id")
+            .select()
+            .from('existencias_bodegas_lote_fv as fv')
+            .join('existencias_bodegas as ext', function () {
+                this.on("fv.empresa_id", "=", "ext.empresa_id")
                     .on("fv.centro_utilidad", "=", "ext.centro_utilidad")
                     .on("fv.bodega", "=", "ext.bodega")
                     .on("fv.codigo_producto", "=", "ext.codigo_producto")
-        })
-        .join('inventarios as inv', function () {
-            this.on("ext.empresa_id", "=", "inv.empresa_id")
+            })
+            .join('inventarios as inv', function () {
+                this.on("ext.empresa_id", "=", "inv.empresa_id")
                     .on("ext.codigo_producto", "=", "inv.codigo_producto")
-        })
-        .join('inventarios_productos as invp', function () {
-            this.on("invp.codigo_producto", "=", "inv.codigo_producto")
-        })
-        .leftJoin('medicamentos as med', function () {
-            this.on("fv.codigo_producto", "med.codigo_medicamento")
-        })
-        .innerJoin('inv_subclases_inventarios as invsinv', function () {
-            this.on("invsinv.grupo_id", "invp.grupo_id")
+            })
+            .join('inventarios_productos as invp', function () {
+                this.on("invp.codigo_producto", "=", "inv.codigo_producto")
+            })
+            .leftJoin('medicamentos as med', function () {
+                this.on("fv.codigo_producto", "med.codigo_medicamento")
+            })
+            .innerJoin('inv_subclases_inventarios as invsinv', function () {
+                this.on("invsinv.grupo_id", "invp.grupo_id")
                     .on("invsinv.clase_id", "invp.clase_id")
                     .on("invsinv.subclase_id", "invp.subclase_id")
-        })
-        .innerJoin('inv_med_cod_forma_farmacologica as invmcf', function () {
-            this.on("invmcf.cod_forma_farmacologica", "invp.cod_forma_farmacologica")
-        })
-        .innerJoin('inv_clases_inventarios as invci', function () {
-            this.on("invci.grupo_id", "invp.grupo_id")
+            })
+            .innerJoin('inv_med_cod_forma_farmacologica as invmcf', function () {
+                this.on("invmcf.cod_forma_farmacologica", "invp.cod_forma_farmacologica")
+            })
+            .innerJoin('inv_clases_inventarios as invci', function () {
+                this.on("invci.grupo_id", "invp.grupo_id")
                     .on("invci.clase_id", "invp.clase_id")
-        })
-        .where("fv.empresa_id", obj.empresaId)
-        .andWhere("fv.centro_utilidad", obj.centroUtilidadId)
-        .andWhere("fv.bodega", obj.bodegaId)
-        .andWhere(where, parametro)
+            })
+            .where("fv.empresa_id", obj.empresaId)
+            .andWhere("fv.centro_utilidad", obj.centroUtilidadId)
+            .andWhere("fv.bodega", obj.bodegaId)
+            .andWhere(where, parametro)
 
         if (obj.esUsuarioFarmaciaApoyo) {
-            sql.groupBy(knex.raw(`1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11`))   
-            
-        }else{
+            sql.groupBy(knex.raw(`1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12`))
+
+        } else {
             sql.andWhere("fv.existencia_actual", ">", 0)
-            .orderBy("fv.fecha_vencimiento", "ASC");
+                .orderBy("fv.fecha_vencimiento", "ASC");
         }
 
         console.log("Query de existenciasBodegas", sql.toString());
@@ -1057,7 +1071,7 @@ class Query {
         return this.Glb.checkQueryAll(result);
     };
 
-    async listarMedicamentosPendientesPorDispensar(obj){
+    async listarMedicamentosPendientesPorDispensar(obj) {
 
         var colSubQuery = ["b.codigo_medicamento",
             "b.cantidad_entrega",
@@ -1110,7 +1124,7 @@ class Query {
             })
             .groupBy("dc.codigo_medicamento", "dc.fecha_pendiente").as("a");
 
-            var subQueryB = knex.select(colSubQueryB).from(subQueryC)
+        var subQueryB = knex.select(colSubQueryB).from(subQueryC)
             .leftJoin("hc_formulacion_antecedentes AS hc", function () {
                 this.on("hc.codigo_medicamento", "a.codigo_medicamento");
             })
@@ -1140,11 +1154,10 @@ class Query {
         console.log("Query de listarMedicamentosPendientesPorDispensar", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Error al listar los medicamentos pendientes por dispensar', null, null);
-        
+
     }
 
-    async guardarTemporalFormula(obj, transaccion: any = null)
-    {
+    async guardarTemporalFormula(obj, transaccion = null) {
         var sql = `insert into
         hc_dispensacion_medicamentos_tmp(
             hc_dispen_tmp_id,
@@ -1176,12 +1189,12 @@ class Query {
             :12
         )`;
 
-        const query = knex.raw(sql, {2: obj.evolucion_id, 3: obj.empresa, 4: obj.centroUtilidad, 5: obj.bodega, 6: obj.codigoProducto, 7: obj.cantidad, 8: obj.fechaVencimiento, 9: obj.lote, 10: obj.formulado, 11: obj.usuario, 12: obj.rango});
+        const query = knex.raw(sql, { 2: obj.evolucion_id, 3: obj.empresa, 4: obj.centroUtilidad, 5: obj.bodega, 6: obj.codigoProducto, 7: obj.cantidad, 8: obj.fechaVencimiento, 9: obj.lote, 10: obj.formulado, 11: obj.usuario, 12: obj.rango });
         if (transaccion) query.transacting(transaccion);
         console.log("Query de guardarTemporalFormula", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al guardar los temporales', null, null, transaccion);
-        
+
 
     }
 
@@ -1192,13 +1205,14 @@ class Query {
             .select()
             .from('esm_tipos_formulas as a').orderBy("a.descripcion_tipo_formula", "ASC");
 
-        let result =  await this.Glb.builderSelectResponse(query);
-        
+        console.log("\n\nQuery de descartarProductoPendiente ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+
         return this.Glb.checkQueryAll(result, 'Error al obtener la lista de tipos de formula', null, null);
     }
-    
+
     async consultarNumeroFormula(obj) {
-        
+
         var columna = [knex.raw("formula_id"),
         knex.raw(" CASE WHEN b.tipo_formula is null THEN '0' ELSE '1' END as tipo_formula")];
 
@@ -1210,71 +1224,71 @@ class Query {
                 })
             .where("a.evolucion_id", obj.evolucion_id)
 
-        let result =  await this.Glb.builderSelectResponse(query);
-        
+        let result = await this.Glb.builderSelectResponse(query);
+
         return this.Glb.checkQueryAll(result, 'Error al obtener el numero de la formula', null, null);
     }
-    
-    async actualizarEstadoFormula(obj, transaccion: any = null) {
-        
+
+    async actualizarEstadoFormula(obj, transaccion = null) {
+
         var query = knex('hc_formulacion_antecedentes')
-        .where({ evolucion_id: obj.evolucion_id })
-        .update({ sw_estado: '0' });
+            .where({ evolucion_id: obj.evolucion_id })
+            .update({ sw_estado: '0' });
 
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        
+
         return this.Glb.checkQueryAll(result, 'Error al actualizar el numero de la formula', null, null, transaccion);
     }
 
-    async listarMedicamentosPendientes(obj, transaccion: any = null) {
-        
+    async listarMedicamentosPendientes(obj, transaccion = null) {
+
         var colQuery = [
             "a.codigo_producto",
             knex.raw('(b.cantidades - a.cantidades) as total'),
             knex.raw(`'${obj.sw_domicilio}' as sw_domicilio`)
         ];
-    
+
         var colFormulados = [
             "codigo_medicamento as codigo_producto",
             "cantidad_entrega as cantidades",
             knex.raw(`'${obj.sw_domicilio}' as sw_domicilio`)];
-    
-    
+
+
         var colCantidadEntregas = ["codigo_medicamento as codigo_producto",
             knex.raw("SUM(cantidad_entrega) as cantidades")];
-    
+
         var colCantidadDespachada = ["codigo_formulado as codigo_producto",
             knex.raw("SUM(cantidad_despachada) as cantidades")];
-    
+
         var queryNumeroEntregaActual = knex.column("numero_entrega_actual")
             .select()
             .from('dispensacion_estados')
             .where({ evolucion_id: obj.evolucion_id });
-    
+
         var queryCantidadDespachada = knex.column(colCantidadDespachada)
             .select()
             .from('hc_dispensacion_medicamentos_tmp')
             .where({ evolucion_id: obj.evolucion_id })
             .groupBy('codigo_formulado').as("a");
-    
+
         var queryCantidadEntregas = knex.column(colCantidadEntregas)
             .select()
             .from('hc_formulacion_antecedentes')
             .where({ evolucion_id: obj.evolucion_id })
             .andWhere('numero_total_entregas', '>', queryNumeroEntregaActual)
             .groupBy('codigo_medicamento').as("b");
-    
+
         var queryTmp = knex.select("codigo_formulado")
             .from('hc_dispensacion_medicamentos_tmp')
             .where('evolucion_id', obj.evolucion_id);
-    
+
         var query = knex.select(colQuery)
             .from(queryCantidadDespachada)
             .innerJoin(queryCantidadEntregas,
                 function () {
                     this.on("a.codigo_producto", "b.codigo_producto");
-    
+
                 }).union(function () {
                     this.select(colFormulados)
                         .from('hc_formulacion_antecedentes')
@@ -1286,13 +1300,13 @@ class Query {
 
 
         console.log("Query de listarMedicamentosPendientes", query.toString());
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al listar los medicamentos pendientes', null, null);
-        
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true , transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al listar los medicamentos pendientes', null, null, transaccion);
+
     }
 
-    async insertarPendientesPorDispensar(producto, evolucion_id, todoPendiente, usuario, transaccion: any = null)
-    {
+    async insertarPendientesPorDispensar(producto, evolucion_id, todoPendiente, usuario, transaccion = null) {
         producto.sw_domicilio = (typeof producto.sw_domicilio === 'boolean') ? producto.sw_domicilio : false;
 
         var sql = `insert into hc_pendientes_por_dispensar(
@@ -1315,7 +1329,7 @@ class Query {
                 :6
             )`;
 
-        const query = knex.raw(sql, { 1: evolucion_id, 2: producto.codigo_producto, 3: Math.round(producto.total), 4: usuario, 5: todoPendiente, 6: producto.sw_domicilio}); 
+        const query = knex.raw(sql, { 1: evolucion_id, 2: producto.codigo_producto, 3: Math.round(producto.total), 4: usuario, 5: todoPendiente, 6: producto.sw_domicilio });
         console.log("Query de insertarPendientesPorDispensar ->   ", query.toString());
 
         if (transaccion) query.transacting(transaccion);
@@ -1324,14 +1338,14 @@ class Query {
 
     }
 
-    async actualizarnumeroRecetario(obj, transaccion: any = null){
+    async actualizarnumeroRecetario(obj, transaccion = null) {
 
         console.log("parametro __actualizarnumeroRecetario @@@ ", obj);
         var query = knex("hc_evoluciones").
-            where({  evolucion_id: obj.evolucion_id}).
+            where({ evolucion_id: obj.evolucion_id }).
             returning('evolucion_id').
             update({ numero_recetario: obj.numero_recetario });
-        
+
         console.log("Query de __actualizarnumeroRecetario", query.toString());
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
@@ -1339,16 +1353,16 @@ class Query {
 
     }
 
-        /**
-         * !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-         * !!!!!!!!!!!!!!!!!! se llamaa desde el helper ya que se debene ejecutar dos metodos !!!!!!!!!!!!!!!!!!
-         * !!!!!!!!!!!!!!!!!!!!!!!!!!!!       __actualizarDispensacionEstados       !!!!!!!!!!!!!!!!!!!!!!!!!!!!
-         * !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-         */
-    async actualizarDispensacionEstados(obj, transaccion: any = null) {
+    /**
+     * !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+     * !!!!!!!!!!!!!!!!!! se llamaa desde el helper ya que se debene ejecutar dos metodos !!!!!!!!!!!!!!!!!!
+     * !!!!!!!!!!!!!!!!!!!!!!!!!!!!       __actualizarDispensacionEstados       !!!!!!!!!!!!!!!!!!!!!!!!!!!!
+     * !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+     */
+    async actualizarDispensacionEstados(obj, transaccion = null) {
         console.log("veamos que hay en el obj de actualizarDispensacionEstados >>> ", obj);
-        
-        
+
+
         var parametros = {};
         var sql = "";
         var update = "";
@@ -1428,7 +1442,7 @@ class Query {
                     " + fechaUltimaEntrega + "\
                     " + update + "\
                     WHERE evolucion_id = :evolucion_id ";
-        }        
+        }
 
         var query = knex.raw(sql, parametros);
         console.log("Query de actualizarDispensacionEstados", query.toString());
@@ -1438,10 +1452,9 @@ class Query {
     }
 
 
-    async numeroEntregaBodegasDocumentos(obj, transaccion: any = null)
-    {
-        console.log("obj en numeroEntregaBodegasDocumentos >>>>>>>>>>>  ",obj);
-        
+    async numeroEntregaBodegasDocumentos(obj, transaccion = null) {
+        console.log("obj en numeroEntregaBodegasDocumentos >>>>>>>>>>>  ", obj);
+
         var queryNumeroEntregaActual = knex.column("numero_entrega_actual")
             .select()
             .from('dispensacion_estados')
@@ -1457,10 +1470,10 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al actualizar el numero de de entrega de la bodega documento', null, null, transaccion);
     }
 
-    async consultarUltimaEntregaFormula(obj) {
+    async consultarUltimaEntregaFormula(obj, transaccion = null) {
 
-        console.log("obj en consultarUltimaEntregaFormula >>>>>>>>>>>>>>> ", obj );
-        
+        console.log("obj en consultarUltimaEntregaFormula >>>>>>>>>>>>>>> ", obj);
+
         var colFormulados = [];
         if (obj.numeroEntregaActual === 0) {
             colFormulados = [knex.raw("(numero_total_entregas - numero_entrega_actual) as numeroentrega"), "sw_pendiente"];
@@ -1472,19 +1485,21 @@ class Query {
             .select()
             .from('dispensacion_estados')
             .where({ evolucion_id: obj.evolucion_id });
+        
+        if (transaccion) query.transacting(transaccion);
 
         console.log("Query de consultarUltimaEntregaFormula", query.toString());
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result);
-
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
+        
     }
 
 
-    async actualizarTipoFormula(obj, transaccion: any = null) {
-        
+    async actualizarTipoFormula(obj, transaccion = null) {
+
         var query = knex('hc_evoluciones')
-        .where('evolucion_id', obj.evolucion_id)
-        .update({ tipo_formula: obj.tipoFormula });
+            .where('evolucion_id', obj.evolucion_id)
+            .update({ tipo_formula: obj.tipoFormula });
 
         console.log("Query de actualizarTipoFormula", query.toString());
         // let result = await this.Glb.builderSelectResponse(query);
@@ -1492,24 +1507,24 @@ class Query {
 
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        
+
         return this.Glb.checkQueryAll(result, 'Error al actualizar el tipo de la formula', null, null, transaccion);
     }
 
-    async validarDomicilios(obj){
+    async validarDomicilios(obj, transaccion = null) {
         let query = knex('domicilios_formula').where('formula_id', obj.formulaId).where(knex.raw("(estado = '0' or estado = '3')"));
-       
+
         console.log("Query de validarDomicilios", query.toString());
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
 
-    async handleDomicilios(obj, transaccion: any = null){
+    async handleDomicilios(obj, transaccion = null) {
 
         let query;
         console.log('obj ************************', obj);
         if (obj.tieneDomicilios == false && obj.sw_domicilio) {
-           var sql = `INSERT INTO
+            var sql = `INSERT INTO
            domicilios_formula(
                paciente_id,
                formula_id,
@@ -1540,7 +1555,7 @@ class Query {
            :10        
            );`;
 
-           query = knex.raw(sql, { 1: obj.pacienteId, 2: obj.formulaId, 3: obj.dirrecion, 4: obj.telefono, 5: obj.tipoDptoId, 6: obj.tipoMpioId, 7: obj.centroUtilidadId, 8: obj.observacionDomicilio, 9: obj.bodegaId, 10: obj.evolucion_id });
+            query = knex.raw(sql, { 1: obj.pacienteId, 2: obj.formulaId, 3: obj.dirrecion, 4: obj.telefono, 5: obj.tipoDptoId, 6: obj.tipoMpioId, 7: obj.centroUtilidadId, 8: obj.observacionDomicilio, 9: obj.bodegaId, 10: obj.evolucion_id });
 
         } else if (obj.tieneDomicilios && obj.domicilio === true) {
             query = knex('domicilios_formula')
@@ -1570,19 +1585,18 @@ class Query {
         } else {
             // callback(false, { error: false, payload: [] });
             console.log("sera que nos lo saltamos?");
-            
+
             return false;
         }
 
         console.log("Query de handleDomicilios", query.toString());
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        
+
         return this.Glb.checkQueryAll(result, 'Error creando/actualizando el domicilio', null, null, transaccion);
     }
 
-    async consultarProductosTodoPendiente(obj)
-    {
+    async consultarProductosTodoPendiente(obj) {
         var campo = "";
 
         if (obj.estado === 0) {
@@ -1610,8 +1624,7 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
-    async estadoParametrizacionReformular(obj)
-    {
+    async estadoParametrizacionReformular(obj) {
         var sql = "a.valor FROM system_modulos_variables as a ";
         var query = knex.select(knex.raw(sql));
         query.where('a.variable', obj.variable);
@@ -1619,12 +1632,11 @@ class Query {
             query.andWhere('a.modulo', obj.modulo)
         }
         console.log("Query de estadoParametrizacionReformular", query.toString());
-        let result =  await this.Glb.builderSelectResponse(query);
+        let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Error al listar el estado de parametrizacionde la formula', null, null);
 
     }
-    async bloquearTabla()
-    {
+    async bloquearTabla() {
         var sql = "BEGIN WORK;\
         LOCK TABLE bodegas_doc_numeraciones IN ROW EXCLUSIVE MODE ;\
         COMMIT WORK;\
@@ -1632,21 +1644,20 @@ class Query {
 
         const query = knex.raw(sql, {});
         console.log("Query de bloquearTabla", query.toString());
-        let result =  await this.Glb.builderSelectResponse(query);
+        let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
 
     }
-    
-    async asignacionNumeroDocumentoDespacho(obj, transaccion: any = null)
-    {
+
+    async asignacionNumeroDocumentoDespacho(obj, transaccion = null) {
         var query = knex('bodegas_doc_numeraciones')
-        .where('bodegas_doc_id', obj.bodegasDocId)
-        .returning("numeracion")
-        .increment('numeracion', 1);
+            .where('bodegas_doc_id', obj.bodegasDocId)
+            .returning("numeracion")
+            .increment('numeracion', 1);
 
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        
+
         return this.Glb.checkQueryAll(result, 'Error al actualizar el numero de documento', null, null, transaccion);
 
         // const query = knex.raw(sql, {});
@@ -1656,11 +1667,10 @@ class Query {
 
     }
 
-    async insertarBodegasDocumentos(obj, transaccion: any = null)
-    {
-        console.log("obj en insertarBodegasDocumentos >>>> ",obj );
-        
-        
+    async insertarBodegasDocumentos(obj, transaccion = null) {
+        console.log("obj en insertarBodegasDocumentos >>>> ", obj);
+
+
         var sql = `INSERT INTO
             public.bodegas_documentos (
                 bodegas_doc_id,
@@ -1687,12 +1697,14 @@ class Query {
             ) returning "fecha_registro"
                 `
 
-        
-        const query = knex.raw(sql, { 1: obj.bodegasDocId,
+
+        const query = knex.raw(sql, {
+            1: obj.bodegasDocId,
             2: obj.numeracion,
             3: obj.observacion,
             4: obj.usuario,
-            5: obj.todoPendiente}); 
+            5: obj.todoPendiente
+        });
         if (transaccion) query.transacting(transaccion);
 
         console.log("Query de insertarBodegasDocumentos ->   ", query.toString());
@@ -1707,11 +1719,11 @@ class Query {
      * !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     */
 
-    async VerificarEstadoDomicilioPaciente(evolucion){
+    async VerificarEstadoDomicilioPaciente(evolucion) {
         var subquery = knex.select('formula_id')
             .from('dispensacion_estados')
             .where('evolucion_id', evolucion);
-    
+
         var query = knex.select('*')
             .from('domicilios_formula')
             .where('formula_id', subquery)
@@ -1722,11 +1734,11 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
-    async ActualizarEstadoDomicilioPaciente(evolucion,  transaccion: any = null){
+    async ActualizarEstadoDomicilioPaciente(evolucion, transaccion = null) {
         var subquery = knex.select('formula_id')
             .from('dispensacion_estados')
             .where('evolucion_id', evolucion);
-        
+
         var query = knex('domicilios_formula')
             .where('formula_id', subquery)
             .update('estado', '2');
@@ -1743,8 +1755,7 @@ class Query {
      * !!!!!!!!!!!!!!!!!!!!!!!!!!!!!       __VerificarEstadoCitaPaciente       !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
      * !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     */
-    async VerificarEstadoCitaPaciente(evolucion)
-    {
+    async VerificarEstadoCitaPaciente(evolucion) {
         var subquery = knex.select('formula_id')
             .from('dispensacion_estados')
             .where('evolucion_id', evolucion);
@@ -1759,7 +1770,7 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
-    async ActualizarEstadoCitaPaciente(evolucion,  transaccion: any = null) {
+    async ActualizarEstadoCitaPaciente(evolucion, transaccion = null) {
         var subquery = knex.select('formula_id')
             .from('dispensacion_estados')
             .where('evolucion_id', evolucion);
@@ -1774,10 +1785,9 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al actualizar el estado de la cita del paciente', null, null, transaccion);
     }
 
-    async insertarDespachoMedicamentos(obj, transaccion: any = null)
-    {
-        console.log("obj en insertarBodegasDocumentos >>>> ",obj );
-        
+    async insertarDespachoMedicamentos(obj, transaccion = null) {
+        console.log("obj en insertarBodegasDocumentos >>>> ", obj);
+
         var sql = `INSERT INTO
             hc_formulacion_despachos_medicamentos (
             hc_formulacion_despacho_id,
@@ -1788,12 +1798,14 @@ class Query {
         )
     VALUES
         (:1, :2, :3, :4, :5);`
-        
-        const query = knex.raw(sql, { 1: knex.raw('DEFAULT'),
+
+        const query = knex.raw(sql, {
+            1: knex.raw('DEFAULT'),
             2: obj.evolucion,
             3: obj.bodegasDocId,
             4: obj.numeracion,
-            5: obj.sw_domicilio}); 
+            5: obj.sw_domicilio
+        });
 
         if (transaccion) query.transacting(transaccion);
 
@@ -1802,19 +1814,18 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al insertar el medicamento despachado', null, null, transaccion);
     }
 
-    async actualizarExistenciasBodegasLotesFv(obj, transaccion: any = null)
-    {
+    async actualizarExistenciasBodegasLotesFv(obj, transaccion = null) {
         console.log("obj en actualizarExistenciasBodegasLotesFv >>> ", obj);
-        
+
         var query = knex('existencias_bodegas_lote_fv')
-        .where({
-            empresa_id: obj.empresa_id,
-            centro_utilidad: obj.centro_utilidad,
-            bodega: obj.bodega,
-            codigo_producto: obj.codigo_producto,
-            fecha_vencimiento: obj.fecha_vencimiento, //G.moment(obj.fecha_vencimiento).add(1, 'day').format(formato),
-            lote: obj.lote
-        }).decrement('existencia_actual', obj.cantidad_despachada);
+            .where({
+                empresa_id: obj.empresa_id,
+                centro_utilidad: obj.centro_utilidad,
+                bodega: obj.bodega,
+                codigo_producto: obj.codigo_producto,
+                fecha_vencimiento: obj.fecha_vencimiento, //G.moment(obj.fecha_vencimiento).add(1, 'day').format(formato),
+                lote: obj.lote
+            }).decrement('existencia_actual', obj.cantidad_despachada);
 
         if (transaccion) query.transacting(transaccion);
 
@@ -1823,9 +1834,8 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al actualizar las existencias de los lotes de las Bodegas', null, null, transaccion);
 
     }
-   
-    async actualizarExistenciasBodegas(obj,  transaccion: any = null) {
-        console.log("\n\n                            obj en actualizarExistenciasBodegas >>> ", obj);
+
+    async actualizarExistenciasBodegas(obj, transaccion = null) {
 
         var query = knex('existencias_bodegas')
             .where({
@@ -1835,13 +1845,41 @@ class Query {
                 codigo_producto: obj.codigo_producto
             }).decrement('existencia', obj.cantidad_despachada);
 
+        if (transaccion) query.transacting(transaccion);
+
         console.log("\n\nQuery de actualizarExistenciasBodegas ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar las existencias en las Bodegas', null, null, transaccion);
     }
 
-    async insertarBodegasDocumentosDetalle(obj, bodegasDocId, numeracion, plan, transaccion: any = null)
-    {
+    async listarExistenciasBodegas (obj, transaccion = null) {
+        var sql = `select
+                        *
+                    from
+                        existencias_bodegas
+                    WHERE
+                        codigo_producto = :1
+                        AND empresa_id = :2
+                        AND centro_utilidad = :3
+                        AND bodega = :4 ;`;
+
+        const query = knex.raw(sql, {
+            1: obj.codigo_producto,
+            2: obj.empresa_id,
+            3: obj.centro_utilidad,
+            4: obj.bodega,
+        });
+
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("\n\nQuery de listarExistenciasBodegas ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al listar las existencias de bodegas', null, null, transaccion);
+
+    }
+
+
+    async insertarBodegasDocumentosDetalle(obj, bodegasDocId, numeracion, plan, transaccion = null) {
         var sql = `INSERT INTO
                         bodegas_documentos_d (
                             consecutivo,
@@ -1896,53 +1934,51 @@ class Query {
 
     }
 
-    async eliminarTemporalesDispensados(obj, transaccion: any = null)
-    {
+    async eliminarTemporalesDispensados(obj, transaccion = null) {
         var query = knex('hc_dispensacion_medicamentos_tmp')
-        .where('evolucion_id', obj.evolucion_id)
-        .del();
+            .where('evolucion_id', obj.evolucion_id)
+            .del();
 
         if (transaccion) query.transacting(transaccion);
 
         console.log("\n\nQuery de eliminarTemporalesDispensados ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al eliminar los temporales de dispensacion', null, null, transaccion);
-        
+
     }
 
-    async consultarNumeroTotalEntregas(obj, transaccion: any = null) {
+    async consultarNumeroTotalEntregas(obj, transaccion = null) {
 
         var columna = [knex.raw("CASE WHEN numero_entrega_actual = numero_total_entregas THEN '1' ELSE '0' END  AS estado_entrega")];
-    
+
         var query = knex.column(columna)
             .select()
             .from('dispensacion_estados')
             .where({ evolucion_id: obj.evolucion });
-        
-            console.log("\n\nQuery de consultarNumeroTotalEntregas ", query.toString());
-            let result = await this.Glb.builderSelectResponse(query);
-            return this.Glb.checkQueryAll(result);
 
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de consultarNumeroTotalEntregas ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al consultar el total de entregas', null, null, transaccion);
     }
 
-    async actualizarEstadoFinalizoFormula(obj, transaccion: any = null) {
+    async actualizarEstadoFinalizoFormula(obj, transaccion = null) {
 
         var query = knex('dispensacion_estados')
             .where({ evolucion_id: obj.evolucion })
             .update({ sw_finalizado: 1, fecha_ultima_entrega: 'now()' });
-            
-            if (transaccion) query.transacting(transaccion);
 
-            console.log("\n\nQuery de actualizarEstadoFinalizoFormula ->   ", query.toString());
-            let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-            return this.Glb.checkQueryAll(result, 'Error al actualizar el estado de la formula', null, null, transaccion);
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("\n\nQuery de actualizarEstadoFinalizoFormula ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el estado de la formula', null, null, transaccion);
     }
 
-    async actualizarMedicamentoConfrontado(obj, transaccion: any = null)
-    {
+    async actualizarMedicamentoConfrontado(obj, transaccion = null) {
         var query = knex('hc_formulacion_antecedentes')
-        .where({ evolucion_id: obj.evolucion })
-        .update({ sw_autorizado: 0 });
+            .where({ evolucion_id: obj.evolucion })
+            .update({ sw_autorizado: 0 });
 
         if (transaccion) query.transacting(transaccion);
 
@@ -1951,8 +1987,7 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al actualizar el medicamento comfrontado', null, null, transaccion);
     }
 
-    async listarMedicamentosPendientesSinDispensar(obj)
-    {
+    async listarMedicamentosPendientesSinDispensar(obj, transaccion = null) {
         var colQuery = ["a.codigo_producto",
             knex.raw('(b.cantidades - a.cantidades) as total')];
 
@@ -2002,8 +2037,12 @@ class Query {
                 });
 
         console.log("\n\nQuery de listarMedicamentosPendientesSinDispensar ", query.toString());
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result);
+        // let result = await this.Glb.builderSelectResponse(query);
+        // return this.Glb.checkQueryAll(result);
+        if (transaccion) query.transacting(transaccion);
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al listar los medicamentos pendientes por despensar', null, null, transaccion);
     }
 
     async obtenerIDTercero(evolucion) {
@@ -2025,15 +2064,15 @@ class Query {
         return this.Glb.checkQueryAll(result);
 
     }
-   
+
     async obtenerDocumentoFarmaciaApoyo() {
         var sql = ` SELECT
                         numeracion
                     FROM
                         public.documentos
                     WHERE
-                        prefijo = 'ICD';`;
-                        // prefijo = 'IFA';`;
+                    prefijo = 'IFA';`;
+        // prefijo = 'ICD';`;
 
         var query = knex.raw(sql);
 
@@ -2043,27 +2082,27 @@ class Query {
 
     }
 
-    async actualizarDocumentoFarmaciaApoyo(obj, transaccion: any = null){
+    async actualizarDocumentoFarmaciaApoyo(obj, transaccion = null) {
         // var query = knex('documentos')
         // .update({ 'numeracion': (obj.numeroDocumento + 1) })
         // .where('prefijo', 'ICD');
 
 
         var query = knex('documentos')
-        .where('prefijo', 'IFA')
-        .andWhere('empresa_id', obj.empresa_id)
-        .returning("numeracion")
-        .increment('numeracion', 1);
+            .where('prefijo', 'IFA')
+            .andWhere('empresa_id', obj.empresa_id)
+            .returning("numeracion")
+            .increment('numeracion', 1);
 
-              
+
         if (transaccion) query.transacting(transaccion);
         console.log("\n\nQuery de actualizarDocumentoFarmaciaApoyo ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el documento de farmacia de apoyo', null, null, transaccion);
     }
-    
-    async insertarMovimientoBodega(obj, transaccion: any = null){
-        
+
+    async insertarMovimientoBodega(obj, transaccion = null) {
+
         var query = knex('inv_bodegas_movimiento')
             .insert({
                 documento_id: obj.documento_id,
@@ -2080,34 +2119,17 @@ class Query {
             });
 
 
-              
+
         if (transaccion) query.transacting(transaccion);
         console.log("\n\nQuery de insertarMovimientoBodega ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insertar el movimiento de farmacia de apoyo', null, null, transaccion);
     }
 
-    async insertarMovimientoBodegaDetalle(numeroDocumento, producto, fin, sql, transaccion)
-    {
+    async insertarMovimientoBodegaDetalle(numeroDocumento, producto, fin, sql, transaccion) {
 
-        // var query2 = knex('inv_bodegas_movimiento_d')
-        // .insert({
-        //     prefijo: 'IFA',
-        //     numero: numeroDocumento,
-        //     empresa_id: producto.empresa_id,
-        //     centro_utilidad: producto.centro_utilidad,
-        //     bodega: producto.bodega,
-        //     codigo_producto: producto.codigo_producto,
-        //     cantidad: producto.cantidad_despachada,
-        //     // porcentaje_gravamen: 19,
-        //     // total_costo: 1000,
-        //     // costo_inventario: 39.59,
-        //     fecha_vencimiento: producto.fecha_vencimiento,
-        //     lote: producto.lote,
-        //     valor_unitario:  knex.select('costo').from('inventarios').where('codigo_producto', producto.codigo_producto).andWhere('empresa_id', producto.empresa_id )
-        // });
-    if (fin ==false) 
-       {  sql +=`INSERT INTO
+        if (fin == false) {
+            sql += `INSERT INTO
         public.inv_bodegas_movimiento_d (
             prefijo,
             numero,
@@ -2122,23 +2144,23 @@ class Query {
         )
     VALUES
     (
-            '${ 'IFA'}',
-            ${ numeroDocumento},
-            '${ producto.empresa_id}',
-            '${ producto.centro_utilidad}',
-            '${ producto.bodega}',
-            '${ producto.codigo_producto}',
-            ${ producto.cantidad_despachada},
-            '${ producto.fecha_vencimiento}',
-            '${ producto.lote}',
-            (${  knex.select('costo').from('inventarios').where('codigo_producto', producto.codigo_producto).andWhere('empresa_id', producto.empresa_id )})
+            '${'IFA'}',
+            ${numeroDocumento},
+            '${producto.empresa_id}',
+            '${producto.centro_utilidad}',
+            '${producto.bodega}',
+            '${producto.codigo_producto}',
+            ${producto.cantidad_despachada},
+            '${producto.fecha_vencimiento}',
+            '${producto.lote}',
+            (${knex.select('costo').from('inventarios').where('codigo_producto', producto.codigo_producto).andWhere('empresa_id', producto.empresa_id)})
         );\n`;
 
 
-        return sql;
-     } else {
+            return sql;
+        } else {
 
-        const query = knex.raw(sql);
+            const query = knex.raw(sql);
 
             if (transaccion) query.transacting(transaccion);
             console.log("\n\nQuery de insertarMovimientoBodega ->   ", query.toString());
@@ -2148,8 +2170,26 @@ class Query {
 
     }
 
-    async insertarCompraDirectaBodegasMovimiento(obj, transaccion: any = null)
+    async listarMovimientosBodegasDetalle(obj, transaccion = null)
     {
+        var sql = `
+        select
+            *
+        from
+            inv_bodegas_movimiento_d
+        where
+            prefijo = :1
+            and numero = :2
+        `
+        const query = knex.raw(sql, {1: obj.prefijo ,2: obj.numeroDocumento});
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de listarMovimientosBodegasDetalle ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al listar el detalle del movimiento', null, null, transaccion);
+    }
+
+    async insertarCompraDirectaBodegasMovimiento(obj, transaccion = null) {
 
         var query = knex('inv_bodegas_movimiento_compras_directas')
             .insert({
@@ -2169,8 +2209,7 @@ class Query {
 
     }
 
-    async actualizarProductoPorBodega(obj, transaccion: any = null)
-    {
+    async actualizarProductoPorBodega(obj, transaccion = null) {
         var query = knex('hc_pendientes_por_dispensar')
             .where({ evolucion_id: obj.evolucion })
             .andWhere({ codigo_medicamento: obj.codigo_formulado })
@@ -2183,25 +2222,23 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el producto en la bodega', null, null, transaccion);
     }
-    
-    async insertarDespachoMedicamentosPendientes(obj, transaccion: any = null)
-    {
-        var query = knex('hc_formulacion_despachos_medicamentos_pendientes')
-        .insert({
-            bodegas_doc_id: obj.bodegasDocId,
-            numeracion: obj.numeracion,
-            evolucion_id: obj.evolucion,
-            todo_pendiente: obj.todoPendiente
-        });
 
-            if (transaccion) query.transacting(transaccion);
-            console.log("\n\nQuery de insertarDespachoMedicamentosPendientes ->   ", query.toString());
-            let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-            return this.Glb.checkQueryAll(result, 'Error al insertar el insertar la compra directa', null, null, transaccion);
+    async insertarDespachoMedicamentosPendientes(obj, transaccion = null) {
+        var query = knex('hc_formulacion_despachos_medicamentos_pendientes')
+            .insert({
+                bodegas_doc_id: obj.bodegasDocId,
+                numeracion: obj.numeracion,
+                evolucion_id: obj.evolucion,
+                todo_pendiente: obj.todoPendiente
+            });
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de insertarDespachoMedicamentosPendientes ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el insertar la compra directa', null, null, transaccion);
     }
-   
-    async consultarPendientesMedicamento(obj)
-    {
+
+    async consultarPendientesMedicamento(obj) {
         var sql = knex('hc_pendientes_por_dispensar')
             .where({
                 evolucion_id: obj.evolucion_id,
@@ -2209,9 +2246,9 @@ class Query {
             })
             .select('evolucion_id');
 
-            console.log("Query de consultarPendientesMedicamento", sql.toString());
-            let result = await this.Glb.builderSelectResponse(sql);
-            return this.Glb.checkQueryAll(result);
+        console.log("Query de consultarPendientesMedicamento", sql.toString());
+        let result = await this.Glb.builderSelectResponse(sql);
+        return this.Glb.checkQueryAll(result);
     }
 
     async consultarProductosPendientes(evolucion_id, codigo_medicamento) {
@@ -2240,8 +2277,7 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
-    async actualizarPendientePorEntrega(parametros, producto, obj, transaccion)
-    {
+    async actualizarPendientePorEntrega(parametros, producto, obj, transaccion) {
 
         if (producto.sw_estado_pendiente === 1) {
             parametros.dataUPDATE.fecha_registro = 'now()';
@@ -2260,10 +2296,710 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al actualizar el producto en la bodega', null, null, transaccion);
 
     }
-    
 
-    
-    
+    async listarFormulasPendientes(obj) {
+        const colQuery = [
+            knex.raw("DISTINCT hp.CODIGO_MEDICAMENTO"),
+            "hf.numero_formula",
+            "hp.evolucion_id",
+            knex.raw("(p.primer_apellido||' '||p.segundo_apellido) AS NOMBRES"),
+            knex.raw("(p.primer_nombre||' '||p.segundo_nombre) AS  APELLIDOS"),
+            "p.tipo_id_paciente",
+            "p.paciente_id",
+            knex.raw("edad(p.fecha_nacimiento) AS EDAD"),
+            knex.raw("(CASE WHEN p.sexo_id='F' THEN 'FEMENINO' WHEN p.sexo_id='M' THEN 'MASCULINO' END)AS  SEXO"),
+            "p.residencia_direccion",
+            "p.residencia_telefono",
+            "hp.codigo_medicamento",
+            knex.raw("FC_DESCRIPCION_PRODUCTO_ALTERNO(hp.codigo_medicamento) AS DESCRIPCION"),
+            "hp.cantidad",
+            "hp.hc_pendiente_dispensacion_id",
+            "hp.fecha_pendiente"
+        ];
+
+        const query = knex.select(colQuery)
+            .from("hc_formulacion_antecedentes AS hf")
+            .innerJoin("hc_pendientes_por_dispensar AS hp", function () {
+                this.on((knex.raw(`(hp.sw_estado = '0' or hp.sw_estado='3')`)))
+                    .on('hp.evolucion_id', 'hf.evolucion_id')
+            })
+            .innerJoin("pacientes AS p", function () {
+                this.on("p.tipo_id_paciente", "hf.tipo_id_paciente")
+                    .on("p.paciente_id", "hf.paciente_id")
+            });
+
+        if (obj.fechaInicial !== "" && obj.fechaFinal !== "" && obj.filtroBusqueda === "" || obj.filtroBusqueda === "") {
+            query.andWhere(knex.raw("hp.fecha_registro between '" + obj.fechaInicial + "' and '" + obj.fechaFinal + "'"));
+        }
+
+        if (['0', '1', '2', '3'].includes(obj.tipoBusqueda) && obj.filtroBusqueda !== "") {
+            query.andWhere(knex.raw(`hf.numero_formula = ${obj.filtroBusqueda}`))
+                .andWhere(knex.raw(`hf.transcripcion_medica = '${obj.tipoBusqueda}'`));
+        }
+
+        if (obj.tipoBusqueda === 'EV' && obj.filtroBusqueda !== "") {
+            query.andWhere("hf.evolucion_id", obj.filtroBusqueda);
+        }
+
+        if (!(['EV', '0', '1', '2', '3'].includes(obj.tipoBusqueda))) {    // obj.tipoBusqueda.tipo !== 'FO'
+            query.andWhere("hf.tipo_id_paciente ", obj.tipoBusqueda)
+                .andWhere(knex.raw("hf.paciente_id::varchar = '" + obj.filtroBusqueda + "'"));
+        }
+
+        console.log("Query de listarFormulasPendientes", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async descartarProductoPendiente(obj, transaccion) {
+        var sw_estado = '2';
+
+        if (obj.tipoJustificacion == 2) {
+            sw_estado = '3';
+        }
+
+        var query = knex('hc_pendientes_por_dispensar')
+            .where({ hc_pendiente_dispensacion_id: obj.identificadorProductoPendiente })
+            .update({
+                sw_estado: obj.tipoJustificacion,
+                usurio_reg_pendiente: obj.usuario,
+                fecha_noreclama: 'now()',
+                justificacion_pendiente: obj.tipoJustificacion
+            });
+
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("\n\nQuery de descartarProductoPendiente ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al descartar el pendiente', null, null, transaccion);
+
+    }
+
+    async listarFormulasDomicilios(obj) {
+
+        var colSubQuery = [
+            knex.raw(" DISTINCT '0' AS tipo_formula"),
+            "a.tipo_formula as transcripcion_medica",
+            "j.direccion_domicilio",
+            knex.raw("j.estado as estadoDomicilio"),
+            "j.telefono_domicilio",
+            "j.farmacia_id",
+            "j.tipo_mpio_id",
+            "j.tipo_dpto_id",
+            "j.observacion",
+            knex.raw("CASE WHEN (a.tipo_formula='0' or a.tipo_formula ='2') THEN 'FORMULACION' ELSE 'TRANSCRIPCION' END AS descripcion_tipo_formula"),
+            knex.raw("TO_CHAR(a.fecha_registro,'YYYY-MM-DD') AS fecha_registro"),
+            "a.tipo_id_paciente",
+            "a.paciente_id",
+            knex.raw("TO_CHAR(a.fecha_registro,'YYYY-MM-DD') AS registro"),
+            knex.raw("CURRENT_DATE as hoy"),
+            "a.sw_refrendar as refrendar",
+            "a.evolucion_id",
+            knex.raw("coalesce(a.formula_id, 0) AS numero_formula"),
+            knex.raw("edad(b.fecha_nacimiento) as edad"),
+            "b.sexo_id",
+            knex.raw("b.primer_apellido ||' '||b.segundo_apellido AS apellidos"),
+            knex.raw("b.primer_nombre||' '||b.segundo_nombre AS nombres"),
+            "b.residencia_telefono",
+            "b.residencia_direccion",
+            knex.raw("'1' as sw_entrega_med"),
+            knex.raw("TO_CHAR(a.fecha_finalizacion,'YYYY-MM-DD') as fecha_finalizacion"),
+            knex.raw("TO_CHAR(a.fecha_registro,'YYYY-MM-DD') as fecha_formulacion"),
+            "e.nombre_medico as nombre",
+            "a.numero_entrega_actual",
+            "a.numero_total_entregas",
+            knex.raw("TO_CHAR(a.fecha_entrega,'YYYY-MM-DD') as fecha_entrega"),
+            "f.tipo_bloqueo_id",
+            "f.descripcion AS bloqueo",
+            knex.raw("COALESCE(i.plan_id,0) as plan_id"),
+            "i.plan_descripcion",
+            "a.sw_finalizado",
+            "a.numero_total_entregas",
+            "a.numero_entrega_actual",
+            knex.raw("CASE WHEN (\
+                        SELECT count(distinct(usuario_id)) as usuario_id \
+                        FROM hc_dispensacion_medicamentos_tmp \
+                        WHERE evolucion_id = a.evolucion_id) = 1 THEN (\n\
+                    CASE WHEN (\
+                        SELECT count(distinct(usuario_id)) as usuario_id \
+                        FROM hc_dispensacion_medicamentos_tmp \n\
+                        WHERE evolucion_id = a.evolucion_id and usuario_id = " + obj.usuarioId + ") = 1 THEN '0' \n\
+                        ELSE '1' END ) \n\
+                        WHEN (\
+                                SELECT count(distinct(usuario_id)) as usuario_id \
+                                FROM hc_dispensacion_medicamentos_tmp \
+                                WHERE evolucion_id = a.evolucion_id) = 0 THEN '0' END AS formula_en_proceso"),
+            knex.raw("CASE WHEN (\
+                                SELECT count(distinct(usuario_id)) as usuario_id \
+                                FROM hc_dispensacion_medicamentos_tmp \
+                                WHERE evolucion_id = a.evolucion_id) = 1 THEN (\
+                    CASE WHEN (\
+                                SELECT count(distinct(usuario_id)) as usuario_id \
+                                FROM hc_dispensacion_medicamentos_tmp \n\
+                    WHERE evolucion_id = a.evolucion_id and usuario_id = " + obj.usuarioId + ") = 1 THEN (\
+                    CASE WHEN a.sw_finalizado = '0' OR a.sw_finalizado is NULL\
+                    THEN (\
+                        CASE \
+                            WHEN a.sw_pendiente = '0' OR a.sw_pendiente is NULL OR a.sw_pendiente = '1' THEN(\
+                                CASE WHEN TO_CHAR(a.fecha_minima_entrega,'YYYY-MM-DD') <= TO_CHAR(now(),'YYYY-MM-DD')\
+                                and TO_CHAR(now(),'YYYY-MM-DD') <= TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD') THEN '0'\
+                                    WHEN TO_CHAR(now(),'YYYY-MM-DD') > TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD') THEN '1'\
+                                    ELSE '2' END\
+                                )\
+                            WHEN a.sw_pendiente = '2' THEN '4' END\
+                        )\
+                    WHEN a.sw_finalizado = '1'\
+                    THEN (\
+                        CASE \
+                            WHEN a.sw_pendiente = '0' OR a.sw_pendiente is NULL THEN '3' \
+                            WHEN a.sw_pendiente = '1' THEN '3' \
+                            WHEN a.sw_pendiente = '2' THEN '4' END\
+                        ) \
+                    END ) ELSE '5' END ) \n\
+                    WHEN (\
+                        SELECT count(distinct(usuario_id)) as usuario_id \
+                        FROM hc_dispensacion_medicamentos_tmp \n\
+                        WHERE evolucion_id = a.evolucion_id) = 0 THEN (\
+                    CASE WHEN a.sw_finalizado = '0' OR a.sw_finalizado is NULL\
+                    THEN (\
+                        CASE \
+                            WHEN a.sw_pendiente = '0' OR a.sw_pendiente is NULL OR a.sw_pendiente = '1' THEN(\
+                                CASE WHEN TO_CHAR(a.fecha_minima_entrega,'YYYY-MM-DD') <= TO_CHAR(now(),'YYYY-MM-DD')\
+                                and TO_CHAR(now(),'YYYY-MM-DD') <= TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD') THEN '0'\
+                                    WHEN TO_CHAR(now(),'YYYY-MM-DD') > TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD') THEN '1'\
+                                    ELSE '2' END\
+                                )\
+                            WHEN a.sw_pendiente = '2' THEN '4' END\
+                        )\
+                    WHEN a.sw_finalizado = '1'\
+                    THEN (\
+                        CASE \
+                            WHEN a.sw_pendiente = '0' OR a.sw_pendiente is NULL THEN '3' \
+                            WHEN a.sw_pendiente = '1' THEN '3' \
+                            WHEN a.sw_pendiente = '2' THEN '4' END\
+                        ) \
+                    END ) END  AS estado_entrega"),
+
+            knex.raw("CASE WHEN (\
+                                SELECT count(distinct(usuario_id)) as usuario_id \
+                                FROM hc_dispensacion_medicamentos_tmp \
+                                WHERE evolucion_id = a.evolucion_id) = 1 THEN ( \n\
+                    CASE WHEN (\
+                                SELECT count(distinct(usuario_id)) as usuario_id \
+                                FROM hc_dispensacion_medicamentos_tmp \n\
+                                WHERE evolucion_id = a.evolucion_id and usuario_id = " + obj.usuarioId + ") = 1 THEN (\
+                    CASE WHEN a.sw_finalizado = '0' OR a.sw_finalizado is NULL\
+                        THEN (\
+                            CASE \
+                                WHEN a.sw_pendiente = '0' OR a.sw_pendiente is NULL  OR a.sw_pendiente = '1' THEN(\
+                                    CASE WHEN TO_CHAR(a.fecha_minima_entrega,'YYYY-MM-DD') <= TO_CHAR(now(),'YYYY-MM-DD')\
+                                    and TO_CHAR(now(),'YYYY-MM-DD') <= TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD') THEN 'Activa'\
+                                    WHEN TO_CHAR(now(),'YYYY-MM-DD') > TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD') THEN 'Refrendar'\
+                                    ELSE 'Falta ' || EXTRACT(DAY FROM  a.fecha_minima_entrega - timestamp 'now()')+1 || ' Dias' END\
+                                    )\
+                                WHEN a.sw_pendiente = '2' THEN 'Todo pendiente' END\
+                            ) \
+                    WHEN a.sw_finalizado = '1'\
+                        THEN (\
+                            CASE \
+                                WHEN a.sw_pendiente = '0' OR a.sw_pendiente is NULL THEN 'Tto finalizo' \
+                                WHEN a.sw_pendiente = '1' THEN 'Tratamiento finalizado' \
+                                WHEN a.sw_pendiente = '2' THEN 'Todo pendiente' END\
+                            ) \
+                    END ) ELSE (SELECT nombre FROM system_usuarios WHERE usuario_id = (\
+                                            SELECT distinct(usuario_id) as usuario_id \
+                                            FROM hc_dispensacion_medicamentos_tmp \n\
+                                            WHERE evolucion_id = a.evolucion_id )) END )\n\
+                    WHEN (\
+                            SELECT count(distinct(usuario_id)) as usuario_id \
+                            FROM hc_dispensacion_medicamentos_tmp \n\
+                            WHERE evolucion_id = a.evolucion_id) = 0 THEN (\n\
+                        CASE WHEN a.sw_finalizado = '0' OR a.sw_finalizado is NULL\
+                        THEN (\
+                            CASE \
+                                WHEN a.sw_pendiente = '0' OR a.sw_pendiente is NULL  OR a.sw_pendiente = '1' THEN(\
+                                    CASE WHEN TO_CHAR(a.fecha_minima_entrega,'YYYY-MM-DD') <= TO_CHAR(now(),'YYYY-MM-DD')\
+                                    and TO_CHAR(now(),'YYYY-MM-DD') <= TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD') THEN 'Activa'\
+                                    WHEN TO_CHAR(now(),'YYYY-MM-DD') > TO_CHAR(a.fecha_maxima_entrega,'YYYY-MM-DD') THEN 'Refrendar'\
+                                    ELSE 'Falta ' || EXTRACT(DAY FROM  a.fecha_minima_entrega - timestamp 'now()')+1 || ' Dias' END\
+                                    )\
+                                WHEN a.sw_pendiente = '2' THEN 'Todo pendiente' END\
+                            ) \
+                    WHEN a.sw_finalizado = '1'\
+                        THEN (\
+                            CASE \
+                                WHEN a.sw_pendiente = '0' OR a.sw_pendiente is NULL THEN 'Tto finalizo' \
+                                WHEN a.sw_pendiente = '1' THEN 'Tto finalizo' \
+                                WHEN a.sw_pendiente = '2' THEN 'Todo pendiente' END\
+                            ) \
+                    END ) END  AS descripcion_estado_entrega"),
+            "k.descripcion as farmacianame",
+            "a.sw_pendiente as sw_estado"
+        ];
+
+        var subQuery = knex.select(colSubQuery)
+            .from("dispensacion_estados AS a")
+            .innerJoin("pacientes AS b",
+                function () {
+                    this.on("a.tipo_id_paciente", "b.tipo_id_paciente")
+                        .on("a.paciente_id", "b.paciente_id");
+                }).leftJoin("inv_tipos_bloqueos AS f",
+                    function () {
+                        this.on("b.tipo_bloqueo_id", "f.tipo_bloqueo_id")
+                            .on(knex.raw("f.estado='1'"));
+                    }).leftJoin("medico_formula AS e",
+                        function () {
+                            this.on("a.medico_id", "e.tercero_id")
+                                .on("a.evolucion_id", "e.evolucion_id");
+                        }).innerJoin("eps_afiliados AS g",
+                            function () {
+                                this.on("g.afiliado_tipo_id", "b.tipo_id_paciente")
+                                    .on("g.afiliado_id", "b.paciente_id");
+                            }).join("planes_rangos AS h",
+                                function () {
+                                    this.on("g.plan_atencion", "h.plan_id")
+                                        .on("g.tipo_afiliado_atencion", "h.tipo_afiliado_id")
+                                        .on("g.rango_afiliado_atencion", "h.rango");
+                                }).innerJoin("planes AS i",
+                                    function () {
+                                        this.on("h.plan_id", "i.plan_id");
+                                    }).innerJoin("domicilios_formula AS j",
+                                        function () {
+                                            this.on("j.formula_id", "a.formula_id");
+                                        }).innerJoin("centros_utilidad AS k",
+                                            function () {
+                                                this.on("k.centro_utilidad", "j.farmacia_id")
+                                                    .on(knex.raw("k.empresa_id = 'FD'"))
+                                            }).where(function () {
+                                                this.andWhere(knex.raw("j.bodega = '" + obj.bodegaId + "'"))
+                                                    .andWhere(knex.raw("j.farmacia_id = '" + obj.centroUtilidadId + "'"))
+                                            }).where(function () {
+                                                if (obj.filtroBusqueda !== '') {
+                                                    this.andWhere(knex.raw("a.paciente_id = '" + obj.filtroBusqueda + "'"));
+                                                    this.andWhere(knex.raw("a.tipo_id_paciente = '" + obj.tipoBusqueda + "'"));
+                                                } else {
+                                                    this.andWhere(knex.raw("a.fecha_entrega between '" + obj.fechaInicial + "' and '" + obj.fechaFinal + "'"));
+                                                }
+
+                                            });
+        subQuery.orderBy('j.estado');
+
+        console.log("Query de listarFormulasDomicilios", subQuery.toString());
+        let result = await this.Glb.builderSelectResponse(subQuery);
+        return this.Glb.checkQueryAll(result);
+
+
+    }
+
+    async cancelarDomicilioJustify(obj, transaccion = null) {
+
+        var tabla = (obj.domicilio == true) ? 'domicilios_formula' : 'citas_formula';
+        var query = knex(tabla)
+            .where('paciente_id', obj.pacienteId)
+            // .andWhere('formula_id', obj.formula_id)
+            .andWhere('evolucion_id', obj.evolucion_id)
+            .andWhere('estado', '0')
+            .update({ 'observacion': obj.observacion, 'estado': '1', 'usuario_cancelar': (obj.usuario_id) });
+
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("\n\nQuery de cancelarDomicilioJustify ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al cancelar el domicilio', null, null, transaccion);
+    }
+
+    async inactivarPendientesFarmaciaApoyo(obj, transaccion = null) {
+
+        var sql = `UPDATE pendientes_farmacias_apoyo
+               SET estado = '0',
+               usuario_id = :2,
+               fecha_actualizacion = now()
+               WHERE evolucion_id = :1
+               and estado = '1'
+               and tipo_formula = '0'`;
+
+        var query = knex.raw(sql, { 1: obj.filtroBusqueda, 2: obj.usuarioId });
+
+        console.log("Query de inactivarPendientesFarmaciaApoyo", query.toString());
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("result en inactivarPendientesFarmaciaApoyo >> ", result);
+
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
+
+    }
+
+
+    async asignarPendientesFarmaciaApoyo(obj, transaccion = null) {
+        var evolucion = obj.filtroBusqueda;
+        var empresa_id = obj.empresa_id;
+        var centro_utilidad = obj.centro_utilidad;
+        var bodega = obj.bodega;
+        var usuario_id = obj.usuarioId;
+        var farmaciaApoyo = obj.farmaciaApoyo;
+
+        var sql = `insert into
+            pendientes_farmacias_apoyo (
+            evolucion_id,
+            farmacia_apoyo,
+            empresa_id,
+            centro_utilidad,
+            bodega,
+            usuario_id
+            )
+        values
+            (
+                ${evolucion},
+                ${farmaciaApoyo},
+                '${empresa_id}',
+                '${centro_utilidad}',
+                '${bodega}',
+                ${usuario_id}
+            ) RETURNING (select a.descripcion from farmacias_apoyo as a where a.id =  farmacia_apoyo)`;
+
+        const query = knex.raw(sql);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de asignarPendientesFarmaciaApoyo ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al asignar la farmacia.', null, null, transaccion);
+    }
+
+    async obtenerBodegasFD(obj) {
+
+        var columnas = [
+            knex.raw('centro_utilidad'),
+            knex.raw('bodega'),
+            knex.raw('descripcion')
+        ];
+
+        var query = knex.select(columnas)
+            .from('bodegas')
+            .where('empresa_id', 'FD')
+            .andWhere('estado', '1');
+
+        console.log("\n\nQuery de obtenerBodegasFD ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al obtener las bodegas de farmacias', null, null);
+    }
+
+    async actualizarDespachoMedicamentoEvento(obj, transaccion = null)
+    {
+        var query = knex("hc_despacho_medicamentos_eventos")
+        .where({
+            tipo_id_paciente: obj.tipoPacienteId,
+            paciente_id: obj.pacienteId,
+            evolucion_id: obj.evolucion_id,
+            sw_estado: '1'
+        })
+        .update({ sw_estado: '0' });
+
+        if (transaccion) query.transacting(transaccion);
+
+        console.log("\n\nQuery de actualizarDespachoMedicamentoEvento ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error alactualizar el evento del despacho del medicamento', null, null, transaccion);
+        
+    }
+
+    async insertarDespachoMedicamentoEvento(parametro, transaccion=null)
+    {
+        var query = knex('hc_despacho_medicamentos_eventos')
+        .returning("hc_despacho_evento")
+        .insert({
+            hc_despacho_evento: knex.raw("nextval('hc_despacho_medicamentos_eventos_hc_despacho_evento_seq')"),
+            tipo_id_paciente: parametro.tipoPacienteId,
+            paciente_id: parametro.pacienteId,
+            evolucion_id: parametro.evolucion_id,
+            observacion: parametro.observacion,
+            fecha_evento: parametro.fecha,
+            fecha_registro: 'now()',
+            usuario_id: parametro.usuario
+        });
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de insertarDespachoMedicamentoEvento ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el evento del despacho del medicamento', null, null, transaccion);
+    }
+
+
+    async consultarMedicamentosPendientesEvento(parametro, transaccion=null)
+    {
+
+        var columnas = [knex.raw("SUM(numero_unidades) as total"),
+            "codigo_medicamento",
+            "fecha_registro",
+            knex.raw("fc_descripcion_producto_alterno(codigo_medicamento) as descripcion_prod")
+        ];
+        var colSubQuery = ["codigo_medicamento",
+            "fecha_registro",
+            knex.raw("SUM(cantidad) as numero_unidades")
+        ];
+
+        var subQuery = knex.select(colSubQuery)
+            .from('hc_pendientes_por_dispensar')
+            .where('evolucion_id', parametro.evolucion_id)
+            .andWhere('sw_estado', '0')
+            .groupBy('codigo_medicamento', 'fecha_registro').as("A");
+
+
+        var query = knex.select(columnas).from(subQuery).groupBy('codigo_medicamento', 'fecha_registro');
+        
+        if (transaccion) query.transacting(transaccion);
+        
+        console.log("Query de consultarPendientesMedicamento", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result,'Error al consultar el evento del despacho del medicamento', null, null, transaccion);
+    }
+
+    async insertarDespachoMedicamentoEventoDetalle(sql, parametro, hcDespachoEventoId, fin, transaccion=null)
+    {
+
+        if (fin == false) {
+            sql += `INSERT INTO
+            hc_despacho_medicamentos_eventos_d(
+                hc_despacho_evento_d,
+                hc_despacho_evento,
+                codigo_medicamento,
+                cantidad
+            )
+            VALUES
+                (${ knex.raw("DEFAULT") },
+                ${ hcDespachoEventoId },
+                ${ parametro.codigo_medicamento },
+                ${ parametro.tota });\n`
+
+            return sql
+        } else {
+            const query = knex.raw(sql);
+            if (transaccion) query.transacting(transaccion);
+            console.log("\n\nQuery de insertarDespachoMedicamentoEventoDetalle ->   ", query.toString());
+            let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+            return this.Glb.checkQueryAll(result, 'Error al insertar el detalle del evento del despacho del medicamento', null, null, transaccion);
+        }
+    }
+
+    async actualizarFechaMinimaMaxima(obj, transaccion = null)
+    {
+        
+        var parametros;
+        if (obj.numero_entrega === 0) {
+            parametros = {
+                fecha_entrega: obj.fechaEntrega,
+                fecha_minima_entrega: obj.fechaMinima,
+                fecha_maxima_entrega: obj.fechaMaxima
+            };
+        } else {
+            parametros = {
+                fecha_entrega: obj.fechaEntrega,
+                fecha_minima_entrega: obj.fechaMinima,
+                fecha_maxima_entrega: obj.fechaMaxima,
+                numero_entrega_actual: obj.numero_entrega
+            };
+        }
+
+        var query = knex('dispensacion_estados')
+            .where('evolucion_id', obj.evolucion_id)
+            .update(parametros);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de actualizarFechaMinimaMaxima -> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizarla fecha minima', null, null, transaccion);
+
+    }
+
+    async obtenerCabeceraFormula(obj)
+    {
+        var colQuery = ["ca.evolucion_id",
+            "ca.numero_formula",
+            "ca.tipo_id_paciente",
+            "ca.paciente_id",
+            "ca.fecha_registro",
+            "ca.fecha_finalizacion",
+            "ca.fecha_formulacion",
+            "ca.apellidos",
+            "ca.nombres",
+            "ca.edad",
+            "ca.sexo",
+            "ca.residencia_direccion",
+            "ca.residencia_telefono",
+            "ca.plan_id",
+            "ca.plan_descripcion",
+            "ca.tipo_bloqueo_id",
+            "ca.bloqueo",
+            "ca.tipo_formula",
+            "ca.numero_recetario",
+            "ca.descripcion_tipo_formula",
+            "ca.direccion_domicilio",
+            "ca.telefono_domicilio",
+            "ca.observacion_domicilio",
+            knex.raw("CASE WHEN ca.nombre is null  \
+        THEN (SELECT sys.nombre   \
+            FROM system_usuarios sys   \
+            WHERE sys.usuario_id =(SELECT distinct(usuario_id) FROM hc_pendientes_por_dispensar WHERE evolucion_id = " + obj.evolucion_id + " limit 1))  \
+        ELSE ca.nombre END  AS nombre")
+        ];
+
+        var colSubQueryNombreE = ["a.evolucion_id",
+            "b.bodegas_doc_id as bodegas_doc_id",
+            "b.numeracion as numeracion"
+        ];
+
+        var subQueryNombreE = knex.select(colSubQueryNombreE)
+            .from("dispensacion_estados AS a")
+            .innerJoin("hc_formulacion_despachos_medicamentos AS b",
+                function () {
+                    this.on("a.evolucion_id", "b.evolucion_id");
+                })
+            .union(function () {
+                this.select(colSubQueryNombreE)
+                    .from("dispensacion_estados AS a")
+                    .leftJoin("hc_formulacion_despachos_medicamentos_pendientes AS b",
+                        function () {
+                            this.on("a.evolucion_id", "b.evolucion_id");
+                        });
+
+            }).as("union_entrega");
+
+        var subQueryNombreD = knex.select(["union_entrega.evolucion_id",
+            "union_entrega.bodegas_doc_id as bodegas_doc_id",
+            "union_entrega.numeracion as numeracion"
+        ]).from(subQueryNombreE).where("union_entrega.evolucion_id", obj.evolucion_id).as("entrega");
+
+        var subQueryNombreC = knex.select([knex.raw("distinct(bod.usuario_id) as usuario_id"), "bod.fecha_registro"])
+            .from("bodegas_documentos AS bod")
+            .innerJoin(subQueryNombreD, function () {
+                this.on("entrega.bodegas_doc_id", "bod.bodegas_doc_id")
+                    .on("entrega.numeracion", "bod.numeracion");
+            }).unionAll(function () {
+                this.select([knex.raw("distinct(p.usuario_id)as usuario_id"), "p.fecha_pendiente"])
+                    .from("hc_pendientes_por_dispensar AS p")
+                    .where("p.evolucion_id", obj.evolucion_id)
+                    .andWhere("p.bodegas_doc_id", "is", null)
+                    .andWhere("p.numeracion", "is", null);
+
+            }).as("todo");
+
+        var subQueryNombreB = knex.select("todo.usuario_id")
+            .from(subQueryNombreC)
+            .where(knex.raw("to_char(todo.fecha_registro,'YYYY-DD-MM') =  to_char((SELECT fecha_ultima_entrega FROM dispensacion_estados WHERE evolucion_id = " + obj.evolucion_id + " ),'YYYY-DD-MM') limit 1"));
+
+        var subQueryNombre = knex.select("nombre")
+            .from("system_usuarios")
+            .where("usuario_id", subQueryNombreB).as("nombre");
+
+        var colSubQuery = [knex.raw("distinct ON(a.evolucion_id) a.evolucion_id"),
+            "a.numero_formula",
+            "a.tipo_id_paciente",
+            "a.paciente_id",
+        knex.raw("to_char(a.fecha_registro,'YYYY-MM-DD') as fecha_registro"),
+        knex.raw("to_char(a.fecha_finalizacion,'YYYY-MM-DD') as fecha_finalizacion"),
+        knex.raw("to_char(a.fecha_formulacion,'YYYY-MM-DD') as fecha_formulacion"),
+        knex.raw("b.primer_apellido ||' '|| b.segundo_apellido AS apellidos"),
+        knex.raw("b.primer_nombre||' '||b.segundo_nombre AS nombres"),
+        knex.raw("edad(b.fecha_nacimiento) as edad"),
+            "b.sexo_id as sexo",
+            "b.residencia_direccion",
+            "b.residencia_telefono",
+            "e.plan_id",
+            "e.plan_descripcion",
+            "g.tipo_bloqueo_id",
+            "g.descripcion AS bloqueo",
+            "h.tipo_formula",
+            "h.numero_recetario",
+            "i.descripcion_tipo_formula",
+            "df.direccion_domicilio",
+            "df.telefono_domicilio",
+            "df.observacion as observacion_domicilio",
+            subQueryNombre
+        ];
+
+        let queryDomicilios = knex.column(["de.evolucion_id", "df.direccion_domicilio", "df.telefono_domicilio", knex.raw("upper(df.observacion) as observacion_domicilio")]).select()
+            .from("dispensacion_estados as de")
+            .leftJoin("domicilios_formula AS df", function () {
+                this.on("de.formula_id", "df.formula_id").on(knex.raw("(df.estado = '0' or df.estado = '3')"));
+            })
+            .where("de.evolucion_id", obj.evolucion_id).as("df").limit('1');
+
+        var subQuery = knex.select(colSubQuery)
+            .from("hc_formulacion_antecedentes AS a")
+            .innerJoin("hc_evoluciones AS h", function () {
+                this.on("a.evolucion_id", "h.evolucion_id");
+            })
+            .innerJoin("pacientes AS b", function () {
+                this.on("a.tipo_id_paciente", "b.tipo_id_paciente")
+                    .on("a.paciente_id", "b.paciente_id");
+            })
+            .leftJoin("eps_afiliados AS c", function () {
+                this.on("b.tipo_id_paciente", "c.afiliado_tipo_id")
+                    .on("b.paciente_id", "c.afiliado_id");
+            })
+            .leftJoin("domicilios_formula AS df", function () {
+                this.on("df.evolucion_id", obj.evolucion_id)
+                    .on(knex.raw("(df.estado = '0' or df.estado = '3')"));
+            })
+            .innerJoin("planes_rangos AS d", function () {
+                this.on("c.plan_atencion", "d.plan_id")
+                    .on("c.tipo_afiliado_atencion", "d.tipo_afiliado_id")
+                    .on("c.rango_afiliado_atencion", "d.rango");
+            })
+            .innerJoin("planes AS e", function () {
+                this.on("d.plan_id", "e.plan_id");
+            })
+            .innerJoin("inv_tipos_bloqueos AS g", function () {
+                this.on("b.tipo_bloqueo_id", "g.tipo_bloqueo_id");
+            })
+            .leftJoin("esm_tipos_formulas AS i", function () {
+                this.on("h.tipo_formula", "i.tipo_formula_id");
+
+            }).where(function () {
+                this.where("a.evolucion_id", obj.evolucion_id)
+                    .andWhere("a.sw_formulado", '1')
+                    .andWhere("g.estado", '1');
+                if (obj.pacienteId) {
+                    this.andWhere("a.tipo_id_paciente", obj.tipoPacienteId)
+                        .andWhere("a.paciente_id", obj.pacienteId);
+                }
+            }).as("ca");
+
+        var query = knex.select(colQuery).from(subQuery);
+
+        console.log("Query de obtenerCabeceraFormula >>> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async profesionalFormula(obj)
+    {
+        var columnas = ["hc.medico_id",
+        "pro.nombre",
+        "pro.tipo_id_tercero",
+        "pro.tercero_id",
+        "tipos.descripcion"
+    ];
+
+    var query = knex.select(columnas)
+        .from('hc_formulacion_antecedentes as hc')
+        .leftJoin('profesionales_usuarios AS usu', function () {
+            //                this.on("hc.medico_id", "usu.usuario_id");
+            this.on(knex.raw("CAST(hc.medico_id AS numeric) = usu.usuario_id"));
+        }).leftJoin('profesionales AS pro', function () {
+            this.on("usu.tipo_tercero_id", "pro.tipo_id_tercero")
+                .on("usu.tercero_id", "pro.tercero_id");
+        }).leftJoin('tipos_profesionales AS tipos', function () {
+            this.on("pro.tipo_profesional", "tipos.tipo_profesional");
+        })
+        .where('hc.evolucion_id', obj.evolucion_id);
+
+        console.log("Query de profesionalFormula >>> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+
+    }
+
+
 }
 
 export default Query;

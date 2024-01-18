@@ -25,6 +25,12 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
   observacion_domicilio: string = "";
   numeroReceratio: number;
   observacion: string = "";
+  medicamentosTemporales: any = [];
+
+  // direccion_domicilio: string = "";
+  // telefono_domicilio: string = "";
+  // observacion_domicilio: string = "";
+
   tipoFormula: any = [];
   listaTipoFormula: any = [];
 
@@ -87,7 +93,7 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
       pacienteId: this.data.paciente_id,
     }
 
-
+    console.log( "\ntodoPendiente >>>>>>>> ",this.todoPendiente , "\ntienePedientes >>>>>>>> ",this.tienePedientes, "\nsw_domicilio >>>>>>>> ",this.sw_domicilio);
     if ( (this.todoPendiente == 2 || this.tienePedientes == true )&& this.sw_domicilio == true ) {
 
       obj['tipoDptoId'] = this.data.tipo_pais_id;
@@ -118,13 +124,26 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
 
     }
 
-    this.onClose();
-    const ruta = `dispensacionHc/#/dispensar-formula`;
-    this.router.navigate([ruta], { });
+    this.onClose(1);
+    // const ruta = `dispensacionHc/#/dispensar-formula`;
+    // this.router.navigate([ruta], { });
   }
 
-  onClose() {
-    this.dialogRef.close();
+  async consultarProductoTemporal() {
+    var obj = {
+      evolucion_id: this.data.evolucion_id
+    }
+    let listaProductoTemporal = await this.service.get('consultarProductoTemporal', obj);
+
+    if (this._snackBar.valError(listaProductoTemporal)) return;
+    this.medicamentosTemporales = listaProductoTemporal.payload;
+    console.log("veamos que hay en el medicamentosTemporales >>>> ", this.medicamentosTemporales);
+
+    await this.inicializarTabla();
+  }
+
+  onClose(tipo = 0) {
+    this.dialogRef.close({tipo: tipo});
   }
 
   ngOnInit(): void {
@@ -133,7 +152,12 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
     this.tienePedientes = this.data.tienePedientes;
     this.estadoEntregaFormula = this.data.pendientes;
     this.tipoEstadoFormula= this.data.estado_entrega;
+
+    this.direccion_domicilio  = this.data.direccion_domicilio || this.data.residencia_direccion;
+    this.numero_domicilio= this.data.telefono_domicilio || this.data.residencia_telefono;
+    this.observacion_domicilio = this.data.observacion_domicilio;
     this.listarTipoFormula();
+    this.consultarProductoTemporal();
   }
 
    /********************** INICIA CODIGO TABLA **********************/
@@ -150,6 +174,17 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
          {name: 'descripcion', prop: 'descripcion', with:150},
      ];
      this.columnas.cols = columns;
+
+     let columnsMedicamentosTemporales:any = [
+      // {name: 'descripcion', prop: 'Medicamento', with:150},
+      // {name: 'descripcion', prop: 'Cantidad', with:150},
+      { name: 'Medicamento',  prop:'descripcion_prod' },
+      { name: 'Cantidad',   prop:'cantidad_despachada', width:  150 },
+  ];
+  if (this.medicamentosTemporales.length >0) {
+    this.columnas.colsTempo = columnsMedicamentosTemporales;    
+  }
+
    }
  
 

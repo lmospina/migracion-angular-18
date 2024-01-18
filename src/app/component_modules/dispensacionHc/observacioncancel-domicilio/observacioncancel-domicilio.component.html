@@ -1,0 +1,32 @@
+<!-- <p>observacioncancel-domicilio works!</p> -->
+<div style="width: 100%;">
+
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+
+        <div style="width: 100%;">
+            <div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_10">
+                <mat-toolbar>
+                    <span style="margin-inline: auto;">Justifique la razón por la cual intenta cancelar el domicilio</span>
+                </mat-toolbar>
+            </div>
+            <mat-divider></mat-divider>
+        </div>
+    </div>
+    <div>
+
+        <div style="height: 85%;">
+            <textarea style=" width: calc(100% - 5px); height: 100%; position: relative;" rows="4" [(ngModel)]='observacion' placeholder="Ingresar Observación"
+                placeholder="Ingresar Observación"></textarea>
+        </div>
+        <div style="height: 15%;">
+            <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                (click)="onClose()">Cerrar</button>
+            <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                (click)="cancelarDomicilioJustify()">Aceptar</button>
+        </div>
+
+    </div>
+
+    <!-- <textarea style=" width: calc(100% - 5px); height: 100%; position: relative;" rows="4"
+                        [(ngModel)]='observacion_domicilio' placeholder="Ingresar Observación"></textarea> -->
+</div>

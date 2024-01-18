@@ -108,7 +108,7 @@
                 <div style="height:50% ;">
                     <br>
                     <input matInput [(ngModel)]='numeroReceratio' type="number" placeholder="numero recetatio"
-                        [disabled]="!(tipoFormula.id == 11)">
+                        [disabled]="!(tipoFormula.id == 11)" [required]="(tipoFormula.id == 11)">
                     <mat-divider></mat-divider>
                     <br>
     
@@ -142,6 +142,17 @@
                             </ngx-datatable-column>
                         
                         </ngx-datatable> -->
+
+
+                        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="medicamentosTemporales" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
+                            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.colsTempo" class="dft_row_width" [name]="col['name']" [width]="col['width']">
+                                <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
+                                    <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px;" style="text-align:center">
+                                        {{row[col['prop']]}}
+                                    </span>
+                                </ng-template>
+                            </ngx-datatable-column>
+                        </ngx-datatable>
     
             </div>
         </div>

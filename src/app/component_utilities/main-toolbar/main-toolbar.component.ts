@@ -285,22 +285,22 @@ export class MainToolbarComponent implements OnInit {
 
 
     if(!localStorage.getItem("data") && JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id){
-        this.empresaSeleccionada = 'EC';
+        this.empresaSeleccionada = 'FD';
         this.nombreEmpresa = 'DUANA & CIA LTDA';
         this.nombreEmpresaFull = 'DUANA & CIA LTDA';
-        this.centroUtilidadSeleccionado = 'EC';
+        this.centroUtilidadSeleccionado = '06';
         this.direccionEmpresa = 'CALLE 9B  42 - 115   LA FINCA';
         this.telefonosEmpresa = '5185000';
         this.nombreCentroUtilidad = 'DUANA';
         this.nombreCentroUtilidadFull = 'DUANA';
-        this.bodegaSeleccionada = 'EC';
+        this.bodegaSeleccionada = '06';
         this.nombreBodega = 'BODEGA DUANA';
         this.nombreBodegaFull = 'BODEGA DUANA'
         this.bodegas = [
             {
                 "centro_utilidad_id": "1 ",
                 "descripcion": "BODEGA DUANA",
-                "bodega_id": "EC",
+                "bodega_id": "06",
                 "seleccionado_usuario": "1"
             },
             {

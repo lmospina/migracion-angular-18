@@ -504,7 +504,6 @@ PedidosFarmaciasHelper {
             makeHtml: info.makeHtml
         };
 
-
         const response = await this.Global.generatePdf(obj);
         console.log('pedido **********************************',pedido);
         return response;

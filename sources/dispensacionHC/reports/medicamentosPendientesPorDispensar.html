@@ -1,0 +1,127 @@
+
+<html>
+    <head>
+        <title>&nbsp;</title>
+        
+        <link href="./sources/dispensacionHC/stylesheets/style.css" rel=stylesheet type=text/css >
+        <link href="./sources/dispensacionHC/stylesheets/style-print.css" rel=stylesheet type=text/css media="print">
+        
+        <script>
+            
+          
+           var imprimir = function(){
+               
+               document.getElementById("btnImprimir").style.display = 'none';
+               window.print();
+              
+           }
+        </script>
+    </head>
+    <body>
+        
+        <p class="normal_10AN">DATOS FORMULA -- ENTREGA DE MEDICAMENTOS</p>
+
+        <table width="100%" border ='0' >
+            <tr>
+                <td align="center">
+                    <table width="100%" class="label" border ='0' style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8px">
+                        <tr >
+                            <td>FECHA DE REGISTRO:</td>
+                            <td>{{:datos.detalle.fecha_registro}}</td>
+                            
+                            <td>FECHA DE FORMULA:</td>
+                            <td>{{:datos.detalle.fecha_formulacion}}</td>
+                                  
+                            <td># DESPACHO:</td>
+                            <td>{{:datos.detalle.numero_formula }}</td>
+                        </tr>
+                        <tr>
+                            <td>IDENTIFICACION:</td>
+                            <td> {{:datos.detalle.tipo_id_paciente}}  {{:datos.detalle.paciente_id}} </td>
+
+                            <td>NOMBRE : </td>
+                            <td>{{:datos.detalle.nombres}} {{:datos.detalle.apellidos}}</td>
+                        </tr>
+                     
+
+                        <tr>
+                            <td  >TIPO FORMULA:</td>
+                            <td   >{{:datos.detalle.descripcion_tipo_formula}}</td> 
+                            
+                            <td >NUMERO RECETARIO:</td>
+                            <td >{{:datos.detalle.numero_recetario}}</td> 
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+    <p class="normal_10AN">MEDICAMENTOS PENDIENTES</p>
+    <p class="normal_10AN">FECHA REGISTRO PENDIENTE: {{:fechaPendiente}}</p>
+    {{if datos.detalle.direccion_domicilio}}                
+                
+        <table width="100%" class="label" border ='0' style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8px">
+            <table width="100%" cellspacing="2">
+                <tr>
+                    <td colspan="2" align="center"><b>** SE HA AUTORIZADO LA ENTREGA A DOMICILIO CON LOS SIGUIENTES DATOS **</b></td>
+                </tr>
+                <tr>
+                    <td><b>DIRECCIÓN: {{:datos.detalle.direccion_domicilio}}</b></td>
+                    <td><b>TELEFONO: {{:datos.detalle.telefono_domicilio}}</b></td>
+                </tr>
+                {{if detalle.observacion_domicilio}}   
+                    <tr>
+                        <td colspan="2"><b>OBSERVACIÓN: {{:datos.detalle.observacion_domicilio}}</b></td>
+                    </tr>
+                {{/if}}
+        </table>
+    
+    {{/if}}
+    <table width="100%" class="label" border ='0' style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:8px">
+        <table width="100%" cellspacing="2">
+            <tr>
+                <td align="center">
+                    <table width="100%" class="label" style="font-variant: small-caps; font-size:80%">
+                        <tr>
+                            <td><U>CODIGO</U></td>
+                            <td colspan="2" ><U>MEDICAMENTO</U></td>
+                            <td><U>CANTIDAD</U></td>
+                        </tr>
+                        
+                            {{for datos.productosPendientes}}
+                            <tr>
+                                <td colspan="1">{{:codigo_medicamento}}</td>
+                                <td colspan="2" >{{:descripcion_prod}}</td>
+                                <td>{{:cantidad_entrega}}</td>
+                            </tr>
+                            {{/for}}
+                        
+
+                    </table>
+
+                </td>
+            </tr>
+        </table>
+        <div align='right'>Digitado por: {{:datos.detalle.nombre}} </div><table width="100%" class="label" border ='0' style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:6px">
+            <tr class="label"  valign="bottom" >
+                <td align="LEFT" height="50">________________________________________</td>
+            </tr>
+            <tr class="label" >
+                <td align="LEFT">FIRMA PACIENTE</td>
+
+            </tr>
+            <tr class="label" >
+                <td align="LEFT"></td>
+            </tr>
+        </table>
+        <br>
+        <table width="100%" class="label" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:70%">
+            <tr align='right'>
+                <td align="rigth" style="font-family: sans_serif, Verdana, helvetica, Arial; font-size:6px"></td>
+            </tr>
+
+        </table>
+        <div id = "btnImprimir"><input type="button" name="imprimir" value="Imprimir" onclick="imprimir()" ></div>
+    </BODY>
+</HTML>
+ 

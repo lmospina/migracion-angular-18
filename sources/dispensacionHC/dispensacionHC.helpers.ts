@@ -1,4 +1,7 @@
+// const { subDays, format } = require('date-fns');
+import { subDays, format } from 'date-fns';
 import dispensacionHCQuery from './dispensacionHC.query';
+import AuthenticationHelper from '../authentication/authentication.helpers';
 import Global from '../../global_helpers/global.helpers';
 
 
@@ -6,12 +9,14 @@ import Global from '../../global_helpers/global.helpers';
 class dispensacionHCHelper {
 
     hcQuery: dispensacionHCQuery;
+    Authentication: AuthenticationHelper;
     Glb: Global;
 
     
 
     constructor(){
         this.hcQuery= new dispensacionHCQuery();
+        const Authentication = new AuthenticationHelper();;
         this.Glb = new Global();
 
     }
@@ -23,7 +28,7 @@ class dispensacionHCHelper {
         console.log("esFormulaFarmaciaApoyo.length >>>>> ",esFormulaFarmaciaApoyo.length);
 
         if (esFormulaFarmaciaApoyo.length==0) {
-            return true;
+            return false;
         }
         else if ( esFormulaFarmaciaApoyo[0].usuario_id != null) {
             return true;
@@ -35,20 +40,23 @@ class dispensacionHCHelper {
     
     async listarFormulas(obj) {
 
-        // console.log("OBJ en listarFormulas - helper >>> ", obj);
+        console.log("OBJ en listarFormulas - helper >>> ", obj);
 
         var formulas = await this.hcQuery.esUsuarioFarmaciaApoyo(obj).then(async userFarmaciaApoyo => {
             console.log("userFarmaciaApoyo >>> ", userFarmaciaApoyo);
 
-
+            // var fechaInicial = new Date(obj.fechaInicial);
+            // var fechaFinal = new Date(obj.fechaFinal);
             obj.esUsuarioFarmaciaApoyo = userFarmaciaApoyo.length > 0 ? true : false;
             obj.farmacia_apoyo = (userFarmaciaApoyo.length > 0 ? userFarmaciaApoyo[0].farmacia_apoyo_id : null);
+            obj.esListarSoloPendiente = ('esListarSoloPendiente' in obj && obj.esListarSoloPendiente === "true")?true:false;
 
-            console.log("OBJ en listarFormulas - helper >>> ", obj);
+            console.log("OBJ en listarFormulas - helper 2 >>> ", obj);
 
 
             if (obj.esUsuarioFarmaciaApoyo == true && obj.esListarSoloPendiente == false) {
-                throw 'Error, no tiene los permiso requeridos ';
+                // throw 'Error, no tiene los permiso requeridos ';
+                throw{ msg: 'Error, no tiene los permiso requeridos '};
             }
             return await this.hcQuery.listarFormulas(obj);
         })
@@ -59,22 +67,28 @@ class dispensacionHCHelper {
 
     async eliminarTemporalFormula(obj) {
         let trx = await this.hcQuery.knex.transaction();
+        try {
 
-        var resultado = await this.hcQuery.eliminarTemporalFormula(obj, trx);
-        console.log("veamos el resultado >>> ", resultado);
-        
 
-        var parametros = {
-            evolucion_id: obj.evolucion_id,
-            usuario: null,
-            observacion: null,
-            producto: resultado[0].codigo_formulado,
-            autorizado: '0'
+            var resultado = await this.hcQuery.eliminarTemporalFormula(obj, trx);
+            console.log("veamos el resultado >>> ", resultado);
+
+
+            var parametros = {
+                evolucion_id: obj.evolucion_id,
+                usuario: null,
+                observacion: null,
+                producto: resultado[0].codigo_formulado,
+                autorizado: '0'
+            }
+
+            var resultado = await this.hcQuery.autorizarDispensacionMedicamento(parametros, trx);
+            trx.commit();
+            return false;
+        } catch (error) {
+            trx.rollback();
+            throw error;
         }
-
-        var resultado = await this.hcQuery.autorizarDispensacionMedicamento(parametros, trx);
-        trx.commit();
-        return false;
     }
    
     async existenciasBodegas(obj) {
@@ -150,105 +164,111 @@ class dispensacionHCHelper {
     }
 
     async temporalLotes(obj) {
-        
+
         let trx = await this.hcQuery.knex.transaction();
 
-        console.log("veamos el obj en temporalLotes >>>> ", obj);
-        console.log("veamos el obj.detalle.cantidadDispensada >>>> ", obj.detalle.cantidadDispensada);
-        if (obj.detalle.cantidadDispensada == undefined || obj.detalle.cantidadDispensada <= 0) throw { msg: "la cantidad a dispensar tiene que ser mayor 0" };
-        if (obj.detalle.estado_producto == 1) throw { msg: "Este lote esta vencido, no puede ser dispensado" };
+        try {
 
 
-        // var cantidadDispensada = parseInt(obj.temporalLotes.detalle.cantidadDispensada);
-        // var codigoProductoLote = obj.temporalLotes.detalle.codigo_producto;
-        // var fechaVencimientoLote = obj.temporalLotes.detalle.lotes[0].fecha_vencimiento;
-        // var usuario = obj.usuario_id;
-        // var medicamentoFormulado = obj.temporalLotes.codigoProducto;
-        // var lote = obj.temporalLotes.detalle.lotes[0].codigo_lote;
+            console.log("veamos el obj en temporalLotes >>>> ", obj);
+            console.log("veamos el obj.detalle.cantidadDispensada >>>> ", obj.detalle.cantidadDispensada);
+            if (obj.detalle.cantidadDispensada == undefined || obj.detalle.cantidadDispensada <= 0) throw { msg: "la cantidad a dispensar tiene que ser mayor 0" };
+            if (obj.detalle.estado_producto == 1) throw { msg: "Este lote esta vencido, no puede ser dispensado" };
 
-        var cantidadDispensada = parseInt(obj.detalle.cantidadDispensada);
-        var codigoProductoLote = obj.detalle.codigo_producto;
-        var fechaVencimientoLote = obj.detalle.fecha_vencimiento;
-        var usuario = obj.usuarioId;
-        var medicamentoFormulado = obj.codigoProducto;
-        var lote = obj.detalle.lote;
 
-        var parametros = {
-            evolucion_id: obj.evolucion,
-            codigo_producto: medicamentoFormulado,
-            principioActivo: obj.detalle.cod_principio_activo
-        };
+            // var cantidadDispensada = parseInt(obj.temporalLotes.detalle.cantidadDispensada);
+            // var codigoProductoLote = obj.temporalLotes.detalle.codigo_producto;
+            // var fechaVencimientoLote = obj.temporalLotes.detalle.lotes[0].fecha_vencimiento;
+            // var usuario = obj.usuario_id;
+            // var medicamentoFormulado = obj.temporalLotes.codigoProducto;
+            // var lote = obj.temporalLotes.detalle.lotes[0].codigo_lote;
 
-        var objFA = {
-            evolucion_id: obj.evolucion,
-            usuarioId: obj.usuarioId,
-        }
+            var cantidadDispensada = parseInt(obj.detalle.cantidadDispensada);
+            var codigoProductoLote = obj.detalle.codigo_producto;
+            var fechaVencimientoLote = obj.detalle.fecha_vencimiento;
+            var usuario = obj.usuarioId;
+            var medicamentoFormulado = obj.codigoProducto;
+            var lote = obj.detalle.lote;
 
-        var loteGuardado = await this.hcQuery.esFormulaFarmaciaApoyo(objFA).then(async esFormulaFarmaciaApoyo => {
-            console.log("userFarmaciaApoyo >>> ", esFormulaFarmaciaApoyo);
+            var parametros = {
+                evolucion_id: obj.evolucion,
+                codigo_producto: medicamentoFormulado,
+                principioActivo: obj.detalle.cod_principio_activo
+            };
 
-            if (esFormulaFarmaciaApoyo.length > 0) {
-                if (esFormulaFarmaciaApoyo[0].usuario_id != null) {
-                    console.log("pues si es farmacia de apoyo-------<<<");
+            var objFA = {
+                evolucion_id: obj.evolucion,
+                usuarioId: obj.usuarioId,
+            }
 
-                } else {
-                    throw { msg: "La formula ya esta asignada a una farmacia de apoyo." };
+            var loteGuardado = await this.hcQuery.esFormulaFarmaciaApoyo(objFA).then(async esFormulaFarmaciaApoyo => {
+                console.log("userFarmaciaApoyo >>> ", esFormulaFarmaciaApoyo);
+
+                if (esFormulaFarmaciaApoyo.length > 0) {
+                    if (esFormulaFarmaciaApoyo[0].usuario_id != null) {
+                        console.log("pues si es farmacia de apoyo-------<<<");
+
+                    } else {
+                        throw { msg: "La formula ya esta asignada a una farmacia de apoyo." };
+                    }
                 }
-            }
-            else {
-                if (obj.detalle.cantidadDispensada > obj.detalle.existencia_actual) throw { msg: "La cantidad dispensada no debe ser mayor a la existencia" };
-            }
+                else {
+                    if (obj.detalle.cantidadDispensada > obj.detalle.existencia_actual) throw { msg: "La cantidad dispensada no debe ser mayor a la existencia" };
+                }
 
-            return await this.hcQuery.cantidadProductoTemporal(parametros)
-        }).then(async cantidadProductoTemporal => {
-            console.log("cantidadProductoTemporal >>> ", cantidadProductoTemporal);
+                return await this.hcQuery.cantidadProductoTemporal(parametros)
+            }).then(async cantidadProductoTemporal => {
+                console.log("cantidadProductoTemporal >>> ", cantidadProductoTemporal);
 
-            var total;
+                var total;
 
-            if (cantidadProductoTemporal.length > 0) {
-                total = parseInt(cantidadProductoTemporal[0].total) + cantidadDispensada;
-            } else {
-                total = cantidadDispensada;
-            }
-            console.log("veamos el total >>>****>>>>***>>> ", total);
-            
-            if (total > obj.cantidadSolicitada ) throw { msg: "La cantidad dispensada no debe ser mayor a la solicitada" };
+                if (cantidadProductoTemporal.length > 0) {
+                    total = parseInt(cantidadProductoTemporal[0].total) + cantidadDispensada;
+                } else {
+                    total = cantidadDispensada;
+                }
+                console.log("veamos el total >>>****>>>>***>>> ", total);
 
-            var parametrosConsultarProductoTemporal = {
-                evolucion_id: obj.evolucion,
-                lote: lote,
-                fechaVencimiento: fechaVencimientoLote,
-                codigoProducto: codigoProductoLote
-            };
-            return await this.hcQuery.consultarProductoTemporal(parametrosConsultarProductoTemporal, 0)
+                if (total > obj.cantidadSolicitada) throw { msg: "La cantidad dispensada no debe ser mayor a la solicitada" };
 
-        }).then(async consultaProductoTemporal =>{
-            console.log("consultaProductoTemporal >>>>>>> ", consultaProductoTemporal);
-            
-            if (consultaProductoTemporal.length>0) throw { msg: "El lote ya se encuentra registrado en temporal" };
+                var parametrosConsultarProductoTemporal = {
+                    evolucion_id: obj.evolucion,
+                    lote: lote,
+                    fechaVencimiento: fechaVencimientoLote,
+                    codigoProducto: codigoProductoLote
+                };
+                return await this.hcQuery.consultarProductoTemporal(parametrosConsultarProductoTemporal, 0)
 
-            var parametrosGuardarProductoTemporal = {
-                evolucion_id: obj.evolucion,
-                empresa: obj.empresaId,
-                centroUtilidad: obj.centroUtilidadId,
-                bodega: obj.bodegaId,
-                codigoProducto: codigoProductoLote,
-                cantidad: cantidadDispensada,
-                fechaVencimiento: fechaVencimientoLote,
-                lote: lote,
-                formulado: medicamentoFormulado,
-                usuario: usuario,
-                rango: 0
-            };
+            }).then(async consultaProductoTemporal => {
+                console.log("consultaProductoTemporal >>>>>>> ", consultaProductoTemporal);
 
-            return await this.hcQuery.guardarTemporalFormula(parametrosGuardarProductoTemporal, trx)
+                if (consultaProductoTemporal.length > 0) throw { msg: "El lote ya se encuentra registrado en temporal" };
 
-        });
-        console.log("loteGuardado >>>>>>>>>>>> ", loteGuardado);
-        
-        trx.commit();
-        return loteGuardado;
+                var parametrosGuardarProductoTemporal = {
+                    evolucion_id: obj.evolucion,
+                    empresa: obj.empresaId,
+                    centroUtilidad: obj.centroUtilidadId,
+                    bodega: obj.bodegaId,
+                    codigoProducto: codigoProductoLote,
+                    cantidad: cantidadDispensada,
+                    fechaVencimiento: fechaVencimientoLote,
+                    lote: lote,
+                    formulado: medicamentoFormulado,
+                    usuario: usuario,
+                    rango: 0
+                };
 
+                return await this.hcQuery.guardarTemporalFormula(parametrosGuardarProductoTemporal, trx)
+
+            });
+            console.log("loteGuardado >>>>>>>>>>>> ", loteGuardado);
+
+            trx.commit();
+            return loteGuardado;
+        } catch (error) {
+            trx.rollback()
+            throw error
+        }
     }
 
     async guardarTodoPendiente(obj)
@@ -342,7 +362,7 @@ class dispensacionHCHelper {
         return todoPendientne;
     }
 
-    async __guardarTodoPendiente(obj, transaccion: any = null)
+    async __guardarTodoPendiente(obj, transaccion = null)
     {
         var parametrosActualizarDispensacionEstados = { evolucion: obj.evolucion_id, conPendientes: 2, actualizarCampoPendiente: 1, farmacia: obj.farmacia };
         var todoPendiente = await this.hcQuery.listarMedicamentosPendientes(obj).then(async medicamentosPendientes => {
@@ -369,10 +389,10 @@ class dispensacionHCHelper {
 
     }
 
-    async __insertarPendientesPorDispensar(productos, evolucion_id, todoPendiente, usuario, transaccion: any = null)
+    async __insertarPendientesPorDispensar(productos, evolucion_id, todoPendiente, usuario, transaccion = null)
     {
         var rowCount = 0;
-        productos.forEach(async producto => {
+        for(const producto of productos) {
             console.log("producto >>>>>>> ", producto);
             console.log("typeof producto.total >>>>>>> ", typeof producto.total);
             console.log("sera >>>>>>> ", producto.total>0);
@@ -381,13 +401,11 @@ class dispensacionHCHelper {
                 rowCount += 1;
                 await this.hcQuery.insertarPendientesPorDispensar(producto, evolucion_id, todoPendiente, usuario, transaccion);
             }
-
-            
-        });
+        }
         return rowCount;
     }
 
-    async __actualizarDispensacionEstados(parametrosActualizarDispensacionEstados, transaccion: any = null )
+    async __actualizarDispensacionEstados(parametrosActualizarDispensacionEstados, transaccion = null )
     {
        var  resultado = await this.hcQuery.actualizarDispensacionEstados(parametrosActualizarDispensacionEstados, transaccion).then( async dispansacionEstadosActualziados =>{
 
@@ -418,7 +436,7 @@ class dispensacionHCHelper {
         var actualizarFechaUltimaEntrega;
         var fechaEntrega;
         var fechaMinima;
-        
+
         var tmp ={generoPendientes:null};
         var formato = 'YYYY-MM-DD';
 
@@ -545,7 +563,7 @@ class dispensacionHCHelper {
 
         }).then (async resultado=>{
                 
-            return await this.hcQuery.listarMedicamentosPendientesSinDispensar({ evolucion_id: obj.evolucion_id});
+            return await this.hcQuery.listarMedicamentosPendientesSinDispensar({ evolucion_id: obj.evolucion_id}, trx);
                 
         
         
@@ -583,11 +601,11 @@ class dispensacionHCHelper {
             if (resultado[0].numeroentrega === 1 || tipoFormulaEvolucion === '0') {
                 return await this.hcQuery.actualizarTipoFormula({ evolucion_id: obj.evolucion_id, tipoFormula: obj.tipoFormula.id }, trx);                
             } else {
-                
+                return true;
             }
 
         }).then (async resultado=>{
-            return await this.hcQuery.validarDomicilios(obj);
+            return await this.hcQuery.validarDomicilios(obj, trx);
             
         }).then (async validacionDomicilio=>{
             console.log("\n\n\n\n\n\n\n\n veamos el domicilio---------- ", validacionDomicilio);
@@ -624,16 +642,17 @@ class dispensacionHCHelper {
         
     }
 
-    async __generarDispensacionFormula(obj, transaccion: any = null )
+    async __generarDispensacionFormula(obj, transaccion = null )
     {
         var dispensacion= await this.hcQuery.insertarBodegasDocumentos(obj.parametro1,transaccion).then(async fecha_registro=>{
-           
-            const fecha = new Date(fecha_registro[0].fecha_registro);
-            const opcionesFecha: Intl.DateTimeFormatOptions = { year: 'numeric', month: '2-digit', day: '2-digit' };
-            const opcionesHora: Intl.DateTimeFormatOptions = { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' };
-            const fechaFormateada = `${fecha.toLocaleDateString('en-US', opcionesFecha)} ${fecha.toLocaleTimeString('en-US', opcionesHora)}`;
-            console.log("fecha_registro---------------- >>> ", fechaFormateada);
-            obj.parametro1.fecha_ultima_entrega = fechaFormateada; 
+
+            const formato = 'yyyy-MM-dd hh:mm:ss a';
+            var date = new Date(fecha_registro[0].fecha_registro);
+            const fechaRegistro = format(date, formato);
+            console.log("fecha_registro >>> ---------------- >>> ", fechaRegistro);//---------
+
+
+            obj.parametro1.fecha_ultima_entrega = fechaRegistro; 
 
             return await this.__VerificarEstadoDomicilioPaciente({evolucion_id:obj.parametro1.evolucion} ,transaccion);
 
@@ -704,9 +723,9 @@ class dispensacionHCHelper {
         return dispensacion
     }
 
-    async __VerificarEstadoDomicilioPaciente(obj, transaccion: any = null)
+    async __VerificarEstadoDomicilioPaciente(obj, transaccion = null)
     {
-        transaccion = transaccion!=null? transaccion: await this.hcQuery.knex.transaction();
+        // transaccion = transaccion!=null? transaccion: await this.hcQuery.knex.transaction();
         var validacionDomicilio = await this.hcQuery.VerificarEstadoDomicilioPaciente(obj.evolucion_id).then(async validacion =>{
             if (validacion.length >0) {
                 return await this.hcQuery.ActualizarEstadoDomicilioPaciente(obj.evolucion_id, transaccion);                
@@ -717,9 +736,9 @@ class dispensacionHCHelper {
         return validacionDomicilio;
     }
 
-    async __VerificarEstadoCitaPaciente(obj, transaccion: any = null)
+    async __VerificarEstadoCitaPaciente(obj, transaccion = null)
     {
-        transaccion = transaccion!=null? transaccion: await this.hcQuery.knex.transaction();
+        // transaccion = transaccion!=null? transaccion: await this.hcQuery.knex.transaction();
         var validacionDomicilio = await this.hcQuery.VerificarEstadoCitaPaciente(obj.evolucion_id).then(async validacion =>{
             
             if (validacion.length >0) {
@@ -728,30 +747,37 @@ class dispensacionHCHelper {
                 return false;
             }
         })
+        return validacionDomicilio;
+
     }
 
-    async __guardarBodegasDocumentosDetalle(parametros, transaccion: any = null)
+    async __guardarBodegasDocumentosDetalle(parametros, transaccion = null)
     {
-        transaccion = transaccion != null ? transaccion : await this.hcQuery.knex.transaction();
+        // transaccion = transaccion != null ? transaccion : await this.hcQuery.knex.transaction();
         var productos = parametros.temporales;
         var o  = false;
         try {
             for (const producto of productos) {
                 const resultado = await this.hcQuery.actualizarExistenciasBodegasLotesFv(producto, transaccion).then(async existencia=>{
+
                     console.log("\n\n\n\n\n\n\n\n\n\n\n\nveamos la existencia > ", existencia);
                     o  = true
                     if (existencia >= 1) {
                         // Puedes realizar más acciones aquí si existencia es mayor o igual a 1
+                        var existenciaB = await this.hcQuery.listarExistenciasBodegas(producto, transaccion);
+                        console.log("existenciaB >>>>>>>>> ", existenciaB);
                         
                         return await this.hcQuery.actualizarExistenciasBodegas(producto, transaccion)
                     } else {
-                        throw {msg:'Error al actualizar las existencias de los lotes porque no pueden ser menores a 0'};
+                        // throw {msg:'Error al actualizar las existencias de los lotes porque no pueden ser menores a 0'};
+                        throw {msg:'la exiistencia de lotes queda menor a 0'};
                     }
                     }).then (async resultado=>{
                         if (resultado >= 1) {
                             return await this.hcQuery.insertarBodegasDocumentosDetalle(producto, parametros.bodegasDocId, parametros.numeracion, parametros.planId, transaccion);
                         } else {
-                            throw {msg: 'Error al actualizar las existencias de bodega por que no pueden ser menores a 0'};
+                            // throw {msg: 'Error al actualizar las existencias de bodega por que no pueden ser menores a 0'};
+                            throw {msg: 'Error al actualizar las existencias!!!!!!!!!!!!'};
                         }
                 });
         
@@ -994,17 +1020,24 @@ class dispensacionHCHelper {
         return todoPendientne;
     }
 
-    async __generarDispensacionFormulaPendientes(obj, transaccion)
+    async __generarDispensacionFormulaPendientes(obj, transaccion)//--
     {
 
         var bodegaDocumento =  await this.hcQuery.insertarBodegasDocumentos(obj.parametro1, transaccion);
 
-        const fecha = new Date(bodegaDocumento[0].fecha_registro);
-        const opcionesFecha: Intl.DateTimeFormatOptions = { year: 'numeric', month: '2-digit', day: '2-digit' };
-        const opcionesHora: Intl.DateTimeFormatOptions = { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' };
-        const fechaFormateada = `${fecha.toLocaleDateString('en-US', opcionesFecha)} ${fecha.toLocaleTimeString('en-US', opcionesHora)}`;
-        console.log("fecha_registro---------------- >>> ", fechaFormateada);
-        obj.parametro1.fecha_ultima_entrega = fechaFormateada;
+        // const fecha = new Date(bodegaDocumento[0].fecha_registro);
+        // const opcionesFecha: Intl.DateTimeFormatOptions = { year: 'numeric', month: '2-digit', day: '2-digit' };
+        // const opcionesHora: Intl.DateTimeFormatOptions = { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' };
+        // const fechaFormateada = `${fecha.toLocaleDateString('en-US', opcionesFecha)} ${fecha.toLocaleTimeString('en-US', opcionesHora)}`;
+
+
+        const formato = 'yyyy-MM-dd hh:mm:ss a';
+        var fechaRegistro = new Date(bodegaDocumento[0].fecha_registro);
+        const fecha_registro = format(fechaRegistro, formato);
+        console.log("fecha_registro >>> ---------------- >>> ", fecha_registro);//---------
+
+
+        obj.parametro1.fecha_ultima_entrega = fecha_registro;
 
         var bodegaDocumentoDetalle =  await this.__guardarBodegasDocumentosDetalle(obj.parametro2, transaccion);
         var objProductoBodega = obj.parametro1;
@@ -1012,6 +1045,7 @@ class dispensacionHCHelper {
         
         var actualizacionProductoBodega =  await this.hcQuery.actualizarProductoPorBodega(objProductoBodega, transaccion);
         var medicamentosPendientesDespachados =  await this.hcQuery.insertarDespachoMedicamentosPendientes(obj.parametro1, transaccion);
+        var numero_recetario = (obj.parametro1.numero_recetario != null || obj.parametro1.numero_recetario != undefined)?await this.hcQuery.actualizarnumeroRecetario({evolucion_id:obj.parametro1.evolucion, numero_recetario: obj.parametro1.numero_recetario},transaccion):null;
         var consultaProductoTemporal =  await this.hcQuery.consultarProductoTemporal({ evolucion_id: obj.parametro1.evolucion }, 1);
         if (consultaProductoTemporal.length==0) {throw{ msg: 'error al obtener los productos temporales'}};
 
@@ -1220,6 +1254,8 @@ class dispensacionHCHelper {
 
     async __generarDocumentoEntradaFarmaciaApoyo(obj, transaccion)
     {
+        // console.log("---------------------- transaccion >>>> ", transaccion);
+        
 
         // transaccion = transaccion != null ? transaccion : await this.hcQuery.knex.transaction();
 
@@ -1261,7 +1297,7 @@ class dispensacionHCHelper {
             ingresoDocumento.tercero_id =  id_tercero[0].tercero_id;
 
             // var documentoFA =  await this.hcQuery.obtenerDocumentoFarmaciaApoyo();
-            var documentoFA =  await this.hcQuery.actualizarDocumentoFarmaciaApoyo({empresa_id: ingresoDocumento.empresa.empresa_id});
+            var documentoFA =  await this.hcQuery.actualizarDocumentoFarmaciaApoyo({empresa_id: ingresoDocumento.empresa.empresa_id}, transaccion);
             console.log("@@@@@@@@@@@ resultado de actualizarDocumentoFarmaciaApoyo >>>> ", documentoFA);
             
             if (documentoFA.length ==0) {
@@ -1278,8 +1314,6 @@ class dispensacionHCHelper {
             var compraDirecta =  await this.hcQuery.insertarCompraDirectaBodegasMovimiento(ingresoDocumento, transaccion);
             if (compraDirecta.rowcout==0) {throw{ msg: 'error al realizar la compra directa'}};
             
-
-            farmacia_apoyo_id: esformulaApoyo.rows[0].farmacia_apoyo;
 
             return obj;
 
@@ -1302,10 +1336,280 @@ class dispensacionHCHelper {
         var  detalleMovimientoBodega = await this.hcQuery.insertarMovimientoBodegaDetalle(numeroDocumento, null, true, sql, transaccion);
         console.log("sera que funciono? >>>>>>>>> ", {rowcout:rowcout ,result:detalleMovimientoBodega});
         
+        var  detalleMovimientoBodegaIngresado = await this.hcQuery.listarMovimientosBodegasDetalle({prefijo: 'IFA', numeroDocumento: numeroDocumento}, transaccion);
+        console.log("\n\n\n\n\n\n\n\n\n\n\n --------------------------------listarMovimientosBodegasDetalle--------------------------------\n");
+        console.log("detalleMovimientoBodegaIngresado >> ", detalleMovimientoBodegaIngresado);
+        console.log("\n\n\n\n\n\n\n\n\n\n\n --------------------------------listarMovimientosBodegasDetalle--------------------------------\n\n\n\n\n\n");
+        
+        
         return {rowcout:rowcout ,result:detalleMovimientoBodega};
         
     }
 
+    async descartarProductoPendiente(obj)
+    {
+        let trx = await this.hcQuery.knex.transaction();
+        
+        var descartado =  await this.hcQuery.descartarProductoPendiente(obj, trx);
+        if (descartado.rowCount==0) {throw{ msg: 'No se descarto el pendiente'}};
+        
+        var medicamentosPendientesSinDispensar =  await this.hcQuery.listarMedicamentosPendientesSinDispensar(obj);
+        console.log("medicamentosPendientesSinDispensar >>>>>>>>>>> ", medicamentosPendientesSinDispensar);
+        
+        var estadoFormulaSinPendientesActualziado = (medicamentosPendientesSinDispensar==0)? await  this.__actualizarDispensacionEstados({ evolucion: obj.evolucion_id, estado: 0 }, trx):null;
+
+        trx.commit();
+        return true;
+
+    }
+
+    async consultarMovimientoFormulasPaciente(obj)
+    {
+
+        const fecha = new Date(); // Puedes reemplazar esto con tu propia fecha
+        var hoy = new Date()
+
+        const fechaRestada = subDays(hoy, 50);
+        const formato = 'yyyy-MM-dd';
+        const fechaExtTicinco = format(fechaRestada, formato);
+        var today =format(hoy, formato);
+        
+        
+        var parametros = {
+            tipoPacienteId:  obj.tipoPacienteId,
+            pacienteId:  obj.pacienteId,
+            fechaDia: fechaExtTicinco,
+            today: today,
+            movimientoFormulaPaciente:  0
+        }
+
+        console.log("veamos si tenemos la fecha correcta >>> ", parametros);
+        
+            //   return true;  
+        return await this.hcQuery.consultarUltimoRegistroDispensacion(parametros);
+
+    }
+
+    async esUsuarioFarmaciaApoyo(obj)
+    {
+        var userFA =  await this.hcQuery.esUsuarioFarmaciaApoyo(obj);
+
+        if (userFA.length > 0) {
+            return true;
+        } else {
+            return false; 
+        }
+
+    }
+
+    async asignarPendientesFarmaciaApoyo(obj)
+    {
+        let trx = await this.hcQuery.knex.transaction();
+
+        var data = {
+            filtroBusqueda: obj.evolucion_id,
+            farmaciaApoyo: obj.farmaciaApoyo.id,
+            tipoBusqueda: 'EV',
+            empresa_id: obj.empresaId,
+            centro_utilidad: obj.centroUtilidadId,
+            bodega: obj.bodegaId,
+            usuarioId: obj.usuarioId
+        }
+
+        var pendientes =  await this.hcQuery.listarFormulasPendientes(data);
+        if (pendientes.length==0) { trx.rollback(); throw{ msg: 'Esta formual no tiene pendientes'}};
+        
+        var consultaProductoTemporal =  await this.hcQuery.consultarProductoTemporal({ evolucion_id: obj.evolucion_id }, 1);
+        if (consultaProductoTemporal.length>0) { trx.rollback(); throw{ msg: 'Esta formula tiene temporales, por favor eliminelos.'}};
+
+        await this.hcQuery.inactivarPendientesFarmaciaApoyo(data, trx);
+        
+        var asignacion = null;
+        if ( data.farmaciaApoyo != 'NA') {
+            asignacion = await this.hcQuery.asignarPendientesFarmaciaApoyo(data, trx);
+        }
+        console.log("asignacion >>>> ", asignacion);
+        
+        var respuesta =( data.farmaciaApoyo == 'NA')?`Se cambio el estado de la formula ${data.filtroBusqueda} en no asignado`: `se asigno la formula ${data.filtroBusqueda} a la farmacia de apoyo: ${asignacion[0].descripcion}.`;
+        
+        trx.commit();
+        return respuesta;
+    }
+
+    async registrarEvento(obj)
+    {
+        let trx = await this.hcQuery.knex.transaction();
+       
+        var hcDespachoEventoId = "";
+        var parametros = {
+            evolucion_id: obj.evolucion_id,
+            tipoPacienteId: obj.tipoPacienteId,
+            pacienteId: obj.pacienteId,
+            fecha: obj.fecha,
+            observacion: obj.observacion,
+            usuario: obj.usuarioId
+        };
+
+        var updateDespachoMedicamentoEvento =  await this.hcQuery.actualizarDespachoMedicamentoEvento(parametros, trx);
+        console.log("updateDespachoMedicamentoEvento >>>>> ", updateDespachoMedicamentoEvento);
+        
+        var insertDespachoMedicamentoEvento =  await this.hcQuery.insertarDespachoMedicamentoEvento(parametros, trx);
+        console.log("insertDespachoMedicamentoEvento >>>>> ", insertDespachoMedicamentoEvento);
+        hcDespachoEventoId = insertDespachoMedicamentoEvento[0];
+
+        var listamedicamentosPendietesEventos =  await this.hcQuery.consultarMedicamentosPendientesEvento(parametros, trx);
+        console.log("listamedicamentosPendietesEventos >>>>> ", listamedicamentosPendietesEventos);
+
+        if (listamedicamentosPendietesEventos.length > 0) {
+            this.__prepararMedicamentoEventoDetalle(listamedicamentosPendietesEventos, hcDespachoEventoId, trx );
+        }
+        trx.rollback();
+        // trx.commit(); 
+        return true
+    }
+
+    async __prepararMedicamentoEventoDetalle(parametros, hcDespachoEventoId, transaccion = null)
+    {
+        var rowcout = 0;
+        var sql = ``;
+        for (const producto of parametros) {
+            sql = await this.hcQuery.insertarDespachoMedicamentoEventoDetalle(sql, producto, hcDespachoEventoId, false, transaccion)
+            rowcout++;
+        }
+
+        var insertDetalleEvento =  await this.hcQuery.insertarDespachoMedicamentoEventoDetalle(sql, null, hcDespachoEventoId, true, transaccion)
+        return {rowcout:rowcout ,result:insertDetalleEvento};
+
+    }
+
+    async ajustarNumeroEntregaFormula(obj)
+    {
+        let trx = await this.hcQuery.knex.transaction();
+
+        const formato = 'yyyy-MM-dd';
+        var now = new Date();
+        var fechaEntrega = format(now, formato);
+        var fechaMinima =  format(now, formato);
+        var parametrizacion = obj.ParametrizacionUsuario
+
+        
+
+        var ultimnaEntrega =  await this.hcQuery.consultarUltimaEntregaFormula({evolucion_id: obj.evolucion_id, numeroEntregaActual: 1});
+
+        if ((obj.numero_entrega < ultimnaEntrega.numeroentrega  )||(obj.numero_entrega > ultimnaEntrega.numero_total_entregas)) {
+            throw{ msg: 'El numero de entrega no debe ser menor al actual y no debe ser superior al total de entregas de la formula'};
+        }
+
+        if (parametrizacion==false) {
+            throw{ msg: 'El usuario no tiene permisos para modificar'};
+        }
+
+        console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+            
+        //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        var fechaMaxima= "2024-02-22";
+        //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+        var parametros = {
+            fechaEntrega: fechaEntrega,
+            fechaMinima: fechaMinima,
+            fechaMaxima: fechaMaxima,
+            numero_entrega: obj.numero_entrega,
+            evolucion_id: obj.evolucion_id
+        };
+        
+
+        var ultimnaEntrega =  await this.hcQuery.actualizarFechaMinimaMaxima(parametros, trx);
+
+        trx.rollback();
+        return 'Se realiza el ajuste satisfactoriamente';
+        
+    }
+
+    async generarPDfPendientes(obj) {
+
+        var productosPendientes;
+        var detalleCabecera;
+        var parametros = {
+            evolucion_id: obj.evolucion_id,
+            tipoPacienteId: obj.tipoPacienteId,
+            pacienteId: obj.pacienteId,
+            estadoEntrega: 1,
+            pendieteReal: true
+        };
+
+        var medicamentosPendientesPorDispensar = await this.hcQuery.listarMedicamentosPendientesPorDispensar(parametros);
+        if (medicamentosPendientesPorDispensar.length == 0) {throw{ msg: 'No hay pendientes por dispensar'};}
+
+        productosPendientes = medicamentosPendientesPorDispensar;
+
+        var detalleCabecera = await this.hcQuery.obtenerCabeceraFormula(parametros);
+        if (detalleCabecera.length == 0) {throw{ msg: 'Consulta sin resultados'};}
+        console.log("\n\n\ndetalleCabecera >>>> ", detalleCabecera);
+        
+        
+        var profesional = await this.hcQuery.profesionalFormula(parametros);
+        if (profesional.length == 0) {throw{ msg: 'Consulta sin resultados'};}
+
+
+        const formato = 'yyyy-MM-dd hh:mm:ss a';
+        var date = new Date(productosPendientes[0].fecha_pendiente);
+        const fechaPendiente = format(date, formato);
+
+        var pdf = await this.__generarPdf({
+            archivoHtml: 'medicamentosPendientesPorDispensar.html',
+            reporte: "Medicamentos_pendientes_por_dispensar_",
+            serverUrl: obj.serverUrl,
+            productosPendientes: productosPendientes,
+            detalle: detalleCabecera[0],
+            profesional: profesional,
+            fechaPendiente: fechaPendiente,
+            usuarioImprime: obj.usuarioId
+        })
+
+        return pdf.payload;
+
+        
+    }
+
+    async __generarPdf(datos) {
+        
+        let info = {
+            name: this.Glb.ramdom(10)+"_"+this.Glb.dateFrmt1(new Date()),
+            // htmlUrl: './sources/pedidosFarmacias/reports/pedido.html',
+            htmlUrl: './sources/dispensacionHC/reports/'+datos.archivoHtml,
+            helpers: {formatMoney: this.Glb.formatMoney},
+            fechaActual: this.Glb.dateFrmt2(new Date()),
+            makeHtml: true,
+            nombreUsuario: datos.usuarioImprime,
+            serverUrl: datos.serverUrl,
+            margin: "100px",
+            footer: {
+                contents: {
+                default: `<br><p style='margin: 0 !important; padding: 0 !important; text-align: right !important; font-size: 11px !important;'>PRB</p>`
+                }
+            },
+            format: 'Letter',
+            datos: datos
+        };
+
+
+        const obj = {
+            name: info.name,
+            html: info.htmlUrl,
+            data: { info },
+            helpers: info.helpers,
+            makeHtml: info.makeHtml
+        };
+
+
+        const response = await this.Glb.generatePdf(obj);
+        return response;
+
+
+
+        return true;
+      }
  
 
     

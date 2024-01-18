@@ -80,16 +80,12 @@
                     class="material striped" [rows]="medicamentosFormulados" [headerHeight]="50"
                     [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50"
                     [scrollbarH]="tabla.scrollH">
-                    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"
-                        [name]="col['name']" [width]="col['width']">
-                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex"
-                            let-value="value">
-                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Dispensar')"
-                                style="padding:0px; text-align: center;">
+                    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width" [name]="col['name']" [width]="col['width']">
+                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Dispensar')" style="padding:0px; text-align: center;">
                                 {{row[col['prop']]}}
                             </span>
-                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Dispensar')"
-                                style="padding:0px; text-align: center;">
+                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Dispensar')" style="padding:0px; text-align: center;">
                                 <button mat-icon-button style="color: #2a4fc6; text-align: center;" (click)="dispensarFormula(row)">
                                     <i class="bi bi-arrow-right-circle-fill"></i>
                                 </button>

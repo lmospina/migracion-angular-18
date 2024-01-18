@@ -123,6 +123,14 @@ export default class AppHelper {
         "buttonEstdos _color_white _bg_warning"
     ];
 
+    public estadoDomicilios: string[]  = [
+        "buttonEstdos _color_white _bg_success btn-xs",
+        "buttonEstdos _color_white _bg_danger",
+        "buttonEstdos _color_white _bg_info",
+        "buttonEstdos _color_white _bg_warning",
+        "buttonEstdos _color_white _bg_primary"
+    ]
+
     public bods: any =  {DUA: '_bg_primary',COS: '_bg_success',BAR: '_bg_warning'};
 
      //Objeto predeterminado
@@ -179,6 +187,10 @@ export default class AppHelper {
      */
      public getDescripcionEstadFormulas(idx: number) {
         return this.estadosFormulas[idx];
+   }
+    
+   public getEstadoDomicilios(idx: number) {
+        return this.estadoDomicilios[idx];
    }
 
 

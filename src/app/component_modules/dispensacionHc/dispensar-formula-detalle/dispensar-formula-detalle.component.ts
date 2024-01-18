@@ -28,6 +28,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
   medicamentosFormulados: any = [];
   medicamentosFormuladosPendientes: any = [];
   medicamentosTemporales: any = [];
+  esFormulaFarmaciaApoyo: boolean = false;
 
   colums: any = { ...this.tabla.columnas };
 
@@ -200,7 +201,8 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       if (existenciasBodegas.payload.length > 0) {
         var data = {
           cabecera: row,
-          lotes: existenciasBodegas.payload
+          lotes: existenciasBodegas.payload,
+          esFormulaFarmaciaApoyo: this.esFormulaFarmaciaApoyo
         }
         data.cabecera.evolucion_Id=this.evolucion;
         const dialogRef = this._dialog.open(LotesMedicamentosFormuladosComponent, {
@@ -236,7 +238,9 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     var tienePedientes = false;
 
     this.medicamentosFormulados.forEach(medicamento => {
-      tienePedientes =  medicamento.separarTemporal ==0 || medicamento.separarTemporal =='0'? true:tienePedientes;
+      console.log("medicamento >>>>>>>>>> ",medicamento);
+      
+      tienePedientes =  medicamento.sw_seleccionar_tmp ==0 || medicamento.sw_seleccionar_tmp =='0'? true: tienePedientes;
     });
 
     if (this.data.pendientes === 1 && todoPendiente ===2) {
@@ -253,27 +257,34 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       data: obj,
       maxWidth: 'none !important',
       // maxHeight: '70vh',
-      height: '80%',
+      // height: '80%',
       width: '30%',
       // disableClose: true,
       animation: { to: 'left' }
     });
     dialogRef.afterClosed().subscribe(async result => {
-      if (this.data.pendientes=== 0) {
-        await this.listarMedicamentosFormulados();
-  
-      } else if(this.data.pendientes=== 1) {
-  
-        await this.listarMedicamentosFormuladosPendientes();
-  
+      if (result.tipo = 1) {
+        const ruta = `dispensacionHc/#/dispensar-formula`;
+        this.router.navigate([ruta], {});
+      } else {
+
+        if (this.data.pendientes === 0) {
+          await this.listarMedicamentosFormulados();
+
+        } else if (this.data.pendientes === 1) {
+
+          await this.listarMedicamentosFormuladosPendientes();
+
+        }
+        await this.consultarProductoTemporal();
       }
-      await this.consultarProductoTemporal();
     })
     
   }
 
   async ngOnInit(): Promise<void> {
     console.log("data >>>>>>> ", this.data);
+    this.esFormulaFarmaciaApoyo = this.data.esFormulaFarmaciaApoyo;
     this.Documento = this.data.paciente_id;
     this.paciente = this.data.nombres;
     this.fecha_registro = this.data.fecha_registro;

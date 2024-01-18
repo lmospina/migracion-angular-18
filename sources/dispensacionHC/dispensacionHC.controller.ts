@@ -18,6 +18,14 @@ export default class dispensacionHCController {
 
     }
 
+    async listarFarmaciasApoyo(req:Request, res:Response){
+
+        let data:any = req.query;
+
+        let response = await this.chHelper.hcQuery.listarFarmaciasApoyo(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
     async listarTipoDocumento(req:Request, res:Response){
 
         let data:any = req.query;
@@ -42,8 +50,7 @@ export default class dispensacionHCController {
         
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.chHelper.hcQuery.esUsuarioFarmaciaApoyo(data);
-        console.log("\n\n\n\n\n\n\nEncontramoes el problema?>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ", response, "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n\n\n\n\n\n\n" );
+        let response = await this.chHelper.esUsuarioFarmaciaApoyo(data);
         
         res.send(this.Glb.r({error: false, payload:response}));
         
@@ -67,12 +74,27 @@ export default class dispensacionHCController {
     async listarFormulas(req:Request, res:Response){
 
         let data:any = req.query;
-        let campos = [
-            {op: 'empresaId', txt: 'empresa'},
-            {op: 'tipoBusqueda', txt: 'tipo de busqueda'},
-            {op: 'filtroBusqueda', txt: 'valor buscado'},
-            {op: 'usuarioId', txt: 'usuario'},
-        ];
+        let campos :any = [];
+        
+        if ( ('esListarSoloPendiente' in data && data.esListarSoloPendiente === "true")) {
+            console.log("XDXDXDXDXDXDXDXDXDXDXDXDXDXDXDXD");
+            
+            campos = [
+                {op: 'empresaId', txt: 'empresa'},
+                {op: 'usuarioId', txt: 'usuario'},
+                {op: 'fechaInicial', txt: 'fecha Inicial'},
+                {op: 'fechaFinal', txt: 'fecha Final'},
+            ];
+        } else {
+            console.log("*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*");
+            campos = [
+                {op: 'empresaId', txt: 'empresa'},
+                {op: 'tipoBusqueda', txt: 'tipo de busqueda'},
+                {op: 'filtroBusqueda', txt: 'valor buscado'},
+                {op: 'usuarioId', txt: 'usuario'},
+            ];
+        }
+       
         
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
@@ -264,11 +286,183 @@ export default class dispensacionHCController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        console.log("dispensacionPendientes - data XD>>>XD>>>XD>>>XD>>>XD>>>XD>>>XD>>>XD>>> ", data);
-        
-
         let response = await this.chHelper.dispensacionPendientes(data);
         res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async listarFormulasPendientes(req:Request, res:Response){
+        let data:any = req.query;
+        console.log("data en listarFormulasPendientes >>>>>>>>> ", data);
+        
+        let campos = [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'tipoBusqueda', txt: 'tipo de busqueda'},
+            {op: 'filtroBusqueda', txt: 'valor buscado'},
+            // {op: 'tipoEstadoFormula', txt: 'tipo estado formula'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.chHelper.hcQuery.listarFormulasPendientes(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+        // res.send(this.Glb.r({error: false, payload:{}}));
+    }
+   
+    async descartarProductoPendiente(req:Request, res:Response){
+        let data:any = req.body;
+        console.log("data en listarFormulasPendientes >>>>>>>>> ", data);
+        
+        let campos = [
+            {op: 'evolucion_id', txt: 'evolucion'},
+            {op: 'identificadorProductoPendiente', txt: 'identificador del pendiente'},
+            {op: 'tipoJustificacion', txt: 'justificacion'},
+            // {op: 'tipoEstadoFormula', txt: 'tipo estado formula'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.chHelper.descartarProductoPendiente(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+        // res.send(this.Glb.r({error: false, payload:{}}));
+    }
+    
+    async listarFormulasDomicilios(req:Request, res:Response){
+        let data:any = req.query;
+        console.log("data en listarFormulasDomicilios >>>>>>>>> ", data);
+        
+        // let campos = [
+        //     {op: 'tipoBusqueda', txt: 'tipo de busqueda'},
+        //     {op: 'filtroBusqueda', txt: 'valor buscado'},
+        // ];
+        // let validacion = this.Glb.validarCampos(data, campos);
+        // if(validacion) throw {msg: validacion};
+
+        let response = await this.chHelper.hcQuery.listarFormulasDomicilios(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async consultarMovimientoFormulasPaciente (req:Request, res:Response)
+    {
+        let data:any = req.query;
+        console.log("data en consultarMovimientoFormulasPaciente >>>>>>>>> ", data);
+        
+        let campos = [
+            {op: 'tipoPacienteId', txt: 'tipo de documento del paciente'},
+            {op: 'pacienteId', txt: 'documento del paciente'},
+        ];
+       
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        
+        let response = await this.chHelper.consultarMovimientoFormulasPaciente(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+   
+    async cancelarDomicilioJustify (req:Request, res:Response)
+    {
+        let data:any = req.body;
+        console.log("data en cancelarDomicilioJustify >>>>>>>>> ", data);
+        
+        let campos = [
+            {op: 'evolucion_id', txt: 'evolucion'},
+            {op: 'pacienteId', txt: 'documento del paciente'},
+            {op: 'observacion', txt: 'observacion'},
+            // {op: 'domicilio', txt: 'domicilio'},
+        ];
+       
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        
+        let response = await this.chHelper.hcQuery.cancelarDomicilioJustify(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+        // res.send(this.Glb.r({error: false, payload:{}}));
+    }
+
+    async asignarPendientesFarmaciaApoyo (req:Request, res:Response){
+        let data:any = req.body;
+        console.log("data en asignarPendientesFarmaciaApoyo >>>>>>>>> ", data);
+        
+        let campos = [
+            {op: 'evolucion_id', txt: 'evolucion'},
+            {op: 'farmaciaApoyo', txt: 'farmacia'},
+            {op: 'empresaId', txt: 'empresa'},
+        ];
+       
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        
+        let response = await this.chHelper.asignarPendientesFarmaciaApoyo(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+        // res.send(this.Glb.r({error: false, payload:{}}));
+    }
+    
+    async obtenerBodegasFD (req:Request, res:Response){
+        let data:any = req.query;
+        
+        let response = await this.chHelper.hcQuery.obtenerBodegasFD(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+        // res.send(this.Glb.r({error: false, payload:{}}));
+    }
+
+    /**
+     * NO SE VA A USAR
+     * PERO SE DEJA POR SI SE NECESITA EN FUTURO
+     * @param req 
+     * @param res 
+     */
+    async registrarEvento(req:Request, res:Response)
+    {
+        let data:any = req.body;
+        let campos = [
+            {op: 'evolucion_id', txt: 'evolucion'},
+            {op: 'tipoPacienteId', txt: 'tipo de documento del paciente'},
+            {op: 'pacienteId', txt: 'documento del paciente'},
+            {op: 'fecha', txt: 'fecha'},
+            {op: 'observacion', txt: 'observacion'},
+        ];
+       
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.chHelper.registrarEvento(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+
+    }
+
+    async ajustarNumeroEntregaFormula(req:Request, res:Response)
+    {
+        let data:any = req.body;
+        let campos = [
+            {op: 'evolucion_id', txt: 'evolucion'},
+            {op: 'numero_entrega', txt: 'numero de entrega'},
+            {op: 'ParametrizacionUsuario', txt: 'parametrizacion de usuario'},
+
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+
+        let response = await this.chHelper.ajustarNumeroEntregaFormula(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+
+    }
+    
+    async generarPDfPendientes(req:Request, res:Response)
+    {
+        let data:any = req.body;
+        let campos = [
+            {op: 'evolucion_id', txt: 'evolucion'},
+            {op: 'tipoPacienteId', txt: 'tipo de documento del paciente'},
+            {op: 'pacienteId', txt: 'documento del paciente'},
+
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        
+        data.serverUrl = this.Glb.getReqReferer(req);
+        let response = await this.chHelper.generarPDfPendientes(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+
     }
     
 

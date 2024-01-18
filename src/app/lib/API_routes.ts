@@ -356,6 +356,7 @@ const ApiRoutes = {
 
     dispensacionHc : {
         listarTipoDocumento: ruta('listarTipoDocumento', dispensacionHc),
+        listarFarmaciasApoyo: ruta('listarFarmaciasApoyo', dispensacionHc),
         esUsuarioFarmaciaApoyo: ruta('esUsuarioFarmaciaApoyo', dispensacionHc),
         esFormulaFarmaciaApoyo: ruta('esFormulaFarmaciaApoyo', dispensacionHc),
         listarFormulas: ruta('listarFormulas', dispensacionHc),
@@ -371,6 +372,16 @@ const ApiRoutes = {
         guardarTodoPendiente: ruta('guardarTodoPendiente', dispensacionHc),
         dispensacionNormal: ruta('dispensacionNormal', dispensacionHc),
         dispensacionPendientes: ruta('dispensacionPendientes', dispensacionHc),
+        listarFormulasPendientes: ruta('listarFormulasPendientes', dispensacionHc),
+        descartarProductoPendiente: ruta('descartarProductoPendiente', dispensacionHc),
+        listarFormulasDomicilios: ruta('listarFormulasDomicilios', dispensacionHc),
+        consultarMovimientoFormulasPaciente: ruta('consultarMovimientoFormulasPaciente', dispensacionHc),
+        cancelarDomicilioJustify: ruta('cancelarDomicilioJustify', dispensacionHc),
+        asignarPendientesFarmaciaApoyo: ruta('asignarPendientesFarmaciaApoyo', dispensacionHc),
+        obtenerBodegasFD: ruta('obtenerBodegasFD', dispensacionHc),
+        registrarEvento: ruta('registrarEvento', dispensacionHc),
+        ajustarNumeroEntregaFormula: ruta('ajustarNumeroEntregaFormula', dispensacionHc),
+        generarPDfPendientes: ruta('generarPDfPendientes', dispensacionHc),
 
     },
 

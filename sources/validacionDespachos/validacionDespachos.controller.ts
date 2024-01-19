@@ -166,14 +166,47 @@ export default class validacionDespachosController {
         let response = await this.vdQry.listarDespachosAprobados(data);
         res.send(this.Global.r({ error: false, payload: response }));
     }
-
     
     /**
-        * +Descripcion: lista las ciudades x pais CO
+        * +Descripcion: Consulta documentos x usuario
         * @returns {response {error: bool, payload: any[]}}
     */
     async consultarDocumentosUsuario(req:Request, res:Response){
         await this.vdHlp.bdcCtl().consultarDocumentosUsuario(req, res)
-     }
+    }
 
+    /**
+        * +Descripcion: Validar la existencia de documento
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async validarExistenciaDocumento(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            // {op: 'idPlantilla', txt: 'Id plantilla'},
+            {op: 'prefijo', txt: 'Prefijo'},
+            {op: 'numero', txt: 'Datos documento'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        data.prefijo = data.prefijo.toUpperCase()
+        let response = await this.vdHlp.validarExistenciaDocumento(data);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Cargar Archivo
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async uploadFile(req:any, res:any){        
+        try {
+            if (!req.files || req.files.length === 0) {
+                throw { msg: 'Fallo el cargue del archivo. No se seleccionaron archivos.' };
+            }
+            const files = req.files;
+            res.send(this.Global.r({error: false}))
+        } catch (error) {
+            console.error('Error durante la carga de archivos:', error);
+            throw {msg: 'Error durante la carga de archivos'}
+        }
+    }
 }

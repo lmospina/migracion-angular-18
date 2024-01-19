@@ -168,6 +168,35 @@ class RotulosHelper {
         }
     }
 
+    async validarExistenciaDocumento(obj:any){
+        let response = await this.__validarExistenciaMultiplesDocumentos(obj.numero, obj.empresaId, [], [])
+        return response
+    }
+
+    async __validarExistenciaMultiplesDocumentos(documentos, empresa, documentosAprobados, documentosNoAprobados){
+        let detalle
+        let lengthDatos = documentos.length
+        let count = 0
+
+        while (count <= lengthDatos) {
+            detalle = documentos[count]
+            detalle.prefijo = detalle.prefijo.toUpperCase()
+            if (detalle.numero == undefined || detalle.numero == '') {
+                throw {msg: 'El campo "Numero" es obligatorio'}
+            }
+            let resultado = await this.vdQry.validarExistenciaDocumento({prefijo: detalle.prefijo, numero: detalle.numero, empresa_id: empresa})
+            if (resultado.length > 0) {
+                documentosAprobados.push(detalle);
+            } else {
+                documentosNoAprobados.push(detalle);
+            }
+            count++
+            if (count == lengthDatos) {
+                return {documentosNoAprobados: documentosNoAprobados, documentosAprobados: documentosAprobados}
+            }
+        }
+    }
+
 }
 
 export default RotulosHelper;

@@ -24,6 +24,12 @@ export class validacionDespachosService {
         return result;
     }
 
+    async upload(api, obj: any){
+        var url = ApiRoutes.validacionDespachos[api];
+        const result = await this.comunicacionesService.uploadRequest(url, obj, this.emp);
+        return result;
+    }
+
     async listarOperariosBodega(obj: any){
         let url = ApiRoutes.asginacionPedidos.listarOperariosBodega
         const result = this.comunicacionesService.getRequest(url, obj, this.emp)

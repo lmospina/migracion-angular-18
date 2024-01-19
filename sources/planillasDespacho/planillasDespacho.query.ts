@@ -744,7 +744,7 @@ class PlanillasDespachoQuery {
         var sql3 = sql + " union " + sql2;
 
         const query_0 = knex.raw(sql3, {1: planilla_id, 2: '%' + termino_busqueda + '%', 3: obj.tercero_id, 4: obj.tipo_id_tercero})
-        console.log("consultarDocumentosPlanillaDespachoDetalle Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("consultarDocumentosPlanillaDespachoDetalle Query ---------------------------------- ", query_0.toString());
         return await this.Glb.rawSelectResponse(query_0);
     }
 }

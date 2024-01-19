@@ -25,6 +25,12 @@ class DocumentosBodegasQuery {
 
         console.log("consultarDocumentosUsuario >> ", obj);
 
+        let sqlAux = " ";
+
+        if (obj.tipoDocumento !== '' || obj.tipoDocumento !== undefined) {
+            sqlAux = " AND c.tipo_doc_general_id = '" + obj.tipoDocumento + "' ";
+        }
+
 
         var sql = ` select
         d.inv_tipo_movimiento as tipo_movimiento,
@@ -55,6 +61,7 @@ class DocumentosBodegasQuery {
         a.usuario_id = :1
         and a.centro_utilidad = :2
         and a.bodega= :3
+        ${sqlAux}
     order by
         tipo_movimiento,
         tipo_doc_bodega_id`;

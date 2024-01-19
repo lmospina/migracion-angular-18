@@ -1010,6 +1010,9 @@ export class novedadesProductos implements OnInit {
 
   async cargarArchivo(){
 
+    console.log("cargarArchivo -------------- ", this.files);
+    
+
     let data = {
       archivo: this.files,
       formato: '.pdf',

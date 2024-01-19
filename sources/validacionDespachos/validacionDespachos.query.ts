@@ -448,7 +448,7 @@ class ValidacionDespachosQuery {
                 .from(knex.raw("( " + subQuery + " ) as todo"))
                 .where(function () {
                     if (!obj.registroUnico) {
-                        this.andWhere(knex.raw("todo.fecha_registro between '" + obj.fechaInicial + "' and '" + obj.fechaFinal + "'"));
+                        this.andWhere(knex.raw("todo.fecha_registro between '" + obj.fechaInicial + " 00:00:00' and '" + obj.fechaFinal + " 23:59:00'"));
                     } else {
                         this.andWhere('todo.id_aprobacion_planillas', obj.idPlantilla);
                     }
@@ -457,7 +457,21 @@ class ValidacionDespachosQuery {
         query.limit(elementosPorPagina).
         offset(offset).orderBy("fecha_registro", "desc");
 
-        console.log("listarDespachosAprobados Query ---------------------------------- "/*, query.toString()*/);
+        console.log("listarDespachosAprobados Query ---------------------------------- ", query.toString());
+        let result = await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async validarExistenciaDocumento(obj:any ){
+        var sql = "SELECT b.numero, b.prefijo, a.empresa_id \
+               FROM aprobacion_despacho_planillas as a\
+               INNER JOIN aprobacion_despacho_planillas_d as b \
+               ON a.id_aprobacion_planillas = b.id_aprobacion_planillas\
+               WHERE b.prefijo = :1\
+               AND b.numero = :2 AND a.empresa_id = :3";
+
+        let query =  knex.raw(sql, {1: obj.prefijo, 2: obj.numero, 3: obj.empresa_id});
+        // console.log("listarRegistroSalida Query ---------------------------------- "/*, query.toString()*/);
         let result = await this.Glb.rawSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }

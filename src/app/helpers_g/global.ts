@@ -48,26 +48,85 @@ function validaCargueArchivo(fileList, formato){
 
     if (fileList.length != 0 || fileList.length == undefined) {
         files = Object.keys(file).map(key => file[key]);
-        let extension = files[0].name.split('.').pop();
+  
+        // Verificar si se proporciona un formato para validar
+        if (formato != null) {
+            let extension = files[0].name.split('.').pop();
         if (extension == formato) {
             let obj = {
                 files: files,
                 valida: 1
-            }
-            return obj
-        }else{
+            };
+            return obj;
+        } else {
             let obj = {
                 files: [],
                 valida: 0
+            };
+            return obj;
             }
-            return obj
+        } else {
+          // Si no se proporciona formato, simplemente retornar los archivos
+            let obj = {
+                files: files,
+                valida: 1
+            };
+          return obj;
         }
-    }else{
+    } else {
         let obj = {
-            files: [],
-            valida: 2
-        }
-        return obj
+          files: [],
+          valida: 2
+        };
+        return obj;
     }
 }
+
+
+// function validaCargueArchivo(fileList, formato) {
+//     let files;
+//     let file;
+  
+//     if (fileList.length == undefined) {
+//       file = fileList.target.files;
+//     } else {
+//       file = fileList;
+//     }
+  
+//     if (fileList.length != 0 || fileList.length == undefined) {
+//       files = Object.keys(file).map(key => file[key]);
+  
+//       // Verificar si se proporciona un formato para validar
+//       if (formato) {
+//         let extension = files[0].name.split('.').pop();
+//         if (extension == formato) {
+//           let obj = {
+//             files: files,
+//             valida: 1
+//           };
+//           return obj;
+//         } else {
+//           let obj = {
+//             files: [],
+//             valida: 0
+//           };
+//           return obj;
+//         }
+//       } else {
+//         // Si no se proporciona formato, simplemente retornar los archivos
+//         let obj = {
+//           files: files,
+//           valida: 1
+//         };
+//         return obj;
+//       }
+//     } else {
+//       let obj = {
+//         files: [],
+//         valida: 2
+//       };
+//       return obj;
+//     }
+//   }
+  
 

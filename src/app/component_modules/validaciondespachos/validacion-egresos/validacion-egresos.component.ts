@@ -1,11 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { validacionDespachosService } from 'src/app/services/validacionDespachos/validacionDespachos.service'
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import Form from '../../../helpers_g/form';
 import Tabla from '../../../helpers_g/tabla';
 import  ComunicacionesService  from '../../../services/comunicaciones.service';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import  { NgDialogAnimationService }  from '../../../services/dialog.service';
+import { DialogFileUploadComponent } from 'src/app/component_utilities/dialog-file-upload/dialog-file-upload.component';
 
 @Component({
   selector: 'app-validacion-egresos',
@@ -83,10 +84,9 @@ export class ValidacionEgresosComponent implements OnInit {
   }
 
   async aprobarDespacho(){
-    const dialogRef = this.dialog.open(AprobacionDespachoComponent,{      
-      maxWidth: '90vw',
-      maxHeight: '90vh',
-      height: '100%',
+    const dialogRef = this.dialog.open(AprobacionDespachoComponent,{
+      data: {fechaInicial: this.fechaInicial, fechaFinal: this.fechaFinal},
+      maxWidth: '95vw',
       width: '100%',
       animation: { to: 'top' },
       disableClose: true,
@@ -146,38 +146,208 @@ export class AprobacionDespachoComponent implements OnInit {
   //--------------------------Variables y Constructor--------------------------//
 
   config  = {ctrl: this}
-  paginaActual: number = 1
-  page = {
-    limit: 17,
-    count: 34,
-    offset: 0,
-    pageSize: 10
-  };
+  // paginaActual: number = 1
+  // page = {
+  //   limit: 17,
+  //   count: 34,
+  //   offset: 0,
+  //   pageSize: 10
+  // };
   columnas:any = {...this.tabla.columnas}
   opened_:  boolean
   loading: boolean = false
   listaEmpresas: any = []
-  valueEmpresas: any  
+  valueEmpresas: any
+  selectSalida: boolean = false
+  nombreEmpresa = JSON.parse(localStorage.getItem('data')).empresa_nombre
+  listaDocumentos: any = []
+  valueDocumentos: any
+  valuePrefijoM: any
+  valueNumero: any
+  valueCaja: any = 0
+  valueNevera: any = 0
+  valueBolsa: any = 0
+  valueObservacion: any
+  listaDocAdicionado: any = []
+  existenciaDocumento: any = true
+  totalCajas: any
+  totalNeveras: any
+  totalBolsas: any
 
-  constructor(
+  constructor(public dialogRef: MatDialogRef<ValidacionEgresosComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
     private comunicacionesService:ComunicacionesService,
     private vdService:validacionDespachosService,
     private _snackBar: SnackBarService,
     public form: Form,
     public tabla: Tabla,
+    public dialog: MatDialog,
+    public _dialog: NgDialogAnimationService,
   ) { }  
 
   //---------------------------------Funciones---------------------------------//
 
-  ngOnInit(): void {
-    // this.subscribeOpenedMenu()
+  async ngOnInit(): Promise<void> {
+    this.totalCajas = 0
+    this.totalNeveras = 0
+    this.totalBolsas = 0
+    await this.consultarDocumentosUsuario()
+    this.subscribeOpenedMenu()
     // this.inicializarTabla();
-    this.tabla.resizeTable(600);
+    // this.tabla.resizeTable(600);
   }
 
   async asignar(campo:string, $event){    
     this[campo] = $event
+    if (campo == 'selectSalida') {
+      if ($event.checked) {
+        this[campo] = $event.checked
+        await this.listarEmpresas(this.nombreEmpresa)
+        this.valueEmpresas = this.listaEmpresas[0]
+        // this.inicializarTabla();
+        // this.tabla.resizeTable(600);
+      }else{
+        this[campo] = $event.checked
+        this.valueEmpresas = undefined
+        this.valueDocumentos = undefined
+      }      
+    }else if(campo == 'valuePrefijoM'){
+      this[campo] = $event.toUpperCase();
+    }
   }
+
+  onKeyPressAll(event: KeyboardEvent) {
+    const inputChar = String.fromCharCode(event.keyCode)
+    const pattern = /^[0-9]*$/
+    if (!pattern.test(inputChar)) {
+      event.preventDefault()
+    }
+  }
+
+  async agregarDocumento(){
+    await this.validarExistenciaDocumento()
+    let prefijo = await this.validarPrefijoEmpresasOtras()    
+    let multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(1)
+    
+
+    if (multiplesDocumentosOtros[0].prefijo?.length > 0 && multiplesDocumentosOtros[0].numero > 0) {
+      multiplesDocumentosOtros.forEach(element => {
+        let obj = {
+          bodegas_doc_id: 0,
+          cantidadBolsas: this.valueBolsa,
+          cantidadCajas: this.valueCaja,
+          cantidadNeveras: this.valueNevera,
+          empresaId: this.valueEmpresas.empresa_id,
+          estado: 1,
+          numero: this.valueNumero,
+          prefijo: this.valuePrefijoM.toUpperCase(),
+          seleccionado: true,
+          temperatura_neveras: ''
+        }
+        this.listaDocAdicionado.push(obj)
+      });
+      let cantidadCajas = (parseInt(this.totalCajas) + parseInt(this.listaDocAdicionado[0].cantidadCajas))
+      let cantidadNeveras = (parseInt(this.totalNeveras) + parseInt(this.listaDocAdicionado[0].cantidadNeveras))
+      let cantidadBolsas = (parseInt(this.totalBolsas) + parseInt(this.listaDocAdicionado[0].cantidadNeveras))
+
+      // $scope.datos_view.documentosMedipol[0].setCantidadCajas(cantidadCajas);
+      // $scope.datos_view.documentosMedipol[0].setCantidadNeveras(cantidadNeveras);
+      // $scope.datos_view.documentosMedipol[0].setCantidadBolsas(cantidadBolsas);
+      this.listaDocAdicionado[0].temperatura_neveras = cantidadNeveras > 0 ? '3,2' : ''
+      
+      this.inicializarTabla();
+      this.tabla.resizeTable(600);
+      this.limpiarVariables()      
+    }else{
+      this._snackBar.open('Debe diligenciar los campos del formulario', 'e')
+    }
+  }
+
+  async eliminar(row){
+    console.log("eliminar --------------------- ", row);    
+  }
+
+  async validarExistenciaDocumento(){
+    let prefijo = await this.validarPrefijoEmpresasOtras()
+
+    if (this.selectSalida) {
+      let multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(1)
+      let result = await this.validarExistenciaDocumentoAprobado(prefijo, multiplesDocumentosOtros)
+
+      if (result.payload?.documentosAprobados.length > 0) {
+        this.existenciaDocumento = true;
+        // this.ventanaDocumentosAprobados(result.payload.documentosAprobados);
+      } else {
+        this.existenciaDocumento = true;
+      }
+    }
+  }
+
+  async __multiplesDocumentosOtros(estado){
+    let prefijo = await this.validarPrefijoEmpresasOtras()
+    var multiplesDocumentosOtros = []
+    var numeroIngresado = this.valueNumero
+    if (numeroIngresado === '0' || numeroIngresado === undefined) {
+      this._snackBar.open('El campo numero es obligatorio y no puede ser 0', 'e')
+      this.valueNumero = undefined
+    }
+    
+    multiplesDocumentosOtros.push({
+      prefijo: prefijo,
+      numero: numeroIngresado,
+      cantidadCajas: parseInt(this.valueCaja),
+      cantidadNeveras: parseInt(this.valueNevera),
+      cantidadBolsas: parseInt(this.valueBolsa),
+      estado: estado
+    })
+
+    return multiplesDocumentosOtros
+  }
+
+  async validarPrefijoEmpresasOtras(){
+    let prefijo
+    if (this.valueDocumentos != undefined) {
+      prefijo = this.valueDocumentos.prefijo  
+    }else if(this.valuePrefijoM != undefined){
+      prefijo = this.valuePrefijoM
+    }
+    return prefijo
+  }
+
+  async limpiarVariables(){
+    this.valuePrefijoM = undefined
+    this.valueNumero = undefined
+    this.valueCaja = 0
+    this.valueNevera = 0
+    this.valueBolsa = 0
+  }
+
+  async uploadImagen(){
+    const dialogRef = this.dialog.open(DialogFileUploadComponent, {
+        data: {ctrl: this, metodo: this.cargarArchivo, title: 'Cargar archivo'},
+        disableClose: true
+    });
+
+    dialogRef.afterClosed().subscribe(async result => {
+        // console.log('result *******************************', result);
+        // if(result?.response?.invalidos?.length){
+        //     const dialogRef = this.dialog.open(ErroresArchivoPlanoFarmacias, {
+        //         data: {invalidos: result.response.invalidos}
+        //     });
+        //     dialogRef.afterClosed().subscribe(async result => {});
+        // }
+
+        // if(result?.response?.validos){
+        //     this.pedido.esTemporal = true;
+        //     this._snackBar.open(`Se cargaron ${result.response.validos} pruebas satisfactoriamente`);
+        //     let detalle = await this.consultarDetallePedidoTemporal();
+        //     this.pedido.productos = detalle;
+        //     this.inicializarTabla();
+        // }
+    });
+  }
+
+
 
   //-----------------------------------Tabla-----------------------------------//
 
@@ -191,12 +361,13 @@ export class AprobacionDespachoComponent implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns:any = [
-        {name: 'Observacion', prop: 'observacion', width: 500},
-        {name: 'Cant Cajas', prop: 'cantidad_cajas', width: 3},
-        {name: 'Cant Neveras', prop: 'cantidad_neveras', width: 2},
-        {name: 'Cant Bolsas', prop: 'cantidad_bolsas', width: 3},
-        {name: 'Fecha Registro', prop: 'fecha_registro1', width: 1},
-        {name: 'Opciones', width: 1},
+      {name: 'Prefijo', prop: 'descripcion', width: 2},
+      {name: 'Nro Documento', prop: 'numero', width: 2},
+      {name: 'Cajas', prop: 'cantidadCajas', width: 2},
+      {name: 'Neveras', prop: 'cantidadNeveras', width: 2},
+      {name: 'Bolsas', prop: 'cantidadBolsas', width: 2},
+      {name: 'Temperatura', prop: 'temperatura_neveras', width: 2},
+      {name: 'Opciones', width: 1},
     ];
     this.columnas.cols = columns;
   }
@@ -206,8 +377,37 @@ export class AprobacionDespachoComponent implements OnInit {
   async listarEmpresas(terminoBusqueda){
     let result = await this.vdService.get('listarEmpresas', {empresaNombre: terminoBusqueda})
     if(this._snackBar.valError(result)) return []
-    return this.listaEmpresas = result.payload    
+    return this.listaEmpresas = result.payload
   }
 
+  async consultarDocumentosUsuario(){
+    let result = await this.vdService.get('consultarDocumentosUsuario', {tipoDocumento: 'E008'})
+    if(this._snackBar.valError(result)) return []
+      result.payload.rows.forEach(element => {
+      element.descripcion = element.prefijo+'-'+element.descripcion
+    });
+    return this.listaDocumentos = result.payload.rows
+  }
 
+  async validarExistenciaDocumentoAprobado(prefijo, numeroDocumentos){
+    let obj = {
+      prefijo: prefijo,
+      numero: numeroDocumentos
+    }
+    let result  = await this.vdService.post('validarExistenciaDocumento', obj)
+    if(this._snackBar.valError(result)) return []
+    return result
+  }
+
+  
+  async cargarArchivo(file: any){
+    const formData = new FormData();
+    formData.append('files', file);
+    for(let i = 0; i < file.length; i++) {
+      formData.append('files', file[i], file[i].name);
+      formData.append('nameFile', file[i].name)
+    }
+    let reponse = await this.vdService.upload('uploadFile', formData)
+    return reponse
+  }
 }

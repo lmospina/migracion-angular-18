@@ -1,10 +1,24 @@
 import { Router } from 'express';
+import express from 'express';
 import ValidacionDespachosController from '../sources/validacionDespachos/validacionDespachos.controller';
 import tcWrapper from '../global_helpers/middlewares/errorHandler';
+import multer from 'multer';
+import cnst from '../lib/Constants'
+
+const uploadFile = multer.diskStorage({
+    destination: function (req: Request, file: any, cb: any) {
+        cb(null, cnst.rutaUploadFiles)
+    },
+    filename: function(req: Request, file: any, cb: any){
+        cb(null, file.originalname)
+    }
+})
 
 const router = Router();
 const validacionD:ValidacionDespachosController = new ValidacionDespachosController();
 const wrap:object = {ctrl: validacionD, file: 'validacionD'};
+
+const upload = multer({storage: uploadFile})
 
 router.route('/listarTransportadoras')
     .get((req:any, res:any) => tcWrapper(validacionD.listarTransportadoras, wrap, req, res)());
@@ -27,6 +41,12 @@ router.route('/listarRegistroSalida')
 router.route('/listarEmpresas')
     .get((req:any, res:any) => tcWrapper(validacionD.listarEmpresas, wrap, req, res)());
 
+router.route('/consultarDocumentosUsuario')
+    .get((req:any, res:any) => tcWrapper(validacionD.consultarDocumentosUsuario, wrap, req, res)());
+
+router.route('/validarExistenciaDocumento')
+    .post((req:any, res:any) => tcWrapper(validacionD.validarExistenciaDocumento, wrap, req, res)());
+
 router.route('/listarDespachosAprobados')
     .post((req:any, res:any) => tcWrapper(validacionD.listarDespachosAprobados, wrap, req, res)());
 
@@ -41,6 +61,12 @@ router.route('/modificarRegistroEntradaBodega')
 
 router.route('/registroSalidaBodega')
     .post((req:any, res:any) => tcWrapper(validacionD.registroSalidaBodega, wrap, req, res)());
+
+// router.route('/uploadFile')
+//     .post(upload.array('archivo'), (req:any, res:any) => tcWrapper(validacionD.uploadFile, wrap, req, res)());
+
+router.route('/uploadFile')
+    .post( upload.array('files'), (req:any, res:any) =>tcWrapper(validacionD.uploadFile, wrap, req, res)())
 
 
 router.route('*')

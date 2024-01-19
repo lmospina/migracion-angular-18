@@ -1,17 +1,20 @@
 import { Request, Response, NextFunction } from 'express';
 import DocumentosBodegasHelpers from './documentosBodegas.helpers';
+import DocumentosBodegasQuery from './documentosBodegas.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
 export default class documentosbodegasController {
 
     dsbsHlp: DocumentosBodegasHelpers;
+    dsbsQry: DocumentosBodegasQuery;
     Error: any;
     Glb: Global;
 
 
     constructor() {
         this.dsbsHlp = new DocumentosBodegasHelpers();
+        this.dsbsQry = new DocumentosBodegasQuery();
         this.Error = new Error();
         this.Glb = new Global();
     }

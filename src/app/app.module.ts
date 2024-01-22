@@ -178,6 +178,7 @@ import { DispensacionMovimientoFormulasPacienteComponent } from './component_mod
 import { ObservacioncancelDomicilioComponent } from './component_modules/dispensacionHc/observacioncancel-domicilio/observacioncancel-domicilio.component';
 import { DialogFileUploadComponent } from './component_utilities/dialog-file-upload/dialog-file-upload.component';
 import { DialogUploadFileComponent } from './component_utilities/dialog-file-upload/dialog-upload-file/dialog-upload-file.component'
+import { ListarDespachosComponent } from './component_modules/pedidos/auditar-pedidos/listar-despachos/listar-despachos.component';
 
 @NgModule({
   declarations: [
@@ -336,6 +337,7 @@ import { DialogUploadFileComponent } from './component_utilities/dialog-file-upl
     ObservacioncancelDomicilioComponent,
     DialogFileUploadComponent,
     DialogUploadFileComponent,
+    ListarDespachosComponent,
   ],
   imports: [
     BrowserModule,

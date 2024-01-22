@@ -21,6 +21,10 @@ export class AuditarPedidosService {
     }
 
     async post(api, obj: any, module = null){
+        console.log('api ::::::::::', api);
+        if(!this.ruta[api]) console.log('this.ruta[api] ::::::::::', this.ruta[api]);
+
+
         let url =module ? ApiRoutes[module][api] : this.ruta[api];
         const response = await this.comunicacionesService.postRequests(url, obj, this.emp);
         return response;

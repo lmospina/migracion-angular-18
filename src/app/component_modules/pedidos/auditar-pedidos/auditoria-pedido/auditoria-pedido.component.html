@@ -25,8 +25,8 @@
         <mat-slide-toggle style="width: 12%; margin-left: 5px;" color="primary" class="dft_mr_right_5" [(ngModel)]="codigoBarras">Codigo de Barras</mat-slide-toggle>
         <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" class="dft_mr_right_10" >
             <mat-label>Busqueda</mat-label>
-            <input matInput placeholder="Buscar" (keypress)="temporal.bodegas_doc_id ? buscadorProductos($event) : null" [(ngModel)]="filtroBusqueda" [disabled]="!this.temporal.bodegas_doc_id">
-            <mat-icon matSuffix (click)="temporal.bodegas_doc_id ? listarProductos() : null">search</mat-icon>
+            <input matInput placeholder="Buscar" (keypress)="temporal?.bodegas_doc_id ? buscadorProductos($event) : null" [(ngModel)]="filtroBusqueda" [disabled]="!this.temporal?.bodegas_doc_id">
+            <mat-icon matSuffix (click)="temporal?.bodegas_doc_id ? listarProductos() : null">search</mat-icon>
         </mat-form-field>
     </div>
 </div>

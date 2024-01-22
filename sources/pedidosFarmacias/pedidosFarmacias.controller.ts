@@ -378,7 +378,7 @@ export default class PedidosFarmaciasController {
         let campos = [ {op: 'numeroPedido', txt: 'numero pedido'}];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let payload = await this.psfsHlp.consultarDetallePedido(data.numeroPedido);
+        let payload = await this.psfsHlp.psfsQry.consultarDetallePedidoFarmacia(data.numeroPedido);
         res.send(this.Glb.r({payload}));
     }
 

@@ -615,7 +615,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe(async result => {
-            console.log('result *******************************yyy', result);
+            console.log('DialogExcelUploadComponent *******************************yyy', result);
             if(result?.response?.invalidos?.length){
                 const dialogRef = this.dialog.open(ErroresArchivoPlanoFarmacias, {
                     data: {invalidos: result.response.invalidos}

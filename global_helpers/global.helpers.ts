@@ -12,8 +12,6 @@ import jsRenderTemplate from 'jsrender';
 import htmlPdf from 'html-pdf';
 import nodemailer from 'nodemailer';
 import winston  from 'winston';
-import { promise } from 'protractor';
-import { rejects } from 'assert';
 import fs from 'fs';
 
 

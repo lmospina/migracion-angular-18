@@ -331,18 +331,27 @@ const ApiRoutes = {
 
     auditoriapedidos : {
         consultarDocumentosTemporalesClientes: ruta('consultarDocumentosTemporalesClientes', auditarPedidos),
+        consultarDocumentosTemporalesFarmacias: ruta('consultarDocumentosTemporalesFarmacias', auditarPedidos),
         consultarDocumentosUsuario: ruta('consultarDocumentosUsuario', auditarPedidos),
         consultarDocumentoTemporalClientes: ruta('consultarDocumentoTemporalClientes',auditarPedidos),
         actualizarTipoDocumentoTemporalClientes: ruta('actualizarTipoDocumentoTemporalClientes',auditarPedidos),
+        actualizarTipoDocumentoTemporalFarmacias: ruta('actualizarTipoDocumentoTemporalFarmacias',auditarPedidos),
         consultarProductosAuditados: ruta('consultarProductosAuditados',auditarPedidos),
         auditoriaProductosClientes: ruta('auditoriaProductosClientes',auditarPedidos),
+        auditoriaProductosFarmacias: ruta('auditoriaProductosFarmacias',auditarPedidos),
         consultarDisponibilidadProducto: ruta('consultarDisponibilidadProducto',auditarPedidos),
         buscarItemsTemporal: ruta('buscarItemsTemporal',auditarPedidos),
         eliminarProductoDocumentoTemporal: ruta('eliminarProductoDocumentoTemporal',auditarPedidos),
         detalleDocumentoTemporalConValidacionCantidadIngresada: ruta('detalleDocumentoTemporalConValidacionCantidadIngresada',auditarPedidos),
         obtenerJustificaciones: ruta('obtenerJustificaciones',auditarPedidos),
-        auditarProductoDocumentoTemporal: ruta('auditarProductoDocumentoTemporal',auditarPedidos),
+        auditarProductoDocumentoTemporalClientes: ruta('auditarProductoDocumentoTemporalClientes',auditarPedidos),
+        auditarProductoDocumentoTemporalFarmacias: ruta('auditarProductoDocumentoTemporalFarmacias',auditarPedidos),
         generarDocumentoDespachoClientes: ruta('generarDocumentoDespachoClientes',auditarPedidos),
+        generarDocumentoDespachoFarmacias: ruta('generarDocumentoDespachoFarmacias',auditarPedidos),
+        consultarDocumentoTemporalFarmacias: ruta('consultarDocumentoTemporalFarmacias',auditarPedidos),
+        listarDespachosAuditados: ruta('listarDespachosAuditados',auditarPedidos),
+        imprimirDocumentoDespacho: ruta('imprimirDocumentoDespacho',auditarPedidos),
+        reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido',auditarPedidos),
 
 
 

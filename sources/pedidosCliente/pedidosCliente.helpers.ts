@@ -131,17 +131,6 @@ class PedidosClienteHelper {
         return cabecera;
     }
 
-
-
-
-    async consultarEstadoCotizacion(numeroCotizacion:string|number, trx = null){
-        const result = await this.pscsQry.consultarEstadoCotizacion(numeroCotizacion, trx);
-        if(result.error) throw result;
-        if(result.payload.length <= 0) throw {error:true,  msg: 'La cotización no fue encontrada'};
-        result.payload = result.payload[0];
-        return result;
-    }
-
     async consultarDespachosPedido(numeroPedido:string|number){
         const result = await this.pscsQry.consultarDespachosPedido(numeroPedido);
         if(result.error) throw result;
@@ -151,7 +140,7 @@ class PedidosClienteHelper {
     //FAlSE en caso que tenga pedido o ya este aprobado y TRUE en caso de que este limpio
     async confirmacionExistenciaPedido(numeroCotizacion:string|number){
         const result = await this.pscsQry.confirmacionExistenciaPedido(numeroCotizacion);
-        console.log('result *********************', result);
+        console.log('confirmacionExistenciaPedido *********************', result);
         if(result.error) throw result;
         if(result.payload.length <= 0) throw {error:true,  msg: 'no se encontro la cotizacion'};
         let resultado = result.payload[0];
@@ -701,8 +690,8 @@ class PedidosClienteHelper {
         data.costoUnitario = validacion.producto.costo_ultima_compra;
         console.log('validacio ***************************************************************************', validacion);
 
-        let consultarEstadoCotizacion = await this.consultarEstadoCotizacion(data.numeroCotizacion);
-        if(!(consultarEstadoCotizacion.payload.estado === '1' || consultarEstadoCotizacion.payload.estado === '4')) throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
+        let consultarEstadoCotizacion = await this.pscsQry.consultarEstadoCotizacion(data.numeroCotizacion);
+        if(!(consultarEstadoCotizacion.estado === '1' || consultarEstadoCotizacion.estado === '4')) throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
 
 
         let productoDetalle = await this.consultarProductoDetalleCotizacion(data.numeroCotizacion, data);
@@ -930,8 +919,8 @@ class PedidosClienteHelper {
         let totalProductos = await this.consultarTotalProductosCotizacion(data.numeroCotizacion);
         if (totalProductos.payload == 1) throw {msg: "La cotización no puede quedar sin productos"};
 
-        let consultarEstadoCotizacion = await this.consultarEstadoCotizacion(data.numeroCotizacion);
-        if(!(consultarEstadoCotizacion.payload.estado === '1' || consultarEstadoCotizacion.payload.estado === '4')) throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
+        let consultarEstadoCotizacion = await this.pscsQry.consultarEstadoCotizacion(data.numeroCotizacion);
+        if(!(consultarEstadoCotizacion.estado === '1' || consultarEstadoCotizacion.estado === '4')) throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
 
         let result = await this.eliminacionProductoCotizacion(data);
         return result;
@@ -1184,11 +1173,11 @@ class PedidosClienteHelper {
         await this.validacionReguladoProductoCotizacion(data, trx);
         await this.ValidacionValorUnitarioProductoCotizacion(data.numeroCotizacion, trx);
         await this.consultarExistenciaPedidoCotizacion(data.numeroCotizacion,true, trx);
-        let consultaEstado  = await this.consultarEstadoCotizacion(data.numeroCotizacion, trx);
-        data.total = consultaEstado.payload.total;
+        let consultaEstado  = await this.pscsQry.consultarEstadoCotizacion(data.numeroCotizacion, trx);
+        data.total = consultaEstado.total;
         console.log('consultarEstadoCotizacion *******************************', consultaEstado);
         //if(!(consultaEstado.payload.estado === '3')) throw {msg: 'La cotizacion no se encuentra aprobada por cartera'};
-        if(!(consultaEstado.payload.estado_multiple_pedido === '0')) throw {msg: 'El pedido debe ser individual'};
+        if(!(consultaEstado.estado_multiple_pedido === '0')) throw {msg: 'El pedido debe ser individual'};
         let pedido = await this.__generarPedidoCliente(data, trx);
         //let pedido = {error: false, payload: {numeroPedido: 278735, estado: 0}}
         console.log('data **********************+++++',pedido,  data);
@@ -1225,7 +1214,7 @@ class PedidosClienteHelper {
             if(bloqueados.length){
                 let inserts = await this.pscsQry.__insertarAutorizacionesProductosPedido(empresaId, numeroPedido, tipo, bloqueados, trx);
                 if(inserts != bloqueados.length){
-                    trx.roolback();
+                    trx.rollback();
                     throw {msg: 'Error al insertar las autorizaciones'}
                 }
             }
@@ -1743,8 +1732,7 @@ class PedidosClienteHelper {
         // data.numeroCotizacion = '';
         // data.tipoProductoId = '';
         if(data.numeroCotizacion){
-            let estadoCotizacion = await this.consultarEstadoCotizacion(data.numeroCotizacion);
-            estadoCotizacion = estadoCotizacion.payload;
+            let estadoCotizacion = await this.pscsQry.consultarEstadoCotizacion(data.numeroCotizacion);
             if(!(estadoCotizacion.estado == '1' || estadoCotizacion.estado == '1'))
                 throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
 
@@ -2172,8 +2160,6 @@ class PedidosClienteHelper {
                 else
                     error = true
             })
-            console.log('error :::::::::::::::::::::::', error);
-            console.log('error :::::::::::::::::::::::', Object.keys(objPedidos).length, pedidos.length);
 
             if(pedidos.length != Object.keys(objPedidos).length || error) throw {msg: "Error al validar el detalle pedidos"};
         }
@@ -2215,6 +2201,15 @@ class PedidosClienteHelper {
                 malos.push(`${item.codigo_producto} (destino)`);
         })
         if(malos.length) throw {msg: `Los siguientes productos tiene costo en 0: ${malos.join(', ')}`};
+    }
+
+    async execDuplicarPedido(empresaPedido, centroUtilidadPedido, bodegaPedido ,numeroPedido, swOrigenDestino, trx = null){
+        let tercero = await this.pscsQry.__consultarTerceroPedidoOrigen(numeroPedido);
+        let pedidoFinal = await this.pscsQry.__insertarEncabezadoPedidoClienteDuplicado(empresaPedido, centroUtilidadPedido, bodegaPedido ,numeroPedido, tercero.tipo_id_tercero, tercero.tercero_id, trx);
+        console.log('pedidoFinal ::::::::::::::::::::::::::::::', pedidoFinal , trx ? true : false);
+        await this.pscsQry.__generarDetallePedidoClienteDuplicado(empresaPedido, centroUtilidadPedido, bodegaPedido ,numeroPedido, pedidoFinal, trx);
+        return {pedidoFinal, tipoIdTercero: tercero.tipo_id_tercero, terceroId: tercero.tercero_id};
+
     }
 
 

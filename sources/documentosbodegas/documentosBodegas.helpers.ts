@@ -891,8 +891,9 @@ class documentosBodegasHelpers {
     return false
   }
 
-  async execCrearDocumento(obj: any) {
-    let trx = await this.dsbsQry.knex.transaction();
+  async execCrearDocumento(obj: any, trxn = null) {
+    console.log('obj :::::::::::::::::', obj);
+    let trx = trxn ? trxn : await this.dsbsQry.knex.transaction();
     let parametros: any = {}
 
     var cabecera = [];
@@ -905,9 +906,9 @@ class documentosBodegasHelpers {
     let detalleOc = [];
     let detalleMovimineto = [];
 
-    let resultadoRowOc = await this.ordenesComprasQuery.raw_detalle_orden_compra(obj)
+    let resultadoRowOc = await this.ordenesComprasQuery.raw_detalle_orden_compra(obj, trxn)
     detalleOc = resultadoRowOc[0]
-    if (detalleOc.length) { trx.rollback();  throw 'Error al consultar raw_detalle_orden_compra' }
+    if (detalleOc.length) { trx.rollback();  throw {msg: 'Error al consultar raw_detalle_orden_compra'} }
 
     let result = await this._crearDocumento(obj, trx)
 
@@ -923,10 +924,10 @@ class documentosBodegasHelpers {
     parametros.docTmpId = obj.docTempId;
     parametros.serverUrl = obj.serverUrl;
 
-    let result2 = await this.dsbsQry.listarGetDocTemporal(parametros)
+    let result2 = await this.dsbsQry.listarGetDocTemporal(parametros, trxn)
 
 
-    if (!result2.length) { trx.rollback(); throw 'Error al consultar listarGetDocTemporal'; }
+    if (!result2.length) { trx.rollback(); throw {msg: 'Error al consultar listarGetDocTemporal'}; }
     else {
       docTemporal = result2;
       parametros.contrato_id_legalizacion = docTemporal[0].contrato_id_legalizacion;
@@ -939,7 +940,7 @@ class documentosBodegasHelpers {
       result3 = await this.__generarCotizacionAutomaticaIngreso(docTemporal[0], trx)
     if (docTemporal[0]. tipo_ingreso == 3) {
       if (docTemporal[0].multiple && (!obj.bodegas_pedidos || !obj.bodegas_pedidos.length))
-        throw 'Error al las bodegas pedidos';
+      { trx.rollback(); throw {msg: 'Error al las bodegas pedidos'}; }
       else
         docTemporal[0].bodegas_pedidos = obj.bodegas_pedidos;
         result3 = await this.__generarPedidoFarmaciaAutomaticoIngreso(docTemporal[0], trx)
@@ -949,12 +950,12 @@ class documentosBodegasHelpers {
 
     if (docTemporal[0].tipo_ingreso == 2) {
       if(result3.length <= 0)
-          throw 'Error al crear la cotizacion';
+        { trx.rollback(); throw {msg: 'Error al crear la cotizacion'}; }
       docTemporal[0].numero_cotizacion = result3.numero_cotizacion;
     }
     if (docTemporal[0].tipo_ingreso == 3) {
       if(result3.length <= 0)
-          throw 'Error al insertar el detalle del termporal farmacia';
+        { trx.rollback(); throw {msg: 'Error al insertar el detalle del termporal farmacia'}; }
       docTemporal[0].temporalFarmacia = true;
     }
 
@@ -971,17 +972,19 @@ class documentosBodegasHelpers {
 
     await this.dsbsQry.eliminarOrdenPedidoProductosFoc(parametros, trx)
 
-    let result4 = await this.dsbsQry.listarGetItemsDocTemporal(parametros)
+    let result4 = await this.dsbsQry.listarGetItemsDocTemporal(parametros, trx)
 
     let resultadoProducto = result4;
 
     await this.dsbsQry.eliminarDetalleMovimientoBodegaTemporal(obj.docTempId, obj.usuarioId, trx)
+    let result6 = await this.dsbsQry.listarDocumentoTempIngresoCompras(parametros, trx)
+    console.log('result6 ::::::::::::' ,  result6);
     await this.dsbsQry.deleteDocTemporal(parametros, trx)
     await this.dsbsQry.fecha_ingreso_orden_compra(parametros, trx)
 
     let result5 = await this.__modificarComprasOrdenesPedidosDetalle(0, resultadoProducto, 0, trx)
 
-    let result6 = await this.dsbsQry.listarDocumentoTempIngresoCompras(parametros)
+
     comprasTemporal = result6[0];
     result6[0].prefijo = parametros.prefijoDocumento;
     result6[0].numero = parametros.numeracionDocumento;
@@ -1007,7 +1010,7 @@ class documentosBodegasHelpers {
     let resultDespacho = await this.dsbsQry.consultar_detalle_documento_despacho_trx(parametros.numeracionDocumento, parametros.prefijoDocumento, parametros.empresaId, trx)
     detalleMovimineto = resultDespacho
     if(!detalleMovimineto.length)
-      throw 'Error al consultar el detalle del documento';
+    { trx.rollback(); throw  {msg: 'Error al consultar el detalle del documento'}; }
     let resultProducIngresado = await this.dsbsQry.productos_ingreso_ingreso_orden_compra(obj.ordenPedidoId)
     let tmpIngs = {};
     let tmpIngso = {};
@@ -1028,19 +1031,20 @@ class documentosBodegasHelpers {
       if(item.numero_unidades < cnt)
           errorMsg = `El producto ${item.codigo_producto}, supera la cantidad solicitada por ${cnt - item.numero_unidades}`;
     });
-    if(errorMsg) throw errorMsg;
+    if(errorMsg) { trx.rollback(); throw {msg: errorMsg}; }
 
-    trx.commit();
+    if(!trxn) trx.commit();
 
-
-    let result10 = await this.dsbsQry.getDoc(parametros)
+    let result10 = await this.dsbsQry.getDoc(parametros, trxn)
     cabecera = result10.payload[0];
 
-    let result11 = await this.dsbsQry.consultar_detalle_documento_despacho(parametros)
+    let result11 = await this.dsbsQry.consultar_detalle_documento_despacho(parametros, trxn)
     detalle = result11;
 
-    let result12 = await this.dsbsQry.ordenTercero(parametros)
+    let result12 = await this.dsbsQry.ordenTercero(parametros, trxn)
     consulta = result12;
+
+
 
     let result13 = await this.dsbsQry.listarParametrosRetencion(parametros)
     console.log("result13 ----------------------------- ", result13);
@@ -1076,7 +1080,7 @@ class documentosBodegasHelpers {
 
       result10.payload[0].fecha_registro = formatoFechas2
 
-      let responsePdf = await this.__generarPdf({
+      let responsePdf:any = await this.__generarPdf({
         name: 'documentoI002',
         serverUrl: parametros.serverUrl,
         cabecera: result10.payload[0],
@@ -1092,17 +1096,20 @@ class documentosBodegasHelpers {
           fechaActual: this.Global.dateFrmt2(new Date()),
         }
       })
-
+      let response = responsePdf.payload;
       // trx.commit();
-      responsePdf.payload.numero_cotizacion = docTemporal[0].numero_cotizacion
-      responsePdf.payload.temporalFarmacia = docTemporal[0].temporalFarmacia
+      response.numero_cotizacion = docTemporal[0].numero_cotizacion
+      response.temporalFarmacia = docTemporal[0].temporalFarmacia
+
+      response.prefijo = parametros.prefijoDocumento;
+      response.numero = parametros.numeracionDocumento;
 
 
 
-      Object.assign(responsePdf.payload, { recepcion_parcial_id: resultadoProducto.recepcion_parcial_id });
-      Object.assign(responsePdf.payload, { numero_cotizacion: docTemporal[0].numero_cotizacion });
-      Object.assign(responsePdf.payload, { temporalFarmacia: docTemporal[0].temporalFarmacia });
-      return responsePdf
+      Object.assign(response, { recepcion_parcial_id: resultadoProducto.recepcion_parcial_id });
+      Object.assign(response, { numero_cotizacion: docTemporal[0].numero_cotizacion });
+      Object.assign(response, { temporalFarmacia: docTemporal[0].temporalFarmacia });
+      return response
     }
 
   }
@@ -1146,7 +1153,7 @@ class documentosBodegasHelpers {
   async _crearDocumento(obj: any, trx=null) {
     // let trx = await this.dsbsQry.knex.transaction();
 
-    let documento_temporal = await this.dsbsQry.__consultarDocumentoBodegaTemporal(obj)
+    let documento_temporal = await this.dsbsQry.__consultarDocumentoBodegaTemporal(obj, trx)
     console.log('documento_temporal ::::::::::', documento_temporal);
 
     var documento_id = documento_temporal.documento_id;
@@ -1155,7 +1162,8 @@ class documentosBodegasHelpers {
     var centro_utilidad = documento_temporal.centro_utilidad;
     var bodega = documento_temporal.bodega;
 
-    let detalle_documento_temporal = await this.dsbsQry.__consultarDetalleMovimientoBodegaTemporal(obj);
+    let detalle_documento_temporal = await this.dsbsQry.__consultarDetalleMovimientoBodegaTemporal(obj, trx);
+    console.log('detalle_documento_temporal ::::::::::', detalle_documento_temporal);
     if(!detalle_documento_temporal.length) throw {msg: 'El detalle del documento esta vacio'}
     let numeracion = await this.dsbsQry.__obtenerNumeracionDocumento(empresa_id, documento_id, trx)
     console.log('numeracion ::::::::::', numeracion);
@@ -1169,7 +1177,7 @@ class documentosBodegasHelpers {
     await this.dsbsQry.__ingresarDetalleMovimientoBodega(doc_tmp_id, obj.usuarioId, empresa_id, prefijo_documento, numeracion_documento, trx)
 
     // trx.commit();
-    return { empresaId: empresa_id, prefijoDocumento: prefijo_documento, numeracionDocumento: numeracion_documento };
+    return { empresaId: empresa_id, prefijoDocumento: prefijo_documento, numeracionDocumento: numeracion_documento , nombreUsuario: documento_temporal.nombre_usuario};
   }
 
   async listarDocumetosGenerados_I011(obj)

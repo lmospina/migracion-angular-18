@@ -223,13 +223,13 @@ export class GestionarPedidosClientesComponent implements OnInit {
         dialogRef.afterClosed().subscribe(async result => {
             //se agrega ya que por alguna razon sobreecribe la tabla por lo cual se inicializa de nuevo
             this.inicializarTabla();
-            console.log('result ***********************************************', result);
+            console.log('ListarProductosClientesComponent ***********************************************', result);
             if(result.numeroCotizacion && !this.pedido.numeroCotizacion){
                 this.pedido.numeroCotizacion = result.numeroCotizacion;
                 this.pedido.tipoProductoId = result.tipoProductoId;
             }
             if(result.change){
-                console.log('result *************************++', this.misColumnas);
+                console.log('ListarProductosClientesComponent change *************************++', this.misColumnas);
                 await this.consultarDetalleCotizacion();
             }
 
@@ -244,7 +244,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe(async result => {
-            console.log('result *******************************', result);
+            console.log('DialogExcelUploadComponent *******************************', result);
             if(result.response.numeroCotizacion){
                 this.pedido.numeroCotizacion =  result.response.numeroCotizacion;
                 console.log('Obvio entro');

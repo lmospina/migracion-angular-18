@@ -3,9 +3,6 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import Settings from '../../lib/Settings';
 import Constants from '../../lib/Constants';
-import { parameter } from 'sql-formatter/lib/src/lexer/regexFactory';
-import { callbackify } from 'util';
-import { promise } from 'protractor';
 
 class Query {
 
@@ -22,7 +19,7 @@ class Query {
         this.Global = new Global();
     }
 
-    
+
     async obtenerRegistrosRecepcion(fechaInicial: String, fechaFinal: String, filtro: String) {
         let sql = `
             SELECT
@@ -277,7 +274,7 @@ class Query {
         if (obj.estado === '6')
             sql_aux = " ,fecha_verificado = now() ";
         let sql = " UPDATE compras_ordenes_pedidos SET estado = :2 " + sql_aux + " WHERE orden_pedido_id = :1  ";
-        const query_0 = knex.raw(sql, {1: obj.idOrdenCompra, 2: obj.estado});        
+        const query_0 = knex.raw(sql, {1: obj.idOrdenCompra, 2: obj.estado});
         console.log("updateEstadoOrdenCompra query -------------------------- "/*,query_0.toString()*/);
         const query = await query_0;
 
@@ -383,7 +380,7 @@ class Query {
                 AND a.orden_pedido_id::varchar ILIKE '%${obj.filtro}%'`;
 
         if (obj.bloquearestado === true) {
-            where = ` 
+            where = `
                 a.orden_pedido_id NOT IN (
                     SELECT
                         orden_pedido_id
@@ -522,7 +519,7 @@ class Query {
             "c"."nombre_tercero" as "nombre_proveedor",
             "c"."direccion" as "direccion_proveedor",
             "c"."telefono" as "telefono_proveedor",
-            "a"."estado",			
+            "a"."estado",
             CASE
                     WHEN a.estado = '0' THEN 'INGRESADA EN BODEGA'
                     WHEN a.estado = '1' THEN 'ACTIVA'
@@ -530,7 +527,7 @@ class Query {
                     WHEN a.estado = '3' THEN 'RECIBIDA EN BODEGA'
                     WHEN a.estado = '4' THEN 'VERIFICADA EN BODEGA'
                     WHEN a.estado = '5' THEN 'BLOQUEADA'
-                    WHEN a.estado = '6' THEN 'VERIFICADO CON PDT'            
+                    WHEN a.estado = '6' THEN 'VERIFICADO CON PDT'
             end as descripcion_estado,
             a.sw_orden_compra_finalizada,
             case
@@ -565,7 +562,7 @@ class Query {
                 '0') as alerta_ingreso,
             "h"."descripcion" as "nombre_bodega",
             td.direccion as direccion_destino,
-            td.nombre_tercero as nombre_destino,		
+            td.nombre_tercero as nombre_destino,
             "i"."observacion_contrato",
             'dft_action' as opciones
         from
@@ -617,7 +614,7 @@ class Query {
             and "a"."sw_unificada" = '0'
             and (`;
         if (obj.tipoBusqueda == 4) {
-            sql += `date_part('day',age(now(), a.fecha_orden)) > 5 
+            sql += `date_part('day',age(now(), a.fecha_orden)) > 5
                         AND a.fecha_ingreso IS NULL
                         AND (
                             c.tercero_id ilike :3
@@ -630,13 +627,13 @@ class Query {
             sql += `d.razon_social ilike :3`;
         }
         if (obj.tipoBusqueda == 2) {
-            sql += `c.tercero_id ilike :3 
+            sql += `c.tercero_id ilike :3
                          OR c.nombre_tercero ilike :3`;
         }
         if (obj.tipoBusqueda == 1) {
             sql += `a.orden_pedido_id::varchar ilike :3`;
         }
-        sql += `) 
+        sql += `)
                 ORDER BY 1 DESC LIMIT '50') AS "a"`;
 
         const query_0 = knex.raw(sql, { 1: "" + obj.fechaInicial + " 00:00:00", 2: "" + obj.fechaFinal + " 23:59:00", 3: "%" + obj.terminoBusqueda + "%", 4: "" + obj.empresaId + "" });
@@ -649,8 +646,8 @@ class Query {
 
         let filtro = ``;
 
-        
-        
+
+
         if (obj.unidad_negocio != undefined) {
             filtro = `and codigo_unidad_negocio = :2`
         }else{
@@ -665,10 +662,10 @@ class Query {
         unidades_negocio
         WHERE
         estado = '1'
-        ${filtro} 
-        ORDER BY 
+        ${filtro}
+        ORDER BY
         codigo_unidad_negocio asc`;
-        
+
         const query_0 = knex.raw(sql, { 1: "" + obj.empresaId + "" , 2: obj.unidad_negocio});
         console.log("listarUndNegocios --------"/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
@@ -686,7 +683,7 @@ class Query {
                 terceros
             WHERE tercero_id ILIKE '%${obj}%'
             or nombre_tercero ILIKE '%${obj}%'
-            LIMIT 
+            LIMIT
                 '25'`;
 
         const query_0 = knex.raw(sql);
@@ -756,18 +753,18 @@ class Query {
                     t.nombre_tercero
                 from
                     compras_ordenes_pedidos e
-                inner join unidades_negocio as un 
+                inner join unidades_negocio as un
                     on e.codigo_unidad_negocio = un.codigo_unidad_negocio
-                inner join terceros_proveedores as tp 
+                inner join terceros_proveedores as tp
                     on tp.codigo_proveedor_id = e.codigo_proveedor_id
-                inner join terceros as t 
+                inner join terceros as t
                     on t.tercero_id = tp.tercero_id
-                left join compras_ordenes_pedidos_detalle a 
+                left join compras_ordenes_pedidos_detalle a
                     on a.orden_pedido_id = e.orden_pedido_id
                     and a.estado = '1'
                 left join terceros as tt
-                	on tt.tipo_id_tercero = e.tipo_id_tercero 
-                	and tt.tercero_id = e.tercero_id 
+                	on tt.tipo_id_tercero = e.tipo_id_tercero
+                	and tt.tercero_id = e.tercero_id
                 left join
                     inv_bodegas_movimiento_tmp_ordenes_compra as g
                         on(a.orden_pedido_id = g.orden_pedido_id)
@@ -885,7 +882,7 @@ class Query {
                         and a.codigo_proveedor_id = :4
                 ) AS aa
                 ON a.codigo_producto = aa.codigo_producto
-            LEFT JOIN 
+            LEFT JOIN
                 estados_invima as ei
                 on ei.id = a.estado_invima
             WHERE
@@ -921,14 +918,14 @@ class Query {
     }
 
     async insertarOrdenCompraDetalle(obj: any) {
-        let sql = `select 
-        max(orden_pedido_id) +1 as orden_pedido_id 
+        let sql = `select
+        max(orden_pedido_id) +1 as orden_pedido_id
         from compras_ordenes_pedidos`;
-        
+
         const query_0 = knex.raw(sql)
         const query = await query_0
         let ordenPedidoId = query.rows[0].orden_pedido_id
-        
+
 
         let sql2 = `INSERT INTO
                         compras_ordenes_pedidos (
@@ -978,9 +975,9 @@ class Query {
     }
 
     async insertarProductoOrdenCompra(obj: any) {
-        
-        let sql = `INSERT INTO 
-                        compras_ordenes_pedidos_detalle ( 
+
+        let sql = `INSERT INTO
+                        compras_ordenes_pedidos_detalle (
                             orden_pedido_id,
                             codigo_producto,
                             numero_unidades,
@@ -1065,7 +1062,7 @@ class Query {
         }else{
             codigo_producto = obj.codigo_Producto
         }
-        
+
         let sql = `
             INSERT INTO
                 log_ordenes_compra(
@@ -1269,7 +1266,7 @@ class Query {
             console.log("listarOrdenCompra Query ---------------------------------- "/*, query_0.toString()*/);
             return await this.Global.rawSelectResponse(query_0);
     }
-  
+
     async listarBodegasPedidos(obj:any){
 
         let estado = '1';
@@ -1294,7 +1291,7 @@ class Query {
         let parametros = {
             1: estado,
             2: obj.sw_modulo
-        }    
+        }
 
         const query_0 = knex.raw(sql, parametros);
         console.log("listarBodegasPedidos Query ------------------------- "/*, query_0.toString()*/);
@@ -1302,14 +1299,14 @@ class Query {
     }
 
     async obtenerProveedorPorCodigo(obj:any){
-        let sql = ` select 
+        let sql = ` select
             a.codigo_proveedor_id,
             b.tipo_id_tercero,
             b.tercero_id,
             b.nombre_tercero as nombre_proveedor,
             b.direccion,
-            b.telefono 
-            from terceros_proveedores a 
+            b.telefono
+            from terceros_proveedores a
             inner join terceros b on a.tipo_id_tercero = b.tipo_id_tercero and a.tercero_id = b.tercero_id
             where a.codigo_proveedor_id = :1
             and a.empresa_id = :2` ;
@@ -1323,7 +1320,7 @@ class Query {
         console.log("obtenerProveedorPorCodigo Query ------------------------- "/*, query_0.toString()*/);
         const query = await query_0
         return query;
-        
+
     }
 
 
@@ -1332,11 +1329,11 @@ class Query {
         let that = this;
         let ordenes = {};
         let obj = {datos:params.ordenes, ordenes:ordenes, empresa_id:params.empresa_id, usuario_id:params.usuario_id};
-        
+
         const ordenesAgrupadas =  await this.__agruparOrdenes(obj)
 
         return ordenesAgrupadas;
-        
+
     }
 
     async __agruparOrdenes(params:any){
@@ -1345,7 +1342,7 @@ class Query {
         let count = 0
 
         while (count => lengthDatos) {
-            
+
             count++
 
             params.orden = params.datos[0];
@@ -1371,42 +1368,42 @@ class Query {
                 _orden.observacion = params.orden.observacion;
                 _orden.codigo_proveedor = params.orden.codigo_proveedor;
                 _orden.nombre_proveedor = params.orden.nombre_proveedor;
-                    
+
                 params.ordenes[params.orden.codigo_proveedor + "_" + params.orden.unidad_negocio] = _orden;
             }
 
             params.ordenes[params.orden.codigo_proveedor + "_" + params.orden.unidad_negocio].detalle.push(params.orden);
             params.datos.splice(0, 1);
-            
+
             if (count == lengthDatos) {
                 return params.ordenes
             }
         }
     }
 
-   
+
 
     async __validarFilaOrden(params:any){
         if(!params.orden.codigo_proveedor || params.orden.unidad_negocio === undefined || params.orden.unidad_negocio === null || !params.orden.codigo_producto ||
                    !params.orden.costo || !params.orden.cantidad || !params.orden.observacion){
-                    return {error: true, msj:"Los campos son requeridos para todas las filas, producto " + params.orden.codigo_producto }; 
+                    return {error: true, msj:"Los campos son requeridos para todas las filas, producto " + params.orden.codigo_producto };
                 }
-                
+
         let error = " Codigo producto: " + params.orden.codigo_producto + " y codigo proveedor: "+params.orden.codigo_proveedor;
-            
+
         let costo = params.orden.costo;
         let cantidad = params.orden.cantidad;
         let reg = /^-?\d+\.?,?\d*$/;
-            
+
         if(!reg.test(costo) || !reg.test(cantidad) || parseInt(costo) <= 0 || parseInt(cantidad) <= 0){
             return {error:true, msj:"La cantidad o costo no son validos." + error};
         }
-            
+
         const obj = {
             empresa_id: params.orden.empresa_id,
             unidad_negocio: params.orden.unidad_negocio
         }
-            
+
         let uniada_negocio = await this.listarUndNegocios(obj);
         uniada_negocio = uniada_negocio.payload
 
@@ -1429,7 +1426,7 @@ class Query {
                 return params.orden
             }
         }
-            
+
     }
 
     async __gestionarOrdenesAgrupadas(params:any){
@@ -1437,25 +1434,25 @@ class Query {
         let lengthParams = Object.keys(params.ordenes).length
         let encabezado;
         let count = 0
-        
+
         while (count => lengthParams) {
-            
-            
+
+
             let ordenes = params.ordenes;
-            
+
             let llave = Object.keys(ordenes)[count];
             encabezado = ordenes[llave];
             let empresaPedido = null;
             let centroPedido = null;
             let bodegaPedido = null;
-            
+
             if(params.bodegasPedidos.map((item) => {return item.empresa_id}).includes(encabezado.empresa_id)){
                 let obj = params.bodegasPedidos.filter(item => item.empresa_id == encabezado.empresa_id);
                 empresaPedido = encabezado.empresa_id;
                 centroPedido = obj[0].centro_utilidad_id;
                 bodegaPedido = obj[0].bodega_id;
             }
-            
+
             let parametros = {
                 negocioSeleccionado: encabezado.codigo_unidad_negocio,
                 codigoProveedorId: encabezado.codigo_proveedor,
@@ -1469,7 +1466,7 @@ class Query {
                 bodegaPedido: bodegaPedido,
                 terminar_orden: false
             }
-            
+
 
             const ordenCompraId = await this.insertarOrdenCompra(parametros)
             encabezado.ordenId = ordenCompraId;
@@ -1481,25 +1478,25 @@ class Query {
                 return __gestionarDetalleOrdenesAgrupadas;
             }
         }
-        
+
     }
 
     async __gestionarDetalleOrdenesAgrupadas(params:any){
 
         let lengthParams = Object.keys(params.encabezado.detalle).length
-        let count = 0; 
-        
-        
+        let count = 0;
+
+
         while (count => lengthParams) {
-            
+
             let producto = params.encabezado.detalle[count];
             let respuestaInsert: any;
-            
+
             let parametros = {
                 empresaId: params.encabezado.empresa_id, proveedorId: params.encabezado.codigo_proveedor, laboratorioId: "", terminoBusqueda: producto.codigo_producto,
                 tipoBusqueda: 1
             }
-                
+
             const _producto = await this.listarAllProductsOrdenes(parametros);
 
             let _productoLength = _producto.payload.length
@@ -1510,28 +1507,28 @@ class Query {
                 producto.iva = _producto.payload[0].iva;
 
                 let parametros2 = {
-                    ordenPedidoId: params.encabezado.ordenId, 
-                    productoId: producto.codigo_producto, 
+                    ordenPedidoId: params.encabezado.ordenId,
+                    productoId: producto.codigo_producto,
                     cantidad: producto.cantidad,
-                    valor: producto.costo || producto.valor_unitario, 
+                    valor: producto.costo || producto.valor_unitario,
                     iva: producto.iva,
                 }
 
                 respuestaInsert = await this.insertarProductoOrdenCompra(parametros2)
             }
-            
+
             count++
 
             if(count == lengthParams){
                 return respuestaInsert
             }
-            
+
         }
     }
 
     async insertarOrdenCompra(params: any) {
-        let sql = `select 
-                        max(orden_pedido_id) +1 as orden_pedido_id 
+        let sql = `select
+                        max(orden_pedido_id) +1 as orden_pedido_id
                     from compras_ordenes_pedidos`;
 
         const query_0 = knex.raw(sql)
@@ -1553,7 +1550,7 @@ class Query {
                             bodega_pedido)
                         VALUES(:1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11)`
 
-        let parametros = {1: ordenPedidoId, 2: params.codigoProveedorId, 3: params.empresaId, 4: params.fechaOrden, 5: params.usuarioId, 6: params.estado, 
+        let parametros = {1: ordenPedidoId, 2: params.codigoProveedorId, 3: params.empresaId, 4: params.fechaOrden, 5: params.usuarioId, 6: params.estado,
             7: params.negocioSeleccionado, 8: params.observacion, 9: params.empresaIdPedido, 10: params.centroUtilidadPedido, 11: params.bodegaPedido
         }
 
@@ -1607,7 +1604,7 @@ class Query {
                     0) as total_novedades,
                     b.descripcion_entrada,
                     'dft_action' as opciones,
-                    (c.id||' - '||c.descripcion) as novedad                    
+                    (c.id||' - '||c.descripcion) as novedad
                 from
                     compras_ordenes_pedidos_detalle a
                 inner join
@@ -1684,16 +1681,16 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    
+
     async guardarNovedades(obj: any){
         let lengthDatos = obj.productos.length
         let count = 0
-        
+
         while (count => lengthDatos) {
 
             let insertarNovedadProducto: any = ''
             let updateNovedadProducto: any = ''
-            
+
             let item = obj.productos[count]
 
             let data = {
@@ -1701,7 +1698,7 @@ class Query {
                 observacionId: obj.observacionId
             }
 
-            const listarNovedadPorObservacion = await this.listarNovedadPorObservacion(data)        
+            const listarNovedadPorObservacion = await this.listarNovedadPorObservacion(data)
 
             if (listarNovedadPorObservacion.payload.length === 0) {
                 let obj1 = {
@@ -1730,7 +1727,7 @@ class Query {
     }
 
     async insertarNovedadProducto(obj: any){
-        let sql = `INSERT INTO novedades_ordenes_compras (item_id, observacion_orden_compra_id, descripcion, usuario_id, descripcion_entrada) 
+        let sql = `INSERT INTO novedades_ordenes_compras (item_id, observacion_orden_compra_id, descripcion, usuario_id, descripcion_entrada)
                     VALUES ( :1, :2, :3, :4, :5 ) RETURNING id as novedad_id`;
 
         let parametros = {1: obj.itemId, 2: obj.observacionId, 3: obj.descripcionNovedad, 4: obj.usuarioId, 5: obj.descripcionEntrada}
@@ -1744,14 +1741,14 @@ class Query {
                     VALUES ( :1, :2, :3, :4, now())`
 
         let parametros = {1: obj.novedadId, 2: obj.nameFile, 3: obj.nameFile, 4: obj.usuarioId}
-        
+
         const query_0 = knex.raw(sql, parametros)
         console.log("insertarArchivoNovedadProducto Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
     }
 
     async updateNovedadProducto(obj: any){
-        let sql = `UPDATE novedades_ordenes_compras SET 
+        let sql = `UPDATE novedades_ordenes_compras SET
                     observacion_orden_compra_id = :2, descripcion = :3, usuario_id = :4, descripcion_entrada = :5  WHERE id = :1 returning id as novedad_id `;
 
         let parametros = {1: obj.novedadId, 2: obj.observacionId, 3: obj.descripcionNovedad, 4: obj.usuarioId, 5: obj.descripcionEntrada}
@@ -1769,7 +1766,7 @@ class Query {
             const result = await this.eliminarNovedad(obj)
             return result
         }
-        
+
     }
 
     async listarArchivoNovedadProducto(obj: any){
@@ -1844,7 +1841,7 @@ class Query {
 
     async listarOrdenCompraProveedor(obj:any){
 
-        console.log("listarOrdenCompraProveedor query -------------------------- ", obj);        
+        console.log("listarOrdenCompraProveedor query -------------------------- ", obj);
 
         let and = ''
 
@@ -1856,29 +1853,29 @@ class Query {
 
         var where = `(SELECT (copdt.total_unidades - copdt.total_unidades_recibidas) as pendientes
                     FROM (
-                    SELECT SUM(copd.numero_unidades) as total_unidades, 
+                    SELECT SUM(copd.numero_unidades) as total_unidades,
                     SUM(COALESCE(copd.numero_unidades_recibidas,0)) as total_unidades_recibidas
-                    FROM compras_ordenes_pedidos_detalle copd 
-                    WHERE copd.orden_pedido_id = a.orden_pedido_id 
-                    ) as copdt ) > 0 
-                    --AND a.orden_pedido_id::text ilike '%${obj.termino_busqueda}%' 
+                    FROM compras_ordenes_pedidos_detalle copd
+                    WHERE copd.orden_pedido_id = a.orden_pedido_id
+                    ) as copdt ) > 0
+                    --AND a.orden_pedido_id::text ilike '%${obj.termino_busqueda}%'
                     ${and}
                     AND a.estado NOT IN ('2', '5') `;
         if(obj.bloquearestado==='true'){
-            where=`a.orden_pedido_id NOT IN 
-                    (SELECT orden_pedido_id 
-                    FROM compras_ordenes_pedidos 
-                    WHERE estado = '0' ) 
+            where=`a.orden_pedido_id NOT IN
+                    (SELECT orden_pedido_id
+                    FROM compras_ordenes_pedidos
+                    WHERE estado = '0' )
                     and a.empresa_id_pedido = '${obj.empresaId}'`
                     if(obj.centroUtilidad)
                     where +=  `and a.centro_utilidad_pedido = '${obj.centroUtilidad}'`;
-        }        
+        }
         if(obj.filtraUnidadNegocio !== undefined){
             where+=` AND a.codigo_unidad_negocio = '${obj.filtraUnidadNegocio}`;
         }
 
-        var sql = ` 
-            SELECT 
+        var sql = `
+            SELECT
                 a.orden_pedido_id as numero_orden,
                 a.orden_pedido_id as descripcion,
                 a.empresa_id,
@@ -1894,14 +1891,14 @@ class Query {
                 a.estado,
                 a.fecha_ingreso,
                 h.id,
-                CASE WHEN a.estado = '0' THEN 'Ingresada en bodega' 
-                        WHEN a.estado = '1' THEN 'Activa' 
-                        WHEN a.estado = '2' THEN 'Anulado' 
-                        WHEN a.estado = '3' THEN 'Recibida en bodega' 
-                        WHEN a.estado = '4' THEN 'Verificada en bodega' END as descripcion_estado, 
+                CASE WHEN a.estado = '0' THEN 'Ingresada en bodega'
+                        WHEN a.estado = '1' THEN 'Activa'
+                        WHEN a.estado = '2' THEN 'Anulado'
+                        WHEN a.estado = '3' THEN 'Recibida en bodega'
+                        WHEN a.estado = '4' THEN 'Verificada en bodega' END as descripcion_estado,
                 a.sw_orden_compra_finalizada,
-                CASE WHEN a.sw_orden_compra_finalizada = '0' THEN 'En Proceso ...' 
-                        WHEN a.sw_orden_compra_finalizada = '1' THEN 'Finalizada' END as estado_digitacion, 
+                CASE WHEN a.sw_orden_compra_finalizada = '0' THEN 'En Proceso ...'
+                        WHEN a.sw_orden_compra_finalizada = '1' THEN 'Finalizada' END as estado_digitacion,
                 a.observacion,
                 f.codigo_unidad_negocio,
                 f.imagen,
@@ -1911,20 +1908,20 @@ class Query {
                 To_char(a.fecha_orden,'dd-mm-yyyy') as fecha_registro,
                 coalesce(To_char(a.fecha_recibido,'dd-mm-yyyy'),'') as fecha_recibido,
                 coalesce(To_char(a.fecha_verificado,'dd-mm-yyyy'),'') as fecha_verificado,
-                CASE WHEN COALESCE (g.orden_pedido_id,0)=0 then 0 else 1 end as tiene_ingreso_temporal, 
+                CASE WHEN COALESCE (g.orden_pedido_id,0)=0 then 0 else 1 end as tiene_ingreso_temporal,
                 a.fecha_ingreso
             FROM compras_ordenes_pedidos a
-            inner join terceros_proveedores b on a.codigo_proveedor_id = b.codigo_proveedor_id  
-            inner join terceros c on  b.tipo_id_tercero = c.tipo_id_tercero and b.tercero_id=c.tercero_id 
+            inner join terceros_proveedores b on a.codigo_proveedor_id = b.codigo_proveedor_id
+            inner join terceros c on  b.tipo_id_tercero = c.tipo_id_tercero and b.tercero_id=c.tercero_id
             inner join empresas d on a.empresa_id = d.empresa_id
             inner join system_usuarios e on a.usuario_id = e.usuario_id
-            left join unidades_negocio f on a.codigo_unidad_negocio = f.codigo_unidad_negocio 
-            left join recepcion_mercancia as h on a.orden_pedido_id = h.orden_pedido_id 
+            left join unidades_negocio f on a.codigo_unidad_negocio = f.codigo_unidad_negocio
+            left join recepcion_mercancia as h on a.orden_pedido_id = h.orden_pedido_id
             left join (
                 select aa.orden_pedido_id from inv_bodegas_movimiento_tmp_ordenes_compra aa
             ) as g on a.orden_pedido_id = g.orden_pedido_id
-            WHERE ${where} AND a.codigo_proveedor_id = ${obj.codigo_proveedor_id} 
-            order by 1 DESC 
+            WHERE ${where} AND a.codigo_proveedor_id = ${obj.codigo_proveedor_id}
+            order by 1 DESC
             limit 200`;
 
         const query_0 = knex.raw(sql)
@@ -2046,9 +2043,9 @@ class Query {
     }
 
     async insertarDetalleOrdenCompra(obj: any, transaccion = null) {
-        
-        let sql = `INSERT INTO 
-            compras_ordenes_pedidos_detalle ( 
+
+        let sql = `INSERT INTO
+            compras_ordenes_pedidos_detalle (
                 orden_pedido_id,
                 codigo_producto,
                 numero_unidades,
@@ -2063,7 +2060,7 @@ class Query {
                 } else {
                     sql += `NULL, `;
                 }
-                
+
                 if (obj.fecha_vencimiento !== undefined) {
                     sql += `'${obj.fecha_vencimiento}'`;
                 } else {
@@ -2073,21 +2070,21 @@ class Query {
 
         let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Global.builderSelectResponse(query, true, transaccion);        
+            query.transacting(transaccion);
+        let result = await this.Global.builderSelectResponse(query, true, transaccion);
         // console.log("insertarDetalleOrdenCompra Query ---------------------------------- ", query.toString());
         return this.Global.checkQueryAll(result, 'Error al insertar detalle del pedido', null, null, transaccion);
     }
 
     async updateItemDetalleOrdenCompra(obj: any, transaccion = null) {
-        
+
         let sql = `UPDATE  compras_ordenes_pedidos_detalle SET numero_unidades = (numero_unidades - ${obj.cantidadSolicitada} ) \
             where orden_pedido_id = '${obj.numeroPedido}' and codigo_producto = '${obj.codProducto}' and (numero_unidades - ${obj.cantidadSolicitada}) > 0 and item_id = ${obj.itemId}`;
 
         let query = knex.raw(sql)
         if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Global.builderSelectResponse(query, true, transaccion);        
+            query.transacting(transaccion);
+        let result = await this.Global.builderSelectResponse(query, true, transaccion);
         // console.log("updateItemDetalleOrdenCompra Query ---------------------------------- ", query.toString());
         return this.Global.checkQueryAll(result, 'Error al actualizar el numero de unidades del producto', null, null, transaccion);
     }
@@ -2096,7 +2093,7 @@ class Query {
         let where="";
         let join="";
         let select="";
-        if(obj.filtro!=='' && obj.filtro !== 'undefined' && obj.filtro !== undefined){        
+        if(obj.filtro!=='' && obj.filtro !== 'undefined' && obj.filtro !== undefined){
             where=" AND (a.numero_unidades - COALESCE(numero_unidades_recibidas,0)) != 0 ";
             join ="JOIN inventarios_productos as c ON (a.codigo_producto=c.codigo_producto)";
             select=",c.estado = '1' as estadoProducto";
@@ -2104,7 +2101,7 @@ class Query {
 
         let sql = `select * from (
                 select
-                a.item_id, 
+                a.item_id,
                 h.item_id_compras,
                 a.orden_pedido_id as numero_orden,
                 a.codigo_producto,
@@ -2126,19 +2123,19 @@ class Query {
                 a.fecha_vencimiento_temp
                 ${select}
                 from compras_ordenes_pedidos_detalle a
-                inner join compras_ordenes_pedidos e on a.orden_pedido_id  = e.orden_pedido_id 
+                inner join compras_ordenes_pedidos e on a.orden_pedido_id  = e.orden_pedido_id
                 ${join}
                 left join inv_bodegas_movimiento_tmp_ordenes_compra as g on (a.orden_pedido_id=g.orden_pedido_id)
             left join inv_bodegas_movimiento_tmp_d as h on (h.usuario_id=g.usuario_id and h.doc_tmp_id=g.doc_tmp_id and a.codigo_producto=h.codigo_producto and a.item_id=h.item_id_compras)
                 left join (
                     select a.codigo_proveedor_id ,  b.codigo_producto , c.politica as politicas_producto, b.valor_pactado
-                    from contratacion_produc_proveedor a 
+                    from contratacion_produc_proveedor a
                     inner join contratacion_produc_prov_detalle b on a.contratacion_prod_id = b.contratacion_prod_id
-                    left join contratacion_produc_proveedor_politicas c on b.contrato_produc_prov_det_id = c.contrato_produc_prov_det_id 
+                    left join contratacion_produc_proveedor_politicas c on b.contrato_produc_prov_det_id = c.contrato_produc_prov_det_id
                 ) as f on e.codigo_proveedor_id = f.codigo_proveedor_id and a.codigo_producto = f.codigo_producto
-                left join compras_ordenes_pedidos_productosfoc prodfoc on 
-                (e.orden_pedido_id=prodfoc.orden_pedido_id and a.codigo_producto=prodfoc.codigo_producto AND prodfoc.empresa_id = e.empresa_id   
-                and prodfoc.sw_autorizado = '0' and a.item_id=prodfoc.item_id) 
+                left join compras_ordenes_pedidos_productosfoc prodfoc on
+                (e.orden_pedido_id=prodfoc.orden_pedido_id and a.codigo_producto=prodfoc.codigo_producto AND prodfoc.empresa_id = e.empresa_id
+                and prodfoc.sw_autorizado = '0' and a.item_id=prodfoc.item_id)
             ) AS a where a.numero_orden = '${obj.numeroOrden}' and a.estado = '1' and ( a.codigo_producto ilike '%${obj.terminoBusqueda}%' or
             a.descripcion_producto ilike '%${obj.terminoBusqueda}%' ) ${where}`;
 
@@ -2188,21 +2185,19 @@ class Query {
         };
 
         let query = knex.raw(sql, parametros)
-        if (transaccion)
-            query.transacting(transaccion);                                     
-        let result = await this.Global.builderSelectResponse(query, true, transaccion);        
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Global.builderSelectResponse(query, true, transaccion);
         console.log("insertarBodegaMovimientoTmpProducto Query ---------------------------------- "/*, query.toString()*/);
         return this.Global.checkQueryAll(result, 'Error al actualizar el numero de unidades del producto', null, null, transaccion);
     }
 
 
-    async raw_detalle_orden_compra(obj: any){
+    async raw_detalle_orden_compra(obj: any, transaccion = null){
         let sql = ` SELECT codigo_producto , sum(numero_unidades) FROM  compras_ordenes_pedidos_detalle WHERE orden_pedido_id = ${obj.ordenPedidoId} group by codigo_producto `
-
         let query = knex.raw(sql)
-        let result = await this.Global.builderSelectResponse(query, true);
-        // console.log("consultaDetalleOrdenCompra Query ---------------------------------- ", query.toString());
-        return this.Global.checkQueryAll(result, 'Error al obtener detalle orden compra');
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Global.builderSelectResponse(query, true, transaccion);
+        return this.Global.checkQueryAll(result, 'Error al obtener detalle orden compra raw', null, null, transaccion);
     }
 
     async listarAutorizacionCompras(obj:any){
@@ -2233,7 +2228,7 @@ class Query {
             "b"."justificacion_ingreso",
             to_char("b"."fecha_ingreso", 'YYYY-MM-DD') as fecha_ingreso,
             "b"."cantidad",
-            "b"."lote",            
+            "b"."lote",
             to_char("b"."fecha_vencimiento", 'YYYY-MM-DD') as fecha_vencimiento,
             "b"."porcentaje_gravamen",
             "b"."total_costo",
@@ -2266,7 +2261,7 @@ class Query {
             "system_usuarios" as "e"
                 on "b"."usuario_id_autorizador_2" = "e"."usuario_id"
         where
-            "b"."empresa_id" = '${obj.empresa}' 
+            "b"."empresa_id" = '${obj.empresa}'
             ${where}
             and "b"."sw_autorizado" = '${estado}'`
 
@@ -2277,8 +2272,8 @@ class Query {
     }
 
     async ingresarBodegaMovimientoTmpOrden(datos: any, transaccion = null){
-        var sql = ` insert into 
-            inv_bodegas_movimiento_tmp_d ( 
+        var sql = ` insert into
+            inv_bodegas_movimiento_tmp_d (
                     usuario_id,
                     doc_tmp_id,
                     empresa_id,
@@ -2308,18 +2303,18 @@ class Query {
 
 
     async modificarAutorizacionOrdenCompras(datos: any, transaccion = null){
-        
-        var sql = ` update compras_ordenes_pedidos_productosfoc set 
+
+        var sql = ` update compras_ordenes_pedidos_productosfoc set
                 usuario_id_autorizador = ${datos.usuarioAutorizador},
                 sw_autorizado = '${datos.swAutorizado}',
                 observacion_autorizacion = '${datos.observacion}',
                 usuario_id_autorizador_2 = ${datos.usuarioAutorizador2},
                 sw_no_autoriza = '${datos.swNoAutoriza == null? '': datos.swNoAutoriza}'
             where empresa_id = '${datos.empresaId}'
-                and centro_utilidad = '${datos.centroUtilidadId}' 
+                and centro_utilidad = '${datos.centroUtilidadId}'
                 and bodega = '${datos.bodegaId}'
-                and orden_pedido_id = ${datos.orden} 
-                and codigo_producto = '${datos.codProducto}' 
+                and orden_pedido_id = ${datos.orden}
+                and codigo_producto = '${datos.codProducto}'
                 and lote = '${datos.lote}' `
 
         var query = knex.raw(sql)

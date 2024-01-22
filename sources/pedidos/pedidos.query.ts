@@ -3,6 +3,7 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import Stns from '../../lib/Settings';
 import Cnts from '../../lib/Constants';
+import { query } from 'express';
 
 class PedidosQuery {
 
@@ -398,7 +399,7 @@ class PedidosQuery {
 
 
 
-    async consultarExistenciasProducto(empresaId , centroUtilidadId, bodegaId, codigoProducto, filtro){
+    async consultarExistenciasProducto(empresaId, centroUtilidadId, bodegaId, codigoProducto, filtro, transaccion = null){
         let sqlAux: any = '';
         let vencimiento: any = '';
         let excluirTempotal: any= '';
@@ -470,10 +471,10 @@ class PedidosQuery {
                         a.fecha_registro desc,
                         fecha_vencimiento desc`;
 
-        const query_0 = knex.raw(sql, parametros)
-        console.log("consultarExistenciasProducto Query ---------------------------------- "/*, query_0.toString()*/);
-        let result =  await this.Glb.rawSelectResponse(query_0);
-        return this.Glb.checkQueryAll(result);
+        const query = knex.raw(sql, parametros)
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, transaccion});
     }
 
     async consultarCantidadTotalPendienteProducto(empresaId, bodegaId, codigoProducto, fechaRegistroPedido){

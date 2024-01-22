@@ -140,7 +140,7 @@ export class SeleccionLotesComponent implements OnInit {
             this._snackBar.open('Hay unidades pendiente por favor seleccionelas o justifique la razon', 'w');
         if(!this.esCantidadIngresadaValida()) return;
         else {
-            let auditar = await this.service.post('auditarProductoDocumentoTemporal', {
+            let auditar = await this.service.post( this.pedido.esCliente ? 'auditarProductoDocumentoTemporalClientes' : 'auditarProductoDocumentoTemporalFarmacias', {
                 docTmpId: this.pedido.temporal.documento_temporal_id,
                 numeroPedido: this.pedido.temporal.numero_pedido,
                 justificacion: {justificacionAuditor: this.pedido.justificacion?.descripcion, observacionAuditor: this.pedido.observacionAuditor},

@@ -1,3 +1,4 @@
 export const glob = {
-    newToken: ''
+    newToken: '',
+    trx: null
 };

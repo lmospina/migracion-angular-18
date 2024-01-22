@@ -656,8 +656,8 @@ export default class documentosbodegasController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         data.serverUrl = this.Glb.getReqReferer(req)
-        let error = await this.dsbsHlp.execCrearDocumento(data);
-        res.send(this.Glb.r(error));
+        let payload = await this.dsbsHlp.execCrearDocumento(data);
+        res.send(this.Glb.r({payload}));
     }
 
     /**

@@ -170,8 +170,9 @@ export class SelcccionarLoteComponent implements OnInit {
     async consultarDisponibilidadProducto(){
         let disponibilidad = await this.service.get('consultarDisponibilidadProducto', {numeroPedido: this.pedido.numero_pedido ,codigoProducto: this.pedido.producto.codigo_producto , identificador: this.pedido.esCliente ? 'CL' : 'FM'})
         if(this._snackBar.valError(disponibilidad)) return {};
-        if(disponibilidad?.payload)
-            this.pedido.dispobibilidad = disponibilidad?.payload;
+        if(disponibilidad?.payload){
+            this.pedido.disponibilidad = disponibilidad?.payload;
+        }
     }
 
     async agregarItemADocumento(row){

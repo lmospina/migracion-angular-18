@@ -42,231 +42,10 @@ export class AuditoriaPedidoComponent implements OnInit {
 
     ngOnInit(): void {
 
-        // const state:any = this.location.getState();
-        this.pedido = {
-            "documento_temporal_id": 134474,
-            "usuario_id": 1350,
-            "bodegas_doc_id": 2318,
-            "numero_pedido": 273663,
-            "tipo_id_cliente": "NIT",
-            "identificacion_cliente": "805027743",
-            "nombre_cliente": "DUMIAN MEDICAL S.A.S",
-            "direccion_cliente": "CR 36 A 6 42 TEMPLETE",
-            "telefono_cliente": "5141810",
-            "tipo_id_vendedor": "CC ",
-            "idetificacion_vendedor": "67039648",
-            "nombre_vendedor": "TATIANA C",
-            "estado": "1",
-            "observacion": "Cotizacion Dusoft nuevo :)",
-            "descripcion_estado": "Activo",
-            "estado_actual_pedido": "7",
-            "descripcion_estado_actual_pedido": "En Auditoria",
-            "estado_separacion": "2",
-            "descripcion_estado_separacion": "En Auditoria",
-            "fecha_registro": "02-01-2024",
-            "fecha_separacion_pedido": "02-01-2024",
-            "empresa_id": "EC",
-            "es_pedido_origen": null,
-            "es_pedido_destino": null,
-            "es_pedido_final": null,
-            "responsables": [
-                {
-                    "numero_pedido": 273663,
-                    "estado": "7",
-                    "descripcion_estado": "En Auditoria",
-                    "operario_id": 24,
-                    "nombre_responsable": "Mauricio Barrios",
-                    "usuario_id_responsable": 1350,
-                    "usuario_id": 1350,
-                    "nombre_usuario": "MAURICIO BARRIOS",
-                    "fecha_asignacion": "2024-01-02T15:36:36.029Z",
-                    "fecha_registro": "2024-01-02T15:36:36.029Z",
-                    "sw_terminado": "0"
-                },
-                {
-                    "numero_pedido": 273663,
-                    "estado": "6",
-                    "descripcion_estado": "Separacion Finalizada",
-                    "operario_id": 24,
-                    "nombre_responsable": "Mauricio Barrios",
-                    "usuario_id_responsable": 1350,
-                    "usuario_id": 1350,
-                    "nombre_usuario": "MAURICIO BARRIOS",
-                    "fecha_asignacion": "2024-01-02T15:33:03.471Z",
-                    "fecha_registro": "2024-01-02T15:33:03.471Z",
-                    "sw_terminado": "1"
-                },
-                {
-                    "numero_pedido": 273663,
-                    "estado": "1",
-                    "descripcion_estado": "Asignado",
-                    "operario_id": 206,
-                    "nombre_responsable": "MAURICIO BARRIOS",
-                    "usuario_id_responsable": 1350,
-                    "usuario_id": 1350,
-                    "nombre_usuario": "MAURICIO BARRIOS",
-                    "fecha_asignacion": "2024-01-02T13:26:39.036Z",
-                    "fecha_registro": "2024-01-02T13:26:39.036Z",
-                    "sw_terminado": "1"
-                },
-                {
-                    "numero_pedido": 273663,
-                    "estado": "0",
-                    "descripcion_estado": "No Asignado",
-                    "operario_id": null,
-                    "nombre_responsable": null,
-                    "usuario_id_responsable": null,
-                    "usuario_id": 1350,
-                    "nombre_usuario": "MAURICIO BARRIOS",
-                    "fecha_asignacion": "2024-01-02T13:22:59.615Z",
-                    "fecha_registro": "2024-01-02T13:22:59.615Z",
-                    "sw_terminado": "1"
-                }
-            ],
-            "auditor_responsable": "Mauricio Barrios",
-            "auditor_operario_id": 24,
-            "auditor_usuario_id": 1350,
-            "separador_responsable": "MAURICIO BARRIOS",
-            "separador_operario_id": 206,
-            "separador_usuario_id": 1350
-        }
-        this.pedido = {
-            "documento_temporal_id": 134457,
-            "usuario_id": 1350,
-            "bodegas_doc_id": 2318,
-            "numero_pedido": 273653,
-            "tipo_id_cliente": "NIT",
-            "identificacion_cliente": "805027743",
-            "nombre_cliente": "DUMIAN MEDICAL S.A.S",
-            "direccion_cliente": "CR 36 A 6 42 TEMPLETE",
-            "telefono_cliente": "5141810",
-            "tipo_id_vendedor": "CC ",
-            "idetificacion_vendedor": "67039648",
-            "nombre_vendedor": "TATIANA C",
-            "estado": "1",
-            "observacion": "Cotizacion Dusoft nuevo :)",
-            "descripcion_estado": "Activo",
-            "estado_actual_pedido": "7",
-            "descripcion_estado_actual_pedido": "En Auditoria",
-            "estado_separacion": "2",
-            "descripcion_estado_separacion": "En Auditoria",
-            "fecha_registro": "11-12-2023",
-            "fecha_separacion_pedido": "13-12-2023",
-            "empresa_id": "EC",
-            "es_pedido_origen": "273653 - 273652 - PP - DUMIAN MEDICAL S.A.S",
-            "es_pedido_destino": null,
-            "es_pedido_final": null,
-            "responsables": [
-                {
-                    "numero_pedido": 273653,
-                    "estado": "7",
-                    "descripcion_estado": "En Auditoria",
-                    "operario_id": 24,
-                    "nombre_responsable": "Mauricio Barrios",
-                    "usuario_id_responsable": 1350,
-                    "usuario_id": 1350,
-                    "nombre_usuario": "MAURICIO BARRIOS",
-                    "fecha_asignacion": "2023-12-18T18:23:59.299Z",
-                    "fecha_registro": "2023-12-18T18:23:59.299Z",
-                    "sw_terminado": "0"
-                },
-                {
-                    "numero_pedido": 273653,
-                    "estado": "6",
-                    "descripcion_estado": "Separacion Finalizada",
-                    "operario_id": 24,
-                    "nombre_responsable": "Mauricio Barrios",
-                    "usuario_id_responsable": 1350,
-                    "usuario_id": 1350,
-                    "nombre_usuario": "MAURICIO BARRIOS",
-                    "fecha_asignacion": "2023-12-18T18:22:22.082Z",
-                    "fecha_registro": "2023-12-18T18:22:22.082Z",
-                    "sw_terminado": "1"
-                },
-                {
-                    "numero_pedido": 273653,
-                    "estado": "1",
-                    "descripcion_estado": "Asignado",
-                    "operario_id": 206,
-                    "nombre_responsable": "MAURICIO BARRIOS",
-                    "usuario_id_responsable": 1350,
-                    "usuario_id": 1350,
-                    "nombre_usuario": "MAURICIO BARRIOS",
-                    "fecha_asignacion": "2023-12-11T14:20:06.336Z",
-                    "fecha_registro": "2023-12-11T14:20:06.336Z",
-                    "sw_terminado": "1"
-                }
-            ],
-            "auditor_responsable": "Mauricio Barrios",
-            "auditor_operario_id": 24,
-            "auditor_usuario_id": 1350,
-            "separador_responsable": "MAURICIO BARRIOS",
-            "separador_operario_id": 206,
-            "separador_usuario_id": 1350
-        }
-        this.pedido = {
-            "documento_temporal_id": 134483,
-            "usuario_id": 1350,
-            "bodegas_doc_id": 0,
-            "numero_pedido": 273683,
-            "tipo_id_cliente": "NIT",
-            "identificacion_cliente": "830080649",
-            "nombre_cliente": "DUANA Y CIA LTDA",
-            "direccion_cliente": "avenida 2c norte calle 73 esquina, brisas de los álamos",
-            "telefono_cliente": "4882020",
-            "tipo_id_vendedor": "CC ",
-            "idetificacion_vendedor": "67039648",
-            "nombre_vendedor": "TATIANA C",
-            "estado": "1",
-            "observacion": "Cotizacion Dusoft nuevo :)",
-            "descripcion_estado": "Activo",
-            "estado_actual_pedido": "6",
-            "descripcion_estado_actual_pedido": "Separacion Finalizada",
-            "estado_separacion": "1",
-            "descripcion_estado_separacion": "Separacion Finalizada",
-            "fecha_registro": "12-01-2024",
-            "fecha_separacion_pedido": "12-01-2024",
-            "empresa_id": "EC",
-            "es_pedido_origen": null,
-            "es_pedido_destino": "273682 - 273683 - PP - YEISON STIVEN MANCILLA ORDOÑEZ",
-            "es_pedido_final": null,
-            "responsables": [
-                {
-                    "numero_pedido": 273683,
-                    "estado": "6",
-                    "descripcion_estado": "Separacion Finalizada",
-                    "operario_id": 24,
-                    "nombre_responsable": "Mauricio Barrios",
-                    "usuario_id_responsable": 1350,
-                    "usuario_id": 1350,
-                    "nombre_usuario": "MAURICIO BARRIOS",
-                    "fecha_asignacion": "2024-01-12T21:33:19.417Z",
-                    "fecha_registro": "2024-01-12T21:33:19.417Z",
-                    "sw_terminado": "1"
-                },
-                {
-                    "numero_pedido": 273683,
-                    "estado": "1",
-                    "descripcion_estado": "Asignado",
-                    "operario_id": 206,
-                    "nombre_responsable": "MAURICIO BARRIOS",
-                    "usuario_id_responsable": 1350,
-                    "usuario_id": 1350,
-                    "nombre_usuario": "MAURICIO BARRIOS",
-                    "fecha_asignacion": "2024-01-12T21:32:59.216Z",
-                    "fecha_registro": "2024-01-12T21:32:59.216Z",
-                    "sw_terminado": "1"
-                }
-            ],
-            "separador_responsable": "MAURICIO BARRIOS",
-            "separador_operario_id": 206,
-            "separador_usuario_id": 1350
-        };
 
-
-        if(true){
-        // if(state?.pedido){
-        //     this.pedido = state.pedido;
+        const state:any = this.location.getState();
+        if(state?.pedido){
+            this.pedido = state.pedido;
             this.route.data.subscribe((data) => {
                 console.log('data *******************', data)
                 this.pedido.tipo = data.tipo;
@@ -335,7 +114,7 @@ export class AuditoriaPedidoComponent implements OnInit {
       * @returns {void}
     */
      async listarProductos() {
-        const listado = await this.srvc.post('auditoriaProductosClientes', { numeroPedido: this.pedido.numero_pedido, terminoBusqueda: this.filtroBusqueda, filtro: {codigoBarras: this.codigoBarras, descripcionProducto: !this.codigoBarras}});
+        const listado = await this.srvc.post(this.pedido.tipo == 1 ? 'auditoriaProductosClientes' : 'auditoriaProductosFarmacias', { numeroPedido: this.pedido.numero_pedido, terminoBusqueda: this.filtroBusqueda, filtro: {codigoBarras: this.codigoBarras, descripcionProducto: !this.codigoBarras}});
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
         this.inicializarTablaSeparados();
@@ -441,7 +220,7 @@ export class AuditoriaPedidoComponent implements OnInit {
     }
 
     async auditarPedido(producto, auditado){
-        let auditoria = await this.srvc.post('auditarProductoDocumentoTemporal', {
+        let auditoria = await this.srvc.post(this.pedido.tipo == 1 ?  'auditarProductoDocumentoTemporalClientes' : 'auditarProductoDocumentoTemporalFarmacias', {
             docTmpId: this.temporal.documento_temporal_id,
             numeroPedido: this.pedido.numero_pedido,
             justificacion: {},
@@ -455,12 +234,21 @@ export class AuditoriaPedidoComponent implements OnInit {
     }
 
     async generarDocumentoDespachoClientes(){
-        let generarDocumento = await this.srvc.post('generarDocumentoDespachoClientes', {
+        let generarDocumento = await this.srvc.post(this.pedido.tipo == 1 ? 'generarDocumentoDespachoClientes' : 'generarDocumentoDespachoFarmacias', {
             docTmpId: this.temporal.documento_temporal_id,
             numeroPedido: this.pedido.numero_pedido,
         });
         if(this._snackBar.valError(generarDocumento)) return {};
-        this._snackBar.open('Se ha generado el producto');
+        let base = '../../../../assets/documents_generated/generals/';
+        if(generarDocumento.payload.multiple){
+
+            window.open(base + generarDocumento.payload.multiple.pdf, '_blank')
+            this._snackBar.open(`Se ha auditado correctamente y se ha creado el pedido final: ${generarDocumento.payload.multiple.pedidoFinal}`);
+        } else this._snackBar.open(`Se ha auditado correctamente`);
+        window.open(base + generarDocumento.payload.namePdf, '_blank');
+        this.volver()
+
+
     }
 
     volver(){

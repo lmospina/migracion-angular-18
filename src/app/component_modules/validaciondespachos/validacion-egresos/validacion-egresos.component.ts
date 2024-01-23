@@ -146,13 +146,7 @@ export class AprobacionDespachoComponent implements OnInit {
   //--------------------------Variables y Constructor--------------------------//
 
   config  = {ctrl: this}
-  // paginaActual: number = 1
-  // page = {
-  //   limit: 17,
-  //   count: 34,
-  //   offset: 0,
-  //   pageSize: 10
-  // };
+  filesUpload:any
   columnas:any = {...this.tabla.columnas}
   opened_:  boolean
   loading: boolean = false
@@ -173,6 +167,8 @@ export class AprobacionDespachoComponent implements OnInit {
   totalCajas: any
   totalNeveras: any
   totalBolsas: any
+  despachoId: any
+  disabledBtnGuardar: boolean = true
 
   constructor(public dialogRef: MatDialogRef<ValidacionEgresosComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
@@ -226,7 +222,7 @@ export class AprobacionDespachoComponent implements OnInit {
 
   async agregarDocumento(){
     await this.validarExistenciaDocumento()
-    let prefijo = await this.validarPrefijoEmpresasOtras()    
+    let prefijo = await this.validarPrefijoEmpresasOtras()
     let multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(1)
     
 
@@ -257,7 +253,7 @@ export class AprobacionDespachoComponent implements OnInit {
       
       this.inicializarTabla();
       this.tabla.resizeTable(600);
-      this.limpiarVariables()      
+      this.limpiarVariables()
     }else{
       this._snackBar.open('Debe diligenciar los campos del formulario', 'e')
     }
@@ -275,9 +271,11 @@ export class AprobacionDespachoComponent implements OnInit {
       let result = await this.validarExistenciaDocumentoAprobado(prefijo, multiplesDocumentosOtros)
 
       if (result.payload?.documentosAprobados.length > 0) {
-        this.existenciaDocumento = true;
+        this.existenciaDocumento = false;
         // this.ventanaDocumentosAprobados(result.payload.documentosAprobados);
-      } else {
+      } else if (result.payload?.documentosNoAprobados.length > 0){
+        this.existenciaDocumento = false;
+      }else {
         this.existenciaDocumento = true;
       }
     }
@@ -285,8 +283,8 @@ export class AprobacionDespachoComponent implements OnInit {
 
   async __multiplesDocumentosOtros(estado){
     let prefijo = await this.validarPrefijoEmpresasOtras()
-    var multiplesDocumentosOtros = []
-    var numeroIngresado = this.valueNumero
+    let multiplesDocumentosOtros = []
+    let numeroIngresado = this.valueNumero
     if (numeroIngresado === '0' || numeroIngresado === undefined) {
       this._snackBar.open('El campo numero es obligatorio y no puede ser 0', 'e')
       this.valueNumero = undefined
@@ -329,25 +327,36 @@ export class AprobacionDespachoComponent implements OnInit {
     });
 
     dialogRef.afterClosed().subscribe(async result => {
-        // console.log('result *******************************', result);
-        // if(result?.response?.invalidos?.length){
-        //     const dialogRef = this.dialog.open(ErroresArchivoPlanoFarmacias, {
-        //         data: {invalidos: result.response.invalidos}
-        //     });
-        //     dialogRef.afterClosed().subscribe(async result => {});
-        // }
-
-        // if(result?.response?.validos){
-        //     this.pedido.esTemporal = true;
-        //     this._snackBar.open(`Se cargaron ${result.response.validos} pruebas satisfactoriamente`);
-        //     let detalle = await this.consultarDetallePedidoTemporal();
-        //     this.pedido.productos = detalle;
-        //     this.inicializarTabla();
-        // }
+      dialogRef.close()
     });
   }
 
+  async aprobarDespacho(){
+    // await this.validarExistenciaDocumento()
 
+    if (this.selectSalida === true) {
+      if (this.listaDocAdicionado.length > 0) {
+          this.registrarAprobacionTabla(1);
+      } else {
+          // this.registrarAprobacion(1);
+      }
+    } else {
+      // this.validarCantidadCajasNeveras();
+    }
+  }
+
+  
+  async registrarAprobacionTabla(estado){
+    await this.validarExistenciaDocumento()
+    let prefijo = await this.validarPrefijoEmpresasOtras()
+    let obj = {}
+    let totalCajas = 0
+    let totalNeveras = 0
+    let totalBolsas = 0
+    let documentos = this.listaDocAdicionado
+    let numeroDocumento = this.valueNumero
+  }
+  
 
   //-----------------------------------Tabla-----------------------------------//
 
@@ -398,16 +407,45 @@ export class AprobacionDespachoComponent implements OnInit {
     if(this._snackBar.valError(result)) return []
     return result
   }
-
   
   async cargarArchivo(file: any){
     const formData = new FormData();
     formData.append('files', file);
-    for(let i = 0; i < file.length; i++) {
-      formData.append('files', file[i], file[i].name);
-      formData.append('nameFile', file[i].name)
+    if (this.selectSalida) {
+      if (this.valuePrefijoM == undefined || this.valuePrefijoM == '') {
+        this._snackBar.open('Se debe diligenciar el prefijo para poder cargar las imagenes', 'w')
+        return
+      }else if(this.valueNumero == undefined || this.valueNumero == ''){
+        this._snackBar.open('Se debe diligenciar el numero para poder cargar las imagenes', 'w')
+        return
+      }else{
+        for(let i = 0; i < file.length; i++) {
+          const name = this.valuePrefijoM.toUpperCase()+'-'+this.valueNumero+'-'+file[i].name
+          formData.append('files', file[i], name);
+          formData.append('nameFile', name)
+        }
+        let reponse = await this.vdService.upload('uploadFile', formData)
+        return reponse
+      }
+    }else if(!this.selectSalida){
+      if (this.valueDocumentos == undefined || this.valueDocumentos == '') {
+        this._snackBar.open('Se debe seleccionar el prefijo para poder cargar las imagenes', 'w')
+        return
+      }else if(this.valueNumero == undefined || this.valueNumero == ''){
+        this._snackBar.open('Se debe diligenciar el numero para poder cargar las imagenes', 'w')
+        return
+      }else{
+        console.log("todo correcto false ---------------- ", this.valueDocumentos);
+        for(let i = 0; i < file.length; i++) {
+          const name = this.valueDocumentos.prefijo+'-'+this.valueNumero+'-'+file[i].name
+          formData.append('files', file[i], name);
+          formData.append('nameFile', name)
+        }
+        let reponse = await this.vdService.upload('uploadFile', formData)
+        return reponse
+      }
     }
-    let reponse = await this.vdService.upload('uploadFile', formData)
-    return reponse
   }
+
+  
 }

@@ -2937,8 +2937,8 @@ class Query {
                     .on("b.paciente_id", "c.afiliado_id");
             })
             .leftJoin("domicilios_formula AS df", function () {
-                this.on("df.evolucion_id", obj.evolucion_id)
-                    .on(knex.raw("(df.estado = '0' or df.estado = '3')"));
+                this.on(knex.raw(`df.evolucion_id = ${obj.evolucion_id}`))
+                     .on(knex.raw("(df.estado = '0' or df.estado = '3')"));
             })
             .innerJoin("planes_rangos AS d", function () {
                 this.on("c.plan_atencion", "d.plan_id")
@@ -2974,24 +2974,24 @@ class Query {
     async profesionalFormula(obj)
     {
         var columnas = ["hc.medico_id",
-        "pro.nombre",
-        "pro.tipo_id_tercero",
-        "pro.tercero_id",
-        "tipos.descripcion"
-    ];
+            "pro.nombre",
+            "pro.tipo_id_tercero",
+            "pro.tercero_id",
+            "tipos.descripcion"
+        ];
 
-    var query = knex.select(columnas)
-        .from('hc_formulacion_antecedentes as hc')
-        .leftJoin('profesionales_usuarios AS usu', function () {
-            //                this.on("hc.medico_id", "usu.usuario_id");
-            this.on(knex.raw("CAST(hc.medico_id AS numeric) = usu.usuario_id"));
-        }).leftJoin('profesionales AS pro', function () {
-            this.on("usu.tipo_tercero_id", "pro.tipo_id_tercero")
-                .on("usu.tercero_id", "pro.tercero_id");
-        }).leftJoin('tipos_profesionales AS tipos', function () {
-            this.on("pro.tipo_profesional", "tipos.tipo_profesional");
-        })
-        .where('hc.evolucion_id', obj.evolucion_id);
+        var query = knex.select(columnas)
+            .from('hc_formulacion_antecedentes as hc')
+            .leftJoin('profesionales_usuarios AS usu', function () {
+                //                this.on("hc.medico_id", "usu.usuario_id");
+                this.on(knex.raw("CAST(hc.medico_id AS numeric) = usu.usuario_id"));
+            }).leftJoin('profesionales AS pro', function () {
+                this.on("usu.tipo_tercero_id", "pro.tipo_id_tercero")
+                    .on("usu.tercero_id", "pro.tercero_id");
+            }).leftJoin('tipos_profesionales AS tipos', function () {
+                this.on("pro.tipo_profesional", "tipos.tipo_profesional");
+            })
+            .where('hc.evolucion_id', obj.evolucion_id);
 
         console.log("Query de profesionalFormula >>> ", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
@@ -2999,6 +2999,510 @@ class Query {
 
     }
 
+    async listarMedicamentosPendientesDispensados(obj)
+    {
+
+
+        var columnas = ["dd.codigo_producto",
+            knex.raw("round(dd.cantidad) as numero_unidades"),
+            knex.raw("TO_CHAR(dd.fecha_vencimiento,'YYYY-MM-DD') AS fecha_vencimiento"),
+            "dd.lote",
+            knex.raw("fc_descripcion_producto_alterno(dd.codigo_producto) as descripcion_prod"),
+            "dd.sw_pactado",
+            knex.raw("fc_descripcion_producto_molecula(dd.codigo_producto) as molecula"),
+            "dd.total_costo",
+            knex.raw("to_char(d.fecha_registro,'YYYY-mm-dd') as fecha_entrega"),
+            knex.raw("'1' as pendiente_dispensado"),
+            knex.raw("TO_CHAR((select fecha_registro as fecha_entrega \
+                                FROM hc_pendientes_por_dispensar  AS e \
+                               WHERE e.evolucion_id  = " + obj.evolucion_id + " and sw_estado='1' limit 1),'YYYY-MM-DD') as fecha_pendiente")];
+
+
+
+        var query = knex.select(columnas)
+            .from('hc_formulacion_despachos_medicamentos_pendientes as tmp')
+            .innerJoin('bodegas_documentos as d',
+                function () {
+                    this.on("tmp.bodegas_doc_id", "d.bodegas_doc_id")
+                        .on("tmp.numeracion", "d.numeracion");
+                }).innerJoin('bodegas_documentos_d AS dd', function () {
+                    this.on("d.bodegas_doc_id", "dd.bodegas_doc_id")
+                        .on("d.numeracion", "dd.numeracion");
+                })
+            .where('evolucion_id', obj.evolucion_id).andWhere("d.todo_pendiente", "!=", 1);
+
+        console.log("Query de listarMedicamentosPendientesDispensados >>> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+
+    }
+    async listarUltimaDispensacionFormula_Farmacia_Apoyo(obj)
+    {
+        var colSubQueryD = ["dd.codigo_producto",
+            "dd.cantidad as cantidad_entrega",
+            "dd.fecha_vencimiento",
+            "dd.lote",
+            knex.raw("fc_descripcion_producto_alterno(dd.codigo_producto) as descripcion_prod"),
+            "dd.sw_pactado",
+            knex.raw("fc_descripcion_producto_molecula(dd.codigo_producto) as molecula"),
+            "dd.total_costo",
+            knex.raw("'1' as pendiente_dispensado"),
+            knex.raw("(select fecha_registro as fecha_entrega from hc_pendientes_por_dispensar  AS e where e.evolucion_id  = " + obj.evolucion_id + " and sw_estado='1' limit 1) as fecha_pendiente"),
+            "d.usuario_id",
+            "sys.nombre",
+            "sys.descripcion",
+            knex.raw("'dispensacion_hc' as sistema"),
+            "d.fecha_registro as fecha_entrega",
+            knex.raw("to_char(now()- d.fecha_registro,'dd') as dias_de_entregado"),
+            knex.raw("(SELECT min(hcf.fecha_registro) FROM dispensacion_estados hcf WHERE hcf.evolucion_id = " + obj.evolucion_id + " )as fecha"),
+            "d.fecha_registro",
+            "inv.grupo_id",
+            "d.numero_entrega_actual"
+        ];
+
+        var colSubQueryC = [
+            "a.codigo_producto",
+            "a.cantidad_entrega as numero_unidades",
+            knex.raw("TO_CHAR(a.fecha_vencimiento,'YYYY-MM-DD')AS fecha_vencimiento"),
+            "a.lote",
+            "a.descripcion_prod",
+            knex.raw("fc_descripcion_producto_alterno(a.codigo_producto) as molecula"),
+            "a.usuario_id",
+            "a.nombre",
+            "a.descripcion",
+            "a.sw_pactado",
+            "a.total_costo",
+            "a.fecha",
+            "a.numero_entrega_actual as entrega",
+            knex.raw("'hc_dispensaciontodo' as sistema"),
+            "a.dias_de_entregado",
+            "a.fecha_entrega as fecha_entrega",
+            "a.grupo_id",
+            knex.raw("'1' as tipo_entrega")
+        ];
+
+
+        var subQueryD = knex.select(colSubQueryD)
+            .from("hc_formulacion_despachos_medicamentos_pendientes as tmp")
+            .innerJoin("bodegas_documentos AS d", function () {
+                this.on("tmp.bodegas_doc_id", "d.bodegas_doc_id")
+                    .on("tmp.numeracion", "d.numeracion");
+            })
+            .innerJoin("bodegas_documentos_d AS dd", function () {
+                this.on("d.bodegas_doc_id", "dd.bodegas_doc_id")
+                    .on("d.numeracion", "dd.numeracion");
+            })
+            .innerJoin("system_usuarios AS sys", function () {
+                this.on("d.usuario_id", "sys.usuario_id");
+            })
+            .innerJoin("inventarios_productos AS inv", function () {
+                this.on("dd.codigo_producto", "inv.codigo_producto");
+            })
+            .where(function () {
+                this.where("tmp.evolucion_id", obj.evolucion_id)
+                    .andWhere(knex.raw("d.todo_pendiente != '1'"));
+
+            }).as("a");
+
+        var subQuery = knex.select(colSubQueryC)
+            .from(subQueryD)
+            .where("a.fecha_entrega", knex.select(knex.raw("distinct(max(d2.fecha_registro))"))
+                .from("hc_formulacion_despachos_medicamentos_pendientes AS tmp2")
+                .innerJoin("bodegas_documentos AS d2", function () {
+                    this.on("tmp2.bodegas_doc_id", "d2.bodegas_doc_id")
+                        .on("tmp2.numeracion", "d2.numeracion");
+                })
+                .where("tmp2.evolucion_id", obj.evolucion_id)
+                .andWhere(knex.raw("d2.todo_pendiente != '1'"))
+            ).as("entrega");
+
+        var colQuery = ["entrega.codigo_producto",
+            knex.raw("round(entrega.numero_unidades)as numero_unidades"),
+            "entrega.fecha_vencimiento",
+            "entrega.lote",
+            "entrega.descripcion_prod",
+            "entrega.molecula",
+            "entrega.usuario_id",
+            "entrega.nombre",
+            "entrega.descripcion",
+            "entrega.sw_pactado",
+            "entrega.total_costo",
+            "entrega.fecha",
+            knex.raw("case when entrega.entrega = 0 then 'Pendientes'  \
+            else ' No.'||entrega.entrega  \
+            end as entrega"),
+            "entrega.sistema",
+            "entrega.dias_de_entregado",
+            knex.raw("to_char(entrega.fecha_entrega, 'YYYY-MM-DD')as fecha_entrega"),
+            "entrega.grupo_id",
+            "entrega.tipo_entrega"
+        ];
+
+        var query = knex.column(colQuery)
+            .from(subQuery)
+            .where(knex.raw("to_char(entrega.fecha_entrega,'YYYY-MM-DD') =  to_char((SELECT fecha_ultima_entrega FROM dispensacion_estados WHERE evolucion_id = " + obj.evolucion_id + "),'YYYY-MM-DD')"));
+
+        console.log("Query de listarUltimaDispensacionFormula_Farmacia_Apoyo >>> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+        
+    }
+
+    async listarUltimaDispensacionFormula(obj)
+    {
+
+        var colQueryTodo = [
+            "todo.codigo_producto",
+            "todo.numero_unidades",
+            "todo.fecha_vencimiento AS fecha_vencimiento",
+            "todo.lote",
+            "todo.descripcion_prod",
+            knex.raw("fc_descripcion_producto_alterno(todo.codigo_producto) as molecula"),
+            "todo.usuario_id",
+            "todo.nombre",
+            "todo.descripcion",
+            "todo.sw_pactado",
+            "todo.total_costo",
+            "todo.fecha",
+            "todo.entrega",
+            knex.raw("'hc_dispensaciontodo' as sistema"),
+            "todo.dias_de_entregado",
+            "todo.fecha_entrega as fecha_entrega",
+            "todo.grupo_id",
+            "todo.tipo_entrega",
+    
+    
+            "todo.bodegas_doc_id",
+            "todo.numeracion",
+            "todo.fecha_documento"
+        ];
+    
+        var colSubQuery = ["k.codigo_producto",
+            "k.numero_unidades",
+            knex.raw("TO_CHAR(k.fecha_vencimiento,'YYYY-MM-DD')AS fecha_vencimiento"),
+            "k.lote",
+            "k.descripcion_prod",
+            knex.raw("fc_descripcion_producto_alterno(k.codigo_producto) as molecula"),
+            "k.usuario_id",
+            "k.nombre",
+            "k.descripcion",
+            "k.sw_pactado",
+            "k.total_costo",
+            "k.fecha",
+            "k.grupo_id",
+            "k.numero_entrega_actual as entrega",
+            "k.sistema",
+            "k.dias_de_entregado",
+            "k.fecha_entrega as fecha_entrega",
+            "k.tipo_entrega",
+    
+    
+    
+            "k.bodegas_doc_id",
+            "k.numeracion",
+            "k.fecha_documento"
+        ];
+    
+        var colSubQueryA = ["dd.codigo_producto",
+            "dd.cantidad as numero_unidades",
+            "dd.fecha_vencimiento",
+            "dd.lote",
+            "dd.sw_pactado",
+            "dd.total_costo",
+            knex.raw("fc_descripcion_producto_alterno(dd.codigo_producto) as descripcion_prod"),
+            "sys.usuario_id",
+            "sys.nombre",
+            "sys.descripcion",
+            knex.raw("'dispensacion_hc' as sistema"),
+            knex.raw("d.fecha_registro as fecha_entrega"),
+            knex.raw("to_char(now()- d.fecha_registro,'dd') as dias_de_entregado"),
+            knex.raw("(SELECT min(hcf.fecha_formulacion) FROM hc_formulacion_antecedentes hcf  WHERE hcf.evolucion_id = " + obj.evolucion_id + ")as fecha"),
+            "d.fecha_registro",
+            "inv.grupo_id",
+            "d.numero_entrega_actual",
+            knex.raw("'1' as tipo_entrega"),
+    
+            "hc.bodegas_doc_id",
+            "hc.numeracion",
+            "d.fecha_registro as fecha_documento"
+        ];
+        var colSubQueryB = ["dd.codigo_producto",
+            "dd.cantidad as numero_unidades",
+            "dd.fecha_vencimiento",
+            "dd.lote",
+            "dd.sw_pactado",
+            "dd.total_costo",
+            knex.raw("fc_descripcion_producto_alterno(dd.codigo_producto) as descripcion_prod"),
+            "sys.usuario_id",
+            "sys.nombre",
+            "sys.descripcion",
+            knex.raw("'dispensacion_hc' as sistema"),
+            knex.raw("d.fecha_registro as fecha_entrega"),
+            knex.raw("to_char(now()- d.fecha_registro,'dd') as dias_de_entregado"),
+            knex.raw("(SELECT min(hcf.fecha_formulacion) FROM hc_formulacion_antecedentes hcf  WHERE hcf.evolucion_id = " + obj.evolucion_id + ")as fecha"),
+            "d.fecha_registro",
+            "inv.grupo_id",
+            "d.numero_entrega_actual",
+            knex.raw("'0' as tipo_entrega"),
+    
+            "hc.bodegas_doc_id",
+            "hc.numeracion",
+            "d.fecha_registro as fecha_documento"
+        ];
+    
+        var colSubQueryD = ["dd.codigo_producto",
+            "dd.cantidad as cantidad_entrega",
+            "dd.fecha_vencimiento",
+            "dd.lote",
+            knex.raw("fc_descripcion_producto_alterno(dd.codigo_producto) as descripcion_prod"),
+            "dd.sw_pactado",
+            knex.raw("fc_descripcion_producto_molecula(dd.codigo_producto) as molecula"),
+            "dd.total_costo",
+            knex.raw("'1' as pendiente_dispensado"),
+            knex.raw("(select fecha_registro as fecha_entrega from hc_pendientes_por_dispensar  AS e where e.evolucion_id  = " + obj.evolucion_id + " and sw_estado='1' limit 1) as fecha_pendiente"),
+            "d.usuario_id",
+            "sys.nombre",
+            "sys.descripcion",
+            knex.raw("'dispensacion_hc' as sistema"),
+            "d.fecha_registro as fecha_entrega",
+            knex.raw("to_char(now()- d.fecha_registro,'dd') as dias_de_entregado"),
+            knex.raw("(SELECT min(hcf.fecha_registro) FROM dispensacion_estados hcf WHERE hcf.evolucion_id = " + obj.evolucion_id + " )as fecha"),
+            "d.fecha_registro",
+            "inv.grupo_id",
+            "d.numero_entrega_actual",
+    
+            "tmp.bodegas_doc_id",
+            "tmp.numeracion",
+            "d.fecha_registro as fecha_documento"
+        ];
+    
+        var colSubQueryC = [
+            "a.codigo_producto",
+            "a.cantidad_entrega as numero_unidades",
+            knex.raw("TO_CHAR(a.fecha_vencimiento,'YYYY-MM-DD')AS fecha_vencimiento"),
+            "a.lote",
+            "a.descripcion_prod",
+            knex.raw("fc_descripcion_producto_alterno(a.codigo_producto) as molecula"),
+            "a.usuario_id",
+            "a.nombre",
+            "a.descripcion",
+            "a.sw_pactado",
+            "a.total_costo",
+            "a.fecha",
+            "a.numero_entrega_actual as entrega",
+            knex.raw("'hc_dispensaciontodo' as sistema"),
+            "a.dias_de_entregado",
+            "a.fecha_entrega as fecha_entrega",
+            "a.grupo_id",
+            knex.raw("'1' as tipo_entrega"),
+    
+            "a.bodegas_doc_id",
+            "a.numeracion",
+            "a.fecha_documento"
+        ];
+    
+        var subQueryD = knex.select(colSubQueryD)
+            .from("hc_formulacion_despachos_medicamentos_pendientes as tmp")
+            .innerJoin("bodegas_documentos AS d", function () {
+                this.on("tmp.bodegas_doc_id", "d.bodegas_doc_id")
+                    .on("tmp.numeracion", "d.numeracion");
+            })
+            .innerJoin("bodegas_documentos_d AS dd", function () {
+                this.on("d.bodegas_doc_id", "dd.bodegas_doc_id")
+                    .on("d.numeracion", "dd.numeracion");
+            })
+            .innerJoin("system_usuarios AS sys", function () {
+                this.on("d.usuario_id", "sys.usuario_id");
+            })
+            .innerJoin("inventarios_productos AS inv", function () {
+                this.on("dd.codigo_producto", "inv.codigo_producto");
+            })
+            .where(function () {
+                this.where("tmp.evolucion_id", obj.evolucion_id)
+                    .andWhere(knex.raw("d.todo_pendiente != '1'"));
+    
+            }).as("a");
+    
+    
+        var subQueryAUnionB = knex.select(colSubQueryA)
+            .from("hc_formulacion_despachos_medicamentos_pendientes as hc")
+            .innerJoin("bodegas_documentos AS d", function () {
+                this.on("hc.bodegas_doc_id", "d.bodegas_doc_id")
+                    .on("hc.numeracion", "d.numeracion");
+            })
+            .innerJoin("bodegas_documentos_d AS dd", function () {
+                this.on("d.bodegas_doc_id", "dd.bodegas_doc_id")
+                    .on("d.numeracion", "dd.numeracion");
+            })
+            .innerJoin("system_usuarios AS sys", function () {
+                this.on("d.usuario_id", "sys.usuario_id");
+            })
+            .innerJoin("inventarios_productos AS inv", function () {
+                this.on("dd.codigo_producto", "inv.codigo_producto");
+            })
+            .where(function () {
+                this.where("hc.evolucion_id", obj.evolucion_id)
+                    .andWhere("d.todo_pendiente", '1');
+            })
+            .union(function () {
+                this.select(colSubQueryB)
+                    .from("hc_formulacion_despachos_medicamentos as hc")
+                    .innerJoin("bodegas_documentos AS d", function () {
+                        this.on("hc.bodegas_doc_id", "d.bodegas_doc_id")
+                            .on("hc.numeracion", "d.numeracion");
+                    })
+                    .innerJoin("bodegas_documentos_d AS dd", function () {
+                        this.on("d.bodegas_doc_id", "dd.bodegas_doc_id")
+                            .on("d.numeracion", "dd.numeracion");
+                    })
+                    .innerJoin("system_usuarios AS sys", function () {
+                        this.on("d.usuario_id", "sys.usuario_id");
+                    })
+                    .innerJoin("inventarios_productos AS inv", function () {
+                        this.on("dd.codigo_producto", "inv.codigo_producto");
+                    })
+                    .where(function () {
+                        this.where("hc.evolucion_id", obj.evolucion_id);
+                    });
+            }).as("k");
+    
+        var subQueryB = knex.column(colSubQuery).from(subQueryAUnionB).as("todo");
+    
+        var subQuery = knex.column(colQueryTodo)
+            .from(subQueryB)
+            .where(knex.raw("todo.entrega = (SELECT max(numero_entrega_actual) from dispensacion_estados where evolucion_id = " + obj.evolucion_id + " )"))
+            .union(function () {
+                this.select(colSubQueryC)
+                    .from(subQueryD)
+                    .where("a.fecha_entrega", knex.select(knex.raw("distinct(max(d2.fecha_registro))"))
+                        .from("hc_formulacion_despachos_medicamentos_pendientes AS tmp2")
+                        .innerJoin("bodegas_documentos AS d2", function () {
+                            this.on("tmp2.bodegas_doc_id", "d2.bodegas_doc_id")
+                                .on("tmp2.numeracion", "d2.numeracion");
+                        })
+                        .where("tmp2.evolucion_id", obj.evolucion_id)
+                        .andWhere(knex.raw("d2.todo_pendiente != '1'"))
+                    );
+            }).as("entrega");
+    
+        var colQuery = ["entrega.codigo_producto",
+            knex.raw("round(entrega.numero_unidades)as numero_unidades"),
+            "entrega.fecha_vencimiento",
+            "entrega.lote",
+            "entrega.descripcion_prod",
+            "entrega.molecula",
+            "entrega.usuario_id",
+            "entrega.nombre",
+            "entrega.descripcion",
+            "entrega.sw_pactado",
+            "entrega.total_costo",
+            "entrega.fecha",
+            knex.raw("case when entrega.entrega = 0 then 'Pendientes'  \
+                else ' No.'||entrega.entrega  \
+                end as entrega"),
+            "entrega.sistema",
+            "entrega.dias_de_entregado",
+            knex.raw("to_char(entrega.fecha_entrega, 'YYYY-MM-DD')as fecha_entrega"),
+            "entrega.grupo_id",
+            "entrega.tipo_entrega",
+    
+            "entrega.bodegas_doc_id",
+            "entrega.numeracion",
+            "entrega.fecha_documento"
+        ];
+        var query = knex.column(colQuery)
+            .from(subQuery)
+            //.where(knex.raw("entrega.fecha_entrega ilike '%'||(SELECT fecha_ultima_entrega FROM dispensacion_estados WHERE evolucion_id = " + obj.evolucion_id + ")||'%'"));
+            .where(knex.raw(`(entrega.bodegas_doc_id , entrega.numeracion) in (select bodegas_doc_id, numeracion from (
+                select a.bodegas_doc_id , a.numeracion, b.fecha_registro  
+                from hc_formulacion_despachos_medicamentos a
+                inner join bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id  and a.numeracion = b.numeracion 
+                where evolucion_id = ${obj.evolucion_id}
+                union all
+                select a.bodegas_doc_id , a.numeracion , b.fecha_registro 
+                from hc_formulacion_despachos_medicamentos_pendientes a
+                inner join bodegas_documentos b on a.bodegas_doc_id = b.bodegas_doc_id  and a.numeracion = b.numeracion 
+                where evolucion_id = ${obj.evolucion_id}
+            ) x order by fecha_registro desc limit 1)`));
+    
+    
+        if(obj.ultimoDespacho)
+            query.orderBy("fecha_documento", "desc");
+        
+        console.log("Query de listarUltimaDispensacionFormula >>> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async firmaPaciente (obj)
+    {
+        var query = knex.select("dataurl")
+            .from('firma_paciente')
+            .where('evolucion_id', obj.evolucion_id);
+
+        console.log("Query de firmaPaciente >>> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async listarTotalDispensacionesFormula(obj){
+        var colQuery = [knex.raw("TO_CHAR(k.fecha_registro,'YYYY-MM-DD') AS fecha_registro"),
+            "k.fecha",
+        knex.raw("cast(k.numero_entrega_actual as text) as Entrega"),
+            "k.codigo_producto",
+        knex.raw("round(k.numero_unidades) as numero_unidades"),
+        knex.raw("TO_CHAR(k.fecha_vencimiento,'YYYY-MM-DD') AS fecha_vencimiento"),
+            "k.lote",
+            "k.descripcion_prod",
+            "k.usuario_id",
+            "k.sistema",
+            "k.dias_de_entregado",
+            "k.fecha_entrega as fecha_entrega"];
+
+        var colSubQueryB = ["dd.codigo_producto",
+            "dd.cantidad as numero_unidades",
+            "dd.fecha_vencimiento",
+            "dd.lote",
+            knex.raw("fc_descripcion_producto_alterno(dd.codigo_producto) as descripcion_prod"),
+            "d.usuario_id",
+            knex.raw("'dispensacion_hc' as sistema"),
+            knex.raw("to_char(d.fecha_registro,'YYYY-mm-dd') as fecha_entrega"),
+            knex.raw("to_char(now()- d.fecha_registro,'dd') as dias_de_entregado"),
+            knex.raw("(\
+  SELECT min(fecha_formulacion) \
+  FROM hc_formulacion_antecedentes \
+  WHERE evolucion_id =" + obj.evolucion_id + " \
+  )as fecha"),
+            "d.fecha_registro",
+            "d.numero_entrega_actual"];
+
+        var subQueryB = knex.select(colSubQueryB).from("hc_formulacion_despachos_medicamentos_pendientes AS hc")
+            .innerJoin("bodegas_documentos AS d", function () {
+                this.on("hc.bodegas_doc_id", "d.bodegas_doc_id");
+                this.on("hc.numeracion", "d.numeracion");
+            }).innerJoin("bodegas_documentos_d AS dd", function () {
+                this.on("dd.bodegas_doc_id", "d.bodegas_doc_id");
+                this.on("dd.numeracion", "d.numeracion");
+            }).where("hc.evolucion_id", obj.evolucion_id)
+            .andWhere("d.todo_pendiente", '1')
+            .union(function () {
+                this.select(colSubQueryB).from("hc_formulacion_despachos_medicamentos AS hc")
+                    .innerJoin("bodegas_documentos AS d", function () {
+                        this.on("hc.bodegas_doc_id", "d.bodegas_doc_id");
+                        this.on("hc.numeracion", "d.numeracion");
+                    }).innerJoin("bodegas_documentos_d AS dd", function () {
+                        this.on("dd.bodegas_doc_id", "d.bodegas_doc_id");
+                        this.on("dd.numeracion", "d.numeracion");
+                    }).where("hc.evolucion_id", obj.evolucion_id);
+
+            }).as("k").orderBy("fecha_entrega", "asc");
+
+        var query = knex.select(colQuery).from(subQueryB);
+
+        console.log("Query de firmaPaciente >>> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
 
 }
 

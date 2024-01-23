@@ -89,6 +89,15 @@ router.route('/ajustarNumeroEntregaFormula')
 router.route('/generarPDfPendientes')
     .post((req: any, res: any) => tcWrapper(dispensacionHC.generarPDfPendientes, wrap, req, res)());
 
+router.route('/listarMedicamentosDispensados')
+    .get((req: any, res: any) => tcWrapper(dispensacionHC.listarMedicamentosDispensados, wrap, req, res)());
+
+router.route('/listarTodoMedicamentosDispensados')
+    .get((req: any, res: any) => tcWrapper(dispensacionHC.listarTodoMedicamentosDispensados, wrap, req, res)());
+
+// router.route('/listarTotalDispensacionesFormula')
+//     .get((req: any, res: any) => tcWrapper(dispensacionHC.listarTotalDispensacionesFormula, wrap, req, res)());
+
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));
 

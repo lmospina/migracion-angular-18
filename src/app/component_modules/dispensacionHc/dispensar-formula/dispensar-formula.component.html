@@ -109,13 +109,13 @@
                         <button mat-menu-item  *ngIf="(row['sw_estado']==1 || row['sw_estado']==2) && (row['formula_en_proceso']==0 && estadoFormula==1)" (click)="dispensar_formula(row,1)">
                             <i class="bi bi-eye-fill"></i> <span> Pendientes</span>
                         </button>
-                        <button mat-menu-item  *ngIf="(row['numero_entrega_actual'] > 0 )" (click)="prueba(row)">
+                        <button mat-menu-item  *ngIf="(row['numero_entrega_actual'] > 0 )" (click)="generarPDFtodoMedicamentosDispensados(row)">
                             <i class="bi bi-file-earmark-pdf-fill"></i> <span> Todo</span>
                         </button>
                         <button mat-menu-item  *ngIf="(row['numero_entrega_actual'] > 0 && (row['sw_estado']==1 || row['sw_estado']==2) )" (click)="generarPDfPendientes(row)">
                             <i class="bi bi-file-earmark-pdf-fill"></i> <span> Pendientes</span>
                         </button>
-                        <button mat-menu-item  *ngIf="(row['numero_entrega_actual'] > 0 )" (click)="prueba(row)">
+                        <button mat-menu-item  *ngIf="(row['numero_entrega_actual'] > 0 )" (click)="generarPDFmedicamentosDispensados(row,0)">
                             <i class="bi bi-file-earmark-pdf-fill"></i> <span> Ultima entrega</span>
                         </button>
                         <button mat-menu-item   *ngIf="(esUsuarioFarmaciaApoyo == false)" (click)="ventanaMovimiento(row)">

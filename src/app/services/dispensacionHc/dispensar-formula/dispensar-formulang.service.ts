@@ -12,7 +12,7 @@ export class DispensarFormulangService {
   emp: any = JSON.parse(localStorage.getItem('data') || '{}');
   modulo: any = { ...global.modulo };
 
-  constructor(private comunicacionesService: ComunicacionesService) { }
+  constructor(public comunicacionesService: ComunicacionesService) { }
 
   async get(api, obj: any) {
     var url = ApiRoutes.dispensacionHc[api];

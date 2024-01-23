@@ -74,6 +74,8 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
     console.log("numeroReceratio >>>>>>>>>>>>>> ",this.numeroReceratio);
     console.log("observacion >>>>>>>>>>>>>> ",this.observacion);
 
+    this.service.comunicacionesService.showLoader();
+
     var obj = {
       variable: 'ParametrizacionReformular',
       evolucion_id: this.data.evolucion_id,
@@ -105,28 +107,28 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
     }
 
 
-    console.log("this.estadoEntregaFormula >>> ", this.estadoEntregaFormula);
     
-
+    var dispensacion= null;
     if(this.estadoEntregaFormula === 0){
       if(this.todoPendiente == 1) {
-          let dispensacion_normal = await this.service.post('dispensacionNormal', obj);
-          if (this._snackBar.valError(dispensacion_normal)) return;
+           dispensacion = await this.service.post('dispensacionNormal', obj);
+          if (this._snackBar.valError(dispensacion)) return;
+          this._snackBar.open(dispensacion.payload.msg,'s')
       }else{
         let guardar_todo_pendiente = await this.service.post('guardarTodoPendiente', obj);
         if (this._snackBar.valError(guardar_todo_pendiente)) return;
+        // this._snackBar.open(guardar_todo_pendiente.payload.msg,'s')
       }
     }  
 
     if(this.estadoEntregaFormula === 1){
-      let dispensacion_pendientes = await this.service.post('dispensacionPendientes', obj);
-      if (this._snackBar.valError(dispensacion_pendientes)) return;
-
+      dispensacion = await this.service.post('dispensacionPendientes', obj);
+      if (this._snackBar.valError(dispensacion)) return;
+      this._snackBar.open(dispensacion.payload.msg,'s')
     }
+    this.service.comunicacionesService.hideLoader();
+    this.onClose(1, dispensacion.payload);
 
-    this.onClose(1);
-    // const ruta = `dispensacionHc/#/dispensar-formula`;
-    // this.router.navigate([ruta], { });
   }
 
   async consultarProductoTemporal() {
@@ -142,8 +144,9 @@ export class DispensacionRealizarEntregaComponent implements OnInit {
     await this.inicializarTabla();
   }
 
-  onClose(tipo = 0) {
-    this.dialogRef.close({tipo: tipo});
+  onClose(tipo = 0, dispensacion=null) {
+    
+    this.dialogRef.close({tipo: tipo, dispensacion: dispensacion});
   }
 
   ngOnInit(): void {

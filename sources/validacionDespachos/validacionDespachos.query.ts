@@ -476,6 +476,23 @@ class ValidacionDespachosQuery {
         return this.Glb.checkQueryAll(result);
     }
 
+    async listarImagenes(obj:any){
+        var column = [
+            "id",
+            "id_aprobacion",
+            "path"
+        ];
+    
+        var query = knex.column(column)
+            .select()
+            .from('aprobacion_despacho_planillas_imagenes')
+            .where("id_aprobacion", obj.id_aprobacion)
+
+        // console.log("listarImagenes Query ---------------------------------- "/*, query.toString()*/);
+        let result = await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
 }
 
 export default ValidacionDespachosQuery;

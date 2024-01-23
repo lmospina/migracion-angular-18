@@ -10,7 +10,7 @@
 
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%; text-align: center;">
-        <section style="position: absolute;">
+        <section style="display: flex;">
             <mat-checkbox color="primary" (change)="asignar('selectSalida', $event)">Seleccionar otras salidas</mat-checkbox>
         </section>
         <app-dft-select-srch-ngx _width="20%" [metodo]="listarEmpresas" [value]="valueEmpresas" [config]="config" [data]="listaEmpresas"
@@ -68,7 +68,7 @@
 <mat-divider></mat-divider>
 
 <div *ngIf="selectSalida" class="dft_mr_top_10">
-    <button mat-button style="width: 10%;" class="_bg_primary _color_white" (click)="agregarDocumento()">
+    <button mat-button style="width: 10%;" class="_bg_primary _color_white flexible-button" (click)="agregarDocumento()">
             <span class="glyphicon glyphicon-plus"><i class="bi bi-plus-circle"></i> Adicionar Doc</span>
     </button>
 
@@ -100,18 +100,18 @@
 </div>
 
 <div style="direction: rtl;">
-    <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" 
-    (click)="uploadImagen()">
-        <span class="glyphicon glyphicon-plus"><i class="bi bi-paperclip"></i> Adjuntar Imagenes</span>
+    <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button" 
+    (click)="uploadImagen()" [disabled]="despachoId == undefined">
+        <span class="glyphicon glyphicon-plus">Adjuntar Imagenes <i class="bi bi-paperclip"></i></span>
     </button>
 
-    <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" 
-    (click)="uploadImagen()">
-        <span class="glyphicon glyphicon-plus"><i class="bi bi-check-lg"></i> Guardar</span>
+    <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button" 
+    (click)="aprobarDespacho()">
+        <span class="glyphicon glyphicon-plus">Guardar <i class="bi bi-check-lg"></i></span>
     </button>
 
-    <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" 
+    <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button" 
     (click)="uploadImagen()">
-        <span class="glyphicon glyphicon-plus"><i class="bi bi-plus-lg"></i> Regresar</span>
+        <span class="glyphicon glyphicon-plus">Regresar <i class="bi bi-x"></i></span>
     </button>
 </div>

@@ -27,7 +27,7 @@ class DocumentosBodegasQuery {
 
         let sqlAux = " ";
 
-        if (obj.tipoDocumento !== '' || obj.tipoDocumento !== undefined) {
+        if (obj.tipoDocumento) {
             sqlAux = " AND c.tipo_doc_general_id = '" + obj.tipoDocumento + "' ";
         }
 

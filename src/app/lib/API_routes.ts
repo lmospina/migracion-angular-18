@@ -417,6 +417,7 @@ const ApiRoutes = {
         consultarDocumentosUsuario: ruta('consultarDocumentosUsuario', validacionDespachos),
         validarExistenciaDocumento: ruta('validarExistenciaDocumento', validacionDespachos),
         uploadFile: ruta('uploadFile', validacionDespachos),
+        listarImagenes: ruta('listarImagenes', validacionDespachos),
     },
 }
 

@@ -116,6 +116,15 @@ export default class validacionDespachosController {
         let response = await this.vdQry.listarRegistroSalida(req.query);
         res.send(this.Global.r({ error: false, payload: response }));
     }
+    
+    /**
+        * +Descripcion: Lista las salidas x descripcion, molecula o codigo
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarImagenes(req:Request, res:Response){        
+        let response = await this.vdQry.listarImagenes(req.query);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
 
     /**
         * +Descripcion: Crear registro de salida

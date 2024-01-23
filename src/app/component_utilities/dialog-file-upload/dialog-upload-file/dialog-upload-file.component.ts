@@ -27,19 +27,19 @@ export class DialogUploadFileComponent {
 
 
     constructor(
-        public dialogRef: MatDialogRef<DialogUploadFileComponent>,
-        @Inject(MAT_DIALOG_DATA) public info: any,
-        public dialog: MatDialog,
-        private _snackBar: SnackBarService)
+      public dialogRef: MatDialogRef<DialogUploadFileComponent>,
+      @Inject(MAT_DIALOG_DATA) public info: any,
+      public dialog: MatDialog,
+      private _snackBar: SnackBarService)
     { }
 
     onChange(fileList: any){
-        let file;
-        this.respuestaUpload = upload.fileList(fileList, null)
-        this.files = this.respuestaUpload.files;
-        file = this.files[0];
-        this.data = this.files
-        this.validarDatos();
+      let file;
+      this.respuestaUpload = upload.fileList(fileList, null)
+      this.files = this.respuestaUpload.files;
+      file = this.files[0];
+      this.data = this.files
+      this.validarDatos();
     }
 
     deleteFile(f){
@@ -73,21 +73,21 @@ export class DialogUploadFileComponent {
 
     //Cierra ventana sin hacer ningun cambio
     async cancelClick() {
-        this.dialogRef.close();
+      this.dialogRef.close();
     }
 
 
     //Cierra ventana y envia los datos ajustados
     async aceptClick(event) {
-        console.log('data <>========================>', this.data)
-        if(!this.disableButton){
-            this.disableButton = true
-            //Ejecuta la funcion envidada
-            let response: any = await this.metodo.apply(this.ctrl, [this.data]);
-            // console.log('response ::::::::::::::::::', response);
-            this.disableButton = false;
-        }
-
+      console.log('data <>========================>', this.data)
+      if(!this.disableButton){
+        this.disableButton = true
+        //Ejecuta la funcion envidada
+        let response: any = await this.metodo.apply(this.ctrl, [this.data]);
+        // console.log('response ::::::::::::::::::', response);
+        this.disableButton = false;
+      }
+      this.dialogRef.close();
     }
 
 }

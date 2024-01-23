@@ -391,6 +391,9 @@ const ApiRoutes = {
         registrarEvento: ruta('registrarEvento', dispensacionHc),
         ajustarNumeroEntregaFormula: ruta('ajustarNumeroEntregaFormula', dispensacionHc),
         generarPDfPendientes: ruta('generarPDfPendientes', dispensacionHc),
+        listarMedicamentosDispensados: ruta('listarMedicamentosDispensados', dispensacionHc),
+        listarTodoMedicamentosDispensados: ruta('listarTodoMedicamentosDispensados', dispensacionHc),
+        // listarTotalDispensacionesFormula: ruta('listarTotalDispensacionesFormula', dispensacionHc),
 
     },
 

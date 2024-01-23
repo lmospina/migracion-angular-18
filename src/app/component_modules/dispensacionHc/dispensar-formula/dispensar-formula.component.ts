@@ -461,6 +461,47 @@ export class DispensarFormulaComponent implements OnInit {
 
     window.open(namePdf, '_blank')
   }
+  
+  async generarPDFmedicamentosDispensados(row, estado=0)
+  {
+    
+    var obj = {
+      evolucion_id: row.evolucion_id,
+      tipoPacienteId: row.tipo_id_paciente,
+      pacienteId: row.paciente_id,
+      pendientes: estado
+    }
+    let medicamentos_PDF = await this.service.get('listarMedicamentosDispensados', obj);
+    if (this._snackBar.valError(medicamentos_PDF)) return;
+    console.log("medicamentos_PDF >>>>>>>>> ",medicamentos_PDF );
+    
+    // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
+    let namePdf = '../../../assets/documents_generated/generals/' + medicamentos_PDF.payload.namePdf;
+    console.log("namePdf>>>>>>>>> ", namePdf);
+
+    window.open(namePdf, '_blank')
+  }
+ 
+  async generarPDFtodoMedicamentosDispensados(row, estado=0)
+  {
+    console.log("row - listarTodoMedicamentosDispensados >>>>> ", row);
+    
+    var obj = {
+      evolucion_id: row.evolucion_id,
+      tipoPacienteId: row.tipo_id_paciente,
+      pacienteId: row.paciente_id,
+      pendientes: estado
+    }
+
+    let todo_medicamentos_PDF = await this.service.get('listarTodoMedicamentosDispensados', obj);
+    if (this._snackBar.valError(todo_medicamentos_PDF)) return;
+    console.log("medicamentos_PDF >>>>>>>>> ",todo_medicamentos_PDF );
+    
+    // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
+    let namePdf = '../../../assets/documents_generated/generals/' + todo_medicamentos_PDF.payload.namePdf;
+    console.log("namePdf>>>>>>>>> ", namePdf);
+    window.open(namePdf, '_blank');
+  }
 
   async ngOnInit(): Promise<void> {
     this.esUsuarioFarmaciaApoyo = this.dataPrincipal.esUsuarioFarmaciaApoyo;

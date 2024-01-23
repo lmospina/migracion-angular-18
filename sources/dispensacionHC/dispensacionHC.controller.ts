@@ -464,6 +464,39 @@ export default class dispensacionHCController {
         res.send(this.Glb.r({error: false, payload:response}));
 
     }
+
+    async listarMedicamentosDispensados(req:Request, res:Response)
+    {
+        let data:any = req.query;
+        let campos = [
+            {op: 'evolucion_id', txt: 'evolucion'},
+
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        
+        data.serverUrl = this.Glb.getReqReferer(req);
+        let response = await this.chHelper.listarMedicamentosDispensados(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+
+    }
     
+    async listarTodoMedicamentosDispensados(req:Request, res:Response)
+    {
+        let data:any = req.query;
+        let campos = [
+            {op: 'evolucion_id', txt: 'evolucion'},
+
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        
+        data.serverUrl = this.Glb.getReqReferer(req);
+        let response = await this.chHelper.listarTodoMedicamentosDispensados(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+
+    }
 
 }

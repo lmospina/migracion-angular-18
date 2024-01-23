@@ -346,6 +346,7 @@ class dispensacionHCHelper {
             
            
             var respons = {
+                msg:`se realizo la dispensacion de la formula ${numeroFormula}`,
                 dispensacion: numeroFormula,
                 evolucion_id: obj.evolucion_id,
                 tipoIdPaciente: obj.tipoIdPaciente,
@@ -1001,6 +1002,7 @@ class dispensacionHCHelper {
             
            
             var respons = {
+                msg:`se realizo la dispensacion de la formula ${numeroFormula}`,
                 dispensacion: numeroFormula,
                 evolucion_id: obj.evolucion_id,
                 tipoIdPaciente: obj.tipoIdPaciente,
@@ -1568,7 +1570,133 @@ class dispensacionHCHelper {
         })
 
         return pdf.payload;
+        
+    }
 
+    async listarMedicamentosDispensados(obj)
+    {
+        var productosDispensados;
+        var profesional;
+        var detalleCabecera;
+        var firma = {
+            documentoFirmado: false,
+            dataurl: null
+        }
+
+
+        var parametros = {
+            evolucion_id: obj.evolucion_id,
+            tipoPacienteId: obj.tipoPacienteId,
+            pacienteId: obj.pacienteId,
+            ultimo: 1,
+            estadoEntrega: 0
+        };
+
+        var esUsuarioFarmaciaApoyo = false;
+
+
+        var userFA = await this.hcQuery.esUsuarioFarmaciaApoyo(obj);
+        esUsuarioFarmaciaApoyo = (userFA.length>0)?true:false;
+
+
+        if (obj.pendientes === 1) {
+            productosDispensados = await this.hcQuery.listarMedicamentosPendientesDispensados(parametros);
+            
+        } 
+        else if (obj.pendientes !== 1 && esUsuarioFarmaciaApoyo) {        
+            productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula_Farmacia_Apoyo(parametros);
+        }else {
+            productosDispensados = await this.hcQuery.listarUltimaDispensacionFormula(parametros);
+        }
+        if (productosDispensados.length == 0) {throw{ msg: 'No hay pendientes por dispensar'};}
+        
+        if (productosDispensados[0].tipo_entrega === '1') {
+            parametros.estadoEntrega = 2;
+        }
+
+        // detalleCabecera = await this.hcQuery.obtenerCabeceraFormula(parametros);
+        detalleCabecera = await this.hcQuery.obtenerCabeceraFormula(parametros);
+
+        if (detalleCabecera.length == 0) {throw{ msg: 'Consulta sin resultados'};}
+        
+        var profesional = await this.hcQuery.profesionalFormula(parametros);
+        if (profesional.length == 0) {throw{ msg: 'Consulta sin resultados'};}
+        
+        
+        
+        parametros['bodegasDocId'] = productosDispensados[0].bodegas_doc_id ? productosDispensados[0].bodegas_doc_id : '';
+        parametros['numeracion'] = productosDispensados[0].numeracion ? productosDispensados[0].numeracion : '';
+        
+        var firmaPaciente = await this.hcQuery.firmaPaciente(parametros);
+        console.log("firmaPaciente >>>>>>> ", firmaPaciente);
+        
+
+        if (firmaPaciente.length > 0) {
+            firma.documentoFirmado = true; 
+            firma.dataurl= firmaPaciente[0].dataurl;
+        } 
+
+        var pdf = await this.__generarPdf({
+            archivoHtml: 'medicamentosDispensados.html',
+            reporte: "Medicamentos_dispensados",
+            serverUrl: obj.serverUrl,
+            productosDispensados: productosDispensados,
+            detalle: detalleCabecera[0],
+            firma: firma,
+            profesional: profesional,
+            usuarioImprime: obj.usuarioId
+        })
+
+        return pdf.payload;
+
+    }
+
+
+    async listarTodoMedicamentosDispensados(obj)
+    {
+
+    var productosDispensados;
+    var profesional;
+    var productosDispensadosPendientes;
+    var detalleCabecera;
+
+    var parametros = {
+        evolucion_id: obj.evolucion_id,
+        tipoPacienteId: obj.tipoPacienteId,
+        pacienteId: obj.pacienteId,
+        ultimo: 1,
+        estadoEntrega: 0
+    };
+
+    detalleCabecera = await this.hcQuery.obtenerCabeceraFormula(parametros);
+    if (detalleCabecera.length == 0) {throw{ msg: 'Consulta sin resultados'};}
+
+
+
+    var listaTotalDispensacionesFormula = await this.hcQuery.listarTotalDispensacionesFormula(obj);
+    productosDispensados = await this.__listaEntregasFormulas(listaTotalDispensacionesFormula);
+    // productosDispensados = obj.lista_total_dispensaciones;
+
+    var profesional = await this.hcQuery.profesionalFormula(parametros);
+    if (profesional.length == 0) {throw{ msg: 'Consulta sin resultados'};}
+
+    productosDispensadosPendientes = await this.hcQuery.listarMedicamentosPendientesDispensados(parametros);
+
+    var parametrosPdf = {
+        productosDispensados: productosDispensados,
+        serverUrl: obj.serverUrl,
+        detalle: detalleCabecera[0],
+        profesional: profesional,
+        archivoHtml: 'medicamentosDispensadosTodo.html',
+        reporte: "todo_dispensados"
+    };
+
+    if (productosDispensadosPendientes.length > 0) {
+        parametrosPdf['productosDispensadosPendientes'] = productosDispensadosPendientes;
+    }
+    
+    var pdf = await this.__generarPdf(parametrosPdf);
+    return pdf.payload;
         
     }
 
@@ -1605,10 +1733,32 @@ class dispensacionHCHelper {
 
         const response = await this.Glb.generatePdf(obj);
         return response;
+      }
+      async __listaEntregasFormulas(entregas)
+      {        
+          var listaEntregasFormulas  =[];
 
-
-
-        return true;
+          for (const entrega of entregas) {
+            var existe = false;
+              for (let i = 0; i < listaEntregasFormulas.length; i++) {
+                    // existe =(listaEntregasFormulas[i]['numeroEntrega'] == entrega.entrega)?true:existe;
+                    if (listaEntregasFormulas[i]['numeroEntrega'] == entrega.entrega) {
+                        existe=true;
+                        listaEntregasFormulas[i]['productos'].push(entrega);
+                    }
+                    
+              }
+              if (existe == false) {
+                  var objeto = 
+                    {
+                        numeroEntrega:entrega.entrega,
+                        productos:[entrega]
+                    }
+                  
+                listaEntregasFormulas.push(objeto)
+              }              
+          }
+          return listaEntregasFormulas;
       }
  
 

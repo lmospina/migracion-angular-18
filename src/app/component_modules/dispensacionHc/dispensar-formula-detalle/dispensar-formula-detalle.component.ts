@@ -7,7 +7,7 @@ import Tabla from '../../../helpers_g/tabla';
 import { DispensacionRealizarEntregaComponent } from '../dispensacion-realizar-entrega/dispensacion-realizar-entrega.component';
 import { DispensarAutorizaDispensacionComponent } from '../dispensar-autoriza-dispensacion/dispensar-autoriza-dispensacion.component';
 import { LotesMedicamentosFormuladosComponent } from '../lotes-medicamentos-formulados/lotes-medicamentos-formulados.component';
-
+import { subDays, format } from 'date-fns';
 
 
 @Component({
@@ -175,7 +175,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
           data: existenciasBodegas.payload.resultado[0],
           maxWidth: '38vw',
           maxHeight: '70vh',
-          height: '80%',
+          // height: '80%',
           width: '80%',
           // disableClose: true,
           animation: { to: 'left' }
@@ -208,8 +208,8 @@ export class DispensarFormulaDetalleComponent implements OnInit {
         const dialogRef = this._dialog.open(LotesMedicamentosFormuladosComponent, {
           data: data,
           maxWidth: 'none !important',
-          // maxHeight: '70vh',
-          height: '90%',
+          maxHeight: '95vh',
+          // height: '90%',
           width: '90%',
           // disableClose: true,
           animation: { to: 'left' }
@@ -264,8 +264,15 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     });
     dialogRef.afterClosed().subscribe(async result => {
       if (result.tipo = 1) {
-        const ruta = `dispensacionHc/#/dispensar-formula`;
-        this.router.navigate([ruta], {});
+
+        if (result.dispensacion != null) {
+          await this.generarPDfPendientes(result.dispensacion);
+          await this.generarPDFmedicamentosDispensados(result.dispensacion);
+        }
+
+        // const ruta = `dispensacionHc/#/dispensar-formula`;
+        const ruta = 'dispensacionHc/#/DispensacionHc';
+        this.router.navigate([ruta]);
       } else {
 
         if (this.data.pendientes === 0) {
@@ -282,12 +289,62 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     
   }
 
+
+  /* ------------------------------------------------------------------------------ */
+  /* -------------------------------- METODOS PDS --------------------------------- */
+  /* ------------------------------------------------------------------------------ */
+
+  async generarPDfPendientes(row)
+  {
+    console.log("row - generarPDfPendientes >>>>> ", row);
+    
+    var obj = {
+      evolucion_id: row.evolucion_id,
+      tipoPacienteId: row.tipoIdPaciente,
+      pacienteId: row.pacienteId
+    }
+    let pendietes_hc_PDF = await this.service.post('generarPDfPendientes', obj);
+    if (this._snackBar.valError(pendietes_hc_PDF)) return;
+    console.log("pendietes_hc_PDF >>>>>>>>> ",pendietes_hc_PDF );
+    
+    // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
+    let namePdf = '../../../assets/documents_generated/generals/' + pendietes_hc_PDF.payload.namePdf;
+    console.log("namePdf>>>>>>>>> ", namePdf);
+
+    window.open(namePdf, '_blank')
+  }
+  
+  async generarPDFmedicamentosDispensados(row, estado=0)
+  {
+    console.log("row - generarPDFmedicamentosDispensados >>>>> ", row);
+    
+    var obj = {
+      evolucion_id: row.evolucion_id,
+      tipoPacienteId: row.tipoIdPaciente,
+      pacienteId: row.pacienteId,
+      pendientes: estado
+    }
+    let medicamentos_PDF = await this.service.get('listarMedicamentosDispensados', obj);
+    if (this._snackBar.valError(medicamentos_PDF)) return;
+    console.log("medicamentos_PDF >>>>>>>>> ",medicamentos_PDF );
+    
+    // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
+    let namePdf = '../../../assets/documents_generated/generals/' + medicamentos_PDF.payload.namePdf;
+    console.log("namePdf>>>>>>>>> ", namePdf);
+
+    window.open(namePdf, '_blank')
+  }
+
+
+  
+
   async ngOnInit(): Promise<void> {
     console.log("data >>>>>>> ", this.data);
     this.esFormulaFarmaciaApoyo = this.data.esFormulaFarmaciaApoyo;
     this.Documento = this.data.paciente_id;
     this.paciente = this.data.nombres;
-    this.fecha_registro = this.data.fecha_registro;
+    var dte = new Date(this.data.fecha_registro)
+    this.fecha_registro = format(dte, 'yyyy-MM-dd');;
     this.fecha_formula = this.data.fecha_formulacion;
     this.evolucion = this.data.evolucion_id;
     this.tabla.resizeTable(600);

@@ -1,8 +1,9 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatDialogRef ,MAT_DIALOG_DATA } from '@angular/material/dialog';
 import Tabla from 'src/app/helpers_g/tabla';
 import { DispensarFormulangService } from 'src/app/services/dispensacionHc/dispensar-formula/dispensar-formulang.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
+import { DispensarFormulaDetalleComponent } from '../dispensar-formula-detalle/dispensar-formula-detalle.component';
 
 
 @Component({
@@ -20,6 +21,7 @@ export class LotesMedicamentosFormuladosComponent implements OnInit {
     private service: DispensarFormulangService,
     private _snackBar: SnackBarService,
     @Inject(MAT_DIALOG_DATA) public data: any,
+    private dialogRef: MatDialogRef<DispensarFormulaDetalleComponent>,
 
   ) { }
 
@@ -111,6 +113,10 @@ export class LotesMedicamentosFormuladosComponent implements OnInit {
     console.log("((fecha_vencimiento > fecha30Dias) ? 0 : 1) >>> ", (fecha_vencimiento > fecha30Dias) ? 0 : 1);
     
     return (fecha_vencimiento > fecha30Dias) ? 0 : 1;
+  }
+
+  onClose(data = null) {
+    this.dialogRef.close(data);
   }
 
 

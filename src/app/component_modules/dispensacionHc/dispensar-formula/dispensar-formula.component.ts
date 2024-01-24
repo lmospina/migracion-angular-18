@@ -497,10 +497,10 @@ export class DispensarFormulaComponent implements OnInit {
     if (this._snackBar.valError(todo_medicamentos_PDF)) return;
     console.log("medicamentos_PDF >>>>>>>>> ",todo_medicamentos_PDF );
     
-    // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
-    let namePdf = '../../../assets/documents_generated/generals/' + todo_medicamentos_PDF.payload.namePdf;
-    console.log("namePdf>>>>>>>>> ", namePdf);
-    window.open(namePdf, '_blank');
+    // // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
+    // let namePdf = '../../../assets/documents_generated/generals/' + todo_medicamentos_PDF.payload.namePdf;
+    // console.log("namePdf>>>>>>>>> ", namePdf);
+    // window.open(namePdf, '_blank');
   }
 
   async ngOnInit(): Promise<void> {

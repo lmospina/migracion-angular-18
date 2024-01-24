@@ -14,6 +14,9 @@ import nodemailer from 'nodemailer';
 import winston  from 'winston';
 import fs from 'fs';
 
+import { subDays, format as format_date, isWeekend } from 'date-fns';
+import Holidays from "date-holidays";
+
 
 class Global {
     Settings: any;
@@ -27,6 +30,7 @@ class Global {
     format1:string = 'MM-dd-yyyy';
     format2:string = 'MM-dd-yyyy HH:mm:ss';
     format3:string = 'dd-MM-yyyy';
+    hd: Holidays;
 
 
     constructor() {
@@ -39,6 +43,7 @@ class Global {
         this.nodemailer = nodemailer;
         this.fs = this.Libs.fs();
         this.redis_client = new Redis().redis_client;
+        this.hd = new Holidays("co");
     }
 
     formatMoney(num) {
@@ -668,6 +673,29 @@ class Global {
         return{
             docuemnto_id: "801",
         }
+    }
+
+    public sumarDiasHabiles(fechaInicial:Date, numeroDias:number) {
+
+        console.log("fechaEntrega >>> ", fechaInicial);
+        
+
+        const formato = 'yyyy/MM/dd';
+        const fechaFormatiada = format_date(fechaInicial, formato);
+
+        var fecha = new Date(fechaFormatiada);
+        var day_to_holyday = new Date(fechaFormatiada);
+        var dias = 0;
+        while (numeroDias>=dias) {
+            day_to_holyday.setDate(day_to_holyday.getDate() + 1);
+            if (!this.hd.isHoliday(day_to_holyday) && !isWeekend(fecha)) {/**el dia en que esta parado cuenta */
+                dias++; 
+            }
+            if (numeroDias>dias) { /**dia siguiente */
+                fecha.setDate(fecha.getDate() + 1);
+            }
+        }
+        return fecha;
     }
 
 }

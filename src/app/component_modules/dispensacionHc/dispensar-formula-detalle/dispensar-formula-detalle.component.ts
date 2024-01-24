@@ -26,7 +26,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
   cantidadPendiente: any = '';
 
   medicamentosFormulados: any = [];
-  medicamentosFormuladosPendientes: any = [];
+  // medicamentosFormuladosPendientes: any = [];
   medicamentosTemporales: any = [];
   esFormulaFarmaciaApoyo: boolean = false;
 
@@ -263,7 +263,9 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       animation: { to: 'left' }
     });
     dialogRef.afterClosed().subscribe(async result => {
-      if (result.tipo = 1) {
+      console.log("DispensacionRealizarEntregaComponent - result >>>> ",result );
+      
+      if (result.tipo == 1) {
 
         if (result.dispensacion != null) {
           await this.generarPDfPendientes(result.dispensacion);

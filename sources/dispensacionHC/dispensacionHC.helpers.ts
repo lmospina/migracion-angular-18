@@ -1,5 +1,6 @@
 // const { subDays, format } = require('date-fns');
-import { subDays, format } from 'date-fns';
+import { subDays, format, isWeekend } from 'date-fns';
+import Holidays from "date-holidays";
 import dispensacionHCQuery from './dispensacionHC.query';
 import AuthenticationHelper from '../authentication/authentication.helpers';
 import Global from '../../global_helpers/global.helpers';
@@ -518,13 +519,26 @@ class dispensacionHCHelper {
                 actualizarFechaUltimaEntrega = 0;
             }
             console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-            
+            var now = new Date();
+            var now2 = new Date();
+            var formato = 'yyyy-MM-dd';
 
+            var fechaEntrega = now.setDate(now.getDate() + 30);
+            var fechaMinima = format(now2.setDate(now2.getDate() + 25), formato);
+
+            console.log("fechaEntrega >>>>>>>>> ", fechaEntrega, " - typeof = ", typeof fechaEntrega);
+            console.log("fechaMinima >>>>>>>>> ", fechaMinima, " - typeof = ", typeof fechaMinima);
+
+            var sumarDiasHabiles = this.Glb.sumarDiasHabiles(new Date(fechaEntrega), 15);
+
+            console.log("sumarDiasHabiles >>> ", sumarDiasHabiles);
+
+            return sumarDiasHabiles
             //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-            return {fechaMaxima: "2024-02-22"};
+            // return {fechaMaxima: "2024-02-22"};
             //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-        }).then (async resultado=>{
+        }).then (async diasHabiles=>{
 
             if(temporales.length > 0){
             
@@ -540,7 +554,7 @@ class dispensacionHCHelper {
                             todoPendiente: 0,
                             fechaEntrega: fechaEntrega, 
                             fechaMinima:fechaMinima, 
-                            fechaMaxima:resultado.fechaMaxima,
+                            fechaMaxima:diasHabiles,
                             actualizarFechaUltimaEntrega: actualizarFechaUltimaEntrega,
                             sw_domicilio: obj.sw_domicilio
                         },
@@ -908,12 +922,25 @@ class dispensacionHCHelper {
 
         }
         console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-            
+        var now = new Date();
+        var now2 = new Date();
+        var formato = 'yyyy-MM-dd';
 
-            //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-            return {fechaMaxima: "2024-02-22"};
-            //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        }).then (async resultado=>{
+        var fechaEntrega = now.setDate(now.getDate() + 30);
+        var fechaMinima = format(now2.setDate(now2.getDate() + 25), formato);
+
+        console.log("fechaEntrega >>>>>>>>> ", fechaEntrega, " - typeof = ", typeof fechaEntrega);
+        console.log("fechaMinima >>>>>>>>> ", fechaMinima, " - typeof = ", typeof fechaMinima);
+
+        var sumarDiasHabiles = this.Glb.sumarDiasHabiles(new Date(fechaEntrega), 15);
+
+        console.log("sumarDiasHabiles >>> ", sumarDiasHabiles);
+
+        return sumarDiasHabiles
+        //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        // return {fechaMaxima: "2024-02-22"};
+        //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        }).then (async diasHabiles=>{
 
             if(temporales.length > 0){
             
@@ -929,7 +956,7 @@ class dispensacionHCHelper {
                             todoPendiente: 0,
                             fechaEntrega: fechaEntrega, 
                             fechaMinima:fechaMinima, 
-                            fechaMaxima:resultado.fechaMaxima,
+                            fechaMaxima:diasHabiles,
                             actualizarFechaUltimaEntrega: actualizarFechaUltimaEntrega,
                             sw_domicilio: obj.sw_domicilio
                         },
@@ -1760,9 +1787,6 @@ class dispensacionHCHelper {
           }
           return listaEntregasFormulas;
       }
- 
-
-    
 
 }
 

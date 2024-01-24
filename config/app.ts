@@ -33,6 +33,7 @@ import facturacionProveedores from '../routes/facturacionProveedores.routes';
 import rotulos from '../routes/rotulos.routes';
 import validacionDespachos from '../routes/validacionDespachos.routes';
 import auditoriaPedidos from '../routes/auditoriaPedidos.routes';
+import autorizacionesProductos from '../routes/autorizacionesProductos.routes';
 
 //controller
 import AuthenticationController from '../sources/authentication/authentication.controller';
@@ -166,6 +167,7 @@ export class App {
         this.app.use(_path+'/rotulosDespachos', rotulos);
         this.app.use(_path+'/validacionDespachos', validacionDespachos);
         this.app.use(_path+'/AuditarPedidos', auditoriaPedidos);
+        this.app.use(_path+'/AutorizacionesProductos', autorizacionesProductos);
 
 
         // fs.readdirSync(path).forEach(function(file) {

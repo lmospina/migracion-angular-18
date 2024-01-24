@@ -7,9 +7,12 @@ import { Component, OnInit } from '@angular/core';
 })
 export class AutorizacionesProductosComponent implements OnInit {
 
-  constructor() { }
 
-  ngOnInit(): void {
-  }
+    step: number = 0;
+
+    constructor() { }
+
+    ngOnInit(): void {
+    }
 
 }

@@ -7,9 +7,11 @@ import { Component, OnInit } from '@angular/core';
 })
 export class DespachoComponent implements OnInit {
 
-  constructor() { }
+    step: number = 0;
 
-  ngOnInit(): void {
-  }
+    constructor() { }
+
+    ngOnInit(): void {
+    }
 
 }

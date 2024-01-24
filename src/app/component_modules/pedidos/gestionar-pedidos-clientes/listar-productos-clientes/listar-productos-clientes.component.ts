@@ -231,6 +231,7 @@ export class ListarProductosClientesComponent implements OnInit {
 
 
     async solicitarProducto(producto: any) {
+        console.log('producto :::::::::::::::::', producto);
 
         //estadoInvima !== null Antes de entrar aqui debe hacer la validacion del codigo invima
         let tipo_producto = this.tiposProducto.find(item => item.id == producto.tipo_producto_id);
@@ -288,9 +289,7 @@ export class ListarProductosClientesComponent implements OnInit {
 
             if (producto.precio > 0) {
 
-                //Hay que dar el tipo producto
-                /*
-                if(producto.estado_invima !== null){
+                if(producto.codigo_invima){
                     const dialogRef = this.dialog.open(ConfirmAgregarProductoCLiente, {
                         data: producto, width: '100%', maxWidth: '35vw', maxHeight: '42vh', height: '100%',
                     });
@@ -307,8 +306,19 @@ export class ListarProductosClientesComponent implements OnInit {
                     if(!this.texto.isEmpty(this.data.numeroPedido))
                         this.gestionarPedidos(producto);
                     else
-                */
                         this.gestionarCotizaciones(producto);
+                }
+
+                //Hay que dar el tipo producto
+                /*
+                if(producto.estado_invima !== null){
+
+                } else {
+                    if(!this.texto.isEmpty(this.data.numeroPedido))
+                        this.gestionarPedidos(producto);
+                    else
+                */
+
                 //}
 
 
@@ -423,8 +433,6 @@ export class ListarProductosClientesComponent implements OnInit {
         let response = await this.service.insertarDetalleCotizacion(obj);
         return response;
     }
-
-
 
     habilitarSeleccionProducto(){
         let respuesta = true;

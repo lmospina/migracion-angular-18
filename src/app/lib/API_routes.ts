@@ -10,6 +10,7 @@ let pedFarmacias = 'ListarPedidosFarmacias';
 let asignarPedidos = 'AsignarPedidos';
 let separarPedidos = 'SeparacionPedidos';
 let auditarPedidos = 'AuditarPedidos';
+let autorizacionesProductos = 'AutorizacionesProductos';
 let paramProductos = 'ParametrizacionProductosClientes';
 let bodegas = 'DocumentosBodegas';
 let dispensacionHc = 'dispensacionHC';
@@ -357,7 +358,11 @@ const ApiRoutes = {
 
     },
 
+    autorizacionesProductos: {
+        listarProductosBloqueados: ruta('listarProductosBloqueados',autorizacionesProductos),
+        modificarAutorizacionProductos: ruta('modificarAutorizacionProductos',autorizacionesProductos),
 
+    },
 
     parametrizacionProductos : {
         listarContratos: ruta('listarContratos', paramProductos),

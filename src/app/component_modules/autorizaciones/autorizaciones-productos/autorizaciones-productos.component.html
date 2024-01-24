@@ -1,1 +1,18 @@
-<p>autorizaciones-productos works!</p>
+<app-dft-titulo-modulo titulo="Autorizaciones Productos"></app-dft-titulo-modulo>
+
+<mat-tab-group [selectedIndex]="step"  (selectedIndexChange)="step = $event;">
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">list</mat-icon>
+                Cientes
+        </ng-template>
+        <app-autorizaciones-pedidos-general tipoPedido='0' *ngIf="step == 0"></app-autorizaciones-pedidos-general>
+    </mat-tab>
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">list</mat-icon>
+                Farmacias
+        </ng-template>
+        <app-autorizaciones-pedidos-general tipoPedido='1' *ngIf="step == 1"></app-autorizaciones-pedidos-general>
+    </mat-tab>
+</mat-tab-group>

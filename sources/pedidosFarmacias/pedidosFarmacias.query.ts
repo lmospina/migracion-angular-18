@@ -1571,7 +1571,7 @@ class Query {
         if (transaccion) query.transacting(transaccion);
         console.log('consultarPedido', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
-        return this.Glb.checkQueryAll(result, 'No se encontro el pedido', pedidos.length == 1 ? true : null, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'No se encontro el pedido farmaia', pedidos.length == 1 ? true : null, null, transaccion);
     }
 
 

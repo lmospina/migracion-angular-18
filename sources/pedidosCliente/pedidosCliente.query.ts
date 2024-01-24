@@ -1516,7 +1516,7 @@ class Query {
         * @param {empresaId} stringn : id de la empresa
         * @returns {response {error: bool, payload: any[]}}
     */
-     async consultarCabeceraPedido(numeroPedido: string|number, empresaId = ''){
+     async consultarCabeceraPedido(numeroPedido: string|number, empresaId = '', transaccion = null){
 
         var columnas = [
             "a.pedido_cliente_id as numero_pedido",
@@ -1604,8 +1604,9 @@ class Query {
             query.where("a.empresa_id", empresaId);
 
         //console.log('consultarCabeceraCotizacion', this.Glb.sql(query));
-        let result =  await this.Glb.rawSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'No se encontro el pedido', true);
+        if (transaccion) query.transacting(transaccion);
+        let result =  await this.Glb.rawSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'No se encontro el pedido cliente', true, 'Error 2x', transaccion);
     }
 
     async consultarDetallePedidoClientes(numeroPedido: any, empresaId = '', filtro = null, transaccion = null){

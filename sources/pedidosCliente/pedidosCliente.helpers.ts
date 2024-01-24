@@ -54,14 +54,14 @@ class PedidosClienteHelper {
     async consultarEstadoPedidoEstado(nameroPedido:any){
         const result = await this.pscsQry.consultarEstadoPedidoEstado(nameroPedido);
         if(result.error) throw {error:true,  msg: 'Error al obtener el estado del pedido'};
-        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro el pedido'}
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro el pedido al consultar el estado'}
         return result.payload[0];
     }
 
     async consultarTotalValorPedidoCliente(nameroPedido:any){
         const result = await this.pscsQry.consultarTotalValorPedidoCliente(nameroPedido);
         if(result.error) throw {error:true,  msg: 'Error al obtener el valor del pedido'};
-        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro el pedido'}
+        if(result.payload.length <= 0) throw {error:true,  msg: 'No se encontro el pedido al consultar el valor'}
         return parseFloat(result.payload[0].valor_total_cotizacion);
     }
 

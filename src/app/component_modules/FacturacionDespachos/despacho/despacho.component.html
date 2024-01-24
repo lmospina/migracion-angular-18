@@ -1,1 +1,53 @@
-<p>despacho works!</p>
+<app-dft-titulo-modulo titulo="Facturacion Despacho"></app-dft-titulo-modulo>
+
+<mat-tab-group [selectedIndex]="step"  (selectedIndexChange)="step = $event;">
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">list</mat-icon>
+            Fact. Despacho
+        </ng-template>
+        <app-autorizaciones-pedidos-general tipoPedido='0' *ngIf="step == 0"></app-autorizaciones-pedidos-general>
+    </mat-tab>
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">list</mat-icon>
+            Fact. Generada
+        </ng-template>
+        <app-autorizaciones-pedidos-general tipoPedido='1' *ngIf="step == 1"></app-autorizaciones-pedidos-general>
+    </mat-tab>
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">list</mat-icon>
+            Fact. Cosmitet
+        </ng-template>
+        <app-autorizaciones-pedidos-general tipoPedido='1' *ngIf="step == 2"></app-autorizaciones-pedidos-general>
+    </mat-tab>
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">list</mat-icon>
+            Fact. Proceso
+        </ng-template>
+        <app-autorizaciones-pedidos-general tipoPedido='1' *ngIf="step == 3"></app-autorizaciones-pedidos-general>
+    </mat-tab>
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">list</mat-icon>
+            Fact. Peñitas
+        </ng-template>
+        <app-autorizaciones-pedidos-general tipoPedido='1' *ngIf="step == 4"></app-autorizaciones-pedidos-general>
+    </mat-tab>
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">list</mat-icon>
+            Fact. Consumo
+        </ng-template>
+        <app-autorizaciones-pedidos-general tipoPedido='1' *ngIf="step == 5"></app-autorizaciones-pedidos-general>
+    </mat-tab>
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">list</mat-icon>
+            Impri. Factura
+        </ng-template>
+        <app-autorizaciones-pedidos-general tipoPedido='1' *ngIf="step == 6"></app-autorizaciones-pedidos-general>
+    </mat-tab>
+</mat-tab-group>

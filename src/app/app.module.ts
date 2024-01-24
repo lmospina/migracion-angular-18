@@ -179,6 +179,8 @@ import { ObservacioncancelDomicilioComponent } from './component_modules/dispens
 import { DialogFileUploadComponent } from './component_utilities/dialog-file-upload/dialog-file-upload.component';
 import { DialogUploadFileComponent } from './component_utilities/dialog-file-upload/dialog-upload-file/dialog-upload-file.component'
 import { ListarDespachosComponent } from './component_modules/pedidos/auditar-pedidos/listar-despachos/listar-despachos.component';
+import { AutorizacionesPedidosGeneralComponent } from './component_modules/autorizaciones/autorizaciones-pedidos-general/autorizaciones-pedidos-general.component';
+import { AutorizacionPedidoComponent } from './component_modules/autorizaciones/autorizacion-pedido/autorizacion-pedido.component';
 
 @NgModule({
   declarations: [
@@ -338,6 +340,8 @@ import { ListarDespachosComponent } from './component_modules/pedidos/auditar-pe
     DialogFileUploadComponent,
     DialogUploadFileComponent,
     ListarDespachosComponent,
+    AutorizacionesPedidosGeneralComponent,
+    AutorizacionPedidoComponent,
   ],
   imports: [
     BrowserModule,

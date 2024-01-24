@@ -22,8 +22,7 @@ export class DispensarFormulaComponent implements OnInit {
   @Input() dataPrincipal: any = [];;
   loading: boolean = false;
   config  = {ctrl: this};
-  // filtroBusqueda: string = '';
-  filtroBusqueda: string = '37326051';
+  filtroBusqueda: string = '';
   tipoBusqueda: any = [];
   fechaInicial: string = '';
   fechaFinal: string = '';
@@ -139,8 +138,7 @@ export class DispensarFormulaComponent implements OnInit {
   async listarFormulas(filtro, esListarSoloPendiente = false) {
 
     var obj = {
-      // tipoBusqueda: this.tipoBusqueda.id, /*>>>>>>>>>>>>>>>>>>>>>>>>>>>>> es el oficial ERICK!!!!!!!!!!!*/
-      tipoBusqueda: '0',
+      tipoBusqueda: this.tipoBusqueda.id,
       filtroBusqueda: filtro,
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,

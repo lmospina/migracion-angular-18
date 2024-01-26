@@ -3001,7 +3001,7 @@ class DocumentosBodegasQuery {
      * Cosnutal SQL - valodar la cantidad de unidades en un temporal
      * @return
      */
-      async consultarProductosAuditados(docTmpId, usuarioId) {
+      async consultarProductosAuditados(docTmpId, usuarioSeparador) {
         var sql = `SELECT DISTINCT doc_tmp_id, *
             FROM
             (SELECT b.item_id,
@@ -3057,13 +3057,13 @@ class DocumentosBodegasQuery {
                     WHERE aa.doc_tmp_id = :1
                     AND aa.usuario_id = :2 )
                 AND COALESCE(b.justificacion_auditor, '') <> '' ) AS a`;
-        const query = knex.raw(sql, {1: docTmpId, 2: usuarioId})
+        const query = knex.raw(sql, {1: docTmpId, 2: usuarioSeparador})
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }
 
 
-    async consultarDetalleMovimientoBodegaTemporalPorTermino(docTmpId, terminoBusqueda, filtro, usuarioId){
+    async consultarDetalleMovimientoBodegaTemporalPorTermino(docTmpId, terminoBusqueda, filtro, usuarioSeparador){
         let sqlAux = "";
         let termino = `%${terminoBusqueda}%`;
 
@@ -3114,19 +3114,21 @@ class DocumentosBodegasQuery {
            WHERE a.doc_tmp_id = :1
              AND a.usuario_id = :2 ) a ${sqlAux}
            order by a.codigo_producto`;
-        let query = knex.raw(sql, {1: docTmpId, 2: usuarioId, 3: termino})
+        let query = knex.raw(sql, {1: docTmpId, 2: usuarioSeparador, 3: termino})
 
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }
 
     // Auditar Producto del Documento Temporal 0 = false ; 1 = true
-    async auditarProductoMovimientoBodegaTemporal(docTmpId, codigoProducto, itemId, auditado, transaccion = null){
-        let sql = ` UPDATE  inv_bodegas_movimiento_tmp_d SET auditado = :1, numero_caja = 1 WHERE ${codigoProducto && !itemId ? " codigo_producto = '" + codigoProducto + "' and auditado = '0'" : ' item_id = ' + itemId }   and  doc_tmp_id = ${docTmpId}; `;
+    async auditarProductoMovimientoBodegaTemporal(docTmpId, usuarioSeparador, codigoProducto, itemId, auditado, transaccion = null){
+        // si el item id viene con eso basta , sino lo hace por codigo
+        let sql = ` UPDATE  inv_bodegas_movimiento_tmp_d SET auditado = :1, numero_caja = 1 WHERE ${codigoProducto && !itemId ? " codigo_producto = '" + codigoProducto + "' and auditado = '0'" : ' item_id = ' + itemId }   and  doc_tmp_id = ${docTmpId} and usuario_id = ${usuarioSeparador}; `;
         let query = knex.raw(sql, {1: auditado ? 1 : 0});
+        console.log('sql:::::::::', query.toString());
         if(transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
+        return this.Glb.query({result, transaccion});
     }
 
     // Auditar Producto del Documento Temporal 0 = false ; 1 = true

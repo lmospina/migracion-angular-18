@@ -90,6 +90,21 @@ class TercerosQuery {
         return this.Glb.checkQueryAll(result);
     }
 
+
+
+    /**
+        * +Descripcion: consulta del listado de laboratorios
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarTiposTerceros(){
+        let query = knex.column('tipo_id_tercero as id', 'descripcion', 'descripcion as text')
+                    .select()
+                    .from('tipo_id_terceros')
+                    .orderBy('tipo_id_tercero', 'asc');
+        let result = await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
     /**
         * Descripcion: obtiene tercero de acuerdos a sus llaves primarias
         * @param {empresaId} string : empresa en la cual se encuentra el usuario

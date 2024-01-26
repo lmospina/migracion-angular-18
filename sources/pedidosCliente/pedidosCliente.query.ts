@@ -1733,8 +1733,8 @@ class Query {
                     where a.pedido_cliente_id ${validacion} and b.codigo_producto is not null
                 ) a group by 1,2,3,4, 7, 9, 10, 11,12,13
             ) as b on a.pedido_cliente_id = b.numero_pedido and a.codigo_producto = b.codigo_producto
-            left join existencias_bodegas g on g.empresa_id = b.empresa_id and g.centro_utilidad = b.centro_utilidad and g.codigo_producto = b.codigo_producto and g.bodega = b.bodega
             INNER join ventas_ordenes_pedidos h on h.pedido_cliente_id = a.pedido_cliente_id
+            left join existencias_bodegas g on g.empresa_id = h.empresa_id and g.centro_utilidad = h.centro_destino and g.codigo_producto = a.codigo_producto and g.bodega = h.bodega_destino
             LEFT JOIN param_torreproducto i ON i.codigo_producto = a.codigo_producto AND i.empresa_id = h.empresa_id
             left join bodegas as j on  j.bodega = h.bodega_destino and j.empresa_id = h.empresa_id  and j.centro_utilidad = h.centro_destino
             where a.pedido_cliente_id ${validacion}  ${sqlAux} order by e.descripcion ; `;
@@ -3243,7 +3243,7 @@ class Query {
         var query = knex.raw(sql, {1: numeroPedido, 2: usuarioId, 3: docTmpId})
         console.log('validacionValorProductoPedidoDespacho :::::::::::::::::::::: ', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'La lista de productos de la validacion del valor u esta vacia ');
+        return this.Glb.checkQueryAll(result, 'La lista de productos de la validacion del valor U esta vacia ');
     }
 
     async validacionCostoOrigenDestinoDespacho(docTmpId, usuarioId){

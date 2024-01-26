@@ -1172,8 +1172,8 @@ class documentosBodegasHelpers {
     var prefijo_documento = numeracion.prefijo;
     var numeracion_documento = numeracion.numeracion;
     var observacion = documento_temporal.observacion;
-
-    await this.dsbsQry.__ingresarMovimientoBodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo_documento, numeracion_documento, observacion, obj.usuarioId, trx)
+    let usuarioAuditor = obj.usuarioAuditor || obj.usuarioId;
+    await this.dsbsQry.__ingresarMovimientoBodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo_documento, numeracion_documento, observacion, usuarioAuditor, trx)
     await this.dsbsQry.__ingresarDetalleMovimientoBodega(doc_tmp_id, obj.usuarioId, empresa_id, prefijo_documento, numeracion_documento, trx)
 
     // trx.commit();

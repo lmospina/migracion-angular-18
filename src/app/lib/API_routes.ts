@@ -20,6 +20,7 @@ let kardex = 'ListarProductos'
 let auth = 'authentication';
 let codificacionProductos = 'ListarCodificacionProductos'
 let planillasDespacho = 'planillasDespacho'
+let facturacionDespachos =  'FacturacionDespachos';
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -157,7 +158,7 @@ const ApiRoutes = {
         obtenerDetallePedidoOperarioBodegaClientes: ruta('obtenerDetallePedidoOperarioBodegaClientes',separarPedidos),
         obtenerDetallePedidoOperarioBodegaFarmacias: ruta('obtenerDetallePedidoOperarioBodegaFarmacias',separarPedidos),
         eliminarDocumentoTemporalClientes: ruta('eliminarDocumentoTemporalClientes',separarPedidos),
-        eliminarDocumentoTemporalFarmacias: ruta('eliminarDocumentoTemporalFarmaciasf',separarPedidos),
+        eliminarDocumentoTemporalFarmacias: ruta('eliminarDocumentoTemporalFarmacias',separarPedidos),
         consultarDocumentosUsuario: ruta('consultarDocumentosUsuario',separarPedidos),
         obtenerJustificaciones: ruta('obtenerJustificaciones',separarPedidos),
         finalizarDocumentoTemporalClientes: ruta('finalizarDocumentoTemporalClientes',separarPedidos),
@@ -361,6 +362,15 @@ const ApiRoutes = {
     autorizacionesProductos: {
         listarProductosBloqueados: ruta('listarProductosBloqueados',autorizacionesProductos),
         modificarAutorizacionProductos: ruta('modificarAutorizacionProductos',autorizacionesProductos),
+
+    },
+
+
+    facturacionDespachos: {
+        listarTiposTerceros: ruta('listarTiposTerceros',facturacionDespachos),
+        listarClientes: ruta('listarClientes',facturacionDespachos),
+        listarPedidosClientes: ruta('listarPedidosClientes',facturacionDespachos),
+
 
     },
 

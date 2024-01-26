@@ -41,6 +41,14 @@ export default class AuditoriaPedidosController {
     }
 
     /**
+        * +Descripcion: Obtiene toda información del tempotal clientes incluido el detalle)
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarDocumentoTemporalFarmacias(req:Request, res:Response){
+        await this.aapdHlp.psfsCtl().psfsHlp.pscsCtl().pscsHlp.e008Ctl().consultarDocumentoTemporalFarmacias(req, res);
+    }
+
+    /**
         * +Descripcion:  Obtiene los documentos de un tipo general especifico a los que un usuario tiene permiso
         * @returns {response {error: bool, payload: any[]}}
     */

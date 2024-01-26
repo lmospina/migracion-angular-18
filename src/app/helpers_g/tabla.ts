@@ -71,6 +71,7 @@ export default class AppHelper {
     //contiene  la lista de las clases de los estados de los cotizaciones, cada clase esta en la posición segun el "id" estado
     texto: Texto;
     fecha: Fecha;
+    public limit = 25;
 
     public estadosCotizaciones: string[] =  [
         "buttonEstdos _color_white _bg_danger",
@@ -138,7 +139,7 @@ export default class AppHelper {
      //Valor predetermibado
      public scrollH = false;
      //Limite de la tabla
-     public limit = 25;
+    //  public limit = 25;
      //Valores por defecto de la tabla
      public administrarColumnas = { width_tabla : "100%", display_menu : "none" };
      //Objeto incial para tabla
@@ -188,7 +189,7 @@ export default class AppHelper {
      public getDescripcionEstadFormulas(idx: number) {
         return this.estadosFormulas[idx];
    }
-    
+
    public getEstadoDomicilios(idx: number) {
         return this.estadoDomicilios[idx];
    }

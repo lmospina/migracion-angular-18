@@ -30,6 +30,7 @@ export class SelcccionarLoteComponent implements OnInit {
         console.log('data :::::::::::::::::::::::::::::', pedido.producto);
         console.log('data :::::::::::::::::::::::::::::', pedido.disponibilidad);
         console.log('data :::::::::::::::::::::::::::::', pedido.temporal);
+        console.log('modulos :::::::::::::::::::::::::::::', this.service.modulo);
         this.traerDocumentoTemporal();
         this.inicializarTabla();
     }
@@ -178,6 +179,7 @@ export class SelcccionarLoteComponent implements OnInit {
     async agregarItemADocumento(row){
         let response = await this.service.post('detalleDocumentoTemporalConValidacionCantidadIngresada', {
             docTmpId: this.pedido.temporal.documento_temporal_id,
+            usuarioSeparador: this.service.modulo.login_id,
             codigoProducto: row.codigo_producto,
             lote: row.lote,
             fechaVencimiento: row.fb,

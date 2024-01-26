@@ -125,7 +125,7 @@ export class AuditoriaPedidoComponent implements OnInit {
       * @returns {void}
     */
      async consultarProductosAuditados() {
-        const listado = await this.srvc.get('consultarProductosAuditados', { documentoTemporalId: this.pedido.documento_temporal_id});
+        const listado = await this.srvc.get('consultarProductosAuditados', { documentoTemporalId: this.pedido.documento_temporal_id, usuarioSeparador: this.pedido.usuario_id});
         if(this._snackBar.valError(listado)) return;
         this.auditatos = listado.payload;
     }
@@ -181,7 +181,8 @@ export class AuditoriaPedidoComponent implements OnInit {
                     let response = await this.srvc.post(this.pedido.tipo == 1 ? 'actualizarTipoDocumentoTemporalClientes' : 'actualizarTipoDocumentoTemporalFarmacias', {
                         bodegasDocId: documento.bodegas_doc_id,
                         numeroPedido: this.pedido.numero_pedido,
-                        documentoTemporalId: this.temporal.documento_temporal_id
+                        documentoTemporalId: this.temporal.documento_temporal_id,
+                        usuarioSeparador: this.temporal.usuario_id
                     })
                     if(this._snackBar.valError(response)) return;
                     this.temporal.bodegas_doc_id = documento.bodegas_doc_id;
@@ -222,6 +223,7 @@ export class AuditoriaPedidoComponent implements OnInit {
     async auditarPedido(producto, auditado){
         let auditoria = await this.srvc.post(this.pedido.tipo == 1 ?  'auditarProductoDocumentoTemporalClientes' : 'auditarProductoDocumentoTemporalFarmacias', {
             docTmpId: this.temporal.documento_temporal_id,
+            usuarioSeparador: this.temporal.usuario_id,
             numeroPedido: this.pedido.numero_pedido,
             justificacion: {},
             codigoProducto: producto.codigo_producto,
@@ -236,6 +238,7 @@ export class AuditoriaPedidoComponent implements OnInit {
     async generarDocumentoDespachoClientes(){
         let generarDocumento = await this.srvc.post(this.pedido.tipo == 1 ? 'generarDocumentoDespachoClientes' : 'generarDocumentoDespachoFarmacias', {
             docTmpId: this.temporal.documento_temporal_id,
+            usuarioSeparador: this.temporal.usuario_id,
             numeroPedido: this.pedido.numero_pedido,
         });
         if(this._snackBar.valError(generarDocumento)) return {};

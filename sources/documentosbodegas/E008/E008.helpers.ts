@@ -95,7 +95,7 @@ class E008Helper {
             if (eliminarItemTablet){
                 return this.generarArrayProductos(detalle);
             }
-            let detalleTemporal = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporal(documentoTemporal.documento_temporal_id, usuarioId || documentoTemporal.usuario_id);
+            let detalleTemporal = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporal(documentoTemporal.documento_temporal_id, documentoTemporal.usuario_id);
             console.log('detalleTemporal :::::::::::::::::::::::::::::::::::::::', detalleTemporal);
             let msg = '';
             detalleTemporal.forEach(producto => {
@@ -121,7 +121,7 @@ class E008Helper {
         let documentoTemporal = await this.e008Qry.consultarDocumentoTemporalFarmacias(numeroPedido);
         if(documentoTemporal){
             let detalle = await this.psfsCtl().psfsHlp.psfsQry.consultarDetallePedidoFarmacia(numeroPedido);
-            let detalleTemporal = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporal(documentoTemporal.documento_temporal_id, usuarioId || documentoTemporal.usuario_id);
+            let detalleTemporal = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporal(documentoTemporal.documento_temporal_id, documentoTemporal.usuario_id);
             console.log('detalleTemporal :::::::::::::', detalleTemporal);
             console.log('detalle :::::::::::::', detalle);
 
@@ -205,6 +205,7 @@ class E008Helper {
     async __validarEstadoPedidoDesasignadoClientes(numeroPedido, usuarioId, trx = null){
         let continuar = false;
         let responsables = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.obtenerResponsablesDelPedido(numeroPedido, trx);
+        console.log('responsables ::::::::::', responsables);
         if(responsables.length){
             if(responsables[0].estado == '1' && responsables[0].usuario_id_responsable == usuarioId) continuar = true;
         }
@@ -245,14 +246,14 @@ class E008Helper {
         return movimientoTemporalId;
     }
 
-    async detalleDocumentoTemporalConValidacionCantidadIngresada(empresaId ,centroUtilidadId ,bodegaId, docTmpId, codigoProducto, lote, fechaVencimiento, cantidadIngresada, cantidadSolicitada, iva, valorUnitario, totalCosto, totalCostoPedido, usuarioId, validar){
+    async detalleDocumentoTemporalConValidacionCantidadIngresada(empresaId ,centroUtilidadId ,bodegaId, docTmpId, codigoProducto, lote, fechaVencimiento, cantidadIngresada, cantidadSolicitada, iva, valorUnitario, totalCosto, totalCostoPedido, usuarioSeparador, validar){
         let dsbsHlp = this.dsbsCtl().dsbsHlp;
         let cantidadTotal = await dsbsHlp.dsbsQry.obtenerCantidadTotalIngresada(docTmpId, empresaId, centroUtilidadId, bodegaId,codigoProducto) || 0;
         if ((parseInt(cantidadTotal) + parseInt(cantidadIngresada) > parseInt(cantidadSolicitada)) && validar) throw {msg: 'Error la cantidad ingresada no puede ser mayor a la pendiente'};
         let existencia = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.psCtl().psHlp.psQry.consultarExistenciasProducto(empresaId, centroUtilidadId, bodegaId, codigoProducto, {codigoLote: lote, fechaVencimiento});
         if (existencia.length != 1) throw {msg: 'Error al constultar la dispobibilidad del lote selecionado.'};
         if (cantidadIngresada > existencia[0].disponible) throw {msg: 'La cantidad solicitada supera la disponibilidad del lote'};
-        let itemId =  await dsbsHlp.dsbsQry.ingresarDetalleMovimientoBodegaTemporal(empresaId ,centroUtilidadId ,bodegaId, docTmpId, codigoProducto, cantidadIngresada, lote, fechaVencimiento, iva, valorUnitario, totalCosto, totalCostoPedido, usuarioId);
+        let itemId =  await dsbsHlp.dsbsQry.ingresarDetalleMovimientoBodegaTemporal(empresaId ,centroUtilidadId ,bodegaId, docTmpId, codigoProducto, cantidadIngresada, lote, fechaVencimiento, iva, valorUnitario, totalCosto, totalCostoPedido, usuarioSeparador);
         return itemId;
     }
 
@@ -447,7 +448,7 @@ class E008Helper {
 
 
     //  Actualizar bodegas_doc_id en documento temporal farmacias.
-    async actualizarTipoDocumentoTemporalClientes(documentoTemporalId, bodegasDocId, numeroPedido, usuarioId){
+    async actualizarTipoDocumentoTemporalClientes(documentoTemporalId, bodegasDocId, numeroPedido, usuarioSeparador, usuarioId){
         let pscsHlp = this.psfsCtl().psfsHlp.pscsCtl().pscsHlp;
         let estado = '2';
         let estadoPedido = '7'; //En auditora
@@ -459,12 +460,15 @@ class E008Helper {
             if (responsable.usuario_id_responsable === usuarioId && responsable.estado === '7' && responsable.sw_terminado === '0')
                 _responsables.push(responsable);
         })
+        console.log('_responsables :::::::::::::', _responsables);
+        console.log('existeEstadoAuditoria :::::::::::::', existeEstadoAuditoria);
+
         //deja asignar el documento al auditor siempre y cuando sea el mismo o no exista auditor
         if (_responsables.length > 0 || (_responsables.length === 0 && !existeEstadoAuditoria)) {
             let operario = await pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
             let trx = await this.e008Qry.knex.transaction();
             glob.trx = trx;
-            await this.dsbsCtl().dsbsHlp.dsbsQry.actualizarTipoDocumentoTemporal(documentoTemporalId, usuarioId, bodegasDocId, trx);
+            await this.dsbsCtl().dsbsHlp.dsbsQry.actualizarTipoDocumentoTemporal(documentoTemporalId, usuarioSeparador, bodegasDocId, trx);
             // Actualizar estado documento a "En Auditoria"
             await this.e008Qry.actualizarEstadoDocumentoTemporalClientes(numeroPedido, estado, trx);
             // Actualizar Estado Pedido. a "En Auditoria"
@@ -475,7 +479,7 @@ class E008Helper {
         return true;
     }
 
-    async actualizarTipoDocumentoTemporalFarmacias(documentoTemporalId, bodegasDocId, numeroPedido, usuarioId){
+    async actualizarTipoDocumentoTemporalFarmacias(documentoTemporalId, bodegasDocId, numeroPedido, usuarioSeparador, usuarioId){
         let psfsHlp = this.psfsCtl().psfsHlp;
         let estado = '2';
         let estadoPedido = '7'; //En auditora
@@ -492,7 +496,7 @@ class E008Helper {
             let operario = await psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
             let trx = await this.e008Qry.knex.transaction();
             glob.trx = trx;
-            await this.dsbsCtl().dsbsHlp.dsbsQry.actualizarTipoDocumentoTemporal(documentoTemporalId, usuarioId, bodegasDocId, trx);
+            await this.dsbsCtl().dsbsHlp.dsbsQry.actualizarTipoDocumentoTemporal(documentoTemporalId, usuarioSeparador, bodegasDocId, trx);
             // Actualizar estado documento a "En Auditoria"
             await this.e008Qry.actualizarEstadoDocumentoTemporalFarmacias(numeroPedido, estado, trx);
             // Actualizar Estado Pedido. a "En Auditoria"
@@ -575,10 +579,10 @@ class E008Helper {
         * IMPORTANTE: En caso de no enviarse el itemId , pero si el codigoProducto auditara todo el codigo
         * @returns {response {error: bool, payload: any[]}}
     */
-    async auditarProductoDocumentoTemporalClientes(docTmpId, usuarioId, codigoProducto, itemId, numeroPedido, auditado, justificacion){
+    async auditarProductoDocumentoTemporalClientes(docTmpId, usuarioSeparador, codigoProducto, itemId, numeroPedido, auditado, justificacion){
         let producto:any = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarDetallePedidoClientes(numeroPedido, null, {codigoProducto: true, terminoBusqueda:codigoProducto});
         if(producto.length == 0 || producto.length > 1) throw {msg: 'Error al validar producto detalle'};
-        await this.auditarProductoDocumentoTemporal(docTmpId, usuarioId, codigoProducto, itemId, numeroPedido, auditado, justificacion, producto[0]);
+        await this.auditarProductoDocumentoTemporal(docTmpId, usuarioSeparador, codigoProducto, itemId, numeroPedido, auditado, justificacion, producto[0]);
 
     }
 
@@ -588,10 +592,10 @@ class E008Helper {
         * IMPORTANTE: En caso de no enviarse el itemId , pero si el codigoProducto auditara todo el codigo
         * @returns {response {error: bool, payload: any[]}}
     */
-     async auditarProductoDocumentoTemporalFarmacias(docTmpId, usuarioId, codigoProducto, itemId, numeroPedido, auditado, justificacion){
+     async auditarProductoDocumentoTemporalFarmacias(docTmpId, usuarioSeparador, codigoProducto, itemId, numeroPedido, auditado, justificacion){
         let producto:any = await this.psfsCtl().psfsHlp.psfsQry.consultarDetallePedidoFarmacia(numeroPedido, {codigoProducto: true, terminoBusqueda:codigoProducto});
         if(producto.length == 0 || producto.length > 1) throw {msg: 'Error al validar producto detalle'};
-        await this.auditarProductoDocumentoTemporal(docTmpId, usuarioId, codigoProducto, itemId, numeroPedido, auditado, justificacion, producto[0]);
+        await this.auditarProductoDocumentoTemporal(docTmpId, usuarioSeparador, codigoProducto, itemId, numeroPedido, auditado, justificacion, producto[0]);
 
     }
 
@@ -601,33 +605,36 @@ class E008Helper {
         * IMPORTANTE: En caso de no enviarse el itemId , pero si el codigoProducto auditara todo el codigo
         * @returns {response {error: bool, payload: any[]}}
     */
-     async auditarProductoDocumentoTemporal(docTmpId, usuarioId, codigoProducto, itemId, numeroPedido, auditado, justificacion, producto){
+     async auditarProductoDocumentoTemporal(docTmpId, usuarioSeparador, codigoProducto, itemId, numeroPedido, auditado, justificacion, producto){
             let trx =  await this.e008Qry.knex.transaction();
+            let deletes = 0;
             glob.trx = trx;
             console.log('auditado && codigoProducto && !itemId', auditado && codigoProducto && !itemId);
             console.log('!auditado', !auditado);
+            //puede venir por codigo para auditarlo todo o por un solo item id
             if(auditado && codigoProducto && !itemId){
                 if(producto.cantidad_pendiente > 0){
+                    console.log('producto -------------:::::::::::::::', producto);
                     if(!justificacion.justificacionAuditor) {trx.rollback(); throw {msg: 'Hay pendientes la justificación es necesaria'}}
-                    await this.gestionarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, '', '', justificacion.justificacionAuditor, justificacion.observacionAuditor, producto.cantidad_pendiente, producto.existencia_bodega, trx);
+                    await this.gestionarJustificacionesTemporalesPendientes(docTmpId, usuarioSeparador, codigoProducto, '', '', justificacion.justificacionAuditor, justificacion.observacionAuditor, producto.cantidad_pendiente, producto.existencia_bodega, trx);
                 }
-            } else if(!auditado) await this.e008Qry.eliminarJustificacionesTemporalesProducto(docTmpId, codigoProducto, usuarioId, trx);
-            let updates = await this.dsbsCtl().dsbsHlp.dsbsQry.auditarProductoMovimientoBodegaTemporal(docTmpId, codigoProducto, itemId, auditado, trx)
+            } else if(!auditado) deletes = await this.e008Qry.reiniciarJustificacionesTemporalesProducto(docTmpId, codigoProducto, usuarioSeparador, 'auditor', trx);
+            let updates = await this.dsbsCtl().dsbsHlp.dsbsQry.auditarProductoMovimientoBodegaTemporal(docTmpId, usuarioSeparador, codigoProducto, itemId, auditado, trx)
             //Normalmente debe hacer un update pero suponiendo el caso en que no hay productos por audtitar  y solo se esta enviando la justuficación
-            if(updates == 0 && !justificacion.justificacionAuditor) throw {msg: 'Error al auditar el producto'};
+            if((deletes == 0 && updates == 0) && !justificacion.justificacionAuditor) throw {msg: 'Error al auditar el producto'};
             trx.commit();
 
 
     }
 
-    async generarDocumentoDespachoFarmacias(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioId, numeroPedido, serverUrl){
+    async generarDocumentoDespachoFarmacias(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioSeparador, usuarioId, numeroPedido, serverUrl){
         let psfsHlp = this.psfsCtl().psfsHlp;
         let existeEstadoAuditoria = false;
         let estado = '2';
         let objMultiple = null;
         await psfsHlp.validacionReguladoProductoPedido([numeroPedido]);
-        await psfsHlp.validacionValorProductoPedidoDespacho(docTmpId, usuarioId, numeroPedido)
-        let noValidos = await this.validarDetalleTemporal(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioId);
+        await psfsHlp.validacionValorProductoPedidoDespacho(docTmpId, usuarioSeparador, numeroPedido)
+        let noValidos = await this.validarDetalleTemporal(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioSeparador);
         if(noValidos.length) throw {msg: `prductos no validos: ${noValidos.join(',')}`};
 
 
@@ -641,7 +648,7 @@ class E008Helper {
         //deja asignar el documento al auditor siempre y cuando sea el mismo o no exista auditor
         if (!(_responsables.length > 0 || (_responsables.length === 0 && !existeEstadoAuditoria)))  throw {msg: 'El pedido esta siendo auditado'}
         let operario = await psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
-        let validacion = await this.__validarProductosPedidos(docTmpId, usuarioId, numeroPedido, pedido.detalle)
+        let validacion = await this.__validarProductosPedidos(docTmpId, usuarioSeparador, numeroPedido, pedido.detalle)
         if (validacion.productosPendientesInvalidos.length > 0)
             throw {error :true, msg: `Hay ${validacion.productosPendientesInvalidos.length} ${validacion.productosPendientesInvalidos.length > 1 ? 'productos' : 'producto'} con cantidades pendientes invalidas`, payload: validacion};
         else if (validacion.productosNoAuditados.length > 0 || validacion.productosPendientes.length > 0)
@@ -652,7 +659,7 @@ class E008Helper {
         console.log('Antes del E008', operario);
         let trx =  await this.e008Qry.knex.transaction();
         glob.trx = trx;
-        let doc = await this._generarDocumentoDespachoFarmacias(docTmpId, usuarioId, numeroPedido, operario.operario_id, trx);
+        let doc = await this._generarDocumentoDespachoFarmacias(docTmpId, usuarioSeparador, usuarioId, numeroPedido, operario.operario_id, trx);
         let detalle:any = await psfsHlp.psfsQry.consultarDetallePedidoFarmacia(numeroPedido, {empresaId}, trx);
         let cantidadPediente = detalle.reduce((acc, currentObj) => acc + currentObj.cantidad_pendiente_real, 0)
         if(cantidadPediente > 0) estado =  '8';
@@ -668,15 +675,15 @@ class E008Helper {
 
     }
 
-    async generarDocumentoDespachoClientes(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioId, numeroPedido, serverUrl){
+    async generarDocumentoDespachoClientes(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioSeparador, usuarioId, numeroPedido, serverUrl){
         let psfsHlp = this.psfsCtl().psfsHlp;
         let pscsHlp = psfsHlp.pscsCtl().pscsHlp;
         let existeEstadoAuditoria = false;
         let estado = '2';
-        let objMultiple = null;
+        // let objMultiple = null;
         await pscsHlp.validacionReguladoProductoPedido([numeroPedido]);
-        await pscsHlp.validacionValorProductoPedidoDespacho(docTmpId, usuarioId, numeroPedido)
-        let noValidos = await this.validarDetalleTemporal(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioId);
+        await pscsHlp.validacionValorProductoPedidoDespacho(docTmpId, usuarioSeparador, numeroPedido)
+        let noValidos = await this.validarDetalleTemporal(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioSeparador);
         if(noValidos.length) throw {msg: `prductos no validos: ${noValidos.join(',')}`};
         console.log('Mirame aquiiiiiii');
 
@@ -684,7 +691,7 @@ class E008Helper {
         if(!(bodegaId.includes(['03', 'BQ', 'HC', 'CH', 'CV'])) && !(bodegasPedidos.map(item => item.bodega_id).includes(bodegaId)))
             throw {msg: "No llega la bodega de session (Comunicarse con Sistemas)1", status: 404};
         let tipoPedido:any = await pscsHlp.pscsQry.tipoPedido({numeroPedido, camposAdicionales: true});
-        await pscsHlp.validacionCostoOrigenDestinoDespacho(docTmpId, usuarioId, tipoPedido[0]?.id_orden_pedido_destino == numeroPedido)
+        await pscsHlp.validacionCostoOrigenDestinoDespacho(docTmpId, usuarioSeparador, tipoPedido[0]?.id_orden_pedido_destino == numeroPedido)
 
         let pedido:any = await pscsHlp.pscsQry.consultarCabeceraPedido(numeroPedido, empresaId);
         let responsables = await pscsHlp.pscsQry.obtenerResponsablesDelPedido(numeroPedido);
@@ -695,7 +702,7 @@ class E008Helper {
         //deja asignar el documento al auditor siempre y cuando sea el mismo o no exista auditor
         if (!(_responsables.length > 0 || (_responsables.length === 0 && !existeEstadoAuditoria)))  throw {msg: 'El pedido esta siendo auditado'}
         let operario = await pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
-        let validacion = await this.__validarProductosPedidos(docTmpId, usuarioId, numeroPedido, pedido.detalle)
+        let validacion = await this.__validarProductosPedidos(docTmpId, usuarioSeparador, numeroPedido, pedido.detalle)
         if (validacion.productosPendientesInvalidos.length > 0)
             throw {error :true, msg: `Hay ${validacion.productosPendientesInvalidos.length} ${validacion.productosPendientesInvalidos.length > 1 ? 'productos' : 'producto'} con cantidades pendientes invalidas`, payload: validacion};
         else if (validacion.productosNoAuditados.length > 0 || validacion.productosPendientes.length > 0)
@@ -708,7 +715,7 @@ class E008Helper {
         let trx =  await this.e008Qry.knex.transaction();
         glob.trx = trx;
 
-        let doc = await this._generarDocumentoDespachoClientes(docTmpId, usuarioId, numeroPedido, operario.operario_id, trx);
+        let doc = await this._generarDocumentoDespachoClientes(docTmpId, usuarioSeparador, usuarioId, numeroPedido, operario.operario_id, trx);
         console.log('doc ::::::::::::::::::::::::::::::', doc);
 
         let detalle:any = await pscsHlp.pscsQry.consultarDetallePedidoClientes(numeroPedido, empresaId, null,trx);
@@ -914,7 +921,7 @@ class E008Helper {
         let psfsHlp = this.psfsCtl().psfsHlp;
         let pscsHlp = this.psfsCtl().psfsHlp.pscsCtl().pscsHlp;
         let estado = '1';
-        let responsableId = await pscsHlp.pscsQry.consultarResponsablePedido(obj.pedidoMultiple.id_orden_pedido_destino, estado, obj.trx);
+        let responsableId = await pscsHlp.pscsQry.consultarResponsablePedido(obj.pedidoMultiple.id_orden_pedido_destino, '7', obj.trx);
         if(obj.pedidoMultiple.sw_tipo_pedido == '0'){
             await psfsHlp.asignarResponsablesPedidos(obj.pedidoFinal, '1', null, obj.usuarioId, obj.trx);
             obj.docTmpIdDespacho =  await this.documentoTemporalFarmacias(obj.empresaPedido, obj.pedidoFinal, obj.farmaciaId, `Pedido Automatico Farmacia #${obj.pedidoFinal}`, obj.usuarioId, obj.trx);
@@ -981,25 +988,25 @@ class E008Helper {
     }
 
 
-    async _generarDocumentoDespachoClientes(docTmpId, usuarioId, numeroPedido, auditorId, trx){
-        let doc = await this.dsbsCtl().dsbsHlp._crearDocumento({docTempId: docTmpId, usuarioId}, trx);
+    async _generarDocumentoDespachoClientes(docTmpId, usuarioSeparador, usuarioId, numeroPedido, auditorId, trx){
+        let doc = await this.dsbsCtl().dsbsHlp._crearDocumento({docTempId: docTmpId, usuarioId: usuarioSeparador, usuarioAditor: usuarioId}, trx);
         await this.e008Qry.__asignarResponsableDespacho(doc.empresaId, doc.prefijoDocumento, doc.numeracionDocumento, usuarioId, trx);
-        await this.e008Qry.__ingresarDocumentoDespachoClientes(docTmpId, usuarioId, doc.empresaId , doc.prefijoDocumento, doc.numeracionDocumento, trx)
-        await this.e008Qry.__ingresarJustificacionesDespachos(docTmpId, usuarioId, doc.empresaId , doc.prefijoDocumento, doc.numeracionDocumento, trx)
-        await this.__eliminarDocumentoTemporalClientes(docTmpId, usuarioId, trx)
-        await this.e008Qry.eliminarJustificacionesTemporalesPendientes(docTmpId, usuarioId, trx);
+        await this.e008Qry.__ingresarDocumentoDespachoClientes(docTmpId, usuarioId, usuarioSeparador, doc.empresaId , doc.prefijoDocumento, doc.numeracionDocumento, trx)
+        await this.e008Qry.__ingresarJustificacionesDespachos(docTmpId, usuarioId, usuarioSeparador, doc.empresaId , doc.prefijoDocumento, doc.numeracionDocumento, trx)
+        await this.__eliminarDocumentoTemporalClientes(docTmpId, usuarioSeparador, trx)
+        await this.e008Qry.eliminarJustificacionesTemporalesPendientes(docTmpId, usuarioSeparador, trx);
         await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.actualizarDespachosPedidosCliente(numeroPedido, doc.prefijoDocumento, doc.numeracionDocumento, trx);
         console.log('detalleTemporal ::::::::::::::::::::::::::::::::::::', doc);
         return doc;
     }
 
-    async _generarDocumentoDespachoFarmacias(docTmpId, usuarioId, numeroPedido, auditorId, trx){
-        let doc = await this.dsbsCtl().dsbsHlp._crearDocumento({docTempId: docTmpId, usuarioId}, trx);
+    async _generarDocumentoDespachoFarmacias(docTmpId, usuarioSeparador, usuarioId, numeroPedido, auditorId, trx){
+        let doc = await this.dsbsCtl().dsbsHlp._crearDocumento({docTempId: docTmpId, usuarioId: usuarioSeparador, usuarioAditor: usuarioId}, trx);
         await this.e008Qry.__asignarResponsableDespacho(doc.empresaId, doc.prefijoDocumento, doc.numeracionDocumento, usuarioId, trx);
-        await this.e008Qry.__ingresarDocumentoDespachoFarmacias(docTmpId, usuarioId, doc.empresaId , doc.prefijoDocumento, doc.numeracionDocumento, trx)
-        await this.e008Qry.__ingresarJustificacionesDespachos(docTmpId, usuarioId, doc.empresaId , doc.prefijoDocumento, doc.numeracionDocumento, trx)
-        await this.__eliminarDocumentoTemporalFarmacias(docTmpId, usuarioId, trx)
-        await this.e008Qry.eliminarJustificacionesTemporalesPendientes(docTmpId, usuarioId, trx);
+        await this.e008Qry.__ingresarDocumentoDespachoFarmacias(docTmpId, usuarioId, usuarioSeparador, doc.empresaId , doc.prefijoDocumento, doc.numeracionDocumento, trx)
+        await this.e008Qry.__ingresarJustificacionesDespachos(docTmpId, usuarioId, usuarioSeparador, doc.empresaId , doc.prefijoDocumento, doc.numeracionDocumento, trx)
+        await this.__eliminarDocumentoTemporalFarmacias(docTmpId, usuarioSeparador, trx)
+        await this.e008Qry.eliminarJustificacionesTemporalesPendientes(docTmpId, usuarioSeparador, trx);
         await this.psfsCtl().psfsHlp.psfsQry.actualizarCantidadPendienteEnSolicitud(numeroPedido, doc.prefijoDocumento, doc.numeracionDocumento, trx);
         console.log('detalleTemporal ::::::::::::::::::::::::::::::::::::', doc);
         return doc;
@@ -1027,6 +1034,9 @@ class E008Helper {
         detalle = detalle ? detalle : await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarDetallePedidoClientes(numeroPedido);
         console.log('detalle ::::::::::::::::::::::', detalle);
         let detalleTemporal = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporal(docTmpId, usuarioId);
+        if(!detalleTemporal.length) throw {msg: 'El detalle del temporal al validar producto esta vacio'};
+        console.log('detalleTemporal', detalleTemporal);
+
         detalle.forEach(function (productoPedido) {
             let _prod = {codigo_producto: productoPedido.codigo_producto, descripcion_producto: productoPedido.descripcion_producto, cantidad_pendiente: productoPedido.cantidad_pendiente, auditado: productoPedido.auditado, observacion_justificacion_auditor: productoPedido.observacion_justificacion_auditor}
             //validar que la cantidad pendiente sea mayor a cero en ventas_ordenes_pedidos_d

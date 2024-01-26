@@ -36,6 +36,7 @@ import { RotacionesComponent } from './component_modules/reportes/rotaciones/rot
 import { TutorialesComponent } from './component_modules/tutoriales/tutoriales/tutoriales.component';
 import { DocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/documentos-bodegas.component';
 import { DespachoComponent } from './component_modules/FacturacionDespachos/despacho/despacho.component';
+import { FacturarDespachosComponent } from './component_modules/FacturacionDespachos/despacho/facturar-despachos/facturar-despachos.component';
 import { FacturacionProveedoresComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/facturacion-proveedores.component';
 import { AdministracionPedidosComponent } from './component_modules/pedidos/administracion-pedidos/administracion-pedidos.component';
 import { ListarAutorizacionesComponent } from './component_modules/ordenescompra/listar-autorizaciones/listar-autorizaciones.component';
@@ -119,6 +120,7 @@ const routes: Routes = [
   { path: 'tutoriales/#/Tutoriales', canActivate: [AuthGuard], component: TutorialesComponent, pathMatch: 'full' },
   { path: 'documentosbodegas/#/DocumentosBodegas', canActivate: [AuthGuard], component: DocumentosBodegasComponent, pathMatch: 'full' },
   { path: 'FacturacionDespachos/#/Despacho', canActivate: [AuthGuard], component: DespachoComponent, pathMatch: 'full' },
+  { path: 'FacturacionDespachos/#/Facturar', canActivate: [AuthGuard], component: FacturarDespachosComponent, pathMatch: 'full' },
   { path: 'FacturacionDespachos/#/FacturacionProveedores', canActivate: [AuthGuard], component: FacturacionProveedoresComponent, pathMatch: 'full' },
   { path: 'pedidos/#/ListarPedidosClientes', canActivate: [AuthGuard], component: AdministracionPedidosComponent, pathMatch: 'full' },
   { path: 'parametrizacion/#/ParametrizacionProductosClientes', canActivate: [AuthGuard], component: ParametrizacionProductosClientesComponent, pathMatch: 'full' },

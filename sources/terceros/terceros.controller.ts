@@ -37,6 +37,12 @@ export default class TercerosController {
     }
 
 
+    async listarTiposTerceros(req:Request, res:Response){
+        let  payload = await this.tsHlp.tsQry.listarTiposTerceros();
+        res.send(this.Glb.r({payload}));
+    }
+
+
 
     async listarOperariosBodega(req:Request, res:Response){
         let data:any = req.query;

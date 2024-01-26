@@ -25,7 +25,6 @@ export class ListarDespachosComponent implements OnInit {
         limit: 17,
         count: 34,
         offset: 0,
-        pageSize: 10
     };
     loading:boolean = false;
     tipoBusqueda:any = this.tiposBusqueda[0];
@@ -116,11 +115,8 @@ export class ListarDespachosComponent implements OnInit {
     }
 
     async cambiarPagina(event: any): Promise<void> {
-        if (this.page.number > event.offset + 1) {
-            this.page.count -= this.page.limit
-        }else{
-            this.page.count += this.page.limit
-        }
+        if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
+        else this.page.count += this.page.limit
         this.page.number = event.offset + 1;
         await this.listarPedidos();
     }
@@ -129,24 +125,24 @@ export class ListarDespachosComponent implements OnInit {
         this[model] = event;
     }
 
-    toggle(col) {
-        const isChecked = this.isChecked(col);
+    // toggle(col) {
+    //     const isChecked = this.isChecked(col);
 
-        if (isChecked) {
-            this.columnas.cols = this.columnas.cols.filter(c => {
-            return c.name !== col.name;
-            });
-        } else {
-            this.columnas.cols = [...this.columnas.cols, col];
-        }
-    }
+    //     if (isChecked) {
+    //         this.columnas.cols = this.columnas.cols.filter(c => {
+    //         return c.name !== col.name;
+    //         });
+    //     } else {
+    //         this.columnas.cols = [...this.columnas.cols, col];
+    //     }
+    // }
 
-    isChecked(col) {
-        return (
-          this.columnas.cols.find(c => {
-            return c.name === col.name;
-          }) !== undefined
-        );
-    }
+    // isChecked(col) {
+    //     return (
+    //       this.columnas.cols.find(c => {
+    //         return c.name === col.name;
+    //       }) !== undefined
+    //     );
+    // }
 
 }

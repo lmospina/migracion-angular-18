@@ -18,6 +18,10 @@ router.route('/consultarDocumentosUsuario')
 router.route('/consultarDocumentoTemporalClientes')
     .get((req:any, res:any) => tcWrapper(auditoriaPedidos.consultarDocumentoTemporalClientes, wrap, req, res)());
 
+router.route('/consultarDocumentoTemporalFarmacias')
+    .get((req:any, res:any) => tcWrapper(auditoriaPedidos.consultarDocumentoTemporalFarmacias, wrap, req, res)());
+
+
 router.route('/actualizarTipoDocumentoTemporalClientes')
     .post((req:any, res:any) => tcWrapper(auditoriaPedidos.actualizarTipoDocumentoTemporalClientes, wrap, req, res)());
 

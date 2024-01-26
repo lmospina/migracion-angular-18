@@ -1374,7 +1374,7 @@ class Query {
                 ) a group by 1,2,3,4, 6, 8,9, 10, 11,12,13
             ) as b on a.solicitud_prod_a_bod_ppal_id = b.numero_pedido and a.codigo_producto = b.codigo_producto
             --left join existencias_bodegas_lote_fv h on h.empresa_id = b.empresa_id and h.centro_utilidad = b.centro_utilidad and h.codigo_producto = b.codigo_producto and h.lote = b.lote and h.fecha_vencimiento = b.fecha_vencimiento :: date and  h.bodega = b.bodega
-            left join existencias_bodegas i on i.empresa_id = g.empresa_destino	 and i.centro_utilidad = g.centro_destino and i.codigo_producto = b.codigo_producto and i.bodega = g.bodega_destino
+            left join existencias_bodegas i on i.empresa_id = g.empresa_destino	 and i.centro_utilidad = g.centro_destino and i.codigo_producto = a.codigo_producto and i.bodega = g.bodega_destino
             LEFT JOIN param_torreproducto j ON j.codigo_producto = a.codigo_producto AND j.empresa_id = g.empresa_destino
             where a.solicitud_prod_a_bod_ppal_id ${awxPedido} ${aux} order by e.descripcion ; `;
         let query = knex.raw(sql);

@@ -296,9 +296,22 @@ class E008Query {
         * Descripcion: Eliminar Justificacion de Producto
         * @return {response {error: bool, payload: any[]}}
     */
-    async eliminarJustificacionesTemporalesProducto(documentoTemporalId, codigoProducto, usuarioId, transaccion = null){
+    async eliminarJustificacionesTemporalesProducto(documentoTemporalId, codigoProducto, usuarioSeparador, transaccion = null){
         let sql = "DELETE FROM inv_bodegas_movimiento_tmp_justificaciones_pendientes WHERE doc_tmp_id = :1 AND usuario_id = :2 AND codigo_producto = :3;";
-        let query = knex.raw(sql, {1:documentoTemporalId, 2:usuarioId, 3:codigoProducto})
+        let query = knex.raw(sql, {1:documentoTemporalId, 2:usuarioSeparador, 3:codigoProducto})
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
+    }
+
+    /**
+        * Descripcion: Eliminar Justificacion de Producto
+        * @return {response {error: bool, payload: any[]}}
+    */
+     async reiniciarJustificacionesTemporalesProducto(documentoTemporalId, codigoProducto, usuarioSeparador, tipo, transaccion = null){
+        let sql = `update inv_bodegas_movimiento_tmp_justificaciones_pendientes SET ${tipo == 'auditor' ? 'justificacion_auditor = null , observacion_justificacion_auditor = null' : ( tipo == 'separador' ? 'observacion = null ,observacion_justificacion_separador = null' : '')}  WHERE doc_tmp_id = :1 AND usuario_id = :2 AND codigo_producto = :3;`;
+        let query = knex.raw(sql, {1:documentoTemporalId, 2:usuarioSeparador, 3:codigoProducto})
+        console.log('reiniciarJustificacionesTemporalesProducto :::::::', query.toString());
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, null, null, null, transaccion);
@@ -760,11 +773,11 @@ class E008Query {
         return this.Glb.checkQueryAll(result, 'Error al asignar responsable despacho', null, null, transaccion);
     }
 
-    async __ingresarDocumentoDespachoClientes(docTmpId, usuarioId, empresaId, prefijoDocumento, numeroDocumento, transaccion = null){
+    async __ingresarDocumentoDespachoClientes(docTmpId, usuarioId, usuarioSeparador, empresaId, prefijoDocumento, numeroDocumento, transaccion = null){
         let sql = " INSERT INTO inv_bodegas_movimiento_despachos_clientes(empresa_id, prefijo, numero, tipo_id_tercero, tercero_id, pedido_cliente_id, rutaviaje_destinoempresa_id, observacion, fecha_registro, usuario_id )\
-                SELECT :3 as empresa_id, :4 as prefijo, :5 as numero, a.tipo_id_tercero, a.tercero_id, a.pedido_cliente_id, a.rutaviaje_destinoempresa_id, a.observacion, NOW() as fecha_registro, :2 as usuario_id \
+                SELECT :3 as empresa_id, :4 as prefijo, :5 as numero, a.tipo_id_tercero, a.tercero_id, a.pedido_cliente_id, a.rutaviaje_destinoempresa_id, a.observacion, NOW() as fecha_registro, :6 as usuario_id \
                 FROM inv_bodegas_movimiento_tmp_despachos_clientes a WHERE a.doc_tmp_id = :1 AND a.usuario_id = :2 ";
-        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId, 3:empresaId, 4:prefijoDocumento, 5:numeroDocumento});
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioSeparador, 3:empresaId, 4:prefijoDocumento, 5:numeroDocumento, 6:usuarioId});
         if(transaccion) query.transacting(transaccion);
         console.log('__ingresarDocumentoDespachoClientes :::::::::::::::::::::: ', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
@@ -772,22 +785,22 @@ class E008Query {
     }
 
 
-    async __ingresarDocumentoDespachoFarmacias(docTmpId, usuarioId, empresaId, prefijoDocumento, numeroDocumento, transaccion = null){
+    async __ingresarDocumentoDespachoFarmacias(docTmpId, usuarioId, usuarioSeparador, empresaId, prefijoDocumento, numeroDocumento, transaccion = null){
         let sql = ` INSERT INTO inv_bodegas_movimiento_despachos_farmacias(empresa_id, prefijo, numero, farmacia_id, solicitud_prod_a_bod_ppal_id, usuario_id,fecha_registro,rutaviaje_destinoempresa_id, sw_revisado, sw_entregado_off )
-                    SELECT :3 as empresa_id, :4 as prefijo, :5 as numero, a.farmacia_id, a.solicitud_prod_a_bod_ppal_id, :2 as usuario_id, NOW() as fecha_registro, a.rutaviaje_destinoempresa_id, '1' as sw_revisado, '1' as sw_entregado_off
+                    SELECT :3 as empresa_id, :4 as prefijo, :5 as numero, a.farmacia_id, a.solicitud_prod_a_bod_ppal_id, :6 as usuario_id, NOW() as fecha_registro, a.rutaviaje_destinoempresa_id, '1' as sw_revisado, '1' as sw_entregado_off
                     FROM inv_bodegas_movimiento_tmp_despachos_farmacias a WHERE a.doc_tmp_id = :1 AND a.usuario_id = :2 `;
-        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId, 3:empresaId, 4:prefijoDocumento, 5:numeroDocumento});
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioSeparador, 3:empresaId, 4:prefijoDocumento, 5:numeroDocumento, 6: usuarioId});
         if(transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al ingresar documento despacho clientes', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al ingresar documento despacho farmacias', null, null, transaccion);
     }
 
 
-    async __ingresarJustificacionesDespachos(docTmpId, usuarioId, empresaId, prefijoDocumento, numeroDocumento, transaccion = null){
+    async __ingresarJustificacionesDespachos(docTmpId, usuarioId, usuarioSeparador, empresaId, prefijoDocumento, numeroDocumento, transaccion = null){
         let sql = " INSERT INTO inv_bodegas_movimiento_justificaciones_pendientes ( empresa_id, prefijo, numero, codigo_producto, cantidad_pendiente, observacion, existencia, usuario_id, justificacion_auditor, observacion_justificacion_separador, observacion_justificacion_auditor ) \
-                SELECT :3 AS empresa_id, :4 AS prefijo, :5 AS numero, codigo_producto, cantidad_pendiente, observacion, existencia, usuario_id, justificacion_auditor, observacion_justificacion_separador, observacion_justificacion_auditor  FROM inv_bodegas_movimiento_tmp_justificaciones_pendientes\
+                SELECT :3 AS empresa_id, :4 AS prefijo, :5 AS numero, codigo_producto, cantidad_pendiente, observacion, existencia, :6 as usuario_id, justificacion_auditor, observacion_justificacion_separador, observacion_justificacion_auditor  FROM inv_bodegas_movimiento_tmp_justificaciones_pendientes\
                 WHERE doc_tmp_id = :1 AND usuario_id = :2 ;  ";
-        let query = knex.raw(sql, {1:docTmpId, 2:usuarioId, 3:empresaId, 4:prefijoDocumento, 5:numeroDocumento});
+        let query = knex.raw(sql, {1:docTmpId, 2:usuarioSeparador, 3:empresaId, 4:prefijoDocumento, 5:numeroDocumento, 6:usuarioId});
         if(transaccion) query.transacting(transaccion);
         console.log('__ingresarJustificacionesDespachos :::::::::::::::::::::: ', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);

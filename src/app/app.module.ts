@@ -181,6 +181,8 @@ import { DialogUploadFileComponent } from './component_utilities/dialog-file-upl
 import { ListarDespachosComponent } from './component_modules/pedidos/auditar-pedidos/listar-despachos/listar-despachos.component';
 import { AutorizacionesPedidosGeneralComponent } from './component_modules/autorizaciones/autorizaciones-pedidos-general/autorizaciones-pedidos-general.component';
 import { AutorizacionPedidoComponent } from './component_modules/autorizaciones/autorizacion-pedido/autorizacion-pedido.component';
+import { FacturacionDespachosComponent } from './component_modules/FacturacionDespachos/despacho/facturacion-despachos/facturacion-despachos.component';
+import { FacturarDespachosComponent } from './component_modules/FacturacionDespachos/despacho/facturar-despachos/facturar-despachos.component';
 
 @NgModule({
   declarations: [
@@ -342,6 +344,8 @@ import { AutorizacionPedidoComponent } from './component_modules/autorizaciones/
     ListarDespachosComponent,
     AutorizacionesPedidosGeneralComponent,
     AutorizacionPedidoComponent,
+    FacturacionDespachosComponent,
+    FacturarDespachosComponent,
   ],
   imports: [
     BrowserModule,

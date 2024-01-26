@@ -20,7 +20,7 @@ export class AuditoriaLotesComponent implements OnInit {
 
     //--------------------------Variables y Constructor--------------------------//
 
-    opened_:  boolean  
+    opened_:  boolean
     tiposBusqueda:Array<any> = [
         { text: "Descripcion", value: 0, placeholder: "Descripcion" },
         { text: "Molecula", value: 1, placeholder: "Molecula" },
@@ -45,15 +45,15 @@ export class AuditoriaLotesComponent implements OnInit {
     ];
     paginaActual: number = 1;
     page = {
-        limit: 17,
-        count: 34,
+        limit: this.tabla.limit,
+        count: this.tabla.limit,
         offset: 0,
         pageSize: 10
     };
 
-    constructor(    
-        private AuditoriaService:AuditoriaService, 
-        private kardexService:kardexService, 
+    constructor(
+        private AuditoriaService:AuditoriaService,
+        private kardexService:kardexService,
         private comunicacionesService:ComunicacionesService,
         public _dialog: NgDialogAnimationService,
         private texto: Texto,
@@ -64,7 +64,7 @@ export class AuditoriaLotesComponent implements OnInit {
 
     //---------------------------------Funciones---------------------------------//
 
-    async ngOnInit(): Promise<void> { 
+    async ngOnInit(): Promise<void> {
 
         this.subscribeOpenedMenu()
         this.inicializarTabla();
@@ -93,7 +93,7 @@ export class AuditoriaLotesComponent implements OnInit {
             fechaInicial: this.fechaInicial,
             fechaFinal: this.fechaFinal
         }
-      
+
         const dialogRef = this._dialog.open(auditoriaLotesLogs,{
             data: obj,
             maxWidth: '90vw',
@@ -101,7 +101,7 @@ export class AuditoriaLotesComponent implements OnInit {
             animation: { to: 'top' },
             disableClose: true,
         })
-    
+
         dialogRef.afterClosed().subscribe(async result => {
             this.listarProductosLotes()
         })
@@ -123,7 +123,7 @@ export class AuditoriaLotesComponent implements OnInit {
 
     inicializarTabla() {
         let width = 150;
-        let columns:any = [            
+        let columns:any = [
             {name: 'Codigo', prop: 'codigo_producto', width: 15},
             {name: 'Nombre', prop: 'nombre_producto', width: 500},
             {name: 'Stock', prop: 'existencia', width: 15},
@@ -133,13 +133,13 @@ export class AuditoriaLotesComponent implements OnInit {
         ];
         this.columnas.cols = columns;
     }
-    
+
     subscribeOpenedMenu(){
         this.comunicacionesService.opened_.subscribe(opened_ => {
           this.opened_ = opened_;
           this.tabla.resizeTable(600);
         })
-    } 
+    }
 
 
     //---------------------------------Servicios---------------------------------//
@@ -166,13 +166,13 @@ export class AuditoriaLotesComponent implements OnInit {
     templateUrl: './auditoria-lotes-logs.component.html',
     styleUrls: ['./auditoria-lotes.component.scss']
 })
-  
-  
+
+
 export class auditoriaLotesLogs implements OnInit {
 
     //--------------------------Variables y Constructor--------------------------//
 
-    listarLogsLotes: any    
+    listarLogsLotes: any
     columnas:any = {...this.tabla.columnas}
     loading: boolean = false
     paginaActual: number = 1;
@@ -186,7 +186,7 @@ export class auditoriaLotesLogs implements OnInit {
     constructor(public dialogRef: MatDialogRef<AuditoriaLotesComponent>,
         @Inject(MAT_DIALOG_DATA) public data: any,
         public dialog: MatDialog,
-        public _dialog: NgDialogAnimationService, 
+        public _dialog: NgDialogAnimationService,
         private kardexService:kardexService,
         private comunicacionesService:ComunicacionesService,
         public tabla: Tabla,
@@ -218,7 +218,7 @@ export class auditoriaLotesLogs implements OnInit {
 
     inicializarTabla() {
         let width = 150;
-        let columns:any = [            
+        let columns:any = [
             {name: 'LOTE', prop: 'lote', width: 15},
             {name: 'ACCION', prop: 'accion', width: 15},
             {name: 'FECHA', prop: 'fecha_registro', width: 15},

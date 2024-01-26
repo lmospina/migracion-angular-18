@@ -94,7 +94,7 @@ export default class E008Controller {
             {op: 'empresaId', txt: 'empresa'},
             {op: 'centroUtilidadId', txt: 'centro utilidad'},
             {op: 'bodegaId', txt: 'bodega'},
-            {op: 'usuarioId', txt: 'usuario'},
+            {op: 'usuarioSeparador', txt: 'usuario'},
             {op: 'iva', txt: 'iva', strict:false},
             {op: 'docTmpId', txt: 'documento tempotal'},
             {op: 'codigoProducto', txt: 'codigo producto'},
@@ -109,7 +109,7 @@ export default class E008Controller {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let itemId = await this.e008Hlp.detalleDocumentoTemporalConValidacionCantidadIngresada(data.empresaId ,data.centroUtilidadId ,data.bodegaId, data.docTmpId, data.codigoProducto, data.lote, data.fechaVencimiento, data.cantidadIngresada, data.cantidadSolicitada, data.iva, data.valorUnitario, data.totalCosto, data.totalCostoPedido, data.usuarioId, data.validar);
+        let itemId = await this.e008Hlp.detalleDocumentoTemporalConValidacionCantidadIngresada(data.empresaId ,data.centroUtilidadId ,data.bodegaId, data.docTmpId, data.codigoProducto, data.lote, data.fechaVencimiento, data.cantidadIngresada, data.cantidadSolicitada, data.iva, data.valorUnitario, data.totalCosto, data.totalCostoPedido, data.usuarioSeparador, data.validar);
         res.send(this.Glb.r({payload: {itemId}}));
     }
 
@@ -231,9 +231,9 @@ export default class E008Controller {
     */
      async actualizarTipoDocumentoTemporalClientes(req:Request, res:Response){
         let data:any = req.body;
-        let validacion = this.Glb.validarCampos(data, [{op: 'documentoTemporalId', txt: 'Documento temporal id'},{op: 'bodegasDocId', txt: 'doc bodega id'},{op: 'numeroPedido', txt: 'pedido'},{op: 'usuarioId', txt: 'usuario'}]);
+        let validacion = this.Glb.validarCampos(data, [{op: 'documentoTemporalId', txt: 'Documento temporal id'},{op: 'bodegasDocId', txt: 'doc bodega id'},{op: 'numeroPedido', txt: 'pedido'}, {op: 'usuarioSeparador', txt: 'usuario separador'} ,{op: 'usuarioId', txt: 'usuario'}]);
         if(validacion) throw {msg: validacion};
-        let payload = await this.e008Hlp.actualizarTipoDocumentoTemporalClientes(data.documentoTemporalId, data.bodegasDocId, data.numeroPedido, data.usuarioId);
+        let payload = await this.e008Hlp.actualizarTipoDocumentoTemporalClientes(data.documentoTemporalId, data.bodegasDocId, data.numeroPedido, data.usuarioSeparador, data.usuarioId);
         res.send(this.Glb.r({payload}));
     }
 
@@ -243,9 +243,9 @@ export default class E008Controller {
     */
      async actualizarTipoDocumentoTemporalFarmacias(req:Request, res:Response){
         let data:any = req.body;
-        let validacion = this.Glb.validarCampos(data, [{op: 'documentoTemporalId', txt: 'Documento temporal id'},{op: 'bodegasDocId', txt: 'doc bodega id'},{op: 'numeroPedido', txt: 'pedido'},{op: 'usuarioId', txt: 'usuario'}]);
+        let validacion = this.Glb.validarCampos(data, [{op: 'documentoTemporalId', txt: 'Documento temporal id'},{op: 'bodegasDocId', txt: 'doc bodega id'},{op: 'numeroPedido', txt: 'pedido'},{op: 'usuarioId', txt: 'usuario'},{op: 'usuarioSeparador', txt: 'usuario separador'}]);
         if(validacion) throw {msg: validacion};
-        let payload = await this.e008Hlp.actualizarTipoDocumentoTemporalFarmacias(data.documentoTemporalId, data.bodegasDocId, data.numeroPedido, data.usuarioId);
+        let payload = await this.e008Hlp.actualizarTipoDocumentoTemporalFarmacias(data.documentoTemporalId, data.bodegasDocId, data.numeroPedido, data.usuarioSeparador, data.usuarioId);
         res.send(this.Glb.r({payload}));
     }
 
@@ -255,9 +255,9 @@ export default class E008Controller {
     */
      async consultarProductosAuditados(req:Request, res:Response){
         let data:any = req.query;
-        let validacion = this.Glb.validarCampos(data, [{op: 'documentoTemporalId', txt: 'Documento temporal id'},{op: 'usuarioId', txt: 'usuario'}]);
+        let validacion = this.Glb.validarCampos(data, [{op: 'documentoTemporalId', txt: 'Documento temporal id'},{op: 'usuarioSeparador', txt: 'usuario'}]);
         if(validacion) throw {msg: validacion};
-        let payload = await this.e008Hlp.dsbsCtl().dsbsHlp.dsbsQry.consultarProductosAuditados(data.documentoTemporalId, data.usuarioId);
+        let payload = await this.e008Hlp.dsbsCtl().dsbsHlp.dsbsQry.consultarProductosAuditados(data.documentoTemporalId, data.usuarioSeparador);
         res.send(this.Glb.r({payload}));
     }
 
@@ -295,9 +295,9 @@ export default class E008Controller {
      async buscarItemsTemporal(req:Request, res:Response){
         let data:any = req.body;
         console.log('buscarItemsTemporal ::::::>', data);
-        let validacion = this.Glb.validarCampos(data, [{op: 'docTempId', txt: 'documento temporal'}, {op: 'filtro', txt: 'filtro', obj:true}, {op: 'terminoBusqueda', txt: 'terminoBusqueda', strict:false}, {op: 'usuarioId', txt: 'usuario'}]);
+        let validacion = this.Glb.validarCampos(data, [{op: 'docTempId', txt: 'documento temporal'}, {op: 'filtro', txt: 'filtro', obj:true}, {op: 'terminoBusqueda', txt: 'terminoBusqueda', strict:false}, {op: 'usuarioSeparador', txt: 'usuario'}]);
         if(validacion) throw {msg: validacion};
-        let payload = await this.e008Hlp.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporalPorTermino(data.docTempId, data.terminoBusqueda, data.filtro, data.usuarioId);
+        let payload = await this.e008Hlp.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporalPorTermino(data.docTempId, data.terminoBusqueda, data.filtro, data.usuarioSeparador);
         res.send(this.Glb.r({payload}));
     }
 
@@ -309,9 +309,9 @@ export default class E008Controller {
      async auditarProductoDocumentoTemporalClientes(req:Request, res:Response){
         let data:any = req.body;
         console.log('auditarProductoDocumentoTemporal ====================>', data);
-        let validacion = this.Glb.validarCampos(data, [{op: 'docTmpId', txt: 'Documento temporal id'},{op: 'codigoProducto', txt: 'codigo producto'},{op: 'numeroPedido', txt: 'numero pedido'}, {op: 'auditado', txt: 'auditado', strict: false}, {op: 'usuarioId', txt: 'usuario'}]);
+        let validacion = this.Glb.validarCampos(data, [{op: 'docTmpId', txt: 'Documento temporal id'},{op: 'codigoProducto', txt: 'codigo producto'},{op: 'numeroPedido', txt: 'numero pedido'}, {op: 'auditado', txt: 'auditado', strict: false}, {op: 'usuarioSeparador', txt: 'usuario'}]);
         if(validacion) throw {msg: validacion};
-        let payload = await this.e008Hlp.auditarProductoDocumentoTemporalClientes(data.docTmpId, data.usuarioId, data.codigoProducto, data.itemId, data.numeroPedido, data.auditado, data.justificacion);
+        let payload = await this.e008Hlp.auditarProductoDocumentoTemporalClientes(data.docTmpId, data.usuarioSeparador, data.codigoProducto, data.itemId, data.numeroPedido, data.auditado, data.justificacion);
         res.send(this.Glb.r({payload}));
     }
 
@@ -322,9 +322,9 @@ export default class E008Controller {
      async auditarProductoDocumentoTemporalFarmacias(req:Request, res:Response){
         let data:any = req.body;
         console.log('auditarProductoDocumentoTemporal ====================>', data);
-        let validacion = this.Glb.validarCampos(data, [{op: 'docTmpId', txt: 'Documento temporal id'},{op: 'codigoProducto', txt: 'codigo producto'},{op: 'numeroPedido', txt: 'numero pedido'}, {op: 'auditado', txt: 'auditado', strict: false}, {op: 'usuarioId', txt: 'usuario'}]);
+        let validacion = this.Glb.validarCampos(data, [{op: 'docTmpId', txt: 'Documento temporal id'},{op: 'codigoProducto', txt: 'codigo producto'},{op: 'numeroPedido', txt: 'numero pedido'}, {op: 'auditado', txt: 'auditado', strict: false}, {op: 'usuarioSeparador', txt: 'usuario'}]);
         if(validacion) throw {msg: validacion};
-        let payload = await this.e008Hlp.auditarProductoDocumentoTemporalFarmacias(data.docTmpId, data.usuarioId, data.codigoProducto, data.itemId, data.numeroPedido, data.auditado, data.justificacion);
+        let payload = await this.e008Hlp.auditarProductoDocumentoTemporalFarmacias(data.docTmpId, data.usuarioSeparador, data.codigoProducto, data.itemId, data.numeroPedido, data.auditado, data.justificacion);
         res.send(this.Glb.r({payload}));
     }
 
@@ -339,13 +339,14 @@ export default class E008Controller {
             {op: 'docTmpId', txt: 'Documento temporal id'},
             {op: 'numeroPedido', txt: 'numero pedido'},
             {op: 'usuarioId', txt: 'usuario'},
+            {op: 'usuarioSeparador', txt: 'usuario separador'},
             {op: 'empresaId', txt: 'empresa'},
             {op: 'centroUtilidadId', txt: 'centro utilidad'},
             {op: 'bodegaId', txt: 'bodega'},
         ]);
         if(validacion) throw {msg: validacion};
         data.serverUrl = this.Glb.getReqReferer(req)
-        let payload = await this.e008Hlp.generarDocumentoDespachoClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.docTmpId, data.usuarioId, data.numeroPedido, data.serverUrl);
+        let payload = await this.e008Hlp.generarDocumentoDespachoClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.docTmpId, data.usuarioSeparador , data.usuarioId, data.numeroPedido, data.serverUrl);
         res.send(this.Glb.r({payload}));
     }
 
@@ -360,6 +361,7 @@ export default class E008Controller {
         let validacion = this.Glb.validarCampos(data, [
             {op: 'docTmpId', txt: 'Documento temporal id'},
             {op: 'numeroPedido', txt: 'numero pedido'},
+            {op: 'usuarioSeparador', txt: 'usuario separador'},
             {op: 'usuarioId', txt: 'usuario'},
             {op: 'empresaId', txt: 'empresa'},
             {op: 'centroUtilidadId', txt: 'centro utilidad'},
@@ -367,7 +369,7 @@ export default class E008Controller {
         ]);
         if(validacion) throw {msg: validacion};
         data.serverUrl = this.Glb.getReqReferer(req)
-        let payload = await this.e008Hlp.generarDocumentoDespachoFarmacias(data.empresaId, data.centroUtilidadId, data.bodegaId, data.docTmpId, data.usuarioId, data.numeroPedido, data.serverUrl);
+        let payload = await this.e008Hlp.generarDocumentoDespachoFarmacias(data.empresaId, data.centroUtilidadId, data.bodegaId, data.docTmpId, data.usuarioSeparador, data.usuarioId, data.numeroPedido, data.serverUrl);
         res.send(this.Glb.r({payload}));
     }
 

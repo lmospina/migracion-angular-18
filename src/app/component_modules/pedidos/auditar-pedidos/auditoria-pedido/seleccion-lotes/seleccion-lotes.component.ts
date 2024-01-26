@@ -31,6 +31,8 @@ export class SeleccionLotesComponent implements OnInit {
 
 
     ngOnInit(): void {
+        console.log('modulos :::::::', this.service.modulo);
+
         this.consultarDisponibilidadProducto();
     }
 
@@ -52,7 +54,7 @@ export class SeleccionLotesComponent implements OnInit {
       * @returns {void}
     */
      async buscarItemsTemporal() {
-        const listado = await this.service.post('buscarItemsTemporal', { docTempId: this.pedido.temporal.documento_temporal_id, terminoBusqueda: this.pedido.producto.codigo_producto, filtro: {codigoProducto: true, noAuditados: true}});
+        const listado = await this.service.post('buscarItemsTemporal', { docTempId: this.pedido.temporal.documento_temporal_id, terminoBusqueda: this.pedido.producto.codigo_producto, filtro: {codigoProducto: true, noAuditados: true}, usuarioSeparador: this.pedido.temporal.usuario_id});
         if(this._snackBar.valError(listado)) return;
         this.productos = listado.payload;
         this.pedido.disponibilidad.existenciasProductos = this.marcarSeparados(this.pedido.disponibilidad?.existenciasProductos);
@@ -114,6 +116,7 @@ export class SeleccionLotesComponent implements OnInit {
         if(this.pedido.producto.cantidad_pendiente >= parseInt(row.cantidad)){
             let response = await this.service.post('detalleDocumentoTemporalConValidacionCantidadIngresada', {
                 docTmpId: this.pedido.temporal.documento_temporal_id,
+                usuarioSeparador: this.pedido.temporal.usuario_id,
                 codigoProducto: row.codigo_producto,
                 lote: row.lote,
                 fechaVencimiento: row.fb,
@@ -142,6 +145,7 @@ export class SeleccionLotesComponent implements OnInit {
         else {
             let auditar = await this.service.post( this.pedido.esCliente ? 'auditarProductoDocumentoTemporalClientes' : 'auditarProductoDocumentoTemporalFarmacias', {
                 docTmpId: this.pedido.temporal.documento_temporal_id,
+                usuarioSeparador: this.pedido.temporal.usuario_id,
                 numeroPedido: this.pedido.temporal.numero_pedido,
                 justificacion: {justificacionAuditor: this.pedido.justificacion?.descripcion, observacionAuditor: this.pedido.observacionAuditor},
                 codigoProducto: this.pedido.producto.codigo_producto,

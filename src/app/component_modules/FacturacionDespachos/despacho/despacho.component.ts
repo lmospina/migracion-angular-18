@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-despacho',
@@ -9,9 +10,11 @@ export class DespachoComponent implements OnInit {
 
     step: number = 0;
 
-    constructor() { }
+    constructor(private location: Location) { }
 
     ngOnInit(): void {
+        const state:any = this.location.getState();
+        if(state.step) this.step = state.step;
     }
 
 }

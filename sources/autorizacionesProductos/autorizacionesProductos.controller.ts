@@ -25,8 +25,8 @@ export default class E008Controller {
     }
 
     /**
-        * +Descripcion: Obtiene toda información del tempotal clientes incluido el detalle
-        * @returns {response {error: bool, payload: any[]}}
+        * Descripcion: Obtiene toda información del tempotal clientes incluido el detalle
+        * @return {response {error: bool, payload: any[]}}
     */
      async modificarAutorizacionProductos(req:Request, res:Response){
         let data:any = req.body;

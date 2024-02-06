@@ -66,7 +66,7 @@ export class SepararPedidosComponent implements OnInit {
             {name: 'Descripción', prop: 'descripcion_producto', width: 300},
             {name: 'Cantidad Solicitada', prop: 'cantidad_solicitada', width: 150},
             {name: 'Cantidad pendiente', prop: 'cantidad_pendiente', width: 150},
-            {name: 'Justificacion', prop: '', width: 150},
+            // {name: 'Justificacion', prop: '', width: 150},
             {name: 'Opciones', prop: '', width: 150},
         ];
         this.columnas.cols = columnas;

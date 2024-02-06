@@ -370,6 +370,10 @@ const ApiRoutes = {
         listarTiposTerceros: ruta('listarTiposTerceros',facturacionDespachos),
         listarClientes: ruta('listarClientes',facturacionDespachos),
         listarPedidosClientes: ruta('listarPedidosClientes',facturacionDespachos),
+        imprimirDocumentoDespacho: ruta('imprimirDocumentoDespacho',facturacionDespachos),
+        generarPdfPedido: ruta('generarPdfPedido',facturacionDespachos),
+        generarFacturaIndividual: ruta('generarFacturaIndividual',facturacionDespachos),
+
 
 
     },

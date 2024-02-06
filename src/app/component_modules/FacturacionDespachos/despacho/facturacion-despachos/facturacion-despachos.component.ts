@@ -17,7 +17,8 @@ export class FacturacionDespachosComponent implements OnInit {
 
     columnas:any = {...this.tabla.columnas};
     clientes:Array<any> = [];
-    filtroBusqueda:string = '890307200';
+    // filtroBusqueda:string = '901601000';
+    filtroBusqueda:string = '1144192826';
     loading:boolean = false;
     tiposBusqueda:Array<any> = [
         { text: "Todos", tipo:'Todos'},
@@ -26,7 +27,8 @@ export class FacturacionDespachosComponent implements OnInit {
     tipoBusqueda:any = this.tiposBusqueda[0];
     page = {limit: this.tabla.limit, count: this.tabla.limit, offset: 0, pageSize: this.tabla.limit, number: 1}
 
-    constructor(private srvc: FacturacionDespachosService,
+    constructor(
+        private srvc: FacturacionDespachosService,
         public dialog: NgDialogAnimationService,
         public tabla: Tabla,
         public form: Form,
@@ -102,13 +104,13 @@ export class FacturacionDespachosComponent implements OnInit {
 
     async facturar(cliente){
         let pedidos = await this.listarPedidosClientes(cliente);
-        if(pedidos.length) this.router.navigateByUrl(`/FacturacionDespachos/%23/Facturar`, { state: {cliente} });
+        if(pedidos.length) this.router.navigateByUrl(`/FacturacionDespachos/%23/Facturar`, { state: {cliente, pedidos} });
         else this._snackBar.open('El cliente no cuenta con pedidos pendientes por facturar', 'w')
     }
 
 
     async listarPedidosClientes(cliente) {
-        const listado = await this.srvc.get('listarPedidosClientes', {terminoBusqueda: '', terceroId: cliente.tercero_id, tipoIdTercero: cliente.tipo_id_tercero });
+        const listado = await this.srvc.get('listarPedidosClientes', {pedidoClienteId: '', terceroId: cliente.tercero_id, tipoIdTercero: cliente.tipo_id_tercero, pedidoMultipleFarmacia: '0', estadoProcesoPedido: '0', pagina: 1});
         if(this._snackBar.valError(listado)) return;
         return listado.payload;
 

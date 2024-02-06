@@ -4,7 +4,7 @@ import tcWrapper from '../global_helpers/middlewares/errorHandler';
 
 const router = Router();
 const facturacionDespachos:FacturacionDespachosController = new FacturacionDespachosController();
-const wrap:object = {ctrl: facturacionDespachos, file: 'auditoriaPedidos'};
+const wrap:object = {ctrl: facturacionDespachos, file: 'facturacionDespachos'};
 
 router.route('/listarTiposTerceros')
     .get((req:any, res:any) => tcWrapper(facturacionDespachos.listarTiposTerceros, wrap, req, res)());
@@ -15,6 +15,14 @@ router.route('/listarClientes')
 router.route('/listarPedidosClientes')
     .get((req:any, res:any) => tcWrapper(facturacionDespachos.listarPedidosClientes, wrap, req, res)());
 
+router.route('/imprimirDocumentoDespacho')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.imprimirDocumentoDespacho, wrap, req, res)());
+
+router.route('/generarPdfPedido')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarPdfPedido, wrap, req, res)());
+
+router.route('/generarFacturaIndividual')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarFacturaIndividual, wrap, req, res)());
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

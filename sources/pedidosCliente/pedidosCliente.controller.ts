@@ -147,9 +147,7 @@ export default class PedidosClienteController {
         data.cantidadSolicitada = parseFloat(data.cantidadSolicitada);
         data.precioVentaIva = parseFloat(data.precioVentaIva);
         data.iva = parseFloat(data.iva);
-        console.log('Si por que');
         let response = await this.pscsHlp.validarViabilidadProducto(data);
-        console.log('Claro que yes por que');
         res.send(this.Glb.r(response));
     }
 

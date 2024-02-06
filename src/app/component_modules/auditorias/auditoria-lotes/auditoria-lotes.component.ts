@@ -45,8 +45,8 @@ export class AuditoriaLotesComponent implements OnInit {
     ];
     paginaActual: number = 1;
     page = {
-        limit: this.tabla.limit,
-        count: this.tabla.limit,
+        limit: 17,
+        count: 34,
         offset: 0,
         pageSize: 10
     };

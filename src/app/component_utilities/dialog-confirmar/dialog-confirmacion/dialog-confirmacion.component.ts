@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject, Input } from '@angular/core';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-dialog-confirmacion',
@@ -11,6 +12,7 @@ export class DialogConfirmacionComponent implements OnInit {
     @Input() title: any;
     @Input() mensaje: any;
     @Input() _quitarBotones: boolean = true;
+    @Input() esHtml: boolean = false;
 
     @Input() get quitarBotones(): boolean {
         return this._quitarBotones;
@@ -23,6 +25,7 @@ export class DialogConfirmacionComponent implements OnInit {
     constructor(
         public dialogRef: MatDialogRef<DialogConfirmacionComponent>,
         @Inject(MAT_DIALOG_DATA) public info: any,
+        public sanitizer: DomSanitizer
     ) { }
 
     ngOnInit(): void {

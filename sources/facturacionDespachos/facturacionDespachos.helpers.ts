@@ -1,22 +1,247 @@
 import FacturacionDespachosQry from './facturacionDespachos.query';
-import Global from '../../global_helpers/global.helpers';
 // import pedidosFarmaciasHelper from '../pedidosFarmacias/pedidosFarmacias.helpers';
-import PedidosClienteHlp from '../pedidosCliente/pedidosCliente.helpers';
-import { glob } from '../../global_helpers/glob';;
+import PedidosClienteCtr from '../pedidosCliente/pedidosCliente.controller';
+import GlobalQry from './../global/global.query';
+import { glob } from '../../global_helpers/glob';import { log } from 'console';
+;
 
 
 export default  class FacturacionDespachosHlp {
 
     fndsQry: FacturacionDespachosQry;
-    Glb: Global;
 
     constructor() {
         this.fndsQry = new FacturacionDespachosQry();
-        this.Glb = new Global();
     }
 
-    pscsHlp(): PedidosClienteHlp { return new PedidosClienteHlp(); }
+    pscsCtr(): PedidosClienteCtr { return new PedidosClienteCtr(); }
+    gblQry(): GlobalQry { return new GlobalQry(); }
+
     // psfsHlp(): pedidosFarmaciasHelper { return new pedidosFarmaciasHelper(); }
+
+    async listarPedidosClientes(data){
+        let error = '';
+        let objPedidos = {};
+        let pedidos = await this.fndsQry.listarPedidosClientes(data);
+        console.log('pedidos ::::::::::', pedidos);
+        if(pedidos.length){
+            let despachos = await this.fndsQry.consultarDocumentosPedidos({estado: 0, empresaId: data.empresaId, pedidoClienteId: pedidos.map(el => el.pedido_cliente_id )})
+            console.log('despachos ::::::::::', despachos);
+            despachos.forEach(item => {
+                if(objPedidos[item.pedido_cliente_id]) objPedidos[item.pedido_cliente_id].push(item);
+                else objPedidos[item.pedido_cliente_id] = [item];
+            });
+            pedidos.forEach(item => {
+                item.documentos = objPedidos[item.pedido_cliente_id] || [];
+                if(!item.documentos.length) error = item.pedido_cliente_id;
+            })
+            if(error) throw {msg: `Problema con el pedido ${error} al listar los pedidos al listar los pedidos`};
+        }
+        return pedidos;
+    }
+
+    async generarFacturaIndividual(obj){
+        let gblQry:GlobalQry = this.gblQry();
+        if(obj.tipoIdTercero != obj.pedido.tipo_id_tercero || obj.terceroId != obj.pedido.tercero_id) throw {msg: 'El tercero del pedido no corresponde con el tercero a facturar. Recargue el módulo e intente nuévamente'}
+        if(this.fndsQry.Glb.isEmpty(obj.clientIp)) throw {msg: 'No se pudo identificar la ip'}
+        let despachosFacturados = await this.__verificarDesapchoFacturado(obj.documentos, obj.empresa);
+        if(despachosFacturados.length) throw {msg: `Los siguientes despachos ya se encuentran facturados o devueltos: ${despachosFacturados.join(', ')}`}
+        // let documentoFactura = await gblQry.obtenerVariableSystem(`documento_factura_${obj.empresa}`, 'FacturasDespacho');
+        if(obj.facturaEspecial === 1){
+
+        } else {
+            await this.validarProductosRegulados({documentos: obj.documentos, tieneProductos: false, throw: true})
+        }
+        let documentoFacturacion = await this.fndsQry.listarPrefijosFacturas({documentoId: obj.documentoId})
+        documentoFacturacion = await this.definirConsecutivoAlterno({...documentoFacturacion});
+        obj.prefijo = documentoFacturacion.id;
+        obj.numeracion = documentoFacturacion.numeracion;
+        obj.terceroContrato = await this.fndsQry.consultarTerceroContrato(obj);
+        obj.parametrosRetencion = await gblQry.consultarParametrosRetencion(obj);
+        await this.fndsQry.consultarDireccionIp(obj.clientIp);
+        return await this.transaccionGenerarFacturaIndividual(obj);
+        // console.log('vamos bien mi papa', obj);
+    }
+
+    async transaccionGenerarFacturaIndividual(obj:any, trxn = null){
+        let trx = trxn ? trxn : await this.fndsQry.knex.transaction();
+        glob.trx = trx;
+        if(obj.empresa != obj.empresaId) throw {msg: 'Error empresa'}
+        if(obj.documentos.length != 1) throw {msg: 'El pedido es individual solo debe tener un documento'}
+        let porcentajeRtf = '0';
+        let porcentajeIca = '0';
+        let porcentajeReteiva = '0';
+        let porcentajeCree = obj.terceroContrato.porcentaje_cree;
+        if (obj.parametrosRetencion.sw_rtf === '1' || obj.parametrosRetencion.sw_rtf === '3')
+            porcentajeRtf = obj.terceroContrato.porcentaje_rtf;
+        if (obj.parametrosRetencion.sw_ica === '1' || obj.parametrosRetencion.sw_ica === '3')
+            porcentajeIca = obj.terceroContrato.porcentaje_ica;
+        if (obj.parametrosRetencion.sw_reteiva === '1' || obj.parametrosRetencion.sw_reteiva === '3')
+            porcentajeReteiva = obj.terceroContrato.porcentaje_reteiva;
+
+        await this.fndsQry.insertarHeaderfacturaIndividual({
+            ...obj,
+            porcentajeRtf,
+            porcentajeIca,
+            porcentajeReteiva,
+            porcentajeCree
+        }, trx);
+        let datosFactura = await this.insertarDetailfacturaIndividual(obj, trx);
+        // if(!trxn) trx.commit();
+        if(!trxn) trx.rollback();
+        return datosFactura;
+    }
+
+
+    async insertarDetailfacturaIndividual(obj, trx = null){
+        obj.swTipoFactura = '1';
+        let documentosFacturacion:Array<any> = [];
+        let invalidos:Array<any> = [];
+        let detalle:Array<any> = [];
+        let facturaEspecial:any = {};
+        if(obj.facturaEspecial === 1){
+
+        } else {
+            documentosFacturacion = await this.__guardarDespachoIndividual(obj, trx);
+        }
+        console.log('documento :::::::::', documentosFacturacion);
+        documentosFacturacion.forEach(documento => {
+            documento.detalle.forEach(producto => {
+
+                if((producto.total_costo - producto.valor_total_iva) > 12000)
+                        invalidos.push(producto);
+                else{
+                    if (obj.terceroContrato.facturar_iva === '0')
+                        producto.porcentaje_gravamen = 0;
+
+                    detalle.push({
+                        empresa_id: documento.empresa_id,
+                        numeracion: obj.numeracion,
+                        prefijo: obj.prefijo,
+                        codigo_producto: producto.codigo_producto,
+                        cantidad: producto.cantidad,
+                        valor_unitario: producto.valor_unitario,
+                        lote: producto.lote,
+                        fecha_vencimiento: producto.fecha_vencimiento,
+                        porcentaje_gravamen: producto.porcentaje_gravamen
+                    });
+                    facturaEspecial.empresa_id = documento.empresa_id;
+                    facturaEspecial.numeracion = obj.numeracion;
+                    facturaEspecial.prefijo = obj.prefijo;
+                }
+
+            })
+        })
+        if(invalidos.length)
+            throw { msg: `En los siguientes productos el total costo supera el valor total: ${invalidos.map(item => item.codigo_producto + ' (' + item.lote + '-' + item.fecha_vencimiento_producto.split(' ')[0] + ') Costo: ' + item.total_costo + ' Valor: ' + item.valor_total_iva  ).join(',')}`};
+        await this.fndsQry.__insertarFacturaIndividualDetalle(detalle, trx);
+        await this.__ValidarValorFactura({empresaId: obj.empresa, prefijo:obj.prefijo, facturaFiscal: obj.numeracion, agrupada: false, docts: documentosFacturacion}, trx);
+        await this.__ValidarEstadoDesapachos(trx);
+        await this.__ValidarDetalleFactura(obj.empresa, obj.prefijo, obj.numeracion, false, trx, detalle.length);
+        await this.__ValidarSaltoConsetivo(obj.prefijo, trx);
+        await this.fndsQry.actualizarEstadoFacturaPedido({pedidos: documentosFacturacion.map(el => el.pedido), estado: '1'})
+        if(obj.facturaEspecial === 1){
+
+        }
+        obj.facturaFiscal = await this.actualizarNumeroFacturaT(obj, trx);
+        await this.fndsQry.actualizarSaldo(obj, trx);
+        return {prefijo: obj.prefijo, facturaFiscal: obj.facturaFiscal, terceroId: obj.terceroId, tipoIdTercero: obj.tipoIdTercero}
+    }
+
+
+    async __guardarDespachoIndividual(obj, trx = null){
+        let e008Hlp = this.pscsCtr().pscsHlp.e008Ctl().e008Hlp;
+        let documentosFacturacion = [];
+        let documentosInvalidos = [];
+        let documentos = await e008Hlp.e008Qry.obtenerDocumentoBodega({documentos: obj.documentos, tipo: 1, terceroId: obj.terceroId, tipoIdTercero: obj.tipoIdTercero});
+        if(!documentos.length) throw {msg: 'Error al consultar los documentos de bodega.'};
+        let documentosDetalle = await e008Hlp.e008Qry.obtenerTotalDetalleDespacho(null, null, null, null, documentos);
+        obj.documentos.forEach(documento => {
+            let _documento = documentos.find(el => el.empresa_id == documento.empresa_id && el.prefijo == documento.prefijo && el.numero == documento.numero)
+            if(_documento){
+                let productos = [];
+                let nuevo = [];
+                documentosDetalle.forEach(el => {
+                    if(el.empresa_id == documento.empresa_id && el.prefijo == documento.prefijo && el.numero == documento.numero) productos.push(el)
+                    else nuevo.push(el);
+                });
+                if(productos.length != _documento.numero_items) documentosInvalidos.push(documento);
+                _documento.detalle = productos;
+                documentosDetalle = nuevo;
+                documentosFacturacion.push(_documento);
+            } else documentosInvalidos.push(documento);
+        })
+        if(documentosInvalidos.length) throw {msg: `Error al consultar los siguientes documentos: ${documentosInvalidos.map(el => `${el.prefijo}-${el.numero}`).join(',')}`};
+        await this.fndsQry.actualizarDespacho({docts: documentosFacturacion}, trx)
+        return documentosFacturacion;
+    }
+
+
+    async validarProductosRegulados(obj){
+        let productosInvalidos:Array<any> = [];
+        let productosValidacion:Array<any> = await this.fndsQry.validarProductosRegulados(obj);
+        productosValidacion.forEach((desp)=>{
+            desp.precio_regulado = parseFloat(desp.precio_regulado);
+            desp.valor_unitario = parseFloat(desp.valor_unitario);
+            if((desp.sw_regulado == '1' && desp.precio_regulado <= 1) || (desp.sw_regulado == '0' && desp.precio_regulado > 0) || (desp.precio_regulado > 0 && desp.valor_unitario > desp.precio_regulado))
+                productosInvalidos.push(`${desp.codigo_producto} - ${desp.descripcion} ($ ${desp.precio_regulado})`);
+        })
+        if(obj.throw && productosInvalidos.length) throw {msg: `Verificar Precio Regulado de los sgts productos: ${productosInvalidos.join(', ')}`}
+        return productosInvalidos
+    }
+
+
+    async __verificarDesapchoFacturado(documentos:Array<any>, empresaId:string = null){
+        let noEncontrados:Array<any> = [];
+        let documentosDespacho:Array<any> = await this.fndsQry.despachoClientes(documentos, empresaId);
+        documentos.forEach(el => {
+            if(!documentosDespacho.find(itm => el.prefijo == itm.prefijo && el.numero == itm.numero))
+                noEncontrados.push(`${el.prefijo}-${el.numero}`);
+        })
+        return noEncontrados;
+    }
+
+    async definirConsecutivoAlterno(documentoFacturacion){
+        //Puede que a futuro cambien pero por ahora solo consiste en convertir el consecutivo
+        documentoFacturacion.numeracion = parseInt(documentoFacturacion.numeracion)*-1;
+        return documentoFacturacion;
+    }
+
+    async   __ValidarValorFactura(obj:any, trx = null){
+        let factura = await this.fndsQry.__ValidarValorFactura(obj, trx);
+        console.log('factura ::::::', factura );
+        if((parseFloat(factura.valor_total) - parseFloat(factura.valor)) >= 1)
+            throw { msg: 'El valor de la cabera y el detalle son diferentes.'};
+        if((parseFloat(factura.incorrectos) > 0))
+            throw { msg: 'Error al actualizar los despachos.'};
+    }
+
+    async   __ValidarEstadoDesapachos(trx = null){
+        let strDepachosPendientes = await this.fndsQry.__ValidarEstadoDesapachos(trx);
+        if(strDepachosPendientes) throw { msg: `Los siguientes despachos se encuentran pedientes: ${strDepachosPendientes}`};
+    }
+
+    async __ValidarDetalleFactura(empresaId: string, prefijo: string, facturaFiscal: string|number, agrupada: boolean, trx = null, totalProductos: number = null){
+        let numroProductos = await this.fndsQry.__obtenerCantidadProductosFactura(empresaId, prefijo, facturaFiscal, agrupada, trx);
+        if(numroProductos == 0) throw { msg: `El detalle de la factura se encuentra vacio`};
+        if(!this.fndsQry.Glb.isEmpty(numroProductos, false)){
+            if(totalProductos == 0) throw { msg: `El listado de documentos se encuentra vacio`};
+            if(totalProductos != numroProductos) throw { msg: `Se presento un error al validar el detalle de la fac.`}
+        }
+    }
+
+    async __ValidarSaltoConsetivo(prefijo: string, trx = null){
+        let consecutivosSinSiguiente = await this.fndsQry.__ValidarSaltoConsetivo(prefijo, trx);
+        consecutivosSinSiguiente.pop();
+        if(consecutivosSinSiguiente.Length) throw { msg: `No se puede generar la factura ya que hay un salto en el consecivo: ${consecutivosSinSiguiente.map(item => item.actual + 1).join(', ')}`};
+    }
+
+    async actualizarNumeroFacturaT(obj, trx){
+        obj.facturaFiscal = await this.fndsQry.actualizarNumeroFacturaT(obj, trx);
+        await this.fndsQry.actualizarNumeracionT(obj, trx);
+        await this.fndsQry.insertarPcFactura({...obj, swTipoFactura: '1'}, trx);
+        return obj.facturaFiscal;
+    }
 
 
 

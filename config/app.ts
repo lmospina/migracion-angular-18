@@ -7,6 +7,7 @@ import fs from 'fs';
 import Hosts from '../lib/Hosts';
 import Settings from '../lib/Settings';
 import Global from '../global_helpers/global.helpers';
+import { glob } from '../global_helpers/glob';
 //import { Command } from 'commander';
 //import {ErrorHandler} from '../global_helpers/middlewares/errorHandler';
 //import asyncHandler  from '../global_helpers/middlewares/errorHandler';
@@ -69,11 +70,19 @@ export class App {
     private settings() {
         this.app.set('port', this.port || process.env['PORT'] || 3000);
         process.on('unhandledRejection', (reason:any, promise:any) => {
+            if(glob.trx && !glob.trx.isCompleted()){
+                console.log('Tiene transacción ----------------------------------------------');
+                glob.trx.rollback();
+            }
             console.log('unhandledRejection -----------------------------------------', reason);
             console.log('unhandledRejection -----------------------------------------', promise);
             this.Global.registrarLog(reason, {},'general', 'e');
         });
         process.on('uncaughtException', (reason:any, promise:any) => {
+            if(glob.trx && !glob.trx.isCompleted()){
+                console.log('Tiene transacción ----------------------------------------------');
+                glob.trx.rollback();
+            }
             console.log('uncaughtException -----------------------------------------', reason);
             console.log('uncaughtException -----------------------------------------', promise);
             this.Global.registrarLog(reason, {},'general', 'e');

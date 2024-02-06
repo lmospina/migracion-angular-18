@@ -133,9 +133,9 @@ export class ListarPedidosClientesComponent implements OnInit {
         }
     }
 
-  asignar(model: string, event: any) {
-      this[model] = event;
-  }
+    asignar(model: string, event: any) {
+        this[model] = event;
+    }
 
     /**
       * +Descripcion: funcion que es llamada al buscar cotizaciones ya sea mediante enter o click en el icono de buscar

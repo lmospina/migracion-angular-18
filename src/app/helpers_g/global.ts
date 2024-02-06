@@ -48,7 +48,7 @@ function validaCargueArchivo(fileList, formato){
 
     if (fileList.length != 0 || fileList.length == undefined) {
         files = Object.keys(file).map(key => file[key]);
-  
+
         // Verificar si se proporciona un formato para validar
         if (formato != null) {
             let extension = files[0].name.split('.').pop();
@@ -86,16 +86,16 @@ function validaCargueArchivo(fileList, formato){
 // function validaCargueArchivo(fileList, formato) {
 //     let files;
 //     let file;
-  
+
 //     if (fileList.length == undefined) {
 //       file = fileList.target.files;
 //     } else {
 //       file = fileList;
 //     }
-  
+
 //     if (fileList.length != 0 || fileList.length == undefined) {
 //       files = Object.keys(file).map(key => file[key]);
-  
+
 //       // Verificar si se proporciona un formato para validar
 //       if (formato) {
 //         let extension = files[0].name.split('.').pop();
@@ -128,5 +128,5 @@ function validaCargueArchivo(fileList, formato){
 //       return obj;
 //     }
 //   }
-  
+
 

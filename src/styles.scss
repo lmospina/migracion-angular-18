@@ -357,7 +357,14 @@ hr.style-gradient-blue {
 ._bg_primary{
     /*background-color:#004FC6;*/
     background: #3f6ecb;
- }
+}
+
+._bg_default{
+    color: #333;
+    background-color: #fff;
+    border-color: #ccc;
+}
+
 
  ._bg_gray{
     background: #777;

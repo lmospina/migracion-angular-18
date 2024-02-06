@@ -12,15 +12,15 @@ export class FacturacionDespachosService {
     modulo: any = {...global.modulo};
     routes:any = ApiRoutes.facturacionDespachos;
 
-    constructor(private comunicacionesService: ComunicacionesService) { }
+    constructor(public csSrvc: ComunicacionesService) { }
 
     async get(api, obj: any){
-        const response = await this.comunicacionesService.getRequest(this.routes[api], obj, this.emp);
+        const response = await this.csSrvc.getRequest(this.routes[api], obj, this.emp);
         return response;
     }
 
     async post(api, obj: any){
-        const response = await this.comunicacionesService.postRequests(this.routes[api], obj, this.emp);
+        const response = await this.csSrvc.postRequests(this.routes[api], obj, this.emp);
         return response;
     }
 }

@@ -9,7 +9,7 @@ export default class FacturacionDespachosController {
     }
 
     async listarTiposTerceros(req:Request, res:Response){
-        await this.fncsHlp.pscsHlp().tcrsCtl().listarTiposTerceros(req, res);
+        await this.fncsHlp.pscsCtr().pscsHlp.tcrsCtl().listarTiposTerceros(req, res);
     }
 
     /**
@@ -32,11 +32,55 @@ export default class FacturacionDespachosController {
      async listarPedidosClientes(req:Request, res:Response){
         let data:any = req.query;
         console.log('listarClientes :::::::::::', data);
-        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'tipoIdTercero', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'identificacion'}, {op: 'terminoBusqueda', txt: 'busqueda', strict: false}]);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'tipoIdTercero', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'identificacion'}, {op: 'pedidoClienteId', txt: 'pedido', strict: false}]);
         if(validacion) throw { msg: validacion };
-        let payload = await this.fncsHlp.fndsQry.listarPedidosClientes(data);
+        let payload = await this.fncsHlp.listarPedidosClientes(data);
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async imprimirDocumentoDespacho(req:Request, res:Response){
+        await this.fncsHlp.pscsCtr().pscsHlp.e008Ctl().imprimirDocumentoDespacho(req, res);
+    }
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async generarPdfPedido(req:Request, res:Response){
+        await this.fncsHlp.pscsCtr().generarPdfPedido(req, res);
+    }
+
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async generarFacturaIndividual(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('listarClientes :::::::::::', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [
+            {op: 'empresaId', txt: 'empresa id'},
+            {op: 'empresa', txt: 'empresa'},
+            {op: 'tipoPago', txt: 'tipo pago'},
+            {op: 'tipoIdTercero', txt: 'tipo tercero'},
+            {op: 'terceroId', txt: 'identificacion'},
+            {op: 'documentoId', txt: 'documento'},
+            {op: 'pedido', txt: 'pedido', obj: true},
+            {op: 'facturacionCosmitet', txt: 'facturación cosmitet', strict: false},
+            {op: 'documentos', txt: 'documentos', obj: true}
+
+        ]);
+        if(validacion) throw { msg: validacion };
+        data.clientIp = ((req.ip || req.connection.remoteAddress) || '').replace('::ffff:', '');
+        console.log('data.clientIp', data.clientIp);
+        let payload = await this.fncsHlp.generarFacturaIndividual(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
 
 
 

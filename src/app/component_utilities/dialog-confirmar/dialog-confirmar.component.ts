@@ -13,6 +13,7 @@ export class DialogConfirmarComponent implements OnInit {
         @Inject(MAT_DIALOG_DATA) public info: any,
         ) {
             console.log('DialogConfirmarComponent ********************************', info.codigo_producto, info);
+            console.log('DialogConfirmarComponent >>>>>>>>>>>>>>>>>>>>>>', info);
         }
 
         onNoClick(): void {

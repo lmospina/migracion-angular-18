@@ -403,7 +403,7 @@ export class DispensarFormulaComponent implements OnInit {
   clase_by_time(fecha) {
     var horas = this.calcularhoras(fecha)
     var index = (horas > 46) ? 0: (horas > 40 && horas <= 46)? 4: 5;
-    return this.tabla.getDescripcionEstadFormulas(index);
+    return this.tabla.getDescripcionEstadoFormulas(index);
   };
 
   seleccionarFarmaciaApoyo(index, farmacia)

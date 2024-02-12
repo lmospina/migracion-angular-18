@@ -21,6 +21,7 @@ let auth = 'authentication';
 let codificacionProductos = 'ListarCodificacionProductos'
 let planillasDespacho = 'planillasDespacho'
 let facturacionDespachos =  'FacturacionDespachos';
+let formulacionExterna = 'formulacionExterna';
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -438,6 +439,24 @@ const ApiRoutes = {
         uploadFile: ruta('uploadFile', validacionDespachos),
         listarImagenes: ruta('listarImagenes', validacionDespachos),
     },
+    
+    formulacionExterna: {
+        esUsuarioFarmaciaApoyo: ruta('esUsuarioFarmaciaApoyo', formulacionExterna),
+        buscarFormulas: ruta('buscarFormulas', formulacionExterna),
+        listarFarmaciasApoyo: ruta('listarFarmaciasApoyo', formulacionExterna),
+        listarMedicamentosPendientesPorDispensar: ruta('listarMedicamentosPendientesPorDispensar', formulacionExterna),
+        obtenerDispensacionMedicamentosTmp: ruta('obtenerDispensacionMedicamentosTmp', formulacionExterna),
+        eliminarDispensacionMedicamentoTmp: ruta('eliminarDispensacionMedicamentoTmp', formulacionExterna),
+        obtenerLotesDeProducto: ruta('obtenerLotesDeProducto', formulacionExterna),
+        insertarDispensacionMedicamentoTmp: ruta('insertarDispensacionMedicamentoTmp', formulacionExterna),
+        verificarLoteEstaInsertado: ruta('verificarLoteEstaInsertado', formulacionExterna),
+        updateAutorizacionPorMedicamento: ruta('updateAutorizacionPorMedicamento', formulacionExterna),
+        inactivarPendiente: ruta('inactivarPendiente', formulacionExterna),
+        buscarProductosPorPrincipioActivo: ruta('buscarProductosPorPrincipioActivo', formulacionExterna),
+        cambiarCodigoPendiente: ruta('cambiarCodigoPendiente', formulacionExterna),
+        generarEntregaPendientes: ruta('generarEntregaPendientes', formulacionExterna),
+
+    }
 }
 
 export default ApiRoutes;

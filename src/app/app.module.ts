@@ -184,6 +184,11 @@ import { AutorizacionPedidoComponent } from './component_modules/autorizaciones/
 import { FacturacionDespachosComponent } from './component_modules/FacturacionDespachos/despacho/facturacion-despachos/facturacion-despachos.component';
 import { FacturarDespachosComponent } from './component_modules/FacturacionDespachos/despacho/facturar-despachos/facturar-despachos.component';
 import { FacturasGeneradasComponent } from './component_modules/FacturacionDespachos/despacho/facturas-generadas/facturas-generadas.component';
+import { FormulacionExternaPendientesComponent } from './component_modules/formulacionExterna/formulacion-externa-pendientes/formulacion-externa-pendientes.component';
+import { LotesMedicamentosFormuladosExternaComponent } from './component_modules/formulacionExterna/lotes-medicamentos-formulados-externa/lotes-medicamentos-formulados-externa.component';
+import { DispensarAutorizaDispensacionExternaComponent } from './component_modules/formulacionExterna/dispensar-autoriza-dispensacion-externa/dispensar-autoriza-dispensacion-externa.component';
+import { CambiarMedicamentoComponent } from './component_modules/formulacionExterna/cambiar-medicamento/cambiar-medicamento.component';
+import { DispensacionRealizarEntregaExternaComponent } from './component_modules/formulacionExterna/dispensacion-realizar-entrega-externa/dispensacion-realizar-entrega-externa.component';
 
 @NgModule({
   declarations: [
@@ -348,6 +353,11 @@ import { FacturasGeneradasComponent } from './component_modules/FacturacionDespa
     FacturacionDespachosComponent,
     FacturarDespachosComponent,
     FacturasGeneradasComponent,
+    FormulacionExternaPendientesComponent,
+    LotesMedicamentosFormuladosExternaComponent,
+    DispensarAutorizaDispensacionExternaComponent,
+    CambiarMedicamentoComponent,
+    DispensacionRealizarEntregaExternaComponent,
   ],
   imports: [
     BrowserModule,

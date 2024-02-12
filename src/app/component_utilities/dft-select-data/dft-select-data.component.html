@@ -3,7 +3,7 @@
     <mat-select (selectionChange) = "obtenerOpcionSeleccionada($event.value)" [ngStyle]="{'line-height': _lineHeight}" [(ngModel)]="value">
         <ng-container *ngFor="let item of data">
             <mat-option  [value]="item">
-                {{item.text}}
+                {{item.text || item.descripcion}}
             </mat-option>
             <mat-divider *ngIf="item.divide"></mat-divider>
         </ng-container>

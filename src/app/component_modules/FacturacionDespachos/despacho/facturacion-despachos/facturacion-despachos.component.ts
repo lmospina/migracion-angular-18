@@ -37,8 +37,8 @@ export class FacturacionDespachosComponent implements OnInit {
 
     ngOnInit(): void {
         console.log('modulo :::::::::::::::::::', this.srvc.modulo);
-
-        this.listarTiposTerceros();
+        let tiposTerceros = this.srvc.modulo.variables.find(el => el.nombre == 'Tipos Identificación')?.valor || [];
+        this.tiposBusqueda = [...this.tiposBusqueda, ...tiposTerceros]
     }
 
 
@@ -87,12 +87,12 @@ export class FacturacionDespachosComponent implements OnInit {
     }
 
 
-    async listarTiposTerceros() {
-        const listado = await this.srvc.get('listarTiposTerceros', {});
-        if(this._snackBar.valError(listado)) return;
-        this.tiposBusqueda = [...this.tiposBusqueda, ...listado.payload];
+    // async listarTiposTerceros() {
+    //     const listado = await this.srvc.get('listarTiposTerceros', {});
+    //     if(this._snackBar.valError(listado)) return;
+    //     this.tiposBusqueda = [...this.tiposBusqueda, ...listado.payload];
 
-    }
+    // }
 
 
     async cambiarPagina(event: any): Promise<void> {

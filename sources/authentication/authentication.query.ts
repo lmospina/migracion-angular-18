@@ -75,7 +75,7 @@ class Query {
         if(adicional)
             sqlAdc = `,(select STRING_AGG(ruta, ',') from rutas_api ra where ra.modulo_id = b.modulo_id) as api`;
 
-        var sql = ` SELECT a.*, c.parent, b.modulo_id, b.estado as estado_modulo_usuario, c.nombre, c.state, c.url, c.icon, c.carpeta_raiz, c.alias,
+        var sql = ` SELECT a.*, c.parent, b.modulo_id, b.estado as estado_modulo_usuario, c.nombre, c.state, c.url, c.icon, c.carpeta_raiz, c.alias, a.empresa_id,
                     b.id as login_modulos_empresas_id,rutas_adicionales ,
                     CASE WHEN COALESCE(( SELECT bb.id FROM modulos aa
                                          INNER join modulos bb on aa.id = bb.parent

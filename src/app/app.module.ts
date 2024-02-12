@@ -184,6 +184,7 @@ import { AutorizacionPedidoComponent } from './component_modules/autorizaciones/
 import { FacturacionDespachosComponent } from './component_modules/FacturacionDespachos/despacho/facturacion-despachos/facturacion-despachos.component';
 import { FacturarDespachosComponent } from './component_modules/FacturacionDespachos/despacho/facturar-despachos/facturar-despachos.component';
 import { FacturasGeneradasComponent } from './component_modules/FacturacionDespachos/despacho/facturas-generadas/facturas-generadas.component';
+import { FacturacionCosmitetComponent } from './component_modules/FacturacionDespachos/despacho/facturacion-cosmitet/facturacion-cosmitet.component';
 
 @NgModule({
   declarations: [
@@ -348,6 +349,7 @@ import { FacturasGeneradasComponent } from './component_modules/FacturacionDespa
     FacturacionDespachosComponent,
     FacturarDespachosComponent,
     FacturasGeneradasComponent,
+    FacturacionCosmitetComponent,
   ],
   imports: [
     BrowserModule,

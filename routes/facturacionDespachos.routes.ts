@@ -24,6 +24,14 @@ router.route('/generarPdfPedido')
 router.route('/generarFacturaIndividual')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarFacturaIndividual, wrap, req, res)());
 
+router.route('/generarFacturaAgrupada')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarFacturaAgrupada, wrap, req, res)());
+
+router.route('/consultarDocumentosPorTipo')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.consultarDocumentosPorTipo, wrap, req, res)());
+
+
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

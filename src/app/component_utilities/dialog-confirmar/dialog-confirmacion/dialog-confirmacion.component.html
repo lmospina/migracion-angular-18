@@ -6,7 +6,7 @@
 <div mat-dialog-content>
     <!-- <h4>{{ data.descripcion }}?</h4> -->
     <div *ngIf="esHtml" [innerHTML]="sanitizer.bypassSecurityTrustHtml(mensaje)"></div>
-    <h4 *ngIf="!esHtml">{{ mensaje }}</h4>
+    <h3 style="margin-top: 15px;" *ngIf="!esHtml">{{ mensaje }}</h3>
 </div>
 <div mat-dialog-actions style="direction: rtl;">
     <!-- Mostrar botones Sí y No solo si mostrarBotones es true -->

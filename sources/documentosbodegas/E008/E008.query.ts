@@ -992,7 +992,7 @@ class E008Query {
 
         if(obj.tipo === 1 || obj.tipo  == undefined){
             queryA = queryBase.clone()
-            .select([knex.raw("vop.observacion as obs_pedido"), knex.raw("vop.pedido_cliente_id as pedido")])
+            .select([knex.raw("vop.observacion as obs_pedido"), knex.raw("vop.pedido_cliente_id as pedido"), "vop.tipo_id_vendedor", "vop.vendedor_id"])
             .leftJoin("inv_bodegas_movimiento_despachos_clientes as dc", function(){
                 this.on("m.empresa_id","dc.empresa_id")
                     .on("m.prefijo","dc.prefijo")
@@ -1005,7 +1005,7 @@ class E008Query {
             queryUnion = queryA.clone();
         } if(obj.tipo === 2 || obj.tipo  == undefined){
             queryB =  queryBase.clone()
-            .select([knex.raw("sp.observacion as obs_pedido"), knex.raw("vop.solicitud_prod_a_bod_ppal_id as pedido")])
+            .select([knex.raw("sp.observacion as obs_pedido"), knex.raw("vop.solicitud_prod_a_bod_ppal_id as pedido"), knex.raw("null as tipo_id_vendedor"), knex.raw("null as vendedor_id")])
             .leftJoin("inv_bodegas_movimiento_despachos_farmacias as dc", function(){
                 this.on("m.empresa_id","dc.empresa_id")
                     .on("m.prefijo","dc.prefijo")
@@ -1051,11 +1051,13 @@ class E008Query {
             "y.tipo_clase_documento",
             "y.descripcion",
             "y.pedido",
+            "y.tipo_id_vendedor",
+            "y.vendedor_id",
             knex.raw("list(y.obs_pedido) as obs_pedido")
         ])
             .select()
             .from(queryUnion)
-            .groupBy(knex.raw("1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27"));
+            .groupBy(knex.raw("1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29"));
 
         // console.log('query for fix is: ', query.toString());
         let result = await this.Glb.builderSelectResponse(query);

@@ -40,12 +40,13 @@ export default  class FacturacionDespachosHlp {
         return pedidos;
     }
 
+
+
     async generarFacturaIndividual(obj){
         let gblQry:GlobalQry = this.gblQry();
         if(obj.tipoIdTercero != obj.pedido.tipo_id_tercero || obj.terceroId != obj.pedido.tercero_id) throw {msg: 'El tercero del pedido no corresponde con el tercero a facturar. Recargue el módulo e intente nuévamente'}
         if(this.fndsQry.Glb.isEmpty(obj.clientIp)) throw {msg: 'No se pudo identificar la ip'}
-        let despachosFacturados = await this.__verificarDesapchoFacturado(obj.documentos, obj.empresa);
-        if(despachosFacturados.length) throw {msg: `Los siguientes despachos ya se encuentran facturados o devueltos: ${despachosFacturados.join(', ')}`}
+        await this.verificarDesapchoFacturado(obj.documentos, obj.empresa);
         // let documentoFactura = await gblQry.obtenerVariableSystem(`documento_factura_${obj.empresa}`, 'FacturasDespacho');
         if(obj.facturaEspecial === 1){
 
@@ -61,6 +62,59 @@ export default  class FacturacionDespachosHlp {
         await this.fndsQry.consultarDireccionIp(obj.clientIp);
         return await this.transaccionGenerarFacturaIndividual(obj);
         // console.log('vamos bien mi papa', obj);
+    }
+
+    async generarFacturaAgrupada(obj){
+        let validacion = obj.documentos.filter(el => obj.tipoIdTercero != el.tipo_id_tercero || obj.terceroId != el.tercero_id)
+        if(validacion.length) throw {msg: `En los siguientes despachos el tercero a facturar no corresponde con el del despacho: ${validacion.map(el => `${el.numero}-${el.prefijo}`).join(', ')}`}
+        return await this.__generarFacturasAgrupadas(obj);
+    }
+
+    async __generarFacturasAgrupadas(obj){
+        let gblQry:GlobalQry = this.gblQry();
+        obj.documentoId = obj.facturacionCosmitet === 1 ? await gblQry.obtenerVariableSystem(`documento_factura_cosmitet_${obj.empresa}`, 'FacturasDespacho') : obj.documentoId;
+        await this.verificarDesapchoFacturado(obj.documentos, obj.empresa);
+        let documentoFacturacion = await this.fndsQry.listarPrefijosFacturas({documentoId: obj.documentoId})
+        documentoFacturacion = await this.definirConsecutivoAlterno({...documentoFacturacion});
+        obj.prefijo = documentoFacturacion.id;
+        obj.numeracion = documentoFacturacion.numeracion;
+        obj.terceroContrato = await this.fndsQry.consultarTerceroContrato(obj);
+        obj.parametrosRetencion = await gblQry.consultarParametrosRetencion(obj);
+        await this.fndsQry.consultarDireccionIp(obj.clientIp);
+        await this.validarProductosRegulados({documentos: obj.documentos, tieneProductos: false, throw: true})
+        return await this.transaccionGenerarFacturaAgrupada(obj);
+    }
+
+    async transaccionGenerarFacturaAgrupada(obj:any, trxn = null){
+        let trx = trxn ? trxn : await this.fndsQry.knex.transaction();
+        glob.trx = trx;
+        if(obj.empresa != obj.empresaId) throw {msg: 'Error empresa'}
+        if(obj.documentos.length == 1 && obj.facturacionCosmitet !== 1) throw {msg: 'El pedido es multiple debe tener mas de un documento'}
+        let porcentajeRtf = '0';
+        let porcentajeIca = '0';
+        let porcentajeReteiva = '0';
+        let porcentajeCree = obj.terceroContrato.porcentaje_cree;
+        if (obj.parametrosRetencion.sw_rtf === '1' || obj.parametrosRetencion.sw_rtf === '3')
+            porcentajeRtf = obj.terceroContrato.porcentaje_rtf;
+        if (obj.parametrosRetencion.sw_ica === '1' || obj.parametrosRetencion.sw_ica === '3')
+            porcentajeIca = obj.terceroContrato.porcentaje_ica;
+        if (obj.parametrosRetencion.sw_reteiva === '1' || obj.parametrosRetencion.sw_reteiva === '3')
+            porcentajeReteiva = obj.terceroContrato.porcentaje_reteiva;
+
+        await this.fndsQry.insertarHeaderfacturaAgrupada({
+            ...obj,
+            porcentajeRtf,
+            porcentajeIca,
+            porcentajeReteiva,
+            porcentajeCree
+        }, trx);
+
+        let datosFactura = await this.insertarDetailfacturaAgrupada(obj, trx);
+        console.log('epaaaaaaaaaaaaaa', 'vamos bien :3');
+        // if(!trxn) trx.commit();
+        if(!trxn) trx.rollback();
+        return datosFactura;
+
     }
 
     async transaccionGenerarFacturaIndividual(obj:any, trxn = null){
@@ -92,6 +146,53 @@ export default  class FacturacionDespachosHlp {
         return datosFactura;
     }
 
+    async insertarDetailfacturaAgrupada(obj, trx = null){
+        let invalidos:Array<any> = [];
+        let detalle:Array<any> = [];
+        let documentosFacturacion:Array<any> = await this.__guardarDespachoIndividual(obj, trx);
+        console.log('documentosFacturacion ::::::::::::::::::::::::', documentosFacturacion);
+        documentosFacturacion.forEach(documento => {
+            documento.detalle.forEach(producto => {
+
+                if((producto.total_costo - producto.valor_total_iva) > 12000)
+                        invalidos.push(producto);
+                else{
+                    if (obj.terceroContrato.facturar_iva === '0')
+                        producto.porcentaje_gravamen = 0;
+
+                    detalle.push({
+                        empresa_id: documento.empresa_id,
+                        numeracion: obj.numeracion,
+                        prefijo: obj.prefijo,
+                        codigo_producto: producto.codigo_producto,
+                        cantidad: producto.cantidad,
+                        valor_unitario: producto.valor_unitario,
+                        lote: producto.lote,
+                        fecha_vencimiento: producto.fecha_vencimiento,
+                        porcentaje_gravamen: producto.porcentaje_gravamen,
+                        prefijoDocumento: documento.prefijo,
+                        numeroDocumento: documento.numero,
+                        numeroPedido: documento.pedido,
+                        tipoIdVendedor: documento.tipo_id_vendedor,
+                        vendedorId: documento.vendedor_id,
+                    });
+                }
+
+            })
+        })
+        if(invalidos.length)
+            throw { msg: `En los siguientes productos el total costo supera el valor total: ${invalidos.map(item => item.codigo_producto + ' (' + item.lote + '-' + item.fecha_vencimiento_producto.split(' ')[0] + ') Costo: ' + item.total_costo + ' Valor: ' + item.valor_total_iva  ).join(',')}`};
+        await this.fndsQry.insertarFacturaAgrupadaDetalle(detalle, 'inv_facturas_agrupadas_despacho_d', trx);
+        await this.__ValidarValorFactura({empresaId: obj.empresa, prefijo:obj.prefijo, facturaFiscal: obj.numeracion, agrupada: true, docts: documentosFacturacion}, trx);
+        await this.__ValidarEstadoDesapachos(trx);
+        await this.__ValidarDetalleFactura(obj.empresa, obj.prefijo, obj.numeracion, true, trx, detalle.length);
+        await this.__ValidarSaltoConsetivo(obj.prefijo, trx);
+        await this.fndsQry.actualizarEstadoFacturaPedido({pedidos: documentosFacturacion.map(el => el.pedido), estado: '1'})
+        obj.agrupada = true;
+        obj.facturaFiscal = await this.actualizarNumeroFacturaT(obj, trx);
+        await this.fndsQry.actualizarSaldo(obj, trx);
+        return {prefijo: obj.prefijo, facturaFiscal: obj.facturaFiscal, terceroId: obj.terceroId, tipoIdTercero: obj.tipoIdTercero};
+    }
 
     async insertarDetailfacturaIndividual(obj, trx = null){
         obj.swTipoFactura = '1';
@@ -238,11 +339,19 @@ export default  class FacturacionDespachosHlp {
 
     async actualizarNumeroFacturaT(obj, trx){
         obj.facturaFiscal = await this.fndsQry.actualizarNumeroFacturaT(obj, trx);
+        await this.consultarExisteFactura(obj.empresa, obj.prefijo, obj.facturaFiscal);
         await this.fndsQry.actualizarNumeracionT(obj, trx);
         await this.fndsQry.insertarPcFactura({...obj, swTipoFactura: '1'}, trx);
         return obj.facturaFiscal;
     }
 
+    async consultarExisteFactura(empresaId: string, prefijo: string, facturaFiscal: number,trx = null){
+        let factura = await this.fndsQry.consultarExisteFactura(empresaId, prefijo, facturaFiscal, trx);
+        if(factura.Length) throw { msg: `La facura ya existe.`};
+    }
 
-
+    async verificarDesapchoFacturado(documentos:Array<any>, empresaId:string = null){
+        let despachosFacturados = await this.__verificarDesapchoFacturado(documentos, empresaId);
+        if(despachosFacturados.length) throw {msg: `Los siguientes despachos ya se encuentran facturados o devueltos: ${despachosFacturados.join(', ')}`}
+    }
 }

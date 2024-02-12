@@ -8,6 +8,7 @@ import { promisify } from 'util';
 import { IPayload } from './authentication.interface';
 import Global from '../../global_helpers/global.helpers';
 import { concat } from 'rxjs';
+import FacturacionDespachosHlp from './../facturacionDespachos/facturacionDespachos.helpers';
 
 
 class AuthenticationHelper {
@@ -28,6 +29,9 @@ class AuthenticationHelper {
     this.ttl = promisify(this.redis_client.ttl).bind(this.redis_client);
     this.Global = new Global();
   }
+
+
+  fndsHlp(): FacturacionDespachosHlp { return new FacturacionDespachosHlp(); }
 
   async verifyUser(obj: any, claveTemporal: any) {
     //verifica si el usuario se debe autenticar por clave temporal o por su contraseña
@@ -511,6 +515,30 @@ class AuthenticationHelper {
         return "Error"
       } else {
         modulo.variables = variablesModulo.payload;
+        // {
+        //     id: 5,
+        //     nombre: 'Documentos Facturación',
+        //     valor: '{"03":[{"documentoId":792,"prefijo":"FED","class":"_btn-primary"}]}',
+        //     observacion: 'prefijos de facturación disponibles por empresa',
+        //     modulo_id: 41,
+        //     estado: '1',
+        //     fecha_creacion: 2024-01-29T18:09:02.000Z,
+        //     fecha_modificacion: null,
+        //     usuario_id_modifica: 1350
+        //   }
+        //VARIABLE AGRREGADAS FACTURACIÓN (FACTURACION)
+        if(modulo.modulo_id == '41'){
+            console.log('modulo :::::::::', modulo);
+            let variable = {...modulo.variables[0]};
+            let fndsHlp =  this.fndsHlp();
+            variable.nombre = 'Tipos Identificación';
+            variable.valor = await fndsHlp.pscsCtr().pscsHlp.tcrsCtl().tsHlp.tsQry.listarTiposTerceros();
+            modulo.variables.push({...variable});
+            variable.nombre = 'Prefijos Facturación';
+            variable.valor = await fndsHlp.fndsQry.listarPrefijosFacturas({empresaId: modulo.empresa_id})
+            modulo.variables.push({...variable});
+            console.log('modulo.variables :::::::::', modulo.variables);
+        }
         return modulo;
       }
     });

@@ -104,6 +104,20 @@ class DocumentosBodegasQuery {
         return this.Glb.checkQueryAll(result);
     }
 
+    async consultarDocumentosPorTipo(empresaId, centroUtilidadId, bodegaId, tipoDocumento) {
+        let sql = ` SELECT prefijo as text from inv_bodegas_documentos b
+                    INNER JOIN documentos c ON b.documento_id = c.documento_id
+                            AND b.empresa_id = c.empresa_id
+                            INNER JOIN tipos_doc_generales d ON c.tipo_doc_general_id = d.tipo_doc_general_id
+                    WHERE   b.empresa_id = :1
+                            AND b.centro_utilidad = :2
+                            AND b.bodega = :3
+                            AND c.tipo_doc_general_id = :4 order by 1; `;
+        let query = knex.raw(sql, {1: empresaId, 2: centroUtilidadId, 3: bodegaId, 4: tipoDocumento});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
     async listarEgresos(obj) {
 
         var sql = `select * from inv_bodegas_conceptos_egresos`;

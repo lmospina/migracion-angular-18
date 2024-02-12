@@ -1,1 +1,26 @@
-<p>facturas-generadas works!</p>
+<br>
+<div class="dft_flex dft_align_flex">
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+        <mat-label># Pedido</mat-label>
+        <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="pedido">
+    </mat-form-field>&nbsp;&nbsp;&nbsp;
+    <app-dft-select-data [data]="tiposIdTercero" [label]="'Tercero ...'" class="dft_mr_right_10" [value]="tipoIdTercero"  (onValueChange)="tipoIdTercero=$event"></app-dft-select-data>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+        <mat-label>{{tipoIdTercero?.descripcion || 'Tercero ...'}}</mat-label>
+        <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="terceroId">
+    </mat-form-field>&nbsp;&nbsp;&nbsp;
+    <app-dft-select-data [data]="prefijosFactura" [label]="'Prefijo fact ...'" class="dft_mr_right_10" [value]="prefijoFactura"  (onValueChange)="prefijoFactura=$event"></app-dft-select-data>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+        <mat-label>{{prefijoFactura?.text || 'Numero Factura ...'}}</mat-label>
+        <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="facturaFiscal">
+    </mat-form-field>&nbsp;&nbsp;&nbsp;
+    <app-dft-select-data [data]="prefijosDocumento" [label]="'Num Documento ...'" class="dft_mr_right_10" [value]="prefijoDocumento"  (onValueChange)="prefijoDocumento=$event"></app-dft-select-data>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+        <mat-label>{{prefijoDocumento?.text || 'Num Documento ...'}}</mat-label>
+        <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="numeroDocumento">
+    </mat-form-field>&nbsp;&nbsp;&nbsp;
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+        <mat-label>Nombre Tercero</mat-label>
+        <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="nombreTercero">
+    </mat-form-field>
+</div>

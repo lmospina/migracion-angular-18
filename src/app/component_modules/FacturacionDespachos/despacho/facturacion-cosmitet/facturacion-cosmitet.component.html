@@ -1,0 +1,27 @@
+<br>
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%;">
+        <span style="width: calc(25% - 5px);display: inline-block;">
+            <mat-button-toggle-group name="fontStyle" aria-label="Font Style" [(ngModel)]="tipoPagoFactura">
+                <mat-button-toggle value="0">Tipo de Pago:</mat-button-toggle>
+                <mat-button-toggle value="1" [ngClass]="{'_btn-success': tipoPagoFactura === '1'}">
+                <button class="buttonEstdos _btn-success">Efectivo</button>
+                </mat-button-toggle>
+                <mat-button-toggle value="2" [ngClass]="{'_btn-warning': tipoPagoFactura === '2'}">
+                    <button class="buttonEstdos _btn-warning">Cheque</button>
+                </mat-button-toggle>
+                <mat-button-toggle value="3" [ngClass]="{'_btn-danger': tipoPagoFactura === '3'}">
+                    <button class="buttonEstdos _color_white _btn-danger">Credito</button>
+                </mat-button-toggle>
+            </mat-button-toggle-group>
+        </span>
+        <span style="width: calc(15% - 5px);display: inline-block;">
+            <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+        </span>
+        <span style="width: calc(15% - 5px);display: inline-block;">
+            <app-dft-date-picker class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+        </span>
+    </div>
+</div>
+
+

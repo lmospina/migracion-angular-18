@@ -20,7 +20,7 @@ export class FacturarDespachosComponent implements OnInit {
     documentos:Array<any> = [];
     docs:any = {};
     tipoPagoFactura:string = '';
-    documentoId:string = '';
+    documento:any = '';
     filtroBusqueda:string = '';
     columnas:any = {...this.tabla.columnas};
     loading:boolean = false;
@@ -80,6 +80,8 @@ export class FacturarDespachosComponent implements OnInit {
                   "numero": 151,
                   "prefijo": "RBD",
                   "empresa_id": "03",
+                  "tipo_id_tercero": "NIT",
+                  "tercero_id": "901601000",
                   "tiene_iva": ""
                 }
               ]
@@ -106,6 +108,8 @@ export class FacturarDespachosComponent implements OnInit {
                   "numero": 146,
                   "prefijo": "RBD",
                   "empresa_id": "03",
+                  "tipo_id_tercero": "NIT",
+                  "tercero_id": "901601000",
                   "tiene_iva": ""
                 }
               ]
@@ -132,6 +136,8 @@ export class FacturarDespachosComponent implements OnInit {
                   "numero": 168,
                   "prefijo": "RBD",
                   "empresa_id": "03",
+                  "tipo_id_tercero": "NIT",
+                  "tercero_id": "901601000",
                   "tiene_iva": ""
                 }
               ]
@@ -158,6 +164,8 @@ export class FacturarDespachosComponent implements OnInit {
                   "numero": 148,
                   "prefijo": "RBD",
                   "empresa_id": "03",
+                  "tipo_id_tercero": "NIT",
+                  "tercero_id": "901601000",
                   "tiene_iva": ""
                 }
               ]
@@ -184,6 +192,8 @@ export class FacturarDespachosComponent implements OnInit {
                   "numero": 149,
                   "prefijo": "RBD",
                   "empresa_id": "03",
+                  "tipo_id_tercero": "NIT",
+                  "tercero_id": "901601000",
                   "tiene_iva": ""
                 }
               ]
@@ -210,6 +220,8 @@ export class FacturarDespachosComponent implements OnInit {
                   "numero": 77,
                   "prefijo": "RBD",
                   "empresa_id": "03",
+                  "tipo_id_tercero": "NIT",
+                  "tercero_id": "901601000",
                   "tiene_iva": ""
                 }
               ]
@@ -236,6 +248,8 @@ export class FacturarDespachosComponent implements OnInit {
                   "numero": 76,
                   "prefijo": "RBD",
                   "empresa_id": "03",
+                  "tipo_id_tercero": "NIT",
+                  "tercero_id": "901601000",
                   "tiene_iva": ""
                 }
               ]
@@ -262,6 +276,8 @@ export class FacturarDespachosComponent implements OnInit {
                   "numero": 74,
                   "prefijo": "RBD",
                   "empresa_id": "03",
+                  "tipo_id_tercero": "NIT",
+                  "tercero_id": "901601000",
                   "tiene_iva": ""
                 }
               ]
@@ -288,6 +304,8 @@ export class FacturarDespachosComponent implements OnInit {
                   "numero": 73,
                   "prefijo": "RBD",
                   "empresa_id": "03",
+                  "tipo_id_tercero": "NIT",
+                  "tercero_id": "901601000",
                   "tiene_iva": ""
                 }
               ]
@@ -314,6 +332,8 @@ export class FacturarDespachosComponent implements OnInit {
                   "numero": 72,
                   "prefijo": "RBD",
                   "empresa_id": "03",
+                  "tipo_id_tercero": "NIT",
+                  "tercero_id": "901601000",
                   "tiene_iva": ""
                 }
               ]
@@ -359,28 +379,47 @@ export class FacturarDespachosComponent implements OnInit {
         this.columnas.allColumns = columns;
     }
 
-    async generarFacturaIndividual(despacho){
-        let despachosSeleccionados = 0;
-        despacho.documentos.forEach(item => {
-            if(item.individual) despachosSeleccionados++;
-        });
-        if(!this.documentoId || !this.tipoPagoFactura)
-            this._snackBar.open('El tipo de pago y docuemnto de facturación son requeridos', 'w')
-        else if(Object.keys(this.docs).length == 0)
-            this._snackBar.open('Debe haber por lo menos un despacho seleccionado', 'w');
-        else if(Object.keys(this.docs).length > 1)
-            this._snackBar.open('Solo debe de haber un pedido seleccionado.', 'w');
-        else if(despachosSeleccionados != 1)
-            this._snackBar.open('Debe    seleccionar un despacho', 'w')
-        else{
-            let documentos:any = Object.values(this.docs[despacho.pedido_cliente_id]);
-            documentos = documentos.filter(el => el.pedido_cliente_id == despacho.pedido_cliente_id);
-            await this.generacionFacturaIndividual(despacho, documentos);
-        }
+    async generarFactura(agrupada:boolean, despacho:any = null){
+        this.router.navigateByUrl(`/FacturacionDespachos/%23/Despacho`, { state: {step: 0, prefijo: 'FED', facturaFiscal: 26} });
+        // this.tipoPagoFactura = '3';
+        // this.documento = this.documentos[0];
+        // if(!this.documento?.documentoId || !this.tipoPagoFactura)
+        //     this._snackBar.open('El tipo de pago y docuemnto de facturación son requeridos', 'w')
+        // else if(agrupada && Object.keys(this.docs).length < 2)
+        //     this._snackBar.open('Debe seleccionar mas de un despacho', 'w')
+        // else{
+        //     const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+        //         data: {title: `Generar factura ${agrupada ? 'agrupada' : 'individual'}`, mensaje: `Confirma que realizara la facturacion , con el prefijo ${this.documento.prefijo} ?
+        //                     ${agrupada ? `Para los despachos ${Object.values(this.docs).map(el => Object.keys(el).join(', ')).join(', ')}?` : `` }`}, height: 'auto', width: '40%',});
+        //     dialogRef.afterClosed().subscribe(async result => {
+        //         await this.generacionFactura(agrupada, despacho);
+        //     })
+        // }
     }
 
-    async generacionFacturaIndividual(despacho, documentos, agrupada = false){
-        let response = await this.srvc.post('generarFacturaIndividual', {
+    async generacionFactura(agrupada: boolean, despacho:any = null){
+        let documentos:Array<any> = [];
+        if(!agrupada){
+            let despachosSeleccionados:number = 0;
+            console.log('this.documento ::::::::::::::::::', this.documento);
+            despacho.documentos.forEach(item => {
+                if(item.individual) despachosSeleccionados++;
+            });
+
+            if(Object.keys(this.docs).length == 0)
+                this._snackBar.open('Debe haber por lo menos un despacho seleccionado', 'w');
+            else if(Object.keys(this.docs).length > 1)
+                this._snackBar.open('Solo debe de haber un pedido seleccionado.', 'w');
+            else if(despachosSeleccionados != 1)
+                this._snackBar.open('Debe    seleccionar un despacho', 'w')
+            else {
+                documentos = Object.values(this.docs[despacho.pedido_cliente_id]);
+                documentos = documentos.filter(el => el.pedido_cliente_id == despacho.pedido_cliente_id);
+            }
+        } else
+            Object.values(this.docs).forEach((el:any) => { documentos = [...documentos, ...Object.values(el)]})
+        if(!documentos.length) return false;
+        let response = await this.srvc.post(agrupada  ? 'generarFacturaAgrupada' : 'generarFacturaIndividual', {
             terminoBusqueda: this.filtroBusqueda,
             empresa: this.srvc.emp.empresa_id,
             pagina: 1,
@@ -389,22 +428,22 @@ export class FacturarDespachosComponent implements OnInit {
             tipoPago: this.tipoPagoFactura,
             pedido: despacho,
             documentos,
-            documentoId: this.documentoId,
+            documentoId: this.documento.documentoId,
             facturacionCosmitet: 0,
         });
         if(this._snackBar.valError(response)) return;
         response = response. payload;
         this._snackBar.open('Se ha generado correctamente la factura')
-        // const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-        //     data: {title: 'Resultado sincronizacion', mensaje: `
-        //         <h2 style="display: inline; margin: 0">Respuesta WS:</h2> <h3 style="display: inline; margin: 0;"> No sincronizado</h3><br>
-        //         <h2 style="display: inline; margin: 0">Respuesta BD:</h2> <h3 style="display: inline; margin: 0;"> Log Registrado Correctament</h3><br>
-        //         <h2 style="display: inline; margin: 0">Cliente:</h2> <h3 style="display: inline; margin: 0;"> ${response.tipoIdTercero}-${response.terceroId} </h3><br>
-        //         <h2 style="display: inline; margin: 0">Factura:</h2> <h3 style="display: inline; margin: 0;"><b>${response.prefijo}-${response.facturaFiscal}</b></h3>
-        //     `, esHtml: true, _quitarBotones: true}, height: 'auto', width: '40%',});
-        // dialogRef.afterClosed().subscribe(async result => {
-        //     this.router.navigateByUrl(`/FacturacionDespachos/%23/Despacho`, { state: {step: 1} });
-        // })
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: 'Resultado sincronizacion', mensaje: `
+                <h2 style="display: inline; margin: 0">Respuesta WS:</h2> <h3 style="display: inline; margin: 0;"> No sincronizado</h3><br>
+                <h2 style="display: inline; margin: 0">Respuesta BD:</h2> <h3 style="display: inline; margin: 0;"> Log Registrado Correctament</h3><br>
+                <h2 style="display: inline; margin: 0">Cliente:</h2> <h3 style="display: inline; margin: 0;"> ${response.tipoIdTercero}-${response.terceroId} </h3><br>
+                <h2 style="display: inline; margin: 0">Factura:</h2> <h3 style="display: inline; margin: 0;"><b>${response.prefijo}-${response.facturaFiscal}</b></h3>
+            `, esHtml: true, _quitarBotones: true}, height: 'auto', width: '40%',});
+        dialogRef.afterClosed().subscribe(async result => {
+            this.router.navigateByUrl(`/FacturacionDespachos/%23/Despacho`, { state: {step: 1} });
+        })
     }
 
     async listarPedidosClientes() {

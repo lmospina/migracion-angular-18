@@ -29,9 +29,9 @@
             </mat-button-toggle-group>
         </span>
         <span style="width: calc(25% - 5px);display: inline-block;">
-            <mat-button-toggle-group name="fontStyle" aria-label="Font Style" [(ngModel)]="documentoId">
-                <mat-button-toggle value="0">Factura:</mat-button-toggle>
-                <mat-button-toggle [class]="documentoId === doc.documentoId ? doc.class : ''" [value]="doc.documentoId" *ngFor="let doc of documentos" [value]="doc.documentoId">
+            <mat-button-toggle-group name="fontStyle" aria-label="Font Style" [(ngModel)]="documento">
+                <mat-button-toggle [value]="null">Factura:</mat-button-toggle>
+                <mat-button-toggle [class]="documento?.documentoId === doc.documentoId ? doc.class : ''" *ngFor="let doc of documentos" [value]="doc">
                     <button [class]="'buttonEstdos ' + doc.class">{{doc.prefijo}}</button>
                 </mat-button-toggle>
             </mat-button-toggle-group>
@@ -45,7 +45,7 @@
                 <input matInput placeholder="Buscar" (keypress)="buscadorPedidosClientes($event)" [(ngModel)]="filtroBusqueda">
                 <mat-icon matSuffix (click)="listarPedidosClientes()">search</mat-icon>
             </mat-form-field>
-            <button mat-button class="_bg_success _color_white">
+            <button mat-button class="_bg_success _color_white" (click)="generarFactura(true)">
                 Factura Agrupada
             </button>
         </span>
@@ -83,7 +83,7 @@
                     Acciones <mat-icon>keyboard_arrow_down</mat-icon>
                 </button>
                 <mat-menu #menu="matMenu">
-                    <button mat-menu-item (click)="generarFacturaIndividual(row)">
+                    <button mat-menu-item (click)="generarFactura(false, row)">
                       <span>Generar Factura Individual</span>
                     </button>
                     <button mat-menu-item (click)="generarPdfPedido(row)">

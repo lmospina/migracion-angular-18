@@ -187,13 +187,11 @@ export default class FacturacionDespachosQry {
         if (obj.estado === 1) {
             campos = [knex.raw(" x.pedido_cliente_id as bodegas_doc_id"), "x.numero", "x.prefijo", knex.raw("x.empresa_id as empresa")];
         }
-        let tiene_iva = knex.raw(`CASE WHEN
+        campos = [...campos, "x.tipo_id_tercero", "x.tercero_id", knex.raw(`CASE WHEN
             (SELECT SUM(b.porcentaje_gravamen)
             FROM inv_bodegas_movimiento_d as b
             WHERE
-            b.prefijo = x.prefijo AND b.numero = x.numero) > 0 THEN 'IVA' ELSE '' END as tiene_iva`);
-        campos.push(tiene_iva);
-
+            b.prefijo = x.prefijo AND b.numero = x.numero) > 0 THEN 'IVA' ELSE '' END as tiene_iva`)];
         let query = knex.column(campos)
             .select().from("inv_bodegas_movimiento_despachos_clientes as x")
             .where("x.factura_gener", '0')
@@ -275,16 +273,16 @@ export default class FacturacionDespachosQry {
             knex.raw('prefijo as id'),
             knex.raw('prefijo as descripcion'),
             "empresa_id",
-            "numeracion",
-            "documento_id"
         ]).from('documentos')
         .where("tipo_doc_general_id", 'FV01');
         if (obj.empresaId)
             query.andWhere("empresa_id", obj.empresaId);
         else
-            query.andWhere("documento_id", obj.documentoId);
+            query.select(['numeracion', 'documento_id']).andWhere("documento_id", obj.documentoId);
+
+
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al obtener el prefijo de la factura', true);
+        return this.Glb.checkQueryAll(result, 'Error al obtener el prefijo de la factura',  obj.empresaId ? false : false);
     }
 
     async consultarTerceroContrato(obj:any){
@@ -385,6 +383,30 @@ export default class FacturacionDespachosQry {
         return this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar la factura.', null, null, transaccion);
     }
 
+    async insertarHeaderfacturaAgrupada(obj, transaccion = null){
+        let query = knex('inv_facturas_agrupadas_despacho').returning('factura_fiscal').insert({
+            empresa_id: obj.empresaId,
+            tipo_id_tercero: obj.tipoIdTercero,
+            tercero_id: obj.terceroId,
+            // factura_fiscal: G.knex.raw(`(SELECT (numeracion) FROM documentos WHERE empresa_id = '${empresa_id}' AND prefijo = '${prefijo}' LIMIT 1)`),
+            factura_fiscal: obj.numeracion,
+            prefijo: obj.prefijo,
+            documento_id: obj.documentoId,
+            usuario_id: obj.usuarioId,
+            observaciones: obj.terceroContrato.condiciones_cliente,
+            porcentaje_rtf: obj.porcentajeRtf,
+            porcentaje_ica: obj.porcentajeIca,
+            porcentaje_reteiva: obj.porcentajeReteiva,
+            porcentaje_cree: obj.porcentajeCree,
+            tipo_pago_id: obj.tipoPago,
+            facturacion_cosmitet: obj.facturacionCosmitet
+        });
+        console.log('insertarHeaderfacturaAgrupada :::::::::::', query.toString());
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar la factura.', null, null, transaccion);
+    }
+
 
     async insertarPcFactura(obj, transaccion = null){
         var query = knex('pc_factura_clientes').insert({
@@ -393,7 +415,7 @@ export default class FacturacionDespachosQry {
             factura_fiscal: obj.facturaFiscal,
             sw_tipo_factura: obj.swTipoFactura,
             fecha_registro: knex.raw('now()'),
-            empresa_id: obj.empresaId || obj.empresaId
+            empresa_id: obj.empresaId || obj.empresa
         });
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
@@ -433,6 +455,38 @@ export default class FacturacionDespachosQry {
                 empresa_id: producto.empresa_id,
                 cantidad_devuelta: 0,
                 porc_iva: producto.porcentaje_gravamen
+            };
+        }));
+        console.log('__insertarFacturaIndividualDetalle :::::::::::', query.toString());
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        result = await this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar el detalle de la factura.', null, null, transaccion);
+        if(docts.length && result != docts.length) throw {msg: `Error al ingresar el detalle`};
+        return result;
+    }
+
+
+    async insertarFacturaAgrupadaDetalle(docts, tabla, transaccion = null){
+        var query = knex(tabla).insert(docts.map(producto => {
+            return {
+                item_id: knex.raw('DEFAULT'),
+                prefijo: producto.prefijo,
+                factura_fiscal: producto.numeracion,
+                observacion: '',
+                codigo_producto: producto.codigo_producto,
+                cantidad: parseInt(producto.cantidad),
+                fecha_vencimiento: producto.fecha_vencimiento,
+                lote: producto.lote,
+                //        valor_unitario: parseInt(obj.valor_unitario), //se comenta porque las facturas estaban quedando sin sus decimales
+                valor_unitario: producto.valor_unitario,
+                empresa_id: producto.empresa_id,
+                cantidad_devuelta: 0,
+                porc_iva: producto.porcentaje_gravamen,
+                prefijo_documento: producto.prefijoDocumento,
+                numeracion_documento: producto.numeroDocumento,
+                pedido_cliente_id: producto.numeroPedido,
+                tipo_id_vendedor: producto.tipoIdVendedor,
+                vendedor_id: producto.vendedorId,
             };
         }));
         console.log('__insertarFacturaIndividualDetalle :::::::::::', query.toString());
@@ -572,6 +626,31 @@ export default class FacturacionDespachosQry {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         console.log('actualizarSaldo ::::::::::', result);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el numero de la factura', 'numeracion', null, transaccion);
+    }
+
+    async consultarExisteFactura(empresaId: string, prefijo: string, facturaFiscal: number, transaccion = null){
+        const query = knex.select(['empresa_id', 'prefijo', 'factura_fiscal'])
+        .from('inv_facturas_agrupadas_despacho')
+        .where("empresa_id", empresaId)
+        .andWhere("prefijo", prefijo)
+        .andWhere("factura_fiscal", facturaFiscal)
+        .unionAll(function () {
+            this.select(['empresa_id', 'prefijo', 'factura_fiscal'])
+                .from('inv_facturas_despacho')
+                .where("empresa_id", empresaId)
+                .andWhere("prefijo", prefijo)
+                .andWhere("factura_fiscal", facturaFiscal);
+        }).unionAll(function () {
+            this.select(['empresa_id', 'prefijo', 'factura_fiscal'])
+                .from('fac_facturas')
+                .where("empresa_id", empresaId)
+                .andWhere("prefijo", prefijo)
+                .andWhere("factura_fiscal", facturaFiscal);
+        });
+        console.log('consultarExisteFactura :::::::::::::::', query.toString());
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result);
     }
 
 

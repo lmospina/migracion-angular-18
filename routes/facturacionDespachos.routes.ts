@@ -27,6 +27,9 @@ router.route('/generarFacturaIndividual')
 router.route('/generarFacturaAgrupada')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarFacturaAgrupada, wrap, req, res)());
 
+router.route('/procesarDespachos')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.procesarDespachos, wrap, req, res)());
+
 router.route('/consultarDocumentosPorTipo')
     .get((req:any, res:any) => tcWrapper(facturacionDespachos.consultarDocumentosPorTipo, wrap, req, res)());
 

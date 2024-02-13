@@ -70,11 +70,16 @@ export default  class FacturacionDespachosHlp {
         return await this.__generarFacturasAgrupadas(obj);
     }
 
+    async procesarDespachos(obj){
+
+    }
+
     async __generarFacturasAgrupadas(obj){
         let gblQry:GlobalQry = this.gblQry();
         obj.documentoId = obj.facturacionCosmitet === 1 ? await gblQry.obtenerVariableSystem(`documento_factura_cosmitet_${obj.empresa}`, 'FacturasDespacho') : obj.documentoId;
         await this.verificarDesapchoFacturado(obj.documentos, obj.empresa);
         let documentoFacturacion = await this.fndsQry.listarPrefijosFacturas({documentoId: obj.documentoId})
+        console.log('documentoFacturacion :::::::::', documentoFacturacion);
         documentoFacturacion = await this.definirConsecutivoAlterno({...documentoFacturacion});
         obj.prefijo = documentoFacturacion.id;
         obj.numeracion = documentoFacturacion.numeracion;
@@ -354,4 +359,6 @@ export default  class FacturacionDespachosHlp {
         let despachosFacturados = await this.__verificarDesapchoFacturado(documentos, empresaId);
         if(despachosFacturados.length) throw {msg: `Los siguientes despachos ya se encuentran facturados o devueltos: ${despachosFacturados.join(', ')}`}
     }
+
+
 }

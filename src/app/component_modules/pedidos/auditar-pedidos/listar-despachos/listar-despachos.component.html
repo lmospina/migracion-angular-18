@@ -1,14 +1,13 @@
 <br>
 <div class="dft_flex dft_align_flex">
-
     <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
     <app-dft-date-picker class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
     <app-dft-select-data [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="tipoBusqueda"  (onValueChange)="tipoBusqueda=$event"></app-dft-select-data>
-        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-            <mat-label>{{tipoBusqueda?.placeholder || 'Buscar ...'}}</mat-label>
-            <input matInput placeholder="Buscar" (keypress)="buscadorPedidos($event)" [(ngModel)]="filtroBusqueda">
-            <mat-icon matSuffix (click)="buscadorPedidos($event)">search</mat-icon>
-        </mat-form-field>
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+        <mat-label>{{tipoBusqueda?.placeholder || 'Buscar ...'}}</mat-label>
+        <input matInput placeholder="Buscar" (keypress)="buscadorPedidos($event)" [(ngModel)]="filtroBusqueda">
+        <mat-icon matSuffix (click)="buscadorPedidos($event)">search</mat-icon>
+    </mat-form-field>
 </div>
 
 

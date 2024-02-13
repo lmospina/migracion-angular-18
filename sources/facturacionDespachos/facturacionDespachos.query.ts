@@ -138,7 +138,6 @@ export default class FacturacionDespachosQry {
 
 
         if (obj.pedidoClienteId) subQuery1.andWhere('x.pedido_cliente_id', obj.pedidoClienteId);
-
         if (obj.pedidoMultipleFarmacia === '1') {
             subQuery1.andWhere(knex.raw(`x.fecha_registro >= '${obj.fechaInicial}' `));
             subQuery1.andWhere(knex.raw(`x.fecha_registro <= '${obj.fechaFinal}' `));
@@ -282,7 +281,7 @@ export default class FacturacionDespachosQry {
 
 
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al obtener el prefijo de la factura',  obj.empresaId ? false : false);
+        return this.Glb.checkQueryAll(result, 'Error al obtener el prefijo de la factura', !obj.empresaId);
     }
 
     async consultarTerceroContrato(obj:any){
@@ -384,6 +383,24 @@ export default class FacturacionDespachosQry {
     }
 
     async insertarHeaderfacturaAgrupada(obj, transaccion = null){
+        console.log('insertarHeaderfacturaAgrupada ::::::::::', {
+            empresa_id: obj.empresaId,
+            tipo_id_tercero: obj.tipoIdTercero,
+            tercero_id: obj.terceroId,
+            // factura_fiscal: G.knex.raw(`(SELECT (numeracion) FROM documentos WHERE empresa_id = '${empresa_id}' AND prefijo = '${prefijo}' LIMIT 1)`),
+            factura_fiscal: obj.numeracion,
+            prefijo: obj.prefijo,
+            documento_id: obj.documentoId,
+            usuario_id: obj.usuarioId,
+            observaciones: obj.terceroContrato.condiciones_cliente,
+            porcentaje_rtf: obj.porcentajeRtf,
+            porcentaje_ica: obj.porcentajeIca,
+            porcentaje_reteiva: obj.porcentajeReteiva,
+            porcentaje_cree: obj.porcentajeCree,
+            tipo_pago_id: obj.tipoPago,
+            facturacion_cosmitet: obj.facturacionCosmitet
+        });
+
         let query = knex('inv_facturas_agrupadas_despacho').returning('factura_fiscal').insert({
             empresa_id: obj.empresaId,
             tipo_id_tercero: obj.tipoIdTercero,

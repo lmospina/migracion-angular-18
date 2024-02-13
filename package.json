@@ -32,7 +32,7 @@
     "@types/nodemailer": "^6.4.4",
     "async-redis": "^2.0.0",
     "bcryptjs": "^2.4.3",
-    "bootstrap": "^5.2.0",
+    "bootstrap": "^5.3.2",
     "bootstrap-icons": "^1.10.3",
     "cors": "^2.8.5",
     "date-fns": "^2.30.0",

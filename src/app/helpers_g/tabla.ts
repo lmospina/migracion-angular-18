@@ -131,6 +131,14 @@ export default class AppHelper {
         "buttonEstdos _color_white _bg_warning",
         "buttonEstdos _color_white _bg_primary"
     ]
+    
+    public estadosLotesProxVencer: string[]  = [
+        "buttonEstdos _color_white _bg_warning",
+        "buttonEstdos _color_white _bg_danger",
+        "buttonEstdos _color_white _bg_success btn-xs",
+        "buttonEstdos _color_white _bg_info",
+        "buttonEstdos _color_white _bg_primary",
+    ]
 
     public bods: any =  {DUA: '_bg_primary',COS: '_bg_success',BAR: '_bg_warning'};
 
@@ -186,10 +194,14 @@ export default class AppHelper {
          * @param {number} idx : indice del array
          * @returns {string} la clase segun el indice
      */
-     public getDescripcionEstadFormulas(idx: number) {
+     public getDescripcionEstadoFormulas(idx: number) {
         return this.estadosFormulas[idx];
    }
 
+   public getEstadosLotesProxVencer(idx: number) {
+        return this.estadosLotesProxVencer[idx];
+   }
+   
    public getEstadoDomicilios(idx: number) {
         return this.estadoDomicilios[idx];
    }

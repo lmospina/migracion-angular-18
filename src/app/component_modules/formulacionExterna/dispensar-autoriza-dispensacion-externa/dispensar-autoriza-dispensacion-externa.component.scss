@@ -1,0 +1,33 @@
+fieldset {
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  legend {
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 20px;
+    font-size: 21px;
+    line-height: 40px;
+    color: #999999;
+    border: 0;
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  .container {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .quadrant {
+    flex: 1;
+    margin-right: 10px;
+    height: 100%;
+    width: calc(25% - 5px);
+  }
+
+  .mat-form-field{
+    color: #000000;
+  }

@@ -1,0 +1,481 @@
+import Error from '../../global_helpers/error/error.helpers';
+import Global from '../../global_helpers/global.helpers';
+import FeQuery from './formulacionExterna.query';
+import dispensacionHCQuery from '../dispensacionHC/dispensacionHC.query';
+import { subDays, format, isWeekend, differenceInDays } from 'date-fns';
+
+class formulacionExternaHelper {
+
+    FeQuery: FeQuery
+    Glb: Global;
+    hcQuery: dispensacionHCQuery;
+
+
+    constructor() {
+        this.FeQuery = new FeQuery();
+        this.Glb = new Global();
+        this.hcQuery= new dispensacionHCQuery();
+
+    }
+
+    async esUsuarioFarmaciaApoyo(obj)
+    {
+        var userFA =  await this.FeQuery.esUsuarioFarmaciaApoyo(obj);
+
+        if (userFA.length > 0) {
+            return true;
+        } else {
+            return false; 
+        }
+
+    }
+
+    async esFormulaFarmaciaApoyo(obj) {
+
+        var esFormulaFarmaciaApoyo = await this.FeQuery.esFormulaFarmaciaApoyo(obj);
+        console.log("esFormulaFarmaciaApoyo >> ", esFormulaFarmaciaApoyo);
+        console.log("esFormulaFarmaciaApoyo.length >>>>> ",esFormulaFarmaciaApoyo.length);
+
+        if (esFormulaFarmaciaApoyo.length==0) {
+            return false;
+        }
+        else if ( esFormulaFarmaciaApoyo[0].usuario_id != null) {
+            return true;
+        }
+        else {
+            throw {msg: 'La formula ya esta asignada a una farmacia de apoyo.'};
+        }
+    }
+
+    async buscarFormulas(obj) {
+
+
+        var usuarioFarmaciaApoyo = await this.FeQuery.esUsuarioFarmaciaApoyo(obj);
+
+        obj['usuarioFarmaciaApoyo'] = (usuarioFarmaciaApoyo.length > 0) ? true : false;
+        obj['farmacia_apoyo'] = (usuarioFarmaciaApoyo.length > 0) ? usuarioFarmaciaApoyo[0].farmacia_apoyo_id : null;
+        
+        console.log("obj >>> ", obj);
+
+        var formula = await this.FeQuery.buscarFormulas(obj);
+
+        console.log("formula >>> ", formula);
+        
+
+        return formula;
+    }
+
+    async obtenerLotesDeProducto(obj)
+    {
+        console.log("obtenerLotesDeProducto - estamos aqui!!!!!!!");
+        
+        var esUsuarioFarmaciaApoyo = false;
+        var formato = 'yyyy-MM-dd';
+        var fechaExtTicinco = format(subDays(new Date(), 25), formato);
+        var fechaToday = format(new Date(), formato);
+        var fechaRegistro = "";
+        var fechaDespacho = "";
+
+
+
+        var parametrosUltimoRegistroDispensacion = {
+            tipoPacienteId: obj.tipo_id_paciente,
+            pacienteId: obj.paciente_id,
+            principioActivo: obj.principio_activo,
+            codigo_producto: obj.codigo_producto,
+            fechaDia: fechaExtTicinco,
+            today: fechaToday,
+            movimientoFormulaPaciente: 1
+        };
+
+        console.log("parametrosUltimoRegistroDispensacion >>>>>>>>> ", parametrosUltimoRegistroDispensacion);
+        
+
+
+        var userFA = await this.FeQuery.esUsuarioFarmaciaApoyo(obj);
+        esUsuarioFarmaciaApoyo = (userFA.length>0)?true:false;
+        parametrosUltimoRegistroDispensacion['esUsuarioFarmaciaApoyo'] = esUsuarioFarmaciaApoyo;
+        console.log("esUsuarioFarmaciaApoyo >>> ",esUsuarioFarmaciaApoyo);
+        
+
+        var ultimoRegistroDispensacion = await this.hcQuery.consultarUltimoRegistroDispensacion(parametrosUltimoRegistroDispensacion);
+        console.log("ultimoRegistroDispensacion >>> ",ultimoRegistroDispensacion);
+
+        if(ultimoRegistroDispensacion.length > 0){ 
+            fechaRegistro = ultimoRegistroDispensacion[0].fecha_registro;
+        }
+
+        if(fechaToday >= fechaRegistro){
+            if(!fechaRegistro){                
+                 fechaDespacho = fechaExtTicinco;
+            }else{
+                fechaDespacho = fechaRegistro;
+            }
+        }
+
+        var fechaActual = new Date(fechaToday);
+        var fechaUltimaEntregaProducto  = new Date(fechaDespacho);
+        var diferenciaDeDias = differenceInDays(fechaActual, fechaUltimaEntregaProducto);
+
+        console.log("fechaActual >>> ", fechaActual);
+        console.log("fechaUltimaEntregaProducto >>> ", fechaUltimaEntregaProducto);
+        console.log("diferenciaDeDias >>> ", diferenciaDeDias);
+
+        console.log("\n\n\n\n\n\n\n\n\nvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\n");
+        
+        console.log("diferenciaDeDias >>>> ",diferenciaDeDias);
+        console.log(" obj.existenciasBodegas.autorizado >>>> ", obj.sw_autorizado);
+        console.log("\nvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\n\n\n\n\n\n\n\n\n");
+
+
+        // if(diferenciaDeDias < 23 && (obj.sw_autorizado != '1' && obj.sw_autorizado != "")){
+        if((diferenciaDeDias < 23 && obj.sw_autorizado != '1' && obj.sw_autorizado != ""))
+        {
+            console.log("funcionooo !!!!!!!!!!!");
+            // throw {msg: 'El usuario no posee privilegios para autorizar la dispensacion.'}; 
+            return {status:204, resultado: ultimoRegistroDispensacion};
+        }else{
+            console.log("raios !!!!!!!!!!!!!!!!!!!!!!!");
+
+            
+        }
+        
+
+        var objLotesDeProducto = {
+            empresa_id: obj.empresaId,
+            centro_utilidad: obj.centroUtilidadId,
+            bodega: obj.bodegaId,
+            codigo_producto: obj.codigo_producto,
+            tmp_formula_id: obj.tmp_formula_id,
+            esUsuarioFarmaciaApoyo: esUsuarioFarmaciaApoyo
+        }
+
+        var lotesProducto = await this.FeQuery.obtenerLotesDeProducto(objLotesDeProducto);
+
+
+        return lotesProducto;
+
+
+    }
+
+    async insertarDispensacionMedicamentoTmp(obj)
+    {
+        let trx = await this.FeQuery.knex.transaction();
+        try {
+            console.log("obj en insertarDispensacionMedicamentoTmp >>>>>>>> ",obj);
+            var formula_id = ('formula_id_tmp' in obj && !(obj.formula_id_tmp == '' || obj.formula_id_tmp == 'undefined' || obj.formula_id_tmp == null || obj.formula_id_tmp == 'null'))?obj.formula_id_tmp : obj.formula_id;
+
+            var lotesProducto = await this.FeQuery.verificarLoteEstaInsertado({ numero_formula: formula_id,
+                                                                                codigo_producto: obj.codigo_producto,
+                                                                                fecha_vencimiento: obj.fecha_vencimiento,
+                                                                                lote: obj.lote,});
+            console.log("lotesProducto >>> ", lotesProducto);
+            if (lotesProducto.length > 0) {throw {msg: 'El lote ya se encuentra registrado en temporal'}; }
+
+            obj['sw_entregado_off'] = 0;
+            obj['codigo_formulado'] = obj.codigo_producto;
+            var medicamentoDispensado = await this.__insertarDispensacionMedicamentoTmp(obj, trx);
+            console.log("medicamentoDispensado >>>> " , medicamentoDispensado);
+            
+            trx.commit();
+            return medicamentoDispensado;
+        } catch (error) {
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+            // return error;
+        }
+    }
+
+
+    async __insertarDispensacionMedicamentoTmp(obj, transaccion = null)
+    {
+        console.log("__insertarDispensacionMedicamentoTmp ********************** ", obj);
+        
+        // transaccion = (transaccion == null)?await this.FeQuery.knex.transaction():transaccion;
+
+        var cantidadProductoTemporal = await this.FeQuery.cantidadProductoTemporal(obj, transaccion);
+        console.log("cantidadProductoTemporal >>>>> ", cantidadProductoTemporal, " - typeof ", typeof cantidadProductoTemporal[0].total);
+        console.log("obj.cantidad_solicitada 1 >>> ", obj.cantidad_solicitada);
+
+        
+        obj.cantidad_despachada = parseInt(obj.cantidad_despachada);
+        cantidadProductoTemporal=  parseInt(cantidadProductoTemporal[0].total);
+        obj.cantidad_solicitada = parseInt(obj.cantidad_solicitada);
+        console.log("\n\n\n\n\n\n------------------------------------------------------");
+        
+        console.log("obj.cantidad_despachada + cantidadProductoTemporal >>> ", obj.cantidad_despachada + cantidadProductoTemporal);
+        console.log("obj.cantidad_solicitada >>> ", obj.cantidad_solicitada);
+        console.log("obj.cantidad_solicitada 2 >>> ", obj.cantidad_solicitada);
+
+        console.log("------------------------------------------------------\n\n\n\n\n\n");
+
+        
+        if (obj.cantidad_despachada + cantidadProductoTemporal > obj.cantidad_solicitada) {
+            throw {msg:'La cantidad dispensada supera la cantidada solicitada.'};
+        }
+        var esm_dispen_tmp_id = await this.FeQuery.insertarDispensacionMedicamentoTmp(obj, transaccion);
+        return esm_dispen_tmp_id;
+    }
+
+    async cambiarCodigoPendiente(obj) {
+        let trx = await this.FeQuery.knex.transaction();
+
+        try {
+            var updatePendientePorDispensar = await this.FeQuery.cambiarCodigoPendientePorDispensar(obj, trx);
+            var medicamentoCambiado = await this.FeQuery.cambiarCodigoFormulaExternaMedicamentos(obj, trx);
+            
+            trx.commit();
+            return medicamentoCambiado;
+        } catch (error) {
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
+    }
+
+    async generarEntrega (obj)
+    {
+        let trx = await this.FeQuery.knex.transaction();
+
+        var generarEntrega = await this.__generarEntrega(obj, trx);
+
+    }
+
+    async __generarEntrega (obj, transaccion = null)
+    {
+        transaccion = (transaccion != null )?transaccion: await this.FeQuery.knex.transaction();
+
+        var formulaExternaInsertada = await this.FeQuery.insertarFormulaExterna(obj, transaccion);
+
+    }
+
+
+    async generarEntregaPendientes(obj)
+    {
+        let trx = await this.FeQuery.knex.transaction();
+        try {
+            
+            var tmp = {
+                bodegasDocId: null,
+                numeracion: null,
+                esUsuarioFarmaciaApoyo: false,
+            }
+
+            var parametroBodegaDocId = { variable: "documento_dispensacion_" + obj.empresaId + "_" + obj.bodegaId, tipoVariable: 1, modulo: 'Formulacion_Externa' };
+
+            var estado_parametrizacion = await this.hcQuery.estadoParametrizacionReformular(parametroBodegaDocId, trx);
+            if (estado_parametrizacion.length == 0) { throw { msg: 'El id del documento de bodega no se encuentra parametrizado' }; }
+            tmp.bodegasDocId = estado_parametrizacion[0].valor;
+
+            var numeracionDespacho = await this.hcQuery.asignacionNumeroDocumentoDespacho({ bodegasDocId: tmp.bodegasDocId }, trx);
+            tmp.numeracion = numeracionDespacho[0].numeracion;
+
+            var userFA = await this.FeQuery.esUsuarioFarmaciaApoyo(obj, trx);
+            tmp.esUsuarioFarmaciaApoyo = userFA.length > 0 ? true : false;
+
+            var dispensacionFormulaPendientes = await this.__generarDispensacionFormulaPendientes({ ...obj, ...tmp }, trx);
+
+            var result = {
+                formula_id : obj.formula_id,
+                generoPendientes : dispensacionFormulaPendientes.generoPendientes
+            } 
+
+            var validacionDomicilios = await this.FeQuery.validarDomicilios(obj, trx);
+            console.log("validacionDomicilios >>>>> ", validacionDomicilios);
+            
+
+            obj.tieneDomicilios = parseInt(validacionDomicilios[0].domicilios) > 0;
+            obj.generoPendientes = parseInt(validacionDomicilios[0].pendientes) > 0;
+
+            console.log("obj para ver validacionDomicilios >>>>> ", obj);
+            var handleDomicilios = (obj.sw_domicilio || obj.tieneDomicilios)? await this.FeQuery.handleDomicilios(obj, trx):null;
+
+            trx.commit();
+
+            return true;
+
+        } catch (error) {
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
+    }
+
+    async __generarDispensacionFormulaPendientes(obj, transaccion = null)
+    {
+
+        console.log("obj en __generarDispensacionFormulaPendientes >>> ", obj);
+        
+        var tmp = {
+            productos: null,
+            generoPendientes : false,
+            pendientesPorDispensar: null
+        };
+        console.log("sera que transaccion es null?? ",transaccion==null);
+        
+        transaccion = (transaccion != null )?transaccion: await this.FeQuery.knex.transaction();
+
+        tmp.productos = await this.FeQuery.obtenerDispensacionMedicamentosTmp({numero_formula: obj.formula_id}, transaccion);
+        console.log("\n\n\ntmp['esUsuarioFarmaciaApoyo'] >>> ", obj.esUsuarioFarmaciaApoyo);
+        
+        var DocumentoEntradaFarmaciaApoyo = (obj.esUsuarioFarmaciaApoyo == true)?await this.__generarDocumentoEntradaFarmaciaApoyo({...obj, productos: tmp.productos}, transaccion):null;
+        
+        await this.FeQuery.insertarBodegasDocumentos(obj, transaccion);
+        
+        var bodegasDocumentosDetalle = await this.__guardarBodegasDocumentosDetalle({...obj, productos: tmp.productos}, transaccion);
+        console.log("bodegasDocumentosDetalle >>>>>>> ", bodegasDocumentosDetalle );
+        if (bodegasDocumentosDetalle == false) {throw {msg: 'No hay suficientes existencias de un producto, verifique la existencia e intente de nuevo.'}; }
+        
+        await this.FeQuery.asignarDocumentoBodegaYNumeracionAPendientes(obj, transaccion);
+        await this.FeQuery.insertaFormulacionDespachoMedicamentosPendientes(obj, transaccion);
+        var listarMedicamentosPendientesSinDispensarPendientes = await this.FeQuery.listarMedicamentosPendientesSinDispensarPendientes(obj, transaccion);
+        
+
+        tmp.pendientesPorDispensar = listarMedicamentosPendientesSinDispensarPendientes;
+        if(tmp.pendientesPorDispensar.length > 0){
+            tmp.generoPendientes = true;
+        }
+
+        await this.__insertarMedicamentosPendientesPendientes(obj, tmp.pendientesPorDispensar, transaccion);
+        await this.FeQuery.eliminarDispensacionMedicamentosTmp(obj, transaccion);
+
+        return {generoPendientes:tmp.generoPendientes};
+    }
+
+    async __generarDocumentoEntradaFarmaciaApoyo(obj, transaccion = null) {
+        transaccion = (transaccion != null) ? transaccion : await this.FeQuery.knex.transaction();
+
+        var ingresoDocumento = {
+            numeroDocumento: null,
+            empresa: {
+                empresa_id: obj.empresaId,
+                centro_utilidad: obj.centroUtilidadId,
+                bodega: obj.bodegaId
+            },
+            usuario: obj.usuarioId,
+            formula_id: obj.formula_id,
+            tipo_id_tercero: null,
+            tercero_id: null,
+            descripcion_farmacia_apoyo: null,
+            documento_id: this.Glb.DOCUMENTO_ID_FARMACIA_APOYO().docuemnto_id,
+            temporales: obj.productos
+        }
+
+        var id_tercero = await this.FeQuery.obtenerIDTercero(ingresoDocumento, transaccion);
+        
+        console.log(" id_tercero >>>>>>>> ", id_tercero);
+        
+
+        ingresoDocumento.tipo_id_tercero = id_tercero[0].tipo_id_tercero;
+        ingresoDocumento.tercero_id = id_tercero[0].tercero_id;
+        ingresoDocumento.descripcion_farmacia_apoyo = id_tercero[0].descripcion;
+        
+
+
+        var documentoFarmaciaApoyo = await this.FeQuery.obtenerDocumentoFarmaciaApoyo({}, transaccion);
+        if (documentoFarmaciaApoyo.length == 0) { throw { msg: 'error al obtener el numero del documento IFA' }; }
+        ingresoDocumento.numeroDocumento=documentoFarmaciaApoyo[0].numeracion;
+        
+        var movimientoBodega = await this.FeQuery.insertarMovimientoBodega(ingresoDocumento, transaccion);
+        
+        var movimientoBodegaDetalleFA = await this.__insertarMovimientoBodegaDetalle(ingresoDocumento, transaccion);
+        if (movimientoBodegaDetalleFA.rowcout==0) {throw{ msg: 'error al insertar el detalle del movimiento bodega'}};
+        
+        var CompraDirectaBodegasMovimiento = await this.FeQuery.insertarCompraDirectaBodegasMovimiento(ingresoDocumento, transaccion);
+
+        return true; 
+    }
+
+    async __insertarMovimientoBodegaDetalle(obj, transaccion = null) {
+
+        console.log("obj en __insertarMovimientoBodegaDetalle >>>>>>>>>>> ",obj);
+        
+        var numeroDocumento = obj.numeroDocumento;
+        var temporales = obj.temporales;
+        var sql = ``;
+        var rowCount = 0;
+
+        for (const producto of temporales) {
+            sql = await this.FeQuery.insertarMovimientoBodegaDetalle(numeroDocumento, producto, false, sql, transaccion);
+            rowCount++;
+        }
+
+        var resultadoDetalle = await this.FeQuery.insertarMovimientoBodegaDetalle(numeroDocumento, null, true, sql, transaccion);
+        console.log("pues al parcer funciono !!!! ", rowCount);
+        return { rowcout: rowCount, result: resultadoDetalle };
+
+
+    }
+
+    async __guardarBodegasDocumentosDetalle(obj, transaccion = null)
+    {
+
+        console.log("obj en __guardarBodegasDocumentosDetalle >>> ", obj);
+
+        transaccion = (transaccion != null) ? transaccion : await this.FeQuery.knex.transaction();
+        var continuar = true;
+        var sql = ``;
+        var productos = obj.productos;
+
+        for (const producto of productos) {
+            console.log("producto antes >>>>>>>>>>>>>> ", producto);
+            producto['plan']= obj.plan;
+            producto['bodegasDocId']= obj.bodegasDocId;
+            producto['numeracion']= obj.numeracion;
+            console.log("producto DESPUES!!! >>>>>>>>>>>>>> ", producto);
+            
+            sql = await this.FeQuery.actualizarExistenciasBodegasLotesFv(producto, sql, false, transaccion);
+            sql = await this.FeQuery.actualizarExistenciasBodegas(producto, sql, false, transaccion);
+            sql = await this.FeQuery.insertarBodegasDocumentosDetalle(producto, sql, false, transaccion);
+        }
+
+        var resultado =  await this.FeQuery.actualizarExistenciasBodegasLotesFv(obj, sql, true, transaccion);
+
+       console.log("resultado >>>>>>>>>> ", resultado);
+       
+        for (const item of resultado) {
+            if (item.command == 'UPDATE' && item.rowCount == 0) {
+                continuar = false;
+            }
+        }
+
+        return continuar;
+
+    }
+
+    async __insertarMedicamentosPendientesPendientes(obj, productosPendientes, transaccion = null)
+    {
+        transaccion = (transaccion != null) ? transaccion : await this.FeQuery.knex.transaction();
+        var sql = ``;
+
+        console.log("obj de __insertarMedicamentosPendientesPendientes >>>>>>> ", obj);
+        console.log("productosPendientes de __insertarMedicamentosPendientesPendientes >>>>>>> ", productosPendientes);
+        
+        for (const productoPendiente of productosPendientes) {
+            console.log("productoPendiente >>>> ", productoPendiente);
+            productoPendiente['formula_id'] = obj.formula_id;
+            productoPendiente['cantidad'] = productoPendiente.total;
+            productoPendiente['usuario_id'] = obj.usuarioId;
+            productoPendiente['sw_domicilio'] = obj.sw_domicilio;
+            
+            sql = await this.FeQuery.actualizarEstadoPendienteAEntregado(productoPendiente, sql, false, transaccion);
+            sql = await this.FeQuery.insertarPendientesPorDispensar(productoPendiente, sql, false, transaccion);
+        }
+        return await this.FeQuery.actualizarEstadoPendienteAEntregado({}, sql, true, transaccion);
+    }
+
+    // async updateAutorizacionPorMedicamento(obj)
+    // {
+    //     let trx = await this.FeQuery.knex.transaction();
+    //     var esm_dispen_tmp_id = await this.FeQuery.updateAutorizacionPorMedicamento(obj, trx);
+
+    //     trx.rollback();
+    //     return esm_dispen_tmp_id;
+    // }
+
+
+}
+
+
+export default formulacionExternaHelper;

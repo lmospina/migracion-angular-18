@@ -1,0 +1,57 @@
+import { Router } from 'express';
+import tcWrapper from '../global_helpers/middlewares/errorHandler';
+import formulacionExternaController from '../sources/formulacionExterna/formulacionExterna.controller';
+
+
+const router = Router();
+const formulacionExterna: formulacionExternaController = new formulacionExternaController();
+const wrap: object = { ctrl: formulacionExterna, file: 'formulacionExterna' };
+
+
+router.route('/esUsuarioFarmaciaApoyo')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.esUsuarioFarmaciaApoyo, wrap, req, res)());
+
+router.route('/buscarFormulas')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.buscarFormulas, wrap, req, res)());
+
+router.route('/listarFarmaciasApoyo')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.listarFarmaciasApoyo, wrap, req, res)());
+
+router.route('/listarMedicamentosPendientesPorDispensar')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.listarMedicamentosPendientesPorDispensar, wrap, req, res)());
+
+router.route('/obtenerDispensacionMedicamentosTmp')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerDispensacionMedicamentosTmp, wrap, req, res)());
+
+router.route('/eliminarDispensacionMedicamentoTmp')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.eliminarDispensacionMedicamentoTmp, wrap, req, res)());
+
+router.route('/obtenerLotesDeProducto')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerLotesDeProducto, wrap, req, res)());
+
+router.route('/insertarDispensacionMedicamentoTmp')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.insertarDispensacionMedicamentoTmp, wrap, req, res)());
+
+router.route('/verificarLoteEstaInsertado')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.verificarLoteEstaInsertado, wrap, req, res)());
+
+router.route('/updateAutorizacionPorMedicamento')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.updateAutorizacionPorMedicamento, wrap, req, res)());
+
+router.route('/inactivarPendiente')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.inactivarPendiente, wrap, req, res)());
+
+router.route('/buscarProductosPorPrincipioActivo')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.buscarProductosPorPrincipioActivo, wrap, req, res)());
+
+router.route('/cambiarCodigoPendiente')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.cambiarCodigoPendiente, wrap, req, res)());
+
+router.route('/generarEntregaPendientes')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.generarEntregaPendientes, wrap, req, res)());
+
+router.route('*')
+    .get((req: any, res: any) => res.send('Ruta inexistente'));
+
+// module.exports = router;
+export default router;

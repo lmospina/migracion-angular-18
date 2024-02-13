@@ -37,6 +37,7 @@ import auditoriaPedidos from '../routes/auditoriaPedidos.routes';
 import autorizacionesProductos from '../routes/autorizacionesProductos.routes';
 import facturacionDespachos from '../routes/facturacionDespachos.routes';
 
+import formulacionExterna from '../routes/formulacionExterna.routes';
 
 //controller
 import AuthenticationController from '../sources/authentication/authentication.controller';
@@ -180,6 +181,7 @@ export class App {
         this.app.use(_path+'/AuditarPedidos', auditoriaPedidos);
         this.app.use(_path+'/AutorizacionesProductos', autorizacionesProductos);
         this.app.use(_path+'/FacturacionDespachos', facturacionDespachos);
+        this.app.use(_path+'/formulacionExterna', formulacionExterna);
 
 
         // fs.readdirSync(path).forEach(function(file) {

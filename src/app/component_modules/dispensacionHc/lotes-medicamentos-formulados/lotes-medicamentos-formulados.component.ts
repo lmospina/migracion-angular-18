@@ -151,7 +151,7 @@ export class LotesMedicamentosFormuladosComponent implements OnInit {
         {name: 'F.Farmacologica', prop: 'forma_farmacologica', width: 250},
         {name: 'Laboratorio Productos', prop: 'laboratorio', width: 250},
         {name: 'Lote', prop: 'lote', width: 150},
-        {name: 'Fecha vencimiento', prop: 'fecha_vencimiento', width: 250},
+        {name: 'Fecha vencimiento', prop: '', width: 250},
         {name: 'Existencia', prop: 'existencia_actual', width: 250},
         {name: 'Cantidad',  width: 250},
         {name: 'Dispensar', width: 250},

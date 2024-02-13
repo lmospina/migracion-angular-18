@@ -153,7 +153,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
 
     /**
      * si el resultado de existenciasBodegas quiere decir que se dispenso hace menos de 23 dias
-     * y se entra a validar si se el usuarip tiene los permisos necesarios para realizar
+     * y se entra a validar si se el usuario tiene los permisos necesarios para realizar
      * la dispensacion.
      * 
      * En caso conttrario que resultado no sea true, se regresa el json con los lotes para relizar la dispensacion.

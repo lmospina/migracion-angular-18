@@ -1624,17 +1624,18 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
-    async estadoParametrizacionReformular(obj) {
+    async estadoParametrizacionReformular(obj, transaccion = null) {
         var sql = "a.valor FROM system_modulos_variables as a ";
         var query = knex.select(knex.raw(sql));
         query.where('a.variable', obj.variable);
         if (obj.tipoVariable === 1) {
             query.andWhere('a.modulo', obj.modulo)
         }
+        
+        if (transaccion) query.transacting(transaccion);
         console.log("Query de estadoParametrizacionReformular", query.toString());
-        let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al listar el estado de parametrizacionde la formula', null, null);
-
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al listar el estado de parametrizacionde la formula', null, null, transaccion);
     }
     async bloquearTabla() {
         var sql = "BEGIN WORK;\

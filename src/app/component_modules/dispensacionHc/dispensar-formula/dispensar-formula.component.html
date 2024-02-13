@@ -70,7 +70,7 @@
                     <input matInput type="number" placeholder="0" [(ngModel)]="row.ajuste">
                 </span>
                 <span title="row[col.prop]" class="ng-star-inserted" [class]="clase_by_time(row['fecha_pendiente'])" *ngIf="(col['name'] === 'tiempo trascurrido')  && vistaPestana === 'FA'"
-                    style="padding:0px; text-align: center;">
+                    style="padding:0px; text-align: center; height: 100%;">
                     {{calcularhoras(row['fecha_pendiente'])}}
                 </span>
                 <!-- <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Farmacias Apoyo')  && vistaPestana === 'FA'" style="padding:0px; text-align: center;"> -->
@@ -145,7 +145,7 @@
 
                 <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Estado')"
                     style="padding:0px; text-align: center;">
-                    <button [class]="tabla.getDescripcionEstadFormulas(row.estado_entrega)">{{ row.descripcion_estado_entrega }}</button>
+                    <button [class]="tabla.getDescripcionEstadoFormulas(row.estado_entrega)">{{ row.descripcion_estado_entrega }}</button>
                 </span>
             </ng-template>
     
@@ -178,8 +178,7 @@
                     </span>
                     
                     <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Estado')" style="padding:0px; text-align: center;">
-                        <button [class]="tabla.getDescripcionEstadFormulas(row.estado_entrega)">{{ row.descripcion_estado_entrega
-                            }}</button>
+                        <button [class]="tabla.getDescripcionEstadoFormulas(row.estado_entrega)">{{ row.descripcion_estado_entrega }}</button>
                     </span>
                     <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Estado Dom')" style="padding:0px; text-align: center;">
                         <button [class]="tabla.getEstadoDomicilios(row.estadodomicilio)">{{ estadosDomicilios[row.estadodomicilio]}}</button>

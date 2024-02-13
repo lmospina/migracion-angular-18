@@ -48,6 +48,11 @@
                         <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px;" [ngStyle]="{'text-align': (col['name'] == 'Descripcion') ? 'right': 'center'}">
                             {{row[col['prop']]}}
                         </span>
+
+                        <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Fecha vencimiento' && esFormulaFarmaciaApoyo == false)"
+                            style="padding:0px; text-align: center;">
+                            <button [class]="tabla.getEstadosLotesProxVencer(row.estado_producto)">{{row.fecha_vencimiento}}</button>
+                        </span>
                         <input matInput type="number" placeholder="0" [(ngModel)]="row.cantidadDispensada" *ngIf="( col['name'] === 'Cantidad')" style="text-align: center ;" [disabled]="row['loteseleccionado'] == true">
                         <button mat-icon-button *ngIf="(col['name'] === 'Dispensar')" style="text-align: center;"  [ngStyle]="{'color':  (row['loteseleccionado'] == false) ? '#2a4fc6':'#5cbc5c'}"  [disabled]="row['estado_prodcucto'] == 1" (click)="temporalLotes(row,rowIndex)" [(ngModel)]="row.loteseleccionado">
                         <!-- <button mat-icon-button *ngIf="(col['name'] === 'Dispensar')" [ngStyle]="{'color':  (row['loteseleccionado'] == false) ?'#2a4fc6':'#5cbc5c'}" [disabled]="row['estado_producto'] == 1"  (click)="temporalLotes(row)" [(ngModel)]="row.loteseleccionado"> -->

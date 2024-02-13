@@ -6,6 +6,7 @@ import { FormulacionExternaService } from 'src/app/services/formulacionExterna/f
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from '../../../helpers_g/tabla';
 import { CambiarMedicamentoComponent } from '../cambiar-medicamento/cambiar-medicamento.component';
+import { CambioCantidadPendienteComponent } from '../cambio-cantidad-pendiente/cambio-cantidad-pendiente.component';
 import { DispensacionRealizarEntregaExternaComponent } from '../dispensacion-realizar-entrega-externa/dispensacion-realizar-entrega-externa.component';
 import { LotesMedicamentosFormuladosExternaComponent } from '../lotes-medicamentos-formulados-externa/lotes-medicamentos-formulados-externa.component';
 // import { LotesMedicamentosFormuladosExternaComponent } from '../';
@@ -78,15 +79,16 @@ export class FormulacionExternaPendientesComponent implements OnInit {
   {
     console.log("row >>>> ", row);
 
-    const dialogRef = this._dialog.open(DialogConfirmarComponent, {
-      data: {
-        title: 'Modificar cantidad pendiente', mensaje: `
-        <h2 style="display: inline; margin: 0">HOLA!!</h2>
-            `, esHtml: true, _quitarBotones: true
-      }, height: 'auto', width: '40%',
+    const dialogRef = this._dialog.open(CambioCantidadPendienteComponent, {
+      data: { producto:row }, 
+      height: 'auto', 
+      width: '25%',
+      disableClose: true,
+      animation: { to: 'left' }
     });
     dialogRef.afterClosed().subscribe(async result => {
-      console.log('Valor del input: ', result);
+      this.listarMedicamentosPendientesPorDispensar();
+      this.obtenerDispensacionMedicamentosTmp();
     })
   }
 

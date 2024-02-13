@@ -1,0 +1,25 @@
+<!-- <p>cambio-cantidad-pendiente works!</p> -->
+<div>
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <mat-toolbar>
+            <span style="margin-inline: auto;">Modificar cantidad pendiente</span>
+        </mat-toolbar>
+    </div>
+    <br>
+    <div mat-dialog-content>
+        <!-- <h4>{{ data.descripcion }}?</h4> -->
+        <div style="align-items: center;">
+            <mat-form-field appearance="outline" style="margin-bottom: 0px !important; width: 100%;">
+                <mat-label>cantiadad a cambiar</mat-label>
+                <input matInput  [(ngModel)]="cantidad">
+            </mat-form-field>
+        </div>
+    </div>
+    <div mat-dialog-actions style="direction: rtl;">
+        <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+            (click)="onClose()">Cerrar</button>
+        <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+            (click)="guardarNuevaCantidadPendiente()">Aceptar</button>
+
+    </div>
+</div>

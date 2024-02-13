@@ -190,6 +190,7 @@ import { LotesMedicamentosFormuladosExternaComponent } from './component_modules
 import { DispensarAutorizaDispensacionExternaComponent } from './component_modules/formulacionExterna/dispensar-autoriza-dispensacion-externa/dispensar-autoriza-dispensacion-externa.component';
 import { CambiarMedicamentoComponent } from './component_modules/formulacionExterna/cambiar-medicamento/cambiar-medicamento.component';
 import { DispensacionRealizarEntregaExternaComponent } from './component_modules/formulacionExterna/dispensacion-realizar-entrega-externa/dispensacion-realizar-entrega-externa.component';
+import { CambioCantidadPendienteComponent } from './component_modules/formulacionExterna/cambio-cantidad-pendiente/cambio-cantidad-pendiente.component';
 
 @NgModule({
   declarations: [
@@ -363,6 +364,7 @@ import { DispensacionRealizarEntregaExternaComponent } from './component_modules
     DispensarAutorizaDispensacionExternaComponent,
     CambiarMedicamentoComponent,
     DispensacionRealizarEntregaExternaComponent,
+    CambioCantidadPendienteComponent,
   ],
   imports: [
     AppRoutingModule,

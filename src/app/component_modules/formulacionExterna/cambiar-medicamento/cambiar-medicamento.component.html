@@ -27,6 +27,7 @@
         [externalPaging]="true"
         [count]="page.count"
         [offset]="page.offset"
+        [loadingIndicator]="loading"
         (page)="cambiarPagina($event)"
         [reorderable]="true"
     >

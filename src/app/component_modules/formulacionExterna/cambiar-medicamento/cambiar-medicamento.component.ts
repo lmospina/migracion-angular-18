@@ -15,6 +15,7 @@ import { NgDialogAnimationService } from 'src/app/services/dialog.service';
 export class CambiarMedicamentoComponent implements OnInit {
 
   productos:any = [];
+  loading = false;
 
   page = {
     number: 1,
@@ -35,6 +36,7 @@ export class CambiarMedicamentoComponent implements OnInit {
 
   async buscarProductosPorPrincipioActivo()
   {
+    this.loading = true;
     var obj = {
       principio_activo: this.data.medicamentoACambiar.principio_activo,
       pagina: this.page.number,
@@ -43,6 +45,7 @@ export class CambiarMedicamentoComponent implements OnInit {
     console.log(" productosPorPrincipioActivo >>>>> ", productosPorPrincipioActivo);
     if (this._snackBar.valError(productosPorPrincipioActivo)) return;
     this.productos = productosPorPrincipioActivo.payload;
+    this.loading = false;
     this.inicializarTabla();
   }
 

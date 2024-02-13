@@ -139,11 +139,11 @@ class Query {
                 }
             });
 
-        if (obj.usuarioFarmaciaApoyo.esUsuarioFarmaciaApoyo) {
+        if (obj.usuarioFarmaciaApoyo==true) {
             query.innerJoin("pendientes_farmacias_apoyo AS f", function () {
                 this.on('a.formula_id', 'f.evolucion_id')
                     .on(knex.raw(`(f."estado" = '1')`))
-                    .on(knex.raw(`(f."farmacia_apoyo" = '${obj.usuarioFarmaciaApoyo.farmacia_apoyo}')`))
+                    .on(knex.raw(`(f."farmacia_apoyo" = '${obj.farmacia_apoyo}')`))
                     .on(knex.raw(`(f."tipo_formula" = '1')`));
             })
                 .innerJoin(knex.raw("(" + sqlPendientesFA + ") as g"), function () {
@@ -1071,7 +1071,7 @@ class Query {
         if (transaccion) query.transacting(transaccion);
         console.log("\n\nQuery de validarDomicilios ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al validar si hay domicilio.', null, null, transaccion);
+        return this.Glb.query({result, transaccion});
     }
 
     async handleDomicilios(obj, transaccion = null)
@@ -1133,6 +1133,20 @@ class Query {
         console.log("\n\nQuery de handleDomicilios ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al insertar y actualizar el domicilio.', null, null, transaccion);
+    }
+
+    async guardarNuevaCantidadPendiente(obj, transaccion = null)
+    {
+        var query = knex('esm_pendientes_por_dispensar')
+            .where('esm_pendiente_dispensacion_id', obj.esm_pendiente_dispensacion_id)
+            .update({
+                cantidad: obj.cantidad
+            });
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de guardarNuevaCantidadPendiente ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar la cantidad del medicameto.', null, null, transaccion);
     }
 
 }

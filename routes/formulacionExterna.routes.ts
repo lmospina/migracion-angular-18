@@ -50,6 +50,9 @@ router.route('/cambiarCodigoPendiente')
 router.route('/generarEntregaPendientes')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.generarEntregaPendientes, wrap, req, res)());
 
+router.route('/guardarNuevaCantidadPendiente')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.guardarNuevaCantidadPendiente, wrap, req, res)());
+
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));
 

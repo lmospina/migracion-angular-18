@@ -215,13 +215,25 @@ export default class formulacionExternaController {
             {op: 'formula_id', txt: 'id de la formula'},
             {op: 'empresaId', txt: 'empresa'},
             {op: 'bodegaId', txt: 'bodega'},
-            
-
         ];
 
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let response = await this.FeHelper.generarEntregaPendientes(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+    
+    async guardarNuevaCantidadPendiente(req:Request, res:Response)
+    {
+        let data:any = req.body;
+        let campos = [
+            {op: 'esm_pendiente_dispensacion_id', txt: 'medicamento pendiente'},
+            {op: 'cantidad', txt: 'emprecantidadsa'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.FeQuery.guardarNuevaCantidadPendiente(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
 

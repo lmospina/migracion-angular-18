@@ -461,6 +461,7 @@ const ApiRoutes = {
         buscarProductosPorPrincipioActivo: ruta('buscarProductosPorPrincipioActivo', formulacionExterna),
         cambiarCodigoPendiente: ruta('cambiarCodigoPendiente', formulacionExterna),
         generarEntregaPendientes: ruta('generarEntregaPendientes', formulacionExterna),
+        guardarNuevaCantidadPendiente: ruta('guardarNuevaCantidadPendiente', formulacionExterna),
 
     }
 }

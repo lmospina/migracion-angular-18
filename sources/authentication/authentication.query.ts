@@ -193,8 +193,8 @@ class Query {
         var sql = "SELECT DISTINCT b.empresa_id, b.razon_social, b.razon_social as descripcion, b.sw_tipo_empresa, b.direccion, b.telefonos FROM login_empresas a \
                 INNER JOIN empresas b ON b.empresa_id = a.empresa_id\
                     WHERE a.login_id = :1  AND a.estado= '1'";
-
         const query = await knex.raw(sql,{1:usuario_id});
+        console.log('obtenerEmpresasUsuario :::::::::', query.toString());
         return query;
     };
 

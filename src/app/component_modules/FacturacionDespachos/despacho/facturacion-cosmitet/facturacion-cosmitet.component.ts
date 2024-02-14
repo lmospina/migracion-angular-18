@@ -69,7 +69,8 @@ export class FacturacionCosmitetComponent implements OnInit {
 
 
     async listarPedidosClientes() {
-        const listado = await this.srvc.get('listarPedidosClientes', {pedidoClienteId: this.nmroPedido, fechaInicial: this.fechaInicial, fechaFinal: this.fechaFinal, pedidoMultipleFarmacia: '1', estadoProcesoPedido: '0', pagina: 1});
+        const listado:any = await this.srvc.getNew('listarPedidosClientes', {pedidoClienteId: this.nmroPedido, fechaInicial: this.fechaInicial, fechaFinal: this.fechaFinal, pedidoMultipleFarmacia: '1', estadoProcesoPedido: '0', pagina: 1});
+        console.log('listado ::::::::::::::::::::', listado);
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
     }

@@ -180,7 +180,7 @@ export class App {
         this.app.use(_path+'/validacionDespachos', validacionDespachos);
         this.app.use(_path+'/AuditarPedidos', auditoriaPedidos);
         this.app.use(_path+'/AutorizacionesProductos', autorizacionesProductos);
-        this.app.use(_path+'/FacturacionDespachos', facturacionDespachos);
+        this.app.use(_path+'/Despacho', facturacionDespachos);
         this.app.use(_path+'/formulacionExterna', formulacionExterna);
 
 

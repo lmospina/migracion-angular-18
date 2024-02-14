@@ -6,11 +6,11 @@ const Constants = {
         'access-control-expose-headers':'Accept'
     }*/
     headerRequest : ()=>{
-        const token = localStorage.getItem('userToken');
-        console.log('headerRequest',token);
+        // const token = localStorage.getItem('userToken');
+        // console.log('headerRequest',token);
         return {
             'Content-Type' : 'application/json',
-            'token' : token || '{}',
+            // 'token' : token || '{}',
             'access-control-expose-headers':'Accept'
         }
     },

@@ -50,8 +50,8 @@ export class MainToolbarComponent implements OnInit {
     //muestra el loader
     this.comunicacionesService.showLoader();
     //realiza la petición
-    const logout = await this.comunicacionesService.logout();
-    const respuestaLogout = await Promise.resolve(logout);
+    const respuestaLogout = await this.comunicacionesService.logout();
+    // const respuestaLogout = await Promise.resolve(logout);
     //oculta el loader
     this.comunicacionesService.hideLoader();
     //renderiza el layout dependiendo de si la respuesta es o no exitosa
@@ -136,6 +136,8 @@ export class MainToolbarComponent implements OnInit {
     let nombreUsuario = JSON.parse(localStorage.getItem("usuario") || '{}').rol?.nombre;
 
     console.log('epaaa ---------', JSON.parse(localStorage.getItem("usuario") || '{}').rol);
+    console.log('empresa ::::::::::::::::::::::::::::::', this.empresaSeleccionada, JSON.parse(localStorage.getItem('empresas')));
+
     let data = {
       empresa_id: this.empresaSeleccionada,
       empresa: this.nombreEmpresa,
@@ -148,7 +150,7 @@ export class MainToolbarComponent implements OnInit {
       bodega_id: this.bodegaSeleccionada,
       bodega: this.nombreBodega,
       bodega_nombre: this.nombreBodegaFull,
-      sw_tipo_empresa: JSON.parse(localStorage.getItem('empresas')).filter(empresa => empresa.empresa_id == this.empresaSeleccionada)[0].sw_tipo_empresa,
+      sw_tipo_empresa: JSON.parse(localStorage.getItem('empresas')).find(empresa => empresa.empresa_id == this.empresaSeleccionada).sw_tipo_empresa,
       usuario_id,
       nombreUsuario
     };
@@ -285,22 +287,22 @@ export class MainToolbarComponent implements OnInit {
 
 
     if(!localStorage.getItem("data") && JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id){
-        this.empresaSeleccionada = 'FD';
+        this.empresaSeleccionada = '03';
         this.nombreEmpresa = 'DUANA & CIA LTDA';
         this.nombreEmpresaFull = 'DUANA & CIA LTDA';
-        this.centroUtilidadSeleccionado = '06';
+        this.centroUtilidadSeleccionado = '1 ';
         this.direccionEmpresa = 'CALLE 9B  42 - 115   LA FINCA';
         this.telefonosEmpresa = '5185000';
         this.nombreCentroUtilidad = 'DUANA';
         this.nombreCentroUtilidadFull = 'DUANA';
-        this.bodegaSeleccionada = '06';
+        this.bodegaSeleccionada = '03';
         this.nombreBodega = 'BODEGA DUANA';
         this.nombreBodegaFull = 'BODEGA DUANA'
         this.bodegas = [
             {
                 "centro_utilidad_id": "1 ",
                 "descripcion": "BODEGA DUANA",
-                "bodega_id": "06",
+                "bodega_id": "03",
                 "seleccionado_usuario": "1"
             },
             {
@@ -336,9 +338,10 @@ export class MainToolbarComponent implements OnInit {
         //console.log("antes de continuación el usuario obtenido desde sesion ******************************", this.usuario);
         //this.usuario = Constants.getUserRol().username;
         //console.log("a continuación el usuario obtenido desde sesion ******************************", this.usuario);
-        if(localStorage.getItem("empresas"))
+        if(localStorage.getItem("empresas")){
+            console.log('entro acaaaaa', JSON.parse(localStorage.getItem("empresas")));
             this.empresas = JSON.parse(localStorage.getItem("empresas"))
-        if(loggedIn && this.empresas.length == 0){
+        }if(loggedIn && this.empresas.length == 0){
             console.log("COMPONENTE MAINTOOLBAR  entra en que esta logueado y empresas.length == 0")
             this.comunicacionesService.obtenerEmpresasUsuario();
         }

@@ -19,6 +19,11 @@ export class FacturacionDespachosService {
         return response;
     }
 
+    async getNew(api, obj: any){
+        const response = await this.csSrvc.getRequest(this.routes[api], obj, this.emp);
+        return response;
+    }
+
     async post(api, obj: any){
         const response = await this.csSrvc.postRequests(this.routes[api], obj, this.emp);
         return response;

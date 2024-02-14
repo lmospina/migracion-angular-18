@@ -1,5 +1,7 @@
 import { NgModule} from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { RequestInterceptorService } from 'src/app/services/request-interceptor.service';
+
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -17,7 +19,7 @@ import { NgxMatTimepickerModule } from "ngx-mat-timepicker";
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatStepperModule } from '@angular/material/stepper';
@@ -368,10 +370,10 @@ import { CambioCantidadPendienteComponent } from './component_modules/formulacio
     CambioCantidadPendienteComponent,
   ],
   imports: [
+    HttpClientModule,
     AppRoutingModule,
     BrowserAnimationsModule,
     MatSlideToggleModule,
-
     MaterialModule,
     FormsModule,
     MatChipsModule,
@@ -382,7 +384,6 @@ import { CambioCantidadPendienteComponent } from './component_modules/formulacio
     NgxMatTimepickerModule,
     MatFormFieldModule,
     MatInputModule,
-    HttpClientModule,
     MatSnackBarModule,
     MatRadioModule,
     MatSidenavModule,
@@ -392,10 +393,12 @@ import { CambioCantidadPendienteComponent } from './component_modules/formulacio
     NgxGalleryModule,
   ],
   providers: [{
-    provide: MatDialogRef,
-    useValue: {}
-  },
-  MatSnackBar],
+        provide: MatDialogRef,
+        useValue: {}
+    },
+    MatSnackBar,
+    { provide: HTTP_INTERCEPTORS, useClass: RequestInterceptorService, multi: true }
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

@@ -2,6 +2,7 @@
 
 
 import { Injectable } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
 
 @Injectable({
     providedIn: 'root'
@@ -20,6 +21,15 @@ export default class Texto {
         url.search = new URLSearchParams(parametros).toString();
         //console.log(url.href);
         return url.href;
+    }
+
+    public getParametros(parametros) {
+        console.log('parametros ======>', parametros);
+        const params = new HttpParams();
+        Object.keys(parametros).forEach(item => {
+            params.set(item, parametros[item]);
+        });
+        return params;
     }
 
     public recortarTexto (texto) {

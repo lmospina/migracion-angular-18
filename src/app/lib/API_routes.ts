@@ -20,7 +20,7 @@ let kardex = 'ListarProductos'
 let auth = 'authentication';
 let codificacionProductos = 'ListarCodificacionProductos'
 let planillasDespacho = 'planillasDespacho'
-let facturacionDespachos =  'FacturacionDespachos';
+let facturacionDespachos =  'Despacho';
 let formulacionExterna = 'formulacionExterna';
 
 //Funcion que retorna la ruta
@@ -445,7 +445,7 @@ const ApiRoutes = {
         uploadFile: ruta('uploadFile', validacionDespachos),
         listarImagenes: ruta('listarImagenes', validacionDespachos),
     },
-    
+
     formulacionExterna: {
         esUsuarioFarmaciaApoyo: ruta('esUsuarioFarmaciaApoyo', formulacionExterna),
         buscarFormulas: ruta('buscarFormulas', formulacionExterna),

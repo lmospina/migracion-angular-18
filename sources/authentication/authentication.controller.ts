@@ -247,11 +247,13 @@ export default class AuthenticationController {
     }
 
     async obtenerEmpresasUsuario(req:Request, res:Response){
+        console.log('epaaaaaaaaaaaa');
+
         //si llega acá es porque paso la validación del token
         //si es así, genere nuevo token y devuelvalo al usuario
         const newToken = res.getHeader("newToken");
         //console.log("el token refresh: ",newToken);
-        const usuario_id = req.query['usuario_id'];
+        const usuario_id = req.query['usuario_id'] || req.query['usuarioId'];
         //console.log("obtenerEmpresasUsuario Controller ------------------------------- ",req.query);
 
         //console.log("los parametros de obtenerEmpresasUsuario: ", usuario_id);
@@ -341,11 +343,11 @@ export default class AuthenticationController {
         let base = url.split("/");
         try {
             const token = req.header('token');
-            //console.log("enviado: ",token);
+            console.log("enviado::::::::::: ", !token,   token);
 
             //verifica que el si se haya enviado un token en la petición
             if (!token) {
-                res.status(401).json('Acceso Denegado');
+                res.status(401).send({ error:true, payload: 'Acceso Denegado' });
                 return;
             }
 

@@ -125,7 +125,7 @@ export default class FacturacionDespachosController {
     */
      async procesarDespachos(req:Request, res:Response){
         let data:any = req.body;
-        console.log('listarClientes :::::::::::', data);
+        console.log('procesarDespachos :::::::::::', data);
         let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [
             {op: 'empresaId', txt: 'empresa id'},
             {op: 'empresa', txt: 'empresa'},

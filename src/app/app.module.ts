@@ -22,6 +22,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatStepperModule } from '@angular/material/stepper';
 import { ReactiveFormsModule } from '@angular/forms';
+import { NgxGalleryModule } from '@kolkov/ngx-gallery';
 
 
 // Component Utilities
@@ -89,7 +90,7 @@ import { NotasComponent } from './component_modules/FacturacionDespachos/notas/n
 import { GestionRotacionesComponent } from './component_modules/gestionRotaciones/gestion-rotaciones/gestion-rotaciones.component';
 import { SincronizacionDocumentosComponent } from './component_modules/sincronizacion/sincronizacion-documentos/sincronizacion-documentos.component';
 import { AsignacionCuentasComponent } from './component_modules/sincronizacion/asignacion-cuentas/asignacion-cuentas.component';
-import { ValidacionEgresosComponent, AprobacionDespachoComponent } from './component_modules/validaciondespachos/validacion-egresos/validacion-egresos.component';
+import { ValidacionEgresosComponent, AprobacionDespachoComponent, galleryImageComponent } from './component_modules/validaciondespachos/validacion-egresos/validacion-egresos.component';
 import { EntradaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada/entrada.component';
 import { SalidaComponent } from './component_modules/validaciondespachos/entrada-salida/salida/salida.component';
 import { EntradaSalidaAdministradorComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida-administrador.component';
@@ -255,7 +256,7 @@ import { CambioCantidadPendienteComponent } from './component_modules/formulacio
     GestionRotacionesComponent,
     SincronizacionDocumentosComponent,
     AsignacionCuentasComponent,
-    ValidacionEgresosComponent, AprobacionDespachoComponent,
+    ValidacionEgresosComponent, AprobacionDespachoComponent, galleryImageComponent,
     EntradaComponent,
     SalidaComponent,
     EntradaSalidaAdministradorComponent,
@@ -388,6 +389,7 @@ import { CambioCantidadPendienteComponent } from './component_modules/formulacio
     MatListModule,
     MatStepperModule ,
     ReactiveFormsModule,
+    NgxGalleryModule,
   ],
   providers: [{
     provide: MatDialogRef,

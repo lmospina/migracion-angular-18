@@ -135,6 +135,8 @@ export class ValidacionEgresosComponent implements OnInit {
 
 }
 
+import { NgxGalleryOptions, NgxGalleryImage, NgxGalleryAnimation } from '@kolkov/ngx-gallery';
+
 
 @Component({
   selector: 'app-aprobacion-despacho',
@@ -145,9 +147,12 @@ export class AprobacionDespachoComponent implements OnInit {
 
   //--------------------------Variables y Constructor--------------------------//
 
+  // galleryOptions: NgxGalleryOptions[];
+  // galleryImages: NgxGalleryImage[];
+
   config  = {ctrl: this}
   filesUpload:any
-  columnas:any = {...this.tabla.columnas}
+  columnas2:any = {...this.tabla.columnas}
   opened_:  boolean
   loading: boolean = false
   listaEmpresas: any = []
@@ -167,8 +172,9 @@ export class AprobacionDespachoComponent implements OnInit {
   totalCajas: any
   totalNeveras: any
   totalBolsas: any
-  despachoId: any
+  despachoId: any = '1'
   disabledBtnGuardar: boolean = true
+  observacionValidacion: any
 
   constructor(public dialogRef: MatDialogRef<ValidacionEgresosComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
@@ -179,7 +185,11 @@ export class AprobacionDespachoComponent implements OnInit {
     public tabla: Tabla,
     public dialog: MatDialog,
     public _dialog: NgDialogAnimationService,
-  ) { }  
+    
+  ) {}  
+
+
+
 
   //---------------------------------Funciones---------------------------------//
 
@@ -189,8 +199,9 @@ export class AprobacionDespachoComponent implements OnInit {
     this.totalBolsas = 0
     await this.consultarDocumentosUsuario()
     this.subscribeOpenedMenu()
-    // this.inicializarTabla();
-    // this.tabla.resizeTable(600);
+    this.inicializarTabla2()
+    this.tabla.resizeTable(600)
+
   }
 
   async asignar(campo:string, $event){    
@@ -200,8 +211,6 @@ export class AprobacionDespachoComponent implements OnInit {
         this[campo] = $event.checked
         await this.listarEmpresas(this.nombreEmpresa)
         this.valueEmpresas = this.listaEmpresas[0]
-        // this.inicializarTabla();
-        // this.tabla.resizeTable(600);
       }else{
         this[campo] = $event.checked
         this.valueEmpresas = undefined
@@ -218,6 +227,11 @@ export class AprobacionDespachoComponent implements OnInit {
     if (!pattern.test(inputChar)) {
       event.preventDefault()
     }
+  }
+
+  async prb(){
+    this.inicializarTabla2()
+    this.tabla.resizeTable(600)
   }
 
   async agregarDocumento(){
@@ -238,22 +252,21 @@ export class AprobacionDespachoComponent implements OnInit {
           numero: this.valueNumero,
           prefijo: this.valuePrefijoM.toUpperCase(),
           seleccionado: true,
-          temperatura_neveras: ''
+          temperatura_neveras: this.valueNevera > 0? '3,2' : ''
         }
         this.listaDocAdicionado.push(obj)
       });
-      let cantidadCajas = (parseInt(this.totalCajas) + parseInt(this.listaDocAdicionado[0].cantidadCajas))
-      let cantidadNeveras = (parseInt(this.totalNeveras) + parseInt(this.listaDocAdicionado[0].cantidadNeveras))
-      let cantidadBolsas = (parseInt(this.totalBolsas) + parseInt(this.listaDocAdicionado[0].cantidadNeveras))
-
+      // let cantidadCajas = (parseInt(this.totalCajas) + parseInt(this.listaDocAdicionado[0].cantidadCajas))
+      // let cantidadNeveras = (parseInt(this.totalNeveras) + parseInt(this.listaDocAdicionado[0].cantidadNeveras))
+      // let cantidadBolsas = (parseInt(this.totalBolsas) + parseInt(this.listaDocAdicionado[0].cantidadNeveras))
       // $scope.datos_view.documentosMedipol[0].setCantidadCajas(cantidadCajas);
       // $scope.datos_view.documentosMedipol[0].setCantidadNeveras(cantidadNeveras);
       // $scope.datos_view.documentosMedipol[0].setCantidadBolsas(cantidadBolsas);
-      this.listaDocAdicionado[0].temperatura_neveras = cantidadNeveras > 0 ? '3,2' : ''
-      
-      this.inicializarTabla();
-      this.tabla.resizeTable(600);
+      // this.listaDocAdicionado[0]
+      // this.listaDocAdicionado[0].temperatura_neveras = this.valueNevera > 0 ? '3,2' : ''
+      console.log('que hay aqui  --------------------- ',this.listaDocAdicionado);
       this.limpiarVariables()
+      return this.listaDocAdicionado
     }else{
       this._snackBar.open('Debe diligenciar los campos del formulario', 'e')
     }
@@ -261,6 +274,10 @@ export class AprobacionDespachoComponent implements OnInit {
 
   async eliminar(row){
     console.log("eliminar --------------------- ", row);    
+  }
+
+  atras(){
+    this.dialogRef.close()
   }
 
   async validarExistenciaDocumento(){
@@ -318,6 +335,8 @@ export class AprobacionDespachoComponent implements OnInit {
     this.valueCaja = 0
     this.valueNevera = 0
     this.valueBolsa = 0
+    // this.inicializarTabla()
+    // this.tabla.resizeTable(600)
   }
 
   async uploadImagen(){
@@ -332,19 +351,29 @@ export class AprobacionDespachoComponent implements OnInit {
   }
 
   async aprobarDespacho(){
-    // await this.validarExistenciaDocumento()
+    console.log("entra aqui -------------------- ");
+    
+    await this.validarExistenciaDocumento()
 
     if (this.selectSalida === true) {
       if (this.listaDocAdicionado.length > 0) {
-          this.registrarAprobacionTabla(1);
+        this.registrarAprobacionTabla(1);
       } else {
           // this.registrarAprobacion(1);
       }
     } else {
-      // this.validarCantidadCajasNeveras();
+      this.validarCantidadCajasNeveras();
     }
   }
 
+  async validarCantidadCajasNeveras(){
+    this.registrarAprobacion(0)
+    return
+  }
+
+  async registrarAprobacion(estado){
+
+  }
   
   async registrarAprobacionTabla(estado){
     await this.validarExistenciaDocumento()
@@ -355,6 +384,27 @@ export class AprobacionDespachoComponent implements OnInit {
     let totalBolsas = 0
     let documentos = this.listaDocAdicionado
     let numeroDocumento = this.valueNumero
+
+    if (documentos.length > 0) {
+      this.observacionValidacion = this.valueObservacion !== undefined ? this.valueObservacion + " " : "";
+
+    }
+  }
+
+  async verImagenes(){
+
+    // const dialogRef = this.dialog.open(DialogGalleryComponent,{
+    const dialogRef = this.dialog.open(galleryImageComponent,{
+      data: {},
+      // maxWidth: '50vw',
+      // width: '100%',
+      // animation: { to: 'top' },
+      disableClose: true,
+    })
+
+    dialogRef.afterClosed().subscribe(async result => {
+      dialogRef.close()
+    })
   }
   
 
@@ -367,7 +417,7 @@ export class AprobacionDespachoComponent implements OnInit {
     })
   }
 
-  inicializarTabla() {
+  inicializarTabla2() {
     let width = 150;
     let columns:any = [
       {name: 'Prefijo', prop: 'descripcion', width: 2},
@@ -378,7 +428,7 @@ export class AprobacionDespachoComponent implements OnInit {
       {name: 'Temperatura', prop: 'temperatura_neveras', width: 2},
       {name: 'Opciones', width: 1},
     ];
-    this.columnas.cols = columns;
+    this.columnas2.cols = columns;
   }
 
   //---------------------------------Servicios---------------------------------//
@@ -395,7 +445,9 @@ export class AprobacionDespachoComponent implements OnInit {
       result.payload.rows.forEach(element => {
       element.descripcion = element.prefijo+'-'+element.descripcion
     });
-    return this.listaDocumentos = result.payload.rows
+    this.listaDocumentos = result.payload.rows
+    console.log("que hay aquiiii .----------------- ", this.listaDocumentos);    
+    return this.listaDocumentos
   }
 
   async validarExistenciaDocumentoAprobado(prefijo, numeroDocumentos){
@@ -447,5 +499,94 @@ export class AprobacionDespachoComponent implements OnInit {
     }
   }
 
-  
+
+}
+
+
+@Component({
+  selector: 'app-galleryimage',
+  templateUrl: './gallery-image.component.html',
+  styleUrls: ['./validacion-egresos.component.scss']
+})
+export class galleryImageComponent implements OnInit {
+
+  galleryOptions: NgxGalleryOptions[];
+  galleryImages: NgxGalleryImage[];
+ 
+  constructor(public dialogRefG: MatDialogRef<galleryImageComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+  ) {}
+
+  ngOnInit(): void {    
+    // throw new Error('Method not implemented.');
+
+    this.galleryOptions = [
+      {
+        width: '600px',
+        height: '400px',
+        // thumbnailsColumns: 4,
+        arrowPrevIcon: 'fa fa-chevron-left',
+        arrowNextIcon: 'fa fa-chevron-right',
+        imageAnimation: NgxGalleryAnimation.Slide
+      },{
+        breakpoint: 800,
+        width: '100%',
+        height: '600px',
+        imagePercent: 80,
+        thumbnailsPercent: 20,
+        thumbnailsMargin: 20,
+        // thumbnailMargin: 20
+      },{
+        breakpoint: 400,
+        preview: false
+      },{ 
+        previewZoom: true, 
+        previewRotate: true 
+      },{ 
+        breakpoint: 500, 
+        width: "300px", 
+        height: "300px", 
+        thumbnailsColumns: 3 
+      },{ 
+        breakpoint: 300, 
+        width: "100%", 
+        height: "200px", 
+        thumbnailsColumns: 2 
+      }
+    ]
+
+    this.galleryImages = [
+      {
+        small: '../../../assets/documents_uploaded/archivos/PRB-12345-17065640220131458655784.jpg',
+        medium: '../../../assets/documents_uploaded/archivos/PRB-12345-17065640220131458655784.jpg',
+        big: '../../../assets/documents_uploaded/archivos/PRB-12345-17065640220131458655784.jpg'
+      },{
+        small: 'https://preview.ibb.co/kPE1D6/clouds.jpg',
+        medium: 'https://preview.ibb.co/kPE1D6/clouds.jpg',
+        big: 'https://preview.ibb.co/kPE1D6/clouds.jpg'
+      },{
+        small: 'https://preview.ibb.co/mwsA6R/img7.jpg',
+        medium: 'https://preview.ibb.co/mwsA6R/img7.jpg',
+        big: 'https://preview.ibb.co/mwsA6R/img7.jpg'
+      },{
+        small: 'https://preview.ibb.co/kZGsLm/img8.jpg',
+        medium: 'https://preview.ibb.co/kZGsLm/img8.jpg',
+        big: 'https://preview.ibb.co/kZGsLm/img8.jpg'
+      },
+      // ,{
+      //   small: '../../../documents_uploaded/archivos/DC-233-angular-copy.jpg',
+      //   medium: '../../../documents_uploaded/archivos/DC-233-angular-copy.jpg',
+      //   big: '../../../documents_uploaded/archivos/DC-233-angular-copy.jpg'
+      // },
+      // ,{
+      //   small: '../../../../documents_uploaded/archivos/DC-233-angular-copy.jpg',
+      //   medium: '../../../../documents_uploaded/archivos/DC-233-angular-copy.jpg',
+      //   big: '../../../../documents_uploaded/archivos/DC-233-angular-copy.jpg'
+      // }
+      // assets\documents_uploaded\archivos\
+    ]
+
+    console.log("prueba de si entra aqui  --------------------------------- ", this.galleryImages, '\nopciones ------------------- ',this.galleryOptions);    
+  }
+
 }

@@ -502,7 +502,7 @@ class Query {
             })
             .innerJoin("planes AS i", "h.plan_id", "i.plan_id")
             .innerJoin("hc_evoluciones AS c", "c.evolucion_id", "a.evolucion_id");
-
+            query_1.andWhere(knex.raw("c.estado_formula = '1'"));
 
 
         if ((obj.tipoBusqueda === '0' || obj.tipoBusqueda === '1' || obj.tipoBusqueda === '2' || obj.tipoBusqueda === '3') && obj.filtroBusqueda !== "") {
@@ -2626,7 +2626,7 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         console.log("result en inactivarPendientesFarmaciaApoyo >> ", result);
 
-        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
+        return this.Glb.query({ result, transaccion });
 
     }
 

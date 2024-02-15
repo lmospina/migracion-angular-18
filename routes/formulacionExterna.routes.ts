@@ -11,6 +11,9 @@ const wrap: object = { ctrl: formulacionExterna, file: 'formulacionExterna' };
 router.route('/esUsuarioFarmaciaApoyo')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.esUsuarioFarmaciaApoyo, wrap, req, res)());
 
+router.route('/esFormulaFarmaciaApoyo')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.esFormulaFarmaciaApoyo, wrap, req, res)());
+
 router.route('/buscarFormulas')
     .get((req: any, res: any) => tcWrapper(formulacionExterna.buscarFormulas, wrap, req, res)());
 
@@ -52,6 +55,15 @@ router.route('/generarEntregaPendientes')
 
 router.route('/guardarNuevaCantidadPendiente')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.guardarNuevaCantidadPendiente, wrap, req, res)());
+
+router.route('/insertarLlamadaPacientes')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.insertarLlamadaPacientes, wrap, req, res)());
+
+router.route('/listarLlamadasPacientes')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.listarLlamadasPacientes, wrap, req, res)());
+
+router.route('/asignarPendientesFarmaciaApoyo')
+    .post((req: any, res: any) => tcWrapper(formulacionExterna.asignarPendientesFarmaciaApoyo, wrap, req, res)());
 
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));

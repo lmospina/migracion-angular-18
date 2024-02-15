@@ -4,6 +4,8 @@ import { Router } from "@angular/router";
 import { FormulacionExternaService } from 'src/app/services/formulacionExterna/formulacion-externa.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from '../../../helpers_g/tabla';
+import { RegistroLlamadasComponent } from '../registro-llamadas/registro-llamadas.component';
+import { NgDialogAnimationService } from 'src/app/services/dialog.service';
 
 @Component({
   selector: 'app-formulacion-externa',
@@ -39,6 +41,7 @@ export class FormulacionExternaComponent implements OnInit {
     private _snackBar: SnackBarService,
     public tabla: Tabla,
     private router: Router,
+    public _dialog: NgDialogAnimationService,
 
   ) { }
 
@@ -106,6 +109,8 @@ export class FormulacionExternaComponent implements OnInit {
     let formula = await this.service.get('buscarFormulas', obj);
     if (this._snackBar.valError(formula)) return;
     this.listaFormulas = formula.payload;
+    console.log("buscarFormulas >>>>>>>>>> ", this.listaFormulas);
+    
 
     this.inicializarTabla();
   }
@@ -139,6 +144,9 @@ export class FormulacionExternaComponent implements OnInit {
   async dispensacionPendientes(row)
   {
     console.log("row en dispensacionPendientes >>>>>>> ", row);
+
+    let formula = await this.service.get('esFormulaFarmaciaApoyo', { numero_formula: row.formula_id});
+    if (this._snackBar.valError(formula)) return;
     
     var obj = {
       formula_id : row.formula_id,
@@ -185,8 +193,32 @@ export class FormulacionExternaComponent implements OnInit {
       }
     }
 
-    seleccionarFarmaciaApoyo(index, farmacia)
-  {
+  resitroLlamadas(formula) {
+    const dialogRef = this._dialog.open(RegistroLlamadasComponent, {
+      data: formula,
+      height: 'auto',
+      width: '80%',
+      disableClose: true,
+      animation: { to: 'left' }
+    });
+    dialogRef.afterClosed().subscribe(async result => {
+    })
+  }
+
+  async asignarPendientesFarmaciaApoyo(row) {
+    var obj = {
+      formula_id: row.formula_id, 
+      farmaciaApoyo: row.farmacia_apoyo||'NA'
+    }
+
+    let pendienteFaAsignado = await this.service.post('asignarPendientesFarmaciaApoyo', obj);
+    console.log("pendienteFaAsignado>>>> ", pendienteFaAsignado);
+    if (this._snackBar.valError(pendienteFaAsignado)) return;
+    this._snackBar.open(pendienteFaAsignado.payload,"s");
+
+  }
+
+  seleccionarFarmaciaApoyo(index, farmacia) {
     this.listaFormulas[index].farmacia_apoyo = farmacia.id
   }
 
@@ -212,13 +244,13 @@ export class FormulacionExternaComponent implements OnInit {
     columns = [
       { name: '#Formula', prop: 'formula_papel', width: 140 },
       { name: 'Identificacion', prop: '', width: 140 },
-      { name: 'Paciente', prop: 'nombre_paciente', width: 140 },
+      { name: 'Paciente', prop: 'nombre_paciente', width: 250 },
       { name: 'F.Formulacion', prop: 'fecha_formula', width: 140 },
-      { name: 'Plan', prop: 'plan_descripcion', width: 140 },
-      { name: 'tiempo trascurrido', prop: '', width: 140 },
+      { name: 'Plan', prop: 'plan_descripcion', width: 250 },
+      { name: 'tiempo trascurrido', prop: '', width: 100 },
       { name: 'Farmacia Apoyo', prop: '', width: 140 },
-      { name: 'Opc', prop: '', width: 140 },
-      { name: 'Enviar', prop: '', width: 140 },
+      { name: 'Opc', prop: '', width: 50 },
+      { name: 'Enviar', prop: '', width: 50 },
     ];
     this.colums.cols = columns;
 

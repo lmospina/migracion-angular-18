@@ -448,6 +448,7 @@ const ApiRoutes = {
 
     formulacionExterna: {
         esUsuarioFarmaciaApoyo: ruta('esUsuarioFarmaciaApoyo', formulacionExterna),
+        esFormulaFarmaciaApoyo: ruta('esFormulaFarmaciaApoyo', formulacionExterna),
         buscarFormulas: ruta('buscarFormulas', formulacionExterna),
         listarFarmaciasApoyo: ruta('listarFarmaciasApoyo', formulacionExterna),
         listarMedicamentosPendientesPorDispensar: ruta('listarMedicamentosPendientesPorDispensar', formulacionExterna),
@@ -462,6 +463,9 @@ const ApiRoutes = {
         cambiarCodigoPendiente: ruta('cambiarCodigoPendiente', formulacionExterna),
         generarEntregaPendientes: ruta('generarEntregaPendientes', formulacionExterna),
         guardarNuevaCantidadPendiente: ruta('guardarNuevaCantidadPendiente', formulacionExterna),
+        insertarLlamadaPacientes: ruta('insertarLlamadaPacientes', formulacionExterna),
+        listarLlamadasPacientes: ruta('listarLlamadasPacientes', formulacionExterna),
+        asignarPendientesFarmaciaApoyo: ruta('asignarPendientesFarmaciaApoyo', formulacionExterna),
 
     }
 }

@@ -3,6 +3,7 @@ import Global from '../../global_helpers/global.helpers';
 import FeQuery from './formulacionExterna.query';
 import dispensacionHCQuery from '../dispensacionHC/dispensacionHC.query';
 import { subDays, format, isWeekend, differenceInDays } from 'date-fns';
+import { th } from 'date-fns/locale';
 
 class formulacionExternaHelper {
 
@@ -463,6 +464,31 @@ class formulacionExternaHelper {
             sql = await this.FeQuery.insertarPendientesPorDispensar(productoPendiente, sql, false, transaccion);
         }
         return await this.FeQuery.actualizarEstadoPendienteAEntregado({}, sql, true, transaccion);
+    }
+
+    async asignarPendientesFarmaciaApoyo(obj) {
+        let trx = await this.FeQuery.knex.transaction();
+        console.log("obj en asignarPendientesFarmaciaApoyo >>>>>>>>> ", obj);
+        try {
+
+            var temproales = await this.FeQuery.obtenerDispensacionMedicamentosTmp({ numero_formula: obj.formula_id }, trx);
+            if (temproales.length > 0) { throw { msg: 'la formula tiene temporeales' } };
+
+            var producto_inactivo = await this.FeQuery.inactivarPendientesFarmaciaApoyo(obj, trx);
+            var asignarPendientesFA = (obj.farmaciaApoyo != 'NA')?await this.FeQuery.asignarPendientesFarmaciaApoyo(obj, trx):null;
+            
+            var msg = (obj.farmaciaApoyo == 'NA')?
+                `Se cambio el estado de la formula ${obj.formula_id} en no asignado`:
+                `se asigno la formula ${obj.formula_id} a la farmacia de apoyo: ${asignarPendientesFA[0].descripcion}`;
+            
+            trx.commit();
+            return msg;
+
+        } catch (error) {
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
     }
 
     // async updateAutorizacionPorMedicamento(obj)

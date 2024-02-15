@@ -83,7 +83,7 @@ export default class ComunicacionesService {
 
 
 
-    async makeRequest(urlString : string, parametros : object = {}, empresa = undefined, idParam = undefined, method:string = 'GET'){
+    async makeRequest(urlString : string, parametros : any, empresa = undefined, idParam = undefined, method:string = 'GET'){
         if (typeof empresa === 'undefined')
             empresa = {};
         // para no modificar el original
@@ -91,14 +91,21 @@ export default class ComunicacionesService {
         //Setea Información que debe de ir
         let data:any = JSON.parse(localStorage.getItem("data") || '{}');
         let usuario = JSON.parse(localStorage.getItem("usuario")  || '{}');
-        if(data?.empresa_id){
-            params.empresaId = data?.empresa_id;
-            params.centroUtilidadId = data?.centro_utilidad_id;
-            params.bodegaId = data?.bodega_id;
+        if (method != 'UPLOAD') {
+          if(data?.empresa_id){
+              params.empresaId = data?.empresa_id;
+              params.centroUtilidadId = data?.centro_utilidad_id;
+              params.bodegaId = data?.bodega_id;
+          }
+          params.usuarioId = usuario?.rol?.usuario_id;
+          if(method != 'GET')
+              params.nombreUsuario = usuario.rol?.nombre;
+        }else{
+          parametros.append('empresaId', data?.empresa_id)// = data?.empresa_id;
+          parametros.append('centroUtilidadId', data?.centro_utilidad_id)
+          parametros.append('bodegaId', data?.bodega_id);
+          parametros.append('usuarioId', usuario?.rol?.usuario_id)
         }
-        params.usuarioId = usuario?.rol?.usuario_id;
-        if(method != 'GET')
-            params.nombreUsuario = usuario.rol?.nombre;
 
         //Valida que la empresa no haya cambiado
         if((global.empId != empresa.empresa_id  || JSON.parse(localStorage.getItem('data') || '{}').empresa_id != empresa.empresa_id)  && empresa.empresa_id)
@@ -111,7 +118,7 @@ export default class ComunicacionesService {
             else if(method == 'POST')
                 response = await await this.http.post<any>(urlString, params, { observe: 'response', headers: Constants.headerRequest()}).toPromise();
             else if(method == 'UPLOAD')
-                response = await await this.http.post<any>(urlString, params, { observe: 'response', headers: {empresa_id: data?.empresa_id}}).toPromise();
+                response = await await this.http.post<any>(urlString, parametros, { observe: 'response', headers: {empresa_id: data?.empresa_id}}).toPromise();
             else
                 response = await await this.http.get<any>(urlString, {params,  observe: 'response', headers: Constants.headerRequest()}).toPromise();
 

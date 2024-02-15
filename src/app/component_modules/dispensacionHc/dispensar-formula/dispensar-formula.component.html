@@ -71,7 +71,7 @@
                 </span>
                 <span title="row[col.prop]" class="ng-star-inserted" [class]="clase_by_time(row['fecha_pendiente'])" *ngIf="(col['name'] === 'tiempo trascurrido')  && vistaPestana === 'FA'"
                     style="padding:0px; text-align: center; height: 100%;">
-                    {{calcularhoras(row['fecha_pendiente'])}}
+                    {{calcularhoras(row['fecha_pendiente'])}} horas
                 </span>
                 <!-- <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Farmacias Apoyo')  && vistaPestana === 'FA'" style="padding:0px; text-align: center;"> -->
                     <app-dft-select-srch-ngx [metodo]="listarFarmaciasApoyo" *ngIf="(col['name'] === 'Farmacias Apoyo')  && vistaPestana === 'FA'" [data]="listaFarmaciasApoyo" [value]="mostrarFarmaicaApoyoSeleccionada(row['farmacia_apoyo'])" _width="calc(100% - 5px)" style="height: 30%;" [config]="config" (valueChange)="seleccionarFarmaciaApoyo(rowIndex, $event)" placeholder="">

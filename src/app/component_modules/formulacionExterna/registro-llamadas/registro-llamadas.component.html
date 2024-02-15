@@ -1,0 +1,162 @@
+<!-- <p>registro-llamadas works!</p> -->
+<div style="width: 100%;">
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+        <div>
+            <p></p>
+            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip style="width: max-content;
+                            display: block;
+                            text-align: center;">
+                    Registro Llamadas</mat-chip>
+            </mat-chip-list>
+            <p></p>
+        </div>
+        <hr style="width:100%;">
+    </div>
+    <div>
+        <div style="width: 100%;">
+            <br>
+            <div class="container">
+                <div class="quadrant mat-form-field">
+                    <fieldset>
+                        <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                            <mat-label>#Formula:</mat-label>
+                            <input matInput [(ngModel)]="numero_formula" [disabled]="true" style="color: #000"
+                                _width="calc(100% - 5px)">
+                        </mat-form-field>
+                    </fieldset>
+                </div>
+
+                <div class="quadrant mat-form-field">
+                    <fieldset>
+                        <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                            <mat-label>Identificacion:</mat-label>
+                            <input matInput [(ngModel)]="identificacion" [disabled]="true" style="color: #000"
+                                _width="calc(100% - 5px)">
+                        </mat-form-field>
+                    </fieldset>
+                </div>
+
+                <div class="quadrant mat-form-field">
+
+                    <fieldset>
+                        <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                            <mat-label>Paciente:</mat-label>
+                            <input matInput [(ngModel)]="paciente" [disabled]="true" style="color: #000"
+                                _width="calc(100% - 5px)">
+                        </mat-form-field>
+                    </fieldset>
+                </div>
+
+                <div class="quadrant mat-form-field">
+
+                    <fieldset>
+                        <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                            <mat-label>Plan:</mat-label>
+                            <input matInput [(ngModel)]="plan" [disabled]="true" style="color: #000"
+                                _width="calc(100% - 5px)">
+                        </mat-form-field>
+                    </fieldset>
+                </div>
+
+                <div class="quadrant mat-form-field">
+
+                    <fieldset>
+                        <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                            <mat-label>Fecha Formulacion:</mat-label>
+                            <input matInput [(ngModel)]="fecha_formulacion" [disabled]="true" style="color: #000"
+                                _width="calc(100% - 5px)">
+                        </mat-form-field>
+                    </fieldset>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div style="width: 100%;">
+        <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+            <mat-toolbar>
+                <span style="margin-inline: auto;">Medicamentos pendientes</span>
+            </mat-toolbar>
+        </div>
+        <div>
+            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="medicamentosPendientes" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
+                <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.colsPendientes" class="dft_row_width" [name]="col['name']" [width]="col['width']">
+                    <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                        <span title="row[col.prop]" class="ng-star-inserted"  style="padding:0px; text-align: center;">
+                            {{row[col['prop']]}}
+                        </span>
+                    </ng-template>
+                </ngx-datatable-column>
+            </ngx-datatable>
+        </div>
+    </div>
+    <br>
+    <div style="width: 100%;">
+        <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+            <mat-toolbar>
+                <span style="margin-inline: auto;">Registro de Llamadas</span>
+            </mat-toolbar>
+        </div>
+        <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;">
+            <div class="container">
+            <div class="quadrant mat-form-field">
+                <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+                    <mat-label>Nombre Contacto</mat-label>
+                    <input matInput placeholder="Buscar" [(ngModel)]="nombre_contacto">
+                </mat-form-field>
+            </div>
+            <div class="quadrant mat-form-field">
+                <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+                    <mat-label>Telefono Contacto</mat-label>
+                    <input matInput placeholder="Buscar" [(ngModel)]="telefono_contacto">
+                </mat-form-field>
+            </div>
+            <div class="quadrant mat-form-field">
+                <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+                    <mat-label>Parentesco</mat-label>
+                    <input matInput placeholder="Buscar" [(ngModel)]="parentesco">
+                </mat-form-field>
+            </div>
+            <div class=" mat-form-field" style="height: 50%; width: 100%;">
+                <mat-form-field appearance="outline"  style="height: 50%; margin-bottom: 0px !important;">
+                <mat-label>Observaciones</mat-label>
+                <textarea matInput style=" width: calc(100% - 5px); height: 50%; position: relative;" rows="1"
+                    [(ngModel)]='observacion' placeholder="Ingresar Observación"></textarea>
+                </mat-form-field>
+
+            </div>
+
+            <!-- <div style="width: 100%;">
+                <mat-form-field style="width: 32%; height: 50%;" class="dft_mr_top_15">
+                    <mat-label>Observaciónes</mat-label>
+                    <textarea matInput [(ngModel)]="observacion" ></textarea>
+                </mat-form-field>
+            </div> -->
+        </div>
+        <div>
+            <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" (click)="insertarLlamadaPacientes()"   [disabled]="validarCampos()" [ngStyle]="{'background-color': (validarCampos()==true) ? '' : '#5cbc5c'}"  >
+                <i class="bi-box-arrow-down-right"></i> 
+                <span class="glyphicon glyphicon-plus"></span> Guardar
+            </button>
+        </div>
+    </div>
+    <div>
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" [rows]="resgistroLLamadas" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
+                <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.colsLLamadas" class="dft_row_width" [name]="col['name']" [width]="col['width']">
+                    <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                        <span title="row[col.prop]" class="ng-star-inserted"  style="padding:0px; text-align: center;">
+                            {{row[col['prop']]}}
+                        </span>
+                    </ng-template>
+                </ngx-datatable-column>
+        </ngx-datatable>
+    </div>
+    <br>
+
+    <div mat-dialog-actions style="direction: rtl;">
+        <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+            (click)="onClose()">Cerrar</button>
+    </div>
+
+</div>

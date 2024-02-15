@@ -30,6 +30,20 @@ export default class formulacionExternaController {
       res.send(this.Glb.r({ error: false, payload: response }));
     }
 
+    async esFormulaFarmaciaApoyo(req:Request, res:Response){
+      let data: any = req.query;
+      let campos = [
+          { op: 'usuarioId', txt: 'usuario' },
+          {op: 'numero_formula', txt: 'numero formula'},
+      ];
+
+      let validacion = this.Glb.validarCampos(data, campos);
+      if (validacion) throw { msg: validacion };
+      let response = await this.FeHelper.esFormulaFarmaciaApoyo(data);
+
+      res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
   async buscarFormulas(req:Request, res:Response){
 
         let data:any = req.query;
@@ -236,6 +250,50 @@ export default class formulacionExternaController {
         let response = await this.FeHelper.FeQuery.guardarNuevaCantidadPendiente(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
+
+    async insertarLlamadaPacientes(req:Request, res:Response)
+    {
+        let data:any = req.body;
+        let campos = [
+            {op: 'formula_id', txt: 'formula'},
+            {op: 'nombre_contacto', txt: 'nombre del contacto'},
+            {op: 'telefono_contacto', txt: 'telefono del contacto'},
+            {op: 'parentesco', txt: 'parentesco'},
+            {op: 'observacion', txt: 'observacion'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.FeQuery.insertarLlamadaPacientes(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    } 
+    
+    async listarLlamadasPacientes(req:Request, res:Response)
+    {
+        let data:any = req.query;
+        let campos = [
+            {op: 'formula_id', txt: 'formula'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.FeQuery.listarLlamadasPacientes(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    } 
+   
+    async asignarPendientesFarmaciaApoyo(req:Request, res:Response)
+    {
+        let data:any = req.body;
+        let campos = [
+            {op: 'formula_id', txt: 'formula'},
+            {op: 'farmaciaApoyo', txt: 'farmacia apoyo'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.asignarPendientesFarmaciaApoyo(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    } 
 
     
 

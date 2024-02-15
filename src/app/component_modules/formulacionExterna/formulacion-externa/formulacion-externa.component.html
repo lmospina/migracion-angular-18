@@ -103,7 +103,7 @@
 
                     <span title="row[col.prop]" class="ng-star-inserted" [class]="clase_by_time(row['fecha_pendiente'])"
                         *ngIf="(col['name'] === 'tiempo trascurrido')" style="padding:0px; text-align: center;">
-                        {{calcularhoras(row['fecha_pendiente'])}}
+                        {{calcularhoras(row['fecha_pendiente'])}} dias
                     </span>
                     <app-dft-select-srch-ngx [metodo]="listarFarmaciasApoyo" *ngIf="(col['name'] === 'Farmacia Apoyo') " [data]="listaFarmaciasApoyo" [value]="mostrarFarmaicaApoyoSeleccionada(row['farmacia_apoyo'])" _width="calc(100% - 5px)" style="height: 30%;" [config]="config" (valueChange)="seleccionarFarmaciaApoyo(rowIndex, $event)" placeholder="">
                     </app-dft-select-srch-ngx>
@@ -117,20 +117,25 @@
                             <button mat-menu-item *ngIf="((row['tiene_pendientes']==true))" (click)="dispensacionPendientes(row)">
                                 <i class="bi bi-menu-button-wide-fill"></i> <span> &nbsp;Pendientes</span>
                             </button>
-                            <button mat-menu-item *ngIf="((row['tiene_pendientes']==true))" (click)="prueba(row)">
+                            <button mat-menu-item *ngIf="((row['tiene_pendientes']==true))" (click)="resitroLlamadas(row)">
                                 <i class="bi bi-telephone-forward-fill"></i> <span> &nbsp;Registro llamadas</span>
                             </button>
                             <button mat-menu-item (click)="prueba(row)">
-                                <i class="bi bi-menu-button-wide-fill"></i> <span> &nbsp;Dispensados</span>
+                                <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Dispensados</span>
                             </button>
                             <button mat-menu-item (click)="prueba(row)">
-                                <i class="bi bi-menu-button-wide-fill"></i> <span> &nbsp;Ult. Pend. Dispensado</span>
+                                <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Ult. Pend. Dispensado</span>
                             </button>
                             <button mat-menu-item *ngIf="((row['tiene_pendientes']==true))"  (click)="prueba(row)">
-                                <i class="bi bi-menu-button-wide-fill"></i> <span> &nbsp;Pendientes</span>
+                                <i class="bi bi-file-earmark-pdf-fill"></i> <span> &nbsp;Pendientes</span>
                             </button>
                             
                         </mat-menu>
+                    </span>
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Enviar')" style="padding:0px; text-align: center;">
+                        <button mat-icon-button style="color: #2a4fc6; text-align: center;" (click)="asignarPendientesFarmaciaApoyo(row)">
+                            <i class="bi bi-send-plus-fill"></i>
+                        </button>
                     </span>
                 </ng-template>
             </ngx-datatable-column>

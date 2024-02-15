@@ -108,9 +108,9 @@ export default class ComunicacionesService {
             let response:HttpResponse<any>;
             if(method == 'PUT')
                 response = await await this.http.put<any>(urlString, params, { observe: 'response', headers: Constants.headerRequest()}).toPromise();
-            if(method == 'POST')
+            else if(method == 'POST')
                 response = await await this.http.post<any>(urlString, params, { observe: 'response', headers: Constants.headerRequest()}).toPromise();
-            if(method == 'UPLOAD')
+            else if(method == 'UPLOAD')
                 response = await await this.http.post<any>(urlString, params, { observe: 'response', headers: {empresa_id: data?.empresa_id}}).toPromise();
             else
                 response = await await this.http.get<any>(urlString, {params,  observe: 'response', headers: Constants.headerRequest()}).toPromise();

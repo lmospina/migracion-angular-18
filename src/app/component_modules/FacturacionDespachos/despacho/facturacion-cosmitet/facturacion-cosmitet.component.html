@@ -1,6 +1,6 @@
-<div class="container-fluid">
-    <div class="row" >
-        <div class="col-md-3  d-flex align-items-center" >
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%;">
+        <span style="width: calc(25% - 5px);display: inline-block;">
             <mat-button-toggle-group name="fontStyle" aria-label="Font Style" [(ngModel)]="tipoPagoFactura">
                 <mat-button-toggle value="0">Tipo de Pago:</mat-button-toggle>
                 <mat-button-toggle value="1" [ngClass]="{'_btn-success': tipoPagoFactura === '1'}">
@@ -13,19 +13,19 @@
                     <button class="buttonEstdos _color_white _btn-danger">Credito</button>
                 </mat-button-toggle>
             </mat-button-toggle-group>
-        </div>
-        <div class="col-md-1" >
+        </span>&nbsp;&nbsp;
+        <span style="width: calc(10% - 5px);display: inline-block;">
             <app-dft-date-picker _typeFecha="T" _width='100%'  (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
-        </div>
-        <div class="col-md-1" >
+        </span>&nbsp; &nbsp;
+        <span style="width: calc(10% - 5px);display: inline-block;">
             <app-dft-date-picker  _width='100%' (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
-        </div>
-        <div class="col-md-3 d-flex align-items-center" >
+        </span>&nbsp; &nbsp;
+        <span style="width: calc(20% - 5px);display: inline-block;">
             <button mat-button class="_bg_primary _color_white" (click)="generarFactura(true)">
                 Generar factura por rango de fechas
             </button>
-        </div>
-        <div class="col-md-3 offset-md-1">
+        </span>
+        <span style="width: calc(32%);display: inline-block;text-align: right;">
             <mat-form-field appearance="outline" style="margin-bottom: 0px !important; ">
                 <mat-label>Busqueda</mat-label>
                 <input matInput placeholder="Buscar" [(ngModel)]="nmroPedido" (keypress)="buscadorPedidosClientes($event)">
@@ -34,7 +34,7 @@
             <button mat-button class="_bg_success _color_white" (click)="generarFactura(false)">
                 Generar
             </button>
-        </div>
+        </span>
     </div>
 </div>
 <div>

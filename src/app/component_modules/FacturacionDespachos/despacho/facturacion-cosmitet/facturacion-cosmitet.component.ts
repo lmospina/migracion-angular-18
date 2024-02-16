@@ -69,7 +69,8 @@ export class FacturacionCosmitetComponent implements OnInit {
 
 
     async listarPedidosClientes() {
-        const listado:any = await this.srvc.getNew('listarPedidosClientes', {pedidoClienteId: this.nmroPedido, fechaInicial: this.fechaInicial, fechaFinal: this.fechaFinal, pedidoMultipleFarmacia: '1', estadoProcesoPedido: '0', pagina: 1});
+        //QUEMADO
+        const listado:any = await this.srvc.getNew('listarPedidosClientes', {pedidoClienteId: this.nmroPedido, fechaInicial: '2021-2-1', fechaFinal: this.fechaFinal, pedidoMultipleFarmacia: '1', estadoProcesoPedido: '0', pagina: 1});
         console.log('listado ::::::::::::::::::::', listado);
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
@@ -95,13 +96,34 @@ export class FacturacionCosmitetComponent implements OnInit {
             const dialogRef = this.dialog.open(DialogConfirmarComponent, {
                 data: {title: `Generar factura agrupada`, mensaje: `Confirma que realizara la facturacion al tercero ${this.tipoIdTercero}-${this.terceroId}?`}, height: 'auto', width: '40%',});
             dialogRef.afterClosed().subscribe(async result => {
-                if (porRango) await this.generacionFacturaProceso();
-                else await this.generacionFactura();
+                let response = porRango ? await this.generacionFacturaProceso() : await this.generacionFactura();
+                if(this._snackBar.valError(response)) {
+                    console.log('Entroooo porRango', porRango);
+                    if(porRango)
+                        this.router.navigateByUrl(`/FacturacionDespachos/#/Despacho`, { state: {step: 3} });
+
+                } else {
+                    if(response){
+                        response = response.payload;
+                        this._snackBar.open('Se ha generado correctamente la factura');
+                        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                            data: {title: 'Resultado sincronizacion', mensaje: `
+                                <h2 style="display: inline; margin: 0">Respuesta WS:</h2> <h3 style="display: inline; margin: 0;"> No sincronizado</h3><br>
+                                <h2 style="display: inline; margin: 0">Respuesta BD:</h2> <h3 style="display: inline; margin: 0;"> Log Registrado Correctament</h3><br>
+                                <h2 style="display: inline; margin: 0">Cliente:</h2> <h3 style="display: inline; margin: 0;"> ${response.tipoIdTercero}-${response.terceroId} </h3><br>
+                                <h2 style="display: inline; margin: 0">Factura:</h2> <h3 style="display: inline; margin: 0;"><b>${response.prefijo}-${response.facturaFiscal}</b></h3>
+                            `, esHtml: true, _quitarBotones: true}, height: 'auto', width: '40%',});
+                        dialogRef.afterClosed().subscribe(async result => {
+                            this.router.navigateByUrl(`/FacturacionDespachos/#/Despacho`, { state: {step: 1} });
+                        })
+                    }
+                }
             })
         }
     }
 
     async generacionFacturaProceso(){
+        //QUEMADO
         let response = await this.srvc.post('procesarDespachos', {
             terminoBusqueda: '',
             empresa: this.srvc.emp.empresa_id,
@@ -109,10 +131,10 @@ export class FacturacionCosmitetComponent implements OnInit {
             terceroId: this.terceroId,
             tipoPago: this.tipoPagoFactura,
             facturacionCosmitet: 1,
+            fechaInicial: '2021-2-1',
+            fechaFinal: this.fechaFinal
         });
-        if(this._snackBar.valError(response)) return;
-        response = response. payload;
-        this._snackBar.open('Se ha generado correctamente la factura')
+        return response;
     }
 
     async generacionFactura(){
@@ -133,18 +155,7 @@ export class FacturacionCosmitetComponent implements OnInit {
                 facturacionCosmitet: 1,
             });
             if(this._snackBar.valError(response)) return;
-            response = response. payload;
-            this._snackBar.open('Se ha generado correctamente la factura')
-            const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-                data: {title: 'Resultado sincronizacion', mensaje: `
-                    <h2 style="display: inline; margin: 0">Respuesta WS:</h2> <h3 style="display: inline; margin: 0;"> No sincronizado</h3><br>
-                    <h2 style="display: inline; margin: 0">Respuesta BD:</h2> <h3 style="display: inline; margin: 0;"> Log Registrado Correctament</h3><br>
-                    <h2 style="display: inline; margin: 0">Cliente:</h2> <h3 style="display: inline; margin: 0;"> ${response.tipoIdTercero}-${response.terceroId} </h3><br>
-                    <h2 style="display: inline; margin: 0">Factura:</h2> <h3 style="display: inline; margin: 0;"><b>${response.prefijo}-${response.facturaFiscal}</b></h3>
-                `, esHtml: true, _quitarBotones: true}, height: 'auto', width: '40%',});
-            dialogRef.afterClosed().subscribe(async result => {
-                this.router.navigateByUrl(`/FacturacionDespachos/%23/Despacho`, { state: {step: 1} });
-            })
+            return response;
         }
 
     }

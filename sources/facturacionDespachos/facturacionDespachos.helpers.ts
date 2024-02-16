@@ -20,27 +20,37 @@ export default  class FacturacionDespachosHlp {
     // psfsHlp(): pedidosFarmaciasHelper { return new pedidosFarmaciasHelper(); }
 
     async listarPedidosClientes(data){
-        let error = '';
-        let objPedidos = {};
         let pedidos = await this.fndsQry.listarPedidosClientes(data);
-        console.log('pedidos ::::::::::', pedidos);
-        if(pedidos.length){
-            let despachos = await this.fndsQry.consultarDocumentosPedidos({estado: 0, empresaId: data.empresaId, pedidoClienteId: pedidos.map(el => el.pedido_cliente_id )})
-            console.log('despachos ::::::::::', despachos);
-            despachos.forEach(item => {
-                if(objPedidos[item.pedido_cliente_id]) objPedidos[item.pedido_cliente_id].push(item);
-                else objPedidos[item.pedido_cliente_id] = [item];
-            });
-            pedidos.forEach(item => {
-                item.documentos = objPedidos[item.pedido_cliente_id] || [];
-                if(!item.documentos.length) error = item.pedido_cliente_id;
-            })
-            if(error) throw {msg: `Problema con el pedido ${error} al listar los pedidos al listar los pedidos`};
-        }
+        console.log('listarPedidosClientes ::::::::::', pedidos);
+        if(pedidos.length)
+            pedidos = await this.obtenerDespachosPedidos(data.empresaId, pedidos);
         return pedidos;
     }
 
 
+    async listarPedidosProceso(data, trx = null){
+        let pedidos = await this.fndsQry.procesosDetalleFacturacion(data.idProceso, trx);
+        if(pedidos.length)
+            pedidos = await this.obtenerDespachosPedidos(data.empresaId, pedidos);
+        return pedidos;
+    }
+
+    async obtenerDespachosPedidos(empresaId, pedidos){
+        pedidos = [...pedidos];
+        let error = '';
+        let objPedidos = {};
+        let despachos = await this.fndsQry.consultarDocumentosPedidos({estado: 0, empresaId: empresaId, pedidoClienteId: pedidos.map(el => el.pedido_cliente_id )})
+        despachos.forEach(item => {
+            if(objPedidos[item.pedido_cliente_id]) objPedidos[item.pedido_cliente_id].push(item);
+            else objPedidos[item.pedido_cliente_id] = [item];
+        });
+        pedidos.forEach(item => {
+            item.documentos = objPedidos[item.pedido_cliente_id] || [];
+            if(!item.documentos.length) error = item.pedido_cliente_id;
+        })
+        if(error) throw {msg: `Problema con el pedido ${error} al listar los pedidos al listar los pedidos`};
+        return pedidos;
+    }
 
     async generarFacturaIndividual(obj){
         let gblQry:GlobalQry = this.gblQry();
@@ -71,15 +81,51 @@ export default  class FacturacionDespachosHlp {
     }
 
     async procesarDespachos(obj){
-
+        //Parametrizacion
+        obj.estadoProcesoPedido = '0';
+        obj.pedidoMultipleFarmacia = '1';
+        await this.fndsQry.consultarDireccionIp(obj.clientIp);
+        let pedidos = await this.listarPedidosClientes(obj);
+        if(!pedidos.length) throw {msg: 'No hay pedidos disponibles para facturar'}
+        let trx = await this.fndsQry.knex.transaction();
+        glob.trx = trx;
+        obj.idProceso = await this.fndsQry.insertarFacturaEnProceso(obj, trx);
+        await this.fndsQry.insertarFacturaEnProcesoDetalle(obj.idProceso, pedidos, trx);
+        await this.fndsQry.actualizarEstadoProcesoPedido(pedidos.map(el => el.pedido_cliente_id), trx)
+        let factura = await this.generarFacturasAgrupadasEnProceso(obj, trx);
+        console.log('factura ::::::::::::', factura);
+        trx.rollback();
+        return factura;
     }
 
-    async __generarFacturasAgrupadas(obj){
+    async generarFacturasAgrupadasEnProceso(obj, trxn = null){
+        let trx = trxn ? trxn : await this.fndsQry.knex.transaction();
+        let proceso = await this.fndsQry.procesosFacturacion({filtro: '0', idProceso: obj.idProceso}, trx);
+        if(proceso.empresa_id != obj.empresaId) throw {msg: 'Error empresa factura proceso'}
+        if(proceso.factura_fiscal || proceso.prefijo) throw {msg: 'Ya tiene una factura'};
+        obj.tipoIdTercero = proceso.tipo_id_cliente;
+        obj.terceroId = proceso.cliente_id;
+        obj.tipoPago = proceso.tipo_pago_id;
+        let pedidos = await this.listarPedidosProceso(obj, trx);
+        await this.fndsQry.actualizarEstadoProcesoFacturacion({estado: '4', idProceso: obj.idProceso}, trx)
+        obj.documentos = pedidos.flatMap(pedido => pedido.documentos);
+        // if(!trxn) trx.commit();
+        try {
+            let fact = await this.__generarFacturasAgrupadas(obj, trx);
+            await this.fndsQry.actualizarEstadoProcesoFacturacion({estado: '3', idProceso: obj.idProceso, ...fact}, trx)
+            if(!trxn) trx.rollback();
+            return fact;
+        } catch (error:any) {
+            await this.fndsQry.actualizarEstadoProcesoFacturacion({estado: '2', idProceso: obj.idProceso, msg: typeof error === 'object' ? JSON.stringify(error) : error}, trx)
+            throw error;
+        }
+    }
+
+    async __generarFacturasAgrupadas(obj, trxn = null){
         let gblQry:GlobalQry = this.gblQry();
         obj.documentoId = obj.facturacionCosmitet === 1 ? await gblQry.obtenerVariableSystem(`documento_factura_cosmitet_${obj.empresa}`, 'FacturasDespacho') : obj.documentoId;
         await this.verificarDesapchoFacturado(obj.documentos, obj.empresa);
         let documentoFacturacion = await this.fndsQry.listarPrefijosFacturas({documentoId: obj.documentoId})
-        console.log('documentoFacturacion :::::::::', documentoFacturacion);
         documentoFacturacion = await this.definirConsecutivoAlterno({...documentoFacturacion});
         obj.prefijo = documentoFacturacion.id;
         obj.numeracion = documentoFacturacion.numeracion;
@@ -87,7 +133,7 @@ export default  class FacturacionDespachosHlp {
         obj.parametrosRetencion = await gblQry.consultarParametrosRetencion(obj);
         await this.fndsQry.consultarDireccionIp(obj.clientIp);
         await this.validarProductosRegulados({documentos: obj.documentos, tieneProductos: false, throw: true})
-        return await this.transaccionGenerarFacturaAgrupada(obj);
+        return await this.transaccionGenerarFacturaAgrupada(obj, trxn);
     }
 
     async transaccionGenerarFacturaAgrupada(obj:any, trxn = null){
@@ -157,6 +203,7 @@ export default  class FacturacionDespachosHlp {
         let documentosFacturacion:Array<any> = await this.__guardarDespachoIndividual(obj, trx);
         console.log('documentosFacturacion ::::::::::::::::::::::::', documentosFacturacion);
         documentosFacturacion.forEach(documento => {
+            console.log('documento.detalle ::::::::::::::', documento.detalle);
             documento.detalle.forEach(producto => {
 
                 if((producto.total_costo - producto.valor_total_iva) > 12000)
@@ -192,7 +239,7 @@ export default  class FacturacionDespachosHlp {
         await this.__ValidarEstadoDesapachos(trx);
         await this.__ValidarDetalleFactura(obj.empresa, obj.prefijo, obj.numeracion, true, trx, detalle.length);
         await this.__ValidarSaltoConsetivo(obj.prefijo, trx);
-        await this.fndsQry.actualizarEstadoFacturaPedido({pedidos: documentosFacturacion.map(el => el.pedido), estado: '1'})
+        await this.fndsQry.actualizarEstadoFacturaPedido({pedidos: documentosFacturacion.map(el => el.pedido), estado: '1'}, trx)
         obj.agrupada = true;
         obj.facturaFiscal = await this.actualizarNumeroFacturaT(obj, trx);
         await this.fndsQry.actualizarSaldo(obj, trx);

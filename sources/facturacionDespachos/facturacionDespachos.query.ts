@@ -170,9 +170,10 @@ export default class FacturacionDespachosQry {
             if (obj.tipoIdTercero) query.andWhere('a.tipo_id_tercero', obj.tipoIdTercero);
             if (obj.terceroId) query.andWhere('a.tercero_id', obj.terceroId);
 
+        query.limit(2);
+        console.log('si paso ::::::::::::::::::::::::::');
 
-            query.orderBy("a.fecha_registro", 'desc');
-            //query.limit(2);
+        query.orderBy("a.fecha_registro", 'desc');
         // console.log('listarPedidosClientes ::::::::::::::::::::::', query.toString());
 
         if (obj.pagina) query.limit(Stns.limit).offset((obj.pagina - 1) * Stns.limit);
@@ -624,6 +625,7 @@ export default class FacturacionDespachosQry {
         return this.Glb.checkQueryAll(result, 'Error al actualizar el numero de la factura', 'factura_fiscal', null, transaccion);
     }
 
+
     async actualizarNumeracionT(obj:any  , transaccion = null){
         const sql = `
             UPDATE documentos SET numeracion =
@@ -635,6 +637,131 @@ export default class FacturacionDespachosQry {
         console.log('actualizarNumeracionT ::::::::::', result);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el numero de la factura', 'numeracion', null, transaccion);
     }
+
+    async insertarFacturaEnProceso(obj:any  , transaccion = null){
+        var query = knex("proceso_facturacion").returning(['id']).insert({
+            id: knex.raw('DEFAULT'),
+            usuario_id: obj.usuarioId,
+            fecha_inicial: obj.fechaInicial,
+            fecha_final: obj.fechaFinal,
+            estado: '1',
+            empresa_id: obj.empresaId,
+            tipo_id_cliente: obj.tipoIdTercero,
+            cliente_id: obj.terceroId,
+            tipo_pago_id: obj.tipoPago,
+            ip: obj.clientIp,
+            fecha_creacion: 'now()'
+        });
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar factura en proceso', 'id', null, transaccion);
+    }
+
+    async insertarFacturaEnProcesoDetalle(idProceso:number | string ,detalle:any  ,transaccion = null){
+        var query = knex("proceso_facturacion_detalle").insert(detalle.map(pedido => {
+            return {
+                id: knex.raw('DEFAULT'),
+                id_proceso: idProceso,
+                pedido: pedido.pedido_cliente_id,
+                tercero_id: pedido.vendedor_id,
+                tipo_id_tercero: pedido.tipo_id_vendedor
+            };
+        }));
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        result = await this.Glb.checkQueryAll(result, 'Error al insertar los pedidos en la factura en proceso', null, null, transaccion);
+        if(result != detalle.length) throw {msg: 'Error con los pedidos en la factura en proceso'}
+        return result;
+    }
+
+    async actualizarEstadoProcesoPedido(numeroPedido:any ,transaccion = null){
+        let query = knex("ventas_ordenes_pedidos")
+        .where(knex.raw(`pedido_cliente_id ${Array.isArray(numeroPedido) ? `in (${numeroPedido.join(',')})` :`= ${numeroPedido}`}`)).update({ estado_proceso: '1' });
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        result = await this.Glb.checkQueryAll(result, 'Error al actualizar el estado proc del pedido', null, null, transaccion);
+        if(Array.isArray(numeroPedido) && result != numeroPedido.length) throw {msg: 'Error con el estado proc del pedido'}
+        return result;
+    }
+
+    async procesosFacturacion(obj: any, transaccion = null){
+        let query;
+        if ((obj.filtro !== '1') || (obj.factura_fiscal !== undefined && obj.prefijo !== undefined)) {
+            var columnas = [knex.raw("a.*"),
+            knex.raw(`
+                    case
+                        when a.estado='1' then 'Procesando'
+                        when a.estado='2' then 'Error'
+                        when a.estado='3' then 'Terminado'
+                        when a.estado='4' then 'Facturando'
+                    end as descripcion_estado_facturacion`),
+            knex.raw("(SELECT e.razon_social FROM empresas as e WHERE e.empresa_id = a.empresa_id) as nombre_empresa"),
+            knex.raw("(SELECT s.nombre FROM system_usuarios as s WHERE s.usuario_id = a.usuario_id) as nombre_usuario")
+
+            ];
+            query = knex.select(columnas).from('proceso_facturacion as a');
+
+            // if (obj.filtro === '0') {
+            //     query.andWhere("estado", '1');
+            // }
+            if (obj.filtro === '1') {
+                query.andWhere("factura_fiscal", obj.factura_fiscal)
+                    .andWhere("prefijo", obj.prefijo);
+            }
+            if (obj.filtro === '2') {
+                query.andWhere(knex.raw("(TO_CHAR(a.fecha_creacion,'yyyy-mm-dd')::date >= TO_CHAR(now(),'yyyy-mm-dd' )::date - interval '1 days') or a.fecha_creacion is null"));
+            }
+
+            if (obj.idProceso)
+                query.andWhere('id', obj.idProceso);
+
+            query.orderBy('fecha_creacion', 'DESC');
+
+            if (obj.filtro !== '2') { query.limit(1); }
+        }
+
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, obj.idProceso ? 'Error al obtener el proceso facturacón.' : null, obj.idProceso ? true : false, null, transaccion);
+    }
+
+    /**
+        * Descripcion: [CONTINGENCIA] Busca si hay alguno salto de conseutivo
+        * @return {any[]}}
+    */
+     async procesosDetalleFacturacion(idProceso: string, transaccion = null){
+        let query = knex.select(['*', knex.raw('pedido as pedido_cliente_id')])
+        .from('proceso_facturacion_detalle')
+        .where(function () {
+            this.andWhere("id_proceso",idProceso);
+        });
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al validar consecutivos factura.', null, null, transaccion);
+    }
+
+    async actualizarEstadoProcesoFacturacion(obj:any  , transaccion = null){
+        let parametros:any = { estado: obj.estado, fecha_creacion: 'now()' };
+        if (obj.estado === '3') {
+            parametros = {
+                estado: obj.estado,
+                fecha_creacion: 'now()',
+                factura_fiscal: obj.facturaFiscal,
+                prefijo: obj.prefijo
+            };
+        }
+        if(obj.msg) parametros.error = obj.msg;
+        const query = knex("proceso_facturacion")
+            .where(function () {
+                this.andWhere("id", obj.idProceso);
+            }).update(parametros);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizarEstadoProcesoFacturacion', null, null, transaccion);
+    }
+
+
+
 
     async actualizarSaldo(obj:any  , transaccion = null){
         const sql = `UPDATE ${obj.agrupada === true ? 'inv_facturas_agrupadas_despacho' : 'inv_facturas_despacho'} SET saldo = valor_total WHERE empresa_id = '${obj.empresaId}' AND prefijo = '${obj.prefijo}' and factura_fiscal = ${obj.facturaFiscal};`;

@@ -133,7 +133,7 @@ export default class FacturacionDespachosController {
             {op: 'tipoIdTercero', txt: 'tipo tercero'},
             {op: 'terceroId', txt: 'identificacion'},
             {op: 'facturacionCosmitet', txt: 'facturación cosmitet', strict: false},
-            {op: 'fechaInicio', txt: 'fecha inicio'},
+            {op: 'fechaInicial', txt: 'fecha inicio'},
             {op: 'fechaFinal', txt: 'fechaFinal'},
         ]);
         if(validacion) throw { msg: validacion };

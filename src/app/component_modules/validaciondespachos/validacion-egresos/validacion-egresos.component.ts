@@ -162,6 +162,7 @@ export class AprobacionDespachoComponent implements OnInit {
   listaDocumentos: any = []
   valueDocumentos: any
   valuePrefijoM: any
+  PrefijoM: any
   valueNumero: any
   valueCaja: any = 0
   valueNevera: any = 0
@@ -174,7 +175,9 @@ export class AprobacionDespachoComponent implements OnInit {
   totalBolsas: any
   despachoId: any = '1'
   disabledBtnGuardar: boolean = true
-  observacionValidacion: any
+  observacionValidacion: any = ''
+  documentosSeleccionados: any
+
 
   constructor(public dialogRef: MatDialogRef<ValidacionEgresosComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
@@ -236,7 +239,7 @@ export class AprobacionDespachoComponent implements OnInit {
 
   async agregarDocumento(){
     await this.validarExistenciaDocumento()
-    let prefijo = await this.validarPrefijoEmpresasOtras()
+    // let prefijo = await this.validarPrefijoEmpresasOtras()
     let multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(1)
     
 
@@ -281,6 +284,7 @@ export class AprobacionDespachoComponent implements OnInit {
   }
 
   async validarExistenciaDocumento(){
+    this.PrefijoM = this.valuePrefijoM
     let prefijo = await this.validarPrefijoEmpresasOtras()
 
     if (this.selectSalida) {
@@ -299,6 +303,7 @@ export class AprobacionDespachoComponent implements OnInit {
   }
 
   async __multiplesDocumentosOtros(estado){
+    this.PrefijoM = this.valuePrefijoM
     let prefijo = await this.validarPrefijoEmpresasOtras()
     let multiplesDocumentosOtros = []
     let numeroIngresado = this.valueNumero
@@ -323,18 +328,20 @@ export class AprobacionDespachoComponent implements OnInit {
     let prefijo
     if (this.valueDocumentos != undefined) {
       prefijo = this.valueDocumentos.prefijo  
-    }else if(this.valuePrefijoM != undefined){
-      prefijo = this.valuePrefijoM
+    }else if(this.PrefijoM != undefined){
+      prefijo = this.PrefijoM
     }
     return prefijo
   }
 
   async limpiarVariables(){
+    this.PrefijoM = this.valuePrefijoM
     this.valuePrefijoM = undefined
     this.valueNumero = undefined
     this.valueCaja = 0
     this.valueNevera = 0
     this.valueBolsa = 0
+    this.valueObservacion = ''
     // this.inicializarTabla()
     // this.tabla.resizeTable(600)
   }
@@ -351,12 +358,10 @@ export class AprobacionDespachoComponent implements OnInit {
   }
 
   async aprobarDespacho(){
-    console.log("entra aqui -------------------- ");
-    
-    await this.validarExistenciaDocumento()
 
     if (this.selectSalida === true) {
       if (this.listaDocAdicionado.length > 0) {
+        console.log("entra aqui -------------------- if   ");
         this.registrarAprobacionTabla(1);
       } else {
           // this.registrarAprobacion(1);
@@ -376,7 +381,7 @@ export class AprobacionDespachoComponent implements OnInit {
   }
   
   async registrarAprobacionTabla(estado){
-    await this.validarExistenciaDocumento()
+    // await this.validarExistenciaDocumento()
     let prefijo = await this.validarPrefijoEmpresasOtras()
     let obj = {}
     let totalCajas = 0
@@ -388,8 +393,59 @@ export class AprobacionDespachoComponent implements OnInit {
     if (documentos.length > 0) {
       this.observacionValidacion = this.valueObservacion !== undefined ? this.valueObservacion + " " : "";
 
+      documentos.forEach(data=>{
+        var observacion = "";
+        if (parseInt(data.cantidadCajas) > 0) {
+            var s = parseInt(data.cantidadCajas) > 1 ? "S" : "";
+            observacion = " | CAJA" + s + ": " + parseInt(data.cantidadCajas);
+        }
+        if (parseInt(data.cantidadNeveras) > 0) {
+            var s = parseInt(data.cantidadNeveras) > 1 ? "S" : "";
+            observacion += " | NEVERA" + s + ": " + parseInt(data.cantidadNeveras);
+        }
+        if (parseInt(data.cantidadBolsas) > 0) {
+            var s = parseInt(data.cantidadBolsas) > 1 ? "S" : "";
+            observacion += " | BOLSA" + s + ": " + parseInt(data.cantidadBolsas);
+        }
+        
+        this.observacionValidacion += "(" + data.prefijo + "-" + data.numero + " " + observacion + ") ";
+        
+        totalCajas = totalCajas + data.cantidadCajas;
+        totalNeveras = totalNeveras + data.cantidadNeveras;
+        totalBolsas = totalBolsas + data.cantidadBolsas;
+      });
+
+      if (this.documentosSeleccionados) {
+        if (this.documentosSeleccionados.documentos.length > 0) {
+          this.documentosSeleccionados.documentos.forEach(function (row) {
+            documentos.push(row);
+          });
+        }
+      }
+
+      let obj = {
+        observacion: this.observacionValidacion,
+        estado: estado,
+        detalle: documentos
+      };
+
+      // if (numeroDocumento === 0 || numeroDocumento === undefined || numeroDocumento === '') {
+      //   $scope.documentoDespachoAprobado.numero = $scope.datos_view.documentosMedipol[0].numero;
+      //   $scope.documentoDespachoAprobado.prefijo = $scope.datos_view.documentosMedipol[0].prefijo;
+      //   numeroDocumento = $scope.datos_view.documentosMedipol[0].numero;
+      //   $scope.documentoDespachoAprobado.cantidadCajas = totalCajas;
+      //   $scope.documentoDespachoAprobado.cantidadNeveras = totalNeveras;
+      //   $scope.documentoDespachoAprobado.cantidadBolsas = totalBolsas;
+      //   $scope.documentoDespachoAprobado.observacion = that.observacionValidacion;
+      // }
+
+      await this.ejecutarServicioRegistroAprobacion(obj);
+      
     }
+    
   }
+
+
 
   async verImagenes(){
 
@@ -432,6 +488,13 @@ export class AprobacionDespachoComponent implements OnInit {
   }
 
   //---------------------------------Servicios---------------------------------//
+
+  async ejecutarServicioRegistroAprobacion(obj){
+    let result = await this.vdService.post('registrarAprobacion', obj)
+    if(this._snackBar.valError(result)) return []
+    console.log("ejecutarServicioRegistroAprobacion --------------------- ", result);
+    // return this.listaEmpresas = result.payload
+  }
 
   async listarEmpresas(terminoBusqueda){
     let result = await this.vdService.get('listarEmpresas', {empresaNombre: terminoBusqueda})
@@ -517,8 +580,8 @@ export class galleryImageComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) public data: any,
   ) {}
 
-  ngOnInit(): void {    
-    // throw new Error('Method not implemented.');
+  ngOnInit(): void {
+    console.log("galleryImageComponent ----------------------- ", this.data);    
 
     this.galleryOptions = [
       {

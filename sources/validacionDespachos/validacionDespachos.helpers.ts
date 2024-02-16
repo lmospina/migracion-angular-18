@@ -7,6 +7,7 @@ import PedClienteQuery from './../pedidosCliente/pedidosCliente.query'
 import documentosbodegasController from './../documentosbodegas/documentosbodegas.controller'
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
+import { glob } from '../../global_helpers/glob';
 
 class RotulosHelper {
     vdQry: ValidacionDespachosQuery;
@@ -172,12 +173,12 @@ class RotulosHelper {
         let response = await this.__validarExistenciaMultiplesDocumentos(obj.numero, obj.empresaId, [], [])
         return response
     }
-
+    
     async __validarExistenciaMultiplesDocumentos(documentos, empresa, documentosAprobados, documentosNoAprobados){
         let detalle
         let lengthDatos = documentos.length
         let count = 0
-
+        
         while (count <= lengthDatos) {
             detalle = documentos[count]
             detalle.prefijo = detalle.prefijo.toUpperCase()
@@ -196,7 +197,59 @@ class RotulosHelper {
             }
         }
     }
+    
+    async registrarAprobacion(obj:any){
+        // const trx = await this.vdQry.knex.transaction();
+        var args = obj;
+        var totalCajas = 0;
+        var totalNeveras = 0;
+        var totalBolsas = 0;
 
+        args.detalle.forEach(row=>{
+            totalCajas += parseInt(row.cantidadCajas);
+            totalNeveras += parseInt(row.cantidadNeveras);
+            totalBolsas += parseInt(row.cantidadBolsas);
+        });
+
+        args.cantidadTotalCajas = totalCajas;
+        args.cantidadTotalNeveras = totalNeveras;
+        args.cantidadTotalBolsas = totalBolsas;
+
+        let result = await this.transaccionRegistrarAprobacion(args)
+
+        return result
+    }
+
+    async transaccionRegistrarAprobacion(obj:any, trxn = null){
+        let trx = trxn ? trxn : await this.vdQry.knex.transaction();
+        glob.trx = trx;
+        let idPlanilla: any;
+        
+        let result = await this.vdQry.registrarAprobacion(obj, trx);
+        if (result.length > 0) {
+            idPlanilla = result[0].id_aprobacion_planillas
+            await this.__registrarDetalleAprobacion(idPlanilla, obj.detalle, obj.usuarioId, trx)
+        }else{
+            throw {msg: 'Fallo al registrar aprobacion'};
+        }
+
+        console.log("transaccionRegistrarAprobacion ------------ ", idPlanilla);
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
+        return {id_aprobacion_planillas: idPlanilla}
+    }
+
+    async __registrarDetalleAprobacion(idPlanilla, documentos, usuario_id, trx){
+        let result = await this.vdQry.registrarDetalleAprobacion(idPlanilla, documentos, trx)
+
+        documentos.estadoPedido = ''
+        documentos.tipo = ''
+        
+        await this.vdQry.modificarEstadoPedido(documentos, trx)
+
+        await this.vdQry.registraEstadoPedido(documentos, usuario_id, trx)
+    }
+    
 }
 
 export default RotulosHelper;

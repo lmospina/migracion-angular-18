@@ -203,6 +203,22 @@ export default class validacionDespachosController {
     }
 
     /**
+        * +Descripcion: Validar la existencia de documento
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async registrarAprobacion(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'empresaId', txt: 'Empresa Id'},
+            {op: 'usuarioId', txt: 'Usuario Id'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.vdHlp.registrarAprobacion(data);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /**
         * +Descripcion: Cargar Archivo
         * @returns {response {error: bool, payload: any[]}}
     */

@@ -444,6 +444,7 @@ const ApiRoutes = {
         validarExistenciaDocumento: ruta('validarExistenciaDocumento', validacionDespachos),
         uploadFile: ruta('uploadFile', validacionDespachos),
         listarImagenes: ruta('listarImagenes', validacionDespachos),
+        registrarAprobacion: ruta('registrarAprobacion', validacionDespachos),
     },
 
     formulacionExterna: {

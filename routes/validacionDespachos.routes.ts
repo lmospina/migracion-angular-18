@@ -47,11 +47,11 @@ router.route('/consultarDocumentosUsuario')
 router.route('/listarImagenes')
     .get((req:any, res:any) => tcWrapper(validacionD.listarImagenes, wrap, req, res)());
 
-router.route('/validarExistenciaDocumento')
-    .post((req:any, res:any) => tcWrapper(validacionD.validarExistenciaDocumento, wrap, req, res)());
-
 router.route('/listarDespachosAprobados')
     .post((req:any, res:any) => tcWrapper(validacionD.listarDespachosAprobados, wrap, req, res)());
+
+router.route('/validarExistenciaDocumento')
+    .post((req:any, res:any) => tcWrapper(validacionD.validarExistenciaDocumento, wrap, req, res)());
 
 router.route('/consultarDocumentosPlanillaDespachoDetalle')
     .post((req:any, res:any) => tcWrapper(validacionD.consultarDocumentosPlanillaDespachoDetalle, wrap, req, res)());
@@ -64,6 +64,9 @@ router.route('/modificarRegistroEntradaBodega')
 
 router.route('/registroSalidaBodega')
     .post((req:any, res:any) => tcWrapper(validacionD.registroSalidaBodega, wrap, req, res)());
+
+router.route('/registrarAprobacion')
+    .post((req:any, res:any) => tcWrapper(validacionD.registrarAprobacion, wrap, req, res)());
 
 router.route('/uploadFile')
     .post( upload.array('files'), (req:any, res:any) =>tcWrapper(validacionD.uploadFile, wrap, req, res)())

@@ -63,10 +63,10 @@ export class FormulacionExternaComponent implements OnInit {
   }
 
   /**
- * metodo encargado de calcular las horas que transcurrieron desde que se 
+ * metodo encargado de calcular las horas que transcurrieron desde que se
  * dejo como pendiente la formula a la horas actual
  * @param fechaPen decha pendiente
- * @returns 
+ * @returns
  */
   calcularhoras(fechaPen) {
 
@@ -81,12 +81,12 @@ export class FormulacionExternaComponent implements OnInit {
   }
 
   /**
-     * metodo encargado para dar la clase (color) 
-     * deacuerdo a cuanto tiempo ha trascurrido 
-     * desde que se dejo una formula como pendiente 
+     * metodo encargado para dar la clase (color)
+     * deacuerdo a cuanto tiempo ha trascurrido
+     * desde que se dejo una formula como pendiente
      * con respeto a la hora acutal
      * @param fecha fecha del pendiente
-     * @returns 
+     * @returns
      */
   clase_by_time(fecha) {
     var horas = this.calcularhoras(fecha)
@@ -110,13 +110,13 @@ export class FormulacionExternaComponent implements OnInit {
     if (this._snackBar.valError(formula)) return;
     this.listaFormulas = formula.payload;
     console.log("buscarFormulas >>>>>>>>>> ", this.listaFormulas);
-    
+
 
     this.inicializarTabla();
   }
 
 
-  
+
   async listarFarmaciasApoyo(value='')
   {
 
@@ -147,7 +147,7 @@ export class FormulacionExternaComponent implements OnInit {
 
     let formula = await this.service.get('esFormulaFarmaciaApoyo', { numero_formula: row.formula_id});
     if (this._snackBar.valError(formula)) return;
-    
+
     var obj = {
       formula_id : row.formula_id,
       formula_papel: row.formula_papel,
@@ -166,8 +166,8 @@ export class FormulacionExternaComponent implements OnInit {
       domicilio: this.sw_domicilio
     }
     console.log("OBJ en dispensacionPendientes >>>>>>> ", obj);
-    
-    const ruta = `formulacionExterna/#/formulacion-externa-pendientes`;
+
+    const ruta = `formulacionExterna/formulacion-externa-pendientes`;
     this.router.navigate([ruta], { state: obj });
   }
 
@@ -175,14 +175,14 @@ export class FormulacionExternaComponent implements OnInit {
    /**
    * muestra cual es la farmacia  de apoyo a la cual esta asiganada la formula
    * @param farmaciaApoyo farmcia de apoyo de la formula
-   * @returns 
+   * @returns
    */
     mostrarFarmaicaApoyoSeleccionada(farmaciaApoyo)
     {
       if (farmaciaApoyo == null) {
         return this.listaFarmaciasApoyo[0];
       } else {
-  
+
         var farmaciaSeleccionada = null;
         this.listaFarmaciasApoyo.forEach(function (element) {
           if (element.id == farmaciaApoyo) {
@@ -207,7 +207,7 @@ export class FormulacionExternaComponent implements OnInit {
 
   async asignarPendientesFarmaciaApoyo(row) {
     var obj = {
-      formula_id: row.formula_id, 
+      formula_id: row.formula_id,
       farmaciaApoyo: row.farmacia_apoyo||'NA'
     }
 
@@ -225,12 +225,12 @@ export class FormulacionExternaComponent implements OnInit {
   onChangeDomicilio(){
     this.sw_domicilio = !this.sw_domicilio;
     console.log("sw_domicilio >>>>> ", this.sw_domicilio);
-    
+
   };
 
   prueba(row= null)
   {
-    console.log("row >> ", row);  
+    console.log("row >> ", row);
 
   }
 

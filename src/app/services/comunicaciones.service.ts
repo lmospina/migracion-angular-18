@@ -658,7 +658,7 @@ export default class ComunicacionesService {
             return rutas;
           }
         }else {
-          var rutas = ["", 'no_autorizado', 'home/#/Dashboard'];
+          var rutas = ["", 'no_autorizado', 'home/Dashboard'];
           return rutas
         }
 
@@ -687,17 +687,17 @@ export default class ComunicacionesService {
           if (modulos != undefined) {
             modulos.map((item, index) => {
               if (!(item.esPadre)) {
-                rutas[`${item.carpeta_raiz}/#/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`] = item;
+                rutas[`${item.carpeta_raiz}/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`] = item;
                 if(item.rutas_adicionales){
                     item.rutas_adicionales.split(',').forEach(route => {
                         console.log('item.rutas_adicionales ::::::::::::::::::::::::::', item.rutas_adicionales);
-                        rutas[`${item.carpeta_raiz}/#/${(route[0] == "/") ? (route).substr(1) : route}`] = item;
+                        rutas[`${item.carpeta_raiz}/${(route[0] == "/") ? (route).substr(1) : route}`] = item;
                     });
                 }
                 item.opciones.map((row) => {
                     if(row.ruta && row.rol_id){
                         row.ruta.split(',').forEach(route => {
-                            rutas[`${item.carpeta_raiz}/#/${(route[0] == "/") ? (route).substr(1) : route}`] = item;
+                            rutas[`${item.carpeta_raiz}/${(route[0] == "/") ? (route).substr(1) : route}`] = item;
                         })
                     }
 
@@ -709,7 +709,7 @@ export default class ComunicacionesService {
           }
         }else {
           rutas[''] = {};
-          rutas['home/#/Dashboard'] = {};
+          rutas['home/Dashboard'] = {};
         }
 
       }

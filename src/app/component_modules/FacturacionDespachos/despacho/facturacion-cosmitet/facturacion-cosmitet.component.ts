@@ -96,31 +96,36 @@ export class FacturacionCosmitetComponent implements OnInit {
             const dialogRef = this.dialog.open(DialogConfirmarComponent, {
                 data: {title: `Generar factura agrupada`, mensaje: `Confirma que realizara la facturacion al tercero ${this.tipoIdTercero}-${this.terceroId}?`}, height: 'auto', width: '40%',});
             dialogRef.afterClosed().subscribe(async result => {
-                let response = porRango ? await this.generacionFacturaProceso() : await this.generacionFactura();
-                if(this._snackBar.valError(response)) {
-                    console.log('Entroooo porRango', porRango);
-                    if(porRango)
-                        this.router.navigateByUrl(`/FacturacionDespachos/#/Despacho`, { state: {step: 3} });
-
-                } else {
-                    if(response){
-                        response = response.payload;
-                        this._snackBar.open('Se ha generado correctamente la factura');
-                        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-                            data: {title: 'Resultado sincronizacion', mensaje: `
-                                <h2 style="display: inline; margin: 0">Respuesta WS:</h2> <h3 style="display: inline; margin: 0;"> No sincronizado</h3><br>
-                                <h2 style="display: inline; margin: 0">Respuesta BD:</h2> <h3 style="display: inline; margin: 0;"> Log Registrado Correctament</h3><br>
-                                <h2 style="display: inline; margin: 0">Cliente:</h2> <h3 style="display: inline; margin: 0;"> ${response.tipoIdTercero}-${response.terceroId} </h3><br>
-                                <h2 style="display: inline; margin: 0">Factura:</h2> <h3 style="display: inline; margin: 0;"><b>${response.prefijo}-${response.facturaFiscal}</b></h3>
-                            `, esHtml: true, _quitarBotones: true}, height: 'auto', width: '40%',});
-                        dialogRef.afterClosed().subscribe(async result => {
-                            this.router.navigateByUrl(`/FacturacionDespachos/#/Despacho`, { state: {step: 1} });
-                        })
-                    }
-                }
+                this.facturar(porRango);
             })
         }
     }
+    async facturar(porRango){
+        let response = porRango ? await this.generacionFacturaProceso() : await this.generacionFactura();
+        if(this._snackBar.valError(response)) {
+            console.log('Entroooo porRango', porRango);
+            if(porRango){
+                console.log('Entroooo porRango', porRango);
+                this.router.navigate([`/FacturacionDespachos/Despacho#`], { state: {step: 3} });
+            }
+        } else {
+            if(response){
+                response = response.payload;
+                this._snackBar.open('Se ha generado correctamente la factura');
+                const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                    data: {title: 'Resultado sincronizacion', mensaje: `
+                        <h2 style="display: inline; margin: 0">Respuesta WS:</h2> <h3 style="display: inline; margin: 0;"> No sincronizado</h3><br>
+                        <h2 style="display: inline; margin: 0">Respuesta BD:</h2> <h3 style="display: inline; margin: 0;"> Log Registrado Correctament</h3><br>
+                        <h2 style="display: inline; margin: 0">Cliente:</h2> <h3 style="display: inline; margin: 0;"> ${response.tipoIdTercero}-${response.terceroId} </h3><br>
+                        <h2 style="display: inline; margin: 0">Factura:</h2> <h3 style="display: inline; margin: 0;"><b>${response.prefijo}-${response.facturaFiscal}</b></h3>
+                    `, esHtml: true, _quitarBotones: true}, height: 'auto', width: '40%',});
+                dialogRef.afterClosed().subscribe(async result => {
+                    this.router.navigate([`/FacturacionDespachos/Despacho`], { state: {step: 1} });
+                })
+            }
+        }
+    }
+
 
     async generacionFacturaProceso(){
         //QUEMADO

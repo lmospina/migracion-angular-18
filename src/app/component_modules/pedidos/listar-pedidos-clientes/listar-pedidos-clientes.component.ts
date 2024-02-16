@@ -126,9 +126,9 @@ export class ListarPedidosClientesComponent implements OnInit {
             this._snackBar.open('No tiene permiso para crear pedidos', 'e');
         else {
             if (event.value === 0) {
-                this.router.navigate(['/pedidos/#/Cotizacion']);
+                this.router.navigate(['/pedidos/Cotizacion']);
             } if (event.value === 1) {
-                this.router.navigate(['/pedidos/#/Cotizaciones']);
+                this.router.navigate(['/pedidos/Cotizaciones']);
             }
         }
     }
@@ -153,12 +153,12 @@ export class ListarPedidosClientesComponent implements OnInit {
 
 
     async generarObservacionCartera(pedido){
-        this.router.navigateByUrl(`/pedidos/%23/CarteraPedido`, { state: {numeroPedido: pedido.numero_pedido, cartera: true} });
+        this.router.navigateByUrl(`/pedidos/CarteraPedido`, { state: {numeroPedido: pedido.numero_pedido, cartera: true} });
     }
 
     async visualizarPedido(pedido){
         if (pedido.numero_pedido > 0) {
-            this.router.navigateByUrl(`/pedidos/%23/VisualizarPedido`, { state: {numeroPedido: pedido.numero_pedido, visualizacion: true} });
+            this.router.navigateByUrl(`/pedidos/VisualizarPedido`, { state: {numeroPedido: pedido.numero_pedido, visualizacion: true} });
         }
     }
 
@@ -290,7 +290,7 @@ export class ListarPedidosClientesComponent implements OnInit {
 
 
     async modificarCotizacionCliente(pedido){
-        this.router.navigateByUrl(`/pedidos/%23/ModificarPedido`, { state: {numeroCotizacion: pedido.numero_cotizacion, numeroPedido: pedido.numero_pedido , modificacion: true} });
+        this.router.navigateByUrl(`/pedidos/ModificarPedido`, { state: {numeroCotizacion: pedido.numero_cotizacion, numeroPedido: pedido.numero_pedido , modificacion: true} });
     }
 
 

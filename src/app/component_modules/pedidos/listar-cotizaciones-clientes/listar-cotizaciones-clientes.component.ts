@@ -105,9 +105,9 @@ export class ListarCotizacionesClientesComponent implements OnInit {
             this._snackBar.open('No tiene permiso para crear pedidos', 'e');
         else {
             if (event.value === 0) {
-                this.router.navigate(['/pedidos/#/Cotizacion']);
+                this.router.navigate(['/pedidos/Cotizacion']);
             } if (event.value === 1) {
-                this.router.navigate(['/pedidos/#/Cotizaciones']);
+                this.router.navigate(['/pedidos/Cotizaciones']);
             }
         }
     }
@@ -211,7 +211,7 @@ export class ListarCotizacionesClientesComponent implements OnInit {
             // if(this._snackBar.valError(estado)) return;
             // console.log('Yeison Mancilla', estado);
             //this.router.navigate([`/pedidos/#/${cotizacion.estado_multiple_pedido == '1' ? 'Cotizaciones': 'Cotizacion'}`, {numeroCotizacion: cotizacion.numero_cotizacion, cartera: true}]);
-            this.router.navigateByUrl(`/pedidos/%23/${cotizacion.estado_multiple_pedido == '1' ? 'Cotizaciones': 'Cotizacion'}`, { state: {numeroCotizacion: cotizacion.numero_cotizacion, cartera: true} });
+            this.router.navigateByUrl(`/pedidos/${cotizacion.estado_multiple_pedido == '1' ? 'Cotizaciones': 'Cotizacion'}`, { state: {numeroCotizacion: cotizacion.numero_cotizacion, cartera: true} });
 
         }
     }
@@ -225,12 +225,12 @@ export class ListarCotizacionesClientesComponent implements OnInit {
 
         // Visualizar pedido
         if (cotizacion.numero_cotizacion > 0) {
-            this.router.navigateByUrl(`/pedidos/%23/${cotizacion.estado_multiple_pedido == '1' ? 'Cotizaciones': 'Cotizacion'}`, { state: {numeroCotizacion: cotizacion.numero_cotizacion, visualizacion: true} });
+            this.router.navigateByUrl(`/pedidos/${cotizacion.estado_multiple_pedido == '1' ? 'Cotizaciones': 'Cotizacion'}`, { state: {numeroCotizacion: cotizacion.numero_cotizacion, visualizacion: true} });
         }
     }
 
     async modificarCotizacionCliente(cotizacion){
-        this.router.navigateByUrl(`/pedidos/%23/${cotizacion.estado_multiple_pedido == '1' ? 'Cotizaciones': 'Cotizacion'}`, { state: {numeroCotizacion: cotizacion.numero_cotizacion, modificacion: true} });
+        this.router.navigateByUrl(`/pedidos/${cotizacion.estado_multiple_pedido == '1' ? 'Cotizaciones': 'Cotizacion'}`, { state: {numeroCotizacion: cotizacion.numero_cotizacion, modificacion: true} });
     }
 
 

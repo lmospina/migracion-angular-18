@@ -201,7 +201,7 @@ export class I002Component implements OnInit {
     }
 
     atras(){
-        this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
+        this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
     }
 
     async recargarDatos(){

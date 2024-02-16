@@ -63,7 +63,7 @@ export class LoginComponent implements OnInit {
   }
 
   successLogin() {
-    this.irPaginaInicial("home/#/Dashboard");
+    this.irPaginaInicial("home/Dashboard");
     console.log("successLogin ------------------- ");
 
     //Obtiene las empresas

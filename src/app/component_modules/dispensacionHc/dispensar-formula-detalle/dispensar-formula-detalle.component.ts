@@ -56,14 +56,14 @@ export class DispensarFormulaDetalleComponent implements OnInit {
 
     await this.inicializarTabla();
   }
-  
+
   async listarMedicamentosFormuladosPendientes() {
     var obj = {
       evolucion_id: this.data.evolucion_id
     }
     let listaMedicamentosFormuladosPendientes = await this.service.get('listarMedicamentosFormuladosPendientes', obj);
     console.log("@@@@@@@@@@@@@@@@@listaMedicamentosFormuladosPendientes>>>>>>>>>>>>>    ",listaMedicamentosFormuladosPendientes);
-    
+
     if (this._snackBar.valError(listaMedicamentosFormuladosPendientes)) return;
     this.medicamentosFormulados = listaMedicamentosFormuladosPendientes.payload;
     console.log("veamos que hay en el listadoTipoDocumento >>>> ", this.medicamentosFormulados);
@@ -87,7 +87,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
   async eliminarTemporalFormula(row) {
 
     console.log("row >>>>>>>>>>> ", row);
-    
+
     var obj = {
       evolucion_id: row.evolucion_id,
       codigo_producto: row.codigo_producto,
@@ -109,7 +109,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     await this.consultarProductoTemporal();
 
   }
-  
+
   async dispensarFormula(row) {
 
     console.log("row >>>>>>>>>>> ", row);
@@ -129,12 +129,12 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     if (this._snackBar.valError(cantidadProductoTemporal)) return;
     // console.log("this.cantidadPendiente.total >> ", this.cantidadPendiente[0].total);
     console.log("this.cantidadPendiente >> ", this.cantidadPendiente);
-    
+
 
     row.cantidadPendiente = row.cantidad_entrega - this.cantidadPendiente;
     this.existenciasBodegas(row)
   }
- 
+
   async existenciasBodegas(row) {
 
     console.log("row >>>>>>>>>>> ", row);
@@ -155,11 +155,11 @@ export class DispensarFormulaDetalleComponent implements OnInit {
      * si el resultado de existenciasBodegas quiere decir que se dispenso hace menos de 23 dias
      * y se entra a validar si se el usuario tiene los permisos necesarios para realizar
      * la dispensacion.
-     * 
+     *
      * En caso conttrario que resultado no sea true, se regresa el json con los lotes para relizar la dispensacion.
      */
     console.log("existenciasBodegas.payload  >>>A> ", existenciasBodegas.payload );
-    
+
     if (existenciasBodegas.payload.status && existenciasBodegas.payload.status === 204) {
 
       let obtenerParametrizacionUsuario = await this.service.getAUTH('obtenerParametrizacionUsuario', {});
@@ -170,7 +170,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
       if (opciones.sw_privilegio_autorizar_confrontado == true) {
         existenciasBodegas.payload.resultado[0].evolucion_Id = this.data.evolucion_id;
         existenciasBodegas.payload.resultado[0].codigo_producto_fo = row.codigo_medicamento;
-        
+
         const dialogRef = this._dialog.open(DispensarAutorizaDispensacionComponent, {
           data: existenciasBodegas.payload.resultado[0],
           maxWidth: '38vw',
@@ -184,16 +184,16 @@ export class DispensarFormulaDetalleComponent implements OnInit {
           console.log("resultado en >>< ", result);
           console.log("this.data.pendientes ", this.data.pendientes);
           if (this.data.pendientes == 0) {
-            this.listarMedicamentosFormulados() 
+            this.listarMedicamentosFormulados()
           }else{
-              // bla bla bla 
+              // bla bla bla
                 await this.listarMedicamentosFormuladosPendientes();
-          
-              
+
+
           }
-          
+
         })
-        
+
       } else {
         this._snackBar.open("El usuario no posee privilegios para autorizar la dispensacion.");
       }
@@ -217,11 +217,11 @@ export class DispensarFormulaDetalleComponent implements OnInit {
         dialogRef.afterClosed().subscribe(async result => {
           if (this.data.pendientes=== 0) {
             await this.listarMedicamentosFormulados();
-      
+
           } else if(this.data.pendientes=== 1) {
-      
+
             await this.listarMedicamentosFormuladosPendientes();
-      
+
           }
           await this.consultarProductoTemporal();
         })
@@ -234,17 +234,17 @@ export class DispensarFormulaDetalleComponent implements OnInit {
   async ventanaTipoEntregaFormula(todoPendiente)
   {
     console.log("awwwwwwwwwwwwwwwwwww ----->>> ", this.data);
-    
+
     var tienePedientes = false;
 
     this.medicamentosFormulados.forEach(medicamento => {
       console.log("medicamento >>>>>>>>>> ",medicamento);
-      
+
       tienePedientes =  medicamento.sw_seleccionar_tmp ==0 || medicamento.sw_seleccionar_tmp =='0'? true: tienePedientes;
     });
 
     if (this.data.pendientes === 1 && todoPendiente ===2) {
-      this._snackBar.open("los medicamentos ya se encuentran pendientes.");      
+      this._snackBar.open("los medicamentos ya se encuentran pendientes.");
       return
     }
 
@@ -264,7 +264,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     });
     dialogRef.afterClosed().subscribe(async result => {
       console.log("DispensacionRealizarEntregaComponent - result >>>> ",result );
-      
+
       if (result.tipo == 1) {
 
         if (result.dispensacion != null) {
@@ -273,7 +273,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
         }
 
         // const ruta = `dispensacionHc/#/dispensar-formula`;
-        const ruta = 'dispensacionHc/#/DispensacionHc';
+        const ruta = 'dispensacionHc/DispensacionHc';
         this.router.navigate([ruta]);
       } else {
 
@@ -288,7 +288,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
         await this.consultarProductoTemporal();
       }
     })
-    
+
   }
 
 
@@ -299,7 +299,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
   async generarPDfPendientes(row)
   {
     console.log("row - generarPDfPendientes >>>>> ", row);
-    
+
     var obj = {
       evolucion_id: row.evolucion_id,
       tipoPacienteId: row.tipoIdPaciente,
@@ -308,18 +308,18 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     let pendietes_hc_PDF = await this.service.post('generarPDfPendientes', obj);
     if (this._snackBar.valError(pendietes_hc_PDF)) return;
     console.log("pendietes_hc_PDF >>>>>>>>> ",pendietes_hc_PDF );
-    
+
     // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
     let namePdf = '../../../assets/documents_generated/generals/' + pendietes_hc_PDF.payload.namePdf;
     console.log("namePdf>>>>>>>>> ", namePdf);
 
     window.open(namePdf, '_blank')
   }
-  
+
   async generarPDFmedicamentosDispensados(row, estado=0)
   {
     console.log("row - generarPDFmedicamentosDispensados >>>>> ", row);
-    
+
     var obj = {
       evolucion_id: row.evolucion_id,
       tipoPacienteId: row.tipoIdPaciente,
@@ -329,7 +329,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
     let medicamentos_PDF = await this.service.get('listarMedicamentosDispensados', obj);
     if (this._snackBar.valError(medicamentos_PDF)) return;
     console.log("medicamentos_PDF >>>>>>>>> ",medicamentos_PDF );
-    
+
     // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
     let namePdf = '../../../assets/documents_generated/generals/' + medicamentos_PDF.payload.namePdf;
     console.log("namePdf>>>>>>>>> ", namePdf);
@@ -338,7 +338,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
   }
 
 
-  
+
 
   async ngOnInit(): Promise<void> {
     console.log("data >>>>>>> ", this.data);
@@ -374,7 +374,7 @@ export class DispensarFormulaDetalleComponent implements OnInit {
         { name: 'Cant. entregar',  prop:'cantidad_entrega', width:  150 },
         { name: 'Dispensar',  prop:'fecha_finalizacion', width: 150 },
     ];
-    
+
     let columnsTemporales: any = [
       { name: 'Codigo',  prop:'codigo_producto', width:  150 },
         { name: 'Medicamento',  prop:'descripcion_prod' },

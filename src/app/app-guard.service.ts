@@ -27,7 +27,7 @@ export class AuthGuard implements CanActivate{
             //console.log(totalArray);
             //rutasPermitidas.splice(totalArray, 1);
             rutasPermitidas = rutasPermitidas.filter(item => {
-                return item != "gestiontalentohumano/#/Calificaciones";
+                return item != "gestiontalentohumano/Calificaciones";
             });
             //console.log("resultado del filter que excluye ruta calificaciones ***************************** ");
 

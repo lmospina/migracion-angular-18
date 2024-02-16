@@ -502,7 +502,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
 
     volver(){
-        this.router.navigate(['/pedidos/#/ListarPedidosFarmacias']);
+        this.router.navigate(['/pedidos/ListarPedidosFarmacias']);
     }
 
     onEliminarPedidoTemporal(){

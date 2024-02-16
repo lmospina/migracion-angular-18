@@ -30,8 +30,8 @@ export class E007Component implements OnInit {
   observacion: "";
   listaClientes: any[] = [];
   config  = {ctrl: this};
-  
-  
+
+
   tiposProducto: Array<any> = [
     {name: 'Todos',class: '_bg_primary', id: '0'},
     {name: 'Normales',class: '_bg_success', id: '1', cod: 'N'},
@@ -91,22 +91,22 @@ export class E007Component implements OnInit {
    * @param event valor a asignar
    */
   asignar(model: string, event: any)
-  {    
+  {
     console.log(`asignar: \n model: ${model} \n event: ${event} `);
-    
-    this[model] = event;    
+
+    this[model] = event;
   }
 
 
   /**
    * metodo buscarCliente - busca un cliente dea cuerdo al valor de provee
    * @param prove valor a ser buscado
-   * @returns 
+   * @returns
    */
   async buscarCliente(prove) {
 
     console.log("event >>> ", prove);
-    
+
     var obj = {
       filtroBusqueda: prove,
       esTemporal: this.esTemporal()
@@ -115,7 +115,7 @@ export class E007Component implements OnInit {
     this.listaClientes = await this.E007Service.buscarCliente(obj);
     let data= this.listaClientes;
     console.log("valores de listaClientes >> ", this.listaClientes);
-    
+
     return  data;
   }
 
@@ -169,28 +169,28 @@ export class E007Component implements OnInit {
 
   /**
    * metodo que elimina un porudto registrado en el documento
-   * @param item producto que se quiere eliminar 
+   * @param item producto que se quiere eliminar
    */
   async eliminarItem(item)
   {
     console.log("item >> ", item);
-    var obj = { 
+    var obj = {
       item_id: item.item_id,
       doc_tmp_id: this.doc_tmp_id
      };
     const eliminarItem = await this.E007Service.eliminarItem(obj);
     this.buscarlistProductoSeleccionados();
-    
+
   }
 
   /**
    * Crea el documento y genera el PDF
-   * @returns 
+   * @returns
    */
   async crearDocumento(){
     console.log("veamos el cliente >>>  ", this.cliente);
-    
-    var obj = { 
+
+    var obj = {
       doc_tmp_id: this.doc_tmp_id,
       concepto_egreso_id: this.tipoEngreso['concepto_egreso_id'],
       tipo_id_tercero: this.cliente['tipo_id_tercero'],
@@ -200,14 +200,14 @@ export class E007Component implements OnInit {
     const documentoCreado = await this.E007Service.crearDocumento(obj);
     console.log("resultado de documentoCreado >>> ", documentoCreado);
     if (documentoCreado.error == true) {
-      
+
       this._snackBar.open(documentoCreado.payload, 'e');
-    } else {      
+    } else {
       this._snackBar.open(`El documneto  ${this.doc_tmp_id} se guardo correctamente`);
       console.log("tenemos el documentoCreado >>> ", documentoCreado);
-      
+
       const pdf = await this.E007Service.generarPDfDocumentoBodega({
-        empresa_id:documentoCreado.payload.empresa_id, 
+        empresa_id:documentoCreado.payload.empresa_id,
         prefijo: documentoCreado.payload.prefijo_documento,
         numero: documentoCreado.payload.numeracion_documento,
         tipo_id_tercero: this.cliente['tipo_id_tercero'],
@@ -220,11 +220,11 @@ export class E007Component implements OnInit {
       var response_html = pdf.payload.namePdf.replace('.pdf', '.html')
         let namePdf = '../../../../assets/documents_generated/generals/'+response_html
         window.open(namePdf, '_blank')
-      
+
     }
-    this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
-    
-    
+    this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
+
+
   }
 
   async eliminarGetDocTemporal()
@@ -234,7 +234,7 @@ export class E007Component implements OnInit {
     }
 
     const eliminar_documento= await this.E007Service.eliminarGetDocTemporal(obj).then(result=>{
-      this.router.navigate(['/documentosbodegas/#/DocumentosBodegas']);
+      this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
 
     })
 
@@ -244,7 +244,7 @@ export class E007Component implements OnInit {
   /**
    * metodo que indica que tipo de producto es el medicamento o insumo (normales, Normales, Alto Costo, Controlados, Insumos, Neveras, etc)
    * @param id tipo_producto_id del producto
-   * @returns 
+   * @returns
    */
   obtenerTipoProdcucto(id) {
     return this.tiposProducto.find((item) => item.id == id);
@@ -252,7 +252,7 @@ export class E007Component implements OnInit {
   /**
    * metodo que muentra que un cliente esta inactivo
    * @param item cliente
-   * @returns 
+   * @returns
    */
   deshabilitar(item) {
     return item.tipo_bloqueo_id != '1';
@@ -274,7 +274,7 @@ export class E007Component implements OnInit {
       this.tipoEngreso = this.listaEgresos[0];
       this.cliente = this.listaClientes[0];
       this.observacion = this.data.observacion
-      
+
     }
     else{
       this.cliente = { nombre: "no hay cliente seleccionado" }

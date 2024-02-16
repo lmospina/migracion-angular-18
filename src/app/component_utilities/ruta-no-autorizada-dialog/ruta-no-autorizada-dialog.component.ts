@@ -27,7 +27,7 @@ export class RutaNoAutorizadaDialog implements OnInit {
 
   irAlDashboard(){
     this.dialogRef.close();
-    this.router.navigate(['home/#/Dashboard']);
+    this.router.navigate(['home/Dashboard']);
     //console.log("redirected!!!");
     //this.dialogRef.close();
   }

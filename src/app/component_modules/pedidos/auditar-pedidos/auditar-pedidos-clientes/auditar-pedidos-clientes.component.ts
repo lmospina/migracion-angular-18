@@ -82,7 +82,7 @@ export class AuditarPedidosClientesComponent implements OnInit {
     */
     auditar(pedido) {
         if (!pedido.auditor_usuario_id || pedido.auditor_usuario_id == this.rolUsuario.usuario_id)
-            this.router.navigateByUrl(`/pedidos/%23/AuditoriaPedidosClientes`, { state: {pedido} });
+            this.router.navigateByUrl(`/pedidos/AuditoriaPedidosClientes`, { state: {pedido} });
     }
 
     toggle(col) {

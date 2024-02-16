@@ -42,7 +42,7 @@ export default class PedidosClienteController {
     */
      async listarPedidosClientes(req:Request, res:Response){
         let data:any = req.query;
-        console.log('listarCotizaciones ==========>', data);
+        console.log('listarPedidosClientes ==========>', data);
         let campos = [
             {op: 'empresaId', txt: 'empresa'},
             {op: 'fechaInicial', txt: 'fecha inicial'},

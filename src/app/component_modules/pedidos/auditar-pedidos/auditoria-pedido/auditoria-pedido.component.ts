@@ -255,7 +255,7 @@ export class AuditoriaPedidoComponent implements OnInit {
     }
 
     volver(){
-        this.router.navigate(['/pedidos/#/AuditarPedidos']);
+        this.router.navigate(['/pedidos/AuditarPedidos']);
     }
 
     async refrescar(){

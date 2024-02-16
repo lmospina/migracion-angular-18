@@ -109,9 +109,9 @@ export class ListarPedidosTemporalesFarmaciasComponent implements OnInit {
 
     async enviarCrearPedido(tipo){
         if(tipo == 0)
-            this.router.navigate(['/pedidos/#/crearPedido']);
+            this.router.navigate(['/pedidos/crearPedido']);
         else if(tipo == 1)
-            this.router.navigate(['/pedidos/#/crearPedidos']);
+            this.router.navigate(['/pedidos/crearPedidos']);
     }
 
 
@@ -139,7 +139,7 @@ export class ListarPedidosTemporalesFarmaciasComponent implements OnInit {
     }
 
     modificarPedido(row){
-        this.router.navigateByUrl(`/pedidos/%23/${row.multiple == '1' ? 'crearPedidos': 'crearPedido'}`, { state: {
+        this.router.navigateByUrl(`/pedidos/${row.multiple == '1' ? 'crearPedidos': 'crearPedido'}`, { state: {
                 temporal: true,
                 farmaciaDestino: row.empresa_id,
                 centroUtilidadDestino: row.centro_utilidad,

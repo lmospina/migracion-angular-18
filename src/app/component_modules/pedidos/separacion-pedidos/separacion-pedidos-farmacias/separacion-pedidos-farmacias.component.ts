@@ -90,7 +90,7 @@ export class SeparacionPedidosFarmaciasComponent implements OnInit {
     */
      async separar(pedido) {
         console.log('pedido ::::::::::::::::', pedido);
-        this.router.navigateByUrl(`/pedidos/%23/SepararcionFarmacias`, { state: {pedido} });
+        this.router.navigateByUrl(`/pedidos/SepararcionFarmacias`, { state: {pedido} });
     }
 
 }

@@ -97,7 +97,7 @@ export class AutorizacionPedidoComponent implements OnInit {
     }
 
     volver(){
-        this.router.navigate(['/autorizaciones/#/AutorizacionesProductos']);
+        this.router.navigate(['/autorizaciones/AutorizacionesProductos']);
     }
 
 

@@ -52,7 +52,7 @@ export class DispensarFormulaComponent implements OnInit {
   permisos: any = {
     entregarFormula: global.obtenerPermiso(this.service.modulo.opciones, 'sw_ajustar_entrega_formula'),
   };
-  
+
   colums: any = { ...this.tabla.columnas };
 
 
@@ -77,7 +77,7 @@ export class DispensarFormulaComponent implements OnInit {
   }
 
   /**
-   * 
+   *
    * @param dispensacion cambia de color el swicht dependiento al seleccionado (dispensacion/pendiente)
    * @returns retorna una clase para el componente (SCSS)
    */
@@ -108,7 +108,7 @@ export class DispensarFormulaComponent implements OnInit {
   /**
    * muestra cual es la farmacia  de apoyo a la cual esta asiganada la formula
    * @param farmaciaApoyo farmcia de apoyo de la formula
-   * @returns 
+   * @returns
    */
   mostrarFarmaicaApoyoSeleccionada(farmaciaApoyo)
   {
@@ -125,7 +125,7 @@ export class DispensarFormulaComponent implements OnInit {
       return farmaciaSeleccionada;
 
     }
-    
+
   }
 
 
@@ -133,7 +133,7 @@ export class DispensarFormulaComponent implements OnInit {
    * lista la formula buscada
    * @param filtro valor a buccar
    * @param esListarSoloPendiente si solo se requiere formulas con pendientes (solo para farmacia de apoyo)
-   * @returns 
+   * @returns
    */
   async listarFormulas(filtro, esListarSoloPendiente = false) {
 
@@ -161,12 +161,12 @@ export class DispensarFormulaComponent implements OnInit {
   /**
    *  lista la formula con pendientes buscada
    * @param filtro valor a buccar
-   * @returns 
+   * @returns
    */
   async listarFormulasPendientes(filtro) {
 
     var obj = {
-      tipoBusqueda: this.tipoBusqueda.id, 
+      tipoBusqueda: this.tipoBusqueda.id,
       filtroBusqueda: filtro,
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
@@ -176,7 +176,7 @@ export class DispensarFormulaComponent implements OnInit {
     this.loading = false
     if (this._snackBar.valError(listadoFormulaspendientes)) return;
     console.log("enserio > listadoFormulas %%%%%%%%%%%%%% ", listadoFormulaspendientes);
-    
+
     this.listaFormulasPendientes = listadoFormulaspendientes.payload;
     console.log("listaFormulasPendientes>>>> ", this.listaFormulasPendientes);
     this.inicializarTabla();
@@ -184,7 +184,7 @@ export class DispensarFormulaComponent implements OnInit {
 
 
   async listarFormulasDomicilios(filtro) {
-  
+
     var obj = {
       tipoBusqueda: this.tipoBusqueda.id, /* >>>>>>>>>>>>>>>>>>>>>>>>>>>>> es el oficial ERICK!!!!!!!!!!!*/
       filtroBusqueda: filtro,
@@ -196,14 +196,14 @@ export class DispensarFormulaComponent implements OnInit {
     this.loading = false;
     if (this._snackBar.valError(listadoFormulasDomicilios)) return;
     console.log("enserio > listadoFormulas %%%%%%%%%%%%%% ", listadoFormulasDomicilios);
-    
+
     this.listaFormulasDomicilios = listadoFormulasDomicilios.payload;
     console.log("listaFormulasDomicilios>>>> ", this.listaFormulasDomicilios);
     this.inicializarTabla();
   }
 
   /**
-   * 
+   *
    */
   async busquedaOnclick(filtro) {
     console.log("pasamos por busquedaOnclick jejejeje");
@@ -236,17 +236,17 @@ export class DispensarFormulaComponent implements OnInit {
 
   /**
    * se direge a la seccion del detalle de la formula
-   * @param row 
-   * @param pendientes 
-   * @param domicilio 
-   * @param citas 
-   * @returns 
+   * @param row
+   * @param pendientes
+   * @param domicilio
+   * @param citas
+   * @returns
    */
   async dispensar_formula(row, pendientes, domicilio=false, citas=false) {
 
     let esFormulaFarmaciaApoyo = await this.service.get('esFormulaFarmaciaApoyo', { evolucion_id: row.evolucion_id });
     console.log("esFormulaFarmaciaApoyo >>> ", esFormulaFarmaciaApoyo);
-    
+
     if (this._snackBar.valError(esFormulaFarmaciaApoyo)) return;
 
     row.esFormulaFarmaciaApoyo = esFormulaFarmaciaApoyo.payload;
@@ -254,9 +254,9 @@ export class DispensarFormulaComponent implements OnInit {
     row.domicilio = domicilio;
     row.citas = citas;
     console.log("veamos los pendietes >>>>> ", row);
-    
 
-    const ruta = `dispensacionHc/#/dispensar-formula-detalle`;
+
+    const ruta = `dispensacionHc/dispensar-formula-detalle`;
     this.router.navigate([ruta], { state: row });
   }
 
@@ -267,15 +267,15 @@ export class DispensarFormulaComponent implements OnInit {
       filtro: value
     }
     let listaFA = await this.service.get('listarFarmaciasApoyo', {});
-    
-    
+
+
     this.listaFarmaciasApoyo = listaFA.payload;
     console.log("listarFarmaciasApoyo>>>> ", this.listaFarmaciasApoyo);
   }
 
   async asignarPendientesFarmaciaApoyo(formula)
   {
-    
+
     var obj = {
       evolucion_id: formula.evolucion_id,
       farmaciaApoyo: this.mostrarFarmaicaApoyoSeleccionada(formula.farmacia_apoyo)
@@ -325,7 +325,7 @@ export class DispensarFormulaComponent implements OnInit {
     dialogRef.afterClosed().subscribe(async result => {
 
       this.listarFormulasPendientes(this.filtroBusqueda)
-      
+
     })
   }
 
@@ -354,14 +354,14 @@ export class DispensarFormulaComponent implements OnInit {
   }
 
   /**
-   * 
+   *
    * @param row metodo encargado de abrir la ventana para cancelar el domicilio
    * @param domicilio indica si se quiere cancelar el domicilio o una cita
    * (true es domicilio)
-   * (false es cita agenda) 
+   * (false es cita agenda)
    */
   ventanaCancelarDomicilio(row, domicilio) {
-    
+
     row.domicilio = domicilio;
     const dialogRef = this._dialog.open(ObservacioncancelDomicilioComponent, {
       data: row,
@@ -377,14 +377,14 @@ export class DispensarFormulaComponent implements OnInit {
   }
 
 /**
- * metodo encargado de calcular las horas que transcurrieron desde que se 
+ * metodo encargado de calcular las horas que transcurrieron desde que se
  * dejo como pendiente la formula a la horas actual
  * @param fechaPen decha pendiente
- * @returns 
+ * @returns
  */
   calcularhoras(fechaPen)
   {
-    
+
     var fechaActual = new Date();
     var fechaPendiente = new Date(fechaPen);
     var diferencia = fechaActual.getTime() - fechaPendiente.getTime();
@@ -393,12 +393,12 @@ export class DispensarFormulaComponent implements OnInit {
   }
 
   /**
-   * metodo encargado para dar la clase (color) 
-   * deacuerdo a cuanto tiempo ha trascurrido 
-   * desde que se dejo una formula como pendiente 
+   * metodo encargado para dar la clase (color)
+   * deacuerdo a cuanto tiempo ha trascurrido
+   * desde que se dejo una formula como pendiente
    * con respeto a la hora acutal
    * @param fecha fecha del pendiente
-   * @returns 
+   * @returns
    */
   clase_by_time(fecha) {
     var horas = this.calcularhoras(fecha)
@@ -433,7 +433,7 @@ export class DispensarFormulaComponent implements OnInit {
     console.log("ajustarNumeroEntregaFormula>>>> ", ajusteFormula);
     if (this._snackBar.valError(ajusteFormula)) return;
     this._snackBar.open(ajusteFormula.payload, 's');
-    
+
   }
 
   /* ------------------------------------------------------------------------------ */
@@ -443,7 +443,7 @@ export class DispensarFormulaComponent implements OnInit {
   async generarPDfPendientes(row)
   {
     console.log("row - generarPDfPendientes >>>>> ", row);
-    
+
     var obj = {
       evolucion_id: row.evolucion_id,
       tipoPacienteId: row.tipo_id_paciente,
@@ -452,17 +452,17 @@ export class DispensarFormulaComponent implements OnInit {
     let pendietes_hc_PDF = await this.service.post('generarPDfPendientes', obj);
     if (this._snackBar.valError(pendietes_hc_PDF)) return;
     console.log("pendietes_hc_PDF >>>>>>>>> ",pendietes_hc_PDF );
-    
+
     // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
     let namePdf = '../../../assets/documents_generated/generals/' + pendietes_hc_PDF.payload.namePdf;
     console.log("namePdf>>>>>>>>> ", namePdf);
 
     window.open(namePdf, '_blank')
   }
-  
+
   async generarPDFmedicamentosDispensados(row, estado=0)
   {
-    
+
     var obj = {
       evolucion_id: row.evolucion_id,
       tipoPacienteId: row.tipo_id_paciente,
@@ -472,18 +472,18 @@ export class DispensarFormulaComponent implements OnInit {
     let medicamentos_PDF = await this.service.get('listarMedicamentosDispensados', obj);
     if (this._snackBar.valError(medicamentos_PDF)) return;
     console.log("medicamentos_PDF >>>>>>>>> ",medicamentos_PDF );
-    
+
     // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
     let namePdf = '../../../assets/documents_generated/generals/' + medicamentos_PDF.payload.namePdf;
     console.log("namePdf>>>>>>>>> ", namePdf);
 
     window.open(namePdf, '_blank')
   }
- 
+
   async generarPDFtodoMedicamentosDispensados(row, estado=0)
   {
     console.log("row - listarTodoMedicamentosDispensados >>>>> ", row);
-    
+
     var obj = {
       evolucion_id: row.evolucion_id,
       tipoPacienteId: row.tipo_id_paciente,
@@ -494,7 +494,7 @@ export class DispensarFormulaComponent implements OnInit {
     let todo_medicamentos_PDF = await this.service.get('listarTodoMedicamentosDispensados', obj);
     if (this._snackBar.valError(todo_medicamentos_PDF)) return;
     console.log("medicamentos_PDF >>>>>>>>> ",todo_medicamentos_PDF );
-    
+
     // // var response_html = pendietes_hc_PDF.payload.namePdf.replace('.pdf', '.html')
     // let namePdf = '../../../assets/documents_generated/generals/' + todo_medicamentos_PDF.payload.namePdf;
     // console.log("namePdf>>>>>>>>> ", namePdf);
@@ -593,8 +593,8 @@ export class DispensarFormulaComponent implements OnInit {
         { name: 'Opc', prop: 'tipo_movimiento', width: 140 },
       ];
     }
-    
-    
+
+
     this.colums.cols = columns;
     console.log('this.colums.cols', this.colums.cols);
   }

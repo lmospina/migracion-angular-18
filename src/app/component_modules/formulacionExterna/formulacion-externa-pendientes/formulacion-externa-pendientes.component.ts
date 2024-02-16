@@ -40,7 +40,7 @@ export class FormulacionExternaPendientesComponent implements OnInit {
     private _snackBar: SnackBarService,
     public _dialog: NgDialogAnimationService,
 
-  ){ 
+  ){
     this.data = this.router.getCurrentNavigation().extras.state;
   }
 
@@ -80,8 +80,8 @@ export class FormulacionExternaPendientesComponent implements OnInit {
     console.log("row >>>> ", row);
 
     const dialogRef = this._dialog.open(CambioCantidadPendienteComponent, {
-      data: { producto:row }, 
-      height: 'auto', 
+      data: { producto:row },
+      height: 'auto',
       width: '25%',
       disableClose: true,
       animation: { to: 'left' }
@@ -95,7 +95,7 @@ export class FormulacionExternaPendientesComponent implements OnInit {
   prueba(row=null)
   {
     console.log("row >>>> ",row);
-    
+
   }
 
   async dispensarLote(row)
@@ -107,7 +107,7 @@ export class FormulacionExternaPendientesComponent implements OnInit {
       tipo_id_paciente: this.data.tipo_id_paciente,
       paciente_id: this.data.paciente_id,
     }
-    
+
     const dialogRef = this._dialog.open(LotesMedicamentosFormuladosExternaComponent, {
       data: data,
       maxWidth: 'none !important',
@@ -122,11 +122,11 @@ export class FormulacionExternaPendientesComponent implements OnInit {
       this.obtenerDispensacionMedicamentosTmp();
     })
   }
-  
+
   async inactivarPendiente(row)
   {
     console.log("row en inactivarPendiente >>> ", row);
-    
+
     var obj ={
       esm_pendiente_dispensacion_id: row.esm_pendiente_dispensacion_id
     }
@@ -144,13 +144,13 @@ export class FormulacionExternaPendientesComponent implements OnInit {
 
   async cambiarMedicamento(row)
   {
-    
+
     var data ={
       medicamentoACambiar:row,
       numero_formula :this.data.formula_id
     }
     console.log("data de cambiarMedicamento >>>> ", data);
-    
+
     const dialogRef = this._dialog.open(CambiarMedicamentoComponent, {
       data: data,
       maxWidth: 'none !important',
@@ -167,7 +167,7 @@ export class FormulacionExternaPendientesComponent implements OnInit {
     })
 
   }
-  
+
   async ventanaTipoEntregaFormula()
   {
     var data = {
@@ -188,7 +188,7 @@ export class FormulacionExternaPendientesComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(async result => {
       if (result.tipo == 1) {
-        const ruta = 'formulacionExterna/#/FormulacionExterna';
+        const ruta = 'formulacionExterna/FormulacionExterna';
         this.router.navigate([ruta]);
       }
       else{
@@ -218,7 +218,7 @@ export class FormulacionExternaPendientesComponent implements OnInit {
       { name: 'Cantidad',  prop:'cantidad', width:  150 },
       { name: 'Opc',  prop:'', width:  150 },
     ];
-    
+
     let columns_Temporales: any = [
       { name: '#Codigo',  prop:'codigo_producto', width:  150 },
       { name: 'Medicamento',  prop:'molecula', width:  150 },
@@ -228,7 +228,7 @@ export class FormulacionExternaPendientesComponent implements OnInit {
       { name: 'Opc',  prop:'codigo_producto', width:  150 },
 
     ];
-    
+
 
     this.colums.colsPendientes = columns_pendientes;
     this.colums.colsTemporales = columns_Temporales;

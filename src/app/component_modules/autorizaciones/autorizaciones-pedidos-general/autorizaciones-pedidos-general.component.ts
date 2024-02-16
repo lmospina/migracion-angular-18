@@ -87,7 +87,7 @@ export class AutorizacionesPedidosGeneralComponent implements OnInit {
       * @returns {void}
     */
     autorizar(pedido) {
-        this.router.navigateByUrl(`/autorizaciones/%23/AutorizacionesDetalle`, { state: {pedido, tipoPedido: this.tipoPedido} });
+        this.router.navigateByUrl(`/autorizaciones/AutorizacionesDetalle`, { state: {pedido, tipoPedido: this.tipoPedido} });
     }
 
 }

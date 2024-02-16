@@ -72,13 +72,13 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
     var obj = {
       tipoDocGeneralId:  this.tipoDocumento.tipo_doc_bodega_id,
       invTipoMovimiento: this.claseDocumento.tipo,
-      numeroDocumento: termino_busquedaTmp 
+      numeroDocumento: termino_busquedaTmp
     }
 
     console.log("OBJ >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ",  obj);
-    
+
     const listado_documentos_temporales = await this.TemporalesDocumentosBodegasService.listarDocumetosTemporales(obj);
-    console.log("listado_documentos_temporales >>> ", listado_documentos_temporales);    
+    console.log("listado_documentos_temporales >>> ", listado_documentos_temporales);
     this.listadoDocumentosTemporales = listado_documentos_temporales
     this.inicializarTabla();
     if (this._snackBar.valError(this.listadoDocumentosTemporales)) return;
@@ -90,7 +90,7 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
     console.log("row >>>>  ", row);
 
 
-    const ruta = `documentosbodegas/#/${row.tipo_doc_bodega_id}`;
+    const ruta = `documentosbodegas/${row.tipo_doc_bodega_id}`;
 
     if (this.existeRuta(ruta)) {
       this.router.navigate([ruta], { state: row });
@@ -108,7 +108,7 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
 
   async eliminarItem(row)
   {
-    
+
     if (row.tipo_doc_bodega_id == 'I002') {
       await this.deleteGetDocTemp(row)
       await this.listarDocumetosTemporales('');
@@ -116,14 +116,14 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
       var obj = {
         doc_tmp_id: row.doc_tmp_id
       }
-  
+
       const eliminar_documento= await this.TemporalesDocumentosBodegasService.eliminarGetDocTemporal(obj);
       var a =this.listarDocumetosTemporales('');
     }
   }
 
   async deleteGetDocTemp(row){
-    let obj = {            
+    let obj = {
         itemId: '-1',
         tipoDelete: 2,
         ordenPedidoId: row.orden,
@@ -139,7 +139,7 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
             const response = await this.service.post('deleteGetDocTemp', obj);
             if(this._snackBar.valError(response)) return [];
             if (!response.error) {
-                this._snackBar.open('Se elimino el documento correctamente', 's')               
+                this._snackBar.open('Se elimino el documento correctamente', 's')
             }
         }
     })
@@ -147,7 +147,7 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
 
   validarDelete(row)
   {
-    var user = JSON.parse(localStorage.getItem('data') || '{}').usuario_id;    
+    var user = JSON.parse(localStorage.getItem('data') || '{}').usuario_id;
     return (row.usuario_id==user)?true:false;
   }
 

@@ -103,7 +103,7 @@ export class FinalizarSeparacionComponent implements OnInit {
             if(result === true){
                 if(await this.eliminarTemporal()){
                     this.dialogRef.close(false);
-                    this.router.navigateByUrl(`/pedidos/%23/SeparacionPedidos`);
+                    this.router.navigateByUrl(`/pedidos/SeparacionPedidos`);
                 }
             }
 
@@ -128,7 +128,7 @@ export class FinalizarSeparacionComponent implements OnInit {
                 if(result === true){
                     if(await this.generarDocumento()){
                         this.dialogRef.close(false);
-                        this.router.navigateByUrl(`/pedidos/%23/SeparacionPedidos`);
+                        this.router.navigateByUrl(`/pedidos/SeparacionPedidos`);
                     }
                 }
             })

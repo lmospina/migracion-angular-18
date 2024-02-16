@@ -151,7 +151,7 @@ export class AsignarPedidosClientesComponent implements OnInit {
             //fechaFinal: this.fechaFinal,
             fechaFinal: '2024-12-29',
             tipoBusqueda: this.tipoBusqueda.value,
-            urgenciaId: this.tipoUrgencia?.urgencia_id,
+            urgenciaId: this.tipoUrgencia?.urgencia_id || '',
             terminoBusqueda: this.filtroBusqueda,
             estado: this.estadoSeleccionado.value >= 0 && this.estadoSeleccionado.estado == true ? this.estadoSeleccionado.value : '',
             estado_pedido: this.estadoSeleccionado.value >= 0 && this.estadoSeleccionado.estado == false ? this.estadoSeleccionado.value : '',

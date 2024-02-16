@@ -148,9 +148,9 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
 
     async enviarCrearPedido(tipo){
         if(tipo == 0)
-            this.router.navigate(['/pedidos/#/crearPedido']);
+            this.router.navigate(['/pedidos/crearPedido']);
         else if(tipo == 1)
-            this.router.navigate(['/pedidos/#/crearPedidos']);
+            this.router.navigate(['/pedidos/crearPedidos']);
     }
 
     async anularPedido(row){
@@ -246,12 +246,12 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
 
 
     verPedido(pedido){
-        this.router.navigateByUrl(`/pedidos/%23/${pedido.pedido_cliente ? 'crearPedidos': 'crearPedido'}`, { state: {numeroPedido: pedido.numero_pedido} });
+        this.router.navigateByUrl(`/pedidos/${pedido.pedido_cliente ? 'crearPedidos': 'crearPedido'}`, { state: {numeroPedido: pedido.numero_pedido} });
     }
 
     modificarPedido(pedido){
         console.log('modificarPedido', pedido);
-        this.router.navigateByUrl(`/pedidos/%23/${pedido.pedido_cliente ? 'crearPedidos': 'crearPedido'}`, { state: {numeroPedido: pedido.numero_pedido, modificacion: true} });
+        this.router.navigateByUrl(`/pedidos/${pedido.pedido_cliente ? 'crearPedidos': 'crearPedido'}`, { state: {numeroPedido: pedido.numero_pedido, modificacion: true} });
     }
 
 

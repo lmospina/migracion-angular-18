@@ -380,7 +380,7 @@ export class FacturarDespachosComponent implements OnInit {
     }
 
     async generarFactura(agrupada:boolean, despacho:any = null){
-        this.router.navigateByUrl(`/FacturacionDespachos/%23/Despacho`, { state: {step: 0, prefijo: 'FED', facturaFiscal: 26} });
+        this.router.navigateByUrl(`/FacturacionDespachos/Despacho`, { state: {step: 0, prefijo: 'FED', facturaFiscal: 26} });
         // this.tipoPagoFactura = '3';
         // this.documento = this.documentos[0];
         // if(!this.documento?.documentoId || !this.tipoPagoFactura)
@@ -442,7 +442,7 @@ export class FacturarDespachosComponent implements OnInit {
                 <h2 style="display: inline; margin: 0">Factura:</h2> <h3 style="display: inline; margin: 0;"><b>${response.prefijo}-${response.facturaFiscal}</b></h3>
             `, esHtml: true, _quitarBotones: true}, height: 'auto', width: '40%',});
         dialogRef.afterClosed().subscribe(async result => {
-            this.router.navigateByUrl(`/FacturacionDespachos/%23/Despacho`, { state: {step: 1} });
+            this.router.navigateByUrl(`/FacturacionDespachos/Despacho`, { state: {step: 1} });
         })
     }
 

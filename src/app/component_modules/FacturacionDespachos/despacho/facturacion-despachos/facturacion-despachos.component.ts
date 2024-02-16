@@ -104,7 +104,7 @@ export class FacturacionDespachosComponent implements OnInit {
 
     async facturar(cliente){
         let pedidos = await this.listarPedidosClientes(cliente);
-        if(pedidos.length) this.router.navigateByUrl(`/FacturacionDespachos/%23/Facturar`, { state: {cliente, pedidos} });
+        if(pedidos.length) this.router.navigateByUrl(`/FacturacionDespachos/Facturar`, { state: {cliente, pedidos} });
         else this._snackBar.open('El cliente no cuenta con pedidos pendientes por facturar', 'w')
     }
 

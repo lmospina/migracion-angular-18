@@ -90,7 +90,7 @@ export class SeparacionPedidosClientesComponent implements OnInit {
     */
      async separar(pedido) {
         console.log('pedido ::::::::::::::::', pedido);
-        this.router.navigateByUrl(`/pedidos/%23/SepararcionClientes`, { state: {pedido} });
+        this.router.navigateByUrl(`/pedidos/SepararcionClientes`, { state: {pedido} });
     }
 
 

@@ -103,7 +103,7 @@ export class ListarDespachosComponent implements OnInit {
     }
 
     async visualizarPedido(row){
-        this.router.navigateByUrl(`/pedidos/%23/VisualizarPedido`, { state: {numeroPedido: row.pedido, visualizacion: true} });
+        this.router.navigateByUrl(`/pedidos/VisualizarPedido`, { state: {numeroPedido: row.pedido, visualizacion: true} });
     }
 
     async imprimirPlanilla(row){

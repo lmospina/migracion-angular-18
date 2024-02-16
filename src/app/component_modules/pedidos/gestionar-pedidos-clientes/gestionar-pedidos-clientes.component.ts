@@ -676,7 +676,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
 
 
     volver(){
-        this.router.navigate(['/pedidos/#/ListarPedidosClientes']);
+        this.router.navigate(['/pedidos/ListarPedidosClientes']);
     }
 
 

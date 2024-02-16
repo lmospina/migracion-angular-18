@@ -222,6 +222,7 @@ class Query {
 
      async listarPedidosClientes(empresaId: string,bodegaId: string, fechaInicial:string, fechaFinal:string, terminoBusqueda: string, tipoBusqueda: string, estado:string, estadoPedido:string, pagina:number, urgenciaId:number, estadoCotizacion?:number){
         let _this = this;
+        console.log(empresaId,bodegaId, fechaInicial, fechaFinal, terminoBusqueda, tipoBusqueda, estado, estadoPedido, pagina, urgenciaId, estadoCotizacion);
 
         let facturaFiscal =knex.raw("CASE WHEN e.factura_gener = '1' THEN 'FACTURADO' ELSE 'NO FACTURADO' END as factura_fiscal ");
         let estadoFacturaFiscal = "estado_factura_fiscal";

@@ -33,7 +33,7 @@ export class ListarCodificacionProductosComponent implements OnInit {
         }
     ]
     validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.codificacion_productos.opciones
-    
+
     constructor(
         private router: Router,
     ){}
@@ -60,11 +60,11 @@ export class ListarCodificacionProductosComponent implements OnInit {
                 valueEmpresa: this.valueEmpresa
             }
 
-            this.router.navigate(['/ordenescompra/#/ListarProductos'], {state: {data: obj}});
+            this.router.navigate(['/ordenescompra/ListarProductos'], {state: {data: obj}});
 
         }else{
             this.boolEmpresaSeleccionada = false
-        }        
+        }
     }
 
     asignar(campo:string, $event){

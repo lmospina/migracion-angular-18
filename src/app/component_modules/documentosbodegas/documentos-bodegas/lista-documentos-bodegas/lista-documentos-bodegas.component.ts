@@ -36,7 +36,7 @@ export class ListaDocumentosBodegasComponent implements OnInit {
   /**
    * meotodo consultarDocumentosUsuario - consulta los documentos de bodega
    * meotodo listarDocumentosUsuario - organizar los documentos de bodega
-   * @returns 
+   * @returns
    */
 
   async consultar_listado_documentos_usuario() {
@@ -59,14 +59,14 @@ export class ListaDocumentosBodegasComponent implements OnInit {
 
     var prefijo = row['Prefijo'];
     var element = null;
-    
-    for (let index = 0; index < this.listado.length; index++) {      
-      if ( this.listado[index]['prefijo'] == prefijo) {        
+
+    for (let index = 0; index < this.listado.length; index++) {
+      if ( this.listado[index]['prefijo'] == prefijo) {
          element = this.listado[index];
-      }      
+      }
     }
     console.log("element >>>>>>>>>>>> ", element);
-    console.log(`documentosbodegas/#/${row.tipo}`);
+    console.log(`documentosbodegas/${row.tipo}`);
 
     // const dialogRef = this.dialog.open(E007Component, {
     //   height: '100%',
@@ -74,7 +74,7 @@ export class ListaDocumentosBodegasComponent implements OnInit {
     //   data: {prefijo: row.Prefijo}
     // });
 
-    const ruta = `documentosbodegas/#/${row.tipo}`;
+    const ruta = `documentosbodegas/${row.tipo}`;
 
     if (this.existeRuta(ruta)) {
       this.router.navigate([ruta], { state: element });

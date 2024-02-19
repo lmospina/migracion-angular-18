@@ -84,6 +84,7 @@ import { I002Component } from './component_modules/documentosbodegas/documentos-
 import { DispensarFormulaComponent } from './component_modules/dispensacionHc/dispensar-formula/dispensar-formula.component';
 import { DispensarFormulaDetalleComponent } from './component_modules/dispensacionHc/dispensar-formula-detalle/dispensar-formula-detalle.component';
 import { FormulacionExternaPendientesComponent } from './component_modules/formulacionExterna/formulacion-externa-pendientes/formulacion-externa-pendientes.component';
+import { NuevaFormulaExternaComponent } from './component_modules/formulacionExterna/nueva-formula-externa/nueva-formula-externa.component';
 
 
 //DialogOverviewExampleDialog
@@ -185,6 +186,9 @@ const routes: Routes = [
   { path: 'dispensacionHc/dispensar-formula-detalle', canActivate: [AuthGuard], component: DispensarFormulaDetalleComponent, pathMatch: 'full' },
 
   { path: 'formulacionExterna/formulacion-externa-pendientes', canActivate: [AuthGuard], component: FormulacionExternaPendientesComponent, pathMatch: 'full' },
+
+
+  { path: 'formulacionExterna/#/formula-externa-nueva', canActivate: [AuthGuard], component: NuevaFormulaExternaComponent, pathMatch: 'full' },
 
   //Otras rutas
   { path: 'no_autorizado', component: RutaNoAutorizadaContenedor, pathMatch: 'full' },

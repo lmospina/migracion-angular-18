@@ -3,7 +3,7 @@
 
 <div style="width:100%;">
     <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 10px;">
-            <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" style="background-color: #5cbc5c;" >
+            <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" style="background-color: #5cbc5c;"  (click)="nuevaFormula()">
                 <i class="bi bi-plus"></i>
                 <span class="glyphicon glyphicon-plus"></span> Nueva Formula
             </button>
@@ -105,6 +105,11 @@
                         *ngIf="(col['name'] === 'tiempo trascurrido')" style="padding:0px; text-align: center;">
                         {{calcularhoras(row['fecha_pendiente'])}} dias
                     </span>
+
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Farmacia Origen')" style="padding:0px; text-align: center;">
+                        {{mostrarFarmaicaApoyoSeleccionada(row.farmacia_apoyo).descripcion }}
+                    </span>
+
                     <app-dft-select-srch-ngx [metodo]="listarFarmaciasApoyo" *ngIf="(col['name'] === 'Farmacia Apoyo') " [data]="listaFarmaciasApoyo" [value]="mostrarFarmaicaApoyoSeleccionada(row['farmacia_apoyo'])" _width="calc(100% - 5px)" style="height: 30%;" [config]="config" (valueChange)="seleccionarFarmaciaApoyo(rowIndex, $event)" placeholder="">
                     </app-dft-select-srch-ngx>
 

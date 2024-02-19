@@ -295,6 +295,33 @@ export default class formulacionExternaController {
         res.send(this.Glb.r({error: false, payload:response}));
     } 
 
+    async obtenerAfiliado(req:Request, res:Response)
+    {
+        let data:any = req.query;
+        let campos = [
+            {op: 'tipo_busqueda', txt: 'tipo de identificacion'},
+            {op: 'identificacion', txt: 'identificacion'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.obtenerAfiliado(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    } 
+    
+    async obtenerProfesionales(req:Request, res:Response)
+    {
+        let data:any = req.query;
+        let campos = [
+            {op: 'termino_busqueda', txt: 'valor a buscar'},
+        ];
+
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.FeHelper.FeQuery.obtenerProfesionales(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+    } 
+
     
 
 }

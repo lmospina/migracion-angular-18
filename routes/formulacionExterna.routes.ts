@@ -65,6 +65,12 @@ router.route('/listarLlamadasPacientes')
 router.route('/asignarPendientesFarmaciaApoyo')
     .post((req: any, res: any) => tcWrapper(formulacionExterna.asignarPendientesFarmaciaApoyo, wrap, req, res)());
 
+router.route('/obtenerAfiliado')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerAfiliado, wrap, req, res)());
+
+router.route('/obtenerProfesionales')
+    .get((req: any, res: any) => tcWrapper(formulacionExterna.obtenerProfesionales, wrap, req, res)());
+
 router.route('*')
     .get((req: any, res: any) => res.send('Ruta inexistente'));
 

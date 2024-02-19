@@ -467,6 +467,8 @@ const ApiRoutes = {
         insertarLlamadaPacientes: ruta('insertarLlamadaPacientes', formulacionExterna),
         listarLlamadasPacientes: ruta('listarLlamadasPacientes', formulacionExterna),
         asignarPendientesFarmaciaApoyo: ruta('asignarPendientesFarmaciaApoyo', formulacionExterna),
+        obtenerAfiliado: ruta('obtenerAfiliado', formulacionExterna),
+        obtenerProfesionales: ruta('obtenerProfesionales', formulacionExterna),
 
     }
 }

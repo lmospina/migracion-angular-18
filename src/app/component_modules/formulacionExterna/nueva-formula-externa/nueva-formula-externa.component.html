@@ -1,0 +1,166 @@
+<!-- <p>nueva-formula-externa works!</p> -->
+<div style="width: 100%;">
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+        <div>
+            <p></p>
+            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip style="width: max-content;
+                            display: block;
+                            text-align: center;
+                            min-width: 800px;
+                            background: hsl(223, 61%, 47%);
+                            color: white;">
+                    Nueva Formula
+                </mat-chip>
+            </mat-chip-list>
+            <p></p>
+        </div>
+        <hr style="width:100%;">
+    </div>
+    <br>
+    <div style="width: 100%;">
+        <div class="dft_flex dft_align_center" style="padding-top: 20px;">
+            <div>
+                <app-dft-select-srch-ngx [data]="tiposBusqueda" [value]="tipo_busqueda"
+                    (valueChange)="asignar('tipo_busqueda', $event)">
+                </app-dft-select-srch-ngx>
+                <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+                    <mat-label>#Identificacion</mat-label>
+                    <input matInput placeholder="Buscar" [(ngModel)]="identificacion_busqueda" (keydown.enter)="obtenerAfiliado()">
+                    <mat-icon class="cursor-pointer" matSuffix (click)="obtenerAfiliado()" >search</mat-icon>
+                </mat-form-field>
+            </div>
+
+            <div class="dft_flex dft_align_center" style="margin-left: 50px;" >
+
+                <div >
+                    <input type="checkbox" id="check" [(ngModel)]="sw_domicilio" style="display: none;"
+                        (click)="onChangeDomicilio()">
+                    <span [ngStyle]="{
+                                  'background': (sw_domicilio) ? '#ff8100' : '#45a92c',
+                                  'border': '1px solid #999999',
+                                  'transitionDuration': '0.5s',
+                                  'position': 'relative',
+                                  'padding': '5px',
+                                  'borderRadius': '1em'
+                              }">
+                        <label for="check">
+                            <span [ngStyle]="{
+                                      'display': 'block',
+                                      'width': '2em',
+                                      'position': 'absolute',
+                                      'top': '-0.07em',
+                                      'transitionDuration': '0.5s',
+                                      'bottom': 0,
+                                      'left': (sw_domicilio) ? 'calc(100% - 2em + 2px)' : '-2px',
+                                      'background': 'white',
+                                      'border': '1px solid #999999',
+                                      'borderRadius': '1em'
+                                  }"></span>
+                        </label>
+                        <label for="check" *ngIf="sw_domicilio"
+                            style="padding-left: 0.5em; padding-right: 2em; color: white;">En Domicilio</label>
+                        <label for="check" *ngIf="!sw_domicilio"
+                            style="padding-left: 2em; padding-right: 0.5em; color: white;">En Farmacia</label>
+                    </span>
+                </div>
+            </div>
+
+
+        </div>
+        <hr>
+        <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;">
+            <div width="20%">
+                <mat-form-field class="dft_mr_right_5 dft_mr_top_0"  _width="calc(100% - 5px)">
+                    <mat-label>identificacion</mat-label>
+                    <input matInput placeholder="Buscar" [disabled]="true"  [(ngModel)]="afiliado.identificacion" style="color: #000" _width="calc(100% - 5px)">
+                </mat-form-field>
+            </div>
+            <div width="20%">
+                <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                    <mat-label>nombre</mat-label>
+                    <input matInput placeholder="Buscar" [disabled]="true" [(ngModel)]="afiliado.nombre_completo" style="color: #000" _width="calc(100% - 5px)">
+                </mat-form-field>
+            </div>
+            <div width="20%">
+                <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                    <mat-label>plan</mat-label>
+                    <input matInput placeholder="Buscar"  [(ngModel)]="afiliado.plan_descripcion" [disabled]="true" style="color: #000" _width="calc(100% - 5px)">
+                </mat-form-field>
+            </div>
+            <div width="20%">
+                <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                    <mat-label>rango</mat-label>
+                    <input matInput placeholder="Buscar"  [(ngModel)]="afiliado.rango" [disabled]="true" style="color: #000" _width="calc(100% - 5px)">
+                </mat-form-field>
+            </div>
+        </div>
+        <div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 20px;">
+            <div>
+                <app-dft-date-picker _typeFecha="A" class="dft_mr_right_5" (valueChange)="asignar('fecha', $event)" ></app-dft-date-picker>
+            </div>
+
+            <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+                <mat-label>Numero Formula</mat-label>
+                <input matInput placeholder="Buscar"  [(ngModel)]="numero_formula">
+            </mat-form-field>
+
+            <app-dft-select-srch-ngx (valueChange)="(numero_recetario='')" [data]="listaTipoFormula" class="dft_mr_right_10" [value]="tipoFormula" (valueChange)="asignar('tipoFormula', $event)" >
+            </app-dft-select-srch-ngx>
+
+            <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+                <mat-label>Numero recetario</mat-label>
+                <input matInput placeholder="Buscar"  [(ngModel)]="numero_recetario" [disabled]="this.tipoFormula.id!=11">
+            </mat-form-field>
+
+
+            <div class="dft_flex dft_align_center" style="margin-left: 50px;" >
+
+                <div >
+                    <input type="checkbox" id="check" [(ngModel)]="sw_domicilio" style="display: none;"
+                        (click)="onChangeDomicilio()">
+                    <span [ngStyle]="{
+                                  'background': (sw_domicilio) ? '#ff8100' : '#45a92c',
+                                  'border': '1px solid #999999',
+                                  'transitionDuration': '0.5s',
+                                  'position': 'relative',
+                                  'padding': '5px',
+                                  'borderRadius': '1em'
+                              }">
+                        <label for="check">
+                            <span [ngStyle]="{
+                                      'display': 'block',
+                                      'width': '2em',
+                                      'position': 'absolute',
+                                      'top': '-0.07em',
+                                      'transitionDuration': '0.5s',
+                                      'bottom': 0,
+                                      'left': (sw_domicilio) ? 'calc(100% - 2em + 2px)' : '-2px',
+                                      'background': 'white',
+                                      'border': '1px solid #999999',
+                                      'borderRadius': '1em'
+                                  }"></span>
+                        </label>
+                        <label for="check" *ngIf="sw_domicilio"
+                            style="padding-left: 0.5em; padding-right: 2em; color: white;">En Domicilio</label>
+                        <label for="check" *ngIf="!sw_domicilio"
+                            style="padding-left: 2em; padding-right: 0.5em; color: white;">En Farmacia</label>
+                    </span>
+                </div>
+            </div>
+
+            <div class="quadrant mat-form-field" >
+                <fieldset>
+                    <!-- <legend style="width: 97%;">Cliente</legend> -->
+                    <app-dft-select-srch-ngx [metodo]="buscarProfesional" [config]="config" [data]="listaProfesional" [value]="profesional" placeholder="Profesional"
+                        class="dft_mr_right_10" _width="calc(100% - 5px)" [deshabilitar]="habilitarXpaciente" (valueChange)="asignar('profesional',$event)" [activo]="!habilitarXpaciente()">
+                    </app-dft-select-srch-ngx>
+                </fieldset>
+
+        </div>
+            
+
+        </div>
+    </div>
+</div>

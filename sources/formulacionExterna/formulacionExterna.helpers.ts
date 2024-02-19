@@ -491,6 +491,65 @@ class formulacionExternaHelper {
         }
     }
 
+    async obtenerAfiliado(obj)
+    {
+        console.log("obj de obtenerAfiliado helper >>>", obj);
+        
+        let trx = await this.FeQuery.knex.transaction();
+        try {
+            var afiliado = null;
+            var contingencia = await this.FeQuery.obtenerUsuarioContigencia(obj, trx);
+
+            var formulaTmp = await this.FeQuery.existeFormulaTmp(obj, trx);
+            if ((formulaTmp.length > 0) && formulaTmp[0].usuario_id != obj.usuarioId) { throw { msg: 'Ya se esta digitando una formula para el paciente' } };
+
+            afiliado = await this.FeQuery.obtenerAfiliado(obj, trx);
+            if (afiliado.length > 0) {
+                trx.commit();
+                afiliado[0]['contingencia'] = contingencia[0].contingencia;                
+                return  afiliado;
+            } 
+            
+            var planes = await this.FeQuery.obtenerEstructurasPlanes(obj, trx);
+            afiliado = await this.__obtenerAfiliadosExternos(obj,planes, trx);
+            if (afiliado.length == 0)  { throw { msg: `No existe un paciente con identificación ${obj.tipo_busqueda} - ${obj.identificacion}`} };
+
+            trx.commit();
+            afiliado[0]['contingencia'] =contingencia[0].contingencia;
+            return afiliado;
+
+        } catch (error) {
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
+
+    }
+
+
+    async __obtenerAfiliadosExternos(obj, planes, transaccion =null)
+    {
+        var sql = ``;
+        var rowCount = 0;
+        var plan_final = false;
+
+        for (const plan of planes ) {
+            rowCount++;
+            console.log("rowCount >>>> ", rowCount);
+            console.log("planes.length >>>> ", planes.length);
+            
+            plan_final= (rowCount==planes.length)?true:plan_final;
+            console.log("plan_final >>>>> ", plan_final);
+            
+            sql = await this.FeQuery.obtenerAfiliadosExternos(plan, obj, plan_final, false , sql, transaccion);
+        }
+
+        var afiliadosExternos = await this.FeQuery.obtenerAfiliadosExternos({}, obj, plan_final, true, sql, transaccion);
+
+        return afiliadosExternos;
+
+    }
+
     // async updateAutorizacionPorMedicamento(obj)
     // {
     //     let trx = await this.FeQuery.knex.transaction();

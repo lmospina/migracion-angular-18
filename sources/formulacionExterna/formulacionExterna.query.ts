@@ -1226,5 +1226,153 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al asignar la farmacia de apoyo.', null, null, transaccion);
     }
 
+
+    async existeFormulaTmp(obj, transaccion = null) {
+        var query = knex.select(["fe.usuario_id", "fe.tmp_formula_papel", "su.nombre"])
+            .from("esm_formula_externa_tmp as fe")
+            .innerJoin("system_usuarios as su", function () {
+                this.on("fe.usuario_id", "su.usuario_id")
+            }).where("fe.tipo_id_paciente", obj.tipo_busqueda).andWhere("fe.paciente_id", obj.identificacion);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de existeFormulaTmp ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async obtenerAfiliado(obj, transaccion = null) 
+    {
+        var columnas = [
+            "p.paciente_id",
+            "p.tipo_id_paciente",
+            knex.raw("p.primer_nombre || ' ' || p.segundo_nombre  as nombres"),
+            knex.raw("p.primer_apellido || ' ' || p.segundo_apellido as apellidos"),
+            "ea.estado_afiliado_id",
+            "ea.plan_atencion",
+            "ea.rango_afiliado_atencion",
+            "pa.plan_descripcion",
+            "pr.tipo_afiliado_id",
+            "pr.rango",
+            "p.residencia_direccion",
+            "p.tipo_dpto_id",
+            "p.tipo_mpio_id",
+            "p.residencia_telefono"
+        ];
+        var query = knex.select(columnas)
+            .from('eps_afiliados as ea')
+            .innerJoin('pacientes as p', function () {
+                this.on("p.tipo_id_paciente", "ea.afiliado_tipo_id")
+                    .on("p.paciente_id", "ea.afiliado_id")
+            })
+            .innerJoin('planes_rangos as pr', function () {
+                this.on('ea.plan_atencion', 'pr.plan_id')
+                    .on('ea.tipo_afiliado_atencion', 'pr.tipo_afiliado_id')
+                    .on('ea.rango_afiliado_atencion', 'pr.rango')
+            })
+            .innerJoin('planes as pa', function () {
+                this.on("pr.plan_id", "pa.plan_id")
+            })
+            .innerJoin('tipos_planes as tp', function () {
+                this.on('tp.sw_tipo_plan', 'pa.sw_tipo_plan')
+            })
+            .where('p.tipo_id_paciente', obj.tipo_busqueda).andWhere("p.paciente_id", "=", obj.identificacion).orderBy("ea.fecha_ultima_actualizacion", "desc").limit(1);
+
+            if (transaccion) query.transacting(transaccion);
+            console.log("\n\nQuery de obtenerAfiliado ->   ", query.toString());
+            let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+            return this.Glb.query({ result, transaccion });
+            // return this.Glb.checkQueryAll(result, 'No se encontro al paciente.', null, null, transaccion);
+    }
+
+    async obtenerEstructurasPlanes(obj, transaccion = null) 
+    {
+        var query = knex.select(["plan_id", "nombre_tbl", "descripcion", "estado"])
+            .from("estructura_planes as e")
+            .where("e.estado", 1);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de obtenerEstructurasPlanes ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al obtener los  planes.', null, null, transaccion);
+    }
+
+    /**
+     * 
+     * @param plan detalle del plan
+     * @param obj objeto que contiene la identificacion y su tipo 
+     * @param plan_final indica que es el ultimo plan 
+     * @param fin variable que indica que ya no hay mas planes
+     * @param sql consolidado de la consulta SQL
+     * @param transaccion 
+     * @returns 
+     */
+    async obtenerAfiliadosExternos(plan, obj, plan_final, fin, sql, transaccion = null)
+    {
+
+        if (fin == false) {
+            var subquery = (plan_final ==false) ?` union `:";";
+            plan.plan_id =(plan_final ==false)?plan.plan_id:296;
+
+            sql += `select 
+                        afiliado_id as paciente_id, 
+                        afiliado_tipo_id as tipo_id_paciente,
+                        primer_nombre || ' ' || segundo_nombre as nombres,
+                        primer_apellido || ' ' || segundo_apellido as apellidos,
+                        'AC' as estado_afiliado_id,
+                        '${plan.plan_id}' as plan_atencion,
+                        rango as rango_afiliado_atencion,
+                        '${plan.descripcion}' as plan_descripcion,
+                        tipo_afiliado_id,
+                        rango
+                    from interfaces_planes.${plan.nombre_tbl} 
+                    where afiliado_id = '${obj.identificacion}' and afiliado_tipo_id = '${obj.tipo_busqueda}'
+                    ${subquery} \n`;
+
+            return sql;
+
+        } else {
+
+            const query = knex.raw(sql);
+            if (transaccion) query.transacting(transaccion);
+            console.log("\n\nQuery de obtenerAfiliadosExternos ->   ", query.toString());
+            let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+            return this.Glb.query({ result, transaccion });
+
+        }
+
+    }
+
+    async obtenerUsuarioContigencia(obj, transaccion = null) {
+        var query = knex.select(['contingencia'])
+            .from('userpermisos_formulacion_externa')
+            .where('usuario_id', obj.usuarioId)
+            .andWhere("empresa_id", obj.empresaId)
+            .andWhere("centro_utilidad", obj.centroUtilidadId);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de obtenerUsuarioContigencia ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+
+    }
+
+    async obtenerProfesionales(obj, transaccion = null)
+    {
+        var columnas = ["PR.tipo_id_tercero", "PR.tercero_id", knex.raw("\"PR\".\"nombre\" || ' - ' || \"TIP\".\"descripcion\" as nombre")];
+        var query = knex.select(columnas)
+            .from('profesionales as PR')
+            .innerJoin('tipos_profesionales as TIP', function () {
+                this.on('PR.tipo_profesional', 'TIP.tipo_profesional')
+            })
+            // .where('PR.nombre', G.constants.db().LIKE, "%" + term + "%")
+            .where(knex.raw(`PR.nombre like '%${obj.termino_busqueda}%'`))
+            .limit(20)
+            .orderBy('PR.nombre', 'ASC').limit(20);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de obtenerProfesionales ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
 }
 export default Query;

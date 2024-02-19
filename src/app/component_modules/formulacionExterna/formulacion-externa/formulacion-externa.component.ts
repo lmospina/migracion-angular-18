@@ -18,6 +18,7 @@ export class FormulacionExternaComponent implements OnInit {
   config  = {ctrl: this};
 
  sw_domicilio: boolean = false;
+ esUsuarioFarmaciaApoyo: boolean = false;
 
   fecha_inicial: string = '';
   fecha_final: string = '';
@@ -94,6 +95,13 @@ export class FormulacionExternaComponent implements OnInit {
     return this.tabla.getDescripcionEstadoFormulas(index);
   };
 
+  async UsuarioFarmaciaApoyo() {
+    let userFA = await this.service.get('esUsuarioFarmaciaApoyo', {});
+    console.log("esFormulaFarmaciaApoyo >>> ", userFA);
+    if (this._snackBar.valError(userFA)) return;
+    this.esUsuarioFarmaciaApoyo = userFA.payload;
+  }
+
 
   async buscarFormulas() {
 
@@ -139,6 +147,15 @@ export class FormulacionExternaComponent implements OnInit {
     if (this._snackBar.valError(listaFA)) return;
     this.listaFarmaciasApoyo = this.listaFarmaciasApoyo.concat(listaFA.payload);
     console.log("listarFarmaciasApoyo>>>> ", this.listaFarmaciasApoyo);
+  }
+
+  async nuevaFormula() {
+    if (this.esUsuarioFarmaciaApoyo == true) {
+      this._snackBar.open("No tiene los permisos necesarios para realizar esta accion", "e");
+      return;
+    }
+    const ruta = `formulacionExterna/#/formula-externa-nueva`;
+    this.router.navigate([ruta], {});
   }
 
   async dispensacionPendientes(row)
@@ -234,24 +251,39 @@ export class FormulacionExternaComponent implements OnInit {
 
   }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    await this.UsuarioFarmaciaApoyo()    
     this.listarTipoDocumento();
     this.listarFarmaciasApoyo();
   }
 
   inicializarTabla() {
     let columns: any = [];
-    columns = [
-      { name: '#Formula', prop: 'formula_papel', width: 140 },
-      { name: 'Identificacion', prop: '', width: 140 },
-      { name: 'Paciente', prop: 'nombre_paciente', width: 250 },
-      { name: 'F.Formulacion', prop: 'fecha_formula', width: 140 },
-      { name: 'Plan', prop: 'plan_descripcion', width: 250 },
-      { name: 'tiempo trascurrido', prop: '', width: 100 },
-      { name: 'Farmacia Apoyo', prop: '', width: 140 },
-      { name: 'Opc', prop: '', width: 50 },
-      { name: 'Enviar', prop: '', width: 50 },
-    ];
+    if (this.esUsuarioFarmaciaApoyo==true) {
+      columns = [
+        { name: '#Formula', prop: 'formula_papel', width: 140 },
+        { name: 'Identificacion', prop: '', width: 140 },
+        { name: 'Paciente', prop: 'nombre_paciente', width: 250 },
+        { name: 'F.Formulacion', prop: 'fecha_formula', width: 140 },
+        { name: 'Plan', prop: 'plan_descripcion', width: 250 },
+        { name: 'Farmacia Origen', prop: '', width: 140 },
+        { name: 'Opc', prop: '', width: 50 },
+      ];
+    } else {
+
+      columns = [
+        { name: '#Formula', prop: 'formula_papel', width: 140 },
+        { name: 'Identificacion', prop: '', width: 140 },
+        { name: 'Paciente', prop: 'nombre_paciente', width: 250 },
+        { name: 'F.Formulacion', prop: 'fecha_formula', width: 140 },
+        { name: 'Plan', prop: 'plan_descripcion', width: 250 },
+        { name: 'tiempo trascurrido', prop: '', width: 100 },
+        { name: 'Farmacia Apoyo', prop: '', width: 140 },
+        { name: 'Opc', prop: '', width: 50 },
+        { name: 'Enviar', prop: '', width: 50 },
+      ];
+    }
+
     this.colums.cols = columns;
 
   }

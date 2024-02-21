@@ -8,9 +8,7 @@
             <span style="margin-inline: auto;">{{ title }}</span>
         </mat-toolbar>
     </div>
-    <div class="dft_mr_top_20" style="text-align: center;">
-        <h3>{{ descripcion }}</h3>
-    </div>
+
     <div class="dft_mr_top_20" style="text-align: center;align-items: center;">
         <h2 style="margin-left: auto;margin-right: auto;">Columnas</h2>
         <table class="center" style="border: 1px solid black;margin-left: auto;margin-right: auto;">
@@ -20,6 +18,9 @@
           </table>
     </div>
     <br>
+    <div class="dft_mr_top_20" style="text-align: center;">
+        <h3>{{ descripcion }}</h3>
+    </div>
     <div class="container" appDnd (fileDropped)="onChange($event)">
         <input type="file" #fileDropRef id="fileDropRef" multiple (change)="onChange($event)" />
         <svg xmlns="http://www.w3.org/2000/svg" width="63" height="64" viewBox="0 0 63 64">

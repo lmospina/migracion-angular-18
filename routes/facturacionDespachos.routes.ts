@@ -33,6 +33,21 @@ router.route('/procesarDespachos')
 router.route('/consultarDocumentosPorTipo')
     .get((req:any, res:any) => tcWrapper(facturacionDespachos.consultarDocumentosPorTipo, wrap, req, res)());
 
+router.route('/listarFacturasGeneradas')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.listarFacturasGeneradas, wrap, req, res)());
+
+router.route('/inahilitarDespachoFactura')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.inahilitarDespachoFactura, wrap, req, res)());
+
+router.route('/procesosFacturacion')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.procesosFacturacion, wrap, req, res)());
+
+router.route('/listarFacturasConsumoBarranquillaTemporales')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.listarFacturasConsumoBarranquillaTemporales, wrap, req, res)());
+
+
+router.route('/generarFacturasAgrupadasEnProceso')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarFacturasAgrupadasEnProceso, wrap, req, res)());
 
 
 router.route('*')

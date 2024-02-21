@@ -6,6 +6,8 @@ import Form from '../../../../helpers_g/form';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import { FacturacionDespachosService } from '../../../../services/FacturacionDespachos/facturacion-despachos/facturacion-despachos.service';
+import { StepService } from '../../../../services/step-service.service';
+import { T } from '@angular/cdk/keycodes';
 
 @Component({
   selector: 'app-facturas-generadas',
@@ -15,17 +17,18 @@ import { FacturacionDespachosService } from '../../../../services/FacturacionDes
 export class FacturasGeneradasComponent implements OnInit {
 
 
-    pedido:string = '';
+    pedidoClienteId:string = '273799';
     tipoIdTercero:any = {};
     tiposIdTercero:Array<any> = [{ text: "Todos", tipo:'Todos', divide:true},];
     terceroId:string = '';
     prefijosFactura:Array<any> = [];
     prefijoFactura:any = {};
     facturaFiscal:any = '';
-    prefijosDocumento:Array<any> = [];
-    prefijoDocumento:any = {};
-    numeroDocumento:string = '';
     nombreTercero:string = '';
+    page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
+    columnas:any = {...this.tabla.columnas};
+    pedidos:Array<any> = [];
+    loading:boolean = false;
 
 
     constructor(
@@ -33,9 +36,9 @@ export class FacturasGeneradasComponent implements OnInit {
         public dialog: NgDialogAnimationService,
         public tabla: Tabla,
         public form: Form,
-        private router: Router,
         private location: Location,
-        private _snackBar: SnackBarService
+        private _snackBar: SnackBarService,
+        private stepService: StepService
     ) { }
 
     ngOnInit(): void {
@@ -50,8 +53,62 @@ export class FacturasGeneradasComponent implements OnInit {
                 this.prefijoFactura = prefijo;
             }
         }
-        this.consultarDocumentosPorTipo()
+        this.stepService.data$.subscribe(data => {
+            console.log('data ::::::::::', data);
+            if (data.prefijo && data.facturaFiscal) {
+                let prefijo = this.prefijosFactura.find(el => el.descripcion === data.prefijo);
+                if(prefijo){
+                    this.facturaFiscal = data.facturaFiscal;
+                    this.prefijoFactura = prefijo;
+                }
+            }
+        });
 
+    }
+
+    /**
+      * Descripcion: funcion encargada de settear los campos de la tabla
+      * @returns {void}
+    */
+     inicializarTabla() {
+        // let width = 150;
+        let columns:any = [
+            {name: '#Factura', width: 50, val: (data) => data.prefijo + '-' + data.factura_fiscal},
+            {name: 'Cliente', val: (data) => data.tipo_id_tercero + '-' + data.tercero_id, width: 100},
+            {name: 'Cliente', prop: 'nombre_tercero', width: 340},
+            {name: 'Vendedor', width: 100, val: (data) => data.tipo_id_vendedor + '-' + data.vendedor_id},
+            {name: 'F.Factura', prop: 'fecha_registro', width: 100},
+            {name: 'Valor', prop: 'valor_total', width: 100},
+            {name: 'Saldo', prop: 'saldo', width: 100},
+            {name: 'Estado FI', width: 50},
+            {name: 'inhabil. despacho', width: 50},
+            {name: 'Opc', width: 40},
+            {name: 'Dian', width: 50},
+        ];
+        this.columnas.cols = columns;
+        this.columnas.allColumns = columns;
+    }
+
+    /**
+      * +Descripcion: obtiene el listado de pedidos mediante el llamado al api
+      * @param {event} event : el evento para poder identificar si es which que se requiere y obtener el valor
+      * @returns {void}
+    */
+     async listarFacturas() {
+        const listado = await this.srvc.get('listarFacturasGeneradas', {
+            pagina: this.page.number,
+            pedidoClienteId: this.pedidoClienteId,
+            prefijoFactura: this.prefijoFactura?.descripcion || '',
+            facturaFiscal: this.facturaFiscal,
+            tipoIdTercero: this.tipoIdTercero?.descripcion  || '',
+            terceroId: this.terceroId,
+            nombreTercero: this.nombreTercero,
+        });
+        if(this._snackBar.valError(listado)) return;
+        this.pedidos = listado.payload;
+        console.log('this.pedidos :::::::::::::::::::::::', listado.payload);
+
+        await this.inicializarTabla();
     }
 
     /**
@@ -63,31 +120,30 @@ export class FacturasGeneradasComponent implements OnInit {
         if (this.form.enterOrNoButton(event.which)) await this.listarFacturas();
     }
 
-    /**
-      * +Descripcion: obtiene el listado de pedidos mediante el llamado al api
-      * @param {event} event : el evento para poder identificar si es which que se requiere y obtener el valor
-      * @returns {void}
-    */
-     async listarFacturas() {
-        // const listado = await this.srvc.get('listarDespachosAuditados', {
-        //     tipoBusqueda: this.tipoBusqueda.value,
-        //     pagina: this.page.number,
-        //     filtroBusqueda: this.filtroBusqueda,
-        //     fechaInicial: this.fechaInicial,
-        //     fechaFinal: this.fechaFinal,
-        //     registroUnico: false
-        // });
-        // if(this._snackBar.valError(listado)) return;
-        // this.pedidos = listado.payload;
-        // console.log('this.pedidos :::::::::::::::::::::::', listado.payload);
 
-        // await this.inicializarTabla();
+    // async consultarDocumentosPorTipo() {
+    //     const listado = await this.srvc.get('consultarDocumentosPorTipo', {tipoDocumento: 'E008'});
+    //     if(this._snackBar.valError(listado)) return;
+    //     this.prefijosDocumento = listado.payload;
+    // }
+
+    async inahilitarDespachoFactura(event, row){
+        this.srvc.csSrvc.showLoader();
+        const response = await this.srvc.post('inahilitarDespachoFactura', {opcion: event.checked, prefijo: row.prefijo, facturaFiscal: row.factura_fiscal});
+        this.srvc.csSrvc.hideLoader();
+        if(this._snackBar.valError(response)) {
+            row.inhabilitarFactura = !event.checked;
+            return
+        };
+        this._snackBar.open(`Se ha ${event.checked ? `habilitado` : `inhabilidato`} la factura correctamente.`)
     }
 
-    async consultarDocumentosPorTipo() {
-        const listado = await this.srvc.get('consultarDocumentosPorTipo', {tipoDocumento: 'E008'});
-        if(this._snackBar.valError(listado)) return;
-        this.prefijosDocumento = listado.payload;
+    async cambiarPagina(event: any): Promise<void> {
+        if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
+        else this.page.count += this.page.limit
+        this.page.number = event.offset + 1;
+        await this.listarFacturas();
     }
+
 
 }

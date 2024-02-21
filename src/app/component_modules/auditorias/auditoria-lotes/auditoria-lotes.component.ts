@@ -44,12 +44,7 @@ export class AuditoriaLotesComponent implements OnInit {
         {name: 'Gerencia',class: '_bg_info', id: '9', cod: 'Ge'},
     ];
     paginaActual: number = 1;
-    page = {
-        limit: 17,
-        count: 34,
-        offset: 0,
-        pageSize: 10
-    };
+    page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
 
     constructor(
         private AuditoriaService:AuditoriaService,
@@ -176,12 +171,7 @@ export class auditoriaLotesLogs implements OnInit {
     columnas:any = {...this.tabla.columnas}
     loading: boolean = false
     paginaActual: number = 1;
-    page = {
-        limit: 17,
-        count: 34,
-        offset: 0,
-        pageSize: 10
-    };
+    page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
 
     constructor(public dialogRef: MatDialogRef<AuditoriaLotesComponent>,
         @Inject(MAT_DIALOG_DATA) public data: any,

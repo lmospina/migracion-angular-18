@@ -118,6 +118,79 @@ export default class FacturacionDespachosController {
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
 
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarFacturasGeneradas(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('data ::::::::::::::::::=>', data);
+        if(!data.terceroId && !data.pedidoClienteId && !data.facturaFiscal && !data.nombreTercero) throw {msg: 'Debe diligenciar un criterio de busqueda'}
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa origen'}, {op: 'pagina', txt: 'pagina'},]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.fndsQry.listarFacturasGeneradas(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async procesosFacturacion(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('procesosFacturacion ::::::::::::::::::=>', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa origen'}, {op: 'pagina', txt: 'pagina'},]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.fndsQry.procesosFacturacion(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+
+/**
+     * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+     * @returns {response {error: bool, payload: any[]}}
+ */
+  async listarFacturasConsumoBarranquillaTemporales(req:Request, res:Response){
+     let data:any = req.query;
+     console.log('listarFacturasConsumoBarranquillaTemporales ::::::::::::::::::=>', data);
+     let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa origen'}, {op: 'tipo', txt: 'tipo'}, {op: 'terminoBusqueda', txt: 'termino busqueda', strict: false},]);
+     if(validacion) throw { msg: validacion };
+     let payload = await this.fncsHlp.fndsQry.listarFacturasConsumoBarranquillaTemporales(data);
+     res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+ }
+
+
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async inahilitarDespachoFactura(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('data ::::::::::::::::::=>', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa origen'}, {op: 'opcion', txt: 'opcion', strict: false}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'},]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.inahilitarDespachoFactura(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+/**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async generarFacturasAgrupadasEnProceso(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('generarFacturasAgrupadasEnProceso ::::::::::::::::::=>', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa origen'},{op: 'empresa', txt: 'empresa'}, {op: 'idProceso', txt: 'proceso', strict: false}]);
+        data.clientIp = ((req.ip || req.connection.remoteAddress) || '').replace('::ffff:', '');
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.generarFacturasAgrupadasEnProceso(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+
+
 
     /**
         * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda

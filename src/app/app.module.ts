@@ -196,6 +196,8 @@ import { DispensacionRealizarEntregaExternaComponent } from './component_modules
 import { CambioCantidadPendienteComponent } from './component_modules/formulacionExterna/cambio-cantidad-pendiente/cambio-cantidad-pendiente.component';
 import { RegistroLlamadasComponent } from './component_modules/formulacionExterna/registro-llamadas/registro-llamadas.component';
 import { NuevaFormulaExternaComponent } from './component_modules/formulacionExterna/nueva-formula-externa/nueva-formula-externa.component';
+import { FacturasProcesoComponent } from './component_modules/FacturacionDespachos/despacho/facturas-proceso/facturas-proceso.component';
+import { FacturacionClinicasComponent } from './component_modules/FacturacionDespachos/despacho/facturacion-clinicas/facturacion-clinicas.component';
 
 @NgModule({
   declarations: [
@@ -372,6 +374,8 @@ import { NuevaFormulaExternaComponent } from './component_modules/formulacionExt
     CambioCantidadPendienteComponent,
     RegistroLlamadasComponent,
     NuevaFormulaExternaComponent,
+    FacturasProcesoComponent,
+    FacturacionClinicasComponent,
   ],
   imports: [
     HttpClientModule,

@@ -6,35 +6,35 @@
             <mat-icon class="example-tab-icon">list</mat-icon>
             Fact. Despacho
         </ng-template>
-        <app-facturacion-despachos *ngIf="step == 0"></app-facturacion-despachos>
+        <app-facturacion-clinicas *ngIf="step == 0"></app-facturacion-clinicas>
     </mat-tab>
     <mat-tab>
         <ng-template mat-tab-label>
             <mat-icon class="example-tab-icon">list</mat-icon>
             Fact. Generada
         </ng-template>
-        <app-facturacion-cosmitet *ngIf="step == 1"></app-facturacion-cosmitet>
+        <app-facturas-generadas *ngIf="step == 1"></app-facturas-generadas>
     </mat-tab>
     <mat-tab>
         <ng-template mat-tab-label>
             <mat-icon class="example-tab-icon">list</mat-icon>
             Fact. Cosmitet
         </ng-template>
-        <app-facturas-generadas *ngIf="step == 2"></app-facturas-generadas>
+        <app-facturacion-cosmitet *ngIf="step == 2"></app-facturacion-cosmitet>
     </mat-tab>
     <mat-tab>
         <ng-template mat-tab-label>
             <mat-icon class="example-tab-icon">list</mat-icon>
             Fact. Proceso
         </ng-template>
-        <app-autorizaciones-pedidos-general tipoPedido='1' *ngIf="step == 3"></app-autorizaciones-pedidos-general>
+        <app-facturas-proceso *ngIf="step == 3"></app-facturas-proceso>
     </mat-tab>
     <mat-tab>
         <ng-template mat-tab-label>
             <mat-icon class="example-tab-icon">list</mat-icon>
             Fact. Peñitas
         </ng-template>
-        <app-autorizaciones-pedidos-general tipoPedido='1' *ngIf="step == 4"></app-autorizaciones-pedidos-general>
+        <app-facturacion-despachos *ngIf="step == 4"></app-facturacion-despachos>
     </mat-tab>
     <mat-tab>
         <ng-template mat-tab-label>

@@ -1,0 +1,52 @@
+<br>
+<div class="dft_flex dft_column" style="text-align: right ">
+    <div style="width: 100%;">
+        <span style="display: inline-block;">
+            <app-dft-date-picker _typeFecha="T" _width='100%'  (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+        </span>&nbsp; &nbsp;
+        <span style="display: inline-block;">
+            <app-dft-date-picker  _width='100%' (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+        </span>&nbsp; &nbsp;
+        <span style="width: calc(70%);display: inline-block;text-align: right;">
+            <mat-form-field appearance="outline" >
+                <mat-label># proceso</mat-label>
+                <input matInput placeholder="Buscar" (keypress)="buscadorProcesos($event)" [(ngModel)]="filtroBusqueda">
+                <mat-icon matSuffix (click)="listarProcesos()">search</mat-icon>
+            </mat-form-field>
+        </span>
+    </div>
+</div>
+<div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+            #my_table_ class="material striped"
+            [rows]="procesos"
+            [headerHeight]="50"
+            [columnMode]="tabla.ColumnMode.force"
+            [rowHeight]="35"
+            [limit]="page.limit"
+            [footerHeight]="50"
+            [scrollbarH]="tabla.scrollH"
+            [loadingIndicator]="loading"
+            [externalPaging]="true"
+            [count]="page.count"
+            [offset]="page.offset"
+            (page)="cambiarPagina($event)"
+            [reorderable]="true"
+    >
+        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+        <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
+            <div class="div_center" *ngIf="(col.name == 'Opc')">
+                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones" [disabled]="!(row.estado === '2' || row.estado === '1')">
+                    <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                    <button mat-menu-item  (click)="procesar(row)" *ngIf="(row.estado === '2' || row.estado === '1')">
+                        <span>Procesar</span>
+                    </button>
+                </mat-menu>
+            </div>
+            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+        </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>

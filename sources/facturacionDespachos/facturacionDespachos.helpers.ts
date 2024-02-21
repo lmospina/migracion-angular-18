@@ -52,11 +52,17 @@ export default  class FacturacionDespachosHlp {
         return pedidos;
     }
 
-    async generarFacturaIndividual(obj){
+    async inahilitarDespachoFactura(obj: any){
+        let updates = await this.fndsQry.inahilitarDespachoFactura(obj.empresaId, obj.prefijo, obj.facturaFiscal, obj.opcion, false);
+        if(updates == 0)
+            await this.fndsQry.inahilitarDespachoFactura(obj.empresaId, obj.prefijo, obj.facturaFiscal, obj.opcion, true, true);
+    }
+
+    async generarFacturaIndividual(obj: any){
         let gblQry:GlobalQry = this.gblQry();
         if(obj.tipoIdTercero != obj.pedido.tipo_id_tercero || obj.terceroId != obj.pedido.tercero_id) throw {msg: 'El tercero del pedido no corresponde con el tercero a facturar. Recargue el módulo e intente nuévamente'}
         if(this.fndsQry.Glb.isEmpty(obj.clientIp)) throw {msg: 'No se pudo identificar la ip'}
-        await this.verificarDesapchoFacturado(obj.documentos, obj.empresa);
+        await this.verificarDesapchoFacturado(obj.documentos, obj.empresaId);
         // let documentoFactura = await gblQry.obtenerVariableSystem(`documento_factura_${obj.empresa}`, 'FacturasDespacho');
         if(obj.facturaEspecial === 1){
 
@@ -84,22 +90,31 @@ export default  class FacturacionDespachosHlp {
         //Parametrizacion
         obj.estadoProcesoPedido = '0';
         obj.pedidoMultipleFarmacia = '1';
+        obj.idProceso = await this.procesamientoDespachos(obj);
+        let factura = await this.generarFacturasAgrupadasEnProceso(obj);
+        console.log('factura ::::::::::::', factura);
+        return factura;
+    }
+
+    async procesamientoDespachos(obj){
+        //Parametrizacion
         await this.fndsQry.consultarDireccionIp(obj.clientIp);
         let pedidos = await this.listarPedidosClientes(obj);
+        console.log('pedidos :::::::::::::::::::::::::', pedidos);
         if(!pedidos.length) throw {msg: 'No hay pedidos disponibles para facturar'}
         let trx = await this.fndsQry.knex.transaction();
         glob.trx = trx;
-        obj.idProceso = await this.fndsQry.insertarFacturaEnProceso(obj, trx);
-        await this.fndsQry.insertarFacturaEnProcesoDetalle(obj.idProceso, pedidos, trx);
+        let idProceso = await this.fndsQry.insertarFacturaEnProceso(obj, trx);
+        await this.fndsQry.insertarFacturaEnProcesoDetalle(idProceso, pedidos, trx);
         await this.fndsQry.actualizarEstadoProcesoPedido(pedidos.map(el => el.pedido_cliente_id), trx)
-        let factura = await this.generarFacturasAgrupadasEnProceso(obj, trx);
-        console.log('factura ::::::::::::', factura);
         trx.rollback();
-        return factura;
+        glob.trx = null;
+        return idProceso;
     }
 
     async generarFacturasAgrupadasEnProceso(obj, trxn = null){
         let trx = trxn ? trxn : await this.fndsQry.knex.transaction();
+        glob.trx = trx;
         let proceso = await this.fndsQry.procesosFacturacion({filtro: '0', idProceso: obj.idProceso}, trx);
         if(proceso.empresa_id != obj.empresaId) throw {msg: 'Error empresa factura proceso'}
         if(proceso.factura_fiscal || proceso.prefijo) throw {msg: 'Ya tiene una factura'};
@@ -123,8 +138,8 @@ export default  class FacturacionDespachosHlp {
 
     async __generarFacturasAgrupadas(obj, trxn = null){
         let gblQry:GlobalQry = this.gblQry();
-        obj.documentoId = obj.facturacionCosmitet === 1 ? await gblQry.obtenerVariableSystem(`documento_factura_cosmitet_${obj.empresa}`, 'FacturasDespacho') : obj.documentoId;
-        await this.verificarDesapchoFacturado(obj.documentos, obj.empresa);
+        obj.documentoId = obj.facturacionCosmitet === 1 ? await gblQry.obtenerVariableSystem(`documento_factura_cosmitet_${obj.empresaId}`, 'FacturasDespacho') : obj.documentoId;
+        await this.verificarDesapchoFacturado(obj.documentos, obj.empresaId);
         let documentoFacturacion = await this.fndsQry.listarPrefijosFacturas({documentoId: obj.documentoId})
         documentoFacturacion = await this.definirConsecutivoAlterno({...documentoFacturacion});
         obj.prefijo = documentoFacturacion.id;
@@ -235,9 +250,9 @@ export default  class FacturacionDespachosHlp {
         if(invalidos.length)
             throw { msg: `En los siguientes productos el total costo supera el valor total: ${invalidos.map(item => item.codigo_producto + ' (' + item.lote + '-' + item.fecha_vencimiento_producto.split(' ')[0] + ') Costo: ' + item.total_costo + ' Valor: ' + item.valor_total_iva  ).join(',')}`};
         await this.fndsQry.insertarFacturaAgrupadaDetalle(detalle, 'inv_facturas_agrupadas_despacho_d', trx);
-        await this.__ValidarValorFactura({empresaId: obj.empresa, prefijo:obj.prefijo, facturaFiscal: obj.numeracion, agrupada: true, docts: documentosFacturacion}, trx);
+        await this.__ValidarValorFactura({empresaId: obj.empresaId, prefijo:obj.prefijo, facturaFiscal: obj.numeracion, agrupada: true, docts: documentosFacturacion}, trx);
         await this.__ValidarEstadoDesapachos(trx);
-        await this.__ValidarDetalleFactura(obj.empresa, obj.prefijo, obj.numeracion, true, trx, detalle.length);
+        await this.__ValidarDetalleFactura(obj.empresaId, obj.prefijo, obj.numeracion, true, trx, detalle.length);
         await this.__ValidarSaltoConsetivo(obj.prefijo, trx);
         await this.fndsQry.actualizarEstadoFacturaPedido({pedidos: documentosFacturacion.map(el => el.pedido), estado: '1'}, trx)
         obj.agrupada = true;
@@ -288,9 +303,9 @@ export default  class FacturacionDespachosHlp {
         if(invalidos.length)
             throw { msg: `En los siguientes productos el total costo supera el valor total: ${invalidos.map(item => item.codigo_producto + ' (' + item.lote + '-' + item.fecha_vencimiento_producto.split(' ')[0] + ') Costo: ' + item.total_costo + ' Valor: ' + item.valor_total_iva  ).join(',')}`};
         await this.fndsQry.__insertarFacturaIndividualDetalle(detalle, trx);
-        await this.__ValidarValorFactura({empresaId: obj.empresa, prefijo:obj.prefijo, facturaFiscal: obj.numeracion, agrupada: false, docts: documentosFacturacion}, trx);
+        await this.__ValidarValorFactura({empresaId: obj.empresaId, prefijo:obj.prefijo, facturaFiscal: obj.numeracion, agrupada: false, docts: documentosFacturacion}, trx);
         await this.__ValidarEstadoDesapachos(trx);
-        await this.__ValidarDetalleFactura(obj.empresa, obj.prefijo, obj.numeracion, false, trx, detalle.length);
+        await this.__ValidarDetalleFactura(obj.empresaId, obj.prefijo, obj.numeracion, false, trx, detalle.length);
         await this.__ValidarSaltoConsetivo(obj.prefijo, trx);
         await this.fndsQry.actualizarEstadoFacturaPedido({pedidos: documentosFacturacion.map(el => el.pedido), estado: '1'})
         if(obj.facturaEspecial === 1){
@@ -391,7 +406,7 @@ export default  class FacturacionDespachosHlp {
 
     async actualizarNumeroFacturaT(obj, trx){
         obj.facturaFiscal = await this.fndsQry.actualizarNumeroFacturaT(obj, trx);
-        await this.consultarExisteFactura(obj.empresa, obj.prefijo, obj.facturaFiscal);
+        await this.consultarExisteFactura(obj.empresaId, obj.prefijo, obj.facturaFiscal);
         await this.fndsQry.actualizarNumeracionT(obj, trx);
         await this.fndsQry.insertarPcFactura({...obj, swTipoFactura: '1'}, trx);
         return obj.facturaFiscal;

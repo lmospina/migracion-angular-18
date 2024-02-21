@@ -25,7 +25,7 @@ export class FacturacionDespachosComponent implements OnInit {
         { text: "Nombres", tipo:'Nombres', divide:true},
     ];
     tipoBusqueda:any = this.tiposBusqueda[0];
-    page = {limit: this.tabla.limit, count: this.tabla.limit, offset: 0, pageSize: this.tabla.limit, number: 1}
+    page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
 
     constructor(
         private srvc: FacturacionDespachosService,
@@ -78,7 +78,7 @@ export class FacturacionDespachosComponent implements OnInit {
      async listarClientes() {
         if(this.filtroBusqueda.length > 2){
             this.loading = true;
-            const listado = await this.srvc.get('listarClientes', { terminoBusqueda: this.filtroBusqueda, pagina: 1, tipo: this.tipoBusqueda?.tipo || 'TipoTercero', tipoTercero: this.tipoBusqueda?.id});
+            const listado = await this.srvc.get('listarClientes', { terminoBusqueda: this.filtroBusqueda, pagina: this.page.number, tipo: this.tipoBusqueda?.tipo || 'TipoTercero', tipoTercero: this.tipoBusqueda?.id});
             this.loading = false;
             if(this._snackBar.valError(listado)) return;
             this.clientes = listado.payload;

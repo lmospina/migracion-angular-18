@@ -2,7 +2,7 @@
 <div class="dft_flex dft_align_flex">
     <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
         <mat-label># Pedido</mat-label>
-        <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="pedido">
+        <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="pedidoClienteId">
     </mat-form-field>&nbsp;&nbsp;&nbsp;
     <app-dft-select-data [data]="tiposIdTercero" [label]="'Tercero ...'" class="dft_mr_right_10" [value]="tipoIdTercero"  (onValueChange)="tipoIdTercero=$event"></app-dft-select-data>
     <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
@@ -14,13 +14,51 @@
         <mat-label>{{prefijoFactura?.text || 'Numero Factura ...'}}</mat-label>
         <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="facturaFiscal">
     </mat-form-field>&nbsp;&nbsp;&nbsp;
-    <app-dft-select-data [data]="prefijosDocumento" [label]="'Num Documento ...'" class="dft_mr_right_10" [value]="prefijoDocumento"  (onValueChange)="prefijoDocumento=$event"></app-dft-select-data>
-    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
-        <mat-label>{{prefijoDocumento?.text || 'Num Documento ...'}}</mat-label>
-        <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="numeroDocumento">
-    </mat-form-field>&nbsp;&nbsp;&nbsp;
     <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
         <mat-label>Nombre Tercero</mat-label>
         <input matInput placeholder="Buscar" (keypress)="buscadorFacturas($event)" [(ngModel)]="nombreTercero">
     </mat-form-field>
+</div>
+<div>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+            #my_table_ class="material striped"
+            [rows]="pedidos"
+            [headerHeight]="50"
+            [columnMode]="tabla.ColumnMode.force"
+            [rowHeight]="35"
+            [limit]="page.limit"
+            [footerHeight]="50"
+            [scrollbarH]="tabla.scrollH"
+            [loadingIndicator]="loading"
+            [externalPaging]="true"
+            [count]="page.count"
+            [offset]="page.offset"
+            (page)="cambiarPagina($event)"
+            [reorderable]="true"
+    >
+        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+        <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
+            <div class="div_center" *ngIf="(col.name == 'inhabil. despacho')">
+                <mat-slide-toggle style="width: 12%; margin-left: 5px;" color="primary" [(ngModel)]="row.inhabilitarFactura" [disabled]="row.firmaUrl" (change)="inahilitarDespachoFactura($event, row)"></mat-slide-toggle>
+            </div>
+            <div class="div_center" *ngIf="(col.name == 'Opc')">
+                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones">
+                    <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                    <button mat-menu-item >
+                        <span>Sincronizar FI</span>
+                    </button>
+                    <button mat-menu-item >
+                        <span>Imp. Factura</span>
+                    </button>
+                    <button mat-menu-item >
+                        <span>Factura DIAN</span>
+                    </button>
+                </mat-menu>
+            </div>
+            <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
+        </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
 </div>

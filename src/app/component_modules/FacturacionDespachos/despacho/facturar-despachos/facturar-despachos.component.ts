@@ -24,7 +24,7 @@ export class FacturarDespachosComponent implements OnInit {
     filtroBusqueda:string = '';
     columnas:any = {...this.tabla.columnas};
     loading:boolean = false;
-    page = {limit: this.tabla.limit, count: this.tabla.limit, offset: 0, pageSize: this.tabla.limit, number: 1}
+    page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
 
     constructor(
         private srvc: FacturacionDespachosService,
@@ -380,21 +380,20 @@ export class FacturarDespachosComponent implements OnInit {
     }
 
     async generarFactura(agrupada:boolean, despacho:any = null){
-        this.router.navigateByUrl(`/FacturacionDespachos/Despacho`, { state: {step: 0, prefijo: 'FED', facturaFiscal: 26} });
-        // this.tipoPagoFactura = '3';
-        // this.documento = this.documentos[0];
-        // if(!this.documento?.documentoId || !this.tipoPagoFactura)
-        //     this._snackBar.open('El tipo de pago y docuemnto de facturación son requeridos', 'w')
-        // else if(agrupada && Object.keys(this.docs).length < 2)
-        //     this._snackBar.open('Debe seleccionar mas de un despacho', 'w')
-        // else{
-        //     const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-        //         data: {title: `Generar factura ${agrupada ? 'agrupada' : 'individual'}`, mensaje: `Confirma que realizara la facturacion , con el prefijo ${this.documento.prefijo} ?
-        //                     ${agrupada ? `Para los despachos ${Object.values(this.docs).map(el => Object.keys(el).join(', ')).join(', ')}?` : `` }`}, height: 'auto', width: '40%',});
-        //     dialogRef.afterClosed().subscribe(async result => {
-        //         await this.generacionFactura(agrupada, despacho);
-        //     })
-        // }
+        this.tipoPagoFactura = '3';
+        this.documento = this.documentos[0];
+        if(!this.documento?.documentoId || !this.tipoPagoFactura)
+            this._snackBar.open('El tipo de pago y docuemnto de facturación son requeridos', 'w')
+        else if(agrupada && Object.keys(this.docs).length < 2)
+            this._snackBar.open('Debe seleccionar mas de un despacho', 'w')
+        else{
+            const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                data: {title: `Generar factura ${agrupada ? 'agrupada' : 'individual'}`, mensaje: `Confirma que realizara la facturacion , con el prefijo ${this.documento.prefijo} ?
+                            ${agrupada ? `Para los despachos ${Object.values(this.docs).map(el => Object.keys(el).join(', ')).join(', ')}?` : `` }`}, height: 'auto', width: '40%',});
+            dialogRef.afterClosed().subscribe(async result => {
+                await this.generacionFactura(agrupada, despacho);
+            })
+        }
     }
 
     async generacionFactura(agrupada: boolean, despacho:any = null){
@@ -422,7 +421,7 @@ export class FacturarDespachosComponent implements OnInit {
         let response = await this.srvc.post(agrupada  ? 'generarFacturaAgrupada' : 'generarFacturaIndividual', {
             terminoBusqueda: this.filtroBusqueda,
             empresa: this.srvc.emp.empresa_id,
-            pagina: 1,
+            pagina: this.page.number,
             tipoIdTercero: this.cliente.tipo_id_tercero,
             terceroId: this.cliente.tercero_id,
             tipoPago: this.tipoPagoFactura,
@@ -442,7 +441,7 @@ export class FacturarDespachosComponent implements OnInit {
                 <h2 style="display: inline; margin: 0">Factura:</h2> <h3 style="display: inline; margin: 0;"><b>${response.prefijo}-${response.facturaFiscal}</b></h3>
             `, esHtml: true, _quitarBotones: true}, height: 'auto', width: '40%',});
         dialogRef.afterClosed().subscribe(async result => {
-            this.router.navigateByUrl(`/FacturacionDespachos/Despacho`, { state: {step: 1} });
+            this.router.navigateByUrl(`/FacturacionDespachos/Despacho`, { state: {step: 1, prefijo: response.prefijo, facturaFiscal: response.facturaFiscal} });
         })
     }
 

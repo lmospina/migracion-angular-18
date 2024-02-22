@@ -1,20 +1,17 @@
 import { Request, Response, NextFunction } from 'express';
 import DocumentosBodegasHelpers from './documentosBodegas.helpers';
-import DocumentosBodegasQuery from './documentosBodegas.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
 export default class documentosbodegasController {
 
     dsbsHlp: DocumentosBodegasHelpers;
-    dsbsQry: DocumentosBodegasQuery;
     Error: any;
     Glb: Global;
 
 
     constructor() {
         this.dsbsHlp = new DocumentosBodegasHelpers();
-        this.dsbsQry = new DocumentosBodegasQuery();
         this.Error = new Error();
         this.Glb = new Global();
     }
@@ -311,22 +308,17 @@ export default class documentosbodegasController {
 
     async eliminarItem (req: Request, res: Response)
     {
-        var data = req.body;
-        console.log("eliminarItemE007 >> documentosbodegasController ", data);
-        const newToken = res.getHeader("newToken");
+        let data:any = req.body;
+        let campos = [
+            {op: 'doc_tmp_id', txt: 'id del temporal'},
+            {op: 'item_id', txt: 'id del item'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
 
-        try {
-            const resultado:any = await this.dsbsHlp.eliminarItemE007(data);
-            resultado.newToken = newToken;
-            console.log('resultado de eliminarItemE007 >> ', resultado);
-            res.send(resultado);
-            return true;
+        let response = await this.dsbsHlp.dsbsQry.eliminarItem(data);
+        res.send(this.Glb.r({error: false, payload:response}));
 
-        } catch (error) {
-            const response = { error: true, payload: error, newToken: newToken };
-            res.send(response);
-            return false;
-        }
 
     }
 
@@ -336,24 +328,17 @@ export default class documentosbodegasController {
      * @param res
      * @returns
      */
-    async listarProductosAdd (req: Request, res: Response)
-    {
-        var data = req.body;
+    async listarProductosAdd(req:Request, res:Response){
+        let data:any = req.query;
+        let campos = [
+            {op: 'doc_tmp_id', txt: 'id del temporal'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
 
-        console.log("listarpedidosAdd >> documentosbodegasController ", data);
-        const newToken = res.getHeader("newToken");
+        let response = await this.dsbsHlp.dsbsQry.listarProductosAdd(data);
+        res.send(this.Glb.r({error: false, payload:response}));
 
-        try {
-            const lista_Productos_seleccionados:any = await this.dsbsHlp.listarProductosAdd(data);
-            lista_Productos_seleccionados.newToken = newToken;
-            console.log("lista_Productos_seleccionados >> documentosbodegasController ", lista_Productos_seleccionados );
-            res.send(lista_Productos_seleccionados);
-            return true;
-        } catch (err) {
-            const response = { error: true, payload: err, newToken: newToken };
-            res.send(response);
-            return false;
-        }
     }
 
     /**
@@ -687,14 +672,14 @@ export default class documentosbodegasController {
      * @returns {response {error: bool, payload: any[]}}
      */
     async eliminarGetDocTemporal(req: Request, res: Response) {
-        var obj = req.query;
+        var obj = req.body;
         let campos = [
             {op: 'doc_tmp_id', txt: 'bodega farmacia'},
             {op: 'usuarioId', txt: 'usuario'},
         ];
         let validacion = this.Glb.validarCampos(obj, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.dsbsHlp.eliminarGetDocTemporal(req.query);
+        let response = await this.dsbsHlp.eliminarGetDocTemporal(obj);
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 

@@ -551,19 +551,22 @@ class DocumentosBodegasQuery {
      * @param obj array que contiene los campos doc_tmp_id, usuario_id y item_id
      * @returns # de registros eliminados del temporal del movimiento bodega
      */
-    async eliminarItemE007(obj)
+    async eliminarItem(obj, transaccion = null)
     {
-     var sql = `delete from inv_bodegas_movimiento_tmp_d
+        var sql = `delete from inv_bodegas_movimiento_tmp_d
         where
             doc_tmp_id = :1
             and usuario_id = :2
             and item_id = :3`;
 
 
-        const query_0 = knex.raw(sql, { 1: obj.doc_tmp_id, 2: obj.usuarioId, 3: obj.item_id  });
-        console.log("consulta en eliminarItemE007 -->>>> ---->>>>", query_0.toString());
-        const query = await query_0;
-        return query;
+        var query = knex.raw(sql, { 1: obj.doc_tmp_id, 2: obj.usuarioId, 3: obj.item_id  });
+
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de eliminarItem ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el item.', null, null, transaccion);
     }
 
     /**
@@ -571,7 +574,7 @@ class DocumentosBodegasQuery {
      * @param obj array que contiene los campos doc_tmp_id y usuario_id
      * @returns lista de los productos guardados en el temporal del documento
      */
-    async listarProductosAdd(obj) {
+    async listarProductosAdd(obj, transaccion = null) {
 
         var sql = ` select
                         "invD"."item_id",
@@ -592,10 +595,17 @@ class DocumentosBodegasQuery {
                         "invD"."doc_tmp_id" = :1
                         and "invD"."usuario_id" = :2`;
 
-        const query_0 = knex.raw(sql, {1: obj.doc_tmp_id, 2: obj.usuarioId});
-        console.log("consulta en listarProductosAdd -->>>> ---->>>>", query_0.toString());
-        const query = await query_0;
-        return query;
+        var query  = knex.raw(sql, {1: obj.doc_tmp_id, 2: obj.usuarioId});
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de listarProductosAdd ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+
+        // const query_0 = knex.raw(sql, {1: obj.doc_tmp_id, 2: obj.usuarioId});
+        // console.log("consulta en listarProductosAdd -->>>> ---->>>>", query_0.toString());
+        // const query = await query_0;
+        // return query;
     }
 
     /**
@@ -845,57 +855,50 @@ class DocumentosBodegasQuery {
 
     async eliminarMovimientoConceptoEgreso(parametros, transaccion: any = null)
     {
-        try {
+        
             var query = knex('inv_bodegas_movimiento_tmp_conceptos_egresos')
                 .where('doc_tmp_id', parametros.doc_tmp_id)
                 .andWhere('usuario_id', parametros.usuarioId)
                 .del();
 
             if (transaccion) query.transacting(transaccion);
+            console.log("\n\nQuery de eliminarMovimientoConceptoEgreso ->   ", query.toString());
             let result = await this.Glb.builderSelectResponse(query, false, transaccion);
-            return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal (inv_bodegas_movimiento_tmp_conceptos_egresos)', null, null, transaccion);
-        } catch (error) {
-            console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
-            return { error: true, payload: error }
-        }
+            return this.Glb.query({result, transaccion});
+      
     }
 
     async eliminarDocumentoTemporal_d(parametros, transaccion: any = null)
     {
         console.log("parametros en eliminarDocumentoTemporal_d >>> ", parametros );
         // var doc_tmp_id = parametros.doc_tmp_id
-        try {
+        
             var query = knex('inv_bodegas_movimiento_tmp_d')
                 .where('doc_tmp_id', parametros.doc_tmp_id)
                 .andWhere('usuario_id', parametros.usuarioId)
                 .del();
 
             if (transaccion) query.transacting(transaccion);
+            console.log("\n\nQuery de eliminarDocumentoTemporal_d ->   ", query.toString());
             let result = await this.Glb.builderSelectResponse(query, false, transaccion);
             return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal (inv_bodegas_movimiento_tmp_d)' , null, null, transaccion);
 
-        } catch (error) {
-            console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
-            return { error: true, payload: error }
-        }
     }
 
     async deleteDocumentoTemporal(parametros:any, transaccion = null){
 
-        try {
+        
             var query = knex('inv_bodegas_movimiento_tmp')
                 .where('doc_tmp_id', parametros.doc_tmp_id)
                 .andWhere('usuario_id', parametros.usuarioId)
                 .del();
 
             if (transaccion) query.transacting(transaccion);
+            console.log("\n\nQuery de deleteDocumentoTemporal ->   ", query.toString());
             let result = await this.Glb.builderSelectResponse(query, false, transaccion);
             // return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal (inv_bodegas_movimiento_tmp)', null, null, transaccion);
             return this.Glb.query({result, transaccion});
-        } catch (error) {
-            console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
-            return { error: true, payload: error }
-        }
+     
     }
 
     async getDoc(parametros, transaccion: any = null)

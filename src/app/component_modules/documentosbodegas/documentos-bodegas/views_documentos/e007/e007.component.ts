@@ -74,10 +74,11 @@ export class E007Component implements OnInit {
    */
   async buscarlistProductoSeleccionados ()
   {
-    console.log("vamos en productos seleccionados 1");
     var obj = { doc_tmp_id: this.doc_tmp_id }
-    const listar_Pedidos = await this.E007Service.obtenerProductosSeleccioados(obj);
-    this.listProductoAdd=listar_Pedidos;
+    let listar_Pedidos = await this.E007Service.get('listarProductosAdd', obj);
+    console.log("listar_Pedidos >>>> ", listar_Pedidos);
+    if (this._snackBar.valError(listar_Pedidos)) return;
+    this.listProductoAdd=listar_Pedidos.payload;
     this.inicializarTabla();
 
     // this.inicializarTabla(this.documetosObj, this.listProductoAdd)
@@ -127,7 +128,7 @@ export class E007Component implements OnInit {
     console.log("miremos los clientes >>>> ", this.cliente);
 
     this.data.observacion = this.observacion;
-    this.data.cliente = this.cliente;
+    this.data.tercero = this.cliente;
     this.data.tipoEngreso = this.tipoEngreso;
     this.data.doc_tmp_id = this.doc_tmp_id;
 
@@ -178,7 +179,7 @@ export class E007Component implements OnInit {
       item_id: item.item_id,
       doc_tmp_id: this.doc_tmp_id
      };
-    const eliminarItem = await this.E007Service.eliminarItem(obj);
+    let eliminarItem = await this.E007Service.post('eliminarItem', obj);
     this.buscarlistProductoSeleccionados();
 
   }
@@ -233,11 +234,10 @@ export class E007Component implements OnInit {
       doc_tmp_id: this.doc_tmp_id
     }
 
-    const eliminar_documento= await this.E007Service.eliminarGetDocTemporal(obj).then(result=>{
-      this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
-
-    })
-
+    let eliminar_documento = await this.E007Service.post('eliminarGetDocTemporal', obj);
+    console.log("eliminar_documento >>>> ", eliminar_documento);
+    if (this._snackBar.valError(eliminar_documento)) return;
+    this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
 
   }
 

@@ -47,7 +47,7 @@ router.route('/listarDocumetosTemporales')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.listarDocumetosTemporales, wrap, req, res)());
 
 router.route('/eliminarGetDocTemporal')
-    .get((req: any, res: any) => tcWrapper(documentosbodegas.eliminarGetDocTemporal, wrap, req, res)());
+    .post((req: any, res: any) => tcWrapper(documentosbodegas.eliminarGetDocTemporal, wrap, req, res)());
 
 router.route('/newDocTemporal')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.newDocTemporal, wrap, req, res)());
@@ -59,7 +59,7 @@ router.route('/eliminarItem')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.eliminarItem, wrap, req, res)());
 
 router.route('/listarProductosAdd')
-    .post((req: any, res: any) => tcWrapper(documentosbodegas.listarProductosAdd, wrap, req, res)());
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarProductosAdd, wrap, req, res)());
 
 router.route('/crearDocumento')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.crearDocumento, wrap, req, res)());

@@ -117,7 +117,10 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
         doc_tmp_id: row.doc_tmp_id
       }
 
-      const eliminar_documento= await this.TemporalesDocumentosBodegasService.eliminarGetDocTemporal(obj);
+      // const eliminar_documento= await this.TemporalesDocumentosBodegasService.eliminarGetDocTemporal(obj);
+      let eliminar_documento = await this.TemporalesDocumentosBodegasService.post('eliminarGetDocTemporal', obj);
+      console.log("eliminar_documento >>>> ", eliminar_documento);
+      if (this._snackBar.valError(eliminar_documento)) return;
       var a =this.listarDocumetosTemporales('');
     }
   }

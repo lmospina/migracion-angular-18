@@ -141,8 +141,8 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
       if (this.data.doc_tmp_id === "" || this.data.doc_tmp_id === "00000") {
         var obj = {
-          tipo_id_tercero: this.data.cliente.tipo_id_tercero,
-          tercero_id: this.data.cliente.tercero_id,
+          tipo_id_tercero: this.data.tercero.tipo_id_tercero,
+          tercero_id: this.data.tercero.tercero_id,
           observacion: this.data.observacion,
           concepto_egreso_id: this.data.tipoEngreso.concepto_egreso_id,
           bodegas_doc_id: this.data.bodegas_doc_id

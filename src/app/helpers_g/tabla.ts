@@ -140,6 +140,17 @@ export default class AppHelper {
         "buttonEstdos _color_white _bg_primary",
     ]
 
+    tiposProducto: Array<any> = [
+        {name: 'Todos',class: '_bg_primary', id: '0'},
+        {name: 'Normales',class: '_bg_success', id: '1', cod: 'N'},
+        {name: 'Alto Costo',class: '_bg_danger', id: '2', cod: 'A'},
+        {name: 'Controlados',class: '_bg_info', id: '3', cod: 'C'},
+        {name: 'Insumos',class: '_bg_warning', id: '4', cod: 'I'},
+        {name: 'Neveras',class: '_bg_secondary', id: '5', cod: 'Ne'},
+        {name: 'Nutricional',class: '_bg_info', id: '8', cod: 'Nu'},
+        {name: 'Gerencia',class: '_bg_info', id: '9', cod: 'Ge'},
+      ];
+
     public bods: any =  {DUA: '_bg_primary',COS: '_bg_success',BAR: '_bg_warning'};
 
      //Objeto predeterminado
@@ -228,6 +239,15 @@ export default class AppHelper {
         if(type == 'center')
             clase = 'div_center';
         return clase;
+    }
+
+    /**
+     * metodo que indica que tipo de producto es el medicamento o insumo (normales, Normales, Alto Costo, Controlados, Insumos, Neveras, etc)
+     * @param id tipo_producto_id del producto
+     * @returns
+     */
+    public obtenerTipoProdcucto(id) {
+        return this.tiposProducto.find((item) => item.id == id);
     }
 
 

@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import ApiRoutes from 'src/app/lib/API_routes';
 import ComunicacionesService from '../../comunicaciones.service';
-
+import { global } from '../../../helpers_g/global';
 @Injectable({
   providedIn: 'root'
 })
 export class TemporalesDocumentosBodegasService {
 
   emp: any = JSON.parse(localStorage.getItem('data') || '{}');
-
+  modulo: any = { ...global.modulo };
   constructor(private comunicacionesService: ComunicacionesService) { }
 
   async listarTiposDocumentosBodegaEmpresa(obj) {
@@ -52,23 +52,24 @@ export class TemporalesDocumentosBodegasService {
   }
   
   
-  async eliminarGetDocTemporal(obj) {
 
-    var url = ApiRoutes.bodegas.eliminarGetDocTemporal;
 
-    const eliminarGetDocTemporal = await this.comunicacionesService.getRequest(url, obj, this.emp);
-    console.log("respuesta en eliminarGetDocTemporal >>>> ", eliminarGetDocTemporal);
-    
-    try {
-      if (!eliminarGetDocTemporal.error) {
+  async get(api, obj: any) {
+    var url = ApiRoutes.bodegas[api];
+    const response = await this.comunicacionesService.getRequest(url, obj, this.emp);    
+    return response;
+  }
 
-        return eliminarGetDocTemporal.payload;
+  async post(api, obj: any) {    
+    var url = ApiRoutes.bodegas[api];
+    const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp);
+    return listaProductos;
+  }
 
-      } else {
-        throw eliminarGetDocTemporal;
-      }
-    } catch (error) {
-      return error;
-    }
+  async put(api, obj: any, id) {
+    var url = ApiRoutes.bodegas[api];
+    const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp, id);
+    return listaProductos;
+  
   }
 }

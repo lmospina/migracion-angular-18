@@ -25,6 +25,12 @@ class documentosBodegasHelpers {
 
   }
 
+  async prueba()
+  {
+    console.log("funciono!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+    return true
+  }
+
   /**
    *  valida la infomaciopn de los documentos de bodegas
    * @param obj - array {empresaId: string,centroUtilidadId: string,bodegaId: string,usuarioId: string}
@@ -333,32 +339,6 @@ class documentosBodegasHelpers {
   }
 
   /**
-   * valida que se elimine el producto de en la base de datos
-   * @param obj array {item_id, doc_tmp_id}
-   * item_id ide del item a eliminar
-   * doc_tmp_id id del temporal a eliminar
-   * @returns
-   */
-  async eliminarItemE007(obj) {
-
-    var eliminarItem = this.dsbsQry.eliminarItemE007(obj)
-      .then(resultado => {
-        console.log("respuesta en eliminarItemE007 >>> ", resultado);
-        if (resultado.rows.length > 0 || resultado.rowCount > 0) {
-          return { error: false, payload: resultado };
-
-        } else {
-          throw "Error al eliminar el Item E007.";
-
-        }
-      })
-      .catch(err => {
-        return { error: true, payload: err };
-      });
-    return eliminarItem;
-  }
-
-  /**
    * Metodo que lista los productos agregados al temporal del documento
    * @param obj array: {doc_tmp_id }
    * @returns
@@ -487,13 +467,18 @@ class documentosBodegasHelpers {
   {
     let trx = await this.dsbsQry.knex.transaction();
 
-    await this.dsbsQry.eliminarDocumentoTemporal_d(obj, trx);
-    await this.dsbsQry.eliminarMovimientoConceptoEgreso(obj, trx);
-    await this.dsbsQry.deleteDocumentoTemporal(obj, trx);
-
-    // trx.rollback();
-    trx.commit();
-    return false;
+    try {
+      
+      await this.dsbsQry.eliminarDocumentoTemporal_d(obj, trx);
+      await this.dsbsQry.eliminarMovimientoConceptoEgreso(obj, trx);
+      await this.dsbsQry.deleteDocumentoTemporal(obj, trx);
+      trx.commit();
+      return false;
+    } catch (error) {
+      trx.rollback();
+      console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+      throw error;
+    }    
 
   }
 

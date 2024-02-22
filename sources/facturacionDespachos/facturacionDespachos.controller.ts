@@ -12,6 +12,12 @@ export default class FacturacionDespachosController {
         await this.fncsHlp.pscsCtr().pscsHlp.tcrsCtl().listarTiposTerceros(req, res);
     }
 
+    async listarClientesGeneral(req:Request, res:Response){
+        await this.fncsHlp.pscsCtr().pscsHlp.tcrsCtl().listaClientes(req, res);
+    }
+
+
+
     /**
         * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
         * @returns {response {error: bool, payload: any[]}}

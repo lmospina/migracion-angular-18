@@ -49,6 +49,13 @@ router.route('/listarFacturasConsumoBarranquillaTemporales')
 router.route('/generarFacturasAgrupadasEnProceso')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarFacturasAgrupadasEnProceso, wrap, req, res)());
 
+// router.route('/subirArchivo')
+//     .post((req:any, res:any) => tcWrapper(facturacionDespachos.subirArchivo, wrap, req, res)());
+
+
+router.route('/listarClientesGeneral')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.listarClientesGeneral, wrap, req, res)());
+
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

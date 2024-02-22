@@ -19,6 +19,7 @@ export class DialogUploadExcelComponent {
     @Input() ctrl: any;
     @Input() title: any = "Subir Archivo Plano";
     @Input() descripcion: any;
+    @Input() infoAdicional: any;
 
     public files: any[] = [];
     disableButton: boolean = true;
@@ -27,6 +28,7 @@ export class DialogUploadExcelComponent {
     cabecera: any
     prb: any
     data:any = null;
+    adicional: any = {};
 
 
     constructor(
@@ -175,7 +177,9 @@ export class DialogUploadExcelComponent {
 
 
             //Ejecuta la funcion envidada
-            let response: any = await this.metodo.apply(this.ctrl, [data]);
+            let resp = [data];
+            if(this.infoAdicional) resp.push(this.adicional)
+            let response: any = await this.metodo.apply(this.ctrl, resp);
             console.log('response ::::::::::::::::::', response);
 
             //Valida si retornaron un boolean indicando si se cierra el modal o la propiedad cloese dentro del objeto
@@ -193,6 +197,13 @@ export class DialogUploadExcelComponent {
             this.disableButton = false;
         }
 
+    }
+
+    asignar(campo:string, $event, padre = undefined){
+        if(padre)
+            this[padre][campo] = $event;
+        else
+            this[campo] = $event;
     }
 
 }

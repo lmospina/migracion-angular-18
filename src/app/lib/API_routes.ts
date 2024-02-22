@@ -382,6 +382,9 @@ const ApiRoutes = {
         procesosFacturacion: ruta('procesosFacturacion',facturacionDespachos),
         generarFacturasAgrupadasEnProceso: ruta('generarFacturasAgrupadasEnProceso',facturacionDespachos),
         listarFacturasConsumoBarranquillaTemporales: ruta('listarFacturasConsumoBarranquillaTemporales',facturacionDespachos),
+        listarClientesGeneral: ruta('listarClientesGeneral',facturacionDespachos),
+        subirArchivo: ruta('subirArchivo',facturacionDespachos),
+
 
 
 

@@ -1,11 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import Tabla from '../../../../helpers_g/tabla';
 import Form from '../../../../helpers_g/form';
+import Texto from '../../../../helpers_g/texto';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import { FacturacionDespachosService } from '../../../../services/FacturacionDespachos/facturacion-despachos/facturacion-despachos.service';
 import { StepService } from '../../../../services/step-service.service';
 import { DialogConfirmarComponent } from '../../../../component_utilities/dialog-confirmar/dialog-confirmar.component';
+import { DialogExcelUploadComponent } from '../../../../component_utilities/dialog-excel-upload/dialog-excel-upload.component';
 
 @Component({
   selector: 'app-facturacion-clinicas',
@@ -35,6 +37,7 @@ export class FacturacionClinicasComponent implements OnInit {
 
     constructor(
         private srvc: FacturacionDespachosService,
+        private texto: Texto,
         public dialog: NgDialogAnimationService,
         public tabla: Tabla,
         public form: Form,
@@ -117,12 +120,92 @@ export class FacturacionClinicasComponent implements OnInit {
         await this.listarTemporales();
     }
 
+    async openUploadFile() {
+        // let columnas = ['codigo', 'cantidad', 'lote', 'fecha_vencimiento', 'valor_unitario', 'iva'];
+        // const dialogRef = this.dialog.open(DialogExcelUploadComponent, {
+        //     data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas, title: 'Cargar productos a facturar', descripcion: 'Solo se agregaran a la cotización los productos que son 100% validos.', infoAdicional: {
+        //         obtenerFarmacias: this.obtenerFarmacias},
+        //     }, disableClose: true, height: 'auto', width: '40%',
+        // });
+        // dialogRef.afterClosed().subscribe(async result => {
+
+        // });
+        this.cargarPlanoProductos(null, null);
+    }
+
+    async cargarPlanoProductos(productos, data){
+        data = {
+            "farmacia": {
+                "tipo_id_tercero": "NIT",
+                "tercero_id": "892200273",
+                "direccion": "CR 25 23 26 AV LAS PEÑITAS",
+                "telefono": "2821667",
+                "email": "facturacionelectronica@clipesincelejo.com",
+                "nombre_tercero": "CLINICA LAS PEÑITAS S.A.S.",
+                "descripcion": "NIT 892200273 - CLINICA LAS PEÑITAS S.A.S.",
+                "tipo_bloqueo_id": "1",
+                "bloqueo": "ACTIVO",
+                "contrato_cliente_id": 1926,
+                "pais": "COLOMBIA",
+                "departamento": "SUCRE",
+                "municipio": "SINCELEJO",
+                "estado_contrato": "1",
+                "contrato_vigente": false,
+                "sw_tipo_producto": "0",
+                "sw_unidad_medida": "0"
+            },
+            "nombreCorte": "Corte Prueba",
+            "observacion": "Se factura de prueba"
+        }
+        productos = [
+            {
+                "codigo": "133P1600001",
+                "cantidad": 13,
+                "lote": "22271452",
+                "fecha_vencimiento": 45291,
+                "valor_unitario": 11609.5,
+                "iva": 0
+            },
+            {
+                "codigo": "133P1600001",
+                "cantidad": 4,
+                "lote": "22271452",
+                "fecha_vencimiento": 45291,
+                "valor_unitario": 11609.5,
+                "iva": 0
+            },
+            {
+                "codigo": "133P1600001",
+                "cantidad": 5,
+                "lote": "22271452",
+                "fecha_vencimiento": 45291,
+                "valor_unitario": 11609.5,
+                "iva": 0
+            }
+        ];
+        if(!data?.farmacia?.tercero_id || this.texto.isEmpty(data.nombreCorte) || this.texto.isEmpty(data.nombreCorte) || productos.length)
+            this._snackBar.open('Todos los campos son requeridos', 'e');
+        else{
+            console.log('vamos bien');
+            return true;
+        }
+    }
+
+
+    async obtenerFarmacias(terminoBusqueda){
+        console.log('terminoBusqueda ::::::::::::::::::', terminoBusqueda);
+        let response = await this.srvc.get('listarClientesGeneral', {terminoBusqueda});
+        if(this._snackBar.valError(response)) return [];
+        return response.payload;
+    }
+
     async cambiarPagina(event: any): Promise<void> {
         if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
         else this.page.count += this.page.limit
         this.page.number = event.offset + 1;
         await this.listarTemporales();
     }
+
 
     asignar(model: string, event: any) {
         this[model] = event;

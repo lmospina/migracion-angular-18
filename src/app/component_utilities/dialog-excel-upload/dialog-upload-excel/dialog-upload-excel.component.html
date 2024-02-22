@@ -1,23 +1,36 @@
 <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css" integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous">
-
-<div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px; padding: 1rem;">
-
-    <!-- Titulo Formulario -->
-    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-        <mat-toolbar>
-            <span style="margin-inline: auto;">{{ title }}</span>
-        </mat-toolbar>
+<div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <mat-toolbar>
+        <span style="margin-inline: auto;">{{ title }}</span>
+    </mat-toolbar>
+</div>
+<div *ngIf="title == 'Cargar productos a facturar'">
+    <div class="dft_flex dft_column dft_mr_top_10">
+        <div style="width: 100%;">
+            <app-dft-select-srch-ngx _width="40%" [metodo]="infoAdicional.obtenerFarmacias" [config]="{ctrl}" [value]="adicional.farmacia" [data]="adicional.farmacias || []" placeholder="Farmacia"  style="width: 32%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 "
+            (valueChange) = "asignar('farmacia', $event,'adicional')" ></app-dft-select-srch-ngx>
+            <mat-form-field class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(26% - 5px);;margin-left: 2px;">
+                <mat-label>Nombre del Corte</mat-label>
+                <input matInput [(ngModel)]="adicional.nombreCorte">
+            </mat-form-field>
+            <mat-form-field style="width: calc(26% - 5px); height: 50%;margin-left: 2px;" class="dft_mr_top_15 ">
+                <mat-label>Observación Cartera</mat-label>
+                <textarea matInput [(ngModel)]="adicional.observacion"></textarea>
+            </mat-form-field>
+        </div>
     </div>
 
+</div>
+<div style="display: flex;flex-direction: column; margin:1px auto; max-width: 600px; padding: 1rem;">
+
     <div class="dft_mr_top_20" style="text-align: center;align-items: center;">
-        <h2 style="margin-left: auto;margin-right: auto;">Columnas</h2>
+        <!-- <h2 style="margin-left: auto;margin-right: auto;">Columnas</h2> -->
         <table class="center" style="border: 1px solid black;margin-left: auto;margin-right: auto;">
             <tr>
               <th *ngFor="let text of info.columnas;"> {{text}} </th>
             </tr>
           </table>
     </div>
-    <br>
     <div class="dft_mr_top_20" style="text-align: center;">
         <h3>{{ descripcion }}</h3>
     </div>

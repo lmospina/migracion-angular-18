@@ -117,20 +117,33 @@ export default class documentosbodegasController {
      */
     async listarProductosBodegas(req: Request, res: Response) {
 
-        const newToken = res.getHeader("newToken");
-        var data = req.query;
+        // const newToken = res.getHeader("newToken");
+        // var data = req.query;
 
-        try {
-            const lista_producto:any = await this.dsbsHlp.listarProductosBodegas(data);
-            lista_producto.newToken = newToken;
-            console.log("listarProductosBodegas >> documentosbodegasController ", lista_producto);
-            res.send(lista_producto);
-            return true;
-        } catch (err) {
-            const response = { error: true, payload: err, newToken: newToken };
-            res.send(response);
-            return false;
-        }
+        // try {
+        //     const lista_producto:any = await this.dsbsHlp.listarProductosBodegas(data);
+        //     lista_producto.newToken = newToken;
+        //     console.log("listarProductosBodegas >> documentosbodegasController ", lista_producto);
+        //     res.send(lista_producto);
+        //     return true;
+        // } catch (err) {
+        //     const response = { error: true, payload: err, newToken: newToken };
+        //     res.send(response);
+        //     return false;
+        // }
+
+        let data: any = req.query;
+        console.log("data en listarProductosBodegas >>> ",data);
+        
+        let campos = [
+            {op: 'tipo_doc', txt: 'tipo documento' },
+            {op: 'tipobusqueda', txt: 'tipo busqueda' },
+            {op: 'filtroBusqueda', txt: 'filtro busqueda' },
+        ]
+        let validacion = this.Glb.validarCampos(data, campos);
+        if (validacion) throw { msg: validacion };
+        var response = await this.dsbsHlp.listarProductosBodegas(data);
+        res.send(this.Glb.r({error: false, payload:response}));
 
 
     }
@@ -437,7 +450,11 @@ export default class documentosbodegasController {
 
         console.log('generarPDfDocumentoBodega ************************', parametros);
 
-        let campos = [{op: 'empresa_id', txt: 'id empresa'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'numero', txt: 'numero de documento'}, {op: 'tipoEngreso', txt: 'tipo de engreso'}];
+        let campos = [{op: 'empresa_id', txt: 'id empresa'}, 
+        {op: 'prefijo', txt: 'prefijo'}, 
+        {op: 'numero', txt: 'numero de documento'}, 
+        // {op: 'tipoEngreso', txt: 'tipo de engreso'}
+    ];
         let validacion = this.Glb.validarCampos(parametros, campos);
         if(validacion) throw {msg: validacion};
         parametros.serverUrl = this.Glb.getReqReferer(req)

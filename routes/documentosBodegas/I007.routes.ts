@@ -21,6 +21,12 @@ router.route('/validarIngresoProveedor')
 router.route('/crearDocumento')
     .post((req:any, res:any) => tcWrapper(I007.crearDocumento, wrap, req, res)());
 
+router.route('/newDocTemporal')
+    .post((req:any, res:any) => tcWrapper(I007.newDocTemporal, wrap, req, res)());
+
+router.route('/agregarItem')
+    .post((req:any, res:any) => tcWrapper(I007.agregarItem, wrap, req, res)());
+
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

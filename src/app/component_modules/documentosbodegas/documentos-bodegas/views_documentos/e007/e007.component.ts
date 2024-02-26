@@ -131,6 +131,7 @@ export class E007Component implements OnInit {
     this.data.tercero = this.cliente;
     this.data.tipoEngreso = this.tipoEngreso;
     this.data.doc_tmp_id = this.doc_tmp_id;
+    this.data['tipo_doc']='E007';
 
     const dialogRef = this.dialog.open(ListarProductosDocumentosComponent, {
       maxWidth: 'none !important',
@@ -145,7 +146,9 @@ export class E007Component implements OnInit {
         this.doc_tmp_id = result;
       }
       console.log("cuando cerramos este es el result >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ", this.doc_tmp_id);
-      this.buscarlistProductoSeleccionados();
+      if (this.doc_tmp_id != null && this.doc_tmp_id !="" ) {
+        this.buscarlistProductoSeleccionados();
+      }
 
     })
   }

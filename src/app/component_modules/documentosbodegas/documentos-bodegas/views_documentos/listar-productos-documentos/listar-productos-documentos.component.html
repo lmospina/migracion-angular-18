@@ -38,7 +38,7 @@
 
         <div style="width: 100%;">
             <!-- aqui llegamos erick :D-->
-            <div>
+            <div *ngIf="tipo_doc =='E007'">
                 <div [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}">
 
 
@@ -60,17 +60,17 @@
                                             [scrollbarH]="tabla.scrollH" >
 
                                             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnasLotes.cols" class="dft_row_width"
-                                             [name]="col.name" [width]="col.width">
+                                             [name]="col['name']" [width]="col['width']">
 
                                                 <ng-template ngx-datatable-cell-template let-row="row" let-value="value"let-rowIndex="rowIndex" ngx-datatable-cell-template>
 
-                                                    <span title="row[col.prop]" class="ng-star-inserted"
-                                                        *ngIf="(row[col.prop] !== 'dft_action' && col.name !== 'Cantidad')">{{row[col.prop]}}
+                                                    <span title="row[col['prop']]" class="ng-star-inserted"
+                                                        *ngIf="(row[col['prop']] !== 'dft_action' && col['name'] !== 'Cantidad')">{{row[col['prop']]}}
                                                     </span>
                                                     
-                                                    <input matInput type="number" placeholder="0" [(ngModel)]="row.Cantidad" *ngIf="( col.name === 'Cantidad Disponible')">
+                                                    <input matInput type="number" placeholder="0" [(ngModel)]="row.Cantidad" *ngIf="( col['name'] === 'Cantidad Disponible')">
 
-                                                    <button mat-icon-button *ngIf="(col.name === 'Opcion')"
+                                                    <button mat-icon-button *ngIf="(col['name'] === 'Opcion')"
                                                         style="color: #2a4fc6; text-align: center;"  (click)="seleccionarLote(row)">
                                                         <i class="bi bi-check-circle-fill"></i>
                                                     </button>
@@ -88,32 +88,57 @@
                         </ngx-datatable-row-detail>
                         
                         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnasProdutos.cols;"  class="dft_row_width striped"
-                         [name]="col.name" [width]="col.width"  >
+                         [name]="col['name']" [width]="col['width']"  >
                             <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"  ngx-datatable-cell-template>
-                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col.name == 'Codigo Producto')" style="padding:0px;" [ngStyle]="{'text-align': (col['name'] == 'Descripcion') ? 'right': 'center'}" [ngClass]="{'selected-row2': row === selectedLote}">
+                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Codigo Producto')" style="padding:0px;" [ngStyle]="{'text-align': (col['name'] == 'Descripcion') ? 'right': 'center'}" [ngClass]="{'selected-row2': row === selectedLote}">
                                     <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
-                                    {{row[col.prop]}}
+                                    {{row[col['prop']]}}
                                 </span>
                                 <span title="row[col.prop]" class="ng-star-inserted"
-                                    *ngIf="(col.name !== 'Opcion' && col.name !== 'Codigo Producto')" style="padding:0px;" [ngStyle]="{'text-align': (col['name'] == 'Descripcion') ? 'right': 'center'}" [ngClass]="{'selected-row2': row === selectedLote}">{{row[col.prop]}}</span>
+                                    *ngIf="(col['name'] !== 'Opcion' && col['name'] !== 'Codigo Producto')" style="padding:0px;" [ngStyle]="{'text-align': (col['name'] == 'Descripcion') ? 'right': 'center'}" [ngClass]="{'selected-row2': row === selectedLote}">{{row[col['prop']]}}</span>
 
-                                <button mat-icon-button [ngClass]="{'btn_expanRow': row !== selectedLote, 'btn_expanRow_white':row === selectedLote}" (click)="toggleExpandRow(row)" *ngIf="(col.name == 'Opcion')">
+                                <button mat-icon-button [ngClass]="{'btn_expanRow': row !== selectedLote, 'btn_expanRow_white':row === selectedLote}" (click)="toggleExpandRow(row)" *ngIf="(col['name'] == 'Opcion')">
                                     <i class="bi bi-check-circle-fill"></i>
                                 </button>
                             </ng-template>
 
                         </ngx-datatable-column>
+                    </ngx-datatable>
+                </div>
+            </div>
 
+            <div *ngIf="tipo_doc =='I007'">
+                <div [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}">
+
+                    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+                        #my_table_ class="material striped"
+                        [rows]="listProducto"
+                        [headerHeight]="50" 
+                        [columnMode]="tabla.ColumnMode.force"
+                        [rowHeight]="32"
+                        [limit]="tabla.limit" 
+                        [footerHeight]="50"
+                        [scrollbarH]="tabla.scrollH">
+                        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnasProdutos.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
+                            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Codigo')" style="padding:0px; text-align: center;">
+                                    <button class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
+                                        {{row[col['prop']]}}
+                                </span>
+                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones' && col['name'] !== 'Codigo')" style="padding:0px; text-align: center;">
+                                    {{row[col['prop']]}}
+                                </span>
+                                <input matInput type="number" placeholder="0" [(ngModel)]="row.cantidad" *ngIf="( col['name'] === 'Cantidad')">
+                                <input matInput type="date" placeholder="0" [(ngModel)]="row.fecha_vencimiento" *ngIf="( col['name'] === 'Fecha. Vencimiento')" class="_input" style="padding-right: 22%; padding-left: 22%;">
+                                <input matInput type="text" placeholder="0" [(ngModel)]="row.lote" *ngIf="( col['name'] === 'Lote')">
+                                <button mat-icon-button *ngIf="(col['name'] === 'Opcion')" style="color: #2a4fc6; text-align: center;"
+                                    (click)="seleccionar_producto_I007(row)">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                </button>
+                            </ng-template>
+                        </ngx-datatable-column>
 
                     </ngx-datatable>
-
-                    
-
-
-
-
-
-
                 </div>
             </div>
         </div>

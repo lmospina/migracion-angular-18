@@ -129,27 +129,20 @@ class documentosBodegasHelpers {
    */
   async listarProductosBodegas(obj) {
 
+    var lista_produto =null;
 
-    console.log("obj en listarProductosBodegas >> ", obj);
+    if (obj.tipo_doc == 'E007') {
+      lista_produto = await this.dsbsQry.listarProductosBodegas_E007(obj);
+    } else if (obj.tipo_doc == 'I007') {
+      lista_produto = await this.dsbsQry.listarProductosBodegas_I007(obj);
+    }
 
-    var lista_productos_bodega = this.dsbsQry.listarProductosBodegas(obj)
-      .then(resultado => {
 
-        console.log("respuesta en listarProductosBodegas >>> ", resultado.rows);
+    if (lista_produto == null) {
+      throw { msg: 'no se encontro nungun productos'}
+    }
 
-
-        if (resultado.rows.length > 0) {
-
-          return { error: false, payload: resultado };
-        } else {
-          throw "Error al obtener la lista de productos.";
-        }
-      })
-      .catch(err => {
-        return { error: true, payload: err };
-      });
-
-    return lista_productos_bodega;
+    return lista_produto;
   }
 
   /**
@@ -633,17 +626,21 @@ class documentosBodegasHelpers {
 
     let documento_cabecera: any = await this.getDoc(parametros);
     var documento_detalle = null;
+    var complementos= null;
 
     if (parametros.tipo_doc_bodega_id == 'E007') {
       formatoDocumentoPdf = 'documentoE007.html'
       documento_detalle = await this.consultar_detalle_documento(parametros);
-    }else
+      complementos = await this.pdFdocumentoEgreso(parametros);
+    }
+    else if (parametros.tipo_doc_bodega_id == 'I007') {
+      formatoDocumentoPdf = 'documentoI007.html'
+      documento_detalle = await this.consultar_detalle_documento(parametros);
+    }
+    else
     {
       throw {msg:`El documento ${parametros.tipo_doc_bodega_id} no se ecuentra parametrizado.`}
     }
-    let listarClienteId: any = await this.listarClienteId(parametros);
-    let egreso: any = await this.dsbsQry.listarEgresos(parametros.tipoEngreso);
-
 
     if (documento_cabecera.rowCount <= 0 || documento_cabecera.payload <= 0) { throw "Error al obtener el documento ."; }
     if (documento_cabecera.error) { throw documento_cabecera; }
@@ -654,15 +651,15 @@ class documentosBodegasHelpers {
       'cabecera': documento_cabecera.payload[0],
       'detalle': documento_detalle.payload,
       'footerr': {
-        nombreUsuario: parametros.usuarioId,
+        nombreUsuario: parametros.nombreUsuario,
         fechaActual: this.Global.dateFrmt2(new Date()),
       }
     }
 
     documento.cabecera.fecha_registro = this.Global.dateFrmt2(documento.cabecera.fecha_registro)
-    documento.cabecera['tipoEngreso'] = egreso.rows[0];
-    documento.cabecera['cliente'] =  listarClienteId[0].tipo_id_tercero +" "+listarClienteId[0].tercero_id+": "+listarClienteId[0].nombre_tercero;
+    documento.cabecera = { ...documento['cabecera'] , ...complementos};
 
+    console.log("complementos -->>  ", complementos);
     console.log("el documento total es >>>> ", documento);
 
     try {
@@ -690,6 +687,16 @@ class documentosBodegasHelpers {
 
     }
 
+  }
+
+  async pdFdocumentoEgreso(parametros) {
+    var resultado = {};
+    let listarClienteId: any = await this.listarClienteId(parametros);
+    let egreso: any = await this.dsbsQry.listarEgresos(parametros.tipoEngreso);
+
+    resultado['tipoEngreso'] = egreso.rows[0];
+    resultado['cliente'] =  listarClienteId[0].tipo_id_tercero +" "+listarClienteId[0].tercero_id+": "+listarClienteId[0].nombre_tercero;
+    return resultado;
   }
 
   async crearHtmlAutorizacion(parametros) {

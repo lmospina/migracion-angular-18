@@ -307,8 +307,45 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al eliminar el documento temporal.', null, null, transaccion);
     }
 
-    
+    async agregarItem (parametros, transaccion = null)
+    {
+        var query = knex("inv_bodegas_movimiento_tmp_d")
+            .insert({
+                empresa_id: parametros.empresaId,
+                centro_utilidad: parametros.centroUtilidadId,
+                bodega: parametros.bodegaId,
+                cantidad: parametros.cantidad,
+                codigo_producto: parametros.codigo_producto,
+                doc_tmp_id: parametros.doc_tmp_id,
+                usuario_id: parametros.usuarioId,
+                fecha_vencimiento: parametros.fecha_vencimiento,
+                lote: parametros.lote,
+                porcentaje_gravamen: parametros.porc_iva,
+                valor_unitario: parametros.costo,
+                total_costo: parametros.total
+            });
 
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de agregarItem ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al agregar el item.', null, null, transaccion);
+    }
+    async generarMovimientoPrestamoTmp (parametros, transaccion = null)
+    {
+
+        
+        var query = knex("inv_bodegas_movimiento_tmp_prestamo").
+            insert({
+                usuario_id: parametros.usuarioId, doc_tmp_id: parametros.doc_tmp_id, tipo_prestamo_id: parametros.prestamo,
+                tipo_id_tercero: parametros.tipo_id_tercero, tercero_id: parametros.tercero_id
+            });
+        
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de generarMovimientoPrestamoTmp ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al agregar el temporal del movimiento del prestamo.', null, null, transaccion);
+    }
 
 }
 export default Query;

@@ -7,6 +7,7 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { E007Component } from '../e007/e007.component';
 import { ListarSeleccionarLoteDocumentosComponent } from '../listar-seleccionar-lote-documentos/listar-seleccionar-lote-documentos.component';
 import Tabla from 'src/app/helpers_g/tabla';
+import { differenceInDays, format } from 'date-fns';
 
 @Component({
   selector: 'app-listar-productos-documentos',
@@ -14,6 +15,9 @@ import Tabla from 'src/app/helpers_g/tabla';
   styleUrls: ['./listar-productos-documentos.component.scss']
 })
 export class ListarProductosDocumentosComponent implements OnInit {
+
+  tipo_doc:string ='';
+
 
   producto: string = "";
   listaTipoBusquedaProducto: any = [];
@@ -37,7 +41,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   constructor(
     private ListarClientesDocumentosService: ListarClientesDocumentosService,
-    private dialogRef: MatDialogRef<E007Component>,
+    private dialogRef: MatDialogRef<ListarProductosDocumentosComponent>,
     public dialog: MatDialog,
     @Inject(MAT_DIALOG_DATA) public data: any,
     private texto: Texto,
@@ -63,14 +67,18 @@ export class ListarProductosDocumentosComponent implements OnInit {
   async buscarProducto(event) {
     this.loading = true;
     var obj = {
+      tipo_doc: this.data.tipo_doc,
       tipobusqueda: this.tipobusquedaProducto['value'],
       filtroBusqueda: this.producto
     }
 
-    this.listProducto = await this.ListarClientesDocumentosService.listarProductos(obj);
-    console.log("buscar producto >>>>>>>>>> ", this.listProducto);
+    let listar_Pedidos = await this.ListarClientesDocumentosService.get('listarProductosBodegas', obj);
+    // let listar_Pedidos = await this.ListarClientesDocumentosService.listarProductos(obj);
+    console.log("listar_Pedidos >>>> ", listar_Pedidos);
     this.loading = false;
-    this.inicializarTabla('productos')
+    if (this._snackBar.valError(listar_Pedidos)) return;
+    this.listProducto=listar_Pedidos.payload;
+    this.inicializarTabla('productos');
 
 
   }
@@ -167,6 +175,74 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   }
 
+  async seleccionar_producto_I007(producto)
+  {
+    console.log("this.validarCampos(producto) >>>>>>>>>>>> ",this.validarCampos(producto));
+    var validarCampos=this.validarCampos(producto);
+    if (validarCampos.continuar==true)
+    {
+      this._snackBar.open(validarCampos.msg, "e");
+      return;
+    } 
+
+    if (this.data.doc_tmp_id === "" || this.data.doc_tmp_id === "00000") {
+      var obj = {
+        tipo_id_tercero: this.data.tercero.tipo_id_tercero,
+        tercero_id: this.data.tercero.tercero_id,
+        observacion: this.data.observacion,
+        prestamo: this.data.prestamo.tipo_prestamo_id,
+        bodegas_doc_id: this.data.bodegas_doc_id
+      }
+      let newDocTemporal = await this.ListarClientesDocumentosService.post('newDocTemporal', obj, 'I007');
+      console.log("newDocTemporal >>>> ", newDocTemporal);
+      if (this._snackBar.valError(newDocTemporal)) return;
+      this.data.doc_tmp_id = newDocTemporal.payload
+      console.log("this.data.doc_tmp_id >>>>>> ", this.data.doc_tmp_id);
+      console.log("newDocTemporal.payload >>>>>> ", newDocTemporal.payload);
+      
+    }
+
+    producto['doc_tmp_id'] =this.data.doc_tmp_id;
+    producto['esBonificado'] =this.data.esBonificado;
+
+    console.log("veamos el producto >> ", producto);
+    let agregarItem = await this.ListarClientesDocumentosService.post('agregarItem', producto, 'I007');
+    console.log("agregarItem >>>> ", agregarItem);
+    if (this._snackBar.valError(agregarItem)) return;
+    this._snackBar.open(`El producto ${producto.codigo_producto} se registro exitosamente.`,'s');
+  }
+
+
+  validarCampos(producto)
+  {
+
+    var validacion = {
+      continuar: false,
+      msg:''
+    }
+
+    var fechaActual = new Date();
+    var fecha_vencimiento = new Date(producto.fecha_vencimiento);
+    var diferenciaDeDias = differenceInDays(fecha_vencimiento, fechaActual);
+    if (
+      !('cantidad' in producto && producto.cantidad != null && producto.cantidad != undefined) ||
+     !('fecha_vencimiento' in producto && producto.fecha_vencimiento != null && producto.fecha_vencimiento != undefined) ||
+      !('lote' in producto && producto.lote != null && producto.lote != undefined)
+    ) {
+      validacion = {
+        continuar: true,
+        msg:'Por favor verifique que todos los campos esten diligenciados'
+      }
+    } 
+     else if (diferenciaDeDias <= 0) {
+      validacion = {
+        continuar: true,
+        msg:'No se permite trasladar productos vencidos.'
+      }
+    }
+
+    return validacion;
+  }
   /**
    * 
    * @param lote guarda el producto el el temporal
@@ -213,6 +289,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
 
   ngOnInit(): void {
+    this.tipo_doc = this.data.tipo_doc;
     this.tiposBusquedaProducto()
     console.log("data en listarProductosBodegas>>> ", this.data);
   }
@@ -224,31 +301,50 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   inicializarTabla(tabla=null) {
 
-    if (tabla == 'productos') {
-      console.log("productos>>>>>>>>>>>>>>>>>>>>>>>>>>");
+    if (this.tipo_doc =='E007') {
+      if (tabla == 'productos') {
+        console.log("productos>>>>>>>>>>>>>>>>>>>>>>>>>>");
+  
+        let columnsProdutos:any = [
+            {name: 'Codigo Producto', prop: 'codigo_producto', width: 225},
+            {name: 'Descripcion', prop: 'descripcion', width: 450},
+            {name: 'Existencia', prop: 'existencia', width: 150 },
+            {name: 'Cantidad Disponible', prop: 'cantidad_disponible', width: 225},
+            {name: 'Opcion',  prop: 'dft_action', width: 150},
+        ];
+        this.columnasProdutos.cols = columnsProdutos;
+      } else {
+        console.log("LOTES>>>>>>>>>>>>>>>>>>>>>>>>>>");
+        
+        let columnsLotes:any = [
+            {name: 'lote', prop: 'lote', width: 225},
+            {name: 'Fecha Vencimiento', prop: 'fecha_v', width: 250},
+            {name: 'Existencias', prop: 'existencia_actual', width: 250 },
+            {name: 'Cantidad Disponible', prop: null, width: 225},
+            {name: 'Opcion',  prop: 'dft_action', width: 250},
+        ];
+        this.columnasLotes.cols = columnsLotes;
+      }
+    }else if (this.tipo_doc =='I007') {
+      let columnsProdutos: any = [
+        { name: 'Codigo', prop: 'codigo_producto', width: 250 },
+        { name: 'Descripcion', prop: 'descripcion', width: 475 },
+        { name: 'Costo', prop: 'costo', width: 225 },
+        { name: 'Cantidad', width:200 },
+        { name: 'Fecha. Vencimiento', width: 225 },
+        { name: 'Lote', width: 200 },
+        { name: 'Opcion', prop: 'dft_action', width: 100 },
 
-      let columnsProdutos:any = [
-          {name: 'Codigo Producto', prop: 'codigo_producto', width: 225},
-          {name: 'Descripcion', prop: 'descripcion', width: 450},
-          {name: 'Existencia', prop: 'existencia', width: 150 },
-          {name: 'Cantidad Disponible', prop: 'cantidad_disponible', width: 225},
-          {name: 'Opcion',  prop: 'dft_action', width: 150},
       ];
       this.columnasProdutos.cols = columnsProdutos;
-    } else {
-      console.log("LOTES>>>>>>>>>>>>>>>>>>>>>>>>>>");
-      
-      let columnsLotes:any = [
-          {name: 'lote', prop: 'lote', width: 225},
-          {name: 'Fecha Vencimiento', prop: 'fecha_v', width: 250},
-          {name: 'Existencias', prop: 'existencia_actual', width: 250 },
-          {name: 'Cantidad Disponible', prop: null, width: 225},
-          {name: 'Opcion',  prop: 'dft_action', width: 250},
-      ];
-      this.columnasLotes.cols = columnsLotes;
     }
+
+    
    
   }
+  
+
+
   administrarVisibilidad(administrarColumnas) {
     administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
     administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";

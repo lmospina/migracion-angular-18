@@ -328,6 +328,8 @@ const ApiRoutes = {
         listarPrefijosIngresos: ruta('listarPrefijosIngresos', I007),
         validarIngresoProveedor: ruta('validarIngresoProveedor', I007),
         crearDocumento: ruta('crearDocumento', I007),
+        agregarItem: ruta('agregarItem', I007),
+        newDocTemporal: ruta('newDocTemporal', I007),
 
 
     },

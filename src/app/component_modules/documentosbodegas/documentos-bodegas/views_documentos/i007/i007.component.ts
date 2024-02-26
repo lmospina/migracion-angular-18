@@ -4,6 +4,8 @@ import { I007Service } from 'src/app/services/bodegas/I007/i007.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 // import Tabla from 'src/helpers_g/tabla';
 import Tabla from 'src/app/helpers_g/tabla';
+import { ListarProductosDocumentosComponent } from '../listar-productos-documentos/listar-productos-documentos.component';
+import { MatDialog } from '@angular/material/dialog';
 
 
 @Component({
@@ -34,6 +36,7 @@ export class I007Component implements OnInit {
     private router: Router,
     private _snackBar: SnackBarService,
     public tabla: Tabla,
+    public dialog: MatDialog,
 
   ) {
     this.data = this.router.getCurrentNavigation().extras.state;
@@ -110,7 +113,6 @@ export class I007Component implements OnInit {
   async listarPrefijosIngresos()
   {
     let listarPrefijosIngresos = await this.service.get('listarPrefijosIngresos', {});
-    console.log("listarPrefijosIngresos>>>> ", listarPrefijosIngresos);
     if (this._snackBar.valError(listarPrefijosIngresos)) return;
     this.listaPrefijos = listarPrefijosIngresos.payload;
   }
@@ -118,22 +120,15 @@ export class I007Component implements OnInit {
   async btn_seleccionar_productos()
   {
 
-    console.log("data >> ", this.data);
-    console.log("observacion >> ", this.observacion);
-    console.log("tercero >> ", this.tercero);
-    console.log("prestamo >> ", this.prestamo);
 
     // this.data.observacion = this.observacion;
     // this.data.tercero = this.tercero;
     // this.data.tipoEngreso = this.tipoEngreso;
     // this.data.doc_tmp_id = this.doc_tmp_id;
 
-    let esBonificado = ('descripcion' in this.prefijoIngreso   || this.numeroIngreso != "") ? true : false;
-    console.log("esBonificado >>>>>>>>>>>> ", esBonificado);
-    console.log("this.prefijoIngreso >>>>>>>>>>>> ", this.prefijoIngreso, " -- ", ('descripcion' in this.prefijoIngreso));
-    console.log("this.numeroIngreso >>>>>>>>>>>> ", this.numeroIngreso, " -- ", (this.numeroIngreso != ""));
-    
-    if (esBonificado) {
+    this.data['esBonificado'] = ('descripcion' in this.prefijoIngreso   || this.numeroIngreso != "") ? true : false;
+
+    if (this.data['esBonificado']) {
 
       let validarIngresoProveedor = await this.service.get('validarIngresoProveedor', {
         prefijo: this.prefijoIngreso.descripcion,
@@ -141,16 +136,47 @@ export class I007Component implements OnInit {
         tipo_id_tercero: this.tercero.tipo_id_tercero,
         tercero_id: this.tercero.tercero_id,
       });
-      console.log("listarPrefijosIngresos>>>> ", validarIngresoProveedor);
       if (this._snackBar.valError(validarIngresoProveedor)) return;
     }
+    this.abrirModalListarProductos();
+    
   }
+  
+  async abrirModalListarProductos()
+  {
 
+    this.data.observacion = this.observacion;
+    this.data.tercero = this.tercero;
+    this.data.prestamo = this.prestamo;
+    this.data.doc_tmp_id = this.doc_tmp_id;
+  
+    this.data['tipo_doc']='I007';
+    const dialogRef = this.dialog.open(ListarProductosDocumentosComponent, {
+      maxWidth: 'none !important',
+      maxHeight: '95vh',
+      width: '90%',
+      height: '90%',
+      disableClose: true,
+      data: this.data,
+    });
+
+    dialogRef.afterClosed().subscribe(async result => {
+
+      if (result != null && result != undefined) {
+        this.doc_tmp_id = "";
+        this.doc_tmp_id = result;
+      }
+      if (this.doc_tmp_id != null && this.doc_tmp_id !="" ) {
+        this.buscarlistProductoSeleccionados();
+      }
+
+    })
+
+  }
   async buscarlistProductoSeleccionados ()
   {
     var obj = { doc_tmp_id: this.doc_tmp_id }
     let listar_Pedidos = await this.service.getBodDoc('listarProductosAdd', obj);
-    console.log("listar_Pedidos >>>> ", listar_Pedidos);
     if (this._snackBar.valError(listar_Pedidos)) return;
     this.listProductoAdd=listar_Pedidos.payload;
     this.inicializarTabla();
@@ -161,7 +187,6 @@ export class I007Component implements OnInit {
    * @param item producto que se quiere eliminar
    */
   async eliminarItem(item) {
-    console.log("item >> ", item);
     var obj = {
       item_id: item.item_id,
       doc_tmp_id: this.doc_tmp_id
@@ -174,7 +199,6 @@ export class I007Component implements OnInit {
 
   async crearDocumento()
   {
-    console.log("VAMOSSSSS CREACION!!!!!!!!!!!!!!!!");
     
     var obj = {
       docTmpId: this.doc_tmp_id,
@@ -186,8 +210,11 @@ export class I007Component implements OnInit {
       prestamo_id: this.prestamo.tipo_prestamo_id
     }
     let docCreado = await this.service.post('crearDocumento', obj);
-    console.log("eliminar_documento >>>> ", docCreado);
     if (this._snackBar.valError(docCreado)) return;
+    var response_html = docCreado.payload.namePdf.replace('.pdf', '.html')
+      let namePdf = '../../../../assets/documents_generated/generals/'+response_html
+      window.open(namePdf, '_blank')
+    this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
   }
 
   async eliminarGetDocTemporal()
@@ -196,7 +223,6 @@ export class I007Component implements OnInit {
       doc_tmp_id: this.doc_tmp_id
     }
     let eliminar_documento = await this.service.postBodDoc('eliminarGetDocTemporal', obj);
-    console.log("eliminar_documento >>>> ", eliminar_documento);
     if (this._snackBar.valError(eliminar_documento)) return;
     this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
 

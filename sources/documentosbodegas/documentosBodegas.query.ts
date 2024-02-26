@@ -198,11 +198,11 @@ class DocumentosBodegasQuery {
     }
 
     /**
-     * Consulta SQL que lista productos bodegas
+     * Consulta SQL que lista productos bodegas para el documento I007
      * @param obj array { empresaId, centroUtilidadId, bodegaId, filtroBusqueda, filtroBusqueda }
      * @returns
      */
-    async listarProductosBodegas(obj) {
+    async listarProductosBodegas_E007(obj, transaccion=null) {
 
 
         console.log(" listarProductosBodegas  -----/////-----/////-----/////  ", obj);
@@ -363,12 +363,63 @@ class DocumentosBodegasQuery {
     limit
         '25'`;
 
-        const query_0 = knex.raw(sql, { 1: obj.empresaId, 2: obj.centroUtilidadId, 3: obj.bodegaId, 4: "%" + obj.filtroBusqueda + "%", 5: obj.filtroBusqueda });
+        const query = knex.raw(sql, { 1: obj.empresaId, 2: obj.centroUtilidadId, 3: obj.bodegaId, 4: "%" + obj.filtroBusqueda + "%", 5: obj.filtroBusqueda });
 
-        console.log("consulta en listarProductosBodegas -->>>> ---->>>>", query_0.toString());
+        console.log("consulta en listarProductosBodegas -->>>> ---->>>>", query.toString());
 
-        const query = await query_0;
-        return query;
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de listarProductosBodegas_E007 ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+        // const query = await query_0;
+        // return query;
+    }
+    /**
+     * Consulta SQL que lista productos bodegas
+     * @param obj array { empresaId, centroUtilidadId, bodegaId, filtroBusqueda, filtroBusqueda }
+     * @returns
+     */
+    async listarProductosBodegas_I007(obj, transaccion=null) 
+    {
+        console.log("obj >>>>>>>>>>> ", obj);
+        
+        var columnas = [
+            "inven_pro.codigo_producto",
+            "inven_pro.tipo_producto_id",
+            "inven_pro.porc_iva",
+            "inven.costo",
+            knex.raw("fc_descripcion_producto(\"inven_pro\".\"codigo_producto\") as descripcion")
+        ];
+
+        var query = knex.distinct()
+            .column(columnas)
+            .from("existencias_bodegas as exisBodega")
+            .innerJoin("inventarios_productos as inven_pro", "exisBodega.codigo_producto", "inven_pro.codigo_producto")
+            .innerJoin("inventarios as inven", function () {
+                this.on("exisBodega.codigo_producto", "inven.codigo_producto")
+                    .on("exisBodega.empresa_id", "inven.empresa_id")
+            })
+            .where("exisBodega.empresa_id", obj.empresaId)
+            .andWhere("exisBodega.centro_utilidad", obj.centroUtilidadId)
+            .andWhere("exisBodega.bodega", obj.bodegaId)
+            .andWhere(function () {
+                if (obj.tipobusqueda === '0') {
+                    this.andWhere(knex.raw(`inven_pro.descripcion ilike '%${obj.filtroBusqueda}%'`));
+                } else if (obj.tipobusqueda === '2') {
+                    this.andWhere(knex.raw(`subclase.descripcion ilike '%${obj.filtroBusqueda}%'`));
+                } else {
+                    this.andWhere(knex.raw(`inven_pro.codigo_producto ilike '%${obj.filtroBusqueda}%'`));
+                }
+            });
+
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de listarProductosBodegas_I007 ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+        // const query = await query_0;
+        // return query;
     }
 
     /**
@@ -1023,7 +1074,10 @@ class DocumentosBodegasQuery {
             to_char("a"."fecha_vencimiento",
             'dd-mm-yyyy') as fecha_vencimiento,
             fc_descripcion_producto("b"."codigo_producto") as nombre,
+            "a"."total_costo",
+            "a"."valor_unitario",
             "param"."torre"
+            
         from
             "inv_bodegas_movimiento_d" as "a"
         inner join
@@ -1396,9 +1450,10 @@ class DocumentosBodegasQuery {
     }
 
     async newDocTemp(obj:any, transaccion = null){
+        obj.observacion = ('observacion' in obj)?obj.observacion:'';
         let sql = `INSERT INTO inv_bodegas_movimiento_tmp
-                (doc_tmp_id, usuario_id, bodegas_doc_id, fecha_registro)
-            VALUES ( (SELECT (COALESCE(MAX(doc_tmp_id),0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp),${obj.usuarioId}, ${obj.bodegasDocId}, now()) returning doc_tmp_id`
+                (doc_tmp_id, usuario_id, bodegas_doc_id, fecha_registro, observacion)
+            VALUES ( (SELECT (COALESCE(MAX(doc_tmp_id),0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp),${obj.usuarioId}, ${obj.bodegasDocId}, now(), ' ${obj.observacion}') returning doc_tmp_id`
 
         let query = knex.raw(sql)
         if (transaccion) query.transacting(transaccion);

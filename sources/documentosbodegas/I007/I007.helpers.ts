@@ -1,6 +1,8 @@
 import Global from '../../../global_helpers/global.helpers';
 import documentosBodegasHelpers from '../documentosBodegas.helpers';
 import I007Query from './I007.query';
+import { differenceInDays, format } from 'date-fns';
+
 class I007Helper {
 
     Glb: Global;
@@ -73,43 +75,34 @@ class I007Helper {
                var actualizarCostoUltimaCompra = await this.__actualizarCostoUltimaCompra(parametros,trx);
 
             }
-
             
             await this.I007Query.agregarMovimientoPrestamo(parametros,trx);
             await this.I007Query.eliminarPrestamoTemporal(parametros,trx);
             await this.I007Query.eliminarDocumentoTemporal_d(parametros,trx);
             await this.I007Query.eliminarDocumentoTemporal(parametros,trx);
 
-
-            //----------------------------------------------
-            //-----------------Aqui  commit-----------------
-            //----------------------------------------------
+            trx.commit();
 
             var objDoc =
             {
-                empresaId: _crearDocumento.empresaId,
+                empresa_id: _crearDocumento.empresaId,
                 prefijo: _crearDocumento.prefijoDocumento,
                 numero: _crearDocumento.numeracionDocumento,
+                tipo_doc_bodega_id: 'I007',
+                tipo_id_tercero: obj.tipo_id_tercero,
+                tercero_id: obj.tercero_id,
             }
-
-            var doc = await this.docBodHelpers.dsbsQry.getDoc(objDoc, trx);
+            
+            var pdf = await this.docBodHelpers.generarPDfDocumentoBodega(objDoc);
            
-
-            console.log("doc >>>>>>>>>>> ",doc);
-            
-
-            throw { msg: 'FORZADOOOO >>>>>>>>>>>>>'}
-
-            
-            trx.rollback();
+            console.log("doc >>>>>>>>>>> ",pdf);
+            return pdf.payload;
 
         } catch (error) {
             trx.rollback();
             console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
         }
-
-        // return this.docBodHelpers.prueba();
     }
 
     async __actualizarCostoUltimaCompra(obj, transaccion = null)
@@ -168,6 +161,53 @@ class I007Helper {
         }
             console.log("Terminamos el __actualizarCostoUltimaCompra");
         return  true;
+    }
+
+    async agregarItem( obj)
+    {
+        var fechaActual = new Date();
+        var fecha_vencimiento = new Date(obj.fecha_vencimiento);
+        var diferenciaDeDias = differenceInDays(fecha_vencimiento, fechaActual);
+
+
+        if (diferenciaDeDias <= 0) { throw { msg: 'No se permite trasladar productos vencidos.'}};
+        
+        obj['total'] = (obj.esBonificado == true) ? 0 : (obj.cantidad * obj.costo);
+        
+        var obj2 = {...obj};
+        obj2.lote = {
+            lote:obj.lote,
+            fecha_vencimiento:obj.fecha_vencimiento
+        }
+        let existe_producto = await this.docBodHelpers.consultarItem(obj2);
+        if (existe_producto.payload.rows.length > 0) { throw { msg: `El producto ${obj.codigo_producto}  ya se encuentra registrado en el documento de traslado.`}};
+        await this.I007Query.agregarItem(obj);
+        
+        
+        return true;
+    }
+
+    async newDocTemporal(obj)
+    {
+        let trx = await this.I007Query.knex.transaction();
+        try {
+
+            obj.bodegasDocId = obj.bodegas_doc_id;
+            let newDocTemp = await this.docBodHelpers.dsbsQry.newDocTemp(obj,trx);
+            if (newDocTemp.length == 0) { throw { msg: 'no se guardo el temporal'}};
+
+            obj.doc_tmp_id=newDocTemp[0].doc_tmp_id;
+            let prestamoTmp = await this.I007Query.generarMovimientoPrestamoTmp(obj,trx);
+            // throw { msg: 'Forzadoooo.'};
+            trx.commit();
+            return obj.doc_tmp_id;
+
+        } catch (error) {
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
+
     }
 }
 

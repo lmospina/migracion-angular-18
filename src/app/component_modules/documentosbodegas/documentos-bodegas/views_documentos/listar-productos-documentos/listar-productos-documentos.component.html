@@ -38,7 +38,7 @@
 
         <div style="width: 100%;">
             <!-- aqui llegamos erick :D-->
-            <div *ngIf="tipo_doc =='E007'">
+            <div  [ngStyle]="{'display': (tipo_doc == 'E007') ? '': 'none'}">
                 <div [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}">
 
 
@@ -62,10 +62,10 @@
                                             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnasLotes.cols" class="dft_row_width"
                                              [name]="col['name']" [width]="col['width']">
 
-                                                <ng-template ngx-datatable-cell-template let-row="row" let-value="value"let-rowIndex="rowIndex" ngx-datatable-cell-template>
+                                                <ng-template ngx-datatable-cell-template let-row="row" let-value="value"let-rowIndex="rowIndex" ngx-datatable-cell-template style="text-align: center;">
 
                                                     <span title="row[col['prop']]" class="ng-star-inserted"
-                                                        *ngIf="(row[col['prop']] !== 'dft_action' && col['name'] !== 'Cantidad')">{{row[col['prop']]}}
+                                                        *ngIf="(row[col['prop']] !== 'dft_action' && col['name'] !== 'Cantidad')" style="text-align: center">{{row[col['prop']]}}
                                                     </span>
                                                     
                                                     <input matInput type="number" placeholder="0" [(ngModel)]="row.Cantidad" *ngIf="( col['name'] === 'Cantidad Disponible')">
@@ -90,12 +90,12 @@
                         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnasProdutos.cols;"  class="dft_row_width striped"
                          [name]="col['name']" [width]="col['width']"  >
                             <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"  ngx-datatable-cell-template>
-                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Codigo Producto')" style="padding:0px;" [ngStyle]="{'text-align': (col['name'] == 'Descripcion') ? 'right': 'center'}" [ngClass]="{'selected-row2': row === selectedLote}">
+                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Codigo Producto')" style="padding:0px;" [ngStyle]="{'text-align': (col['name'] == 'Descripcion') ? 'left': 'center'}" [ngClass]="{'selected-row2': row === selectedLote}">
                                     <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
                                     {{row[col['prop']]}}
                                 </span>
                                 <span title="row[col.prop]" class="ng-star-inserted"
-                                    *ngIf="(col['name'] !== 'Opcion' && col['name'] !== 'Codigo Producto')" style="padding:0px;" [ngStyle]="{'text-align': (col['name'] == 'Descripcion') ? 'right': 'center'}" [ngClass]="{'selected-row2': row === selectedLote}">{{row[col['prop']]}}</span>
+                                    *ngIf="(col['name'] !== 'Opcion' && col['name'] !== 'Codigo Producto')" style="padding:0px;" [ngStyle]="{'text-align': (col['name'] == 'Descripcion') ? 'left': 'center'}" [ngClass]="{'selected-row2': row === selectedLote}">{{row[col['prop']]}}</span>
 
                                 <button mat-icon-button [ngClass]="{'btn_expanRow': row !== selectedLote, 'btn_expanRow_white':row === selectedLote}" (click)="toggleExpandRow(row)" *ngIf="(col['name'] == 'Opcion')">
                                     <i class="bi bi-check-circle-fill"></i>
@@ -107,7 +107,7 @@
                 </div>
             </div>
 
-            <div *ngIf="tipo_doc =='I007'">
+            <div  [ngStyle]="{'display': (tipo_doc == 'I007') ? '': 'none'}">
                 <div [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}">
 
                     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 

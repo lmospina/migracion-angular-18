@@ -47,6 +47,12 @@ router.route('/consultarDocumentosUsuario')
 router.route('/listarImagenes')
     .get((req:any, res:any) => tcWrapper(validacionD.listarImagenes, wrap, req, res)());
 
+router.route('/listarCentrosUtilidadbodega')
+    .get((req:any, res:any) => tcWrapper(validacionD.listarCentrosUtilidadbodega, wrap, req, res)());
+
+router.route('/listarClientesCiudad')
+    .get((req:any, res:any) => tcWrapper(validacionD.listarClientesCiudad, wrap, req, res)());
+
 router.route('/listarDespachosAprobados')
     .post((req:any, res:any) => tcWrapper(validacionD.listarDespachosAprobados, wrap, req, res)());
 

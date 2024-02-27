@@ -1,6 +1,8 @@
 import {Request, Response} from 'express';
 import validacionDespachosHelper from './validacionDespachos.helpers';
 import validacionDespachosQuery from './validacionDespachos.query';
+import GlobalQry from './../global/global.query';
+import TercerosQry from './../terceros/terceros.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
@@ -16,6 +18,9 @@ export default class validacionDespachosController {
         this.vdHlp = new validacionDespachosHelper();
         this.vdQry = new validacionDespachosQuery();
     }
+
+    gblQry(): GlobalQry { return new GlobalQry(); }
+    tcrQry(): TercerosQry { return new TercerosQry(); }
 
     /**
         * +Descripcion: Lista los productos para modulo de auditoria x descripcion, molecula o codigo
@@ -165,13 +170,13 @@ export default class validacionDespachosController {
     */
     async listarDespachosAprobados(req:Request, res:Response){
         let data: any = req.body
-        let campos = [
-            // {op: 'idPlantilla', txt: 'Id plantilla'},
-            {op: 'fechaInicial', txt: 'Fecha Inicial'},
-            {op: 'fechaFinal', txt: 'Fecha Final'},
-        ]
-        let validacion = this.Global.validarCampos(data, campos)
-        if(validacion) throw {msg: validacion}
+        // let campos = [
+        //     // {op: 'idPlantilla', txt: 'Id plantilla'},
+        //     {op: 'fechaInicial', txt: 'Fecha Inicial'},
+        //     {op: 'fechaFinal', txt: 'Fecha Final'},
+        // ]
+        // let validacion = this.Global.validarCampos(data, campos)
+        // if(validacion) throw {msg: validacion}
         let response = await this.vdQry.listarDespachosAprobados(data);
         res.send(this.Global.r({ error: false, payload: response }));
     }
@@ -222,16 +227,53 @@ export default class validacionDespachosController {
         * +Descripcion: Cargar Archivo
         * @returns {response {error: bool, payload: any[]}}
     */
-    async uploadFile(req:any, res:any){        
-        try {
-            if (!req.files || req.files.length === 0) {
-                throw { msg: 'Fallo el cargue del archivo. No se seleccionaron archivos.' };
-            }
-            const files = req.files;
-            res.send(this.Global.r({error: false}))
-        } catch (error) {
-            console.error('Error durante la carga de archivos:', error);
-            throw {msg: 'Error durante la carga de archivos'}
+    async uploadFile(req:any, res:any){
+        var data: any = req.body
+        let campos = [
+            {op: 'idPlantilla', txt: 'Plantilla Id'},
+            {op: 'prefijo', txt: 'Prefijo'},
+            {op: 'numero', txt: 'numero'},
+            {op: 'files', txt: 'Archivo(s)'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        if (req.files.length > 1) {
+            data.multiple = true
+        }else{
+            data.multiple = false
         }
+        let response = await this.vdHlp.uploadFile(data);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Lista las farmacias
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarCentrosUtilidadbodega(req:any, res:any){
+        // let gblQry:GlobalQry = this.gblQry();
+        var data: any = req.query
+        let campos = [
+            {op: 'terminoBusqueda', txt: 'Filtro de busqueda'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.vdHlp.listarCentrosUtilidadbodega(data);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Lista las farmacias
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarClientesCiudad(req:any, res:any){
+        var data: any = req.query
+        let campos = [
+            {op: 'terminoBusqueda', txt: 'Filtro de busqueda'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.vdHlp.listarClientesCiudad(data);
+        res.send(this.Global.r({ error: false, payload: response }));
     }
 }

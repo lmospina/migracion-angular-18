@@ -174,6 +174,53 @@ class TercerosQuery {
         return this.Glb.checkQueryAll(result, 'No se ha parametrizado un operario de bodega con el usuario esoecificado', true);
     }
 
+    /**
+        * Descripcion: consulta del listado de clientes segun el criterio de busqueda
+        * @return {response {error: bool, payload: any[]}}
+    */
+    async listarClientesCiudad(obj:any) {
+        var where = "";
+        var parametros = {};
+        parametros = {1:obj.empresaId, 2:"%" + obj.terminoBusqueda + "%"};
+        if(obj.estado === '0'){
+            where = "  a.tipo_pais_id = :3  and a.tipo_dpto_id= :4 and a.tipo_mpio_id= :5 and ";
+            parametros =  {1:obj.empresaId, 2:"%" + obj.termino_busqueda + "%", 3: obj.paisId, 4: obj.departamentoId, 5: obj.ciudadId};
+        } 
+        
+        var sql = "select a.tipo_id_tercero,\
+                    a.tercero_id,\
+                    a.nombre_tercero as descripcion,\
+                    g.tipo_pais_id as pais_id,\
+                    g.pais as nombre_pais,\
+                    f.tipo_dpto_id as departamento_id,\
+                    f.departamento as nombre_departamento,\
+                    e.tipo_mpio_id as ciudad_id,\
+                    e.municipio as nombre_ciudad,\
+                    a.direccion,\
+                    a.telefono,\
+                    a.email,\
+                    a.tipo_bloqueo_id,\
+                    c.descripcion as bloqueo\
+                    from terceros a\
+                    inner join terceros_clientes b on a.tipo_id_tercero = b.tipo_id_tercero AND a.tercero_id = b.tercero_id \
+                    left join inv_tipos_bloqueos c on a.tipo_bloqueo_id = c.tipo_bloqueo_id\
+                    left join tipo_mpios e on a.tipo_pais_id = e.tipo_pais_id AND a.tipo_dpto_id = e.tipo_dpto_id AND a.tipo_mpio_id = e.tipo_mpio_id\
+                    left join tipo_dptos f on e.tipo_pais_id = f.tipo_pais_id AND e.tipo_dpto_id = f.tipo_dpto_id \
+                    left join tipo_pais g on f.tipo_pais_id = g.tipo_pais_id\
+                    WHERE b.empresa_id = :1 AND "+where+" \
+                    (\
+                        a.tipo_id_tercero :: varchar "+Cnts.db.LIKE+" :2 or\
+                        a.tercero_id :: varchar "+Cnts.db.LIKE+"  :2 or\
+                        a.nombre_tercero :: varchar "+Cnts.db.LIKE+" :2 \
+                    )\
+                    ORDER BY a.nombre_tercero ";
+        
+        let query =  knex.raw(sql, parametros)
+        // console.log("Query de listarClientesCiudad ---------------------- ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
 }
 
 export default TercerosQuery;

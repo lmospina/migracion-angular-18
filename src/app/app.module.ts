@@ -199,6 +199,7 @@ import { NuevaFormulaExternaComponent } from './component_modules/formulacionExt
 import { FacturasProcesoComponent } from './component_modules/FacturacionDespachos/despacho/facturas-proceso/facturas-proceso.component';
 import { FacturacionClinicasComponent } from './component_modules/FacturacionDespachos/despacho/facturacion-clinicas/facturacion-clinicas.component';
 import { I007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i007/i007.component';
+import { DepachoMultiple } from './component_modules/validaciondespachos/validacion-egresos/multiple-despacho/multiple-despacho.component';
 
 @NgModule({
   declarations: [
@@ -378,6 +379,7 @@ import { I007Component } from './component_modules/documentosbodegas/documentos-
     FacturasProcesoComponent,
     FacturacionClinicasComponent,
     I007Component,
+    DepachoMultiple,
   ],
   imports: [
     HttpClientModule,

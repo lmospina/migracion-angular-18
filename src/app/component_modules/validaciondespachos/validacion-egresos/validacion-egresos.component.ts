@@ -3,10 +3,16 @@ import { validacionDespachosService } from 'src/app/services/validacionDespachos
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import Form from '../../../helpers_g/form';
 import Tabla from '../../../helpers_g/tabla';
+import Ramdom from '../../../helpers_g/random';
 import  ComunicacionesService  from '../../../services/comunicaciones.service';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import  { NgDialogAnimationService }  from '../../../services/dialog.service';
 import { DialogFileUploadComponent } from 'src/app/component_utilities/dialog-file-upload/dialog-file-upload.component';
+import { NgxGalleryOptions, NgxGalleryImage, NgxGalleryAnimation } from '@kolkov/ngx-gallery';
+import { DepachoMultiple } from './multiple-despacho/multiple-despacho.component';
+
+//Paguina principal ------------------------------------------------
+// -----------------------------------------------------------------
 
 @Component({
   selector: 'app-validacion-egresos',
@@ -80,7 +86,18 @@ export class ValidacionEgresosComponent implements OnInit {
   }
 
   async visualizar(row){
-    console.log("visualizar ---------------------------- ", row);    
+    console.log("visualizar ---------------------------- ", row); 
+    const dialogRef = this.dialog.open(AprobacionDespachoComponent,{
+      data: {fechaInicial: this.fechaInicial, fechaFinal: this.fechaFinal, row: row},
+      maxWidth: '95vw',
+      width: '100%',
+      animation: { to: 'top' },
+      disableClose: true,
+    })
+
+    dialogRef.afterClosed().subscribe(async result => {
+        
+    })   
   }
 
   async aprobarDespacho(){
@@ -109,7 +126,7 @@ export class ValidacionEgresosComponent implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns:any = [
-        {name: 'Observacion', prop: 'observacion', width: 500},
+        {name: 'Observacion', prop: 'observacion', width: 300},
         {name: 'Cant Cajas', prop: 'cantidad_cajas', width: 3},
         {name: 'Cant Neveras', prop: 'cantidad_neveras', width: 2},
         {name: 'Cant Bolsas', prop: 'cantidad_bolsas', width: 3},
@@ -135,8 +152,10 @@ export class ValidacionEgresosComponent implements OnInit {
 
 }
 
-import { NgxGalleryOptions, NgxGalleryImage, NgxGalleryAnimation } from '@kolkov/ngx-gallery';
 
+
+//Aprobacion Despachos ------------------------------------------------
+// --------------------------------------------------------------------
 
 @Component({
   selector: 'app-aprobacion-despacho',
@@ -177,7 +196,10 @@ export class AprobacionDespachoComponent implements OnInit {
   disabledBtnGuardar: boolean = true
   observacionValidacion: any = ''
   documentosSeleccionados: any
-
+  platillaIdCreada: any
+  valueCompletos: any = {}
+  countImagenes: number = 0
+  listaImagenes: any
 
   constructor(public dialogRef: MatDialogRef<ValidacionEgresosComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
@@ -188,7 +210,7 @@ export class AprobacionDespachoComponent implements OnInit {
     public tabla: Tabla,
     public dialog: MatDialog,
     public _dialog: NgDialogAnimationService,
-    
+    public random: Ramdom
   ) {}  
 
 
@@ -197,14 +219,38 @@ export class AprobacionDespachoComponent implements OnInit {
   //---------------------------------Funciones---------------------------------//
 
   async ngOnInit(): Promise<void> {
-    this.totalCajas = 0
-    this.totalNeveras = 0
-    this.totalBolsas = 0
-    await this.consultarDocumentosUsuario()
-    this.subscribeOpenedMenu()
-    this.inicializarTabla2()
-    this.tabla.resizeTable(600)
+    
+    if (this.data?.row != undefined) {
+      this.selectSalida = true
+      await this.listarEmpresas(this.nombreEmpresa)
+      this.valueEmpresas = this.listaEmpresas[0]
+      this.platillaIdCreada = this.data.row.id_aprobacion_planillas
+      this.valuePrefijoM = this.data.row.prefijo
+      this.valueNumero = this.data.row.numero
+      this.valueCaja = this.data.row.cantidad_cajas
+      this.valueNevera = this.data.row.cantidad_neveras
+      this.valueBolsa = this.data.row.cantidad_bolsas
+      this.valueObservacion = this.data.row.observacion
+      this.valueCompletos = {
+        valuePrefijoM: this.valuePrefijoM.toUpperCase(),
+        valueNumero: this.valueNumero,
+        valueCaja: this.valueCaja,
+        valueNevera: this.valueNevera,
+        valueBolsa: this.valueBolsa,
+        valueObservacion: this.valueObservacion
+      }
 
+      await this.listarImagenes(this.data.row.id_aprobacion_planillas)
+      this.countImagenes = this.listaImagenes.length
+    }else{
+      this.totalCajas = 0
+      this.totalNeveras = 0
+      this.totalBolsas = 0
+      await this.consultarDocumentosUsuario()
+      this.subscribeOpenedMenu()
+      // this.inicializarTabla2()
+      // this.tabla.resizeTable(600)
+    }
   }
 
   async asignar(campo:string, $event){    
@@ -218,7 +264,7 @@ export class AprobacionDespachoComponent implements OnInit {
         this[campo] = $event.checked
         this.valueEmpresas = undefined
         this.valueDocumentos = undefined
-      }      
+      }
     }else if(campo == 'valuePrefijoM'){
       this[campo] = $event.toUpperCase();
     }
@@ -239,7 +285,6 @@ export class AprobacionDespachoComponent implements OnInit {
 
   async agregarDocumento(){
     await this.validarExistenciaDocumento()
-    // let prefijo = await this.validarPrefijoEmpresasOtras()
     let multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(1)
     
 
@@ -255,18 +300,11 @@ export class AprobacionDespachoComponent implements OnInit {
           numero: this.valueNumero,
           prefijo: this.valuePrefijoM.toUpperCase(),
           seleccionado: true,
-          temperatura_neveras: this.valueNevera > 0? '3,2' : ''
+          temperatura_neveras: this.valueNevera > 0? '3,2' : '',
+          observacion: this.valueObservacion
         }
         this.listaDocAdicionado.push(obj)
       });
-      // let cantidadCajas = (parseInt(this.totalCajas) + parseInt(this.listaDocAdicionado[0].cantidadCajas))
-      // let cantidadNeveras = (parseInt(this.totalNeveras) + parseInt(this.listaDocAdicionado[0].cantidadNeveras))
-      // let cantidadBolsas = (parseInt(this.totalBolsas) + parseInt(this.listaDocAdicionado[0].cantidadNeveras))
-      // $scope.datos_view.documentosMedipol[0].setCantidadCajas(cantidadCajas);
-      // $scope.datos_view.documentosMedipol[0].setCantidadNeveras(cantidadNeveras);
-      // $scope.datos_view.documentosMedipol[0].setCantidadBolsas(cantidadBolsas);
-      // this.listaDocAdicionado[0]
-      // this.listaDocAdicionado[0].temperatura_neveras = this.valueNevera > 0 ? '3,2' : ''
       console.log('que hay aqui  --------------------- ',this.listaDocAdicionado);
       this.limpiarVariables()
       return this.listaDocAdicionado
@@ -335,15 +373,25 @@ export class AprobacionDespachoComponent implements OnInit {
   }
 
   async limpiarVariables(){
-    this.PrefijoM = this.valuePrefijoM
+    this.PrefijoM = this.valuePrefijoM.toUpperCase()
+    this.valueCompletos = {
+      valuePrefijoM: this.valuePrefijoM.toUpperCase(),
+      valueNumero: this.valueNumero,
+      valueCaja: this.valueCaja,
+      valueNevera: this.valueNevera,
+      valueBolsa: this.valueBolsa,
+      valueObservacion: this.valueObservacion
+    }
+    console.log("limpiarVariables -------------------- ", this.valueCompletos);
+    
     this.valuePrefijoM = undefined
     this.valueNumero = undefined
     this.valueCaja = 0
     this.valueNevera = 0
     this.valueBolsa = 0
     this.valueObservacion = ''
-    // this.inicializarTabla()
-    // this.tabla.resizeTable(600)
+    this.inicializarTabla2()
+    this.tabla.resizeTable(600)
   }
 
   async uploadImagen(){
@@ -354,6 +402,8 @@ export class AprobacionDespachoComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(async result => {
       dialogRef.close()
+      await this.listarImagenes(this.platillaIdCreada)
+      this.countImagenes = this.listaImagenes.length
     });
   }
 
@@ -391,7 +441,7 @@ export class AprobacionDespachoComponent implements OnInit {
     let numeroDocumento = this.valueNumero
 
     if (documentos.length > 0) {
-      this.observacionValidacion = this.valueObservacion !== undefined ? this.valueObservacion + " " : "";
+      this.observacionValidacion = this.valueCompletos.valueObservacion !== '' ? this.valueCompletos.valueObservacion + " " : "";
 
       documentos.forEach(data=>{
         var observacion = "";
@@ -429,31 +479,40 @@ export class AprobacionDespachoComponent implements OnInit {
         detalle: documentos
       };
 
-      // if (numeroDocumento === 0 || numeroDocumento === undefined || numeroDocumento === '') {
-      //   $scope.documentoDespachoAprobado.numero = $scope.datos_view.documentosMedipol[0].numero;
-      //   $scope.documentoDespachoAprobado.prefijo = $scope.datos_view.documentosMedipol[0].prefijo;
-      //   numeroDocumento = $scope.datos_view.documentosMedipol[0].numero;
-      //   $scope.documentoDespachoAprobado.cantidadCajas = totalCajas;
-      //   $scope.documentoDespachoAprobado.cantidadNeveras = totalNeveras;
-      //   $scope.documentoDespachoAprobado.cantidadBolsas = totalBolsas;
-      //   $scope.documentoDespachoAprobado.observacion = that.observacionValidacion;
-      // }
-
       await this.ejecutarServicioRegistroAprobacion(obj);
       
     }
     
   }
 
-
-
   async verImagenes(){
+
+    let response = await this.listarImagenes(this.platillaIdCreada)
 
     // const dialogRef = this.dialog.open(DialogGalleryComponent,{
     const dialogRef = this.dialog.open(galleryImageComponent,{
-      data: {},
+      data: response,
       // maxWidth: '50vw',
       // width: '100%',
+      // animation: { to: 'top' },
+      disableClose: true,
+    })
+
+    dialogRef.afterClosed().subscribe(async result => {
+      dialogRef.close()
+    })
+  }
+
+  obtenerExtension(nombreArchivo: string): string {
+    const partes = nombreArchivo.split('.');
+    return partes.length >  1 ? partes[partes.length -  1] : '';
+  }
+  
+  seleccionMultiple(){
+    const dialogRef = this.dialog.open(DepachoMultiple,{
+      data: {},
+      maxWidth: '35vw',
+      width: '100%',
       // animation: { to: 'top' },
       disableClose: true,
     })
@@ -476,7 +535,7 @@ export class AprobacionDespachoComponent implements OnInit {
   inicializarTabla2() {
     let width = 150;
     let columns:any = [
-      {name: 'Prefijo', prop: 'descripcion', width: 2},
+      {name: 'Prefijo', prop: 'prefijo', width: 2},
       {name: 'Nro Documento', prop: 'numero', width: 2},
       {name: 'Cajas', prop: 'cantidadCajas', width: 2},
       {name: 'Neveras', prop: 'cantidadNeveras', width: 2},
@@ -487,12 +546,38 @@ export class AprobacionDespachoComponent implements OnInit {
     this.columnas2.cols = columns;
   }
 
+
   //---------------------------------Servicios---------------------------------//
 
   async ejecutarServicioRegistroAprobacion(obj){
     let result = await this.vdService.post('registrarAprobacion', obj)
     if(this._snackBar.valError(result)) return []
+    this._snackBar.open('Se guardo el despacho correctamente', 's')
+    this.platillaIdCreada = result.payload.id_aprobacion_planillas
     console.log("ejecutarServicioRegistroAprobacion --------------------- ", result);
+
+    let info = {
+      prefijo: 0,
+      numero: 0,
+      fechaInicial: "",
+      fechaFinal: "",
+      page: 1,
+      pageSize: 1,
+      registroUnico: true,
+      idPlantilla: this.platillaIdCreada
+    }
+
+    let resultado = await this.listarDespachosAprobados(info)
+
+    this.platillaIdCreada = resultado[0].id_aprobacion_planillas
+    this.valuePrefijoM = resultado[0].prefijo
+    this.valueNumero = resultado[0].numero
+    this.valueCaja = resultado[0].cantidad_cajas
+    this.valueNevera = resultado[0].cantidad_neveras
+    this.valueBolsa = resultado[0].cantidad_bolsas
+    this.valueObservacion = resultado[0].observacion
+
+    console.log("result listarDespachosAprobados --------------------- ", result);
     // return this.listaEmpresas = result.payload
   }
 
@@ -509,7 +594,6 @@ export class AprobacionDespachoComponent implements OnInit {
       element.descripcion = element.prefijo+'-'+element.descripcion
     });
     this.listaDocumentos = result.payload.rows
-    console.log("que hay aquiiii .----------------- ", this.listaDocumentos);    
     return this.listaDocumentos
   }
 
@@ -527,19 +611,24 @@ export class AprobacionDespachoComponent implements OnInit {
     const formData = new FormData();
     formData.append('files', file);
     if (this.selectSalida) {
-      if (this.valuePrefijoM == undefined || this.valuePrefijoM == '') {
-        this._snackBar.open('Se debe diligenciar el prefijo para poder cargar las imagenes', 'w')
-        return
-      }else if(this.valueNumero == undefined || this.valueNumero == ''){
-        this._snackBar.open('Se debe diligenciar el numero para poder cargar las imagenes', 'w')
+      if (this.listaDocAdicionado <= 0 && this.platillaIdCreada == undefined) {
+        this._snackBar.open('Se debe adicionar el documento para poder cargar el archivo', 'w')
         return
       }else{
         for(let i = 0; i < file.length; i++) {
-          const name = this.valuePrefijoM.toUpperCase()+'-'+this.valueNumero+'-'+file[i].name
+          // const name = this.valueNumero+'-'+file[i].name
+          const extension = this.obtenerExtension(file[i].name);
+          const name = this.valueCompletos.valuePrefijoM+'-'+this.valueCompletos.valueNumero+'-'+this.random.string(7)+'.'+extension
           formData.append('files', file[i], name);
           formData.append('nameFile', name)
+          formData.append('numero', this.valueCompletos.valueNumero)
+          formData.append('prefijo', this.valueCompletos.valuePrefijoM)
+          formData.append('idPlantilla', this.platillaIdCreada)          
         }
         let reponse = await this.vdService.upload('uploadFile', formData)
+        if(this._snackBar.valError(reponse)) return []
+        this._snackBar.open('Se cargo la(s) imagen(es) correctamente', 's')
+        this.countImagenes = reponse.payload.length
         return reponse
       }
     }else if(!this.selectSalida){
@@ -552,19 +641,41 @@ export class AprobacionDespachoComponent implements OnInit {
       }else{
         console.log("todo correcto false ---------------- ", this.valueDocumentos);
         for(let i = 0; i < file.length; i++) {
-          const name = this.valueDocumentos.prefijo+'-'+this.valueNumero+'-'+file[i].name
+          // const name = this.valueDocumentos.prefijo+'-'+this.valueNumero+'-'+file[i].name
+          const extension = this.obtenerExtension(file[i].name);
+          const name = this.valueCompletos.valuePrefijoM+'-'+this.valueCompletos.valueNumero+'-'+this.random.string(7)+'.'+extension
           formData.append('files', file[i], name);
           formData.append('nameFile', name)
+          formData.append('numero', this.valueCompletos.valueNumero)
+          formData.append('prefijo', this.valueCompletos.valuePrefijoM)
+          formData.append('idPlantilla', this.platillaIdCreada)
         }
         let reponse = await this.vdService.upload('uploadFile', formData)
+        if(this._snackBar.valError(reponse)) return []
+        this._snackBar.open('Se cargo la(s) imagen(es) correctamente', 's')
+        this.countImagenes = reponse.payload.length
         return reponse
       }
     }
   }
 
+  async listarImagenes(id){
+    let result = await this.vdService.get('listarImagenes', {id_aprobacion: id})
+    if(this._snackBar.valError(result)) return []
+    this.listaImagenes = result.payload
+    return this.listaImagenes
+  }
 
+  async listarDespachosAprobados(obj){
+    let result = await this.vdService.post('listarDespachosAprobados', obj)
+    if(this._snackBar.valError(result)) return []
+    return result.payload    
+  }
 }
 
+
+// Componente para visualizar las imagenes --------------------------------------
+// ------------------------------------------------------------------------------
 
 @Component({
   selector: 'app-galleryimage',
@@ -575,14 +686,13 @@ export class galleryImageComponent implements OnInit {
 
   galleryOptions: NgxGalleryOptions[];
   galleryImages: NgxGalleryImage[];
+  arrayImagenes: any = []
  
   constructor(public dialogRefG: MatDialogRef<galleryImageComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
   ) {}
 
   ngOnInit(): void {
-    console.log("galleryImageComponent ----------------------- ", this.data);    
-
     this.galleryOptions = [
       {
         width: '600px',
@@ -618,38 +728,24 @@ export class galleryImageComponent implements OnInit {
       }
     ]
 
-    this.galleryImages = [
-      {
-        small: '../../../assets/documents_uploaded/archivos/PRB-12345-17065640220131458655784.jpg',
-        medium: '../../../assets/documents_uploaded/archivos/PRB-12345-17065640220131458655784.jpg',
-        big: '../../../assets/documents_uploaded/archivos/PRB-12345-17065640220131458655784.jpg'
-      },{
-        small: 'https://preview.ibb.co/kPE1D6/clouds.jpg',
-        medium: 'https://preview.ibb.co/kPE1D6/clouds.jpg',
-        big: 'https://preview.ibb.co/kPE1D6/clouds.jpg'
-      },{
-        small: 'https://preview.ibb.co/mwsA6R/img7.jpg',
-        medium: 'https://preview.ibb.co/mwsA6R/img7.jpg',
-        big: 'https://preview.ibb.co/mwsA6R/img7.jpg'
-      },{
-        small: 'https://preview.ibb.co/kZGsLm/img8.jpg',
-        medium: 'https://preview.ibb.co/kZGsLm/img8.jpg',
-        big: 'https://preview.ibb.co/kZGsLm/img8.jpg'
-      },
-      // ,{
-      //   small: '../../../documents_uploaded/archivos/DC-233-angular-copy.jpg',
-      //   medium: '../../../documents_uploaded/archivos/DC-233-angular-copy.jpg',
-      //   big: '../../../documents_uploaded/archivos/DC-233-angular-copy.jpg'
-      // },
-      // ,{
-      //   small: '../../../../documents_uploaded/archivos/DC-233-angular-copy.jpg',
-      //   medium: '../../../../documents_uploaded/archivos/DC-233-angular-copy.jpg',
-      //   big: '../../../../documents_uploaded/archivos/DC-233-angular-copy.jpg'
-      // }
-      // assets\documents_uploaded\archivos\
-    ]
+    this.data.forEach(item => {
+      this.arrayImagenes.push({
+        small: '../../../assets/documents_uploaded/'+item.path,
+        medium: '../../../assets/documents_uploaded/'+item.path,
+        big: '../../../assets/documents_uploaded/'+item.path,
+        id: item
+      })
+    })
 
-    console.log("prueba de si entra aqui  --------------------------------- ", this.galleryImages, '\nopciones ------------------- ',this.galleryOptions);    
+    this.galleryImages = this.arrayImagenes
+
+    console.log("this.galleryImages -------------------------- ", this.galleryImages);
+  }
+
+  onImageClick(event: any) {
+    // event.index te dará el índice de la imagen clicada
+    const clickedImage = this.galleryImages[event.index];
+    console.log(clickedImage); // Aquí puedes manejar la información de la imagen clicada
   }
 
 }

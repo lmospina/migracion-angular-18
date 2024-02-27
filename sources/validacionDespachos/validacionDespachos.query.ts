@@ -429,20 +429,20 @@ class ValidacionDespachosQuery {
                         this.andWhere(knex.raw("d.numero  :: varchar " + Cnts.db.LIKE + "'%" + obj.numero + "%'"))
                     }
                 })
-                .union(function () {
-                    this.select(knex.raw(columnas_subquery + ", a.prefijo,a.numero"))
-                            .from('aprobacion_despacho_planillas as a')
-                            .innerJoin("empresas as b", "b.empresa_id", "a.empresa_id")
-                            .innerJoin("system_usuarios as c", "c.usuario_id", "a.usuario_id")
-                            .leftJoin("aprobacion_despacho_planillas_d as d", "d.id_aprobacion_planillas", "a.id_aprobacion_planillas")
-                            .where(function () {
-                                if (obj.prefijo){
-                                    this.andWhere(knex.raw("a.prefijo :: varchar " + Cnts.db.LIKE + "'%" + obj.prefijo + "%'"))
-                                }else if (obj.numero){
-                                    this.andWhere(knex.raw("a.numero  :: varchar " + Cnts.db.LIKE + "'%" + obj.numero + "%'"))
-                                }
-                            })
-                })
+                // .union(function () {
+                //     this.select(knex.raw(columnas_subquery + ", a.prefijo,a.numero"))
+                //             .from('aprobacion_despacho_planillas as a')
+                //             .innerJoin("empresas as b", "b.empresa_id", "a.empresa_id")
+                //             .innerJoin("system_usuarios as c", "c.usuario_id", "a.usuario_id")
+                //             .leftJoin("aprobacion_despacho_planillas_d as d", "d.id_aprobacion_planillas", "a.id_aprobacion_planillas")
+                //             .where(function () {
+                //                 if (obj.prefijo){
+                //                     this.andWhere(knex.raw("a.prefijo :: varchar " + Cnts.db.LIKE + "'%" + obj.prefijo + "%'"))
+                //                 }else if (obj.numero){
+                //                     this.andWhere(knex.raw("a.numero  :: varchar " + Cnts.db.LIKE + "'%" + obj.numero + "%'"))
+                //                 }
+                //             })
+                // })
     
         var query = knex.select(columnas)
                 .from(knex.raw("( " + subQuery + " ) as todo"))
@@ -457,7 +457,7 @@ class ValidacionDespachosQuery {
         query.limit(elementosPorPagina).
         offset(offset).orderBy("fecha_registro", "desc")
 
-        console.log("listarDespachosAprobados Query ---------------------------------- ", query.toString())
+        // console.log("listarDespachosAprobados Query ---------------------------------- ", query.toString())
         let result = await this.Glb.rawSelectResponse(query)
         return this.Glb.checkQueryAll(result)
     }
@@ -627,6 +627,20 @@ class ValidacionDespachosQuery {
         } else {
             return []
         }
+    }
+
+    async uploadFile(obj:any, transaccion = null){
+        let query = knex("aprobacion_despacho_planillas_imagenes").returning("id").insert(obj.map(imagen => {
+            return{
+                id_aprobacion: imagen.idPlantilla,
+                path: imagen.path
+            }
+        }))
+        if (transaccion) 
+                query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("uploadFile Query ---------------------------------- "/*, query.toString()*/)
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar la imagen cargada.', null, null, transaccion)
     }
 }
 

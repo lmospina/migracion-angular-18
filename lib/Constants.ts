@@ -5,6 +5,6 @@ const Cnts = {
     },
     api : 'apiRoutes',
     rutaUploadNovedadesOc: 'src/assets/documents_uploaded/ocNovedades/',
-    rutaUploadFiles: 'src/assets/documents_uploaded/archivos/'
+    rutaUploadFiles: 'src/assets/documents_uploaded/validacionDespachos/'
 }
 export default Cnts;

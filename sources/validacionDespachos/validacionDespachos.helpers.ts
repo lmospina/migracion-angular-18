@@ -8,6 +8,8 @@ import documentosbodegasController from './../documentosbodegas/documentosbodega
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import { glob } from '../../global_helpers/glob';
+import GlobalQry from './../global/global.query';
+import TercerosQry from './../terceros/terceros.query';
 
 class RotulosHelper {
     vdQry: ValidacionDespachosQuery;
@@ -32,6 +34,8 @@ class RotulosHelper {
     cdsCtl(): CiudadesController { return new CiudadesController(); }
     vdsCtl(): PlanillasDespachoController { return new PlanillasDespachoController(); }
     bdcCtl(): documentosbodegasController { return new documentosbodegasController(); }
+    gblQry(): GlobalQry { return new GlobalQry(); }
+    tcrQry(): TercerosQry { return new TercerosQry(); }
 
     async registroSalidaBodega(args:any){
         let trx = await this.vdQry.knex.transaction()
@@ -66,7 +70,6 @@ class RotulosHelper {
         let resultado = await this.vdQry.listarOneSalidaDetalle(obj)
 
         if (resultado.length === 0 || obj.numeroGuia.trim() === "") {
-            console.log("Entrando al modal de registroSalida ..... ");
             registroSalida = await this.vdQry.registroSalida(obj, trx)
         } else {
             throw {msg: 'La Guia ya se encuentra registrada'};
@@ -98,8 +101,6 @@ class RotulosHelper {
             detalle.registro_salida_bodega_id = obj.registro_salida_bodega_id;
 
             let result = await this.vdQry.registroSalidaDetalle(detalle)
-            console.log("registroSalidaDetalle ---------------------- ", result);
-            
 
             if (detalle.tipo === '0') {//0-farmacia 1-cliente 2-empresa
                 estadoAc = await this.pdfQry.consultarEstadoActualPedidoFarmacia(detalle)
@@ -233,7 +234,6 @@ class RotulosHelper {
             throw {msg: 'Fallo al registrar aprobacion'};
         }
 
-        console.log("transaccionRegistrarAprobacion ------------ ", idPlanilla);
         // if(!trxn) trx.rollback();
         if(!trxn) trx.commit();
         return {id_aprobacion_planillas: idPlanilla}
@@ -249,7 +249,70 @@ class RotulosHelper {
 
         await this.vdQry.registraEstadoPedido(documentos, usuario_id, trx)
     }
-    
+
+    async uploadFile(obj:any){
+        let trx = await this.vdQry.knex.transaction();
+        glob.trx = trx;
+        let array = []
+
+        if (obj.multiple) {
+            obj.nameFile.forEach(item => {
+                array.push({
+                    idPlantilla: obj.idPlantilla[0],
+                    path: 'validacionDespachos/'+item
+                })
+            })
+            let result = await this.vdQry.uploadFile(array, trx);
+            if (result.length > 0) {
+                trx.commit();
+                return result
+            }else{
+                trx.rollback()
+                throw {msg: 'Fallo al insertar el archivo cargado'}
+            }
+        }else{
+            array.push({
+                idPlantilla: obj.idPlantilla,
+                path: 'validacionDespachos/'+obj.nameFile
+            })
+            let result = await this.vdQry.uploadFile(array, trx);
+            if (result.length > 0) {
+                trx.commit();
+                return result
+            }else{
+                trx.rollback()
+                throw {msg: 'Fallo al insertar el archivo cargado'}
+            }
+        }
+    }
+
+    async listarCentrosUtilidadbodega(obj:any){
+        let gblQry:GlobalQry = this.gblQry();
+
+        var parametros = {
+            terminoBusqueda: (obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda
+        };
+
+        let response = await gblQry.listarCentrosUtilidadbodega(parametros)
+        return response
+    }
+
+    async listarClientesCiudad(obj:any){
+        let trcQry:TercerosQry = this.tcrQry();
+
+        var parametros = {
+            empresaId:obj.empresaId, 
+            paisId: obj.paisId,
+            departamentoId: obj.departamentoId,
+            ciudadId: obj.ciudad_id,
+            terminoBusqueda:(obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda,      
+            estado : (!obj.estado) ? '0': obj.estado
+        };
+
+        let response = await trcQry.listarClientesCiudad(parametros)
+        return response
+    }
+     
 }
 
 export default RotulosHelper;

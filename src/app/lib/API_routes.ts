@@ -471,6 +471,8 @@ const ApiRoutes = {
         uploadFile: ruta('uploadFile', validacionDespachos),
         listarImagenes: ruta('listarImagenes', validacionDespachos),
         registrarAprobacion: ruta('registrarAprobacion', validacionDespachos),
+        listarCentrosUtilidadbodega: ruta('listarCentrosUtilidadbodega', validacionDespachos),
+        listarClientesCiudad: ruta('listarClientesCiudad', validacionDespachos),
     },
 
     formulacionExterna: {

@@ -1,0 +1,59 @@
+<div style="width: 100%;">
+    <div style="text-align: center; padding-bottom: 5px;">
+        <h1 style="margin-bottom:5px; display: inline;">Despacho Multiple</h1>
+        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+            <mat-icon class="close-icon" color="warn">close</mat-icon>
+        </button>
+        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+    </div>
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center; display: flex; justify-content: center;">
+        <div style="width: 50%;">
+            <section style="display: flex;">
+                <mat-checkbox color="primary" [(ngModel)]="selectTipo" (change)="asignar('selectTipo', $event)">Seleccionar ({{selectTipo == true? title.fr: title.cl}})</mat-checkbox>
+            </section>
+            
+            <app-dft-select-srch-ngx _width="100%" [metodo]="listarClientesCiudad" [value]="valueClientes" [config]="config" [data]="listaClientes"
+                placeholder = "Seleccionar Cliente" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueClientes', $event)"
+                *ngIf="!selectTipo"></app-dft-select-srch-ngx>
+            
+            <app-dft-select-srch-ngx _width="100%" [metodo]="listarCentrosUtilidadbodega" [value]="valueFarmacias" [config]="config" [data]="listaFarmacias"
+                placeholder = "Seleccionar Farmacia" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueFarmacias', $event)"
+                *ngIf="selectTipo"></app-dft-select-srch-ngx>
+        </div>
+
+        <div style="width: 5%;">
+
+        </div>
+
+        <!-- <div style="width: 45%;"> -->
+        <div style="width: 40%;">
+            <div style="border: solid 0.5px #dcdcdc; width: 100%; border-radius: 15px;">  
+                <div style="margin-left: 5%; margin-top: 2%;">
+                    <section style="display: flex;">
+                        <mat-checkbox color="primary" >Cajas</mat-checkbox>
+                    </section>
+                    <section style="display: flex;">
+                        <mat-checkbox color="primary" >Neveras</mat-checkbox>
+                    </section>
+                    <section style="display: flex;">
+                        <mat-checkbox color="primary" >Bolsas</mat-checkbox>
+                    </section>
+                </div>
+                
+                <button mat-button class="_bg_primary _color_white button-disabled">
+                    <span class="glyphicon glyphicon-plus">Distribuir</span>
+                </button>
+                <mat-form-field style="width: 50%" class="dft_mr_left_5">
+                    <mat-label>Numero</mat-label>
+                    <input matInput placeholder="Numero" type="number">
+                </mat-form-field>
+            </div>
+
+            
+        </div>
+        
+    </div>
+</div>

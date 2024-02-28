@@ -53,6 +53,12 @@ router.route('/listarCentrosUtilidadbodega')
 router.route('/listarClientesCiudad')
     .get((req:any, res:any) => tcWrapper(validacionD.listarClientesCiudad, wrap, req, res)());
 
+router.route('/documentosDespachosPorCliente')
+    .get((req:any, res:any) => tcWrapper(validacionD.documentosDespachosPorCliente, wrap, req, res)());
+
+router.route('/documentosDespachosPorFarmacia')
+    .get((req:any, res:any) => tcWrapper(validacionD.documentosDespachosPorFarmacia, wrap, req, res)());
+
 router.route('/listarDespachosAprobados')
     .post((req:any, res:any) => tcWrapper(validacionD.listarDespachosAprobados, wrap, req, res)());
 

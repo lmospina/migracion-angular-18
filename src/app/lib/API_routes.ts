@@ -473,6 +473,8 @@ const ApiRoutes = {
         registrarAprobacion: ruta('registrarAprobacion', validacionDespachos),
         listarCentrosUtilidadbodega: ruta('listarCentrosUtilidadbodega', validacionDespachos),
         listarClientesCiudad: ruta('listarClientesCiudad', validacionDespachos),
+        documentosDespachosPorCliente: ruta('documentosDespachosPorCliente', validacionDespachos),
+        documentosDespachosPorFarmacia: ruta('documentosDespachosPorFarmacia', validacionDespachos),
     },
 
     formulacionExterna: {

@@ -1,8 +1,6 @@
 import {Request, Response} from 'express';
 import validacionDespachosHelper from './validacionDespachos.helpers';
 import validacionDespachosQuery from './validacionDespachos.query';
-import GlobalQry from './../global/global.query';
-import TercerosQry from './../terceros/terceros.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
@@ -18,9 +16,6 @@ export default class validacionDespachosController {
         this.vdHlp = new validacionDespachosHelper();
         this.vdQry = new validacionDespachosQuery();
     }
-
-    gblQry(): GlobalQry { return new GlobalQry(); }
-    tcrQry(): TercerosQry { return new TercerosQry(); }
 
     /**
         * +Descripcion: Lista los productos para modulo de auditoria x descripcion, molecula o codigo
@@ -274,6 +269,38 @@ export default class validacionDespachosController {
         let validacion = this.Global.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}
         let response = await this.vdHlp.listarClientesCiudad(data);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Lista las farmacias
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async documentosDespachosPorCliente(req:any, res:any){
+        var data: any = req.query
+        let campos = [
+            {op: 'tipo_id', txt: 'Tipo Id'},
+            {op: 'tercero_id', txt: 'Tercero Id'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.vdHlp.documentosDespachosPorCliente(data);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Lista las farmacias
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async documentosDespachosPorFarmacia(req:any, res:any){
+        var data: any = req.query
+        let campos = [
+            {op: 'farmacia_id', txt: 'Farmacia Id'},
+            {op: 'centro_utilidad_id', txt: 'Centro de Utilidad Id'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.vdHlp.documentosDespachosPorFarmacia(data);
         res.send(this.Global.r({ error: false, payload: response }));
     }
 }

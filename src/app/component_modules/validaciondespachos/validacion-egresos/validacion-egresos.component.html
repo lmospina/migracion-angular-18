@@ -41,10 +41,15 @@
         [headerHeight]="50"
         [columnMode]="tabla.ColumnMode.force"
         [rowHeight]="35"
-        [limit]="30"
+        [limit]="page.limit"
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
         [loadingIndicator]="loading"
+        [externalPaging]="true"
+        [count]="page.count"
+        [offset]="page.offset"
+        (page)="cambiarPagina($event)"
+        [reorderable]="true"
     >
     <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">

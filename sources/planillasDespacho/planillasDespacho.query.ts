@@ -4,6 +4,7 @@ import Global from '../../global_helpers/global.helpers';
 import Stns from '../../lib/Settings';
 import Cnts from '../../lib/Constants';
 import constants from '../../lib/Constants';
+import { format } from 'date-fns';
 
 class PlanillasDespachoQuery {
 
@@ -747,6 +748,186 @@ class PlanillasDespachoQuery {
         console.log("consultarDocumentosPlanillaDespachoDetalle Query ---------------------------------- ", query_0.toString());
         return await this.Glb.rawSelectResponse(query_0);
     }
+
+    async documentosDespachosPorCliente(obj:any){
+        const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
+        const elementosPorPagina = obj.pageSize  // Puedes ajustar la variable según tu implementación
+        const offset = (pagina - 1) * elementosPorPagina
+        
+        let fechas = new Date();
+        let formato = 'yyyy-MM-dd'; // Cambia el formato según tus necesidades
+        fechas.setMonth(fechas.getMonth()-1)
+        const formatoFechas = format(fechas, formato);
+        
+        var columnas = [
+            knex.raw(" '1' as tipo"),
+            knex.raw("'CLIENTES' as descripcion_tipo"),
+            "a.empresa_id",
+            "a.prefijo",
+            "a.numero",
+            "b.estado_pedido as estado",
+            knex.raw("a.pedido_cliente_id as numero_pedido"),
+            "a.fecha_registro",
+            knex.raw("false as check"),
+            knex.raw("CONCAT(a.prefijo, ' - ', a.numero, ' - (No Pedido ', a.pedido_cliente_id, ')') as descripcion"),
+            knex.raw("case when (\
+                        SELECT j.numero\
+                        FROM (\
+                            SELECT f.prefijo, f.numero, f.id_aprobacion_planillas FROM aprobacion_despacho_planillas_d f \
+                            WHERE f.prefijo = a.prefijo AND f.numero = a.numero\
+                            UNION\
+                            SELECT g.prefijo, g.numero, g.id_aprobacion_planillas FROM aprobacion_despacho_planillas g\
+                            WHERE g.prefijo = a.prefijo AND g.numero = a.numero\
+                        ) as j limit 1\
+                    ) is null then '0'\
+                    ELSE '1' end as estado_documento")
+        ];
+    
+    
+        if (obj.estadoListarValidacionDespachos != 1) {
+            columnas.push("h.cantidad_cajas");
+            columnas.push("h.cantidad_neveras");
+            columnas.push("h.cantidad_bolsas");
+        }
+    
+        var query = knex.select(columnas)
+                .from("inv_bodegas_movimiento_despachos_clientes as a")
+                .innerJoin("ventas_ordenes_pedidos as b", "b.pedido_cliente_id", "a.pedido_cliente_id");
+        if (obj.estadoListarValidacionDespachos == 1) {
+            query.leftJoin(knex.raw("( SELECT f.prefijo, f.numero FROM aprobacion_despacho_planillas_d f\
+                                               UNION SELECT g.prefijo, g.numero FROM aprobacion_despacho_planillas g) as h"), function () {
+    
+                this.on("h.prefijo", "a.prefijo")
+                        .on("h.numero", "a.numero");
+            });
+        } else {
+            query.innerJoin(knex.raw("( SELECT f.prefijo, f.numero, f.cantidad_cajas, f.cantidad_neveras, f.cantidad_bolsas FROM aprobacion_despacho_planillas_d f\
+                                               UNION SELECT g.prefijo, g.numero, g.cantidad_cajas, g.cantidad_neveras, g.cantidad_bolsas FROM aprobacion_despacho_planillas g) as h"), function () {
+    
+                this.on("h.prefijo", "a.prefijo")
+                        .on("h.numero", "a.numero");
+            });
+        }
+    
+        query.where(function () {
+            this.andWhere(knex.raw("a.fecha_registro >= '" + formatoFechas + "'"));
+            this.andWhere('a.empresa_id', obj.empresa_id);
+            this.andWhere('a.tipo_id_tercero', obj.tipo_id);
+            this.andWhere('a.tercero_id', obj.tercero_id);
+            this.whereIn('b.estado_pedido', [2, 3, 5, 8, 9]);
+            this.andWhere(knex.raw("a.prefijo || '-' || a.numero NOT IN( select b.prefijo || '-' || b.numero from inv_planillas_detalle_clientes b )"));
+            this.andWhere(knex.raw("( a.prefijo || ' ' || a.numero :: varchar " + Cnts.db.LIKE + "'%" + obj.termino_busqueda + "%' or \
+                        a.numero :: varchar " + Cnts.db.LIKE + "'%" + obj.termino_busqueda + "%' or \
+                        a.pedido_cliente_id :: varchar " + Cnts.db.LIKE + "'%" + obj.termino_busqueda + "%')"));
+        });
+        // query.orderBy('a.fecha_registro', 'desc')
+        query.limit(elementosPorPagina).
+        offset(offset).orderBy('a.fecha_registro', 'desc');
+
+        // console.log("documentosDespachosPorCliente Query ---------------------------------- ", query.toString())
+        let result = await this.Glb.builderSelectResponse(query ,true)
+        return this.Glb.checkQueryAll(result)
+    }
+
+
+    async documentosDespachosPorFarmacia(obj:any){
+
+        console.log("documentosDespachosPorFarmacia -------------------- ", obj);        
+        
+        const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
+        const elementosPorPagina = obj.pageSize  // Puedes ajustar la variable según tu implementación
+        const offset = (pagina - 1) * elementosPorPagina
+        
+        let fechas = new Date();
+        let formato = 'yyyy-MM-dd'; // Cambia el formato según tus necesidades
+        fechas.setMonth(fechas.getMonth()-1)
+        const formatoFechas = format(fechas, formato);
+
+        var columnas = [
+            knex.raw("'0' as tipo"),
+            knex.raw("'FARMACIAS' as descripcion_tipo"),
+            "b.farmacia_id",
+            "b.centro_utilidad",
+            "b.bodega",
+            "b.estado as estado",
+            "a.empresa_id",
+            knex.raw("e.razon_social as nombre_empresa"),
+            "d.centro_utilidad as centro_utilidad_id",
+            "d.descripcion as nombre_centro_utilidad",
+            "c.bodega as bodega_id",
+            "c.descripcion as nombre_bodega",
+            "a.prefijo",
+            "a.numero",
+            "a.solicitud_prod_a_bod_ppal_id as numero_pedido",
+            "a.fecha_registro",
+            knex.raw("'0' as estado_documento"),
+            knex.raw("false as check"),
+            knex.raw("CONCAT(a.prefijo, ' - ', a.numero, ' - (No Pedido ', a.solicitud_prod_a_bod_ppal_id, ')') as descripcion"),
+        ];
+    
+        if (obj.estadoListarValidacionDespachos != 1) {
+            columnas.push("h.cantidad_cajas");
+            columnas.push("h.cantidad_neveras");
+            columnas.push("h.cantidad_bolsas");
+            columnas.push("h.id_aprobacion_planillas");
+        } else {
+            columnas.push(knex.raw("(SELECT id_aprobacion_planillas FROM aprobacion_despacho_planillas_d as bb WHERE bb.prefijo = a.prefijo AND bb.numero = a.numero and (bb.cantidad_cajas > 0 or bb.cantidad_neveras > 0 or bb.cantidad_bolsas > 0) ) as id_aprobacion_planillas"));
+        }
+    
+    
+        var query = knex.select(columnas)
+                .from("inv_bodegas_movimiento_despachos_farmacias as a")
+                .innerJoin("solicitud_productos_a_bodega_principal as b", "b.solicitud_prod_a_bod_ppal_id", "a.solicitud_prod_a_bod_ppal_id")
+                .innerJoin('bodegas as c', function () {
+    
+                    this.on("c.empresa_id", "b.farmacia_id")
+                            .on("c.centro_utilidad", "b.centro_utilidad")
+                            .on("c.bodega", "b.bodega");
+                })
+                .innerJoin('centros_utilidad as d', function () {
+    
+                    this.on("d.empresa_id", "c.empresa_id")
+                            .on("d.centro_utilidad", "c.centro_utilidad");
+                })
+                .innerJoin("empresas as e", "e.empresa_id", "d.empresa_id");
+        if (obj.estadoListarValidacionDespachos == 1) {
+            query.leftJoin(knex.raw("( SELECT f.prefijo, f.numero FROM aprobacion_despacho_planillas_d f\
+                                               UNION SELECT g.prefijo, g.numero FROM aprobacion_despacho_planillas g) as h"), function () {
+    
+                this.on("h.prefijo", "a.prefijo")
+                        .on("h.numero", "a.numero");
+            });
+        } else {
+            query.innerJoin(knex.raw("( SELECT f.prefijo, f.numero, f.cantidad_cajas, f.cantidad_neveras, f.cantidad_bolsas, f.id_aprobacion_planillas FROM aprobacion_despacho_planillas_d f\
+                                               UNION SELECT g.prefijo, g.numero, g.cantidad_cajas, g.cantidad_neveras, g.cantidad_bolsas, g.id_aprobacion_planillas FROM aprobacion_despacho_planillas g) as h"), function () {
+    
+                this.on("h.prefijo", "a.prefijo")
+                        .on("h.numero", "a.numero");
+            });
+        }
+    
+        query.where(function () {
+            this.andWhere(knex.raw("a.fecha_registro >= '" + formatoFechas + "'"));
+            this.andWhere('a.empresa_id', obj.empresa_id);
+            this.andWhere('b.farmacia_id', obj.farmacia_id);
+            this.andWhere('b.centro_utilidad', obj.centro_utilidad_id);
+            this.andWhere(knex.raw("a.prefijo || '-' || a.numero NOT IN( select b.prefijo || '-' || b.numero from inv_planillas_detalle_farmacias b )"));
+            if (obj.estadoListarValidacionDespachos === 1) {
+                this.andWhere(knex.raw("a.prefijo || '-' || a.numero NOT IN( select b.prefijo || '-' || b.numero from aprobacion_despacho_planillas_d b )"));
+                this.whereIn('b.estado', [2, 3, 8, 9]);
+            }
+            this.andWhere(knex.raw("( a.prefijo || ' ' || a.numero :: varchar " + Cnts.db.LIKE + "'%" + obj.termino_busqueda + "%' or \
+                        a.numero :: varchar " + Cnts.db.LIKE + "'%" + obj.termino_busqueda + "%' or \
+                        a.solicitud_prod_a_bod_ppal_id :: varchar " + Cnts.db.LIKE + "'%" + obj.termino_busqueda + "%')"));
+        });
+        query.limit(elementosPorPagina).
+        offset(offset).orderBy('a.fecha_registro', 'desc');
+
+        // console.log("documentosDespachosPorCliente Query ---------------------------------- ", query.toString())
+        let result = await this.Glb.builderSelectResponse(query ,true)
+        return this.Glb.checkQueryAll(result)
+    }
+
 }
 export default PlanillasDespachoQuery;
 

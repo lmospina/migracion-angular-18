@@ -114,6 +114,16 @@ export class ValidacionEgresosComponent implements OnInit {
     })
   }
 
+  async cambiarPagina(event: any): Promise<void> {
+    if (this.paginaActual > event.offset + 1) {
+        this.page.count -= this.page.limit
+    }else{
+        this.page.count += this.page.limit
+    }
+    this.paginaActual = event.offset + 1;
+    await this.buscarProductos();
+  }
+
   //-----------------------------------Tabla-----------------------------------//
 
   subscribeOpenedMenu(){

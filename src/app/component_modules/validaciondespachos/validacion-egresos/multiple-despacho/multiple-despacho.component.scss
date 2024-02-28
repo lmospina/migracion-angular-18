@@ -1,0 +1,12 @@
+.button-disabled {
+    // background:dodgerblue;
+    // color: white;
+    // border: 0;
+    cursor: pointer;
+    // padding: 1em;
+  
+    &[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}

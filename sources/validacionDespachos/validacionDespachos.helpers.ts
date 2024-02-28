@@ -10,6 +10,7 @@ import Global from '../../global_helpers/global.helpers';
 import { glob } from '../../global_helpers/glob';
 import GlobalQry from './../global/global.query';
 import TercerosQry from './../terceros/terceros.query';
+import platillasQry from './../planillasDespacho/planillasDespacho.query';
 
 class RotulosHelper {
     vdQry: ValidacionDespachosQuery;
@@ -36,6 +37,7 @@ class RotulosHelper {
     bdcCtl(): documentosbodegasController { return new documentosbodegasController(); }
     gblQry(): GlobalQry { return new GlobalQry(); }
     tcrQry(): TercerosQry { return new TercerosQry(); }
+    plntQry(): platillasQry { return new platillasQry(); }
 
     async registroSalidaBodega(args:any){
         let trx = await this.vdQry.knex.transaction()
@@ -310,6 +312,34 @@ class RotulosHelper {
         };
 
         let response = await trcQry.listarClientesCiudad(parametros)
+        return response
+    }
+     
+
+    async documentosDespachosPorCliente(obj:any){
+        let plntQry:platillasQry = this.plntQry();
+        var parametros = {
+            empresa_id: obj.empresaId,
+            tipo_id: obj.tipo_id,
+            tercero_id: obj.tercero_id,
+            termino_busqueda: (obj.termino_busqueda === undefined) ? '' : obj.termino_busqueda,
+            estadoListarValidacionDespachos: (obj.estadoValidarDespachos === undefined) ? 0 : obj.estadoValidarDespachos
+        };
+        let response = await plntQry.documentosDespachosPorCliente(parametros)
+        return response
+    }
+
+
+    async documentosDespachosPorFarmacia(obj:any){
+        let plntQry:platillasQry = this.plntQry();
+        var parametros = {
+            empresa_id: obj.empresaId,
+            farmacia_id: obj.farmacia_id,
+            centro_utilidad_id: obj.centro_utilidad_id,
+            termino_busqueda: (obj.termino_busqueda === undefined) ? '' : obj.termino_busqueda,
+            estadoListarValidacionDespachos: (obj.estadoValidarDespachos === undefined) ? 0 : obj.estadoValidarDespachos
+        };
+        let response = await plntQry.documentosDespachosPorFarmacia(parametros)
         return response
     }
      

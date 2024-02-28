@@ -24,11 +24,8 @@
                 *ngIf="selectTipo"></app-dft-select-srch-ngx>
         </div>
 
-        <div style="width: 5%;">
+        <div style="width: 5%;"></div>
 
-        </div>
-
-        <!-- <div style="width: 45%;"> -->
         <div style="width: 40%;">
             <div style="border: solid 0.5px #dcdcdc; width: 100%; border-radius: 15px;">  
                 <div style="margin-left: 5%; margin-top: 2%;">
@@ -51,9 +48,48 @@
                     <input matInput placeholder="Numero" type="number">
                 </mat-form-field>
             </div>
-
-            
+            <mat-form-field appearance="outline" style="margin-bottom: 0px !important; width: 100% !important">
+                <mat-label>Buscar</mat-label>
+                <input matInput placeholder="Buscar Prefijo" (keydown.enter)="buscarProductos()" [(ngModel)]="filtroBusqueda">
+                <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos()">search</mat-icon>
+            </mat-form-field>
         </div>
-        
     </div>
+</div>
+
+<mat-divider></mat-divider>
+
+<div style="align-self: center; width: 100%; margin-bottom: 15px;">
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="listaDocDespacho"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="page.limit"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+        [loadingIndicator]="loading"
+        [externalPaging]="true"
+        [count]="page.count"
+        [offset]="page.offset"
+        (page)="cambiarPagina($event)"
+        [reorderable]="true"
+    >
+    <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <div *ngIf="(col.name == '')" style="position: absolute;">
+                    <input type="checkbox" [(ngModel)]="row.check" (change)="asignar('check', row)">
+                </div>
+                <div *ngIf="(col.name != '' && col.name != 'Cajas' && col.name != 'Nevera' && col.name != 'Bolsa')">
+                    {{row[col.prop]}}
+                </div>
+                <!-- <div *ngIf="(col.name == 'Opciones')" style="text-align: center;">
+                    <button mat-button class="_color_blue" style="width: 100%;">
+                        <span class="glyphicon glyphicon-plus" (click)="visualizar(row)"><i class="bi bi-eye">Ver </i></span>
+                    </button>
+                </div> -->
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
 </div>

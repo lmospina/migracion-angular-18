@@ -8,6 +8,7 @@ import { FacturacionDespachosService } from '../../../../services/FacturacionDes
 import { StepService } from '../../../../services/step-service.service';
 import { DialogConfirmarComponent } from '../../../../component_utilities/dialog-confirmar/dialog-confirmar.component';
 import { DialogExcelUploadComponent } from '../../../../component_utilities/dialog-excel-upload/dialog-excel-upload.component';
+import { DialogDatatableComponent } from '../../../../component_utilities/dialog-datatable/dialog-datatable.component';
 
 @Component({
   selector: 'app-facturacion-clinicas',
@@ -86,7 +87,7 @@ export class FacturacionClinicasComponent implements OnInit {
       * @param {event} event : el evento para poder identificar si es which que se requiere y obtener el valor
       * @returns {void}
     */
-     async listarTemporales() {
+    async listarTemporales() {
         this.loading = true;
         const listado = await this.srvc.get('listarFacturasConsumoBarranquillaTemporales', { terminoBusqueda: this.filtroBusqueda, pagina: this.page.number, tipo: this.tipoBusqueda?.placeholder || ''});
         this.loading = false;
@@ -101,93 +102,97 @@ export class FacturacionClinicasComponent implements OnInit {
       * @returns {void}
     */
      async procesar(row) {
-        this.loading = true;
-        let response:any = await this.srvc.post('generarFacturasAgrupadasEnProceso', { idProceso: row.id, facturacionCosmitet: 1, empresa: this.srvc.emp.empresa_id,});
-        this.loading = false;
-        if(this._snackBar.valError(response)) return;
-        response = response.payload;
-        this._snackBar.open('Se ha generado correctamente la factura');
-        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-            data: {title: 'Resultado sincronizacion', mensaje: `
-                <h2 style="display: inline; margin: 0">Respuesta WS:</h2> <h3 style="display: inline; margin: 0;"> No sincronizado</h3><br>
-                <h2 style="display: inline; margin: 0">Respuesta BD:</h2> <h3 style="display: inline; margin: 0;"> Log Registrado Correctament</h3><br>
-                <h2 style="display: inline; margin: 0">Cliente:</h2> <h3 style="display: inline; margin: 0;"> ${response.tipoIdTercero}-${response.terceroId} </h3><br>
-                <h2 style="display: inline; margin: 0">Factura:</h2> <h3 style="display: inline; margin: 0;"><b>${response.prefijo}-${response.facturaFiscal}</b></h3>
-            `, esHtml: true, _quitarBotones: true}, height: 'auto', width: '40%',});
-        dialogRef.afterClosed().subscribe(async result => {
-            this.stepService.data = {step: 1, prefijo: response.prefijo,  facturaFiscal: response.facturaFiscal};
-        })
-        await this.listarTemporales();
+        console.log('row :::::::', row);
+        if(!this.documento?.documentoId)
+            this._snackBar.open('El documento de facturación es necesario.', 'w')
+        else {
+            const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                data: {title: `Generar factura individual`, mensaje: `Confirma que realizara la facturacion , con el prefijo ${this.documento.prefijo}?`}, height: 'auto', width: '40%',});
+            dialogRef.afterClosed().subscribe(async result => {
+                if(result){
+                    this.srvc.csSrvc.showLoader();
+                    let response:any = await this.srvc.post('generarFacturaIndividual', {
+                        empresa: this.srvc.emp.empresa_id,
+                        tipoIdTercero: row.tipo_id_tercero,
+                        terceroId: row.tercero_id,
+                        tipoPago: "1",
+                        pedido: {pedido_cliente_id:this.srvc.emp.empresa_id === 'BQ'? 0 : -1, tipo_id_tercero: row.tipo_id_tercero,  tercero_id: row.tercero_id},
+                        documentos: [],
+                        facturaEspecial: row.grupo_id,
+                        documentoId: this.documento.documentoId,
+                        facturacionCosmitet: 0,
+                    });
+                    this.srvc.csSrvc.hideLoader();
+                    if(this._snackBar.valError(response)) return;
+                    response = response.payload;
+                    this._snackBar.open('Se ha generado correctamente la factura');
+                    const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                        data: {title: 'Resultado sincronizacion', mensaje: `
+                            <h2 style="display: inline; margin: 0">Respuesta WS:</h2> <h3 style="display: inline; margin: 0;"> No sincronizado</h3><br>
+                            <h2 style="display: inline; margin: 0">Respuesta BD:</h2> <h3 style="display: inline; margin: 0;"> Log Registrado Correctament</h3><br>
+                            <h2 style="display: inline; margin: 0">Cliente:</h2> <h3 style="display: inline; margin: 0;"> ${response.tipoIdTercero}-${response.terceroId} </h3><br>
+                            <h2 style="display: inline; margin: 0">Factura:</h2> <h3 style="display: inline; margin: 0;"><b>${response.prefijo}-${response.facturaFiscal}</b></h3>
+                        `, esHtml: true, _quitarBotones: true}, height: 'auto', width: '40%',});
+                    dialogRef.afterClosed().subscribe(async result => {
+                        this.stepService.data = {step: 1, prefijo: response.prefijo,  facturaFiscal: response.facturaFiscal};
+                    })
+                    await this.listarTemporales();
+                }
+            })
+
+        }
     }
 
     async openUploadFile() {
-        // let columnas = ['codigo', 'cantidad', 'lote', 'fecha_vencimiento', 'valor_unitario', 'iva'];
-        // const dialogRef = this.dialog.open(DialogExcelUploadComponent, {
-        //     data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas, title: 'Cargar productos a facturar', descripcion: 'Solo se agregaran a la cotización los productos que son 100% validos.', infoAdicional: {
-        //         obtenerFarmacias: this.obtenerFarmacias},
-        //     }, disableClose: true, height: 'auto', width: '40%',
-        // });
-        // dialogRef.afterClosed().subscribe(async result => {
+        let columnas = ['codigo', 'cantidad', 'lote', 'fecha_vencimiento', 'valor_unitario', 'iva'];
+        const dialogRef = this.dialog.open(DialogExcelUploadComponent, {
+            data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas, title: 'Cargar productos a facturar', descripcion: 'Solo se agregaran a la cotización los productos que son 100% validos.', infoAdicional: {
+                obtenerFarmacias: this.obtenerFarmacias},
+            }, disableClose: true, height: 'auto', width: '40%',
+        });
+        dialogRef.afterClosed().subscribe(async result => {
+            await this.listarTemporales();
+        });
+        // this.cargarPlanoProductos(null, null);
+    }
 
-        // });
-        this.cargarPlanoProductos(null, null);
+
+    async verProductos(row){
+        let campos = {grupoId: row.grupo_id, pagina: this.page.number};
+        let productos = await this.listarProductosConsumo(campos);
+        const dialogRef = this.dialog.open(DialogDatatableComponent, {
+            data: {data: productos,cols: [
+                {name: 'Codigo', prop: 'codigo_producto', width: 50},
+                {name: 'Producto', prop: 'descripcion', width: 160},
+                {name: 'Lote', prop: 'lote', width: 20},
+                {name: 'Fecha Vencimiento', prop: 'fecha_vencimiento', width: 40},
+                {name: 'Valor Unitario', prop: 'valor_unitario', width: 50},
+                {name: '% IVA', prop: 'iva', width: 20},
+                {name: 'Valor Total', width: 50, val: (row) => this.texto.price(row.total)},
+            ], title: 'Productos cargados por archivo plano', paginado: true, metodo: this.listarProductosConsumo, ctrl: this, campos},
+            disableClose: true, height: 'auto', width: '70%',
+        });
+        dialogRef.afterClosed().subscribe(async result => {});
+        console.log('productos :::::::::::::::::::::::', productos);
+    }
+
+    async listarProductosConsumo(data){
+        this.srvc.csSrvc.showLoader();
+        const listado = await this.srvc.get('listarProductosConsumo', { ...data });
+        this.srvc.csSrvc.hideLoader();
+        if(this._snackBar.valError(listado)) return;
+        return listado.payload;
     }
 
     async cargarPlanoProductos(productos, data){
-        data = {
-            "farmacia": {
-                "tipo_id_tercero": "NIT",
-                "tercero_id": "892200273",
-                "direccion": "CR 25 23 26 AV LAS PEÑITAS",
-                "telefono": "2821667",
-                "email": "facturacionelectronica@clipesincelejo.com",
-                "nombre_tercero": "CLINICA LAS PEÑITAS S.A.S.",
-                "descripcion": "NIT 892200273 - CLINICA LAS PEÑITAS S.A.S.",
-                "tipo_bloqueo_id": "1",
-                "bloqueo": "ACTIVO",
-                "contrato_cliente_id": 1926,
-                "pais": "COLOMBIA",
-                "departamento": "SUCRE",
-                "municipio": "SINCELEJO",
-                "estado_contrato": "1",
-                "contrato_vigente": false,
-                "sw_tipo_producto": "0",
-                "sw_unidad_medida": "0"
-            },
-            "nombreCorte": "Corte Prueba",
-            "observacion": "Se factura de prueba"
-        }
-        productos = [
-            {
-                "codigo": "133P1600001",
-                "cantidad": 13,
-                "lote": "22271452",
-                "fecha_vencimiento": 45291,
-                "valor_unitario": 11609.5,
-                "iva": 0
-            },
-            {
-                "codigo": "133P1600001",
-                "cantidad": 4,
-                "lote": "22271452",
-                "fecha_vencimiento": 45291,
-                "valor_unitario": 11609.5,
-                "iva": 0
-            },
-            {
-                "codigo": "133P1600001",
-                "cantidad": 5,
-                "lote": "22271452",
-                "fecha_vencimiento": 45291,
-                "valor_unitario": 11609.5,
-                "iva": 0
-            }
-        ];
-        if(!data?.farmacia?.tercero_id || this.texto.isEmpty(data.nombreCorte) || this.texto.isEmpty(data.nombreCorte) || productos.length)
+        if(!data?.farmacia?.tercero_id || this.texto.isEmpty(data.nombreCorte) || this.texto.isEmpty(data.nombreCorte) || !productos.length)
             this._snackBar.open('Todos los campos son requeridos', 'e');
         else{
-            console.log('vamos bien');
-            return true;
+            this.srvc.csSrvc.showLoader();
+            let response = await this.srvc.post('subirArchivo', {productos, nombreCorte: data.nombreCorte, observacion: data.observacion, terceroId: data.farmacia.tercero_id, tipoIdTercero: data.farmacia.tipo_id_tercero});
+            this.srvc.csSrvc.hideLoader();
+            if(this._snackBar.valError(response)) return [];
+            this._snackBar.open('Productos cargados correctamente');
         }
     }
 
@@ -196,7 +201,30 @@ export class FacturacionClinicasComponent implements OnInit {
         console.log('terminoBusqueda ::::::::::::::::::', terminoBusqueda);
         let response = await this.srvc.get('listarClientesGeneral', {terminoBusqueda});
         if(this._snackBar.valError(response)) return [];
-        return response.payload;
+        this._snackBar.open('Todos los campos son requeridos', 'e');
+    }
+
+    async eliminarTemporal(row){
+        console.log('terminoBusqueda ::::::::::::::::::', row);
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: `Eliminar Temporal`, mensaje: `Confirma que desea eliminar el temporal?`}, height: 'auto', width: '40%',});
+        dialogRef.afterClosed().subscribe(async result => {
+            this.srvc.csSrvc.showLoader();
+            let response = await this.srvc.post('eliminarTemporalFacturaConsumoBarranquilla', {grupoId: row.grupo_id});
+            this.srvc.csSrvc.hideLoader();
+            if(this._snackBar.valError(response)) return [];
+            this._snackBar.open('Se ha eliminado correctamente.');
+            await this.listarTemporales();
+        });
+    }
+
+    async imprimirCsv(row){
+        this.srvc.csSrvc.showLoader();
+        let response = await this.srvc.get('imprimirCsv', {grupoId: row.grupo_id});
+        this.srvc.csSrvc.hideLoader();
+        if(this._snackBar.valError(response)) return [];
+        this._snackBar.open('Se ha eliminado correctamente.');
+        await this.listarTemporales();
     }
 
     async cambiarPagina(event: any): Promise<void> {

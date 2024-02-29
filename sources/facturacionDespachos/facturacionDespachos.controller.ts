@@ -48,6 +48,21 @@ export default class FacturacionDespachosController {
         * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
         * @returns {response {error: bool, payload: any[]}}
     */
+     async listarProductosConsumo(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarProductosConsumo :::::::::::', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'grupoId', txt: 'grupo', strict: false}]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.fndsQry.listarProductosConsumo(data.empresaId, data.grupoId, data.pagina);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
      async imprimirDocumentoDespacho(req:Request, res:Response){
         await this.fncsHlp.pscsCtr().pscsHlp.e008Ctl().imprimirDocumentoDespacho(req, res);
     }
@@ -153,18 +168,18 @@ export default class FacturacionDespachosController {
     }
 
 
-/**
-     * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
-     * @returns {response {error: bool, payload: any[]}}
- */
-  async listarFacturasConsumoBarranquillaTemporales(req:Request, res:Response){
-     let data:any = req.query;
-     console.log('listarFacturasConsumoBarranquillaTemporales ::::::::::::::::::=>', data);
-     let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa origen'}, {op: 'tipo', txt: 'tipo'}, {op: 'terminoBusqueda', txt: 'termino busqueda', strict: false},]);
-     if(validacion) throw { msg: validacion };
-     let payload = await this.fncsHlp.fndsQry.listarFacturasConsumoBarranquillaTemporales(data);
-     res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
- }
+    /**
+         * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+         * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarFacturasConsumoBarranquillaTemporales(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarFacturasConsumoBarranquillaTemporales ::::::::::::::::::=>', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa origen'}, {op: 'tipo', txt: 'tipo'}, {op: 'terminoBusqueda', txt: 'termino busqueda', strict: false},]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.fndsQry.listarFacturasConsumoBarranquillaTemporales(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
 
 
 
@@ -181,7 +196,35 @@ export default class FacturacionDespachosController {
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
 
-/**
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async eliminarTemporalFacturaConsumoBarranquilla(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('eliminarTemporalFacturaConsumoBarranquilla ::::::::::::::::::=>', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa origen'}, {op: 'grupoId', txt: 'grupo', strict: false}]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.fndsQry.eliminarTemporalFacturaConsumoBarranquilla(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async imprimirCsv(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('imprimirCsv ::::::::::::::::::=>', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa origen'}, {op: 'grupoId', txt: 'grupo', strict: false}]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.imprimirCsv(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+
+
+    /**
         * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
         * @returns {response {error: bool, payload: any[]}}
     */
@@ -192,6 +235,21 @@ export default class FacturacionDespachosController {
         data.clientIp = ((req.ip || req.connection.remoteAddress) || '').replace('::ffff:', '');
         if(validacion) throw { msg: validacion };
         let payload = await this.fncsHlp.generarFacturasAgrupadasEnProceso(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async subirArchivo(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('generarFacturasAgrupadasEnProceso ::::::::::::::::::=>', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa origen'}, {op: 'productos', txt: 'productos'}, {op: 'nombreCorte', txt: 'nombre corte'}, {op: 'observacion', txt: 'observacion'}, {op: 'terceroId', txt: 'tercero'}, {op: 'tipoIdTercero', txt: 'tipoIdTercero'}]);
+        data.clientIp = ((req.ip || req.connection.remoteAddress) || '').replace('::ffff:', '');
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.subirArchivo(data);
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
 

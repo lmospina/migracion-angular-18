@@ -3,6 +3,7 @@ import FacturacionDespachosQry from './facturacionDespachos.query';
 import PedidosClienteCtr from '../pedidosCliente/pedidosCliente.controller';
 import GlobalQry from './../global/global.query';
 import { glob } from '../../global_helpers/glob';import { log } from 'console';
+import { id } from '@swimlane/ngx-datatable';
 ;
 
 
@@ -62,13 +63,13 @@ export default  class FacturacionDespachosHlp {
         let gblQry:GlobalQry = this.gblQry();
         if(obj.tipoIdTercero != obj.pedido.tipo_id_tercero || obj.terceroId != obj.pedido.tercero_id) throw {msg: 'El tercero del pedido no corresponde con el tercero a facturar. Recargue el módulo e intente nuévamente'}
         if(this.fndsQry.Glb.isEmpty(obj.clientIp)) throw {msg: 'No se pudo identificar la ip'}
-        await this.verificarDesapchoFacturado(obj.documentos, obj.empresaId);
-        // let documentoFactura = await gblQry.obtenerVariableSystem(`documento_factura_${obj.empresa}`, 'FacturasDespacho');
-        if(obj.facturaEspecial === 1){
-
-        } else {
-            await this.validarProductosRegulados({documentos: obj.documentos, tieneProductos: false, throw: true})
+        if(!obj.facturaEspecial) await this.verificarDesapchoFacturado(obj.documentos, obj.empresaId);
+        else {
+            obj.pedido.tipo_id_vendedor = 'NIT';
+            obj.pedido.vendedor_id = '830080649';
         }
+        // let documentoFactura = await gblQry.obtenerVariableSystem(`documento_factura_${obj.empresa}`, 'FacturasDespacho');
+        await this.validarProductosRegulados({facturaEspecial: obj.facturaEspecial, documentos: obj.documentos, tieneProductos: false, throw: true});
         let documentoFacturacion = await this.fndsQry.listarPrefijosFacturas({documentoId: obj.documentoId})
         documentoFacturacion = await this.definirConsecutivoAlterno({...documentoFacturacion});
         obj.prefijo = documentoFacturacion.id;
@@ -136,6 +137,38 @@ export default  class FacturacionDespachosHlp {
         }
     }
 
+    async subirArchivo(obj, trxn = null){
+        if(!obj?.productos.length) throw {msg: 'La lista de productos no puede estar vacia'};
+        let tmpObj = {}
+        let productosDiferenciaPrecio = [];
+        let produtosValidacion = await this.pscsCtr().pscsHlp.psCtl().psHlp.psQry.validarProductoInventariosProductosConCosto(obj.empresaId, obj.productos.map(el => `${el.codigo}`))
+        let productosInvalidos = obj.productos.filter((_prod) => {
+
+            let producto = produtosValidacion.find((el) => el.codigo_producto == _prod.codigo);
+            if(producto){
+                _prod.fecha_vencimiento = new Date((_prod.fecha_vencimiento - (25567 + 1)) * 86400 * 1000);
+                _prod.tipoProductoId = producto.tipo_producto_id;
+                _prod.descripcion = producto.descripcion_producto;
+                _prod.valor_unitario =  parseFloat(_prod.valor_unitario);
+
+                let str = `${_prod.codigo.trim()}|${_prod.lote.trim()}|${_prod.fecha_vencimiento.toLocaleDateString()}`;
+                let tmp = tmpObj[str];
+                if(!(/^\d+$/.test(_prod.cantidad))) productosDiferenciaPrecio.push(_prod);
+                else if(tmp) {
+                    if(tmp.valor_unitario != _prod.valor_unitario) productosDiferenciaPrecio.push(_prod);
+                    tmp.cantidad += _prod.cantidad;
+                } else tmpObj[str] = _prod;
+                return false;
+            } else return true
+        });
+        if(productosInvalidos.length) throw {msg: `Los siguientes productos no existen en inventario o su costo en inventario no es mayor a 0: ${productosInvalidos.map(el => el.codigo).join(',')}`};
+        if(productosDiferenciaPrecio.length) throw {msg: `Los siguientes productos estan repetidos pero su valor es direrente o su valor es invalido: ${productosInvalidos.map(el => el.codigo).join(',')}`};
+        obj.grupoId = await this.fndsQry.consultarUltimoGrupo();
+        console.log('grupoId ::::::::::::::::::::::::::::::::::', Object.values(tmpObj));
+        await this.fndsQry.insertarProductosConsumo(obj, Object.values(tmpObj));
+        return true;
+    }
+
     async __generarFacturasAgrupadas(obj, trxn = null){
         let gblQry:GlobalQry = this.gblQry();
         obj.documentoId = obj.facturacionCosmitet === 1 ? await gblQry.obtenerVariableSystem(`documento_factura_cosmitet_${obj.empresaId}`, 'FacturasDespacho') : obj.documentoId;
@@ -187,7 +220,7 @@ export default  class FacturacionDespachosHlp {
         let trx = trxn ? trxn : await this.fndsQry.knex.transaction();
         glob.trx = trx;
         if(obj.empresa != obj.empresaId) throw {msg: 'Error empresa'}
-        if(obj.documentos.length != 1) throw {msg: 'El pedido es individual solo debe tener un documento'}
+        if(obj.documentos.length > 1) throw {msg: 'El pedido es individual solo debe tener un documento'}
         let porcentajeRtf = '0';
         let porcentajeIca = '0';
         let porcentajeReteiva = '0';
@@ -208,7 +241,7 @@ export default  class FacturacionDespachosHlp {
         }, trx);
         let datosFactura = await this.insertarDetailfacturaIndividual(obj, trx);
         // if(!trxn) trx.commit();
-        if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
         return datosFactura;
     }
 
@@ -267,12 +300,10 @@ export default  class FacturacionDespachosHlp {
         let invalidos:Array<any> = [];
         let detalle:Array<any> = [];
         let facturaEspecial:any = {};
-        if(obj.facturaEspecial === 1){
 
-        } else {
-            documentosFacturacion = await this.__guardarDespachoIndividual(obj, trx);
-        }
-        console.log('documento :::::::::', documentosFacturacion);
+        documentosFacturacion = obj.facturaEspecial ? await this.__DatosProductoConsumo(obj.facturaEspecial, trx) :
+                                await this.__guardarDespachoIndividual(obj, trx);
+        console.log('documentos :::::::::', documentosFacturacion);
         documentosFacturacion.forEach(documento => {
             documento.detalle.forEach(producto => {
 
@@ -283,7 +314,7 @@ export default  class FacturacionDespachosHlp {
                         producto.porcentaje_gravamen = 0;
 
                     detalle.push({
-                        empresa_id: documento.empresa_id,
+                        empresa_id: documento.empresa_id || producto.empresa_id ,
                         numeracion: obj.numeracion,
                         prefijo: obj.prefijo,
                         codigo_producto: producto.codigo_producto,
@@ -302,18 +333,38 @@ export default  class FacturacionDespachosHlp {
         })
         if(invalidos.length)
             throw { msg: `En los siguientes productos el total costo supera el valor total: ${invalidos.map(item => item.codigo_producto + ' (' + item.lote + '-' + item.fecha_vencimiento_producto.split(' ')[0] + ') Costo: ' + item.total_costo + ' Valor: ' + item.valor_total_iva  ).join(',')}`};
-        await this.fndsQry.__insertarFacturaIndividualDetalle(detalle, trx);
-        await this.__ValidarValorFactura({empresaId: obj.empresaId, prefijo:obj.prefijo, facturaFiscal: obj.numeracion, agrupada: false, docts: documentosFacturacion}, trx);
+        obj.numeroProductosInsertados = await this.fndsQry.__insertarFacturaIndividualDetalle(detalle, trx);
+        await this.__ValidarValorFactura({facturaEspecial: obj.facturaEspecial, empresaId: obj.empresaId, prefijo:obj.prefijo, facturaFiscal: obj.numeracion, agrupada: false, docts: documentosFacturacion}, trx);
         await this.__ValidarEstadoDesapachos(trx);
         await this.__ValidarDetalleFactura(obj.empresaId, obj.prefijo, obj.numeracion, false, trx, detalle.length);
         await this.__ValidarSaltoConsetivo(obj.prefijo, trx);
-        await this.fndsQry.actualizarEstadoFacturaPedido({pedidos: documentosFacturacion.map(el => el.pedido), estado: '1'})
-        if(obj.facturaEspecial === 1){
-
-        }
         obj.facturaFiscal = await this.actualizarNumeroFacturaT(obj, trx);
+        if(obj.facturaEspecial) await this.fndsQry.actualizarProductoConsumo(obj, trx);
         await this.fndsQry.actualizarSaldo(obj, trx);
         return {prefijo: obj.prefijo, facturaFiscal: obj.facturaFiscal, terceroId: obj.terceroId, tipoIdTercero: obj.tipoIdTercero}
+    }
+
+    async __DatosProductoConsumo(facturaEspecial, trx = null){
+        let productos = await this.fndsQry.consultarProductosConsumo(facturaEspecial, trx);
+        return [{detalle: productos}];
+    }
+
+
+    async imprimirCsv(data){
+        let productos = await this.fndsQry.listarProductosConsumo(data.empresaId, data.grupoId);
+        this.__generarCsvBarranquilla(productos);
+    }
+
+    __generarCsvBarranquilla(data){
+        let fields = ["codigo_producto", "cantidad", "lote", "fecha_vencimiento", "valor_unitario", "va"];
+        let fieldNames = ["CODIGO", "CANTIDAD", "LOTE", "FECHA VENCIMIENTO", "VALOR UNITARIO", "IVA"];
+        let opts = {
+            data,
+            fields,
+            fieldNames,
+            del: ';',
+            hasCSVColumnTitle: 'Productos Consumo'
+        };
     }
 
 
@@ -345,9 +396,13 @@ export default  class FacturacionDespachosHlp {
     }
 
 
+
+
+
     async validarProductosRegulados(obj){
         let productosInvalidos:Array<any> = [];
-        let productosValidacion:Array<any> = await this.fndsQry.validarProductosRegulados(obj);
+        console.log('obj.facturaEspecial ::::::::::::::', obj.facturaEspecial);
+        let productosValidacion:Array<any> = obj.facturaEspecial ? await this.fndsQry.validarProductosReguladosPenitas(obj) : await this.fndsQry.validarProductosRegulados(obj);
         productosValidacion.forEach((desp)=>{
             desp.precio_regulado = parseFloat(desp.precio_regulado);
             desp.valor_unitario = parseFloat(desp.valor_unitario);
@@ -357,7 +412,6 @@ export default  class FacturacionDespachosHlp {
         if(obj.throw && productosInvalidos.length) throw {msg: `Verificar Precio Regulado de los sgts productos: ${productosInvalidos.join(', ')}`}
         return productosInvalidos
     }
-
 
     async __verificarDesapchoFacturado(documentos:Array<any>, empresaId:string = null){
         let noEncontrados:Array<any> = [];

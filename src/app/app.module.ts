@@ -200,6 +200,8 @@ import { FacturasProcesoComponent } from './component_modules/FacturacionDespach
 import { FacturacionClinicasComponent } from './component_modules/FacturacionDespachos/despacho/facturacion-clinicas/facturacion-clinicas.component';
 import { I007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i007/i007.component';
 import { DepachoMultiple } from './component_modules/validaciondespachos/validacion-egresos/multiple-despacho/multiple-despacho.component';
+import { DialogDatatableComponent } from './component_utilities/dialog-datatable/dialog-datatable.component';
+import { FacturacionConsumoComponent } from './component_modules/FacturacionDespachos/despacho/facturacion-consumo/facturacion-consumo.component';
 
 @NgModule({
   declarations: [
@@ -378,11 +380,13 @@ import { DepachoMultiple } from './component_modules/validaciondespachos/validac
     NuevaFormulaExternaComponent,
     FacturasProcesoComponent,
     FacturacionClinicasComponent,
+<<<<<<< Updated upstream
     I007Component,
     DepachoMultiple,
+    DialogDatatableComponent,
+    FacturacionConsumoComponent,
   ],
   imports: [
-    HttpClientModule,
     AppRoutingModule,
     BrowserAnimationsModule,
     MatSlideToggleModule,

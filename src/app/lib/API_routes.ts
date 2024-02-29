@@ -397,6 +397,12 @@ const ApiRoutes = {
         listarFacturasConsumoBarranquillaTemporales: ruta('listarFacturasConsumoBarranquillaTemporales',facturacionDespachos),
         listarClientesGeneral: ruta('listarClientesGeneral',facturacionDespachos),
         subirArchivo: ruta('subirArchivo',facturacionDespachos),
+        listarProductosConsumo: ruta('listarProductosConsumo',facturacionDespachos),
+        eliminarTemporalFacturaConsumoBarranquilla: ruta('eliminarTemporalFacturaConsumoBarranquilla',facturacionDespachos),
+        imprimirCsv: ruta('imprimirCsv',facturacionDespachos),
+
+
+
 
 
 

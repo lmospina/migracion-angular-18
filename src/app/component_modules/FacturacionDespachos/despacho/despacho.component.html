@@ -34,14 +34,14 @@
             <mat-icon class="example-tab-icon">list</mat-icon>
             Fact. Peñitas
         </ng-template>
-        <app-facturacion-despachos *ngIf="step == 4"></app-facturacion-despachos>
+        <app-facturacion-consumo *ngIf="step == 4"></app-facturacion-consumo>
     </mat-tab>
     <mat-tab>
         <ng-template mat-tab-label>
             <mat-icon class="example-tab-icon">list</mat-icon>
             Fact. Consumo
         </ng-template>
-        <app-autorizaciones-pedidos-general tipoPedido='1' *ngIf="step == 5"></app-autorizaciones-pedidos-general>
+        <app-facturacion-despachos *ngIf="step == 5"></app-facturacion-despachos>
     </mat-tab>
     <mat-tab>
         <ng-template mat-tab-label>

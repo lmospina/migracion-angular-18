@@ -45,13 +45,20 @@ router.route('/procesosFacturacion')
 router.route('/listarFacturasConsumoBarranquillaTemporales')
     .get((req:any, res:any) => tcWrapper(facturacionDespachos.listarFacturasConsumoBarranquillaTemporales, wrap, req, res)());
 
+router.route('/listarProductosConsumo')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.listarProductosConsumo, wrap, req, res)());
 
 router.route('/generarFacturasAgrupadasEnProceso')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarFacturasAgrupadasEnProceso, wrap, req, res)());
 
-// router.route('/subirArchivo')
-//     .post((req:any, res:any) => tcWrapper(facturacionDespachos.subirArchivo, wrap, req, res)());
+router.route('/subirArchivo')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.subirArchivo, wrap, req, res)());
 
+router.route('/eliminarTemporalFacturaConsumoBarranquilla')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.eliminarTemporalFacturaConsumoBarranquilla, wrap, req, res)());
+
+router.route('/imprimirCsv')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.imprimirCsv, wrap, req, res)());
 
 router.route('/listarClientesGeneral')
     .get((req:any, res:any) => tcWrapper(facturacionDespachos.listarClientesGeneral, wrap, req, res)());

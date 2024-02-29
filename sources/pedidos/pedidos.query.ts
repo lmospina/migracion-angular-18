@@ -500,6 +500,26 @@ class PedidosQuery {
     }
 
 
+    async validarProductoInventarioConCosto(empresaId, codigoProducto){
+        let query = knex.select('*').from('inventarios').where('empresa_id', empresaId).where('costo', '>', 0);
+        if(Array.isArray(codigoProducto)) query.whereIn('codigo_producto', codigoProducto);
+        else query.where('codigo_producto', codigoProducto);
+        let result =  await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async validarProductoInventariosProductosConCosto(empresaId, codigoProducto){
+        let query = knex.select(['ip.*', knex.raw('fc_descripcion_producto(i.codigo_producto)')])
+            .from('inventarios as i')
+            .innerJoin("inventarios_productos as ip", "i.codigo_producto", "ip.codigo_producto")
+            .where('empresa_id', empresaId).where('i.costo', '>', 0)
+        if(Array.isArray(codigoProducto)) query.whereIn('i.codigo_producto', codigoProducto);
+        else query.where('i.codigo_producto', codigoProducto);
+        let result =  await this.Glb.rawSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+
 
 }
 export default PedidosQuery;

@@ -380,13 +380,13 @@ import { FacturacionConsumoComponent } from './component_modules/FacturacionDesp
     NuevaFormulaExternaComponent,
     FacturasProcesoComponent,
     FacturacionClinicasComponent,
-<<<<<<< Updated upstream
     I007Component,
     DepachoMultiple,
     DialogDatatableComponent,
     FacturacionConsumoComponent,
   ],
   imports: [
+    HttpClientModule,
     AppRoutingModule,
     BrowserAnimationsModule,
     MatSlideToggleModule,

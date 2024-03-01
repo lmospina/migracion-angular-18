@@ -37,7 +37,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
     {name: 'Nutricional',class: '_bg_info', id: '8', cod: 'Nu'},
     {name: 'Gerencia',class: '_bg_info', id: '9', cod: 'Ge'},
   ];
-
+  tipoProducto :string='';
 
   constructor(
     private ListarClientesDocumentosService: ListarClientesDocumentosService,
@@ -212,6 +212,24 @@ export class ListarProductosDocumentosComponent implements OnInit {
     this._snackBar.open(`El producto ${producto.codigo_producto} se registro exitosamente.`,'s');
   }
 
+  async seleccionar_producto_E009 (producto)
+  {
+    
+    if ( this.tipoProducto  != '' && this.tipoProducto != producto.tipo_producto_id ) {
+      var nomreTipoProducto = this.tabla.obtenerTipoProdcucto(this.tipoProducto);
+      this._snackBar.open(`DEBE SELECCIONAR PRODUCTOS DEL TIPO ${nomreTipoProducto.name}`,'w');
+      return;
+    }
+
+    producto['doc_tmp_id'] =this.data.doc_tmp_id
+    producto['total_costo'] = producto.cantidad * producto.costo;
+    let agregarItem = await this.ListarClientesDocumentosService.post('agregarItem', producto, 'E009');
+    if (this._snackBar.valError(agregarItem)) return;
+    this.tipoProducto=(this.tipoProducto=='')?producto.tipo_producto_id:this.tipoProducto;
+    this._snackBar.open(`producto agregado correctamente`,'s');
+
+  }
+
 
   validarCampos(producto)
   {
@@ -249,8 +267,6 @@ export class ListarProductosDocumentosComponent implements OnInit {
    */
   async guardarProductoTmp(lote)
   {
-    console.log("this.data.producto >>>>>>>>>>>>> ", this.data.producto);
-    
     var obj = {
       doc_tmp_id:this.data.doc_tmp_id,
       codigo_producto: this.data.producto.codigo_producto,
@@ -284,7 +300,11 @@ export class ListarProductosDocumentosComponent implements OnInit {
    * cierra el modal y retorna el di del temporal
    */
   onClose() {
-    this.dialogRef.close(this.data.doc_tmp_id);
+    if (this.tipo_doc == 'E009') {
+      this.dialogRef.close(this.tipoProducto);
+    } else {
+      this.dialogRef.close(this.data.doc_tmp_id);
+    }
   }
 
 
@@ -292,6 +312,8 @@ export class ListarProductosDocumentosComponent implements OnInit {
     this.tipo_doc = this.data.tipo_doc;
     this.tiposBusquedaProducto()
     console.log("data en listarProductosBodegas>>> ", this.data);
+    this.tipoProducto= (this.tipo_doc='E009')?this.data.tipoProducto: null;
+    
   }
 
   /********************** INICIA CODIGO TABLA **********************/
@@ -333,6 +355,19 @@ export class ListarProductosDocumentosComponent implements OnInit {
         { name: 'Cantidad', width:200 },
         { name: 'Fecha. Vencimiento', width: 225 },
         { name: 'Lote', width: 200 },
+        { name: 'Opcion', prop: 'dft_action', width: 100 },
+
+      ];
+      this.columnasProdutos.cols = columnsProdutos;
+    } else if (this.tipo_doc =='E009') {
+      let columnsProdutos: any = [
+        { name: 'Codigo', prop: 'codigo_producto', width: 250 },
+        { name: 'Descripcion', prop: 'descripcion', width: 475 },
+        { name: 'Molecula', prop: 'subClase', width: 225 },
+        { name: 'Existencias', prop: 'existencia',width:200 },
+        { name: 'Cantidad', prop: '', width: 225 },
+        { name: 'Fecha. Vencimiento', prop: 'fecha_vencimiento', width: 200 },
+        { name: 'Lote', prop: 'lote', width: 200 },
         { name: 'Opcion', prop: 'dft_action', width: 100 },
 
       ];

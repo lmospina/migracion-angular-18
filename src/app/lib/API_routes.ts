@@ -23,6 +23,7 @@ let planillasDespacho = 'planillasDespacho'
 let facturacionDespachos =  'Despacho';
 let formulacionExterna = 'formulacionExterna';
 let I007 = 'I007';
+let E009 = 'E009';
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -330,8 +331,15 @@ const ApiRoutes = {
         crearDocumento: ruta('crearDocumento', I007),
         agregarItem: ruta('agregarItem', I007),
         newDocTemporal: ruta('newDocTemporal', I007),
-
-
+    },
+    E009: {
+        listarBodegas: ruta('listarBodegas', E009),
+        consultarDetalleDevolucion: ruta('consultarDetalleDevolucion', E009),
+        listarBodegaId: ruta('listarBodegaId', E009),
+        newDocTemporal: ruta('newDocTemporal', E009),
+        agregarItem: ruta('agregarItem', E009),
+        getTipoProducto: ruta('getTipoProducto', E009),
+        crearDocumento: ruta('crearDocumento', E009),
     },
 
 

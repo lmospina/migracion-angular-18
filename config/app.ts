@@ -39,6 +39,7 @@ import facturacionDespachos from '../routes/facturacionDespachos.routes';
 
 import formulacionExterna from '../routes/formulacionExterna.routes';
 import I007Controller from '../routes/documentosBodegas/I007.routes';
+import E009Controller from '../routes/documentosBodegas/E009.routes';
 
 //controller
 import AuthenticationController from '../sources/authentication/authentication.controller';
@@ -184,6 +185,7 @@ export class App {
         this.app.use(_path+'/Despacho', facturacionDespachos);
         this.app.use(_path+'/formulacionExterna', formulacionExterna);
         this.app.use(_path+'/I007', I007Controller);
+        this.app.use(_path+'/E009', E009Controller);
 
 
         // fs.readdirSync(path).forEach(function(file) {

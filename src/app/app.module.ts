@@ -202,6 +202,7 @@ import { I007Component } from './component_modules/documentosbodegas/documentos-
 import { DepachoMultiple } from './component_modules/validaciondespachos/validacion-egresos/multiple-despacho/multiple-despacho.component';
 import { DialogDatatableComponent } from './component_utilities/dialog-datatable/dialog-datatable.component';
 import { FacturacionConsumoComponent } from './component_modules/FacturacionDespachos/despacho/facturacion-consumo/facturacion-consumo.component';
+import { E009Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e009/e009.component';
 
 @NgModule({
   declarations: [
@@ -384,6 +385,7 @@ import { FacturacionConsumoComponent } from './component_modules/FacturacionDesp
     DepachoMultiple,
     DialogDatatableComponent,
     FacturacionConsumoComponent,
+    E009Component,
   ],
   imports: [
     HttpClientModule,

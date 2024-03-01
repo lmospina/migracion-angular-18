@@ -422,6 +422,61 @@ class DocumentosBodegasQuery {
         // return query;
     }
 
+    async listarProductosBodegas_E009(obj, transaccion = null) {
+
+        var columnas = [
+            "inven_pro.codigo_producto",
+            "inven_pro.tipo_producto_id",
+            "inven.costo",
+            "tPro.descripcion as nombreTipo",
+            knex.raw("fc_descripcion_producto(\"inven_pro\".\"codigo_producto\") as descripcion"),
+            "exisLote.existencia_actual AS existencia",
+            "subclase.descripcion AS subClase",
+            "exisLote.lote",
+            "exisLote.fecha_vencimiento"
+        ];
+
+        var query = knex.distinct()
+            .column(columnas)
+            .from("existencias_bodegas as exisBodega")
+            .innerJoin("inventarios_productos as inven_pro", "exisBodega.codigo_producto", "inven_pro.codigo_producto")
+            .innerJoin("inventarios AS inven", function () {
+                this.on("exisBodega.codigo_producto", "inven.codigo_producto")
+                    .on("exisBodega.empresa_id", "inven.empresa_id");
+            })
+            .innerJoin("inv_subclases_inventarios AS subclase", function () {
+                this.on("inven_pro.subclase_id", "subclase.subclase_id")
+                        .on("inven_pro.clase_id", "subclase.clase_id")
+            })
+            .innerJoin("existencias_bodegas_lote_fv AS exisLote", function () {
+                this.on("exisBodega.empresa_id", "exisLote.empresa_id")
+                        .on("exisBodega.centro_utilidad", "exisLote.centro_utilidad")
+                        .on("exisBodega.bodega", "exisLote.bodega")
+                        .on("exisBodega.codigo_producto", "exisLote.codigo_producto")
+            })
+            .innerJoin("inv_tipo_producto as tPro", "inven_pro.tipo_producto_id", "tPro.tipo_producto_id")
+            .where("exisBodega.empresa_id", obj.empresaId)
+            .andWhere("exisBodega.centro_utilidad", obj.centroUtilidadId)
+            .andWhere("exisBodega.bodega", obj.bodegaId)
+            .andWhere("exisLote.existencia_actual", '>', 0)
+
+            .andWhere(function () {
+                if (obj.tipobusqueda === '0') {
+                    this.andWhere(knex.raw(`inven_pro.descripcion ilike '%${obj.filtroBusqueda}%'`));
+                } else if (obj.tipobusqueda === '2') {
+                    this.andWhere(knex.raw(`subclase.descripcion ilike '%${obj.filtroBusqueda}%'`));
+                } else {
+                    this.andWhere(knex.raw(`inven_pro.codigo_producto ilike '%${obj.filtroBusqueda}%'`));
+                } 
+
+            });
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de listarProductosBodegas_E009 ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
     /**
      * consulta SQL que lista los lotes del producto
      * @param obj array {codigo, empresaId, centroUtilidadId, bodegaId}
@@ -932,7 +987,7 @@ class DocumentosBodegasQuery {
             if (transaccion) query.transacting(transaccion);
             console.log("\n\nQuery de eliminarDocumentoTemporal_d ->   ", query.toString());
             let result = await this.Glb.builderSelectResponse(query, false, transaccion);
-            return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal (inv_bodegas_movimiento_tmp_d)' , null, null, transaccion);
+            return this.Glb.query({result, transaccion});
 
     }
 

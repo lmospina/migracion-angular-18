@@ -80,6 +80,14 @@ export default class Texto {
         }
         return true
     }
+
+    public onKeyPressAll(event: KeyboardEvent) {
+        const inputChar = String.fromCharCode(event.keyCode)
+        const pattern = /^[0-9]*$/
+        if (!pattern.test(inputChar)) {
+          event.preventDefault()
+        }
+    }
     /*
     moneyPunto(numberComplete, decimalsNeeded = 2) {
         numberComplete = G.format.decimals(numberComplete, decimalsNeeded);

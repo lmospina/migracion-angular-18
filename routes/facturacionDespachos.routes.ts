@@ -63,6 +63,18 @@ router.route('/imprimirCsv')
 router.route('/listarClientesGeneral')
     .get((req:any, res:any) => tcWrapper(facturacionDespachos.listarClientesGeneral, wrap, req, res)());
 
+router.route('/listarFacturasTemporales')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.listarFacturasTemporales, wrap, req, res)());
+
+
+router.route('/listarDocumentosPorFacturar')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.listarDocumentosPorFacturar, wrap, req, res)());
+
+router.route('/consultarDetalleTemporalFacturaConsumo')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.consultarDetalleTemporalFacturaConsumo, wrap, req, res)());
+
+router.route('/obtenerDetallePorFacturar')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.obtenerDetallePorFacturar, wrap, req, res)());
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

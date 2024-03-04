@@ -690,7 +690,7 @@ export default class ComunicacionesService {
                 rutas[`${item.carpeta_raiz}/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`] = item;
                 if(item.rutas_adicionales){
                     item.rutas_adicionales.split(',').forEach(route => {
-                        console.log('item.rutas_adicionales ::::::::::::::::::::::::::', item.rutas_adicionales);
+                        console.log('item.rutas_adicionales ::::::::::::::::::::::::::', item.rutas_adicionales, route, `${item.carpeta_raiz}/${(route[0] == "/") ? (route).substr(1) : route}`);
                         rutas[`${item.carpeta_raiz}/${(route[0] == "/") ? (route).substr(1) : route}`] = item;
                     });
                 }

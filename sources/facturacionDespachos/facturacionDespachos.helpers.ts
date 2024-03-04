@@ -2,7 +2,8 @@ import FacturacionDespachosQry from './facturacionDespachos.query';
 // import pedidosFarmaciasHelper from '../pedidosFarmacias/pedidosFarmacias.helpers';
 import PedidosClienteCtr from '../pedidosCliente/pedidosCliente.controller';
 import GlobalQry from './../global/global.query';
-import { glob } from '../../global_helpers/glob';import { log } from 'console';
+import { glob } from '../../global_helpers/glob';
+import { log } from 'console';
 import { id } from '@swimlane/ngx-datatable';
 ;
 
@@ -352,19 +353,25 @@ export default  class FacturacionDespachosHlp {
 
     async imprimirCsv(data){
         let productos = await this.fndsQry.listarProductosConsumo(data.empresaId, data.grupoId);
-        this.__generarCsvBarranquilla(productos);
+        let pdf  = await this.__generarCsvBarranquilla(productos);
+        console.log('filename --- ::::::::::::::', pdf);
+        return { pdf };
     }
 
-    __generarCsvBarranquilla(data){
+    async __generarCsvBarranquilla(data){
         let fields = ["codigo_producto", "cantidad", "lote", "fecha_vencimiento", "valor_unitario", "va"];
         let fieldNames = ["CODIGO", "CANTIDAD", "LOTE", "FECHA VENCIMIENTO", "VALOR UNITARIO", "IVA"];
         let opts = {
-            data,
             fields,
-            fieldNames,
             del: ';',
+            fieldNames,
+            fileName: 'temportal-consumo.csv',
             hasCSVColumnTitle: 'Productos Consumo'
         };
+        let fileName = await this.fndsQry.Glb.jsonToCsv(data, opts);
+        if(fileName) return fileName;
+        else  throw {msg: 'Error al generar  el csv'};
+
     }
 
 
@@ -475,6 +482,21 @@ export default  class FacturacionDespachosHlp {
         let despachosFacturados = await this.__verificarDesapchoFacturado(documentos, empresaId);
         if(despachosFacturados.length) throw {msg: `Los siguientes despachos ya se encuentran facturados o devueltos: ${despachosFacturados.join(', ')}`}
     }
+
+
+    async consultarDetalleTemporalFacturaConsumo(obj){
+        obj.estado = obj.estado === 0 ? 6 : 4;
+        let detalle = await this.fndsQry.consultarDetalleTemporalFacturaConsumo(obj);
+        return detalle;
+    }
+
+    async obtenerDetallePorFacturar(obj){
+        obj.estado = 1;
+        let detalle = await this.fndsQry.obtenerDetallePorFacturar(obj);
+        return detalle;
+    }
+
+
 
 
 }

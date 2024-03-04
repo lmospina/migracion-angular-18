@@ -146,8 +146,8 @@ export class FacturacionClinicasComponent implements OnInit {
     async openUploadFile() {
         let columnas = ['codigo', 'cantidad', 'lote', 'fecha_vencimiento', 'valor_unitario', 'iva'];
         const dialogRef = this.dialog.open(DialogExcelUploadComponent, {
-            data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas, title: 'Cargar productos a facturar', descripcion: 'Solo se agregaran a la cotización los productos que son 100% validos.', infoAdicional: {
-                obtenerFarmacias: this.obtenerFarmacias},
+            data: {ctrl: this, metodo: this.cargarPlanoProductos, columnas, title: 'Cargar productos a facturar', descripcion: 'Solo se agregaran a la cotización los productos que son 100% validos.',
+            infoAdicional: {obtenerFarmacias: this.obtenerFarmacias},
             }, disableClose: true, height: 'auto', width: '40%',
         });
         dialogRef.afterClosed().subscribe(async result => {
@@ -201,7 +201,7 @@ export class FacturacionClinicasComponent implements OnInit {
         console.log('terminoBusqueda ::::::::::::::::::', terminoBusqueda);
         let response = await this.srvc.get('listarClientesGeneral', {terminoBusqueda});
         if(this._snackBar.valError(response)) return [];
-        this._snackBar.open('Todos los campos son requeridos', 'e');
+        return response.payload;
     }
 
     async eliminarTemporal(row){
@@ -223,8 +223,7 @@ export class FacturacionClinicasComponent implements OnInit {
         let response = await this.srvc.get('imprimirCsv', {grupoId: row.grupo_id});
         this.srvc.csSrvc.hideLoader();
         if(this._snackBar.valError(response)) return [];
-        this._snackBar.open('Se ha eliminado correctamente.');
-        await this.listarTemporales();
+        this.form.descargarArchivo(response.payload.pdf);
     }
 
     async cambiarPagina(event: any): Promise<void> {

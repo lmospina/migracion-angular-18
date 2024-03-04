@@ -535,7 +535,7 @@ class AuthenticationHelper {
             variable.valor = await fndsHlp.pscsCtr().pscsHlp.tcrsCtl().tsHlp.tsQry.listarTiposTerceros();
             modulo.variables.push({...variable});
             variable.nombre = 'Prefijos Facturación';
-            variable.valor = await fndsHlp.fndsQry.listarPrefijosFacturas({empresaId: modulo.empresa_id})
+            variable.valor = await fndsHlp.fndsQry.listarPrefijosFacturas({empresaId: modulo.empresa_id, validar: false})
             modulo.variables.push({...variable});
             console.log('modulo.variables :::::::::', modulo.variables);
         }

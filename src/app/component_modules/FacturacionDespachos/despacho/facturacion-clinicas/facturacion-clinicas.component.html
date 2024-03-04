@@ -58,7 +58,7 @@
                         <span>Ver</span>
                     </button>
 
-                    <button mat-menu-item  (click)="procesar(row)" *ngIf="(row.sw_facturacion === '0')">
+                    <button mat-menu-item  (click)="imprimirCsv(row)" *ngIf="(row.sw_facturacion === '0')">
                         <span>Imprimir</span>
                     </button>
                 </mat-menu>

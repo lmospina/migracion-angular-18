@@ -1246,7 +1246,7 @@ class Query {
         if (transaccion) query.transacting(transaccion);
         console.log('insertarDetallePedidoFarmacia *****************************************', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al finalizar los estados del pedido', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar detalle pedido farmacia', null, null, transaccion);
     }
 
 

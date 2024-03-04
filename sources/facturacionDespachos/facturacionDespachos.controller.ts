@@ -16,6 +16,62 @@ export default class FacturacionDespachosController {
         await this.fncsHlp.pscsCtr().pscsHlp.tcrsCtl().listaClientes(req, res);
     }
 
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarFacturasTemporales(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarFacturasTemporales :::::::::::', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'pagina', txt: 'pagina'}]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.fndsQry.listarFacturasTemporales(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarDocumentosPorFacturar(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('listarDocumentosPorFacturar :::::::::::', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'tipoTerceroId', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'tercero'}]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.fndsQry.listarDocumentosPorFacturar(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarDetalleTemporalFacturaConsumo(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('consultarDetalleTemporalFacturaConsumo :::::::::::', data);
+        // let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'tipoIdTercero', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'tercero'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'numero', txt: 'numero'}]);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'tipoIdTercero', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'tercero'}]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.consultarDetalleTemporalFacturaConsumo(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async obtenerDetallePorFacturar(req:Request, res:Response){
+        let data:any = req.query;
+        console.log('obtenerDetallePorFacturar :::::::::::', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaDocumento', txt: 'empresa documento'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'numero', txt: 'numero'}]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.obtenerDetallePorFacturar(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+
+
+
 
 
     /**

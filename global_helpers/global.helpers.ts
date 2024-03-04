@@ -7,7 +7,7 @@ import  Cnts  from '../lib/Constants';
 import { glob } from './glob';
 import { format } from 'sql-formatter';
 import Redis from '../config/redis';
-
+import { parse } from 'json2csv';
 import jsRenderTemplate from 'jsrender';
 import htmlPdf from 'html-pdf';
 import nodemailer from 'nodemailer';
@@ -415,7 +415,7 @@ class Global {
     isEmpty(param:any, strict:boolean = true) {
         if(typeof param == 'string')
             param = param.trim();
-         return param || ((param === 0 || param === false || param === '0'|| param === '') && !strict) ? false : true
+        return ((param || (param === 0 || param === false || param === '0'|| param === '') && !strict) && param !== 'undefined') ? false : true
     }
 
     /**
@@ -654,6 +654,18 @@ class Global {
     }
 
 
+    async jsonToCsv(data: any, opts: any){
+        let fileName:string = `${this.ramdom(10)}-${opts.fileName}`;
+        try {
+            const csv = parse(data, opts);
+            fs.writeFileSync(`./src/assets/documents_generated/generals/${fileName}`, csv);
+            return fileName;
+        } catch (err) {
+            return '';
+        }
+    }
+
+
     public getReqReferer(req: Request, slash = true){
         /*
         Estas son las formas de obtner el origin (desde donde se hace la peticiòn)
@@ -678,7 +690,7 @@ class Global {
     public sumarDiasHabiles(fechaInicial:Date, numeroDias:number) {
 
         console.log("fechaEntrega >>> ", fechaInicial);
-        
+
 
         const formato = 'yyyy/MM/dd';
         const fechaFormatiada = format_date(fechaInicial, formato);
@@ -689,7 +701,7 @@ class Global {
         while (numeroDias>=dias) {
             day_to_holyday.setDate(day_to_holyday.getDate() + 1);
             if (!this.hd.isHoliday(day_to_holyday) && !isWeekend(fecha)) {/**el dia en que esta parado cuenta */
-                dias++; 
+                dias++;
             }
             if (numeroDias>dias) { /**dia siguiente */
                 fecha.setDate(fecha.getDate() + 1);

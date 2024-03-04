@@ -37,6 +37,23 @@ export default class Form {
     }
 
 
+    public abrirEnlace(url){
+        let namePdf = `../../assets/documents_generated/generals/${url}`
+        window.open(namePdf, '_blank');
+    }
+
+    public descargarArchivo(url){
+        var link:any = document.createElement("a");
+        link.download = url;
+        // Construct the uri
+        var uri = `../../assets/documents_generated/generals/${url}`;
+        link.href = uri;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+
 
 }
 

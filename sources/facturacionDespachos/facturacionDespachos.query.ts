@@ -87,6 +87,302 @@ export default class FacturacionDespachosQry {
         return this.Glb.checkQueryAll(result);
     }
 
+    async listarFacturasTemporales(obj){
+        var query = knex.select([
+            "a.empresa_id as empresa", "a.*", "b.*",
+            knex.raw("case when a.tipo_pago_id=1 then 'Efectivo' \
+            when a.tipo_pago_id=2 then 'Cheque'\
+            when a.tipo_pago_id=3 then 'Credito' end as descripcion_tipo_pago"),
+            "a.tipo_pago_id",
+            knex.raw("(SELECT e.razon_social FROM empresas as e WHERE e.empresa_id = a.empresa_id) as nombre_empresa"),
+            knex.raw("(SELECT s.nombre FROM system_usuarios as s WHERE s.usuario_id = a.usuario_id) as nombre_usuario"),
+            knex.raw("COALESCE(cntrtos.contrato_cliente_id,(SELECT contrato_cliente_id FROM vnts_contratos_clientes WHERE estado = '1' and contrato_generico = '1')) as contrato_cliente_id"),
+            knex.raw("to_char(a.fecha_registro, 'yyyy-mm-dd') as fecha_registro_corte"),
+            knex.raw(`case when
+                a.sw_facturacion='0' then 'Sin facturar'
+                when a.sw_facturacion='1' then 'Terminado'
+                when a.sw_facturacion='2' then 'Facturando'
+                when a.sw_facturacion='3' then 'Error' end as descripcion_estado_facturacion
+            `)
+        ]).from('inv_facturas_xconsumo_tmp as a')
+        .innerJoin("terceros as b", function () {
+            this.on("b.tipo_id_tercero", "a.tipo_id_tercero")
+                .on("b.tercero_id", "a.tercero_id");
+        }).leftJoin('vnts_contratos_clientes as cntrtos', function () {
+            this.on("a.tipo_id_tercero", "cntrtos.tipo_id_tercero")
+                .on("a.tercero_id", "cntrtos.tercero_id")
+                .on('a.empresa_id', "cntrtos.empresa_id")
+                .on("cntrtos.estado", knex.raw(`'1'`));
+        }).where(function () {
+            if ((obj.tipo === 'Todos')){
+                this.andWhere(knex.raw(`b.nombre_tercero ${Cnts.db.LIKE} '%${obj.terminoBusqueda}%'`))
+                    .orWhere(knex.raw(`b.tercero_id ${Cnts.db.LIKE} '%${obj.terminoBusqueda}%'`));
+            } if ((obj.tipo === 'Nombre'))
+                this.andWhere(knex.raw(`b.nombre_tercero ${Cnts.db.LIKE} '%${obj.terminoBusqueda}%'`));
+            if ((obj.tipo === 'Identificacion'))
+                this.andWhere(knex.raw(`b.tercero_id ${Cnts.db.LIKE} '%${obj.terminoBusqueda}%'`));
+            if (obj.terceroId)
+                this.andWhere("a.tercero_id", obj.terceroId);
+            if (obj.tipoIdTercero)
+                this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero);
+            if (obj.idFacturaXconsumo)
+                this.andWhere("a.id_factura_xconsumo", obj.idFacturaXconsumo);
+        }).andWhere("a.empresa_id", obj.empresaId).orderBy("descripcion_estado_facturacion");
+        query.limit(Stns.limit).offset(((obj.pagina || 1) - 1) * Stns.limit);
+        console.log('listarFacturasTemporales ::::::::::::::', query.toString());
+
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async listarDocumentosPorFacturar(obj){
+        const columnQuery = [
+            "a.prefijo",
+            "a.numero",
+            "b.tipo_id_tercero",
+            "b.tercero_id",
+            "b.fecha_registro",
+            "b.pedido_cliente_id",
+            "b.empresa_id",
+            knex.raw(`a.prefijo || '-' || a.numero as descripcion`)
+        ];
+
+        const query = knex
+            .select(columnQuery)
+            .from("inv_bodegas_movimiento_despachos_clientes as a")
+            .innerJoin("ventas_ordenes_pedidos as b", "a.pedido_cliente_id", "b.pedido_cliente_id")
+            .innerJoin("inv_bodegas_movimiento AS c", function () {
+                this.on("a.empresa_id", "c.empresa_id")
+                        .on("a.prefijo", "c.prefijo")
+                        .on("a.numero", "c.numero")
+            }).leftJoin("inv_bodegas_movimiento_devolucion_cliente AS d", function () {
+                this.on("a.prefijo", "d.prefijo_doc_cliente")
+                        .on("a.numero", "d.numero_doc_cliente")
+                        .on(knex.raw(`a.tipo_id_tercero = '${obj.tipoTerceroId}'`))
+                        .on(knex.raw(`a.tercero_id = '${obj.terceroId}'`))
+            }).leftJoin("inv_bodegas_movimiento_tmp_devolucion_cliente AS e", function () {
+                this.on("a.prefijo", "e.prefijo")
+                        .on("a.numero", "e.numero")
+                        .on(knex.raw(`a.tipo_id_tercero = '${obj.tipoTerceroId}'`))
+                        .on(knex.raw(`a.tercero_id = '${obj.terceroId}'`))
+            })
+            .where("b.tipo_id_tercero", obj.tipoTerceroId)
+            .andWhere("b.tercero_id", obj.terceroId)
+            .andWhere("a.factura_gener", "0")
+            .andWhere('c.sw_estado', '1')
+            .andWhere(knex.raw("d.numero is NULL"))
+            .andWhere(knex.raw("e.numero is NULL"))
+            .orderBy("a.fecha_registro", 'desc');
+        if(obj.numeroDocumento)
+            query.where(knex.raw(`a.numero::text ${Cnts.db.LIKE} '%${obj.numeroDocumento}%'`))
+        console.log('listarDocumentosPorFacturar :::::::::::::::::::::::::::' , query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async consultarDetalleTemporalFacturaConsumo(obj){
+        var campos = [
+            knex.raw("sum(b.cantidad_despachada) as cantidad_despachada"),
+            "b.tipo_id_vendedor",
+            "b.vendedor_id",
+            "b.empresa_id",
+            "b.prefijo",
+            "b.factura_fiscal",
+            "b.observacion",
+            "b.codigo_producto",
+            knex.raw("fc_descripcion_producto(b.codigo_producto) as descripcion"),
+            knex.raw("to_char(b.fecha_vencimiento, 'yyyy-mm-dd') as fecha_vencimiento"),
+            "b.lote",
+            "b.porc_iva",
+            "b.valor_unitario",
+            "a.id_factura_xconsumo",
+            "a.valor_total",
+            "a.valor_sub_total",
+            "a.valor_total_iva",
+            "a.porcentaje_rtf",
+            "a.porcentaje_ica",
+            "a.porcentaje_reteiva",
+            "b.pedido_cliente_id",
+            knex.raw("(SELECT total_costo\
+            FROM inv_bodegas_movimiento_d as mov \
+            WHERE mov.prefijo = b.prefijo\
+            AND mov.numero = b.factura_fiscal\
+            AND mov.empresa_id = b.empresa_id\
+            AND mov.codigo_producto = b.codigo_producto\
+            AND mov.lote = b.lote AND mov.fecha_vencimiento = b.fecha_vencimiento  ) as total_costo_producto")
+        ];
+        var camposGroupBy = ["b.tipo_id_vendedor", "b.vendedor_id", "b.empresa_id",
+            "b.prefijo", "b.factura_fiscal", "b.observacion",
+            "b.codigo_producto", "b.fecha_vencimiento", "b.lote", "b.porc_iva", "b.valor_unitario",
+            "a.id_factura_xconsumo", "a.valor_total", "a.valor_sub_total", "a.valor_total_iva",
+            "a.porcentaje_rtf",
+            "a.porcentaje_ica",
+            "a.porcentaje_reteiva", "b.pedido_cliente_id", "total_costo_producto"];
+
+        if (obj.estado == 1) {
+            //distinct on
+
+            campos.push(knex.raw("round(((((b.valor_unitario * cantidad_despachada) * (SELECT DISTINCT (mov.porcentaje_gravamen)\
+            FROM inv_bodegas_movimiento_d as mov \
+            WHERE mov.prefijo = b.prefijo\
+            AND mov.numero = b.factura_fiscal\
+            AND mov.empresa_id = b.empresa_id\
+            AND mov.codigo_producto = b.codigo_producto\
+            AND mov.lote = b.lote ))) / 100 ),2) as porc_iva_total"));
+
+            camposGroupBy.push("porc_iva_total");
+        }
+
+        var query = knex.select(campos)
+            .from('inv_facturas_xconsumo_tmp as a')
+            .innerJoin('inv_facturas_xconsumo_tmp_d as b', function () {
+                this.on("a.id_factura_xconsumo", "b.id_factura_xconsumo");
+            })
+            .where(function () {
+
+                if (obj.estado === 0 || obj.estado === 1 || obj.estado === 2) {
+                    this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero)
+                        .andWhere("a.tercero_id", obj.terceroId)
+                        .andWhere("b.empresa_id", obj.empresaId);
+
+                    if (obj.estado === 0 || obj.estado === 2) {
+                        this.andWhere("a.sw_facturacion", 0);
+                    }
+
+                    if (obj.estado !== 2) {
+                        this.andWhere("b.prefijo", obj.prefijo)
+                            .andWhere("b.factura_fiscal", obj.numero);
+                    }
+                    if (obj.estado === 1) {
+                        this.andWhere("b.codigo_producto", obj.codigoProducto)
+                            .andWhere("b.lote", obj.lote);
+                    }
+                }
+
+                if (obj.estado === 3) {
+                    this.andWhere("b.pedido_cliente_id", obj.pedidoClienteId);
+                }
+
+                if (obj.estado === 4) {
+                    this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero)
+                        .andWhere("a.tercero_id", obj.terceroId)
+                        .andWhere("b.empresa_id", obj.empresaId)
+                        .andWhere("a.sw_facturacion", 0);
+                }
+
+                if (obj.idFacturaXconsumo !== undefined && obj.idFacturaXconsumo !== "") {
+                    this.andWhere("a.id_factura_xconsumo", obj.idFacturaXconsumo);
+                }
+
+                if (obj.estado === 5) {
+                    this.andWhere("a.id_factura_xconsumo", obj.idFacturaXconsumo);
+                }
+
+                if (obj.estado === 6) {
+                    this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero)
+                        .andWhere("a.tercero_id", obj.terceroId)
+                        .andWhere("b.empresa_id", obj.empresaId)
+                        .andWhere("a.sw_facturacion", 0)
+                        .andWhere("a.id_factura_xconsumo", obj.idFacturaXconsumo);
+                }
+            })
+            .groupBy(camposGroupBy);
+
+        // if (obj.pagina) query.limit(Stns.limit).offset((obj.pagina - 1) * Stns.limit);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async obtenerDetallePorFacturar(obj){
+        let parametros = [];
+        let parametrosGrup = ["a.codigo_producto",
+            "a.fecha_vencimiento",
+            "a.lote",
+            "cant",
+            "a.prefijo",
+            "a.numero",
+            "c.porc_iva"
+        ];
+
+        if (obj.estado === 1) {
+            parametros.push(knex.raw("distinct on (a.codigo_producto, a.fecha_vencimiento, a.lote, a.valor_unitario) a.prefijo"));
+            parametros.push(knex.raw("round(sum(a.cantidad))::integer as cantidad_despachada")),
+            parametros.push(knex.raw("round(sum(coalesce(a.cantidad_pendiente_por_facturar, 0)))::integer as cantidad_pendiente_por_facturar"));
+            // parametros.push(G.knex.raw("split_part(coalesce(fc_precio_producto_contrato_cliente('"+obj.contratoClienteId+"', a.codigo_producto, '"+obj.empresa_id+"' ),'0'), '@', 1) as valor_unitario")),
+            parametros.push(knex.raw(`coalesce((SELECT sum(cantidad_despachada)
+                FROM inv_facturas_xconsumo_tmp_d as tmp
+                WHERE tmp.codigo_producto = a.codigo_producto AND tmp.lote = a.lote
+                AND tmp.empresa_id = '${obj.empresaDocumento}'
+                AND tmp.prefijo = '${obj.prefijo}'
+                AND tmp.factura_fiscal = ${obj.numero}), 0)::integer as cantidad_tmp_despachada`));
+            parametrosGrup.push("cantidad_tmp_despachada");
+            parametrosGrup.push("a.valor_unitario");
+        }
+
+
+        parametros.push("a.numero"),
+        parametros.push("a.valor_unitario");
+        parametros.push("a.codigo_producto");
+        parametros.push(knex.raw("fc_descripcion_producto(a.codigo_producto) as descripcion"));
+        parametros.push("a.lote");
+        parametros.push(knex.raw("a.cantidad::integer as cant"));
+        parametros.push(knex.raw("TO_CHAR(a.fecha_vencimiento,'yyyy-mm-dd') as fecha_vencimiento"));
+        parametros.push("c.porc_iva");
+
+        if (obj.estado === 0) {
+            parametros.push(knex.raw("(round(a.cantidad) - coalesce(a.cantidad_facturada, 0)) as cantidad"));
+            parametros.push("a.numero_caja");
+            parametros.push("a.movimiento_id");
+            parametros.push("a.prefijo");
+        }
+
+        var query = knex.column(parametros).from("inv_bodegas_movimiento_d as a").
+            innerJoin("inv_bodegas_movimiento_despachos_clientes as b", function () {
+                this.on("a.numero", "b.numero")
+                    .on("a.prefijo", "b.prefijo");
+                }).innerJoin("inventarios_productos as c", function () {
+                this.on("c.codigo_producto", "a.codigo_producto");
+            })
+            .innerJoin("inv_bodegas_movimiento AS d", function () {
+                this.on("b.empresa_id", "d.empresa_id")
+                .on("b.prefijo", "d.prefijo")
+                .on("b.numero", "d.numero")
+            }).leftJoin("inv_bodegas_movimiento_devolucion_cliente AS e", function () {
+                this.on("b.prefijo", "e.prefijo_doc_cliente")
+                .on("b.numero", "e.numero_doc_cliente")
+                .on("b.tipo_id_tercero", "e.tipo_id_tercero")
+                .on("b.tercero_id", "e.tercero_id")
+            }).leftJoin("inv_bodegas_movimiento_tmp_devolucion_cliente AS f", function () {
+                this.on("b.prefijo", "f.prefijo")
+                .on("b.numero", "f.numero")
+                .on("b.tipo_id_tercero", "f.tipo_id_tercero")
+                .on("b.tercero_id", "f.tercero_id")
+            })
+            .where(function () {
+                this.andWhere("a.empresa_id", obj.empresaDocumento)
+                    .andWhere("a.prefijo", obj.prefijo)
+                    .andWhere("a.numero", obj.numero)
+                    .andWhere("b.factura_gener", '0')
+                    .andWhere('d.sw_estado', '1')
+                    .andWhere(knex.raw("e.numero is NULL"))
+                    .andWhere(knex.raw("f.numero is NULL"));
+            if (obj.estado === 0) this.andWhere(knex.raw("round(a.cantidad) > coalesce(a.cantidad_facturada, 0)"));
+        }).as("a");
+
+        if (obj.estado === 1) query.groupBy(parametrosGrup);
+
+        let query2 = knex.select(knex.raw("a.*")).from(query);
+        if (obj.estado === 0) {
+            query2.orderBy("a.cantidad", "desc");
+        } if (obj.estado === 1) {
+            query2 = knex.select(knex.raw(["a.*",knex.raw("case when  a.cantidad_pendiente_por_facturar = 0 then 0 else 1 end as estado_entrega")]))
+            .from(query);
+        }
+        console.log('obtenerDetallePorFacturar :::::::::::::::::::::::::::', query2.toString());
+        let result = await this.Glb.builderSelectResponse(query2);
+        return this.Glb.checkQueryAll(result);
+    }
+
 
     async listarPedidosClientes(obj){
         // const fechaInicial = moment(obj.fechaInicial).format(formato) + ' 00:00:00';
@@ -303,7 +599,7 @@ export default class FacturacionDespachosQry {
 
 
         let result = await this.Glb.builderSelectResponse(query);
-        return this.Glb.checkQueryAll(result, 'Error al obtener el prefijo de la factura', !obj.empresaId);
+        return this.Glb.checkQueryAll(result, obj.validar == false ? null : 'Error al obtener el prefijo de la factura', !obj.empresaId);
     }
 
     async consultarTerceroContrato(obj:any){

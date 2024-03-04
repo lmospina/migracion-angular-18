@@ -65,4 +65,18 @@ export default class PlanillasDespachoController {
         res.send(this.Glb.r(response));
     }
 
+
+    async listarPlanillasDespachos(req:Request, res:Response){
+        let data:any = req.query;
+        let campos = [
+            {op: 'planilla_id', txt: 'Platilla id'},
+            {op: 'tercero', txt: 'Tercero id y tipo tercero'},
+            {op: 'registro_salida_bodega_id', txt: 'Registro salida id'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.pdQuery.listarPlanillasDespachos(data);
+        res.send(this.Glb.r(response));
+    }
+
 }

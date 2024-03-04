@@ -656,3 +656,15 @@ hr.style-gradient-blue {
     border-color: #357ebd;
 }
 
+.mat-radio-button.mat-accent.mat-radio-checked .mat-radio-outer-circle{
+    border-color: #3f6ecb; 
+}
+  
+.mat-radio-button.mat-accent .mat-radio-inner-circle{
+    color:#3f6ecb;;
+    background-color: #3f6ecb;
+}
+  
+.mat-radio-button.mat-accent .mat-radio-ripple .mat-ripple-element {
+    background-color: #0011ff;
+}

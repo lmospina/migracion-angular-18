@@ -135,6 +135,8 @@ class documentosBodegasHelpers {
       lista_produto = await this.dsbsQry.listarProductosBodegas_E007(obj);
     } else if (obj.tipo_doc == 'I007') {
       lista_produto = await this.dsbsQry.listarProductosBodegas_I007(obj);
+    } else if (obj.tipo_doc == 'E009') {
+      lista_produto = await this.dsbsQry.listarProductosBodegas_E009(obj);
     }
 
 
@@ -625,17 +627,18 @@ class documentosBodegasHelpers {
     var formatoDocumentoPdf = null;
 
     let documento_cabecera: any = await this.getDoc(parametros);
-    var documento_detalle = null;
+    var documento_detalle = await this.consultar_detalle_documento(parametros);
     var complementos= null;
 
     if (parametros.tipo_doc_bodega_id == 'E007') {
       formatoDocumentoPdf = 'documentoE007.html'
-      documento_detalle = await this.consultar_detalle_documento(parametros);
       complementos = await this.pdFdocumentoEgreso(parametros);
     }
     else if (parametros.tipo_doc_bodega_id == 'I007') {
       formatoDocumentoPdf = 'documentoI007.html'
-      documento_detalle = await this.consultar_detalle_documento(parametros);
+    }
+    else if (parametros.tipo_doc_bodega_id == 'E009') {
+      formatoDocumentoPdf = 'documentoE009.html'
     }
     else
     {

@@ -3,7 +3,7 @@ import { validacionDespachosService } from 'src/app/services/validacionDespachos
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import Form from '../../../../helpers_g/form';
 import Tabla from '../../../../helpers_g/tabla';
-import Ramdom from '../../../../helpers_g/random';
+import Texto from '../../../../helpers_g/texto';
 import  ComunicacionesService  from '../../../../services/comunicaciones.service';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
@@ -25,8 +25,12 @@ export class DepachoMultiple implements OnInit {
   valueFarmacias: any
   selectTipo: boolean = false
   title: any = {cl: 'CLIENTES', fr: 'FARMACIAS'}
+  seleccion: string[] = ['Cajas', 'Neveras', 'Bolsas'];
+  cantidadMultiple: number = 0
   filtroBusqueda: any
   listaDocDespacho: any
+  multiplesDespachos: any = []
+  seleccionMultiple: any
 
   page = {limit: (this.tabla.limit - 15), count: (this.tabla.limit - 15)*2, offset: 0, pageSize: (this.tabla.limit - 15), number: 1}
   paginaActual: number = 1
@@ -34,13 +38,14 @@ export class DepachoMultiple implements OnInit {
   opened_:  boolean
   loading: boolean = false
 
-  constructor(public dialogRefG: MatDialogRef<AprobacionDespachoComponent>,
+  constructor(public dialogRef: MatDialogRef<AprobacionDespachoComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     private comunicacionesService:ComunicacionesService,
     private vdService:validacionDespachosService,
     private _snackBar: SnackBarService,
     public form: Form,
     public tabla: Tabla,
+    public texto: Texto,
     public dialog: NgDialogAnimationService,
   ) { }  
 
@@ -53,26 +58,39 @@ export class DepachoMultiple implements OnInit {
   }
 
   async asignar(campo:string, $event){
-    
     this[campo] = $event
     if (campo == 'selectTipo') {
       this[campo] = $event.checked
-      // if ($event.checked) {
-        //   this[campo] = $event.checked
-      // }else{
-        //   this[campo] = $event.checked
-        // }
+      return this.listaDocDespacho = undefined
     }else if(campo == 'valueClientes'){
       await this.documentosDespachosPorCliente('')
     }else if(campo == 'valueFarmacias'){
       await this.documentosDespachosPorFarmacia('')
     }else if(campo == 'check'){
-
+      if ($event.check) {
+        this.multiplesDespachos.push($event)
+        if (this.seleccionMultiple == 'Cajas') {
+          this.multiplesDespachos[0].cajas = this.cantidadMultiple
+        }else if (this.seleccionMultiple == 'Neveras'){
+          this.multiplesDespachos[0].nevera = this.cantidadMultiple
+        }else if (this.seleccionMultiple == 'Bolsas'){
+          this.multiplesDespachos[0].bolsa = this.cantidadMultiple
+        }
+      }else{
+        let index = this.multiplesDespachos.findIndex(obj => obj.numero == $event.numero)
+        if (index !== -1) {
+          this.multiplesDespachos.splice(index, 1);
+        }
+      }
     }
   }
 
   async buscarProductos(){
-
+    if (!this.selectTipo) { //Clientes
+      await this.documentosDespachosPorCliente(this.filtroBusqueda)
+    }else{ //Farmacias
+      await this.documentosDespachosPorFarmacia(this.filtroBusqueda)
+    }
   }
 
   async cambiarPagina(event: any): Promise<void> {
@@ -85,6 +103,61 @@ export class DepachoMultiple implements OnInit {
     // await this.documentosDespachosPorCliente('');
   }
 
+  async distribuirCajas(){
+    if (!this.selectTipo) { //Clientes
+      if (this.valueClientes != undefined) {
+        if (this.multiplesDespachos.length > 0) {
+          this.dialogRef.close(this.multiplesDespachos);
+        }else{
+          this._snackBar.open('Se debe seleccionar documentos','w')
+          return
+        }
+      }else{        
+        this._snackBar.open('Debe seleccionar un cliente','w')
+        return
+      }      
+    }else {
+      if (this.valueFarmacias != undefined) {
+        if (this.multiplesDespachos.length > 0) {
+          this.dialogRef.close(this.multiplesDespachos);
+        }else{
+          this._snackBar.open('Debe seleccionar un cliente','w')
+          return
+        }
+      }else{
+        this._snackBar.open('Debe seleccionar la farmacia','w')
+        return
+      }
+    }
+  }
+
+  async guardarDocumentosSeleccionados(){
+    if (!this.selectTipo) { //Clientes
+      if (this.valueClientes != undefined) {
+        if (this.multiplesDespachos.length > 0) {
+          this.dialogRef.close(this.multiplesDespachos);
+        }else{
+          this._snackBar.open('Se debe seleccionar documentos','w')
+          return
+        }
+      }else{        
+        this._snackBar.open('Debe seleccionar un cliente','w')
+        return
+      }      
+    }else {
+      if (this.valueFarmacias != undefined) {
+        if (this.multiplesDespachos.length > 0) {
+          this.dialogRef.close(this.multiplesDespachos);
+        }else{
+          this._snackBar.open('Debe seleccionar un cliente','w')
+          return
+        }
+      }else{
+        this._snackBar.open('Debe seleccionar la farmacia','w')
+        return
+      }
+    }
+  }
 
   //-----------------------------------Tabla-----------------------------------//
 

@@ -780,7 +780,10 @@ class PlanillasDespachoQuery {
                             WHERE g.prefijo = a.prefijo AND g.numero = a.numero\
                         ) as j limit 1\
                     ) is null then '0'\
-                    ELSE '1' end as estado_documento")
+                    ELSE '1' end as estado_documento"),
+            knex.raw("0 as cajas"),
+            knex.raw("0 as nevera"),
+            knex.raw("0 as bolsa")
         ];
     
     
@@ -863,6 +866,9 @@ class PlanillasDespachoQuery {
             knex.raw("'0' as estado_documento"),
             knex.raw("false as check"),
             knex.raw("CONCAT(a.prefijo, ' - ', a.numero, ' - (No Pedido ', a.solicitud_prod_a_bod_ppal_id, ')') as descripcion"),
+            knex.raw("0 as cajas"),
+            knex.raw("0 as nevera"),
+            knex.raw("0 as bolsa")
         ];
     
         if (obj.estadoListarValidacionDespachos != 1) {
@@ -926,6 +932,10 @@ class PlanillasDespachoQuery {
         // console.log("documentosDespachosPorCliente Query ---------------------------------- ", query.toString())
         let result = await this.Glb.builderSelectResponse(query ,true)
         return this.Glb.checkQueryAll(result)
+    }
+
+    async listarPlanillasDespachos(obj){
+
     }
 
 }

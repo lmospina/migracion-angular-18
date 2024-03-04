@@ -34,7 +34,7 @@
         <mat-form-field style="width: 20%" class="dft_mr_left_5" *ngIf="selectSalida">
             <mat-label>Numero</mat-label>
             <input matInput placeholder="Numero" id="numero" [(ngModel)]="valueNumero" (blur)="validarExistenciaDocumento()" 
-                [disabled]="platillaIdCreada != undefined" (valueChange)="asignar('valueNumero', $event)" (keypress)="onKeyPressAll($event)" required>
+                [disabled]="platillaIdCreada != undefined" (valueChange)="asignar('valueNumero', $event)" (keypress)="texto.onKeyPressAll($event)" required>
         </mat-form-field>
         <button mat-button class="_bg_primary _color_white button-disabled" [disabled]="selectSalida" (click)="seleccionMultiple()">
             <span class="glyphicon glyphicon-plus"><i class="bi bi-box-arrow-up-right"></i></span>
@@ -47,17 +47,17 @@
         <mat-form-field style="margin-left: 6px; width: calc(15% - 5px);" class="dft_mr_right_10">
             <mat-label>#N° Caja</mat-label>
             <input matInput placeholder="Caja" id="caja" [(ngModel)]="valueCaja" (ngModelChange)="asignar('valueCaja', $event)" 
-                [disabled]="platillaIdCreada != undefined" (keypress)="onKeyPressAll($event)">
+                [disabled]="platillaIdCreada != undefined" (keypress)="texto.onKeyPressAll($event)">
         </mat-form-field>
         <mat-form-field style="width: calc(15% - 5px);" class="dft_mr_right_10">
             <mat-label>#N° Nevera</mat-label>
             <input matInput placeholder="Nevera" id="nevera" [(ngModel)]="valueNevera" (ngModelChange)="asignar('valueNevera', $event)" 
-                [disabled]="platillaIdCreada != undefined" (keypress)="onKeyPressAll($event)">
+                [disabled]="platillaIdCreada != undefined" (keypress)="texto.onKeyPressAll($event)">
         </mat-form-field>
         <mat-form-field style="width: calc(15% - 5px);" class="dft_mr_right_10">
             <mat-label>#N° Bolsa</mat-label>
             <input matInput placeholder="Bolsa" id="bolsa" [(ngModel)]="valueBolsa" (ngModelChange)="asignar('valueBolsa', $event)" 
-                [disabled]="platillaIdCreada != undefined" (keypress)="onKeyPressAll($event)">
+                [disabled]="platillaIdCreada != undefined" (keypress)="texto.onKeyPressAll($event)">
         </mat-form-field>
         <mat-form-field style="width: calc(40% - 5px);" class="dft_mr_right_10">
             <mat-label>Observacion</mat-label>

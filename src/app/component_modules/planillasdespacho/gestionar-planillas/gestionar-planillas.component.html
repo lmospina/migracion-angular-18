@@ -1,1 +1,52 @@
-<p>gestionar-planillas works!</p>
+<app-dft-titulo-modulo [titulo]="titulo[0]"></app-dft-titulo-modulo>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center;">
+
+        <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button" 
+        (click)="generarPlantilla()">
+            <span class="glyphicon glyphicon-plus"><b><i class="bi bi-plus-lg" style="font-size: large;"></i></b>Generar Plantilla</span>
+        </button>
+
+        <app-dft-date-picker _width="20%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="I" _label="Fecha inicial"
+            (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+
+        <app-dft-date-picker _width="20%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="A" _label="Fecha Final"
+            (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+
+        <app-dft-select-data _width="10%" [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="valueTipoBusqueda"  
+            (onValueChange)="asignar('valueTipoBusqueda', $event)"></app-dft-select-data>
+        
+        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+            <mat-label>Buscar</mat-label>
+            <input matInput placeholder="Buscar Numero" (keydown.enter)="buscarProductos()" [(ngModel)]="filtro">
+            <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos()">search</mat-icon>
+        </mat-form-field>
+
+    </div>
+</div>
+
+<div style="align-self: center; width: 100%; margin-bottom: 15px;">
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="listaPlantillas"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="page.limit"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+        [loadingIndicator]="loading"
+        [externalPaging]="true"
+        [count]="page.count"
+        [offset]="page.offset"
+        (page)="cambiarPagina($event)"
+        [reorderable]="true"
+    >
+    <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                {{row[col.prop]}}
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>

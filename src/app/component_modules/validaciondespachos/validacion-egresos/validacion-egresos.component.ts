@@ -289,10 +289,10 @@ export class AprobacionDespachoComponent implements OnInit {
     }
   }
 
-  async prb(){
-    this.inicializarTabla2()
-    this.tabla.resizeTable(600)
-  }
+  // async prb(){
+  //   this.inicializarTabla2()
+  //   this.tabla.resizeTable(600)
+  // }
 
   async agregarDocumento(){
     await this.validarExistenciaDocumento()
@@ -393,8 +393,6 @@ export class AprobacionDespachoComponent implements OnInit {
       valueBolsa: this.valueBolsa,
       valueObservacion: this.valueObservacion
     }
-    console.log("limpiarVariables -------------------- ", this.valueCompletos);
-    
     this.valuePrefijoM = undefined
     this.valueNumero = undefined
     this.valueCaja = 0
@@ -424,7 +422,7 @@ export class AprobacionDespachoComponent implements OnInit {
       if (this.listaDocAdicionado.length > 0) {
         this.registrarAprobacionTabla(1);
       } else {
-          this.registrarAprobacion(1);
+        this.registrarAprobacion(1);
       }
     } else {
       this.validarCantidadCajasNeveras();
@@ -437,9 +435,71 @@ export class AprobacionDespachoComponent implements OnInit {
   }
 
   async registrarAprobacion(estado){
+    let prefijo = await this.validarPrefijoEmpresasOtras()
+    // let obj = {}
+    var multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(estado);
+    // multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(estado)
+    var cantidadCajas = parseInt(this.valueCaja)
+    var cantidadNeveras = parseInt(this.valueNevera)
+    var cantidadBolsas = parseInt(this.valueBolsa)
+    let documentos = this.documentosSeleccionados
+    let numeroDocumento = this.valueNumero
 
-  }
+    if (this.documentosSeleccionados) {
+      if (this.documentosSeleccionados.length > 0) {
+        if (multiplesDocumentosOtros.length > 1) {
+          multiplesDocumentosOtros.forEach(function (row) {
+            this.documentosSeleccionados.push(row);
+          })
+        }else {
+          if (multiplesDocumentosOtros[0].numero > 0) {
+            this.documentosSeleccionados.push(multiplesDocumentosOtros[0]);
+          }
+        }
+
+        this.observacionValidacion = this.valueObservacion !== undefined ? this.valueObservacion + " " : "";
+
+        let obj = {
+          observacion: this.observacionValidacion,
+          estado: estado,
+          detalle: this.documentosSeleccionados
+        };
   
+        // obj = {
+        //     session: $scope.session,
+        //     data: {
+        //         validacionDespachos: {
+        //             empresaId: $scope.datos_view.empresaSeleccionada.codigo,
+        //             observacion: that.observacionValidacion, //+ " - No Cajas: "+ that.documentosSeleccionados.totalCajas
+        //             detalle: that.documentosSeleccionados.documentos
+        //         }
+        //     }
+        // };
+        await this.ejecutarServicioRegistroAprobacion(obj);
+      }else {
+        this.llenarObservacion(1);
+        // obj = {
+        //     session: $scope.session,
+        //     data: {
+        //         validacionDespachos: {
+        //             empresaId: $scope.datos_view.empresaSeleccionada.codigo,
+        //             observacion: that.observacionValidacion,
+        //             estado: estado,
+        //             detalle: multiplesDocumentosOtros
+        //         }
+        //     }
+        // };
+        let obj = {
+          observacion: this.observacionValidacion,
+          estado: estado,
+          detalle: multiplesDocumentosOtros,
+        }
+
+        await this.ejecutarServicioRegistroAprobacion(obj);
+      }
+    }
+  }
+
   async registrarAprobacionTabla(estado){
     // await this.validarExistenciaDocumento()
     let prefijo = await this.validarPrefijoEmpresasOtras()
@@ -531,6 +591,7 @@ export class AprobacionDespachoComponent implements OnInit {
       if (result) {
         console.log("IF DepachoMultiple al salir multipleDoc --------------------- ", result);
         this.documentosSeleccionados = result
+        await this.llenarObservacion(0)
       }else{
         console.log("ELSE DepachoMultiple al salir multipleDoc --------------------- ", result);
       }
@@ -540,72 +601,51 @@ export class AprobacionDespachoComponent implements OnInit {
 
   async llenarObservacion(estado){
     this.observacionValidacion = this.valueObservacion !== undefined ? this.valueObservacion + ' ' : ''
-
+    let multiplesDocumentosOtros: any
     if (estado === 1) {
       // that.documentosSeleccionados = __multiplesDocumentosOtros(estado);
-      let multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(estado)
+      multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(estado)
     } else {
-      // if (localStorageService.get("documentosSeleccionados")) {
-      //   that.documentosSeleccionados = localStorageService.get("documentosSeleccionados").documentos;
+      if (this.documentosSeleccionados) {
+        this.documentosSeleccionados = this.documentosSeleccionados;
 
-      // } else {
-      //   return;
-      // }
+      } else {
+        return;
+      }
     }
+
+    var cantidadCajas = 0;
+    var cantidadNeveras = 0;
+    var cantidadBolsas = 0;
+
+    this.documentosSeleccionados.forEach(row => {
+      var observacion = "";
+
+        if (parseInt(row.cantidadCajas) > 0) {
+            cantidadCajas += row.cantidadCajas;
+            var s = parseInt(row.cantidadCajas) > 1 ? "S" : "";
+            observacion = " | CAJA" + s + ": " + row.cantidadCajas + " ";
+        }
+        if (parseInt(row.cantidadNeveras) > 0) {
+            cantidadNeveras += row.cantidadNeveras;
+            var s = parseInt(row.cantidadNeveras) > 1 ? "S" : "";
+            observacion += " | NEVERA" + s + ": " + row.cantidadNeveras + " ";
+        }
+        if (parseInt(row.cantidadBolsas) > 0) {
+            cantidadBolsas += row.cantidadBolsas;
+            var s = parseInt(row.cantidadBolsas) > 1 ? "S" : "";
+            observacion += " | BOLSA" + s + ": " + row.cantidadBolsas + " ";
+        }
+        if(!(this.observacionValidacion.includes(row.numero))){
+            this.observacionValidacion += "(" + row.prefijo + "-" + row.numero + " " + observacion + ") "
+        }
+    })
+
+    this.valueCaja = cantidadCajas
+    this.valueNevera = cantidadNeveras
+    this.valueBolsa = cantidadBolsas
+    this.valueObservacion = this.observacionValidacion
   }
-
-
-//   that.llenarObservacion = function (estado) {
-
-//     that.observacionValidacion = $scope.documentoDespachoAprobado.observacion !== undefined ? $scope.documentoDespachoAprobado.observacion + " " : "";
-//     //that.observacionValidacion = "";
-//     console.log("este es that.observación",that.observacionValidacion);
-//     if (estado === 1) {
-//         that.documentosSeleccionados = __multiplesDocumentosOtros(estado);
-//     } else {
-//         if (localStorageService.get("documentosSeleccionados")) {
-//             that.documentosSeleccionados = localStorageService.get("documentosSeleccionados").documentos;
-
-//         } else {
-//             return;
-//         }
-//     }
-//     var cantidadCajas = 0;
-//     var cantidadNeveras = 0;
-//     var cantidadBolsas = 0;
-
-//     console.log("ACÁ EL LISTADO DE DOCUMENTOS SELECCIONADOS = ",that.documentosSeleccionados);
-
-//     that.documentosSeleccionados.forEach(function (row) {
-//         var observacion = "";
-
-//         if (parseInt(row.cantidadCajas) > 0) {
-//             cantidadCajas += row.cantidadCajas;
-//             var s = parseInt(row.cantidadCajas) > 1 ? "S" : "";
-//             observacion = " | CAJA" + s + ": " + row.cantidadCajas + " ";
-//         }
-//         if (parseInt(row.cantidadNeveras) > 0) {
-//             cantidadNeveras += row.cantidadNeveras;
-//             var s = parseInt(row.cantidadNeveras) > 1 ? "S" : "";
-//             observacion += " | NEVERA" + s + ": " + row.cantidadNeveras + " ";
-//         }
-//         if (parseInt(row.cantidadBolsas) > 0) {
-//             cantidadBolsas += row.cantidadBolsas;
-//             var s = parseInt(row.cantidadBolsas) > 1 ? "S" : "";
-//             observacion += " | BOLSA" + s + ": " + row.cantidadBolsas + " ";
-//         }
-//         if(!(that.observacionValidacion.includes(row.numero))){
-//             that.observacionValidacion += "(" + row.prefijo + "-" + row.numero + " " + observacion + ") "
-//         }
-        
-
-//     });
-//     $scope.documentoDespachoAprobado.cantidadCajas = cantidadCajas;
-//     $scope.documentoDespachoAprobado.cantidadNeveras = cantidadNeveras;
-//     $scope.documentoDespachoAprobado.cantidadBolsas = cantidadBolsas;
-//     $scope.documentoDespachoAprobado.observacion = that.observacionValidacion;//+ " - Total Cajas: "+ that.documentosSeleccionados.totalCajas
-
-// };
   
 
   //-----------------------------------Tabla-----------------------------------//

@@ -173,6 +173,7 @@ const ApiRoutes = {
 
 
     planillasDespacho : {
+        listarPlanillasDespachos: ruta('listarPlanillasDespachos', planillasDespacho),
     },
 
     gestionarPedidosFarmacias : {
@@ -513,8 +514,8 @@ const ApiRoutes = {
         asignarPendientesFarmaciaApoyo: ruta('asignarPendientesFarmaciaApoyo', formulacionExterna),
         obtenerAfiliado: ruta('obtenerAfiliado', formulacionExterna),
         obtenerProfesionales: ruta('obtenerProfesionales', formulacionExterna),
-
-    }
+        
+    },
 }
 
 export default ApiRoutes;

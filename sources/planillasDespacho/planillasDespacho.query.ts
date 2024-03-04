@@ -934,6 +934,10 @@ class PlanillasDespachoQuery {
         return this.Glb.checkQueryAll(result)
     }
 
+    async listarPlanillasDespachos(obj){
+
+    }
+
 }
 export default PlanillasDespachoQuery;
 

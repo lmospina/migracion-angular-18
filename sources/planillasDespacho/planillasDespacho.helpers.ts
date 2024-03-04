@@ -5,17 +5,20 @@ import Error from '../../global_helpers/error/error.helpers';
 // const require = createRequire(import.meta.url);
 // const { promisify } = require('util');
 import Global from '../../global_helpers/global.helpers';
+import ordenCompraQuery from './../ordenesCompra/ordenesCompra.query'
 
 
 class PlanillasDespachoHelper {
     pdQuery: PlanillasDespachoQuery;
     Error: Error;
     Glb: Global;
+    ocQry: ordenCompraQuery;
 
     constructor() {
         this.pdQuery = new PlanillasDespachoQuery();
         this.Error = new Error();
         this.Glb = new Global();
+        this.ocQry = new ordenCompraQuery()
     }
 
     async ConsultarIdPlanilla(data:any){
@@ -188,6 +191,12 @@ class PlanillasDespachoHelper {
 
         return response;
 
+    }
+
+
+    async listarTransportadoras(obj:any){
+        let result = await this.ocQry.listarTransportadoras(obj.obj)
+        return result
     }
 
 

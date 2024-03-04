@@ -935,7 +935,66 @@ class PlanillasDespachoQuery {
     }
 
     async listarPlanillasDespachos(obj){
+        const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
+        const elementosPorPagina = obj.pageSize  // Puedes ajustar la variable según tu implementación
+        const offset = (pagina - 1) * elementosPorPagina
 
+        var columnas = [
+            "a.id",
+            "a.id as numero_guia",
+            "a.numero_guia_externo",
+            "a.tipo_planilla",
+            "b.transportadora_id",
+            "b.descripcion as nombre_transportadora",
+            "b.placa_vehiculo",
+            "b.estado as estado_transportadora",
+            "a.nombre_conductor",
+            "a.observacion",
+            "g.total_cajas",
+            "g.total_neveras",
+            "g.total_bolsas",
+            "a.usuario_id",
+            "f.nombre as nombre_usuario",
+            "a.estado",
+            knex.raw("case when a.estado = '0' then 'Anulada' \
+                         when a.estado = '1' then 'Activa' \
+                         when a.estado = '2' then 'Despachada' end as descripcion_estado"),
+            knex.raw("to_char(a.fecha_registro,'dd-mm-yyyy') as fecha_registro"),
+            knex.raw("to_char(a.fecha_despacho,'dd-mm-yyyy') as fecha_despacho")
+        ];
+        var query = knex.select(columnas)
+                .from("inv_planillas_despacho as a")
+                .innerJoin("inv_transportadoras as b", "b.transportadora_id", "a.inv_transportador_id")
+                .innerJoin("system_usuarios as f", "f.usuario_id", "a.usuario_id")
+                .leftJoin(knex.raw("(select a.planilla_id, sum(a.cantidad_cajas) as total_cajas, sum(a.cantidad_neveras) as total_neveras, sum(a.cantidad_bolsas) as total_bolsas\
+                              from (select a.inv_planillas_despacho_id as planilla_id, a.cantidad_cajas, a.cantidad_neveras, a.cantidad_bolsas, a.observacion, a.fecha_registro, 1\
+                          from inv_planillas_detalle_farmacias a\
+                          union\
+                          select a.inv_planillas_despacho_id as planilla_id, a.cantidad_cajas, a.cantidad_neveras, a.cantidad_bolsas, a.observacion, a.fecha_registro, 2\
+                          from inv_planillas_detalle_clientes a\
+                          union all\
+                          select a.inv_planillas_despacho_id as planilla_id, a.cantidad_cajas, a.cantidad_neveras, a.cantidad_bolsas, a.observacion, a.fecha_registro, 3\
+                          from inv_planillas_detalle_empresas a \
+                        ) as a group by 1\
+                      ) as g "), function () {
+    
+                    this.on("g.planilla_id", "a.id");
+                }).where(knex.raw("a.fecha_registro between '" + obj.fechaInicial + "' and '" + obj.fechaFinal + "'"))
+                .andWhere(knex.raw("( a.id::varchar " + Cnts.db.LIKE + "'%" + obj.terminoBusqueda + "%' or\
+                        b.descripcion " + Cnts.db.LIKE + "'%" + obj.terminoBusqueda + "%' or\
+                        b.placa_vehiculo " + Cnts.db.LIKE + "'%" + obj.terminoBusqueda + "%' or\
+                        /*e.pais " + Cnts.db.LIKE + "'%" + obj.terminoBusqueda + "%' or\
+                        d.departamento " + Cnts.db.LIKE + "'%" + obj.terminoBusqueda + "%' or\
+                        c.municipio " + Cnts.db.LIKE + "'%" + obj.terminoBusqueda + "%' or\
+                        */a.nombre_conductor " + Cnts.db.LIKE + "'%" + obj.terminoBusqueda + "%' or\
+                        a.observacion " + Cnts.db.LIKE + "'%" + obj.terminoBusqueda + "%' )"))
+                // .orderBy('a.id', 'desc')
+                .limit(elementosPorPagina).
+                offset(offset).orderBy('a.id', 'desc');
+    
+        // console.log("listarPlanillasDespachos Query ---------------------------------- ", query.toString())
+        let result = await this.Glb.builderSelectResponse(query ,true)
+        return this.Glb.checkQueryAll(result)
     }
 
 }

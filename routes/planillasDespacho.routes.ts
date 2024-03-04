@@ -12,6 +12,9 @@ router.route('/reportePlanillaDespachoPedido')
 router.route('/listarPlanillasDespachos')
     .get((req:any, res:any) => tcWrapper(planillasDespacho.listarPlanillasDespachos, wrap, req, res)());
 
+router.route('/listarTransportadoras')
+    .get((req:any, res:any) => tcWrapper(planillasDespacho.listarTransportadoras, wrap, req, res)());
+
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

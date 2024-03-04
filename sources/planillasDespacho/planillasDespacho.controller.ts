@@ -65,18 +65,29 @@ export default class PlanillasDespachoController {
         res.send(this.Glb.r(response));
     }
 
-
-    async listarPlanillasDespachos(req:Request, res:Response){
+    /**
+        * +Descripcion: Lista las planillas despachos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarPlanillasDespachos(req:Request, res:Response){        
         let data:any = req.query;
         let campos = [
-            {op: 'planilla_id', txt: 'Platilla id'},
-            {op: 'tercero', txt: 'Tercero id y tipo tercero'},
-            {op: 'registro_salida_bodega_id', txt: 'Registro salida id'},
+            {op: 'fechaInicial', txt: 'Fecha Inicial'},
+            {op: 'fechaFinal', txt: 'Fecha Final'},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let response = await this.pdQuery.listarPlanillasDespachos(data);
-        res.send(this.Glb.r(response));
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Lista las transportadoras
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarTransportadoras(req:Request, res:Response){        
+        let response = await this.pdHelper.listarTransportadoras(req.query);
+        res.send(this.Glb.r({ error: false, payload: response.rows }));
     }
 
 }

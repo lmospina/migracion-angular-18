@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import ComunicacionesService from 'src/app/services/comunicaciones.service';
+import { planillasDespachoService } from 'src/app/services/planillasDespacho/planillasDespacho.service'
 import  { NgDialogAnimationService }  from '../../../services/dialog.service';
+import { GenerarPlantilla } from './generarPlantilla/generar-plantilla.component'
 import Tabla from '../../../helpers_g/tabla';
 import Texto from '../../../helpers_g/texto';
 
@@ -14,9 +16,9 @@ export class GestionarPlanillasComponent implements OnInit {
 
   //--------------------------Variables y Constructor--------------------------//
 
-  config  = {ctrl: this}
-  titulo:any = ['Administración Planillas Despacho']
-  filtro: any
+  config = {ctrl: this}
+  titulo: any = ['Administración Planillas Despacho']
+  filtro: any = ''
   tiposBusqueda: Array<any> = [
     { text: "Global", value: 1, placeholder: "Global" },
     { text: "N° Documento", value: 2, placeholder: "N° Documento" }
@@ -28,9 +30,12 @@ export class GestionarPlanillasComponent implements OnInit {
   paginaActual: number = 1
   opened_:  boolean
   columnas:any = {...this.tabla.columnas}
+  fechaInicial: any
+  fechaFinal: any
 
   constructor(
     private comunicacionesService:ComunicacionesService,
+    private pdService: planillasDespachoService,
     private _snackBar: SnackBarService,
     public tabla: Tabla,
     public texto: Texto,
@@ -47,16 +52,37 @@ export class GestionarPlanillasComponent implements OnInit {
     this.tabla.resizeTable(600);
   }
 
-  async asignar(campo:string, $event){    
+  async asignar(campo:string, $event){
     this[campo] = $event
   }
 
   async generarPlantilla(){
+    const dialogRef = this.dialog.open(GenerarPlantilla,{
+      data: {fechaInicial: this.fechaInicial, fechaFinal: this.fechaFinal},
+      maxWidth: '95vw',
+      maxHeight: '95vh',
+      width: '100%',
+      height: '100%',
+      animation: { to: 'top' },
+      disableClose: true,
+    })
 
+    dialogRef.afterClosed().subscribe(async result => {
+        console.log("dialogRef.afterClosed ------------------- ",result);        
+    })   
   }
 
   async buscarProductos(){
 
+    let obj = {
+      page: this.paginaActual,
+      pageSize: this.page.limit,
+      terminoBusqueda: this.filtro,
+      fechaInicial: this.fechaInicial,
+      fechaFinal: this.fechaFinal,
+    }
+
+    await this.listarPlanillasDespachos(obj)
   }
 
   async cambiarPagina(event: any): Promise<void> {
@@ -68,6 +94,19 @@ export class GestionarPlanillasComponent implements OnInit {
     this.paginaActual = event.offset + 1;
     await this.buscarProductos();
   }
+
+  async modificarPlantilla(row){
+
+  }
+
+  async verPDFPlantilla(row){
+
+  }
+
+  async sendMail(row){
+
+  }
+
 
   //-----------------------------------Tabla-----------------------------------//
 
@@ -81,16 +120,16 @@ export class GestionarPlanillasComponent implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns:any = [
-        {name: '#Guia', prop: 'observacion', width: 1},
-        {name: 'Tipo Guia', prop: 'cantidad_cajas', width: 1},
-        {name: 'Transportador', prop: 'cantidad_neveras', width: 1},
-        {name: 'Observacion', prop: 'cantidad_bolsas', width: 300},
-        {name: 'Cant. Cajas', prop: 'fecha_registro1', width: 1},
-        {name: 'Cant. Neveras', prop: 'fecha_registro1', width: 1},
-        {name: 'Cant. Bolsas', prop: 'fecha_registro1', width: 1},
-        {name: 'Estado', prop: 'fecha_registro1', width: 1},
-        {name: 'F. Registro', prop: 'fecha_registro1', width: 1},
-        {name: 'F. Despacho', prop: 'fecha_registro1', width: 1},
+        {name: '#Guia', prop: 'numero_guia', width: 1},
+        {name: 'Tipo Guia', prop: 'tipo_planilla', width: 1},
+        {name: 'Transportador', prop: 'nombre_transportadora', width: 1},
+        {name: 'Observacion', prop: 'observacion', width: 300},
+        {name: 'Cant. Cajas', prop: 'total_cajas', width: 1},
+        {name: 'Cant. Neveras', prop: 'total_neveras', width: 1},
+        {name: 'Cant. Bolsas', prop: 'total_bolsas', width: 1},
+        {name: 'Estado', prop: 'descripcion_estado', width: 1},
+        {name: 'F. Registro', prop: 'fecha_registro', width: 1},
+        {name: 'F. Despacho', prop: 'fecha_despacho', width: 1},
         {name: 'Opciones', width: 1},
     ];
     this.columnas.cols = columns;
@@ -99,4 +138,26 @@ export class GestionarPlanillasComponent implements OnInit {
 
   //---------------------------------Servicios---------------------------------//
 
+
+  async listarPlanillasDespachos(obj){
+    this.loading = true
+    let result = await this.pdService.get('listarPlanillasDespachos', obj)
+    if(this._snackBar.valError(result)) return []
+
+    if (result.payload.length > 0) {
+      result.payload.forEach(element => {
+        if (element.tipo_planilla == 'M') {
+          element.tipo_planilla = 'MEDICAMENTOS'
+        }else if (element.tipo_planilla == 'I'){
+          element.tipo_planilla = 'INSUMOS'
+        }else if (element.tipo_planilla == 'N'){
+          element.tipo_planilla = 'NUTRICION'
+        }
+      })      
+    }
+
+    this.loading = false
+    this.listaPlantillas = result.payload
+    this.inicializarTabla()
+  }
 }

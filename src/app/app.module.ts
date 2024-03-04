@@ -59,6 +59,7 @@ import { AdministracionModulosComponent } from './component_modules/parametrizac
 import { ListarRolesComponent } from './component_modules/parametrizacion/listar-roles/listar-roles.component';
 import { ListarUsuariosComponent } from './component_modules/parametrizacion/listar-usuarios/listar-usuarios.component';
 import { GestionarPlanillasComponent } from './component_modules/planillasdespacho/gestionar-planillas/gestionar-planillas.component';
+import { GenerarPlantilla } from './component_modules/planillasdespacho/gestionar-planillas/generarPlantilla/generar-plantilla.component';
 import { OperariosBodegaComponent } from './component_modules/parametrizacion/operarios-bodega/operarios-bodega.component';
 import { ConsultarExistenciasComponent } from './component_modules/kardex/consultar-existencias/consultar-existencias.component';
 import { SeparacionPedidosComponent } from './component_modules/pedidos/separacion-pedidos/separacion-pedidos.component';
@@ -235,6 +236,7 @@ import { E009Component } from './component_modules/documentosbodegas/documentos-
     ListarRolesComponent,
     ListarUsuariosComponent,
     GestionarPlanillasComponent,
+    GenerarPlantilla,
     OperariosBodegaComponent,
     ConsultarExistenciasComponent,
     SeparacionPedidosComponent,

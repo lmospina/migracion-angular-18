@@ -45,7 +45,25 @@
     >
     <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                {{row[col.prop]}}
+                <div *ngIf="(col.name != 'Opciones')">
+                    {{row[col.prop]}}
+                </div>
+                <div class="div_center" *ngIf="(col.name == 'Opciones')">
+                    <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" title="Opciones">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <button mat-menu-item (click)="modificarPlantilla(row)">
+                            <span>Modificar</span>
+                        </button>
+                        <button mat-menu-item (click)="verPDFPlantilla(row)">
+                            <span>Ver PDF</span>
+                        </button>                      
+                        <button mat-menu-item (click)="sendMail(row)">
+                            <span>Enviar por Email</span>
+                        </button>
+                    </mat-menu>
+                </div>
             </ng-template>
         </ngx-datatable-column>
     </ngx-datatable>

@@ -174,6 +174,7 @@ const ApiRoutes = {
 
     planillasDespacho : {
         listarPlanillasDespachos: ruta('listarPlanillasDespachos', planillasDespacho),
+        listarTransportadoras: ruta('listarTransportadoras', planillasDespacho),
     },
 
     gestionarPedidosFarmacias : {
@@ -474,7 +475,7 @@ const ApiRoutes = {
     },
 
     facturacionProveedores : {
-        ingresarFactura: ruta('ingresarFactura', facturacionProveedores)
+        ingresarFactura: ruta('ingresarFactura', facturacionProveedores),
     },
 
     validacionDespachos : {

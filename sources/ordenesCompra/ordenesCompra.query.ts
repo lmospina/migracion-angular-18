@@ -327,6 +327,8 @@ class Query {
     }
 
     async listarTransportadoras(obj: string) {
+        console.log("listarTransportadoras obj ------------------- ", obj);
+        
         let sql = `
             SELECT
                 a.transportadora_id AS id,
@@ -335,11 +337,11 @@ class Query {
                 COALESCE(a.sw_solicitar_guia,'') AS sw_solicitar_guia,
                 a.estado
             FROM inv_transportadoras a
-            WHERE a.estado =  '1' AND descripcion ILIKE '%${obj}%'
-            LIMIT 20`;
+            WHERE a.estado =  '1' AND descripcion ILIKE '%${obj}%'`
+            // LIMIT 20`;
 
         const query_0 = knex.raw(sql);
-        // console.log(query_0.toString());
+        // console.log("listarTransportadoras ------------------------- ", query_0.toString());
         const query = await query_0;
         return query;
     }

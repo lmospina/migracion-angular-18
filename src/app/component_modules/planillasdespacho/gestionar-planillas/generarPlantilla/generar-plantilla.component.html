@@ -1,0 +1,106 @@
+<div style="width: 100%;">
+    <div style="text-align: center; padding-bottom: 5px;">
+        <h1 style="margin-bottom:5px; display: inline;">Generar Plantilla - Guia # 0</h1>
+        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+            <mat-icon class="close-icon" color="warn">close</mat-icon>
+        </button>
+        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+    </div>
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; display: flex;">
+        <div style="width: 78%;">
+            <app-dft-select-srch-ngx _width="31%" [value]="valueTipoGuia" [config]="config" [data]="listaTipoGuia"
+                placeholder = "Seleccionar Tipo de Guia" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueTipoGuia', $event)"></app-dft-select-srch-ngx>
+        
+            <app-dft-select-srch-ngx _width="35%" [value]="valueTransportadora" [config]="config" [data]="listaTransportadoras"
+                placeholder = "Seleccionar Transportadora" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueTransportadora', $event)"></app-dft-select-srch-ngx>
+        
+            <mat-form-field style="width: 30%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+                <mat-label>Numero Guia</mat-label>
+                <input matInput placeholder="N° gUIA" [(ngModel)]="valueNumPlaca" 
+                    (valueChange)="asignar('valueNumPlaca', $event)" disabled>
+            </mat-form-field>
+            
+            <mat-form-field style="width: calc(40% - 5px);" class="dft_mr_right_10">
+                <mat-label>Observacion</mat-label>
+                <textarea matInput placeholder="Escriba una observacion" [(ngModel)]="valueObservacion" id="observacion" 
+                    (ngModelChange)="asignar('valueObservacion', $event)" required></textarea>
+            </mat-form-field>  
+
+            <mat-form-field style="width: 28%" class="dft_mr_right_5 dft_mr_left_5" >
+                <mat-label>Numero Placa</mat-label>
+                <input matInput placeholder="N° Placa" [(ngModel)]="valueNumPlaca" 
+                    (valueChange)="asignar('valueNumPlaca', $event)" required>
+            </mat-form-field>
+        
+            <mat-form-field style="width: 28%" class="dft_mr_right_5 dft_mr_left_5" >
+                <mat-label>Conductor</mat-label>
+                <input matInput placeholder="Conductor" [(ngModel)]="valueConductor" 
+                    (valueChange)="asignar('valueConductor', $event)" required>
+            </mat-form-field>        
+        </div>
+
+        <div style="width: 2%; display: flex;">
+            <mat-divider [vertical]="true" style="height: 100%;"></mat-divider>
+        </div>
+
+        <div style="width: 20%;">
+            <mat-label>Fecha</mat-label>
+            <h1>04/03/2024</h1>
+            
+            <mat-label>Estado</mat-label>
+            <h1>Activa</h1>
+        </div>
+    </div>
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; display: flex; margin-top: -10px;">
+        <div style="width: 79%;"></div>
+        <div style="width: 21%;">
+            <mat-form-field appearance="outline" style="margin-bottom: 0px !important; width: 100% !important">
+                <mat-label>Buscar</mat-label>
+                <input matInput placeholder="Buscar Prefijo" (keydown.enter)="buscarProductos()" [(ngModel)]="filtroBusqueda">
+                <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos()">search</mat-icon>
+            </mat-form-field>
+        </div>
+    </div>
+</div>
+
+<mat-divider></mat-divider>
+
+<div style="align-self: center; width: 100%; margin-bottom: 15px;">
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="listaPlantillaGenerar"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="page.limit"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+        [loadingIndicator]="loading"
+        [externalPaging]="true"
+        [count]="page.count"
+        [offset]="page.offset"
+        (page)="cambiarPagina($event)"
+        [reorderable]="true"
+    >
+    <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <div *ngIf="(col.name != 'Opciones')">
+                    {{row[col.prop]}}
+                </div>
+                <div class="div_center" *ngIf="(col.name == 'Opciones')">
+                    <button mat-icon-button  aria-label="Example icon-button with a menu" title="Opciones" (click)="modificarRemision(row)">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>                    
+                </div>
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>
+    
+

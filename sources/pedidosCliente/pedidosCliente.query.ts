@@ -1539,6 +1539,7 @@ class Query {
             "a.centro_destino",
             "a.bodega_destino",
             "a.empresa_id",
+            "a.usuario_id",
             knex.raw("case when a.estado = '0' then 'Inactivo '\
                  when a.estado = '1' then 'Activo'\
                  when a.estado = '2' then 'Anulado'\

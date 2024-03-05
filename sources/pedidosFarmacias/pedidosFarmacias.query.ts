@@ -1379,7 +1379,7 @@ class Query {
             where a.solicitud_prod_a_bod_ppal_id ${awxPedido} ${aux} order by e.descripcion ; `;
         let query = knex.raw(sql);
         if (transaccion) query.transacting(transaccion);
-        console.log('insertarDetallePedidoFarmacia *****************************************', numeroPedido, this.Glb.sql(query));
+        console.log('consultarDetallePedidoFarmacia *****************************************', numeroPedido, this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
@@ -2145,14 +2145,14 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
-    async consultaSolicitudProductosABodegaPrincipal(numeroPedido){
+    async consultaSolicitudProductosABodegaPrincipal(numeroPedido, validar:boolean = true){
         let query = knex("solicitud_productos_a_bodega_principal as a").
                 select('*').
                 where(function () {
                     this.where("solicitud_prod_a_bod_ppal_id",numeroPedido);
                 });
         let result = await this.Glb.builderSelectResponse(query , true);
-        return this.Glb.checkQueryAll(result, 'Error al consultar solicitud de productos a bodega principal ', true);
+        return this.Glb.checkQueryAll(result, validar ? 'Error al consultar solicitud de productos a bodega principal' : null, true);
     }
 
 

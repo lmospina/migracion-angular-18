@@ -236,11 +236,13 @@ export class AuditoriaPedidoComponent implements OnInit {
     }
 
     async generarDocumentoDespachoClientes(){
+        this.srvc.comunicacionesService.showLoader();
         let generarDocumento = await this.srvc.post(this.pedido.tipo == 1 ? 'generarDocumentoDespachoClientes' : 'generarDocumentoDespachoFarmacias', {
             docTmpId: this.temporal.documento_temporal_id,
             usuarioSeparador: this.temporal.usuario_id,
             numeroPedido: this.pedido.numero_pedido,
         });
+        this.srvc.comunicacionesService.hideLoader();
         if(this._snackBar.valError(generarDocumento)) return {};
         let base = '../../../../assets/documents_generated/generals/';
         if(generarDocumento.payload.multiple){

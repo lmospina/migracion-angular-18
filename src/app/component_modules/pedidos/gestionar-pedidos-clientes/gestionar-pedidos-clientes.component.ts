@@ -308,7 +308,6 @@ export class GestionarPedidosClientesComponent implements OnInit {
                 });
 
                 dialogRef.afterClosed().subscribe(async result => {
-                    console.log('EPaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', result);
                     if(result){
                         if(this.pedido.numeroPedido > 0)
                             this.modificarDetallePedido(producto);

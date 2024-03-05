@@ -753,8 +753,8 @@ class E008Helper {
                 nombreUsuario: doc.nombreUsuario,
                 pedidoMultiple,
                 serverUrl,
-                noValidarOC: true
-
+                noValidarOC: true,
+                pedido
             });
         }
         trx.commit();
@@ -893,6 +893,12 @@ class E008Helper {
                 empresaDesapcho: obj.empresaId,
                 prefijoDocumento: obj.prefijoDocumento,
                 numeracionDocumento: obj.numeracionDocumento,
+                empresaId:  obj.empresaPedido,
+                centroUtilidadId:  obj.centroUtilidadPedido,
+                bodegaId:  obj.bodegaPedido,
+                usuarioId: obj.pedido.usuario_id,
+                observacion: obj.pedido.observacion,
+                urgenciaId: obj.pedido.urgencia_id
             }, obj.trx);
 
             obj.pedidoFinal = pedidoAutomatico.numeroPedido;

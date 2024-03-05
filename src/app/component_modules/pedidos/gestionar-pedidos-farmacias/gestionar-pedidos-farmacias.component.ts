@@ -560,12 +560,14 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
                 let pedidos = await this.generarPedido();
                 if(pedidos){
                     this.pedido.esTemporal = false;
-                    this.pedido.numeroPedido = pedidos.pedidoFarmacia;
                     this.modificacion = true;
-                    await this.consultarDetallePedido(pedidos.pedidoFarmacia);
-                    if(this.pedido.tipo == this.MULTIPLE)
-                        this._snackBar.open(`Pedido Generado Correctamente No . ${pedidos.pedidoCliente} Pedido Farmacia No. ${pedidos.pedidoFarmacia}`);
-                    else
+                    this.pedido.numeroPedido = pedidos.pedidoFarmacia;
+                    if(this.pedido.numeroPedido)
+                        await this.consultarDetallePedido(pedidos.pedidoFarmacia);
+                    if(this.pedido.tipo == this.MULTIPLE){
+                        this._snackBar.open(`Pedido Generado Correctamente No . ${pedidos.pedidoCliente}, ${pedidos.pedidoFarmacia ? `Pedido Farmacia No. ${pedidos.pedidoFarmacia}` :  `No se ha generardo pedido farmacia`}`);
+                        if(!this.pedido.numeroPedido) this.volver();
+                    } else
                         this._snackBar.open('Pedido Generado Correctamente');
                 }
 

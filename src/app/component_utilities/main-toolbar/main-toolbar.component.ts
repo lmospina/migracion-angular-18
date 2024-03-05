@@ -135,7 +135,7 @@ export class MainToolbarComponent implements OnInit {
     let usuario_id = JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id;
     let nombreUsuario = JSON.parse(localStorage.getItem("usuario") || '{}').rol?.nombre;
 
-    console.log('epaaa ---------', JSON.parse(localStorage.getItem("usuario") || '{}').rol);
+    console.log('usuario ::::::', JSON.parse(localStorage.getItem("usuario") || '{}').rol);
     console.log('empresa ::::::::::::::::::::::::::::::', this.empresaSeleccionada, JSON.parse(localStorage.getItem('empresas')));
 
     let data = {
@@ -287,22 +287,22 @@ export class MainToolbarComponent implements OnInit {
 
 
     if(!localStorage.getItem("data") && JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id){
-        this.empresaSeleccionada = 'FD';
+        this.empresaSeleccionada = 'EC';
         this.nombreEmpresa = 'DUANA & CIA LTDA';
         this.nombreEmpresaFull = 'DUANA & CIA LTDA';
-        this.centroUtilidadSeleccionado = '06';
+        this.centroUtilidadSeleccionado = 'EC';
         this.direccionEmpresa = 'CALLE 9B  42 - 115   LA FINCA';
         this.telefonosEmpresa = '5185000';
         this.nombreCentroUtilidad = 'DUANA';
         this.nombreCentroUtilidadFull = 'DUANA';
-        this.bodegaSeleccionada = '06';
+        this.bodegaSeleccionada = 'EC';
         this.nombreBodega = 'BODEGA DUANA';
         this.nombreBodegaFull = 'BODEGA DUANA'
         this.bodegas = [
             {
                 "centro_utilidad_id": "1 ",
                 "descripcion": "BODEGA DUANA",
-                "bodega_id": "06",
+                "bodega_id": "EC",
                 "seleccionado_usuario": "1"
             },
             {

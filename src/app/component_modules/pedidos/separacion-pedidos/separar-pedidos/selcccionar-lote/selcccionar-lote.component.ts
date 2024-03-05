@@ -33,6 +33,7 @@ export class SelcccionarLoteComponent implements OnInit {
         console.log('modulos :::::::::::::::::::::::::::::', this.service.modulo);
         this.traerDocumentoTemporal();
         this.inicializarTabla();
+        this.tabla.resizeTable(200);
     }
 
 

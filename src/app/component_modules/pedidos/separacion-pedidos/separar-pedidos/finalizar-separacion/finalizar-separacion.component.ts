@@ -28,7 +28,8 @@ export class FinalizarSeparacionComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
-        this.inicializarTabla()
+        this.inicializarTabla();
+        this.tabla.resizeTable(200);
     }
 
 

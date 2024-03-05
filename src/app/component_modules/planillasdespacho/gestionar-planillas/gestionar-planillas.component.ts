@@ -69,7 +69,7 @@ export class GestionarPlanillasComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(async result => {
         console.log("dialogRef.afterClosed ------------------- ",result);        
-    })   
+    })
   }
 
   async buscarProductos(){

@@ -90,4 +90,35 @@ export default class PlanillasDespachoController {
         res.send(this.Glb.r({ error: false, payload: response.rows }));
     }
 
+    /**
+        * +Descripcion: Lista los documentos de plantillas despacho
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async consultarDocumentosPlanillaDespacho(req:Request, res:Response){
+        let data:any = req.query;
+        let campos = [
+            {op: 'planillaId', txt: 'Plantilla Id'},
+        ];
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.pdHelper.consultarDocumentosPlanillaDespacho(data.planillaId, data.terminoBusquda);
+        res.send(this.Glb.r({ error: false, payload: response.rows }));
+    }
+    
+    /**
+        * +Descripcion: Lista las farmacias
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarCentrosUtilidadbodega(req:any, res:any){
+        // let gblQry:GlobalQry = this.gblQry();
+        var data: any = req.query
+        let campos = [
+            {op: 'terminoBusqueda', txt: 'Filtro de busqueda'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.pdHelper.listarCentrosUtilidadbodega(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
 }

@@ -6,6 +6,7 @@ import Error from '../../global_helpers/error/error.helpers';
 // const { promisify } = require('util');
 import Global from '../../global_helpers/global.helpers';
 import ordenCompraQuery from './../ordenesCompra/ordenesCompra.query'
+import GlobalQry from './../global/global.query';
 
 
 class PlanillasDespachoHelper {
@@ -20,6 +21,8 @@ class PlanillasDespachoHelper {
         this.Glb = new Global();
         this.ocQry = new ordenCompraQuery()
     }
+
+    gblQry(): GlobalQry { return new GlobalQry(); }
 
     async ConsultarIdPlanilla(data:any){
         const result = await this.pdQuery.ConsultarIdPlanilla(data);
@@ -199,7 +202,16 @@ class PlanillasDespachoHelper {
         return result
     }
 
+    async listarCentrosUtilidadbodega(obj:any){
+        let gblQry:GlobalQry = this.gblQry();
 
+        var parametros = {
+            terminoBusqueda: (obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda
+        };
+
+        let response = await gblQry.listarCentrosUtilidadbodega(parametros)
+        return response
+    }
 
 }
 

@@ -1,0 +1,105 @@
+<div style="width: 100%;">
+    <div style="text-align: center; padding-bottom: 5px;">
+        <h1 style="margin-bottom:5px; display: inline;">Ingresar Documentos Bodega</h1>
+        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+            <mat-icon class="close-icon" color="warn">close</mat-icon>
+        </button>
+        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+    </div>
+</div>
+
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; display: flex;">
+        <div style="width: 49.5%;">
+            <h2>Seleccionar Cliente/Farmacia</h2>
+            <div style="display: flex;">
+                <div style="width: 30%;">
+                    <app-dft-select-data _width="100%" [data]="listaSeleccion" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="valueSeleccion"  
+                        (onValueChange)="asignar('valueSeleccion', $event)"></app-dft-select-data>
+                </div>
+                <div style="width: 40%;"></div>
+                <div style="width: 30%;">
+                    <mat-form-field appearance="outline" style="margin-bottom: 0px !important; width: 100% !important">
+                        <mat-label>Buscar</mat-label>
+                        <input matInput placeholder="Buscar Prefijo" (keydown.enter)="buscarClientesFarmacias()" [(ngModel)]="filtroBusquedaCF">
+                        <mat-icon class="cursor-pointer" matSuffix (click)="buscarClientesFarmacias()">search</mat-icon>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div>                
+                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+                    #my_table_ class="material striped"
+                    [rows]="listaClientesFarmacias"
+                    [headerHeight]="50"
+                    [columnMode]="tabla.ColumnMode.force"
+                    [rowHeight]="35"
+                    [limit]="30"
+                    [footerHeight]="50"
+                    [scrollbarH]="tabla.scrollH"
+                    [loadingIndicator]="loading"
+                >
+                <ngx-datatable-column *ngFor="let col of columnasCF.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                            <div *ngIf="(col.name != 'Opciones')">
+                                {{row[col.prop]}}
+                            </div>
+                            <div *ngIf="(col.name == 'Opciones')" style="position: absolute;">
+                                <input type="checkbox" [(ngModel)]="row.check" (change)="asignar('check', row)">
+                            </div>
+                        </ng-template>
+                    </ngx-datatable-column>
+                </ngx-datatable>
+            </div>
+        </div>
+        <div style="width: 1%;"></div>
+        <div style="width: 49.5%;">
+            <h2>Seleccionar Documento Bodega</h2>
+            <div style="display: flex;">
+                <div style="width: 30%;">
+                    <section style="display: flex;">
+                        Despacho por Lios <mat-checkbox color="primary" [(ngModel)]="checkLios" (change)="asignar('selectSalida', $event)"></mat-checkbox>
+                    </section>
+                </div>
+                <div style="width: 40%;"></div>
+                <div style="width: 30%;">
+                    <mat-form-field appearance="outline" style="margin-bottom: 0px !important; width: 100% !important">
+                        <mat-label>Buscar</mat-label>
+                        <input matInput placeholder="Buscar Prefijo" (keydown.enter)="buscarDocumentosBodegas()" [(ngModel)]="filtroBusquedaDB">
+                        <mat-icon class="cursor-pointer" matSuffix (click)="buscarDocumentosBodegas()">search</mat-icon>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div>                
+                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+                    #my_table_ class="material striped"
+                    [rows]="listaClientesFarmacias"
+                    [headerHeight]="50"
+                    [columnMode]="tabla.ColumnMode.force"
+                    [rowHeight]="35"
+                    [limit]="30"
+                    [footerHeight]="50"
+                    [scrollbarH]="tabla.scrollH"
+                    [loadingIndicator]="loading"
+                >
+                <ngx-datatable-column *ngFor="let col of columnasDB.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                            <div *ngIf="(col.name != 'Opciones')">
+                                {{row[col.prop]}}
+                            </div>
+                            <div *ngIf="(col.name == 'Opciones')" style="position: absolute;">
+                                <!-- <button style="font-size: x-large; color: #7c7c7c;" title="Agregar producto" mat-icon-button
+                                    (click)="adicionarDocBodega(row)">
+                                    <i class="bi bi-check-square"></i>
+                                </button> -->
+                                <button class="rkmd-btn btn-fab-mini btn-lightBlue" title="Agregar Documento" disabled>
+                                    <i class="material-icons">cloud_upload</i>
+                                </button>
+                            </div>
+                        </ng-template>
+                    </ngx-datatable-column>
+                </ngx-datatable>
+            </div>
+        </div>
+    </div>
+</div>

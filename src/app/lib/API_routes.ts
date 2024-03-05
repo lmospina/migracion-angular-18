@@ -175,6 +175,8 @@ const ApiRoutes = {
     planillasDespacho : {
         listarPlanillasDespachos: ruta('listarPlanillasDespachos', planillasDespacho),
         listarTransportadoras: ruta('listarTransportadoras', planillasDespacho),
+        consultarDocumentosPlanillaDespacho: ruta('consultarDocumentosPlanillaDespacho', planillasDespacho),
+        listarCentrosUtilidadbodega: ruta('listarCentrosUtilidadbodega', planillasDespacho),
     },
 
     gestionarPedidosFarmacias : {

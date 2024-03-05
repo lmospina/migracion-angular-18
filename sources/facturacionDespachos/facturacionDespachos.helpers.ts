@@ -210,7 +210,7 @@ export default  class FacturacionDespachosHlp {
         }, trx);
 
         let datosFactura = await this.insertarDetailfacturaAgrupada(obj, trx);
-        console.log('epaaaaaaaaaaaaaa', 'vamos bien :3');
+        console.log('vamos bien :3');
         // if(!trxn) trx.commit();
         if(!trxn) trx.rollback();
         return datosFactura;
@@ -491,6 +491,12 @@ export default  class FacturacionDespachosHlp {
     }
 
     async obtenerDetallePorFacturar(obj){
+        obj.estado = 1;
+        let detalle = await this.fndsQry.obtenerDetallePorFacturar(obj);
+        return detalle;
+    }
+
+    async eliminarTotalTemporalFacturaConsumo(obj){
         obj.estado = 1;
         let detalle = await this.fndsQry.obtenerDetallePorFacturar(obj);
         return detalle;

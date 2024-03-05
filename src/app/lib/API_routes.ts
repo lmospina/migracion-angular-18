@@ -415,6 +415,7 @@ const ApiRoutes = {
         consultarDetalleTemporalFacturaConsumo: ruta('consultarDetalleTemporalFacturaConsumo',facturacionDespachos),
         obtenerDetallePorFacturar: ruta('obtenerDetallePorFacturar',facturacionDespachos),
         generarTemporalFacturaConsumo: ruta('generarTemporalFacturaConsumo',facturacionDespachos),
+        eliminarTotalTemporalFacturaConsumo: ruta('eliminarTotalTemporalFacturaConsumo',facturacionDespachos),
 
 
 
@@ -524,7 +525,7 @@ const ApiRoutes = {
         asignarPendientesFarmaciaApoyo: ruta('asignarPendientesFarmaciaApoyo', formulacionExterna),
         obtenerAfiliado: ruta('obtenerAfiliado', formulacionExterna),
         obtenerProfesionales: ruta('obtenerProfesionales', formulacionExterna),
-        
+
     },
 }
 

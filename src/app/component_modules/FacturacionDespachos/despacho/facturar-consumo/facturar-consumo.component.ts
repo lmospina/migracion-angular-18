@@ -24,7 +24,7 @@ export class FacturarConsumoComponent implements OnInit {
     clientes:Array<any> = [];
     observaciones:string = ''
     tipoPagoFactura:string = '';
-    idFacturaXconsumo:string = '';
+    idFacturaXConsumo:string = '';
     fechaFactura:string = '';
     colProductos:any = {...this.tabla.columnas};
     colDetalleTemporal:any = {...this.tabla.columnas};
@@ -108,13 +108,25 @@ export class FacturarConsumoComponent implements OnInit {
                     numero: row.numero
                 },
                 documentoDetalle: row,
-                idFacturaXconsumo: this.idFacturaXconsumo
+                idFacturaXconsumo: this.idFacturaXConsumo
             });
         }
     }
 
     validaciones(row){
         return row.cantidad_despachada == 0 || row.cant > row.cantidad_despachada || row.cant == 0 || row.cantidad_despachada == row.cantidad_tmp_despachada;
+    }
+
+    async eliminarTotalTemporalFacturaConsumo(row){
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: `Eliminar producto`, mensaje: `Confirma que realizara eliminiar el producto del temporal?`}, height: 'auto', width: '40%',});
+        dialogRef.afterClosed().subscribe(async result => {
+            let response = await this.srvc.post('obtenerDetallePorFacturar', {empresaDocumento: this.documento.empresa_id, prefijo: this.documento.prefijo, numero: this.documento.numero});
+            if(this._snackBar.valError(response)) this.productos = [];
+            this.productos = response.payload;
+            console.log('this.detalle :::::::::::', this.productos);
+        })
+
     }
 
     async obtenerClientes(terminoBusqueda){
@@ -125,7 +137,7 @@ export class FacturarConsumoComponent implements OnInit {
     }
 
     async listarDocumentosPorFacturar(){
-        this.idFacturaXconsumo = '';
+        this.idFacturaXConsumo = '';
         this.documento = {};
         this.documentos = [];
         this.productos = [];
@@ -143,7 +155,7 @@ export class FacturarConsumoComponent implements OnInit {
         if(this._snackBar.valError(response)) this.detalleTemporal = [];
         if(response.payload.length){
             this.detalleTemporal = response.payload;
-            this.idFacturaXconsumo = this.detalleTemporal[0].id_factura_xconsumo;
+            this.idFacturaXConsumo = this.detalleTemporal[0].id_factura_xconsumo;
         }
         console.log('this.detalleTemporal :::::::::::', this.detalleTemporal);
     }

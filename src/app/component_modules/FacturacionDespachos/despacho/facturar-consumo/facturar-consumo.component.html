@@ -93,6 +93,11 @@
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colDetalleTemporal.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
         <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
             <div class="div_center">
+                <div *ngIf="(col.name == 'Opc')">
+                    <button mat-button  class="_bg_danger _color_white dft_mr_right_5"  (click)="guardarTemporalFacturaConsumo(row)">
+                        <mat-icon class="example-tab-icon">cancel</mat-icon>
+                    </button>
+                </div>
             </div>
             <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span>
         </ng-template>

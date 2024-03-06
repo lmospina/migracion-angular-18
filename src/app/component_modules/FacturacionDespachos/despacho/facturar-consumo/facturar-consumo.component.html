@@ -35,7 +35,7 @@
             </mat-form-field>
         </span>
         <span style="width: calc(10% - 5px);display: inline-block;margin-right: 10px;">
-            <app-dft-date-picker _typeFecha="T" _width='100%'  (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+            <app-dft-date-picker _typeFecha="T" _width='100%'  (valueChange)="asignar('fechaCorte', $event)"></app-dft-date-picker>
         </span>
         <span style="width: calc(20% - 5px);display: inline-block;">
             <app-dft-select-srch-ngx _width="95%" [metodo]="obtenerClientes" [config]="{ctrl: this}" [value]="cliente" [data]="clientes" placeholder="Cliente"  class="dft_mr_right_10"
@@ -43,7 +43,7 @@
         </span>
         <span style="width: calc(28% - 5px);display: inline-block; text-align: right" class="dft_row" >
             <app-dft-select-srch-ngx _width="95%" [data]="documentos" [value]="documento" placeholder="Desapachos" class="dft_mr_right_10"
-        (valueChange) = "asignar('documento', $event); consultarDetalleTemporalFacturaConsumo(); obtenerDetallePorFacturar();"></app-dft-select-srch-ngx>
+        (valueChange) = "asignar('documento', $event); actualizar();"></app-dft-select-srch-ngx>
         </span>
     </div>
 </div>
@@ -55,6 +55,7 @@
         [headerHeight]="50"
         [columnMode]="tabla.ColumnMode.force"
         [rowHeight]="32"
+        [loadingIndicator]="loadingProductos"
         [limit]="tabla.limit"
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
@@ -87,6 +88,7 @@
         [columnMode]="tabla.ColumnMode.force"
         [rowHeight]="32"
         [limit]="tabla.limit"
+        [loadingIndicator]="loadingDetalleTemporal"
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
     >
@@ -94,7 +96,7 @@
         <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
             <div class="div_center">
                 <div *ngIf="(col.name == 'Opc')">
-                    <button mat-button  class="_bg_danger _color_white dft_mr_right_5"  (click)="guardarTemporalFacturaConsumo(row)">
+                    <button mat-button  class="_bg_danger _color_white dft_mr_right_5"  (click)="eliminarTotalTemporalFacturaConsumo(row)">
                         <mat-icon class="example-tab-icon">cancel</mat-icon>
                     </button>
                 </div>
@@ -129,6 +131,6 @@
 <div style="text-align: right ">
     <div style="padding-bottom: 1.34375em; margin: 0em 0.5em; margin-top: 5px;">
         <button mat-button class="_bg_primary _color_white dft_mr_right_5">Volver</button>
-        <button mat-button class="_bg_primary _color_white dft_mr_right_5">Generar Documento</button>
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="generarFacturaXConsumo()">Generar Documento</button>
     </div>
 </div>

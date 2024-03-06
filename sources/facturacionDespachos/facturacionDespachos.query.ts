@@ -180,7 +180,9 @@ export default class FacturacionDespachosQry {
         return this.Glb.checkQueryAll(result);
     }
 
-    async consultarDetalleTemporalFacturaConsumo(obj){
+    async consultarDetalleTemporalFacturaConsumo(obj, transaccion = null){
+        console.log('obj :::::::', obj);
+
         var campos = [
             knex.raw("sum(b.cantidad_despachada) as cantidad_despachada"),
             "b.tipo_id_vendedor",
@@ -196,6 +198,7 @@ export default class FacturacionDespachosQry {
             "b.porc_iva",
             "b.valor_unitario",
             "a.id_factura_xconsumo",
+            "b.inv_facturas_xconsumo_tmp_d_id as id",
             "a.valor_total",
             "a.valor_sub_total",
             "a.valor_total_iva",
@@ -214,7 +217,7 @@ export default class FacturacionDespachosQry {
         var camposGroupBy = ["b.tipo_id_vendedor", "b.vendedor_id", "b.empresa_id",
             "b.prefijo", "b.factura_fiscal", "b.observacion",
             "b.codigo_producto", "b.fecha_vencimiento", "b.lote", "b.porc_iva", "b.valor_unitario",
-            "a.id_factura_xconsumo", "a.valor_total", "a.valor_sub_total", "a.valor_total_iva",
+            "a.id_factura_xconsumo","b.inv_facturas_xconsumo_tmp_d_id", "a.valor_total", "a.valor_sub_total", "a.valor_total_iva",
             "a.porcentaje_rtf",
             "a.porcentaje_ica",
             "a.porcentaje_reteiva", "b.pedido_cliente_id", "total_costo_producto"];
@@ -270,12 +273,12 @@ export default class FacturacionDespachosQry {
                         .andWhere("a.sw_facturacion", 0);
                 }
 
-                if (obj.idFacturaXconsumo !== undefined && obj.idFacturaXconsumo !== "") {
-                    this.andWhere("a.id_factura_xconsumo", obj.idFacturaXconsumo);
+                if (obj.idFacturaXConsumo) {
+                    this.andWhere("a.id_factura_xconsumo", obj.idFacturaXConsumo);
                 }
 
                 if (obj.estado === 5) {
-                    this.andWhere("a.id_factura_xconsumo", obj.idFacturaXconsumo);
+                    this.andWhere("a.id_factura_xconsumo", obj.idFacturaXConsumo);
                 }
 
                 if (obj.estado === 6) {
@@ -283,13 +286,13 @@ export default class FacturacionDespachosQry {
                         .andWhere("a.tercero_id", obj.terceroId)
                         .andWhere("b.empresa_id", obj.empresaId)
                         .andWhere("a.sw_facturacion", 0)
-                        .andWhere("a.id_factura_xconsumo", obj.idFacturaXconsumo);
+                        .andWhere("a.id_factura_xconsumo", obj.idFacturaXConsumo);
                 }
             })
             .groupBy(camposGroupBy);
 
-        // if (obj.pagina) query.limit(Stns.limit).offset((obj.pagina - 1) * Stns.limit);
-        let result = await this.Glb.builderSelectResponse(query);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result);
     }
 
@@ -299,6 +302,7 @@ export default class FacturacionDespachosQry {
             "a.fecha_vencimiento",
             "a.lote",
             "cant",
+            "pedido_cliente_id",
             "a.prefijo",
             "a.numero",
             "c.porc_iva"
@@ -326,6 +330,7 @@ export default class FacturacionDespachosQry {
         parametros.push(knex.raw("fc_descripcion_producto(a.codigo_producto) as descripcion"));
         parametros.push("a.lote");
         parametros.push(knex.raw("a.cantidad::integer as cant"));
+        parametros.push(knex.raw("b.pedido_cliente_id"));
         parametros.push(knex.raw("TO_CHAR(a.fecha_vencimiento,'yyyy-mm-dd') as fecha_vencimiento"));
         parametros.push("c.porc_iva");
 
@@ -378,7 +383,6 @@ export default class FacturacionDespachosQry {
             query2 = knex.select(knex.raw(["a.*",knex.raw("case when  a.cantidad_pendiente_por_facturar = 0 then 0 else 1 end as estado_entrega")]))
             .from(query);
         }
-        console.log('obtenerDetallePorFacturar :::::::::::::::::::::::::::', query2.toString());
         let result = await this.Glb.builderSelectResponse(query2);
         return this.Glb.checkQueryAll(result);
     }
@@ -1482,6 +1486,96 @@ export default class FacturacionDespachosQry {
         if(obj.numeroProductosInsertados && obj.numeroProductosInsertados != result) throw {msg: 'Error en la actualización de los producto insumo'}
         return result;
     }
+
+    async eliminarProductoTemporalFacturaConsumo(obj: any ,transaccion = null){
+        const query = knex('inv_facturas_xconsumo_tmp_d')
+        .where({
+            inv_facturas_xconsumo_tmp_d_id: obj.id
+        }).del().returning('pedido_cliente_id');
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log('actualizarSaldo ::::::::::', result);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el producto del temporal', 'pedido_cliente_id', null, transaccion);
+    }
+
+    async actualizarValorTotalTemporalFacturaConsumo(obj: any ,transaccion = null){
+        let parametros:any = {
+            valor_total: obj.valorTotal,
+            valor_sub_total: obj.valorSubTotal,
+            valor_total_iva: obj.valorTotalIva
+        };
+
+        if (obj.estado === 1) {
+            parametros = { sw_facturacion: obj.swFacturacion };
+        }
+
+        if (obj.estado === 2) {
+            parametros = {
+                sw_facturacion: obj.swFacturacion,
+                prefijo: obj.prefijo,
+                factura_fiscal: obj.facturaFiscal,
+                documento_id: obj.documentoId
+            };
+        }
+
+        var query = knex('inv_facturas_xconsumo_tmp')
+            .where({ id_factura_xconsumo: obj.idFacturaXConsumo })
+            .update(parametros);
+        console.log('actualizarValorTotalTemporalFacturaConsumo :::::::::::', query.toString());
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar valor total temporal factura consumo', null, null, transaccion);
+    }
+
+
+
+    async insertarFacturaConsumo(obj, transaccion = null){
+        let query = knex('inv_facturas_xconsumo_tmp').insert({
+            empresa_id: obj.empresaId,
+            tipo_id_tercero: obj.tipoIdTercero,
+            tercero_id: obj.terceroId,
+            usuario_id: obj.usuarioId,
+            observaciones: `${obj.terceroContrato.condiciones_cliente}-${obj.observaciones}`,
+            fecha_corte: obj.fechaCorte,
+            porcentaje_rtf: obj.porcentajeRtf,
+            porcentaje_ica: obj.porcentajeIca,
+            porcentaje_reteiva: obj.porcentajeReteiva,
+            porcentaje_cree: obj.porcentajeCree,
+            tipo_pago_id: obj.tipoPago
+        }).returning(['id_factura_xconsumo']);;
+        console.log('insertarHeaderfacturaIndividual :::::::::::', query.toString());
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar la factura.', 'id_factura_xconsumo', null, transaccion);
+    }
+
+
+    async insertarDetalleFacturaConsumo(obj, transaccion = null){
+        let query = knex('inv_facturas_xconsumo_tmp_d').insert({
+            id_factura_xconsumo: obj.idFacturaXConsumo,
+            tipo_id_vendedor: 'NIT',
+            vendedor_id: '830080649',
+            pedido_cliente_id: obj.documentoDetalle.pedido_cliente_id,
+            empresa_id: obj.empresaId,
+            prefijo: obj.documentoDetalle.prefijo,
+            factura_fiscal: obj.documentoDetalle.numero,
+            observacion: '',
+            codigo_producto: obj.documentoDetalle.codigo_producto,
+            fecha_vencimiento: obj.documentoDetalle.fecha_vencimiento,
+            lote: obj.documentoDetalle.lote,
+            valor_unitario: obj.documentoDetalle.valor_unitario,
+            cantidad_despachada: obj.documentoDetalle.cant,
+            cantidad_devuelta: 0,
+            porc_iva: obj.documentoDetalle.porc_iva
+        });
+        console.log('insertarHeaderfacturaIndividual :::::::::::', query.toString());
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar la factura.', 'id_factura_xconsumo', null, transaccion);
+    }
+
+
+
 
 
 

@@ -20,15 +20,16 @@ export class FacturarConsumoComponent implements OnInit {
     documentos:Array<any> = [];
     documento:any = {};
     productos:Array<any> = [];
-    cliente:any = {};
+    cliente:any = null;
     clientes:Array<any> = [];
-    observaciones:string = ''
+    observaciones:string = 'Ya tu sabe'
     tipoPagoFactura:string = '';
     idFacturaXConsumo:string = '';
-    fechaFactura:string = '';
+    fechaCorte:string = '';
+    loadingProductos:boolean = false;
     colProductos:any = {...this.tabla.columnas};
     colDetalleTemporal:any = {...this.tabla.columnas};
-    loading:boolean = false;
+    loadingDetalleTemporal:boolean = false;
     page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
 
     constructor(
@@ -90,15 +91,16 @@ export class FacturarConsumoComponent implements OnInit {
 
 
     async guardarTemporalFacturaConsumo(row){
+        console.log('this.cliente ::::::', this.cliente);
         if(!this.tipoPagoFactura || !this.observaciones)
             this._snackBar.open('El tipo de pago y las observaciones son necesarias', 'w');
         else if(!this.validaciones(row)){
-            let response = await this.srvc.post('listarClientesGeneral', {
+            let response = await this.srvc.post('generarTemporalFacturaConsumo', {
                 tipoIdTercero: this.cliente.tipo_id_tercero,
-                terceroId: this.cliente.id,
+                terceroId: this.cliente.tercero_id,
                 documentoId:'1',
-                observacion: this.observaciones,
-                fechaCorte: this.fechaFactura,
+                observaciones: this.observaciones,
+                fechaCorte: this.fechaCorte,
                 estado: 1,
                 tipoPago: this.tipoPagoFactura,
                 documentos: {
@@ -110,6 +112,9 @@ export class FacturarConsumoComponent implements OnInit {
                 documentoDetalle: row,
                 idFacturaXconsumo: this.idFacturaXConsumo
             });
+            if(this._snackBar.valError(response)) return;
+            this._snackBar.open('Se he eliminado conrrectamente el producto del temporal');
+            await this.actualizar();
         }
     }
 
@@ -118,14 +123,36 @@ export class FacturarConsumoComponent implements OnInit {
     }
 
     async eliminarTotalTemporalFacturaConsumo(row){
+        console.log('row ::::::::::::::::::', row);
         const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-            data: {title: `Eliminar producto`, mensaje: `Confirma que realizara eliminiar el producto del temporal?`}, height: 'auto', width: '40%',});
+            data: {title: `Eliminar producto`, mensaje: `Confirma que realizara eliminiar el producto ${row.codigo_producto} [${row.fecha_vencimiento}-${row.lote}] del temporal?`}, height: 'auto', width: '40%',});
         dialogRef.afterClosed().subscribe(async result => {
-            let response = await this.srvc.post('obtenerDetallePorFacturar', {empresaDocumento: this.documento.empresa_id, prefijo: this.documento.prefijo, numero: this.documento.numero});
-            if(this._snackBar.valError(response)) this.productos = [];
-            this.productos = response.payload;
-            console.log('this.detalle :::::::::::', this.productos);
+            if(result === true){
+                let response = await this.srvc.post('eliminarTotalTemporalFacturaConsumo', {idFacturaXConsumo: row.id_factura_xconsumo, id: row.id, codigoProducto: row.codigo_producto, fechaVen: row.fecha_vencimiento, lote: row.lote});
+                if(this._snackBar.valError(response)) return;
+                this._snackBar.open('Se he eliminado conrrectamente el producto del temporal');
+                await this.actualizar();
+            }
         })
+    }
+
+
+    async generarFacturaXConsumo(){
+        if(!this.detalleTemporal || !this.cliente)
+            this._snackBar.open('El temporal debe tener productos');
+        else {
+            await this.consultarDetalleTemporalFacturaConsumo();
+            const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                data: {title: `Generar factura consumo`, mensaje: `Confirma que desea realizar la factura consumo por valor total de $100000?`}, height: 'auto', width: '40%',});
+            dialogRef.afterClosed().subscribe(async result => {
+                if(result === true){
+                    let response = await this.srvc.post('eliminarTotalTemporalFacturaConsumo', {tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id,});
+                    if(this._snackBar.valError(response)) return;
+                    this._snackBar.open('Se he eliminado conrrectamente el producto del temporal');
+                    await this.actualizar();
+                }
+            })
+        }
 
     }
 
@@ -151,21 +178,30 @@ export class FacturarConsumoComponent implements OnInit {
 
     async consultarDetalleTemporalFacturaConsumo(){
         this.detalleTemporal = [];
+        this.loadingDetalleTemporal = true;
         let response = await this.srvc.get('consultarDetalleTemporalFacturaConsumo', {tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id});
+        this.loadingDetalleTemporal = false;
         if(this._snackBar.valError(response)) this.detalleTemporal = [];
         if(response.payload.length){
             this.detalleTemporal = response.payload;
-            this.idFacturaXConsumo = this.detalleTemporal[0].id_factura_xconsumo;
+            // this.idFacturaXConsumo = this.detalleTemporal[0].id_factura_xconsumo;
         }
         console.log('this.detalleTemporal :::::::::::', this.detalleTemporal);
     }
 
     async obtenerDetallePorFacturar(){
         this.productos = [];
+        this.loadingProductos = true;
         let response = await this.srvc.get('obtenerDetallePorFacturar', {empresaDocumento: this.documento.empresa_id, prefijo: this.documento.prefijo, numero: this.documento.numero});
+        this.loadingProductos = false;
         if(this._snackBar.valError(response)) this.productos = [];
         this.productos = response.payload;
         console.log('this.detalle :::::::::::', this.productos);
+    }
+
+    async actualizar(){
+        await this.consultarDetalleTemporalFacturaConsumo();
+        await this.obtenerDetallePorFacturar();
     }
 
     asignar(model: string, event: any) {

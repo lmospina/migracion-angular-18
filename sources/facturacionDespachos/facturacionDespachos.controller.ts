@@ -76,11 +76,36 @@ export default class FacturacionDespachosController {
      async eliminarTotalTemporalFacturaConsumo(req:Request, res:Response){
         let data:any = req.body;
         console.log('eliminarTotalTemporalFacturaConsumo :::::::::::', data);
-        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaDocumento', txt: 'empresa documento'}, {op: 'prefijo', txt: 'prefijo'}, {op: 'numero', txt: 'numero'}]);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'idFacturaXConsumo', txt: 'id factura consumo'}, {op: 'id', txt: 'id temp'}, {op: 'codigoProducto', txt: 'codigo'}, {op: 'fechaVen', txt: 'fecha vencimiento'}, {op: 'lote', txt: 'lote'}]);
         if(validacion) throw { msg: validacion };
         let payload = await this.fncsHlp.eliminarTotalTemporalFacturaConsumo(data);
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
+
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async generarTemporalFacturaConsumo(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('generarTemporalFacturaConsumo :::::::::::', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'tipoIdTercero', txt: 'tipo tercero'},
+            {op: 'terceroId', txt: 'identificacion'},
+            {op: 'documentoId', txt: 'documento'},
+            {op: 'tipoPago', txt: 'tipo pago'},
+            {op: 'estado', txt: 'estado'},
+            {op: 'observaciones', txt: 'observaciones'},
+            {op: 'fechaCorte', txt: 'fechaCorte'}
+        ]);
+        if(validacion) throw { msg: validacion };
+        data.clientIp = ((req.ip || req.connection.remoteAddress) || '').replace('::ffff:', '');
+        let payload = await this.fncsHlp.generarTemporalFacturaConsumo(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
 
 
 

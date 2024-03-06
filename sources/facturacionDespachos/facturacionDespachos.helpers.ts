@@ -496,12 +496,99 @@ export default  class FacturacionDespachosHlp {
         return detalle;
     }
 
-    async eliminarTotalTemporalFacturaConsumo(obj){
-        obj.estado = 1;
-        let detalle = await this.fndsQry.obtenerDetallePorFacturar(obj);
-        return detalle;
+    async eliminarTotalTemporalFacturaConsumo(obj: any){
+        let trx = await this.fndsQry.knex.transaction();
+        glob.trx = trx;
+        obj.pedidoClienteId = await this.fndsQry.eliminarProductoTemporalFacturaConsumo(obj, trx);
+        console.log('obj.numeroPedido', obj.pedidoClienteId);
+        await this.__consultarTemporaldetalleFactura(obj, trx);
+        let detalle = await this.fndsQry.consultarDetalleTemporalFacturaConsumo({estado: 5, idFacturaXConsumo: obj.idFacturaXConsumo}, trx)
+        await this.fndsQry.actualizarValorTotalTemporalFacturaConsumo({idFacturaXConsumo: obj.idFacturaXConsumo, ...this.calcularValoresTemporalConsumo(detalle), estado: 3}, trx);
+        trx.commit();
+        return true;
     }
 
+    async __consultarTemporaldetalleFactura(obj: any ,trx = null){
+        let detalle = await this.fndsQry.consultarDetalleTemporalFacturaConsumo({estado: 3, pedidoClienteId: obj.pedidoClienteId}, trx);
+        if(detalle.length) this.fndsQry.actualizarEstadoFacturaPedido({pedido: obj.pedidoClienteId, estado: '0'}, trx)
+    }
+
+    async generarTemporalFacturaConsumo(obj: any){
+        obj.documentoDetalle.cant = parseInt(obj.documentoDetalle.cant);
+        obj.documentoDetalle.cantidad_despachada = parseInt(obj.documentoDetalle.cantidad_despachada);
+        if(obj.documentoDetalle.cant <= 0) throw {msg: 'La cantidad no puede ser 0'}
+        let detalle = await this.fndsQry.consultarDetalleTemporalFacturaConsumo({
+            codigoProducto: obj.documentoDetalle.codigo_producto,
+            lote: obj.documentoDetalle.lote,
+            empresaId: obj.empresaId,
+            tipoIdTercero: obj.tipoIdTercero,
+            terceroId: obj.terceroId,
+            prefijo: obj.documentoDetalle.prefijo,
+            numero:obj.documentoDetalle.numero,
+            estado: 1
+        })
+        if(obj.documentoDetalle.cant > obj.documentoDetalle.cantidad_despachada ||  detalle.length && obj.documentoDetalle.cant > (obj.documentoDetalle.cantidad_despachada - detalle[0].cantidad_despachada))
+            throw {msg: 'La nueva cantidad no debe superar a la cantidad a facturar'};
+        // let documentoFactura = await gblQry.obtenerVariableSystem(`documento_factura_${obj.empresaId}`, 'FacturasDespacho');
+        obj.terceroContrato = await this.fndsQry.consultarTerceroContrato(obj);
+        await this.fndsQry.consultarDireccionIp(obj.clientIp);
+        let temporales = await this.fndsQry.listarFacturasTemporales({
+            tipoIdTercero: obj.tipoIdTercero,
+            terceroId: obj.terceroId,
+            pagina: 1,
+            empresaId: obj.empresaId
+        });
+        let trx = await this.fndsQry.knex.transaction();
+        glob.trx = trx;
+        // if(!(temporales.length && obj.idFacturaXConsumo)){
+        //     obj.idFacturaXConsumo = await this._generarTemporalFacturaConsumo(obj, trx);
+        // }
+        if(!obj.idFacturaXConsumo){
+            let gblQry:GlobalQry = this.gblQry();
+            obj.parametrosRetencion = await gblQry.consultarParametrosRetencion(obj);
+            obj.idFacturaXConsumo = temporales.length ? temporales[0].id_factura_xconsumo : await this._generarTemporalFacturaConsumo(obj, trx);
+        }
+        await this.fndsQry.insertarDetalleFacturaConsumo(obj, trx);
+        detalle = await this.fndsQry.consultarDetalleTemporalFacturaConsumo({estado: 5, idFacturaXConsumo: obj.idFacturaXConsumo}, trx);
+        await this.fndsQry.actualizarValorTotalTemporalFacturaConsumo({idFacturaXConsumo: obj.idFacturaXConsumo, ...this.calcularValoresTemporalConsumo(detalle), estado: 0}, trx);
+        await this.fndsQry.actualizarEstadoFacturaPedido({pedido: obj.documentoDetalle.pedido_cliente_id ,estado: '2'})
+        trx.commit();
+        return true;
+    }
+
+
+    async _generarTemporalFacturaConsumo(obj: any, trx){
+        let porcentajeRtf = '0';
+        let porcentajeIca = '0';
+        let porcentajeReteiva = '0';
+        let porcentajeCree = obj.terceroContrato.porcentaje_cree;
+        if (obj.parametrosRetencion.sw_rtf === '1' || obj.parametrosRetencion.sw_rtf === '3')
+            porcentajeRtf = obj.terceroContrato.porcentaje_rtf;
+        if (obj.parametrosRetencion.sw_ica === '1' || obj.parametrosRetencion.sw_ica === '3')
+            porcentajeIca = obj.terceroContrato.porcentaje_ica;
+        if (obj.parametrosRetencion.sw_reteiva === '1' || obj.parametrosRetencion.sw_reteiva === '3')
+            porcentajeReteiva = obj.terceroContrato.porcentaje_reteiva;
+        return await this.fndsQry.insertarFacturaConsumo({...obj, porcentajeRtf, porcentajeIca, porcentajeReteiva, porcentajeCree}, trx);
+    }
+
+    calcularValoresTemporalConsumo(detalle: Array<any>) {
+        let resp = {
+            valorTotal: 0,
+            valorSubTotal: 0,
+            valorTotalIva: 0,
+        }
+
+        detalle.forEach(row => {
+            const cantidadDespachada = parseFloat(row.cantidad_despachada);
+            const valorUnitario = parseFloat(row.valor_unitario);
+            const porcentajeIva = parseFloat(row.porc_iva);
+
+            resp.valorSubTotal += cantidadDespachada * valorUnitario;
+            resp.valorTotalIva += (valorUnitario * porcentajeIva) / 100;
+            resp.valorTotal += cantidadDespachada * (valorUnitario + (valorUnitario * porcentajeIva) / 100);
+        });
+        return resp;
+    }
 
 
 

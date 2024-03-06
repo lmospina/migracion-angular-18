@@ -163,12 +163,13 @@ class Query {
             parametros = {1:empresa_id, 2:login_id, 3:"%"+termino+"%"};
             query = await knex.select(knex.raw(sql, parametros)).limit(this.Settings.limit).offset((pagina - 1) * this.Settings.limit);
         } else {
+            // Se comenta la empresa ya que por alguna razon hace que no salgan los de FD
             var sql = " SELECT bb.estado AS seleccionado_usuario, bb.centro_utilidad_id, bb.empresa_id, cc.razon_social AS nombre_empresa, dd.descripcion FROM login_empresas AS aa\
                         INNER JOIN login_centros_utilidad_bodega bb ON bb.login_empresa_id = aa.id\
                         INNER JOIN empresas cc ON bb.empresa_id = cc.empresa_id\
                         INNER JOIN centros_utilidad dd ON bb.centro_utilidad_id = dd.centro_utilidad and dd.empresa_id = bb.empresa_id\
-                        WHERE aa.login_id = :2 AND aa.estado = '1' AND aa.empresa_id = :1 GROUP BY 1,2,3,4,5";
-            parametros = {1:empresa_id, 2:login_id};
+                        WHERE aa.login_id = :2 AND aa.estado = '1' GROUP BY 1,2,3,4,5";
+            parametros = {/*1:empresa_id,*/ 2:login_id};
             query = await knex.raw(sql, parametros);
         }
         // crear el settings

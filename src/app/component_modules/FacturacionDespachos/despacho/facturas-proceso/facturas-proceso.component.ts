@@ -5,7 +5,8 @@ import  { NgDialogAnimationService }  from '../../../../services/dialog.service'
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import { FacturacionDespachosService } from '../../../../services/FacturacionDespachos/facturacion-despachos/facturacion-despachos.service';
 import { StepService } from '../../../../services/step-service.service';
-import { DialogConfirmarComponent } from '../../../../component_utilities/dialog-confirmar/dialog-confirmar.component';
+// import { DialogConfirmarComponent } from '../../../../component_utilities/dialog-confirmar/dialog-confirmar.component';
+import { DialogFacturaComponent } from '../dialog-factura/dialog-factura.component';
 
 @Component({
   selector: 'app-facturas-proceso',
@@ -91,13 +92,7 @@ export class FacturasProcesoComponent implements OnInit {
         if(this._snackBar.valError(response)) return;
         response = response.payload;
         this._snackBar.open('Se ha generado correctamente la factura');
-        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-            data: {title: 'Resultado sincronizacion', mensaje: `
-                <h2 style="display: inline; margin: 0">Respuesta WS:</h2> <h3 style="display: inline; margin: 0;"> No sincronizado</h3><br>
-                <h2 style="display: inline; margin: 0">Respuesta BD:</h2> <h3 style="display: inline; margin: 0;"> Log Registrado Correctament</h3><br>
-                <h2 style="display: inline; margin: 0">Cliente:</h2> <h3 style="display: inline; margin: 0;"> ${response.tipoIdTercero}-${response.terceroId} </h3><br>
-                <h2 style="display: inline; margin: 0">Factura:</h2> <h3 style="display: inline; margin: 0;"><b>${response.prefijo}-${response.facturaFiscal}</b></h3>
-            `, esHtml: true, _quitarBotones: true}, height: 'auto', width: '40%',});
+        const dialogRef = this.dialog.open(DialogFacturaComponent, {data: response, height: 'auto', width: '40%',});
         dialogRef.afterClosed().subscribe(async result => {
             this.stepService.data = {step: 1, prefijo: response.prefijo,  facturaFiscal: response.facturaFiscal};
         })

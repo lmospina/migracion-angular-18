@@ -1,0 +1,15 @@
+<div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <mat-toolbar>
+        <span style="margin-inline: auto;"> Sincronización Factura </span>
+    </mat-toolbar>
+</div>
+<div mat-dialog-content>
+    <h2 style="display: inline; margin: 0">Respuesta WS:</h2> <h3 style="display: inline; margin: 0;"> No sincronizado</h3><br>
+    <h2 style="display: inline; margin: 0">Respuesta BD:</h2> <h3 style="display: inline; margin: 0;"> Log Registrado Correctamente </h3><br>
+    <h2 style="display: inline; margin: 0">Cliente:</h2> <h3 style="display: inline; margin: 0;"> {{info.tipoIdTercero}}-{{info.terceroId}} </h3><br>
+    <h2 style="display: inline; margin: 0">Factura:</h2> <h3 style="display: inline; margin: 0;"> <b> {{info.prefijo}}-{{info.facturaFiscal}} </b></h3>
+</div>
+<div mat-dialog-actions style="direction: rtl;">
+    <!-- Mostrar botón Aceptar/Ok solo si mostrarBotones es false -->
+    <button mat-button class="_bg_primary _color_white dft_mr_right_5" [mat-dialog-close]="true">Aceptar</button>
+</div>

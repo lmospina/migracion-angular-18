@@ -8,6 +8,8 @@ import  { NgDialogAnimationService }  from '../../../../services/dialog.service'
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import { FacturacionDespachosService } from '../../../../services/FacturacionDespachos/facturacion-despachos/facturacion-despachos.service';
 import { DialogConfirmarComponent } from '../../../../component_utilities/dialog-confirmar/dialog-confirmar.component';
+import { DialogFacturaComponent } from '../dialog-factura/dialog-factura.component';
+
 
 @Component({
   selector: 'app-facturar-consumo',
@@ -44,6 +46,11 @@ export class FacturarConsumoComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
+        //-------------------------------------------FALTA----------------------------------------------------------
+        //-------------------------------------------FALTA----------------------------------------------------------
+        //Que muestre el numero del temporal, que mustre el numero del temporal en los productos
+        //-------------------------------------------FALTA----------------------------------------------------------
+        //-------------------------------------------FALTA----------------------------------------------------------
         this.inicializarTablaProductos();
         this.inicializarTablaDetalleTemportal();
     }
@@ -110,10 +117,10 @@ export class FacturarConsumoComponent implements OnInit {
                     numero: row.numero
                 },
                 documentoDetalle: row,
-                idFacturaXconsumo: this.idFacturaXConsumo
+                idFacturaXConsumo: this.idFacturaXConsumo
             });
             if(this._snackBar.valError(response)) return;
-            this._snackBar.open('Se he eliminado conrrectamente el producto del temporal');
+            this._snackBar.open('Se he agregado conrrectamente el producto del temporal');
             await this.actualizar();
         }
     }
@@ -146,10 +153,14 @@ export class FacturarConsumoComponent implements OnInit {
                 data: {title: `Generar factura consumo`, mensaje: `Confirma que desea realizar la factura consumo por valor total de $100000?`}, height: 'auto', width: '40%',});
             dialogRef.afterClosed().subscribe(async result => {
                 if(result === true){
-                    let response = await this.srvc.post('eliminarTotalTemporalFacturaConsumo', {tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id,});
+                    let response = await this.srvc.post('generarFacturaXConsumo', {tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id, idFacturaXConsumo: this.detalleTemporal[0].id_factura_xconsumo});
                     if(this._snackBar.valError(response)) return;
-                    this._snackBar.open('Se he eliminado conrrectamente el producto del temporal');
-                    await this.actualizar();
+                    this._snackBar.open('Se ha generado correctamente la factura');
+                    const dialogRef = this.dialog.open(DialogFacturaComponent, {data: {...response.payload}, height: 'auto', width: '40%',});
+                    dialogRef.afterClosed().subscribe(async result => {
+
+                    })
+
                 }
             })
         }

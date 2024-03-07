@@ -189,7 +189,7 @@ export default  class FacturacionDespachosHlp {
         let trx = trxn ? trxn : await this.fndsQry.knex.transaction();
         glob.trx = trx;
         if(obj.empresa != obj.empresaId) throw {msg: 'Error empresa'}
-        if(obj.documentos.length == 1 && obj.facturacionCosmitet !== 1) throw {msg: 'El pedido es multiple debe tener mas de un documento'}
+        if(obj.documentos.length == 1 && obj.facturacionCosmitet !== 1 && obj.esFacturaConsumo !== true) throw {msg: 'El pedido es multiple debe tener mas de un documento'}
         let porcentajeRtf = '0';
         let porcentajeIca = '0';
         let porcentajeReteiva = '0';
@@ -242,14 +242,14 @@ export default  class FacturacionDespachosHlp {
         }, trx);
         let datosFactura = await this.insertarDetailfacturaIndividual(obj, trx);
         // if(!trxn) trx.commit();
-        if(!trxn) trx.commit();
+        if(!trxn) trx.rollback();
         return datosFactura;
     }
 
     async insertarDetailfacturaAgrupada(obj, trx = null){
         let invalidos:Array<any> = [];
         let detalle:Array<any> = [];
-        let documentosFacturacion:Array<any> = await this.__guardarDespachoIndividual(obj, trx);
+        let documentosFacturacion:Array<any> = obj.esFacturaConsumo === true ? obj.documentos : await this.__guardarDespachoIndividual(obj, trx);
         console.log('documentosFacturacion ::::::::::::::::::::::::', documentosFacturacion);
         documentosFacturacion.forEach(documento => {
             console.log('documento.detalle ::::::::::::::', documento.detalle);
@@ -589,6 +589,69 @@ export default  class FacturacionDespachosHlp {
         });
         return resp;
     }
+
+    async generarFacturaXConsumo(obj: any) {
+        obj.facturacionCosmitet = 0;
+        obj.esFacturaConsumo = true;
+        obj.empresa = obj.empresaId;
+        await this.fndsQry.consultarDireccionIp(obj.clientIp);
+        let temporal = await this.fndsQry.listarFacturasTemporales(obj);
+        if(temporal.length != 1) throw {msg: 'Error al consultar el temporal'};
+        let detalle = await this.fndsQry.consultarDetalleTemporalFacturaConsumo({estado: 2, ...obj});
+        if(detalle.length <= 0) throw {msg: 'No hay productos en temporal'};
+        //IMPORTANTE: se añade esta validación para que no queden otros despachos 'volando' en otros temporales
+        let productosEnTermporal = await this.consultarDetalleTemporalFacturaConsumo(obj);
+        if(detalle.length != productosEnTermporal.length) throw {msg: `El facturar tiene ${detalle.length} pero hay otros ${detalle.length-productosEnTermporal.length} en otros temporales, añadalos al temporal actual o eliminelos`}
+        //IMPORTANTE: se añade esta validación para que no queden otros despachos 'volando' en otros temporales
+        console.log('detalle :::::::::::::::::', detalle);
+        let documentos = detalle.map(el => { return {prefijo: el.prefijo, numero: el.factura_fiscal, codigo_producto: el.codigo_producto}})
+        await this.verificarDesapchoFacturado(documentos, obj.empresaId);
+        await this.validarProductosRegulados({documentos, tieneProductos: true, throw: true});
+        let gblQry:GlobalQry = this.gblQry();
+        obj.documentoId = await gblQry.obtenerVariableSystem(`documento_factura_${obj.empresaId}`, 'FacturasDespacho');
+        let documentoFacturacion = await this.fndsQry.listarPrefijosFacturas({documentoId: obj.documentoId});
+        documentoFacturacion = await this.definirConsecutivoAlterno({...documentoFacturacion});
+        obj.prefijo = documentoFacturacion.id;
+        obj.numeracion = documentoFacturacion.numeracion;
+        obj.documentoId = documentoFacturacion.documento_id;
+        console.log('documentoFacturacion :::::::::::::::::', documentoFacturacion);
+        obj.parametrosRetencion = await gblQry.consultarParametrosRetencion(obj);
+        obj.terceroContrato = await this.fndsQry.consultarTerceroContrato(obj);
+        let trx = await this.fndsQry.knex.transaction();
+        glob.trx = trx;
+        await this.fndsQry.actualizarValorTotalTemporalFacturaConsumo({idFacturaXConsumo: obj.idFacturaXConsumo, estado: 1, swFacturacion: 2}, trx);
+        //-------------------------------------------FALTA----------------------------------------------------------
+        //-------------------------------------------FALTA----------------------------------------------------------
+        //Que traiga el total costo para que pueda hacer la validación que el valor no sea menor que el costo
+        //-------------------------------------------FALTA----------------------------------------------------------
+        //-------------------------------------------FALTA----------------------------------------------------------
+        obj.documentos = detalle.map(el => { return {
+            empresa_id: obj.empresaId,
+            prefijo: el.prefijo,
+            numero: el.factura_fiscal,
+            pedido: el.pedido_cliente_id,
+            tipo_id_vendedor: el.tipo_id_vendedor,
+            vendedor_id: el.vendedor_id,
+            detalle : [{
+                valor_sub_total: el.valor_sub_total,
+                total_costo: el.valor_sub_total,
+                porcentaje_gravamen: el.porc_iva,
+                codigo_producto: el.codigo_producto,
+                cantidad: el.cantidad_despachada,
+                valor_unitario: el.valor_unitario,
+                lote: el.lote,
+                fecha_vencimiento: el.fecha_vencimiento,
+            }]
+        }})
+        await this.fndsQry.actualizarDespacho({docts: obj.documentos}, trx)
+        let factura = await this.transaccionGenerarFacturaAgrupada(obj, trx);
+        console.log('lo logramos :::::::::::::::::::', factura);
+        trx.rollback();
+        return factura;
+    }
+
+
+
 
 
 

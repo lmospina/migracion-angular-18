@@ -125,8 +125,8 @@ export default class FacturacionDespachosQry {
                 this.andWhere("a.tercero_id", obj.terceroId);
             if (obj.tipoIdTercero)
                 this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero);
-            if (obj.idFacturaXconsumo)
-                this.andWhere("a.id_factura_xconsumo", obj.idFacturaXconsumo);
+            if (obj.idFacturaXConsumo)
+                this.andWhere("a.id_factura_xconsumo", obj.idFacturaXConsumo);
         }).andWhere("a.empresa_id", obj.empresaId).orderBy("descripcion_estado_facturacion");
         query.limit(Stns.limit).offset(((obj.pagina || 1) - 1) * Stns.limit);
         console.log('listarFacturasTemporales ::::::::::::::', query.toString());
@@ -851,8 +851,9 @@ export default class FacturacionDespachosQry {
             group by 1,2,3) ifad  on ifd.empresa_id = ifad.empresa_id and ifd.prefijo = ifad.prefijo and ifd.factura_fiscal = ifad.factura_fiscal
             where ifd.empresa_id = '${obj.empresaId}' and ifd.prefijo = '${obj.prefijo}' and ifd.factura_fiscal = ${obj.facturaFiscal}
         `;
-        console.log('__ValidarValorFacturaIndividual ::::::::::::',sql );
+
         const query = knex.raw(sql);
+        console.log('__ValidarValorFactura ::::::::::::',sql );
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al validar el valor de la factura.', true, null, transaccion);

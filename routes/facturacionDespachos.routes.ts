@@ -83,6 +83,10 @@ router.route('/eliminarTotalTemporalFacturaConsumo')
 router.route('/generarTemporalFacturaConsumo')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarTemporalFacturaConsumo, wrap, req, res)());
 
+router.route('/generarFacturaXConsumo')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarFacturaXConsumo, wrap, req, res)());
+
+
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

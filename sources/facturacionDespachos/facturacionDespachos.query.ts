@@ -862,8 +862,9 @@ export default class FacturacionDespachosQry {
 
 
     async __ValidarEstadoDesapachos(transaccion = null){
+        //select string_agg(prefijo  || '-' || numero || ' Pedido:' || pedido_cliente_id,', ') as invalidas from
         const sql = `
-        select string_agg(prefijo  || '-' || numero  ,', ') as invalidas from inv_bodegas_movimiento_despachos_clientes
+        select prefijo,numero,pedido_cliente_id from inv_bodegas_movimiento_despachos_clientes
         where factura_gener  = '0'  and pedido_cliente_id in (
         select distinct  pedido_cliente_id  from inv_facturas_despacho ifdd where pedido_cliente_id > 0
         union all
@@ -877,7 +878,8 @@ export default class FacturacionDespachosQry {
         const query = knex.raw(sql);
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al validar numeracion.', 'invalidas', null, transaccion);
+        // return this.Glb.checkQueryAll(result, 'Error al validar numeracion.', 'invalidas', null, transaccion);
+        return this.Glb.query({result,transaccion});
     }
 
 
@@ -1548,6 +1550,21 @@ export default class FacturacionDespachosQry {
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar la factura.', 'id_factura_xconsumo', null, transaccion);
+    }
+
+
+    async eliminarDetalleTemporalFacturaConsumo(obj, transaccion = null){
+        let query = knex('inv_facturas_xconsumo_tmp_d').delete().where('id_factura_xconsumo', obj.idFacturaXConsumo);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, transaccion});
+    }
+
+    async eliminarTemporalFacturaConsumo(obj, transaccion = null){
+        let query = knex('inv_facturas_xconsumo_tmp').delete().where('id_factura_xconsumo', obj.idFacturaXConsumo);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, transaccion});
     }
 
 

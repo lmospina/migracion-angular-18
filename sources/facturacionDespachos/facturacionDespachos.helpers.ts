@@ -283,9 +283,10 @@ export default  class FacturacionDespachosHlp {
         })
         if(invalidos.length)
             throw { msg: `En los siguientes productos el total costo supera el valor total: ${invalidos.map(item => item.codigo_producto + ' (' + item.lote + '-' + item.fecha_vencimiento_producto.split(' ')[0] + ') Costo: ' + item.total_costo + ' Valor: ' + item.valor_total_iva  ).join(',')}`};
+        console.log('Esto es lo que se va a insertarr ::::::', detalle)
         await this.fndsQry.insertarFacturaAgrupadaDetalle(detalle, 'inv_facturas_agrupadas_despacho_d', trx);
         await this.__ValidarValorFactura({empresaId: obj.empresaId, prefijo:obj.prefijo, facturaFiscal: obj.numeracion, agrupada: true, docts: documentosFacturacion}, trx);
-        await this.__ValidarEstadoDesapachos(trx);
+        await this.__ValidarEstadoDesapachos(documentosFacturacion, trx);
         await this.__ValidarDetalleFactura(obj.empresaId, obj.prefijo, obj.numeracion, true, trx, detalle.length);
         await this.__ValidarSaltoConsetivo(obj.prefijo, trx);
         await this.fndsQry.actualizarEstadoFacturaPedido({pedidos: documentosFacturacion.map(el => el.pedido), estado: '1'}, trx)
@@ -336,7 +337,7 @@ export default  class FacturacionDespachosHlp {
             throw { msg: `En los siguientes productos el total costo supera el valor total: ${invalidos.map(item => item.codigo_producto + ' (' + item.lote + '-' + item.fecha_vencimiento_producto.split(' ')[0] + ') Costo: ' + item.total_costo + ' Valor: ' + item.valor_total_iva  ).join(',')}`};
         obj.numeroProductosInsertados = await this.fndsQry.__insertarFacturaIndividualDetalle(detalle, trx);
         await this.__ValidarValorFactura({facturaEspecial: obj.facturaEspecial, empresaId: obj.empresaId, prefijo:obj.prefijo, facturaFiscal: obj.numeracion, agrupada: false, docts: documentosFacturacion}, trx);
-        await this.__ValidarEstadoDesapachos(trx);
+        await this.__ValidarEstadoDesapachos(documentosFacturacion, trx);
         await this.__ValidarDetalleFactura(obj.empresaId, obj.prefijo, obj.numeracion, false, trx, detalle.length);
         await this.__ValidarSaltoConsetivo(obj.prefijo, trx);
         obj.facturaFiscal = await this.actualizarNumeroFacturaT(obj, trx);
@@ -445,9 +446,16 @@ export default  class FacturacionDespachosHlp {
             throw { msg: 'Error al actualizar los despachos.'};
     }
 
-    async   __ValidarEstadoDesapachos(trx = null){
-        let strDepachosPendientes = await this.fndsQry.__ValidarEstadoDesapachos(trx);
-        if(strDepachosPendientes) throw { msg: `Los siguientes despachos se encuentran pedientes: ${strDepachosPendientes}`};
+    async   __ValidarEstadoDesapachos(documentosFacturacion, trx = null){
+        let depachosPendientes = await this.fndsQry.__ValidarEstadoDesapachos(trx);
+        //Toca meter esta validacion para el caso en que un pedido tenga varios depachos y solo se este facturando uno de esos.
+        if(depachosPendientes.length) {
+            depachosPendientes = depachosPendientes.filter(el => {
+                let documentos = documentosFacturacion.filter(itm => el.pedido_cliente_id == itm.pedido);
+                return documentos.filter(itm => `${el.prefijo}-${el.numero}` != `${itm.prefijo}-${itm.numero}`).length == 0
+            })
+            if(depachosPendientes.length) throw { msg: `Los siguientes despachos se encuentran pedientes: ${depachosPendientes.map(el => `${el.prefijo}-${el.numero} Pedido:${el.pedido_cliente_id}`).join(', ')}`};
+        }
     }
 
     async __ValidarDetalleFactura(empresaId: string, prefijo: string, facturaFiscal: string|number, agrupada: boolean, trx = null, totalProductos: number = null){
@@ -496,7 +504,7 @@ export default  class FacturacionDespachosHlp {
         return detalle;
     }
 
-    async eliminarTotalTemporalFacturaConsumo(obj: any){
+    async eliminarProductoTemporalFacturaConsumo(obj: any){
         let trx = await this.fndsQry.knex.transaction();
         glob.trx = trx;
         obj.pedidoClienteId = await this.fndsQry.eliminarProductoTemporalFacturaConsumo(obj, trx);
@@ -504,6 +512,15 @@ export default  class FacturacionDespachosHlp {
         await this.__consultarTemporaldetalleFactura(obj, trx);
         let detalle = await this.fndsQry.consultarDetalleTemporalFacturaConsumo({estado: 5, idFacturaXConsumo: obj.idFacturaXConsumo}, trx)
         await this.fndsQry.actualizarValorTotalTemporalFacturaConsumo({idFacturaXConsumo: obj.idFacturaXConsumo, ...this.calcularValoresTemporalConsumo(detalle), estado: 3}, trx);
+        trx.commit();
+        return true;
+    }
+
+    async eliminarTotalTemporalFacturaConsumo(obj: any){
+        let trx = await this.fndsQry.knex.transaction();
+        glob.trx = trx;
+        await this.fndsQry.eliminarDetalleTemporalFacturaConsumo(obj, trx);
+        await this.fndsQry.eliminarTemporalFacturaConsumo(obj, trx);
         trx.commit();
         return true;
     }
@@ -538,8 +555,10 @@ export default  class FacturacionDespachosHlp {
             pagina: 1,
             empresaId: obj.empresaId
         });
+        console.log('temporales :::::::::::::::::::::::::::::::::', temporales);
         let trx = await this.fndsQry.knex.transaction();
         glob.trx = trx;
+        //ASi estaba antes por lo tanto si tenia idFacturaXConsumo creaba un nuevo temporal
         // if(!(temporales.length && obj.idFacturaXConsumo)){
         //     obj.idFacturaXConsumo = await this._generarTemporalFacturaConsumo(obj, trx);
         // }
@@ -600,8 +619,8 @@ export default  class FacturacionDespachosHlp {
         let detalle = await this.fndsQry.consultarDetalleTemporalFacturaConsumo({estado: 2, ...obj});
         if(detalle.length <= 0) throw {msg: 'No hay productos en temporal'};
         //IMPORTANTE: se añade esta validación para que no queden otros despachos 'volando' en otros temporales
-        let productosEnTermporal = await this.consultarDetalleTemporalFacturaConsumo(obj);
-        if(detalle.length != productosEnTermporal.length) throw {msg: `El facturar tiene ${detalle.length} pero hay otros ${detalle.length-productosEnTermporal.length} en otros temporales, añadalos al temporal actual o eliminelos`}
+        let productosEnTermporal = await this.consultarDetalleTemporalFacturaConsumo({terceroId: obj.terceroId, tipoIdTercero: obj.tipoIdTercero, empresaId: obj.empresaId});
+        if(detalle.length != productosEnTermporal.length) throw {msg: `El facturar tiene ${detalle.length} pero hay otros ${productosEnTermporal.length-detalle.length} en otros temporales, añadalos al temporal actual o eliminelos`}
         //IMPORTANTE: se añade esta validación para que no queden otros despachos 'volando' en otros temporales
         console.log('detalle :::::::::::::::::', detalle);
         let documentos = detalle.map(el => { return {prefijo: el.prefijo, numero: el.factura_fiscal, codigo_producto: el.codigo_producto}})

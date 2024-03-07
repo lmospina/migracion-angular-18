@@ -96,7 +96,7 @@
         <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
             <div class="div_center">
                 <div *ngIf="(col.name == 'Opc')">
-                    <button mat-button  class="_bg_danger _color_white dft_mr_right_5"  (click)="eliminarTotalTemporalFacturaConsumo(row)">
+                    <button mat-button  class="_bg_danger _color_white dft_mr_right_5"  (click)="eliminarProductoTemporalFacturaConsumo(row)">
                         <mat-icon class="example-tab-icon">cancel</mat-icon>
                     </button>
                 </div>
@@ -105,6 +105,27 @@
         </ng-template>
         </ngx-datatable-column>
     </ngx-datatable>
+    <br>
+    <div style="align-items: center;">
+        <div style="width: 100%; display: flex;">
+            <div class="_totales"><h3 style="margin-bottom: 0px;"><b>SUBTOTAL</b></h3></div>
+            <div class="_totales"><h3 style="margin-bottom: 0px;"><b>IVA</b></h3></div>
+            <div class="_totales"><h3 style="margin-bottom: 0px;"><b>RET-FTE</b></h3></div>
+            <div class="_totales"><h3 style="margin-bottom: 0px;"><b>RETE-ICA</b></h3></div>
+            <div class="_totales"><h3 style="margin-bottom: 0px;"><b>RETE-IVA</b></h3></div>
+            <div class="_totales"><h3 style="margin-bottom: 0px;"><b>VALOR TOTAL</b></h3></div>
+        </div>
+        <hr class="style-gradient" style="width: 100%;"/>
+        <div style="width: 100%; display: flex;">
+            <div class="_totales">  <span>{{totales.valorSubTotal | currency}}</span></div>
+            <div class="_totales">  <span>{{totales.valorIva | currency}}</span></div>
+            <div class="_totales">  <span>{{totales.valorRetFte | currency}}</span></div>
+            <div class="_totales">  <span>{{totales.valorRetIca | currency}}</span></div>
+            <div class="_totales">  <span>{{totales.valorRetIva | currency}}</span></div>
+            <div class="_totales">  <span>{{totales.valorTotal | currency}}</span></div>
+        </div>
+        <br>
+    </div>
 </div>
 <!-- <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%;">
@@ -130,7 +151,8 @@
 </div> -->
 <div style="text-align: right ">
     <div style="padding-bottom: 1.34375em; margin: 0em 0.5em; margin-top: 5px;">
-        <button mat-button class="_bg_primary _color_white dft_mr_right_5">Volver</button>
+        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="volver()">Volver</button>
+        <button mat-button class="_bg_warning _color_white dft_mr_right_5" (click)="eliminarTemporalCliente()">Eliminar Temporal</button>
         <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="generarFacturaXConsumo()">Generar Documento</button>
     </div>
 </div>

@@ -287,6 +287,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
             bodega: producto.bodega_origen_producto || producto.bodega_destino,
             precioProducto: producto.valor_venta,
             valorProducto: producto.valor_unitario,
+            cantidadPendiente: 0,
             iva:  producto.iva
         };
     }

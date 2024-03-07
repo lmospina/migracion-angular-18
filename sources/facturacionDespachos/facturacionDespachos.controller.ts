@@ -73,14 +73,29 @@ export default class FacturacionDespachosController {
         * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
         * @returns {response {error: bool, payload: any[]}}
     */
+     async eliminarProductoTemporalFacturaConsumo(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('eliminarProductoTemporalFacturaConsumo :::::::::::', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'idFacturaXConsumo', txt: 'id factura consumo'}, {op: 'id', txt: 'id temp'}, {op: 'codigoProducto', txt: 'codigo'}, {op: 'fechaVen', txt: 'fecha vencimiento'}, {op: 'lote', txt: 'lote'}]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.eliminarProductoTemporalFacturaConsumo(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
      async eliminarTotalTemporalFacturaConsumo(req:Request, res:Response){
         let data:any = req.body;
-        console.log('eliminarTotalTemporalFacturaConsumo :::::::::::', data);
-        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'idFacturaXConsumo', txt: 'id factura consumo'}, {op: 'id', txt: 'id temp'}, {op: 'codigoProducto', txt: 'codigo'}, {op: 'fechaVen', txt: 'fecha vencimiento'}, {op: 'lote', txt: 'lote'}]);
+        console.log('eliminarProductoTemporalFacturaConsumo :::::::::::', data);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'idFacturaXConsumo', txt: 'id factura consumo'}]);
         if(validacion) throw { msg: validacion };
         let payload = await this.fncsHlp.eliminarTotalTemporalFacturaConsumo(data);
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
+
+
 
 
     /**
@@ -112,7 +127,7 @@ export default class FacturacionDespachosController {
     */
      async generarFacturaXConsumo(req:Request, res:Response){
         let data:any = req.body;
-        console.log('generarTemporalFacturaConsumo :::::::::::', data);
+        console.log('generarFacturaXConsumo :::::::::::', data);
         let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'tipoIdTercero', txt: 'tipo tercero'}, {op: 'terceroId', txt: 'identificacion'}, {op: 'idFacturaXConsumo', txt: 'temporal consumo'},]);
         if(validacion) throw { msg: validacion };
         data.clientIp = ((req.ip || req.connection.remoteAddress) || '').replace('::ffff:', '');

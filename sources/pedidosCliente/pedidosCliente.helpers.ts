@@ -725,6 +725,7 @@ class PedidosClienteHelper {
         * @returns {response {error: bool, payload: any[]}}
     */
      async validarDisponibilidad(data:any, adicional = false){
+        console.log('data :::::::::::::::::', data);
 
         let filtroAvanzado:any = {filtroProducto: 1, tipo: 2, convencion: false};
 
@@ -735,6 +736,7 @@ class PedidosClienteHelper {
         if(producto.payload.length != 1)
             return ['El producto no fue encontrado'];
         producto = producto.payload[0];
+        console.log('producto :::::::::::::::::', producto);
         let response = await this.validarDisponibilidadProducto(data, producto);
         if(adicional)
             return [response, producto];
@@ -748,9 +750,16 @@ class PedidosClienteHelper {
         //datos codigoProducto, empresaId, contratoId usuario_id tipo_id_tercero tercero_id
 
         //las dos lineas pretenden funcionar tanto en cotizaciones como en pedidos
+        console.log('(data.cantidadSolicitada > (data.cantidad + producto.cantidad_disponible))', (data.cantidadSolicitada > (data.cantidad + producto.cantidad_disponible)));
+        console.log('data.hasOwnProperty("cantidadPendiente")', data.hasOwnProperty('cantidadPendiente'));
+        console.log('data.cantidadPendiente > 0', data.cantidadPendiente > 0);
+        console.log("((data.hasOwnProperty('cantidadPendiente') && data.cantidadPendiente > 0 && (data.cantidadPendiente + data.cantidadSolicitada) > producto.cantidad_disponible) || (data.hasOwnProperty('cantidadPendiente') && data.cantidadPendienteDespachar == 0))", ((data.hasOwnProperty('cantidadPendiente') && data.cantidadPendiente > 0 && (data.cantidadPendiente + data.cantidadSolicitada) > producto.cantidad_disponible) || (data.hasOwnProperty('cantidadPendiente') && data.cantidadPendienteDespachar == 0)));
+        console.log('data.cantidadSolicitada > producto.cantidad_disponible || producto.cantidad_disponible <= 0', data.cantidadSolicitada > producto.cantidad_disponible || producto.cantidad_disponible <= 0);
+        //asi estaba en el dusoft viejo y me falta enviarle cantidadPendiente :p
+        // if((data.cantidadSolicitada > (data.cantidad + producto.cantidad_disponible)) || producto.cantidad_disponible === 0 || producto.cantidad_disponible <= 0)
         if ((data.cantidadSolicitada > (data.cantidad + producto.cantidad_disponible)) &&
-        ((data.hasOwnProperty('cantidadPendiente') && data.cantidadPendiente > 0 && (data.cantidadPendiente + data.cantidadSolicitada) > producto.cantidad_disponible) || (data.hasOwnProperty('cantidadPendiente') && data.cantidadPendienteDespachar == 0)) &&
-        (data.cantidad_solicitada > producto.cantidad_disponible || producto.cantidad_disponible === 0))
+        ((data.hasOwnProperty('cantidadPendiente') && data.cantidadPendiente > 0 && (data.cantidadPendiente + data.cantidadSolicitada) > producto.cantidad_disponible) || (data.hasOwnProperty('cantidadPendiente') && data.cantidadPendiente == 0)) &&
+        (data.cantidadSolicitada > producto.cantidad_disponible || producto.cantidad_disponible <= 0))
             return `Ya no hay disponibilidad para este producto (${data.codigoProducto})`;
 
         let valUnidadMedidaProducto = await this.validarUnidadMedida(data.codigoProducto, data.cantidadSolicitada, data.swUnidadMedida);

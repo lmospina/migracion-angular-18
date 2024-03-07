@@ -21,6 +21,14 @@ export class FacturarConsumoComponent implements OnInit {
     detalleTemporal:Array<any> = [];
     documentos:Array<any> = [];
     documento:any = {};
+    totales:any = {
+        valorSubTotal: 0,
+        valorIva: 0,
+        valorRetFte: 0,
+        valorRetIca: 0,
+        valorRetIva: 0,
+        valorTotal: 0,
+    };
     productos:Array<any> = [];
     cliente:any = null;
     clientes:Array<any> = [];
@@ -48,7 +56,8 @@ export class FacturarConsumoComponent implements OnInit {
     ngOnInit(): void {
         //-------------------------------------------FALTA----------------------------------------------------------
         //-------------------------------------------FALTA----------------------------------------------------------
-        //Que muestre el numero del temporal, que mustre el numero del temporal en los productos
+        //Definir como se va a obtemer el temporal actual
+        //Que muestre el numero del temporal en la vista, que mustre el numero del temporal en los productos, obtener el información del temporal
         //-------------------------------------------FALTA----------------------------------------------------------
         //-------------------------------------------FALTA----------------------------------------------------------
         this.inicializarTablaProductos();
@@ -129,15 +138,29 @@ export class FacturarConsumoComponent implements OnInit {
         return row.cantidad_despachada == 0 || row.cant > row.cantidad_despachada || row.cant == 0 || row.cantidad_despachada == row.cantidad_tmp_despachada;
     }
 
-    async eliminarTotalTemporalFacturaConsumo(row){
-        console.log('row ::::::::::::::::::', row);
+
+    async eliminarTemporalCliente(){
         const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-            data: {title: `Eliminar producto`, mensaje: `Confirma que realizara eliminiar el producto ${row.codigo_producto} [${row.fecha_vencimiento}-${row.lote}] del temporal?`}, height: 'auto', width: '40%',});
+            data: {title: `Eliminar temporal`, mensaje: `Confirma que desea eliminiar el producto el temporal ${this.detalleTemporal[0].id_factura_xconsumo} y los productos dentro de este?`}, height: 'auto', width: '40%',});
         dialogRef.afterClosed().subscribe(async result => {
             if(result === true){
-                let response = await this.srvc.post('eliminarTotalTemporalFacturaConsumo', {idFacturaXConsumo: row.id_factura_xconsumo, id: row.id, codigoProducto: row.codigo_producto, fechaVen: row.fecha_vencimiento, lote: row.lote});
+                let response = await this.srvc.post('eliminarTotalTemporalFacturaConsumo', {idFacturaXConsumo: this.detalleTemporal[0].id_factura_xconsumo, tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id});
                 if(this._snackBar.valError(response)) return;
-                this._snackBar.open('Se he eliminado conrrectamente el producto del temporal');
+                this._snackBar.open('Se he eliminado correctamente el producto del temporal');
+                await this.actualizar();
+            }
+        })
+    }
+
+    async eliminarProductoTemporalFacturaConsumo(row){
+        console.log('row ::::::::::::::::::', row);
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: `Eliminar producto`, mensaje: `Confirma que desea eliminiar el producto ${row.codigo_producto} [${row.fecha_vencimiento}-${row.lote}] del temporal?`}, height: 'auto', width: '40%',});
+        dialogRef.afterClosed().subscribe(async result => {
+            if(result === true){
+                let response = await this.srvc.post('eliminarProductoTemporalFacturaConsumo', {idFacturaXConsumo: row.id_factura_xconsumo, id: row.id, codigoProducto: row.codigo_producto, fechaVen: row.fecha_vencimiento, lote: row.lote});
+                if(this._snackBar.valError(response)) return;
+                this._snackBar.open('Se he eliminado correctamente el producto del temporal');
                 await this.actualizar();
             }
         })
@@ -150,7 +173,7 @@ export class FacturarConsumoComponent implements OnInit {
         else {
             await this.consultarDetalleTemporalFacturaConsumo();
             const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-                data: {title: `Generar factura consumo`, mensaje: `Confirma que desea realizar la factura consumo por valor total de $100000?`}, height: 'auto', width: '40%',});
+                data: {title: `Generar factura consumo`, mensaje: `Confirma que desea realizar la factura consumo por valor total de $${this.texto.price(this.totales.valorTotal)}?`}, height: 'auto', width: '40%',});
             dialogRef.afterClosed().subscribe(async result => {
                 if(result === true){
                     let response = await this.srvc.post('generarFacturaXConsumo', {tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id, idFacturaXConsumo: this.detalleTemporal[0].id_factura_xconsumo});
@@ -195,6 +218,7 @@ export class FacturarConsumoComponent implements OnInit {
         if(this._snackBar.valError(response)) this.detalleTemporal = [];
         if(response.payload.length){
             this.detalleTemporal = response.payload;
+            this.calcularValoresTemporalConsumo(this.detalleTemporal);
             // this.idFacturaXConsumo = this.detalleTemporal[0].id_factura_xconsumo;
         }
         console.log('this.detalleTemporal :::::::::::', this.detalleTemporal);
@@ -213,6 +237,30 @@ export class FacturarConsumoComponent implements OnInit {
     async actualizar(){
         await this.consultarDetalleTemporalFacturaConsumo();
         await this.obtenerDetallePorFacturar();
+    }
+
+    volver(){
+        this.router.navigate(['/FacturacionDespachos/Despacho']);
+    }
+
+    calcularValoresTemporalConsumo(detalle: Array<any>) {
+        this.totales = {
+            valorSubTotal: 0,
+            valorIva: 0,
+            valorRetFte: 0,
+            valorRetIca: 0,
+            valorRetIva: 0,
+            valorTotal: 0,
+        }
+
+        detalle.forEach(row => {
+            const cantidadDespachada = parseFloat(row.cantidad_despachada);
+            const valorUnitario = parseFloat(row.valor_unitario);
+            const porcentajeIva = parseFloat(row.porc_iva);
+            this.totales.valorSubTotal += cantidadDespachada * valorUnitario;
+            this.totales.valorIva += (valorUnitario * porcentajeIva) / 100;
+            this.totales.valorTotal += cantidadDespachada * (valorUnitario + (valorUnitario * porcentajeIva) / 100);
+        });
     }
 
     asignar(model: string, event: any) {

@@ -110,14 +110,44 @@ export default class PlanillasDespachoController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarCentrosUtilidadbodega(req:any, res:any){
-        // let gblQry:GlobalQry = this.gblQry();
+        var data: any = req.query
+        let response = await this.pdHelper.listarCentrosUtilidadbodega(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+        /**
+        * +Descripcion: Lista los Clientes
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarClientesCiudad(req:any, res:any){
+        var data: any = req.query
+        let response = await this.pdHelper.listarClientesCiudad(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+    
+    /**
+        * +Descripcion: Lista las otras empresas
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarDocumentosOtrasSalidas(req:any, res:any){
+        var data: any = req.query
+        let response = await this.pdHelper.listarDocumentosOtrasSalidas(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+    
+    /**
+        * +Descripcion: Lista las farmacias
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async documentosDespachosPorFarmacia(req:any, res:any){
         var data: any = req.query
         let campos = [
-            {op: 'terminoBusqueda', txt: 'Filtro de busqueda'},
+            {op: 'farmacia_id', txt: 'Farmacia Id'},
+            {op: 'centro_utilidad_id', txt: 'Centro de Utilidad Id'},
         ]
         let validacion = this.Glb.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}
-        let response = await this.pdHelper.listarCentrosUtilidadbodega(data);
+        let response = await this.pdHelper.documentosDespachosPorFarmacia(data);
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 

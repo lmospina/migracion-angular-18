@@ -46,6 +46,24 @@ class Global {
         this.hd = new Holidays("co");
     }
 
+    rangoFechaValidacionDespachos() {
+        const date0 = new Date();
+        let year = date0.getFullYear();
+        let month = ((date0.getMonth()) + 1).toString();
+        const day = '01'//'0' + (parseInt(date0.getDate()));
+
+        if (parseInt(month) > 6) {
+            month = '0' + (parseInt(month) - 2);//antes 6
+        } else {
+            year = year - 1;
+            month = ((parseInt(month) + 12) - 2).toString();//antes 6
+            month = (parseInt(month) > 12) ? '0' + 12 : '0' + month;
+        }
+        const date = year + '-' + month.substring(month.length - 2) + '-' + day.substring(day.length - 2);
+
+        return date;
+    }
+
     formatMoney(num) {
         var numero = parseFloat(num) || 0;
         return "$" + numero.toFixed(2).replace(".", ",").replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");

@@ -56,12 +56,13 @@ export default class GlobalQry {
                 b.descripcion,\
                 b.bodega,\
                 b.ubicacion,\
-                a.telefono\
+                a.telefono,\
+                false as check\
             from centros_utilidad a \
             INNER JOIN bodegas b ON (a.centro_utilidad = b.centro_utilidad and a.empresa_id = b.empresa_id)" + where +" order By b.descripcion ASC"
 
         let query =  knex.raw(sql, parametros)
-        // console.log("Query de listarCentrosUtilidadbodega ---------------------- ", query.toString());
+        console.log("Query de listarCentrosUtilidadbodega ---------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }

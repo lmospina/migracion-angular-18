@@ -29,15 +29,14 @@
             </div>
             <div>                
                 <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-                    #my_table_ class="material striped"
-                    [rows]="listaClientesFarmacias"
-                    [headerHeight]="50"
+                    #my_table_CF class="material striped"
                     [columnMode]="tabla.ColumnMode.force"
-                    [rowHeight]="35"
-                    [limit]="30"
+                    [headerHeight]="50"
                     [footerHeight]="50"
-                    [scrollbarH]="tabla.scrollH"
-                    [loadingIndicator]="loading"
+                    [rowHeight]="35"
+                    [scrollbarV]="true"
+                    [rows]="listaClientesFarmacias"
+                    [loadingIndicator]="loadingCF"                    
                 >
                 <ngx-datatable-column *ngFor="let col of columnasCF.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
                         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
@@ -45,7 +44,7 @@
                                 {{row[col.prop]}}
                             </div>
                             <div *ngIf="(col.name == 'Opciones')" style="position: absolute;">
-                                <input type="checkbox" [(ngModel)]="row.check" (change)="asignar('check', row)">
+                                <input class="inputCheckBoxTable" type="checkbox" [(ngModel)]="row.check" (change)="seleccionCheckBoxCF(rowIndex, $event, row)">
                             </div>
                         </ng-template>
                     </ngx-datatable-column>
@@ -58,7 +57,8 @@
             <div style="display: flex;">
                 <div style="width: 30%;">
                     <section style="display: flex;">
-                        Despacho por Lios <mat-checkbox color="primary" [(ngModel)]="checkLios" (change)="asignar('selectSalida', $event)"></mat-checkbox>
+                        <!-- Despacho por Lios <mat-checkbox color="primary" [(ngModel)]="checkLios" (change)="asignar('checkLios', $event)"></mat-checkbox> -->
+                        Despacho por Lios &nbsp;&nbsp; <input class="inputCheckBox" type="checkbox" [(ngModel)]="checkLios" (change)="asignar('checkLios', $event)">
                     </section>
                 </div>
                 <div style="width: 40%;"></div>
@@ -72,28 +72,43 @@
             </div>
             <div>                
                 <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-                    #my_table_ class="material striped"
-                    [rows]="listaClientesFarmacias"
-                    [headerHeight]="50"
-                    [columnMode]="tabla.ColumnMode.force"
-                    [rowHeight]="35"
-                    [limit]="30"
-                    [footerHeight]="50"
-                    [scrollbarH]="tabla.scrollH"
-                    [loadingIndicator]="loading"
-                >
-                <ngx-datatable-column *ngFor="let col of columnasDB.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+                    #my_table_DB class="material striped"
+                        [columnMode]="tabla.ColumnMode.force"
+                        [headerHeight]="50"
+                        [footerHeight]="50"
+                        [rowHeight]="35"
+                        [scrollbarV]="true"
+                        [rows]="listaDocumentosBodegas"
+                        [loadingIndicator]="loadingDB"                        
+                    >
+                    <ngx-datatable-column *ngFor="let col of columnasDB.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
                         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                            <div *ngIf="(col.name != 'Opciones')">
+                            <div *ngIf="(col.name == '')" style="position: absolute;">
+                                <input class="inputCheckBoxTable" type="checkbox" [(ngModel)]="row.check" (change)="asignar('check', row)">
+                            </div>
+                            <div *ngIf="(col.name != 'Opciones' && col.name != '' && col.name != 'Cajas' && col.name != 'Neveras' && col.name != 'Bolsas')">
                                 {{row[col.prop]}}
                             </div>
+                            <div *ngIf="(col.name == 'Cajas')">
+                                <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.cajas" (keypress)="texto.valNum($event, false)" 
+                                    (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()" />
+                            </div>
+                            <div *ngIf="(col.name == 'Neveras')">
+                                <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.nevera" (keypress)="texto.valNum($event, false)" 
+                                    (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"/>
+                            </div>
+                            <div *ngIf="(col.name == 'Bolsas')">
+                                <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.bolsa" (keypress)="texto.valNum($event, false)"
+                                    (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"/>
+                            </div>
                             <div *ngIf="(col.name == 'Opciones')" style="position: absolute;">
-                                <!-- <button style="font-size: x-large; color: #7c7c7c;" title="Agregar producto" mat-icon-button
+                                <button style="font-size: x-large; color: #7c7c7c; margin-top: -8%;" title="Agregar Documento" mat-icon-button
                                     (click)="adicionarDocBodega(row)">
                                     <i class="bi bi-check-square"></i>
-                                </button> -->
-                                <button class="rkmd-btn btn-fab-mini btn-lightBlue" title="Agregar Documento" disabled>
-                                    <i class="material-icons">cloud_upload</i>
+                                </button>
+                                <button style="font-size: x-large; color: #7c7c7c; margin-top: -8%;" title="Agregar Observacion" mat-icon-button *ngIf="this.valueSeleccion.value == 3"
+                                    (click)="modificarDocBodega(row)">
+                                    <i class="bi bi-pencil-square"></i>
                                 </button>
                             </div>
                         </ng-template>
@@ -102,4 +117,10 @@
             </div>
         </div>
     </div>
+</div>
+
+<div style="direction: rtl;">
+    <button mat-button style="width: 10%; margin-top: 15px;" class="_bg_primary _color_white button-disabled">
+        <span class="glyphicon glyphicon-plus">Aceptar</span>
+    </button>
 </div>

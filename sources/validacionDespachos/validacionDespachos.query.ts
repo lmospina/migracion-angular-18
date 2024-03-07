@@ -642,6 +642,24 @@ class ValidacionDespachosQuery {
         // console.log("uploadFile Query ---------------------------------- "/*, query.toString()*/)
         return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar la imagen cargada.', null, null, transaccion)
     }
+
+    async listarDocumentosOtrasSalidas(obj){
+        const fecha = await this.Glb.rangoFechaValidacionDespachos()
+
+        var sql = `SELECT DISTINCT ON  (b.prefijo) b.numero, b.prefijo as descripcion, a.observacion, false as check FROM
+                aprobacion_despacho_planillas AS a 
+                inner join aprobacion_despacho_planillas_d as b on a.id_aprobacion_planillas = b.id_aprobacion_planillas
+                WHERE b.sw_otras_salidas = '1'
+                 AND a.fecha_registro >= :2
+                 
+                 
+                 AND (b.prefijo ${Cnts.db.LIKE} :1 OR b.numero::VARCHAR ${Cnts.db.LIKE} :1)`;
+
+        const query = knex.raw(sql, { 1: "%" + obj.terminoBusqueda + "%", 2: fecha })
+        console.log("listarDocumentosOtrasSalidas Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query , true);
+        return this.Glb.checkQueryAll(result);
+    }
 }
 
 export default ValidacionDespachosQuery

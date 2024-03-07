@@ -1,13 +1,10 @@
 import PlanillasDespachoQuery from './planillasDespacho.query';
 import Error from '../../global_helpers/error/error.helpers';
-// import Redis from '../../config/redis';
-// import { createRequire } from "module";
-// const require = createRequire(import.meta.url);
-// const { promisify } = require('util');
 import Global from '../../global_helpers/global.helpers';
 import ordenCompraQuery from './../ordenesCompra/ordenesCompra.query'
 import GlobalQry from './../global/global.query';
-
+import TercerosQry from './../terceros/terceros.query';
+import ValidacionDespachosQuery from '../validacionDespachos/validacionDespachos.query';
 
 class PlanillasDespachoHelper {
     pdQuery: PlanillasDespachoQuery;
@@ -23,6 +20,8 @@ class PlanillasDespachoHelper {
     }
 
     gblQry(): GlobalQry { return new GlobalQry(); }
+    tcrQry(): TercerosQry { return new TercerosQry(); }
+    vdQry(): ValidacionDespachosQuery { return new ValidacionDespachosQuery(); }
 
     async ConsultarIdPlanilla(data:any){
         const result = await this.pdQuery.ConsultarIdPlanilla(data);
@@ -212,7 +211,47 @@ class PlanillasDespachoHelper {
         let response = await gblQry.listarCentrosUtilidadbodega(parametros)
         return response
     }
+    
+    
+    async listarClientesCiudad(obj:any){
+        let trcQry:TercerosQry = this.tcrQry();
+        
+        var parametros = {
+            empresaId:obj.empresaId, 
+            paisId: obj.paisId,
+            departamentoId: obj.departamentoId,
+            ciudadId: obj.ciudad_id,
+            terminoBusqueda:(obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda,      
+            estado : (!obj.estado) ? '0': obj.estado
+        };
+        
+        let response = await trcQry.listarClientesCiudad(parametros)
+        return response
+    }
+    
+    async listarDocumentosOtrasSalidas(obj:any){
+        let vdQry:ValidacionDespachosQuery = this.vdQry();
 
+        var parametros = {
+            terminoBusqueda: (obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda
+        };
+
+        let response = await vdQry.listarDocumentosOtrasSalidas(parametros)
+        return response
+    }
+
+    async documentosDespachosPorFarmacia(obj:any){
+        var parametros = {
+            empresa_id: obj.empresaId,
+            farmacia_id: obj.farmacia_id,
+            centro_utilidad_id: obj.centro_utilidad_id,
+            termino_busqueda: (obj.termino_busqueda === undefined) ? '' : obj.termino_busqueda,
+            estadoListarValidacionDespachos: (obj.estadoValidarDespachos === undefined) ? 0 : obj.estadoValidarDespachos
+        };
+        let response = await this.pdQuery.documentosDespachosPorFarmacia(parametros)
+        return response
+    }
+    
 }
 
 export default PlanillasDespachoHelper;

@@ -21,6 +21,15 @@ router.route('/consultarDocumentosPlanillaDespacho')
 router.route('/listarCentrosUtilidadbodega')
     .get((req:any, res:any) => tcWrapper(planillasDespacho.listarCentrosUtilidadbodega, wrap, req, res)());
 
+router.route('/listarClientesCiudad')
+    .get((req:any, res:any) => tcWrapper(planillasDespacho.listarClientesCiudad, wrap, req, res)());
+
+router.route('/listarDocumentosOtrasSalidas')
+    .get((req:any, res:any) => tcWrapper(planillasDespacho.listarDocumentosOtrasSalidas, wrap, req, res)());
+
+router.route('/documentosDespachosPorFarmacia')
+    .get((req:any, res:any) => tcWrapper(planillasDespacho.documentosDespachosPorFarmacia, wrap, req, res)());
+
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

@@ -200,7 +200,8 @@ class TercerosQuery {
                     a.telefono,\
                     a.email,\
                     a.tipo_bloqueo_id,\
-                    c.descripcion as bloqueo\
+                    c.descripcion as bloqueo,\
+                    false as check\
                     from terceros a\
                     inner join terceros_clientes b on a.tipo_id_tercero = b.tipo_id_tercero AND a.tercero_id = b.tercero_id \
                     left join inv_tipos_bloqueos c on a.tipo_bloqueo_id = c.tipo_bloqueo_id\

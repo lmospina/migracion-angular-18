@@ -835,8 +835,6 @@ class PlanillasDespachoQuery {
 
     async documentosDespachosPorFarmacia(obj:any){
 
-        console.log("documentosDespachosPorFarmacia -------------------- ", obj);        
-        
         const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
         const elementosPorPagina = obj.pageSize  // Puedes ajustar la variable según tu implementación
         const offset = (pagina - 1) * elementosPorPagina
@@ -897,7 +895,7 @@ class PlanillasDespachoQuery {
                 })
                 .innerJoin("empresas as e", "e.empresa_id", "d.empresa_id");
         if (obj.estadoListarValidacionDespachos == 1) {
-            query.leftJoin(knex.raw("( SELECT f.prefijo, f.numero FROM aprobacion_despacho_planillas_d f\
+            query.innerJoin(knex.raw("( SELECT f.prefijo, f.numero FROM aprobacion_despacho_planillas_d f\
                                                UNION SELECT g.prefijo, g.numero FROM aprobacion_despacho_planillas g) as h"), function () {
     
                 this.on("h.prefijo", "a.prefijo")
@@ -913,7 +911,8 @@ class PlanillasDespachoQuery {
         }
     
         query.where(function () {
-            this.andWhere(knex.raw("a.fecha_registro >= '" + formatoFechas + "'"));
+            // this.andWhere(knex.raw("a.fecha_registro >= '" + formatoFechas + "'"));
+            this.andWhere(knex.raw("a.fecha_registro >= '2023-02-06'"));
             this.andWhere('a.empresa_id', obj.empresa_id);
             this.andWhere('b.farmacia_id', obj.farmacia_id);
             this.andWhere('b.centro_utilidad', obj.centro_utilidad_id);
@@ -929,7 +928,7 @@ class PlanillasDespachoQuery {
         query.limit(elementosPorPagina).
         offset(offset).orderBy('a.fecha_registro', 'desc');
 
-        // console.log("documentosDespachosPorCliente Query ---------------------------------- ", query.toString())
+        console.log("documentosDespachosPorCliente Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query ,true)
         return this.Glb.checkQueryAll(result)
     }

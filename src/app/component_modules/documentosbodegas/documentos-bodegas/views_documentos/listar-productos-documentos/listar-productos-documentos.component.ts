@@ -312,7 +312,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
     this.tipo_doc = this.data.tipo_doc;
     this.tiposBusquedaProducto()
     console.log("data en listarProductosBodegas>>> ", this.data);
-    this.tipoProducto= (this.tipo_doc='E009')?this.data.tipoProducto: null;
+    this.tipoProducto= (this.tipo_doc=='E009')?this.data.tipoProducto: null;
     
   }
 

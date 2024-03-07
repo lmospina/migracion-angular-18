@@ -1413,7 +1413,7 @@ class DocumentosBodegasQuery {
         return this.Glb.query({result, transaccion});
     }
 
-    async isExistenciaEnBodegaDestino(obj:any){
+    async isExistenciaEnBodegaDestino(obj, transaccion =null){
         let sql = `select
                 *
             from
@@ -1425,9 +1425,10 @@ class DocumentosBodegasQuery {
                 and "a"."bodega" = '${obj.bodegaId}'`
 
         let query = knex.raw(sql)
-        let result = await this.Glb.builderSelectResponse(query, true);
-        // console.log("isExistenciaEnBodegaDestino Query ---------------------------------- ", query.toString());
-        return this.Glb.checkQueryAll(result, 'El producto '+obj.codProducto+' no se encuentra en existencias_bodegas');
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de isExistenciaEnBodegaDestino ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'El producto '+obj.codProducto+' no se encuentra en existencias_bodegas', null, null, transaccion);
     }
 
     async insertItemFOC(obj:any, transaccion = null){
@@ -1707,6 +1708,7 @@ class DocumentosBodegasQuery {
             WHERE doc_tmp_id = ${obj.docTempId} AND t.usuario_id = ${obj.usuarioId};`
 
         let query = knex.raw(sql)
+        console.log("consulta en __consultarDocumentoBodegaTemporal >>> ", query.toString());        
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al consultar el documento termporal', true, null, transaccion);

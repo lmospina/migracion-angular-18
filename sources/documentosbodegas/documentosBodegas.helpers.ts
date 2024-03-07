@@ -4,6 +4,7 @@ import Redis from '../../config/redis';
 import Global from '../../global_helpers/global.helpers';
 import ordenesComprasQuery from '../ordenesCompra/ordenesCompra.query';
 import pedidosFarmaciasQuery from '../pedidosFarmacias/pedidosFarmacias.query';
+import I012Query from '../documentosbodegas/I012/I012.query';
 import { format } from 'date-fns';
 import { isNullOrUndefined } from '@swimlane/ngx-datatable';
 
@@ -12,6 +13,7 @@ class documentosBodegasHelpers {
   dsbsQry: DocumentosBodegasQuery;
   ordenesComprasQuery: any;
   pedidosFarmaciasQuery: any;
+  I012Query: any;
   Error: Error;
   Global: Global;
 
@@ -20,6 +22,7 @@ class documentosBodegasHelpers {
     this.dsbsQry = new DocumentosBodegasQuery();
     this.ordenesComprasQuery = new ordenesComprasQuery();
     this.pedidosFarmaciasQuery = new pedidosFarmaciasQuery();
+    this.I012Query = new I012Query();
     this.Error = new Error();
     this.Global = new Global();
 
@@ -640,6 +643,10 @@ class documentosBodegasHelpers {
     else if (parametros.tipo_doc_bodega_id == 'E009') {
       formatoDocumentoPdf = 'documentoE009.html'
     }
+    else if (parametros.tipo_doc_bodega_id == 'I012') {
+      formatoDocumentoPdf = 'documentoI012.html'
+      complementos = await this.complementosPdfI012( {total_costo: documento_cabecera.payload[0].total_costo, ...parametros});
+    }
     else
     {
       throw {msg:`El documento ${parametros.tipo_doc_bodega_id} no se ecuentra parametrizado.`}
@@ -699,6 +706,25 @@ class documentosBodegasHelpers {
 
     resultado['tipoEngreso'] = egreso.rows[0];
     resultado['cliente'] =  listarClienteId[0].tipo_id_tercero +" "+listarClienteId[0].tercero_id+": "+listarClienteId[0].nombre_tercero;
+    return resultado;
+  }
+
+  async complementosPdfI012(parametros)
+  {
+
+    var obj = {
+      esTemporal:true,
+      prefijo:parametros.prefijo,
+      factura_fiscal:parametros.numero
+    }
+
+    var resultado = {};
+    let listarClienteId: any = await this.listarClienteId(parametros);
+    let factura: any = await this.I012Query.listarFacturas(obj);
+    
+    resultado['valorTotal'] =  parseFloat(parametros.total_costo).toFixed(2);;
+    resultado['cliente'] =  listarClienteId[0].tipo_id_tercero +" "+listarClienteId[0].tercero_id+": "+listarClienteId[0].nombre_tercero;
+    resultado['num_factura'] = parametros.prefijo_doc_cliente + " - " + parametros.numero_doc_cliente;
     return resultado;
   }
 

@@ -108,6 +108,18 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
 
   async eliminarItem(row)
   {
+    const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: {title: `¿Eliminar temporal?`, mensaje: `Dese eliminar el temporal ${row.doc_tmp_id}?`} });
+    dialogRef.afterClosed().subscribe(async result => {
+      
+        if(result == true){
+            this.eliminar_item(row )
+        }
+
+    })
+  }
+  async eliminar_item(row)
+  {
+
 
     if (row.tipo_doc_bodega_id == 'I002') {
       await this.deleteGetDocTemp(row)

@@ -98,7 +98,9 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
       tipo_id_tercero: row.tipo_id_tercero,
       tercero_id: row.tercero_id,
       tipoEngreso: JSON.stringify(tipoEngreso),
-      tipo_doc_bodega_id: row.tipo_doc_bodega_id
+      tipo_doc_bodega_id: row.tipo_doc_bodega_id,
+      numero_doc_cliente: row.numero_doc_cliente,
+      prefijo_doc_cliente: row.prefijo_doc_cliente,
     }
 
     let documento_bodega_pdf = await this.service.post('generarPDfDocumentoBodega', obj);

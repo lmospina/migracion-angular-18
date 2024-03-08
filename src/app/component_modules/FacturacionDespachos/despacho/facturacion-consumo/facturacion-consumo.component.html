@@ -43,7 +43,7 @@
                     <button mat-menu-item (click)="facturar(row)">
                         <span>Modificar</span>
                     </button>
-                    <button mat-menu-item  *ngIf="(row.sw_facturacion === '0')">
+                    <button mat-menu-item  *ngIf="(row.sw_facturacion === '0')" (click)="eliminarTemporalCliente(row)">
                         <span>Eliminar</span>
                     </button>
                 </mat-menu>

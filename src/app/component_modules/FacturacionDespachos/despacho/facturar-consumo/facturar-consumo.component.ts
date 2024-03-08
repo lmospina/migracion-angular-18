@@ -63,19 +63,24 @@ export class FacturarConsumoComponent implements OnInit {
         //-------------------------------------------FALTA----------------------------------------------------------
         this.inicializarTablaProductos();
         this.inicializarTablaDetalleTemportal();
+        this.tabla.resizeTable(200);
         if(state.id_factura_xconsumo){
             this.idFacturaXConsumo = state.id_factura_xconsumo;
-            this.consultarDetalleTemporalFacturaConsumo();
             this.clientes = [{
-                tipo_id_tercero: state.tipo_id_cliente,
-                tercero_id: state.identificacion_cliente,
-                // telefono: pedido.telefono_cliente,
-                // direccion: pedido.direccion_cliente,
-                // nombre_tercero: pedido.nombre_cliente,
-                // descripcion: pedido.nombre_cliente,
-                // contrato_cliente_id: pedido.contrato_cliente_id,
-                // sw_unidad_medida: pedido.sw_unidad_medida,
+                tipo_id_tercero: state.tipo_id_tercero,
+                tercero_id: state.tercero_id,
+                telefono: state.telefono,
+                direccion: state.direccion,
+                nombre_tercero: state.nombre_tercero,
+                descripcion: state.nombre_tercero,
+                contrato_cliente_id: state.contrato_cliente_id,
             }];
+            this.fechaCorte = state.fecha_corte;
+            this.observaciones = state.observaciones;
+            this.cliente = this.clientes[0];
+            this.consultarDetalleTemporalFacturaConsumo();
+            this.listarDocumentosPorFacturar();
+            
         }
     }
 
@@ -213,7 +218,6 @@ export class FacturarConsumoComponent implements OnInit {
     }
 
     async listarDocumentosPorFacturar(){
-
         this.documento = {};
         this.documentos = [];
         this.productos = [];
@@ -228,7 +232,7 @@ export class FacturarConsumoComponent implements OnInit {
     async consultarDetalleTemporalFacturaConsumo(){
         this.detalleTemporal = [];
         this.loadingDetalleTemporal = true;
-        let response = await this.srvc.get('consultarDetalleTemporalFacturaConsumo', {tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id});
+        let response = await this.srvc.get('consultarDetalleTemporalFacturaConsumo', {tipoIdTercero: this.cliente?.tipo_id_tercero, terceroId: this.cliente?.tercero_id});
         this.loadingDetalleTemporal = false;
         if(this._snackBar.valError(response)) this.detalleTemporal = [];
         if(response.payload.length){

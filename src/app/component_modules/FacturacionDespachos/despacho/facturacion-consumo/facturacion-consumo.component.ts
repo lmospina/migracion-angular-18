@@ -88,6 +88,19 @@ export class FacturacionConsumoComponent implements OnInit {
         await this.inicializarTabla();
     }
 
+    async eliminarTemporalCliente(row){
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: `Eliminar temporal`, mensaje: `Confirma que desea eliminiar el temporal ${row.id_factura_xconsumo} y los productos dentro de este?`}, height: 'auto', width: '40%',});
+        dialogRef.afterClosed().subscribe(async result => {
+            if(result === true){
+                let response = await this.srvc.post('eliminarTotalTemporalFacturaConsumo', {idFacturaXConsumo: row.id_factura_xconsumo});
+                if(this._snackBar.valError(response)) return;
+                this._snackBar.open('Se he eliminado correctamente el temporal');
+                await this.listarTemporales();
+            }
+        })
+    }
+
 
     async facturar(row: any = {}){
         this.router.navigateByUrl(`/FacturacionDespachos/GuardarFacturaConsumo`, { state: row });

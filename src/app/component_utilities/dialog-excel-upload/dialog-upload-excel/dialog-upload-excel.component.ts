@@ -168,13 +168,18 @@ export class DialogUploadExcelComponent {
 
             //Esto es para convertir cada posicion a un objeto con propiedad y valor
             data.shift()
-            const obj = data.map((item) => {
-                const object = {};
+            const obj = data.flatMap((item) => {
+                if(item.length){
+                    const object = {};
                 keys.forEach((key, index) => (object[key] = item.at(index)));
-                return object;
+                return [object];
+                } else return [];
+                
             });
             data = obj;
 
+
+            console.log('esto es lo que se va a enviar ::::::::::::', data);
 
             //Ejecuta la funcion envidada
             let resp = [data];
@@ -191,7 +196,7 @@ export class DialogUploadExcelComponent {
 
             if(close){
                 setTimeout(() => {
-                    this.dialogRef.close({info: this.info, response, file: data});
+                    this.dialogRef.close({info: this.info + ', valide el plano o cantacte a soporte', response, file: data});
                 }, 2000);
             }
             this.disableButton = false;

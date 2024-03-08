@@ -208,6 +208,7 @@ import { FacturarConsumoComponent } from './component_modules/FacturacionDespach
 import { E009Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e009/e009.component';
 import { I012Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i012/i012.component';
 import { DialogFacturaComponent } from './component_modules/FacturacionDespachos/despacho/dialog-factura/dialog-factura.component';
+import { FirmaFacturasComponent } from './component_modules/FacturacionDespachos/despacho/firma-facturas/firma-facturas.component';
 
 @NgModule({
   declarations: [
@@ -396,6 +397,7 @@ import { DialogFacturaComponent } from './component_modules/FacturacionDespachos
     E009Component,
     I012Component,
     DialogFacturaComponent,
+    FirmaFacturasComponent,
   ],
   imports: [
     HttpClientModule,

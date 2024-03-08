@@ -660,6 +660,32 @@ class ValidacionDespachosQuery {
         let result = await this.Glb.builderSelectResponse(query , true);
         return this.Glb.checkQueryAll(result);
     }
+
+    async listarNumeroPrefijoOtrasSalidas(obj){
+        var columnas = [
+            knex.raw(" '2' as tipo"),
+            "a.numero",
+            "a.prefijo",
+            "b.observacion",
+            "b.empresa_id",
+            "a.cantidad_cajas",
+            "a.cantidad_neveras",
+            "a.cantidad_bolsas"
+        ];
+    
+    
+        var query = knex.select(columnas)
+            .from("aprobacion_despacho_planillas_d as a")
+            .innerJoin("aprobacion_despacho_planillas as b", "b.id_aprobacion_planillas", "a.id_aprobacion_planillas")
+            .where("a.prefijo", obj.prefijo)
+            .andWhere(knex.raw("a.numero NOT IN( SELECT numero FROM inv_planillas_detalle_empresas WHERE prefijo ='" + obj.prefijo + "')"))
+            .andWhere(knex.raw("a.numero :: varchar " + Cnts.db.LIKE + "'%" + obj.terminoBusqueda + "%'"))
+            .orderBy('a.numero', 'desc');
+
+        console.log("listarNumeroPrefijoOtrasSalidas Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query , true);
+        return this.Glb.checkQueryAll(result);
+    }
 }
 
 export default ValidacionDespachosQuery

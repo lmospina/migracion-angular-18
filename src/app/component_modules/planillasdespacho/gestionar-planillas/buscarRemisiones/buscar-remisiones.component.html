@@ -76,7 +76,7 @@
                         [columnMode]="tabla.ColumnMode.force"
                         [headerHeight]="50"
                         [footerHeight]="50"
-                        [rowHeight]="35"
+                        [rowHeight]="40"
                         [scrollbarV]="true"
                         [rows]="listaDocumentosBodegas"
                         [loadingIndicator]="loadingDB"                        
@@ -84,10 +84,15 @@
                     <ngx-datatable-column *ngFor="let col of columnasDB.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
                         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                             <div *ngIf="(col.name == '')" style="position: absolute;">
-                                <input class="inputCheckBoxTable" type="checkbox" [(ngModel)]="row.check" (change)="asignar('check', row)">
+                                <input class="inputCheckBoxTable" type="checkbox" [(ngModel)]="row.check" [disabled]="!checkLios" (change)="asignar('check', row)">
                             </div>
-                            <div *ngIf="(col.name != 'Opciones' && col.name != '' && col.name != 'Cajas' && col.name != 'Neveras' && col.name != 'Bolsas')">
+                            <div *ngIf="(col.name != 'Opciones' && col.name != '' && col.name != 'Cajas' && col.name != 'Neveras' && col.name != 'Bolsas' && col.name != 'Cliente')">
                                 {{row[col.prop]}}
+                            </div>
+                            <div *ngIf="(col.name == 'Cliente')">
+                                <app-dft-select-srch-ngx _width="80%" [value]="row.cliente" [config]="config" [data]="listaClientes"
+                                    placeholder = "" 
+                                    (valueChange)="asignarTabla('listaDocumentosBodegas', 'cliente', rowIndex, $event)"></app-dft-select-srch-ngx>
                             </div>
                             <div *ngIf="(col.name == 'Cajas')">
                                 <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.cajas" (keypress)="texto.valNum($event, false)" 
@@ -102,11 +107,15 @@
                                     (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"/>
                             </div>
                             <div *ngIf="(col.name == 'Opciones')" style="position: absolute;">
-                                <button style="font-size: x-large; color: #7c7c7c; margin-top: -8%;" title="Agregar Documento" mat-icon-button
-                                    (click)="adicionarDocBodega(row)">
+                                <button style="font-size: x-large; margin-top: -8%;" title="Agregar Documento" mat-icon-button
+                                    (click)="adicionarDocBodega(row)" [disabled]="validaRowTablaDB(row, 1)" *ngIf="this.valueSeleccion.value != 3">
                                     <i class="bi bi-check-square"></i>
                                 </button>
-                                <button style="font-size: x-large; color: #7c7c7c; margin-top: -8%;" title="Agregar Observacion" mat-icon-button *ngIf="this.valueSeleccion.value == 3"
+                                <button style="font-size: x-large; margin-top: -8%;" title="Agregar Documento" mat-icon-button
+                                    (click)="adicionarDocBodega(row)" [disabled]="validaRowTablaDB(row, 2)" *ngIf="this.valueSeleccion.value == 3">
+                                    <i class="bi bi-check-square"></i>
+                                </button>
+                                <button style="font-size: x-large; margin-top: -8%;" title="Agregar Observacion" mat-icon-button *ngIf="this.valueSeleccion.value == 3"
                                     (click)="modificarDocBodega(row)">
                                     <i class="bi bi-pencil-square"></i>
                                 </button>

@@ -181,6 +181,13 @@ const ApiRoutes = {
         listarClientesCiudad: ruta('listarClientesCiudad', planillasDespacho),
         listarDocumentosOtrasSalidas: ruta('listarDocumentosOtrasSalidas', planillasDespacho),
         documentosDespachosPorFarmacia: ruta('documentosDespachosPorFarmacia', planillasDespacho),
+        documentosDespachosPorCliente: ruta('documentosDespachosPorCliente', planillasDespacho),
+        listarNumeroPrefijoOtrasSalidas: ruta('listarNumeroPrefijoOtrasSalidas', planillasDespacho),
+        listarFarmaciasTerceros: ruta('listarFarmaciasTerceros', planillasDespacho),
+        listarCentrosUtilidadbodegaClientes: ruta('listarCentrosUtilidadbodegaClientes', planillasDespacho),
+        listarFarmaciasTercerosBodegas: ruta('listarFarmaciasTercerosBodegas', planillasDespacho),
+        consultarCantidadCajaNevera: ruta('consultarCantidadCajaNevera', planillasDespacho),
+        generarPlanillaDespacho: ruta('generarPlanillaDespacho', planillasDespacho),
     },
 
     gestionarPedidosFarmacias : {

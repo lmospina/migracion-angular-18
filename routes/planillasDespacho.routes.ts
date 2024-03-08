@@ -30,6 +30,27 @@ router.route('/listarDocumentosOtrasSalidas')
 router.route('/documentosDespachosPorFarmacia')
     .get((req:any, res:any) => tcWrapper(planillasDespacho.documentosDespachosPorFarmacia, wrap, req, res)());
 
+router.route('/documentosDespachosPorCliente')
+    .get((req:any, res:any) => tcWrapper(planillasDespacho.documentosDespachosPorCliente, wrap, req, res)());
+
+router.route('/listarNumeroPrefijoOtrasSalidas')
+    .get((req:any, res:any) => tcWrapper(planillasDespacho.listarNumeroPrefijoOtrasSalidas, wrap, req, res)());
+
+router.route('/listarFarmaciasTerceros')
+    .get((req:any, res:any) => tcWrapper(planillasDespacho.listarFarmaciasTerceros, wrap, req, res)());
+
+router.route('/listarCentrosUtilidadbodegaClientes')
+    .get((req:any, res:any) => tcWrapper(planillasDespacho.listarCentrosUtilidadbodegaClientes, wrap, req, res)());
+
+router.route('/listarFarmaciasTercerosBodegas')
+    .get((req:any, res:any) => tcWrapper(planillasDespacho.listarFarmaciasTercerosBodegas, wrap, req, res)());
+
+router.route('/consultarCantidadCajaNevera')
+    .get((req:any, res:any) => tcWrapper(planillasDespacho.consultarCantidadCajaNevera, wrap, req, res)());
+
+router.route('/generarPlanillaDespacho')
+    .post((req:any, res:any) => tcWrapper(planillasDespacho.generarPlanillaDespacho, wrap, req, res)());
+
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

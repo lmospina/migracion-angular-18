@@ -210,8 +210,7 @@ class PlanillasDespachoHelper {
 
         let response = await gblQry.listarCentrosUtilidadbodega(parametros)
         return response
-    }
-    
+    }    
     
     async listarClientesCiudad(obj:any){
         let trcQry:TercerosQry = this.tcrQry();
@@ -252,6 +251,86 @@ class PlanillasDespachoHelper {
         return response
     }
     
+    async documentosDespachosPorCliente(obj:any){
+        var parametros = {
+            empresa_id: obj.empresaId,
+            tipo_id: obj.tipo_id,
+            tercero_id: obj.tercero_id,
+            termino_busqueda: (obj.termino_busqueda === undefined) ? '' : obj.termino_busqueda,
+            estadoListarValidacionDespachos: (obj.estadoValidarDespachos === undefined) ? 0 : obj.estadoValidarDespachos
+        };
+        let response = await this.pdQuery.documentosDespachosPorCliente(parametros)
+        return response
+    }
+
+    async listarNumeroPrefijoOtrasSalidas(obj:any){
+        let vdQry:ValidacionDespachosQuery = this.vdQry();
+
+        var parametros = {
+            terminoBusqueda: (obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda,
+            prefijo: obj.prefijo
+        };
+
+        let response = await vdQry.listarNumeroPrefijoOtrasSalidas(parametros)
+        return response
+    }
+    
+    async listarFarmaciasTerceros(obj:any){
+        let gblQry:GlobalQry = this.gblQry();
+
+        var parametros = {
+            terminoBusqueda: (obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda
+        };
+
+        let response = await gblQry.listarFarmaciasTerceros(parametros)
+        return response
+    }
+    
+    async listarCentrosUtilidadbodegaClientes(obj:any){
+        let gblQry:GlobalQry = this.gblQry();
+        
+        var parametros = {
+            empresaId: obj.empresaId,
+            terminoBusqueda: (obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda
+        };
+        
+        let response = await gblQry.listarCentrosUtilidadbodegaClientes(parametros)
+        return response
+    }
+    
+    async listarFarmaciasTercerosBodegas(obj:any){
+        let gblQry:GlobalQry = this.gblQry();
+    
+        var parametros = {
+            terminoBusqueda: (obj.terminoBusqueda === undefined) ? '' : obj.terminoBusqueda
+        };
+    
+        let response = await gblQry.listarFarmaciasTercerosBodegas(parametros)
+        return response
+    }
+
+    async consultarCantidadCajaNevera(data:any){
+        var esPlanillas = data.esPlanillas || false;
+        var obj = {
+            empresaId: data.empresaId,
+            prefijo: data.prefijo,
+            numero: data.numero,
+            tipo: 0,
+            esPlanillas: esPlanillas,
+            totalCajas: 0,
+            totalNeveras: 0,
+            totalBolsas: 0
+        };
+        let resultado = await this.pdQuery.consultarCantidadCajaNevera(obj)
+        obj.totalCajas = (resultado.length > 0) ? resultado[0].total_cajas : 0;
+        obj.totalNeveras = (resultado.length > 0) ? resultado[0].total_neveras : 0;
+        obj.totalBolsas = (resultado.length > 0) ? resultado[0].total_bolsas : 0;
+        return obj
+    }
+
+    async ingresar_planilla_despacho(obj){
+        
+    }
 }
 
 export default PlanillasDespachoHelper;

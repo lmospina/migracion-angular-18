@@ -996,6 +996,35 @@ class PlanillasDespachoQuery {
         return this.Glb.checkQueryAll(result)
     }
 
+    async consultarCantidadCajaNevera(obj){
+        var params = {1: obj.empresaId, 2: obj.prefijo, 3: obj.numero};
+        var sql = "";
+        if (obj.esPlanillas) {
+            sql = " SELECT bb.cantidad_cajas as total_cajas, bb.cantidad_neveras as total_neveras, bb.cantidad_bolsas as total_bolsas\
+                    FROM aprobacion_despacho_planillas aa \
+                    INNER JOIN aprobacion_despacho_planillas_d AS bb ON (aa.id_aprobacion_planillas = bb.id_aprobacion_planillas) \
+                    WHERE bb.prefijo = :2 AND bb.numero = :3; ";
+        } else {
+    
+            sql = " SELECT\
+                        (\
+                                SELECT coalesce(max(b.numero_caja),'0') as total_cajas\
+                                FROM inv_bodegas_movimiento_d b  where b.empresa_id = :1\
+                                AND  b.prefijo = :2 AND b.numero = :3  and b.tipo_caja = '0'\
+                        ) as total_cajas,\
+                        (\
+                                SELECT coalesce(max(b.numero_caja),'0') as total_neveras\
+                                FROM inv_bodegas_movimiento_d b  where b.empresa_id = :1\
+                                AND  b.prefijo = :2 AND b.numero = :3  and b.tipo_caja = '1'\
+                        ) as total_neveras,\
+                        0 as total_bolsas; ";
+        }
+
+        var query = knex.raw(sql, params);
+        // console.log("Query de consultarCantidadCajaNevera ---------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
 }
 export default PlanillasDespachoQuery;
 

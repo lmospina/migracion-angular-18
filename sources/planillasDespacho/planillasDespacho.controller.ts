@@ -151,4 +151,100 @@ export default class PlanillasDespachoController {
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 
+    /**
+        * +Descripcion: Lista los despachos x cliente
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async documentosDespachosPorCliente(req:any, res:any){
+        var data: any = req.query
+        let campos = [
+            {op: 'tipo_id', txt: 'Tipo Id'},
+            {op: 'tercero_id', txt: 'Tercero Id'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.pdHelper.documentosDespachosPorCliente(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Lista los prefijos de otras empresas
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarNumeroPrefijoOtrasSalidas(req:any, res:any){
+        var data: any = req.query
+        let campos = [
+            {op: 'prefijo', txt: 'Prefijo'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.pdHelper.listarNumeroPrefijoOtrasSalidas(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+            
+    /**
+        * +Descripcion: Lista las otras empresas
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarFarmaciasTerceros(req:any, res:any){
+        var data: any = req.query
+        let response = await this.pdHelper.listarFarmaciasTerceros(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+    
+    /**
+     * +Descripcion: Lista las otras empresas
+     * @returns {response {error: bool, payload: any[]}}
+    */
+   async listarCentrosUtilidadbodegaClientes(req:any, res:any){
+       var data: any = req.query
+       let response = await this.pdHelper.listarCentrosUtilidadbodegaClientes(data);
+       res.send(this.Glb.r({ error: false, payload: response }));
+    }
+        
+    /**
+     * +Descripcion: Lista las otras empresas
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async listarFarmaciasTercerosBodegas(req:any, res:any){
+        var data: any = req.query
+        let response = await this.pdHelper.listarFarmaciasTercerosBodegas(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+        
+    /**
+     * +Descripcion: Lista las otras empresas
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async consultarCantidadCajaNevera(req:any, res:any){
+        var data: any = req.query
+        let campos = [
+            {op: 'prefijo', txt: 'Prefijo'},
+            {op: 'numero', txt: 'Numero'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.pdHelper.consultarCantidadCajaNevera(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+        
+    /**
+     * +Descripcion: Lista las otras empresas
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async generarPlanillaDespacho(req:any, res:any){
+        var data: any = req.body
+        let campos = [
+            {op: 'transportador_id', txt: 'Transportadora'},
+            {op: 'nombre_conductor', txt: 'Nombre Conductor'},
+            {op: 'observacion', txt: 'Observacion'},
+            {op: 'numero_placa_externo', txt: 'Numero de placa'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.pdHelper.ingresar_planilla_despacho(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+
 }

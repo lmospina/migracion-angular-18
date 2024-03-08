@@ -22,11 +22,11 @@ export class GenerarPlantilla implements OnInit {
     listaTransportadoras: any = []
     valueTransportadora: any
     listaTipoGuia: any = [
-        {id: 1, descripcion: 'INSUMOS'},
-        {id: 2, descripcion: 'MEDICAMENTOS'},
-        {id: 3, descripcion: 'NUTRICION'},
+        {id: 1, descripcion: 'INSUMOS', value: 'I'},
+        {id: 2, descripcion: 'MEDICAMENTOS', value: 'M'},
+        {id: 3, descripcion: 'NUTRICION', value: 'N'},
     ]
-    valueNumGuia: any
+    valueNumGuia: any = ''
     valueTipoGuia: any
     valueObservacion: any
     valueConductor: any
@@ -90,9 +90,19 @@ export class GenerarPlantilla implements OnInit {
 
     async buscarRemisiones(){
         let valida = await this.validaButton(true)
-        if (!valida) {            
+        if (!valida) {
+            let obj = {
+                numero_guia: this.numeroPlantilla,
+                transportador_id: this.valueTransportadora.transportador_id,
+                nombre_conductor: this.valueConductor,
+                observacion: this.valueObservacion,
+                numero_guia_externo: this.valueNumGuia,
+                numero_placa_externo: this.valueNumPlaca,
+                tipo_planilla: this.valueTipoGuia.value,
+            }
+
             const dialogRef = this.dialog.open(BuscarRemisiones,{
-                data: {},
+                data: obj,
                 maxWidth: '95vw',
                 maxHeight: '95vh',
                 width: '100%',

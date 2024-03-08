@@ -182,7 +182,7 @@ class Query {
                     LEFT JOIN (\
                         SELECT bb.estado AS seleccionado_usuario, bb.centro_utilidad_id, bb.bodega_id FROM login_empresas AS aa\
                         INNER JOIN login_centros_utilidad_bodega bb ON bb.login_empresa_id = aa.id\
-                        WHERE aa.login_id = :1 AND aa.empresa_id = :4 GROUP BY 1,2, 3\
+                        WHERE aa.login_id = :1 GROUP BY 1,2, 3\
                     ) AS b ON b.centro_utilidad_id = a.centro_utilidad AND a.bodega = b.bodega_id\
                     WHERE a.centro_utilidad = :2 AND a.empresa_id = :3";
 

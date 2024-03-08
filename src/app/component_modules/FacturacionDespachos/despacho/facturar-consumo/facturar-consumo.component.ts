@@ -54,6 +54,7 @@ export class FacturarConsumoComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
+        const state:any = this.location.getState();
         //-------------------------------------------FALTA----------------------------------------------------------
         //-------------------------------------------FALTA----------------------------------------------------------
         //Definir como se va a obtemer el temporal actual
@@ -62,6 +63,20 @@ export class FacturarConsumoComponent implements OnInit {
         //-------------------------------------------FALTA----------------------------------------------------------
         this.inicializarTablaProductos();
         this.inicializarTablaDetalleTemportal();
+        if(state.id_factura_xconsumo){
+            this.idFacturaXConsumo = state.id_factura_xconsumo;
+            this.consultarDetalleTemporalFacturaConsumo();
+            this.clientes = [{
+                tipo_id_tercero: state.tipo_id_cliente,
+                tercero_id: state.identificacion_cliente,
+                // telefono: pedido.telefono_cliente,
+                // direccion: pedido.direccion_cliente,
+                // nombre_tercero: pedido.nombre_cliente,
+                // descripcion: pedido.nombre_cliente,
+                // contrato_cliente_id: pedido.contrato_cliente_id,
+                // sw_unidad_medida: pedido.sw_unidad_medida,
+            }];
+        }
     }
 
     /**
@@ -141,10 +156,10 @@ export class FacturarConsumoComponent implements OnInit {
 
     async eliminarTemporalCliente(){
         const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-            data: {title: `Eliminar temporal`, mensaje: `Confirma que desea eliminiar el producto el temporal ${this.detalleTemporal[0].id_factura_xconsumo} y los productos dentro de este?`}, height: 'auto', width: '40%',});
+            data: {title: `Eliminar temporal`, mensaje: `Confirma que desea eliminiar el temporal ${this.idFacturaXConsumo || this.detalleTemporal[0].id_factura_xconsumo} y los productos dentro de este?`}, height: 'auto', width: '40%',});
         dialogRef.afterClosed().subscribe(async result => {
             if(result === true){
-                let response = await this.srvc.post('eliminarTotalTemporalFacturaConsumo', {idFacturaXConsumo: this.detalleTemporal[0].id_factura_xconsumo, tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id});
+                let response = await this.srvc.post('eliminarTotalTemporalFacturaConsumo', {idFacturaXConsumo: this.idFacturaXConsumo || this.detalleTemporal[0].id_factura_xconsumo, tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id});
                 if(this._snackBar.valError(response)) return;
                 this._snackBar.open('Se he eliminado correctamente el producto del temporal');
                 await this.actualizar();
@@ -176,7 +191,7 @@ export class FacturarConsumoComponent implements OnInit {
                 data: {title: `Generar factura consumo`, mensaje: `Confirma que desea realizar la factura consumo por valor total de $${this.texto.price(this.totales.valorTotal)}?`}, height: 'auto', width: '40%',});
             dialogRef.afterClosed().subscribe(async result => {
                 if(result === true){
-                    let response = await this.srvc.post('generarFacturaXConsumo', {tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id, idFacturaXConsumo: this.detalleTemporal[0].id_factura_xconsumo});
+                    let response = await this.srvc.post('generarFacturaXConsumo', {tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id, idFacturaXConsumo: this.idFacturaXConsumo || this.detalleTemporal[0].id_factura_xconsumo});
                     if(this._snackBar.valError(response)) return;
                     this._snackBar.open('Se ha generado correctamente la factura');
                     const dialogRef = this.dialog.open(DialogFacturaComponent, {data: {...response.payload}, height: 'auto', width: '40%',});
@@ -198,7 +213,7 @@ export class FacturarConsumoComponent implements OnInit {
     }
 
     async listarDocumentosPorFacturar(){
-        this.idFacturaXConsumo = '';
+
         this.documento = {};
         this.documentos = [];
         this.productos = [];
@@ -264,6 +279,8 @@ export class FacturarConsumoComponent implements OnInit {
     }
 
     asignar(model: string, event: any) {
+        if(model === 'cliente')
+            this.idFacturaXConsumo = null;
         this[model] = event;
     }
 

@@ -40,17 +40,11 @@
                     <mat-icon>more_vert</mat-icon>
                 </button>
                 <mat-menu #menu="matMenu">
-                    <button mat-menu-item  *ngIf="(row.sw_facturacion === '0')">
-                        <span>Facturar</span>
+                    <button mat-menu-item (click)="facturar(row)">
+                        <span>Modificar</span>
                     </button>
                     <button mat-menu-item  *ngIf="(row.sw_facturacion === '0')">
                         <span>Eliminar</span>
-                    </button>
-                    <button mat-menu-item >
-                        <span>Ver</span>
-                    </button>
-                    <button mat-menu-item   *ngIf="(row.sw_facturacion === '0')">
-                        <span>Imprimir</span>
                     </button>
                 </mat-menu>
             </div>

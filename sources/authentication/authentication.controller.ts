@@ -247,8 +247,6 @@ export default class AuthenticationController {
     }
 
     async obtenerEmpresasUsuario(req:Request, res:Response){
-        console.log('epaaaaaaaaaaaa');
-
         //si llega acá es porque paso la validación del token
         //si es así, genere nuevo token y devuelvalo al usuario
         const newToken = res.getHeader("newToken");

@@ -90,7 +90,7 @@ export class FacturacionConsumoComponent implements OnInit {
 
 
     async facturar(row: any = {}){
-        this.router.navigateByUrl(`/FacturacionDespachos/GuardarFacturaConsumo`, { state: {...row} });
+        this.router.navigateByUrl(`/FacturacionDespachos/GuardarFacturaConsumo`, { state: row });
     }
 
     async cambiarPagina(event: any): Promise<void> {

@@ -1,0 +1,12 @@
+.mat-button-dropdown-container {
+    display: flex;
+    align-items: center;
+}
+
+.mat-button-dropdown-container button {
+    margin-right: 15px; /* Ajusta el margen entre el botón y el campo de formulario */
+}
+
+.mat-button-dropdown-container mat-form-field {
+    flex: 1; /* Para que el campo de formulario ocupe todo el espacio restante */
+}

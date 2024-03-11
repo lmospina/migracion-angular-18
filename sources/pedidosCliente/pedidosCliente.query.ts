@@ -3272,15 +3272,18 @@ class Query {
                 if(obj.pedidoDestino)
                     this.andWhere("id_orden_pedido_destino", obj.pedidoDestino);
                 if(obj.pedidoOrigen)
-                    this.andWhere("id_orden_pedido_origen", obj.pedidoOrigen);
+                    this.andWhere(" id_orden_pedido_origen", obj.pedidoOrigen);
+                if(obj.pedidoFinal)
+                    this.andWhere(" id_orden_pedido_final", obj.pedidoFinal);
                 if(obj.swTipoPedido)
                     this.andWhere("sw_tipo_pedido", obj.swTipoPedido);
-                if(!obj.pedidoDestino  && !obj.pedidoOrigen) //es una forma facil de que si no envian los datos devuelva vacio por que si no hace un select *
+                if(!obj.pedidoDestino  && !obj.pedidoOrigen && !obj.pedidoFinal) //es una forma facil de que si no envian los datos devuelva vacio por que si no hace un select *
                     this.andWhere("id_orden_pedido_origen", -1000000);
             })
             .select('*')
             .orderBy('ventas_ordenes_pedido_multiple_clientes_id', 'desc')
             .limit(1);
+        console.log('verificarPedidoMultiple :::::', query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, null, true);
     }

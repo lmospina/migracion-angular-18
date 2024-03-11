@@ -682,7 +682,7 @@ class ValidacionDespachosQuery {
             .andWhere(knex.raw("a.numero :: varchar " + Cnts.db.LIKE + "'%" + obj.terminoBusqueda + "%'"))
             .orderBy('a.numero', 'desc');
 
-        console.log("listarNumeroPrefijoOtrasSalidas Query ---------------------------------- ", this.Glb.sql(query));
+        // console.log("listarNumeroPrefijoOtrasSalidas Query ---------------------------------- ", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query , true);
         return this.Glb.checkQueryAll(result);
     }

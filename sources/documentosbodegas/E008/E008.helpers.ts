@@ -466,8 +466,11 @@ class E008Helper {
         //deja asignar el documento al auditor siempre y cuando sea el mismo o no exista auditor
         if (_responsables.length > 0 || (_responsables.length === 0 && !existeEstadoAuditoria)) {
             let operario = await pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
+            let pedidoFinal = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoFinal: numeroPedido, swTipoPedido: '1'})
+            console.log('pedidoFinal ::::::::::::::::::::::::::::::::::::', pedidoFinal);
             let trx = await this.e008Qry.knex.transaction();
             glob.trx = trx;
+            if(pedidoFinal) await this.dsbsCtl().dsbsHlp.dsbsQry.auditarMovimientoBodegaTemporal(documentoTemporalId, usuarioSeparador, true, trx)
             await this.dsbsCtl().dsbsHlp.dsbsQry.actualizarTipoDocumentoTemporal(documentoTemporalId, usuarioSeparador, bodegasDocId, trx);
             // Actualizar estado documento a "En Auditoria"
             await this.e008Qry.actualizarEstadoDocumentoTemporalClientes(numeroPedido, estado, trx);
@@ -494,8 +497,11 @@ class E008Helper {
         //deja asignar el documento al auditor siempre y cuando sea el mismo o no exista auditor
         if (_responsables.length > 0 || (_responsables.length === 0 && !existeEstadoAuditoria)) {
             let operario = await psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
+            let pedidoFinal = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoFinal: numeroPedido, swTipoPedido: '0'})
+            console.log('pedidoFinal ::::::::::::::::::::::::::::::::::::', pedidoFinal);
             let trx = await this.e008Qry.knex.transaction();
             glob.trx = trx;
+            if(pedidoFinal) await this.dsbsCtl().dsbsHlp.dsbsQry.auditarMovimientoBodegaTemporal(documentoTemporalId, usuarioSeparador, true, trx)
             await this.dsbsCtl().dsbsHlp.dsbsQry.actualizarTipoDocumentoTemporal(documentoTemporalId, usuarioSeparador, bodegasDocId, trx);
             // Actualizar estado documento a "En Auditoria"
             await this.e008Qry.actualizarEstadoDocumentoTemporalFarmacias(numeroPedido, estado, trx);
@@ -667,6 +673,14 @@ class E008Helper {
         await psfsHlp.psfsQry.terminarEstadoPedido(numeroPedido, [estado, '7'], '1', trx);
         //PENDIENTEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE -> no se toma en cuenta por ahora
         //marcar_cajas_como_despachadas
+        let pedidoFinal = await psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoFinal: numeroPedido, swTipoPedido: '0'})
+        if(pedidoFinal){
+            let responsablesPedidoDestino = await psfsHlp.pscsCtl().pscsHlp.pscsQry.obtenerResponsablesDelPedido(pedidoFinal.id_orden_pedido_destino);
+            let responsableAsignacion = responsablesPedidoDestino.find(el => el.estado == '6');
+            if(!responsableAsignacion) throw {msg: 'No se puedo obtener el responsable del pedido destino'};
+            await this.e008Qry.__asignarResponsableDespacho(doc.empresaId, doc.prefijoDocumento, doc.numeracionDocumento, responsableAsignacion.usuario_id, trx);        
+        }
+        console.log('pedidoFinal ::::::::::::::::::::::::::::::::::::', pedidoFinal);
         let response:any = await this.imprimirDocumentoDespacho(empresaId, doc.prefijoDocumento, doc.numeracionDocumento, usuarioId, serverUrl, trx);
         console.log('doc ::::::::::::', doc);
         console.log('obj.pedidoMultiple ::::::::::::', cantidadPediente);
@@ -736,9 +750,16 @@ class E008Helper {
         // let response:any = {};
         console.log('response', response);
         console.log('pedidoMultiple :::::::::::::::', pedidoMultiple);
-
+        let pedidoFinal = await psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoFinal: numeroPedido, swTipoPedido: '1'})
+        if(pedidoFinal){
+            let responsablesPedidoDestino = await psfsHlp.pscsCtl().pscsHlp.pscsQry.obtenerResponsablesDelPedido(pedidoFinal.id_orden_pedido_destino);
+            let responsableAsignacion = responsablesPedidoDestino.find(el => el.estado == '6');
+            if(!responsableAsignacion) throw {msg: 'No se puedo obtener el responsable del pedido destino'};
+            await this.e008Qry.__asignarResponsableDespacho(doc.empresaId, doc.prefijoDocumento, doc.numeracionDocumento, responsableAsignacion.usuario_id, trx);        
+        }
         if(pedidoMultiple){
             //nos fuimos con multiple
+            
             response.multiple = await this.generarOrdenDeCompraAuditado({
                 trx,
                 cantidadPediente,

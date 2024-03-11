@@ -93,16 +93,16 @@ class I012Helper {
             parametros['tablaUpdate']= tablaUpdate;
 
             
-            await this.I012Query.agregarMovimientoCliente(parametros, trx);
-            await this.I012Query.updateCostoTotalDocumento(parametros, trx);
+            await this.docBodHelpers.dsbsQry.agregarMovimientoCliente(parametros, trx);
+            await this.docBodHelpers.dsbsQry.updateCostoTotalDocumento(parametros, trx);
             var SaldoFactura = await this.I012Query.consultarSaldoFactura(parametros, trx);
             if (SaldoFactura.length > 0 && SaldoFactura[0].saldo < 0) {
                 await this.I012Query.updateSaldoFactura(parametros, trx);
             }
 
-            await this.I012Query.eliminarMovimientoDevolucionCliente(parametros, trx);
-            await this.I012Query.eliminarDocumentoTemporal_d(parametros, trx);
-            await this.I012Query.eliminarDocumentoTemporal(parametros, trx);
+            await this.docBodHelpers.dsbsQry.eliminarMovimientoDevolucionCliente(parametros, trx);
+            await this.docBodHelpers.dsbsQry.eliminarDocumentoTemporal_d(parametros, trx);
+            await this.docBodHelpers.dsbsQry.eliminarDocumentoTemporal(parametros, trx);
 
 
 

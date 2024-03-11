@@ -104,14 +104,13 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             this.modificacion = state.modificacion;
             this.consultarPedido(this.pedido.numeroPedido);
         }
-        // this.pedido.numeroPedido = 356447;
-        //     this.consultarPedido(this.pedido.numeroPedido);
-        //     this.modificacion = true;
-        console.log('Yeisonn numeroPedido **********************+', state.numeroPedido,this.pedido.numeroPedido);
-        this.route.data.subscribe((data) => {
+    
+        let dataSubscription;
+        dataSubscription = this.route.data.subscribe((data) => {
             this.pedido.tipo = data.tipo;
+            dataSubscription.unsubscribe();
         });
-        console.log('Yeisonn obj ************************************', this.permisos);
+
 
         // if(localStorage.getItem("farmacias")){
         //     let idx = null;
@@ -268,7 +267,6 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             //     await this.consultarDetalleCotizacion();
             // }
 
-
         });
     }
 
@@ -307,7 +305,6 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             if(detalle.length)
                 this.pedido.tipoProductoId = detalle[0].tipo_producto_id;
             this.pedido.productos = detalle;
-            this.inicializarTabla();
         }
     }
 

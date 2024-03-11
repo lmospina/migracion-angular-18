@@ -40,6 +40,7 @@ export class GenerarPlantilla implements OnInit {
     opened_:  boolean
     listaDocPlantillaDespacho: any = []
     numeroPlantilla: any = 0
+    estadoPlantilla: any = 1
 
     constructor(public dialogRef: MatDialogRef<GestionarPlanillasComponent>,
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -55,14 +56,25 @@ export class GenerarPlantilla implements OnInit {
     //---------------------------------Funciones---------------------------------//
 
     async ngOnInit(): Promise<void> {
-    this.subscribeOpenedMenu()
-    this.inicializarTabla();
-    await this.listarTransportadoras('')
-    this.tabla.resizeTable(600);
+        await this.plantillaEstado()
+        this.subscribeOpenedMenu()
+        this.inicializarTabla();
+        await this.listarTransportadoras('')
+        this.tabla.resizeTable(600);
     }
 
     async asignar(campo:string, $event){    
         this[campo] = $event
+    }
+
+    plantillaEstado(){
+        if (this.data.estadoPlantilla == '0') {
+            this.estadoPlantilla = 'ANULADA'
+        }else if (this.data.estadoPlantilla == '1'){
+            this.estadoPlantilla = 'ACTIVA'
+        }else if (this.data.estadoPlantilla == '2'){
+            this.estadoPlantilla = 'DESPACHADA'
+        }
     }
 
     async cambiarPagina(event: any): Promise<void> {
@@ -93,7 +105,7 @@ export class GenerarPlantilla implements OnInit {
         if (!valida) {
             let obj = {
                 numero_guia: this.numeroPlantilla,
-                transportador_id: this.valueTransportadora.transportador_id,
+                transportador_id: this.valueTransportadora.id,
                 nombre_conductor: this.valueConductor,
                 observacion: this.valueObservacion,
                 numero_guia_externo: this.valueNumGuia,
@@ -112,7 +124,10 @@ export class GenerarPlantilla implements OnInit {
             })
           
             dialogRef.afterClosed().subscribe(async result => {
-                console.log("dialogRef.afterClosed ------------------- ",result);        
+                console.log("dialogRef.afterClosed ------------------- ",result);
+                if (Object.keys(result).length > 0) {
+                    this.numeroPlantilla = result.idPlantilla
+                }
             })
         }
     }

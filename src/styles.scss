@@ -674,3 +674,9 @@ hr.style-gradient-blue {
     text-align: center;
     display: grid;
 }
+
+.signature-pad {
+    border: 2px solid #ccc; /* Establece el borde con el grosor y color deseados */
+    width: 400px; /* Ajusta el ancho según sea necesario */
+    height: 200px; /* Ajusta la altura según sea necesario */
+  }

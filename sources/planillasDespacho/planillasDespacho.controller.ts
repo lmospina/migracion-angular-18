@@ -245,6 +245,23 @@ export default class PlanillasDespachoController {
         let response = await this.pdHelper.ingresar_planilla_despacho(data);
         res.send(this.Glb.r({ error: false, payload: response }));
     }
+        
+    /**
+     * +Descripcion: Lista las otras empresas
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async ingresarDocumentosPlanillaDespacho(req:any, res:any){
+        var data: any = req.body
+        let campos = [
+            {op: 'planilla_id', txt: 'Plantilla Id'},
+            {op: 'numero', txt: 'Numero'},
+            // {op: 'tipo', txt: 'tipo'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.pdHelper.ingresar_documentos_planilla(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
 
 
 }

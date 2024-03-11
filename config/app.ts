@@ -41,6 +41,7 @@ import formulacionExterna from '../routes/formulacionExterna.routes';
 import I007Controller from '../routes/documentosBodegas/I007.routes';
 import E009Controller from '../routes/documentosBodegas/E009.routes';
 import I012Controller from '../routes/documentosBodegas/I012.routes';
+import I014Controller from '../routes/documentosBodegas/I014.routes';
 
 //controller
 import AuthenticationController from '../sources/authentication/authentication.controller';
@@ -188,6 +189,7 @@ export class App {
         this.app.use(_path+'/I007', I007Controller);
         this.app.use(_path+'/E009', E009Controller);
         this.app.use(_path+'/I012', I012Controller);
+        this.app.use(_path+'/I014', I014Controller);
 
 
         // fs.readdirSync(path).forEach(function(file) {

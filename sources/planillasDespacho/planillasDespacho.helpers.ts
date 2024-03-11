@@ -3,6 +3,7 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import ordenCompraQuery from './../ordenesCompra/ordenesCompra.query'
 import GlobalQry from './../global/global.query';
+import { glob } from '../../global_helpers/glob';
 import TercerosQry from './../terceros/terceros.query';
 import ValidacionDespachosQuery from '../validacionDespachos/validacionDespachos.query';
 
@@ -328,8 +329,63 @@ class PlanillasDespachoHelper {
         return obj
     }
 
-    async ingresar_planilla_despacho(obj){
+    async ingresar_planilla_despacho(obj: any, trxn = null){
+        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        glob.trx = trx;
+
+        var parametros = {
+            transportador_id: obj.transportador_id,
+            nombre_conductor: obj.nombre_conductor,
+            observacion: obj.observacion,
+            numero_guia_externo: obj.numero_guia_externo,
+            numero_placa_externo: obj.numero_placa_externo,
+            tipo_planilla: obj.tipo_planilla,
+            usuario_id: obj.usuarioId
+        };
+
+        let result = await this.pdQuery.ingresar_planilla_despacho(parametros, trx)
+        if(!trxn) trx.commit();
+        return result
+    }
+
+    async ingresar_documentos_planilla(obj: any, trxn = null){
+        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        glob.trx = trx;
+
+        // 0 Farmacias, 1 Clientes, 2 Otras empresas
+        let tablas = ["inv_planillas_detalle_farmacias", "inv_planillas_detalle_clientes", "inv_planillas_detalle_empresas"];
+        let tabla = tablas[obj.tipo]
+
+        let empresa_id = obj.empresa_id;
+        let prefijo = obj.prefijo;
+        let numero = obj.numero;
+        let estado_pedido = ''; // 3 => En zona despacho, 9 => en zona con pdtes
+        let responsable = null;
+        let usuario_id = obj.usuarioId;
+    
+        var parametros = {
+            planilla_id: obj.planilla_id,
+            empresa_id: obj.empresaId,
+            prefijo: obj.prefijo,
+            numero: obj.numero,
+            cantidad_cajas: obj.cantidad_cajas,
+            cantidad_neveras: (obj.cantidad_neveras === '') ? 0 : obj.cantidad_neveras,
+            cantidad_bolsas: (obj.cantidad_bolsas === '') ? 0 : obj.cantidad_bolsas,
+            temperatura_neveras: (obj.temperatura_neveras === '') ? null : obj.temperatura_neveras,
+            observacion: obj.observacion,
+            tipo_id_tercero: obj.tipo_id_tercero,
+            tercero_id: obj.tercero_id,
+            tipo: obj.tipo,            
+            empresa_cliente: obj.empresa_cliente,
+            centro_cliente: obj.centro_cliente,
+            bodega_cliente: obj.bodega_cliente,
+            usuario_id: obj.usuarioId
+        };
+
+        let result = await this.pdQuery.ingresar_documentos_planilla(tabla, parametros, trx)
         
+        if(!trxn) trx.commit();
+        return result
     }
 }
 

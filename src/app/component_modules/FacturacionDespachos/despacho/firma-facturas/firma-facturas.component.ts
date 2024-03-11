@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { Location } from '@angular/common';
 import Tabla from '../../../../helpers_g/tabla';
 import Form from '../../../../helpers_g/form';
@@ -6,13 +6,16 @@ import  { NgDialogAnimationService }  from '../../../../services/dialog.service'
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import { FacturacionDespachosService } from '../../../../services/FacturacionDespachos/facturacion-despachos/facturacion-despachos.service';
 import { StepService } from '../../../../services/step-service.service';
+import SignaturePad from 'signature_pad';
 
 @Component({
   selector: 'app-firma-facturas',
   templateUrl: './firma-facturas.component.html',
   styleUrls: ['./firma-facturas.component.scss']
 })
-export class FirmaFacturasComponent implements OnInit {
+export class FirmaFacturasComponent implements OnInit, AfterViewInit {
+    @ViewChild('signaturePad', { static: true }) signaturePadElement: ElementRef;
+    private signaturePad: any;
 
     fechaInicial:string = "";
     fechaFinal:string = "";
@@ -63,6 +66,11 @@ export class FirmaFacturasComponent implements OnInit {
             }
         });
 
+    }
+
+    ngAfterViewInit() {
+        const canvas: HTMLCanvasElement = this.signaturePadElement.nativeElement;
+        this.signaturePad = new SignaturePad(canvas);
     }
 
     /**
@@ -143,6 +151,17 @@ export class FirmaFacturasComponent implements OnInit {
 
     asignar(model: string, event: any) {
         this[model] = event;
+    }
+
+    
+    
+    limipiarFirma() {
+        this.signaturePad.clear();
+    }
+
+    saveSignature() {
+        const signatureDataUrl = this.signaturePad.toDataURL();
+        console.log(signatureDataUrl);
     }
 
 

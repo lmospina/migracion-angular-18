@@ -928,7 +928,7 @@ class PlanillasDespachoQuery {
         query.limit(elementosPorPagina).
         offset(offset).orderBy('a.fecha_registro', 'desc');
 
-        console.log("documentosDespachosPorCliente Query ---------------------------------- ", this.Glb.sql(query))
+        // console.log("documentosDespachosPorCliente Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query ,true)
         return this.Glb.checkQueryAll(result)
     }
@@ -1024,6 +1024,55 @@ class PlanillasDespachoQuery {
         // console.log("Query de consultarCantidadCajaNevera ---------------------- ", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
+    }
+
+    async ingresar_planilla_despacho(obj:any, transaccion = null){
+        var query = knex('inv_planillas_despacho').
+            returning('id').
+            insert({tipo_planilla: obj.tipo_planilla,
+                inv_transportador_id: obj.transportador_id, nombre_conductor: obj.nombre_conductor, observacion: obj.observacion,
+                numero_guia_externo: obj.numero_guia_externo, usuario_id: obj.usuario_id, numero_placa_externo: obj.numero_placa_externo
+            });
+        if (transaccion)
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("ingresar_planilla_despacho Query ---------------------------------- ", this.Glb.sql(query))
+        return this.Glb.checkQueryAll(result)
+    }
+
+    async ingresar_documentos_planilla(tabla:any, obj:any, transaccion = null){
+        var query = knex(knex.raw("" + tabla));
+
+        if (obj.tipo == '2') {
+
+            if (obj.tercero_id != undefined) {
+                query.insert({inv_planillas_despacho_id: obj.planilla_id, empresa_id: obj.empresa_id, prefijo: obj.prefijo,
+                    numero: obj.numero, cantidad_cajas: obj.cantidad_cajas, cantidad_neveras: obj.cantidad_neveras,
+                    temperatura_neveras: obj.temperatura_neveras, observacion: obj.observacion, usuario_id: obj.usuario_id,
+                    empresa_destino: obj.empresa_cliente, centro_utilidad: obj.centro_cliente, bodega: obj.bodega_cliente,
+                    cantidad_bolsas: obj.cantidad_bolsas, tipo_id_tercero: obj.tipo_id_tercero, tercero_id: obj.tercero_id
+                });
+            }else{
+                query.insert({inv_planillas_despacho_id: obj.planilla_id, empresa_id: obj.empresa_id, prefijo: obj.prefijo,
+                    numero: obj.numero, cantidad_cajas: obj.cantidad_cajas, cantidad_neveras: obj.cantidad_neveras,
+                    temperatura_neveras: obj.temperatura_neveras, observacion: obj.observacion, usuario_id: obj.usuario_id,
+                    empresa_destino: obj.empresa_cliente, centro_utilidad: obj.centro_cliente, bodega: obj.bodega_cliente,
+                    cantidad_bolsas: obj.cantidad_bolsas
+                });
+            }
+        } else {
+            query.insert({inv_planillas_despacho_id: obj.planilla_id, empresa_id: obj.empresa_id, prefijo: obj.prefijo,
+                numero: obj.numero, cantidad_cajas: obj.cantidad_cajas, cantidad_neveras: obj.cantidad_neveras,
+                temperatura_neveras: obj.temperatura_neveras, observacion: obj.observacion, usuario_id: obj.usuario_id,
+                cantidad_bolsas: obj.cantidad_bolsas
+            });
+        }
+        
+        if (transaccion)
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("ingresar_documentos_planilla Query ---------------------------------- ", this.Glb.sql(query))
+        return this.Glb.checkQueryAll(result)
     }
 }
 export default PlanillasDespachoQuery;

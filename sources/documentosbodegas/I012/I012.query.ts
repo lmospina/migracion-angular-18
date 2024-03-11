@@ -345,38 +345,7 @@ class Query {
         return this.Glb.query({result, transaccion});
     }
  
-    async agregarMovimientoCliente(obj, transaccion =null) {
-    
-        var query = knex("inv_bodegas_movimiento_devolucion_cliente").
-            insert({
-                empresa_id: obj.empresaId,
-                prefijo: obj.prefijoDocumento,
-                numero: obj.numeracionDocumento,
-                tipo_id_tercero: obj.tipo_id_tercero,
-                tercero_id: obj.tercero_id,
-                prefijo_doc_cliente: obj.prefijo_doc_cliente,
-                numero_doc_cliente: obj.numero_doc_cliente
-            });
 
-        if (transaccion) query.transacting(transaccion);
-        console.log("\n\nQuery de agregarMovimientoCliente ->   ", query.toString());
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al agregar el movimiento.', null, null, transaccion);
-
-    }
-   
-    async updateCostoTotalDocumento(obj, transaccion =null) {
-    
-        var query = knex("inv_bodegas_movimiento")
-            .where('prefijo', obj.prefijoDocumento)
-            .andWhere('numero', obj.numeracionDocumento)
-            .update('total_costo', obj.valorTotalFactura);
-
-        if (transaccion) query.transacting(transaccion);
-        console.log("\n\nQuery de updateCostoTotalDocumento ->   ", query.toString());
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el costo total del documento.', null, null, transaccion);
-    }
     
     async consultarSaldoFactura(obj, transaccion =null) {
     
@@ -408,44 +377,6 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al actualizar el saldo factura.', null, null, transaccion);
     }
   
-    async eliminarMovimientoDevolucionCliente(obj, transaccion =null) {
-    
-        var query = knex("inv_bodegas_movimiento_tmp_devolucion_cliente").
-        where('doc_tmp_id', obj.docTmpId).
-        andWhere('usuario_id', obj.usuarioId).
-        del();
-
-        if (transaccion) query.transacting(transaccion);
-        console.log("\n\nQuery de eliminarMovimientoDevolucionCliente ->   ", query.toString());
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el movimiento de devolucion.', null, null, transaccion);
-    }
-    
-    async eliminarDocumentoTemporal_d(obj, transaccion =null) {
-    
-        var query = knex("inv_bodegas_movimiento_tmp_d").
-            where('doc_tmp_id', obj.docTmpId).
-            andWhere('usuario_id', obj.usuarioId).
-            del();
-
-        if (transaccion) query.transacting(transaccion);
-        console.log("\n\nQuery de eliminarDocumentoTemporal_d ->   ", query.toString());
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el detalle del movimiento de devolucion.', null, null, transaccion);
-    }
-   
-    async eliminarDocumentoTemporal(obj, transaccion =null) {
-    
-        var query = knex("inv_bodegas_movimiento_tmp").
-        where('doc_tmp_id', obj.docTmpId).
-        andWhere('usuario_id', obj.usuarioId).
-        del();
-
-        if (transaccion) query.transacting(transaccion);
-        console.log("\n\nQuery de eliminarDocumentoTemporal_d ->   ", query.toString());
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el detalle del movimiento de devolucion.', null, null, transaccion);
-    }
 
     async generarMovimientoDevolucionClienteTmp(obj, transaccion =null) 
     {

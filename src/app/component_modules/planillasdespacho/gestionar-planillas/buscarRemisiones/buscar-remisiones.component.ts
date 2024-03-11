@@ -28,19 +28,21 @@ export class BuscarRemisiones implements OnInit {
     filtroBusquedaCF: any = ''
     filtroBusquedaDB: any = ''
     listaSeleccion: Array<any> = [
-        { text: "Farmacias", value: 1, placeholder: "Farmacias" },
-        { text: "Clientes", value: 2, placeholder: "Clientes" },
-        { text: "Otras Empresas", value: 3, placeholder: "Otras Empresas" }
+        { text: "Farmacias", value: 0, placeholder: "Farmacias" },
+        { text: "Clientes", value: 1, placeholder: "Clientes" },
+        { text: "Otras Empresas", value: 2, placeholder: "Otras Empresas" }
       ]
     valueSeleccion: any 
     checkLios: boolean = false
     listaDocumentosBodegas: any = []
+    valueSeleccionadoDB: any
     listaClientesFarmacias: any = []
     valueSeleccionadoCF: any
     codLaboratorio: any
     multipleDB: any = []
     listaClientes: any = []
-    // listaCajasNeverasBolsas: any
+    numPlantillaGenerada: any
+    valueObservacion:String = ''
 
     constructor(public dialogRef: MatDialogRef<GenerarPlantilla>,
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -56,6 +58,7 @@ export class BuscarRemisiones implements OnInit {
     //---------------------------------Funciones---------------------------------//
 
     async ngOnInit(): Promise<void> {
+        console.log("this.data ------------------------- ", this.data);
         this.valueSeleccion = this.listaSeleccion[0]
         this.subscribeOpenedMenu()
         this.inicializarTablaCF();
@@ -64,22 +67,33 @@ export class BuscarRemisiones implements OnInit {
         this.tabla.resizeTable(100);
     }
 
+    closeDialog() {
+        if (this.numPlantillaGenerada != undefined) {
+            let obj = {
+                idPlantilla: this.numPlantillaGenerada
+            }
+            this.dialogRef.close(obj);
+        }else{
+            this.dialogRef.close({});
+        }
+    }
+
     async asignar(campo:string, $event){
         this[campo] = $event
         if (campo == 'valueSeleccion') {
-            if (this.valueSeleccion.value == 1) {
+            if (this.valueSeleccion.value == 0) {
                 this.listaDocumentosBodegas = []
                 this.inicializarTablaDB();
                 await this.listarCentrosUtilidadbodega('')
                 this.tabla.resizeTable(100);
                 return
-            }else if (this.valueSeleccion.value == 2) {
+            }else if (this.valueSeleccion.value == 1) {
                 this.listaDocumentosBodegas = []
                 this.inicializarTablaDB();
                 await this.listarClientesCiudad('')
                 this.tabla.resizeTable(100);
                 return
-            }else if(this.valueSeleccion.value == 3){
+            }else if(this.valueSeleccion.value == 2){
                 this.listaDocumentosBodegas = []
                 this.inicializarTablaDB();
                 await this.listarDocumentosOtrasSalidas('')
@@ -120,11 +134,13 @@ export class BuscarRemisiones implements OnInit {
         this.listaClientesFarmacias[index].check = $event.srcElement.checked
         if ($event.srcElement.checked) {
             this.valueSeleccionadoCF = row
-            if (this.valueSeleccion.value == 1) {
+            console.log("valueSeleccionadoCF -------------------------- ", this.valueSeleccionadoCF);
+            
+            if (this.valueSeleccion.value == 0) {
                 await this.documentosDespachosPorFarmacia(row, '')
-            }else if (this.valueSeleccion.value == 2) {
+            }else if (this.valueSeleccion.value == 1) {
                 await this.documentosDespachosPorCliente(row, '')
-            }else if(this.valueSeleccion.value == 3){
+            }else if(this.valueSeleccion.value == 2){
                 await this.listarNumeroPrefijoOtrasSalidas(row, '')
                 if (row.descripcion == 'PRB') { //cambiar por LO
                     await this.listarCentrosUtilidadbodegaClientes('')
@@ -136,31 +152,42 @@ export class BuscarRemisiones implements OnInit {
             }
         }else{
             this.listaDocumentosBodegas = []
+            this.valueSeleccionadoDB = undefined
             this.inicializarTablaDB();
             this.tabla.resizeTable(100)
         }
     } 
 
     async buscarClientesFarmacias(){
-        if (this.valueSeleccion.value == 1) {
+        if (this.valueSeleccion.value == 0) {
             await this.listarCentrosUtilidadbodega(this.filtroBusquedaCF)
             return
-        }else if (this.valueSeleccion.value == 2) {
+        }else if (this.valueSeleccion.value == 1) {
             await this.listarClientesCiudad(this.filtroBusquedaCF)
             return
-        }else if(this.valueSeleccion.value == 3){
+        }else if(this.valueSeleccion.value == 2){
             await this.listarDocumentosOtrasSalidas(this.filtroBusquedaCF)
             return
         }
     }
 
     async buscarDocumentosBodegas(){
-
+        this.valueSeleccionadoDB = undefined
+        if (this.valueSeleccion.value == 0) {
+            await this.documentosDespachosPorFarmacia(this.valueSeleccionadoCF, this.filtroBusquedaDB)
+            return
+        }else if (this.valueSeleccion.value == 1) {
+            await this.documentosDespachosPorCliente(this.valueSeleccionadoCF, this.filtroBusquedaDB)
+            return
+        }else if(this.valueSeleccion.value == 2){
+            await this.listarNumeroPrefijoOtrasSalidas(this.valueSeleccionadoCF, this.filtroBusquedaDB)
+            return
+        }
     }
 
     async adicionarDocBodega(row){
-        
-        console.log("adicionarDocBodega rweo ...----------------------- ", row);
+        console.log("adicionarDocBodega --------------------------- ", row);
+        this.valueSeleccionadoDB = row
         let obj = {
             prefijo: row.prefijo,
             numero: row.numero,
@@ -168,43 +195,84 @@ export class BuscarRemisiones implements OnInit {
         }
         
         let result = await this.consultarCantidadCajaNevera(obj)
-        console.log("consultarCantidadCajaNevera rweo ...----------------------- ", result);
 
         if (row.cajas == result.totalCajas && row.nevera == result.totalNeveras && row.bolsa == result.totalBolsas) {
-            console.log("pasa -----------  para insertar  ---------------- ");
             
+            row.cantidad_cajas = result.totalCajas
+            row.cantidad_neveras = result.totalNeveras
+            row.cantidad_bolsas = result.totalBolsas
+
+            this.gestionarPlanillaDespacho(row)
         }else{
             this._snackBar.open('Las cantidades de cajas,bolsas y/o neveras NO coinciden con las cantidades auditadas; Nro cajas Auditadas: '+result.totalCajas+', Nro neveras Auditadas: '+result.totalNeveras+', Nro bolsas Auditadas: '+result.totalBolsas+'', 'w')
             return
         }
     }
 
-    async modificarDocBodega(row){
-
+    async gestionarPlanillaDespacho(obj){
+        if (this.data.numero_guia == 0) {
+            await this.generarPlanillaDespacho()
+            
+            await this.ingresarDocumentosPlantilla(obj)
+        }
     }
 
-    validaRowTablaDB(row, valida):boolean{
-        if (valida = 1) {
-            if (row.cajas > 0 || row.nevera > 0 || row.bolsa > 0) {
-                return false
-            }else{
-                return true
-            }
+    // that.gestionar_planilla_despacho = function (callback) {
+
+    //     $scope.planilla.set_documento($scope.datos_view.documento_seleccionado);
+
+    //     if ($scope.planilla.get_numero_guia() === 0) {
+
+    //         that.generar_planilla_despacho(function (continuar) {
+
+    //             if (continuar) {
+
+    //                 that.ingresar_documentos_planilla(function (continuar) {
+
+    //                     if (callback)
+    //                         callback(continuar);
+    //                 });
+    //             } else {
+    //                 if (callback)
+    //                     callback(continuar);
+    //             }
+    //         });
+    //     } else {
+    //         that.ingresar_documentos_planilla(function (continuar) {
+    //             if (callback)
+    //                 callback(continuar);
+    //         });
+    //     }
+    // };
+
+    async modificarDocBodega(row){
+        console.log("modificarDocBodega -------------------------------- ", row);        
+    }
+
+    validaRowTablaDB(row, valida, lios):boolean{
+        if (lios) {
+            return true
         }else{
-            if (row.cliente != undefined) {
+            if (valida = 1) {
                 if (row.cajas > 0 || row.nevera > 0 || row.bolsa > 0) {
                     return false
                 }else{
                     return true
                 }
             }else{
-                return true
+                if (row.cliente != undefined) {
+                    if (row.cajas > 0 || row.nevera > 0 || row.bolsa > 0) {
+                        return false
+                    }else{
+                        return true
+                    }
+                }else{
+                    return true
+                }
             }
         }
-        return true
     }
-    // dato a a validar cantidad_cajas cantidad_bolsas cantidad_neveras
-    // Las cantidades de cajas,bolsas y/o neveras NO coinciden con las cantidades auditadas; Nro cajas Auditadas: 0, Nro neveras Auditadas: 0, Nro bolsas Auditadas: 5
+
 
     //-----------------------------------Tabla-----------------------------------//
 
@@ -227,7 +295,7 @@ export class BuscarRemisiones implements OnInit {
     inicializarTablaDB() {
         let width = 150
         let columns: any = []      
-        if (this.valueSeleccion.value == 3) {            
+        if (this.valueSeleccion.value == 2) {            
             columns = [
                 {name: '', width: 1},
                 {name: 'Grupo', prop: 'id', width: 1},
@@ -376,5 +444,108 @@ export class BuscarRemisiones implements OnInit {
         if(this._snackBar.valError(result)) return []
         return result.payload
     }
+
+    //////// -------------------------------
+
+    async generarPlanillaDespacho(){
+        let obj = {
+            transportador_id: this.data.transportador_id,
+            nombre_conductor: this.data.nombre_conductor,
+            observacion: this.data.observacion,
+            numero_guia_externo: this.data.numero_guia_externo,
+            numero_placa_externo: this.data.numero_placa_externo,
+            tipo_planilla: this.data.tipo_planilla,
+        }
+        let result = await this.pdService.post('generarPlanillaDespacho', obj)
+        if(this._snackBar.valError(result)) return []
+        if (!result.error) {
+            this._snackBar.open('Planilla despacho regitrada correctamente')
+            this.numPlantillaGenerada = result.payload[0].id
+            
+        }
+
+        return result.payload
+    }
+
+    async ingresarDocumentosPlantilla(row){
+        let obj = {
+            planilla_id: this.numPlantillaGenerada,
+            prefijo: row.prefijo,
+            numero: row.numero,
+            cantidad_cajas: row.cajas,
+            cantidad_neveras: row.nevera,
+            cantidad_bolsas: row.bolsa,
+            temperatura_neveras: row.nevera > 0 ? '3.2' : '', //$scope.planilla.get_documento().get_temperatura_neveras(),
+            observacion: this.valueObservacion,//$scope.planilla.get_documento().get_observacion(),
+            tipo_id_tercero: '',
+            tercero_id: '',
+            empresa_cliente: '',
+            centro_cliente: '',
+            bodega_cliente: '',
+            tipo: this.valueSeleccion.value
+        }
+
+        if (this.valueSeleccion.value == 2) {
+            obj.tipo_id_tercero = row.cliente.tipo_id_tercero != ''? row.cliente.tipo_id_tercero : ''
+            obj.tercero_id = row.cliente.tercero_id != ''? row.cliente.tercero_id : ''
+            obj.empresa_cliente = row.cliente.empresa_id
+            obj.centro_cliente = row.cliente.centro_utilidad_id
+            obj.bodega_cliente = row.cliente.bodega
+        }
+
+        console.log("ingresarDocumentosPlantilla --------------------- ", obj);
+        
+
+        let result = await this.pdService.post('ingresarDocumentosPlanillaDespacho', obj)
+        if(this._snackBar.valError(result)) return []
+        return result.payload
+    }
+
+    
+    // that.ingresar_documentos_planilla = function (callback) {
+
+    //     var obj = {
+    //         session: $scope.session,
+    //         data: {
+    //             planillas_despachos: {
+    //                 planilla_id: $scope.planilla.get_numero_guia(),
+    //                 empresa_id: $scope.planilla.get_documento().get_empresa_id(),
+    //                 prefijo: $scope.planilla.get_documento().get_prefijo(),
+    //                 numero: $scope.planilla.get_documento().get_numero(),
+    //                 cantidad_cajas: $scope.planilla.get_documento().get_cantidad_cajas(),
+    //                 cantidad_neveras: $scope.planilla.get_documento().get_cantidad_neveras(),
+    //                 cantidad_bolsas: $scope.planilla.get_documento().get_cantidad_bolsas(),
+    //                 temperatura_neveras: $scope.planilla.get_documento().get_cantidad_neveras() > 0 ? '3.2' : '', //$scope.planilla.get_documento().get_temperatura_neveras(),
+    //                 observacion: $scope.planilla.get_documento().get_observacion(),
+    //                 tipo_id_tercero: $scope.planilla.get_documento().get_tercero().tipo_id_tercero,
+    //                 tercero_id: $scope.planilla.get_documento().get_tercero().tercero_id,
+    //                 tipo: $scope.datos_view.opcion_predeterminada
+    //             }
+    //         }
+    //     };
+
+    //     if ($scope.datos_view.opcion_predeterminada === '2') {
+    //         obj.data.planillas_despachos.empresa_cliente = $scope.planilla.get_documento().get_tercero().empresa_id;
+    //         obj.data.planillas_despachos.centro_cliente = $scope.planilla.get_documento().get_tercero().centro_utilidad;
+    //         obj.data.planillas_despachos.bodega_cliente = $scope.planilla.get_documento().get_tercero().codigo;
+    //     }
+
+    //     Request.realizarRequest(API.PLANILLAS.INGRESAR_DOCUMENTOS, "POST", obj, function (data) {
+
+    //         AlertService.mostrarMensaje("warning", data.msj);
+
+    //         if (data.status === 200) {
+    //             $scope.planilla.set_documentos($scope.datos_view.documento_seleccionado);
+    //             $scope.datos_view.documento_seleccionado = Documento.get();
+
+    //             $scope.buscar_documentos_bodega($scope.datos_view.tercero_seleccionado);
+
+    //             callback(true);
+    //         } else {
+    //             callback(false);
+    //         }
+    //     });
+
+    // };
 
 }

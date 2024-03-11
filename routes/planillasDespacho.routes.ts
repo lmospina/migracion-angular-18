@@ -51,6 +51,9 @@ router.route('/consultarCantidadCajaNevera')
 router.route('/generarPlanillaDespacho')
     .post((req:any, res:any) => tcWrapper(planillasDespacho.generarPlanillaDespacho, wrap, req, res)());
 
+router.route('/ingresarDocumentosPlanillaDespacho')
+    .post((req:any, res:any) => tcWrapper(planillasDespacho.ingresarDocumentosPlanillaDespacho, wrap, req, res)());
+
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

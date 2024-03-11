@@ -1,6 +1,6 @@
 <div style="width: 100%;">
     <div style="text-align: center; padding-bottom: 5px;">
-        <h1 style="margin-bottom:5px; display: inline;">Generar Plantilla - Guia # {{numeroPlantilla}}</h1>
+        <h1 style="margin-bottom:5px; display: inline;" [ngClass]="numeroPlantilla == 0? '' : 'plantillaTop'">Generar Plantilla - Guia # {{numeroPlantilla}}</h1>
         <button mat-icon-button class="close-button" [mat-dialog-close]="true">
             <mat-icon class="close-icon" color="warn">close</mat-icon>
         </button>
@@ -23,7 +23,7 @@
                     (valueChange)="asignar('valueNumGuia', $event)" disabled>
             </mat-form-field>
             
-            <mat-form-field style="width: calc(40% - 5px);" class="dft_mr_right_10">
+            <mat-form-field style="width: calc(40% - 5px);" class="dft_mr_right_5 dft_mr_left_5">
                 <mat-label>Observacion</mat-label>
                 <textarea matInput placeholder="Escriba una observacion" [(ngModel)]="valueObservacion" id="observacion" 
                     (ngModelChange)="asignar('valueObservacion', $event)" required></textarea>
@@ -51,7 +51,7 @@
             <h1>04/03/2024</h1>
             
             <mat-label>Estado</mat-label>
-            <h1>Activa</h1>
+            <h1>{{estadoPlantilla}}</h1>
         </div>
     </div>
 </div>

@@ -58,7 +58,7 @@ export class GestionarPlanillasComponent implements OnInit {
 
   async generarPlantilla(){
     const dialogRef = this.dialog.open(GenerarPlantilla,{
-      data: {fechaInicial: this.fechaInicial, fechaFinal: this.fechaFinal},
+      data: {fechaInicial: this.fechaInicial, fechaFinal: this.fechaFinal, estadoPlantilla: '1'},
       maxWidth: '95vw',
       maxHeight: '95vh',
       width: '100%',

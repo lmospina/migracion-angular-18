@@ -647,6 +647,12 @@ class documentosBodegasHelpers {
       formatoDocumentoPdf = 'documentoI012.html'
       complementos = await this.complementosPdfI012( {total_costo: documento_cabecera.payload[0].total_costo, ...parametros});
     }
+    else if (parametros.tipo_doc_bodega_id == 'I014') {
+      complementos = await this.complementosPdfI012( {total_costo: documento_cabecera.payload[0].total_costo, ...parametros});
+      complementos['num_remision']=complementos['num_factura']
+      formatoDocumentoPdf = 'documentoI014.html';
+      
+    }
     else
     {
       throw {msg:`El documento ${parametros.tipo_doc_bodega_id} no se ecuentra parametrizado.`}
@@ -721,7 +727,7 @@ class documentosBodegasHelpers {
     var resultado = {};
     let listarClienteId: any = await this.listarClienteId(parametros);
     let factura: any = await this.I012Query.listarFacturas(obj);
-    
+  
     resultado['valorTotal'] =  parseFloat(parametros.total_costo).toFixed(2);;
     resultado['cliente'] =  listarClienteId[0].tipo_id_tercero +" "+listarClienteId[0].tercero_id+": "+listarClienteId[0].nombre_tercero;
     resultado['num_factura'] = parametros.prefijo_doc_cliente + " - " + parametros.numero_doc_cliente;

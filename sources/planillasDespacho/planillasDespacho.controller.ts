@@ -262,6 +262,40 @@ export default class PlanillasDespachoController {
         let response = await this.pdHelper.ingresar_documentos_planilla(data);
         res.send(this.Glb.r({ error: false, payload: response }));
     }
+        
+    /**
+     * +Descripcion: Lista las otras empresas
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async modificarLioDocumento(req:any, res:any){
+        var data: any = req.body
+        let campos = [
+            {op: 'documentos', txt: 'Documentos'},
+            {op: 'numeroGuia', txt: 'Numero de Guia'},
+            {op: 'observacion', txt: 'Observacion'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.pdHelper.modificarLioDocumento(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+        
+    /**
+     * +Descripcion: Lista las otras empresas
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async gestionarLios(req:any, res:any){
+        var data: any = req.body
+        let campos = [
+            {op: 'documentos', txt: 'Documentos'},
+            {op: 'numeroGuia', txt: 'Numero de Guia'},
+            {op: 'observacion', txt: 'Observacion'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.pdHelper.gestionarLios(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
 
 
 }

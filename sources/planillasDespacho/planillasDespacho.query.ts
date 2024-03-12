@@ -827,7 +827,7 @@ class PlanillasDespachoQuery {
         query.limit(elementosPorPagina).
         offset(offset).orderBy('a.fecha_registro', 'desc');
 
-        // console.log("documentosDespachosPorCliente Query ---------------------------------- ", query.toString())
+        console.log("documentosDespachosPorCliente Query ---------------------------------- ", query.toString())
         let result = await this.Glb.builderSelectResponse(query ,true)
         return this.Glb.checkQueryAll(result)
     }
@@ -928,7 +928,7 @@ class PlanillasDespachoQuery {
         query.limit(elementosPorPagina).
         offset(offset).orderBy('a.fecha_registro', 'desc');
 
-        // console.log("documentosDespachosPorCliente Query ---------------------------------- ", this.Glb.sql(query))
+        console.log("documentosDespachosPorFarmacia Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query ,true)
         return this.Glb.checkQueryAll(result)
     }
@@ -1074,6 +1074,154 @@ class PlanillasDespachoQuery {
         // console.log("ingresar_documentos_planilla Query ---------------------------------- ", this.Glb.sql(query))
         return this.Glb.checkQueryAll(result)
     }
+
+    async modificarLioDocumento(obj:any, transaccion = null){
+
+        let tabla = ''
+        if (obj.documentos[0].tipo == '0') {
+            tabla = "inv_planillas_detalle_farmacias";
+        } else if (obj.documentos[0].tipo == '1') {
+            tabla = "inv_planillas_detalle_clientes";
+        } else if (obj.documentos[0].tipo == '2') {
+            tabla = "inv_planillas_detalle_empresas";
+        }
+        
+        var query = knex(knex.raw(tabla))
+            .where(knex.raw(`(id, prefijo, numero) in (${obj.documentos.map(doc => `('${doc.id? doc.id : doc.id_aprobacion_planillas}','${doc.prefijo}', '${doc.numero}')`).join(',')})`))
+            .update({
+                cantidad_cajas: obj.totalCaja,
+                cantidad_neveras: obj.cantidadNeveras,
+                cantidad_bolsas: obj.cantidadBolsas,
+                temperatura_neveras: obj.temperatura,
+                observacion: obj.observacion,
+                numero_lios: obj.cantidadLios,
+            })
+
+        if (transaccion)
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("modificarLioDocumento Query ---------------------------------- ", this.Glb.sql(query))
+        return this.Glb.checkQueryAll(result)
+    }
+
+    async insertarLioDocumento(obj:any, transaccion = null){
+
+        let documento
+        let lengthDatos = obj.documentos.length
+        let count = 0
+        let sql = ''
+        let tabla = ''
+        
+        while (count <= lengthDatos) {
+            documento = obj.documentos[count]
+
+            if (documento.tipo == '0') {
+                tabla = "inv_planillas_detalle_farmacias";
+            } else if (documento.tipo == '1') {
+                tabla = "inv_planillas_detalle_clientes";
+            }
+
+            if (obj.documentos[0].tipo != '2') {
+                sql = "INSERT INTO " + tabla + " (\
+                    inv_planillas_despacho_id, \
+                    empresa_id, \
+                    prefijo,\
+                    numero, \
+                    cantidad_cajas,\
+                    cantidad_neveras,\
+                    cantidad_bolsas,\
+                    temperatura_neveras,\
+                    observacion, \
+                    usuario_id,\
+                    fecha_registro,\
+                    numero_lios,\
+                    lio_id)\
+                    (select " + obj.numeroGuia + " as inv_planillas_despacho_id,\
+                    empresa_id,\
+                    prefijo,\
+                    numero,\
+                    " + obj.totalCaja + " as totalCajas,\
+                    " + obj.cantidadNeveras + " as cantidad_neveras,\
+                    " + obj.cantidadBolsas + " as cantidad_bolsas,\
+                    " + obj.temperatura + " as temperatura_neveras,\
+                    " + obj.observacion + " as observacion,\
+                    " + parseInt(obj.usuarioId) + " as usuario_id,\
+                    now() as fecha_registro,\
+                    " + obj.cantidadLios + " as numero_lios, \
+                    (SELECT nextval('inv_planilla_despacho_lio_seq'::regclass)) as lio_id \
+                    FROM inv_bodegas_movimiento_d\
+                    WHERE empresa_id = :1\
+                    AND prefijo= :2\
+                    AND numero = :3\
+                    GROUP BY 1,2,3,4,6,7,8,9,10,1)";
+            } else {
+                sql = "INSERT INTO inv_planillas_detalle_empresas(\
+                    inv_planillas_despacho_id, \
+                    empresa_id, \
+                    prefijo,\
+                    numero, \
+                    cantidad_cajas,\
+                    cantidad_neveras,\
+                    cantidad_bolsas,\
+                    temperatura_neveras,\
+                    observacion, \
+                    usuario_id,\
+                    fecha_registro,\
+                    empresa_destino, \
+                    centro_utilidad,\
+                    bodega,\
+                    numero_lios,\
+                    lio_id\
+                    )\
+                    (select " + obj.numeroGuia + " as inv_planillas_despacho_id,\
+                    aa.empresa_id,\
+                    bb.prefijo,\
+                    bb.numero,\
+                    " + obj.totalCaja + " as totalCajas,\
+                    " + obj.cantidadNeveras + " as cantidad_neveras,\
+                    " + obj.cantidadBolsas + " as cantidad_bolsas,\
+                    " + obj.temperatura + " as temperatura_neveras,\
+                    " + obj.observacion + " as observacion,\
+                    " + parseInt(obj.usuarioId) + " as usuario_id,\
+                    now() as fecha_registro,\
+                    :4 as empresa_destino,\
+                    :5 as centro_utilidad,\
+                    :6 as bodega,\
+                    " + obj.cantidadLios + " as numero_lios, \
+                    (SELECT nextval('inv_planilla_despacho_lio_seq'::regclass)) as lio_id \
+                    FROM aprobacion_despacho_planillas as aa \
+                    INNER JOIN aprobacion_despacho_planillas_d as bb ON aa.id_aprobacion_planillas = bb.id_aprobacion_planillas\
+                    WHERE  aa.empresa_id = :1\
+                    AND bb.prefijo= :2\
+                    AND bb.numero = :3\
+                    GROUP BY 1,2,3,4,5,6,7,8,9,10,1)";
+            }
+
+            var query = knex.raw(sql, {1: documento.empresa_id, 2: documento.prefijo, 3: documento.numero, 4: documento.tercero.empresa_id, 5: documento.tercero.centro_utilidad, 6: documento.tercero.codigo});
+
+            // if (transaccion)
+            //     query.transacting(transaccion)
+            let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+            count++
+            if(count == lengthDatos){
+                return result
+            }
+        }
+
+
+
+        // let observacion = obj.observacion.lenght == 0 ? documento.prefijo + " - " + documento.numero : "'" + obj.observacion + "'";
+
+    }
+
+    // async consecutivoLio(){
+    //     var sql = " SELECT nextval('inv_planilla_despacho_lio_seq'::regclass); "
+    //     var query = knex.raw(sql);
+    //     // console.log("Query de consecutivoLio ---------------------- ", this.Glb.sql(query));
+    //     let result = await this.Glb.builderSelectResponse(query);
+    //     return this.Glb.checkQueryAll(result);
+    // }
+
 }
 export default PlanillasDespachoQuery;
 

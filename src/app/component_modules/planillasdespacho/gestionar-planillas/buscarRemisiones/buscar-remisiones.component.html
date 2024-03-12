@@ -129,7 +129,10 @@
 </div>
 
 <div style="direction: rtl;">
-    <button mat-button style="width: 10%; margin-top: 15px;" class="_bg_primary _color_white">
-        <span class="glyphicon glyphicon-plus" (click)="closeDialog()">Aceptar</span>
+    <button mat-button style="width: 10%; margin-top: 15px;" class="_bg_primary _color_white" *ngIf="!checkLios">
+        <span class="glyphicon glyphicon-plus" (click)="closeDialog()">Aceptar normal</span>
+    </button>
+    <button mat-button style="width: 10%; margin-top: 15px;" class="_bg_primary _color_white" *ngIf="checkLios">
+        <span class="glyphicon glyphicon-plus" (click)="documentosBodegasLios()">Aceptar lios</span>
     </button>
 </div>

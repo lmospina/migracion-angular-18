@@ -39,9 +39,9 @@ export class BuscarRemisiones implements OnInit {
     listaClientesFarmacias: any = []
     valueSeleccionadoCF: any
     codLaboratorio: any
-    multipleDB: any = []
+    multipleLiosDB: any = []
     listaClientes: any = []
-    numPlantillaGenerada: any
+    numPlantillaGenerada: any = 0
     valueObservacion:String = ''
 
     constructor(public dialogRef: MatDialogRef<GenerarPlantilla>,
@@ -59,6 +59,7 @@ export class BuscarRemisiones implements OnInit {
 
     async ngOnInit(): Promise<void> {
         console.log("this.data ------------------------- ", this.data);
+        this.numPlantillaGenerada = this.data.numero_guia
         this.valueSeleccion = this.listaSeleccion[0]
         this.subscribeOpenedMenu()
         this.inicializarTablaCF();
@@ -83,18 +84,21 @@ export class BuscarRemisiones implements OnInit {
         if (campo == 'valueSeleccion') {
             if (this.valueSeleccion.value == 0) {
                 this.listaDocumentosBodegas = []
+                this.multipleLiosDB = []
                 this.inicializarTablaDB();
                 await this.listarCentrosUtilidadbodega('')
                 this.tabla.resizeTable(100);
                 return
             }else if (this.valueSeleccion.value == 1) {
                 this.listaDocumentosBodegas = []
+                this.multipleLiosDB = []
                 this.inicializarTablaDB();
                 await this.listarClientesCiudad('')
                 this.tabla.resizeTable(100);
                 return
             }else if(this.valueSeleccion.value == 2){
                 this.listaDocumentosBodegas = []
+                this.multipleLiosDB = []
                 this.inicializarTablaDB();
                 await this.listarDocumentosOtrasSalidas('')
                 this.tabla.resizeTable(100);
@@ -102,13 +106,14 @@ export class BuscarRemisiones implements OnInit {
             }
         }else if(campo == 'check'){
             if ($event.check) {
-              this.multipleDB.push($event)
+              this.multipleLiosDB.push($event)
             }else{
-                let index = this.multipleDB.findIndex(obj => obj.id_aprobacion_planillas == $event.id_aprobacion_planillas)
+                let index = this.multipleLiosDB.findIndex(obj => obj.id_aprobacion_planillas == $event.id_aprobacion_planillas)
                 if (index !== -1) {
-                    this.multipleDB.splice(index, 1);
+                    this.multipleLiosDB.splice(index, 1);
                 }
             }
+            console.log("this.multipleLiosDB --------------------- ", this.multipleLiosDB);            
         }else if (campo == 'checkLios'){
             console.log("checkLios -------------- ", $event);
             this[campo] = $event.srcElement.checked
@@ -137,21 +142,28 @@ export class BuscarRemisiones implements OnInit {
             console.log("valueSeleccionadoCF -------------------------- ", this.valueSeleccionadoCF);
             
             if (this.valueSeleccion.value == 0) {
+                this.multipleLiosDB = []
                 await this.documentosDespachosPorFarmacia(row, '')
             }else if (this.valueSeleccion.value == 1) {
+                this.multipleLiosDB = []
                 await this.documentosDespachosPorCliente(row, '')
             }else if(this.valueSeleccion.value == 2){
+                this.multipleLiosDB = []
                 await this.listarNumeroPrefijoOtrasSalidas(row, '')
                 if (row.descripcion == 'PRB') { //cambiar por LO
+                    this.multipleLiosDB = []
                     await this.listarCentrosUtilidadbodegaClientes('')
                 }else if (row.descripcion == 'PPP') { //cambiar por ETF
+                    this.multipleLiosDB = []
                     await this.listarFarmaciasTercerosBodegas('')
                 }else{
+                    this.multipleLiosDB = []
                     await this.listarFarmaciasTerceros('')
                 }
             }
         }else{
             this.listaDocumentosBodegas = []
+            this.multipleLiosDB = []
             this.valueSeleccionadoDB = undefined
             this.inicializarTablaDB();
             this.tabla.resizeTable(100)
@@ -214,36 +226,10 @@ export class BuscarRemisiones implements OnInit {
             await this.generarPlanillaDespacho()
             
             await this.ingresarDocumentosPlantilla(obj)
+        }else {
+            await this.ingresarDocumentosPlantilla(obj)
         }
     }
-
-    // that.gestionar_planilla_despacho = function (callback) {
-
-    //     $scope.planilla.set_documento($scope.datos_view.documento_seleccionado);
-
-    //     if ($scope.planilla.get_numero_guia() === 0) {
-
-    //         that.generar_planilla_despacho(function (continuar) {
-
-    //             if (continuar) {
-
-    //                 that.ingresar_documentos_planilla(function (continuar) {
-
-    //                     if (callback)
-    //                         callback(continuar);
-    //                 });
-    //             } else {
-    //                 if (callback)
-    //                     callback(continuar);
-    //             }
-    //         });
-    //     } else {
-    //         that.ingresar_documentos_planilla(function (continuar) {
-    //             if (callback)
-    //                 callback(continuar);
-    //         });
-    //     }
-    // };
 
     async modificarDocBodega(row){
         console.log("modificarDocBodega -------------------------------- ", row);        
@@ -270,6 +256,36 @@ export class BuscarRemisiones implements OnInit {
                     return true
                 }
             }
+        }
+    }
+
+    async documentosBodegasLios(){
+        if (this.multipleLiosDB.length > 0) {            
+            if (this.numPlantillaGenerada == 0) {
+                await this.generarPlanillaDespacho()
+                
+                let obj = {
+                    documentos: this.multipleLiosDB,
+                    tipo: this.valueSeleccion.value,
+                    numGuia: this.numPlantillaGenerada
+                }
+
+                const dialogRef = this.dialog.open(seleccionDocumentosLios,{
+                    data: obj,
+                    maxWidth: '33vw',
+                    maxHeight: '85vh',
+                    width: '100%',
+                    height: '100%',
+                    // animation: { to: 'top' },
+                    disableClose: true,
+                })
+          
+                dialogRef.afterClosed().subscribe(async result => {
+
+                })
+            }
+        }else if (this.multipleLiosDB.length == 0){
+            this._snackBar.open("Debe seleccionar por lo menos un documento para despachos en lios", 'w')
         }
     }
 
@@ -502,50 +518,242 @@ export class BuscarRemisiones implements OnInit {
     }
 
     
-    // that.ingresar_documentos_planilla = function (callback) {
+}
 
-    //     var obj = {
-    //         session: $scope.session,
-    //         data: {
-    //             planillas_despachos: {
-    //                 planilla_id: $scope.planilla.get_numero_guia(),
-    //                 empresa_id: $scope.planilla.get_documento().get_empresa_id(),
-    //                 prefijo: $scope.planilla.get_documento().get_prefijo(),
-    //                 numero: $scope.planilla.get_documento().get_numero(),
-    //                 cantidad_cajas: $scope.planilla.get_documento().get_cantidad_cajas(),
-    //                 cantidad_neveras: $scope.planilla.get_documento().get_cantidad_neveras(),
-    //                 cantidad_bolsas: $scope.planilla.get_documento().get_cantidad_bolsas(),
-    //                 temperatura_neveras: $scope.planilla.get_documento().get_cantidad_neveras() > 0 ? '3.2' : '', //$scope.planilla.get_documento().get_temperatura_neveras(),
-    //                 observacion: $scope.planilla.get_documento().get_observacion(),
-    //                 tipo_id_tercero: $scope.planilla.get_documento().get_tercero().tipo_id_tercero,
-    //                 tercero_id: $scope.planilla.get_documento().get_tercero().tercero_id,
-    //                 tipo: $scope.datos_view.opcion_predeterminada
-    //             }
-    //         }
-    //     };
+@Component({
+    selector: 'app-documentos-lios',
+    template: `
+        <div style="width: 100%;">
+            <div style="text-align: center; padding-bottom: 5px;">
+                <h1 style="margin-bottom:5px; display: inline;">Documentos seleccionados</h1>
+                <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+                    <mat-icon class="close-icon" color="warn">close</mat-icon>
+                </button>
+                <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+            </div>
+        </div>
 
-    //     if ($scope.datos_view.opcion_predeterminada === '2') {
-    //         obj.data.planillas_despachos.empresa_cliente = $scope.planilla.get_documento().get_tercero().empresa_id;
-    //         obj.data.planillas_despachos.centro_cliente = $scope.planilla.get_documento().get_tercero().centro_utilidad;
-    //         obj.data.planillas_despachos.bodega_cliente = $scope.planilla.get_documento().get_tercero().codigo;
-    //     }
+        <div style="margin-top: 1%;">                
+            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+                #my_table class="material striped"
+                [columnMode]="tabla.ColumnMode.force"
+                [headerHeight]="50"
+                [footerHeight]="50"
+                [rowHeight]="35"
+                [scrollbarV]="true"
+                [rows]="listaDocumentoLios"
+                [loadingIndicator]="loadin"                    
+            >
+            <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+                    <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                        <div *ngIf="(col.name == '')" style="position: absolute;">
+                            <input class="inputCheckBoxTable" type="checkbox" disabled [checked]="true">
+                        </div>
+                        <div *ngIf="(col.name != '')">
+                            {{row[col.prop]}}
+                        </div>
+                    </ng-template>
+                </ngx-datatable-column>
+            </ngx-datatable>
+        </div>
 
-    //     Request.realizarRequest(API.PLANILLAS.INGRESAR_DOCUMENTOS, "POST", obj, function (data) {
+        <mat-divider></mat-divider>
 
-    //         AlertService.mostrarMensaje("warning", data.msj);
+        <div style="margin-top: 10px;">
+            <mat-form-field style="width: 100%;" class="dft_mr_right_5 dft_mr_left_5">
+                <mat-label>Observacion para los documentos</mat-label>
+                <textarea style="height: 80px;" matInput placeholder="Escriba una observacion" [(ngModel)]="valueObservacionLios" id="observacion" 
+                    (ngModelChange)="asignar('valueObservacionLios', $event)" required></textarea>
+            </mat-form-field>
+        </div>
 
-    //         if (data.status === 200) {
-    //             $scope.planilla.set_documentos($scope.datos_view.documento_seleccionado);
-    //             $scope.datos_view.documento_seleccionado = Documento.get();
+        <mat-divider></mat-divider>
 
-    //             $scope.buscar_documentos_bodega($scope.datos_view.tercero_seleccionado);
+        <div class="dft_flex dft_column dft_mr_top_10">
+            <div style="width: 100%; display: flex; justify-content: center; text-align: center;" >
+                <div style="width: 100%;">
+                    <mat-form-field style="width: 22%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+                        <mat-label>Cajas</mat-label>
+                        <input #inputRef1 matInput placeholder="Cajas" [(ngModel)]="valueCajas" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"
+                            (valueChange)="asignar('valueCajas', $event)">
+                    </mat-form-field>
+                    <mat-form-field style="width: 22%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+                        <mat-label>Neveras</mat-label>
+                        <input #inputRef1 matInput placeholder="Neveras" [(ngModel)]="valueNeveras" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"
+                            (valueChange)="asignar('valueNeveras', $event)">
+                    </mat-form-field>
+                    <mat-form-field style="width: 22%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+                        <mat-label>Bolsas</mat-label>
+                        <input #inputRef1 matInput placeholder="Bolsas" [(ngModel)]="valueBolsas" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"
+                            (valueChange)="asignar('valueBolsas', $event)">
+                    </mat-form-field>
+                    <mat-form-field style="width: 22%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+                        <mat-label>Lios</mat-label>
+                        <input #inputRef1 matInput placeholder="Lios" [(ngModel)]="valueLios" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"
+                            (valueChange)="asignar('valueLios', $event)">
+                    </mat-form-field>
+                </div>
+            </div>
+        </div>
 
-    //             callback(true);
-    //         } else {
-    //             callback(false);
-    //         }
-    //     });
+        <mat-divider></mat-divider>
 
-    // };
+        <div style="direction: rtl;">
+            <button mat-button style="width: 15%; margin-left: 10px;" class="_bg_primary _color_white button-disabled" [disabled]="valueObservacionLios != ''"
+                (click)="onIngresarLios()">
+                <span class="glyphicon glyphicon-plus">Guardar</span>
+            </button>
+
+            <button mat-button style="width: 15%;" class="_bg_warning _color_white button-disabled" mat-dialog-close>
+                <span class="glyphicon glyphicon-plus">Cerrar</span>
+            </button>
+        </div>
+    `,
+    styleUrls: ['./documentos-lios.component.scss']
+  })
+
+export class seleccionDocumentosLios implements OnInit {
+
+    //--------------------------Variables y Constructor--------------------------//
+
+    loadin: boolean = false
+    columnas: any = {...this.tabla.columnas}
+    listaDocumentoLios: any = []
+    valueObservacionLios: String = ''
+    valueCajas: any = 0
+    valueNeveras: any = 0
+    valueBolsas: any = 0
+    valueLios: any = 0
+    opened_: boolean;
+
+    constructor(public dialogRef: MatDialogRef<BuscarRemisiones>,
+        @Inject(MAT_DIALOG_DATA) public data: any,
+        private comunicacionesService:ComunicacionesService,
+        private pdService: planillasDespachoService,
+        private _snackBar: SnackBarService,
+        public tabla: Tabla,
+        public texto: Texto,
+        public dialog: NgDialogAnimationService,
+    ) { }
+
+
+    //---------------------------------Funciones---------------------------------//
+
+    ngOnInit(): void {
+        console.log("seleccionDocumentosLios ------------------------ ", this.data)
+        this.inicializarTabla()
+        this.listaDocumentoLios = this.data.documentos
+        this.tabla.resizeTable(300)
+    }
+
+    async asignar(campo:string, $event){
+        this[campo] = $event
+    }
+
+    validarLios():boolean{
+
+        var cantidadCajas = parseInt(this.valueCajas)
+        var cantidadLios = parseInt(this.valueLios)
+        var cantidadNeveras = parseInt(this.valueNeveras)
+        var cantidadBolsas = parseInt(this.valueBolsas)
+
+        if (isNaN(cantidadCajas) || isNaN(cantidadLios) || isNaN(cantidadNeveras) || isNaN(cantidadBolsas) || cantidadLios === 0 || cantidadCajas < 0 || cantidadNeveras < 0
+                || cantidadBolsas < 0 || (cantidadCajas === 0 && cantidadNeveras === 0 && cantidadBolsas === 0)) {
+            return false;
+        }else if (!isNaN(cantidadCajas) && !isNaN(cantidadLios) &&
+                ((cantidadCajas > 0 && cantidadLios > cantidadCajas) || (cantidadNeveras > 0 && cantidadLios > cantidadNeveras) || (cantidadBolsas > 0 && cantidadLios > cantidadBolsas))){
+            return false
+        }
+
+        return true
+    }
+
+    async onIngresarLios(){
+
+        if (!this.validarLios()) {
+            this._snackBar.open('La cantidad de cajas, neveras, bolsas o lios no son correctos', '')
+            return
+        }
+
+        if (this.data.tipo == 4) {
+            // modificarLio
+            await this.modificarLio()
+        }else{
+            // crearLio
+            await this.crearLio()
+        }
+
+    }
+
+
+    //-----------------------------------Tabla-----------------------------------//
+
+    subscribeOpenedMenu(){
+        this.comunicacionesService.opened_.subscribe(opened_ => {
+          this.opened_ = opened_;
+          this.tabla.resizeTable(600);
+        })
+    }
+    
+    inicializarTabla() {
+        let width = 150;
+        let columns:any = [
+            {name: '', width: 1},
+            {name: 'Documento Bodega', prop: 'descripcion', width: 0},
+        ];
+        this.columnas.cols = columns;
+    }
+
+
+    //---------------------------------Servicios---------------------------------//
+
+    async modificarLio(){
+        let obj = {
+            documentos: this.listaDocumentoLios,
+            totalCaja: this.valueCajas,
+            cantidadLios: this.valueLios,
+            cantidadNeveras: this.valueNeveras,
+            cantidadBolsas: this.valueBolsas,
+            numeroGuia: this.data.numGuia,
+            observacion: this.valueObservacionLios,
+            temperatura: parseInt(this.valueNeveras) > 0 ? '3.2' : '0'
+        }
+
+        let result = await this.pdService.post('modificarLioDocumento',obj)
+        if(this._snackBar.valError(result)) return []
+        return result.payload
+    }
+
+    async crearLio(){
+        let totalCajas = 0;
+        let totalNeveras = 0;
+        let totalBolsas = 0;
+
+        this.listaDocumentoLios.forEach(element => {
+            totalCajas += parseInt(element.cantidad_cajas);
+            totalNeveras += element.cantidad_neveras;
+            totalBolsas += element.cantidad_bolsas;
+        });
+        
+        if (totalCajas !== parseInt(this.valueCajas) || totalNeveras !== parseInt(this.valueNeveras) || totalBolsas !== parseInt(this.valueBolsas)) {
+            this._snackBar.open('El número de cajas, neveras o bolsas es diferente al auditado.\n Nro cajas auditadas: '+totalCajas+'\n, Nro Neveras auditadas: '+totalNeveras+ ', Nro Bolsas auditadas: '+ totalBolsas)
+            return
+        }
+
+        let obj = {
+            documentos: this.listaDocumentoLios,
+            totalCaja: this.valueCajas,
+            cantidadLios: this.valueLios,
+            cantidadNeveras: this.valueNeveras,
+            cantidadBolsas: this.valueBolsas,
+            numeroGuia: this.data.numGuia,
+            observacion: this.valueObservacionLios,
+            temperatura: parseInt(this.valueNeveras) > 0 ? '3.2' : '0'
+        }
+
+        let result = await this.pdService.post('gestionarLios',obj)
+        if(this._snackBar.valError(result)) return []
+        return result.payload
+    }
 
 }

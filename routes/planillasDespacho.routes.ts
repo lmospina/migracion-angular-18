@@ -54,6 +54,12 @@ router.route('/generarPlanillaDespacho')
 router.route('/ingresarDocumentosPlanillaDespacho')
     .post((req:any, res:any) => tcWrapper(planillasDespacho.ingresarDocumentosPlanillaDespacho, wrap, req, res)());
 
+router.route('/modificarLioDocumento')
+    .post((req:any, res:any) => tcWrapper(planillasDespacho.modificarLioDocumento, wrap, req, res)());
+
+router.route('/gestionarLios')
+    .post((req:any, res:any) => tcWrapper(planillasDespacho.gestionarLios, wrap, req, res)());
+
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

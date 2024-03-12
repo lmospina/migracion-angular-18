@@ -101,7 +101,7 @@
                 <div class="div_center" *ngIf="(col.name == 'Opciones')">
                     <button mat-icon-button  aria-label="Example icon-button with a menu" title="Opciones" (click)="modificarRemision(row)">
                         <mat-icon>more_vert</mat-icon>
-                    </button>                    
+                    </button>
                 </div>
                 <div *ngIf="(col.name == '')" style="position: absolute;">
                     <input type="checkbox" [(ngModel)]="row.check" (change)="asignar('check', row)" >
@@ -110,5 +110,3 @@
         </ngx-datatable-column>
     </ngx-datatable>
 </div>
-    
-

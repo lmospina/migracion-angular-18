@@ -190,6 +190,8 @@ const ApiRoutes = {
         consultarCantidadCajaNevera: ruta('consultarCantidadCajaNevera', planillasDespacho),
         generarPlanillaDespacho: ruta('generarPlanillaDespacho', planillasDespacho),
         ingresarDocumentosPlanillaDespacho: ruta('ingresarDocumentosPlanillaDespacho', planillasDespacho),
+        modificarLioDocumento: ruta('modificarLioDocumento', planillasDespacho),
+        gestionarLios: ruta('gestionarLios', planillasDespacho),
     },
 
     gestionarPedidosFarmacias : {

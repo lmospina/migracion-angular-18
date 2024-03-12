@@ -387,6 +387,28 @@ class PlanillasDespachoHelper {
         if(!trxn) trx.commit();
         return result
     }
+
+    async modificarLioDocumento(obj: any, trxn = null){
+        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        glob.trx = trx;
+
+        let result = await this.pdQuery.modificarLioDocumento(obj, trx)
+        
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
+        return result
+    }
+
+    async gestionarLios(obj: any, trxn = null){
+        // let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        // glob.trx = trx;
+
+        let result = await this.pdQuery.insertarLioDocumento(obj)
+        
+        // if(!trxn) trx.rollback();
+        // if(!trxn) trx.commit();
+        return result
+    }
 }
 
 export default PlanillasDespachoHelper;

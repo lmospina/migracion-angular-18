@@ -1116,8 +1116,7 @@ class DocumentosBodegasQuery {
             fc_descripcion_producto("b"."codigo_producto") as nombre,
             "a"."total_costo",
             "a"."valor_unitario",
-            "param"."torre"
-            
+            STRING_AGG(param.torre, ', ') AS torre
         from
             "inv_bodegas_movimiento_d" as "a"
         inner join
@@ -1126,12 +1125,14 @@ class DocumentosBodegasQuery {
         left join
             "param_torreproducto" as "param"
                 on "param"."codigo_producto" = "a"."codigo_producto"
+                and "param"."empresa_id" = "a"."empresa_id"
         where
             "a"."empresa_id" = :1
             and "a"."prefijo" = :2
             and "a"."numero" = :3
+            group by 1, 2, 3, 4, 5, 6, 7
         order by
-            "param"."torre" asc`;
+            torre asc`;
 
             const query = knex.raw(sql, { 1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero });
 

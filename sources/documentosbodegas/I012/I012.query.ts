@@ -199,7 +199,7 @@ class Query {
             knex.raw("(\"a\".\"valor_unitario\" +(\"a\".\"valor_unitario\" *(\"a\".\"porc_iva\"/100))) as valor_unitario_iva"),
             knex.raw("((\"a\".\"cantidad\") * (\"a\".\"valor_unitario\" +(\"a\".\"valor_unitario\" *(\"a\".\"porc_iva\"/100)))) as valor_total_iva"),
             "i.costo",
-            "param.torre",
+            knex.raw("STRING_AGG(param.torre, ', ') AS torre"),
             "invenPro.tipo_producto_id"
         ];
     
@@ -248,12 +248,16 @@ class Query {
                     .on("a.empresa_id", "i.empresa_id")
         })
         .innerJoin("inventarios_productos AS invenPro ", "a.codigo_producto", "invenPro.codigo_producto")
-            .leftJoin("param_torreproducto AS param", "a.codigo_producto", "param.codigo_producto")
+            .leftJoin('param_torreproducto as param', function () {
+                this.on("param.codigo_producto", "a.codigo_producto")
+                .on("param.empresa_id", "a.empresa_id");
+            })
             .where('a.prefijo', obj.prefijo)
             .andWhere("a.factura_fiscal", obj.numero_doc)
             .andWhere("a.empresa_id", obj.empresaId)
-            .andWhere(knex.raw("(\"a\".\"cantidad\" <> \"a\".\"cantidad_devuelta\")"));
-        
+            .andWhere(knex.raw("(\"a\".\"cantidad\" <> \"a\".\"cantidad_devuelta\")"))
+            .groupBy(knex.raw(`1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 16, 18`));
+
         if (transaccion) query.transacting(transaccion);
         console.log("\n\nQuery de listarProductosFacturas ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);

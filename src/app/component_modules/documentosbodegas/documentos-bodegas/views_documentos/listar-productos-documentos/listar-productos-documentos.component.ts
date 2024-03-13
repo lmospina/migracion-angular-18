@@ -139,10 +139,12 @@ export class ListarProductosDocumentosComponent implements OnInit {
    * @param lote 
    */
   async seleccionarLote(lote) {
+    console.log("veamos el lote >>>> ", lote);
+    
     if (lote.Cantidad == null) {
       this._snackBar.open(`la cantidad esta vacia.`, 'e');
 
-    } else if (lote.Cantidad > lote.Existencias) {
+    } else if (lote.Cantidad > lote.existencia_actual) {
       this._snackBar.open(`"La cantidad no puede ser mayor a la existencia`, 'e');
 
     } else {
@@ -342,7 +344,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
             {name: 'lote', prop: 'lote', width: 225},
             {name: 'Fecha Vencimiento', prop: 'fecha_v', width: 250},
             {name: 'Existencias', prop: 'existencia_actual', width: 250 },
-            {name: 'Cantidad Disponible', prop: null, width: 225},
+            {name: 'Cantidad', prop: null, width: 225},
             {name: 'Opcion',  prop: 'dft_action', width: 250},
         ];
         this.columnasLotes.cols = columnsLotes;

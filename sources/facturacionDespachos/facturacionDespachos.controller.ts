@@ -136,6 +136,19 @@ export default class FacturacionDespachosController {
     }
 
 
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async guardarFirma(req:Request, res:Response){
+        console.log('generarFacturaXConsumo :::::::::::', req.body);
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(req.body, [{op: 'empresaId', txt: 'empresa'}, {op: 'firma', txt: 'firma'}, {op: 'facturas', txt: 'facturas', array: true},]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.guardarFirma(req.body);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }W
+
+
 
 
 
@@ -402,6 +415,20 @@ export default class FacturacionDespachosController {
         let payload = await this.fncsHlp.procesarDespachos(data);
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
+
+
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async obtenerPedidosClientes(req:Request, res:Response){
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(req.query, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'}]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.fndsQry.obtenerPedidosClientes(req.query);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
 
 
 

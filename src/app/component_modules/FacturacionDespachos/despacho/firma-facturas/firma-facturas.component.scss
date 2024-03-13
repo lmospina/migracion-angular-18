@@ -1,12 +1,14 @@
 .mat-button-dropdown-container {
     display: flex;
-    align-items: center;
+    align-items: center; /* Centrar verticalmente los elementos */
 }
 
-.mat-button-dropdown-container button {
-    margin-right: 15px; /* Ajusta el margen entre el botón y el campo de formulario */
+.fixed-size-button {
+    width: auto;
+    vertical-align: middle; /* Centrar verticalmente el contenido del botón */
 }
 
-.mat-button-dropdown-container mat-form-field {
-    flex: 1; /* Para que el campo de formulario ocupe todo el espacio restante */
+.input-wrapper {
+    flex: 1;
+    margin-right: 15px;
 }

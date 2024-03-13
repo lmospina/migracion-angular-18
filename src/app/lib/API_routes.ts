@@ -456,6 +456,10 @@ const ApiRoutes = {
         eliminarProductoTemporalFacturaConsumo: ruta('eliminarProductoTemporalFacturaConsumo',facturacionDespachos),
         generarFacturaXConsumo: ruta('generarFacturaXConsumo',facturacionDespachos),
         eliminarTotalTemporalFacturaConsumo: ruta('eliminarTotalTemporalFacturaConsumo',facturacionDespachos),
+        obtenerPedidosClientes: ruta('obtenerPedidosClientes',facturacionDespachos),
+        guardarFirma: ruta('guardarFirma',facturacionDespachos),
+        
+        
 
 
 

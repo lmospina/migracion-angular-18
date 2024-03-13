@@ -5,6 +5,7 @@ import GlobalQry from './../global/global.query';
 import { glob } from '../../global_helpers/glob';
 import { log } from 'console';
 import { id } from '@swimlane/ngx-datatable';
+import { I } from '@angular/cdk/keycodes';
 ;
 
 
@@ -55,9 +56,14 @@ export default  class FacturacionDespachosHlp {
     }
 
     async inahilitarDespachoFactura(obj: any){
-        let updates = await this.fndsQry.inahilitarDespachoFactura(obj.empresaId, obj.prefijo, obj.facturaFiscal, obj.opcion, false);
+        let trx = await this.fndsQry.knex.transaction();
+        glob.trx = trx;
+        let updates = await this.fndsQry.inahilitarDespachoFactura(obj.empresaId, obj.prefijo, obj.facturaFiscal, obj.opcion, false, false, trx);
         if(updates == 0)
-            await this.fndsQry.inahilitarDespachoFactura(obj.empresaId, obj.prefijo, obj.facturaFiscal, obj.opcion, true, true);
+            await this.fndsQry.inahilitarDespachoFactura(obj.empresaId, obj.prefijo, obj.facturaFiscal, obj.opcion, true, true, trx);
+        await this.fndsQry.guardarLogEstadoFirmaFactura({...obj, estado: `inhabilitarFactura = ${obj.opcion}.`}, trx)
+        trx.commit();
+    
     }
 
     async generarFacturaIndividual(obj: any){
@@ -607,6 +613,24 @@ export default  class FacturacionDespachosHlp {
             resp.valorTotal += cantidadDespachada * (valorUnitario + (valorUnitario * porcentajeIva) / 100);
         });
         return resp;
+    }
+
+    async guardarFirma(obj: any) {
+        let invalidos = [];
+        let facturas = obj.facturas.map(fact => {
+            if(fact.inhabilitarFactura) invalidos.push(fact);
+            fact.estado = `firmaUrl = ${obj.firma}`;
+            return fact;
+        });
+        if(invalidos.length) throw {msg: `las sgts facturas no estan disponibles para despachar: ${invalidos.map(el => `${el.prefijo}-${el.facturaFiscal}`).join(',')}`}
+        let trx = await this.fndsQry.knex.transaction();
+        glob.trx = trx;
+        await this.fndsQry.guardarLogEstadoFirmaFactura(facturas, trx);
+        let indviduales =  await this.fndsQry.guardarFirma({...obj, facturas}, false, trx);
+        let agrupados =  await this.fndsQry.guardarFirma({...obj, facturas}, true, trx);
+        if((indviduales + agrupados) != facturas.length) throw {msg: 'Error al actualizar la firma'}
+        console.log('ORIGINAL :::::::::::::::::::::::::::');
+        trx.commit();
     }
 
     async generarFacturaXConsumo(obj: any) {

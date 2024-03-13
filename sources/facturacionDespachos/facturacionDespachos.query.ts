@@ -1456,11 +1456,11 @@ export default class FacturacionDespachosQry {
     }
 
 
-    async inahilitarDespachoFactura(empresaId:string,  prefijo:string, facturaFiscal:string, opcion: boolean, agrupada:boolean = false, validar:boolean = false){
-        const sql = ` update ${agrupada ? `inv_facturas_agrupadas_despacho` : `inv_facturas_despacho`} set "inhabilitarFactura"= ${opcion} where factura_fiscal = ${facturaFiscal} and prefijo = '${prefijo}' and empresa_id = '${empresaId}'; `;
-        const query = knex.raw(sql);
-        let result = await this.Glb.builderSelectResponse(query, true);
-        return this.Glb.checkQueryAll(result, validar ? 'Error al inhabilitar factura.' : null, null, 'Error al inhabilitar facturas.');
+    async inahilitarDespachoFactura(empresaId:string,  prefijo:string, facturaFiscal:string, opcion: boolean, agrupada:boolean = false, validar:boolean = false, transaccion = null){
+        const query = knex.raw(` update ${agrupada ? `inv_facturas_agrupadas_despacho` : `inv_facturas_despacho`} set "inhabilitarFactura"= ${opcion} where factura_fiscal = ${facturaFiscal} and prefijo = '${prefijo}' and empresa_id = '${empresaId}'; `);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, validar ? 'Error al inhabilitar factura.' : null, null, 'Error al inhabilitar facturas.', transaccion);
     }
 
     async eliminarTemporalFacturaConsumoBarranquilla(obj){
@@ -1567,6 +1567,47 @@ export default class FacturacionDespachosQry {
         return this.Glb.query({result, transaccion});
     }
 
+    async guardarLogEstadoFirmaFactura(obj:any, transaccion = null){
+        let params = Array.isArray(obj) ? obj.map(el => { return {
+            factura_fiscal: el.facturaFiscal,
+            prefijo: el.prefijo,
+            estado: el.estado,
+            usuario_id: el.usuarioId
+        }}) : {
+            factura_fiscal: obj.facturaFiscal,
+            prefijo: obj.prefijo,
+            estado: obj.estado,
+            usuario_id: obj.usuarioId
+        };
+        const query = knex('logs_estado_firma_factura').insert(params);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, transaccion, cero: 'Error al guardar log firma factura.'});
+    }
+
+    //Se hizo de esta forma pero se necesita obtener el total de update
+    // async guardarFirma(obj:any, transaccion = null){
+    //     let sql = Array.isArray(obj) ? obj.map(el => `UPDATE inv_facturas_despacho SET "firmaUrl" = '${el.firma}', "fechaFirma" = now()  WHERE empresa_id='${el.empresaId}' AND factura_fiscal= ${el.facturaFiscal} AND prefijo='${el.prefijo}';
+    //                                                   UPDATE inv_facturas_agrupadas_despacho SET "firmaUrl" = '${el.firma}', "fechaFirma" = now()  WHERE empresa_id='${el.empresaId}' AND factura_fiscal= ${el.facturaFiscal} AND prefijo='${el.prefijo}';`).join(' ') 
+    //                                                 :`UPDATE inv_facturas_despacho SET "firmaUrl" = '${obj.firma}', "fechaFirma" = now()  WHERE empresa_id='${obj.empresaId}' AND factura_fiscal= ${obj.facturaFiscal} AND prefijo='${obj.prefijo}';
+    //                                                   UPDATE inv_facturas_agrupadas_despacho SET "firmaUrl" = '${obj.firma}', "fechaFirma" = now()  WHERE empresa_id='${obj.empresaId}' AND factura_fiscal= ${obj.facturaFiscal} AND prefijo='${obj.prefijo}';`
+    //     const query = knex.raw(sql);
+    //     if (transaccion) query.transacting(transaccion);
+    //     let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+    //     return this.Glb.query({result, transaccion, cero: 'Error al guardar log firma factura.'});
+    // }
+
+
+    async guardarFirma(obj:any, agrupada:boolean ,transaccion = null){
+        console.log('obj ::::::::::::::::::::::', obj);
+        const query = knex(agrupada ? 'inv_facturas_agrupadas_despacho' : 'inv_facturas_despacho')
+        .update({firmaUrl: obj.firma, fechaFirma: 'now()'})
+        .where(knex.raw(`(empresa_id, prefijo, factura_fiscal) in (${obj.facturas ? obj.facturas.map(el => `('${obj.empresaId}', '${el.prefijo}', ${el.facturaFiscal})`).join(',') : `('${obj.empresaId}', '${obj.prefijo}', ${obj.facturaFiscal})` })`));
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, transaccion});
+    }
+
 
     async insertarDetalleFacturaConsumo(obj, transaccion = null){
         let query = knex('inv_facturas_xconsumo_tmp_d').insert({
@@ -1590,6 +1631,42 @@ export default class FacturacionDespachosQry {
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar la factura.', 'id_factura_xconsumo', null, transaccion);
+    }
+
+
+    async obtenerPedidosClientes(obj){
+        var sql = ` 
+            select
+                vop.pedido_cliente_id,
+                itp.descripcion
+            from
+                ventas_ordenes_pedidos vop
+                left join inv_facturas_despacho ifd on ifd.pedido_cliente_id = vop.pedido_cliente_id
+                left join inv_facturas_despacho_d ifdd on ifdd.prefijo = ifd.prefijo
+                and ifd.factura_fiscal = ifdd.factura_fiscal
+                and ifdd.empresa_id = ifd.empresa_id
+                left join inv_tipo_producto itp on vop.tipo_producto = itp.tipo_producto_id
+            where
+                ifd.prefijo = :1
+                and ifd.factura_fiscal = :2
+                group by 1,2
+            union
+            all
+            select
+                vop.pedido_cliente_id,
+                itp.descripcion 
+            from
+                ventas_ordenes_pedidos vop
+                left join inv_facturas_agrupadas_despacho_d ifadd on vop.pedido_cliente_id = ifadd.pedido_cliente_id
+                left join inv_tipo_producto itp on vop.tipo_producto = itp.tipo_producto_id
+            where
+                ifadd.empresa_id = :3
+                and ifadd.prefijo = :1
+                and ifadd.factura_fiscal = :2
+                group by 1,2;`;
+        let query = knex.raw(sql,{1:obj.prefijo, 2: obj.facturaFiscal, 3: obj.empresaId});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
     }
 
 

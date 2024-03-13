@@ -465,6 +465,12 @@ class Global {
                 if(JSON.stringify(data[item.op]) === '{}')
                     resp = text;
             }
+
+            //Esta opcion es para cuando se desee validar si viene un array y si viene con datos
+            if(item.array == true){
+                if(!Array.isArray(data[item.op]) || ! data[item.op].length)
+                    resp = text;
+            }
             //Como ultima opcion ha dos casos 1. que se desee validar un valor dentro de un objeto (dentro del objeto ppal) en el cual se debe enviar el obj en campo parent
             // 2. el caso normal en que sea un campo dentro del objeto en el cual solo se debe enviar el nombre en el campo opc
             if(item.op && !(item.obj == true)){

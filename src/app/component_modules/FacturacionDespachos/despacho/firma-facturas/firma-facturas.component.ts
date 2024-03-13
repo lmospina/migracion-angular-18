@@ -5,8 +5,8 @@ import Form from '../../../../helpers_g/form';
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import { FacturacionDespachosService } from '../../../../services/FacturacionDespachos/facturacion-despachos/facturacion-despachos.service';
-import { StepService } from '../../../../services/step-service.service';
 import SignaturePad from 'signature_pad';
+import { DialogPedidosFacturaComponent } from '../dialog-pedidos-factura/dialog-pedidos-factura.component';
 
 @Component({
   selector: 'app-firma-facturas',
@@ -19,7 +19,7 @@ export class FirmaFacturasComponent implements OnInit, AfterViewInit {
 
     fechaInicial:string = "";
     fechaFinal:string = "";
-    pedidoClienteId:string = '273799';
+    pedidoClienteId:string = '';
     tipoIdTercero:any = {};
     tiposIdTercero:Array<any> = [{ text: "Todos", tipo:'Todos', divide:true},];
     terceroId:string = '';
@@ -29,7 +29,7 @@ export class FirmaFacturasComponent implements OnInit, AfterViewInit {
     nombreTercero:string = '';
     page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
     columnas:any = {...this.tabla.columnas};
-    pedidos:Array<any> = [];
+    facturas:Array<any> = [];
     loading:boolean = false;
 
 
@@ -40,7 +40,6 @@ export class FirmaFacturasComponent implements OnInit, AfterViewInit {
         public form: Form,
         private location: Location,
         private _snackBar: SnackBarService,
-        private stepService: StepService
     ) { }
 
     ngOnInit(): void {
@@ -48,24 +47,6 @@ export class FirmaFacturasComponent implements OnInit, AfterViewInit {
         let tiposTerceros = this.srvc.modulo.variables.find(el => el.nombre == 'Tipos Identificación')?.valor || [];
         this.prefijosFactura = this.srvc.modulo.variables.find(el => el.nombre == 'Prefijos Facturación')?.valor || [];
         this.tiposIdTercero = [...this.tiposIdTercero, ...tiposTerceros];
-        if(state.prefijo && state.facturaFiscal){
-            let prefijo = this.prefijosFactura.find(el => el.descripcion === state.prefijo);
-            if(prefijo){
-                this.facturaFiscal = state.facturaFiscal;
-                this.prefijoFactura = prefijo;
-            }
-        }
-        this.stepService.data$.subscribe(data => {
-            console.log('data ::::::::::', data);
-            if (data.prefijo && data.facturaFiscal) {
-                let prefijo = this.prefijosFactura.find(el => el.descripcion === data.prefijo);
-                if(prefijo){
-                    this.facturaFiscal = data.facturaFiscal;
-                    this.prefijoFactura = prefijo;
-                }
-            }
-        });
-
     }
 
     ngAfterViewInit() {
@@ -80,14 +61,12 @@ export class FirmaFacturasComponent implements OnInit, AfterViewInit {
      inicializarTabla() {
         // let width = 150;
         let columns:any = [
-            {name: '#Factura', width: 30, val: (data) => data.prefijo + '-' + data.factura_fiscal},
-            {name: 'Identificacion', val: (data) => data.tipo_id_tercero + '-' + data.tercero_id, width: 100},
-            {name: 'Cliente', prop: 'nombre_tercero', width: 340},
-            {name: 'Vendedor', width: 100, val: (data) => data.tipo_id_vendedor + '-' + data.vendedor_id},
+            {name: '#Factura', width: 40, val: (data) => data.prefijo + '-' + data.factura_fiscal},
+            {name: 'Cliente', val: (data) => data.tipo_id_tercero + '-' + data.tercero_id + ' ' + data.nombre_tercero, width: 320},
             {name: 'F.Factura', prop: 'fecha_registro', width: 100},
-            {name: 'Correo', prop: 'valor_total', width: 100},
-            {name: 'Pedidos', width: 40},
-            {name: 'Seleccionar', width: 50},
+            {name: 'Correo', prop: 'email', width: 100},
+            {name: 'Pedidos', width: 60},
+            {name: 'Seleccionar', width: 60},
         ];
         this.columnas.cols = columns;
         this.columnas.allColumns = columns;
@@ -99,6 +78,7 @@ export class FirmaFacturasComponent implements OnInit, AfterViewInit {
       * @returns {void}
     */
      async listarFacturas() {
+        this.loading = true;
         const listado = await this.srvc.get('listarFacturasGeneradas', {
             pagina: this.page.number,
             pedidoClienteId: this.pedidoClienteId,
@@ -108,9 +88,10 @@ export class FirmaFacturasComponent implements OnInit, AfterViewInit {
             terceroId: this.terceroId,
             nombreTercero: this.nombreTercero,
         });
+        this.loading = false;
         if(this._snackBar.valError(listado)) return;
-        this.pedidos = listado.payload;
-        console.log('this.pedidos :::::::::::::::::::::::', listado.payload);
+        this.facturas = listado.payload;
+        console.log('this.facturas :::::::::::::::::::::::', listado.payload);
         await this.inicializarTabla();
         this.tabla.resizeTable(200);
     }
@@ -153,15 +134,31 @@ export class FirmaFacturasComponent implements OnInit, AfterViewInit {
         this[model] = event;
     }
 
+    verPedidos(row: any) {
+        console.log('row :::::::::::::::::::', row);
+        this.dialog.open(DialogPedidosFacturaComponent, {data: {empresaId: row.empresa_id, prefijo: row.prefijo, facturaFiscal: row.factura_fiscal}, height: 'auto', width: '40%',});
+    }
     
     
     limipiarFirma() {
         this.signaturePad.clear();
     }
 
-    saveSignature() {
-        const signatureDataUrl = this.signaturePad.toDataURL();
-        console.log(signatureDataUrl);
+    async guardarFirma() {
+        let facturas = this.facturas.flatMap(el => el.seleccionado ? [{inhabilitarFactura: el.inhabilitarFactura, prefijo: el.prefijo, facturaFiscal: el.factura_fiscal}] : []);
+        if(!facturas.length) this._snackBar.open('Debe seleccionar por lo menos una factura', 'w')
+        else if (this.signaturePad.isEmpty()) this._snackBar.open('La firma es obligatoria', 'w')
+        else {
+            const signatureDataUrl = this.signaturePad.toDataURL();    
+            const listado = await this.srvc.post('guardarFirma', {
+                facturas,
+                firma: signatureDataUrl,
+            });
+            if(this._snackBar.valError(listado)) return;
+            this._snackBar.open('Se registro la firma correctamente');
+            await this.listarFacturas()
+        }
+        
     }
 
 

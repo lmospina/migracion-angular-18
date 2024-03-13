@@ -1,6 +1,5 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { ActivatedRoute, Router } from "@angular/router";
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import { global } from '../../../helpers_g/global';
 import Form from '../../../helpers_g/form';
 import { Location } from '@angular/common';

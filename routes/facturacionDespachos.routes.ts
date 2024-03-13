@@ -82,13 +82,19 @@ router.route('/eliminarProductoTemporalFacturaConsumo')
 router.route('/eliminarTotalTemporalFacturaConsumo')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.eliminarTotalTemporalFacturaConsumo, wrap, req, res)());
 
-
-
 router.route('/generarTemporalFacturaConsumo')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarTemporalFacturaConsumo, wrap, req, res)());
 
 router.route('/generarFacturaXConsumo')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarFacturaXConsumo, wrap, req, res)());
+
+router.route('/guardarFirma')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.guardarFirma, wrap, req, res)());
+    
+
+router.route('/obtenerPedidosClientes')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.obtenerPedidosClientes, wrap, req, res)());
+    
 
 
 

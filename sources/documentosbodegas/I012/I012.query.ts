@@ -256,7 +256,7 @@ class Query {
             .andWhere("a.factura_fiscal", obj.numero_doc)
             .andWhere("a.empresa_id", obj.empresaId)
             .andWhere(knex.raw("(\"a\".\"cantidad\" <> \"a\".\"cantidad_devuelta\")"))
-            .groupBy(knex.raw(`1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 16, 18`));
+            .groupBy(knex.raw(`1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19`));
 
         if (transaccion) query.transacting(transaccion);
         console.log("\n\nQuery de listarProductosFacturas ->   ", query.toString());

@@ -118,7 +118,6 @@ const routes: Routes = [
   { path: 'reportes/DrArias', canActivate: [AuthGuard], component: DrAriasComponent, pathMatch: 'full' },
   { path: 'kardex/ListarProductos', canActivate: [AuthGuard], component: ListarProductosComponent, pathMatch: 'full' },
   { path: 'dispensacionHc/DispensacionHc', canActivate: [AuthGuard], component: DispensacionHcComponent, pathMatch: 'full' },
-  { path: 'autorizaciones/#/AutorizacionesProductos', canActivate: [AuthGuard], component: AutorizacionesProductosComponent, pathMatch: 'full' },
   { path: 'autorizaciones/AutorizacionesProductos', canActivate: [AuthGuard], component: AutorizacionesProductosComponent, pathMatch: 'full' },
   { path: 'autorizaciones/AutorizacionesDetalle', canActivate: [AuthGuard], component: AutorizacionPedidoComponent, pathMatch: 'full' },
   { path: 'pedidos/AsignarPedidos', canActivate: [AuthGuard], component: AsignarPedidosComponent, pathMatch: 'full' },

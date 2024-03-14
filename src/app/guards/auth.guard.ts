@@ -23,7 +23,7 @@ export class AuthGuard implements CanActivate {
       console.log("entra en el lector de rutas (acá obtiene getLoggedIn()) auth");
       var logged_In = this.comunicacionesService.getLoggedIn();
       var rutasPermitidas = this.comunicacionesService.obtenerObjRutasPermitidas();
-      if (true) {
+      if (rutasPermitidas) {
           //var totalArray = rutasPermitidas.length - 1;
           //console.log(totalArray);
           //rutasPermitidas.splice(totalArray, 1);
@@ -53,7 +53,7 @@ export class AuthGuard implements CanActivate {
           var rutaEncontrada = rutasPermitidas[rutaActual];
           global.modulo = rutaEncontrada;
           global.empId = JSON.parse(localStorage.getItem("data") || '{}').empresa_id;
-          if(true){
+          if(rutaEncontrada != undefined){
               //console.log("Ruta autorizada -------------------");
               //console.log("digitaste ruta: ",rutaActual);
               //console.log("la ruta de la que esperas match es: ",rutasPermitidas[0])

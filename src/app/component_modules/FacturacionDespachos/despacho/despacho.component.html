@@ -6,7 +6,7 @@
             <mat-icon class="example-tab-icon">list</mat-icon>
             Fact. Despacho
         </ng-template>
-        <app-firma-facturas *ngIf="step == 0"></app-firma-facturas>
+        <app-facturacion-despachos *ngIf="step == 0"></app-facturacion-despachos>
     </mat-tab>
     <mat-tab>
         <ng-template mat-tab-label>
@@ -48,6 +48,6 @@
             <mat-icon class="example-tab-icon">list</mat-icon>
             Impri. Factura
         </ng-template>
-        <app-facturacion-despachos *ngIf="step == 6"></app-facturacion-despachos>
+        <app-firma-facturas *ngIf="step == 6"></app-firma-facturas>
     </mat-tab>
 </mat-tab-group>

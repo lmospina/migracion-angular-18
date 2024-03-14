@@ -119,6 +119,8 @@ const routes: Routes = [
   { path: 'kardex/ListarProductos', canActivate: [AuthGuard], component: ListarProductosComponent, pathMatch: 'full' },
   { path: 'dispensacionHc/DispensacionHc', canActivate: [AuthGuard], component: DispensacionHcComponent, pathMatch: 'full' },
   { path: 'autorizaciones/#/AutorizacionesProductos', canActivate: [AuthGuard], component: AutorizacionesProductosComponent, pathMatch: 'full' },
+  { path: 'autorizaciones/AutorizacionesProductos', canActivate: [AuthGuard], component: AutorizacionesProductosComponent, pathMatch: 'full' },
+  { path: '/#/autorizaciones/AutorizacionesProductos', canActivate: [AuthGuard], component: AutorizacionesProductosComponent, pathMatch: 'full' },
   { path: 'autorizaciones/AutorizacionesDetalle', canActivate: [AuthGuard], component: AutorizacionPedidoComponent, pathMatch: 'full' },
   { path: 'pedidos/AsignarPedidos', canActivate: [AuthGuard], component: AsignarPedidosComponent, pathMatch: 'full' },
   { path: 'reportes/Sismed', canActivate: [AuthGuard], component: SismedComponent, pathMatch: 'full' },

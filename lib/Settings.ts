@@ -1,3 +1,5 @@
+import { Server } from '../lib/Hosts';
+let prod:boolean = process.argv.find((txt) => txt === '-prod') ? true : false;
 const Settings:any = {
     //Paginacion
     limit : 25,
@@ -8,7 +10,10 @@ const Settings:any = {
     email_sistema_copia: "desarrollo2@duanaltda.com",
     logDir: 'files/logs/',
     version: '0.0.1',
-    prod: false,
+    prod,
+    bakendPort: prod ? Server.ProdBakendPort : Server.DevBakendPort,
+    frontendPort: prod ? Server.ProdFrontendPort : Server.DevFrontendPort,
+    rutaAssets: Server.rutaAssets
 }
 // Settings.archivosGeneradosDir = ()=>{ Settings };
 

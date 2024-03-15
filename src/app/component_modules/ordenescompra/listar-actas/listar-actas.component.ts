@@ -3,8 +3,9 @@ import { FormControl } from '@angular/forms';
 import { ReplaySubject, Subject } from 'rxjs';
 import Ramdom from '../../../helpers_g/random';
 import { formatDate } from '@angular/common';
-import Constants from '../../../lib/Constants';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
+import { environment } from '../../../../environments/environment';
+
 
 
 import  ComunicacionesService  from '../../../services/comunicaciones.service';
@@ -42,7 +43,7 @@ export class ListarActasComponent implements OnInit {
   }
 
   async obtenerProveedores(prove){
-   
+
     var obj = {
       proveedor: (prove != null || prove != '' )? prove: null
     }
@@ -50,7 +51,7 @@ export class ListarActasComponent implements OnInit {
     this.proveedores=this.WslistarActasService.listarProveedores(listaproveedores);
     let data= this.proveedores;
     console.log("data>>>>>>>>>> ", this.proveedores);
-    
+
     return  data;
   }
 
@@ -64,7 +65,7 @@ export class ListarActasComponent implements OnInit {
 
 
     console.log("campos >",campos );
-    
+
     var campoFiltro = (campos != null) ? ((campos.which === 13) ? campos.target.value:null) :null;
     var campoFiltro = (campos != null) ? ((campos.which === 0) ? campos.value : campoFiltro) :campoFiltro;
     campoFiltro = (campoFiltro == '' || campoFiltro == null)? null : campoFiltro;
@@ -78,24 +79,24 @@ export class ListarActasComponent implements OnInit {
     if (this.proveedorSeleccionado != null && this.proveedorSeleccionado != '') {
       obj.codigoProveedor = this.proveedorSeleccionado;
     }
-    
+
     const listaActas =  await this.WslistarActasService.obtenerOrdenes(obj);
     this.listadoOrdenes = this.WslistarActasService.listarOrdenes(listaActas);
   }
 
   async obtenerDetalleOrden(data){
-    
+
     var obj = {
         ordenPedido: data.orden
     };
     this.ordenDetalle = data.orden;
-    this.proveedorDetalle = data.proveedor;    
-    this.detalleOrden = await  this.WslistarActasService.obtenerDetalleOrden(obj);    
+    this.proveedorDetalle = data.proveedor;
+    this.detalleOrden = await  this.WslistarActasService.obtenerDetalleOrden(obj);
     this.inicializarTabla(this.detalleOrdenObj, this.detalleOrden);
   }
 
   verFormularioActaTecnica(codigo_producto){
-    
+
     const dialogRef = this.dialog.open(FormActaTecnicaRecepcionProductosComponent, {
       //width: '250px',
       data: {name: "ejemplo nombre", lastName: "ejemplo", ordenDetalle: this.ordenDetalle, codigo_producto: codigo_producto}
@@ -114,7 +115,7 @@ export class ListarActasComponent implements OnInit {
       return true;
     } else {
       return false;
-    }    
+    }
   }
 
   habilitar_botton_PDF_producto_Acta(valor){
@@ -123,7 +124,7 @@ export class ListarActasComponent implements OnInit {
       return true;
     } else {
       return false;
-    }    
+    }
   }
   async generarPdf(codigo){
 
@@ -134,7 +135,7 @@ export class ListarActasComponent implements OnInit {
 
     const detalleProductoActaTecnica = await this.WslistarActasService.getProductoActaTecnica(obj);
     var imgUnidadNegocio = await this.getBase64ImageFromURL('../../../../assets/img/OrdenesCompra/unidadNegocio0.png');
-    const nombrePDf = this.ramdom.string(10)+"_"+formatDate(new Date(), 'dd-MM-yyyy', 'en');  
+    const nombrePDf = this.ramdom.string(10)+"_"+formatDate(new Date(), 'dd-MM-yyyy', 'en');
 
     var detalleActaProduto = detalleProductoActaTecnica.payload.rows[0];
 
@@ -152,7 +153,7 @@ export class ListarActasComponent implements OnInit {
       detalleProductoActaTecnica: detalleActaProduto,
       fecha_actual: formatDate(new Date(), 'dd/MM/yyyy HH:mm:ss', 'en'),
       usuario_imprime: JSON.parse(localStorage.getItem("usuario") || '{}').rol.nombre.toString(),
-      serverUrl: Constants.BASEURLAPI,
+      serverUrl: environment.baseUrlApi,
       imagen: imgUnidadNegocio
     }
 
@@ -169,20 +170,20 @@ export class ListarActasComponent implements OnInit {
         }
       }
     }
-    
-    
-    const generarPdf =  await this.WslistarActasService.generarPdf(options);  
+
+
+    const generarPdf =  await this.WslistarActasService.generarPdf(options);
     let tipo = '_blank';
     console.log("generarPdf >> ", generarPdf);
     if (generarPdf.error) {
       if(this._snackBar.valError(generarPdf)) return;
     }else {
       console.log("generarPdf >> ", generarPdf);
-      
+
       let namePdf = '../../../../assets/documents_generated/generals/'+generarPdf.payload.namePdf
       window.open(namePdf, tipo)
-    }    
-    
+    }
+
   }
 
   getBase64ImageFromURL(url) {
@@ -206,7 +207,7 @@ export class ListarActasComponent implements OnInit {
   }
 
 
-  
+
 
   async ngOnInit(): Promise<void> {
     // this.obtenerProveedores(null);

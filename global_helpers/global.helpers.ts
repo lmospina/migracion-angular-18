@@ -1,6 +1,5 @@
 import {Request} from 'express';
 import Settings from '../lib/Settings';
-import { Server } from '../lib/Hosts';
 import knex from '../config/db_connection';
 import { format as fnsFormat, parseISO  } from 'date-fns'
 import Libs from '../lib/Libs';
@@ -90,7 +89,7 @@ class Global {
 
             if (obj.makeHtml) {
                 promesa_1 = new Promise ((resolve, reject) => {
-                    fs.writeFile(`${Server.rutAassets}/documents_generated/generals/${namePdf}.html`, html, (err) => {
+                    fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.html`, html, (err) => {
                         if (err) {
                             console.log("promesa_2 ---------------- ", err);
                             reject(err); return;
@@ -104,11 +103,11 @@ class Global {
             }
 
             console.log('antes :::::::::::::::::', './src/assets/documents_generated/generals');
-            console.log('despues :::::::::::::::::', `${Server.rutAassets}/documents_generated/generals`);
+            console.log('despues :::::::::::::::::', `${Settings.rutaAssets}/documents_generated/generals`);
 
             promesa_2 = new Promise(function(resolve, reject){
 
-                htmlPdf.create(html, options).toFile(`${Server.rutAassets}/documents_generated/generals/${namePdf}.pdf`, (err, res) => {
+                htmlPdf.create(html, options).toFile(`${Settings.rutaAssets}/documents_generated/generals/${namePdf}.pdf`, (err, res) => {
                     if (err){
                         respuesta = {error: true, payload: err}
                         reject(respuesta)
@@ -685,7 +684,7 @@ class Global {
         let fileName:string = `${this.ramdom(10)}-${opts.fileName}`;
         try {
             const csv = parse(data, opts);
-            fs.writeFileSync(`${Server.rutAassets}/documents_generated/generals/${fileName}`, csv);
+            fs.writeFileSync(`${Settings.rutaAssets}/documents_generated/generals/${fileName}`, csv);
             return fileName;
         } catch (err) {
             return '';
@@ -704,7 +703,7 @@ class Global {
         console.log("req.headers['referer']", req.headers['referer'])
         console.log("req.get('host')", req.get('host'))
         */
-        return `${req.protocol}://${req.hostname}:${Server.frontendPort}${slash == true ? '/' : ''}`;
+        return `${req.protocol}://${req.hostname}:${Settings.frontendPort}${slash == true ? '/' : ''}`;
     }
 
     public DOCUMENTO_ID_FARMACIA_APOYO()

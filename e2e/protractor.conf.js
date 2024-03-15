@@ -3,6 +3,7 @@
 // https://github.com/angular/protractor/blob/master/lib/config.ts
 
 const { SpecReporter, StacktraceOption } = require('jasmine-spec-reporter');
+const { environment } = require('./../src/environments/environment');
 
 /**
  * @type { import("protractor").Config }
@@ -16,7 +17,7 @@ exports.config = {
     browserName: 'chrome'
   },
   directConnect: true,
-  baseUrl: 'http://localhost:4200/',
+  baseUrl: `http://localhost:${environment.port}/`,
   framework: 'jasmine',
   jasmineNodeOpts: {
     showColors: true,

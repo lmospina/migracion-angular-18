@@ -7,7 +7,7 @@ import { OrdenesCompraService } from '../../../../services/ordenescompra/ordenes
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import { formatDate } from '@angular/common';
 import Ramdom from '../../../../helpers_g/random';
-import Constants from '../../../../lib/Constants';
+import { environment } from '../../../../../environments/environment';
 
 export class MyErrorStateMatcher implements ErrorStateMatcher {
     isErrorState(control: FormControl | null, form: FormGroupDirective | NgForm | null): boolean {
@@ -15,7 +15,7 @@ export class MyErrorStateMatcher implements ErrorStateMatcher {
       return !!(control && control.invalid && (control.dirty || control.touched || isSubmitted));
     }
   }
-  
+
   /** @title Input with a custom ErrorStateMatcher */
   @Component({
     selector: 'app-form-correo-envio',
@@ -24,7 +24,7 @@ export class MyErrorStateMatcher implements ErrorStateMatcher {
 })
 export class FormCorreoEnvio implements OnInit{
 
-  emailFormControl = new FormControl('', [Validators.required, Validators.email]);  
+  emailFormControl = new FormControl('', [Validators.required, Validators.email]);
   matcher = new MyErrorStateMatcher();
   numeroOrden: any = '';
   nombreProveedor: any = '';
@@ -51,7 +51,7 @@ export class FormCorreoEnvio implements OnInit{
   }
 
   // validarDatos(){
-  //   // this.disableButton = (this.cantidad !== null && this.cantidadPresentacion !== null  && this.valorPresentacion !== null) ? false : true;        
+  //   // this.disableButton = (this.cantidad !== null && this.cantidadPresentacion !== null  && this.valorPresentacion !== null) ? false : true;
   // }
 
   obtenerAsunto($event){
@@ -77,9 +77,9 @@ export class FormCorreoEnvio implements OnInit{
 
   //Cierra ventana y envia los datos ajustados
   async aceptClick() {
-    await this.listarDetalleOrdenCompra()    
+    await this.listarDetalleOrdenCompra()
     this.dialogRef.close();
-  }  
+  }
 
   async enviarCorreo(){
 
@@ -102,7 +102,7 @@ export class FormCorreoEnvio implements OnInit{
     }
 
   }
-  
+
   /*
    * Obtiene la informacion de detalle de productos por orden de compra
    */
@@ -135,7 +135,7 @@ export class FormCorreoEnvio implements OnInit{
       } if (unidadNegocio != 0 && unidadNegocio != 4 && unidadNegocio != 5) {
         imgUnidadNegocio = await this.getBase64ImageFromURL('../../../../assets/img/OrdenesCompra/white.png')
       }
-      
+
       const urlPdf = './app_modules/PedidosFarmacias/reports/pedido.html';
       this.nombrePDf = this.ramdom.string(10)+"_"+formatDate(new Date(), 'dd-MM-yyyy', 'en');
       // this.nombrePDf = 'OrdenCompraNo-'+this.numeroOrden
@@ -147,7 +147,7 @@ export class FormCorreoEnvio implements OnInit{
         lista_productos: this.listadoDetalleOrdenCompra,
         fecha_actual: formatDate(new Date(), 'dd/MM/yyyy HH:mm:ss', 'en'),
         usuario_imprime: JSON.parse(localStorage.getItem("usuario") || '{}').rol.nombre.toString(),
-        serverUrl: Constants.BASEURLAPI,
+        serverUrl: environment.baseUrlApi,
         imagen: imgUnidadNegocio
       }
 
@@ -172,10 +172,10 @@ export class FormCorreoEnvio implements OnInit{
     const generarPdf = await this.OrdenesCompraService.generarPdf(obj);
     if(this._snackBar.valError(generarPdf)) return;
 
-    setTimeout(async () => {          
+    setTimeout(async () => {
       await this.enviarCorreo()
       }, 2000)
-    
+
   }
 
   /*

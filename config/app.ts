@@ -6,7 +6,6 @@ import {networkInterfaces} from 'os';
 import fs from 'fs';
 import Hosts from '../lib/Hosts';
 import Settings from '../lib/Settings';
-import { Server } from '../lib/Hosts';
 import Global from '../global_helpers/global.helpers';
 import { glob } from '../global_helpers/glob';
 //import { Command } from 'commander';
@@ -74,6 +73,9 @@ export class App {
     }
 
     private settings() {
+        if(process.argv.find((txt) => txt === '-prod'))
+            Settings.prod = true;
+
         this.app.set('port', this.port || process.env['PORT'] || 3000);
         process.on('unhandledRejection', (reason:any, promise:any) => {
             if(glob.trx && !glob.trx.isCompleted()){
@@ -131,8 +133,7 @@ export class App {
         */
 
         //Por alguna razon si se pone en mayuscula no funciona por lo cual se hara en minuscula
-        if(process.argv.find((txt) => txt === '-prod'))
-            Settings.prod = true;
+
 
 
         if(Settings.prod)
@@ -145,7 +146,7 @@ export class App {
     }
 
     private middlewares() {
-        let port = Server.frontendPort;
+        let port = Settings.frontendPort;
         this.app.use(morgan('dev'));
         this.app.use(express.json());
         // this.app.use(express.json({limit: '5mb'}));

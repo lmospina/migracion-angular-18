@@ -1,5 +1,5 @@
 import { AuditoriaContratosComponent } from '../component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
-import Constants from './Constants';
+import { environment } from '../../environments/environment';
 
 let path = "apiRoutes/";
 let ordenesC = 'ListarOrdenes';
@@ -32,7 +32,7 @@ let I014 = 'I014';
 function ruta(ruta:string, controlador: string = '',api:boolean = true) {
     //eric riascos
     controlador += controlador ? '/' : '';
-    return `${Constants.BASEURLAPI}${api ? path : ''}${controlador}${ruta}`;
+    return `${environment.baseUrlApi}${api ? path : ''}${controlador}${ruta}`;
 }
 
 const ApiRoutes = {
@@ -461,8 +461,8 @@ const ApiRoutes = {
         eliminarTotalTemporalFacturaConsumo: ruta('eliminarTotalTemporalFacturaConsumo',facturacionDespachos),
         obtenerPedidosClientes: ruta('obtenerPedidosClientes',facturacionDespachos),
         guardarFirma: ruta('guardarFirma',facturacionDespachos),
-        
-        
+
+
 
 
 

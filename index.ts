@@ -1,9 +1,10 @@
 import { App } from './config/app';
-import { Server } from './lib/Hosts';
+import Settings from './lib/Settings';
 /*import { connect } from './database'*/
 
 async function main() {
-    const app = new App(Server.bakendPort);
+    console.log('Settings ::::::::::', Settings.prod);
+    const app = new App(Settings.bakendPort);
     await app.listen();
 }
 

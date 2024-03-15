@@ -1,10 +1,6 @@
 import { Injectable } from '@angular/core';
 import ApiRoutes from '../../lib/API_routes';
 import  ComunicacionesService  from '../comunicaciones.service';
-
-import { Observable } from 'rxjs';
-import { HttpClient, HttpEvent, HttpHeaders, HttpRequest } from '@angular/common/http';
-import Constants from 'src/app/lib/Constants';
 import Ramdom from '../../helpers_g/random';
 
 @Injectable({
@@ -498,7 +494,7 @@ export class OrdenesCompraService {
     }
     return listOrdenCompra;
   }
-  
+
   //-------NUEVOS SERVICIOS
 
   /******
@@ -928,14 +924,14 @@ export class OrdenesCompraService {
   }
 
   /******
-  cargarArchivoNovedades: Obtiene los datos en formulario para cargar archivos al servidor 
+  cargarArchivoNovedades: Obtiene los datos en formulario para cargar archivos al servidor
   Variables:
     cargarArchivoNovedades: Contiene la respuesta de la creacion o modificacion de las novedades
   ******/
   async cargarArchivoNovedades(obj){
     const formData = new FormData();
-    let url = ApiRoutes.ordenesCompra.cargarArchivoNovedades;    
-    
+    let url = ApiRoutes.ordenesCompra.cargarArchivoNovedades;
+
     for(let i = 0; i < obj.archivo.length; i++) {
       let nombreArchivo = 'NOC_'+this.ramdom.string(3)+'-'+this.ramdom.string(3)+'-'+this.ramdom.string(3)+obj.formato
 
@@ -944,7 +940,7 @@ export class OrdenesCompraService {
       formData.append('novedadId', obj.novedadId)
       formData.append('rutaCargue', obj.rutaCargue)
     }
-          
+
     const cargarArchivoNovedades = await this.comunicacionesService.uploadRequest(url, formData, this.emp);
     try{;
       if(!cargarArchivoNovedades.error){
@@ -954,7 +950,7 @@ export class OrdenesCompraService {
       }
     }catch(error){
       return { error: true, payload: error };
-    }    
+    }
   }
 
   /*******
@@ -974,6 +970,6 @@ export class OrdenesCompraService {
     }catch(error){
       return { error: true, payload: error };
     }
-  }  
+  }
 
 }

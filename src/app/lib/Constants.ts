@@ -1,5 +1,5 @@
 const Constants = {
-    BASEURLAPI : 'http://' + window.location.hostname + ':4005/',
+    // BASEURLAPI : 'http://' + window.location.hostname + ':4005/',
     /*headerRequest : {
         'Content-Type' : 'application/json',
         'token' : localStorage.getItem('userToken'),

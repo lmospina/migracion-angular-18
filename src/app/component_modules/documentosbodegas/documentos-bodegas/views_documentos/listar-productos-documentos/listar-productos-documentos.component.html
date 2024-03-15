@@ -129,9 +129,9 @@
                                 <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones' && col['name'] !== 'Codigo')" style="padding:0px; text-align: center;">
                                     {{row[col['prop']]}}
                                 </span>
-                                <input matInput type="number" placeholder="0" [(ngModel)]="row.cantidad" *ngIf="( col['name'] === 'Cantidad')">
-                                <input matInput type="date" placeholder="0" [(ngModel)]="row.fecha_vencimiento" *ngIf="( col['name'] === 'Fecha. Vencimiento')" class="_input" style="padding-right: 22%; padding-left: 22%;">
-                                <input matInput type="text" placeholder="0" [(ngModel)]="row.lote" *ngIf="( col['name'] === 'Lote')">
+                                <input matInput class="_input"  type="number" placeholder="0" [(ngModel)]="row.cantidad" *ngIf="( col['name'] === 'Cantidad')">
+                                <input matInput  type="date" placeholder="0" [(ngModel)]="row.fecha_vencimiento" *ngIf="( col['name'] === 'Fecha. Vencimiento')" style="padding-right: 22%; padding-left: 22%;">
+                                <input matInput class="_input"  type="text" placeholder="0" [(ngModel)]="row.lote" *ngIf="( col['name'] === 'Lote')">
                                 <button mat-icon-button *ngIf="(col['name'] === 'Opcion')" style="color: #2a4fc6; text-align: center;"
                                     (click)="seleccionar_producto_I007(row)">
                                     <i class="bi bi-check-circle-fill"></i>

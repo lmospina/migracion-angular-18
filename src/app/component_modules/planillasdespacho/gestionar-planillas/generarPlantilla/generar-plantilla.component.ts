@@ -8,6 +8,7 @@ import { BuscarRemisiones } from './../buscarRemisiones/buscar-remisiones.compon
 import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import Tabla from '../../../../helpers_g/tabla';
 import Texto from '../../../../helpers_g/texto';
+import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 
 @Component({
   selector: 'app-generar-plantilla',
@@ -41,6 +42,11 @@ export class GenerarPlantilla implements OnInit {
     listaDocPlantillaDespacho: any = []
     numeroPlantilla: any = 0
     estadoPlantilla: any = 1
+    fechaPlantilla: String = ''
+    listaDocEliminar: any = []
+    totalCajas: number = 0
+    totalNeveras: number = 0
+    totalBolsas: number = 0
 
     constructor(public dialogRef: MatDialogRef<GestionarPlanillasComponent>,
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -56,15 +62,43 @@ export class GenerarPlantilla implements OnInit {
     //---------------------------------Funciones---------------------------------//
 
     async ngOnInit(): Promise<void> {
+        this.numeroPlantilla = this.data.guiaId
+        
+        await this.listarTransportadoras('')
         await this.plantillaEstado()
+        
+        if (this.data.modificar) {
+            this.valueTransportadora = this.listaTransportadoras.find(item => item.id == this.data.row.transportadora_id)
+            this.valueTipoGuia = this.listaTipoGuia.find(item => item.descripcion == this.data.row.tipo_planilla)
+            this.valueObservacion = this.data.row.observacion
+            this.valueConductor = this.data.row.nombre_conductor
+            this.valueNumPlaca = this.data.row.numero_placa_externo
+            if (this.data.estadoPlantilla == '2') {
+                this.fechaPlantilla = this.data.row.fecha_despacho                
+            }else if (this.data.estadoPlantilla == '1'){
+                this.fechaPlantilla = this.data.fechaFinal
+            }
+        }else {
+            this.fechaPlantilla = this.data.fechaFinal            
+        }
         this.subscribeOpenedMenu()
         this.inicializarTabla();
-        await this.listarTransportadoras('')
+        this.buscarProductos()
         this.tabla.resizeTable(600);
     }
 
-    async asignar(campo:string, $event){    
+    async asignar(campo:string, $event){
         this[campo] = $event
+        if(campo == 'check'){
+            if ($event.check) {
+              this.listaDocEliminar.push($event)
+            }else{
+                let index = this.listaDocEliminar.findIndex(obj => obj.id_aprobacion_planillas == $event.id_aprobacion_planillas)
+                if (index !== -1) {
+                    this.listaDocEliminar.splice(index, 1);
+                }
+            }
+        }
     }
 
     plantillaEstado(){
@@ -127,6 +161,7 @@ export class GenerarPlantilla implements OnInit {
                 console.log("dialogRef.afterClosed ------------------- ",result);
                 if (Object.keys(result).length > 0) {
                     this.numeroPlantilla = result.idPlantilla
+                    this.buscarProductos()
                 }
             })
         }
@@ -164,6 +199,38 @@ export class GenerarPlantilla implements OnInit {
         }
     }
 
+    eliminarDocumento(){
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: 'Mensaje del Sistema', mensaje: '¿Eliminar documentos?'},
+        });
+
+        dialogRef.afterClosed().subscribe(async result => {
+            if(result === true){
+                await this.eliminarDocumentoPlanilla()
+            }
+        })
+    }
+
+    closeDialog() {
+        this.dialogRef.close();
+    }
+
+    async generarReporte(){
+        await this.reportePlanillaDespacho()
+    }
+    
+    async despachar(){
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: 'Mensaje del Sistema', mensaje: '¿Desea despachar la Guía No '+ this.numeroPlantilla + ' ?'},
+        });
+
+        dialogRef.afterClosed().subscribe(async result => {
+            if(result === true){
+                console.log("entra aqui si se acepta ----------------------");
+                await this.despacharPlanilla()
+            }
+        })
+    }
 
     //-----------------------------------Tabla-----------------------------------//
 
@@ -175,18 +242,48 @@ export class GenerarPlantilla implements OnInit {
     }
     
     inicializarTabla() {
-    let width = 150;
-    let columns:any = [
-        {name: 'Cliente', prop: 'numero_guia', width: 300},
-        {name: 'Documento', prop: 'tipo_planilla', width: 200},
-        {name: 'Cant. Cajas', prop: 'total_cajas', width: 1},
-        {name: 'Cant. Neveras', prop: 'total_neveras', width: 1},
-        {name: 'Cant. Bolsas', prop: 'total_bolsas', width: 1},
-        {name: 'Temp. Neveras', prop: 'nombre_transportadora', width: 1},
-        {name: 'Opciones', width: 1},
-        {name: '', width: 1},
-    ];
-    this.columnas.cols = columns;
+        let width = 150;
+        let columns:any = []
+        if (this.listaDocPlantillaDespacho.length > 0) {
+            if (this.listaDocPlantillaDespacho[0].descripcion_destinoc != null && this.listaDocPlantillaDespacho[0].descripcion_destinoc != '') {
+                // documento.set_tercero(data.descripcion_destinoc);
+                columns = [
+                    {name: 'Cliente', prop: 'descripcion_destinoc', width: 300},
+                    {name: 'Documento', prop: 'descripcion', width: 200},
+                    {name: 'Cant. Cajas', prop: 'cantidad_cajas', width: 1},
+                    {name: 'Cant. Neveras', prop: 'cantidad_neveras', width: 1},
+                    {name: 'Cant. Bolsas', prop: 'cantidad_bolsas', width: 1},
+                    {name: 'Temp. Neveras', prop: 'temperatura_neveras', width: 1},
+                    {name: 'Opciones', width: 1},
+                    {name: '', width: 1},
+                ];
+            }else{
+                // documento.set_tercero(data.descripcion_destino);
+                columns = [
+                    {name: 'Cliente', prop: 'descripcion_destino', width: 300},
+                    {name: 'Documento', prop: 'descripcion', width: 200},
+                    {name: 'Cant. Cajas', prop: 'cantidad_cajas', width: 1},
+                    {name: 'Cant. Neveras', prop: 'cantidad_neveras', width: 1},
+                    {name: 'Cant. Bolsas', prop: 'cantidad_bolsas', width: 1},
+                    {name: 'Temp. Neveras', prop: 'temperatura_neveras', width: 1},
+                    {name: 'Opciones', width: 1},
+                    {name: '', width: 1},
+                ];
+            }            
+        }else{
+            columns = [
+                {name: 'Cliente', prop: 'descripcion_destino', width: 300},
+                {name: 'Documento', prop: 'descripcion', width: 200},
+                {name: 'Cant. Cajas', prop: 'cantidad_cajas', width: 1},
+                {name: 'Cant. Neveras', prop: 'cantidad_neveras', width: 1},
+                {name: 'Cant. Bolsas', prop: 'cantidad_bolsas', width: 1},
+                {name: 'Temp. Neveras', prop: 'temperatura_neveras', width: 1},
+                {name: 'Opciones', width: 1},
+                {name: '', width: 1},
+            ];
+        }
+
+        this.columnas.cols = columns;
     }
 
 
@@ -201,6 +298,43 @@ export class GenerarPlantilla implements OnInit {
     async consultarDocumentosPlanillaDespacho(obj){
         let result = await this.pdService.get('consultarDocumentosPlanillaDespacho', obj)
         if(this._snackBar.valError(result)) return []
+        if (result.payload.length > 0) {
+            result.payload.forEach(element => {
+                element.descripcion = element.prefijo + '-' + element.numero + ' ( No. Pedido ' + element.numero_pedido + ' )'
+                element.check = false
+                this.totalCajas += element.cantidad_cajas
+                this.totalNeveras += element.cantidad_neveras
+                this.totalBolsas += element.cantidad_bolsas
+            });
+
+        }    
         return this.listaDocPlantillaDespacho = result.payload
     }
+
+    async eliminarDocumentoPlanilla(){
+        let obj = {
+            planilla_id: this.numeroPlantilla,
+            listado: this.listaDocPlantillaDespacho
+        }
+        let result = await this.pdService.post('consultarDocumentosPlanillaDespacho', obj)
+        if(this._snackBar.valError(result)) return []
+        this._snackBar.open('Documentos eliminados Correctamente', 's')
+    }
+
+    async reportePlanillaDespacho(){
+        this.comunicacionesService.showLoader();
+        let result = await this.pdService.post('reportePlanillaDespacho', {planilla_id: this.numeroPlantilla})
+        this.comunicacionesService.hideLoader();
+        if(this._snackBar.valError(result)) return []
+        var response_html = result.payload.namePdf.replace('.pdf', '.html')
+        let namePdf = '../../../../assets/documents_generated/generals/' + response_html
+        window.open(namePdf, '_blank')
+    }
+
+    async despacharPlanilla(){
+        this.comunicacionesService.showLoader();
+        let result = await this.pdService.post('despacharPlanilla', {planilla_id: this.numeroPlantilla})
+        this.comunicacionesService.hideLoader();
+    }
+
 }

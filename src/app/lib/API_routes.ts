@@ -192,6 +192,9 @@ const ApiRoutes = {
         ingresarDocumentosPlanillaDespacho: ruta('ingresarDocumentosPlanillaDespacho', planillasDespacho),
         modificarLioDocumento: ruta('modificarLioDocumento', planillasDespacho),
         gestionarLios: ruta('gestionarLios', planillasDespacho),
+        eliminarDocumentoPlanilla: ruta('eliminarDocumentoPlanilla', planillasDespacho),
+        reportePlanillaDespacho: ruta('reportePlanillaDespacho', planillasDespacho),
+        despacharPlanilla: ruta('despacharPlanilla', planillasDespacho),
     },
 
     gestionarPedidosFarmacias : {

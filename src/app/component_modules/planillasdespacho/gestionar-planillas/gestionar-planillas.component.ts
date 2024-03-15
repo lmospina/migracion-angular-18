@@ -58,7 +58,7 @@ export class GestionarPlanillasComponent implements OnInit {
 
   async generarPlantilla(){
     const dialogRef = this.dialog.open(GenerarPlantilla,{
-      data: {fechaInicial: this.fechaInicial, fechaFinal: this.fechaFinal, estadoPlantilla: '1'},
+      data: {fechaInicial: this.fechaInicial, fechaFinal: this.fechaFinal, estadoPlantilla: '1', guiaId: 0, modificar: false},
       maxWidth: '95vw',
       maxHeight: '95vh',
       width: '100%',
@@ -96,11 +96,35 @@ export class GestionarPlanillasComponent implements OnInit {
   }
 
   async modificarPlantilla(row){
+    console.log("modificarPlantilla --------------------------- ", row);
+    
+    let obj = {
+      fechaInicial: this.fechaInicial, 
+      fechaFinal: this.fechaFinal, 
+      estadoPlantilla: row.estado, 
+      fechaDespacho: row.fecha_despacho,
+      guiaId: row.numero_guia,
+      row: row,
+      modificar: true
+    }
 
+    const dialogRef = this.dialog.open(GenerarPlantilla,{
+      data: obj,
+      maxWidth: '95vw',
+      maxHeight: '95vh',
+      width: '100%',
+      height: '100%',
+      animation: { to: 'top' },
+      disableClose: true,
+    })
+
+    dialogRef.afterClosed().subscribe(async result => {
+        console.log("dialogRef.afterClosed ------------------- ",result);        
+    })
   }
 
   async verPDFPlantilla(row){
-
+    await this.reportePlanillaDespacho(row)
   }
 
   async sendMail(row){
@@ -160,4 +184,15 @@ export class GestionarPlanillasComponent implements OnInit {
     this.listaPlantillas = result.payload
     this.inicializarTabla()
   }
+
+  async reportePlanillaDespacho(row){
+    this.comunicacionesService.showLoader();
+    let result = await this.pdService.post('reportePlanillaDespacho', {planilla_id: row.id})
+    this.comunicacionesService.hideLoader();
+    if(this._snackBar.valError(result)) return []
+    var response_html = result.payload.namePdf.replace('.pdf', '.html')
+    let namePdf = '../../../../assets/documents_generated/generals/' + response_html
+    window.open(namePdf, '_blank')
+  }
+
 }

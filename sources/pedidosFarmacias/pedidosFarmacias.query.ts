@@ -2284,6 +2284,19 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
+    async asignarResponsablesPedidos(numero_pedido, estado_pedido, responsable, usuario){
+        let query = knex.column("*").
+            from("solicitud_productos_a_bodega_principal_estado as a").
+            where("a.solicitud_prod_a_bod_ppal_id", numero_pedido).
+            andWhere("a.estado", estado_pedido).
+            whereRaw("(a.sw_terminado is null or a.sw_terminado = '0')")
+
+        let result = await this.Glb.builderSelectResponse(query , true);
+
+        console.log("asignarResponsablesPedidos result --------------------- ",result);
+        
+    }
+
 }
 
 export default Query;

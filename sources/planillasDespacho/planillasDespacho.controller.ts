@@ -102,7 +102,7 @@ export default class PlanillasDespachoController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         let response = await this.pdHelper.consultarDocumentosPlanillaDespacho(data.planillaId, data.terminoBusquda);
-        res.send(this.Glb.r({ error: false, payload: response.rows }));
+        res.send(this.Glb.r({ error: false, payload: response }));
     }
     
     /**
@@ -294,6 +294,53 @@ export default class PlanillasDespachoController {
         let validacion = this.Glb.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}
         let response = await this.pdHelper.gestionarLios(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+        
+    /**
+     * +Descripcion: Lista las otras empresas
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async eliminarDocumentoPlanilla(req:any, res:any){
+        var data: any = req.body
+        // let campos = [
+        //     {op: 'documentos', txt: 'Documentos'},
+        //     {op: 'numeroGuia', txt: 'Numero de Guia'},
+        //     {op: 'observacion', txt: 'Observacion'},
+        // ]
+        // let validacion = this.Glb.validarCampos(data, campos)
+        // if(validacion) throw {msg: validacion}
+        let response = await this.pdHelper.eliminarDocumentoPlanilla(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+        
+    /**
+     * +Descripcion: Lista las otras empresas
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async reportePlanillaDespacho(req:any, res:any){
+        var data: any = req.body
+        let campos = [
+            {op: 'planilla_id', txt: 'Plantilla Id'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.pdHelper.reportePlanillaDespacho(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+        
+    /**
+     * +Descripcion: Lista las otras empresas
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async despacharPlanilla(req:any, res:any){
+        var data: any = req.body
+        let campos = [
+            {op: 'planilla_id', txt: 'Plantilla Id'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.pdHelper.despacharPlanilla(data);
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 

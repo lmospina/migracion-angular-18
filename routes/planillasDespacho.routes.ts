@@ -60,6 +60,15 @@ router.route('/modificarLioDocumento')
 router.route('/gestionarLios')
     .post((req:any, res:any) => tcWrapper(planillasDespacho.gestionarLios, wrap, req, res)());
 
+router.route('/eliminarDocumentoPlanilla')
+    .post((req:any, res:any) => tcWrapper(planillasDespacho.eliminarDocumentoPlanilla, wrap, req, res)());
+
+router.route('/reportePlanillaDespacho')
+    .post((req:any, res:any) => tcWrapper(planillasDespacho.reportePlanillaDespacho, wrap, req, res)());
+
+router.route('/despacharPlanilla')
+    .post((req:any, res:any) => tcWrapper(planillasDespacho.despacharPlanilla, wrap, req, res)());
+
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

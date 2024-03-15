@@ -69,6 +69,7 @@ class PlanillasDespachoQuery {
             'a.usuario_id',
             'f.nombre as nombre_usuario',
             'a.estado',
+            'a.estado as estado_planilla',
             knex.raw(`case when a.estado = '0' then 'Anulada'
                          when a.estado = '1' then 'Activa'
                          when a.estado = '2' then 'Despachada' end as descripcion_estado`),
@@ -127,6 +128,7 @@ class PlanillasDespachoQuery {
                 this.on('g.planilla_id', 'a.id');
             })
             .where('a.id', planillaId);
+        console.log("consultarPlanillaDespacho Query ---------------------------------- ", this.Glb.sql(query))
         return await this.Glb.builderSelectResponse(query);
     }
 
@@ -369,7 +371,9 @@ class PlanillasDespachoQuery {
         where true ${sql} order by 3;`
 
         var query = knex.raw(sql, {1: planillaId, 2: terminoBusqueda});
-        return await this.Glb.builderSelectResponse(query);
+        // console.log("consultarDocumentosPlanillaDespacho Query ---------------------------------- ", this.Glb.sql(query))
+        let result = await this.Glb.builderSelectResponse(query ,true)
+        return this.Glb.checkQueryAll(result)
     }
 
     async consultarDocumentosPlanillaDespachoDetalle(planilla_id, termino_busqueda, obj){
@@ -946,6 +950,7 @@ class PlanillasDespachoQuery {
             "b.transportadora_id",
             "b.descripcion as nombre_transportadora",
             "b.placa_vehiculo",
+            "a.numero_placa_externo",
             "b.estado as estado_transportadora",
             "a.nombre_conductor",
             "a.observacion",
@@ -978,7 +983,7 @@ class PlanillasDespachoQuery {
                       ) as g "), function () {
     
                     this.on("g.planilla_id", "a.id");
-                }).where(knex.raw("a.fecha_registro between '" + obj.fechaInicial + "' and '" + obj.fechaFinal + "'"))
+                }).where(knex.raw("a.fecha_registro between '" + obj.fechaInicial + " 00:00:00' and '" + obj.fechaFinal + " 23:59:59'"))
                 .andWhere(knex.raw("( a.id::varchar " + Cnts.db.LIKE + "'%" + obj.terminoBusqueda + "%' or\
                         b.descripcion " + Cnts.db.LIKE + "'%" + obj.terminoBusqueda + "%' or\
                         b.placa_vehiculo " + Cnts.db.LIKE + "'%" + obj.terminoBusqueda + "%' or\
@@ -1197,7 +1202,7 @@ class PlanillasDespachoQuery {
                     GROUP BY 1,2,3,4,5,6,7,8,9,10,1)";
             }
 
-            var query = knex.raw(sql, {1: documento.empresa_id, 2: documento.prefijo, 3: documento.numero, 4: documento.tercero.empresa_id, 5: documento.tercero.centro_utilidad, 6: documento.tercero.codigo});
+            var query = knex.raw(sql, {1: documento.empresa_id, 2: documento.prefijo, 3: documento.numero, 4: documento.cliente.empresa_id, 5: documento.cliente.centro_utilidad, 6: documento.cliente.codigo});
 
             // if (transaccion)
             //     query.transacting(transaccion)
@@ -1207,20 +1212,204 @@ class PlanillasDespachoQuery {
                 return result
             }
         }
-
-
-
-        // let observacion = obj.observacion.lenght == 0 ? documento.prefijo + " - " + documento.numero : "'" + obj.observacion + "'";
-
     }
 
-    // async consecutivoLio(){
-    //     var sql = " SELECT nextval('inv_planilla_despacho_lio_seq'::regclass); "
-    //     var query = knex.raw(sql);
-    //     // console.log("Query de consecutivoLio ---------------------- ", this.Glb.sql(query));
-    //     let result = await this.Glb.builderSelectResponse(query);
-    //     return this.Glb.checkQueryAll(result);
-    // }
+    async eliminarDocumentoPlanilla(obj:any, transaccion = null){
+
+        let parametros
+        let lengthDatos = obj.documentos.length
+        let count = 0
+        let sql = ''
+        let tabla = ["inv_planillas_detalle_farmacias", "inv_planillas_detalle_clientes", "inv_planillas_detalle_empresas"]
+        let selecTabla = ''
+
+        while (count <= lengthDatos) {
+            parametros = obj.documentos[count]
+
+            var tipo = parametros.tipo; // 0= farmacias 1 = clientes 2 = Otras empresas
+            selecTabla = tabla[tipo];
+
+            var query =  knex(knex.raw(selecTabla)).
+                where('inv_planillas_despacho_id', obj.planilla_id).
+                andWhere('empresa_id', obj.empresaId).
+                andWhere('prefijo', parametros.prefijo).
+                andWhere('numero', parametros.numero).
+                del();
+
+            let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+            // console.log("modificarLioDocumento Query ---------------------------------- ", this.Glb.sql(query))
+            count++
+            if(count == lengthDatos){
+                return result
+            }
+        }
+    }
+
+    async modificarEstadoVantasOrdenesPedidos(parametros:any, transaccion = null){
+        var query = knex("ventas_ordenes_pedidos")
+            // .where('pedido_cliente_id', parametros.numero_pedido).
+            .where(knex.raw(`(pedido_cliente_id) in (${parametros.documentos.map(doc => `('${doc.numero_pedido}')`).join(',')})`))
+            .update({
+                estado_pedido: '3'
+            });
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("modificarEstadoVantasOrdenesPedidos Query ---------------------------------- ", this.Glb.sql(query))
+        return this.Glb.checkQueryAll(result)
+    }
+
+    async consultaDocumentoPlatillasDespacho(planilla_id, termino_busqueda){
+        var sqlF = "";
+    if (planilla_id !== undefined && planilla_id !== "") {
+        sqlF = " and a.planilla_id = :1 ";
+    }
+    if (termino_busqueda !== undefined && termino_busqueda !== "") {
+//        sql += " and ( a.descripcion_destino " + G.constants.db().LIKE + " :2 or a.numero " + G.constants.db().LIKE + " :2)"
+        sqlF += " and ( a.numero = :2)";
+    }
+
+    var sql = " select *,false as chequeado from (\
+                    select \
+                    '0' as tipo,\
+                    'FARMACIAS' as descripcion_tipo,\
+                    a.id,\
+                    (\
+                    SELECT muni.municipio\
+                    from inv_planillas_despacho as ipd\
+                    INNER JOIN tipo_mpios as muni ON (ipd.ciudad_id = muni.tipo_mpio_id and ipd.departamento_id = muni.tipo_dpto_id)\
+                    where ipd.id = a.inv_planillas_despacho_id\
+                    ) as ciudad,\
+                    a.inv_planillas_despacho_id as planilla_id,\
+                    a.empresa_id,\
+                    d.descripcion as descripcion_destino,\
+                    d.ubicacion as direccion_destino,\
+                    a.prefijo,\
+                    a.numero,\
+                    b.solicitud_prod_a_bod_ppal_id as numero_pedido,\
+                    a.cantidad_cajas,\
+                    a.cantidad_neveras,\
+                    a.cantidad_bolsas,\
+                    a.temperatura_neveras,\
+                    a.observacion,\
+                    '' as descripcion_sede,\
+                    '' as direccion_sede,\
+                    ( select a.prefijo||'-'||a.factura_fiscal\
+                    from( \
+                    SELECT a.prefijo,a.factura_fiscal\
+                    FROM  inv_facturas_despacho as a\
+                    where pedido_cliente_id = b.solicitud_prod_a_bod_ppal_id\
+                    UNION\
+                    SELECT a.prefijo,a.factura_fiscal\
+                    FROM  inv_facturas_agrupadas_despacho_d as a\
+                    where pedido_cliente_id = b.solicitud_prod_a_bod_ppal_id\
+                    ) as a\
+                    ) as factura,\
+                    a.usuario_id,\
+                    a.lio_id,\
+                    '' as descripcion_destinoc,\
+                    '' as direccion_destinoc \
+                    from inv_planillas_detalle_farmacias a\
+                    inner join inv_bodegas_movimiento_despachos_farmacias b on a.empresa_id = b.empresa_id and a.prefijo = b.prefijo and a.numero = b.numero\
+                    inner join solicitud_productos_a_bodega_principal c on b.solicitud_prod_a_bod_ppal_id = c.solicitud_prod_a_bod_ppal_id\
+                    inner join bodegas d on c.farmacia_id = d.empresa_id and c.centro_utilidad = d.centro_utilidad and c.bodega = d.bodega\
+                    inner join centros_utilidad e on d.empresa_id = e.empresa_id and d.centro_utilidad = e.centro_utilidad\
+                    inner join (\n\
+                        SELECT  distinct on(g.cantidad_cajas,g.cantidad_neveras,g.cantidad_bolsas, g.numero, g.prefijo) g.cantidad_cajas, g.cantidad_neveras, g.cantidad_bolsas, g.numero, g.prefijo \
+                        FROM aprobacion_despacho_planillas f \n\
+                        INNER JOIN aprobacion_despacho_planillas_d g ON g.id_aprobacion_planillas = f.id_aprobacion_planillas\
+                    ) as f ON (f.numero = a.numero and f.prefijo = a.prefijo)\
+                    UNION \
+                    select \
+                    '1' as tipo,\
+                    'CLIENTES' as descripcion_tipo,\
+                    a.id,\
+                    (\
+                    SELECT muni.municipio\
+                    from inv_planillas_despacho as ipd\
+                    INNER JOIN tipo_mpios as muni ON (ipd.ciudad_id = muni.tipo_mpio_id and ipd.departamento_id = muni.tipo_dpto_id)\
+                    where ipd.id = a.inv_planillas_despacho_id\
+                    ) as ciudad,\
+                    a.inv_planillas_despacho_id as planilla_id,\
+                    a.empresa_id,\
+                    d.nombre_tercero as descripcion_destino,\
+                    d.direccion as direccion_destino,\
+                    a.prefijo,\
+                    a.numero,\
+                    b.pedido_cliente_id as numero_pedido,\
+                    a.cantidad_cajas,\
+                    a.cantidad_neveras,\
+                    a.cantidad_bolsas,\
+                    a.temperatura_neveras,\
+                    a.observacion,\
+                    f.nombre_tercero as descripcion_sede,\
+                    f.direccion as direccion_sede,\
+                    ( select a.prefijo||'-'||a.factura_fiscal\
+                    from( \
+                    SELECT a.prefijo,a.factura_fiscal\
+                    FROM  inv_facturas_despacho as a\
+                    where pedido_cliente_id = b.pedido_cliente_id\
+                    and a.fecha_registro > (current_date - interval '2 month')\
+                    UNION\
+                    SELECT a.prefijo,a.factura_fiscal\
+                    FROM  inv_facturas_agrupadas_despacho_d as a\
+                    where pedido_cliente_id = b.pedido_cliente_id\
+                    limit 1\
+                    ) as a\
+                    ) as factura,\
+                    a.usuario_id,\
+                    a.lio_id,\
+                    '' as descripcion_destinoc,\
+                    '' as direccion_destinoc \
+                    from inv_planillas_detalle_clientes a\
+                    inner join inv_bodegas_movimiento_despachos_clientes b on a.empresa_id = b.empresa_id and a.prefijo = b.prefijo and a.numero = b.numero\
+                    inner join ventas_ordenes_pedidos c on b.pedido_cliente_id = c.pedido_cliente_id\
+                    inner join terceros d on c.tipo_id_tercero = d.tipo_id_tercero and c.tercero_id = d.tercero_id\
+                    left join terceros f on c.tipo_id_sede = f.tipo_id_tercero and c.sede_id = f.tercero_id\
+                    UNION\
+                    select \
+                    '2' as tipo,\
+                    'EMPRESAS' as descripcion_tipo,\
+                    a.id,\
+                    (\
+                    SELECT muni.municipio\
+                    from inv_planillas_despacho as ipd\
+                    INNER JOIN tipo_mpios as muni ON (ipd.ciudad_id = muni.tipo_mpio_id and ipd.departamento_id = muni.tipo_dpto_id)\
+                    where ipd.id = a.inv_planillas_despacho_id\
+                    ) as ciudad,\
+                    a.inv_planillas_despacho_id as planilla_id,\
+                    a.empresa_id,\
+                    case when d.descripcion is not null then d.descripcion else e.nombre_tercero END as descripcion_destino,\
+                    case when d.ubicacion is not null then d.ubicacion else e.direccion END as direccion_destino,\
+                    a.prefijo,\
+                    a.numero,\
+                    0 as numero_pedido,\
+                    a.cantidad_cajas,\
+                    a.cantidad_neveras,\
+                    a.cantidad_bolsas,\
+                    a.temperatura_neveras,\
+                    a.observacion,\
+                    '' as descripcion_sede,\
+                    '' as direccion_sede,\
+                    '' as factura,\
+                    a.usuario_id,\
+                    a.lio_id,\
+                    case when a.tercero_id is not null then e.nombre_tercero else null end as descripcion_destinoc,\
+                    case when a.tercero_id is not null then e.direccion else null end as direccion_destinoc\
+                    from inv_planillas_detalle_empresas a\
+                    inner join (\
+                        SELECT distinct on(g.cantidad_cajas,g.cantidad_neveras,g.cantidad_bolsas, g.numero, g.prefijo) f.cantidad_cajas, f.cantidad_neveras, f.cantidad_bolsas, g.numero, g.prefijo\
+                        FROM aprobacion_despacho_planillas f \
+                        INNER JOIN aprobacion_despacho_planillas_d g ON g.id_aprobacion_planillas = f.id_aprobacion_planillas\
+                    ) as b ON (b.prefijo = a.prefijo AND b.numero = a.numero)\
+                    left join bodegas d on a.empresa_destino = d.empresa_id and a.centro_utilidad = d.centro_utilidad and a.bodega = d.bodega\
+                    left join terceros e on a.tipo_id_tercero = e.tipo_id_tercero and a.tercero_id = e.tercero_id\
+                ) as a where true " + sqlF + " order by 3;"
+        
+        let query = knex.raw(sql, {1: planilla_id, 2: termino_busqueda})
+        // console.log("consultaDocumentoPlatillasDespacho Query ---------------------------------- ", this.Glb.sql(query))
+        let result = await this.Glb.builderSelectResponse(query, true)
+        return this.Glb.checkQueryAll(result)
+    }
 
 }
 export default PlanillasDespachoQuery;

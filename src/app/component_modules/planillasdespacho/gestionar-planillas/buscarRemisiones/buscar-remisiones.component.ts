@@ -676,10 +676,8 @@ export class seleccionDocumentosLios implements OnInit {
         }
 
         if (this.data.tipo == 4) {
-            // modificarLio
             await this.modificarLio()
         }else{
-            // crearLio
             await this.crearLio()
         }
 

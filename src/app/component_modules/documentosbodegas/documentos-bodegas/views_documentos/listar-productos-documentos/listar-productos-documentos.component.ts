@@ -145,7 +145,9 @@ export class ListarProductosDocumentosComponent implements OnInit {
       this._snackBar.open(`la cantidad esta vacia.`, 'e');
 
     } else if (lote.Cantidad > lote.existencia_actual) {
-      this._snackBar.open(`"La cantidad no puede ser mayor a la existencia`, 'e');
+      this._snackBar.open(`La cantidad no puede ser mayor a la existencia`, 'e');
+    } else if (lote.Cantidad <= 0) {
+      this._snackBar.open(`La cantidad no puede ser menor a 0`, 'e');
 
     } else {
 

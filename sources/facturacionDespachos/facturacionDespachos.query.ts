@@ -469,7 +469,7 @@ export default class FacturacionDespachosQry {
 
             if (obj.tipoIdTercero) query.andWhere('a.tipo_id_tercero', obj.tipoIdTercero);
             if (obj.terceroId) query.andWhere('a.tercero_id', obj.terceroId);
-
+        //quitar
         query.limit(2);
         console.log('si paso ::::::::::::::::::::::::::');
 
@@ -1588,7 +1588,7 @@ export default class FacturacionDespachosQry {
     //Se hizo de esta forma pero se necesita obtener el total de update
     // async guardarFirma(obj:any, transaccion = null){
     //     let sql = Array.isArray(obj) ? obj.map(el => `UPDATE inv_facturas_despacho SET "firmaUrl" = '${el.firma}', "fechaFirma" = now()  WHERE empresa_id='${el.empresaId}' AND factura_fiscal= ${el.facturaFiscal} AND prefijo='${el.prefijo}';
-    //                                                   UPDATE inv_facturas_agrupadas_despacho SET "firmaUrl" = '${el.firma}', "fechaFirma" = now()  WHERE empresa_id='${el.empresaId}' AND factura_fiscal= ${el.facturaFiscal} AND prefijo='${el.prefijo}';`).join(' ') 
+    //                                                   UPDATE inv_facturas_agrupadas_despacho SET "firmaUrl" = '${el.firma}', "fechaFirma" = now()  WHERE empresa_id='${el.empresaId}' AND factura_fiscal= ${el.facturaFiscal} AND prefijo='${el.prefijo}';`).join(' ')
     //                                                 :`UPDATE inv_facturas_despacho SET "firmaUrl" = '${obj.firma}', "fechaFirma" = now()  WHERE empresa_id='${obj.empresaId}' AND factura_fiscal= ${obj.facturaFiscal} AND prefijo='${obj.prefijo}';
     //                                                   UPDATE inv_facturas_agrupadas_despacho SET "firmaUrl" = '${obj.firma}', "fechaFirma" = now()  WHERE empresa_id='${obj.empresaId}' AND factura_fiscal= ${obj.facturaFiscal} AND prefijo='${obj.prefijo}';`
     //     const query = knex.raw(sql);
@@ -1635,7 +1635,7 @@ export default class FacturacionDespachosQry {
 
 
     async obtenerPedidosClientes(obj){
-        var sql = ` 
+        var sql = `
             select
                 vop.pedido_cliente_id,
                 itp.descripcion
@@ -1654,7 +1654,7 @@ export default class FacturacionDespachosQry {
             all
             select
                 vop.pedido_cliente_id,
-                itp.descripcion 
+                itp.descripcion
             from
                 ventas_ordenes_pedidos vop
                 left join inv_facturas_agrupadas_despacho_d ifadd on vop.pedido_cliente_id = ifadd.pedido_cliente_id

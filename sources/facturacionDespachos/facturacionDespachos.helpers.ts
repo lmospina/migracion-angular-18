@@ -63,7 +63,7 @@ export default  class FacturacionDespachosHlp {
             await this.fndsQry.inahilitarDespachoFactura(obj.empresaId, obj.prefijo, obj.facturaFiscal, obj.opcion, true, true, trx);
         await this.fndsQry.guardarLogEstadoFirmaFactura({...obj, estado: `inhabilitarFactura = ${obj.opcion}.`}, trx)
         trx.commit();
-    
+
     }
 
     async generarFacturaIndividual(obj: any){
@@ -115,7 +115,7 @@ export default  class FacturacionDespachosHlp {
         let idProceso = await this.fndsQry.insertarFacturaEnProceso(obj, trx);
         await this.fndsQry.insertarFacturaEnProcesoDetalle(idProceso, pedidos, trx);
         await this.fndsQry.actualizarEstadoProcesoPedido(pedidos.map(el => el.pedido_cliente_id), trx)
-        trx.rollback();
+        trx.commit();
         glob.trx = null;
         return idProceso;
     }
@@ -136,7 +136,7 @@ export default  class FacturacionDespachosHlp {
         try {
             let fact = await this.__generarFacturasAgrupadas(obj, trx);
             await this.fndsQry.actualizarEstadoProcesoFacturacion({estado: '3', idProceso: obj.idProceso, ...fact}, trx)
-            if(!trxn) trx.rollback();
+            if(!trxn) trx.commit();
             return fact;
         } catch (error:any) {
             await this.fndsQry.actualizarEstadoProcesoFacturacion({estado: '2', idProceso: obj.idProceso, msg: typeof error === 'object' ? JSON.stringify(error) : error}, trx)
@@ -218,7 +218,7 @@ export default  class FacturacionDespachosHlp {
         let datosFactura = await this.insertarDetailfacturaAgrupada(obj, trx);
         console.log('vamos bien :3');
         // if(!trxn) trx.commit();
-        if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
         return datosFactura;
 
     }
@@ -248,7 +248,7 @@ export default  class FacturacionDespachosHlp {
         }, trx);
         let datosFactura = await this.insertarDetailfacturaIndividual(obj, trx);
         // if(!trxn) trx.commit();
-        if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
         return datosFactura;
     }
 
@@ -689,7 +689,7 @@ export default  class FacturacionDespachosHlp {
         await this.fndsQry.actualizarDespacho({docts: obj.documentos}, trx)
         let factura = await this.transaccionGenerarFacturaAgrupada(obj, trx);
         console.log('lo logramos :::::::::::::::::::', factura);
-        trx.rollback();
+        trx.commit();
         return factura;
     }
 

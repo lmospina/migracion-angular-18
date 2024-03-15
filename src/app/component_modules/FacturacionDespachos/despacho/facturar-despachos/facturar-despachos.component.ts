@@ -92,7 +92,7 @@ export class FacturarDespachosComponent implements OnInit {
                 data: {title: `Generar factura ${agrupada ? 'agrupada' : 'individual'}`, mensaje: `Confirma que realizara la facturacion , con el prefijo ${this.documento.prefijo} ?
                             ${agrupada ? `Para los despachos ${Object.values(this.docs).map(el => Object.keys(el).join(', ')).join(', ')}?` : `` }`}, height: 'auto', width: '40%',});
             dialogRef.afterClosed().subscribe(async result => {
-                await this.generacionFactura(agrupada, despacho);
+                if(result == true) await this.generacionFactura(agrupada, despacho);
             })
         }
     }

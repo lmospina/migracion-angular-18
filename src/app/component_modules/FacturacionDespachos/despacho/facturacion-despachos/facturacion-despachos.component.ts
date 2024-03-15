@@ -17,8 +17,7 @@ export class FacturacionDespachosComponent implements OnInit {
 
     columnas:any = {...this.tabla.columnas};
     clientes:Array<any> = [];
-    // filtroBusqueda:string = '901601000';
-    filtroBusqueda:string = '1144192826';
+    filtroBusqueda:string = '';
     loading:boolean = false;
     tiposBusqueda:Array<any> = [
         { text: "Todos", tipo:'Todos'},
@@ -36,7 +35,6 @@ export class FacturacionDespachosComponent implements OnInit {
         private _snackBar: SnackBarService) { }
 
     ngOnInit(): void {
-        console.log('modulo :::::::::::::::::::', this.srvc.modulo);
         let tiposTerceros = this.srvc.modulo.variables.find(el => el.nombre == 'Tipos Identificación')?.valor || [];
         this.tiposBusqueda = [...this.tiposBusqueda, ...tiposTerceros]
     }

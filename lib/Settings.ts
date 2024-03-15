@@ -1,4 +1,4 @@
-const Settings = {
+const Settings:any = {
     //Paginacion
     frontendPort : '4200',
     limit : 25,
@@ -11,5 +11,6 @@ const Settings = {
     version: '0.0.1',
     prod: false,
 }
+Settings.archivosGeneradosDir = ()=>{ };
 
 export default Settings;

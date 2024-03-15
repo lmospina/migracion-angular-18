@@ -32,7 +32,7 @@ export class FacturarConsumoComponent implements OnInit {
     productos:Array<any> = [];
     cliente:any = null;
     clientes:Array<any> = [];
-    observaciones:string = 'Ya tu sabe'
+    observaciones:string = ''
     tipoPagoFactura:string = '';
     idFacturaXConsumo:string = '';
     fechaCorte:string = '';
@@ -80,7 +80,7 @@ export class FacturarConsumoComponent implements OnInit {
             this.cliente = this.clientes[0];
             this.consultarDetalleTemporalFacturaConsumo();
             this.listarDocumentosPorFacturar();
-            
+
         }
     }
 

@@ -3,10 +3,6 @@ import FacturacionDespachosQry from './facturacionDespachos.query';
 import PedidosClienteCtr from '../pedidosCliente/pedidosCliente.controller';
 import GlobalQry from './../global/global.query';
 import { glob } from '../../global_helpers/glob';
-import { log } from 'console';
-import { id } from '@swimlane/ngx-datatable';
-import { I } from '@angular/cdk/keycodes';
-;
 
 
 export default  class FacturacionDespachosHlp {

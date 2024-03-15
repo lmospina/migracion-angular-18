@@ -704,7 +704,7 @@ class Global {
         console.log("req.headers['referer']", req.headers['referer'])
         console.log("req.get('host')", req.get('host'))
         */
-        return `${req.protocol}://${req.hostname}:${Settings.frontendPort}${slash == true ? '/' : ''}`;
+        return `${req.protocol}://${req.hostname}:${Server.frontendPort}${slash == true ? '/' : ''}`;
     }
 
     public DOCUMENTO_ID_FARMACIA_APOYO()

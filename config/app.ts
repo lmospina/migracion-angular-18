@@ -6,6 +6,7 @@ import {networkInterfaces} from 'os';
 import fs from 'fs';
 import Hosts from '../lib/Hosts';
 import Settings from '../lib/Settings';
+import { Server } from '../lib/Hosts';
 import Global from '../global_helpers/global.helpers';
 import { glob } from '../global_helpers/glob';
 //import { Command } from 'commander';
@@ -144,7 +145,7 @@ export class App {
     }
 
     private middlewares() {
-        let port = Settings.frontendPort;
+        let port = Server.frontendPort;
         this.app.use(morgan('dev'));
         this.app.use(express.json());
         // this.app.use(express.json({limit: '5mb'}));

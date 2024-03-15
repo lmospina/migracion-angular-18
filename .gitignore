@@ -44,6 +44,9 @@ Thumbs.db
 # Dusoft Files
 /lib/Hosts.ts
 
+#Enviotment files
+/src/environments/*
+
 # Logs
 /files/logs/*
 

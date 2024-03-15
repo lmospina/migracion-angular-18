@@ -181,13 +181,18 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   async seleccionar_producto_I007(producto)
   {
+    console.log("producto >>> ", producto );
+    
     console.log("this.validarCampos(producto) >>>>>>>>>>>> ",this.validarCampos(producto));
     var validarCampos=this.validarCampos(producto);
     if (validarCampos.continuar==true)
     {
       this._snackBar.open(validarCampos.msg, "e");
       return;
-    } 
+    } else if (producto.cantidad <= 0) {
+      this._snackBar.open("la cantiadad no puede ser menor o igual a 0", "e");
+      return;
+    }
 
     if (this.data.doc_tmp_id === "" || this.data.doc_tmp_id === "00000") {
       var obj = {

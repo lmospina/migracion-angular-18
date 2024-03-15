@@ -680,3 +680,14 @@ hr.style-gradient-blue {
     width: 400px; /* Ajusta el ancho según sea necesario */
     height: 200px; /* Ajusta la altura según sea necesario */
   }
+.container {
+    display: flex;
+    align-items: stretch;
+  }
+
+.quadrant {
+    flex: 1;
+    margin-right: 10px;
+    height: 100%;
+    width: calc(30% - 5px);
+  }

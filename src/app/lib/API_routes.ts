@@ -26,6 +26,7 @@ let I007 = 'I007';
 let E009 = 'E009';
 let I012 = 'I012';
 let I014 = 'I014';
+let ABC1 = 'ABC1';
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -384,6 +385,10 @@ const ApiRoutes = {
         eliminarGetDocTemporal: ruta('eliminarGetDocTemporal', I014),
         crearDocumento: ruta('crearDocumento', I014),
 
+    },
+    ABC1: {
+        listarAgrupar: ruta('listarAgrupar', ABC1),
+        generarReporteFactura: ruta('generarReporteFactura', ABC1),
     },
 
     rotulos : {

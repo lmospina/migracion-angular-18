@@ -1,0 +1,35 @@
+<!-- <p>abc1 works!</p> -->
+<app-dft-titulo-modulo titulo="Actualización Precio Producto (Baja Costo)"></app-dft-titulo-modulo>
+<div style="width:100%;" class="container">
+    <div class="quadrant mat-form-field">
+        <app-dft-date-picker _typeFecha="3M" class="dft_mr_right_10 dft_mr_left_10" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
+        <app-dft-date-picker _typeFecha="A" class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
+    </div>
+    <div>
+        <app-dft-select-srch-ngx [data]="tiposBusqueda" class="dft_mr_right_10" [value]="tipoBusqueda" (valueChange)="asignar('tipoBusqueda', $event)" >
+        </app-dft-select-srch-ngx>
+
+        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
+            <mat-label>Buscar</mat-label>
+            <input matInput placeholder="Buscar"  [(ngModel)]="filtroBusqueda" (keydown.enter)="listarAgrupar(filtroBusqueda)">
+            <mat-icon class="cursor-pointer" matSuffix (click)="listarAgrupar(filtroBusqueda)" >search</mat-icon>
+        </mat-form-field>
+    </div>
+</div>
+<mat-tab-group>
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">apps</mat-icon>
+            Documentos Generados
+        </ng-template>
+        <app-documentos-generados-abc1 label="Tab 1" [documentosAjustes]="documentosAjustes"></app-documentos-generados-abc1>
+    </mat-tab>
+
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">apps</mat-icon>
+            Realizar Ajuste
+        </ng-template>
+        <app-ajustar-precio-abc1></app-ajustar-precio-abc1>
+    </mat-tab>
+</mat-tab-group>

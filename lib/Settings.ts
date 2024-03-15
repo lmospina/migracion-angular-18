@@ -11,6 +11,6 @@ const Settings:any = {
     version: '0.0.1',
     prod: false,
 }
-Settings.archivosGeneradosDir = ()=>{ };
+// Settings.archivosGeneradosDir = ()=>{ Settings };
 
 export default Settings;

@@ -163,7 +163,7 @@
                             <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones' && col['name'] !== 'Codigo')" style="padding:0px; text-align: center;">
                                 {{row[col['prop']]}}
                             </span>
-                            <input matInput type="number" placeholder="0" [(ngModel)]="row.cantidad" *ngIf="( col['name'] === 'Cantidad')" style="padding:0px; text-align: center;">
+                            <input matInput class="_input" type="number" placeholder="0" [(ngModel)]="row.cantidad" *ngIf="( col['name'] === 'Cantidad')" style="padding:0px; text-align: center;">
                             <button mat-icon-button *ngIf="(col['name'] === 'Opcion')" style="color: #2a4fc6; text-align: center;"
                                 (click)="seleccionar_producto_E009(row)">
                                 <i class="bi bi-check-circle-fill"></i>

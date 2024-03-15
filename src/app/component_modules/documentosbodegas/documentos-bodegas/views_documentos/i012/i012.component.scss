@@ -48,7 +48,15 @@
     text-align: center; 
     display: grid;
   }
-  
+
+._input {
+    width: 100%;
+    padding: 3px 3px;
+    box-sizing: border-box;
+    border: 2px ridge;
+    border-radius: 5px;
+}
+
   // .mat-form-field {
   //   margin-top: 16px;
   // }

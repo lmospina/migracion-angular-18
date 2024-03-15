@@ -223,10 +223,16 @@ export class I012Component implements OnInit {
 
   async agregarItem(producto)
   {
+console.log("sera que si es aqui????", producto);
 
     if (!this.esTemporal()) {
       var newDocTemporal = await this.newDocTemporal();
       if (newDocTemporal==false) return;
+    }
+
+    if (producto.cantidad_ingresar <=0) {
+    this._snackBar.open(`La cantidad no puede ser menor a o igual a 0`, 'w');
+      return ;
     }
 
     var valorTotal = (parseInt(producto.cantidad_ingresar) * parseInt(producto.valor_unitario))

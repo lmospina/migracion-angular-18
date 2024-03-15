@@ -228,6 +228,11 @@ export class ListarProductosDocumentosComponent implements OnInit {
       var nomreTipoProducto = this.tabla.obtenerTipoProdcucto(this.tipoProducto);
       this._snackBar.open(`DEBE SELECCIONAR PRODUCTOS DEL TIPO ${nomreTipoProducto.name}`,'w');
       return;
+    }else if (producto.cantidad <= 0) {
+      
+      this._snackBar.open(`La cantidad no debe ser menor o igual a 0`,'w');
+      return;
+
     }
 
     producto['doc_tmp_id'] =this.data.doc_tmp_id

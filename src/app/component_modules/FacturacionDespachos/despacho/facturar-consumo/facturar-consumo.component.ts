@@ -166,6 +166,7 @@ export class FacturarConsumoComponent implements OnInit {
             if(result === true){
                 let response = await this.srvc.post('eliminarTotalTemporalFacturaConsumo', {idFacturaXConsumo: this.idFacturaXConsumo || this.detalleTemporal[0].id_factura_xconsumo, tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id});
                 if(this._snackBar.valError(response)) return;
+                this.idFacturaXConsumo = null;
                 this._snackBar.open('Se he eliminado correctamente el producto del temporal');
                 await this.actualizar();
             }

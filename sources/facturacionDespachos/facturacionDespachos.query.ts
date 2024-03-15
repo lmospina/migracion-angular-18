@@ -364,13 +364,17 @@ export default class FacturacionDespachosQry {
                 .on("b.tercero_id", "f.tercero_id")
             })
             .where(function () {
-                this.andWhere("a.empresa_id", obj.empresaDocumento)
-                    .andWhere("a.prefijo", obj.prefijo)
-                    .andWhere("a.numero", obj.numero)
-                    .andWhere("b.factura_gener", '0')
+                this.andWhere("b.factura_gener", '0')
                     .andWhere('d.sw_estado', '1')
                     .andWhere(knex.raw("e.numero is NULL"))
                     .andWhere(knex.raw("f.numero is NULL"));
+                    if(obj.documentos){
+                        this.andWhere(knex.raw(`(a.empresa_id, a.prefijo, a.numero) in (${obj.documentos.map(el => `('${el.empresaId}', '${el.empresaId}', ${el.empresaId})`).join(',')})`));
+                    } else {
+                        this.andWhere("a.empresa_id", obj.empresaDocumento)
+                            .andWhere("a.prefijo", obj.prefijo)
+                            .andWhere("a.numero", obj.numero)
+                    }
             if (obj.estado === 0) this.andWhere(knex.raw("round(a.cantidad) > coalesce(a.cantidad_facturada, 0)"));
         }).as("a");
 
@@ -1626,7 +1630,7 @@ export default class FacturacionDespachosQry {
             cantidad_despachada: obj.documentoDetalle.cant,
             cantidad_devuelta: 0,
             porc_iva: obj.documentoDetalle.porc_iva
-        });
+        }).returning('id_factura_xconsumo');
         console.log('insertarHeaderfacturaIndividual :::::::::::', query.toString());
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
@@ -1667,6 +1671,48 @@ export default class FacturacionDespachosQry {
         let query = knex.raw(sql,{1:obj.prefijo, 2: obj.facturaFiscal, 3: obj.empresaId});
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
+    }
+
+
+    async consultarDetalleFacturaConsumo(obj: any, transaccion = null){
+        let campos = [
+            knex.raw("sum(b.cantidad) as cantidad"), knex.raw("sum(b.cantidad) as cantidad2"),
+            "b.tipo_id_vendedor",
+            "b.vendedor_id",
+            "b.pedido_cliente_id",
+            "b.empresa_id",
+            "b.codigo_producto",
+            knex.raw("to_char(b.fecha_vencimiento, 'yyyy-mm-dd') as fecha_vencimiento"),
+            "b.lote",
+            "b.prefijo_documento",
+            "b.numeracion_documento"
+        ];
+        let query = knex.column(campos)
+            .select()
+            .from('inv_facturas_agrupadas_despacho as a')
+            .innerJoin('inv_facturas_agrupadas_despacho_d as b', function () {
+                this.on("a.prefijo", "b.prefijo")
+                    .on("a.factura_fiscal", "b.factura_fiscal")
+                    .on("a.empresa_id", "b.empresa_id");
+            }).where(function () {
+                this.andWhere("a.prefijo", obj.prefijo)
+                    .andWhere("a.factura_fiscal", obj.facturaFiscal)
+                    .andWhere("a.empresa_id", obj.empresaId);
+                    // .andWhere("b.prefijo_documento", obj.prefijo)
+                    // .andWhere("b.numeracion_documento", obj.numero)
+                    // .andWhere("b.codigo_producto", obj.codigo_producto)
+                    // .andWhere("b.lote", obj.lote)
+                    // .andWhere("b.tipo_id_vendedor", obj.tipo_id_vendedor)
+                    // .andWhere("b.vendedor_id", obj.vendedor_id)
+                    // .andWhere("b.factura_fiscal", obj.factura_fiscal);
+            })
+            .groupBy("b.tipo_id_vendedor", "b.vendedor_id", "b.pedido_cliente_id", "b.empresa_id",
+                "b.codigo_producto", "b.fecha_vencimiento", "b.lote",
+                "b.prefijo_documento", "b.numeracion_documento");
+        console.log('consultarDetalleFacturaConsumo :::::::::::::::', query.toString());
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, transaccion});
     }
 
 

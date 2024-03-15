@@ -589,7 +589,9 @@ export default  class FacturacionDespachosHlp {
             porcentajeIca = obj.terceroContrato.porcentaje_ica;
         if (obj.parametrosRetencion.sw_reteiva === '1' || obj.parametrosRetencion.sw_reteiva === '3')
             porcentajeReteiva = obj.terceroContrato.porcentaje_reteiva;
-        return await this.fndsQry.insertarFacturaConsumo({...obj, porcentajeRtf, porcentajeIca, porcentajeReteiva, porcentajeCree}, trx);
+        let idFacturaConsumo = await this.fndsQry.insertarFacturaConsumo({...obj, porcentajeRtf, porcentajeIca, porcentajeReteiva, porcentajeCree}, trx);
+        return idFacturaConsumo;
+
     }
 
     calcularValoresTemporalConsumo(detalle: Array<any>) {
@@ -643,7 +645,7 @@ export default  class FacturacionDespachosHlp {
         if(detalle.length != productosEnTermporal.length) throw {msg: `El facturar tiene ${detalle.length} pero hay otros ${productosEnTermporal.length-detalle.length} en otros temporales, añadalos al temporal actual o eliminelos`}
         //IMPORTANTE: se añade esta validación para que no queden otros despachos 'volando' en otros temporales
         console.log('detalle :::::::::::::::::', detalle);
-        let documentos = detalle.map(el => { return {prefijo: el.prefijo, numero: el.factura_fiscal, codigo_producto: el.codigo_producto}})
+        let documentos = detalle.map(el => { return {prefijo: el.prefijo, numero: el.factura_fiscal, codigo_producto: el.codigo_producto, empresaId: el.empresa_id}})
         await this.verificarDesapchoFacturado(documentos, obj.empresaId);
         await this.validarProductosRegulados({documentos, tieneProductos: true, throw: true});
         let gblQry:GlobalQry = this.gblQry();
@@ -656,6 +658,8 @@ export default  class FacturacionDespachosHlp {
         console.log('documentoFacturacion :::::::::::::::::', documentoFacturacion);
         obj.parametrosRetencion = await gblQry.consultarParametrosRetencion(obj);
         obj.terceroContrato = await this.fndsQry.consultarTerceroContrato(obj);
+        let documentosFacturar = this.fndsQry.obtenerDetallePorFacturar({estado: 0, documentos});
+        console.log('documentosFacturar ::::::::::::::::::::::::::::::', await documentosFacturar);
         let trx = await this.fndsQry.knex.transaction();
         glob.trx = trx;
         await this.fndsQry.actualizarValorTotalTemporalFacturaConsumo({idFacturaXConsumo: obj.idFacturaXConsumo, estado: 1, swFacturacion: 2}, trx);
@@ -685,7 +689,9 @@ export default  class FacturacionDespachosHlp {
         await this.fndsQry.actualizarDespacho({docts: obj.documentos}, trx)
         let factura = await this.transaccionGenerarFacturaAgrupada(obj, trx);
         console.log('lo logramos :::::::::::::::::::', factura);
-        trx.commit();
+        let detalleFactura = await this.fndsQry.consultarDetalleFacturaConsumo({...factura, empresaId: obj.empresaId}, trx);
+        console.log('detalleFactura :::::::::::::::::::', detalleFactura);
+        trx.rollback();
         return factura;
     }
 

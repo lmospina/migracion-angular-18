@@ -3,6 +3,7 @@ import Error from '../../global_helpers/error/error.helpers';
 import Redis from '../../config/redis';
 import { promisify } from 'util';
 import Global from '../../global_helpers/global.helpers';
+import TercerosQry from './../terceros/terceros.query';
 
 
 class OrdenesComprasHelper {
@@ -24,21 +25,23 @@ class OrdenesComprasHelper {
     this.Global = new Global();
   }
 
-  async obtenerRegistrosRecepcion(fechaInicial: String, fechaFinal: String, filtro: String){
+  tcrQry(): TercerosQry { return new TercerosQry(); }
 
-    const resultado = await this.OrdenesComprasQuery.obtenerRegistrosRecepcion(fechaInicial, fechaFinal, filtro)
-    .then(resultado =>{
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado.rows};
-      }else{
-        throw "Error al obtener los centros de utilidad por empresa";
-      }
-    })
-    .catch(err => {
-      return {error:true, payload:err};
-    })
-    return resultado;
-  }
+  // async obtenerRegistrosRecepcion(fechaInicial: String, fechaFinal: String, filtro: String){
+
+  //   const resultado = await this.OrdenesComprasQuery.obtenerRegistrosRecepcion(fechaInicial, fechaFinal, filtro)
+  //   .then(resultado =>{
+  //     if(resultado.rows.length > 0){
+  //       return {error:false, payload:resultado.rows};
+  //     }else{
+  //       throw "Error al obtener los centros de utilidad por empresa";
+  //     }
+  //   })
+  //   .catch(err => {
+  //     return {error:true, payload:err};
+  //   })
+  //   return resultado;
+  // }
 
   async registrarRecepcionMercancia(obj : any){
     if (obj.status === 2){
@@ -114,7 +117,7 @@ class OrdenesComprasHelper {
     const resultado = await this.OrdenesComprasQuery.listarTransportadoras(obj)
     .then(resultado =>{
       if(resultado.rows.length > 0){
-        return {error:false, payload:resultado};
+        return {error:false, payload:resultado.rows};
       }else{
         throw "Error al obtener los productos por recepcion";
       }
@@ -639,6 +642,45 @@ class OrdenesComprasHelper {
     trx.commit()
     return false
   }
+
+  async listar(terminoBusquda: string, empresaId: string){
+    let trcQry:TercerosQry = this.tcrQry();
+    let result = await trcQry.listarProveedores(terminoBusquda, empresaId)
+    return result
+  }
+
+  async listarOrdenesCompraProveedor(obj:any){
+
+    if (obj.bloquearEstados == undefined) {
+      obj.bloquearEstados = false
+    }
+
+    if (obj.centroUtilidad == undefined) {
+      obj.centroUtilidad = ""
+    }
+
+    if (obj.bodega == undefined) {
+      obj.bodega = ""
+    }
+
+    let codigo_proveedor_id = obj.proveedorId
+    let bloquearestado = obj.bloquearEstados
+    let filtraUnidadNegocio = obj.filtraUnidadNegocio
+
+    let paremetros = {
+      codigo_proveedor_id: codigo_proveedor_id,
+      bloquearestado: bloquearestado,
+      empresaId: obj.empresaId,
+      centroUtilidad: obj.centroUtilidad,
+      bodega: obj.bodega,
+      termino_busqueda: (obj.terminoBusqueda === undefined ? "" : obj.terminoBusqueda),
+      filtraUnidadNegocio: filtraUnidadNegocio
+    }
+
+    let result = this.OrdenesComprasQuery.listarOrdenesCompraProveedor(paremetros)
+    return result
+  }
+  
 }
 
 export default OrdenesComprasHelper;

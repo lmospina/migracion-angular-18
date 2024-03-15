@@ -1,10 +1,12 @@
 import { Component, OnInit } from '@angular/core';
+import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
+import ComunicacionesService from 'src/app/services/comunicaciones.service';
 import { OrdenesCompraService } from '../../../services/ordenescompra/ordenesCompra.service';
-import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
-import Texto from '../../../helpers_g/texto';
-import { MatDialog } from '@angular/material/dialog';
+import { NgDialogAnimationService } from 'src/app/services/dialog.service';
 import { FormCrearRegistroRecepcionComponent } from './form-crear-registro-recepcion/form-crear-registro-recepcion.component';
 import { FormVerificarRegistroRecepcionComponent } from './form-verificar-registro-recepcion/form-verificar-registro-recepcion.component';
+import Texto from '../../../helpers_g/texto';
+import Tabla from '../../../helpers_g/tabla';
 
 
 @Component({
@@ -14,61 +16,128 @@ import { FormVerificarRegistroRecepcionComponent } from './form-verificar-regist
 })
 export class ListarRecepcionesComponent implements OnInit {
 
+  //--------------------------Variables y Constructor--------------------------//
+
+  titulo: any = ['Recepciones de Mercancía']
+  filtro: any = ''
+  fechaInicial: any
+  fechaFinal: any
+  paginaActual: number = 1
+  page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
+  opened_:  boolean
+  loading: boolean = false
+  columnas:any = {...this.tabla.columnas}
+  listaRecepciones: any = []
+
   listadoRecepciones : any[] = [];
   ColumnWidth = {};
   ColumnName = {};
-  fechaInicial = '';
-  fechaFinal = '';
   filtroBusqueda = '';
   placeholderBuscadores = "Buscar";
   datasListVerificar : any[] = [];
   scrollH:boolean = false;
   recepcionesObj = {columns : []};
-  ColumnMode = ColumnMode;
   administrarColumnasRecepciones = { width_tabla : "100%", display_menu : "none" };
 
-  constructor(private OrdenesCompraService:OrdenesCompraService, public dialog: MatDialog, private texto: Texto){ }
+  constructor(
+    private comunicacionesService:ComunicacionesService,
+    private ocService:OrdenesCompraService, 
+    private _snackBar: SnackBarService,
+    public dialog: NgDialogAnimationService,
+    // public dialog: MatDialog, 
+    private texto: Texto,
+    public tabla: Tabla,
+  ){ }
+
+
+  //---------------------------------Funciones---------------------------------//
 
   async ngOnInit(){
-    await this.listarRecepciones();
+    // await this.listarRecepciones('');
+    this.subscribeOpenedMenu()
     this.inicializarTabla();
-    this.resizeTable(600);
+    this.tabla.resizeTable(600);
   }
 
-  /******
-  listarRecepciones: Obtiene todos los registros de recepciones
-  Variables:
-    dataListRecepciones: Guarda todos los datos de de todas las recepciones
-    datasListVerificar: Guarda los datos que son necesarios para verificar la recepcion
-    listadoRecepciones: Guarda los datos de las recepciones que se muestran en la tabla
-  ******/
-  async listarRecepciones(){
+  async buscarProductos(){
+    await this.listarRecepciones(this.filtro)
+  }
+
+  async asignar(campo:string, $event){
+    this[campo] = $event
+  }
+
+  async cambiarPagina(event: any): Promise<void> {
+    if (this.paginaActual > event.offset + 1) {
+        this.page.count -= this.page.limit
+    }else{
+        this.page.count += this.page.limit
+    }
+    this.paginaActual = event.offset + 1;
+    await this.buscarProductos();
+  }
+
+  formularioCrearRecepcion(){
+    const dialogRef = this.dialog.open(FormCrearRegistroRecepcionComponent,{
+      data: {},
+      maxWidth: '95vw',
+      maxHeight: '95vh',
+      width: '100%',
+      height: '100%',
+      animation: { to: 'top' },
+      disableClose: false,
+    })
+
+    dialogRef.afterClosed().subscribe(async result => {
+        console.log("dialogRef.afterClosed ------------------- ",result);        
+    })
+  }
+  
+  async verificarRecepcion(row){
+
+  }
+
+
+  //-----------------------------------Tabla-----------------------------------//
+
+  subscribeOpenedMenu(){
+    this.comunicacionesService.opened_.subscribe(opened_ => {
+      this.opened_ = opened_;
+      this.tabla.resizeTable(600);
+    })
+  }
+
+  inicializarTabla() {
+    let width = 150;
+    let columns:any = [
+        {name: '#Guia', prop: 'numero_guia', width: 1},
+        {name: 'Transportador', prop: 'nombre_transportadora', width: 150},
+        {name: 'Proveedor', prop: 'nombre_proveedor', width: 300},
+        {name: 'Orden Compra', prop: 'numero_orden', width: 1},
+        {name: 'Cajas', prop: 'cantidad_cajas', width: 1},
+        {name: 'Neveras', prop: 'cantidad_neveras', width: 1},
+        {name: 'Novedad', prop: 'descripcion_novedad', width: 150},
+        {name: 'Estado', prop: 'descripcion_estado', width: 1},
+        {name: 'F. Registro', prop: 'fecha_registro', width: 1},
+        {name: 'Opciones', width: 1},
+    ];
+    this.columnas.cols = columns;
+  }
+
+
+  //---------------------------------Servicios---------------------------------//
+
+  async listarRecepciones(terminoBusqueda){
     let obj = {
-      fechaini: this.fechaInicial,
-      fechafin: this.fechaFinal,
-      filtro: this.filtroBusqueda
+      page: this.paginaActual,
+      pageSize: this.page.limit,
+      filtro: terminoBusqueda,
+      fechaIni: this.fechaInicial,
+      fechaFin: this.fechaFinal,
     }
-    const dataListRecepciones = await this.OrdenesCompraService.obtenerRecepciones(obj);
-    if (!dataListRecepciones.error){
-      for(let data of dataListRecepciones.payload){
-        this.datasListVerificar.push({
-          temperatura: data.temperatura_neveras,
-          proveedor: data.direccion_proveedor,
-          facturaId: data.numero_factura,
-          recepcionId: data.id,
-          dispositivosUd: data.contiene_dispositivos,
-          No_Guia: data.numero_guia,
-          Transportador: data.nombre_transportadora,
-          Orden_Compra: data.numero_orden,
-          Cajas: data.cantidad_cajas,
-          Neveras: data.cantidad_neveras,
-          Novedad: data.descripcion_novedad,
-          Estado: data.descripcion_estado,
-          F_Registro: data.fecha_registro
-        });
-      }
-    }
-    this.listadoRecepciones = this.OrdenesCompraService.listarRecepciones(dataListRecepciones);
+    let result = await this.ocService.get('listarRecepciones', obj)
+    if(this._snackBar.valError(result)) return []
+    this.listaRecepciones = result.payload
   }
 
   /******
@@ -78,18 +147,18 @@ export class ListarRecepcionesComponent implements OnInit {
     keys - column: Contiene el key de todas las columnas de la tabla
     columns - recepcionesObj: Array que guarda las propiedades de todas la columnas de la tabla (name, key, width)
   ******/
-  inicializarTabla(){
-    if(this.listadoRecepciones.length > 0){
-      let keys = Object.keys(this.listadoRecepciones[0]);
-      let columns = [];
-      keys.map(column => {
-        let width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
-        columns.push({prop:column, name:name, width:width});
-      })
-      this.recepcionesObj.columns = columns;
-    }
-  }
+  // inicializarTabla(){
+  //   if(this.listadoRecepciones.length > 0){
+  //     let keys = Object.keys(this.listadoRecepciones[0]);
+  //     let columns = [];
+  //     keys.map(column => {
+  //       let width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
+  //       let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
+  //       columns.push({prop:column, name:name, width:width});
+  //     })
+  //     this.recepcionesObj.columns = columns;
+  //   }
+  // }
 
   /******
   toggle: Permite habilitar o deshabilitar la vista de columnas de la tabla
@@ -157,25 +226,24 @@ export class ListarRecepcionesComponent implements OnInit {
     filtroBusqueda: String escrito en el campo de busqueda
     event: detecta la tecla que se presiono al confirmar la busqueda
   ******/
-  async buscadorRecepciones(event: any){
-    if (event.which === 13){
-      this.filtroBusqueda = event.target.value;
-      await this.listarRecepciones();
-      this.inicializarTabla();
-      this.resizeTable(600);
-    }
-  }
+  // async buscadorRecepciones(event: any){
+  //   if (event.which === 13){
+  //     this.filtroBusqueda = event.target.value;
+  //     await this.listarRecepciones();
+  //     this.inicializarTabla();
+  //     this.resizeTable(600);
+  //   }
+  // }
+
+
+
 
   /******
   formularioCrearRecepcion: abre el modal para crear recepciones
   Variables:
     dialogRef: Diseño del modal
   ******/
-  formularioCrearRecepcion(){
-    const dialogRef = this.dialog.open(FormCrearRegistroRecepcionComponent, {});
-
-    dialogRef.afterClosed().subscribe(result => {});
-  }
+  
 
   /******
   formularioVerificarRecepcion: abre el modal para verificar recepciones

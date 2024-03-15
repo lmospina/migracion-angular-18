@@ -50,13 +50,16 @@ const ApiRoutes = {
     },
 
     ordenesCompra : {
-        listarRecepciones: ruta('obtenerRegistrosRecepcion'),
-        listarProductosRecepciones: ruta('obtenerProductosRecepcion'),
+        listarRecepciones: ruta('obtenerRegistrosRecepcion', ordenesC),
+        listarTransportadoras: ruta('listarTransportadoras', ordenesC),
+        listar: ruta('listar', ordenesC),
+        listarOrdenesCompraProveedor: ruta('listarOrdenesCompraProveedor', ordenesC),
+
+        listarProductosRecepciones: ruta('obtenerProductosRecepcion', ordenesC),
         modificarProductoRecepcion: ruta('modificarProductoRecepcion', ordenesC),
         finalizarProductoRecepcion: ruta('finalizarProductoRecepcion', ordenesC),
         registrarRecepcionMercancia: ruta('registrarRecepcionMercancia', ordenesC),
         listarProveedores: ruta('listarProveedores', ordenesC),
-        listarTransportadoras: ruta('listarTransportadoras', ordenesC),
         listarNovedades: ruta('listarNovedades', ordenesC),
         listarOrdenesCompras: ruta('listarOrdenesCompras', ordenesC),
         listarOrdenes: ruta('listarOrdenes', ordenesC),

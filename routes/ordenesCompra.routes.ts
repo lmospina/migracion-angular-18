@@ -42,6 +42,12 @@ router.route('/registrarRecepcionMercancia')
 router.route('/listarProveedores')
     .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarProveedores, wrap, req, res)());
 
+router.route('/listar')
+    .get((req:any, res:any) => tcWrapper(OrdenesCompra.listar, wrap, req, res)());
+
+router.route('/listarOrdenesCompraProveedor')
+    .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarOrdenesCompraProveedor, wrap, req, res)());
+
 router.route('/listarTransportadoras')
     .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarTransportadoras, wrap, req, res)());
 

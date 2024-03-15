@@ -12,23 +12,22 @@ export class OrdenesCompraService {
 
   constructor(private comunicacionesService: ComunicacionesService, private ramdom: Ramdom) { }
 
-  /******
-  obtenerRecepciones: obtiene todas las recepciones
-  Variables:
-    listRecepcion: contiene todos los datos de una recepcion
-  ******/
-  async obtenerRecepciones(obj: any){
-    var url = ApiRoutes.ordenesCompra.listarRecepciones;
-    const listRecepcion = await this.comunicacionesService.getRequest(url, obj, this.emp);
-      try{;
-        if(!listRecepcion.error){
-          return listRecepcion;
-        }else{
-          throw listRecepcion.payload;
-        }
-      }catch(error){
-        return { error: true, payload: error };
-      }
+  async get(api, obj: any){
+    var url = ApiRoutes.ordenesCompra[api];
+    const result = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    return result;
+  }
+
+  async post(api, obj: any){
+      var url = ApiRoutes.ordenesCompra[api];
+      const result = await this.comunicacionesService.postRequests(url, obj, this.emp);
+      return result;
+  }
+
+  async upload(api, obj: any){
+      var url = ApiRoutes.ordenesCompra[api];
+      const result = await this.comunicacionesService.uploadRequest(url, obj, this.emp);
+      return result;
   }
 
   /******
@@ -428,31 +427,6 @@ export class OrdenesCompraService {
       });
     }
     return listNovedad;
-  }
-
-  /******
-  listarRecepciones: lista los datos de las recepciones que se muestran en pantalla
-  Variables:
-    listRecepcion: contiene los datos que se muestran en pantalla de las recepciones
-  ******/
-  listarRecepciones(obj: any){
-    var listRecepcion = [];;
-    if (obj.error)
-      return listRecepcion;
-    for(var data of obj.payload){
-      listRecepcion.push({
-        No_Guia: data.numero_guia,
-        Transportador: data.nombre_transportadora,
-        Orden_Compra: data.numero_orden,
-        Cajas: data.cantidad_cajas,
-        Neveras: data.cantidad_neveras,
-        Novedad: data.descripcion_novedad,
-        Estado: data.descripcion_estado,
-        F_Registro: data.fecha_registro,
-        detalle : "dft_action"
-      });
-    }
-    return listRecepcion;
   }
 
   /******

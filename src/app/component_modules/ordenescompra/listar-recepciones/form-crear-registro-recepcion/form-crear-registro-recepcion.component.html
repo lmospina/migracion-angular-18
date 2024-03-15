@@ -1,7 +1,71 @@
-<div style="width: 1000px;
+<div style="width: 100%;">
+  <div style="text-align: center; padding-bottom: 5px;">
+      <h1 style="margin-bottom:5px; display: inline;">Recepciones</h1>
+      <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+          <mat-icon class="close-icon" color="warn">close</mat-icon>
+      </button>
+      <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+  </div>
+</div>
+
+<div>
+  <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 dft_mr_right_20 flexible-button" 
+    (click)="agregarFormulario()">
+      <span class="glyphicon glyphicon-plus"><b></b>Agregar Formulario</span>
+  </button>
+
+  <section style="display: contents;">
+    <input class="inputCheckBox" type="checkbox" [(ngModel)]="checkSalidas" (change)="asignarForm('checkSalidas', $event, 0)"> &nbsp;&nbsp; Seleccionar otras entradas
+  </section>
+</div>
+
+<div *ngFor="let formulario of formularios; let i = index">
+  <form [formGroup]="formulario">
+    <!-- Aquí puedes renderizar los campos de tu formulario -->
+    <app-dft-select-srch-ngx _width="15%" [config]="config" [data]="listaTransportadoras" placeholder = "Seleccionar Transportadora"
+      class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignarForm('transportadora', $event, i)"></app-dft-select-srch-ngx>
+      
+    <mat-form-field style="width: 15%;" class="dft_mr_right_5 dft_mr_left_5">
+      <mat-label>Numero Guia</mat-label>
+      <input matInput placeholder="N° Guia" formControlName="numGuia">
+    </mat-form-field>
+    
+    <app-dft-date-picker _width="15%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="A" _label="Fecha Final"
+      (valueChange)="asignarForm('fechaIngreso', $event, i)"></app-dft-date-picker>
+    
+    <app-dft-select-srch-ngx _width="15%" [config]="config" [data]="listaProveedores" placeholder = "Seleccionar Proveedor"
+      class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignarForm('proveedor', $event, i)"></app-dft-select-srch-ngx>
+      
+    <mat-form-field style="width: 15%;" class="dft_mr_right_5 dft_mr_left_5" *ngIf="checkSalidas">
+      <mat-label># Orden</mat-label>
+      <input matInput placeholder="N° Guia" formControlName="numOrden">
+    </mat-form-field>
+    <app-dft-select-srch-ngx _width="15%" [metodo]="listarOrdenesCompraProveedor" [config]="config" [data]="listaOrdenCProveedor" placeholder="Seleccionar Orden de compra"
+      class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignarForm('numOrden',$event, i)" [activo]="this.formularios[i].value.proveedor == null" *ngIf="!checkSalidas">
+    </app-dft-select-srch-ngx>
+
+    <input formControlName="numFactura">
+    <input formControlName="cajas">
+    <input formControlName="neveras">
+    <input formControlName="temperatura">
+    <input formControlName="contiene">
+    <input formControlName="novedad">
+    <input formControlName="observacion">
+    <input formControlName="opciones">
+    <button (click)="eliminarFormulario(i)">Eliminar</button>
+  </form>
+</div>
+
+<!-- neveras: [''],
+temperatura: [''],
+contiene: [''],
+novedad: [''],
+observacion: [''],
+opciones: [''], -->
+
+<!-- <div style="width: 1000px;
 max-width: -webkit-fill-available;">
 
-  <!-- Titulo Formulario -->
   <div class="dft_flex_nowrap dft_justify_center dft_align_center">
     <hr style="width:100%;">
     <div>
@@ -18,21 +82,14 @@ max-width: -webkit-fill-available;">
     <hr style="width:100%;">
   </div>
 
-  <!-- Paso a paso del formulario (stepper) -->
-
-  <!-- <button mat-raised-button (click)="isOptional = !isOptional">
-        {{!isOptional ? 'Enable optional steps' : 'Disable optional steps'}}
-      </button> -->
 
   <div [formGroup]="mainFormGroup">
   <mat-horizontal-stepper formArrayName="stepData" linear #stepper="matHorizontalStepper" [selectedIndex]="currentStep">
 
-    <!-- Finaliza paso 1 -->
     <mat-step *ngFor="let stepForm of mainFormGroup.get('stepData')['controls']; let i = index" [stepControl]="stepForm">
       <form [formGroup]="stepForm" id="formModalRecepcion{{i}}">
         <ng-template matStepLabel></ng-template>
 
-        <!-- Inicia formulario Información general -->
 
         <div class="dft_flex dft_column dft_mr_top_10">
           <div style="width: 100%;">
@@ -108,7 +165,6 @@ max-width: -webkit-fill-available;">
 
 
         </div>
-        <!-- Finaliza formulario Información general -->
         <div>
           <button mat-button matStepperNext (click)="addInput(i)">Agregar</button>
           <button mat-button (click)="delInput(i)">Eliminar</button>
@@ -116,7 +172,6 @@ max-width: -webkit-fill-available;">
         </div>
       </form>
     </mat-step>
-    <!-- Finaliza paso 1 -->
 
 
   </mat-horizontal-stepper>
@@ -124,4 +179,4 @@ max-width: -webkit-fill-available;">
 
 
 
-</div>
+</div> -->

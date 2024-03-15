@@ -47,7 +47,7 @@ export class ListarOrdenesComponent implements OnInit {
     { viewValue: "Empresa", value: "3", placeholder: "Empresa" },
     { viewValue: "Sin ingreso", value: "4", placeholder: "Sin ingresos" }
   ];
-  tipoBusquedaSeleccionada = "1";
+  tipoBusquedaSeleccionada = "2";
   tipoOpcionSeleccionada = "";
   placeholderBuscadores = "Buscar";
   filtroBusqueda = "";

@@ -24,21 +24,38 @@ export default class OrdenesComprasController {
     }
 
     async obtenerRegistrosRecepcion(req:Request, res:Response){
-        const newToken = res.getHeader("newToken");
-        const fechaInit = req.query.fechaini;
-        const fechaFinal = req.query.fechafin;
-        const filtro = req.query.filtro;
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.obtenerRegistrosRecepcion(fechaInit, fechaFinal, filtro);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
+        let data = req.query
+        let response  = await this.OrdenesComprasQuery.obtenerRegistrosRecepcion(data.fechaIni, data.fechaFin, data.filtro, data.page, data.pageSize)
+        res.send(this.Global.r({ error: false, payload: response }));
     }
+
+    async listar(req:Request, res:Response){
+        let data = req.query
+        let response  = await this.OrdenesComprasHelper.listar(data.terminoBusqueda, data.empresaId)
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    async listarOrdenesCompraProveedor(req:Request, res:Response){
+        var data: any = req.query
+        let campos = [
+            {op: 'proveedorId', txt: 'Codigo Proveedor Id'},
+            {op: 'terminoBusqueda', txt: 'Filtro de busqueda'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        console.log("listarOrdenesCompraProveedor controller ----------------------- ", data);        
+        let response = await this.OrdenesComprasHelper.listarOrdenesCompraProveedor(data);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Lista las salidas x descripcion, molecula o codigo
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    // async listarImagenes(req:Request, res:Response){        
+    //     let response = await this.vdQry.listarImagenes(req.query);
+    //     res.send(this.Global.r({ error: false, payload: response }));
+    // }
 
     async registrarRecepcionMercancia(req:Request, res:Response){
         const newToken = res.getHeader("newToken");

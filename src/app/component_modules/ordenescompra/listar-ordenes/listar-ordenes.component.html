@@ -16,7 +16,7 @@
   </app-dft-date-picker>
   <app-dft-date-picker class="dft_mr_right_5" (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>
   <app-dft-select [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10"
-    (onValueChange)="obtenerTipoBusqueda($event)"></app-dft-select>
+    (onValueChange)="obtenerTipoBusqueda($event)" [value]="tipoBusquedaSeleccionada"></app-dft-select>
   <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
     <mat-label>{{placeholderBuscadores}}</mat-label>
     <input matInput placeholder="Buscar" (keypress)="buscadorOrdenes($event)" [(ngModel)]="filtroBusqueda"

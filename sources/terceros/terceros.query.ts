@@ -222,6 +222,29 @@ class TercerosQuery {
         return this.Glb.checkQueryAll(result);
     }
 
+    async listarProveedores(termino_busqueda, empresa){
+        var sql = " select \
+                b.codigo_proveedor_id,\
+                a.tipo_id_tercero,\
+                a.tercero_id,\
+                a.nombre_tercero as descripcion,\
+                a.direccion,\
+                a.telefono \
+                from terceros a \
+                inner join terceros_proveedores b on a.tipo_id_tercero = b.tipo_id_tercero and a.tercero_id = b.tercero_id and b.empresa_id = '" +empresa+"'\
+                where a.tipo_id_tercero ilike :1 or \
+                a.tercero_id ilike :1 or \
+                a.nombre_tercero ilike :1 or \
+                a.direccion ilike :1 or  \
+                a.telefono ilike :1 ORDER BY 4 " ;
+
+    
+        var query = knex.raw(sql, {1:"%"+termino_busqueda+"%"});
+        // console.log("listarProveedores Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query , true);
+        return this.Glb.checkQueryAll(result);
+    }
+
 }
 
 export default TercerosQuery;

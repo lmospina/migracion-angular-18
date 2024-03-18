@@ -40,10 +40,17 @@ mat-sidenav-content, .mat-drawer-container{
     top: 64px;
 }
 
-mat-sidenav{
+.mat-sidenav-prod{
     background:
     url("../assets/img/background_lines_login.png"),
     linear-gradient(180deg, rgba(0,79,198,1) 0%, rgba(255,255,255,0) 40%),
+    #4675BB;
+    width: 245px;
+}
+.mat-sidenav-dev{
+    background:
+    url("../assets/img/background_lines_login.png"),
+    linear-gradient(180deg, rgb(10, 181, 249)0%, rgba(255,255,255,0) 40%),
     #4675BB;
     width: 245px;
 }

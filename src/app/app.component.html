@@ -7,7 +7,7 @@
 <mat-sidenav-container class="">
 
   <!-- SIDE BAR (conditional rendering dependiente de login) -->
-  <mat-sidenav *ngIf="loggedIn" #sidenav mode="side"
+  <mat-sidenav *ngIf="loggedIn" #sidenav mode="side" [class]="environment.production ? 'mat-sidenav-prod' : 'mat-sidenav-dev'"
     [(opened)]="opened_">
     <app-side-bar-menu></app-side-bar-menu>
   </mat-sidenav>

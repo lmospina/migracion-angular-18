@@ -193,20 +193,22 @@ export class FacturarConsumoComponent implements OnInit {
             this._snackBar.open('El temporal debe tener productos');
         else {
             await this.consultarDetalleTemporalFacturaConsumo();
-            const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-                data: {title: `Generar factura consumo`, mensaje: `Confirma que desea realizar la factura consumo por valor total de $${this.texto.price(this.totales.valorTotal)}?`}, height: 'auto', width: '40%',});
-            dialogRef.afterClosed().subscribe(async result => {
-                if(result === true){
-                    let response = await this.srvc.post('generarFacturaXConsumo', {tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id, idFacturaXConsumo: this.idFacturaXConsumo || this.detalleTemporal[0].id_factura_xconsumo});
-                    if(this._snackBar.valError(response)) return;
-                    this._snackBar.open('Se ha generado correctamente la factura');
-                    const dialogRef = this.dialog.open(DialogFacturaComponent, {data: {...response.payload}, height: 'auto', width: '40%',});
-                    dialogRef.afterClosed().subscribe(async result => {
+            if(this.detalleTemporal.length){
+                const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                    data: {title: `Generar factura consumo`, mensaje: `Confirma que desea realizar la factura consumo por valor total de $${this.texto.price(this.totales.valorTotal)}?`}, height: 'auto', width: '40%',});
+                dialogRef.afterClosed().subscribe(async result => {
+                    if(result === true){
+                        let response = await this.srvc.post('generarFacturaXConsumo', {tipoIdTercero: this.cliente.tipo_id_tercero, terceroId: this.cliente.tercero_id, idFacturaXConsumo: this.idFacturaXConsumo || this.detalleTemporal[0].id_factura_xconsumo});
+                        if(this._snackBar.valError(response)) return;
+                        this._snackBar.open('Se ha generado correctamente la factura');
+                        const dialogRef = this.dialog.open(DialogFacturaComponent, {data: {...response.payload}, height: 'auto', width: '40%',});
+                        dialogRef.afterClosed().subscribe(async result => {
+                            this.volver();
+                        })
 
-                    })
-
-                }
-            })
+                    }
+                })
+            }
         }
 
     }

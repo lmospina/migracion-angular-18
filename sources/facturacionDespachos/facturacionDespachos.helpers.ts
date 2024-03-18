@@ -287,11 +287,13 @@ export default  class FacturacionDespachosHlp {
             throw { msg: `En los siguientes productos el total costo supera el valor total: ${invalidos.map(item => item.codigo_producto + ' (' + item.lote + '-' + item.fecha_vencimiento_producto.split(' ')[0] + ') Costo: ' + item.total_costo + ' Valor: ' + item.valor_total_iva  ).join(',')}`};
         console.log('Esto es lo que se va a insertarr ::::::', detalle)
         await this.fndsQry.insertarFacturaAgrupadaDetalle(detalle, 'inv_facturas_agrupadas_despacho_d', trx);
-        await this.__ValidarValorFactura({empresaId: obj.empresaId, prefijo:obj.prefijo, facturaFiscal: obj.numeracion, agrupada: true, docts: documentosFacturacion}, trx);
-        await this.__ValidarEstadoDesapachos(documentosFacturacion, trx);
+        if(!(obj.esFacturaConsumo === true)){
+            await this.__ValidarValorFactura({empresaId: obj.empresaId, prefijo:obj.prefijo, facturaFiscal: obj.numeracion, agrupada: true, docts: documentosFacturacion}, trx);
+            await this.__ValidarEstadoDesapachos(documentosFacturacion, trx);
+        }
         await this.__ValidarDetalleFactura(obj.empresaId, obj.prefijo, obj.numeracion, true, trx, detalle.length);
         await this.__ValidarSaltoConsetivo(obj.prefijo, trx);
-        await this.fndsQry.actualizarEstadoFacturaPedido({pedidos: documentosFacturacion.map(el => el.pedido), estado: '1'}, trx)
+        if(!(obj.esFacturaConsumo === true)) await this.fndsQry.actualizarEstadoFacturaPedido({pedidos: documentosFacturacion.map(el => el.pedido), estado: '1'}, trx)
         obj.agrupada = true;
         obj.facturaFiscal = await this.actualizarNumeroFacturaT(obj, trx);
         await this.fndsQry.actualizarSaldo(obj, trx);
@@ -555,7 +557,8 @@ export default  class FacturacionDespachosHlp {
             tipoIdTercero: obj.tipoIdTercero,
             terceroId: obj.terceroId,
             pagina: 1,
-            empresaId: obj.empresaId
+            empresaId: obj.empresaId,
+            sinFacturar: true
         });
         console.log('temporales :::::::::::::::::::::::::::::::::', temporales);
         let trx = await this.fndsQry.knex.transaction();
@@ -656,10 +659,11 @@ export default  class FacturacionDespachosHlp {
         obj.numeracion = documentoFacturacion.numeracion;
         obj.documentoId = documentoFacturacion.documento_id;
         console.log('documentoFacturacion :::::::::::::::::', documentoFacturacion);
+        console.log('documentoFacturacion :::::::::::::::::', documentoFacturacion);
         obj.parametrosRetencion = await gblQry.consultarParametrosRetencion(obj);
         obj.terceroContrato = await this.fndsQry.consultarTerceroContrato(obj);
-        let documentosFacturar = this.fndsQry.obtenerDetallePorFacturar({estado: 0, documentos});
-        console.log('documentosFacturar ::::::::::::::::::::::::::::::', await documentosFacturar);
+        let documentosFacturar = await this.fndsQry.obtenerDetallePorFacturar({estado: 0, documentos});
+        console.log('documentosFacturar ::::::::::::::::::::::::::::::',  documentosFacturar);
         let trx = await this.fndsQry.knex.transaction();
         glob.trx = trx;
         await this.fndsQry.actualizarValorTotalTemporalFacturaConsumo({idFacturaXConsumo: obj.idFacturaXConsumo, estado: 1, swFacturacion: 2}, trx);
@@ -686,13 +690,102 @@ export default  class FacturacionDespachosHlp {
                 fecha_vencimiento: el.fecha_vencimiento,
             }]
         }})
-        await this.fndsQry.actualizarDespacho({docts: obj.documentos}, trx)
         let factura = await this.transaccionGenerarFacturaAgrupada(obj, trx);
-        console.log('lo logramos :::::::::::::::::::', factura);
         let detalleFactura = await this.fndsQry.consultarDetalleFacturaConsumo({...factura, empresaId: obj.empresaId}, trx);
-        console.log('detalleFactura :::::::::::::::::::', detalleFactura);
-        trx.rollback();
+        let unidadesDistribuidas = await this.__distribuirUnidadesFacturadas(detalleFactura, documentosFacturar);
+        if(unidadesDistribuidas.length <= 0) throw {msg: 'Erro al obtener la unidades distrubuidas'};
+        await Promise.all(unidadesDistribuidas.map(async (el) => {
+            await this.fndsQry.actualizarCantidadFacturadaXConsumo(el, trx);
+        }));
+        await this.fndsQry.actualizarValorTotalTemporalFacturaConsumo({idFacturaXConsumo: obj.idFacturaXConsumo, estado: 2, swFacturacion: 1, ...factura}, trx);
+        let estadosPedido = await this.fndsQry.consultarEstadoPedido({documentos}, trx)
+        estadosPedido = estadosPedido.filter(el => el.estado_pedido == 1);
+        if(estadosPedido.length) await this.__actualizarEstadoFacturaPedidoDespacho(estadosPedido, trx)
+        await this.__ValidarValorFactura({empresaId: obj.empresaId, prefijo: factura.prefijo, facturaFiscal: factura.facturaFiscal, agrupada: true, docts: documentos}, trx);
+        await this.__ValidarEstadoDesapachos(documentos, trx);
+        trx.commit();
         return factura;
+    }
+
+    async __actualizarEstadoFacturaPedidoDespacho(pedidos, trx = null){
+        await this.fndsQry.actualizarEstadoFacturaPedido({pedidos: pedidos.map(el => el.pedido_cliente_id), estado: '1'}, trx)
+        await this.fndsQry.actualizarDespacho({docts: pedidos}, trx)
+    }
+
+    __distribuirUnidadesFacturadas(datos, productos){
+        let productosActualizados = [];
+        let unidadesDistribuidas = [];
+        datos.forEach(dato => {
+            productos.forEach(function (row) {
+                let despacho;
+                if (dato.codigo_producto === row.codigo_producto
+                        && dato.lote === row.lote
+                        && dato.prefijo_documento === row.prefijo
+                        && dato.fecha_vencimiento === row.fecha_vencimiento
+                        && dato.numeracion_documento === row.numero) {
+
+
+                    if (productosActualizados.length > 0) {
+
+                        if (dato.codigo_producto === productosActualizados[0].codigo_producto
+                            && dato.lote === productosActualizados[0].lote
+                            && dato.prefijo_documento === productosActualizados[0].prefijo
+                            && dato.numeracion_documento === productosActualizados[0].numero) {
+
+                            if (dato.cantidad >= row.cantidad) {
+                                despacho = parseInt(row.cantidad);
+                                dato.cantidad = (parseInt(dato.cantidad) - parseInt(row.cantidad));
+                            } else {
+                                despacho = dato.cantidad;
+
+                            }
+
+                        } else {
+
+                            dato.cantidad = parseInt(dato.cantidad2);
+
+                            if (parseInt(dato.cantidad) >= parseInt(row.cantidad)) {
+                                despacho = row.cantidad;
+                                dato.cantidad = (dato.cantidad - row.cantidad);
+                            } else {
+                                despacho = dato.cantidad2;
+                            }
+
+                        }
+
+                    } else {
+
+                        if (parseInt(dato.cantidad) >= parseInt(row.cantidad)) {
+                            despacho = row.cantidad;
+                            dato.cantidad = (parseInt(dato.cantidad) - parseInt(row.cantidad));
+                        } else {
+                            despacho = parseInt(dato.cantidad2);
+                        }
+
+                    }
+
+                    productosActualizados.unshift({
+                        codigo_producto: row.codigo_producto,
+                        lote: row.lote,
+                        fecha_vencimiento: row.fecha_vencimiento,
+                        caja: row.numero_caja,
+                        prefijo: row.prefijo,
+                        numero: row.numero
+                    });
+
+                    unidadesDistribuidas.push({
+                        cantidad_facturada: despacho,
+                        prefijo: row.prefijo,
+                        numero: row.numero,
+                        codigo_producto: row.codigo_producto,
+                        lote: row.lote,
+                        fecha_vencimiento: row.fecha_vencimiento,
+                        numero_caja: row.numero_caja});
+
+                }
+            });
+        })
+        return unidadesDistribuidas;
     }
 
 

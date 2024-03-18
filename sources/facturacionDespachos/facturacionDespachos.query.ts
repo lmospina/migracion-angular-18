@@ -127,6 +127,8 @@ export default class FacturacionDespachosQry {
                 this.andWhere("a.tipo_id_tercero", obj.tipoIdTercero);
             if (obj.idFacturaXConsumo)
                 this.andWhere("a.id_factura_xconsumo", obj.idFacturaXConsumo);
+            if(obj.sinFacturar == true)
+                this.andWhere(knex.raw('(a.factura_fiscal is null and a.documento_id is null and a.prefijo is null)'));
         }).andWhere("a.empresa_id", obj.empresaId).orderBy("descripcion_estado_facturacion");
         query.limit(Stns.limit).offset(((obj.pagina || 1) - 1) * Stns.limit);
         console.log('listarFacturasTemporales ::::::::::::::', query.toString());
@@ -369,7 +371,7 @@ export default class FacturacionDespachosQry {
                     .andWhere(knex.raw("e.numero is NULL"))
                     .andWhere(knex.raw("f.numero is NULL"));
                     if(obj.documentos){
-                        this.andWhere(knex.raw(`(a.empresa_id, a.prefijo, a.numero) in (${obj.documentos.map(el => `('${el.empresaId}', '${el.empresaId}', ${el.empresaId})`).join(',')})`));
+                        this.andWhere(knex.raw(`(a.empresa_id, a.prefijo, a.numero) in (${obj.documentos.map(el => `('${el.empresaId}', '${el.prefijo}', ${el.numero})`).join(',')})`));
                     } else {
                         this.andWhere("a.empresa_id", obj.empresaDocumento)
                             .andWhere("a.prefijo", obj.prefijo)
@@ -387,6 +389,7 @@ export default class FacturacionDespachosQry {
             query2 = knex.select(knex.raw(["a.*",knex.raw("case when  a.cantidad_pendiente_por_facturar = 0 then 0 else 1 end as estado_entrega")]))
             .from(query);
         }
+        console.log('obtenerDetallePorFacturar :::::::::::::::::', query2.toString());
         let result = await this.Glb.builderSelectResponse(query2);
         return this.Glb.checkQueryAll(result);
     }
@@ -1715,9 +1718,78 @@ export default class FacturacionDespachosQry {
         return this.Glb.query({result, transaccion});
     }
 
+    async actualizarCantidadFacturadaXConsumo(obj:any,transaccion = null){
+        var query = knex('inv_bodegas_movimiento_d')
+        .where({
+            prefijo: obj.prefijo,
+            numero: obj.numero,
+            codigo_producto: obj.codigo_producto,
+            lote: obj.lote,
+            fecha_vencimiento: obj.fecha_vencimiento,
+            numero_caja: obj.numero_caja
+        })
+        .update({
+            cantidad_facturada:
+                knex.select([knex.raw('coalesce(cantidad_facturada, 0)+' + obj.cantidad_facturada)])
+                    .from('inv_bodegas_movimiento_d')
+                    .where({
+                        prefijo: obj.prefijo,
+                        numero: obj.numero,
+                        codigo_producto: obj.codigo_producto,
+                        lote: obj.lote,
+                        fecha_vencimiento: obj.fecha_vencimiento,
+                        numero_caja: obj.numero_caja
+                    }),
+            cantidad_pendiente_por_facturar:
+                knex.select([knex.raw(`
+                        CASE WHEN coalesce(cantidad_pendiente_por_facturar, 0) = 0
+                        THEN cantidad-${obj.cantidad_facturada} ELSE
+                        coalesce(cantidad_pendiente_por_facturar, 0)-${obj.cantidad_facturada} END as cantidad_des`)])
+                    .from('inv_bodegas_movimiento_d')
+                    .where({
+                        prefijo: obj.prefijo,
+                        numero: obj.numero,
+                        codigo_producto: obj.codigo_producto,
+                        lote: obj.lote,
+                        fecha_vencimiento: obj.fecha_vencimiento,
+                        numero_caja: obj.numero_caja
+                    })
+        });
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar cantidad facturada x consumo', null, 'Error al actualizar cantidad facturada x consumo', transaccion);
+    }
 
+    async consultarEstadoPedido(obj: any, transaccion = null){
+        var campos = [
+            knex.raw("sum(coalesce(cantidad_facturada, 0))::integer as total_cantidad_facturada"),
+            knex.raw("sum(cantidad)::integer as total_cantidad")
+        ];
+        if(obj.documentos) campos = ['a.empresa_id', 'a.prefijo', 'a.numero', 'b.pedido_cliente_id', ...campos]
+        var query = knex.column(campos)
+            .select()
+            .from('inv_bodegas_movimiento_d as a')
+            .leftJoin('inv_bodegas_movimiento_despachos_clientes as b', function () {
+                this.on("a.empresa_id", "b.empresa_id")
+                    .on("a.prefijo", "b.prefijo")
+                    .on("a.numero", "b.numero");
+            })
+            .where(function () {
+                if(obj.documentos){
+                    this.andWhere(knex.raw(`(a.empresa_id, a.prefijo, a.numero) in (${obj.documentos.map(el => `('${el.empresaId}', '${el.prefijo}', ${el.numero})`).join(',')})`));
+                } else this.andWhere("prefijo ", obj.prefijo).andWhere("numero", obj.numeracion).andWhere("empresa_id", obj.empresaId);
 
-
+            }).as("a");
+        if(obj.documentos) campos = query.groupBy(knex.raw(`a.prefijo, a.empresa_id, a.numero, b.pedido_cliente_id`))
+        let campos2 = [knex.raw('CASE WHEN a.total_cantidad_facturada = a.total_cantidad THEN 1 ELSE 0 END as estado_pedido')];
+        if(obj.documentos) campos2 = ['prefijo', 'numero', 'pedido_cliente_id', 'empresa_id', ...campos2];
+        var query2 = knex.select(campos2).
+                        from(query);
+        console.log('consultarEstadoPedido :::::::::::::::', query2.toString());
+        if (transaccion) query2.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query2, true, transaccion);
+        return this.Glb.query({result, transaccion});
+    }
 
 
 

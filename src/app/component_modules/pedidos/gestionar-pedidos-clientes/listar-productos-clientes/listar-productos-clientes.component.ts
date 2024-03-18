@@ -43,7 +43,7 @@ export class ListarProductosClientesComponent implements OnInit {
     busqueda: number = 0;
     laboratorio: any = {};
     tipoProducto: any = {};
-    terminoBusqueda: string = '2M001M001610032';
+    terminoBusqueda: string = '';
     convencion: boolean = false;
     loading: boolean = false;
     busqAvanzada:any = {
@@ -66,7 +66,7 @@ export class ListarProductosClientesComponent implements OnInit {
 
     bods:any = this.tabla.bods;
 
-    tipoBusqueda:any = this.tiposBusqueda[1];
+    tipoBusqueda:any = this.tiposBusqueda[0];
 
     permisos:any = {
         crearCotizacion: global.obtenerPermiso(this.service.modulo.opciones, 'sw_crear_cotizacion'),

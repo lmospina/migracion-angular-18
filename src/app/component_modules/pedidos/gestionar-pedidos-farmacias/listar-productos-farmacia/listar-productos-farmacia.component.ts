@@ -46,7 +46,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
     busqueda: number = 0;
     laboratorio: any = {};
     tipoProducto: any =  this.tiposProducto[0];
-    terminoBusqueda: string = '2M001M001610032';
+    terminoBusqueda: string = '';
     loading: boolean = false;
     listaProductos:any[]  = [];
     columnas:any = {...this.tabla.columnas};
@@ -63,7 +63,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
 
     bods:any = this.tabla.bods;
 
-    tipoBusqueda:any = this.tiposBusqueda[1];
+    tipoBusqueda:any = this.tiposBusqueda[0];
 
     constructor(public dialogRef: MatDialogRef<ListarProductosFarmaciaComponent>,
         @Inject(MAT_DIALOG_DATA) public data: any,

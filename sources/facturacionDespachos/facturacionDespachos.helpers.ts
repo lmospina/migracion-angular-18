@@ -789,7 +789,9 @@ export default  class FacturacionDespachosHlp {
     }
 
 
+    async generarReporteFacturaGeneradaDian(obj){
 
+    }
 
 
 

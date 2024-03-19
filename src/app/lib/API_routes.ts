@@ -469,6 +469,8 @@ const ApiRoutes = {
         eliminarTotalTemporalFacturaConsumo: ruta('eliminarTotalTemporalFacturaConsumo',facturacionDespachos),
         obtenerPedidosClientes: ruta('obtenerPedidosClientes',facturacionDespachos),
         guardarFirma: ruta('guardarFirma',facturacionDespachos),
+        generarReporteFacturaGeneradaDian: ruta('generarReporteFacturaGeneradaDian',facturacionDespachos),
+
 
 
 

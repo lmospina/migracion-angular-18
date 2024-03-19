@@ -429,6 +429,17 @@ export default class FacturacionDespachosController {
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
 
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async generarReporteFacturaGeneradaDian(req:Request, res:Response){
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(req.query, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'}]);
+        if(validacion) throw { msg: validacion };
+        let payload = await this.fncsHlp.generarReporteFacturaGeneradaDian(req.query);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
 
 
 

@@ -17,7 +17,7 @@ import { T } from '@angular/cdk/keycodes';
 export class FacturasGeneradasComponent implements OnInit {
 
 
-    pedidoClienteId:string = '';
+    pedidoClienteId:string = '273799';
     tipoIdTercero:any = {};
     tiposIdTercero:Array<any> = [{ text: "Todos", tipo:'Todos', divide:true},];
     terceroId:string = '';
@@ -143,6 +143,14 @@ export class FacturasGeneradasComponent implements OnInit {
         else this.page.count += this.page.limit
         this.page.number = event.offset + 1;
         await this.listarFacturas();
+    }
+
+    async imprimirFactura(row){
+        let reporte = await this.srvc.get('generarReporteFacturaGeneradaDian', {numero: row.despacho_numero, prefijo: row.despacho_prefijo});
+        console.log('reporte.payload', reporte.payload);
+        if(this._snackBar.valError(reporte)) return;
+        let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf
+        window.open(namePdf, '_blank')
     }
 
 

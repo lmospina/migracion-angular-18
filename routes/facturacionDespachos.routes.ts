@@ -90,12 +90,13 @@ router.route('/generarFacturaXConsumo')
 
 router.route('/guardarFirma')
     .post((req:any, res:any) => tcWrapper(facturacionDespachos.guardarFirma, wrap, req, res)());
-    
+
 
 router.route('/obtenerPedidosClientes')
     .get((req:any, res:any) => tcWrapper(facturacionDespachos.obtenerPedidosClientes, wrap, req, res)());
-    
 
+router.route('/generarReporteFacturaGeneradaDian')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.generarReporteFacturaGeneradaDian, wrap, req, res)());
 
 
 router.route('*')

@@ -185,6 +185,93 @@ class Query {
         return this.Glb.query({result, transaccion});
     }
 
+    async subeCosto_UpdateInventary(obj, transaccion=null){
+
+        var query = knex('inventarios')
+            .where('codigo_producto', '=', obj.producto_id)
+            .andWhere('empresa_id', '=', obj.empresaId)
+            .update({
+                costo: obj.nuevo_precio,
+                costo_ultima_compra: obj.nuevo_precio
+            });
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de subeCosto_UpdateInventary ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el costo en inventarios.', null, null, transaccion);
+
+    }
+   
+    async subeCosto_SelecInventario(obj, transaccion=null){
+
+        var query = knex.column(
+            knex.raw("fc_descripcion_producto(codigo_producto) as descripcion"),
+            'costo',
+            'existencia')
+            .select()
+            .from("inventarios")
+            .where('codigo_producto', '=', obj.producto_id)
+            .andWhere('empresa_id', '=', obj.empresaId);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de subeCosto_SelecInventario ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, `no se pudo obtener el costo de producto ${obj.producto_id}.`, null, null, transaccion);
+    }
+ 
+    async subeCosto_SelectDocuments(obj, transaccion=null){
+
+        var tipo_doc_general_id = obj.tipo_doc_general_id;
+        var query = knex.column("numeracion", "documento_id", "prefijo")
+            .from("documentos")
+            .where('empresa_id', '=', obj.empresaId)
+            .andWhere('tipo_doc_general_id', '=', tipo_doc_general_id);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de subeCosto_SelectDocuments ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, `no se pudo obtener la numeracion.`, null, null, transaccion);
+    }
+    
+    async subeCosto_UpdateDocumentos(obj, transaccion=null){
+
+        var query = knex('documentos')
+        .where('empresa_id', '=', obj.empresaId)
+        .andWhere('tipo_doc_general_id', '=', obj.tipo_doc_general_id)
+        .andWhere('documento_id', '=', obj.documento_id)
+        .update({
+            numeracion: obj.nueva_numeracion
+        });
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de subeCosto_UpdateDocumentos ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, `Error al actualizar la numeracion para el ducumento ${obj.documento_id}.`, null, null, transaccion);
+    }
+
+    async subeCosto_InsertInvBodAjusPrice(obj, transaccion=null){
+
+        var query = knex('inv_bodegas_ajuste_precio')
+        .insert({
+            documento_id: obj.documento_id,
+            empresa_id: obj.empresaId,
+            producto_id: obj.producto_id,
+            producto_cantidad: obj.producto_cantidad,
+            costo_anterior: obj.anterior_precio,
+            costo_asignado: obj.nuevo_precio,
+            total_diferencia: obj.total_diferencia,
+            justificacion: obj.justificacion,
+            aprobacion: obj.aprobacion,
+            fecha: obj.fecha_actual,
+            usuario_id: obj.usuarioId
+        }).returning('ajuste_precio_id');
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de subeCosto_UpdateDocumentos ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, `Error al insertar ajuste de precio.`, null, null, transaccion);
+    }
+
 
 }
 

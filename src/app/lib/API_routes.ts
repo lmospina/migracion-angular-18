@@ -392,6 +392,7 @@ const ApiRoutes = {
     ABC1: {
         listarAgrupar: ruta('listarAgrupar', ABC1),
         generarReporteFactura: ruta('generarReporteFactura', ABC1),
+        bajaCosto: ruta('bajaCosto', ABC1),
     },
 
     rotulos : {

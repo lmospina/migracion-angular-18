@@ -214,6 +214,7 @@ import { DialogPedidosFacturaComponent } from './component_modules/FacturacionDe
 import { ABC1Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/abc1/abc1.component';
 import { DocumentosGeneradosAbc1Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/abc1/documentos-generados-abc1/documentos-generados-abc1.component';
 import { AjustarPrecioAbc1Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/abc1/ajustar-precio-abc1/ajustar-precio-abc1.component';
+import { ModificarEntregadoABCASCComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/modificar-entregado-abc-asc/modificar-entregado-abc-asc.component';
 
 @NgModule({
   declarations: [
@@ -408,6 +409,7 @@ import { AjustarPrecioAbc1Component } from './component_modules/documentosbodega
     ABC1Component,
     DocumentosGeneradosAbc1Component,
     AjustarPrecioAbc1Component,
+    ModificarEntregadoABCASCComponent,
   ],
   imports: [
     HttpClientModule,

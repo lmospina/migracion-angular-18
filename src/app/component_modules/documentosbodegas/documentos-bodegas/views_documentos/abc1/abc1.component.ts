@@ -50,7 +50,7 @@ export class ABC1Component implements OnInit {
     this.loading = true;
     var obj = {
       tipoBusqueda: this.tipoBusqueda.id,
-      filtroBusqueda: filtro,
+      filtroBusqueda: this.filtroBusqueda,
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
       prefijo: this.data.prefijo

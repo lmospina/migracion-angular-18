@@ -14,8 +14,6 @@ export class DocumentosGeneradosAbc1Component implements OnInit {
   
   @Input() documentosAjustes: any = [];;
 
-  fechaInicial: string = '';
-  fechaFinal: string = '';
 
   listarDocumentosProductos:any = [];
   subscription: Subscription;

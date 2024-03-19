@@ -60,6 +60,8 @@ class ABC1 {
             titulo: parametros.titulo,
         }
         
+        console.log("veamos el parametro ", parametros.serverUrl);
+        
 
 
         let obj = {
@@ -79,6 +81,65 @@ class ABC1 {
           }
           const response = await this.Glb.generatePdf(obj);
           return response.payload;
+    }
+    
+
+    async bajaCosto(obj)
+    {
+        let trx = await this.ABC1Query.knex.transaction();
+        
+        try {
+            var parametros = {...obj}
+
+            var sube_costo_update_inventary = await this.ABC1Query.subeCosto_UpdateInventary(parametros,trx);
+            var sube_costo_selec_inventario = await this.ABC1Query.subeCosto_SelecInventario(parametros,trx);
+            console.log("sube_costo_selec_inventario >>> ", sube_costo_selec_inventario);
+            
+            parametros.descripcion = sube_costo_selec_inventario[0].descripcion;
+            parametros.producto_cantidad = sube_costo_selec_inventario[0].existencia;
+            
+            var sube_costo_select_documents = await this.ABC1Query.subeCosto_SelectDocuments(parametros,trx);
+            console.log("sube_costo_select_documents >>> ", sube_costo_select_documents);
+
+            parametros.nueva_numeracion = parseInt(sube_costo_select_documents[0].numeracion) + 1;
+            parametros.documento_id = sube_costo_select_documents[0].documento_id;
+            parametros.prefijo = sube_costo_select_documents[0].prefijo;
+
+
+            var sube_costo_update_documentos = await this.ABC1Query.subeCosto_UpdateDocumentos(parametros,trx);
+            var sube_costo_insert_invBodAjusPrice = await this.ABC1Query.subeCosto_InsertInvBodAjusPrice(parametros,trx);
+
+
+            console.log("parametross >>>>>>>>>>>>> ", parametros);
+            
+            
+
+            // throw { msg: 'Forzadoooo.'};
+            trx.commit();
+
+
+            var param_pdf ={
+                ...parametros,
+                usuario_id: parametros.usuarioId,
+                empresa_id: parametros.empresaId,
+                costo_anterior: parametros.anterior_precio,
+                costo_asignado: parametros.nuevo_precio,
+                numeracion: parametros.nueva_numeracion
+            }
+            // param_pdf.nueva_numeracion = parametros.prefijo+'-'+parametros.nueva_numeracion;
+
+            console.log("veamos el param_pdf >>>" , param_pdf);
+            
+
+            var pdf = this.generarReporteFactura(param_pdf);
+
+            return pdf;
+            
+        } catch (error) {
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
     }
 
 }

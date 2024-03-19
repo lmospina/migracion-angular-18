@@ -1,0 +1,124 @@
+<!-- <p>modificar-entregado-abc-asc works!</p> -->
+<div style="width: 100%;">
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+        <div>
+            <p></p>
+            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip style="width: max-content;
+                            display: block;
+                            text-align: center;">
+                   Modificar Producto</mat-chip>
+            </mat-chip-list>
+            <p></p>
+        </div>
+        <hr style="width:100%;">
+    </div>
+        <div>
+
+                <fieldset>
+                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" style="width: 100%;"   _width="calc(100% - 5px)">
+                        <mat-label>PRODUCTO:</mat-label>
+                        <input matInput [(ngModel)]="descripcion" [disabled]="true" style="color: #000; width: 100%;"
+                            _width="calc(100% - 5px)"> 
+                    </mat-form-field>
+                </fieldset>
+                <!-- <h3>PRODUCTO</h3>
+            <hr style="width:100%;">
+            <input matInput [(ngModel)]="descripcion" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)"> -->
+        </div>
+
+        <div class="container">
+            <div class="quadrant mat-form-field">
+                <fieldset>
+                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                        <mat-label>NUEVO COSTO:</mat-label>
+                        <input matInput type="number" [(ngModel)]="nuevo_costo" max="{{data.costoMax}}" (ngModelChange)="newUpdatedPrice($event)" [disabled]="false" style="color: #000"
+                            _width="calc(100% - 5px)">
+                    </mat-form-field>
+                </fieldset>
+            </div>
+            <div class="quadrant mat-form-field">
+                <fieldset>
+                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                        <mat-label>JUSTIFICACIÓN:</mat-label>
+                        <input matInput [(ngModel)]="justificacion" [disabled]="false" style="color: #000"
+                            _width="calc(100% - 5px)">
+                    </mat-form-field>
+                </fieldset>
+            </div>
+            <!-- <div class="quadrant mat-form-field">
+                <fieldset>
+                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                        <mat-label>APROBADO POR:</mat-label>
+                        <input matInput [(ngModel)]="aprovacion" [disabled]="false" style="color: #000"
+                            _width="calc(100% - 5px)">
+                    </mat-form-field>
+                </fieldset>
+            </div> -->
+
+            <div class="quadrant mat-form-field">
+                <app-dft-select-srch-ngx _width="calc(100% - 5px)" [data]="lista_aprobacion"  placeholder="APROBADO POR" class="dft_mr_right_10" (valueChange) = "asignar('aprobacion', $event); ">
+                </app-dft-select-srch-ngx>
+            </div>
+        </div>
+        <br>
+        <div class="container">
+
+            <div class="quadrant mat-form-field">
+                <fieldset>
+                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                        <mat-label>Stock:</mat-label>
+                        <input matInput [(ngModel)]="data.existencia" [disabled]="true" style="color: #000"
+                            _width="calc(100% - 5px)">
+                    </mat-form-field>
+                </fieldset>
+            </div>
+            <div class="quadrant mat-form-field">
+                <fieldset>
+                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                        <mat-label>Precio Anterior:</mat-label>
+                        <input matInput [(ngModel)]="data.costo" [disabled]="true" style="color: #000"
+                            _width="calc(100% - 5px)">
+                    </mat-form-field>
+                </fieldset>
+            </div>
+            <div class="quadrant mat-form-field">
+                <fieldset>
+                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                        <mat-label>Precio Nuevo:</mat-label>
+                        <input matInput [(ngModel)]="data.newPrice" [disabled]="true" style="color: #000"
+                            _width="calc(100% - 5px)">
+                    </mat-form-field>
+                </fieldset>
+            </div>
+            <div class="quadrant mat-form-field">
+                <fieldset>
+                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                        <mat-label>Diferencia:</mat-label>
+                        <input matInput [(ngModel)]="data.diferencia" [disabled]="true" style="color: #8b0000"
+                            _width="calc(100% - 5px)">
+                    </mat-form-field>
+                </fieldset>
+            </div>
+            <div class="quadrant mat-form-field">
+                <fieldset>
+                    <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                        <mat-label>Total Diferencia:</mat-label>
+                        <input matInput [(ngModel)]="data.totalDiferencia" [disabled]="true" style="color: #8b0000"
+                            _width="calc(100% - 5px)">
+                    </mat-form-field>
+                </fieldset>
+            </div>
+            
+        </div>
+    <div>
+        <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+            (click)="bajaCosto()">Guardar</button>
+        
+            <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+            (click)="onClose()">Cerrar</button>
+    </div>
+
+
+</div>

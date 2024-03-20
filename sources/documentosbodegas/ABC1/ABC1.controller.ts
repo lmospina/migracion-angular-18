@@ -45,8 +45,8 @@ export default class ABC1Controller {
         
         let campos = [
             {op: 'producto_id', txt: 'producto'},
+            {op: 'tipo_doc_general_id', txt: 'tipo docucmento'},
             {op: 'nuevo_precio', txt: 'nuevo precio'},
-            // {op: 'titulo', txt: 'titulo'},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};

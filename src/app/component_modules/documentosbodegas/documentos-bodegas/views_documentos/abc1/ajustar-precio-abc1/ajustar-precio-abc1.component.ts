@@ -38,6 +38,7 @@ export class AjustarPrecioAbc1Component implements OnInit {
     }
     
     var obj = this.__onModificarAgrupacion(row);
+    obj['tipo_documento']= 'ABC';
     
     
     const dialogRef = this._dialog.open(ModificarEntregadoABCASCComponent, {

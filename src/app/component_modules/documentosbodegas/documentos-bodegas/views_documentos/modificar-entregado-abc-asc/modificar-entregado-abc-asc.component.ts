@@ -78,16 +78,16 @@ export class ModificarEntregadoABCASCComponent implements OnInit {
       justificacion: this.justificacion,
       empresa_nombre: this.service.emp.empresa_nombre,
       usuario_nombre: this.service.emp.nombreUsuario,
-      tipo_doc_general_id: 'ABC1',
-      titulo: 'AJUSTE BAJA COSTO'
+      tipo_doc_general_id: (( this.data.tipo_documento == 'ABC')?'ABC1':'ASC1'),
+      titulo: (( this.data.tipo_documento == 'ABC')?'AJUSTE BAJA COSTO': 'AJUSTE SUBE COSTO') 
     }
 
     this.service.comunicacionesService.showLoader();
-    let baja_costo = await this.service.post('bajaCosto', obj);
+    let actualiza_costo = await this.service.post('bajaCosto', obj);
     this.service.comunicacionesService.hideLoader();
-    if (this._snackBar.valError(baja_costo)) return;
+    if (this._snackBar.valError(actualiza_costo)) return;
     
-    var response_html = await baja_costo.payload.namePdf.replace('.pdf', '.html')
+    var response_html = await actualiza_costo.payload.namePdf.replace('.pdf', '.html')
     let namePdf =await '../../../../assets/documents_generated/generals/' + response_html
     await window.open(namePdf, '_blank');
 
@@ -117,10 +117,11 @@ export class ModificarEntregadoABCASCComponent implements OnInit {
     }
 
     
-    if(this.nuevo_costo >= this.data.costo || this.nuevo_costo < 0 )
-    { 
-      continuar = false 
-      msj=`el nuevo costo no puede ser mayor o igual a ${this.data.costo}, ni menor a 0`
+    if ((this.nuevo_costo >= this.data.costo || this.nuevo_costo <= 0) && this.data.tipo_documento == 'ABC') {
+      continuar = false
+      msj = `el nuevo costo no puede ser mayor o igual a ${this.data.costo}, ni menor o igual 0`
+    } else if ((this.nuevo_costo <= this.data.costo || this.nuevo_costo <= 0 ) && this.data.tipo_documento == 'ASC') {
+      msj = `el nuevo costo no puede ser menor a ${this.data.costo}.`
     }
 
     return {continuar:!continuar, msj  }

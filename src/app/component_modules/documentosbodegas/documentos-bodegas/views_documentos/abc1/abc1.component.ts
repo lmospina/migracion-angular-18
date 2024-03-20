@@ -73,6 +73,8 @@ export class ABC1Component implements OnInit {
     
     // this.listarAgrupar(this.filtroBusqueda)
     this.tipoBusqueda= this.tiposBusqueda[0]
+    this.stepService.documentosAjustes =[]
+
   }
 
 }

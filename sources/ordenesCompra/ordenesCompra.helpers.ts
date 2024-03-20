@@ -4,6 +4,7 @@ import Redis from '../../config/redis';
 import { promisify } from 'util';
 import Global from '../../global_helpers/global.helpers';
 import TercerosQry from './../terceros/terceros.query';
+import { glob } from '../../global_helpers/glob';
 
 
 class OrdenesComprasHelper {
@@ -679,6 +680,90 @@ class OrdenesComprasHelper {
 
     let result = this.OrdenesComprasQuery.listarOrdenesCompraProveedor(paremetros)
     return result
+  }
+
+  async insertarRecepcionMercancia(obj:any, trxn = null){
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
+    global.trx = trx;
+
+    var usuario_id = obj.usuarioId;
+    var seleccionarOtros = obj.seleccionarOtros;
+    if (!obj.observacion) {
+      obj.observacion = "";
+    }
+    await this.OrdenesComprasQuery.validarRecepcionMe(obj)
+
+    let insertarC = await this.OrdenesComprasQuery.insertarRecepcionMercancia(obj, trx) // ejemplo de lo que retornaria [ { id: 42422 } ]
+
+    let parametrosOc = {
+      numero_orden: obj.orden_compra.numero_orden,
+      estado: '3'
+    }
+    let actualizar = await this.OrdenesComprasQuery.actualizarEstadoOrdenCompra(parametrosOc, trx)
+
+    if (!seleccionarOtros) {
+
+      let parametrosDetOC = {numero_orden: obj.orden_compra.numero_orden, termino_busqueda: '', filtro: ''};
+      let detalleOC = await this.OrdenesComprasQuery.consultarDetalleOrdenCompra(parametrosDetOC)
+
+      let params = {
+        numero_recepcion: insertarC[0].id,
+        novedades_recepcion_id: null,
+        cantidad_recibida: 0,
+        usuario_id: obj.usuarioId,
+        recepcion_mercancia: obj.orden_compra.numero_orden
+      }
+      await this.OrdenesComprasQuery.insertarProductosRecepcionMercancia(detalleOC, params, trx)
+
+      let estado = '3'
+      detalleOC.forEach(element => {
+        if (element.cantidad_pendiente > 0) {
+          estado = '1'
+        }
+      });
+      let paramsEstadoN = {
+        numero_orden: obj.orden_compra.numero_orden,
+        estado: estado
+      }
+      await this.OrdenesComprasQuery.actualizarEstadoOrdenCompra(paramsEstadoN, trx)
+
+      if(!trxn) trx.rollback();
+      // if(!trxn) trx.commit();
+      return insertarC
+    }else{
+      if(!trxn) trx.rollback();
+      // if(!trxn) trx.commit();
+      return insertarC
+    }
+  }
+
+  async modificarProductosRecepcionMercancia(obj:any,  trxn = null){
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
+    global.trx = trx;
+    let estadoOC = ''
+
+    let result = await this.OrdenesComprasQuery.modificarProductosRecepcionMercancia(obj.recepcion_mercancia, obj.producto_mercancia, trx)
+    console.log("modificarProductosRecepcionMercancia helper -------------------- ", result);
+
+    if (result.length > 0) {
+      if (result[0].cantidad_pendiente > 0) {
+        estadoOC = '6';
+      } else {
+        estadoOC = '3';
+      }
+
+      let paramsEstadoN = {
+        numero_orden: obj.producto_mercancia.numero_orden,
+        estado: estadoOC
+      }
+
+      await this.OrdenesComprasQuery.actualizarEstadoOrdenCompra(paramsEstadoN, trx)
+
+      if(!trxn) trx.rollback();
+      // if(!trxn) trx.commit();
+
+      return {}
+    }
   }
   
 }

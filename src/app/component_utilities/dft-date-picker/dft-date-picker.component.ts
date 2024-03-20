@@ -27,14 +27,10 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
   
 
   ngOnInit(): void {
-    console.log("ngOnInit fechaSeleccionada ------------------------ ", this.fechaSeleccionada);
-
     if (this.fechaSeleccionada != '' && this.fechaSeleccionada != undefined) {
       // this._appearance = 'fill'; // o cualquier otro valor deseado
-      console.log("entra aqui  --------------------- ");
       
     }else{
-      console.log("sigue normal ---------------------- ");
       
       if (this._typeFecha === "vacio" ) {
         // Si _typeFecha está vacío, no se establecerá ninguna fecha en el FormControl

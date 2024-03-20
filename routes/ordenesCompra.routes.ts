@@ -72,6 +72,15 @@ router.route('/listarLaboratorios')
 router.route('/listarAllProductsOrdenes')
     .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarAllProductsOrdenes, wrap, req, res)());
 
+router.route('/listarProductosRecepcionMercancia')
+    .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarProductosRecepcionMercancia, wrap, req, res)());
+
+router.route('/insertarRecepcionMercancia')
+    .post((req:any, res:any) => tcWrapper(OrdenesCompra.insertarRecepcionMercancia, wrap, req, res)());
+
+router.route('/modificarProductosRecepcionMercancia')
+    .post((req:any, res:any) => tcWrapper(OrdenesCompra.modificarProductosRecepcionMercancia, wrap, req, res)());
+
 //-----Nuevas rutas
 
 router.route('/listaDetalleOrdenCompra')

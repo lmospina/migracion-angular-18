@@ -568,6 +568,7 @@ hr.style-gradient-blue {
     transition: 1s ease-in-out;
 }
 
+
 .close-icon:hover {
     transform: rotate(180deg);
 }
@@ -578,8 +579,33 @@ hr.style-gradient-blue {
     right:-52px;
 }
 
+.acept-button{
+    float: right;
+    top:-24px;
+    right:-24px;
+}
+
+.acept-icon {
+    transition: 1s ease-in-out;
+}
+
+
+.acept-icon:hover {
+    transform: rotate(180deg);
+}
+
+::ng-deep .icon-outside .acept-button{
+    float: right;
+    top:-52px;
+    right:-52px;
+}
+
 ::ng-deep .icon-outside .mat-dialog-container {
    overflow: unset
+}
+
+.custom-green{
+    color: #30ff3ad7
 }
 
 

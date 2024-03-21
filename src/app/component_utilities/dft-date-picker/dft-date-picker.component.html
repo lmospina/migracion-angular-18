@@ -4,7 +4,7 @@
         (dateChange) = "obtenerFecha()"
         (dateInput) = "obtenerFecha()"
         [disabled]="inputDisabled" >
-    <mat-datepicker-toggle matSuffix [for]="picker1"></mat-datepicker-toggle>
+    <mat-datepicker-toggle [disabled]="inputDisabled" matSuffix [for]="picker1"></mat-datepicker-toggle>
     <mat-datepicker #picker1></mat-datepicker>
 
 </mat-form-field>

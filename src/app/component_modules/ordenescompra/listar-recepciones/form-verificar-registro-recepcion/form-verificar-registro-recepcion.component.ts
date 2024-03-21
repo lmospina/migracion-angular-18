@@ -2,10 +2,12 @@ import { Component, OnInit, Inject } from '@angular/core';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 import { ListarRecepcionesComponent } from '../listar-recepciones.component';
 import { OrdenesCompraService } from '../../../../services/ordenescompra/ordenesCompra.service';
-import {FormBuilder, FormGroup, FormControl} from '@angular/forms';
-import { ColumnMode } from '../../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../../helpers_g/texto';
-
+import Tabla from '../../../../helpers_g/tabla';
+import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
+import { format, parse } from 'date-fns';
+import ComunicacionesService from 'src/app/services/comunicaciones.service';
+import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 
 @Component({
   selector: 'app-form-verificar-registro-recepcion',
@@ -15,144 +17,237 @@ import Texto from '../../../../helpers_g/texto';
 
 export class FormVerificarRegistroRecepcionComponent implements OnInit {
 
-  disableButton : boolean = false;
-  productosRecepciones : any[] = [];
-  ColumnWidth = {descripcion: 300};
-  ColumnName = {};
-  estado = "";
-  transportadora = "";
-  guiaId = "";
-  noCajas : number;
-  noNeveras : number;
-  fecha = "";
-  novedad = "";
-  ordenCompraId = "";
-  temperatura : number;
-  proveedor = "";
-  facturaId = "";
-  recepcionId = "";
-  novedades = [];
-  novedadSeleccionado = "";
-  cantidadPendienteTotal = 0;
-  dataModifyProduct : any[] = [];
-  check_M : boolean;
-  check_D : boolean;
-  firstFormGroup: FormGroup;
-  scrollH:boolean = false;
-  productRecepcionesObj = {columns : []};
-  ColumnMode = ColumnMode;
-  administrarColumnasProductsRecepciones = { width_tabla : "100%", display_menu : "none" };
+  //--------------------------Variables y Constructor--------------------------//
+
+  config = {ctrl: this}
+  listaTransportadoras: any = []
+  listaProveedores: any = []
+  listaNovedades: any = []
+  listaProductosR: any = []
+  loading: boolean = false
+  recepcionId: number = 0
+  transportadora: any
+  numGuia: any
+  cajas: any
+  neveras: any
+  temperatura: any
+  contiene: boolean = false //False -Medicamento  //\\ True -Dispositivo
+  proveedor: any
+  numOrdenC: any
+  numFactura: any
+  novedad: any
+  fechaIngreso: any
+  horaIngreso: any
+  observacion: any
+  opened_:  boolean
+  columnas: any = {...this.tabla.columnas}
+  cantidadPendiente: any = 0
+  validaCantRecibida: boolean = true
 
   constructor(
     public dialogRef: MatDialogRef<ListarRecepcionesComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
-    private OrdenesCompraService:OrdenesCompraService,
+    private comunicacionesService:ComunicacionesService,
+    private ocService:OrdenesCompraService,
+    private _snackBar: SnackBarService,
     public dialog: MatDialog,
-    private _formBuilder: FormBuilder,
-    private texto: Texto)
-    {
-      this.transportadora = (data.obj.Transportador) ? data.obj.Transportador : '';
-      this.guiaId = (data.obj.No_Guia) ? data.obj.No_Guia : '';
-      this.noCajas = (data.obj.Cajas) ? data.obj.Cajas : '';
-      this.noNeveras = (data.obj.Neveras) ? data.obj.Neveras : '';
-      this.fecha = (data.obj.F_Registro) ? data.obj.F_Registro : '';
-      this.novedad = (data.obj.Novedad) ? data.obj.Novedad : '';
-      this.ordenCompraId = (data.obj.Orden_Compra) ? data.obj.Orden_Compra : '';
-      this.temperatura = (data.obj.temperatura) ? data.obj.temperatura : '';
-      this.proveedor = (data.obj.proveedor) ? data.obj.proveedor : '';
-      this.facturaId = (data.obj.facturaId) ? data.obj.facturaId : '';
-      this.recepcionId = (data.obj.recepcionId) ? data.obj.recepcionId : '';
-      this.estado = (data.obj.Estado) ? data.obj.Estado : '';
-      this.check_M = (data.obj.dispositivosUd == '1') ? false : true;
-      this.check_D = (data.obj.dispositivosUd == '0') ? false : true;
+    public texto: Texto,
+    public tabla: Tabla,
+  ){
+      this.recepcionId = (data.id) ? data.id : 0
+      this.numGuia = (data.numero_guia) ? data.numero_guia : ''
+      this.cajas = (data.cantidad_cajas) ? data.cantidad_cajas : 0
+      this.neveras = (data.cantidad_neveras) ? data.cantidad_neveras : 0
+      this.temperatura = (data.temperatura_neveras) ? data.temperatura_neveras : ''
+      this.contiene = (data.contiene_medicamentos == '1') ? false : true
+      this.numOrdenC = (data.numero_orden) ? data.numero_orden : ''
+      this.numFactura = (data.numero_factura) ? data.numero_factura : ''
+      this.observacion = (data.observacion) ? data.observacion : ''
+      if (data.fecha_recepcion) {
+        const fechaFormat = format(parse(data.fecha_recepcion, 'dd-MM-yyyy', new Date()), 'yyyy-M-d')
+        this.fechaIngreso = fechaFormat
+      }else{
+        this.fechaIngreso = ''
+      }
+      if (data.hora_recepcion) {
+        const horaFormat = format(parse(data.hora_recepcion, 'HH:mm:ss', new Date()), 'h:mm a')
+        this.horaIngreso = horaFormat
+      }else{
+        this.horaIngreso = ''
+      }
     }
+
+
+  //---------------------------------Funciones---------------------------------//
 
   async ngOnInit(){
-    await this.listarProductosRecepciones();
+    this.subscribeOpenedMenu()
     this.inicializarTabla();
-    this.resizeTable(600);
-    this.obtenerNovedades();
+    this.tabla.resizeTable(300);
+    await this.listarTransportadoras('')
+    await this.listarNovedades()
+    
+    if (this.data.inv_transportador_id){
+      this.transportadora = this.listaTransportadoras.find(item => item.id == this.data.inv_transportador_id)
+    }
+    
+    if (this.data.nombre_proveedor){
+      await this.listarProveedores(this.data.nombre_proveedor)
+      this.proveedor = this.listaProveedores[0]
+    }
+    
+    if (this.data.codigo_novedad) {
+      this.novedad = this.listaNovedades.find(item => item.codigo == this.data.codigo_novedad)
+    }
+
+    await this.listarProductosRecepcionMercancia()
+    this.inicializarTabla();
+    this.tabla.resizeTable(300);
   }
 
-  async listarProductosRecepciones(){
-    var obj = {
-      recepcionId: this.recepcionId,
-      ordenCompraId: this.ordenCompraId
-    };
-    const productoslistRecepciones = await this.OrdenesCompraService.obtenerProductosRecepciones(obj);
-    if (!productoslistRecepciones.error){
-      for(var data of productoslistRecepciones.payload.rows){
-        this.dataModifyProduct.push({
-          codigoProduct: data.codigo_producto,
-          cantidad: data.cantidad_solicitada,
-        });
+  onChangeContiene(){
+    this.contiene = this.contiene;
+  }
+
+  async asignarTabla(tabla, campo, index, $event){
+    this[tabla][index][campo] = $event
+  }
+
+  async actualizarProducto(row){
+    if (row.cantidad_recibida != undefined) {
+      if (parseInt(row.cantidad_recibida) > parseInt(row.cantidad_pendiente)) {
+        this._snackBar.open('No puede ser mayor a la cantidad pendiente', 'e')
+        return
+      }else{
+        var cantidadPendiente = parseInt(row.cantidad_solicitada) - parseInt(row.cantidad_recibida)
+        row.cantidad_pendiente = cantidadPendiente < 0 ? 0 : cantidadPendiente
+        let obj = {
+          recepcion_mercancia: this.recepcionId,
+          producto_mercancia: row
+        }
+        await this.modificarProductosRecepcionMercancia(obj)
       }
-    }
-    this.productosRecepciones = this.OrdenesCompraService.listarProuctosRecepcionesData(productoslistRecepciones);
-    this.disableButton = (this.estado !== 'Activa') ? true : this.disableButton
-  }
-
-  inicializarTabla(){
-    if(this.productosRecepciones.length > 0){
-      var keys = Object.keys(this.productosRecepciones[0]);
-      var columns = [];
-      keys.map(column => {
-        var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 120;
-        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
-        columns.push({prop:column, name:name, width:width});
-      })
-      this.productRecepcionesObj.columns = columns;
+    }else{
+      this._snackBar.open('Validar los parametros enviados', 'e')
+      return
     }
   }
 
-  resizeTable(time:number){
-    setTimeout(()=>window.dispatchEvent(new Event('resize')),time);
+
+  validaCantidadRecibida(): boolean {
+    const suma = this.listaProductosR.reduce((total, objeto) => {
+      const cantidad = parseInt(objeto.cantidad_recibida) || 0; // Si es NaN o vacío, se considera como 0
+      return total + cantidad;
+    }, 0);
+    return suma === 0;
   }
 
-  async obtenerNovedades(){
-    const listNovedades = await this.OrdenesCompraService.obtenerNovedades();
-    this.novedades = this.OrdenesCompraService.listarnovedades(listNovedades);
-  }
+  finalizarRecepcion(){
+    let totalPendiente = 0
 
-  obtenerNovedad(event: any){
-    this.novedadSeleccionado = event.id;
-  }
+    this.listaProductosR.forEach(element => {
+      totalPendiente += parseInt(element.cantidad_pendiente)
+    })
 
-  async modificarProductoRecepcion(index: number){
-    var cantidadRecibida = (<HTMLInputElement>document.getElementById("recibido_"+index)).value;
-    if (cantidadRecibida > '0'){
-      var data = {
-        novedad: this.novedadSeleccionado,
-        recepcionId: this.recepcionId,
-        codigo_producto: this.dataModifyProduct[index].codigoProduct,
-        cantidadRecibida: cantidadRecibida,
-        cantidadPendiente: this.dataModifyProduct[index].cantidad
-      };
-      const productoModificado = await this.OrdenesCompraService.modificarProductoRecepcion(data);
-      this.cantidadPendienteTotal = productoModificado.payload[0].cantidad_pendiente;
-      (<HTMLInputElement>document.getElementById("pendiente_"+index)).innerHTML = this.cantidadPendienteTotal.toString();
-    }
-  }
+    const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+      data: {title: 'Mensaje del Sistema', mensaje: '¿ Desea Finalizar la recepcion No. '+ this.recepcionId + ' ?'},
+    });
 
-  async finalizarVerifyRecepcion(){
-    var cantidadRecibida = '0';
-    var index = 0;
-    for(var data of this.productosRecepciones){
-      if ((<HTMLInputElement>document.getElementById("recibido_"+index)).value > '0'){
-        cantidadRecibida = (<HTMLInputElement>document.getElementById("recibido_"+index)).value;
-        break;
+    dialogRef.afterClosed().subscribe(async result => {
+      if(result == true){
+        this.finalizarRecepcionMercancia(totalPendiente)
+        this.dialogRef.close()
       }
-      index++;
+    })
+  }
+
+  //-----------------------------------Tabla-----------------------------------//
+
+  subscribeOpenedMenu(){
+    this.comunicacionesService.opened_.subscribe(opened_ => {
+      this.opened_ = opened_;
+      this.tabla.resizeTable(600);
+    })
+  }
+
+  inicializarTabla() {
+    let width = 150;
+    let columns:any = [
+      {name: 'Codigo Producto', prop: 'codigo_producto', width: 1},
+      {name: 'Descripcion', prop: 'descripcion_producto', width: 400},
+      {name: 'Cnt.', prop: 'cantidad_solicitada', width: 1},
+      {name: 'Pendiente', prop: 'cantidad_pendiente', width: 1},
+      {name: 'Rec.', width: 1},
+      {name: 'Novedad', width: 200},
+      {name: 'Opciones', width: 1},
+    ];
+    this.columnas.cols = columns;
+  }
+
+  
+  //---------------------------------Servicios---------------------------------//
+
+  async listarTransportadoras(obj){
+    let result = await this.ocService.get('listarTransportadoras', {obj})
+    if(this._snackBar.valError(result)) return []
+    return this.listaTransportadoras = result.payload
+  }
+
+  async listarProveedores(terminoBusqueda){
+    let result = await this.ocService.get('listar', {terminoBusqueda})
+    if(this._snackBar.valError(result)) return []
+    return this.listaProveedores = result.payload
+  }
+  
+  async listarNovedades(){
+    let result = await this.ocService.get('listarNovedades', {})
+    if(this._snackBar.valError(result)) return []
+    if (result.payload.length > 0) {
+      result.payload.forEach(element => {
+        element.descripcionOld = element.descripcion
+        element.descripcion = element.id+'-'+element.descripcion
+      })      
     }
-    if (cantidadRecibida > '0'){
-      var obj = {
-        recepcionId: this.recepcionId,
-        cantidadPendiente: this.cantidadPendienteTotal,
-        ordenCompraId: this.ordenCompraId
-      };
-      await this.OrdenesCompraService.finalizarVerifyRecepcion(obj);
-      this.dialogRef.close({status: true, guiaId: this.guiaId});
+    return this.listaNovedades = result.payload
+  }
+  
+  async listarProductosRecepcionMercancia(){
+    this.loading = true
+    let obj = {
+      recepcion_id: this.recepcionId,
+      numero_orden: this.numOrdenC
     }
+    let result = await this.ocService.get('listarProductosRecepcionMercancia', obj)
+    this.loading = false
+    if(this._snackBar.valError(result)) return []
+    if (result.payload.length > 0) {
+      result.payload.forEach(element => {
+        element.novedad = undefined
+        if (element.codigo_novedad != null) {
+          element.novedad = this.listaNovedades.find(item => item.codigo == element.codigo_novedad)
+        }
+      })      
+    }
+    return this.listaProductosR = result.payload
+  }
+
+  async modificarProductosRecepcionMercancia(obj){
+    let result = await this.ocService.post('modificarProductosRecepcionMercancia', obj)
+    if(this._snackBar.valError(result)) return []
+    this._snackBar.open('Producto modificado correctamente')
+  }
+
+  async finalizarRecepcionMercancia(totalP){
+    this.comunicacionesService.showLoader()
+    let obj = {
+      recepcion_id: this.recepcionId,
+      numero_orden: this.numOrdenC,
+      totalPendiente: totalP
+    }
+    let result = await this.ocService.post('finalizarRecepcionMercancia', obj)
+    this.comunicacionesService.hideLoader()
+    if(this._snackBar.valError(result)) return []
+    this._snackBar.open('Recepcion finalizada correctamente')
   }
 
 }

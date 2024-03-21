@@ -1,125 +1,146 @@
-<div style="width: 1000px; max-width: -webkit-fill-available;">
+<div style="width: 100%;">
+    <div style="text-align: center; padding-bottom: 5px;">
+        <h1 style="margin-bottom:5px; display: inline;" [ngClass]="recepcionId == 0? '' : 'plantillaTop'">Recepción #{{recepcionId}}</h1>
+        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+            <mat-icon class="close-icon" color="warn">close</mat-icon>
+        </button>
+        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+    </div>
+</div>
 
-  <!-- Titulo Formulario -->
-  <div class="dft_flex_nowrap dft_justify_center dft_align_center">
-    <hr style="width:100%;">
-        <div>
-            <p></p>
-                <mat-chip-list aria-label="Fish selection" style="width: 100%;">
-                    <mat-chip style="width: max-content;
-                                    display: block;
-                                    text-align: center;
-                                    min-width: 800px;">Recepción # {{recepcionId}}
-                    </mat-chip>
-                </mat-chip-list>
-            <p></p>
-        </div>
-    <hr style="width:100%;">
-  </div>
+<div class="formulario-deshabilitado">
+    <app-dft-select-srch-ngx style="cursor: no-drop;" _width="18%" [config]="config" [data]="listaTransportadoras" placeholder = "Transportadora"
+      class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="transportadora">
+    </app-dft-select-srch-ngx>
 
-        <div class="dft_flex dft_column dft_mr_top_10">
-            <div style="width: 100%;">
-                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(30% - 5px);">
-                <mat-label>Transportadora</mat-label>
-                <input matInput [(ngModel)]="transportadora" disabled>
-                </mat-form-field>
+    <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+        <mat-label>No. Guia</mat-label>
+        <input matInput placeholder="N° Guia" [(ngModel)]="numGuia" disabled>
+    </mat-form-field>
 
-                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(30% - 5px);">
-                <mat-label>No Guia</mat-label>
-                <input matInput [(ngModel)]="guiaId" disabled>
-                </mat-form-field>
-
-                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(30% - 5px);">
-                    <mat-label>No Orden</mat-label>
-                    <input matInput [(ngModel)]="ordenCompraId" disabled>
-                </mat-form-field>
-
-                <mat-checkbox color="primary" [checked]="check_M" disabled class="dft_mr_right_5">M</mat-checkbox>
-                <mat-checkbox color="primary" [checked]="check_D" disabled class="dft_mr_right_5">D</mat-checkbox>
-            </div>
-
-
-            <div style="width: 100%;">
-                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
-                    <mat-label>Factura No.</mat-label>
-                    <input matInput [(ngModel)]="facturaId" disabled>
-                </mat-form-field>
+    <div style="width: 15%; display: inline-flex;">
+        <mat-form-field style="width: 45%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+            <mat-label>Neveras</mat-label>
+            <input matInput placeholder="Cantidad Cajas" [(ngModel)]="cajas" disabled>
+          </mat-form-field>
     
-                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
-                    <mat-label>Cantidad Cajas</mat-label>
-                    <input matInput [(ngModel)]="noCajas" disabled>
-                </mat-form-field>
-    
-                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
-                    <mat-label>Cantidad Neveras</mat-label>
-                    <input matInput [(ngModel)]="noNeveras" disabled>
-                </mat-form-field>
+        <mat-form-field style="width: 45%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+          <mat-label>Neveras</mat-label>
+          <input matInput placeholder="Cantidad Neveras" [(ngModel)]="neveras" disabled>
+        </mat-form-field>
+    </div>
 
-                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(25% - 5px);">
-                    <mat-label>Temperatura °C</mat-label>
-                    <input matInput [(ngModel)]="temperatura" disabled>
-                </mat-form-field>
-            </div>
+    <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+        <mat-label>Temperatura</mat-label>
+        <input matInput placeholder="Temperatura °C" [(ngModel)]="temperatura" disabled>
+    </mat-form-field>
 
-            <div style="width: 100%;">
-                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Proveedor</mat-label>
-                <input matInput [(ngModel)]="proveedor" disabled>
-                </mat-form-field>
+    <div style="display: inline-block; text-align: center; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+        <mat-label style="display: flex;" class="dft_mr_bottom_10">Contiene Medicamento/Dispositivo</mat-label>
+        <input type="checkbox" id="check" style="display: none; cursor: no-drop;" (click)="onChangeContiene()" disabled>
+        <span [ngStyle]="{
+          'background': (!contiene) ? '#45a92c' : '#39b3d7',
+          'border': '1px solid #999999',
+          'transitionDuration': '0.5s',
+          'position': 'relative',
+          'padding': '5px',
+          'borderRadius': '1em'
+        }">
+        <label for="check">
+        <span [ngStyle]="{
+          'display': 'block',
+          'width': '2em',
+          'position': 'absolute',
+          'top': '-0.07em',
+          'transitionDuration': '0.5s',
+          'bottom': 0,
+          'left': (!contiene) ? '-2px' : 'calc(100% - 2em + 2px)',
+          'background': 'white',
+          'border': '1px solid #999999',
+          'borderRadius': '1em'
+        }"></span>
+        </label>
+        <label for="check" *ngIf="contiene"
+            style="padding-left: 0.5em; padding-right: 2em; color: white;">Dispositivo</label>
+        <label for="check" *ngIf="!contiene"
+            style="padding-left: 2em; padding-right: 0.5em; color: white;">Medicamento</label>
+        </span>
+    </div>
 
-                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(33% - 5px);">
-                <mat-label>Novedad</mat-label>
-                <input matInput [(ngModel)]="novedad" disabled>
-                </mat-form-field>
+    <app-dft-select-srch-ngx style="cursor: no-drop;" _width="21%" [config]="config" [data]="listaProveedores" placeholder = "Proveedor"
+      class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="proveedor">
+    </app-dft-select-srch-ngx>
 
-                <mat-form-field appearance="fill" class="_full-width-field dft_mr_right_5 dft_mr_top_0" style="width: calc(33% - 5px);">
-                    <mat-label>F Ingreso</mat-label>
-                    <input matInput [(ngModel)]="fecha" disabled>
-                </mat-form-field>
+    <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+        <mat-label>No. Orden</mat-label>
+        <input matInput placeholder="N° Orden" [(ngModel)]="numOrdenC" disabled>
+    </mat-form-field>
 
-            </div>
+    <mat-form-field style="width: 15%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+        <mat-label>No. Factura</mat-label>
+        <input matInput placeholder="N° Factura" [(ngModel)]="numFactura" disabled>
+    </mat-form-field>
 
-            <div style="width: 100%;">
-                <div class="dft_flex_nowrap ">
-                    <div [ngStyle]="{'width':administrarColumnasProductsRecepciones.width_tabla}" >
-                        <ngx-datatable #my_table_ class="material ejemploclase"  
-                        [rows]="productosRecepciones"
-                        [columnMode]="ColumnMode.force"
-                        [headerHeight]="50"
-                        [rowHeight]="36"
-                        [limit]="3"
-                        [footerHeight]="50" rowHeight="auto"
-                        [scrollbarH]="scrollH"
-                        >
-                        <!-- añadir esto para el paginado [limit]="5" [scrollbarV]="true" el scrollbarV lo daña-->
-                            <ngx-datatable-column *ngFor="let col of productRecepcionesObj.columns;" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
-                                <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
-                                    <span  title="row[col.prop]" class="ng-star-inserted centrarVerticalSpanText" *ngIf="(row[col.prop] !== 'dft_action' && col.prop !== 'recibida' && col.prop !== 'novedad' && col.prop !== 'pendiente')">{{row[col.prop]}}</span>
-                                    <span  title="row[col.prop]" class="ng-star-inserted centrarVerticalSpanText"*ngIf="(col.prop === 'pendiente')" id="pendiente_{{rowIndex}}">{{row[col.prop]}}</span>
-                                    <button [disabled]="disableButton" (click)="modificarProductoRecepcion(rowIndex)" style="width: 100%;" mat-flat-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white">
-                                        <mat-icon>check_circle_outline</mat-icon>
-                                    </button>
-                                    <mat-form-field style="width: 100%; " *ngIf="(col.prop === 'recibida')" >
-                                        <input matInput autocomplete="off" id="recibido_{{rowIndex}}" value="{{row[col.prop]}}">
-                                    </mat-form-field>
-                                    <div style="width: 100%; " *ngIf="(col.prop === 'novedad')">
-                                        <app-dft-select-search-ngx class="selectFormProducts" [data] = "novedades" (valueChange) = "obtenerNovedad($event)"></app-dft-select-search-ngx>
-                                    </div>
-                                </ng-template>        
-                            </ngx-datatable-column> 
-                        </ngx-datatable>
-                    </div>
+    <app-dft-select-srch-ngx style="cursor: no-drop;" _width="18%" [config]="config" [data]="listaNovedades" placeholder = "Novedad"
+      class="dft_mr_right_5 dft_mr_left_5" [activo]="true" [value]="novedad">
+    </app-dft-select-srch-ngx>
+
+    <app-dft-date-picker style="cursor: no-drop;" _width="15%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="I" _label="Fecha Ingreso"
+      [fechaSeleccionada]="fechaIngreso" [inputDisabled]="true"></app-dft-date-picker>
+
+    <app-dft-time-picker style="cursor: no-drop;" _width="15%" class="dft_mr_right_5 dft_mr_left_5" _label="Hora Ingreso"
+      [horaSeleccionada]="horaIngreso" [inputDisabled]="true"></app-dft-time-picker>  
+
+    <mat-form-field style="width: calc(18% - 5px);" class="dft_mr_right_5 dft_mr_left_5">
+    <mat-label>Observacion</mat-label>
+    <textarea matInput placeholder="Observacion" [(ngModel)]="observacion" disabled></textarea>
+    </mat-form-field>  
+</div>
+
+<!-- <mat-divider class="dft_mr_top_20 dft_mr_bottom_20"></mat-divider> -->
+<hr class="style-gradient-blue" style="width: 100%; margin-top: 1%; margin-bottom: 1%;"/>
+
+<div>                
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table class="material striped"
+            [columnMode]="tabla.ColumnMode.force"
+            [headerHeight]="50"
+            [footerHeight]="0"
+            [rowHeight]="40"
+            [scrollbarV]="true"
+            [rows]="listaProductosR"
+            [loadingIndicator]="loading"
+        >
+        <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <div *ngIf="(col.name != 'Rec.' && col.name != 'Novedad' && col.name != 'Opciones')">
+                    {{row[col.prop]}}
                 </div>
-            </div>
+                <div *ngIf="(col.name == 'Rec.')">
+                    <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.cantidad_recibida" (keypress)="texto.valNum($event, false)"
+                        (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"/>
+                </div>
+                <div *ngIf="(col.name == 'Novedad')" style="text-align: center;">
+                    <app-dft-select-srch-ngx _width="80%" [value]="row.novedad" [config]="config" [data]="listaNovedades" placeholder = "" 
+                    (valueChange)="asignarTabla('listaProductosR', 'novedad', rowIndex, $event)"></app-dft-select-srch-ngx>
+                </div>
+                <div *ngIf="(col.name == 'Opciones')" style="text-align: center;">
+                    <button mat-icon-button matTooltip="Actualizar Prodcuto" (click)="actualizarProducto(row)" style="font-size: x-large;"
+                        [disabled]="row.cantidad_recibida <= 0">
+                        <i class="bi bi-check-square"></i>
+                    </button>
+                </div>
+            </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+</div>
 
-
-        </div>
-        <!-- Finaliza formulario Información general -->
-        <div>
-            <button mat-button (click)="finalizarVerifyRecepcion()" [disabled]="disableButton">Aceptar</button>
-        </div>
-
-
-
-
+<div style="direction: rtl;" class="dft_mr_top_20">
+    <button mat-button style="margin-bottom: -20px;" class="acept-button dft_mr_right_20 dft_mr_top_20 _bg_primary _color_white"
+        (click)="finalizarRecepcion()" [disabled]="validaCantidadRecibida()">
+        Aceptar <mat-icon class="acept-icon" class="custom-green">check</mat-icon>
+    </button>
+    <button mat-button style="margin-bottom: -20px;" class="close-button dft_mr_right_20 dft_mr_top_20 _bg_primary _color_white" [mat-dialog-close]="true">
+        Cancelar <mat-icon class="close-icon" color="warn">close</mat-icon>
+    </button>
 </div>

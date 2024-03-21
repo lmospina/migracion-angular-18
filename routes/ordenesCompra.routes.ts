@@ -30,15 +30,6 @@ router.route('/obtenerRegistrosRecepcion')
 router.route('/obtenerProductosRecepcion')
     .get((req:any, res:any) => tcWrapper(OrdenesCompra.obtenerProductosRecepcion, wrap, req, res)());
 
-router.route('/modificarProductoRecepcion')
-    .get((req:any, res:any) => tcWrapper(OrdenesCompra.modificarProductoRecepcion, wrap, req, res)());
-
-router.route('/finalizarProductoRecepcion')
-    .get((req:any, res:any) => tcWrapper(OrdenesCompra.finalizarProductoRecepcion, wrap, req, res)());
-
-router.route('/registrarRecepcionMercancia')
-    .get((req:any, res:any) => tcWrapper(OrdenesCompra.registrarRecepcionMercancia, wrap, req, res)());
-
 router.route('/listarProveedores')
     .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarProveedores, wrap, req, res)());
 
@@ -71,6 +62,18 @@ router.route('/listarLaboratorios')
 
 router.route('/listarAllProductsOrdenes')
     .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarAllProductsOrdenes, wrap, req, res)());
+
+router.route('/listarProductosRecepcionMercancia')
+    .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarProductosRecepcionMercancia, wrap, req, res)());
+
+router.route('/insertarRecepcionMercancia')
+    .post((req:any, res:any) => tcWrapper(OrdenesCompra.insertarRecepcionMercancia, wrap, req, res)());
+
+router.route('/modificarProductosRecepcionMercancia')
+    .post((req:any, res:any) => tcWrapper(OrdenesCompra.modificarProductosRecepcionMercancia, wrap, req, res)());
+
+router.route('/finalizarRecepcionMercancia')
+    .post((req:any, res:any) => tcWrapper(OrdenesCompra.finalizarRecepcionMercancia, wrap, req, res)());
 
 //-----Nuevas rutas
 

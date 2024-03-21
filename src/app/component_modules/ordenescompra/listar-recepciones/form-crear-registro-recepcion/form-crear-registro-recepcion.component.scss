@@ -26,3 +26,37 @@ div.selectSearchModal{
 .inputCheckBox{
 	transform: scale(2);
 }
+
+.interrutorPendiente{
+  display: flex;
+  border: 1px;
+  border: 1px solid #000;
+  background-color: #2a4fc6;
+}
+
+.divPendiete {
+  padding: 10px !important;
+}
+
+legend {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 20px;
+  font-size: 21px;
+  line-height: 40px;
+  color: #999999;
+  border: 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+button:disabled,
+button[disabled]{
+  background-color: #999999;
+}
+
+.formulario-deshabilitado {
+  // background-color: rgba(128, 128, 128, 0.5); /* Grisáceo con transparencia */
+  background-color: #a5a5a54b; /* Grisáceo con transparencia */
+  pointer-events: none; /* Deshabilita los eventos del ratón para evitar interacciones */
+}

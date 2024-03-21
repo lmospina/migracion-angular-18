@@ -39,11 +39,9 @@ export default class OrdenesComprasController {
         var data: any = req.query
         let campos = [
             {op: 'proveedorId', txt: 'Codigo Proveedor Id'},
-            {op: 'terminoBusqueda', txt: 'Filtro de busqueda'},
         ]
         let validacion = this.Global.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}
-        console.log("listarOrdenesCompraProveedor controller ----------------------- ", data);        
         let response = await this.OrdenesComprasHelper.listarOrdenesCompraProveedor(data);
         res.send(this.Global.r({ error: false, payload: response }));
     }
@@ -57,67 +55,12 @@ export default class OrdenesComprasController {
     //     res.send(this.Global.r({ error: false, payload: response }));
     // }
 
-    async registrarRecepcionMercancia(req:Request, res:Response){
-        const newToken = res.getHeader("newToken");
-        const obj = req.query;
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.registrarRecepcionMercancia(obj);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
-    }
-
     async obtenerProductosRecepcion(req:Request, res:Response){
         const newToken = res.getHeader("newToken");
         const recepcionId = req.query.recepcionId;
         const ordenCompraId = req.query.ordenCompraId;
         try{
             const registroRecepcion = await this.OrdenesComprasHelper.obtenerProductosRecepcion(recepcionId, ordenCompraId);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
-    }
-
-    async modificarProductoRecepcion(req:Request, res:Response){
-        const newToken = res.getHeader("newToken");
-        var data = {
-            recepcionId: req.query.recepcionId,
-            codigo_producto: req.query.codigo_producto,
-            novedad: req.query.novedad,
-            cantidadRecibida: req.query.cantidadRecibida,
-            cantidadPendiente: req.query.cantidadPendiente
-        };
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.modificarProductoRecepcion(data);
-            registroRecepcion.newToken = newToken;
-            res.send(registroRecepcion);
-            return true;
-        }catch(err){
-            const response = { error: true, payload:err, newToken: newToken};
-            res.send(response);
-            return false;
-        }
-    }
-
-    async finalizarProductoRecepcion(req:Request, res:Response){
-        const newToken = res.getHeader("newToken");
-        var data = {
-            recepcionId: req.query.recepcionId,
-            cantidadPendiente: req.query.cantidadPendiente,
-            ordenCompraId: req.query.ordenCompraId
-        };
-        try{
-            const registroRecepcion = await this.OrdenesComprasHelper.finalizarProductoRecepcion(data);
             registroRecepcion.newToken = newToken;
             res.send(registroRecepcion);
             return true;
@@ -516,15 +459,6 @@ export default class OrdenesComprasController {
 
     async insertarBodegaMovimientoTmpProducto(req:Request, res:Response){
         let data: any = req.body
-        // let campos = [
-        //     {op: 'numeroOrden', txt: 'Numero orden pedido Id'},
-        //     {op: 'codProducto', txt: 'Codigo producto'},
-        //     {op: 'cantidadSolicitada', txt: 'cantidad solicitada'},
-        //     {op: 'valor', txt: 'valor'},
-        //     {op: 'iva', txt: 'iva'},
-        // ]
-        // let validacion = this.Global.validarCampos(data, campos);
-        // if(validacion) throw {msg: validacion};
         let error = await this.OrdenesComprasHelper.insertarBodegaMovimientoTmpProducto(data);
         res.send(this.Global.r({error}));
     }
@@ -564,6 +498,56 @@ export default class OrdenesComprasController {
         res.send(this.Global.r({error}))
     }
     
-
+    async insertarRecepcionMercancia(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'transportadora', txt: 'Transportadora'},
+            {op: 'numero_guia', txt: 'Numero de Guia'},
+            {op: 'fecha_ingreso', txt: 'Fecha de Ingreso'},
+            {op: 'hora_ingreso', txt: 'Hora de Ingreso'},
+            {op: 'proveedor', txt: 'Proveedor'},
+            {op: 'orden_compra', txt: 'Orden de Compra'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.OrdenesComprasHelper.insertarRecepcionMercancia(data)
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+    
+    async listarProductosRecepcionMercancia(req:Request, res:Response){
+        let data: any = req.query
+        let campos = [
+            {op: 'recepcion_id', txt: 'Recepcion ID'},
+            {op: 'numero_orden', txt: 'Numero Orden de Compra'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.OrdenesComprasQuery.listarProductosRecepcionMercancia(data)
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+    
+    async modificarProductosRecepcionMercancia(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'recepcion_mercancia', txt: 'Recepcion ID'},
+            {op: 'producto_mercancia', txt: 'Producto'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.OrdenesComprasHelper.modificarProductosRecepcionMercancia(data)
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+    
+    async finalizarRecepcionMercancia(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'recepcion_id', txt: 'Recepcion ID'},
+            {op: 'numero_orden', txt: 'Numero Orden de Compra'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.OrdenesComprasHelper.finalizarRecepcionMercancia(data)
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
 }
 

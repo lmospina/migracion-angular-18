@@ -4,6 +4,7 @@ import Redis from '../../config/redis';
 import { promisify } from 'util';
 import Global from '../../global_helpers/global.helpers';
 import TercerosQry from './../terceros/terceros.query';
+import { glob } from '../../global_helpers/glob';
 
 
 class OrdenesComprasHelper {
@@ -27,39 +28,6 @@ class OrdenesComprasHelper {
 
   tcrQry(): TercerosQry { return new TercerosQry(); }
 
-  // async obtenerRegistrosRecepcion(fechaInicial: String, fechaFinal: String, filtro: String){
-
-  //   const resultado = await this.OrdenesComprasQuery.obtenerRegistrosRecepcion(fechaInicial, fechaFinal, filtro)
-  //   .then(resultado =>{
-  //     if(resultado.rows.length > 0){
-  //       return {error:false, payload:resultado.rows};
-  //     }else{
-  //       throw "Error al obtener los centros de utilidad por empresa";
-  //     }
-  //   })
-  //   .catch(err => {
-  //     return {error:true, payload:err};
-  //   })
-  //   return resultado;
-  // }
-
-  async registrarRecepcionMercancia(obj : any){
-    if (obj.status === 2){
-      this.Global.transaccionDecision(true);
-      // return this.Global.transaccionDecision(true);
-    }else{
-      const resultado = await this.OrdenesComprasQuery.registrarRecepcionMercancia(obj)
-      .then(resultado =>{
-        return {error:false, payload:resultado.rows};
-      })
-      .catch(err => {
-        this.Global.transaccionDecision(false);
-        return {error:true, payload:err};
-      })
-      return resultado;
-    }
-  }
-
   async obtenerProductosRecepcion(recepcionId: any, ordenCompraId: any){
 
     const resultado = await this.OrdenesComprasQuery.obtenerProductosRecepcion(recepcionId, ordenCompraId)
@@ -69,32 +37,6 @@ class OrdenesComprasHelper {
       }else{
         throw "Error al obtener los productos por recepcion";
       }
-    })
-    .catch(err => {
-      return {error:true, payload:err};
-    })
-    return resultado;
-  }
-
-  async modificarProductoRecepcion(obj: any){
-    const resultado = await this.OrdenesComprasQuery.modificarProductoRecepcion(obj)
-    .then(resultado =>{
-      if(resultado.rows.length > 0){
-        return {error:false, payload:resultado.rows};
-      }else{
-        throw "Error al obtener los productos por recepcion";
-      }
-    })
-    .catch(err => {
-      return {error:true, payload:err};
-    })
-    return resultado;
-  }
-
-  async finalizarProductoRecepcion(obj: any){
-    const resultado = await this.OrdenesComprasQuery.finalizarProductoRecepcion(obj)
-    .then(resultado =>{
-      return {error:false, payload:"Actualizado de manera existosa"};
     })
     .catch(err => {
       return {error:true, payload:err};
@@ -679,6 +621,124 @@ class OrdenesComprasHelper {
 
     let result = this.OrdenesComprasQuery.listarOrdenesCompraProveedor(paremetros)
     return result
+  }
+
+  async insertarRecepcionMercancia(obj:any, trxn = null){
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
+    global.trx = trx;
+
+    var usuario_id = obj.usuarioId;
+    var seleccionarOtros = obj.seleccionarOtros;
+    if (!obj.observacion) {
+      obj.observacion = "";
+    }
+    await this.OrdenesComprasQuery.validarRecepcionMe(obj)
+
+    let insertarC = await this.OrdenesComprasQuery.insertarRecepcionMercancia(obj, trx) // ejemplo de lo que retornaria [ { id: 42422 } ]
+
+    let parametrosOc = {
+      numero_orden: obj.orden_compra.numero_orden,
+      estado: '3'
+    }
+    let actualizar = await this.OrdenesComprasQuery.actualizarEstadoOrdenCompra(parametrosOc, trx)
+
+    if (!seleccionarOtros) {
+
+      let parametrosDetOC = {numero_orden: obj.orden_compra.numero_orden, termino_busqueda: '', filtro: ''};
+      let detalleOC = await this.OrdenesComprasQuery.consultarDetalleOrdenCompra(parametrosDetOC)
+
+      let params = {
+        numero_recepcion: insertarC[0].id,
+        novedades_recepcion_id: null,
+        cantidad_recibida: 0,
+        usuario_id: obj.usuarioId,
+        recepcion_mercancia: obj.orden_compra.numero_orden
+      }
+      await this.OrdenesComprasQuery.insertarProductosRecepcionMercancia(detalleOC, params, trx)
+
+      let estado = '3'
+      detalleOC.forEach(element => {
+        if (element.cantidad_pendiente > 0) {
+          estado = '1'
+        }
+      });
+      let paramsEstadoN = {
+        numero_orden: obj.orden_compra.numero_orden,
+        estado: estado
+      }
+      await this.OrdenesComprasQuery.actualizarEstadoOrdenCompra(paramsEstadoN, trx)
+
+      // if(!trxn) trx.rollback();
+      if(!trxn) trx.commit();
+      return insertarC
+    }else{
+      // if(!trxn) trx.rollback();
+      if(!trxn) trx.commit();
+      return insertarC
+    }
+  }
+
+  async modificarProductosRecepcionMercancia(obj:any,  trxn = null){
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
+    global.trx = trx;
+    let estadoOC = ''
+    let cantPendiente = 0
+
+    let result = await this.OrdenesComprasQuery.modificarProductosRecepcionMercancia(obj.recepcion_mercancia, obj.producto_mercancia, trx)
+
+    if (result.length > 0) {
+
+      let data = {
+        recepcion_id: obj.recepcion_mercancia,
+        numero_orden: obj.producto_mercancia.numero_orden
+      }
+
+      let resultProductos = await this.OrdenesComprasQuery.listarProductosRecepcionMercancia(data)
+      
+      resultProductos.forEach(element => {
+        cantPendiente += element.cantidad_pendiente
+      });
+
+      if (cantPendiente > 0) {
+        estadoOC = '6';
+      } else {
+        estadoOC = '3';
+      }
+
+      let paramsEstadoN = {
+        numero_orden: obj.producto_mercancia.numero_orden,
+        estado: estadoOC
+      }
+
+      await this.OrdenesComprasQuery.actualizarEstadoOrdenCompra(paramsEstadoN, trx)
+
+      // if(!trxn) trx.rollback();
+      if(!trxn) trx.commit();
+
+      return {}
+    }
+  }
+
+  async finalizarRecepcionMercancia(obj:any,  trxn = null){
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
+    global.trx = trx;
+    let estadoOC = '4';
+
+    await this.OrdenesComprasQuery.finalizarRecepcionMercancia(obj, trx)
+
+    if (obj.totalPendiente > 0) {
+      estadoOC = '6';
+    }
+
+    let paramsEstadoN = {
+      numero_orden: obj.numero_orden,
+      estado: estadoOC
+    }
+
+    await this.OrdenesComprasQuery.actualizarEstadoOrdenCompra(paramsEstadoN, trx)
+
+    // if(!trxn) trx.rollback();
+    if(!trxn) trx.commit();
   }
   
 }

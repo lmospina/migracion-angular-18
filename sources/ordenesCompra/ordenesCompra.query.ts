@@ -220,7 +220,7 @@ class Query {
 
 
         const query_0 = knex.raw(sql, { 1: "%" + obj.filtro + "%", 2: "" + obj.empresaId + "" });
-        // console.log("listarProveedores Query ------------------- "/*, query_0.toString()*/);
+        console.log("listarProveedores Query ------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 

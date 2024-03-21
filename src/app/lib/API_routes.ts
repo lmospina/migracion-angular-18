@@ -28,6 +28,7 @@ let I012 = 'I012';
 let I014 = 'I014';
 let ABC1 = 'ABC1';
 let ASC1 = 'ASC1';
+let I008 = 'I008';
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -396,6 +397,9 @@ const ApiRoutes = {
     },
     ASC1:{
         
+    },
+    I008: {
+        listarTraslados: ruta('listarTraslados', I008),
     },
 
     rotulos : {

@@ -31,13 +31,18 @@
         </div>
 
         <div class="selectSearchModal">
-            <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoProvedor" [data] = "proveedores" [placeholder] = "'Proveedor'" class="dft_mr_right_10" 
-            (valueChange) = "obtenerProveedor($event)" [activo]="vistaDisable" ></app-dft-select-search-ngx>
+            <app-dft-select-srch-ngx [_width] = "_width" [config]="config" [metodo]="listarProveedores" [data]="listaProveedores" placeholder = "Seleccionar Proveedor"
+                class="dft_mr_right_10" (valueChange)="asignar('valueProveedores', $event)" [value]="valueProveedores" [activo]="vistaDisable">
+            </app-dft-select-srch-ngx>
         </div>
 
         <div class="selectSearchModal">
-            <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoBodega" [data] = "bodega" [placeholder] = "'Bodega Destino'" class="dft_mr_right_10" 
-            (valueChange) = "obtenerBodega($event)" [activo]="vistaDisable"></app-dft-select-search-ngx>
+            <!-- <app-dft-select-search-ngx [_width] = "_width" [metodo] = "metodoBodega" [data] = "bodega" [placeholder] = "'Bodega Destino'" class="dft_mr_right_10" 
+            (valueChange) = "obtenerBodega($event)" [activo]="vistaDisable"></app-dft-select-search-ngx> -->
+
+            <app-dft-select-srch-ngx [_width] = "_width" [config]="config" [metodo]="listarBodegas" [data]="listaBodegas" placeholder = "Bodega Destino"
+                class="dft_mr_right_10" (valueChange)="asignar('valueBodegas', $event)" [value]="valueBodegas" [activo]="vistaDisable">
+            </app-dft-select-srch-ngx>
         </div>
     </div>
 
@@ -64,7 +69,7 @@
 
                 <div class="dft_flex dft_justify_between dft_align_center">
                     <div class="selectSearchModal dft_mr_top_5">
-                        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="addModalStep(stepper, 'hide', $event)" [disabled]="disableButton" 
+                        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="addModalStep(stepper, 'hide', $event)" [disabled]="validaButtonBP()" 
                         *ngIf="data.vista != 3">Buscar Productos</button>
                     </div>
                     

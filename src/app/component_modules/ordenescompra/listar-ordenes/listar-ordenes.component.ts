@@ -73,7 +73,7 @@ export class ListarOrdenesComponent implements OnInit {
     this.subscribeOpenedMenu()
     this.inicializarTabla();
     this.tabla.resizeTable(100);
-    this.obtenerLaboratorios()
+    // this.obtenerLaboratorios()
   }
 
   subscribeOpenedMenu(){

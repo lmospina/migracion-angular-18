@@ -218,6 +218,7 @@ import { ModificarEntregadoABCASCComponent } from './component_modules/documento
 import { ASC1Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/asc1/asc1.component';
 import { DocumentosGeneradosAsc1Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/asc1/documentos-generados-asc1/documentos-generados-asc1.component';
 import { AjustarPrecioAsc1Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/asc1/ajustar-precio-asc1/ajustar-precio-asc1.component';
+import { I008Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i008/i008.component';
 
 @NgModule({
   declarations: [
@@ -416,6 +417,7 @@ import { AjustarPrecioAsc1Component } from './component_modules/documentosbodega
     ASC1Component,
     DocumentosGeneradosAsc1Component,
     AjustarPrecioAsc1Component,
+    I008Component,
   ],
   imports: [
     HttpClientModule,

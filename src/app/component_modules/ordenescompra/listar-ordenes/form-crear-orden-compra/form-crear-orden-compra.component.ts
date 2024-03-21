@@ -80,6 +80,10 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   columnas:any = {...this.tabla.columnas};
   laboratorio: any;
   tituloClick: String = 'Click para editar'
+  listaProveedores: any = []
+  valueProveedores: any 
+  listaBodegas: any = []
+  valueBodegas: any 
 
   constructor(
     public dialogRef: MatDialogRef<ListarOrdenesComponent>,
@@ -129,16 +133,32 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   }
 
+  async listarProveedores(obj){
+    let result = await this.OrdenesCompraService.get('listarProveedores', {obj})
+    if(this._snackBar.valError(result)) return []
+    result.payload.forEach(element => {
+      element.descripcion = element.nombre_proveedor
+      element.id = element.codigo_proveedor_id
+    });
+    return this.listaProveedores = result.payload
+  }
+
+  async listarBodegas(obj){
+    let result = await this.OrdenesCompraService.get('listarBodegas', {obj})
+    if(this._snackBar.valError(result)) return []
+    result.payload.forEach(element => {
+      element.descripcion = element.nombre_tercero+" - "+element.direccion
+      element.id = element.tercero_id
+      element.tipoIdTercero = element.tipo_id_tercero
+    });
+    return this.listaBodegas = result.payload
+  }
+
+
   removerBodega(){
-
-    let prb = {name: ''}
-
-    this.bodega.push(prb)
-
-    console.log("this.bodega ------------- ",this.bodega);
-
-    console.log("this.bodegaSeleccionada ------------- ",this.bodegaSeleccionada);
-
+    this.valueBodegas = undefined
+    this.bodegaSeleccionada = '';
+    this.tipoBodegaSeleccionada = '';
   }
 
   validaTitulo(producto){
@@ -215,6 +235,12 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   asignar(campo:string, $event){
     this[campo] = $event;
+    if (campo == 'valueProveedores') {
+      this.proveedorSeleccionado = $event.id
+    }else if(campo == 'valueBodegas'){
+      this.bodegaSeleccionada = $event.id;
+      this.tipoBodegaSeleccionada = $event.tipoIdTercero;
+    }
   }
 
   async buscadorDetalleOCConNovedad(event: any){
@@ -297,6 +323,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   }
 
   obtenerProveedor(event: any){
+    console.log("obtenerProveedor ------------------ ", event);    
     this.proveedorSeleccionado = event.id;
     this.validarDatos();
   }
@@ -315,9 +342,18 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   obtenerTipoBusqueda($event){//event trae todo el objeto seleccionado, no solo el id
     this.tipoBusquedaSeleccionada = $event;
   }
+
   validarDatos(){
     if (this.data.vista != 3) {
       this.disableButton = (this.negocioSeleccionado !== "" && this.proveedorSeleccionado !== "" && this.observacion !== ""  && this.data.vista !== 1) ? false : true;
+    }
+  }
+
+  validaButtonBP():boolean{
+    if (this.negocioSeleccionado != "" && this.proveedorSeleccionado != "" && this.observacion != ''  && this.data.vista !== 1) {
+      return false
+    }else{
+      return true
     }
   }
 

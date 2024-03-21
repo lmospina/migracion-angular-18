@@ -136,7 +136,8 @@
 </div>
 
 <div style="direction: rtl;" class="dft_mr_top_20">
-    <button mat-button style="margin-bottom: -20px;" class="acept-button dft_mr_right_20 dft_mr_top_20 _bg_primary _color_white" [mat-dialog-close]="true">
+    <button mat-button style="margin-bottom: -20px;" class="acept-button dft_mr_right_20 dft_mr_top_20 _bg_primary _color_white"
+        (click)="finalizarRecepcion()" [disabled]="validaCantidadRecibida()">
         Aceptar <mat-icon class="acept-icon" class="custom-green">check</mat-icon>
     </button>
     <button mat-button style="margin-bottom: -20px;" class="close-button dft_mr_right_20 dft_mr_top_20 _bg_primary _color_white" [mat-dialog-close]="true">

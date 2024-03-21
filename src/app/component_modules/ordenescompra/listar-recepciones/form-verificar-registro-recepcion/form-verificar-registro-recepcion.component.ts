@@ -7,6 +7,7 @@ import Tabla from '../../../../helpers_g/tabla';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { format, parse } from 'date-fns';
 import ComunicacionesService from 'src/app/services/comunicaciones.service';
+import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 
 @Component({
   selector: 'app-form-verificar-registro-recepcion',
@@ -40,6 +41,8 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
   observacion: any
   opened_:  boolean
   columnas: any = {...this.tabla.columnas}
+  cantidadPendiente: any = 0
+  validaCantRecibida: boolean = true
 
   constructor(
     public dialogRef: MatDialogRef<ListarRecepcionesComponent>,
@@ -122,13 +125,40 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
           recepcion_mercancia: this.recepcionId,
           producto_mercancia: row
         }
-        console.log("actualizarProducto -------------------- ", obj);
         await this.modificarProductosRecepcionMercancia(obj)
       }
     }else{
       this._snackBar.open('Validar los parametros enviados', 'e')
       return
     }
+  }
+
+
+  validaCantidadRecibida(): boolean {
+    const suma = this.listaProductosR.reduce((total, objeto) => {
+      const cantidad = parseInt(objeto.cantidad_recibida) || 0; // Si es NaN o vacío, se considera como 0
+      return total + cantidad;
+    }, 0);
+    return suma === 0;
+  }
+
+  finalizarRecepcion(){
+    let totalPendiente = 0
+
+    this.listaProductosR.forEach(element => {
+      totalPendiente += parseInt(element.cantidad_pendiente)
+    })
+
+    const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+      data: {title: 'Mensaje del Sistema', mensaje: '¿ Desea Finalizar la recepcion No. '+ this.recepcionId + ' ?'},
+    });
+
+    dialogRef.afterClosed().subscribe(async result => {
+      if(result == true){
+        this.finalizarRecepcionMercancia(totalPendiente)
+        this.dialogRef.close()
+      }
+    })
   }
 
   //-----------------------------------Tabla-----------------------------------//
@@ -205,6 +235,19 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
     let result = await this.ocService.post('modificarProductosRecepcionMercancia', obj)
     if(this._snackBar.valError(result)) return []
     this._snackBar.open('Producto modificado correctamente')
+  }
+
+  async finalizarRecepcionMercancia(totalP){
+    this.comunicacionesService.showLoader()
+    let obj = {
+      recepcion_id: this.recepcionId,
+      numero_orden: this.numOrdenC,
+      totalPendiente: totalP
+    }
+    let result = await this.ocService.post('finalizarRecepcionMercancia', obj)
+    this.comunicacionesService.hideLoader()
+    if(this._snackBar.valError(result)) return []
+    this._snackBar.open('Recepcion finalizada correctamente')
   }
 
 }

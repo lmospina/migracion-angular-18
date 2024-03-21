@@ -31,25 +31,6 @@ export class OrdenesCompraService {
   }
 
   /******
-  listarProductosRecepciones: obtiene todos los productos de una recepcion
-  Variables:
-    listProductsRecepcion: contiene todos los productos de una recepcion
-  ******/
-  async obtenerProductosRecepciones(obj: any){
-    var url = ApiRoutes.ordenesCompra.listarProductosRecepciones;
-    const listProductsRecepcion = await this.comunicacionesService.getRequest(url, obj, this.emp);
-      try{;
-        if(!listProductsRecepcion.error){
-          return listProductsRecepcion;
-        }else{
-          throw listProductsRecepcion.payload;
-        }
-      }catch(error){
-        return { error: true, payload:error };
-      }
-  }
-
-  /******
   obtenerAllProductsOrdenes: obtiene todos los productos para una orden
   Variables:
     listAllProductsOrdenes: contiene todos los productos para una orden
@@ -66,64 +47,6 @@ export class OrdenesCompraService {
       }catch(error){
         return { error: true, payload:error };
       }
-  }
-
-  /******
-  registrarRecepcionMercancia: registra una nueva recepcion
-  Variables:
-    listProductsRecepcion: contiene la respuesta del registro de la recepcion
-  ******/
-  async registrarRecepcionMercancia(obj: any){
-    var url = ApiRoutes.ordenesCompra.registrarRecepcionMercancia;
-    const listProductsRecepcion = await this.comunicacionesService.getRequest(url, obj, this.emp);
-    try{;
-      if(!listProductsRecepcion.error){
-        return listProductsRecepcion;
-      }else{
-        throw listProductsRecepcion.payload;
-      }
-    }catch(error){
-      return { error: true, payload: error };
-    }
-  }
-
-  /******
-  modificarProductoRecepcion: Actualiza o modifica datos de un producto
-  Variables:
-    modifyproductRecepcion: contiene la respuesta de la modificacion del producto
-  ******/
-  async modificarProductoRecepcion(obj: any){
-    var url = ApiRoutes.ordenesCompra.modificarProductoRecepcion;
-    const modifyproductRecepcion = await this.comunicacionesService.getRequest(url, obj, this.emp);
-    //console.log("modificar_producto_recepcion", modifyproductRecepcion);
-    try{
-      if(!modifyproductRecepcion.error){
-        return modifyproductRecepcion;
-      }else{
-        throw modifyproductRecepcion.payload;
-      }
-    }catch(error){
-      return { error: true, payload:error };
-    }
-  }
-
-  /******
-  finalizarVerifyRecepcion: finaliza la verificacion de la recepcion
-  Variables:
-    finalVerifyRecep: contiene la respuesta de la verificacion de la recepcion
-  ******/
-  async finalizarVerifyRecepcion(obj: any){
-    var url = ApiRoutes.ordenesCompra.finalizarProductoRecepcion;
-    const finalVerifyRecep = await this.comunicacionesService.getRequest(url, obj, this.emp);
-    try{
-      if(!finalVerifyRecep.error){
-        return finalVerifyRecep;
-      }else{
-        throw finalVerifyRecep.payload;
-      }
-    }catch(error){
-      return { error: true, payload:error };
-    }
   }
 
   async obtenerOrdenes(obj: any){

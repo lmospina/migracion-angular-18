@@ -686,7 +686,7 @@ export default class ComunicacionesService {
 
           if (modulos != undefined) {
             modulos.map((item, index) => {
-              if (!(item.esPadre)) {
+              if (item.es_padre === '0') {
                 rutas[`${item.carpeta_raiz}/${(item.url[0] == "/") ? (item.url).substr(1) : item.url}`] = item;
                 if(item.rutas_adicionales){
                     item.rutas_adicionales.split(',').forEach(route => {

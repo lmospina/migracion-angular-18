@@ -107,7 +107,7 @@ class AsignacionPedidosQuery {
             LEFT JOIN operarios_bodega AS ob ON vope.responsable_id = ob.operario_id and ob.nombre is not null
             LEFT JOIN solicitud_productos_a_bodega_principal_urgencia AS urg ON urg.urgencia_id = a.urgencia_id
             WHERE (a.empresa_id in ('${empresas.join("','")}')
-                and CAST ( a.fecha_registro AS DATE ) between  '${fechaInicial}' and '${fechaFinal}')
+                and CAST ( a.fecha_registro AS DATE ) between  '${fechaInicial} 00:00:00' and '${fechaFinal} 23:59:59')
                     group by 1,2,3,4,5,6,9,10
             UNION ALL
             SELECT
@@ -168,7 +168,7 @@ class AsignacionPedidosQuery {
                     OR a.farmacia_id = '01'
                     OR a.farmacia_id = '02'
                     OR a.farmacia_id = '99')
-            and CAST ( a.fecha_registro AS DATE ) between  '${fechaInicial}' and '${fechaFinal}'
+            and CAST ( a.fecha_registro AS DATE ) between  '${fechaInicial} 00:00:00' and '${fechaFinal} 23:59:59'
             group by 1,2,3,4,5,6,9,10,13
             ) as a where CASE WHEN null is not null then a.numero_pedido = null else true end
                                 ${estadoFiltro}
@@ -234,8 +234,8 @@ class AsignacionPedidosQuery {
             LEFT JOIN ventas_ordenes_pedidos_estado AS vope ON vope.pedido_cliente_id = a.pedido_cliente_id AND vope.estado='1' and vope.responsable_id is not null
             LEFT JOIN operarios_bodega AS ob ON vope.responsable_id = ob.operario_id and ob.nombre is not null
             LEFT JOIN solicitud_productos_a_bodega_principal_urgencia AS urg ON urg.urgencia_id = a.urgencia_id
-            WHERE (a.empresa_id in ('${empresas.join(',')}')
-                and CAST ( a.fecha_registro AS DATE ) between  '${fechaInicial}' and '${fechaFinal}')
+            WHERE (a.empresa_id in ('${empresas.join("','")}')
+                and CAST ( a.fecha_registro AS DATE ) between  '${fechaInicial} 00:00:00' and '${fechaFinal} 23:59:59')
                     group by 1,2,3,4,5,6,8,9
             UNION ALL SELECT
                             ob.nombre AS separador,
@@ -286,7 +286,7 @@ class AsignacionPedidosQuery {
                     OR a.farmacia_id = '01'
                     OR a.farmacia_id = '02'
                     OR a.farmacia_id = '99')
-            and CAST ( a.fecha_registro AS DATE ) between  '${fechaInicial}' and '${fechaFinal}'
+            and CAST ( a.fecha_registro AS DATE ) between  '${fechaInicial} 00:00:00' and '${fechaFinal} 23:59:59'
             group by 1,2,3,4,5,6,8,9
             ) as a
                                 where CASE WHEN null is not null then a.numero_pedido = null else true end

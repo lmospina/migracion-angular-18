@@ -484,6 +484,9 @@ const ApiRoutes = {
         obtenerPedidosClientes: ruta('obtenerPedidosClientes',facturacionDespachos),
         guardarFirma: ruta('guardarFirma',facturacionDespachos),
         generarReporteFacturaGeneradaDian: ruta('generarReporteFacturaGeneradaDian',facturacionDespachos),
+        generarReporteFacturaGenerada: ruta('generarReporteFacturaGenerada',facturacionDespachos),
+        generarSincronizacionDian: ruta('generarSincronizacionDian',facturacionDespachos),
+
 
 
 

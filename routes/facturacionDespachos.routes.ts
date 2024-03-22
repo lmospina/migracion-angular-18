@@ -98,6 +98,13 @@ router.route('/obtenerPedidosClientes')
 router.route('/generarReporteFacturaGeneradaDian')
     .get((req:any, res:any) => tcWrapper(facturacionDespachos.generarReporteFacturaGeneradaDian, wrap, req, res)());
 
+router.route('/generarReporteFacturaGenerada')
+    .get((req:any, res:any) => tcWrapper(facturacionDespachos.generarReporteFacturaGenerada, wrap, req, res)());
+
+router.route('/generarSincronizacionDian')
+    .post((req:any, res:any) => tcWrapper(facturacionDespachos.generarSincronizacionDian, wrap, req, res)());
+
+
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

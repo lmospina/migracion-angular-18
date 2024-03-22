@@ -110,8 +110,8 @@ export class IndicadorPedidosComponent implements OnInit {
             terminoBusqueda: this.filtroBusqueda,
             estados: this.estadosSeleccionados.map(item => item.descripcion).join(','),
             empresas: this.empresasSeleccionadas.map(item => item.empresa_id).join(','),
-            fechaInicial: '2023-01-01',
-            fechaFinal: '2023-12-29',
+            fechaInicial: this.fechaInicial,
+            fechaFinal: this.fechaFinal,
             filtro: this.tipoBusqueda?.text,
             pagina: 1,
         });

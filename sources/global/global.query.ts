@@ -1,3 +1,4 @@
+import { string } from 'sql-formatter/lib/src/lexer/regexFactory';
 import knex from '../../config/db_connection';
 import Global from '../../global_helpers/global.helpers';
 // import Stns from '../../lib/Settings';
@@ -186,5 +187,24 @@ export default class GlobalQry {
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }
+
+    async obtenerUsuarioPorId(usuarioId: number|string){
+        let sql = `
+            SELECT a.*, b.ruta_avatar, c. * FROM system_usuarios a
+            LEFT JOIN system_usuarios_configuraciones b ON a.usuario_id = b.usuario_id
+            LEFT JOIN (
+                    SELECT bb.id as id_rol, bb.nombre as nombre_rol, bb.observacion as observacion_rol , aa.login_id, aa.id as login_empresas_id, aa.empresa_id FROM login_empresas aa
+                    INNER JOIN roles bb ON aa.rol_id = bb.id
+                    WHERE aa.predeterminado = '1' AND aa.login_id = :1
+            ) c ON a.usuario_id = c.login_id
+            where a.usuario_id = :1;`;
+        var query = knex.raw(sql, {1:usuarioId});
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al obtener usuario', true);
+    }
+
+
+
+
 
 }

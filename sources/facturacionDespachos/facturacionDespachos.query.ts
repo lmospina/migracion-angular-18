@@ -314,7 +314,7 @@ export default class FacturacionDespachosQry {
             parametros.push(knex.raw("distinct on (a.codigo_producto, a.fecha_vencimiento, a.lote, a.valor_unitario) a.prefijo"));
             parametros.push(knex.raw("round(sum(a.cantidad))::integer as cantidad_despachada")),
             parametros.push(knex.raw("round(sum(coalesce(a.cantidad_pendiente_por_facturar, 0)))::integer as cantidad_pendiente_por_facturar"));
-            // parametros.push(G.knex.raw("split_part(coalesce(fc_precio_producto_contrato_cliente('"+obj.contratoClienteId+"', a.codigo_producto, '"+obj.empresa_id+"' ),'0'), '@', 1) as valor_unitario")),
+            // parametros.push(knex.raw("split_part(coalesce(fc_precio_producto_contrato_cliente('"+obj.contratoClienteId+"', a.codigo_producto, '"+obj.empresa_id+"' ),'0'), '@', 1) as valor_unitario")),
             parametros.push(knex.raw(`coalesce((SELECT sum(cantidad_despachada)
                 FROM inv_facturas_xconsumo_tmp_d as tmp
                 WHERE tmp.codigo_producto = a.codigo_producto AND tmp.lote = a.lote
@@ -716,7 +716,7 @@ export default class FacturacionDespachosQry {
             empresa_id: obj.empresaId,
             tipo_id_tercero: obj.tipoIdTercero,
             tercero_id: obj.terceroId,
-            // factura_fiscal: G.knex.raw(`(SELECT (numeracion) FROM documentos WHERE empresa_id = '${empresa_id}' AND prefijo = '${prefijo}' LIMIT 1)`),
+            // factura_fiscal: knex.raw(`(SELECT (numeracion) FROM documentos WHERE empresa_id = '${empresa_id}' AND prefijo = '${prefijo}' LIMIT 1)`),
             factura_fiscal: obj.numeracion,
             prefijo: obj.prefijo,
             documento_id: obj.documentoId,
@@ -734,7 +734,7 @@ export default class FacturacionDespachosQry {
             empresa_id: obj.empresaId,
             tipo_id_tercero: obj.tipoIdTercero,
             tercero_id: obj.terceroId,
-            // factura_fiscal: G.knex.raw(`(SELECT (numeracion) FROM documentos WHERE empresa_id = '${empresa_id}' AND prefijo = '${prefijo}' LIMIT 1)`),
+            // factura_fiscal: knex.raw(`(SELECT (numeracion) FROM documentos WHERE empresa_id = '${empresa_id}' AND prefijo = '${prefijo}' LIMIT 1)`),
             factura_fiscal: obj.numeracion,
             prefijo: obj.prefijo,
             documento_id: obj.documentoId,
@@ -1404,7 +1404,8 @@ export default class FacturacionDespachosQry {
             query.where(`fecha_registro >= '${filtro.fechaInicial}'`);
         if(filtro.fechaFinal)
             query.where(`fecha_registro <= '${filtro.fechaFinal}'`);
-        query.limit(Stns.limit).offset((filtro.pagina - 1) * Stns.limit);
+        if(filtro.pagina)
+            query.limit(Stns.limit).offset((filtro.pagina - 1) * Stns.limit);
         console.log('query :::::::::', query.toString());
         console.log('query :::::::::::::::::::::::::::::::::::::::::::::::::', filtro.pagina);
         let result = await this.Glb.builderSelectResponse(query, true);
@@ -1790,6 +1791,457 @@ export default class FacturacionDespachosQry {
         let result = await this.Glb.builderSelectResponse(query2, true, transaccion);
         return this.Glb.query({result, transaccion});
     }
+
+
+    async listarEmpresa(obj: any){
+        let columna = [
+            "a.id",
+            "a.razon_social",
+            "a.direccion",
+            "a.telefonos as telefono_empresa",
+            "a.tipo_id_tercero as tipo_id_empresa",
+            "a.digito_verificacion",
+            "b.departamento	",
+            "tp.pais",
+            "c.municipio"
+        ];
+
+        let query = knex.select(columna)
+            .from('empresas as a')
+            .innerJoin('tipo_dptos as b',
+                function () {
+                    this.on("b.tipo_pais_id", "a.tipo_pais_id")
+                        .on("b.tipo_dpto_id", "a.tipo_dpto_id");
+                })
+            .innerJoin('tipo_pais as tp',
+                function () {
+                    this.on("tp.tipo_pais_id", "b.tipo_pais_id");
+                })
+            .innerJoin('tipo_mpios as c',
+                function () {
+                    this.on("c.tipo_pais_id", "a.tipo_pais_id")
+                        .on("c.tipo_dpto_id", "a.tipo_dpto_id")
+                        .on("c.tipo_mpio_id", "a.tipo_mpio_id");
+                }).where("empresa_id", obj.empresaId);
+        console.log('listarEmpresa :::::::::::::::', query.toString());
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.query({result, cero: 'Error al consultar empresas', value: true});
+    }
+
+
+    async __consultaDetalleFacturaGenerada(obj: any){
+        console.log('obj ::::::::::::::', obj);
+
+        const { prefijo, facturaFiscal, empresaId } = obj;
+        console.log('prefijo ::::::::::::::', prefijo);
+        console.log('facturaFiscal ::::::::::::::', facturaFiscal);
+        console.log('empresaId ::::::::::::::', empresaId);
+        //DUSOFT NUEVO SE COMENTA YA QUE NO SE SABE CUAL ES EL PUNTO DE ESTO
+        // if(!obj.fechaFactura) {
+        //     let encabezado = await this.encabezadoFacturasNew(obj);
+        //     obj.fechaFactura = encabezado.fecha_registro
+        // }
+        // obj.fechaFactura = this.Glb.dateFrmt4(new Date(obj.fechaFactura));
+        // obj.fechaCambio = '2025-01-17 23:59:59';
+        const groupBy = this.sqlGroupByFacturaGenerada({});
+        // const groupBy2 = (groupBy).concat(['c.observacion']);
+        const columnas = this.sqlSelectFacturaGenerada(obj);
+        // const columnas2 = (columnas).concat([  // const columnas2 = (columnas).concat([
+        //     knex.raw(
+        //         `c.observacion ||''|| (case when c.observacion is null or c.observacion=''
+        //     then (
+        //         select observacion from productos_consumo
+        //         where factura_fiscal = a.factura_fiscal and empresa_id=a.empresa_id and prefijo=a.prefijo limit 1
+        //     )
+        //     else '' end) as observacion`)
+        // ]);
+        //en la version anterior metia la siguiente consulta  en la sqlDetalleFacutraGenerada, para llamarla dos veces con la unica direfencia en que le añadia un campo
+        // observacion que se puede apreciar en columnas2, y le asignaba los campos porcentaje_rtf,porcentaje_ica,porcentaje_cree,porcentaje_reteiva,observacion del primer registro de la primera consulta
+        // a todos lo productos de la segunda pero no se entiende la razon por la cual se hace por lo tanto por ahora solo se corre la primera consulta.
+        let query = knex
+        .select(columnas)
+        .from(knex.raw(
+            `(SELECT * FROM encabezadofacturasnew(NULL,NULL,NULL,NULL, '${prefijo}', ${facturaFiscal}, '${empresaId}')) as b`
+        )).innerJoin(knex.raw(
+            `(SELECT * FROM detallefacturasnew(NULL, NULL, NULL, NULL, '${prefijo}', ${facturaFiscal}, '${empresaId}', ${obj.sincronizar_fi === false ? false : true})) as a`
+        ), knex.raw(`COALESCE(a.pedido_cliente_id, 1)`), knex.raw(`COALESCE(b.pedido_cliente_id, 1)`))
+        .leftJoin('ventas_ordenes_pedidos as c', function () {
+            this.on('c.pedido_cliente_id', 'b.pedido_cliente_id')
+                .on('c.empresa_id', 'b.empresa_id');
+        })
+        .leftJoin('inventarios_productos as d', function () {
+            this.on('a.codigo_producto', 'd.codigo_producto');
+        })
+        .leftJoin('inv_grupos_inventarios as e', function () {
+            this.on('d.grupo_id', 'e.grupo_id');
+        })
+        .leftJoin('inventarios as f', function () {
+            this.on('d.codigo_producto', 'f.codigo_producto')
+                .on('a.empresa_id', 'f.empresa_id');
+        })
+        .where('a.empresa_id', empresaId)
+        .andWhere('a.factura_fiscal', facturaFiscal)
+        .andWhere('a.prefijo', prefijo);
+
+        // if (groupBy && groupBy.length) {
+        //     query1.groupBy(groupBy);
+        //     query2.groupBy(groupBy2);
+        // }
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al consultar el de la factura!');
+    }
+
+    async encabezadoFacturasNew(obj: any){
+        var query = knex.select()
+        .from(knex.raw(`encabezadofacturasnew(1,NULL,NULL,NULL,'${obj.prefijo}',${obj.facturaFiscal},NULL)`));
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al conseguir encabezado de la factura!', true);
+    }
+
+
+    async consultarPedidosFacturaAgrupada(obj: any){
+        var query = knex.distinct('a.pedido_cliente_id as pedido')
+        .select(knex.raw("TO_CHAR(b.fecha_registro,'YYYY-MM-DD') as fecha"))
+        .from('inv_facturas_agrupadas_despacho_d as a')
+        .innerJoin("ventas_ordenes_pedidos as b", "b.pedido_cliente_id", "a.pedido_cliente_id ")
+        .where(function () {
+            this.andWhere("a.empresa_id", obj.empresaId);
+            this.andWhere("a.factura_fiscal", obj.facturaFiscal);
+            this.andWhere("a.prefijo", obj.prefijo);
+        });
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al conseguir los pedidos de la factura agrupada');
+    }
+
+
+    sqlGroupByFacturaGenerada(parametros) {
+        // let groupBy = [];
+
+        /* if (parametros.totalizar === 1 || parametros.tercero_id && (parametros.tercero_id === '830023202')) {
+
+            groupBy = [
+                'a.codigo_producto',
+                'a.lote',
+                'a.fecha_vencimiento',
+                'a.valor_unitario',
+                'a.porc_iva',
+                'a.cantidad' // ,
+                // 'codigo_cum',
+                // 'codigo_invima',
+                // 'a.empresa_id',
+                // 'c.observacion',
+                // 'a.factura_fiscal',
+                // 'a.prefijo'
+            ];sqlGroupByFacturaGenerada
+
+            groupBy = [
+                'a.codigo_producto', 'descripcion_producto','a.lote','a.fecha_vencimiento','codigo_cum',
+                'codigo_invima', 'valor_unitario2', 'a.porc_iva'
+            ];
+
+
+        } */
+
+        //DUSOFT NUEVO SE COMENTA YA QUE NO SE SABE CUAL ES EL PUNTO DE ESTO
+        // const groupBy = (parametros.fechaFactura < parametros.fechaCambio) ?
+        //     []
+        //     :
+        //     [
+        //         'a.codigo_producto', 'descripcion_producto', 'a.lote', 'a.fecha_vencimiento', 'codigo_cum',
+        //         'codigo_invima', 'valor_unitario2', 'a.porc_iva', 'a.empresa_id', 'a.prefijo', 'a.factura_fiscal',
+        //         'e.sw_medicamento', 'e.sw_insumos',
+
+        //         //COLUMNAS AÑADIDAD RETEICA, RETEFUENTE
+        //         'b.porcentaje_ica',
+        //         'b.porcentaje_rtf',
+        //         'b.porcentaje_reteiva'
+        //     ];
+        const groupBy = [];
+        return groupBy;
+    }
+
+    sqlSelectFacturaGenerada(parametros) {
+        console.log("C_Metodo************************************************sqlSelectFacturaGenerada");
+        /*
+
+        let columnas = [
+            "a.codigo_producto",
+            'a.lote',
+            knex.raw(`TO_CHAR(a.fecha_vencimiento,'yyyy-mm-dd') AS fecha_vencimiento`),
+            knex.raw(`a.valor_unitario as valor_unitario`),
+            knex.raw(`a.valor_unitario as valor_unitario1`),
+            knex.raw(`a.valor_unitario as valor_unitario2`),
+            knex.raw(`trunc(a.valor_unitario, 2) as valor_unitario_redondeado`),
+            knex.raw(
+              `(SELECT codigo_invima FROM inventarios_productos WHERE codigo_producto=a.codigo_producto) as codigo_invima`),
+            knex.raw(
+              `(SELECT codigo_cum FROM inventarios_productos WHERE codigo_producto=a.codigo_producto) AS codigo_cum`),
+            knex.raw(`fc_descripcion_producto(a.codigo_producto) as descripcion`),
+            knex.raw(`fc_descripcion_producto(a.codigo_producto) as descripcion_producto`),
+            knex.raw(`${parametros.campo} as campo`)
+        ];
+
+        console.log('Primer condicion: ',  (parametros.totalizar === 1));
+        console.log('Segunda condicion: ', (parametros.tercero_id && (parametros.tercero_id === '830023202')));
+
+         if (parametros.totalizar === 1 || (parametros.tercero_id && (parametros.tercero_id === '830023202'))) {
+
+            columnas = [
+                "a.codigo_producto",
+                'a.lote',
+                knex.raw(`SUM(a.cantidad) as cantidad`),
+                knex.raw(`TO_CHAR(a.fecha_vencimiento,'yyyy-mm-dd') AS fecha_vencimiento`),
+                knex.raw(`a.valor_unitario as valor_unitario`),
+                knex.raw(`a.valor_unitario as valor_unitario1`),
+                knex.raw(`a.valor_unitario as valor_unitario2`),
+                knex.raw(`trunc(a.valor_unitario, 2) as valor_unitario_redondeado`),
+                knex.raw(
+                    `(SELECT codigo_invima FROM inventarios_productos WHERE codigo_producto=a.codigo_producto) as codigo_invima`),
+                knex.raw(
+                    `(SELECT codigo_cum FROM inventarios_productos WHERE codigo_producto=a.codigo_producto) AS codigo_cum`),
+                knex.raw(`fc_descripcion_producto(a.codigo_producto) as descripcion`),
+                knex.raw(`fc_descripcion_producto(a.codigo_producto) as descripcion_producto`),
+                knex.raw(`${parametros.campo} as campo`),
+                knex.raw(`a.porc_iva as porc_iva`),
+                knex.raw(`SUM(a.valor_unitario * a.cantidad) as subtotal`),
+                knex.raw(`SUM(a.valor_unitario * a.cantidad) as subtotal2`),
+                knex.raw(`trunc(SUM(a.valor_unitario * a.cantidad), 2) as subtotal_redondeado`),
+                knex.raw(`SUM(a.valor_unitario * a.cantidad) as subtotal_factura`),
+                knex.raw(`to_char((
+                            SUM((a.valor_unitario * ((a.porc_iva/100)+0)))),
+                            'LFM9,999,999,999.00') as iva`),
+                knex.raw(`SUM((a.valor_unitario * ((a.porc_iva/100)+0)) * a.cantidad) as iva_total`),
+                knex.raw(`trunc(SUM(a.valor_unitario * ((a.porc_iva/100)+0)) * SUM(a.cantidad), 2) as iva_total_redondeado`),
+                knex.raw(`SUM(a.valor_unitario * ((a.porc_iva/100)+1) * a.cantidad) as total1`),
+                knex.raw(
+                    `to_char(SUM(a.valor_unitario * ((a.porc_iva/100)+1)),
+                    'LFM9,999,999,999.00') as valor_unitario_iva`),
+                knex.raw(
+                    `to_char(SUM((a.valor_unitario * ((a.porc_iva/100)+1)) * a.cantidad),
+                    'LFM9,999,999,999.0000') as total`),
+                knex.raw(
+                    `to_char(SUM(trunc(a.valor_unitario * ((a.porc_iva/100)+1)) * a.cantidad),
+                    'LFM9,999,999,999.0000') as total_redondeado`)
+            ];
+
+        } else {
+            columnas = columnas.concat([
+                'a.empresa_id','a.prefijo','a.factura_fiscal','e.sw_medicamento',
+                'e.sw_insumos','a.item_id', 'a.cantidad','a.total_costo as costo',
+                knex.raw(`round(a.porc_iva, 2) as porc_iva`),
+                knex.raw(`(a.valor_unitario * a.cantidad) as subtotal`),
+                knex.raw(`(a.valor_unitario * a.cantidad) as subtotal2`),
+                knex.raw(`trunc(a.valor_unitario * a.cantidad, 2) as subtotal_redondeado`),
+                knex.raw(`(a.valor_unitario * a.cantidad) as subtotal_factura`),
+                knex.raw(`to_char((
+                            (a.valor_unitario * ((a.porc_iva/100)+0))),
+                            'LFM9,999,999,999.00') as iva`),
+                knex.raw(`((a.valor_unitario * ((a.porc_iva/100)+0)) * a.cantidad) as iva_total`),
+                knex.raw(`trunc((a.valor_unitario * ((a.porc_iva/100)+0)) * a.cantidad, 2) as iva_total_redondeado`),
+                knex.raw(`(a.valor_unitario * ((a.porc_iva/100)+1) * a.cantidad) as total1`),
+                knex.raw(
+                   `to_char((a.valor_unitario * ((a.porc_iva/100)+1)),
+                   'LFM9,999,999,999.00') as valor_unitario_iva`),
+                knex.raw(
+                   `to_char((a.valor_unitario * ((a.porc_iva/100)+1)) * a.cantidad,
+                   'LFM9,999,999,999.0000') as total`),
+                knex.raw(
+                   `to_char(trunc(a.valor_unitario * ((a.porc_iva/100)+1)) * a.cantidad,
+                   'LFM9,999,999,999.0000') as total_redondeado`)
+            ]);
+        } */
+        let columnas = [];
+
+        //DUSOFT NUEVO SE COMENTA YA QUE NO SE SABE CUAL ES EL PUNTO DE ESTO
+        // if (parametros.fechaFactura < parametros.fechaCambio) {
+
+        //     columnas = [
+        //         "a.codigo_producto",
+        //         'a.lote',
+        //         knex.raw(`TO_CHAR(a.fecha_vencimiento,'yyyy-mm-dd') AS fecha_vencimiento`),
+        //         knex.raw(`a.valor_unitario as valor_unitario`),
+        //         knex.raw(`a.valor_unitario as valor_unitario1`),
+        //         knex.raw(`a.valor_unitario as valor_unitario2`),
+        //         knex.raw(`trunc(a.valor_unitario, 2) as valor_unitario_redondeado`),
+        //         knex.raw(
+        //             `(SELECT codigo_invima FROM inventarios_productos WHERE codigo_producto=a.codigo_producto) as codigo_invima`),
+        //         knex.raw(
+        //             `(SELECT codigo_cum FROM inventarios_productos WHERE codigo_producto=a.codigo_producto) AS codigo_cum`),
+        //         knex.raw(`fc_descripcion_producto(a.codigo_producto) as descripcion`),
+        //         knex.raw(`fc_descripcion_producto(a.codigo_producto) as descripcion_producto`),
+        //         knex.raw(`${parametros.campo} as campo`),
+        //         'a.empresa_id', 'a.prefijo', 'a.factura_fiscal', 'e.sw_medicamento',
+        //         'e.sw_insumos', 'a.item_id', 'a.cantidad', 'a.total_costo as costo',
+        //         knex.raw(`round(a.porc_iva, 2) as porc_iva`),
+        //         knex.raw(`(a.valor_unitario * a.cantidad) as subtotal`),
+        //         knex.raw(`(a.valor_unitario * a.cantidad) as subtotal2`),
+        //         knex.raw(`(a.valor_unitario * a.cantidad) as subtotal_detalle`),
+        //         knex.raw(`trunc(a.valor_unitario * a.cantidad, 2) as subtotal_redondeado`),
+        //         knex.raw(`(a.valor_unitario * a.cantidad) as subtotal_factura`),
+        //         knex.raw(`to_char((
+        //                     (a.valor_unitario * ((a.porc_iva/100)+0))),
+        //                     'LFM9,999,999,999.00') as iva`),
+        //         knex.raw(`((a.valor_unitario * ((a.porc_iva/100)+0)) * a.cantidad) as iva_total`),
+        //         knex.raw(`trunc((a.valor_unitario * ((a.porc_iva/100)+0)) * a.cantidad, 2) as iva_total_redondeado`),
+        //         knex.raw(`(a.valor_unitario * ((a.porc_iva/100)+1) * a.cantidad) as total1`),
+        //         knex.raw(
+        //             `to_char((a.valor_unitario * ((a.porc_iva/100)+1)),
+        //            'LFM9,999,999,999.00') as valor_unitario_iva`),
+        //         knex.raw(
+        //             `to_char((a.valor_unitario * ((a.porc_iva/100)+1)) * a.cantidad,
+        //            'LFM9,999,999,999.0000') as total`),
+        //         knex.raw(
+        //             `to_char(trunc(a.valor_unitario * ((a.porc_iva/100)+1)) * a.cantidad,
+        //            'LFM9,999,999,999.0000') as total_redondeado`),
+
+
+        //         //COLUMNAS AÑADIDAD RETEICA, RETEFUENTE
+        //         "b.porcentaje_ica",
+        //         knex.raw(`((a.valor_unitario * ((b.porcentaje_ica/100)+0)) * a.cantidad) as ica_total`),
+        //         "b.porcentaje_rtf",
+        //         knex.raw(`((a.valor_unitario * ((b.porcentaje_rtf/100)+0)) * a.cantidad) as rtf_total`),
+
+        //         //COLUMNAS AÑADIDAS RETEIVA
+        //         "b.porcentaje_reteiva",
+        //         knex.raw(`(   (((a.valor_unitario * ((a.porc_iva/100)+0)) * a.cantidad) * ((b.porcentaje_reteiva/100)+0))  ) as rtiva_total`)
+        //     ];
+
+        // } else {
+
+        //     columnas = [
+        //         'a.empresa_id',
+        //         'a.prefijo',
+        //         'a.factura_fiscal',
+        //         'e.sw_medicamento',
+        //         'e.sw_insumos',
+        //         //'a.item_id',
+        //         knex.raw(`SUM(a.total_costo) as costo`),
+        //         'a.codigo_producto',
+        //         'a.lote',
+        //         knex.raw(`SUM(a.cantidad) as cantidad`),
+        //         knex.raw(`TO_CHAR(a.fecha_vencimiento,'yyyy-mm-dd') AS fecha_vencimiento`),
+        //         knex.raw(`a.valor_unitario as valor_unitario`),
+        //         knex.raw(`a.valor_unitario as valor_unitario1`),
+        //         knex.raw(`a.valor_unitario as valor_unitario2`),
+        //         knex.raw(`trunc(a.valor_unitario, 2) as valor_unitario_redondeado`),
+        //         knex.raw(
+        //             `(SELECT codigo_invima FROM inventarios_productos WHERE codigo_producto=a.codigo_producto) as codigo_invima`),
+        //         knex.raw(
+        //             `(SELECT codigo_cum FROM inventarios_productos WHERE codigo_producto=a.codigo_producto) AS codigo_cum`),
+        //         knex.raw(`fc_descripcion_producto(a.codigo_producto) as descripcion`),
+        //         knex.raw(`fc_descripcion_producto(a.codigo_producto) as descripcion_producto`),
+        //         knex.raw(`${parametros.campo} as campo`),
+        //         knex.raw(`a.porc_iva as porc_iva`),
+        //         knex.raw(`SUM(a.valor_unitario * a.cantidad) as subtotal`),
+        //         knex.raw(`SUM(a.valor_unitario * a.cantidad) as subtotal2`),
+        //         knex.raw(`trunc(SUM(a.valor_unitario * a.cantidad), 2) as subtotal_redondeado`),
+        //         knex.raw(`SUM(a.valor_unitario * a.cantidad) as subtotal_factura`),
+        //         knex.raw(`to_char((
+        //                     SUM((a.valor_unitario * ((a.porc_iva/100)+0)))),
+        //                     'LFM9,999,999,999.00') as iva`),
+        //         knex.raw(`SUM((a.valor_unitario * ((a.porc_iva/100)+0)) * a.cantidad) as iva_total`),
+        //         knex.raw(`trunc(SUM(a.valor_unitario * ((a.porc_iva/100)+0)) * SUM(a.cantidad), 2) as iva_total_redondeado`),
+        //         knex.raw(`SUM(a.valor_unitario * ((a.porc_iva/100)+1) * a.cantidad) as total1`),
+        //         knex.raw(
+        //             `to_char(SUM(a.valor_unitario * ((a.porc_iva/100)+1)),
+        //             'LFM9,999,999,999.00') as valor_unitario_iva`),
+        //         knex.raw(
+        //             `to_char(SUM((a.valor_unitario * ((a.porc_iva/100)+1)) * a.cantidad),
+        //             'LFM9,999,999,999.0000') as total`),
+        //         knex.raw(
+        //             `to_char(SUM(trunc(a.valor_unitario * ((a.porc_iva/100)+1)) * a.cantidad),
+        //             'LFM9,999,999,999.0000') as total_redondeado`),
+
+        //         //COLUMNAS AÑADIDAD RETEICA, RETEFUENTE
+        //         "b.porcentaje_ica",
+        //         knex.raw(`((a.valor_unitario * ((b.porcentaje_ica/100)+0)) * a.cantidad) as ica_total`),
+        //         "b.porcentaje_rtf",
+        //         knex.raw(`((a.valor_unitario * ((b.porcentaje_rtf/100)+0)) * a.cantidad) as rtf_total`),
+
+        //         //COLUMNAS AÑADIDAS RETEIVA
+        //         "b.porcentaje_reteiva",
+        //         knex.raw(`(   (((a.valor_unitario * ((a.porc_iva/100)+0)) * a.cantidad) * ((b.porcentaje_reteiva/100)+0))  ) as rtiva_total`)
+
+        //     ];
+        // }
+        columnas = [
+            "a.codigo_producto",
+            'a.lote',
+            knex.raw(`TO_CHAR(a.fecha_vencimiento,'yyyy-mm-dd') AS fecha_vencimiento`),
+            knex.raw(`a.valor_unitario as valor_unitario`),
+            knex.raw(`a.valor_unitario as valor_unitario1`),
+            knex.raw(`a.valor_unitario as valor_unitario2`),
+            knex.raw(`trunc(a.valor_unitario, 2) as valor_unitario_redondeado`),
+            knex.raw(
+                `(SELECT codigo_invima FROM inventarios_productos WHERE codigo_producto=a.codigo_producto) as codigo_invima`),
+            knex.raw(
+                `(SELECT codigo_cum FROM inventarios_productos WHERE codigo_producto=a.codigo_producto) AS codigo_cum`),
+            knex.raw(`fc_descripcion_producto(a.codigo_producto) as descripcion`),
+            knex.raw(`fc_descripcion_producto(a.codigo_producto) as descripcion_producto`),
+            knex.raw(`${parametros.campo} as campo`),
+            'a.empresa_id', 'a.prefijo', 'a.factura_fiscal', 'e.sw_medicamento',
+            'e.sw_insumos', 'a.item_id', 'a.cantidad', 'a.total_costo as costo',
+            knex.raw(`round(a.porc_iva, 2) as porc_iva`),
+            knex.raw(`(a.valor_unitario * a.cantidad) as subtotal`),
+            knex.raw(`(a.valor_unitario * a.cantidad) as subtotal2`),
+            knex.raw(`(a.valor_unitario * a.cantidad) as subtotal_detalle`),
+            knex.raw(`trunc(a.valor_unitario * a.cantidad, 2) as subtotal_redondeado`),
+            knex.raw(`(a.valor_unitario * a.cantidad) as subtotal_factura`),
+            knex.raw(`to_char((
+                        (a.valor_unitario * ((a.porc_iva/100)+0))),
+                        'LFM9,999,999,999.00') as iva`),
+            knex.raw(`((a.valor_unitario * ((a.porc_iva/100)+0)) * a.cantidad) as iva_total`),
+            knex.raw(`trunc((a.valor_unitario * ((a.porc_iva/100)+0)) * a.cantidad, 2) as iva_total_redondeado`),
+            knex.raw(`(a.valor_unitario * ((a.porc_iva/100)+1) * a.cantidad) as total1`),
+            knex.raw(
+                `to_char((a.valor_unitario * ((a.porc_iva/100)+1)),
+               'LFM9,999,999,999.00') as valor_unitario_iva`),
+            knex.raw(
+                `to_char((a.valor_unitario * ((a.porc_iva/100)+1)) * a.cantidad,
+               'LFM9,999,999,999.0000') as total`),
+            knex.raw(
+                `to_char(trunc(a.valor_unitario * ((a.porc_iva/100)+1)) * a.cantidad,
+               'LFM9,999,999,999.0000') as total_redondeado`),
+
+
+            //COLUMNAS AÑADIDAD RETEICA, RETEFUENTE
+            "b.porcentaje_ica",
+            knex.raw(`((a.valor_unitario * ((b.porcentaje_ica/100)+0)) * a.cantidad) as ica_total`),
+            "b.porcentaje_rtf",
+            knex.raw(`((a.valor_unitario * ((b.porcentaje_rtf/100)+0)) * a.cantidad) as rtf_total`),
+
+            //COLUMNAS AÑADIDAS RETEIVA
+            "b.porcentaje_reteiva",
+            knex.raw(`(   (((a.valor_unitario * ((a.porc_iva/100)+0)) * a.cantidad) * ((b.porcentaje_reteiva/100)+0))  ) as rtiva_total`)
+        ];
+        return columnas;
+
+    }
+
+    async buscarTerceroFactura(obj: any){
+        let filtro = {
+            empresa_id: obj.empresaId,
+            factura_fiscal: obj.facturaFiscal,
+            prefijo: obj.prefijo,
+        };
+        let query = knex
+            .select(['tipo_id_tercero', 'tercero_id'])
+            .from('inv_facturas_despacho')
+            .where(filtro)
+            .unionAll(function () {
+                this.select(['tipo_id_tercero', 'tercero_id'])
+                    .from('inv_facturas_agrupadas_despacho')
+                    .where(filtro)
+            })
+            .unionAll(function () {
+                this.select(['tipo_id_tercero', 'tercero_id'])
+                    .from('fac_facturas')
+                    .where(filtro)
+            });
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Buscar tercero factura', true, 'Buscar tercero factura.');
+    }
+
 
 
 

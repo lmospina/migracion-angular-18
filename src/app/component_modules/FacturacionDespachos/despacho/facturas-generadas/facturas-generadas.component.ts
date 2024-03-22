@@ -17,7 +17,7 @@ import { T } from '@angular/cdk/keycodes';
 export class FacturasGeneradasComponent implements OnInit {
 
 
-    pedidoClienteId:string = '273799';
+    pedidoClienteId:string = '321608';
     tipoIdTercero:any = {};
     tiposIdTercero:Array<any> = [{ text: "Todos", tipo:'Todos', divide:true},];
     terceroId:string = '';
@@ -95,6 +95,7 @@ export class FacturasGeneradasComponent implements OnInit {
       * @returns {void}
     */
      async listarFacturas() {
+        this.loading = true;
         const listado = await this.srvc.get('listarFacturasGeneradas', {
             pagina: this.page.number,
             pedidoClienteId: this.pedidoClienteId,
@@ -104,10 +105,10 @@ export class FacturasGeneradasComponent implements OnInit {
             terceroId: this.terceroId,
             nombreTercero: this.nombreTercero,
         });
+        this.loading = false;
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
         console.log('this.pedidos :::::::::::::::::::::::', listado.payload);
-
         await this.inicializarTabla();
     }
 
@@ -146,11 +147,31 @@ export class FacturasGeneradasComponent implements OnInit {
     }
 
     async imprimirFactura(row){
-        let reporte = await this.srvc.get('generarReporteFacturaGeneradaDian', {numero: row.despacho_numero, prefijo: row.despacho_prefijo});
+        this.srvc.csSrvc.showLoader();
+        let reporte = await this.srvc.get('generarReporteFacturaGenerada', {facturaFiscal: row.factura_fiscal, prefijo: row.prefijo});
+        this.srvc.csSrvc.hideLoader();
         console.log('reporte.payload', reporte.payload);
         if(this._snackBar.valError(reporte)) return;
         let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf
         window.open(namePdf, '_blank')
+    }
+
+    async imprimirFacturaDian(row){
+        this.srvc.csSrvc.showLoader();
+        let reporte = await this.srvc.get('generarReporteFacturaGeneradaDian', {facturaFiscal: row.factura_fiscal, prefijo: row.prefijo});
+        this.srvc.csSrvc.hideLoader();
+        console.log('reporte.payload', reporte.payload);
+        if(this._snackBar.valError(reporte)) return;
+        let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf
+        window.open(namePdf, '_blank')
+    }
+
+    async generarSincronizacionDian(row){
+        this.srvc.csSrvc.showLoader();
+        let reporte = await this.srvc.post('generarSincronizacionDian', {facturaFiscal: row.factura_fiscal, prefijo: row.prefijo});
+        this.srvc.csSrvc.hideLoader();
+        console.log('reporte.payload', reporte.payload);
+        if(this._snackBar.valError(reporte)) return;
     }
 
 

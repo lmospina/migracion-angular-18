@@ -433,10 +433,40 @@ export default class FacturacionDespachosController {
         * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
         * @returns {response {error: bool, payload: any[]}}
     */
-     async generarReporteFacturaGeneradaDian(req:Request, res:Response){
-        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(req.query, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'}]);
+    async generarReporteFacturaGenerada(req:Request, res:Response){
+        let data = req.query;
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'}]);
         if(validacion) throw { msg: validacion };
-        let payload = await this.fncsHlp.generarReporteFacturaGeneradaDian(req.query);
+        data.serverUrl = this.fncsHlp.fndsQry.Glb.getReqReferer(req);
+        console.log('data :::::::::::::::', data);
+        let payload = await this.fncsHlp.generarReporteFacturaGenerada(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async generarReporteFacturaGeneradaDian(req:Request, res:Response){
+        let data = req.query;
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'}]);
+        if(validacion) throw { msg: validacion };
+        data.serverUrl = this.fncsHlp.fndsQry.Glb.getReqReferer(req);
+        let payload = await this.fncsHlp.generarReporteFacturaGeneradaDian(data);
+        res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
+    }
+
+
+    /**
+        * +Descripcion: Obtiene la lista de terceros de acuerdo al criterio de busqueda
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async generarSincronizacionDian(req:Request, res:Response){
+        let data = req.body;
+        let validacion = this.fncsHlp.fndsQry.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'facturaFiscal', txt: 'factura fiscal'}, {op: 'prefijo', txt: 'prefijo'}]);
+        if(validacion) throw { msg: validacion };
+        data.serverUrl = this.fncsHlp.fndsQry.Glb.getReqReferer(req);
+        let payload = await this.fncsHlp.generarSincronizacionDian(data);
         res.send(this.fncsHlp.fndsQry.Glb.r({payload}));
     }
 

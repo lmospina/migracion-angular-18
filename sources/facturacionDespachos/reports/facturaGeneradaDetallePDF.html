@@ -1,0 +1,337 @@
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+        <title>&nbsp;</title>
+
+        <style>
+            * {
+                font-size: 6px;
+            }
+            body {
+                font-family: sans_serif;
+                font-size: 2px;
+                margin-top: 0px
+            }
+
+            table {
+                margin-top: 0em;
+                height: 1px;
+                border: 0;
+            }
+
+            hr {
+                margin-top: 2em;
+                height: 1px;
+                border: 0;
+                background-color: black;
+            }
+            .imgQr {
+                /*  position: absolute; */
+                    top: 20px;
+                    margin:20px;
+                /*  display:block; */
+            }
+            p {
+                margin-top:0;
+                margin-bottom:0;
+                line-height: 100%;
+                font-size: 8px;
+            }
+            .letra_factura {
+                font-family: sans-serif;
+                font-size: 8px;
+                display: flex;
+                justify-content: center;
+                align-content: center;
+                flex-direction: column;
+            }
+            .letra_factura2 {
+                font-family: sans-serif;
+                font-size: 8px;
+                margin-top: 8px;
+                position: absolute;
+                top: 13px;
+            }
+            .letra_factura_info       { font-size: 6px; text-align: center; line-height: 8px; }
+            .letra_factura_info_ctr   { font-family: sans-serif; font-size: 6px; text-align: center;  }
+            .letra_factura_info_40    { font-family: sans-serif; font-size: 7px; text-align: center;  }
+            .letra_factura_info_40_jt { font-family: sans-serif; font-size: 7px; text-align: justify; }
+            .letra_factura_info_jst   { font-family: sans_serif; font-size: 6px; text-align: justify; text-justify: inter-word; }
+            .letra_factura_info_rgt   { font-family: sans_serif; font-size: 6px; text-align: right; }
+            .letra_factura_left       { font-family: sans_serif; font-size: 3px; text-align: left; }
+            .letra_factura_ctr        { font-family: sans_serif; font-size: 5px; text-align: center; }
+            .letra_factura_ctr8       { font-family: sans_serif; font-size: 4px; text-align: center; font-weight: bold; }
+
+        </style>
+    </head>
+    <body>
+        <div id="pageHeader" style="padding-bottom: 0 !important; margin-bottom: 0 !important;">
+            <table border='0' width='100%' style="margin-bottom: 6rem;">
+                <tr>
+                    <td align="center" width='40%'>
+                        <p ><img style="width: 100%;" src="{{:logo }}"/></p>
+                        <p class="letra_factura_info">{{: cabecera.tipo_id_empresa   }}: {{:cabecera.id}} - {{:cabecera.digito_verificacion}}</p>
+                        <p class="letra_factura_info">{{: cabecera.direccion_empresa }} TELEFONO : {{:cabecera.telefono_empresa}}</p>
+                        <p class="letra_factura_info">{{: cabecera.pais_empresa      }} - {{:cabecera.departamento_empresa}} - {{: cabecera.municipio_empresa}}</p>
+                    </td>
+                    <!-- <td width='25%'>
+
+                    </td> -->
+                    <td width='35%' valign="top" style="font-size: 10px; ">
+
+                        {{if cabecera.FirmaCartera != null && cabecera.isSincronizacionDIan == false}}
+
+                            <div style="height: 100%; ">
+                                <div> <div align="right" > <img style="width:70px; height:70px; "src={{:codigoQR.imgQR}}></div></div>
+                                <div style="width: 100%; ">CUFE: {{:codigoQR.cufe}}</div>
+                            </div>
+                        {{/if}}
+
+
+
+                    </td>
+                </tr>
+            </table>
+
+
+        </div>
+        <table width="100%" align="center" style="border:1px solid #000000;" rules="all">
+            <tr>
+                <td >
+                    <table width="100%" align="center" style="border:0px solid #000000; border-collapse: collapse !important;">
+                        <tr class="letra_factura_ctr" height="5px">
+                            <td width="30%" style="border-right: 1px solid;"><b style="font-size: 8px;">{{:tituloFactura}}</b></td>
+                            <td width="20%"><b>FECHA FACTURA</b></td>
+                            <td width="20%"><b>FECHA VENCIMIENTO</b></td>
+                            <td width="30%"><b>CONDICIONES</b></td>
+                        </tr>
+                        <tr class="letra_factura_ctr" height="10px">
+                            <td style="border-right: 1px solid;"><b style="font-size: 8px;">{{: cabecera.prefijo }} {{: cabecera.factura_fiscal }}</b></td>
+                            <td >{{:cabecera.fecha_registro}}</td>
+                            <td >{{:cabecera.fecha_vencimiento_factura}}</td>
+                            <td >{{:cabecera.observaciones}}</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <br>
+                    <div>
+                        <p class="letra_factura_info_ctr" style="font-size: 5px; line-height: 7px;">{{: cabecera.texto3 }}</p>
+                        <p class="letra_factura_info_ctr" style="font-size: 5px; line-height: 7px;">{{: cabecera.texto1 }}</p>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <table width="100%" align="center" style="border:0px solid #000000;" >
+                        <tr class="letra_factura_left" height="5px" >
+                            <td colspan="4" ><b>VENDEDOR:</b> {{:cabecera.nombre}} </td>
+                        </tr>
+                        <tr height="5px" class="letra_factura_left">
+                            <td ><b>CLIENTE:</b> {{:cabecera.tipo_id_tercero}} {{:cabecera.tercero_id}} {{:cabecera.nombre_tercero}}</td>
+                            <td ><b>DIRECCION:</b> {{:cabecera.direccion}}</td>
+                            <td ><b>TELEFONO:</b> {{:cabecera.telefono}}</td>
+                            <td ><b>UBICACION:</b> {{:cabecera.ubicacion}} </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <div style="padding-bottom: 0 !important; margin-bottom: 2rem !important;">
+            <table width="100%" align="center" style="border:1px solid #000000;" rules="all">
+                <tr>
+                    <td>
+                        <table width="100%" align="center" style="border:0px solid #000000;" >
+                            <tr style="height: 3px;" class="letra_factura_left">
+                                <td width="40%"><b>NUMERO PEDIDO: </b>{{:cabecera.pedido_cliente_id}}</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <table style="border:1px solid #000000;" width="100%" rules="all">
+            <tr class="letra_factura_ctr8" >
+                <td align="center" colspan="11"><b>PRODUCTOS</b></td>
+            </tr>
+            <tr class="letra_factura_ctr8">
+                <td>CODIGO</td>
+                <td>PRODUCTO</td>
+                <td>F.VTO</td>
+                <td>LOTE</td>
+                <td>CUM</td>
+                <td>INVIMA</td>
+                <td>CANTIDAD</td>
+                <td>VALOR UNIT</td>
+                <td>VALOR IVA</td>
+                <td>%IVA</td>
+                <td>VALOR TOTAL</td>
+            </tr>
+            {{for productosPdf }}
+            <tr padding="1px" style="font-size:9px;" height="2px">
+                <td class='letra_factura_info_jst'>{{:codigo_producto}}</td>
+                <td class='letra_factura_info_jst'>{{:descripcion}}</td>
+                <td class='letra_factura_info_jst'>{{:fecha_vencimiento}}</td>
+                <td class='letra_factura_info_jst'>{{:lote}}</td>
+                <td class='letra_factura_info_jst'>{{:codigo_cum}}</td>
+                <td class='letra_factura_info_jst'>{{:codigo_invima}}</td>
+                <td class='letra_factura_info_rgt'>{{:cantidad}}</td>
+                <td class='letra_factura_info_rgt'>{{:valor_unitario}}</td>
+                <td class='letra_factura_info_rgt'>{{:iva_total}}</td>
+                <td class='letra_factura_info_rgt'>{{:porc_iva}}%</td>
+                <td class='letra_factura_info_rgt'>{{:total_pdf}}</td>
+            </tr>
+            {{/for}}
+        </table>
+        <br>
+        <table width="100%" align="center" style="border:1px solid #000000;" >
+            <tr padding="1px" style="font-size:8px;" height="2px">
+                <td>
+                    <table width="100%" border="0">
+                        <tr align="center" style="font-size:9px; font-weight: bold;"  HEIGHT="2" >
+                            <td HEIGHT="2">SUBTOTAL</td>
+                            <td HEIGHT="2">IVA</td>
+                            <td HEIGHT="2">RET-FTE</td>
+                            <td HEIGHT="2">RETE-ICA</td>
+                            <td HEIGHT="2">RETE-IVA</td>
+                            <td HEIGHT="2">VALOR TOTAL</td>
+                        </tr>
+                        <tr align="center" style="font-size:9px;font-weight: bold;" height="0px">
+                            <td HEIGHT="2">${{:valores.subTotal}}</td>
+                            <td HEIGHT="2">${{:valores.ivaTotal}}</td>
+                            <td HEIGHT="2">${{:valores.retencionFuente}}</td>
+                            <td HEIGHT="2">${{:valores.retencionIca}}</td>
+                            <td HEIGHT="2">${{:valores.retencionIva}}</td>
+                            <td HEIGHT="2">${{:valores.totalFactura}}</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr align="left" padding="0px" height="0px">
+                <td colspan="6" style="font-size: 8px !important;"><b>VALOR TOTAL : </b>{{:valores.totalFacturaLetra}} pesos</td>
+            </tr>
+            <tr align="left" height="5px" style="font-size:7px;">
+                <td ><b>OBSERVACION PEDIDO :</b> {{:detalle[0].observacion}}</td>
+            </tr>
+            <tr align="left" height="5px" style="font-size:7px;">
+                <td ><b>OBSERVACION DESPACHO :</b> {{:detalle[0].obs_despacho}}</td>
+            </tr>
+        </table>
+        <table width="100%" align="center" style="border:0px solid #000000;font-size: 6px" >
+            <tr>
+                <td WIDTH="31.3%">
+                    <table align="center" width="100%" style="border:0px solid #000000;font-size: 6px">
+                        <tr>
+                            <td align="left">ATENTAMENTE : </td>
+                        </tr>
+                        <tr>
+
+                            {{if cabecera.FirmaCartera != null && cabecera.isSincronizacionDIan == false }}
+
+                            <td>
+                                <div align="center" style="height: 150px; border:1px solid #000000; margin: '5%'; padding: auto; display: flex; align-items: center;">
+                                    <img src={{:cabecera.FirmaCartera}} alt="100%" width="100%" style="max-height: 150px; margin: auto;">
+                                </div>
+                                <div align="center">fecha de firma: {{:imprimio.fecha}} </div>
+                            </td>
+                            {{else}}
+                            <td align="center">
+                                <hr width="100%"></hr>
+                            </td>
+                            {{/if}}
+                        </tr>
+                    </table>
+                </td>
+                <td WIDTH="31.3%">
+                    <table align="center" width="100%" class="modulo_list_claro" style="border:0px solid #000000;font-size: 6px">
+                        <tr>
+                            <td align="left">Firma y numero de identificación de quien recibe:  </td>
+                        </tr>
+                        <tr>
+                            {{if cabecera.firmaUrl == null}}
+                                <td align="center">
+                                    <hr width="100%">
+                                </td>
+                            {{else}}
+                                <td>
+                                    <div  align="center" style="height: 150px; border:1px solid #000000; margin: '5%'">
+                                        <img src={{:cabecera.firmaUrl}} alt="100%" width="100%" style="height: 150px;">
+                                    </div>
+                                    <div align="center">fecha de firma: {{:cabecera.fechaFirma}} </div>
+                                </td>
+                            {{/if}}
+
+                        </tr>
+                    </table>
+                    <!-- <td WIDTH="37.3%">
+                        <table align="center" width="100%" class="modulo_list_claro" style="border:0px solid #000000;font-size: 6px">
+                            <tr>
+
+                                <td align="left">
+                                    <table align="center" width="100%" class="modulo_list_claro" style="border:0px solid #000000;font-size: 6px"">
+                                        <tr><td>NOMBRE QUIEN RECIBE : </td>
+                                        </tr>
+                                        <tr>
+                                            <td align="center">
+                                                <hr width="100%"></td>
+                                        </tr>
+                                        <tr>
+                                            <td>NUMERO IDENTIFICACION :</td>
+                                        </tr>
+                                        <tr>
+                                            <td align="center">
+                                                <hr width="100%">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td> FECHA - RECIBIDO : </td>
+                                        </tr>
+                                        <tr>
+                                            <td align="center">
+                                                <hr width="100%">
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </td> -->
+                </td>
+            </tr>
+        </table>
+        <br>
+        <table border='0' style="width: 100%;">
+            <tr>
+                <td align="justify" style="width: 50%;">
+                    <p style="font-family: Arial, Helvetica, sans-serif; font-size: 8px;">
+                        Imprimio: {{:nombreUsuario}}
+                    </p>
+                </td>
+                <td align="right" style="width: 50%;">
+                    <p style="font-family: Arial, Helvetica, sans-serif; font-size: 8px;">
+                        Fecha Impresión : {{:fechaActual}}
+                    </p>
+                </td>
+            </tr>
+        </table>
+        <br>
+        <table border='0' style="width: 100%;">
+            <tr>
+                <td style="width: 100%;"><br>
+                    <p style="font-family: Arial, Helvetica, sans-serif; font-size: 8px; text-align: center;">
+                        Proveedor tecnológico: Certicámara S.A. - NIT: 830.084.433 - Software: Certifactura
+                    </p>
+                </td>
+            </tr>
+        </table>
+    </body>
+</html>
+

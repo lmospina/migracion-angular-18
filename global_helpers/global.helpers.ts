@@ -30,7 +30,10 @@ class Global {
     format1:string = 'MM-dd-yyyy';
     format2:string = 'MM-dd-yyyy HH:mm:ss';
     format3:string = 'dd-MM-yyyy';
+    format4:string = 'yyyy-MM-dd HH:mm:ss';
+    format5:string = 'yyyy-MM-dd';
     hd: Holidays;
+    format_date = format_date;
 
 
     constructor() {
@@ -68,6 +71,80 @@ class Global {
         var numero = parseFloat(num) || 0;
         return "$" + numero.toFixed(2).replace(".", ",").replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
     }
+
+
+    //DUSOFT VIEJO
+    money(numberComplete, decimalsNeeded = 2) {
+        numberComplete = this.decimals(numberComplete, decimalsNeeded);
+        let valorEntero = numberComplete.split('.')[0];
+        let valorDecimal = numberComplete.split('.')[1];
+        let regexp = /(\d+)(\d{3})/;
+
+        while (regexp.test(valorEntero))
+            valorEntero = valorEntero.replace(regexp, '$1' + '.' + '$2');
+
+        return valorEntero + ',' + valorDecimal;
+    }
+
+
+    decimals(number, decimalsNeeded = 2){
+        if (!number || !number.toString()) number = 0;
+
+        number = number.toString();
+        if (number.lastIndexOf('.') === -1) { number += '.'; }
+
+        for (let i = 0; i < decimalsNeeded; i++) { number += '0'; }
+
+        return number.substring(0, (number.lastIndexOf('.') + (decimalsNeeded + 1)));
+    }
+
+
+    numeroLetra(valor){
+        var n = parseFloat(valor).toFixed(2); //se limita a dos decimales, no sabía que existía toFixed() :)
+        var p = n.toString().substring(n.toString().indexOf(".") + 1); //decimales
+        var t = "";
+        t = this.numeroDecimalLetra(n);
+
+        if(p){
+            t += " coma " + (parseFloat(p) == 0 ? 'cero ' : this.numeroDecimalLetra(p)) ;
+        }
+
+        t = t.replace("  ", " ");
+
+        return t;
+    }
+
+    numeroDecimalLetra(n){
+        var o=new Array("diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve");
+        var u=new Array("cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve");
+        var d=new Array("", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa");
+        var c=new Array("", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos");
+        n = parseFloat(n).toFixed(2); //se limita a dos decimales, no sabía que existía toFixed() :)
+        var m = n.toString().substring(0, n.toString().indexOf(".")); //número sin decimales
+        m = parseFloat(m).toString().split("").reverse(); //tampoco que reverse() existía :D
+        var t = "";
+
+        //Se analiza cada 3 dígitos
+        for (var i = 0; i < m.length; i += 3)
+        {
+            var x = t;
+            //formamos un número de 2 dígitos
+            var b = m[i + 1] != undefined ? parseFloat(m[i + 1].toString() + m[i].toString()) : parseFloat(m[i].toString());
+            /*analizamos el 3 dígito*/
+            t = m[i + 2] != undefined ? (c[m[i + 2]] + " ") : "";
+            t += b < 10 ? u[b] : (b < 30 ? o[b - 10] : (d[m[i + 1]] + (m[i] == '0' ? "" : (" y " + u[m[i]]))));
+            t = t == "ciento cero" ? "cien" : t;
+            if (2 < i && i < 6)
+                t = t == "uno" ? "mil " : (t.replace("uno", "un") + " mil ");
+            if (5 < i && i < 9)
+                t = t == "uno" ? "un millón " : (t.replace("uno", "un") + " millones ");
+            t += x;
+
+        }
+
+        return t;
+    }
+    //DUSOFT VIEJO
 
     /**
      *
@@ -675,6 +752,15 @@ class Global {
         return fnsFormat(date, this.format3)
     }
 
+    public dateFrmt4(date: any){
+        return fnsFormat(date, this.format4)
+    }
+
+    public dateFrmt5(date: any){
+        return fnsFormat(date, this.format5)
+    }
+
+
     public frmt2(date: string){
         return fnsFormat(parseISO(date), this.format2)
     }
@@ -734,6 +820,18 @@ class Global {
             }
         }
         return fecha;
+    }
+
+    base64ToPDF(base64String, namePdf) {
+        // Decodifica la cadena Base64 a datos binarios
+        const pdfBuffer = Buffer.from(base64String, 'base64');
+        let name = `${namePdf}_${this.ramdom(5)}_${this.dateFrmt1(new Date())}.pdf`
+        // Escribe los datos binarios en un archivo PDF
+        fs.writeFile(`${Settings.rutaAssets}/documents_generated/generals/${name}`, pdfBuffer, (err) => {
+            console.log('name',  name);
+            if (err) throw {msg: `Error al generarar pdf ${name}`}
+        });
+        return name;
     }
 
 }

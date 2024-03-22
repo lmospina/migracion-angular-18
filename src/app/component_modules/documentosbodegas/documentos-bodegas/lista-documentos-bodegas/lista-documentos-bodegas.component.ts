@@ -110,21 +110,21 @@ export class ListaDocumentosBodegasComponent implements OnInit {
 
   inicializarTabla(objColumns, data) {
     objColumns.columns = this.obtenercolumns(data);
-    objColumns.allColumns = this.obtenercolumns(data);
+    // objColumns.allColumns = this.obtenercolumns(data);
+    console.log("objColumns.columns >>> ", objColumns.columns);
+    
   }
 
   obtenercolumns(data) {
-    if (data.length > 0) {
-      var keys = Object.keys(data[0]);
-      var columns = [];
-      keys.map(column => {
-        var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
-        columns.push({ prop: column, name: name, width: width });
-      })
-      return columns
-    }
-    return [];
+
+    let columns: any = [
+      { name: 'tipo', prop: 'tipo' },
+      { name: 'Prefijo', prop: 'Prefijo' },
+      { name: 'Descripcion', prop: 'Descripcion' },
+      { name: 'Opciones', prop: 'dft_action' },
+    ];
+    return columns;
+  
   }
 
 

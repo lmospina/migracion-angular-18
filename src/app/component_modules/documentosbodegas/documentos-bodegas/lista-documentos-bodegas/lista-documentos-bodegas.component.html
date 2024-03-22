@@ -15,9 +15,9 @@
                             [prop]="col.prop" [name]="col.name" [width]="col.width" >
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
                                 style="padding:0px;">
-                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action')" style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
+                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones')" style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
                                 <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')" style="color: #2a4fc6;" (click)="gestionar_documento(row)">                                 
+                                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')" style="color: #2a4fc6;" (click)="gestionar_documento(row)">                                 
                                         <i class="bi bi-send-fill"></i>
                                     </button>                                    
                                 </div>
@@ -44,11 +44,10 @@
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
                                 style="padding:0px;">
                                 <span title="row[col.prop]" class="ng-star-inserted"
-                                    *ngIf="(row[col.prop] !== 'dft_action')"
+                                    *ngIf="(col['name'] !== 'Opciones')"
                                     style="padding:0px; text-align: center; ">{{row[col.prop]}}</span>
                                 <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')"
-                                        style="color: #2a4fc6;" (click)="gestionar_documento(row)">
+                                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')" style="color: #2a4fc6;" (click)="gestionar_documento(row)">
                                         <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
                                         <i class="bi bi-send-fill"></i>
                                     </button>
@@ -75,10 +74,10 @@
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
                                 style="padding:0px; align-items: center;">
                                 <span title="row[col.prop]" class="ng-star-inserted"
-                                    *ngIf="(row[col.prop] !== 'dft_action' )"
+                                    *ngIf="(col['name'] !== 'Opciones' )"
                                     style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
                                 <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')"
+                                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')"
                                         style="color: #2a4fc6;" (click)="gestionar_documento(row)">
                                         <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
                                         <i class="bi bi-send-fill"></i>
@@ -107,10 +106,10 @@
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
                                 style="padding:0px; align-items: center;">
                                 <span title="row[col.prop]" class="ng-star-inserted"
-                                    *ngIf="(row[col.prop] !== 'dft_action')"
+                                    *ngIf="(col['name'] !== 'Opciones')"
                                     style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
                                 <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(row[col.prop] === 'dft_action')"
+                                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')"
                                         style="color: #2a4fc6;" (click)="gestionar_documento(row)">
                                         <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
                                         <i class="bi bi-send-fill"></i>

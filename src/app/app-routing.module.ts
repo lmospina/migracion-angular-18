@@ -93,6 +93,7 @@ import { I014Component } from './component_modules/documentosbodegas/documentos-
 import { ABC1Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/abc1/abc1.component';
 import { ASC1Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/asc1/asc1.component';
 import { I008Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i008/i008.component';
+import { I011Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i011/i011.component';
 
 
 //DialogOverviewExampleDialog
@@ -194,9 +195,10 @@ const routes: Routes = [
   { path: 'documentosbodegas/E009', canActivate: [AuthGuard], component: E009Component, pathMatch: 'full' },
   { path: 'documentosbodegas/I012', canActivate: [AuthGuard], component: I012Component, pathMatch: 'full' },
   { path: 'documentosbodegas/I014', canActivate: [AuthGuard], component: I014Component, pathMatch: 'full' },
-  { path: 'documentosbodegas/I008', canActivate: [AuthGuard], component: I008Component, pathMatch: 'full' },
   { path: 'documentosbodegas/ABC1', canActivate: [AuthGuard], component: ABC1Component, pathMatch: 'full' },
   { path: 'documentosbodegas/ASC1', canActivate: [AuthGuard], component: ASC1Component, pathMatch: 'full' },
+  { path: 'documentosbodegas/I008', canActivate: [AuthGuard], component: I008Component, pathMatch: 'full' },
+  { path: 'documentosbodegas/I011', canActivate: [AuthGuard], component: I011Component, pathMatch: 'full' },
 
   { path: 'dispensacionHc/dispensar-formula', canActivate: [AuthGuard], component: DispensarFormulaComponent, pathMatch: 'full' },
   { path: 'dispensacionHc/dispensar-formula-detalle', canActivate: [AuthGuard], component: DispensarFormulaDetalleComponent, pathMatch: 'full' },

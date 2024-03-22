@@ -1,0 +1,31 @@
+<div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+        <p></p>
+        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip [ngClass]="doc_tmp_id ? 'chipStylesConInfo' : 'chipStylesSinInfo'">
+                PREFIJO {{data?.prefijo}} | No. TMP # {{ doc_tmp_id ? doc_tmp_id : '00000' }}
+            </mat-chip>
+        </mat-chip-list>
+        <p></p>
+    </div>
+    <hr style="width:100%;">
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center;">
+
+        <app-dft-select-srch-ngx _width="20%" [config]="config" [data]="listaBodegas" placeholder = "Seleccionar Bodega"
+            class="dft_mr_right_5" (valueChange)="asignar('valueBodegas', $event)" [value]="valueBodegas">
+        </app-dft-select-srch-ngx>
+
+        <app-dft-select-srch-ngx _width="20%" [config]="config" [data]="listaEmpresas" placeholder = "Seleccionar Empresa"
+            class="dft_mr_right_5" (valueChange)="asignar('valueEmpresas', $event)" [value]="valueEmpresas">
+        </app-dft-select-srch-ngx>
+
+        <app-dft-select-srch-ngx _width="20%" [config]="config" [data]="listaDocumento" placeholder = "Seleccionar Documento"
+            class="dft_mr_right_5" (valueChange)="asignar('valueDocumento', $event)" [value]="valueDocumento">
+        </app-dft-select-srch-ngx>
+        
+    </div>
+</div>

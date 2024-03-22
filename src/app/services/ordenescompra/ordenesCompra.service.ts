@@ -10,7 +10,7 @@ export class OrdenesCompraService {
 
   emp: any = JSON.parse(localStorage.getItem('data') || '{}');
 
-  constructor(private comunicacionesService: ComunicacionesService, private ramdom: Ramdom) { }
+  constructor(public comunicacionesService: ComunicacionesService, private ramdom: Ramdom) { }
 
   async get(api, obj: any){
     var url = ApiRoutes.ordenesCompra[api];

@@ -88,17 +88,21 @@
                 </div>
     
                 <div style="width: 100%;" *ngIf="data.vista != 3">
-                    <div class="dft_flex_nowrap ">
-                        <div [ngStyle]="{'width':administrarColumnasProductsOrdenes.width_tabla}" >
-                            <ngx-datatable #my_table_ class="material striped"  
-                            [rows]="productosOrdenes"
-                            [columnMode]="ColumnMode.Standard"
-                            [headerHeight]="50"
-                            [rowHeight]="36"
-                            [limit]="15"
-                            [footerHeight]="50" rowHeight="auto"
-                            [scrollbarH]="scrollH">
-                                <ngx-datatable-column *ngFor="let col of productordenesObj.columns;" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+                    <div class="">
+                        <div>
+                            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+                                #my_table_1 class="material striped"
+                                [rows]="productosOrdenes"
+                                [headerHeight]="50"
+                                [columnMode]="tabla.ColumnMode.force"
+                                [rowHeight]="36"
+                                [footerHeight]="50"
+                                rowHeight="auto"
+                                [limit]="15"
+                                [scrollbarH]="tabla.scrollH"
+                                [reorderable]="true"
+                            >
+                                <ngx-datatable-column *ngFor="let col of columnas2.cols;" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
                                     <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
                                         <span  title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action' && col.prop !== 'cantidad_solicitada'
                                         && col.prop !== 'ultima_compra' && col.prop !== 'iva')">
@@ -157,14 +161,14 @@
                 </div>
             
                 <div *ngIf="data.vista == 3">
-                    <ngx-datatable #my_table_ class="material striped" [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}"
+                    <ngx-datatable #my_table_0 class="material striped" [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}"
                     [rows]="listarDetalleOCConNovedad"
                     [columnMode]="tabla.ColumnMode.force"
                     [headerHeight]="50"
                     [rowHeight]="36"
                     [limit]="3"
                     [footerHeight]="50"
-                    [scrollbarH]="tabla.scrollH">                    
+                    [scrollbarH]="tabla.scrollH">
                     <ngx-datatable-column *ngFor="let col of columnas.cols;" class="dft_row_width" [name]="col.name" [width]="col.width">
                         <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
                             <span *ngIf="row[col.prop] !== 'dft_action'">{{row[col.prop]}}</span>
@@ -260,20 +264,21 @@
                         </mat-form-field>
                     </div>
         
-                    <div style="width: auto;">
-                        <div class="dft_flex_nowrap dft_align_center">
-                            <div [ngStyle]="{'width':administrarColumnasProductsOrdenes.width_tabla}" >
-                                <ngx-datatable #my_table_ class="material striped"
-                                [rows]="allproducts"
-                                [columnMode]="ColumnMode.Standard"
-                                [headerHeight]="50"
-                                [rowHeight]="40"
-                                [limit]="15"
-                                [footerHeight]="50" 
-                                [scrollbarH]="scrollH"
+                    <div>
+                        <div>
+                            <div>
+                                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+                                    #my_table_2 class="material striped"
+                                    [rows]="allproducts"
+                                    [headerHeight]="50"
+                                    [columnMode]="tabla.ColumnMode.force"
+                                    [rowHeight]="35"
+                                    [footerHeight]="50"
+                                    [limit]="15"
+                                    [scrollbarH]="tabla.scrollH"
+                                    [reorderable]="true"
                                 >
-                                    <ngx-datatable-column *ngFor="let col of allproductsobj.columns;" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
-                                    <!-- <ngx-datatable-column *ngFor="let col of allproductsobj.columns;" class="dft_row_width" [prop]="col.prop" [name]="col.name" > -->
+                                    <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
                                         <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
                                             <span class="ng-star-inserted centrarVerticalSpanText" *ngIf="(row[col.prop] !== 'dft_action' && col.prop !== 'cantidad' && col.prop !== 'ultima_compra' && col.prop !== 'estado_invima')">
                                                 {{row[col.prop]}}</span>

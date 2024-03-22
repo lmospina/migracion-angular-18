@@ -78,12 +78,14 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   config  = {ctrl: this};
   listarDetalleOCConNovedad: any[] = []
   columnas:any = {...this.tabla.columnas};
+  columnas2:any = {...this.tabla.columnas};
   laboratorio: any;
   tituloClick: String = 'Click para editar'
   listaProveedores: any = []
   valueProveedores: any 
   listaBodegas: any = []
   valueBodegas: any 
+  opened_: boolean;
 
   constructor(
     public dialogRef: MatDialogRef<ListarOrdenesComponent>,
@@ -97,10 +99,18 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     }
 
   async ngOnInit(){
+    console.log("this.data.vista ----------------------------------- ",this.data.vista);
+    this.subscribeOpenedMenu()
+    this.inicializarTablaProductos()
+    // this.inicializarTablaNew();
+    this.tabla.resizeTable(300);
+    
     if (this.data.vista != 0) {
       if (this.data.vista == 1 || this.data.vista == 3) {
         this.vistaDisable = true
         this.disableButton = true
+        this.inicializarTablaProductos()
+        this.tabla.resizeTable(300);
       }
 
       this.codigoOrdenCompra = this.data.orden
@@ -117,18 +127,24 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
     this.empresaId = JSON.parse(localStorage.getItem("data")  || '{}').empresa_id;
     if (this.data.vista != 3 && this.data.vista == 0) {
-      this.listarDetalleOrdenCompra()
-      this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
-      this.resizeTable(600);
+      await this.listarDetalleOrdenCompra()
+      // this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
+      this.inicializarTablaProductos()
+      this.inicializarTablaNew();
+      // this.resizeTable(600);
+      this.tabla.resizeTable(600)
       this.undNegocio.push(this.data.undNegocioVista)
       this.negocioSeleccionado = this.undNegocio[0].id
     }else if (this.data.vista == 3 ) {
       this.inicializarTablaNovedades()
       this.tabla.resizeTable(300)
     }else if (this.data.vista != 3 && this.data.vista != 0){
-      this.listarDetalleOrdenCompra()
-      this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
-      this.resizeTable(600);
+      await this.listarDetalleOrdenCompra()
+      // this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
+      this.inicializarTablaProductos()
+      this.inicializarTablaNew();
+      // this.resizeTable(600);
+      this.tabla.resizeTable(300)
     }
 
   }
@@ -357,50 +373,45 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     }
   }
 
-  inicializarTabla(obj: any, data: any){
-
+  inicializarTablaNew(){
+    let width = 150;
     let columns:any = [
-      {name: 'Codigo Producto', prop: 'codigo_producto', width: 120},
-      {name: 'Descripcion', prop: 'descripcion_producto', width: 700},
-      {name: 'Estado Invima', prop: 'estado_invima', width: 153},
-      {name: 'Precio Regulado', prop: 'precio_regulado', width: 120},
-      {name: 'Ultima Compra', prop: 'ultima_compra', width: 120},
-      {name: 'Cantidad', prop: 'cantidad', width: 140},
-      {name: 'Opciones', prop: 'opciones', width: 82},
+      {name: 'Codigo Producto', prop: 'codigo_producto', width: 1},
+      {name: 'Descripcion', prop: 'descripcion_producto', width: 400},
+      {name: 'Estado Invima', prop: 'estado_invima', width: 1},
+      {name: 'Precio Regulado', prop: 'precio_regulado', width: 1},
+      {name: 'Ultima Compra', prop: 'ultima_compra', width: 1},
+      {name: 'Cantidad', prop: 'cantidad', width: 1},
+      {name: 'Opciones', prop: 'opciones', width: 1},
     ];
-    obj.columns = columns;
+    this.columnas.cols = columns
   }
 
-  inicializarTablaProductos(obj: any, data: any){
-    if(data.length > 0){
-      let keys = Object.keys(data[0]);
-      let columns = [];
-      let width = '';
-      keys.map(column => {
-        if (column == 'codigo_producto') {
-          width = '130';
-        }if (column == 'descripcion_producto') {
-          width = '575';
-        }if (column == 'politicas') {
-          width = '120';
-        }if (column == 'cantidad_solicitada') {
-          width = '150';
-        }if (column == 'cantidad_pendiente') {
-          width = '150';
-        }if (column == 'iva') {
-          width = '100';
-        }if (column == 'ultima_compra') {
-          width = '120';
-        }if (column == 'opciones') {
-          width = '98';
-        }
-        let name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
-        columns.push({prop:column, name:name, width:width});
-      })
-      columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();columns.pop();
-      obj.columns = columns;
-    }
+  subscribeOpenedMenu(){
+    this.OrdenesCompraService.comunicacionesService.opened_.subscribe(opened_ => {
+      this.opened_ = opened_
+      this.tabla.resizeTable(600)
+    })
   }
+
+
+  inicializarTablaProductos(){
+    console.log("inicializarTablaProductos entra aqui -------------------");
+    
+    let width = 150;
+    let columns2:any = [
+      {name: 'Codigo Producto', prop: 'codigo_producto', width: 1},
+      {name: 'Descripcion', prop: 'descripcion_producto', width: 400},
+      {name: 'Politicas', prop: 'politicas', width: 1},
+      {name: 'Cantidad Solicitada', prop: 'cantidad_solicitada', width: 1},
+      {name: 'Cantidad Pendiente', prop: 'cantidad_pendiente', width: 1},
+      {name: 'Iva', prop: 'iva', width: 1},
+      {name: 'Ultima Compra', prop: 'ultima_compra', width: 1},
+      {name: 'Opciones', prop: 'opciones', width: 1},
+    ];
+    this.columnas2.cols = columns2
+  }
+
 
   resizeTable(time:number){
     setTimeout(()=>window.dispatchEvent(new Event('resize')),time);
@@ -420,8 +431,10 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   async initProductosOrdenes(){
     await this.listarAllProducts();
-    this.inicializarTabla(this.allproductsobj, this.allproducts);
-    this.resizeTable(600);
+    // this.inicializarTabla(this.allproductsobj, this.allproducts);
+    // this.resizeTable(600);
+    this.inicializarTablaNew()
+    this.tabla.resizeTable(600)
   }
 
   async listarAllProducts(){
@@ -634,13 +647,17 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       };
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
       this.productosOrdenes = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
+      this.inicializarTablaProductos()
+      this.tabla.resizeTable(600)
     }
 
 
 
     if (this.productosOrdenes.length > 0 && this.productosOrdenes[0].codigo_producto !== null) {
       this.calculoPantallaOrdenCompra();
-      this.inicializarTablaProductos(this.productordenesObj, this.productosOrdenes)
+      // this.inicializarTablaProductos(this.productordenesObj, this.productosOrdenes)
+      this.inicializarTablaProductos()
+      this.tabla.resizeTable(600)
     }
 
   }

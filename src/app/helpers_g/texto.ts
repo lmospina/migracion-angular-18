@@ -90,7 +90,7 @@ export default class Texto {
     }
     /*
     moneyPunto(numberComplete, decimalsNeeded = 2) {
-        numberComplete = G.format.decimals(numberComplete, decimalsNeeded);
+        numberComplete = G..decimals(numberComplete, decimalsNeeded);
         valorEntero = numberComplete.split('.')[0];
         valorDecimal = numberComplete.split('.')[1];
         regexp = /(\d+)(\d{3})/;

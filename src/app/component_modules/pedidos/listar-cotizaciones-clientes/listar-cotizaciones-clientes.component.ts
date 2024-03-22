@@ -4,15 +4,13 @@
 import { Component, OnInit } from '@angular/core';
 import { ListarCotizacionesClientesService } from '../../../services/pedidos/listar-cotizaciones-clientes/listar-cotizaciones-clientes.service';
 import { global } from '../../../helpers_g/global';
-
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
 import Fecha from '../../../helpers_g/fecha';
 import Texto from '../../../helpers_g/texto';
 import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
-
+import { format  } from 'date-fns'
 import { Router } from "@angular/router";
 
 
@@ -26,8 +24,9 @@ export class ListarCotizacionesClientesComponent implements OnInit {
 
 
     //------------------------ Filtro ------------------------
-    fechaInicial:string = "";
-    fechaFinal:string = "";
+    loading:boolean = false;
+    fechaInicial:string =  format(this.fecha.fechas['T'], this.fecha.format3);
+    fechaFinal:string = format(this.fecha.fechas['A'], this.fecha.format3);
     tiposBusqueda:Array<any> = [
         { text: "Numero", value: 0, placeholder: "No. Cotizacion" },
         { text: "Cliente", value: 1, placeholder: "Cliente" },
@@ -141,18 +140,17 @@ export class ListarCotizacionesClientesComponent implements OnInit {
         console.log('localStorage.getItem("data")', localStorage.getItem("data"));
         let obj = {
             emp: '',
-            fechaInicial: '2022-9-1',
-            //fechaInicial: this.fechaInicial,
-            //fechaFinal: this.fechaFinal,
-            fechaFinal: '2024-12-29',
+            fechaInicial: this.fechaInicial,
+            fechaFinal: this.fechaFinal,
             tipoBusqueda: this.tipoBusqueda.value,
             terminoBusqueda: this.filtroBusqueda,
             estado: this.estado.value,
             empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
             bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id
         };
+        this.loading = true;
         const listado = await this.service.obtenerCotizaciones(obj);
-
+        this.loading = false;
         if(this._snackBar.valError(listado)) return;
         this.listadoCotizaciones = listado.payload;
         console.log('listadoCotizaciones ', this.listadoCotizaciones);

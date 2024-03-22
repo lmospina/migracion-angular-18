@@ -16,6 +16,7 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
   // Crear una instancia de FormControl y asignarla a la propiedad 'date'
   date = new FormControl(new Date());
   aparienciaPredeterminada: MatFormFieldAppearance = 'standard';
+  
 
   @Output() valueChange = new EventEmitter<string>(); // Crear un EventEmitter para emitir el valor de la fecha seleccionada
   @Input() _width: any; // Propiedad de ancho del componente (puede ser de cualquier tipo)
@@ -38,15 +39,7 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
       } else {
         let _date: Date;
         console.log('this._typeFecha', this._typeFecha);
-        let fechas = {
-          '_fechaInicial': this.fecha.getFechaIncial(),
-          'I': this.fecha.getFechaIncial(),
-          'T': this.fecha.getFechaMenosMeses(),
-          '3M': this.fecha.getFechaMenos3Meses(),
-          'A': this.fecha.getFechaActual(),
-          '1D1M': this.fecha.getPrimerDiaPrimerMes()
-        };
-        _date = fechas[this._typeFecha];
+        _date = this.fecha.fechas[this._typeFecha];
     
         // Actualización: Vaciar la propiedad fechaSeleccionada para que el input esté vacío
         // this.fechaSeleccionada = "";

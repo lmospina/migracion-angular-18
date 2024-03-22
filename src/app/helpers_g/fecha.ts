@@ -8,6 +8,15 @@ export default class Fecha {
 
     public format1:string = 'MM/dd/yyyy';
     public format2:string = 'MM/dd/yyyy HH:mm:ss';
+    public format3:string = 'yyyy-MM-dd';
+    public fechas = {
+        '_fechaInicial': this.getFechaIncial(),
+        'I': this.getFechaIncial(),
+        'T': this.getFechaMenosMeses(),
+        '3M': this.getFechaMenos3Meses(),
+        'A': this.getFechaActual(),
+        '1D1M': this.getPrimerDiaPrimerMes()
+    };
 
 
     public getFechaIncial(){

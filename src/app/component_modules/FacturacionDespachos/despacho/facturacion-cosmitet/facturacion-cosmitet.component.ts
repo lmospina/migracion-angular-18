@@ -135,7 +135,7 @@ export class FacturacionCosmitetComponent implements OnInit {
             terceroId: this.terceroId,
             tipoPago: this.tipoPagoFactura,
             facturacionCosmitet: 1,
-            fechaInicial: '2021-2-1',
+            fechaInicial: this.fechaInicial,
             fechaFinal: this.fechaFinal
         });
         return response;

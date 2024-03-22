@@ -157,8 +157,8 @@ export class AsignarPedidosFarmaciasComponent implements OnInit {
             delete filtro.value;
             const listado = await this.service.get('listarPedidosFarmacias', {
                 terminoBusqueda: this.filtroBusqueda,
-                fechaInicial: '2023-01-01',
-                fechaFinal: '2024-12-29',
+                fechaInicial: this.fechaInicial,
+                fechaFinal: this.fechaFinal,
                 filtro: this.tipoBusqueda.text,
                 empresaIdSeleccionada: this.farmacia?.empresa_id,
                 urgenciaId: this.tipoUrgencia?.urgencia_id,

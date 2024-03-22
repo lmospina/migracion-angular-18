@@ -9,6 +9,7 @@ import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import  { NgDialogAnimationService }  from '../../../services/dialog.service';
+import { format  } from 'date-fns'
 @Component({
     selector: 'app-listar-pedidos-clientes',
     templateUrl: './listar-pedidos-clientes.component.html',
@@ -19,8 +20,9 @@ import  { NgDialogAnimationService }  from '../../../services/dialog.service';
 export class ListarPedidosClientesComponent implements OnInit {
 
   //------------------------ Filtro ------------------------
-    fechaInicial:string = "";
-    fechaFinal:string = "";
+    loading:boolean = false;
+    fechaInicial:string =  format(this.fecha.fechas['T'], this.fecha.format3);
+    fechaFinal:string = format(this.fecha.fechas['A'], this.fecha.format3);
     tiposBusqueda:Array<any> = [
         { text: "Numero", value: 0, placeholder: "No. Pedido"},
         { text: "Cliente", value: 1, placeholder: "Cliente" },
@@ -171,10 +173,8 @@ export class ListarPedidosClientesComponent implements OnInit {
         console.log('localStorage.getItem("data")', localStorage.getItem("data"));
         let obj = {
             emp: '',
-            fechaInicial: '2023-01-01',
-            //fechaInicial: this.fechaInicial,
-            //fechaFinal: this.fechaFinal,
-            fechaFinal: '2024-12-29',
+            fechaInicial: this.fechaInicial,
+            fechaFinal: this.fechaFinal,
             tipoBusqueda: this.tipoBusqueda.value,
             terminoBusqueda: this.filtroBusqueda,
             estado: this.estado.value >= 0 && this.estado.estado == true ? this.estado.value : '',
@@ -182,8 +182,9 @@ export class ListarPedidosClientesComponent implements OnInit {
             empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
             bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id
         };
+        this.loading = true;
         const listado = await this.service.obtenerPedidos(obj);
-
+        this.loading = false;    
         if(this._snackBar.valError(listado)) return;
         this.listadoPedidos = listado.payload;
         await this.initTable();

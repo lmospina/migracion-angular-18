@@ -40,7 +40,7 @@ export class ListarDespachosComponent implements OnInit {
         private _snackBar: SnackBarService,) { }
 
     ngOnInit(): void {
-        this.listarPedidos();
+        
     }
 
     /**

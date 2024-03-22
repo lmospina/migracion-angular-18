@@ -146,10 +146,8 @@ export class AsignarPedidosClientesComponent implements OnInit {
         this.pagina = this.filtroBusqueda == this.busquedaAnterior ? this.pagina : 1;
         const listado = await this.service.get('listarPedidosClientes', {
             emp: '',
-            fechaInicial: '2023-01-01',
-            //fechaInicial: this.fechaInicial,
-            //fechaFinal: this.fechaFinal,
-            fechaFinal: '2024-12-29',
+            fechaInicial: this.fechaInicial,
+            fechaFinal: this.fechaFinal,
             tipoBusqueda: this.tipoBusqueda.value,
             urgenciaId: this.tipoUrgencia?.urgencia_id || '',
             terminoBusqueda: this.filtroBusqueda,

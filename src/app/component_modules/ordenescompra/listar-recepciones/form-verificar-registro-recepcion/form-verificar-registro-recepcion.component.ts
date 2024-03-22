@@ -43,6 +43,7 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
   columnas: any = {...this.tabla.columnas}
   cantidadPendiente: any = 0
   validaCantRecibida: boolean = true
+  disabledItems: boolean = false
 
   constructor(
     public dialogRef: MatDialogRef<ListarRecepcionesComponent>,
@@ -86,6 +87,16 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
     this.tabla.resizeTable(300);
     await this.listarTransportadoras('')
     await this.listarNovedades()
+
+    console.log("this.data ---------------------- ", this.data);
+
+    if (this.data.estado) {
+      if (this.data.estado == '2') {
+        this.disabledItems = true
+      }else{
+        this.disabledItems = false
+      }
+    }
     
     if (this.data.inv_transportador_id){
       this.transportadora = this.listaTransportadoras.find(item => item.id == this.data.inv_transportador_id)
@@ -139,7 +150,12 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
       const cantidad = parseInt(objeto.cantidad_recibida) || 0; // Si es NaN o vacío, se considera como 0
       return total + cantidad;
     }, 0);
-    return suma === 0;
+
+    if (suma === 0 || this.disabledItems) {
+      return true
+    }else{
+      return false
+    }
   }
 
   finalizarRecepcion(){

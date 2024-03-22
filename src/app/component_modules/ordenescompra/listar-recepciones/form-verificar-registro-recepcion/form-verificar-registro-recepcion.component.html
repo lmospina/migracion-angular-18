@@ -118,15 +118,15 @@
                 </div>
                 <div *ngIf="(col.name == 'Rec.')">
                     <input #inputRef1 step="any" class="_input" type="number" [(ngModel)]="row.cantidad_recibida" (keypress)="texto.valNum($event, false)"
-                        (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"/>
+                        (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()" [disabled]="disabledItems"/>
                 </div>
                 <div *ngIf="(col.name == 'Novedad')" style="text-align: center;">
                     <app-dft-select-srch-ngx _width="80%" [value]="row.novedad" [config]="config" [data]="listaNovedades" placeholder = "" 
-                    (valueChange)="asignarTabla('listaProductosR', 'novedad', rowIndex, $event)"></app-dft-select-srch-ngx>
+                    (valueChange)="asignarTabla('listaProductosR', 'novedad', rowIndex, $event)" [activo]="disabledItems"></app-dft-select-srch-ngx>
                 </div>
                 <div *ngIf="(col.name == 'Opciones')" style="text-align: center;">
                     <button mat-icon-button matTooltip="Actualizar Prodcuto" (click)="actualizarProducto(row)" style="font-size: x-large;"
-                        [disabled]="row.cantidad_recibida <= 0">
+                        [disabled]="row.cantidad_recibida <= 0 || disabledItems">
                         <i class="bi bi-check-square"></i>
                     </button>
                 </div>

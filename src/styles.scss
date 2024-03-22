@@ -705,11 +705,8 @@ hr.style-gradient-blue {
     border: 2px solid #ccc; /* Establece el borde con el grosor y color deseados */
     width: 400px; /* Ajusta el ancho según sea necesario */
     height: 200px; /* Ajusta la altura según sea necesario */
-  }
-.container {
-    display: flex;
-    align-items: stretch;
-  }
+}
+
 
 .quadrant {
     flex: 1;

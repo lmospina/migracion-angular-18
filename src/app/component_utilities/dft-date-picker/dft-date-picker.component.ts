@@ -25,6 +25,7 @@ export class DftDatePickerComponent implements OnInit, OnChanges {
   @Input() appearance: MatFormFieldAppearance; // Propiedad que indica la apariencia a utilizar 
   @Input() fechaSeleccionada: string = ""; // Propiedad para almacenar la fecha seleccionada
   @Input() inputDisabled: boolean = false;
+  @Input() placeholder: string = '';
   
 
   ngOnInit(): void {

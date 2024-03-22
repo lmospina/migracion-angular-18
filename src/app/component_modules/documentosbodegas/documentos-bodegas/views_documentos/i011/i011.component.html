@@ -14,7 +14,6 @@
 
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%; text-align: center;">
-
         <app-dft-select-srch-ngx _width="20%" [config]="config" [data]="listaBodegas" placeholder = "Seleccionar Bodega"
             class="dft_mr_right_5" (valueChange)="asignar('valueBodegas', $event)" [value]="valueBodegas">
         </app-dft-select-srch-ngx>
@@ -27,5 +26,97 @@
             class="dft_mr_right_5" (valueChange)="asignar('valueDocumento', $event)" [value]="valueDocumento">
         </app-dft-select-srch-ngx>
         
+        <mat-form-field style="width: calc(25% - 5px);" class="dft_mr_right_10">
+            <mat-label>Observacion</mat-label>
+            <textarea matInput placeholder="Ingresar observacion" [(ngModel)]="valueObservacion" id="observacion" 
+                (ngModelChange)="asignar('valueObservacion', $event)"></textarea>
+        </mat-form-field>
     </div>
+</div>
+
+<div>
+    <legend>Productos Devueltos</legend>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+            #my_table_ class="material striped"
+            [rows]="ListaProductosDevueltos"
+            [headerHeight]="50" 
+            [columnMode]="tabla.ColumnMode.force"
+            [rowHeight]="32"
+            [limit]="tabla.limit" 
+            [footerHeight]="50"
+            [scrollbarH]="tabla.scrollH"
+            >
+            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
+                <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                    <div *ngIf="(col.name != 'Codigo' && col.name != 'Novedad')">
+                        {{row[col['prop']]}}
+                    </div>
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Codigo')" style="padding:0px; text-align: center;">
+                        <button class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
+                            {{row[col['prop']]}}
+                    </span>
+                    <div *ngIf="col.name == 'Novedad'">
+                        <app-dft-select-srch-ngx _width="20%" [config]="config" [data]="listaNovedades" placeholder = "Seleccionar Empresa"
+                            class="dft_mr_right_5" (valueChange)="asignar('valueNovedades', $event)" [value]="valueNovedades">
+                        </app-dft-select-srch-ngx>
+                    </div>
+                    <!-- <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Cantidad' || col['name'] == 'Costo' )" style="padding:0px; text-align: center;">
+                        {{row[col['prop']] | number}}
+                    </span>
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Cantidad'  && col['name'] !== 'Costo'  && col['name'] !== 'Codigo')" style="padding:0px; text-align: center;">
+                        {{row[col['prop']]}}
+                    </span> -->
+                </ng-template>
+            </ngx-datatable-column>
+    </ngx-datatable>
+</div>
+
+<div class="dft_mr_top_15">
+    <legend>Productos Validados</legend>
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+            #my_table_2 class="material striped"
+            [rows]="ListaProductosDevueltos"
+            [headerHeight]="50" 
+            [columnMode]="tabla.ColumnMode.force"
+            [rowHeight]="32"
+            [limit]="tabla.limit" 
+            [footerHeight]="50"
+            [scrollbarH]="tabla.scrollH"
+            >
+            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
+                <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                    <div *ngIf="(col.name != 'Codigo')">
+                        {{row[col['prop']]}}
+                    </div>
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Codigo')" style="padding:0px; text-align: center;">
+                        <button class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
+                            {{row[col['prop']]}}
+                    </span>
+                    
+                    <!-- <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Cantidad' || col['name'] == 'Costo' )" style="padding:0px; text-align: center;">
+                        {{row[col['prop']] | number}}
+                    </span>
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Cantidad'  && col['name'] !== 'Costo'  && col['name'] !== 'Codigo')" style="padding:0px; text-align: center;">
+                        {{row[col['prop']]}}
+                    </span> -->
+                </ng-template>
+            </ngx-datatable-column>
+    </ngx-datatable>
+</div>
+
+<div *ngIf="esTemporal()" style="position: fixed; bottom: 0; width: 86%; padding-bottom: 0.8%; text-align: center;" >
+    <button type="button" style="background-color: #5cbc5c;" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" 
+        [disabled]="!esTemporal()">
+        <span class="glyphicon glyphicon-plus"></span> Crear Documento
+    </button>
+    <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" [disabled]="!esTemporal()"
+        >
+        <span class="glyphicon glyphicon-plus"></span> Eliminar Temporal
+    </button>
+</div>
+
+<div style="direction: rtl;">
+    <button mat-button class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" (click)="atras()">        
+        volver &nbsp;&nbsp; <span class="glyphicon glyphicon-plus"><i class="bi bi-arrow-return-left"></i></span>
+    </button>
 </div>

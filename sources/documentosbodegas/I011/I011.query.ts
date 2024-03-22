@@ -29,7 +29,7 @@ class Query {
     }
 
     async listarEmpresas(){
-        var query = knex
+        let query = knex
             .select()
             .from('empresas')
             .whereIn('empresa_id',['FD','HV','01'] )
@@ -68,6 +68,66 @@ class Query {
             .orderBy('numero', 'desc');
 
         // console.log("listarDevoluciones Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query , true);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async consultarDetalleDevolucion(parametros:any){
+        console.log("consultarDetalleDevolucion ----------------- ", parametros);
+        
+        let subQuery = knex.raw("(\"invD\".\"cantidad\" -\"invD\".\"cantidad_recibida\")>0");
+        let columnas = [
+            "invD.movimiento_id",
+            "invD.codigo_producto",
+            "invD.total_costo",
+            "invenPro.tipo_producto_id",
+            knex.raw("fc_descripcion_producto(\"invD\".\"codigo_producto\") as descripcion"),
+            knex.raw("(\"invD\".\"cantidad\" -\"invD\".\"cantidad_recibida\")::integer as  cantidad"),
+            "invD.lote",
+            // "invD.fecha_vencimiento",
+            knex.raw("to_char(\"invD\".\"fecha_vencimiento\", 'DD/MM/YYYY') as fecha_vencimiento"),
+            // "param.torre"
+            knex.raw("STRING_AGG(param.torre, ', ') AS torre")
+        ];
+    
+        let query = knex.select(columnas)
+            .from('inv_bodegas_movimiento_d AS invD')
+            .innerJoin("inventarios_productos AS invenPro ", "invD.codigo_producto", "invenPro.codigo_producto")
+            .innerJoin("existencias_bodegas AS exisLote", function () {
+                this.on("invD.empresa_id", "exisLote.empresa_id")
+                        .on("invD.centro_utilidad", "exisLote.centro_utilidad")
+                        .on("invD.bodega", "exisLote.bodega")
+                        .on("invD.codigo_producto", "exisLote.codigo_producto")
+            })
+            .innerJoin("inventarios AS i", function () {
+                this.on("invenPro.codigo_producto", "i.codigo_producto")
+                        .on("exisLote.empresa_id", "i.empresa_id")
+                        .on("exisLote.codigo_producto", "i.codigo_producto")
+            })
+            // .leftJoin("param_torreproducto AS param", "invD.codigo_producto", "param.codigo_producto")
+            .leftJoin('param_torreproducto as param', function () {
+                this.on("param.codigo_producto", "invD.codigo_producto")
+                .on("param.empresa_id", "invD.empresa_id");
+            })
+            .where('invD.numero', parametros.numero_doc)
+            .andWhere("invD.prefijo", parametros.prefijo)
+            .andWhere("invD.empresa_id", parametros.empresa_id)
+            .andWhere(subQuery)
+            // .groupBy(knex.raw(`1, 4, 5, 9`));
+            .groupBy(knex.raw(`1, 4, 5`));
+
+        // console.log("consultarDetalleDevolucion Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query , true);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async listarNovedades(){
+        let query = knex
+            .select()
+            .from('inv_novedades_devoluciones')
+            .where('estado', 1);
+
+        // console.log("listarNovedades Query ---------------------------------- ", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query , true);
         return this.Glb.checkQueryAll(result);
     }

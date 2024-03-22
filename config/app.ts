@@ -44,7 +44,7 @@ import I012Controller from '../routes/documentosBodegas/I012.routes';
 import I014Controller from '../routes/documentosBodegas/I014.routes';
 import ABC1Controller from '../routes/documentosBodegas/ABC1.routes';
 import I008Controller from '../routes/documentosBodegas/I008.routes';
-import I011Controller from '../routes/documentosBodegas/I014.routes';
+import I011Controller from '../routes/documentosBodegas/I011.routes';
 
 //controller
 import AuthenticationController from '../sources/authentication/authentication.controller';

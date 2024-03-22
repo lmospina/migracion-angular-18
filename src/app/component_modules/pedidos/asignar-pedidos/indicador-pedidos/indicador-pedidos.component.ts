@@ -105,7 +105,7 @@ export class IndicadorPedidosComponent implements OnInit {
     */
      async listarPedidos() {
         console.log('this.estadosSeleccionados :::::::::::::::', this.estadosSeleccionados, this.estadosSeleccionados.map(item => item.descripcion));
-
+        this.service.comunicacionesService.showLoader();
         const listado = await this.service.get('listaIndicadoresPedidos', {
             terminoBusqueda: this.filtroBusqueda,
             estados: this.estadosSeleccionados.map(item => item.descripcion).join(','),
@@ -115,7 +115,7 @@ export class IndicadorPedidosComponent implements OnInit {
             filtro: this.tipoBusqueda?.text,
             pagina: 1,
         });
-
+        this.service.comunicacionesService.hideLoader();
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
         await this.inicializarTabla();

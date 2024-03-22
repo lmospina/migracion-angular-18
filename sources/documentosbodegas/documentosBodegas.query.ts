@@ -25,11 +25,7 @@ class DocumentosBodegasQuery {
 
         console.log("consultarDocumentosUsuario >> ", obj);
 
-        let sqlAux = " ";
-
-        if (obj.tipoDocumento) {
-            sqlAux = " AND c.tipo_doc_general_id = '" + obj.tipoDocumento + "' ";
-        }
+        let sqlAux = (obj.tipoDocumento)?`AND c.tipo_doc_general_id = '${obj.tipoDocumento}'` : `and true`
 
 
         var sql = ` select

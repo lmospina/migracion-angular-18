@@ -73,8 +73,6 @@ class Query {
     }
 
     async consultarDetalleDevolucion(parametros:any){
-        console.log("consultarDetalleDevolucion ----------------- ", parametros);
-        
         let subQuery = knex.raw("(\"invD\".\"cantidad\" -\"invD\".\"cantidad_recibida\")>0");
         let columnas = [
             "invD.movimiento_id",
@@ -128,6 +126,46 @@ class Query {
             .where('estado', 1);
 
         // console.log("listarNovedades Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query , true);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async consultarProductosValidados(parametros:any){
+        var columnas = [
+            "invD.item_id",
+            "invD.item_id_compras as movimiento_id",
+            "invD.codigo_producto",
+            "invenPro.tipo_producto_id",
+            knex.raw("fc_descripcion_producto(\"invD\".\"codigo_producto\") as descripcion"),
+            "invD.cantidad",
+            "invD.lote",
+            "n.descripcion as novedad",
+            "invVer.novedad_anexa",
+            "invD.fecha_vencimiento",
+            // "param.torre",
+            knex.raw("STRING_AGG(param.torre, ', ') AS torre")
+        ];
+    
+        var query = knex.select(columnas)
+            .from('inv_bodegas_movimiento_tmp_d AS invD')
+            .innerJoin("inventarios_productos AS invenPro", "invD.codigo_producto", "invenPro.codigo_producto")
+            .innerJoin("inv_documento_verificacion_tmp_d AS invVer", function () {
+                this.on("invD.doc_tmp_id", "invVer.doc_tmp_id")
+                        .on("invD.codigo_producto", "invVer.codigo_producto")
+                        .on("invD.item_id", "invVer.item_id")
+            })
+            .innerJoin("inv_novedades_devoluciones AS n", "invVer.novedad_devolucion_id", "n.novedad_devolucion_id")
+            // .leftJoin("param_torreproducto AS param", "invD.codigo_producto", "param.codigo_producto")
+            .leftJoin('param_torreproducto as param', function () {
+                this.on("invD.codigo_producto", "param.codigo_producto")
+                .on("invD.empresa_id", "param.empresa_id");
+            })
+            .where('invD.doc_tmp_id', parametros.numero_doc)
+            .andWhere("invD.usuario_id", parametros.usuario_id)
+            // .groupBy(knex.raw(`1, 4, 5, 8, 9, 11`));
+            .groupBy(knex.raw(`1, 4, 5, 8, 9`));
+        
+        // console.log("consultarProductosValidados Query ---------------------------------- ", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query , true);
         return this.Glb.checkQueryAll(result);
     }

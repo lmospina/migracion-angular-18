@@ -77,6 +77,7 @@ export class DocumentosGeneradosAbc1Component implements OnInit {
       { name: 'Imprimir', prop: 'url_documento', width: 150 },
     ];
     this.colums.cols = columns;
+    this.tabla.resizeTable(2000);
   }
 
 

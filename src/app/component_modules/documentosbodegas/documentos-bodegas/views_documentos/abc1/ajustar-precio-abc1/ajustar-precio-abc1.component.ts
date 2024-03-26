@@ -117,6 +117,7 @@ export class AjustarPrecioAbc1Component implements OnInit {
 
     ];
     this.colums.cols = columns;
+    this.tabla.resizeTable(1700);
   }
 
 }

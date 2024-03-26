@@ -5,6 +5,7 @@ import Global from '../../global_helpers/global.helpers';
 import ordenesComprasQuery from '../ordenesCompra/ordenesCompra.query';
 import pedidosFarmaciasQuery from '../pedidosFarmacias/pedidosFarmacias.query';
 import I012Query from '../documentosbodegas/I012/I012.query';
+import E017Query from '../documentosbodegas/E017/E017.query';
 import { format } from 'date-fns';
 import { isNullOrUndefined } from '@swimlane/ngx-datatable';
 
@@ -14,6 +15,7 @@ class documentosBodegasHelpers {
   ordenesComprasQuery: any;
   pedidosFarmaciasQuery: any;
   I012Query: any;
+  E017Query: any;
   Error: Error;
   Global: Global;
 
@@ -23,6 +25,7 @@ class documentosBodegasHelpers {
     this.ordenesComprasQuery = new ordenesComprasQuery();
     this.pedidosFarmaciasQuery = new pedidosFarmaciasQuery();
     this.I012Query = new I012Query();
+    this.E017Query = new E017Query();
     this.Error = new Error();
     this.Global = new Global();
 
@@ -138,7 +141,7 @@ class documentosBodegasHelpers {
       lista_produto = await this.dsbsQry.listarProductosBodegas_E007(obj);
     } else if (obj.tipo_doc == 'I007') {
       lista_produto = await this.dsbsQry.listarProductosBodegas_I007(obj);
-    } else if (obj.tipo_doc == 'E009') {
+    } else if (obj.tipo_doc == 'E009' || obj.tipo_doc == 'E017') {
       lista_produto = await this.dsbsQry.listarProductosBodegas_E009(obj);
     }
 
@@ -281,7 +284,7 @@ class documentosBodegasHelpers {
    * @returns
    */
   async consultarItem(params) {
-    console.log("consultarItem ----------- 2");
+    console.log("consultarItem ----------- 2", params);
 
     var consultarItem = this.dsbsQry.consultarItem(params).then(resultado => {
 
@@ -647,11 +650,15 @@ class documentosBodegasHelpers {
       formatoDocumentoPdf = 'documentoI012.html'
       complementos = await this.complementosPdfI012( {total_costo: documento_cabecera.payload[0].total_costo, ...parametros});
     }
+    
     else if (parametros.tipo_doc_bodega_id == 'I014') {
       complementos = await this.complementosPdfI012( {total_costo: documento_cabecera.payload[0].total_costo, ...parametros});
       complementos['num_remision']=complementos['num_factura']
       formatoDocumentoPdf = 'documentoI014.html';
       
+    }else if (parametros.tipo_doc_bodega_id == 'E017') {
+      complementos = await  this.complementosPdfE017(parametros);
+      formatoDocumentoPdf = 'documentoE017.html';
     }
     else
     {
@@ -732,6 +739,16 @@ class documentosBodegasHelpers {
     resultado['cliente'] =  listarClienteId[0].tipo_id_tercero +" "+listarClienteId[0].tercero_id+": "+listarClienteId[0].nombre_tercero;
     resultado['num_factura'] = parametros.prefijo_doc_cliente + " - " + parametros.numero_doc_cliente;
     return resultado;
+  }
+
+  async complementosPdfE017(parametros)
+  {
+    var resultado = {};
+    let movimientoTraslado: any = await this.E017Query.consultarCabeceraMovimientoTraslado({ prefijo: parametros.prefijo, numero: parametros.numero});
+    console.log("movimientoTraslado >>>>>>>>>>>>>>> ",movimientoTraslado );    
+    resultado['farmaciaD'] = movimientoTraslado[0].descripcion;
+    return resultado;
+
   }
 
   async crearHtmlAutorizacion(parametros) {

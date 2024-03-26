@@ -45,6 +45,7 @@ import I014Controller from '../routes/documentosBodegas/I014.routes';
 import ABC1Controller from '../routes/documentosBodegas/ABC1.routes';
 import I008Controller from '../routes/documentosBodegas/I008.routes';
 import I011Controller from '../routes/documentosBodegas/I011.routes';
+import E017Controller from '../routes/documentosBodegas/E017.routes';
 
 //controller
 import AuthenticationController from '../sources/authentication/authentication.controller';
@@ -200,9 +201,8 @@ export class App {
         this.app.use(_path+'/ABC1', ABC1Controller);
         this.app.use(_path+'/I008', I008Controller);
         this.app.use(_path+'/I011', I011Controller);
+        this.app.use(_path+'/E017', E017Controller);
 
-
-        // fs.readdirSync(path).forEach(function(file) {
         //     let filename = file.replace('.ts','')
         //     let name = file.replace('.routes.ts','')
         //     let tmp = require('../' + path + filename);

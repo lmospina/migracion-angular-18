@@ -106,7 +106,7 @@ export class AjustarPrecioAsc1Component implements OnInit {
 
     ];
     this.colums.cols = columns;
-    this.tabla.resizeTable(200);
+    this.tabla.resizeTable(1500);
   }
 
 }

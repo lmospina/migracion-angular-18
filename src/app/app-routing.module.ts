@@ -94,6 +94,7 @@ import { ABC1Component } from './component_modules/documentosbodegas/documentos-
 import { ASC1Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/asc1/asc1.component';
 import { I008Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i008/i008.component';
 import { I011Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i011/i011.component';
+import { E017Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e017/e017.component';
 
 
 //DialogOverviewExampleDialog
@@ -199,6 +200,7 @@ const routes: Routes = [
   { path: 'documentosbodegas/ASC1', canActivate: [AuthGuard], component: ASC1Component, pathMatch: 'full' },
   { path: 'documentosbodegas/I008', canActivate: [AuthGuard], component: I008Component, pathMatch: 'full' },
   { path: 'documentosbodegas/I011', canActivate: [AuthGuard], component: I011Component, pathMatch: 'full' },
+  { path: 'documentosbodegas/E017', canActivate: [AuthGuard], component: E017Component, pathMatch: 'full' },
 
   { path: 'dispensacionHc/dispensar-formula', canActivate: [AuthGuard], component: DispensarFormulaComponent, pathMatch: 'full' },
   { path: 'dispensacionHc/dispensar-formula-detalle', canActivate: [AuthGuard], component: DispensarFormulaDetalleComponent, pathMatch: 'full' },

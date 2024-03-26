@@ -75,7 +75,7 @@
     <legend>Productos Validados</legend>
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
             #my_table_2 class="material striped"
-            [rows]="ListaProductosDevueltos"
+            [rows]="ListaProductosValidados"
             [headerHeight]="50" 
             [columnMode]="tabla.ColumnMode.force"
             [rowHeight]="32"
@@ -83,7 +83,7 @@
             [footerHeight]="50"
             [scrollbarH]="tabla.scrollH"
             >
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
+            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas2.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
                 <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                     <div *ngIf="(col.name != 'Codigo')">
                         {{row[col['prop']]}}

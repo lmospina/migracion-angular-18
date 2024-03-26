@@ -408,6 +408,7 @@ const ApiRoutes = {
         listarDevoluciones: ruta('listarDevoluciones', I011),
         consultarDetalleDevolucion: ruta('consultarDetalleDevolucion', I011),
         listarNovedades: ruta('listarNovedades', I011),
+        consultarProductosValidados: ruta('consultarProductosValidados', I011),
     },
 
     rotulos : {

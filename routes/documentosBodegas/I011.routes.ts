@@ -23,6 +23,9 @@ router.route('/consultarDetalleDevolucion')
 router.route('/listarNovedades')
     .get((req:any, res:any) => tcWrapper(I011.listarNovedades, wrap, req, res)());
 
+router.route('/consultarProductosValidados')
+    .get((req:any, res:any) => tcWrapper(I011.consultarProductosValidados, wrap, req, res)());
+
 // router.route('/listarProductosRecepcionMercancia')
 //     .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarProductosRecepcionMercancia, wrap, req, res)());
 

@@ -151,7 +151,8 @@ export class ListarOrdenesComponent implements OnInit {
       }
 
       const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
-        maxWidth: '80vw',
+        // maxWidth: '80vw',
+        maxWidth: '97vw',
         maxHeight: '97vh',
         height: '100%',
         width: '100%',
@@ -192,7 +193,8 @@ export class ListarOrdenesComponent implements OnInit {
         }
 
         const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
-          maxWidth: '80vw',
+          // maxWidth: '80vw',
+          maxWidth: '97vw',
           maxHeight: '97vh',
           height: '100%',
           width: '100%',
@@ -258,7 +260,8 @@ export class ListarOrdenesComponent implements OnInit {
         }
 
         const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
-          maxWidth: '80vw',
+          // maxWidth: '80vw',
+          maxWidth: '97vw',
           maxHeight: '97vh',
           height: '100%',
           width: '100%',
@@ -510,7 +513,8 @@ export class ListarOrdenesComponent implements OnInit {
     }
 
     const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
-      maxWidth: '80vw',
+      // maxWidth: '80vw',
+      maxWidth: '97vw',
       maxHeight: '90vh',
       height: '100%',
       width: '100%',

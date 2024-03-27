@@ -7,10 +7,26 @@
     color: white;
 };
 
-
 .chipStylesSinInfo {
     width: max-content;
     display: block;
     text-align: center;
     min-width: 800px;
+};
+
+  
+legend {
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 20px;
+    font-size: 21px;
+    line-height: 40px;
+    color: #999999;
+    border: 0;
+    border-bottom: 1px solid #e5e5e5;
+};
+
+._bg_primary:disabled{
+    background-color: #999999;
 };

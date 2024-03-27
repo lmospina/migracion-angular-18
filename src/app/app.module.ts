@@ -220,6 +220,7 @@ import { DocumentosGeneradosAsc1Component } from './component_modules/documentos
 import { AjustarPrecioAsc1Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/asc1/ajustar-precio-asc1/ajustar-precio-asc1.component';
 import { I008Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i008/i008.component';
 import { I011Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i011/i011.component';
+import { E017Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e017/e017.component';
 
 @NgModule({
   declarations: [
@@ -420,6 +421,7 @@ import { I011Component } from './component_modules/documentosbodegas/documentos-
     AjustarPrecioAsc1Component,
     I008Component,
     I011Component,
+    E017Component,
   ],
   imports: [
     HttpClientModule,

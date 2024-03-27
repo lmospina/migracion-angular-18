@@ -1,0 +1,95 @@
+<!-- <p>e017 works!</p> -->
+<div style="width: 100%;">
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+        <div>
+            <p></p>
+            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip style="width: max-content;
+                            display: block;
+                            text-align: center;
+                            min-width: 800px;
+                            background: hsl(223, 61%, 47%);
+                            color: white;">
+                    PREFIJO {{data.prefijo}} | No. TMP # {{doc_tmp_id}}</mat-chip>
+            </mat-chip-list>
+            <p></p>
+        </div>
+        <hr style="width:100%;">
+    </div>
+    <div style="width: 60%;">
+        <div class="container">
+
+            <div class="quadrant mat-form-field">
+                <fieldset>
+                    <app-dft-select-srch-ngx [config]="config" [data]="listaFarmacias" [value]="farmacia"
+                        placeholder="Farmacia Destino" class="dft_mr_right_10" _width="calc(100% - 5px)"
+                        (valueChange)="asignar('farmacia',$event)" [activo]="esTemporal()">
+                    </app-dft-select-srch-ngx>
+                </fieldset>
+            </div>
+
+            <div class="quadrant mat-form-field " style=" height:100%;">
+                <fieldset style=" height:100%;">
+                    <textarea matInput style=" height:100%; position: relative;" rows="2"
+                        class="dft_mr_right_10 mat-form-field-wrapper" [(ngModel)]='observacion'
+                        placeholder="Observación" _width="calc(100% - 5px)" [disabled]="esTemporal()"></textarea>
+                </fieldset>
+                <hr>
+            </div>
+
+        </div>
+    </div>
+    <br>
+    <div style="width: 100%;">
+        <div>
+            <legend>Lista Productos</legend>
+
+            <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                [disabled]="disableBtnProducto()" (click)="btn_seleccionar_productos()">
+                <span class="glyphicon glyphicon-plus"></span> Buscar Productos
+            </button>
+        </div>
+        <br>
+        <div>
+
+            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+                #my_table_ class="material striped"
+                [rows]="listProductoAdd"
+                [headerHeight]="50" 
+                [columnMode]="tabla.ColumnMode.force"
+                [rowHeight]="32"
+                [limit]="tabla.limit" 
+                [footerHeight]="50"
+                [scrollbarH]="tabla.scrollH">
+                <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
+                    <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                        <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Codigo Producto')" style="padding:0px; text-align: center;">
+                            <button class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
+                                {{row[col['prop']]}}
+                        </span>
+                        <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones' && col['name'] !== 'Codigo Producto')" style="padding:0px; text-align: center;">
+                            {{row[col['prop']]}}
+                        </span>
+                        <button mat-icon-button style="color: red; text-align: center;" (click)="eliminarItem(row)">
+                            <i class="bi bi-x-square-fill"></i>
+                        </button>
+
+                    </ng-template>
+                </ngx-datatable-column>
+            </ngx-datatable>
+
+        </div>
+    </div>
+</div>
+<div style="position: fixed; bottom: 0; width: 86%; padding-bottom: 0.8%;   text-align: center; " >
+        
+    <button type="button" style="background-color: #5cbc5c;" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" [disabled]="!esTemporal()"
+         (click)="crearDocumento()">
+        <span class="glyphicon glyphicon-plus"></span> Crear Documento
+    </button>
+    <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" [disabled]="!esTemporal()"
+        (click)="eliminarGetDocTemporal()">
+        <span class="glyphicon glyphicon-plus"></span> Eliminar Temporal
+    </button>
+</div>

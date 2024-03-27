@@ -29,6 +29,11 @@ export default class I011Controller {
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 
+    async listarNovedades(req:Request, res:Response){
+        let response = await this.I011Query.listarNovedades()
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
     async listarDevoluciones(req:Request, res:Response){
         let data: any = req.query
         let campos = [
@@ -40,6 +45,34 @@ export default class I011Controller {
         let response = await this.I011Query.listarDevoluciones(data)
         res.send(this.Glb.r({ error: false, payload: response }));
     }
+
+    async consultarDetalleDevolucion(req:Request, res:Response){
+        let data: any = req.query
+        let campos = [
+            {op: 'numero_doc', txt: 'Numero Documento'},
+            {op: 'prefijo', txt: 'Prefijo'},
+            {op: 'empresa_id', txt: 'Empresa Id'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.I011Query.consultarDetalleDevolucion(data)
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async consultarProductosValidados(req:Request, res:Response){ //FALTA POR ORGANIZAR
+        let data: any = req.query
+        let campos = [
+            {op: 'numero_doc', txt: 'Numero Documento'},
+            {op: 'prefijo', txt: 'Prefijo'},
+            {op: 'empresa_id', txt: 'Empresa Id'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.I011Query.consultarProductosValidados(data)
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+
         
     // async listarProductosRecepcionMercancia(req:Request, res:Response){
     //     let data: any = req.query

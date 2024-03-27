@@ -1,16 +1,25 @@
 <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css" integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous">
 
-<div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px; padding: 1rem;">
+<div id="miDiv">
 
     <!-- Titulo Formulario -->
-    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <!-- <div class="dft_flex_nowrap dft_justify_center dft_align_center">
         <mat-toolbar>
             <span style="margin-inline: auto;">{{ title }}</span>
         </mat-toolbar>
     </div>
-    <!-- <div class="dft_mr_top_20" style="text-align: center;">
+    <div class="dft_mr_top_20" style="text-align: center;">
         <h3>{{ descripcion }}</h3>
     </div> -->
+    <div style="width: 100%;">
+        <div style="text-align: center; padding-bottom: 5px;">
+            <h1 style="margin-bottom:5px; display: inline;">{{ title }}</h1>
+            <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+                <mat-icon class="close-icon" color="warn">close</mat-icon>
+            </button>
+            <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+        </div>
+    </div>
     <!-- <div class="dft_mr_top_20" style="text-align: center;align-items: center;">
         <h2 style="margin-left: auto;margin-right: auto;">Columnas</h2>
         <table class="center" style="border: 1px solid black;margin-left: auto;margin-right: auto;">
@@ -19,7 +28,7 @@
             </tr>
           </table>
     </div> -->
-    <br>
+    <!-- <br> -->
     <div class="container" appDnd (fileDropped)="onChange($event)">
         <input type="file" #fileDropRef id="fileDropRef" multiple (change)="onChange($event)" />
         <svg xmlns="http://www.w3.org/2000/svg" width="63" height="64" viewBox="0 0 63 64">
@@ -39,9 +48,8 @@
     </div>
 
     <div style="padding: 15px;">
-
         <hr class="style-gradient dft_mr_top_20 dft_mr_bottom_10">
-        <h3 mat-subheader class="row" *ngFor="let f of files; let ind = index" style="text-align: center; font-style: italic;">Archivo cargado</h3>
+        <!-- <h3 mat-subheader class="row" *ngFor="let f of files; let ind = index" style="text-align: center; font-style: italic;">Archivo cargado</h3> -->
         <div class="row fileItem" *ngFor="let f of files; let ind = index" style="margin-inline: auto;">
             <div class="col-sm-12 fileItemIconDiv" (click)="openConfirmDialog(ind);">
                 <i class="fileItemIcon fa-3x"></i>
@@ -50,7 +58,7 @@
                 <span>{{f.name}}</span>
             </div>
         </div>
-        <hr class="style-gradient" *ngFor="let f of files; let ind = index">
+        <!-- <hr class="style-gradient" *ngFor="let f of files; let ind = index"> -->
     </div>
     <div class="row" style="direction: rtl;">
         <button mat-button class="_bg_primary _color_white dft_mr_right_5" [disabled]="disableButton" (click)="aceptClick($event)">Subir</button>

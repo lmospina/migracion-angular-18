@@ -173,6 +173,37 @@
                 </ngx-datatable>
                 </div>
             </div>
+            <div [ngStyle]="{'display': (tipo_doc == 'E017') ? '': 'none'}">
+                <div [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}">
+                    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+                    #my_table_ class="material striped"
+                    [rows]="listProducto"
+                    [headerHeight]="50" 
+                    [columnMode]="tabla.ColumnMode.force"
+                    [rowHeight]="32"
+                    [limit]="tabla.limit" 
+                    [footerHeight]="50"
+                    [scrollbarH]="tabla.scrollH"
+                    [loadingIndicator]="loading">
+                    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnasProdutos.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
+                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Codigo')" style="padding:0px; text-align: center;">
+                                <button class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
+                                    {{row[col['prop']]}}
+                            </span>
+                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opcion' && col['name'] !== 'Codigo')" style="padding:0px; text-align: center;">
+                                {{row[col['prop']]}}
+                            </span>
+                            <input matInput class="_input" type="number" placeholder="0" [(ngModel)]="row.cantidad" *ngIf="( col['name'] === 'Cantidad')" style="padding:0px; text-align: center;">
+                            <button mat-icon-button *ngIf="(col['name'] === 'Opcion')" style="color: #2a4fc6; text-align: center;"
+                                (click)="seleccionar_producto_E017(row)">
+                                <i class="bi bi-check-circle-fill"></i>
+                            </button>
+                        </ng-template>
+                    </ngx-datatable-column>
+                </ngx-datatable>
+                </div>
+            </div>
         </div>
 
         <br>

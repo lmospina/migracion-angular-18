@@ -190,7 +190,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
       this._snackBar.open(validarCampos.msg, "e");
       return;
     } else if (producto.cantidad <= 0) {
-      this._snackBar.open("la cantiadad no puede ser menor o igual a 0", "e");
+      this._snackBar.open("la cantidad no puede ser menor o igual a 0", "e");
       return;
     }
 
@@ -244,7 +244,50 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   }
 
+  async seleccionar_producto_E017(producto) {
 
+    var validaccion =this.validarCampos(producto);
+    
+
+    if (producto.cantidad <= 0) {
+      this._snackBar.open(`la cantidad no puede ser igual menor a 0`,'w');
+      return;
+    } else if (validaccion.continuar) {
+      this._snackBar.open(validaccion.msg,'w');
+      return;
+    }else if (producto.cantidad > producto.existencia) {
+      this._snackBar.open(`la cantidad no puede ser mayor a la existecia`,'w');
+      return;
+    }
+    
+    if (this.data.doc_tmp_id === "" || this.data.doc_tmp_id === "00000") {
+      var obj_new_cod= {
+        
+        bodega_seleccionada: this.data.tercero,
+        observacion: this.data.observacion,
+        bodegas_doc_id: this.data.bodegas_doc_id
+      }
+
+      
+
+      let newDocTemporal = await this.ListarClientesDocumentosService.post('newDocTemporal', obj_new_cod, 'E017');
+      if (this._snackBar.valError(newDocTemporal)) return;
+      this.data.doc_tmp_id = newDocTemporal.payload
+    }
+
+    var obj = {
+      ...producto,
+      doc_tmp_id: this.data.doc_tmp_id,
+      total_costo: producto.cantidad * producto.costo
+    } 
+
+    let agregarItem = await this.ListarClientesDocumentosService.post('agregarItem', obj, 'E017');
+    if (this._snackBar.valError(agregarItem)) return;
+    this._snackBar.open(`producto agregado correctamente`,'s');
+
+
+  }
+  
   validarCampos(producto)
   {
 
@@ -383,6 +426,18 @@ export class ListarProductosDocumentosComponent implements OnInit {
         { name: 'Fecha. Vencimiento', prop: 'fecha_vencimiento', width: 200 },
         { name: 'Lote', prop: 'lote', width: 200 },
         { name: 'Opcion', prop: 'dft_action', width: 100 },
+
+      ];
+      this.columnasProdutos.cols = columnsProdutos;
+    } else if (this.tipo_doc =='E017') {
+      let columnsProdutos: any = [
+        { name: 'Codigo', prop: 'codigo_producto', width: 250 },
+        { name: 'Descripcion', prop: 'descripcion', width: 475 },
+        { name: 'Existencias', prop: 'existencia', width: 225 },
+        { name: 'Cantidad', prop: '',width:200 },
+        { name: 'Fecha. Vencimiento', prop: 'fecha_vencimiento', width: 225 },
+        { name: 'Lote', prop: 'lote', width: 200 },
+        { name: 'Opcion', prop: 'lote', width: 200 },
 
       ];
       this.columnasProdutos.cols = columnsProdutos;

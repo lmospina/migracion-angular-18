@@ -102,7 +102,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     console.log("this.data.vista ----------------------------------- ",this.data.vista);
     this.subscribeOpenedMenu()
     this.inicializarTablaProductos()
-    // this.inicializarTablaNew();
+    this.inicializarTablaNew();
     this.tabla.resizeTable(300);
     
     if (this.data.vista != 0) {
@@ -377,7 +377,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     let width = 150;
     let columns:any = [
       {name: 'Codigo Producto', prop: 'codigo_producto', width: 1},
-      {name: 'Descripcion', prop: 'descripcion_producto', width: 400},
+      {name: 'Descripcion', prop: 'descripcion_producto', width: 1},
       {name: 'Estado Invima', prop: 'estado_invima', width: 1},
       {name: 'Precio Regulado', prop: 'precio_regulado', width: 1},
       {name: 'Ultima Compra', prop: 'ultima_compra', width: 1},
@@ -396,12 +396,10 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
 
   inicializarTablaProductos(){
-    console.log("inicializarTablaProductos entra aqui -------------------");
-    
     let width = 150;
     let columns2:any = [
       {name: 'Codigo Producto', prop: 'codigo_producto', width: 1},
-      {name: 'Descripcion', prop: 'descripcion_producto', width: 400},
+      {name: 'Descripcion', prop: 'descripcion_producto', width: 250},
       {name: 'Politicas', prop: 'politicas', width: 1},
       {name: 'Cantidad Solicitada', prop: 'cantidad_solicitada', width: 1},
       {name: 'Cantidad Pendiente', prop: 'cantidad_pendiente', width: 1},
@@ -409,6 +407,10 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       {name: 'Ultima Compra', prop: 'ultima_compra', width: 1},
       {name: 'Opciones', prop: 'opciones', width: 1},
     ];
+    columns2.forEach(col => {
+      // col.width = (col.width / totalWidth) * 100 + '%';
+      col.width = col.width + '%';
+    });
     this.columnas2.cols = columns2
   }
 

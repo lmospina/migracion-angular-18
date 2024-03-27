@@ -72,7 +72,7 @@ export class ListarOrdenesComponent implements OnInit {
   async ngOnInit() {
     this.subscribeOpenedMenu()
     this.inicializarTabla();
-    this.tabla.resizeTable(100);
+    this.tabla.resizeTable(300);
     this.obtenerLaboratorios()
   }
 
@@ -151,7 +151,8 @@ export class ListarOrdenesComponent implements OnInit {
       }
 
       const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
-        maxWidth: '80vw',
+        // maxWidth: '80vw',
+        maxWidth: '97vw',
         maxHeight: '97vh',
         height: '100%',
         width: '100%',
@@ -192,7 +193,8 @@ export class ListarOrdenesComponent implements OnInit {
         }
 
         const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
-          maxWidth: '80vw',
+          // maxWidth: '80vw',
+          maxWidth: '97vw',
           maxHeight: '97vh',
           height: '100%',
           width: '100%',
@@ -258,7 +260,8 @@ export class ListarOrdenesComponent implements OnInit {
         }
 
         const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
-          maxWidth: '80vw',
+          // maxWidth: '80vw',
+          maxWidth: '97vw',
           maxHeight: '97vh',
           height: '100%',
           width: '100%',
@@ -434,20 +437,34 @@ export class ListarOrdenesComponent implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns:any = [
-      {name: 'Nov', prop: 'alerta_ingreso', width: 46},
-      {name: 'Orden', prop: 'numero_orden', width: 60},
-      {name: 'Proveedor', prop: 'nombre_proveedor', width: 450},
-      {name: 'Estado', prop: 'descripcion_estado', width: 60},
-      {name: 'Observacion', prop: 'observacion', width: 388},
-      {name: 'Bodega', prop: 'nombre_bodega', width: 151},
-      {name: 'Digitacion', prop: 'estado_digitacion', width: 95},
-      {name: 'F Registro', prop: 'fecha_registro', width: 80},
-      {name: 'F Recibida', prop: 'fecha_recibido', width: 87},
-      {name: 'F Verificacion', prop: 'fecha_verificado', width: 87},
-      {name: 'F Ingreso', prop: 'fecha_ingreso', width: 70},
-      {name: 'Opciones', prop: 'opciones', width: 75},
+      {name: 'Nov', prop: 'alerta_ingreso', width: 1},
+      {name: 'Orden', prop: 'numero_orden', width: 1},
+      {name: 'Proveedor', prop: 'nombre_proveedor', width: 330},
+      {name: 'Estado', prop: 'descripcion_estado', width: 1},
+      {name: 'Observacion', prop: 'observacion', width: 300},
+      {name: 'Bodega', prop: 'nombre_bodega', width: 100},
+      {name: 'Digitacion', prop: 'estado_digitacion', width: 1},
+      {name: 'F Registro', prop: 'fecha_registro', width: 1},
+      {name: 'F Recibida', prop: 'fecha_recibido', width: 1},
+      {name: 'F Verificacion', prop: 'fecha_verificado', width: 1},
+      {name: 'F Ingreso', prop: 'fecha_ingreso', width: 1},
+      {name: 'Opciones', prop: 'opciones', width: 1},
     ];
-    this.autorizacionesObj.columns = columns;
+    // this.autorizacionesObj.columns = columns;
+
+    // Calcular el ancho total de las columnas
+    const totalWidth = columns.reduce((total, col) => total + col.width, 0);
+
+    console.log("this.totalWidth ---------------------- ", totalWidth);
+    // Calcular los anchos relativos en porcentaje
+    columns.forEach(col => {
+      // col.width = (col.width / totalWidth) * 100 + '%';
+      col.width = col.width + '%';
+    });
+    console.log("this.columnas ---------------------- ", this.columnas);
+    
+    
+    this.columnas.cols = columns;
   }
 
   toggle(col, columnsObj) {
@@ -496,7 +513,8 @@ export class ListarOrdenesComponent implements OnInit {
     }
 
     const dialogRef = this.dialog.open(FormCrearOrdenCompraComponent, {data: data,
-      maxWidth: '80vw',
+      // maxWidth: '80vw',
+      maxWidth: '97vw',
       maxHeight: '90vh',
       height: '100%',
       width: '100%',

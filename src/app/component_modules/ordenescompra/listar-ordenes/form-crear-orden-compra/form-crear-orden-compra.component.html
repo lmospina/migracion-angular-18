@@ -278,7 +278,7 @@
                                     [scrollbarH]="tabla.scrollH"
                                     [reorderable]="true"
                                 >
-                                    <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+                                    <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width" [canAutoResize]="true">
                                         <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
                                             <span class="ng-star-inserted centrarVerticalSpanText" *ngIf="(row[col.prop] !== 'dft_action' && col.prop !== 'cantidad' && col.prop !== 'ultima_compra' && col.prop !== 'estado_invima')">
                                                 {{row[col.prop]}}</span>

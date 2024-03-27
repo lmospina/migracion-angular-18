@@ -73,7 +73,7 @@ export class ListarOrdenesComponent implements OnInit {
     this.subscribeOpenedMenu()
     this.inicializarTabla();
     this.tabla.resizeTable(300);
-    this.obtenerLaboratorios()
+    // this.obtenerLaboratorios()
   }
 
   subscribeOpenedMenu(){
@@ -135,10 +135,11 @@ export class ListarOrdenesComponent implements OnInit {
       let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload
 
       let observacion = listadoDetalleOrdenCompra[0].observacion
-      let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero, id: listadoDetalleOrdenCompra[0].codigo_proveedor_id};
       let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un, id: listadoDetalleOrdenCompra[0].codigo_unidad_negocio}
-      let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga, id: listadoDetalleOrdenCompra[0].tercero_id}
-
+      let proveedorVista = listadoDetalleOrdenCompra[0];
+      let bodegaVista = listadoDetalleOrdenCompra[0]
+      // let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero, id: listadoDetalleOrdenCompra[0].codigo_proveedor_id};
+      // let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga, id: listadoDetalleOrdenCompra[0].tercero_id}
 
       let data = {
         vista: 1,
@@ -172,11 +173,11 @@ export class ListarOrdenesComponent implements OnInit {
 
         let observacion = listadoDetalleOrdenCompra[0].observacion
 
-        let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
+        let proveedorVista = listadoDetalleOrdenCompra[0];
+        let bodegaVista = listadoDetalleOrdenCompra[0]
         let proveedorId = listadoDetalleOrdenCompra[0].codigo_proveedor_id
         let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
         let undNegocioId = listadoDetalleOrdenCompra[0].codigo_unidad_negocio
-        let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
         let bodegaId = listadoDetalleOrdenCompra[0].tercero_id
 
         let data = {
@@ -242,9 +243,11 @@ export class ListarOrdenesComponent implements OnInit {
         let listadoDetalleOrdenCompra = dataListDetalleOrdenCompra.payload
 
         let observacion = listadoDetalleOrdenCompra[0].observacion
-        let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
         let undNegocioVista = {name: listadoDetalleOrdenCompra[0].descripcion_un}
-        let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
+        let proveedorVista = listadoDetalleOrdenCompra[0];
+        let bodegaVista = listadoDetalleOrdenCompra[0]
+        // let proveedorVista = {name: listadoDetalleOrdenCompra[0].nombre_tercero};
+        // let bodegaVista = {name: listadoDetalleOrdenCompra[0].descripcion_bdga}
 
         const observaciones = await this.OrdenesCompraService.listarObservaciones()
 
@@ -497,7 +500,7 @@ export class ListarOrdenesComponent implements OnInit {
       this.filtroBusqueda = (event.which === 13) ? event.target.value : filtro;
       await this.listarOrdenes();
       this.inicializarTabla();
-      this.tabla.resizeTable(100);
+      this.tabla.resizeTable(300);
     }
   }
 

@@ -580,9 +580,7 @@ class Query {
             FROM
                 terceros
             WHERE tercero_id ILIKE '%${obj}%'
-            or nombre_tercero ILIKE '%${obj}%'
-            LIMIT
-                '25'`;
+            or nombre_tercero ILIKE '%${obj}%'`;
 
         const query_0 = knex.raw(sql);
         // console.log("listarBodegas Query ---------------- "/*, query_0.toString()*/);
@@ -2578,6 +2576,98 @@ class Query {
         let sql = " update recepcion_mercancia set estado = '2' where  id = :1 ; ";
 
         let query = knex.raw(sql, {1:obj.recepcion_id});
+        if (transaccion) 
+            query.transacting(transaccion)
+        // console.log("finalizarRecepcionMercancia Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query, true, transaccion);
+        return this.Global.checkQueryAll(result, 'Se ha presentado un error al actualizar la recepcion de mercancia', null, null, transaccion);
+    }
+
+    async consultarOrdenCompra(numero_orden, empresaId){
+        let sql = " SELECT \
+            a.orden_pedido_id as numero_orden,\
+            a.empresa_id,\
+            a.codigo_proveedor_id,\
+            a.tipo_id_tercero as tipo_id_destino,\
+            a.tercero_id as id_destino,\
+            td.direccion as direccion_destino,\
+            td.nombre_tercero as nombre_destino,\
+            e.tipo_id_tercero,\
+            e.tercero_id,\
+            e.nombre_tercero,\
+            e.direccion,\
+            e.telefono,\
+            a.codigo_unidad_negocio,\
+            d.descripcion,\
+            d.imagen,\
+            a.estado, \
+            j.id as nit,\
+            CASE WHEN a.estado = '0' THEN 'Ingresada en bodega' \
+                WHEN a.estado = '1' THEN 'Activa' \
+                WHEN a.estado = '2' THEN 'Anulado' \
+                WHEN a.estado = '3' THEN 'Recibida en bodega' \
+                WHEN a.estado = '4' THEN 'Verificada en bodega' \
+                WHEN a.estado = '5' THEN 'Bloqueada'\
+                WHEN a.estado = '6' THEN 'Verificado con Pdt' END as descripcion_estado,\
+            a.sw_orden_compra_finalizada,\
+            CASE WHEN a.sw_orden_compra_finalizada = '0' THEN 'En Proceso ...'\
+                WHEN a.sw_orden_compra_finalizada = '1' THEN 'Finalizada' END as estado_digitacion,\
+            i.observacion_contrato,\
+            a.observacion,\
+            a.usuario_id,\
+            c.nombre,\
+            h.subtotal,\
+            h.valor_iva,\
+            h.total,\
+            To_char(a.fecha_orden, 'dd-mm-yyyy') as fecha_registro,\
+            coalesce(To_char(a.fecha_recibido,'dd-mm-yyyy'),'') as fecha_recibido,\
+            coalesce(To_char(a.fecha_verificado,'dd-mm-yyyy'),'') as fecha_verificado,\
+            CASE WHEN COALESCE (g.orden_pedido_id, 0) = 0 then 0 else 1 end as tiene_ingreso_temporal, \
+            k.bodega as bodega_destino,\
+            k.empresa_id as empresa_destino,\
+            k.centro_utilidad as centro_utilidad_destino,\
+            l.descripcion as descripcion_bodega_destino,\
+            l.ubicacion as ubicacion_bodega_destino,\
+            m.id as unidad_negocio_nit\
+            FROM compras_ordenes_pedidos a \
+            INNER JOIN empresas j ON j.empresa_id=a.empresa_id \
+            inner join terceros_proveedores b on a.codigo_proveedor_id = b.codigo_proveedor_id   and b.empresa_id  = '"+empresaId+"'\
+            inner join terceros e on b.tipo_id_tercero = e.tipo_id_tercero and b.tercero_id = e.tercero_id\
+            inner join system_usuarios c on a.usuario_id = c.usuario_id\
+            left join unidades_negocio d on a.codigo_unidad_negocio = d.codigo_unidad_negocio\
+            left join empresas as m on d.empresa_id = m.empresa_id\
+            left join (\
+                select aa.orden_pedido_id from inv_bodegas_movimiento_tmp_ordenes_compra aa\
+            ) as g on a.orden_pedido_id = g.orden_pedido_id\
+            left join (\
+                select aa.numero_orden, SUM(subtotal) AS subtotal, SUM(valor_iva) AS valor_iva, SUM(total) AS total  from (\
+                    select\
+                    a.orden_pedido_id as numero_orden,\
+                    (a.numero_unidades::integer * a.valor) as subtotal,\
+                    ((a.porc_iva / 100) * (a.numero_unidades::integer * a.valor)) as valor_iva,\
+                    ((a.numero_unidades::integer * a.valor) + ((a.porc_iva / 100) * (a.numero_unidades::integer * a.valor))) as total\
+                    from compras_ordenes_pedidos_detalle as a\
+                ) aa GROUP BY 1\
+            ) as h on a.orden_pedido_id = h.numero_orden\
+            left join (\
+                select bb.codigo_proveedor_id, bb.observaciones as observacion_contrato from contratacion_produc_proveedor bb\
+            ) as i on a.codigo_proveedor_id = i.codigo_proveedor_id\
+            left join compras_ordenes_destino k on k.orden_compra_id = a.orden_pedido_id\
+            left join bodegas l on l.bodega = k.bodega and l.empresa_id = k.empresa_id and l.centro_utilidad = k.centro_utilidad\
+            left join terceros td on a.tipo_id_tercero = td.tipo_id_tercero and a.tercero_id = td.tercero_id \
+            WHERE a.orden_pedido_id = :1 ";
+
+        let query = knex.raw(sql, {1:numero_orden});
+        // console.log("consultarOrdenCompra Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query , true);
+        return this.Global.checkQueryAll(result);
+    }
+
+    async modificarObservacion(numero_orden, observacion, transaccion = null){
+
+        var sql = "  update compras_ordenes_pedidos set observacion = :2 where orden_pedido_id = :1 and (estado= '1' or estado = '3' or estado = '4' or estado = '6') ";
+
+        let query = knex.raw(sql, {1:numero_orden, 2:observacion});
         if (transaccion) 
             query.transacting(transaccion)
         // console.log("finalizarRecepcionMercancia Query ---------------------------------- ", this.Global.sql(query));

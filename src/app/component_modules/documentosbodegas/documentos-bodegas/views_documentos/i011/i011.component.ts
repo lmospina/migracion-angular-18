@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router } from "@angular/router";
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 import Tabla from 'src/app/helpers_g/tabla';
+import Texto from 'src/app/helpers_g/texto';
 import { I011Service } from 'src/app/services/bodegas/I011/i011.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 
@@ -38,6 +39,7 @@ export class I011Component implements OnInit {
     constructor(
         private router: Router,
         public tabla: Tabla,
+        public texto: Texto,
         private _snackBar: SnackBarService,
         private  service: I011Service,
         public dialog: MatDialog,
@@ -48,7 +50,7 @@ export class I011Component implements OnInit {
 
     async ngOnInit(): Promise<void> {
         console.log("this.data in I008 >>> ", this.data);
-        this.doc_tmp_id = (this.data.doc_tmp_id != null && this.data.doc_tmp_id != 0) ? this.data.doc_tmp_id : this.doc_tmp_id;
+        this.doc_tmp_id = (this.data.doc_tmp_id != null && this.data.doc_tmp_id != 0 && this.data.doc_tmp_id != undefined) ? this.data.doc_tmp_id : this.doc_tmp_id;
         await this.listarBodegas()
         await this.listarEmpresas()
         this.subscribeOpenedMenu()
@@ -57,9 +59,14 @@ export class I011Component implements OnInit {
 
         if (this.doc_tmp_id > 0) {
             this.valueBodegas = this.listaBodegas.find(item => item.bodega === this.data.bodega)
-            this.valueEmpresas = this.listaEmpresas.find(item => item.empresa_id === this.data.farmacia_id)
+            this.valueEmpresas = this.listaEmpresas.find(item => item.empresa_id === this.data.farmacia_id.trim())
+            await this.listarDevoluciones()
             this.valueDocumento = this.listaDocumento.find(item => item.numero === this.data.numero_edb)
+            this.valueObservacion = this.data.observacion? this.data.observacion : ''
+            await this.consultarDetalleDevolucion()
             await this.consultarProductosValidados()
+            this.listarNovedades()
+            this.inicializarTabla()
             this.inicializarTabla2()
             this.tabla.resizeTable(300)
         }
@@ -81,12 +88,64 @@ export class I011Component implements OnInit {
         }
     }
 
+    asignarTabla(campo:string, $event, index:number){
+        if (campo = 'listaNovedades') {
+            this[campo][index].novedad = $event;
+        }
+    }
+
     atras(){
         this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
     }
 
     esTemporal() {
-        return (this.doc_tmp_id != null && this.doc_tmp_id != 0) ? true : false;
+        return (this.doc_tmp_id != null && this.doc_tmp_id != 0 && this.doc_tmp_id != undefined) ? true : false;
+    }
+
+    eliminarTmp(){
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: 'Mensaje del Sistema', mensaje: 'Desea eliminar el documento?'},
+        });
+    
+        dialogRef.afterClosed().subscribe(async result => {
+            if(result == true){
+                await this.eliminarGetDocTemporal()
+                this.valueDocumento = undefined
+                this.ListaProductosDevueltos = undefined
+                this.ListaProductosValidados = undefined
+                this.valueObservacion = undefined
+                this.doc_tmp_id = 0
+                this.inicializarTabla()
+                this.inicializarTabla2()
+                this.tabla.resizeTable(300)
+            }
+        })
+    }
+
+    actualizarProducto(row){
+        console.log("actualizarProducto ------------------------ ", row);
+        
+    }
+
+    adicionarProducto(row){
+        console.log("adicionarProducto ------------------------ ", row);
+        
+    }
+
+    habilitarAdicion(row){
+        if (row.cantidad_ingresada == undefined || row.cantidad_ingresada == "" || parseInt(row.cantidad_ingresada) <= 0) {
+            console.log("entra en cantidad_ingresada vacia o 0");
+            return true
+        }else if (row.novedad == undefined || row.novedad == "") {
+            console.log("entra en novedad vacia o undefined");
+            return true
+        }else if (parseInt(row.cantidad_ingresada) > parseInt(row.cantidad)) {
+            this._snackBar.open('la cantidad ingresada no puede superar la cantidad enviada', 'w')
+            return true
+        }else{
+            return false
+        }
+
     }
 
 
@@ -121,11 +180,10 @@ export class I011Component implements OnInit {
             { name: 'Torre', prop: 'torre', width: 1 },
             { name: 'Codigo', prop: 'codigo_producto', width: 1 },
             { name: 'Descripcion', prop: 'descripcion', width: 400 },
-            { name: 'Cantidad', prop: 'cantidad', width: 1 },
             { name: 'Fecha. Vencimiento', prop: 'fecha_vencimiento', width: 1 },
             { name: 'Lote', prop: 'lote', width: 1 },
-            { name: 'Cantidad Ingresar', prop: 'cantidad_ingresar', width: 1 },
-            { name: 'Novedad', width: 1 },
+            { name: 'Cantidad', prop: 'cantidad', width: 1 },
+            { name: 'Novedad', prop: 'novedad', width: 1 },
             { name: 'Opcion', width: 1 },
         ];
         this.columnas2.cols = columns
@@ -181,7 +239,8 @@ export class I011Component implements OnInit {
         this.loading = false
         if(this._snackBar.valError(result)) return []
         result.payload.forEach(element => {
-            element.cantidad_ingresar = 0
+            element.cantidad_ingresada = 0
+            element.novedad = undefined
         });  
         
         return this.ListaProductosDevueltos = result.payload
@@ -197,4 +256,19 @@ export class I011Component implements OnInit {
         if(this._snackBar.valError(result)) return []
         return this.ListaProductosValidados = result.payload
     }
+
+    async eliminarGetDocTemporal(){
+        this.service.comunicacionesService.showLoader()
+        let obj = {
+            doc_tmp_id: this.doc_tmp_id,
+            numero: this.valueDocumento.numero,
+            prefijo: this.valueDocumento.prefijo,
+            listado: this.ListaProductosValidados
+        }
+        let result = await this.service.post('eliminarGetDocTemporal', obj);
+        this.service.comunicacionesService.hideLoader()
+        if (this._snackBar.valError(result)) return;
+        this._snackBar.open(`Se elimino el documento temporal exitosamente`);
+    }
+
 }

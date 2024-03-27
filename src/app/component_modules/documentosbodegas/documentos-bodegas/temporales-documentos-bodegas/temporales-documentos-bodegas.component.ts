@@ -5,6 +5,7 @@ import { TemporalesDocumentosBodegasService } from 'src/app/services/bodegas/tem
 import { Router } from "@angular/router";
 import { MatDialog } from '@angular/material/dialog';
 import { I002Service } from 'src/app/services/bodegas/I002/i002.service';
+import { I011Service } from 'src/app/services/bodegas/I011/i011.service';
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 
 @Component({
@@ -37,6 +38,7 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
     private router: Router,
     public dialog: MatDialog,
     private service: I002Service,
+    private serviceI011: I011Service,
   ) { }
 
   /**
@@ -114,7 +116,7 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
         if(result == true){
             this.eliminar_item(row )
         }
-
+        
     })
   }
   async eliminar_item(row)
@@ -123,6 +125,10 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
 
     if (row.tipo_doc_bodega_id == 'I002') {
       await this.deleteGetDocTemp(row)
+      await this.listarDocumetosTemporales('');
+    }else if (row.tipo_doc_bodega_id == 'I011'){
+      let result = await this.consultarProductosValidados(row)
+      await this.eliminarGetDocTemporal(row, result)
       await this.listarDocumetosTemporales('');
     }else{
       var obj = {
@@ -135,6 +141,29 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
       if (this._snackBar.valError(eliminar_documento)) return;
       var a =this.listarDocumetosTemporales('');
     }
+  }
+
+  async consultarProductosValidados(row){
+    let obj = {
+      numero_doc: row.doc_tmp_id,
+    }
+    let result = await this.serviceI011.get('consultarProductosValidados', obj)
+    if(this._snackBar.valError(result)) return []
+    return result.payload
+  }
+
+  async eliminarGetDocTemporal(row, listado){
+    this.serviceI011.comunicacionesService.showLoader()
+    let obj = {
+      doc_tmp_id: row.doc_tmp_id,
+      numero: row.numero_edb,
+      prefijo: row.prefijo,
+      listado: listado
+    }
+    let result = await this.serviceI011.post('eliminarGetDocTemporal', obj);
+    this.serviceI011.comunicacionesService.hideLoader()
+    if (this._snackBar.valError(result)) return;
+    this._snackBar.open(`Se elimino el documento temporal exitosamente`);
   }
 
   async deleteGetDocTemp(row){

@@ -26,6 +26,9 @@ router.route('/listarNovedades')
 router.route('/consultarProductosValidados')
     .get((req:any, res:any) => tcWrapper(I011.consultarProductosValidados, wrap, req, res)());
 
+router.route('/eliminarGetDocTemporal')
+    .post((req:any, res:any) => tcWrapper(I011.eliminarGetDocTemporal, wrap, req, res)());
+
 // router.route('/listarProductosRecepcionMercancia')
 //     .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarProductosRecepcionMercancia, wrap, req, res)());
 

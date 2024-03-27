@@ -99,52 +99,59 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     }
 
   async ngOnInit(){
-    console.log("this.data.vista ----------------------------------- ",this.data.vista);
-    this.subscribeOpenedMenu()
-    this.inicializarTablaProductos()
-    this.inicializarTablaNew();
-    this.tabla.resizeTable(300);
+    console.log("this.data.vista ----------------------------------- ",this.data);
+    await this.subscribeOpenedMenu()
+    await this.inicializarTablaProductos()
+    await this.inicializarTablaNew();
+    await this.tabla.resizeTable(300);
     
     if (this.data.vista != 0) {
       if (this.data.vista == 1 || this.data.vista == 3) {
         this.vistaDisable = true
         this.disableButton = true
-        this.inicializarTablaProductos()
-        this.tabla.resizeTable(300);
+        await this.inicializarTablaProductos()
+        await this.tabla.resizeTable(300);
       }
-
+      
       this.codigoOrdenCompra = this.data.orden
       this.undNegocio.push(this.data.undNegocioVista)
       this.proveedores.push(this.data.proveedorVista)
       this.bodega.push(this.data.bodegaVista)
       this.observacion = this.data.observacion
-
+      
       this.negocioSeleccionado = this.undNegocio[0].id
       this.proveedorSeleccionado = this.proveedores[0].id
       this.bodegaSeleccionada = this.bodega[0].id
       this.validarDatos()
+
     }
 
     this.empresaId = JSON.parse(localStorage.getItem("data")  || '{}').empresa_id;
     if (this.data.vista != 3 && this.data.vista == 0) {
       await this.listarDetalleOrdenCompra()
       // this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
-      this.inicializarTablaProductos()
-      this.inicializarTablaNew();
+      await this.inicializarTablaProductos()
+      await this.inicializarTablaNew();
       // this.resizeTable(600);
       this.tabla.resizeTable(600)
       this.undNegocio.push(this.data.undNegocioVista)
       this.negocioSeleccionado = this.undNegocio[0].id
     }else if (this.data.vista == 3 ) {
-      this.inicializarTablaNovedades()
-      this.tabla.resizeTable(300)
+      await this.inicializarTablaNovedades()
+      await this.tabla.resizeTable(300)
     }else if (this.data.vista != 3 && this.data.vista != 0){
+      console.log("this.data.vista != 3 && this.data.vista != 0 -------------- ", this.data);
+      
+      await this.listarProveedores('')
+      await this.listarBodegas(this.data.bodegaVista.tercero_id)
+      this.valueProveedores = this.listaProveedores.find(item => item.codigo_proveedor_id === this.data.proveedorVista.codigo_proveedor_id)
+      this.valueBodegas = this.listaBodegas.find(item => item.tercero_id === this.data.bodegaVista.tercero_id)
       await this.listarDetalleOrdenCompra()
       // this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
-      this.inicializarTablaProductos()
-      this.inicializarTablaNew();
+      await this.inicializarTablaProductos()
+      await this.inicializarTablaNew();
       // this.resizeTable(600);
-      this.tabla.resizeTable(300)
+      await this.tabla.resizeTable(300)
     }
 
   }
@@ -160,7 +167,9 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   }
 
   async listarBodegas(obj){
+    this.OrdenesCompraService.comunicacionesService.showLoader()
     let result = await this.OrdenesCompraService.get('listarBodegas', {obj})
+    this.OrdenesCompraService.comunicacionesService.hideLoader()
     if(this._snackBar.valError(result)) return []
     result.payload.forEach(element => {
       element.descripcion = element.nombre_tercero+" - "+element.direccion
@@ -644,10 +653,12 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   async listarDetalleOrdenCompra(){
     if (this.codigoOrdenCompra != '0') {
+      this.OrdenesCompraService.comunicacionesService.showLoader()
       let obj = {
         numeroOrden: this.codigoOrdenCompra
       };
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
+      this.OrdenesCompraService.comunicacionesService.hideLoader()
       this.productosOrdenes = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
       this.inicializarTablaProductos()
       this.tabla.resizeTable(600)
@@ -700,9 +711,34 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       this.dialogRef.close();
   }
 
-  aceptClick(parametro):void {
-      this.dialogRef.close(parametro);
+  async aceptClick(parametro) {
+    if (parseInt(this.codigoOrdenCompra) > 0) {
+      await this.modificarObservacion()      
+    }
+    this.dialogRef.close(parametro);
   }
+
+  async modificarObservacion(){
+    this.observacion
+    let obj = {
+      observacion: this.observacion,
+      numero_orden: this.codigoOrdenCompra
+    }
+    let result = await this.OrdenesCompraService.post('modificarObservacion', obj)
+    if(this._snackBar.valError(result)) return []
+    return result.payload
+  }
+
+  // async listarBodegas(obj){
+  //   let result = await this.OrdenesCompraService.get('listarBodegas', {obj})
+  //   if(this._snackBar.valError(result)) return []
+  //   result.payload.forEach(element => {
+  //     element.descripcion = element.nombre_tercero+" - "+element.direccion
+  //     element.id = element.tercero_id
+  //     element.tipoIdTercero = element.tipo_id_tercero
+  //   });
+  //   return this.listaBodegas = result.payload
+  // }
 
   async actulizarProductos(rowIndex){
     let ultimaCompra = this.productosOrdenes[rowIndex].ultima_compra

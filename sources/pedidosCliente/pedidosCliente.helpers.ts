@@ -2156,7 +2156,7 @@ class PedidosClienteHelper {
         if(pedidos.length){
             let detalleGeneral = await this.pscsQry.consultarDetallePedidoClientes(pedidos.map(item => item.numero_pedido), empresaId);
             console.log('detalleGeneral :::::::::::::::::::', detalleGeneral);
-            let error = false;
+            let error = [];
             detalleGeneral.forEach(item => {
                 if(objPedidos[item.numero_pedido])
                     objPedidos[item.numero_pedido].push(item);
@@ -2166,11 +2166,10 @@ class PedidosClienteHelper {
             pedidos.forEach(item => {
                 if(item.num_productos == objPedidos[item.numero_pedido]?.length)
                     item.lista_productos = objPedidos[item.numero_pedido];
-                else
-                    error = true
+                else error.push(item.numero_pedido);
             })
-
-            if(pedidos.length != Object.keys(objPedidos).length || error) throw {msg: "Error al validar el detalle pedidos"};
+            if(pedidos.length != Object.keys(objPedidos).length) throw {msg: "Error al validar el detalle pedidos"};
+            if(error.length) throw {msg: `Error al validar el detalle de los siguientes pedidos: ${error.join(', ')}`};
         }
         return pedidos;
     }

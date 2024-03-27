@@ -277,7 +277,7 @@ class Query {
 
 
                     if (fechaInicial) {
-                        this.where(knex.raw("a.fecha_registro between '" + fechaInicial + "' and '" + fechaFinal + "'"));
+                        this.where(knex.raw("a.fecha_registro between '" + fechaInicial + " 00:00:00' and '" + fechaFinal + " 23:59:59'"));
                     }
                     console.log('pagina: ', pagina);
 
@@ -1310,7 +1310,8 @@ class Query {
             ) as descripcion_autorizacion,
             b.observacion_justificacion_separador,
             b.observacion_justificacion_auditor,
-            COALESCE(j.torre, '1') AS torre
+            string_agg(COALESCE(j.torre, ''), ', ') AS torre,
+            e.descripcion  as despripcion_clase
             from solicitud_productos_a_bodega_principal_detalle a
             inner join solicitud_productos_a_bodega_principal g on a.solicitud_prod_a_bod_ppal_id = g.solicitud_prod_a_bod_ppal_id
             left join inventarios f on a.codigo_producto = f.codigo_producto and g.empresa_destino = f.empresa_id
@@ -1376,7 +1377,9 @@ class Query {
             --left join existencias_bodegas_lote_fv h on h.empresa_id = b.empresa_id and h.centro_utilidad = b.centro_utilidad and h.codigo_producto = b.codigo_producto and h.lote = b.lote and h.fecha_vencimiento = b.fecha_vencimiento :: date and  h.bodega = b.bodega
             left join existencias_bodegas i on i.empresa_id = g.empresa_destino	 and i.centro_utilidad = g.centro_destino and i.codigo_producto = a.codigo_producto and i.bodega = g.bodega_destino
             LEFT JOIN param_torreproducto j ON j.codigo_producto = a.codigo_producto AND j.empresa_id = g.empresa_destino
-            where a.solicitud_prod_a_bod_ppal_id ${awxPedido} ${aux} order by e.descripcion ; `;
+            where a.solicitud_prod_a_bod_ppal_id ${awxPedido} ${aux} 
+            group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32
+            order by e.descripcion ; `;
         let query = knex.raw(sql);
         if (transaccion) query.transacting(transaccion);
         console.log('consultarDetallePedidoFarmacia *****************************************', numeroPedido, this.Glb.sql(query));

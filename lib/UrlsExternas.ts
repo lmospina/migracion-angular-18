@@ -5,7 +5,7 @@ const CERTICAMARA_2 = Settings.prod ? "https://vp.certifactura.co":"https://devv
 const FINANCIERO_DUANA = Settings.prod ? "https://fi.duanaltda.com/SinergiasFinanciero3-ejb" : "https://devduana.fidev.cosmitet.net/SinergiasFinanciero3-ejb";
 const UrlsExternas = {
     FINANCIERO_DUANA: {
-        TERCEROS: `${FINANCIERO_DUANA}/`,
+        TERCEROS: `${FINANCIERO_DUANA}/getTercerosClienteWS/getTercerosClienteWS?wsdl`,
     },
     FACTURACION_ELECTRONICA:{
         SHA1: (Settings.prod) ? 'Basic RjAwMDFEWUxUREE6M2EzOWE3ZGQ4NzMyMjM1ZTVmYjMyODJkOGMwNDBiMmFkMDQxNjU2MQ==' : 'Basic RjAxNzFEWURVQU5BWTozYTM5YTdkZDg3MzIyMzVlNWZiMzI4MmQ4YzA0MGIyYWQwNDE2NTYx',

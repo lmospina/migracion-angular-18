@@ -922,6 +922,7 @@ export default  class FacturacionDespachosHlp {
         obj.detalle.forEach(row => {
             row.subtotal = parseFloat(row.subtotal);
             row.cantidad = parseFloat(row.cantidad);
+            row.iva_total_2 = parseFloat(row.iva_total);
             row.iva_total = parseFloat(row.iva_total);
             row.valor_unitario = parseFloat(row.valor_unitario);
             row.subtotal_factura = parseFloat(row.subtotal_factura);
@@ -1066,30 +1067,214 @@ export default  class FacturacionDespachosHlp {
     }
 
 
+    
+
+    async obternerResponsabilidadesTercero(data){
+        // let responsabilidades = await this.responsabilidadesFiscalesSistemaObj();
+        let respuestaWS:any = await this.SOAPObternerTercero(data);
+        return {responsabilidadesTributarias: respuestaWS.listaResponsabilidadesTributarias, responsabilidadesFiscales: respuestaWS.responsabilidadFiscal};
+        // respuestaWS.responsabilidadFiscal.split(';').map(codigo => {
+        //     return {codigo, nombre: responsabilidades[codigo] || ''}
+        // })
+    }
+
+    async responsabilidadesFiscalesSistemaObj(){
+        let obj:any = {};
+        let responsabilidades = await this.fndsQry.responsabilidadesFiscalesSistema();
+        responsabilidades.forEach(el => {
+            obj[el.codigo_responsabilidad_fiscal] = el.significado_responsabilidad_fiscal;
+        })
+        return obj;
+    }
+
+    
+
+    async actualizarResponsabilidadesAdquiriente(data) {
+        let operacionesEnTransaccion = false;
+        let respuestaWS:any = await this.SOAPObternerTercero(data);
+        let trx = await this.fndsQry.knex.transaction();
+        glob.trx = trx;
+        let terceroFi:any = {};
+        if (respuestaWS.codigoImpuesto)
+            terceroFi.codigoImpuesto = respuestaWS.codigoImpuesto;
+        if (respuestaWS.codigoRegimen !== undefined && (respuestaWS.codigoRegimen === '48' || respuestaWS.codigoRegimen === '49')) {
+            respuestaWS.codigoRegimen = (respuestaWS.codigoRegimen === '48') ? '1' : '0';
+            const obj = Object.assign({ codigoRegimen: respuestaWS.codigoRegimen }, data);
+            await this.fndsQry.actualizarCodigoRegimen(obj, trx);
+            operacionesEnTransaccion = true;
+        }
+        if (respuestaWS.digitoVerificacion)
+            terceroFi.digitoVerificacion = respuestaWS.digitoVerificacion;
+        if (respuestaWS.responsabilidadFiscal) {
+            respuestaWS.responsabilidadFiscal = respuestaWS.responsabilidadFiscal.split(';');
+            await this.fndsQry.borrarTerceroResponsabilidadesFiscales(data, trx);
+            console.log('respuestaWS.responsabilidadFiscal :::::::::::::::::::::', respuestaWS.responsabilidadFiscal);
+            // await this.fndsQry.insertTerceroResponsabilidadesFiscales({...data, responsabilidades: respuestaWS.responsabilidadFiscal});
+            operacionesEnTransaccion = true;
+        }
+        if (respuestaWS.listaResponsabilidadesTributarias && Array.isArray(respuestaWS.listaResponsabilidadesTributarias)) {
+            await this.fndsQry.borrarTerceroResponsabilidadesTributarias(data, trx);
+            console.log('respuestaWS.responsabilidadFiscal :::::::::::::::::::::', respuestaWS.listaResponsabilidadesTributarias);
+            // await this.fndsQry.insertTerceroResponsabilidadesTributarias({...data, responsabilidades: respuestaWS.listaResponsabilidadesTributarias});
+            operacionesEnTransaccion = true;
+        }
+        if (respuestaWS.direccion && respuestaWS.direccion.codigoPostal) {
+            const direccion = respuestaWS.direccion;
+            console.log('direccion :::::::::::::::::::::', direccion);
+            await this.fndsQry.actualizarIoformacionTercero({...data, codigoPostal: direccion.codigoPostal}, trx);            
+            operacionesEnTransaccion = true;
+        }
+        operacionesEnTransaccion ? trx.commit() : trx.rollback();
+    }
+    
+    async SOAPObternerTercero(data) {
+        let respuestaWS:any = await this.SOAPCall(UrlsExternas.FINANCIERO_DUANA.TERCEROS, 'terceroClienteAdquiriente', {
+            empresa_id: '1',
+            numeroidentificacion: parseFloat(data.terceroId),
+        });
+        if(respuestaWS?.facturador?.identificacion)
+            return respuestaWS.facturador;
+        else
+            throw {msg: 'El tercero cliente no fue encontrado en el ws'};
+    }
+
+
+    async SOAPCall(url, metodo, data) {
+        return new Promise((resolve) => {
+            soap.createClient(url, {}, function(err, client) {
+                if (err) {
+                    throw {msg: `Error al crear el cliente SOAP [${metodo}]`};
+                } else {
+                    try {
+                        client[metodo](data, function(err, result) {
+                            if (err) throw {msg: `Error al llamar a la función del servicio web SOAP [${metodo}]`};
+                            else resolve(result); 
+                        });
+                    } catch (error:any) {
+                        throw {msg: error.msg ? error.msg : `Error en la llamada SOAP [${metodo}]`};
+                    }
+                }
+            });
+        });
+    }
+
     async generarSincronizacionDian(obj){
         //Esta linea antes se hacia pero ya no se considera necesario ya que __generarSincronizacionDian lo obtiene
-        //obj.terceroFactura = await this.fndsQry.buscarTerceroFactura(obj);
+        // obj.terceroFactura = await this.fndsQry.buscarTerceroFactura(obj);
+        obj.facturaServicio = (obj.facturaServicio || false);
         obj.isSincronizacionDIan = true;
         let respuesta = await this.__generarSincronizacionDian(obj);
-        await this.actualizarResponsabilidadesAdquiriente({empresaId: obj.empresaId, tipoIdTercero: respuesta.cabecera.tipo_id_tercero,terceroId: respuesta.cabecera.tercero_id})
-        console.log('respuesta ::::::::::::::::::::', respuesta);
+        respuesta.facturaServicio = obj.facturaServicio;
+        console.log('respuesta ==========================', respuesta);
+        //Se quita por que se hace siempre que sincronizan una factura con la Dian enotnces va a quedar que al sincronizar las obtiene de financiero y  las envia, y se crea un boton para actualizar las responsabilidas;
+        // await this.actualizarResponsabilidadesAdquiriente({empresaId: obj.empresaId, tipoIdTercero: respuesta.cabecera.tipo_id_tercero,terceroId: respuesta.cabecera.tercero_id})
+        // let responsabilidadesTributarias = await this.fndsQry.responsabilidadesTributarias({tipoIdTercero: respuesta.cabecera.tipo_id_tercero,terceroId: respuesta.cabecera.tercero_id})
+        // let responsabilidadesFiscales = await this.fndsQry.responsabilidadesFiscales({tipoIdTercero: respuesta.cabecera.tipo_id_tercero,terceroId: respuesta.cabecera.tercero_id})
+        let responsabilidades = await this.obternerResponsabilidadesTercero({terceroId: respuesta.cabecera.tercero_id});
+        let productos = this.__productosAdjunto(respuesta);
+        console.log('Espera? o es manzana ==========================', productos);
+        // console.log('respuesta ::::::::::::::::::::', respuesta);
 
     }
 
-    async actualizarResponsabilidadesAdquiriente(data){
-        try {
-            const clienteSoap = await soap.createClientAsync('http://ejemplo.com/servicio?wsdl');
-            const args = {
-                empresa_id: data.empresaId,
-                empresa_id_fi: '1',
-                numeroidentificacion: parseFloat(data.terceroId),
-                tipoidentificacion: data.tipoIdTercero
-            };
-            const resultado = await clienteSoap.terceroClienteAdquiriente(args)
-            console.log('Resultado de la llamada SOAP:', resultado);
-        } catch (error) {
-            console.error('Error al llamar al servicio SOAP:', error);
+    __productosAdjunto(factura){
+        let subtotalFactura = 0;
+        let baseReteFuente = 0;
+        let baseReteIca = 0;
+        let baseReteIva = 0;
+        if(!factura.facturaServicio){
+            //Va a ser null si es una factura de servicio
+            console.log("entra en !that.facturaServicio")
+            subtotalFactura = parseFloat(factura.cabecera.subtotal);
+            baseReteFuente = parseInt(factura.valores.baseRetencionFuente);
+            baseReteIca = parseInt(factura.valores.baseRetencionIca);
+            //AÑADIDO RETEIVA
+            baseReteIva = parseInt(factura.valores.baseRetencionIva);
+        }else{
+            console.log("entra en el else de that.facturaServicio")
+            subtotalFactura = parseFloat(factura.impuesto.valorSubtotal);
+            baseReteFuente = parseInt(factura.impuesto.base_rtf);
+            baseReteIca = parseInt(factura.impuesto.base_ica);
+            //AÑADIDO RETEIVA
+            baseReteIva = parseInt(factura.impuesto.base_reteiva);
         }
+        return ((factura.facturaServicio) ? factura.conceptosDetalle : factura.detalle).map((producto, idx) => {
+            console.log('producto :::::::::::::::::::::::', producto);
+            let aplicarIVA = (factura.facturaServicio) ? (producto.valor_gravamen) > 0 : producto.iva_total_2 > 0;
+            let prodDian:any = {listaImpuestos: [], listaDeducciones: []};
+            prodDian.numeroLinea = idx + 1;
+            prodDian.cantidad = parseFloat(producto.cantidad);
+            prodDian.valorTotal = parseFloat((producto.facturaServicio) ? parseFloat(producto.precio) * parseFloat(producto.cantidad) : producto.subtotal)
+            prodDian.idProducto = (factura.facturaServicio) ? '85140000-2' : producto.codigo_producto;
+            prodDian.codigoPrecio = '01';
+            prodDian.valorUnitario = (factura.facturaServicio) ? parseFloat(producto.precio) - parseFloat(producto.totalGravamen) : producto.valor_unitario;
+            prodDian.cantidadReal = parseFloat(producto.cantidad);
+            prodDian.codigoUnidad = '94';
+            prodDian.esMuestraComercial = false;
+            prodDian.item = {
+                codigoArticuloVendedor: (factura.facturaServicio) ? '00000000001' : producto.codigo_producto,
+                codigoEstandar: (factura.facturaServicio) ? '001' : '999',
+                nombreEstandar: 'Estándar de adopción del contribuyente',
+                descripcion: (factura.facturaServicio) ? producto.descripcion : producto.descripcion + ", codigo_invima: " + producto.codigo_invima + ", Fecha Vencimiento: " + producto.fecha_vencimiento + ", lote: " + producto.lote
+            }
+
+            if (aplicarIVA) {        
+                prodDian.listaImpuestos.push({
+                    codigo: '01',
+                    nombre: 'IVA',
+                    baseGravable: parseFloat((factura.facturaServicio) ? (parseFloat(producto.precio) - parseFloat(producto.totalGravamen)) : producto.subtotal),
+                    porcentaje: (factura.facturaServicio) ?  this.fndsQry.Glb.money(producto.porcentaje_gravamen) : producto.porc_iva,
+                    valor: parseFloat((factura.facturaServicio) ? producto.totalGravamen : producto.iva_total_2),
+                    codigoUnidad: '94',
+                })
+            }
+
+            //AÑADE EL IVA A LISTA IMPUESTOS, SÓLO DEBE AÑADIR EL IVA; NO RETEICA O RETEFUENTE
+            if(parseInt(producto.porcentaje_ica) > 0 || parseInt(producto.porcentaje_rtf) > 0 || parseInt(producto.porcentaje_reteiva) > 0){
+                if(factura.facturaServicio){
+                    producto.ica_total = factura.impuesto.retencionIca;
+                    producto.rtf_total = factura.impuesto.retencionFuente;
+                    producto.rtiva_total = factura.impuesto.retencionIva;
+                }
+                
+                if (parseInt(producto.ica_total) > 0 && subtotalFactura >= baseReteIca) {        
+                    prodDian.listaDeducciones.push({
+                        codigo: '07',
+                        nombre: 'reteICA',
+                        baseGravable: parseFloat((factura.facturaServicio) ? (parseFloat(producto.precio) - parseFloat(producto.totalGravamen)) : producto.subtotal),
+                        porcentaje: (factura.facturaServicio) ?  factura.impuesto.porcentajeIca : producto.porcentaje_ica,
+                        valor: parseFloat(((factura.facturaServicio) ? ((parseFloat(producto.precio)-parseFloat(producto.porcentaje_gravamen)) * parseFloat(factura.impuesto.porcentajeIca)) / 1000 : (producto.ica_total * 100) / 1000) + ''),
+                        codigoUnidad: '94',
+                    })
+                }
+
+                if ((parseInt(producto.rtf_total) > 0) && (subtotalFactura >= baseReteFuente)) {        
+                    prodDian.listaDeducciones.push({
+                        codigo: '06',
+                        nombre: 'ReteFuente',
+                        baseGravable: parseFloat((factura.facturaServicio) ? (parseFloat(producto.precio) - parseFloat(producto.totalGravamen)) : producto.subtotal),
+                        porcentaje: parseFloat((factura.facturaServicio) ? factura.impuesto.porcentajeRtf: producto.porcentaje_rtf),
+                        valor: parseFloat((factura.facturaServicio) ? ((parseFloat(producto.precio)-parseFloat(producto.porcentaje_gravamen)) * parseFloat(factura.impuesto.porcentajeRtf)) / 100 : producto.rtf_total),
+                        codigoUnidad: '94',
+                    })
+                }
+                //AÑADIDO RETEIVA
+                if ((parseInt(producto.rtiva_total) > 0) && (subtotalFactura >= baseReteIva)) {        
+                    prodDian.listaDeducciones.push({
+                        codigo: '05',
+                        nombre: 'ReteIVA',
+                        baseGravable: parseFloat((factura.facturaServicio) ? producto.porcentaje_gravamen : producto.iva_total),
+                        porcentaje: parseFloat((factura.facturaServicio) ? factura.impuesto.porcentajeReteiva : producto.porcentaje_reteiva),
+                        valor: parseFloat((factura.facturaServicio) ? (parseFloat(producto.porcentaje_gravamen) * parseFloat(factura.impuesto.porcentajeReteiva)) / 100 : producto.rtiva_total),
+                        codigoUnidad: '94',
+                    })
+                }
+            }
+            console.log('prodDian.listaImpuestos :::::::::::::::::', prodDian.listaImpuestos);
+            console.log('prodDian.listaDeducciones :::::::::::::::::', prodDian.listaDeducciones);
+   
+             return prodDian;
+        });
     }
 
 

@@ -2242,7 +2242,113 @@ export default class FacturacionDespachosQry {
         return this.Glb.checkQueryAll(result, 'Buscar tercero factura', true, 'Buscar tercero factura.');
     }
 
+    async actualizarCodigoRegimen(obj, transaccion = null){
+        if (!obj.empresaId || !obj.tipoIdTercero || !obj.terceroId || (obj.codigoRegimen !== '0' && obj.codigoRegimen !== '1'))
+            throw { msg: 'Formato incorrecto para actualizar el codigo del regimen!' };
+        const query = knex('terceros_clientes').where({
+            empresa_id: obj.empresaId,
+            tipo_id_tercero: obj.tipoIdTercero,
+            tercero_id: obj.terceroId
+        }).update({sw_regimen_comun: obj.codigoRegimen});
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el codigo regimen', true, 'Error al actualizar el codigo regimen.', transaccion)
+    }
 
+    async borrarTerceroResponsabilidadesFiscales(obj, transaccion = null){
+        const query = knex('terceros_responsabilidades_fiscales').where({
+            tipo_id_tercero: obj.tipoIdTercero,
+            tercero_id: obj.terceroId
+        }).del();
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, transaccion});
+    }
+
+    async insertTerceroResponsabilidadesFiscales(obj, transaccion = null){
+        console.log('epa', obj.responsabilidades.map(codigo_responsabilidad_fiscal => {
+                return {codigo_responsabilidad_fiscal, tipo_id_tercero: obj.tipoIdTercero, tercero_id: obj.terceroId};
+        }));
+        const query = knex('terceros_responsabilidades_fiscales')
+            .insert(obj.responsabilidades.map(codigo_responsabilidad_fiscal => {
+                return {codigo_responsabilidad_fiscal, tipo_id_tercero: obj.tipoIdTercero, tercero_id: obj.terceroId};
+            }));
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        result = await this.Glb.checkQueryAll(result, 'Error al crear las responsabilidades fiscales', null, null, transaccion)
+        console.log('result ::::::::::::::::::::::::::::::::::::::::::::', result);
+        if(result != obj.responsabilidades.length)  throw {msg: 'Error al crear las responsabilidades fiscales.'};
+        return result;
+    }
+
+    async borrarTerceroResponsabilidadesTributarias(obj, transaccion = null){
+        const query = knex('terceros_responsabilidades_tributarios').where({
+            tipo_id_tercero: obj.tipoIdTercero,
+            tercero_id: obj.terceroId
+        }).del();
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, transaccion});
+    }
+
+    async insertTerceroResponsabilidadesTributarias(obj, transaccion = null){
+        console.log('epa', obj.responsabilidades.map(codigo_responsabilidad_fiscal => {
+                return {codigo_responsabilidad_fiscal, tipo_id_tercero: obj.tipoIdTercero, tercero_id: obj.terceroId};
+        }));
+        const query = knex('terceros_responsabilidades_tributarios')
+            .insert(obj.responsabilidades.map(resp => {
+                return {codigo_responsabilidad_tributaria: resp.codigo, tipo_id_tercero: obj.tipoIdTercero, tercero_id: obj.terceroId};
+            }));
+        console.log('insertTerceroResponsabilidadesTributarias :::::::::::::', query.toString());
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        result = await this.Glb.checkQueryAll(result, 'Error al crear las responsabilidades tributarias', null, null, transaccion)
+        console.log('result ::::::::::::::::::::::::::::::::::::::::::::', result);
+        if(result != obj.responsabilidades.length)  throw {msg: 'Error al crear las responsabilidades tributarias.'};
+        return result;
+    }
+
+
+    async actualizarIoformacionTercero(obj, transaccion = null){
+        const query = knex('terceros').update({ codigo_postal: obj.codigoPostal })
+        .where({  tipo_id_tercero: obj.tipoIdTercero, tercero_id: obj.terceroId });
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar información tercero.', null, null, transaccion);
+    }
+
+    async responsabilidadesTributarias(obj: any, transaccion = null){
+        const query = knex('terceros_responsabilidades_tributarios as tr')
+            .select([
+                'r.codigo_responsabilidad_tributaria as codigo',
+                'r.nombre_responsabilidad_tributaria as nombre'
+            ])
+            .innerJoin('responsabilidades_tributarios as r', 'r.codigo_responsabilidad_tributaria', 'tr.codigo_responsabilidad_tributaria')
+            .where('tipo_id_tercero', obj.tipoIdTercero)
+            .andWhere('tercero_id', obj.terceroId);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, transaccion, cero: 'El tercero no tinene responsabilidades tributarias'});
+    }
+
+
+    async responsabilidadesFiscales(obj: any, transaccion = null){
+        const query = knex('terceros_responsabilidades_fiscales as tr').select([
+                'r.codigo_responsabilidad_fiscal as codigo',
+                'r.significado_responsabilidad_fiscal as nombre'
+            ]).innerJoin('responsabilidades_fiscales as r', 'r.codigo_responsabilidad_fiscal', 'tr.codigo_responsabilidad_fiscal')
+            .where('tipo_id_tercero', obj.tipoIdTercero)
+            .andWhere('tercero_id', obj.terceroId);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, transaccion, cero: 'El tercero no tinene responsabilidades fiscales'});
+    }
+
+    async responsabilidadesFiscalesSistema(){
+        const query = knex('responsabilidades_fiscales as tr').select()
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'No hay responsabilidades registradas el el sistema');
+    }
 
 
 }

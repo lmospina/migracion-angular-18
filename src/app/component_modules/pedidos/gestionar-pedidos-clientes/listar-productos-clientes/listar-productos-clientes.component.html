@@ -60,7 +60,7 @@
                     <div *ngIf="(col.name == 'Código')">
                         <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
                         {{ row.codigo_producto }}
-                        <mat-icon  style="height: 12px;color: #A93A42;" *ngIf="(row.estado == '0')">lock</mat-icon>
+                        <i class="bi bi-lock-fill"style="height: 12px;color: #A93A42;"  *ngIf="(row.estado == '0')"></i>
                     </div>
                     <div *ngIf="(col.name == 'Bods')">
                         <button class="buttonEstdos _color_white {{ bods[row.nombre_bodega] ?  bods[row.nombre_bodega] : '_bg_info' }}">{{ row.nombre_bodega }}</button>

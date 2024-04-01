@@ -1,4 +1,4 @@
-import { Server } from '../lib/Hosts';
+import { Server } from './Hosts';
 let prod:boolean = process.argv.find((txt) => txt === '-prod') ? true : false;
 const Settings:any = {
     //Paginacion

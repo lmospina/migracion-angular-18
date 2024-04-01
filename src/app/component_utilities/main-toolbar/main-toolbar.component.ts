@@ -286,46 +286,46 @@ export class MainToolbarComponent implements OnInit {
     });
 
 
-    if(!localStorage.getItem("data") && JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id){
-        this.empresaSeleccionada = 'FD';
-        this.nombreEmpresa = 'DUANA & CIA LTDA';
-        this.nombreEmpresaFull = 'DUANA & CIA LTDA';
-        this.centroUtilidadSeleccionado = '06';
-        this.direccionEmpresa = 'CALLE 9B  42 - 115   LA FINCA';
-        this.telefonosEmpresa = '5185000';
-        this.nombreCentroUtilidad = 'DUANA';
-        this.nombreCentroUtilidadFull = 'DUANA';
-        this.bodegaSeleccionada = '06';
-        this.nombreBodega = 'BODEGA DUANA';
-        this.nombreBodegaFull = 'BODEGA DUANA'
-        this.bodegas = [
-            {
-                "centro_utilidad_id": "06",
-                "descripcion": "BODEGA DUANA",
-                "bodega_id": "06",
-                "seleccionado_usuario": "1"
-            },
-            {
-                "centro_utilidad_id": "1 ",
-                "descripcion": "BOD VTO DUANA",
-                "bodega_id": "04",
-                "seleccionado_usuario": "0"
-            },
-            {
-                "centro_utilidad_id": "1 ",
-                "descripcion": "BODEGA AJUSTES",
-                "bodega_id": "05",
-                "seleccionado_usuario": "0"
-            },
-            {
-                "centro_utilidad_id": "1 ",
-                "descripcion": "BOD VTO COSMITET",
-                "bodega_id": "07",
-                "seleccionado_usuario": "0"
-            }
-        ];
-        this.seleccionarBodega(null);
-    }
+    // if(!localStorage.getItem("data") && JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id){
+    //     this.empresaSeleccionada = '03';
+    //     this.nombreEmpresa = 'DUANA & CIA LTDA';
+    //     this.nombreEmpresaFull = 'DUANA & CIA LTDA';
+    //     this.centroUtilidadSeleccionado = '1 ';
+    //     this.direccionEmpresa = 'CALLE 9B  42 - 115   LA FINCA';
+    //     this.telefonosEmpresa = '5185000';
+    //     this.nombreCentroUtilidad = 'DUANA';
+    //     this.nombreCentroUtilidadFull = 'DUANA';
+    //     this.bodegaSeleccionada = '03';
+    //     this.nombreBodega = 'BODEGA DUANA';
+    //     this.nombreBodegaFull = 'BODEGA DUANA'
+    //     this.bodegas = [
+    //         {
+    //             "centro_utilidad_id": "1 ",
+    //             "descripcion": "BODEGA DUANA",
+    //             "bodega_id": "03",
+    //             "seleccionado_usuario": "1"
+    //         },
+    //         {
+    //             "centro_utilidad_id": "1 ",
+    //             "descripcion": "BOD VTO DUANA",
+    //             "bodega_id": "04",
+    //             "seleccionado_usuario": "0"
+    //         },
+    //         {
+    //             "centro_utilidad_id": "1 ",
+    //             "descripcion": "BODEGA AJUSTES",
+    //             "bodega_id": "05",
+    //             "seleccionado_usuario": "0"
+    //         },
+    //         {
+    //             "centro_utilidad_id": "1 ",
+    //             "descripcion": "BOD VTO COSMITET",
+    //             "bodega_id": "07",
+    //             "seleccionado_usuario": "0"
+    //         }
+    //     ];
+    //     this.seleccionarBodega(null);
+    // }
 
 
 

@@ -8,6 +8,8 @@ export default class FacturacionDespachosQry {
 
     Glb: Global;
     knex: any = knex;
+    Cnts = Cnts;
+    Stns = Stns;
 
     constructor() {
         this.Glb = new Global();

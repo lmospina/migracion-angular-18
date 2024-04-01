@@ -916,7 +916,7 @@ export default  class FacturacionDespachosHlp {
         obj.cabecera.pedido_array = [];
         obj.usuario = await gblQry.obtenerUsuarioPorId(obj.usuarioId);
         obj.detalle = await this.consultaDetalleFacturaGenerada({...obj, terceroId: obj.cabecera.tercero_id})
-        obj.detalle = [...obj.detalle];
+        obj.detalle = JSON.parse(JSON.stringify(obj.detalle));
         obj = this.quitarRetenciones(obj);
         const valorArreglarDecimales = 1000000;
         obj.detalle.forEach(row => {
@@ -934,7 +934,7 @@ export default  class FacturacionDespachosHlp {
         });
         subTotal = subTotal / valorArreglarDecimales;
         totalIva = totalIva / valorArreglarDecimales;
-        obj.productosPdf = [...obj.detalle];
+        obj.productosPdf = JSON.parse(JSON.stringify(obj.detalle));
         obj.productosPdf.forEach(producto => {
             producto.subtotal = this.fndsQry.Glb.money(producto.subtotal);
             producto.porc_iva = this.fndsQry.Glb.money(producto.porc_iva);
@@ -948,7 +948,7 @@ export default  class FacturacionDespachosHlp {
             //AÑADIDO RETEIVA
             producto.porcentaje_reteiva = this.fndsQry.Glb.money(producto.porcentaje_reteiva);
         });
-        obj.productos = [...obj.productosPdf];
+        obj.productos = JSON.parse(JSON.stringify(obj.productosPdf));
 
         if (obj.cabecera.factura_agrupada === '1') {
             obj.cabecera.pedido_array = await this.fndsQry.consultarPedidosFacturaAgrupada(obj);
@@ -1001,7 +1001,7 @@ export default  class FacturacionDespachosHlp {
         obj.valores.subTotal = subTotal;
 
         // Formateo de obj para el reporte pdf
-        let parametrosReporte = {...obj};
+        let parametrosReporte = JSON.parse(JSON.stringify(obj));
         //el 2 no resta las retenciones
         const totalFactura2 = this.fndsQry.Glb.decimals(parametrosReporte.valores.totalFactura);
         //el 3 las resta, pero toca mirar si evalua si las debe aplicar o no
@@ -1030,7 +1030,7 @@ export default  class FacturacionDespachosHlp {
             parametrosReporte.cabecera.texto3 = 'DOCUMENTO NO VÁLIDO COMO FACTURA!';
         }
         parametrosReporte.cabecera.direccion_empresa = parametrosReporte.cabecera.prefijo == 'FCD' ? 'Calle 9A No. 42 - 115' : obj.cabecera.direccion_empresa;
-        // console.log('parametrosReporte :::::::::::::::::::::::::::', parametrosReporte);
+        console.log('parametrosReporte.valores :::::::::::::::::::::::::::', parametrosReporte.valores);
         let pdf = await this.__generarPdf(parametrosReporte);
         obj.namePdf = pdf.payload.namePdf;
         console.log('pdf ::::::::::::::::::::::::', pdf);
@@ -1067,7 +1067,7 @@ export default  class FacturacionDespachosHlp {
     }
 
 
-    
+
 
     async obternerResponsabilidadesTercero(data){
         // let responsabilidades = await this.responsabilidadesFiscalesSistemaObj();
@@ -1087,7 +1087,7 @@ export default  class FacturacionDespachosHlp {
         return obj;
     }
 
-    
+
 
     async actualizarResponsabilidadesAdquiriente(data) {
         let operacionesEnTransaccion = false;
@@ -1121,12 +1121,12 @@ export default  class FacturacionDespachosHlp {
         if (respuestaWS.direccion && respuestaWS.direccion.codigoPostal) {
             const direccion = respuestaWS.direccion;
             console.log('direccion :::::::::::::::::::::', direccion);
-            await this.fndsQry.actualizarIoformacionTercero({...data, codigoPostal: direccion.codigoPostal}, trx);            
+            await this.fndsQry.actualizarIoformacionTercero({...data, codigoPostal: direccion.codigoPostal}, trx);
             operacionesEnTransaccion = true;
         }
         operacionesEnTransaccion ? trx.commit() : trx.rollback();
     }
-    
+
     async SOAPObternerTercero(data) {
         let respuestaWS:any = await this.SOAPCall(UrlsExternas.FINANCIERO_DUANA.TERCEROS, 'terceroClienteAdquiriente', {
             empresa_id: '1',
@@ -1148,7 +1148,7 @@ export default  class FacturacionDespachosHlp {
                     try {
                         client[metodo](data, function(err, result) {
                             if (err) throw {msg: `Error al llamar a la función del servicio web SOAP [${metodo}]`};
-                            else resolve(result); 
+                            else resolve(result);
                         });
                     } catch (error:any) {
                         throw {msg: error.msg ? error.msg : `Error en la llamada SOAP [${metodo}]`};
@@ -1161,6 +1161,7 @@ export default  class FacturacionDespachosHlp {
     async generarSincronizacionDian(obj){
         //Esta linea antes se hacia pero ya no se considera necesario ya que __generarSincronizacionDian lo obtiene
         // obj.terceroFactura = await this.fndsQry.buscarTerceroFactura(obj);
+        const prefijoResolucion = (this.fndsQry.Stns.prod) ? obj.prefijo : 'SETT';
         obj.facturaServicio = (obj.facturaServicio || false);
         obj.isSincronizacionDIan = true;
         let respuesta = await this.__generarSincronizacionDian(obj);
@@ -1170,14 +1171,174 @@ export default  class FacturacionDespachosHlp {
         // await this.actualizarResponsabilidadesAdquiriente({empresaId: obj.empresaId, tipoIdTercero: respuesta.cabecera.tipo_id_tercero,terceroId: respuesta.cabecera.tercero_id})
         // let responsabilidadesTributarias = await this.fndsQry.responsabilidadesTributarias({tipoIdTercero: respuesta.cabecera.tipo_id_tercero,terceroId: respuesta.cabecera.tercero_id})
         // let responsabilidadesFiscales = await this.fndsQry.responsabilidadesFiscales({tipoIdTercero: respuesta.cabecera.tipo_id_tercero,terceroId: respuesta.cabecera.tercero_id})
-        let responsabilidades = await this.obternerResponsabilidadesTercero({terceroId: respuesta.cabecera.tercero_id});
-        let productos = this.__productosAdjunto(respuesta);
-        console.log('Espera? o es manzana ==========================', productos);
-        // console.log('respuesta ::::::::::::::::::::', respuesta);
 
+        // let responsabilidades = await this.obternerResponsabilidadesTercero({terceroId: respuesta.cabecera.tercero_id});
+        let productosAdjuntos = this.__productosAdjunto(respuesta);
+        if(!productosAdjuntos.listaProductos.length) throw {msg: 'El detalle de la factura se encuentra vacio'};
+         // console.log("salio de producto adjunto, este es resultado", resultado);
+         console.log("salio de producto adjunto, este es productos = ", productosAdjuntos);
+
+         const subtotal = (obj.facturaServicio) ? parseFloat(respuesta.impuesto.valorSubtotal) : parseFloat(respuesta.valores.subTotal);
+         const total = (obj.facturaServicio) ? parseFloat(respuesta.impuesto.totalGeneral) : parseFloat(respuesta.valores.totalFactura);//quitar ese totalGeneral y ponerle el totalFactura
+         let idTipoPago;
+
+         console.log("subtotal = ",subtotal," total = ",total);
+        if (obj.facturaServicio) {
+            respuesta.cabecera = Object.assign({}, respuesta.parametros, respuesta.cliente);
+            respuesta.detalle  = respuesta.conceptosDetalle;
+            respuesta.facturador = respuesta.empresa;
+            respuesta.facturador.tipo_id_empresa  = respuesta.facturador.tipo_id_tercero;
+            respuesta.facturador.telefono_empresa = respuesta.facturador.telefonos;
+            respuesta.cabecera.razon_social = respuesta.facturador.razon_social;
+        } else {
+            const totalProductos = parseFloat(respuesta.cabecera.valor_total.toString());
+            console.log('totalProductos :::::::::::::::::::::', totalProductos);
+            console.log('total :::::::::::::::::::::', total);
+            console.log('total - totalProductos :::::::::::::::::::::', total - totalProductos);
+            const totalesCoinciden = (total - totalProductos) >= -2 && (total - totalProductos) <= 2;
+            if (!totalesCoinciden) throw {msg: 'Total factura y total productos no coinciden!!!' }
+        }
+        let factDian:any = {listaProductos: productosAdjuntos.listaImpuestos};
+        if(obj.facturaServicio){
+            if(respuesta.parametros.tipo_pago_id == 0)
+                idTipoPago = 1;
+            else if (respuesta.parametros.tipo_pago_id == 1)
+                idTipoPago = 3;
+        } else
+            idTipoPago = respuesta.cabecera.tipo_pago_id;
+
+        if(idTipoPago == 1){
+            factDian.pago = {
+                id: 1, // 1 Contado, 2 Credito
+                codigoMedioPago: '47' // 47 Transferencia Bancaria tener en cuanta el tipo de pagp *************************************************
+            }
+        } else if (idTipoPago == 2) {
+            factDian.pago = {
+                id: 1,
+                codigoMedioPago: '20'
+            }
+        } else if (idTipoPago == 3) {
+            factDian.pago = {
+                id: 2,
+                codigoMedioPago: '47',
+                fechaVencimiento: obj.facturaServicio ? respuesta.parametros.fecha_vencimiento : respuesta.cabecera.fecha_vencimiento_factura
+            }
+        } else throw { msg: 'El tipo de pago no esta difinido' }
+        let baseImponible = 0;
+        factDian.tipoDocumento = this.validacionDatosDian('FE');
+        factDian.versionDocumento = this.validacionDatosDian('1.0');
+        factDian.control = this.validacionDatosDian('CCFV5201905');
+        factDian.cvcc = this.validacionDatosDian('CVCC#ÁÉÍÓÚÜÑ&áéíóúúñ@¿¡!', 30);
+        factDian.formato = this.validacionDatosDian('JSON', 10);
+        factDian.registrar = this.fndsQry.Cnts.IDENTIFICADOR_DIAN.REGISTRAR; //False para pruebas ; True para produccion
+        factDian.codigoTipoDocumento = this.validacionDatosDian(this.fndsQry.Cnts.IDENTIFICADOR_DIAN.CODIGO_TIPO_DOCUMENTO);
+        factDian.tipoOperacion = this.validacionDatosDian('10');
+        factDian.prefijoDocumento = this.validacionDatosDian(prefijoResolucion);
+        factDian.numeroDocumento = this.validacionNumeroFactura(obj.facturaFiscal, true);
+        let esMesActual = this.fndsQry.Glb.format_date(new Date(), 'yyyy-MM') == this.fndsQry.Glb.format_date(new Date(respuesta.cabecera.fecha_registro), 'yyyy-MM');
+        console.log('esMesActual', esMesActual, this.fndsQry.Glb.format_date(new Date(), 'yyyy-MM') , this.fndsQry.Glb.format_date(new Date(respuesta.cabecera.fecha_registro), 'yyyy-MM'));
+        factDian.fechaEmision =  this.fndsQry.Glb.dateFrmt4(esMesActual ? new Date() : new Date(respuesta.cabecera.fecha_registro));
+        factDian.horaEmision = this.fndsQry.Glb.dateFrmt4(esMesActual ? new Date() : new Date(respuesta.cabecera.fecha_registro));
+        factDian.numeroLineas = this.validacionNumeroFactura(respuesta.detalle.length, true);
+        factDian.subtotal = this.validacionNumeroFactura(subtotal);
+        factDian.listaDocumentosReferenciados =  (this.fndsQry.Stns.prod) ? [] : [];
+        factDian.subtotalMasTributos = this.validacionNumeroFactura(total);
+        factDian.totalDescuentos = 0;
+        factDian.totalCargos = 0;
+        factDian.totalAnticipos = 0;
+        factDian.total = this.validacionNumeroFactura(total);
+        factDian.codigoMoneda = this.validacionDatosDian('COP');
+        //llama documentosAnexos tiene id, tipo (OR) y fechaEmision y lo obtiene de resultado.cabecera.pedido_array
+
+
+        if (obj.facturaServicio) {
+
+            // __gruposImpuestosFacturaServicio(grupoImpuestos, resultado, Factura, (err, resul) => {
+            //     if (!err) {
+            //         Factura.set_Totalbaseimponible(resultado.parametros.totalGravamen);
+            //         if (resultado.parametros.totalGravamen > 0) {
+            //             Factura.set_Gruposimpuestos([resul.grupoImpuestos]);
+            //             resolve(resul);
+
+            //         } else {
+            //             Factura.set_Gruposimpuestos([]);
+            //             resolve(resul);
+            //         }
+
+            //     } else {
+
+            //         Factura.set_Totalbaseimponible(0);
+            //         Factura.set_Gruposimpuestos([]);
+            //         resolve(resul);
+            //     }
+            // });
+        } else {
+            //aqui llama a __gruposImpuestos, pero para mi lo que hace es un reproseso ya que saca los impuestos del resultado de la funcion __productosAdjunto,
+            //por lo tanto se modifica la funcion __productosAdjunto, para que devuelva tambien gruposImpuestos
+            // baseImponible = redondeoDian(String(resul.baseGravable));
+            // Factura.set_Totalbaseimponible(baseImponible);
+            //AÑADIDO EN CONTROLLER ADICIONAR RETEFUENTE Y RETEICA A LA FACTURA Y LA DIAN finaliza
+        }
+
+
+
+        console.log('factDian :::::::::::::::::::::', factDian);
+
+
+    }
+    // __gruposImpuestos(resultado, factura){
+    //     let baseGravable = 0;
+    //     //Impuestos a verificar
+    //     const arrayImpuestosVerificar = [
+    //         {nombreImpuesto:"IVA", codigo: "01", propiedad:"Iva", contiene: resultado.valores.Iva > 0}
+    //         //Se comentan porque no van a añadirse como impuesto sino como deducción
+    //         //{nombreImpuesto:"ReteFuente", codigo: "06", propiedad: "retencionFuente", contiene: productos.valores.retencionFuente > 0},
+    //         //{nombreImpuesto:"ReteICA", codigo: "07", propiedad:"retencionIca", contiene: productos.valores.retencionIca > 0}
+    //     ];
+
+    //     //Impuestos que contiene la factura
+    //     const arrayImpuestosAdicionar = arrayImpuestosVerificar.filter(item => item.contiene == true);
+    //     console.log("IMPUESTOS QUE SE VERIFICAN",arrayImpuestosVerificar);
+    //     console.log("LOS IMPUESTOS A AÑADIR",arrayImpuestosAdicionar);
+    //     let listaImpuestos = [];
+
+    // }
+
+
+    validacionDatosDian(dato: string, maxLength = 20){
+        if (dato.length > maxLength)
+            throw {msg: `tamaño no permitido (${dato.length})`};
+        if (!dato)
+            throw {msg: `debe tener un valor valido (${dato.length})`};
+        // if (typeof dato === 'String')
+        //     throw {msg: `tipo valor no  permitido (${typeof dato})`};
+        return dato;
+    }
+
+    validacionNumeroFactura(dato:any, isInteger = false){
+        if (typeof dato !== 'number' || !Number.isFinite(dato) || (dato % 1 != 0 && isInteger == true))
+            throw {msg: `tipo valor no permitido (${typeof dato})`};
+        if (dato.toString().length > 20)
+            throw {msg: `Tamaño no permitido (${dato.toString().length})`};
+        if (!dato || dato < 0)
+        throw {msg: `Debe tener un valor valido (${dato.toString().length})`};
+        return dato;
     }
 
     __productosAdjunto(factura){
+        let permiteRetenciones: boolean = false;
+        let baseGravable = 0;
+        let codigoUnidad = '94';
+        let codigoIva = '01';
+        let codigoRtIva = '05';
+        let codigoRtFte = '06';
+        let codigoRtICA = '07';
+        let listaImpuestos = {
+            [codigoIva]:{codigo: codigoIva, total: 0, listaImpuestos: []},
+            [codigoRtIva]:{codigo: codigoRtIva, total: 0, listaImpuestos: []},
+            [codigoRtFte]:{codigo: codigoRtFte, total: 0, listaImpuestos: []},
+            [codigoRtICA]:{codigo: codigoRtICA, total: 0, listaImpuestos: []}
+        };
         let subtotalFactura = 0;
         let baseReteFuente = 0;
         let baseReteIca = 0;
@@ -1198,8 +1359,10 @@ export default  class FacturacionDespachosHlp {
             //AÑADIDO RETEIVA
             baseReteIva = parseInt(factura.impuesto.base_reteiva);
         }
-        return ((factura.facturaServicio) ? factura.conceptosDetalle : factura.detalle).map((producto, idx) => {
+        let listaProductos =  ((factura.facturaServicio) ? factura.conceptosDetalle : factura.detalle).map((producto, idx) => {
             console.log('producto :::::::::::::::::::::::', producto);
+            let valor = 0;
+            let impuesto:any = {};
             let aplicarIVA = (factura.facturaServicio) ? (producto.valor_gravamen) > 0 : producto.iva_total_2 > 0;
             let prodDian:any = {listaImpuestos: [], listaDeducciones: []};
             prodDian.numeroLinea = idx + 1;
@@ -1209,7 +1372,7 @@ export default  class FacturacionDespachosHlp {
             prodDian.codigoPrecio = '01';
             prodDian.valorUnitario = (factura.facturaServicio) ? parseFloat(producto.precio) - parseFloat(producto.totalGravamen) : producto.valor_unitario;
             prodDian.cantidadReal = parseFloat(producto.cantidad);
-            prodDian.codigoUnidad = '94';
+            prodDian.codigoUnidad = codigoUnidad;
             prodDian.esMuestraComercial = false;
             prodDian.item = {
                 codigoArticuloVendedor: (factura.facturaServicio) ? '00000000001' : producto.codigo_producto,
@@ -1218,63 +1381,92 @@ export default  class FacturacionDespachosHlp {
                 descripcion: (factura.facturaServicio) ? producto.descripcion : producto.descripcion + ", codigo_invima: " + producto.codigo_invima + ", Fecha Vencimiento: " + producto.fecha_vencimiento + ", lote: " + producto.lote
             }
 
-            if (aplicarIVA) {        
-                prodDian.listaImpuestos.push({
-                    codigo: '01',
+            if (aplicarIVA) {
+                valor = parseFloat((factura.facturaServicio) ? producto.totalGravamen : producto.iva_total_2);
+                impuesto = {
+                    codigo: codigoIva,
                     nombre: 'IVA',
                     baseGravable: parseFloat((factura.facturaServicio) ? (parseFloat(producto.precio) - parseFloat(producto.totalGravamen)) : producto.subtotal),
                     porcentaje: (factura.facturaServicio) ?  this.fndsQry.Glb.money(producto.porcentaje_gravamen) : producto.porc_iva,
-                    valor: parseFloat((factura.facturaServicio) ? producto.totalGravamen : producto.iva_total_2),
-                    codigoUnidad: '94',
-                })
+                    valor,
+                    codigoUnidad,
+                };
+                prodDian.listaImpuestos.push(impuesto);
+                listaImpuestos[codigoIva].listaImpuestos.push(impuesto);
+                listaImpuestos[codigoIva].total += valor;
+                baseGravable = (
+                    (baseGravable * 100000000000000000000000000000000000) + (impuesto.baseGravable * 100000000000000000000000000000000000)
+                ) / 100000000000000000000000000000000000;
             }
 
             //AÑADE EL IVA A LISTA IMPUESTOS, SÓLO DEBE AÑADIR EL IVA; NO RETEICA O RETEFUENTE
-            if(parseInt(producto.porcentaje_ica) > 0 || parseInt(producto.porcentaje_rtf) > 0 || parseInt(producto.porcentaje_reteiva) > 0){
+            if(permiteRetenciones && (parseInt(producto.porcentaje_ica) > 0 || parseInt(producto.porcentaje_rtf) > 0 || parseInt(producto.porcentaje_reteiva) > 0)){
                 if(factura.facturaServicio){
                     producto.ica_total = factura.impuesto.retencionIca;
                     producto.rtf_total = factura.impuesto.retencionFuente;
                     producto.rtiva_total = factura.impuesto.retencionIva;
                 }
-                
-                if (parseInt(producto.ica_total) > 0 && subtotalFactura >= baseReteIca) {        
-                    prodDian.listaDeducciones.push({
-                        codigo: '07',
+
+                if (parseInt(producto.ica_total) > 0 && subtotalFactura >= baseReteIca) {
+                    valor = parseFloat(((factura.facturaServicio) ? ((parseFloat(producto.precio)-parseFloat(producto.porcentaje_gravamen)) * parseFloat(factura.impuesto.porcentajeIca)) / 1000 : (producto.ica_total * 100) / 1000) + '');
+                    impuesto = {
+                        codigo: codigoRtICA,
                         nombre: 'reteICA',
                         baseGravable: parseFloat((factura.facturaServicio) ? (parseFloat(producto.precio) - parseFloat(producto.totalGravamen)) : producto.subtotal),
                         porcentaje: (factura.facturaServicio) ?  factura.impuesto.porcentajeIca : producto.porcentaje_ica,
-                        valor: parseFloat(((factura.facturaServicio) ? ((parseFloat(producto.precio)-parseFloat(producto.porcentaje_gravamen)) * parseFloat(factura.impuesto.porcentajeIca)) / 1000 : (producto.ica_total * 100) / 1000) + ''),
-                        codigoUnidad: '94',
-                    })
+                        valor,
+                        codigoUnidad,
+                    };
+                    prodDian.listaDeducciones.push(impuesto);
+                    listaImpuestos[codigoRtICA].listaImpuestos.push(impuesto);
+                    listaImpuestos[codigoRtICA].total += valor
                 }
 
-                if ((parseInt(producto.rtf_total) > 0) && (subtotalFactura >= baseReteFuente)) {        
-                    prodDian.listaDeducciones.push({
-                        codigo: '06',
+                if ((parseInt(producto.rtf_total) > 0) && (subtotalFactura >= baseReteFuente)) {
+                    valor = parseFloat((factura.facturaServicio) ? ((parseFloat(producto.precio)-parseFloat(producto.porcentaje_gravamen)) * parseFloat(factura.impuesto.porcentajeRtf)) / 100 : producto.rtf_total);
+                    impuesto = {
+                        codigo: codigoRtFte,
                         nombre: 'ReteFuente',
                         baseGravable: parseFloat((factura.facturaServicio) ? (parseFloat(producto.precio) - parseFloat(producto.totalGravamen)) : producto.subtotal),
                         porcentaje: parseFloat((factura.facturaServicio) ? factura.impuesto.porcentajeRtf: producto.porcentaje_rtf),
-                        valor: parseFloat((factura.facturaServicio) ? ((parseFloat(producto.precio)-parseFloat(producto.porcentaje_gravamen)) * parseFloat(factura.impuesto.porcentajeRtf)) / 100 : producto.rtf_total),
+                        valor,
                         codigoUnidad: '94',
-                    })
+                    };
+                    prodDian.listaDeducciones.push(impuesto);
+                    listaImpuestos[codigoRtFte].listaImpuestos.push(impuesto);
+                    listaImpuestos[codigoRtFte].total += valor;
                 }
                 //AÑADIDO RETEIVA
-                if ((parseInt(producto.rtiva_total) > 0) && (subtotalFactura >= baseReteIva)) {        
-                    prodDian.listaDeducciones.push({
-                        codigo: '05',
+                if ((parseInt(producto.rtiva_total) > 0) && (subtotalFactura >= baseReteIva)) {
+                    valor = parseFloat((factura.facturaServicio) ? (parseFloat(producto.porcentaje_gravamen) * parseFloat(factura.impuesto.porcentajeReteiva)) / 100 : producto.rtiva_total);
+                    impuesto = {
+                        codigo: codigoRtIva,
                         nombre: 'ReteIVA',
                         baseGravable: parseFloat((factura.facturaServicio) ? producto.porcentaje_gravamen : producto.iva_total),
                         porcentaje: parseFloat((factura.facturaServicio) ? factura.impuesto.porcentajeReteiva : producto.porcentaje_reteiva),
-                        valor: parseFloat((factura.facturaServicio) ? (parseFloat(producto.porcentaje_gravamen) * parseFloat(factura.impuesto.porcentajeReteiva)) / 100 : producto.rtiva_total),
-                        codigoUnidad: '94',
-                    })
+                        valor,
+                        codigoUnidad,
+                    };
+                    prodDian.listaDeducciones.push(impuesto);
+                    listaImpuestos[codigoRtIva].listaImpuestos.push(impuesto);
+                    listaImpuestos[codigoRtIva].total += valor;
                 }
             }
             console.log('prodDian.listaImpuestos :::::::::::::::::', prodDian.listaImpuestos);
             console.log('prodDian.listaDeducciones :::::::::::::::::', prodDian.listaDeducciones);
-   
+
              return prodDian;
         });
+
+        console.log('baseGravable :::::::::::::::::', baseGravable);
+
+
+
+        return {listaProductos, baseGravable, listaImpuestos: Object.entries(listaImpuestos).flatMap(([key, value]) => {
+            if(value.listaImpuestos.length) {
+                return [value];
+            } return [];
+        })};
     }
 
 

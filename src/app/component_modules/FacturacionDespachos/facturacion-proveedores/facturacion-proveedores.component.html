@@ -1,1 +1,11 @@
-<p>facturacion-proveedores works!</p>
+<!-- <p>facturacion-proveedores works!</p> -->
+<app-dft-titulo-modulo titulo="Facturacion Proveedores"></app-dft-titulo-modulo>
+<mat-tab-group>
+    <mat-tab>
+        <ng-template mat-tab-label>
+            <mat-icon class="example-tab-icon">apps</mat-icon>
+            Recepciones Parciales
+        </ng-template>
+        <app-recepciones-parciales-fact-proveedores *ngIf="waitDatos == 1" [tipos_terceros]="tiposBusqueda" ></app-recepciones-parciales-fact-proveedores>
+    </mat-tab>
+</mat-tab-group>

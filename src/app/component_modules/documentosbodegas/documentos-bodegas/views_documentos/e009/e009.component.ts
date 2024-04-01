@@ -177,13 +177,14 @@ export class E009Component implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns:any = [
-        {name: 'Codigo', prop: 'codigo_producto', width: 225},
-        {name: 'Descripcion', prop: 'descripcion', width: 450},
-        {name: 'Molecula', prop: 'subClase', width: 150 },
-        {name: 'Cantidad', prop: 'cantidad', width: 225},
-        {name: 'Fecha. Vencimiento', prop: 'fecha_vencimiento', width: 150},
-        {name: 'Lote', prop: 'lote', width: 150},
-        {name: 'Opcion',  prop: 'dft_action', width: 150},
+        {name: '#OC', prop: 'codigo_producto', width: 225},
+        {name: '#Recepcion', prop: 'descripcion', width: 450},
+        {name: 'Documento', prop: 'subClase', width: 150 },
+        {name: 'Proveedor', prop: 'cantidad', width: 225},
+        {name: 'Fecha', prop: 'fecha_vencimiento', width: 150},
+        {name: 'Usuario', prop: 'lote', width: 150},
+        {name: 'Observación', prop: 'lote', width: 150},
+        {name: 'Opcion',  prop: '', width: 150},
     ];
     this.colums.cols = columns;
 }

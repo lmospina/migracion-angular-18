@@ -5,6 +5,7 @@ import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-al
 import { MatDialog } from '@angular/material/dialog';
 
 import { CambiarPasswordComponent } from '../../component_utilities/cambiar-password/cambiar-password.component';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -15,8 +16,8 @@ export class LoginComponent implements OnInit {
 
   constructor(private comunicacionesService: ComunicacionesService, private router: Router, public dialog: MatDialog) { }
 
-  usuario = "";
-  password = "";
+  usuario = (environment.production ==false)?"mauricio.barrios":"";;
+  password = (environment.production ==false)?"123.*":"";
 
   cambiarPasswordDesdeLogin(){
     if(this.usuario != ""){

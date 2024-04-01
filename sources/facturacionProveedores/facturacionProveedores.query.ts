@@ -504,6 +504,204 @@ class Query {
         console.log("eliminarFactura Query ---------------------------------- "/*, query.toString()*/);
         return this.Glb.checkQueryAll(result);
     }
+
+    async consultarOrdenesCompraProveedor(obj, transaccion=null)
+    {
+        var columnas = [
+            "ibm.total_costo",
+            "c.orden_pedido_id",
+            "c.codigo_proveedor_id",
+            "c.empresa_id",
+            knex.raw("to_char(c.fecha_orden,'dd-MM-yyyy') as fecha_orden"),
+            "c.estado",
+            "c.sw_unificada",
+            "c.observacion",
+            "c.codigo_unidad_negocio",
+            "c.sw_orden_compra_finalizada",
+            "u.nombre",
+            "u.usuario",
+            "t.nombre_tercero",
+            "a.recepcion_parcial_id",
+            "a.prefijo",
+            "a.numero",
+            "a.fecha_registro",
+            "a.recepcion_parcial_id",
+            "tp.porcentaje_cree",
+            "tp.porcentaje_rtf",
+            "tp.porcentaje_ica",
+            "tp.porcentaje_reteiva",
+            knex.raw("(SELECT count(*) \
+                        FROM\
+                        inv_recepciones_parciales AS a\
+                        WHERE\
+                        a.orden_pedido_id = c.orden_pedido_id \
+                        AND (a.empresa_id = c.empresa_id)\
+                        AND sw_facturado = '0') as tiene_recepciones")
+        ];
+
+
+        // let query = await this.__sqlComprasPedidos(columnas, obj);
+
+
+        var query = knex.select(columnas)
+        .from('compras_ordenes_pedidos as c')
+        .innerJoin('system_usuarios as u', function() {
+            this.on("c.usuario_id", "u.usuario_id");
+        })
+        .innerJoin('terceros_proveedores as tp', function() {
+            this.on("tp.codigo_proveedor_id", "c.codigo_proveedor_id")
+            .on(knex.raw("tp.empresa_id = '" + obj.empresaId+"'"));
+        })
+        .innerJoin('terceros as t', function() {
+            this.on("t.tipo_id_tercero", "tp.tipo_id_tercero")
+                .on("t.tercero_id", "tp.tercero_id");
+                // .on("t.empresa_id", "tp.empresa_id");                
+        })
+        .innerJoin('inv_recepciones_parciales as a', function() { 
+            this.on("a.orden_pedido_id", "c.orden_pedido_id")
+                .on("a.empresa_id", "c.empresa_id");
+        })
+        .innerJoin('documentos as doc', function() { 
+            this.on("doc.empresa_id", "c.empresa_id")
+                .on("doc.prefijo", "a.prefijo");
+        })
+        .innerJoin('inv_bodegas_documentos as ibd', function() { 
+            this.on("ibd.empresa_id", "c.empresa_id")
+                .on("ibd.documento_id", "doc.documento_id");
+        })
+        .leftJoin('inv_bodegas_movimiento as ibm', function() { 
+            this.on("ibm.prefijo", "a.prefijo")
+                .on("ibm.numero",  "a.numero")
+                .on("ibm.empresa_id", "c.empresa_id");
+        })  
+        .where(function() {
+
+            if (obj.porFacturar === 1) {
+                
+                this.andWhere(knex.raw("a.sw_facturado = '0'"));
+            }
+            if (obj.fechaInicio !== '') {
+                
+                this.andWhere(knex.raw(`a.fecha_registro >= '${obj.fechaInicio} 00:00:00' `));
+            }
+            if (obj.fechaFin !== '') {
+                
+                this.andWhere(knex.raw(`a.fecha_registro <= '${obj.fechaFin} 23:59:59' `));
+            }
+            if ((obj.tipoBusqueda === 'Nombre') && obj.terminoBusqueda !== "") {
+                // this.andWhere(knex.raw("t.nombre_tercero  " + constants.db().LIKE + "'%" + obj.terminoBusqueda + "%'"));
+                this.andWhere(knex.raw(`t.nombre_tercero  like '%${obj.terminoBusqueda}%'`));
+            }
+            if ((obj.tipoBusqueda === 'Orden') && obj.terminoBusqueda !== "") {
+                this.andWhere(knex.raw("c.orden_pedido_id = " + obj.terminoBusqueda));
+            }
+            if ((obj.tipoBusqueda === 'Recepcion') && obj.terminoBusqueda !== "") {
+                this.andWhere(knex.raw("a.recepcion_parcial_id = " + obj.terminoBusqueda ));
+            }
+            if ((obj.tipoBusqueda !== 'Nombre' && obj.tipoBusqueda !== 'Orden'  && obj.tipoBusqueda !== 'Recepcion') && obj.terminoBusqueda !== "") {
+                // this.andWhere(knex.raw("t.tercero_id  " + constants.db().LIKE + "'%" + obj.terminoBusqueda + "%'"))
+                this.andWhere(knex.raw(`t.tercero_id   like '%${obj.terminoBusqueda}%'`))
+                    .andWhere(knex.raw("t.tipo_id_tercero = '"+obj.tipoBusqueda+"'"));
+            }
+        })
+
+        .andWhere('c.empresa_id', obj.empresaId)
+        .andWhere("doc.tipo_doc_general_id", "I002")
+        .andWhere("ibd.sw_estado", "1")
+        .andWhere("ibd.bodega", obj.bodegaId)
+        .orderBy("c.orden_pedido_id", "desc")            
+        .orderBy("c.fecha_orden", "desc");
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de consultarOrdenesCompraProveedor ->   ",  query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+
+
+        // console.log("\n\nQuery de consultarCabeceraMovimientoTraslado ->   ", query.toString());
+        // let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // return this.Glb.checkQueryAll(result, 'Error al obtener el movimiento de traslado.', null, null, transaccion);
+
+    }
+
+    // async __sqlComprasPedidos(columnas, obj, transaccion = null) {
+
+    //     const sql = await knex.select(columnas)
+    //         .from('compras_ordenes_pedidos as c')
+    //         .innerJoin('system_usuarios as u', function () {
+    //             this.on("c.usuario_id", "u.usuario_id");
+    //         })
+    //         .innerJoin('terceros_proveedores as tp', function () {
+    //             this.on("tp.codigo_proveedor_id", "c.codigo_proveedor_id")
+    //                 .on(knex.raw("tp.empresa_id = '" + obj.empresaId + "'"));
+    //         })
+    //         .innerJoin('terceros as t', function () {
+    //             this.on("t.tipo_id_tercero", "tp.tipo_id_tercero")
+    //                 .on("t.tercero_id", "tp.tercero_id");
+    //             // .on("t.empresa_id", "tp.empresa_id");                
+    //         })
+    //         .innerJoin('inv_recepciones_parciales as a', function () {
+    //             this.on("a.orden_pedido_id", "c.orden_pedido_id")
+    //                 .on("a.empresa_id", "c.empresa_id");
+    //         })
+    //         .innerJoin('documentos as doc', function () {
+    //             this.on("doc.empresa_id", "c.empresa_id")
+    //                 .on("doc.prefijo", "a.prefijo");
+    //         })
+    //         .innerJoin('inv_bodegas_documentos as ibd', function () {
+    //             this.on("ibd.empresa_id", "c.empresa_id")
+    //                 .on("ibd.documento_id", "doc.documento_id");
+    //         })
+    //         .leftJoin('inv_bodegas_movimiento as ibm', function () {
+    //             this.on("ibm.prefijo", "a.prefijo")
+    //                 .on("ibm.numero", "a.numero")
+    //                 .on("ibm.empresa_id", "c.empresa_id");
+    //         })
+    //         .where(function () {
+
+    //             if (obj.porFacturar === 1) {
+
+    //                 this.andWhere(knex.raw("a.sw_facturado = '0'"));
+    //             }
+    //             if (obj.fechaInicio !== '') {
+
+    //                 this.andWhere(knex.raw(`a.fecha_registro >= '${obj.fechaInicio} 00:00:00' `));
+    //             }
+    //             if (obj.fechaFin !== '') {
+
+    //                 this.andWhere(knex.raw(`a.fecha_registro <= '${obj.fechaFin} 23:59:59' `));
+    //             }
+    //             if ((obj.tipoBusqueda === 'Nombre') && obj.terminoBusqueda !== "") {
+    //                 // this.andWhere(knex.raw("t.nombre_tercero  " + constants.db().LIKE + "'%" + obj.terminoBusqueda + "%'"));
+    //                 this.andWhere(knex.raw(`t.nombre_tercero  like '%${obj.terminoBusqueda}%'`));
+    //             }
+    //             if ((obj.tipoBusqueda === 'Orden') && obj.terminoBusqueda !== "") {
+    //                 this.andWhere(knex.raw("c.orden_pedido_id = " + obj.terminoBusqueda));
+    //             }
+    //             if ((obj.tipoBusqueda === 'Recepcion') && obj.terminoBusqueda !== "") {
+    //                 this.andWhere(knex.raw("a.recepcion_parcial_id = " + obj.terminoBusqueda));
+    //             }
+    //             if ((obj.tipoBusqueda !== 'Nombre' && obj.tipoBusqueda !== 'Orden' && obj.tipoBusqueda !== 'Recepcion') && obj.terminoBusqueda !== "") {
+    //                 // this.andWhere(knex.raw("t.tercero_id  " + constants.db().LIKE + "'%" + obj.terminoBusqueda + "%'"))
+    //                 this.andWhere(knex.raw(`t.tercero_id   like '%${obj.terminoBusqueda}%'`))
+    //                     .andWhere(knex.raw("t.tipo_id_tercero = '" + obj.tipoBusqueda + "'"));
+    //             }
+    //         })
+
+    //         .andWhere('c.empresa_id', obj.empresaId)
+    //         .andWhere("doc.tipo_doc_general_id", "I002")
+    //         .andWhere("ibd.sw_estado", "1")
+    //         .andWhere("ibd.bodega", obj.bodegaId)
+    //         .orderBy("c.orden_pedido_id", "desc")
+    //         .orderBy("c.fecha_orden", "desc");
+
+    //     console.log("veamos el sql de __sqlComprasPedidos >>>>> ", sql.toString());
+
+
+
+    //     return sql;
+
+    //  }
 }
 
 export default Query;

@@ -30,5 +30,21 @@ export default class facturacionProveedoresController {
         let error = await this.facturacionProveedoresHelpers.ingresarFactura(data);
         res.send(this.Global.r(error));
     }
+   
+    async listarOrdenesCompraProveedor(req: Request, res: Response) {
+        let data: any = req.query;
+        let campos = [
+            {op: 'terminoBusqueda', txt: 'filtro busqueda'},
+            {op: 'tipoBusqueda', txt: 'tipo de busqueda'},
+            {op: 'fechaInicio', txt: 'fecha inicial'},
+            {op: 'fechaFin', txt: 'fecha final'},
+
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        data.serverUrl = this.Global.getReqReferer(req)
+        let error = await this.facturacionProveedoresHelpers.listarOrdenesCompraProveedor(data);
+        res.send(this.Global.r(error));
+    }
 
 }

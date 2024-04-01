@@ -443,6 +443,19 @@ class facturacionProveedoresHelpers {
 
   }
 
+  async listarOrdenesCompraProveedor(obj)
+  {
+
+    console.log("obj en listarOrdenesCompraProveedor >>> ", obj);
+    
+
+    let ordenes_compra_proveedor = await this.fcProveedores.consultarOrdenesCompraProveedor(obj);
+    console.log("veamo el ordenes_compra_proveedor >>>>> ", ordenes_compra_proveedor);
+    
+    return ordenes_compra_proveedor;
+
+  }
+
 }
 
 

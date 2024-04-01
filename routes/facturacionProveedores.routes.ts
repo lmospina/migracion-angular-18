@@ -11,6 +11,9 @@ const wrap:object = {ctrl: FacturacionProveedores, file: 'FacturacionProveedores
 router.route('/ingresarFactura')
     .post((req: any, res: any) => tcWrapper(FacturacionProveedores.ingresarFactura, wrap, req, res)());
 
+router.route('/listarOrdenesCompraProveedor')
+    .get((req: any, res: any) => tcWrapper(FacturacionProveedores.listarOrdenesCompraProveedor, wrap, req, res)());
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente PedidosCliente'));
 

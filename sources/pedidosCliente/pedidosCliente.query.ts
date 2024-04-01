@@ -33,6 +33,8 @@ class Query {
 
 
         let filtroCotizacion = "", filtroEstadoCotizacion = "";
+        fechaInicial = `${fechaInicial} 00:00:00`;
+        fechaFinal = `${fechaFinal} 23:59:59`;
         let parametros = {1: empresaId, 2: fechaInicial, 3: fechaFinal, 4: bodegaId};
 
         //Descripcion Se valida si se envia el estado de cotizacion=6 cuando se accede desde el cliente al TAB Aprobacion cotizaciones para consultar unicamente las cotizaciones que solicitan
@@ -203,9 +205,11 @@ class Query {
                     .on(knex.raw("j.estado = '1'"));
         }).orderBy(knex.raw("to_char(a.fechaReg,'yyyy-mm-dd hh24:mi:ss')"), "DESC");
 
-        console.log("Query de listar_cotizaciones", queryPrincipal.toString());
+        console.log("Query de listar_cotizaciones -------------", queryPrincipal.toString());
 
-        return await this.Glb.rawSelectResponse(queryPrincipal);
+
+        let result = await this.Glb.builderSelectResponse(queryPrincipal);
+        return this.Glb.checkQueryAll(result);
     }
 
     /**
@@ -297,7 +301,7 @@ class Query {
         }).leftJoin("inv_bodegas_movimiento_tmp_despachos_clientes as d", "a.pedido_cliente_id", "d.pedido_cliente_id").where(function () {
             this.where("a.empresa_id", empresaId).andWhere("a.bodega_destino", bodegaId);
             if (!(_this.Glb.isEmpty(fechaFinal)))
-                this.where(knex.raw("a.fecha_registro between '" + fechaInicial + "' and '" + fechaFinal + "'"));
+                this.where(knex.raw("a.fecha_registro between '" + fechaInicial + " 00:00:00' and '" + fechaFinal + " 23:59:59'"));
         }).innerJoin("inv_tipo_producto as f", "a.tipo_producto", "f.tipo_producto_id")
         .andWhere(function () {
             //` AND (a.estado ${Cnts.db.LIKE} :7)`
@@ -486,7 +490,8 @@ class Query {
 
 
         //console.log('logConsultarExistenciaNumero', this.Glb.sql(queryPrincipal));
-        return await this.Glb.rawSelectResponse(queryPrincipal);
+        let result = await this.Glb.builderSelectResponse(queryPrincipal);
+        return this.Glb.checkQueryAll(result);
     }
 
      /**

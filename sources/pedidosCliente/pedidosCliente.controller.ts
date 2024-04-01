@@ -31,8 +31,8 @@ export default class PedidosClienteController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pscsHlp.listarCotizaciones(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, 1, data.estado);
-        res.send(this.Glb.r(response));
+        let payload = await this.pscsHlp.pscsQry.listarCotizaciones(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, 1, data.estado);
+        res.send(this.Glb.r({payload}));
     }
 
 
@@ -53,8 +53,8 @@ export default class PedidosClienteController {
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.pscsHlp.listarPedidosClientes(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, data.estado, data.estado_pedido, 1, data.urgenciaId);
-        res.send(this.Glb.r(response));
+        let payload = await this.pscsHlp.pscsQry.listarPedidosClientes(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, data.estado, data.estado_pedido, 1, data.urgenciaId);
+        res.send(this.Glb.r({payload}));
     }
 
 
@@ -62,7 +62,7 @@ export default class PedidosClienteController {
 
     /**
         * +Descripcion: permite listar los clientes de acuerdo a un termino de busqueda
-        * @returns {response {error: bool, payload: any[]}}
+        * @returns {response {error: bool, {payload}: any[]}}
     */
     async listarClientes(req:Request, res:Response){
         await this.pscsHlp.tcrsCtl().listaClientes(req, res);

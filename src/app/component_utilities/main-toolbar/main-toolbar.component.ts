@@ -291,7 +291,7 @@ export class MainToolbarComponent implements OnInit {
         this.empresaSeleccionada = '03';
         this.nombreEmpresa = 'DUANA & CIA LTDA';
         this.nombreEmpresaFull = 'DUANA & CIA LTDA';
-        this.centroUtilidadSeleccionado = '03';
+        this.centroUtilidadSeleccionado = '1 ';
         this.direccionEmpresa = 'CALLE 9B  42 - 115   LA FINCA';
         this.telefonosEmpresa = '5185000';
         this.nombreCentroUtilidad = 'DUANA';

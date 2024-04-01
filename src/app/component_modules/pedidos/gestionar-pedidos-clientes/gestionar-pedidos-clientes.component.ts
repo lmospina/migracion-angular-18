@@ -30,8 +30,8 @@ export class GestionarPedidosClientesComponent implements OnInit {
         sedeSeleccionada: {},
         tipoProductoId: '',
         esTemporal: false,
-        observacionCartera: 'Aprobado',
-        observacion: 'Cotizacion Dusoft nuevo :)',
+        observacionCartera: '',
+        observacion: '',
         fechaCreacion: this.fecha.dateFrmt1(this.fecha.getFechaIncial()),
     }
 
@@ -86,8 +86,6 @@ export class GestionarPedidosClientesComponent implements OnInit {
             this.pedido.tipo = data.tipo;
         });
         const state:any = this.location.getState();
-        console.log('state **********************+', state);
-        // state.numeroCotizacion = 295936;
         // state.modificacion = true;
         if(state.modificacion)
             this.modificacion = state.modificacion;
@@ -537,6 +535,7 @@ export class GestionarPedidosClientesComponent implements OnInit {
         this.pedido.observacion = cotizacion.observaciones;
         this.pedido.observacionAnterior = cotizacion.observaciones;
         this.pedido.fechaCreacion = this.fecha.dateFrmt1(new Date(cotizacion.fecha_registro));
+        this.pedido.estado = cotizacion.estado;
     }
 
 
@@ -670,6 +669,18 @@ export class GestionarPedidosClientesComponent implements OnInit {
             this._snackBar.open('Se ha registrdo el pedido correctamente.');
             this.volver();
         }
+    }
+
+    async eliminarCotizacion(){
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: {title: `Confirmar eliminación cotización`, mensaje: `Desea generar eliminar la cotización ${this.pedido.numeroCotiacion}, del cliente ${this.pedido.cliente.nombre_tercero}?`} });
+        dialogRef.afterClosed().subscribe(async result => {
+            if(typeof result == 'boolean' && result === true){
+                let response = await this.service.post('eliminarCotizacion', {numeroCotizacion: this.pedido.numeroCotizacion})
+                if(this._snackBar.valError(response)) return;
+                this._snackBar.open('Se ha registrdo el pedido correctamente.');
+                this.volver();
+            }
+        })
     }
 
 

@@ -124,7 +124,8 @@ router.route('/consultarLogs')
 router.route('/cargarPoductosPlano')
     .post((req:any, res:any) => tcWrapper(PedidosCliente.cargarPoductosPlano, wrap, req, res)());
 
-
+router.route('/eliminarCotizacion')
+    .post((req:any, res:any) => tcWrapper(PedidosCliente.eliminarCotizacion, wrap, req, res)());
 
 router.route('/reportePlanillaDespachoPedido')
     .get((req:any, res:any) => tcWrapper(PedidosCliente.reportePlanillaDespachoPedido, wrap, req, res)());

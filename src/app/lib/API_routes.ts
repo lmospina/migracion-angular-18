@@ -128,6 +128,7 @@ const ApiRoutes = {
         listarPedidosPendientesByProducto: ruta('listarPedidosPendientesByProducto',pedClientes),
         actualizarCabeceraCotizacion: ruta('actualizarCabeceraCotizacion',pedClientes),
         generarPedidoMultiple: ruta('generarPedidoMultiple',pedClientes),
+        eliminarCotizacion: ruta('eliminarCotizacion',pedClientes),
         generarPdfCotizacion: ruta('generarPdfCotizacion',pedClientes),
         consultarPedido: ruta('consultarPedido',pedClientes),
         modificarDetallePedido: ruta('modificarDetallePedido',pedClientes),
@@ -399,7 +400,7 @@ const ApiRoutes = {
         bajaCosto: ruta('bajaCosto', ABC1),
     },
     ASC1:{
-        
+
     },
     I008: {
         listarTraslados: ruta('listarTraslados', I008),

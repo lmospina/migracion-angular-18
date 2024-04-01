@@ -1246,7 +1246,8 @@ class Query {
 
         let query = knex.raw(sql, parametros);
         //console.log('consultarDetalleCotizacion', this.Glb.sql(query));
-        return await this.Glb.rawSelectResponse(query);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
     }
 
 
@@ -1357,7 +1358,8 @@ class Query {
                 select(columns).
                 where("a.pedido_cliente_id_tmp", numeroCotizacion).
                 orWhere(knex.raw(`a.observacion_cartera ilike '%Aprobado automatico de ${numeroCotizacion}%'`));
-        return await this.Glb.builderSelectResponse(query);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
     }
 
     /**
@@ -1512,7 +1514,8 @@ class Query {
             params['2'] = empresaId;
         let query = knex.raw(sql, params);
         console.log('consultarCabeceraCotizacion', this.Glb.sql(query));
-        return await this.Glb.rawSelectResponse(query);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'No se encontro la cotización.', true);
     }
 
 
@@ -3452,6 +3455,16 @@ class Query {
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al cosnutlar el valor u  del producto en la cotizacion', null, null, transaccion)
+    }
+
+    /**
+        * +Descripcion: Verifica que la cotizacion no tenga pedido
+        * @param {data} any{} : numero de pedido o de cotizacion
+    */
+     async eliminarCotizacion(numeroCotizacion:string|number){
+        let query = knex('ventas_ordenes_pedidos_tmp').where('pedido_cliente_id_tmp', numeroCotizacion).del();
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar la cotizacion');
     }
 
 

@@ -139,7 +139,7 @@ export class verMovimientosProductos implements OnInit {
 
     movimientosProductos: any = {cols: [], allColumns: [] }
     listadoMovimientosProductos: any
-    datosFiltrados: any
+    datosFiltrados: any = []
     tiposBusqueda = [
         { viewValue: 'Todos', value: '0', placeholder: 'Todos' },
         { viewValue: 'E - Egreso', value: 'E', placeholder: 'E - Egreso' },
@@ -150,6 +150,7 @@ export class verMovimientosProductos implements OnInit {
     totalSalidas: any = 0
     existencias: any = 0
     descuadre: any = 0
+    filtroGlobal: any = ''
 
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -163,7 +164,6 @@ export class verMovimientosProductos implements OnInit {
         this.totalEntradas = this.data.datosMovimientosProductos.totalEntradas
         this.totalSalidas = this.data.datosMovimientosProductos.totalSalidas
         this.descuadre = this.data.datosMovimientosProductos.descuadre
-        console.log("prueba ----------------------- ", this.totalEntradas);
         
         this.inicializarTabla()
         this.tabla.resizeTable(200);
@@ -176,6 +176,22 @@ export class verMovimientosProductos implements OnInit {
         }else{
             this.datosFiltrados = this.data.listadoMovimientosProductos
         }
+    }
+
+    tablaFiltroGlobal(){
+        if (!this.filtroGlobal) {
+            this.datosFiltrados = this.data.listadoMovimientosProductos
+        }else{
+            this.datosFiltrados = this.data.listadoMovimientosProductos.filter(row => {
+                return Object.values(row).some(val => {
+                  if (val === null) {
+                    return false; // Maneja el caso de valores null
+                  }
+                  return val.toString().toLowerCase().includes(this.filtroGlobal.toLowerCase());
+                });
+            });
+        }
+
     }
 
     async asignar(campo:string, $event){

@@ -290,7 +290,7 @@ class Query {
             query.transacting(transaccion)
         let result = await this.Glb.builderSelectResponse(query, true, transaccion)
         // console.log("agregarMovimientoDevolucionFarmaciaTmpD Query ---------------------------------- ", this.Glb.sql(query));
-        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar la cantidad de los productos', null, null, transaccion)   
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al agregarMovimientoDevolucionFarmaciaTmpD', null, null, transaccion)   
     }
 
     async agregarDocumentoVerificacionTmpD(parametros: any, transaccion = null){
@@ -305,7 +305,7 @@ class Query {
             query.transacting(transaccion)
         let result = await this.Glb.builderSelectResponse(query, true, transaccion)
         // console.log("agregarDocumentoVerificacionTmpD Query ---------------------------------- ", this.Glb.sql(query));
-        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar la cantidad de los productos', null, null, transaccion)   
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al agregarDocumentoVerificacionTmpD', null, null, transaccion)   
     }
 
     async updateMovimientoD(parametros: any, transaccion = null){
@@ -317,7 +317,7 @@ class Query {
             query.transacting(transaccion)
         let result = await this.Glb.builderSelectResponse(query, true, transaccion)
         // console.log("updateMovimientoD Query ---------------------------------- ", this.Glb.sql(query));
-        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar la cantidad de los productos', null, null, transaccion)   
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar el movimiento del producto', null, null, transaccion)   
     }
 
 

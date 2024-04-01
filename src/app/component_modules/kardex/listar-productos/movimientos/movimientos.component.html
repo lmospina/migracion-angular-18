@@ -11,7 +11,7 @@
 
     <div>
         <app-dft-select [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10"
-        (onValueChange)="asignar('busquedaSeleccionada', $event)"></app-dft-select>
+        (onValueChange)="asignar('busquedaSeleccionada', $event)" [value]="busquedaSeleccionada"></app-dft-select>
 
         <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
             <mat-label>Buscar</mat-label>
@@ -54,12 +54,7 @@
                     {{row[col.prop]}}
                 </div>
                 <div *ngIf="(col.prop == 'codigo_producto')">
-                    <!-- <button class="label label-success" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 1" disabled="true">N</button> -->
-                    <span class="label label-success" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 1">N</span>
-                    <span class="label label-danger" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 2">A</span>
-                    <span class="label label-warning" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 3">C</span>
-                    <span class="label label-primary" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 4">I</span>
-                    <span class="label label-info" style="display: inline; margin-right: 3px;" *ngIf="row['tipo_producto_id'] == 5">Ne</span>
+                    <button class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
                     <span style="display: inline; margin-right: 3px;">{{row[col.prop]}}</span>
                     <mat-icon *ngIf="row['estado'] == '0'" style="color:#a94442; display: inline; font-size: medium; margin-left: -3px;">lock</mat-icon>
                 </div>

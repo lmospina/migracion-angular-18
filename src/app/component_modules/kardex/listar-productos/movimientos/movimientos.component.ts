@@ -28,7 +28,7 @@ export class movimientos implements OnInit {
         { viewValue: 'Molecula', value: '2', placeholder: 'Molecula' },
         { viewValue: 'Codigo', value: '3', placeholder: 'Codigo' }
     ]
-    busquedaSeleccionada: any = '1'
+    busquedaSeleccionada: any = '3'
     fechaInicial: string = "";
     fechaFinal: string = "";
     opened_: boolean;
@@ -157,11 +157,11 @@ export class movimientos implements OnInit {
             dataProducto: obj, 
             fechaInicial: this.fechaInicial, 
             fechaFinal: this.fechaFinal, 
-            listarMovimientosProductos: '', 
             datosMovimientosProductos: '',
-            listarPendientesFarmacias: '',
-            listarPendientesClientes: '',
-            listarPendientesOrdenCompra: ''
+            listarMovimientosProductos: [], 
+            listarPendientesFarmacias: [],
+            listarPendientesClientes: [],
+            listarPendientesOrdenCompra: []
         }
 
         if (opcion == 1) {
@@ -229,12 +229,19 @@ export class seleccionEmpresaCuBg implements OnInit {
         public form: Form,){}
 
     async ngOnInit(){
-        this.valueEmpresa = {descripcion: this.datos.empresa_nombre, id: this.datos.empresa_id}
-        this.valueCentroUtilidad = {descripcion: this.datos.centro_utilidad_nombre, id: this.datos.centro_utilidad_id}
-        this.valueBodega = {descripcion: this.datos.bodega_nombre, id: this.datos.bodega_id}
+        
+        // this.valueEmpresa = {descripcion: this.datos.empresa_nombre, id: this.datos.empresa_id}
+        // this.valueCentroUtilidad = {descripcion: this.datos.centro_utilidad_nombre, id: this.datos.centro_utilidad_id}
+        // this.valueBodega = {descripcion: this.datos.bodega_nombre, id: this.datos.bodega_id}
         await this.listarEmpresas()
+        this.valueEmpresa = this.empresas.find(item => item.id == this.data.empresaId)
         await this.listarCentrosUtilidadEmpresa()
+        this.valueCentroUtilidad = this.centrosUtilidad.find(item => item.id == this.data.centroUtilidadId)
         await this.listarBodegasEmpresa()
+        this.valueBodega = this.bodegas.find(item => item.id == this.data.bodegaId)
+        
+        console.log("this.valueEmpresa. ------------------------ ", this.valueEmpresa, '\nvalueCentroUtilidad ------------------------ ', this.valueCentroUtilidad, '\nvalueBodega -------------------- ', this.valueBodega);
+        // this.valueEmpresas = this.listaEmpresas.find(item => item.empresa_id === this.data.farmacia_id.trim())
     }
 
     async asignar(campo:string, $event){
@@ -242,6 +249,7 @@ export class seleccionEmpresaCuBg implements OnInit {
         
         if (campo == 'valueEmpresa') {
             await this.listarCentrosUtilidadEmpresa()
+            this.valueBodega = undefined
         }else if (campo == 'valueCentroUtilidad'){
             await this.listarBodegasEmpresa()
         }

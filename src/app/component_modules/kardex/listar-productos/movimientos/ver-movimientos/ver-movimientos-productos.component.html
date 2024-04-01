@@ -26,7 +26,14 @@
 
         <app-dft-select [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10"
         (onValueChange)="asignar('busquedaSeleccionada', $event)" (onValueChange)="filtrerTable()"></app-dft-select>
-    </div>    
+    </div>
+
+    <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+        <mat-label>Buscar</mat-label>
+        <input matInput placeholder="Buscar.." (keydown.enter)="tablaFiltroGlobal()" [(ngModel)]="filtroGlobal">
+        <mat-icon class="cursor-pointer" matSuffix (click)="tablaFiltroGlobal()">search</mat-icon>
+    </mat-form-field>
+
 </div>
 
 <div style="padding-left: 10px; padding-right: 10px; margin-bottom: 20px; padding-top: 20px;">

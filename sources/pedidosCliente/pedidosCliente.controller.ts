@@ -28,10 +28,11 @@ export default class PedidosClienteController {
             {op: 'fechaFinal', txt: 'fecha final'},
             {op: 'tipoBusqueda', txt: 'tipo busqueda'},
             {op: 'bodegaId', txt: 'bodega'},
+            {op: 'pagina', txt: 'pagina'},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let payload = await this.pscsHlp.pscsQry.listarCotizaciones(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, 1, data.estado);
+        let payload = await this.pscsHlp.pscsQry.listarCotizaciones(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, data.pagina, data.estado);
         res.send(this.Glb.r({payload}));
     }
 
@@ -49,11 +50,12 @@ export default class PedidosClienteController {
             {op: 'fechaFinal', txt: 'fecha final'},
             {op: 'tipoBusqueda', txt: 'tipo busqueda'},
             {op: 'bodegaId', txt: 'bodega'},
+            {op: 'pagina', txt: 'pagina'},
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let payload = await this.pscsHlp.pscsQry.listarPedidosClientes(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, data.estado, data.estado_pedido, 1, data.urgenciaId);
+        let payload = await this.pscsHlp.pscsQry.listarPedidosClientes(data.empresaId, data.bodegaId, data.fechaInicial, data.fechaFinal, data.terminoBusqueda, data.tipoBusqueda, data.estado, data.estado_pedido, data.pagina, data.urgenciaId);
         res.send(this.Glb.r({payload}));
     }
 

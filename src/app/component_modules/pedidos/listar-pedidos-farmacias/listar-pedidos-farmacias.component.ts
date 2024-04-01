@@ -33,6 +33,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
     tipoUrgencia:any = this.todasPrioridades;
     filtroBusqueda:string = '';
     filtro:any = this.tiposFiltro[0];
+    page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
     columnas:any = {...this.tabla.columnas};
     mostrarOpcionCrearPedidoMultipleFarmacia:boolean = false;
 
@@ -212,7 +213,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
             filtro: this.filtro.text,
             empresaIdSeleccionada: this.farmacia.empresa_id,
             urgenciaId: this.tipoUrgencia.urgencia_id,
-            paginaActual: 1,
+            paginaActual: this.page.number,
             ...filtro
         });
         if(this._snackBar.valError(listado)) return;
@@ -264,6 +265,13 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
 
 
     //  };
+
+    async cambiarPagina(event: any): Promise<void> {
+        if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
+        else this.page.count += this.page.limit
+        this.page.number = event.offset + 1;
+        await this.listarPedidos();
+    }
 
 
 }

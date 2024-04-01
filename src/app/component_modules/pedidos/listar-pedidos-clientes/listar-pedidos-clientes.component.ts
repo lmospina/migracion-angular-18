@@ -67,7 +67,7 @@ export class ListarPedidosClientesComponent implements OnInit {
     tipoBusqueda:any = this.tiposBusqueda[0];
     listadoPedidos: any[] = [];
 
-
+    page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
     colums:any = {...this.tabla.columnas};
 
     permisos:any = {
@@ -180,11 +180,12 @@ export class ListarPedidosClientesComponent implements OnInit {
             estado: this.estado.value >= 0 && this.estado.estado == true ? this.estado.value : '',
             estado_pedido: this.estado.value >= 0 && this.estado.estado == false ? this.estado.value : '',
             empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
-            bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id
+            bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id,
+            pagina: this.page.number
         };
         this.loading = true;
         const listado = await this.service.obtenerPedidos(obj);
-        this.loading = false;    
+        this.loading = false;
         if(this._snackBar.valError(listado)) return;
         this.listadoPedidos = listado.payload;
         await this.initTable();
@@ -301,6 +302,13 @@ export class ListarPedidosClientesComponent implements OnInit {
         if(this._snackBar.valError(reporte)) return;
         let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf
         window.open(namePdf, '_blank')
+    }
+
+    async cambiarPagina(event: any): Promise<void> {
+        if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
+        else this.page.count += this.page.limit
+        this.page.number = event.offset + 1;
+        await this.listarPedidos();
     }
 
 

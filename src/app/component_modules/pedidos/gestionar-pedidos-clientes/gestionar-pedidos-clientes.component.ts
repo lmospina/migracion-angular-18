@@ -160,6 +160,13 @@ export class GestionarPedidosClientesComponent implements OnInit {
         return this.form.validacionTercerosClientes(response.payload);
     }
 
+    async obtenerSedes(terminoBusqueda){
+        let data = [];
+        let response = await this.service.obtenerClientes({terminoBusqueda});
+        if(this._snackBar.valError(response)) return [];
+        return response.payload;
+    }
+
     async listarVendedores(){
         let response = await this.service.listarVendedores({});
         if(this._snackBar.valError(response)) return [];

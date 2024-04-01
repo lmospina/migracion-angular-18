@@ -58,7 +58,7 @@ export class ListarCotizacionesClientesComponent implements OnInit {
     ];
 
 
-
+    page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
     columnas:any = {...this.tabla.columnas};
     estado: any = this.estados[0];
     permisos:any = {
@@ -137,7 +137,7 @@ export class ListarCotizacionesClientesComponent implements OnInit {
         * @returns {void}
     */
     async listarCotizaciones() {
-        console.log('localStorage.getItem("data")', localStorage.getItem("data"));
+
         let obj = {
             emp: '',
             fechaInicial: this.fechaInicial,
@@ -145,14 +145,14 @@ export class ListarCotizacionesClientesComponent implements OnInit {
             tipoBusqueda: this.tipoBusqueda.value,
             terminoBusqueda: this.filtroBusqueda,
             estado: this.estado.value,
-            empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
-            bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id
+            pagina: this.page.number
         };
         this.loading = true;
         const listado = await this.service.obtenerCotizaciones(obj);
         this.loading = false;
         if(this._snackBar.valError(listado)) return;
         this.listadoCotizaciones = listado.payload;
+        // this.validarLimit(this.listadoCotizaciones.length)
         console.log('listadoCotizaciones ', this.listadoCotizaciones);
 
 
@@ -267,6 +267,20 @@ export class ListarCotizacionesClientesComponent implements OnInit {
         ];
         this.columnas.cols = columns;
     }
+
+    async cambiarPagina(event: any): Promise<void> {
+        if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
+        else this.page.count += this.page.limit
+        this.page.number = event.offset + 1;
+        await this.listarCotizaciones();
+    }
+
+    // validarLimit(tamano){
+    //     if(tamano < this.page.limit){
+    //         console.log('enotrrrrtrtr');
+    //         this.page.count -= tamano;
+    //     }
+    // }
 
 }
 

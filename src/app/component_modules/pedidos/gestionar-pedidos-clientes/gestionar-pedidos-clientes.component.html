@@ -33,7 +33,7 @@
             <mat-label>Dirección</mat-label>
             <input matInput readonly="true" [value]="pedido.cliente?.direccion ? pedido.cliente?.direccion : '' ">
         </mat-form-field>
-        <app-dft-select-srch-ngx _width="32%" [metodo]="!esCreacion() ? null : obtenerClientes" [config]="!esCreacion() ? null : config" [data]="sedes" placeholder="Sede" [deshabilitar]="!esCreacion() ? null : deshabilitar" class="dft_mr_right_10" [value]="pedido.sedeSeleccionada"
+        <app-dft-select-srch-ngx _width="32%" [metodo]="!esCreacion() ? null : obtenerSedes" [config]="!esCreacion() ? null : config" [data]="sedes" placeholder="Sede" [deshabilitar]="!esCreacion() ? null : deshabilitar" class="dft_mr_right_10" [value]="pedido.sedeSeleccionada"
         (valueChange) = "asignar('sedeSeleccionada', $event,'pedido')" [activo]="!esCreacion()"></app-dft-select-srch-ngx>
     </div>
     <div style="width: 100%;">

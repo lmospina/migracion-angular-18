@@ -740,6 +740,55 @@ class OrdenesComprasHelper {
     // if(!trxn) trx.rollback();
     if(!trxn) trx.commit();
   }
+
+  async modificarObservacion(obj:any,  trxn = null){
+    let trx = await this.OrdenesComprasQuery.knex.transaction();
+    global.trx = trx;
+
+    let result = await this.OrdenesComprasQuery.consultarOrdenCompra(obj.numero_orden, obj.empresaId)
+    let orden_compra = result[0]
+
+    if (orden_compra.tiene_ingreso_temporal == 0 && (orden_compra.estado == '1' || orden_compra.estado == '3' || orden_compra.estado == '4' || orden_compra.estado == '6')) {
+
+      if (obj.observacion != orden_compra.observacion) {
+        
+        await this.OrdenesComprasQuery.modificarObservacion(obj.numero_orden, obj.observacion, trx)
+  
+        var parametros = {
+          observacion: obj.observacion,
+          numero_orden: obj.numero_orden,
+          descripcion: 'modificar_observacion',
+          estado: orden_compra.estado,
+          tiene_ingreso_temporal: orden_compra.tiene_ingreso_temporal,
+          descripcionAccion: 'modifico observacion'
+        };
+  
+        var parametro = {
+            orden_compra_id: obj.numero_orden,
+            usuario_id: obj.usuarioId,
+            tabla: 'compras_ordenes_pedidos',
+            accion: '2',
+            anterior: JSON.stringify({"observacion": orden_compra.observacion}),
+            detalle: JSON.stringify(parametros),
+            fecha: new Date()
+        };
+  
+        await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
+  
+        if(!trxn) trx.commit();
+        
+        return
+      }else{
+        if(!trxn) trx.rollback();
+        return
+      }
+
+    }else{
+      if(!trxn) trx.rollback();
+      return
+    }
+  }
+
   
 }
 

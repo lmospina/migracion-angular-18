@@ -30,3 +30,23 @@ legend {
 ._bg_primary:disabled{
     background-color: #999999;
 };
+
+.button:disabled{
+    color: #999999;
+}
+
+.button_icon_blue{
+    font-size: x-large; 
+    color: #46b8da;
+}
+// .button_icon_blue:disabled{
+//     color: #999999;
+// }
+
+.button_icon_green{
+    font-size: x-large; 
+    color: #4cae4c;
+}
+// .button_icon_green:disabled{
+//     color: #999999;
+// }

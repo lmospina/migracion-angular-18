@@ -131,22 +131,24 @@ class Query {
     }
 
     async consultarProductosValidados(parametros:any){
-        var columnas = [
+        let columnas = [
             "invD.item_id",
             "invD.item_id_compras as movimiento_id",
             "invD.codigo_producto",
             "invenPro.tipo_producto_id",
             knex.raw("fc_descripcion_producto(\"invD\".\"codigo_producto\") as descripcion"),
-            "invD.cantidad",
+            // "invD.cantidad::integer",
+            knex.raw("(\"invD\".\"cantidad\")::integer as cantidad"),
             "invD.lote",
             "n.descripcion as novedad",
             "invVer.novedad_anexa",
-            "invD.fecha_vencimiento",
+            // "invD.fecha_vencimiento",
+            knex.raw("to_char(\"invD\".\"fecha_vencimiento\", 'DD/MM/YYYY') as fecha_vencimiento"),
             // "param.torre",
             knex.raw("STRING_AGG(param.torre, ', ') AS torre")
         ];
     
-        var query = knex.select(columnas)
+        let query = knex.select(columnas)
             .from('inv_bodegas_movimiento_tmp_d AS invD')
             .innerJoin("inventarios_productos AS invenPro", "invD.codigo_producto", "invenPro.codigo_producto")
             .innerJoin("inv_documento_verificacion_tmp_d AS invVer", function () {
@@ -161,7 +163,7 @@ class Query {
                 .on("invD.empresa_id", "param.empresa_id");
             })
             .where('invD.doc_tmp_id', parametros.numero_doc)
-            .andWhere("invD.usuario_id", parametros.usuario_id)
+            .andWhere("invD.usuario_id", parametros.usuarioId)
             // .groupBy(knex.raw(`1, 4, 5, 8, 9, 11`));
             .groupBy(knex.raw(`1, 4, 5, 8, 9`));
         
@@ -169,5 +171,58 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query , true);
         return this.Glb.checkQueryAll(result);
     }
+
+    async eliminarDocumentoTemporal_d(parametros: any, transaccion = null){
+        let query = knex("inv_bodegas_movimiento_tmp_d").
+            where('doc_tmp_id', parametros.docTmpId).
+            andWhere('usuario_id', parametros.usuarioId).
+            del();
+
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("eliminarDocumentoTemporal_d Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al eliminar el detalle del temporal', null, null, transaccion)
+    }
+
+    async eliminarDocumentoTemporal(parametros: any, transaccion = null){
+        let query = knex("inv_bodegas_movimiento_tmp").
+            where('doc_tmp_id', parametros.docTmpId).
+            andWhere('usuario_id', parametros.usuarioId).
+            del();
+
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("eliminarDocumentoTemporal Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al eliminar la cabecera del temporal', null, null, transaccion)
+    }
+
+    async eliminarMovimientoDevolucionFarmacia(parametros: any, transaccion = null){
+        let query = knex("inv_bodegas_movimiento_tmp_devolucion_farmacia_productos").
+            where('doc_tmp_id', parametros.docTmpId).
+            andWhere('usuario_id', parametros.usuarioId).
+            del();
+
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("eliminarMovimientoDevolucionFarmacia Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al eliminar el movimiento devolucion farmacia', null, null, transaccion)
+    }
+
+    async updateAllMovimientoD(parametros: any, transaccion = null){
+        var query = knex("inv_bodegas_movimiento_d")
+            // .where('movimiento_id', parametros.movimiento_id)
+            .where(knex.raw(`(movimiento_id) in (${parametros.listado.map(doc => `('${doc.movimiento_id}')`).join(',')})`))
+            .update('cantidad_recibida', parametros.cantidad);
+        
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("updateAllMovimientoD Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar la cantidad de los productos', null, null, transaccion)   
+    }
+
 }
 export default Query;

@@ -29,6 +29,12 @@ router.route('/consultarProductosValidados')
 router.route('/eliminarGetDocTemporal')
     .post((req:any, res:any) => tcWrapper(I011.eliminarGetDocTemporal, wrap, req, res)());
 
+router.route('/newDocTemporal')
+    .post((req:any, res:any) => tcWrapper(I011.newDocTemporal, wrap, req, res)());
+
+router.route('/agregarItem')
+    .post((req:any, res:any) => tcWrapper(I011.agregarItem, wrap, req, res)());
+
 // router.route('/listarProductosRecepcionMercancia')
 //     .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarProductosRecepcionMercancia, wrap, req, res)());
 

@@ -212,7 +212,7 @@ class Query {
     }
 
     async updateAllMovimientoD(parametros: any, transaccion = null){
-        var query = knex("inv_bodegas_movimiento_d")
+        let query = knex("inv_bodegas_movimiento_d")
             // .where('movimiento_id', parametros.movimiento_id)
             .where(knex.raw(`(movimiento_id) in (${parametros.listado.map(doc => `('${doc.movimiento_id}')`).join(',')})`))
             .update('cantidad_recibida', parametros.cantidad);
@@ -223,6 +223,104 @@ class Query {
         // console.log("updateAllMovimientoD Query ---------------------------------- ", this.Glb.sql(query));
         return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar la cantidad de los productos', null, null, transaccion)   
     }
+
+    async modificarIngresoDevolucionTmp(parametros: any, transaccion = null){
+        let query = knex("inv_bodegas_movimiento_tmp")
+            .where('doc_tmp_id', parametros.doc_tmp_id)
+            .update('abreviatura', parametros.abreviatura);
+        
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("modificarIngresoDevolucionTmp Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar la cantidad de los productos', null, null, transaccion)   
+    }
+
+    async generarMovimientoDevolucionFarmaciaTmp(parametros: any, transaccion = null){
+        let query = knex("inv_bodegas_movimiento_tmp_devolucion_farmacia").
+            insert({farmacia_id: parametros.empresa_envia, doc_tmp_id: parametros.doc_tmp_id, prefijo: parametros.prefijo,
+                numero: parametros.numeracionDocumento, usuario_id: parametros.usuario_id
+            });
+        
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("generarMovimientoDevolucionFarmaciaTmp Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar la cantidad de los productos', null, null, transaccion)   
+    }
+
+    async agregarDocumentoVerificacionTmp(parametros: any, transaccion = null){
+        let query = knex("inv_documento_verificacion_tmp").
+            insert({farmacia_id: parametros.empresa_envia, prefijo: parametros.prefijo, numero: parametros.numero,
+                empresa_id: parametros.empresaId, centro_utilidad: parametros.centroUtilidad, bodega: parametros.bodega,
+                doc_tmp_id: parametros.doc_tmp_id, usuario_id: parametros.usuarioId
+            });
+        
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("agregarDocumentoVerificacionTmp Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar la cantidad de los productos', null, null, transaccion)   
+    }
+
+    async agregarItem(parametros: any, transaccion = null){
+        let query = knex("inv_bodegas_movimiento_tmp_d")
+            .returning('item_id')
+            .insert({bodega: parametros.bodega, cantidad: parametros.cantidad, centro_utilidad: parametros.centroUtilidad,
+                codigo_producto: parametros.codigoProducto, doc_tmp_id: parametros.docTmpId, empresa_id: parametros.empresaId,
+                fecha_vencimiento: parametros.fechaVencimiento, lote: parametros.lote, usuario_id: parametros.usuarioId,
+                item_id_compras: parametros.movimiento_id, total_costo: parametros.total_costo
+            });
+        
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("agregarItem Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar la cantidad de los productos', null, null, transaccion)   
+    }
+
+    async agregarMovimientoDevolucionFarmaciaTmpD(parametros: any, transaccion = null){
+        let query = knex("inv_bodegas_movimiento_tmp_devolucion_farmacia_productos").
+            insert({movimiento_id: parametros.movimiento_id, doc_tmp_id: parametros.docTmpId, lote: parametros.lote,
+                codigo_producto: parametros.codigoProducto, usuario_id: parametros.usuarioId, fecha_vencimiento: parametros.fechaVencimiento,
+                cantidad: parametros.cantidad
+            });
+        
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("agregarMovimientoDevolucionFarmaciaTmpD Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar la cantidad de los productos', null, null, transaccion)   
+    }
+
+    async agregarDocumentoVerificacionTmpD(parametros: any, transaccion = null){
+        let query = knex("inv_documento_verificacion_tmp_d").
+            insert({farmacia_id: parametros.empresa_envia, prefijo: parametros.prefijo, numero: parametros.numero,
+                item_id: parametros.item_id, codigo_producto: parametros.codigoProducto, doc_tmp_id: parametros.docTmpId,
+                usuario_id: parametros.usuarioId, lote: parametros.lote, fecha_vencimiento: parametros.fechaVencimiento,
+                cantidad: parametros.cantidad, novedad_devolucion_id: parametros.novedad_id, novedad_anexa: parametros.novedad_anexa
+            });
+        
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("agregarDocumentoVerificacionTmpD Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar la cantidad de los productos', null, null, transaccion)   
+    }
+
+    async updateMovimientoD(parametros: any, transaccion = null){
+        let query = knex("inv_bodegas_movimiento_d")
+            .where('movimiento_id', parametros.movimiento_id)
+            .update('cantidad_recibida', knex.raw('cantidad_recibida +' + parametros.cantidad));
+        
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("updateMovimientoD Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar la cantidad de los productos', null, null, transaccion)   
+    }
+
+
 
 }
 export default Query;

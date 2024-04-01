@@ -34,7 +34,8 @@ export class I011Component implements OnInit {
     valueObservacion: String
     ListaProductosDevueltos: any = []
     ListaProductosValidados: any = []
-    opened_: boolean;
+    opened_: boolean
+    edicion: boolean = false
 
     constructor(
         private router: Router,
@@ -88,10 +89,8 @@ export class I011Component implements OnInit {
         }
     }
 
-    asignarTabla(campo:string, $event, index:number){
-        if (campo = 'listaNovedades') {
-            this[campo][index].novedad = $event;
-        }
+    asignarTabla(tabla, campo, index, $event){
+        this[tabla][index][campo] = $event
     }
 
     atras(){
@@ -127,25 +126,37 @@ export class I011Component implements OnInit {
         
     }
 
-    adicionarProducto(row){
+    async adicionarProducto(row){
         console.log("adicionarProducto ------------------------ ", row);
-        
+        if (this.doc_tmp_id > 0) {
+            // await this.agregarItem(row)
+        }else{
+            // await this.newDocTemporal()
+            // await this.agregarItem(row)
+        }
     }
 
     habilitarAdicion(row){
         if (row.cantidad_ingresada == undefined || row.cantidad_ingresada == "" || parseInt(row.cantidad_ingresada) <= 0) {
-            console.log("entra en cantidad_ingresada vacia o 0");
             return true
-        }else if (row.novedad == undefined || row.novedad == "") {
-            console.log("entra en novedad vacia o undefined");
+        }
+        
+        if (row.novedad == undefined || row.novedad == "") {
             return true
-        }else if (parseInt(row.cantidad_ingresada) > parseInt(row.cantidad)) {
-            this._snackBar.open('la cantidad ingresada no puede superar la cantidad enviada', 'w')
-            return true
-        }else{
-            return false
+        }
+        
+        if (parseInt(row.cantidad_ingresada) > parseInt(row.cantidad)) {
+            if (this.edicion) {
+                return true
+            }else{
+                this.edicion = true
+                this._snackBar.open('la cantidad ingresada no puede superar la cantidad enviada', 'w')
+                return true
+            }
         }
 
+        this.edicion = false
+        return false
     }
 
 
@@ -163,12 +174,12 @@ export class I011Component implements OnInit {
         let columns:any = [
             { name: 'Torre', prop: 'torre', width: 1 },
             { name: 'Codigo', prop: 'codigo_producto', width: 1 },
-            { name: 'Descripcion', prop: 'descripcion', width: 400 },
+            { name: 'Descripcion', prop: 'descripcion', width: 350 },
             { name: 'Cantidad', prop: 'cantidad', width: 1 },
             { name: 'Fecha. Vencimiento', prop: 'fecha_vencimiento', width: 1 },
             { name: 'Lote', prop: 'lote', width: 1 },
             { name: 'Cantidad Ingresar', prop: 'cantidad_ingresar', width: 1 },
-            { name: 'Novedad', width: 1 },
+            { name: 'Novedad', width: 100 },
             { name: 'Opcion', width: 1 },
         ];
         this.columnas.cols = columns
@@ -240,7 +251,8 @@ export class I011Component implements OnInit {
         if(this._snackBar.valError(result)) return []
         result.payload.forEach(element => {
             element.cantidad_ingresada = 0
-            element.novedad = undefined
+            element.novedad
+            element.novedadAnexa = ' '
         });  
         
         return this.ListaProductosDevueltos = result.payload
@@ -270,5 +282,43 @@ export class I011Component implements OnInit {
         if (this._snackBar.valError(result)) return;
         this._snackBar.open(`Se elimino el documento temporal exitosamente`);
     }
+
+    async newDocTemporal(){
+        this.service.comunicacionesService.showLoader()
+        let obj = {
+            bodega_doc_id: this.valueBodegas.bodega,
+            numero_doc: this.valueDocumento.numero,
+            empresa_envia: this.valueEmpresas.empresa_id,
+            abreviatura: this.valueDocumento.prefijo,
+            observacion: this.valueObservacion,
+        }
+        let result = await this.service.post('newDocTemporal', obj)
+        this.service.comunicacionesService.hideLoader()
+        if (this._snackBar.valError(result)) return;
+        this.doc_tmp_id = result.doc_tmp_id
+        this._snackBar.open(`Temporal guardado correctamente`);
+    }
+
+    async agregarItem(producto){
+        this.service.comunicacionesService.showLoader()
+        let obj = {
+            codigoProducto: producto.codigo_producto,
+            cantidad: producto.cantidad_ingresada,
+            item_id: producto.item_id,
+            novedadId: producto.novedad.novedad_devolucion_id,
+            novedadAnexa: producto.novedadAnexa,
+            numero_doc: this.valueDocumento.numero,
+            empresa_envia: this.valueEmpresas.empresa_id,
+            lote: producto.lote,
+            fechaVencimiento: producto.fecha_vencimiento,
+            total_costo: producto.total_costo,
+            docTmpId: this.doc_tmp_id
+        }
+        let result = await this.service.post('agregarItem', obj)
+        this.service.comunicacionesService.hideLoader()
+        if (this._snackBar.valError(result)) return;
+        this._snackBar.open(`producto agregado correctamente`);
+    }
+
 
 }

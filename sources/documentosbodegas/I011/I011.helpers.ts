@@ -1,23 +1,26 @@
-import Global from '../../../global_helpers/global.helpers';
-import { glob } from '../../../global_helpers/glob';
-import I011Query from './I011.query';
-import documentosBodegasHelpers from '../documentosBodegas.helpers';
+import Global from '../../../global_helpers/global.helpers'
+import { glob } from '../../../global_helpers/glob'
+import I011Query from './I011.query'
+import documentosBodegasHelpers from '../documentosBodegas.helpers'
+import documentosBodegasQuery from '../documentosBodegas.query'
 
 class I011Helper {
 
-    Glb: Global;
-    I011Query: I011Query;
-    docBodHelpers: documentosBodegasHelpers;
+    Glb: Global
+    I011Query: I011Query
+    dbHelper: documentosBodegasHelpers
     
     constructor() {
-        this.Glb = new Global();
-        this.I011Query= new I011Query();
-        this.docBodHelpers = new documentosBodegasHelpers();
+        this.Glb = new Global()
+        this.I011Query= new I011Query()
+        this.dbHelper = new documentosBodegasHelpers()
     }
 
+    dcbQry(): documentosBodegasQuery { return new documentosBodegasQuery() }
+
     async eliminarGetDocTemporal(obj:any, trxn = null){
-        let trx = trxn ? trxn : await this.I011Query.knex.transaction();
-        glob.trx = trx;
+        let trx = trxn ? trxn : await this.I011Query.knex.transaction()
+        glob.trx = trx
 
         let parametros = {
             docTmpId: obj.doc_tmp_id,
@@ -36,11 +39,110 @@ class I011Helper {
 
         await this.I011Query.updateAllMovimientoD(parametros, trx)
 
-        // if(!trxn) trx.rollback();
-        if(!trxn) trx.commit();
+        // if(!trxn) trx.rollback()
+        if(!trxn) trx.commit()
         
         return parametros
     }
 
+    async newDocTemporal(obj:any, trxn = null){
+        let trx = trxn ? trxn : await this.I011Query.knex.transaction()
+        glob.trx = trx
+        let dcbQry:documentosBodegasQuery = this.dcbQry()
+        let args = obj
+        let usuarioId = obj.usuarioId
+        let empresaId = args.empresaId
+        let centroUtilidad = args.centroUtilidadId
+        let bodega = args.bodegaId
+        let prefijo = 'EDB'
+        let bodega_doc_id = args.bodega_doc_id
+        let empresa_envia = args.empresa_envia
+        let numero = args.numero_doc
+        let abreviatura = args.abreviatura
+        let observacion = args.observacion
+
+        let doc_tmp_id = await dcbQry.obtenerIdentificadorMovimientoTemporal()
+
+        await dcbQry.ingresarMovimientoBodegaTemporal(doc_tmp_id, usuarioId, bodega_doc_id, observacion, trx)
+
+        await this.I011Query.modificarIngresoDevolucionTmp({doc_tmp_id: doc_tmp_id, abreviatura: abreviatura}, trx)
+
+        let parametros1 = {
+            prefijo: prefijo,
+            numeracionDocumento: numero,
+            empresa_envia: empresa_envia,
+            usuario_id: usuarioId,
+            doc_tmp_id: doc_tmp_id
+        }
+        await this.I011Query.generarMovimientoDevolucionFarmaciaTmp(parametros1, trx)
+        let parametros2 = {
+            prefijo: prefijo,
+            numero: numero,
+            empresa_envia: empresa_envia,
+            empresaId: empresaId,
+            centroUtilidad: centroUtilidad,
+            bodega: bodega,
+            usuarioId: usuarioId,
+            doc_tmp_id: doc_tmp_id
+        }
+        await this.I011Query.agregarDocumentoVerificacionTmp(parametros2, trx)
+
+        if(!trxn) trx.rollback()
+        // if(!trxn) trx.commit()
+
+        return {doc_tmp_id}
+    }
+
+    async agregarItem(obj:any, trxn = null){
+        let trx = trxn ? trxn : await this.I011Query.knex.transaction()
+        glob.trx = trx
+        let dcbQry:documentosBodegasQuery = this.dcbQry()
+        var args = obj.data
+        var usuarioId = obj.usuarioId
+
+        var parametros = {
+            empresaId: args.empresaId,
+            centroUtilidad: args.centroUtilidadId,
+            centroUtilidadId: args.centroUtilidadId,
+            bodega: args.bodegaId,
+            bodegaId: args.bodegaId,
+            codigoProducto: args.codigoProducto,
+            codProducto: args.codigoProducto,
+            cantidad: args.cantidad,
+            lote: args.lote,
+            fechaVencimiento: args.fechaVencimiento,
+            docTmpId: args.docTmpId,
+            usuarioId: usuarioId,
+            empresa_envia: args.empresa_envia,
+            prefijo: 'EDB',
+            numero: args.numero_doc,
+            movimiento_id: args.item_id,
+            novedad_id: args.novedadId,
+            total_costo: args.total_costo,
+            novedad_anexa: args.novedadAnexa,
+            item_id: null
+        };
+
+        let result = await dcbQry.isExistenciaEnBodegaDestino(parametros)
+
+        if (result.length > 0) {
+            let result = await this.I011Query.agregarItem(parametros, trx)
+            parametros.item_id = result[0]
+
+            await this.I011Query.agregarMovimientoDevolucionFarmaciaTmpD(parametros, trx)
+            
+            await this.I011Query.agregarDocumentoVerificacionTmpD(parametros, trx)
+
+            await this.I011Query.updateMovimientoD(parametros, trx)
+
+            if(!trxn) trx.rollback()
+            // if(!trxn) trx.commit()
+
+        }else{
+            throw {msg: "El producto " + parametros.codigoProducto + " no se encuentra en bodegas_existencias."}
+        }
+
+    }
+
 }
-export default I011Helper;
+export default I011Helper

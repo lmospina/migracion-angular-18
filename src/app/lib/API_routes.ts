@@ -412,6 +412,8 @@ const ApiRoutes = {
         listarNovedades: ruta('listarNovedades', I011),
         consultarProductosValidados: ruta('consultarProductosValidados', I011),
         eliminarGetDocTemporal: ruta('eliminarGetDocTemporal', I011),
+        newDocTemporal: ruta('newDocTemporal', I011),
+        agregarItem: ruta('agregarItem', I011),
     },
     E017:{
         listarBodegas: ruta('listarBodegas', E017),

@@ -55,9 +55,9 @@
                         <button class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
                             {{row[col['prop']]}}
                     </span>
-                    <div *ngIf="col.name == 'Novedad'">
-                        <app-dft-select-srch-ngx _width="100%" [config]="config" [data]="listaNovedades"
-                            class="dft_mr_right_5" (valueChange)="asignarTabla('listaNovedades', $event, rowIndex)" [value]="row.novedad">
+                    <div *ngIf="col.name == 'Novedad'" style="text-align-last: center;">
+                        <app-dft-select-srch-ngx _width="100%" [config]="config" [data]="listaNovedades" placeholder="Seleccionar Novedad"
+                            class="dft_mr_right_5" (valueChange)="asignarTabla('ListaProductosDevueltos', 'novedad', rowIndex, $event)" [value]="row.novedad">
                         </app-dft-select-srch-ngx>
                     </div>
                     <div *ngIf="(col.prop == 'cantidad_ingresar')">

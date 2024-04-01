@@ -81,30 +81,26 @@ export default class I011Controller {
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 
+    async newDocTemporal(req:Request, res:Response){
+        let data: any = req.body
+        // let campos = [
+        //     {op: 'doc_tmp_id', txt: 'Documento temporal Id'},
+        // ]
+        // let validacion = this.Glb.validarCampos(data, campos)
+        // if(validacion) throw {msg: validacion}
+        let response = await this.I011Helper.newDocTemporal(data)
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
 
-        
-    // async listarProductosRecepcionMercancia(req:Request, res:Response){
-    //     let data: any = req.query
-    //     let campos = [
-    //         {op: 'recepcion_id', txt: 'Recepcion ID'},
-    //         {op: 'numero_orden', txt: 'Numero Orden de Compra'},
-    //     ]
-    //     let validacion = this.Global.validarCampos(data, campos)
-    //     if(validacion) throw {msg: validacion}
-    //     let response = await this.OrdenesComprasQuery.listarProductosRecepcionMercancia(data)
-    //     res.send(this.Global.r({ error: false, payload: response }));
-    // }
-    
-    // async modificarProductosRecepcionMercancia(req:Request, res:Response){
-    //     let data: any = req.body
-    //     let campos = [
-    //         {op: 'recepcion_mercancia', txt: 'Recepcion ID'},
-    //         {op: 'producto_mercancia', txt: 'Producto'},
-    //     ]
-    //     let validacion = this.Global.validarCampos(data, campos)
-    //     if(validacion) throw {msg: validacion}
-    //     let response = await this.OrdenesComprasHelper.modificarProductosRecepcionMercancia(data)
-    //     res.send(this.Global.r({ error: false, payload: response }));
-    // }
+    async agregarItem(req:Request, res:Response){
+        let data: any = req.body
+        // let campos = [
+        //     {op: 'doc_tmp_id', txt: 'Documento temporal Id'},
+        // ]
+        // let validacion = this.Glb.validarCampos(data, campos)
+        // if(validacion) throw {msg: validacion}
+        let response = await this.I011Helper.agregarItem(data)
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
 
 }

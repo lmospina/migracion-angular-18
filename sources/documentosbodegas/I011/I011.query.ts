@@ -244,7 +244,7 @@ class Query {
         
         if (transaccion) 
             query.transacting(transaccion)
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion, 'Error al insertar la cabecera del temporal')
         // console.log("generarMovimientoDevolucionFarmaciaTmp Query ---------------------------------- ", this.Glb.sql(query));
         return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar la cantidad de los productos', null, null, transaccion)   
     }

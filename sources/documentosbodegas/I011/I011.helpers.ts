@@ -87,8 +87,8 @@ class I011Helper {
         }
         await this.I011Query.agregarDocumentoVerificacionTmp(parametros2, trx)
 
-        if(!trxn) trx.rollback()
-        // if(!trxn) trx.commit()
+        // if(!trxn) trx.rollback()
+        if(!trxn) trx.commit()
 
         return {doc_tmp_id}
     }
@@ -97,7 +97,7 @@ class I011Helper {
         let trx = trxn ? trxn : await this.I011Query.knex.transaction()
         glob.trx = trx
         let dcbQry:documentosBodegasQuery = this.dcbQry()
-        var args = obj.data
+        var args = obj
         var usuarioId = obj.usuarioId
 
         var parametros = {
@@ -127,7 +127,7 @@ class I011Helper {
 
         if (result.length > 0) {
             let result = await this.I011Query.agregarItem(parametros, trx)
-            parametros.item_id = result[0]
+            parametros.item_id = result[0].item_id
 
             await this.I011Query.agregarMovimientoDevolucionFarmaciaTmpD(parametros, trx)
             
@@ -135,8 +135,8 @@ class I011Helper {
 
             await this.I011Query.updateMovimientoD(parametros, trx)
 
-            if(!trxn) trx.rollback()
-            // if(!trxn) trx.commit()
+            // if(!trxn) trx.rollback()
+            if(!trxn) trx.commit()
 
         }else{
             throw {msg: "El producto " + parametros.codigoProducto + " no se encuentra en bodegas_existencias."}

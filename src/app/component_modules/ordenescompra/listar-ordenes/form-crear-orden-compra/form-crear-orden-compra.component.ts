@@ -143,8 +143,10 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       console.log("this.data.vista != 3 && this.data.vista != 0 -------------- ", this.data);
       
       await this.listarProveedores('')
-      await this.listarBodegas(this.data.bodegaVista.tercero_id)
       this.valueProveedores = this.listaProveedores.find(item => item.codigo_proveedor_id === this.data.proveedorVista.codigo_proveedor_id)
+      console.log("this.valueProveedores --------------------------- ",this.valueProveedores);
+      
+      await this.listarBodegas(this.data.bodegaVista.tercero_id)
       this.valueBodegas = this.listaBodegas.find(item => item.tercero_id === this.data.bodegaVista.tercero_id)
       await this.listarDetalleOrdenCompra()
       // this.inicializarTabla(this.productordenesObj, this.productosOrdenes);
@@ -157,7 +159,9 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   }
 
   async listarProveedores(obj){
+    this.OrdenesCompraService.comunicacionesService.showLoader()
     let result = await this.OrdenesCompraService.get('listarProveedores', {obj})
+    this.OrdenesCompraService.comunicacionesService.hideLoader()
     if(this._snackBar.valError(result)) return []
     result.payload.forEach(element => {
       element.descripcion = element.nombre_proveedor

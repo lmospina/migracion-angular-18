@@ -2324,6 +2324,7 @@ class DocumentosBodegasQuery {
         let query = knex.raw(sql2,  { 1: obj.empresaId, 2: obj.centroUtilidadId, 3: obj.bodegaId,  5: obj.invTipoMovimiento, 4: obj.tipoDocGeneralId})
 
         let result = await this.Glb.builderSelectResponse(query);
+        // console.log("listarDocumetosTemporales Query ---------------------------------- ", this.Glb.sql(query));
         // console.log("listarDocumetosTemporales Query ---------------------------------- ", query.toString());
         // console.log("listarDocumetosTemporales resultado  >>>>>>>>>>>  ", result);
         return this.Glb.checkQueryAll(result);

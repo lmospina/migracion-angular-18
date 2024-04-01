@@ -123,16 +123,31 @@ export class I011Component implements OnInit {
 
     actualizarProducto(row){
         console.log("actualizarProducto ------------------------ ", row);
-        
     }
 
     async adicionarProducto(row){
-        console.log("adicionarProducto ------------------------ ", row);
         if (this.doc_tmp_id > 0) {
-            // await this.agregarItem(row)
+            await this.agregarItem(row)
+            await this.consultarDetalleDevolucion()
+            await this.consultarProductosValidados()
+            this.listarNovedades()
+            this.inicializarTabla()
+            this.inicializarTabla2()
+            this.tabla.resizeTable(300)
         }else{
-            // await this.newDocTemporal()
-            // await this.agregarItem(row)
+            if (this.valueObservacion == undefined || this.valueObservacion == '') {
+                this._snackBar.open('Diligenciar la observacion para continuar', 'e')
+                return
+            }else{
+                await this.newDocTemporal()
+                await this.agregarItem(row)
+                await this.consultarDetalleDevolucion()
+                await this.consultarProductosValidados()
+                this.listarNovedades()
+                this.inicializarTabla()
+                this.inicializarTabla2()
+                this.tabla.resizeTable(300)
+            }
         }
     }
 
@@ -286,17 +301,17 @@ export class I011Component implements OnInit {
     async newDocTemporal(){
         this.service.comunicacionesService.showLoader()
         let obj = {
-            bodega_doc_id: this.valueBodegas.bodega,
+            bodega_doc_id: this.data.bodegas_doc_id,
             numero_doc: this.valueDocumento.numero,
             empresa_envia: this.valueEmpresas.empresa_id,
-            abreviatura: this.valueDocumento.prefijo,
+            abreviatura: this.data.prefijo,
             observacion: this.valueObservacion,
         }
         let result = await this.service.post('newDocTemporal', obj)
         this.service.comunicacionesService.hideLoader()
         if (this._snackBar.valError(result)) return;
-        this.doc_tmp_id = result.doc_tmp_id
         this._snackBar.open(`Temporal guardado correctamente`);
+        return this.doc_tmp_id = result.payload.doc_tmp_id
     }
 
     async agregarItem(producto){
@@ -304,7 +319,7 @@ export class I011Component implements OnInit {
         let obj = {
             codigoProducto: producto.codigo_producto,
             cantidad: producto.cantidad_ingresada,
-            item_id: producto.item_id,
+            item_id: producto.movimiento_id,
             novedadId: producto.novedad.novedad_devolucion_id,
             novedadAnexa: producto.novedadAnexa,
             numero_doc: this.valueDocumento.numero,

@@ -424,7 +424,7 @@ class Global {
         * @param {any} query : el obj del query a ejecutar
         * @returns {obj} objeto segun la respuesta de la ejecucion, en donde segun el campo error se puede identificar si fue satisfactorio o no
     */
-     async builderSelectResponse(query: any, raw = false, transaccion = null){
+     async builderSelectResponse(query: any, raw = false, transaccion = null, msg = undefined){
         return await query.then((res: any) => {
             return {error:false, payload:  typeof res == 'number' ? res : ('command' in res ? (res.command == 'INSERT' || res.command == 'UPDATE' || res.command == 'DELETE' ? (res.rows.length ?  res.rows : res.rowCount) : res.rows) : res)};
         }).catch((err: any) => {
@@ -433,7 +433,7 @@ class Global {
                 console.log('Voy ha hacer el roolback --------');
                 transaccion.rollback();
             }
-            throw {error:true, payload:err};
+            throw {error:true, msg: msg, payload:err};
             //return {error:true, payload:err};
         })
     }

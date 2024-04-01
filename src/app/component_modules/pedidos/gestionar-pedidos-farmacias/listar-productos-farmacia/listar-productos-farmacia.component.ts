@@ -6,7 +6,6 @@ import Form from '../../../../helpers_g/form';
 import { ListarProductosFarmaciaService } from '../../../../services/pedidos/gestionar-pedidos-farmacias/listar-productos-farmacia/listar-productos-farmacia.service';
 import { SnackBarService } from '../../../../services/snackBar/snack-bar.service';
 import Tabla from '../../../../helpers_g/tabla';
-import Texto from '../../../../helpers_g/texto';
 
 
 export interface DialogData {
@@ -71,16 +70,15 @@ export class ListarProductosFarmaciaComponent implements OnInit {
         private _snackBar: SnackBarService,
         public form: Form,
         public tabla: Tabla,
-        public texto: Texto,
         public dialog: MatDialog) {
             dialogRef.disableClose = true;
         }
 
     ngOnInit(): void {
-        console.log('this.data ************************', this.data);
+        console.log('this.data ************************', this.tabla);
 
         this.inicializarTabla();
-        if(!this.texto.isEmpty(this.data.tipoProductoId,true))
+        if(!this.tabla.texto.isEmpty(this.data.tipoProductoId,true))
             this.tipoProducto = this.tiposProducto[this.data.tipoProductoId];
         console.log('this.service.emp', this.service.emp);
 
@@ -212,7 +210,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
             // });
         }
         if(await this.guardarDetallePedidoTemporal(producto)) {
-            if(this.texto.isEmpty(this.data.tipoProductoId)){
+            if(this.tabla.texto.isEmpty(this.data.tipoProductoId)){
                 this.data.tipoProductoId = producto.tipo_producto_id;
                 this.tipoProducto =  this.tiposProducto[producto.tipo_producto_id];
             }
@@ -255,7 +253,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
     async validarIngresoProducto(producto){
         if ((this.data.productos.length + 1) === 50)
             this._snackBar.open(`El pedido tiene 50 productos agregados`, 'e');
-        else if (!this.texto.isEmpty(this.data.tipoProductoId) && this.data.tipoProductoId != producto.tipo_producto_id)
+        else if (!this.tabla.texto.isEmpty(this.data.tipoProductoId) && this.data.tipoProductoId != producto.tipo_producto_id)
             this._snackBar.open(`El pedido solo puede contener productos del mismo tipo.`, `e`);
         else {
             let bloqueo = await this.verificarBloqueoProducto(producto);

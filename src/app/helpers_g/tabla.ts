@@ -59,7 +59,7 @@
 
 
 
-import { ColumnMode } from '../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
+import { ColumnMode, SortType  } from '../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import { Injectable } from '@angular/core';
 import Texto from './texto';
 import Fecha from './fecha';
@@ -131,7 +131,7 @@ export default class AppHelper {
         "buttonEstdos _color_white _bg_warning",
         "buttonEstdos _color_white _bg_primary"
     ]
-    
+
     public estadosLotesProxVencer: string[]  = [
         "buttonEstdos _color_white _bg_warning",
         "buttonEstdos _color_white _bg_danger",
@@ -155,6 +155,7 @@ export default class AppHelper {
 
      //Objeto predeterminado
      public ColumnMode =  ColumnMode;
+     public SortType = SortType
      //Valor predetermibado
      public scrollH = false;
      //Limite de la tabla
@@ -212,7 +213,7 @@ export default class AppHelper {
    public getEstadosLotesProxVencer(idx: number) {
         return this.estadosLotesProxVencer[idx];
    }
-   
+
    public getEstadoDomicilios(idx: number) {
         return this.estadoDomicilios[idx];
    }

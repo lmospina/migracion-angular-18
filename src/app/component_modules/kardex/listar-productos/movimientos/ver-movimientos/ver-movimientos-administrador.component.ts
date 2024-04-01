@@ -180,14 +180,27 @@ export class verMovimientosProductos implements OnInit {
 
     tablaFiltroGlobal(){
         if (!this.filtroGlobal) {
+            // Si el término de búsqueda está vacío, muestra todos los datos
             this.datosFiltrados = this.data.listadoMovimientosProductos
         }else{
+            // Filtra los datos basados en el término de búsqueda
             this.datosFiltrados = this.data.listadoMovimientosProductos.filter(row => {
                 return Object.values(row).some(val => {
-                  if (val === null) {
-                    return false; // Maneja el caso de valores null
-                  }
-                  return val.toString().toLowerCase().includes(this.filtroGlobal.toLowerCase());
+                    if (typeof val === 'object' && val !== null) {
+                        // Si el valor es un objeto y no es null, busca en sus propiedades
+                        return Object.values(val).some(innerVal => {
+                        if (innerVal === null) {
+                            return false; // Maneja el caso de valores null en el objeto
+                        }
+                        return innerVal.toString().toLowerCase().includes(this.filtroGlobal.toLowerCase());
+                        });
+                    } else {
+                        // Si no es un objeto, maneja el caso normal
+                        if (val === null) {
+                            return false; // Maneja el caso de valores null
+                        }
+                        return val.toString().toLowerCase().includes(this.filtroGlobal.toLowerCase());
+                    }
                 });
             });
         }

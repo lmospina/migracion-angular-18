@@ -456,183 +456,183 @@ class Query {
 
         fechaActual = yyyy + '-' + mm + '-' + dd;
 
-        let sql = " b.codigo_producto,\
-                    a.empresa_id,\
-                    a.centro_utilidad,\
-                    a.bodega,\
-                    f.descripcion as descripcion_laboratorio,\
-                    e.descripcion as descripcion_molecula,\
-                    fc_descripcion_producto(b.codigo_producto) as nombre_producto,\
-                    b.unidad_id,\
-                    b.estado,\
-                    b.codigo_invima,\
-                    b.contenido_unidad_venta,\
-                    b.sw_control_fecha_vencimiento,\
-                    a.existencia_minima,\
-                    a.existencia_maxima,\
-                    a.existencia::integer as existencia,\
-                    c.existencia as existencia_total,\
-                    c.costo_anterior,\
-                    CASE WHEN c.costo > 0 THEN ROUND(((c.precio_venta/c.costo)-1) * 100) ELSE NULL END as porcentaje_utilidad,\
-                    c.costo_penultima_compra,\
-                    c.costo_ultima_compra,\
-                    c.precio_venta_anterior,\
-                    c.precio_venta,\
-                    c.precio_minimo,\
-                    c.precio_maximo,\
-                    c.sw_vende,\
-                    c.grupo_contratacion_id,\
-                    c.nivel_autorizacion_id,\
-                    b.grupo_id,\
-                    b.clase_id,\
-                    b.subclase_id,\
-                    (\
-                        CASE WHEN b.porc_iva > 0\
-                        THEN replace(to_char( ( (c.costo / ((b.porc_iva / 100) + 1)) ) , '9999999999999999999999999999999999999999999999999999999999999999999999999999.99'),' ','')::numeric\
-                        ELSE c.costo\
-                        END\
-                    )as costo,\
-                    b.tipo_producto_id,\
-                    case when coalesce((a.existencia - coalesce(h.cantidad_total_pendiente, 0) - coalesce(0, 0))::integer, 0) < 0 then 0\
-                            else coalesce((a.existencia - coalesce(h.cantidad_total_pendiente, 0) - coalesce(0, 0))::integer, 0) end as disponibilidad_bodega,\
-                            \
-                            \
-                            \
-                    (a.existencia::integer - h.cantidad_total_pendiente::integer) as existencia_menos_ctpend,\
-                    a.existencia::integer as existencia,\
-                    h.cantidad_total_pendiente as col_cantidad_total_pendiente,\
-                    i.total_solicitado as col_total_solicitado,\
-                    \
-                    \
-                    \
-                    \
-                    \
-                            coalesce(j.existencias_farmacia, 0) as existencias_farmacia,\
-                    b.unidad_medida,\
-                    (select descripcion from bodegas where bodega = a.bodega and empresa_id = a.empresa_id and centro_utilidad =a.centro_utilidad) as nombre_bodega,\
-                    case when exists(select * from existencias_bodegas where empresa_id='" + existe.empresa_id + "' and centro_utilidad='" + existe.centro_utilidad_id + "' and bodega='" + existe.bodega_id + "' and codigo_producto=a.codigo_producto) then 1 else 0 end as existe_producto_bodega_actual,\
-                    b.sw_regulado,\
-                    c.precio_regulado,\
-                    case when exists(select * from inventarios where empresa_id='" + existe.empresa_id + "' and costo > 0 and costo_ultima_compra > 0 and codigo_producto=a.codigo_producto) then true else false end as costo_contraria,\
-                    case when c.costo_ultima_compra <= 0 or c.costo <= 0 then false else true end tiene_costos,\
-                    0 as cantidad_solicitada\
-                    from existencias_bodegas a\
-                    inner join inventarios_productos b on a.codigo_producto = b.codigo_producto\
-                    inner join inventarios c on b.codigo_producto = c.codigo_producto and a.empresa_id = c.empresa_id\
-                    inner join inv_tipo_producto d ON b.tipo_producto_id = d.tipo_producto_id\
-                    inner join inv_subclases_inventarios e ON b.grupo_id = e.grupo_id and b.clase_id = e.clase_id and b.subclase_id = e.subclase_id\
-                    inner join inv_clases_inventarios f ON e.grupo_id = f.grupo_id and e.clase_id = f.clase_id\
-                    left join (\
-                select aa.empresa_id, aa.codigo_producto, sum(aa.cantidad_total_pendiente) as cantidad_total_pendiente\
-                        from(\
-                            select a.empresa_destino as empresa_id,  b.codigo_producto, SUM( b.cantidad_pendiente) AS cantidad_total_pendiente\
-                            from inventarios_productos as xa\
-                            inner join\
-                            solicitud_productos_a_bodega_principal_detalle b \
-                            on xa.codigo_producto = b.codigo_producto\
-                            INNER JOIN\
-                            solicitud_productos_a_bodega_principal a\
-                            ON a.solicitud_prod_a_bod_ppal_id = b.solicitud_prod_a_bod_ppal_id\
-                            left join autorizaciones_productos_pedidos app on a.solicitud_prod_a_bod_ppal_id  = app.pedido_id  and app.tipo_pedido = '1' and b.codigo_producto  = app.codigo_producto and app.estado = '2'\
-                            where a.estado <> '11' and b.cantidad_pendiente > 0  and a.bodega_destino = :3 AND 	autorizaciones_productos_pedidos_id	 is null"
-                            + sqlFiltro2 + "\
-                            group by 1, 2\
-                            union all\
-                            SELECT\
-                            a.empresa_id, b.codigo_producto, SUM((b.numero_unidades - b.cantidad_despachada)) as cantidad_total_pendiente\
-                            FROM ventas_ordenes_pedidos a\
-                            inner join ventas_ordenes_pedidos_d b ON a.pedido_cliente_id = b.pedido_cliente_id\
-                            left join autorizaciones_productos_pedidos app on a.pedido_cliente_id  = app.pedido_id  and app.tipo_pedido = '0' and b.codigo_producto  = app.codigo_producto and app.estado = '2'\
-                            where (b.numero_unidades - b.cantidad_despachada) > 0 and a.estado = '1' and a.bodega_destino = :3 AND autorizaciones_productos_pedidos_id	 is null\
-                            GROUP BY 1, 2\
-                            \
-                            \
-                            union all\
-                            \
-                            \
-                            \
-                            select\
-                                    b.empresa_origen_producto as empresa_id,\
-                                    b.codigo_producto,\
-                                    SUM( b.cantidad_solic) AS cantidad_total_pendiente \
-                                    from\
-                                    inventarios_productos as xa                  \
-                                    inner join\
-                                    solicitud_pro_a_bod_prpal_tmp b \
-                                    on xa.codigo_producto = b.codigo_producto \
-                                    where \
-                                    b.cantidad_solic > 0  \
-                                    and b.bodega_origen_producto = :3  "
-                                    + sqlFiltro2 + "\
-                                    group by\
-                                    1,\
-                                    2   \
-                                    \
-                                    \
-                                    \
-                                    \
-                                    \
-                            union all\
-                            \
-                            \
-                            \
-                            \
-                            select\
-                                    b.empresa_origen_producto as empresa_id,\
-                                    b.codigo_producto,\
-                                    SUM( b.numero_unidades) AS cantidad_total_pendiente \
-                                    from\
-                                    inventarios_productos as xa\
-                                    inner join\
-                                    ventas_ordenes_pedidos_d_tmp b\
-                                    on xa.codigo_producto = b.codigo_producto\
-                                    inner join ventas_ordenes_pedidos_tmp as vopt on\
-                                        vopt.pedido_cliente_id_tmp = b.pedido_cliente_id_tmp and\
-                                        vopt.estado not in ('0', '2', '4', '5', '3')\
-                                    where\
-                                    b.sw_cotizacion_destino = 0 and\
-                                    b.numero_unidades > 0  \
-                                    and b.bodega_origen_producto = :3  "
-                                    + sqlFiltro2 + "\
-                                    group by\
-                                    1,\
-                                    2   \
-                                    \
-                                    \
-                                    \
-                                    \
-                                    \
-                                    \
-                                    \
-                                    \
-                                    \
-                                    \
-                        ) aa group by 1,2\
-            ) h on (a.empresa_id = h.empresa_id) and c.codigo_producto = h.codigo_producto\
-                    left join(\
-                    SELECT aa.empresa_id, aa.codigo_producto,  SUM(aa.total_reservado) as total_solicitado FROM(\
-                            select b.codigo_producto, a.empresa_destino as empresa_id, SUM(cantidad_solic)::integer as total_reservado\
-                            from  solicitud_bodega_principal_aux a\
-                            inner join solicitud_pro_a_bod_prpal_tmp b on a.farmacia_id = b.farmacia_id and a.centro_utilidad = b.centro_utilidad and a.bodega = b.bodega and a.usuario_id = b.usuario_id\
-                where\
-                    b.bodega = :3\
-                            group by 1,2\
-                            union\
-                            SELECT b.codigo_producto, a.empresa_id,  sum(b.numero_unidades)::integer as total_reservado from ventas_ordenes_pedidos_tmp a\
-                            LEFT JOIN ventas_ordenes_pedidos_d_tmp b on b.pedido_cliente_id_tmp = a.pedido_cliente_id_tmp\
-                            WHERE  a.estado NOT IN ('0','2','5') and a.bodega_destino = :3\
-                            GROUP BY 1,2\
-                        ) aa group by 1,2\
-                    ) i on (a.empresa_id = i.empresa_id) and i.codigo_producto = c.codigo_producto\
-                    left join (\
-                        select\
-                        a.codigo_producto,\
-                        a.existencia::integer as existencias_farmacia\
-                        from existencias_bodegas a\
-                        where a.empresa_id= :4 and a.centro_utilidad = :5 and a.bodega = :6 \
-                        ORDER BY 1 ASC \
-                    ) j on j.codigo_producto = c.codigo_producto\
-                    where a.empresa_id= :1 and a.centro_utilidad = :2 and a.bodega = :3 " + sqlAux + sqlFiltro;
+        let sql = ` b.codigo_producto,
+                a.empresa_id,
+                a.centro_utilidad,
+                a.bodega,
+                f.descripcion as descripcion_laboratorio,
+                e.descripcion as descripcion_molecula,
+                fc_descripcion_producto(b.codigo_producto) as nombre_producto,
+                b.unidad_id,
+                b.estado,
+                b.codigo_invima,
+                b.contenido_unidad_venta,
+                b.sw_control_fecha_vencimiento,
+                a.existencia_minima,
+                a.existencia_maxima,
+                a.existencia::integer as existencia,
+                c.existencia as existencia_total,
+                c.costo_anterior,
+                CASE WHEN c.costo > 0 THEN ROUND(((c.precio_venta/c.costo)-1) * 100) ELSE NULL END as porcentaje_utilidad,
+                c.costo_penultima_compra,
+                c.costo_ultima_compra,
+                c.precio_venta_anterior,
+                c.precio_venta,
+                c.precio_minimo,
+                c.precio_maximo,
+                c.sw_vende,
+                c.grupo_contratacion_id,
+                c.nivel_autorizacion_id,
+                b.grupo_id,
+                b.clase_id,
+                b.subclase_id,
+                (
+                    CASE WHEN b.porc_iva > 0
+                    THEN replace(to_char( ( (c.costo / ((b.porc_iva / 100) + 1)) ) , '9999999999999999999999999999999999999999999999999999999999999999999999999999.99'),' ','')::numeric
+                    ELSE c.costo
+                    END
+                )as costo,
+                b.tipo_producto_id,
+                case when coalesce((a.existencia - coalesce(h.cantidad_total_pendiente, 0) - coalesce(0, 0))::integer, 0) < 0 then 0
+                        else coalesce((a.existencia - coalesce(h.cantidad_total_pendiente, 0) - coalesce(0, 0))::integer, 0) end as disponibilidad_bodega,
+
+
+
+                (a.existencia::integer - h.cantidad_total_pendiente::integer) as existencia_menos_ctpend,
+                a.existencia::integer as existencia,
+                h.cantidad_total_pendiente as col_cantidad_total_pendiente,
+                i.total_solicitado as col_total_solicitado,
+
+
+
+
+
+                        coalesce(j.existencias_farmacia, 0) as existencias_farmacia,
+                b.unidad_medida,
+                (select descripcion from bodegas where bodega = a.bodega and empresa_id = a.empresa_id and centro_utilidad =a.centro_utilidad) as nombre_bodega,
+                case when exists(select * from existencias_bodegas where empresa_id='${existe.empresa_id}' and centro_utilidad='${existe.centro_utilidad_id}' and bodega='${existe.bodega_id}' and codigo_producto=a.codigo_producto) then 1 else 0 end as existe_producto_bodega_actual,
+                b.sw_regulado,
+                c.precio_regulado,
+                case when exists(select * from inventarios where empresa_id='${existe.empresa_id}' and costo > 0 and costo_ultima_compra > 0 and codigo_producto=a.codigo_producto) then true else false end as costo_contraria,
+                case when c.costo_ultima_compra <= 0 or c.costo <= 0 then false else true end tiene_costos,
+                0 as cantidad_solicitada
+                from existencias_bodegas a
+                inner join inventarios_productos b on a.codigo_producto = b.codigo_producto
+                inner join inventarios c on b.codigo_producto = c.codigo_producto and a.empresa_id = c.empresa_id
+                inner join inv_tipo_producto d ON b.tipo_producto_id = d.tipo_producto_id
+                inner join inv_subclases_inventarios e ON b.grupo_id = e.grupo_id and b.clase_id = e.clase_id and b.subclase_id = e.subclase_id
+                inner join inv_clases_inventarios f ON e.grupo_id = f.grupo_id and e.clase_id = f.clase_id
+                left join (
+            select aa.empresa_id, aa.codigo_producto, sum(aa.cantidad_total_pendiente) as cantidad_total_pendiente
+                    from(
+                        select a.empresa_destino as empresa_id,  b.codigo_producto, SUM( b.cantidad_pendiente) AS cantidad_total_pendiente
+                        from inventarios_productos as xa
+                        inner join
+                        solicitud_productos_a_bodega_principal_detalle b
+                        on xa.codigo_producto = b.codigo_producto
+                        INNER JOIN
+                        solicitud_productos_a_bodega_principal a
+                        ON a.solicitud_prod_a_bod_ppal_id = b.solicitud_prod_a_bod_ppal_id
+                        left join autorizaciones_productos_pedidos app on a.solicitud_prod_a_bod_ppal_id  = app.pedido_id  and app.tipo_pedido = '1' and b.codigo_producto  = app.codigo_producto and app.estado = '2'
+                        where a.estado <> '11' and b.cantidad_pendiente > 0  and a.bodega_destino = :3 AND 	autorizaciones_productos_pedidos_id	 is null
+                        ${sqlFiltro2}
+                        group by 1, 2
+                        union all
+                        SELECT
+                        a.empresa_id, b.codigo_producto, SUM((b.numero_unidades - b.cantidad_despachada)) as cantidad_total_pendiente
+                        FROM ventas_ordenes_pedidos a
+                        inner join ventas_ordenes_pedidos_d b ON a.pedido_cliente_id = b.pedido_cliente_id
+                        left join autorizaciones_productos_pedidos app on a.pedido_cliente_id  = app.pedido_id  and app.tipo_pedido = '0' and b.codigo_producto  = app.codigo_producto and app.estado = '2'
+                        where (b.numero_unidades - b.cantidad_despachada) > 0 and a.estado = '1' and a.bodega_destino = :3 AND autorizaciones_productos_pedidos_id	 is null
+                        GROUP BY 1, 2
+
+
+                        union all
+
+
+
+                        select
+                                b.empresa_origen_producto as empresa_id,
+                                b.codigo_producto,
+                                SUM( b.cantidad_solic) AS cantidad_total_pendiente
+                                from
+                                inventarios_productos as xa
+                                inner join
+                                solicitud_pro_a_bod_prpal_tmp b
+                                on xa.codigo_producto = b.codigo_producto
+                                where
+                                b.cantidad_solic > 0
+                                and b.bodega_origen_producto = :3
+                                ${sqlFiltro2}
+                                group by
+                                1,
+                                2
+
+
+
+
+
+                        union all
+
+
+
+
+                        select
+                                b.empresa_origen_producto as empresa_id,
+                                b.codigo_producto,
+                                SUM( b.numero_unidades) AS cantidad_total_pendiente
+                                from
+                                inventarios_productos as xa
+                                inner join
+                                ventas_ordenes_pedidos_d_tmp b
+                                on xa.codigo_producto = b.codigo_producto
+                                inner join ventas_ordenes_pedidos_tmp as vopt on
+                                    vopt.pedido_cliente_id_tmp = b.pedido_cliente_id_tmp and
+                                    vopt.estado not in ('0', '2', '4', '5', '3')
+                                where
+                                b.sw_cotizacion_destino = 0 and
+                                b.numero_unidades > 0
+                                and b.bodega_origen_producto = :3
+                                ${sqlFiltro2}
+                                group by
+                                1,
+                                2
+
+
+
+
+
+
+
+
+
+
+                    ) aa group by 1,2
+        ) h on (a.empresa_id = h.empresa_id) and c.codigo_producto = h.codigo_producto
+                left join(
+                SELECT aa.empresa_id, aa.codigo_producto,  SUM(aa.total_reservado) as total_solicitado FROM(
+                        select b.codigo_producto, a.empresa_destino as empresa_id, SUM(cantidad_solic)::integer as total_reservado
+                        from  solicitud_bodega_principal_aux a
+                        inner join solicitud_pro_a_bod_prpal_tmp b on a.farmacia_id = b.farmacia_id and a.centro_utilidad = b.centro_utilidad and a.bodega = b.bodega and a.usuario_id = b.usuario_id
+            where
+                b.bodega = :3
+                        group by 1,2
+                        union
+                        SELECT b.codigo_producto, a.empresa_id,  sum(b.numero_unidades)::integer as total_reservado from ventas_ordenes_pedidos_tmp a
+                        LEFT JOIN ventas_ordenes_pedidos_d_tmp b on b.pedido_cliente_id_tmp = a.pedido_cliente_id_tmp
+                        WHERE  a.estado NOT IN ('0','2','5') and a.bodega_destino = :3
+                        GROUP BY 1,2
+                    ) aa group by 1,2
+                ) i on (a.empresa_id = i.empresa_id) and i.codigo_producto = c.codigo_producto
+                left join (
+                    select
+                    a.codigo_producto,
+                    a.existencia::integer as existencias_farmacia
+                    from existencias_bodegas a
+                    where a.empresa_id= :4 and a.centro_utilidad = :5 and a.bodega = :6
+                    ORDER BY 1 ASC
+                ) j on j.codigo_producto = c.codigo_producto
+                where a.empresa_id= :1 and a.centro_utilidad = :2 and a.bodega = :3  ${sqlAux}  ${sqlFiltro}`;
 
 
         if (!terminoBusqueda) {
@@ -641,7 +641,7 @@ class Query {
 
         let query = knex.select(knex.raw(sql, parametros)).
                 limit(Cnts.db.limit).
-                offset((pagina - 1) * Cnts.db.limit).orderBy("b.codigo_producto", "ASC");
+                offset((pagina - 1) * Cnts.db.limit).orderBy("disponibilidad_bodega", "DESC").orderBy("b.codigo_producto", "ASC");
         console.log('listar_farmacia', this.Glb.sql(query));
         return await this.Glb.builderSelectResponse(query);
     }
@@ -1377,7 +1377,7 @@ class Query {
             --left join existencias_bodegas_lote_fv h on h.empresa_id = b.empresa_id and h.centro_utilidad = b.centro_utilidad and h.codigo_producto = b.codigo_producto and h.lote = b.lote and h.fecha_vencimiento = b.fecha_vencimiento :: date and  h.bodega = b.bodega
             left join existencias_bodegas i on i.empresa_id = g.empresa_destino	 and i.centro_utilidad = g.centro_destino and i.codigo_producto = a.codigo_producto and i.bodega = g.bodega_destino
             LEFT JOIN param_torreproducto j ON j.codigo_producto = a.codigo_producto AND j.empresa_id = g.empresa_destino
-            where a.solicitud_prod_a_bod_ppal_id ${awxPedido} ${aux} 
+            where a.solicitud_prod_a_bod_ppal_id ${awxPedido} ${aux}
             group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32
             order by e.descripcion ; `;
         let query = knex.raw(sql);
@@ -2297,7 +2297,7 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query , true);
 
         console.log("asignarResponsablesPedidos result --------------------- ",result);
-        
+
     }
 
 }

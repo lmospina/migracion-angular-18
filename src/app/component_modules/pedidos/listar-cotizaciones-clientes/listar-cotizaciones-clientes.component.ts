@@ -12,6 +12,7 @@ import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import { format  } from 'date-fns'
 import { Router } from "@angular/router";
+import { RowHeightCache } from '@swimlane/ngx-datatable';
 
 
 
@@ -152,6 +153,13 @@ export class ListarCotizacionesClientesComponent implements OnInit {
         this.loading = false;
         if(this._snackBar.valError(listado)) return;
         this.listadoCotizaciones = listado.payload;
+        if(this.listadoCotizaciones.length){
+            this.listadoCotizaciones = this.listadoCotizaciones.map(row => {
+                row.nMultiple = (row.es_pedido_destino) ? row.es_pedido_destino : (row.es_pedido_final) ? row.es_pedido_final : (row.es_pedido_origen) ? row.es_pedido_origen : (row.estado_multiple_pedido  == '1' ? 'Multiple' : 'No Multiple');
+                row.nFecha = this.fecha.frmt2(row.fecha_registro);
+                return row;
+            })
+        }
         // this.validarLimit(this.listadoCotizaciones.length)
         console.log('listadoCotizaciones ', this.listadoCotizaciones);
 
@@ -256,15 +264,16 @@ export class ListarCotizacionesClientesComponent implements OnInit {
     inicializarTabla() {
         let width = 150;
         let columns:any = [
-            {name: 'Estado Actual', width: 130},
+            {name: 'Estado Actual', prop: 'descripcion_estado', width: 130, mostrar: false},
             {name: 'No. Cotización', prop: 'numero_cotizacion', width: 100},
-            {name: 'Multiple', width: 450 , val: (row)=> (row.es_pedido_destino) ? row.es_pedido_destino : (row.es_pedido_final) ? row.es_pedido_final : (row.es_pedido_origen) ? row.es_pedido_origen : (row.estado_multiple_pedido  == '1' ? 'Multiple' : 'No Multiple')},
+            {name: 'Multiple', width: 450 ,  prop: 'nMultiple'},
             {name: 'No. Pedido', prop: 'numero_pedido', width: 100},
             {name: 'Cliente', prop: 'nombre_tercero', width: 380},
             {name: 'Vendedor', prop: 'nombre_vendendor', width: 250},
-            {name: 'Fecha', width: 160, val: (row) => this.fecha.frmt2(row.fecha_registro) },
+            {name: 'Fecha', width: 160, prop: 'nFecha'},
             {name: 'Opciones', width: 100},
         ];
+
         this.columnas.cols = columns;
     }
 

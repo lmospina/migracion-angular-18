@@ -451,7 +451,7 @@ class PedidosClienteHelper {
                     productos = [...productos, ...resultado.payload];
             })
             productos.sort((a, b) => a.codigo_producto.localeCompare(b.codigo_producto));
-            productos.sort((a, b) => parseInt(b.cantidad_disponible) - parseInt(a.cantidad_disponible));
+            // productos.sort((a, b) => parseInt(b.cantidad_disponible) - parseInt(a.cantidad_disponible));
             return {error: false, payload: productos}
         }).catch(err => {
                 throw 'error' in err ? err : {error:  true, payload: err};

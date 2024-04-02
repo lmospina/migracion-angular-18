@@ -105,17 +105,17 @@ export class ListarProductosClientesComponent implements OnInit {
     inicializarTabla() {
         let width = 90;
         this.columnas.cols = [
-            {name: 'Código', width: 150},
+            {name: 'Código', width: 150, prop: 'codigo_producto', mostrar: false},
             {name: 'Nombre', prop: 'descripcion_producto', width: 530},
-            {name: 'Bods', width: 20},
+            {name: 'Bods', width: 20, prop: 'nombre_bodega', mostrar: false},
             {name: 'Cum', prop: 'codigo_cum', width: 50},
-            {name: '#Cod.invima/F.Ven', width: 150, val: (row) => `${row.codigo_invima} / ${row.vencimiento_codigo_invima}` },
+            {name: '#Cod.invima/F.Ven', width: 150, prop: 'nInvima'},
             {name: '$ Regulado', width: 89},
-            {name: '$ Venta', width: 50},
-            {name: 'Iva', width: 50, val: (row) => `${parseInt(row.iva)} %`,  type: 'numbers'},
+            {name: '$ Venta', width: 50, prop: 'precio', mostrar: false},
+            {name: 'Iva', width: 50, prop: 'nIva',  type: 'numbers'},
             {name: 'Stock', prop: 'existencia', width: 30, type: 'number'},
             {name: 'Dispo.', prop: 'cantidad_disponible', width: 30,  type: 'number'},
-            {name: 'Cantidad', width: 50},
+            {name: 'Cantidad', width: 50 , prop: 'cantidad_solicitada', mostrar: false},
             {name: 'Opcion', width: 20},
 
         ];
@@ -147,6 +147,13 @@ export class ListarProductosClientesComponent implements OnInit {
         this.listaProductos = productosCLientes.payload;
         if(this.listaProductos.length == 0)
             this._snackBar.open('No se encontraron productos', 'w');
+        else {
+                this.listaProductos = this.listaProductos.map(row => {
+                    row.nInvima = `${row.codigo_invima} / ${row.vencimiento_codigo_invima}`;
+                    row.nIva = `${parseInt(row.iva)} %`;
+                    return row;
+                })
+            }
 
     }
 

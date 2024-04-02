@@ -641,7 +641,7 @@ class Query {
 
         let query = knex.select(knex.raw(sql, parametros)).
                 limit(Cnts.db.limit).
-                offset((pagina - 1) * Cnts.db.limit).orderBy("disponibilidad_bodega", "DESC").orderBy("b.codigo_producto", "ASC");
+                offset((pagina - 1) * Cnts.db.limit).orderBy("b.codigo_producto", "ASC");
         console.log('listar_farmacia', this.Glb.sql(query));
         return await this.Glb.builderSelectResponse(query);
     }

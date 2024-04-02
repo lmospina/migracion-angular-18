@@ -118,14 +118,14 @@ export class ListarProductosFarmaciaComponent implements OnInit {
     inicializarTabla() {
         let width = 90;
         let columns:any = [
-            {name: 'Código', width},
+            {name: 'Código', width, prop: 'codigo_producto', mostrar: false},
             {name: 'Descripción', prop: 'nombre_producto', width: 400},
             {name: 'Bodega', prop: 'nombre_bodega',width: 20},
             {name: 'Exist. Farmacia', prop: 'existencia', width: 20},
             {name: 'Total Exist. Farmacia', prop: 'total_existencias_farmacias', width: 20},
             {name: 'Exist. Bodega', prop: 'existencias_farmacia', width},
             {name: 'Disponible', prop: 'disponibilidad_bodega' , width: 20},
-            {name: 'Solicitado', width: 40},
+            {name: 'Solicitado', width: 40 , prop: 'cantidad_solicitada', mostrar: false},
             {name: 'Opcion', width},
         ];
         this.columnas.cols = columns;

@@ -41,14 +41,13 @@
             [rows]="listaProductos"
             [headerHeight]="50"
             [columnMode]="tabla.ColumnMode.force"
-            [sortType]="tabla.SortType.multi"
             [rowHeight]="32"
             [limit]="tabla.limit"
             [loadingIndicator]="loading"
             [footerHeight]="50"
             [scrollbarH]="tabla.scrollH"
             >
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width" >
+            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [prop]="col.prop" [name]="col['name']" [width]="col['width']" >
                 <ng-template ngx-datatable-cell-template let-row="row" let-value="value">
                     <div *ngIf="(col.name == 'Código')">
                         <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
@@ -66,7 +65,7 @@
                             <mat-icon style="width: auto;height: auto;">lock</mat-icon>
                         </button>
                     </div>
-                    <span class="{{ col.type ?  tabla.obtenerClase(col.type) : '' }}">  {{ col.type ? tabla.obtenerValor((col.val ? col.val(row) : row[col.prop]), col.type) : (col.val ? col.val(row) : row[col.prop])}}  </span>
+                    <span class="{{ col.type ?  tabla.obtenerClase(col.type) : '' }}">  {{ col.mostrar === false ? '' : (col.type ? tabla.obtenerValor((col.val ? col.val(row) : row[col.prop]), col.type) : (col.val ? col.val(row) : row[col.prop]))}}  </span>
                 </ng-template>
             </ngx-datatable-column>
         </ngx-datatable>

@@ -10,16 +10,16 @@
                 <div>
 
                     <ngx-datatable #my_table_ class="material" [rows]=" listaDocumentos['documentos_salida']"
-                        [headerHeight]="50" [rowHeight]="36" [columnMode]="ColumnMode.force" [scrollbarV]="scrollV">
+                        [headerHeight]="50" [rowHeight]="36" [columnMode]="tabla.ColumnMode.force" [scrollbarV]="scrollV">
                         <ngx-datatable-column *ngFor="let col of documetosObj.columns" class="dft_row_width"
                             [prop]="col.prop" [name]="col.name" [width]="col.width" >
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
                                 style="padding:0px;">
                                 <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones')" style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
                                 <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')" style="color: #2a4fc6;" (click)="gestionar_documento(row)">                                 
+                                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')" style="color: #2a4fc6;" (click)="gestionar_documento(row)">
                                         <i class="bi bi-send-fill"></i>
-                                    </button>                                    
+                                    </button>
                                 </div>
 
                             </ng-template>

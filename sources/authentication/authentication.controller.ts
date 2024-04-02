@@ -135,7 +135,8 @@ export default class AuthenticationController {
             res.json(response);
         } catch (err) {
             console.log('\nError is: ', err);
-            err = this.Error.format(err);
+            throw err;
+            // err = this.Error.format(err);
             console.log("FINALIZA LOGIN ERROR__________");
             console.log('\nError is: ', err);
             res.json(err);

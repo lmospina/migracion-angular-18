@@ -87,7 +87,7 @@ PedidosFarmaciasHelper {
                     productos = [...productos, ...resultado.payload];
             })
             productos.sort((a, b) => a.codigo_producto.localeCompare(b.codigo_producto));
-            productos.sort((a, b) => parseInt(b.disponibilidad_bodega) - parseInt(a.disponibilidad_bodega));
+            // productos.sort((a, b) => parseInt(b.disponibilidad_bodega) - parseInt(a.disponibilidad_bodega));
             return {error: false, payload: productos}
         }).catch(err => {
                 throw 'error' in err ? err : {error:  true, payload: err};

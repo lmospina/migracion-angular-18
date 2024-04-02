@@ -79,7 +79,7 @@ export default class AuthenticationController {
         obj.claveTemporal = obj.password;
         obj.password = await md5(req.body.password);
 
-        try {
+        // try {
 
             //test email sender
             //this.Global.enviarCorreo("desarrollo2@duanaltda.com", "", "", "Asunto de prueba", "Mensaje de Prueba", "pedro.meneses@duanaltda.com");
@@ -133,14 +133,14 @@ export default class AuthenticationController {
             console.log("RESPUESTA DE LOGIN (descomenta para ver la parametrizaciòn)"/*, response*/)
             //res.header('auth-token', token);
             res.json(response);
-        } catch (err) {
-            console.log('\nError is: ', err);
-            throw err;
-            // err = this.Error.format(err);
-            console.log("FINALIZA LOGIN ERROR__________");
-            console.log('\nError is: ', err);
-            res.json(err);
-        }
+        // } catch (err) {
+        //     console.log('\nError is: ', err);
+        //     throw err;
+        //     // err = this.Error.format(err);
+        //     console.log("FINALIZA LOGIN ERROR__________");
+        //     console.log('\nError is: ', err);
+        //     res.json(err);
+        // }
     }
 
     async obtenerParametrizacionUsuario(req:Request, res:Response) {

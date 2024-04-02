@@ -34,7 +34,6 @@ export class ListarPedidosClientesService {
 
 
     async put(api, obj: any, id){
-        console.log('id :::::::::::::', id);
         var url = ApiRoutes.getionarPedidosClientes[api];
         const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp, id);
         return listaProductos;

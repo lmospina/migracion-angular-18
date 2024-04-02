@@ -114,7 +114,7 @@ export default class ComunicacionesService {
         try {
             let response:HttpResponse<any>;
             if(method == 'PUT')
-                response = await await this.http.put<any>(urlString, params, { observe: 'response', headers: Constants.headerRequest()}).toPromise();
+                response = await await this.http.put<any>(urlString + '/' + idParam, params, { observe: 'response', headers: Constants.headerRequest()}).toPromise();
             else if(method == 'POST')
                 response = await await this.http.post<any>(urlString, params, { observe: 'response', headers: Constants.headerRequest()}).toPromise();
             else if(method == 'UPLOAD')

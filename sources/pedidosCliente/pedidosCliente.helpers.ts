@@ -1690,13 +1690,12 @@ class PedidosClienteHelper {
                 await this.actualizarNumeroUnidades(data.numeroPedido , 0 , trx);
                 await this.actualizarEstado(data.numeroPedido , data.estado , trx);
                 await this.guardarLog({ usuarioId: data.usuarioId, accion: '2', tipoPedido: '0', numeroPedido: data.numeroPedido, empresaId: data.empresaId, codigoProducto: 0, cantidadSolicitada: 0, cantidadActual: 0 } , trx);
-            trx.commit();
-            console.log('tieneDespachos =>>>>>>>>>>>>>>>>>>>>>>>', tieneDespachos);
+            await trx.commit();
+            return {error: false, payload: true};
 
         } else {
             throw {msg: 'No se identifico el tipo de validación'};
         }
-        return {error: false, payload: true};
     }
 
 

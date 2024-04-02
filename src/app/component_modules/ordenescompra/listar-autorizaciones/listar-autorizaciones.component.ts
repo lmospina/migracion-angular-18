@@ -201,7 +201,6 @@ export class autorizaciones implements OnInit {
   //---------------------------------Servicios---------------------------------//
 
   async autorizar(){
-
     let observacion = "";
     let autorizador1 = "";
     let autorizador2 = "";
@@ -242,7 +241,6 @@ export class autorizaciones implements OnInit {
       }
     }
     let result = await this.modificarAutorizacionCompras(this.data.row, autorizador1, swAutorizado, observacion, autorizador2, swNoAutoriza)
-    console.log("modificarAutorizacionCompras --------------------------- ", result);
     if(this._snackBar.valError(result)) return [];
     if (!result.error) {
         this._snackBar.open('Proceso finalizo correctamente', 's')
@@ -263,7 +261,8 @@ export class autorizaciones implements OnInit {
     var itemIdCompras = modeloAutorizacionOrdenCompra.item_id;
 
     let obj = {
-      usuarioId : modeloAutorizacionOrdenCompra.usuario_ingreso,     
+      usuarioIngreso : modeloAutorizacionOrdenCompra.usuario_ingreso,     
+      usuario_id : modeloAutorizacionOrdenCompra.usuario_id,
       docTmpId: docTmpId,
       codProducto: codigoProducto,
       cantidad: cantidad,

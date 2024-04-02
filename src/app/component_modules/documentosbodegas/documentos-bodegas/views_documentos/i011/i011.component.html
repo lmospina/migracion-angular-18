@@ -94,14 +94,20 @@
             >
             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas2.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
                 <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                    <div *ngIf="(col.name != 'Codigo')">
+                    <div *ngIf="(col.name != 'Codigo' && col.name != 'Opcion')">
                         {{row[col['prop']]}}
                     </div>
                     <span *ngIf="(col.name == 'Codigo')" style="padding:0px; text-align: center;">
                         <button class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
                             {{row[col['prop']]}}
                     </span>
-                    
+
+                    <div *ngIf="(col.name == 'Opcion')">
+                        <button mat-icon-button matTooltip="Agregar Producto" class="button_icon_green" (click)="adicionarProducto(row)"
+                            [disabled]="habilitarAdicion(row)">
+                            <i class="bi bi-plus-square"></i>
+                        </button>
+                    </div>
                 </ng-template>
             </ngx-datatable-column>
     </ngx-datatable>

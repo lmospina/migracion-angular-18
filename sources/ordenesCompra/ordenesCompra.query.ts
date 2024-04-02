@@ -2185,7 +2185,7 @@ class Query {
                     valor_unitario,
                     item_id_compras
                     )
-            values( ${datos.usuarioId}, ${datos.docTmpId}, '${datos.empresaId}', '${datos.centroUtilidadId}', '${datos.bodegaId}',
+            values( ${datos.usuario_id}, ${datos.docTmpId}, '${datos.empresaId}', '${datos.centroUtilidadId}', '${datos.bodegaId}',
                 '${datos.codProducto}', ${datos.cantidad}, ${datos.porcentajeGravamen}, ${datos.totalCosto}, '${datos.fechaVencimiento}',
                 '${datos.lote}', ${datos.totalCostoPed}, ${datos.valorUnitario}, ${datos.itemIdCompras})`
 

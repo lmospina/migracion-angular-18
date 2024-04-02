@@ -93,7 +93,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     private OrdenesCompraService:OrdenesCompraService,
     private _snackBar: SnackBarService,
     public dialog: MatDialog,
-    private texto:Texto,
+    public texto:Texto,
     public tabla: Tabla,)  {
       dialogRef.disableClose = true;
     }

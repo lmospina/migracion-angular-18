@@ -18,7 +18,7 @@ class AuthenticationHelper {
   token_expiration: any;
   clave_temporal_expiracion: any;
   ttl: any;
-  Global: any;
+  Global: Global;
 
   constructor() {
     this.AuthenticationQuery = new AuthenticationQuery();
@@ -260,6 +260,7 @@ class AuthenticationHelper {
     //console.log("el usuario_id que llega: ", usuario_id);
     const sesionUsuario = await this.redis_client.hgetall(usuario_id)
       .then((_sesionUsuario: any) => {
+        // this.Global.registrarLog(_sesionUsuario, {});
         if (_sesionUsuario != null) {
           return { error: false, payload: _sesionUsuario };
         } else {
@@ -267,8 +268,7 @@ class AuthenticationHelper {
         }
       })
       .catch((err: any) => {
-        console.log("si entra en error: ", err);
-        return { error: true, payload: err };
+        throw { error: true, payload: err };
       });
     //console.log("sesion usuario antes de retornar, error = ", sesionUsuario.error);
     return sesionUsuario;

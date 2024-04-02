@@ -164,8 +164,8 @@
             <button *ngIf="this.pedido.numeroCotizacion && esCreacion(true) && pedido.estado == '1'" mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="eliminarCotizacion()">Eliminar Cotización</button>
             <button *ngIf="this.pedido.numeroCotizacion && esCreacion(true)" mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="actualizarObservacion()"> <i class="bi bi-check-circle-fill"></i> Aceptar</button>
             <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="volver()">Volver</button>
-            <button *ngIf="cartera && permisos.cartera" mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="gestionCartera(1, 1)">Aprobar Cartera</button>
-            <button *ngIf="cartera && permisos.cartera" mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="gestionCartera(4, 0)">Rechazar Cartera</button>
+            <button *ngIf="cartera && permisos.cartera" mat-button class="_bg_warning _color_white dft_mr_right_5" (click)="gestionCartera(4, 0)">Rechazar Cartera</button>
+            <button *ngIf="cartera && permisos.cartera" mat-button class="_bg_success _color_white dft_mr_right_5" (click)="gestionCartera(1, 1)">Aprobar Cartera</button>
         </div>
     </div>
 

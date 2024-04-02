@@ -40,7 +40,7 @@ export class ListarDespachosComponent implements OnInit {
         private _snackBar: SnackBarService,) { }
 
     ngOnInit(): void {
-        
+
     }
 
     /**
@@ -78,6 +78,7 @@ export class ListarDespachosComponent implements OnInit {
       * @returns {void}
     */
      async listarPedidos() {
+        this.loading = true;
         const listado = await this.srvc.get('listarDespachosAuditados', {
             tipoBusqueda: this.tipoBusqueda.value,
             pagina: this.page.number,
@@ -86,6 +87,7 @@ export class ListarDespachosComponent implements OnInit {
             fechaFinal: this.fechaFinal,
             registroUnico: false
         });
+        this.loading = false;
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
         console.log('this.pedidos :::::::::::::::::::::::', listado.payload);

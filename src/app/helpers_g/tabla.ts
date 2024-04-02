@@ -149,7 +149,8 @@ export default class AppHelper {
         {name: 'Neveras',class: '_bg_secondary', id: '5', cod: 'Ne'},
         {name: 'Nutricional',class: '_bg_info', id: '8', cod: 'Nu'},
         {name: 'Gerencia',class: '_bg_info', id: '9', cod: 'Ge'},
-      ];
+    ];
+    public pagination: any = {limit: this.limit, count: this.limit*2, offset: 0, pageSize: this.limit, number: 1}
 
     public bods: any =  {DUA: '_bg_primary',COS: '_bg_success',BAR: '_bg_warning'};
 

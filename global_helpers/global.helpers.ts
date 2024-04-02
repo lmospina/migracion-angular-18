@@ -485,7 +485,7 @@ class Global {
                     logger.warn('obj');
                     break;
                 default:
-                    logger.info('obj');
+                    logger.info(err);
             }
         } catch (err) {
             console.log('err xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', err);

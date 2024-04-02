@@ -21,7 +21,9 @@ export class AsignarPedidosClientesComponent implements OnInit {
 
     pedidos:Array<any> = [];
     operarios:Array<any> = [];
+    loading:boolean = false;
     pedidosSeleccionados:any = {};
+    page = {...this.tabla.pagination};
     columnas:any = {...this.tabla.columnas};
     tiposUrgencia:Array<any> = [];
     estadosPedido:Array<any> = [
@@ -100,6 +102,13 @@ export class AsignarPedidosClientesComponent implements OnInit {
         this.columnas.cols = columns;
     }
 
+    async cambiarPagina(event: any): Promise<void> {
+        if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
+        else this.page.count += this.page.limit
+        this.page.number = event.offset + 1;
+        await this.listarPedidos();
+    }
+
     /**
       * +Descripcion: funcion que hace llamado al api para obtener tipos de urgencia
       * @returns {void}
@@ -144,8 +153,10 @@ export class AsignarPedidosClientesComponent implements OnInit {
     */
      async listarPedidos() {
         this.pagina = this.filtroBusqueda == this.busquedaAnterior ? this.pagina : 1;
+        this.loading = true;
         const listado = await this.service.get('listarPedidosClientes', {
             emp: '',
+            pagina: this.page.number,
             fechaInicial: this.fechaInicial,
             fechaFinal: this.fechaFinal,
             tipoBusqueda: this.tipoBusqueda.value,
@@ -156,7 +167,7 @@ export class AsignarPedidosClientesComponent implements OnInit {
             empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
             bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id
         });
-
+        this.loading = false;
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
         this.pedidosSeleccionados = {};

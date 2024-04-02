@@ -23,6 +23,8 @@ export class AsignarPedidosFarmaciasComponent implements OnInit {
     pedidos:Array<any> = [];
     operarios:Array<any> = [];
     pedidosSeleccionados:any = {};
+    loading:boolean = false;
+    page = {...this.tabla.pagination};
     columnas:any = {...this.tabla.columnas};
     tiposUrgencia:Array<any> = [];
     empresas:Array<any> = JSON.parse(localStorage.getItem("farmacias"));
@@ -109,6 +111,14 @@ export class AsignarPedidosFarmaciasComponent implements OnInit {
             this.columnas.cols = columns;
         }
 
+
+        async cambiarPagina(event: any): Promise<void> {
+            if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
+            else this.page.count += this.page.limit
+            this.page.number = event.offset + 1;
+            await this.listarPedidos();
+        }
+
         /**
           * +Descripcion: funcion que hace llamado al api para obtener tipos de urgencia
           * @returns {void}
@@ -155,6 +165,7 @@ export class AsignarPedidosFarmaciasComponent implements OnInit {
             delete filtro.text;
             delete filtro.placeholder;
             delete filtro.value;
+            this.loading = true;
             const listado = await this.service.get('listarPedidosFarmacias', {
                 terminoBusqueda: this.filtroBusqueda,
                 fechaInicial: this.fechaInicial,
@@ -162,10 +173,10 @@ export class AsignarPedidosFarmaciasComponent implements OnInit {
                 filtro: this.tipoBusqueda.text,
                 empresaIdSeleccionada: this.farmacia?.empresa_id,
                 urgenciaId: this.tipoUrgencia?.urgencia_id,
-                paginaActual: 1,
+                paginaActual: this.page.number,
                 ...filtro
             });
-
+            this.loading = false;
             if(this._snackBar.valError(listado)) return;
             this.pedidos = listado.payload;
             this.pedidosSeleccionados = {};

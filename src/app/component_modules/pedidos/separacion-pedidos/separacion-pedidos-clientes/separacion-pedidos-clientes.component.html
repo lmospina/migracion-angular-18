@@ -25,8 +25,9 @@
         [limit]="tabla.limit"
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
+        [loadingIndicator]="loading"
     >
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [prop]="col.prop" [name]="col.name" [width]="col.width" >
         <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
             <div class="div_center">
                 <div *ngIf="(col.name == 'Opciones')" class="div_center">

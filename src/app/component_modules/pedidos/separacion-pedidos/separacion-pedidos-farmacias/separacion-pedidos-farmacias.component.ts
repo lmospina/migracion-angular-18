@@ -16,6 +16,7 @@ import  { NgDialogAnimationService }  from '../../../../services/dialog.service'
 export class SeparacionPedidosFarmaciasComponent implements OnInit {
 
     pedidos:Array<any> = [];
+    loading:boolean = false;
     columnas:any = {...this.tabla.columnas};
     filtroBusqueda:string = '';
     tiposBusqueda:Array<any> = [
@@ -77,7 +78,9 @@ export class SeparacionPedidosFarmaciasComponent implements OnInit {
       * @returns {void}
     */
      async listarPedidos() {
+        this.loading = true;
         const listado = await this.service.get('listaPedidosFarmaciasOperarioBodega', { terminoBusqueda: this.filtroBusqueda, pagina: 1, tipo: this.tipoBusqueda.text});
+        this.loading = false;
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
         await this.inicializarTabla();

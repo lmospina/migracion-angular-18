@@ -132,7 +132,7 @@ export default class ComunicacionesService {
             //Puede venir desde la petición o desde el thow por eso esta validación;
             error = error?.payload || error?.error;
             if(error == 'Token Inválido' || error?.payload == 'Token Inválido'){
-                this.logoutExitoso();
+                this.logout();
             } else if(error?.newToken || error?.payload?.newToken)
                 this.renovarToken(error?.newToken || error?.payload.newToken);
             return error?.error == true ? error : { error: true, payload:error };
@@ -409,7 +409,7 @@ export default class ComunicacionesService {
       } else {
         //no hay un token en local storage
         //console.log("no hay un token en local storage");
-        this.logoutExitoso();
+        this.logout();
       }
     }
 

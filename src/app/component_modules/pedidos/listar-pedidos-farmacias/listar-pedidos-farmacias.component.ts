@@ -33,6 +33,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
     tipoUrgencia:any = this.todasPrioridades;
     filtroBusqueda:string = '';
     filtro:any = this.tiposFiltro[0];
+    loading:boolean = false;
     page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
     columnas:any = {...this.tabla.columnas};
     mostrarOpcionCrearPedidoMultipleFarmacia:boolean = false;
@@ -208,6 +209,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
         delete filtro.text;
         delete filtro.placeholder;
         delete filtro.value;
+        this.loading = true;
         const listado = await this.service.get('listarPedidos', {
             terminoBusqueda: this.filtroBusqueda,
             filtro: this.filtro.text,
@@ -216,6 +218,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
             paginaActual: this.page.number,
             ...filtro
         });
+        this.loading = false;
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
         console.log('listarPedidos ', this.pedidos);

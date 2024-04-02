@@ -34,7 +34,7 @@ export class RutaNoAutorizadaDialog implements OnInit {
 
   cambiarDeUsuario(){
     this.dialogRef.close();
-    this.comunicacionesService.logoutExitoso();
+    this.comunicacionesService.logout();
     //console.log("logout done!!!");
   }
 

@@ -44,7 +44,9 @@ export class GenerarRotuloComponent implements OnInit {
             this._snackBar.open('El maximo de rotulos es 400','w');
         else {
             console.log('tmp :::::::::::::::::::::::::::::::::::::::::::::::::::', this.data);
+            this.srvc.comunicacionesService.showLoader();
             let response = await this.srvc.post('generarRotuloCaja', {...this.data, embalaje: this.tipoEmbalaje.text});
+            this.srvc.comunicacionesService.hideLoader();
             if(this._snackBar.valError(response) || !response.payload) return [];
             let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf
             window.open(namePdf, '_blank');

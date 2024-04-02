@@ -14,6 +14,8 @@ import  { NgDialogAnimationService }  from '../../../../services/dialog.service'
 export class AuditarPedidosClientesComponent implements OnInit {
 
     pedidos:Array<any> = [];
+    loading:boolean = false;
+    page = {...this.tabla.pagination};
     columnas:any = {...this.tabla.columnas};
     filtroBusqueda:string = '';
     rolUsuario:any = JSON.parse(localStorage.getItem("usuario") || '{}').rol;
@@ -51,6 +53,13 @@ export class AuditarPedidosClientesComponent implements OnInit {
         this.columnas.allColumns = columns;
     }
 
+    async cambiarPagina(event: any): Promise<void> {
+        if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
+        else this.page.count += this.page.limit
+        this.page.number = event.offset + 1;
+        await this.listarPedidos();
+    }
+
 
     /**
       * +Descripcion: funcion que es llamada al buscar pedidos ya sea mediante enter o click en el icono de buscar
@@ -68,7 +77,9 @@ export class AuditarPedidosClientesComponent implements OnInit {
       * @returns {void}
     */
      async listarPedidos() {
-        const listado = await this.srvc.get('consultarDocumentosTemporalesClientes', { terminoBusqueda: this.filtroBusqueda, pagina: 1});
+        this.loading = true;
+        const listado = await this.srvc.get('consultarDocumentosTemporalesClientes', { terminoBusqueda: this.filtroBusqueda, pagina: this.page.number});
+        this.loading = false;
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
         await this.inicializarTabla();

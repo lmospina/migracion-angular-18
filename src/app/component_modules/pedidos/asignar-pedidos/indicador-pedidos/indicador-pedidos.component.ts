@@ -17,6 +17,7 @@ export class IndicadorPedidosComponent implements OnInit {
 
 
     pedidos:Array<any> = [];
+    page = {...this.tabla.pagination};
     columnas:any = {...this.tabla.columnas};
     empresas:Array<any> = JSON.parse(localStorage.getItem("farmacias"));
     estadosPedido:Array<any> = [
@@ -58,6 +59,7 @@ export class IndicadorPedidosComponent implements OnInit {
 
 
     ngOnInit(): void {
+
     }
 
     /**
@@ -80,6 +82,13 @@ export class IndicadorPedidosComponent implements OnInit {
             {name: 'Pendiente', prop: 'pendiente' , width: 40},
         ];
         this.columnas.cols = columns;
+    }
+
+    async cambiarPagina(event: any): Promise<void> {
+        if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
+        else this.page.count += this.page.limit
+        this.page.number = event.offset + 1;
+        await this.listarPedidos();
     }
 
 

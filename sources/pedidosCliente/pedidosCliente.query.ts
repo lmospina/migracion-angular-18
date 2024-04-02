@@ -879,13 +879,13 @@ class Query {
                 ${sql_aux}
                 ${filtroProducto}
             ORDER BY
-            ` + ('esCotizacionPedido' in filtroAvanzado ? `a.codigo_producto = '${terminoBusqueda}' desc,`  : ``) + ` ${sql_order} codigo_producto
+            ` + ('esCotizacionPedido' in filtroAvanzado ? `a.codigo_producto = '${terminoBusqueda}' desc,`  : ``) + ` ${sql_order} cantidad_disponible DESC
             ${sql_limit}
             `;
 
 
         let query = knex.raw(sql, parametros);
-        // console.log('listarProductosClientes', this.Glb.sql(query));
+        //console.log('listarProductosClientes', this.Glb.sql(query));
         return await this.Glb.rawSelectResponse(query);
     }
 

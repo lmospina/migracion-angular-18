@@ -26,6 +26,7 @@ export class ListarPedidosTemporalesFarmaciasComponent implements OnInit {
     empresaPpal:any;
     tipoUrgencia:any = this.todasPrioridades;
     filtroBusqueda:string = '';
+    loading:boolean = false;
     columnas:any = {...this.tabla.columnas};
     mostrarOpcionCrearPedidoMultipleFarmacia:boolean = false;
 
@@ -122,12 +123,14 @@ export class ListarPedidosTemporalesFarmaciasComponent implements OnInit {
     */
      async listarPedidosTemporales() {
         console.log('localStorage.getItem("data")', localStorage.getItem("data"));
+        this.loading = true;
         const listado = await this.service.get('listarPedidosTemporales', {
             terminoBusqueda: this.filtroBusqueda,
             empresaIdSeleccionada: this.farmacia.empresa_id,
             urgenciaId: this.tipoUrgencia.urgencia_id,
             paginaActual: 1,
         });
+        this.loading = false;
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
         console.log('listarPedidosTemporales ', this.pedidos);

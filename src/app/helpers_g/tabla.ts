@@ -60,7 +60,7 @@
 
 
 import { ColumnMode, SortType  } from '../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
-import { Injectable } from '@angular/core';
+import { Injectable, NgZone } from '@angular/core';
 import Texto from './texto';
 import Fecha from './fecha';
 
@@ -166,7 +166,7 @@ export default class AppHelper {
      //Objeto incial para tabla
      public columnas:any = { cols: [], allColumns: [] };
 
-     constructor(texto: Texto, fecha: Fecha){
+     constructor(texto: Texto, fecha: Fecha, private zone: NgZone){
         this.texto = texto;
         this.fecha = fecha;
      }
@@ -250,6 +250,22 @@ export default class AppHelper {
      */
     public obtenerTipoProdcucto(id) {
         return this.tiposProducto.find((item) => item.id == id);
+    }
+
+
+    public responseTabla(columnas, entries )
+    {
+        var table_with = 0;
+          this.zone.run(() => {
+            for (let entry of entries) {
+              console.log('Elemento redimensionado:', entry.target);
+              table_with= entry.contentRect.width;
+            }
+            columnas.forEach(col => {
+                col['width']=col['porcent']*table_with/100
+            });
+          });
+        return columnas;
     }
 
 

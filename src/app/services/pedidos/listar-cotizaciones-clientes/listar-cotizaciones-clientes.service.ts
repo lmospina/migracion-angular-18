@@ -7,8 +7,9 @@ import { global } from '../../../helpers_g/global';
   providedIn: 'root'
 })
 export class ListarCotizacionesClientesService {
+    opened_: any;
 
-    constructor(private cService: ComunicacionesService) { }
+    constructor(public cService: ComunicacionesService) { }
 
 
     emp: any = JSON.parse(localStorage.getItem('data') || '{}');

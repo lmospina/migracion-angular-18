@@ -1,7 +1,7 @@
 
 
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, AfterViewInit   } from '@angular/core';
 import { ListarCotizacionesClientesService } from '../../../services/pedidos/listar-cotizaciones-clientes/listar-cotizaciones-clientes.service';
 import { global } from '../../../helpers_g/global';
 import { MatDialog } from '@angular/material/dialog';
@@ -21,7 +21,7 @@ import { RowHeightCache } from '@swimlane/ngx-datatable';
     templateUrl: './listar-cotizaciones-clientes.component.html',
     styleUrls: ['./listar-cotizaciones-clientes.component.scss']
   })
-export class ListarCotizacionesClientesComponent implements OnInit {
+  export class ListarCotizacionesClientesComponent implements OnInit, AfterViewInit {
 
 
     //------------------------ Filtro ------------------------
@@ -74,7 +74,8 @@ export class ListarCotizacionesClientesComponent implements OnInit {
 
 
     };
-
+    @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
+    opened_: any;
 
     constructor(private service: ListarCotizacionesClientesService,
     // @Inject(MAT_DIALOG_DATA) public data: any,
@@ -94,8 +95,15 @@ export class ListarCotizacionesClientesComponent implements OnInit {
         this.buscadorCotizaciones({which : 13});
         console.log('global *************', this.service.modulo);
         console.log('this.permisos', this.permisos)
+        this.subscribeOpenedMenu()
     }
 
+    ngAfterViewInit(): void {
+        const item = this.my_table_.nativeElement;
+        new ResizeObserver((entries) => {
+            this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
+        }).observe(item);
+     }
     obtenerOpcionSelect(event) {
         console.log('ENTRO', new Date() , this.tipoOpcion);
         console.log('private route:ActivatedRoute');
@@ -261,17 +269,25 @@ export class ListarCotizacionesClientesComponent implements OnInit {
 
     }
 
+    subscribeOpenedMenu(){
+        this.service.cService.opened_.subscribe(opened_ => {
+          this.opened_ = opened_;
+          this.tabla.resizeTable(600);
+        })
+    }
+
+
     inicializarTabla() {
         let width = 150;
         let columns:any = [
-            {name: 'Estado Actual', prop: 'descripcion_estado', width: 130, mostrar: false},
-            {name: 'No. Cotización', prop: 'numero_cotizacion', width: 100},
-            {name: 'Multiple', width: 450 ,  prop: 'nMultiple'},
-            {name: 'No. Pedido', prop: 'numero_pedido', width: 100},
-            {name: 'Cliente', prop: 'nombre_tercero', width: 380},
-            {name: 'Vendedor', prop: 'nombre_vendendor', width: 250},
-            {name: 'Fecha', width: 160, prop: 'nFecha'},
-            {name: 'Opciones', width: 100},
+            {name: 'Estado Actual', prop: 'descripcion_estado',porcent: 6, mostrar: false},
+            {name: 'No. Cotización', prop: 'numero_cotizacion', porcent: 6},
+            {name: 'Multiple', porcent: 23.3 ,  prop: 'nMultiple'},
+            {name: 'No. Pedido', prop: 'numero_pedido', porcent: 6},
+            {name: 'Cliente', prop: 'nombre_tercero', porcent: 23.3},
+            {name: 'Vendedor', prop: 'nombre_vendendor', porcent: 23.3},
+            {name: 'Fecha', porcent: 6, prop: 'nFecha'},
+            {name: 'Opciones', porcent: 6},
         ];
 
         this.columnas.cols = columns;

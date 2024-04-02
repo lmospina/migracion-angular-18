@@ -521,44 +521,45 @@ export default class ComunicacionesService {
       this.menuSource.next(formatedMenu);
     }
 
-    async doLogin( userName: string, password : string ) {
-      console.log("DO LOGIN DESDE EL SERVICIO");
-      var url = ApiRoutes.authentication.login;
-      var data = { userName, password };
-      console.log(data);
+    // async doLogin( userName: string, password : string ) {
+    //   console.log("DO LOGIN DESDE EL SERVICIO");
+    //   var url = ApiRoutes.authentication.login;
+    //   var data = { userName, password };
+    //   console.log(data);
 
-      const loginRequest = await fetch(url, {
-        credentials: 'include',
-        method: 'POST', // or 'PUT'
-        body: JSON.stringify(data), // data can be `string` or {object}!
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      })
-      .then((res) => {
-        console.log("este es res.status ", res.status)
-          if (res.status >= 200 && res.status < 400){
-            return res.json();
-          }else{
-            throw res;
-          }
-      })
-      .then(response => {
-        console.log("el response del api ruta LOGIN",response);
-        if(!!response.token){
-          this.loginExitoso(response);
-          return { error: false, payload:"login exitoso!" };
-        }else{
-          throw response.msg;
-        }
-      })
-      .catch(error => {
-        console.log('Error --------------------------- test API Login:', error);
-        return { error: true, payload:error };
-      });
+    //   const loginRequest = await fetch(url, {
+    //     credentials: 'include',
+    //     method: 'POST', // or 'PUT'
+    //     body: JSON.stringify(data), // data can be `string` or {object}!
+    //     headers: {
+    //       'Content-Type': 'application/json'
+    //     }
+    //   })
+    //   .then((res) => {
+    //     console.log("este es res.status ", res.status)
+    //       if (res.status >= 200 && res.status < 400){
+    //         return res.json();
+    //       }else{
+    //         throw res;
+    //       }
+    //   })
+    //   .then(response => {
+    //     console.log("el response del api ruta LOGIN",response);
+    //     if(!!response.token){
+    //       this.loginExitoso(response);
+    //       return { error: false, payload:"login exitoso!" };
+    //     }else{
+    //       throw response.msg;
+    //     }
+    //   })
+    //   .catch(error => {
+    //       console.error('Error al obtener los datos:', error);
+    //     console.log('Error --------------------------- test API Login:', error);
+    //     return { error: true, payload:error };
+    //   });
 
-      return loginRequest;
-    }
+    //   return loginRequest;
+    // }
 
     async logout() {
         //   var url = ApiRoutes.authentication.logout;

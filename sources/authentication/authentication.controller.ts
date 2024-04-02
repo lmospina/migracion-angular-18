@@ -116,7 +116,7 @@ export default class AuthenticationController {
 
             //define si se loguea al usuario o no, dependiendo del permiso de conexiones y las sesiones activas (devuelve un booleano)
             const permitirLogin = await this.AuthenticationHelper.permitirLogin(permisoConexionesMultiples, usuario.usuario_id);
-            if(!permitirLogin){ throw "Este usuario no permite sesiones múltiples." }
+            if(!permitirLogin){ throw {msg: "Este usuario no permite sesiones múltiples."} }
 
             //genera el token del usuario, en caso de permitir su login
             const token = await this.AuthenticationHelper.generarToken(usuario.usuario_id);

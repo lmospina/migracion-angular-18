@@ -3,9 +3,11 @@ import  ComunicacionesService  from '../../services/comunicaciones.service';
 import { Router } from "@angular/router";
 import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
 import { MatDialog } from '@angular/material/dialog';
+import ApiRoutes from '../../lib/API_routes';
 
 import { CambiarPasswordComponent } from '../../component_utilities/cambiar-password/cambiar-password.component';
 import { environment } from 'src/environments/environment';
+import { toJSDate } from '@ng-bootstrap/ng-bootstrap/datepicker/ngb-calendar';
 
 @Component({
   selector: 'app-login',
@@ -48,8 +50,9 @@ export class LoginComponent implements OnInit {
     //muestra el loader
     this.comunicacionesService.showLoader();
     //realiza la petición
-    const login = await this.comunicacionesService.doLogin(this.usuario, this.password);
-    const respuestaLogin = await Promise.resolve(login);
+    const respuestaLogin = await this.comunicacionesService.postRequest(ApiRoutes.authentication.login, { userName: this.usuario, password: this.password});
+    console.log('login :::::::::::::', respuestaLogin);
+    // const respuestaLogin = await Promise.resolve(login);
     //oculta el loader
     console.log("No entro", this.usuario);
     this.comunicacionesService.hideLoader();
@@ -57,9 +60,10 @@ export class LoginComponent implements OnInit {
     //renderiza el layout dependiendo de si la respuesta es o no exitosa
     if (!respuestaLogin.error) {
       console.log("RESPUESTA DE LOGIN ", respuestaLogin.payload);
+      this.comunicacionesService.loginExitoso(respuestaLogin);
       this.successLogin()
     } else {
-      this.errorLogin(respuestaLogin.payload);
+      this.errorLogin(respuestaLogin.msg  || respuestaLogin.payload);
     }
   }
 
@@ -82,7 +86,7 @@ export class LoginComponent implements OnInit {
         disableClose: true,
         data: {
           titulo: "Error!!",
-          mensaje: mensajeError,
+          mensaje: mensajeError || 'Se ha generado un error al iniciar sesión',
           buttons: {
             cancel: false,
             confirm: false,

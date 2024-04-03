@@ -329,11 +329,11 @@
                                                 </span>
                                             </div>                                            
                                             <div class="dft_flex_nowrap dft_align_center" *ngIf="(row[col.prop] === 'dft_action' || col.pro === 'codigo_producto')">
-                                                <button title="Mostarar detalle" (click)="formularioDetalleProducto(allproducts[rowIndex], rowIndex, $event)" [disabled]="disableButton" 
+                                                <button title="Mostarar detalle" (click)="formularioDetalleProducto(allproducts[rowIndex], rowIndex, $event)"
                                                 mat-icon-button class="_color_black">
                                                     <mat-icon>zoom_in</mat-icon>
                                                 </button>
-                                                <button  title="Agregar producto" (click)="insertarOrdenCompra(rowIndex,allproducts[rowIndex])" [disabled]="disableButton" mat-icon-button class="_color_black">
+                                                <button  title="Agregar producto" (click)="insertarOrdenCompra(rowIndex,allproducts[rowIndex])" mat-icon-button class="_color_black">
                                                     <mat-icon>done</mat-icon>
                                                 </button>
                                             </div>

@@ -220,6 +220,7 @@ import { DocumentosGeneradosAsc1Component } from './component_modules/documentos
 import { AjustarPrecioAsc1Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/asc1/ajustar-precio-asc1/ajustar-precio-asc1.component';
 import { I008Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i008/i008.component';
 import { I011Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i011/i011.component';
+import { AddItemsLotes } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i011/add-items-lotes/add-items-lotes.component';
 import { E017Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e017/e017.component';
 import { RecepcionesParcialesFactProveedoresComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/recepciones-parciales-fact-proveedores/recepciones-parciales-fact-proveedores.component';
 
@@ -422,6 +423,7 @@ import { RecepcionesParcialesFactProveedoresComponent } from './component_module
     AjustarPrecioAsc1Component,
     I008Component,
     I011Component,
+    AddItemsLotes,
     E017Component,
     RecepcionesParcialesFactProveedoresComponent,
   ],

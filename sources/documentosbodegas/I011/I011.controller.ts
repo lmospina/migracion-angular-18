@@ -103,4 +103,15 @@ export default class I011Controller {
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 
+    async eliminarItem(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'item_id', txt: 'Item id'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.I011Helper.eliminarItem(data)
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
 }

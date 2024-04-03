@@ -141,7 +141,31 @@ class I011Helper {
         }else{
             throw {msg: "El producto " + parametros.codigoProducto + " no se encuentra en bodegas_existencias."}
         }
+    }
 
+    async eliminarItem(obj:any, trxn = null){
+        let trx = trxn ? trxn : await this.I011Query.knex.transaction()
+        glob.trx = trx
+
+        let args = obj
+
+        var parametros = {
+            item_id: args.item_id,
+            docTmpId: args.docTmpId,
+            lote: args.lote,
+            cantidad: args.cantidad,
+            movimiento_id: args.movimiento_id,
+            usuarioId: args.usuarioId
+        }
+
+        await this.I011Query.eliminarItem(parametros, trx)
+
+        await this.I011Query.eliminarItemMovimientoDevolucionFarmacia(parametros, trx)
+
+        await this.I011Query.restarCantidadMovimientoD(parametros, trx)
+
+        // if(!trxn) trx.rollback()
+        if(!trxn) trx.commit()
     }
 
 }

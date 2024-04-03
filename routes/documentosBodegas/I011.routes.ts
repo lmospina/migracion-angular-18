@@ -35,6 +35,9 @@ router.route('/newDocTemporal')
 router.route('/agregarItem')
     .post((req:any, res:any) => tcWrapper(I011.agregarItem, wrap, req, res)());
 
+router.route('/eliminarItem')
+    .post((req:any, res:any) => tcWrapper(I011.eliminarItem, wrap, req, res)());
+
 // router.route('/listarProductosRecepcionMercancia')
 //     .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarProductosRecepcionMercancia, wrap, req, res)());
 

@@ -320,7 +320,46 @@ class Query {
         return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al actualizar el movimiento del producto', null, null, transaccion)   
     }
 
+    async eliminarItem(parametros: any, transaccion = null){
+        let query = knex("inv_bodegas_movimiento_tmp_d").
+            where('doc_tmp_id', parametros.docTmpId).
+            andWhere('usuario_id', parametros.usuarioId).
+            andWhere('item_id', parametros.item_id).
+            del()
+        
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("eliminarItem Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al eliminar el producto ', null, null, transaccion)   
+    }
 
+    async eliminarItemMovimientoDevolucionFarmacia(parametros: any, transaccion = null){
+        let query = knex("inv_bodegas_movimiento_tmp_devolucion_farmacia_productos").
+            where('doc_tmp_id', parametros.docTmpId).
+            andWhere('usuario_id', parametros.usuarioId).
+            andWhere('movimiento_id', parametros.movimiento_id).
+            andWhere('lote', parametros.lote).
+            del();
+        
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("eliminarItemMovimientoDevolucionFarmacia Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al eliminar el producto movimiento devolucion farmacia', null, null, transaccion)   
+    }
+
+    async restarCantidadMovimientoD(parametros: any, transaccion = null){
+        let query = knex("inv_bodegas_movimiento_d")
+            .where('movimiento_id', parametros.movimiento_id)
+            .update('cantidad_recibida', knex.raw('cantidad_recibida -' + parametros.cantidad));
+        
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("restarCantidadMovimientoD Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al eliminar el producto movimiento devolucion farmacia', null, null, transaccion)   
+    }
 
 }
 export default Query;

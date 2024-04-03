@@ -1,11 +1,13 @@
 import { Component, OnInit } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from "@angular/router";
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 import Tabla from 'src/app/helpers_g/tabla';
 import Texto from 'src/app/helpers_g/texto';
 import { I011Service } from 'src/app/services/bodegas/I011/i011.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
+import { AddItemsLotes } from './add-items-lotes/add-items-lotes.component'
+import  { NgDialogAnimationService }  from 'src/app/services/dialog.service';
 
 @Component({
   selector: 'app-i011',
@@ -44,6 +46,7 @@ export class I011Component implements OnInit {
         private _snackBar: SnackBarService,
         private  service: I011Service,
         public dialog: MatDialog,
+        public _dialog: NgDialogAnimationService,
     ) {this.data = this.router.getCurrentNavigation().extras.state}
 
 
@@ -121,8 +124,28 @@ export class I011Component implements OnInit {
         })
     }
 
-    actualizarProducto(row){
+    agregarItemsLotes(row){
         console.log("actualizarProducto ------------------------ ", row);
+
+        let data = {
+            row: row,
+            doc_tmp_id: this.doc_tmp_id,
+            numero_doc: this.valueDocumento.numero,
+            empresa_envia: this.valueEmpresas.empresa_id,
+        }
+
+        const dialogRef = this._dialog.open(AddItemsLotes, {
+            data: data,
+            maxWidth: '55vw',
+            width: '100%',
+            // height: '95%',
+            disableClose: true,
+            animation: { to: 'bottom' }
+        });
+
+        dialogRef.afterClosed().subscribe(async result => { 
+
+        })
     }
 
     async adicionarProducto(row){
@@ -130,7 +153,7 @@ export class I011Component implements OnInit {
             await this.agregarItem(row)
             await this.consultarDetalleDevolucion()
             await this.consultarProductosValidados()
-            this.listarNovedades()
+            await this.listarNovedades()
             this.inicializarTabla()
             this.inicializarTabla2()
             this.tabla.resizeTable(300)
@@ -143,12 +166,29 @@ export class I011Component implements OnInit {
                 await this.agregarItem(row)
                 await this.consultarDetalleDevolucion()
                 await this.consultarProductosValidados()
-                this.listarNovedades()
+                await this.listarNovedades()
                 this.inicializarTabla()
                 this.inicializarTabla2()
                 this.tabla.resizeTable(300)
             }
         }
+    }
+
+    eliminarProducto(row){
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+            data: {title: 'Desea eliminar el siguiente producto?', mensaje: row.descripcion},
+        });
+    
+        dialogRef.afterClosed().subscribe(async result => {
+            if(result == true){
+                await this.eliminarItem(row)
+                await this.consultarDetalleDevolucion()
+                await this.consultarProductosValidados()
+                await this.listarNovedades()
+                this.inicializarTabla2()
+                this.tabla.resizeTable(300)
+            }
+        })
     }
 
     habilitarAdicion(row){
@@ -335,5 +375,19 @@ export class I011Component implements OnInit {
         this._snackBar.open(`producto agregado correctamente`);
     }
 
+    async eliminarItem(producto){
+        this.service.comunicacionesService.showLoader()
+        let obj = {
+            item_id: producto.item_id,
+            lote: producto.lote,
+            cantidad: producto.cantidad,
+            movimiento_id: producto.movimiento_id,
+            docTmpId: this.doc_tmp_id
+        }
+        let result = await this.service.post('eliminarItem', obj)
+        this.service.comunicacionesService.hideLoader()
+        if (this._snackBar.valError(result)) return;
+        this._snackBar.open(`Producto Borrado Correctamente`);
+    }
 
 }

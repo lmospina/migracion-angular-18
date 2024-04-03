@@ -39,14 +39,28 @@ legend {
     font-size: x-large; 
     color: #46b8da;
 }
-// .button_icon_blue:disabled{
-//     color: #999999;
-// }
 
 .button_icon_green{
     font-size: x-large; 
     color: #4cae4c;
 }
-// .button_icon_green:disabled{
-//     color: #999999;
-// }
+
+.button_icon_red{
+    font-size: x-large; 
+    color: red;
+}
+
+.formulario-deshabilitado {
+    background-color: #a5a5a54b; /* Grisáceo con transparencia */
+    pointer-events: none; /* Deshabilita los eventos del ratón para evitar interacciones */
+}
+
+.item {
+    display: inline-block;
+    padding: 0.5%;
+    border-radius: 15%;
+    background: orange;
+    font-size: 24px;
+    text-align: center;
+    color: white;
+}

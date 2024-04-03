@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { kardexService } from '../../../services/kardex/kardex.service'
@@ -10,12 +10,13 @@ import  ComunicacionesService  from '../../../services/comunicaciones.service';
   templateUrl: './homologacion-productos.component.html',
   styleUrls: ['./homologacion-productos.component.scss']
 })
-export class HomologacionProductosComponent implements OnInit {
+export class HomologacionProductosComponent implements OnInit, AfterViewInit {
 
   productosH: any = {cols: [], allColumns: [] }
   listadoProductosHmlgcion: any
   filtroBusqueda:string = ''
   opened_: boolean;
+  @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
 
   constructor(private kardexService: kardexService,
     private _snackBar: SnackBarService,
@@ -50,11 +51,18 @@ export class HomologacionProductosComponent implements OnInit {
   inicializarTabla() {
     let width = 100
     let columns:any = [
-        {name: 'Producto Medipol', prop: 'descripcion_medipol', width: 330},
-        {name: 'Producto Duana', prop: 'descripcion_duana', width: 330},
-        {name: 'Ubicación', prop: 'torre', width: 90}
+        {name: 'Producto Medipol', prop: 'descripcion_medipol', porcent: 40},
+        {name: 'Producto Duana', prop: 'descripcion_duana', porcent: 40},
+        {name: 'Ubicación', prop: 'torre', porcent: 10}
     ];
     this.productosH.cols = columns;
+  }
+
+  ngAfterViewInit(): void {
+    const item = this.my_table_.nativeElement;
+    new ResizeObserver((entries) => {
+        this.productosH.cols = this.tabla.responseTabla(this.productosH.cols, entries);
+    }).observe(item);
   }
 
   async buscadorHomologaciones(event){

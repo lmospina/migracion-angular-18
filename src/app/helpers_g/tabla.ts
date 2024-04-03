@@ -258,7 +258,7 @@ export default class AppHelper {
         var table_with = 0;
           this.zone.run(() => {
             for (let entry of entries) {
-              console.log('Elemento redimensionado:', entry.target);
+            //   console.log('Elemento redimensionado:', entry.target);
               table_with= entry.contentRect.width;
             }
             columnas.forEach(col => {

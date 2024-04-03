@@ -73,7 +73,7 @@ export class ListarOrdenesComponent implements OnInit {
     this.subscribeOpenedMenu()
     this.inicializarTabla();
     this.tabla.resizeTable(300);
-    // this.obtenerLaboratorios()
+    this.obtenerLaboratorios()
   }
 
   subscribeOpenedMenu(){
@@ -92,6 +92,7 @@ export class ListarOrdenesComponent implements OnInit {
   }
 
   async listarOrdenes() {
+    this.OrdenesCompraService.comunicacionesService.showLoader()
     let obj = {
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
@@ -101,6 +102,7 @@ export class ListarOrdenesComponent implements OnInit {
     };
 
     const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
+    this.OrdenesCompraService.comunicacionesService.hideLoader()
     // this.listadoOrdenes = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
     this.listadoOrdenes = dataListOrdenes.payload
   }
@@ -159,7 +161,10 @@ export class ListarOrdenesComponent implements OnInit {
         width: '100%',
         disableClose: true
       });
-      dialogRef.afterClosed().subscribe(result => { })
+      dialogRef.afterClosed().subscribe(async result => {
+        this.filtroBusqueda = ''
+        await this.listarOrdenes()
+      })
 
     } if (this.tipoOpcionSeleccionada == '2') { // Modificar
 
@@ -200,7 +205,10 @@ export class ListarOrdenesComponent implements OnInit {
           height: '100%',
           width: '100%',
         });
-        dialogRef.afterClosed().subscribe(result => { })
+        dialogRef.afterClosed().subscribe(async result => { 
+          this.filtroBusqueda = ''
+          await this.listarOrdenes()
+        })
       }else {
         let mnsj = 'La Orden de Compra [ OC #'+this.listadoOrdenes[rowIndex].numero_orden+' ] está anulada.'
         let data = {
@@ -601,14 +609,21 @@ export class ListarOrdenesComponent implements OnInit {
   }
 
   async generarPdf(obj){
+    this.OrdenesCompraService.comunicacionesService.showLoader()
     let tipo = '_blank'
     const generarPdf = await this.OrdenesCompraService.generarPdf(obj);
-    if (generarPdf.error) {
-      if(this._snackBar.valError(generarPdf)) return;
-    }else {
-      let namePdf = '../../../assets/documents_generated/generals/'+generarPdf.payload.namePdf
-      window.open(namePdf, tipo)
-    }
+
+    this.OrdenesCompraService.comunicacionesService.hideLoader()
+    setTimeout(() => {
+      if (generarPdf.error) {
+        if(this._snackBar.valError(generarPdf)) return;
+      }else {
+        let namePdf = '../../../assets/documents_generated/generals/'+generarPdf.payload.namePdf
+        window.open(namePdf, tipo)
+      }
+    }, 2000);
+
+    
   }
 
   /*

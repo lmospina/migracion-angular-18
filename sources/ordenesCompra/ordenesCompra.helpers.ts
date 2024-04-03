@@ -789,6 +789,75 @@ class OrdenesComprasHelper {
     }
   }
 
+  async guardarBodega(obj:any,  trxn = null){
+    let trx = await this.OrdenesComprasQuery.knex.transaction()
+    global.trx = trx
+    var args = obj
+    var terceroDestino = args.terceroDestino || undefined
+    var borrarBodega = args.borrarBodega
+
+    var parametro = {
+      orden_compra_id: terceroDestino.ordenCompraId,
+      usuario_id: args.usuarioId,
+      fecha: new Date(),
+      anterior: '',
+      accion: '',
+      actual: '',
+      tabla: '',
+      detalle: ''
+    }
+
+    if (terceroDestino && !borrarBodega) {
+      let resultado = await this.OrdenesComprasQuery.listOrdenCompraDestino_1(parametro)
+      
+      if (resultado.length > 0) {
+        parametro.anterior = JSON.stringify({"bodega": resultado[0].nombre_destino});
+      }else{
+        parametro.anterior = JSON.stringify("");
+      }
+
+      let resultado1 = await this.OrdenesComprasQuery.updateDestinoOrden(terceroDestino, trx)
+
+      parametro.accion = resultado1.accion;
+
+      let resultado2 = await this.OrdenesComprasQuery.listOrdenCompraDestino_1(parametro)
+
+      parametro.actual = JSON.stringify({"bodega": resultado2[0].nombre_destino});
+      terceroDestino.descripcionAccion = 'Inserta Orden de Compra Destino ';
+
+      if (parametro.accion === '2') {
+          terceroDestino.descripcionAccion = 'Modifica Orden de Compra Destino ';
+      }
+
+      parametro.tabla = 'compras_ordenes_destino';
+      parametro.detalle = JSON.stringify(terceroDestino);
+
+      await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
+
+      // if(!trxn) trx.rollback();
+      if(!trxn) trx.commit();
+    } else if (borrarBodega){
+      
+      let resultado = await this.OrdenesComprasQuery.listOrdenCompraDestino_1(parametro)
+      
+      parametro.anterior = JSON.stringify({"bodega": +resultado[0].nombre_destino});
+      
+      let resultado1 = await this.OrdenesComprasQuery.borrarBodegaOrden(terceroDestino.ordenCompraId, trx)
+
+      parametro.accion = '0';
+      parametro.tabla = 'compras_ordenes_destino';
+
+      parametro.actual = "";
+      terceroDestino.descripcionAccion = 'Elimina Orden de Compra Destino';
+      parametro.detalle = JSON.stringify(terceroDestino);
+
+      await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
+
+      // if(!trxn) trx.rollback();
+      if(!trxn) trx.commit();
+    }
+  }
+
   
 }
 

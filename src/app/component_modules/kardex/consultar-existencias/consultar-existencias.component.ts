@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { kardexService } from '../../../services/kardex/kardex.service'
@@ -10,7 +10,7 @@ import  ComunicacionesService  from '../../../services/comunicaciones.service';
   templateUrl: './consultar-existencias.component.html',
   styleUrls: ['./consultar-existencias.component.scss']
 })
-export class ConsultarExistenciasComponent implements OnInit {
+export class ConsultarExistenciasComponent implements OnInit, AfterViewInit {
 
   productos: any = {cols: [], allColumns: [] }
   listadoProductosExstncias: any
@@ -18,6 +18,7 @@ export class ConsultarExistenciasComponent implements OnInit {
   valueEmpresa: any = {descripcion: 'Todos', id: ''}
   filtroBusqueda:string = ''
   opened_: boolean
+  @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
 
   constructor(private kardexService: kardexService,
     private _snackBar: SnackBarService,
@@ -74,14 +75,21 @@ export class ConsultarExistenciasComponent implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns:any = [
-        {name: 'Empresa', prop: 'razon_social', width: 230},
-        {name: 'Centro Utilidad', prop: 'centro', width: 170},
-        {name: 'Farmacia', prop: 'bodega', width: 190},
-        {name: 'Código', prop: 'codigo_producto', width: 110},
-        {name: 'Nombre', prop: 'descripcion_producto', width: 650},
-        {name: 'Existencia', prop: 'existencia', width: 100}
+        {name: 'Empresa', prop: 'razon_social', porcent: 18},
+        {name: 'Centro Utilidad', prop: 'centro', porcent: 18},
+        {name: 'Farmacia', prop: 'bodega', porcent: 18},
+        {name: 'Código', prop: 'codigo_producto', porcent: 15},
+        {name: 'Nombre', prop: 'descripcion_producto', porcent: 50},
+        {name: 'Existencia', prop: 'existencia', porcent: 8}
     ];
     this.productos.cols = columns;
+  }
+
+  ngAfterViewInit(): void {
+    const item = this.my_table_.nativeElement;
+    new ResizeObserver((entries) => {
+        this.productos.cols = this.tabla.responseTabla(this.productos.cols, entries);
+    }).observe(item);
   }
 
   ngOnDestroy() {}

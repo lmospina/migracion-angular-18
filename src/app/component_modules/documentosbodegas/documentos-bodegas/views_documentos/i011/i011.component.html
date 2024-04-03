@@ -66,8 +66,8 @@
                     </div>
                     
                     <div *ngIf="(col.name == 'Opcion')" style="text-align: center;">
-                        <button mat-icon-button matTooltip="Actualizar Producto" class="button_icon_blue" (click)="actualizarProducto(row)"
-                            [disabled]="row.cantidad_ingresada <= 0">
+                        <button mat-icon-button matTooltip="Actualizar Producto" class="button_icon_blue" (click)="agregarItemsLotes(row)"
+                            [disabled]="habilitarAdicion(row)">
                             <i class="bi bi-pencil-square"></i>
                         </button>
                         <button mat-icon-button matTooltip="Agregar Producto" class="button_icon_green" (click)="adicionarProducto(row)"
@@ -103,9 +103,8 @@
                     </span>
 
                     <div *ngIf="(col.name == 'Opcion')">
-                        <button mat-icon-button matTooltip="Agregar Producto" class="button_icon_green" (click)="adicionarProducto(row)"
-                            [disabled]="habilitarAdicion(row)">
-                            <i class="bi bi-plus-square"></i>
+                        <button mat-icon-button matTooltip="Agregar Producto" class="button_icon_red" (click)="eliminarProducto(row)">
+                            <i class="bi bi-x-square"></i>
                         </button>
                     </div>
                 </ng-template>

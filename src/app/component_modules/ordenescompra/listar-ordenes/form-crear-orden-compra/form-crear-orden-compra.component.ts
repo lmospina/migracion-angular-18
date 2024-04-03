@@ -86,6 +86,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   listaBodegas: any = []
   valueBodegas: any 
   opened_: boolean;
+  borrarBodega: boolean = false
 
   constructor(
     public dialogRef: MatDialogRef<ListarOrdenesComponent>,
@@ -184,10 +185,33 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   }
 
 
-  removerBodega(){
+  async removerBodega(){
+    if (!this.borrarBodega) {
+      this.borrarBodega = true
+      await this.guardarBodega()
+    }
+
     this.valueBodegas = undefined
     this.bodegaSeleccionada = '';
     this.tipoBodegaSeleccionada = '';
+  }
+
+  async guardarBodega(){
+    this.OrdenesCompraService.comunicacionesService.showLoader()
+    let terceroDestino = {
+      tercero_id : this.valueBodegas?.tercero_id,
+      tipo_id_tercero : this.valueBodegas?.tipo_id_tercero,
+      ordenCompraId : this.codigoOrdenCompra
+    }
+
+    let obj = {
+      terceroDestino: terceroDestino,
+      borrarBodega: this.borrarBodega
+    }
+
+    let result = await this.OrdenesCompraService.post('guardarBodega', obj)
+    this.OrdenesCompraService.comunicacionesService.hideLoader()
+    if(this._snackBar.valError(result)) return []
   }
 
   validaTitulo(producto){
@@ -262,13 +286,15 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   }
 
-  asignar(campo:string, $event){
+  async asignar(campo:string, $event){
     this[campo] = $event;
     if (campo == 'valueProveedores') {
       this.proveedorSeleccionado = $event.id
     }else if(campo == 'valueBodegas'){
       this.bodegaSeleccionada = $event.id;
       this.tipoBodegaSeleccionada = $event.tipoIdTercero;
+      this.borrarBodega = false
+      await this.guardarBodega()
     }
   }
 

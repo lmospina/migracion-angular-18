@@ -1,0 +1,47 @@
+<div style="width: 100%;">
+    <div style="text-align: center; padding-bottom: 5px;">
+        <h1 style="margin-bottom:5px; display: inline;">Agregar Productos x Lotes</h1>
+        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+            <mat-icon class="close-icon" color="warn">close</mat-icon>
+        </button>
+        <mat-divider></mat-divider>
+        <h3>Defina los lotes reales que llegaron en la devolucion para ({{data.row.codigo_producto}}) del lote {{data.row.lote}} con fecha de vencimiento {{data.row.fecha_vencimiento}}.
+            Debe conservar las <div class="item item1">{{data.row.cantidad_ingresada}}</div> unidades devueltas .</h3>
+        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+    </div>
+</div>
+
+<div *ngFor="let formulario of formularios; let i = index">
+    <form [formGroup]="formulario" [class.formulario-deshabilitado]="formulario.disabled">
+        <mat-form-field style="width: 32%;" class="dft_mr_right_5 dft_mr_left_5">
+            <mat-label>Lote</mat-label>
+            <input matInput placeholder="Lote" formControlName="lote">
+        </mat-form-field>
+        <app-dft-date-picker _width="32%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="vacio" _label="Fecha Vencimiento"
+            (valueChange)="asignarForm('fechaVencimiento', $event, i)" [fechaSeleccionada]="formulario.value.fechaVencimiento"></app-dft-date-picker>
+        <mat-form-field style="width: 32%;" class="dft_mr_right_5 dft_mr_left_5">
+            <mat-label>Cantidad</mat-label>
+            <input matInput placeholder="Cantidad" formControlName="cantidad">
+        </mat-form-field>
+    </form>
+</div>
+
+<div style="text-align-last: center;">
+    <button mat-button style="width: 15%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 dft_mr_right_20 flexible-button" 
+        (click)="agregarFormulario()">
+          <span class="glyphicon glyphicon-plus"><b></b>Agregar Fila</span>
+    </button>
+    <button mat-button style="width: 15%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 dft_mr_right_20 flexible-button" 
+        (click)="eliminarFormulario()" [disabled]="formularios.length <= 1">
+          <span class="glyphicon glyphicon-plus"><b></b>Eliminar Registro</span>
+    </button>
+</div>
+
+<div style="direction: rtl;">
+    <button mat-button style="margin-bottom: -20px;" class="close-button dft_mr_right_10 dft_mr_top_10 _bg_primary _color_white" [mat-dialog-close]="true">
+        Cancelar <mat-icon class="close-icon" color="warn">close</mat-icon>
+    </button>
+    <button mat-button style="margin-bottom: -20px;" class="acept-button dft_mr_right_10 dft_mr_top_10 _bg_primary _color_white" (click)="adicionarProducto()">
+        Actualizar <mat-icon class="acept-icon" class="custom-green">check</mat-icon>
+    </button>
+</div>

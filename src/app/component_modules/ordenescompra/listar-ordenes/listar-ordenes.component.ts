@@ -92,6 +92,7 @@ export class ListarOrdenesComponent implements OnInit {
   }
 
   async listarOrdenes() {
+    this.OrdenesCompraService.comunicacionesService.showLoader()
     let obj = {
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
@@ -101,6 +102,7 @@ export class ListarOrdenesComponent implements OnInit {
     };
 
     const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
+    this.OrdenesCompraService.comunicacionesService.hideLoader()
     // this.listadoOrdenes = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
     this.listadoOrdenes = dataListOrdenes.payload
   }
@@ -159,7 +161,10 @@ export class ListarOrdenesComponent implements OnInit {
         width: '100%',
         disableClose: true
       });
-      dialogRef.afterClosed().subscribe(result => { })
+      dialogRef.afterClosed().subscribe(async result => {
+        this.filtroBusqueda = ''
+        await this.listarOrdenes()
+      })
 
     } if (this.tipoOpcionSeleccionada == '2') { // Modificar
 
@@ -200,7 +205,10 @@ export class ListarOrdenesComponent implements OnInit {
           height: '100%',
           width: '100%',
         });
-        dialogRef.afterClosed().subscribe(result => { })
+        dialogRef.afterClosed().subscribe(async result => { 
+          this.filtroBusqueda = ''
+          await this.listarOrdenes()
+        })
       }else {
         let mnsj = 'La Orden de Compra [ OC #'+this.listadoOrdenes[rowIndex].numero_orden+' ] está anulada.'
         let data = {

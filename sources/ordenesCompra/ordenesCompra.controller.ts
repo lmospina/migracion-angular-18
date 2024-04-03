@@ -560,5 +560,16 @@ export default class OrdenesComprasController {
         let response = await this.OrdenesComprasHelper.modificarObservacion(data)
         res.send(this.Global.r({ error: false, payload: response }));
     }
+    
+    async guardarBodega(req:Request, res:Response){
+        let data: any = req.body
+        // let campos = [
+        //     {op: 'numero_orden', txt: 'Numero Orden de Compra'},
+        // ]
+        // let validacion = this.Global.validarCampos(data, campos)
+        // if(validacion) throw {msg: validacion}
+        let response = await this.OrdenesComprasHelper.guardarBodega(data)
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
 }
 

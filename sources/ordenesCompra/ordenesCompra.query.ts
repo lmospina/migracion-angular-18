@@ -2674,6 +2674,61 @@ class Query {
         let result = await this.Global.builderSelectResponse(query, true, transaccion);
         return this.Global.checkQueryAll(result, 'Se ha presentado un error al actualizar la recepcion de mercancia', null, null, transaccion);
     }
+
+    async listOrdenCompraDestino_1(parametros: any){
+        let sql = " SELECT td.nombre_tercero as nombre_destino \
+            FROM compras_ordenes_pedidos a\
+            left join terceros td on a.tipo_id_tercero = td.tipo_id_tercero and a.tercero_id = td.tercero_id \
+            WHERE orden_pedido_id = :1 ";
+
+        let query = knex.raw(sql, {1:parametros.orden_compra_id});
+        // console.log("listOrdenCompraDestino_1 Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query , true);
+        return this.Global.checkQueryAll(result);
+    }
+
+    async updateDestinoOrden(parametros: any, transaccion = null){
+        let accion='';
+        let sql = " SELECT tipo_id_tercero,tercero_id FROM compras_ordenes_pedidos WHERE orden_pedido_id = :1 ";
+        let dato={};
+
+        let query_0 = knex.raw(sql, {1:parametros.ordenCompraId});
+        let result_0 = await this.Global.builderSelectResponse(query_0 , true);
+        let resultado = await this.Global.checkQueryAll(result_0);
+
+        dato=resultado[0];
+	    accion='2';
+        sql = "UPDATE compras_ordenes_pedidos set tipo_id_tercero = :2, tercero_id = :3 WHERE orden_pedido_id = :1 ";
+
+        let query = knex.raw(sql, {1:parametros.ordenCompraId, 2:parametros.tipo_id_tercero, 3:parametros.tercero_id});
+
+        let resultReturn = {
+            accion: null,
+            anterior: null
+        }
+        resultReturn.accion=accion;
+        resultReturn.anterior=dato;
+
+        if (transaccion) 
+            query.transacting(transaccion)
+        // console.log("updateDestinoOrden Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query, true, transaccion);
+        let resultado1 = this.Global.checkQueryAll(result, 'Se ha presentado un error al actualizar el destino de la orden de compra', null, null, transaccion);
+
+        return resultReturn
+    }
+
+    async borrarBodegaOrden(orden, transaccion = null){
+        let sql = " UPDATE compras_ordenes_pedidos set tipo_id_tercero = null, tercero_id = null WHERE orden_pedido_id = :1 ";
+
+        let query = knex.raw(sql, {1:orden});
+        if (transaccion) 
+            query.transacting(transaccion)
+        // console.log("updateDestinoOrden Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query, true, transaccion);
+        return this.Global.checkQueryAll(result, 'Se ha presentado un error al quitar el destino de la orden de compra', null, null, transaccion);
+
+    }
 }
 
 

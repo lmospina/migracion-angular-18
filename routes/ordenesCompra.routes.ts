@@ -161,6 +161,9 @@ router.route('/modificarAutorizacionCompras')
 router.route('/modificarObservacion')
     .post((req:any, res:any) =>tcWrapper(OrdenesCompra.modificarObservacion, wrap, req, res)())
 
+router.route('/guardarBodega')
+    .post((req:any, res:any) =>tcWrapper(OrdenesCompra.guardarBodega, wrap, req, res)())
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

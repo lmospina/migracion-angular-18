@@ -8,6 +8,7 @@ import { I011Service } from 'src/app/services/bodegas/I011/i011.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import { I011Component } from '../i011.component'
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { element } from 'protractor';
 
 
 @Component({
@@ -63,8 +64,38 @@ export class AddItemsLotes implements OnInit {
     }
 
     adicionarProducto(){
-        console.log("this.formularios ------------------------ ", this.formularios);
+        let cantidadTotal = 0
+        let valoresNull = false;
         
+        for (const obj of this.formularios) {
+            if (obj.value.lote == null) {
+                valoresNull = true;
+                break; // Si encontramos un val null, no es necesario seguir buscando
+            }else if (obj.value.fechaVencimiento == null) {
+                valoresNull = true;
+                break; // Si encontramos un val null, no es necesario seguir buscando
+            }else if (obj.value.cantidad == null) {
+                valoresNull = true;
+                break; // Si encontramos un val null, no es necesario seguir buscando
+            }
+        }
+
+        if (valoresNull) {
+            this._snackBar.open('Todos los campos se deben diligenciar para poder continuar', 'e')
+        } else {
+            this.formularios.forEach(element => {
+                cantidadTotal += parseInt(element.value.cantidad)
+            });
+    
+            if (cantidadTotal > this.data.row.cantidad) {
+                this._snackBar.open('la cantidad ingresada no puede superar la cantidad enviada', 'w')
+            }else{
+                this.formularios.forEach(async element => {
+                    await this.agregarItem(this.data.row, element.value)
+                    this.dialogRef.close()
+                })
+            }
+        }
     }
 
 

@@ -120,12 +120,12 @@
                     </mat-menu> -->
                     
                     <span title="Producto activo" *ngIf="row['estado'] == '1'">
-                        <button mat-icon-button [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos" (click)="opciones('0', listaProductosCP[rowIndex])">
+                        <button mat-icon-button [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos" (click)="opciones('0', row)">
                             <i class="bi bi-check-circle" style="font-size: 1.8em; text-shadow: 1px 1px 1px #ccc; color: rgb(0, 231, 0); display: grid;"></i>
                         </button>
                     </span>
                     <span title="Producto inactivo" *ngIf="row['estado'] == '0'" >
-                        <button mat-icon-button [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos" (click)="opciones('1', listaProductosCP[rowIndex])">
+                        <button mat-icon-button [disabled]="!validacionPermisos.sw_crear_modificar_codificacion_productos" (click)="opciones('1', row)">
                             <i class="bi bi-circle" style="font-size: 1.8em; text-shadow: 1px 1px 1px #ccc; color: rgb(241, 13, 13); display: grid;"></i>
                         </button>
                     </span>

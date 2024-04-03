@@ -144,7 +144,12 @@ export class I011Component implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe(async result => { 
-
+            await this.consultarDetalleDevolucion()
+            await this.consultarProductosValidados()
+            await this.listarNovedades()
+            this.inicializarTabla()
+            this.inicializarTabla2()
+            this.tabla.resizeTable(300)
         })
     }
 
@@ -212,6 +217,26 @@ export class I011Component implements OnInit {
 
         this.edicion = false
         return false
+    }
+
+    generarDocumento(dato){
+        let condicion = true;
+        let productos = this.ListaProductosDevueltos
+        let productos_devueltos = this.ListaProductosValidados
+
+        productos_devueltos.forEach(data => {
+            for (var i = 0; i < productos.length; i++) {
+                if (data.movimiento === productos[i].item_id) {
+                    condicion = false;
+                    this._snackBar.open('la cantidad ingresada para el producto ' + data.descripcion + ' tiene que coincidir con la cantidad devuelta')
+                }
+            }
+        })
+
+        if (condicion) {
+            // this.crearDocumento(dato);
+        }
+
     }
 
 
@@ -385,6 +410,32 @@ export class I011Component implements OnInit {
             docTmpId: this.doc_tmp_id
         }
         let result = await this.service.post('eliminarItem', obj)
+        this.service.comunicacionesService.hideLoader()
+        if (this._snackBar.valError(result)) return;
+        this._snackBar.open(`Producto Borrado Correctamente`);
+    }
+
+    async crearDocumento(dato){
+        this.service.comunicacionesService.showLoader()
+        let obj = {
+            doc_tmp_id: this.doc_tmp_id,
+            numero_doc: this.valueDocumento.numero,
+            prefijo_doc: this.valueDocumento.prefijo,
+            empresa_envia: this.valueDocumento.empresa_id,
+            datoSeleccion: dato,
+        }
+
+        // var obj = {
+        //     doc_tmp_id:this.doc_tmp_id,
+        //     tipo_id_tercero: this.cliente.tipo_id_tercero,
+        //     tercero_id: this.cliente.tercero_id,
+        //     nombre_tercero:this.cliente.nombre_tercero,
+        //     prefijo_doc_cliente: this.remision.prefijo,
+        //     numero_doc_cliente: this.remision.numero,
+        //     valor_total:this.totales.valorTotal
+        // }
+
+        let result = await this.service.post('crearDocumento', obj)
         this.service.comunicacionesService.hideLoader()
         if (this._snackBar.valError(result)) return;
         this._snackBar.open(`Producto Borrado Correctamente`);

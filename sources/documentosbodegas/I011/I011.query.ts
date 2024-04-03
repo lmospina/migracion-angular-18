@@ -358,8 +358,89 @@ class Query {
             query.transacting(transaccion)
         let result = await this.Glb.builderSelectResponse(query, true, transaccion)
         // console.log("restarCantidadMovimientoD Query ---------------------------------- ", this.Glb.sql(query));
-        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al eliminar el producto movimiento devolucion farmacia', null, null, transaccion)   
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al eliminar el producto movimiento devolucion farmacia', null, null, transaccion)
     }
+
+    async agregarMovimientoFarmacia(parametros: any, transaccion = null){
+        let query = knex("inv_bodegas_movimiento_devolucion_farmacia").
+            insert({farmacia_id: parametros.empresa_envia, empresa_id: parametros.empresa_id, prefijo: parametros.prefijoDocumento,
+                numero: parametros.numeracionDocumento, prefijo_doc_farmacia: parametros.prefijo_doc, numero_doc_farmacia: parametros.numero_doc
+            });
+
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("agregarMovimientoFarmacia Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar movimiento farmacia', null, null, transaccion)
+    }
+
+    async __ingresar_documento_verificacion(parametros: any, transaccion = null){
+        let query = knex("inv_documento_verificacion").
+            insert({farmacia_id: parametros.empresa_envia, prefijo: parametros.prefijoDocumento, numero: parametros.numeracionDocumento,
+                empresa_id: parametros.empresa_id, prefijo_doc_farmacia: parametros.prefijo_doc, numero_doc_farmacia: parametros.numero_doc,
+                usuario_id: parametros.usuarioId
+            });
+
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("__ingresar_documento_verificacion Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar verificacion documento', null, null, transaccion)
+    }
+
+    async __ingresar_detalle_documento_verificacion(parametros: any, transaccion = null){
+        var columnasConsulta = [
+            "a.farmacia_id",
+            "a.prefijo",
+            "a.numero",
+            knex.raw("'" + parametros.empresa_id + "' AS empresa_id"),
+            knex.raw("'" + parametros.prefijoDocumento + "' AS prefijo"),
+            knex.raw("'" + parametros.numeracionDocumento + "' AS numeracion"),
+            "a.codigo_producto",
+            "a.lote",
+            "a.fecha_vencimiento",
+            "a.cantidad",
+            "a.novedad_devolucion_id",
+            "a.novedad_anexa",
+            "b.cantidad_recibida"
+        ];
+    
+        var columnasInsert = [
+            "farmacia_id",
+            "prefijo_doc_farmacia",
+            "numero_doc_farmacia",
+            "empresa_id",
+            "prefijo",
+            "numero",
+            "codigo_producto",
+            "lote",
+            "fecha_vencimiento",
+            "cantidad",
+            "novedad_devolucion_id",
+            "novedad_anexa",
+            "cantidad_enviada"
+        ];
+    
+        var sqlSelect = knex.select(columnasConsulta)
+                .from('inv_documento_verificacion_tmp_d as a')
+                .innerJoin("inv_bodegas_movimiento_d as b", function () {
+                    this.on("b.prefijo", knex.raw("'" + parametros.prefijoDocumento + "'"))
+                            .on("b.numero", parametros.numeracionDocumento)
+                            .on("b.codigo_producto", "a.codigo_producto")
+                })
+                .where('a.doc_tmp_id', parametros.docTmpId)
+                .andWhere("a.usuario_id", parametros.usuarioId);
+    
+        var query = knex().
+                insert(sqlSelect).into(knex.raw("inv_documento_verificacion_d (" + columnasInsert + ")"));
+
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        // console.log("__ingresar_detalle_documento_verificacion Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar verificacion documento', null, null, transaccion)
+    }
+
 
 }
 export default Query;

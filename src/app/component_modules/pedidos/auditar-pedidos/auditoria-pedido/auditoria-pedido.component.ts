@@ -150,7 +150,7 @@ export class AuditoriaPedidoComponent implements OnInit {
                 documento = 'DCC';
             documento = response.payload.find((el) => el.prefijo == documento);
             if(documento){
-                this.documentos = [{text: 'Selelcione un Documento'}, documento];
+                this.documentos = [{text: 'Seleccione un Documento'}, documento];
                 if(this.temporal.bodegas_doc_id){
                     let doc = this.documentos.find(el => this.temporal.bodegas_doc_id == el.bodegas_doc_id)
                     if(doc) this.documento = doc;
@@ -187,6 +187,7 @@ export class AuditoriaPedidoComponent implements OnInit {
                     if(this._snackBar.valError(response)) return;
                     this.temporal.bodegas_doc_id = documento.bodegas_doc_id;
                     this._snackBar.open('Documento Temporal Actualizado Correctamete')
+                    await this.consultarProductosAuditados();
                 }
             })
 
@@ -221,6 +222,7 @@ export class AuditoriaPedidoComponent implements OnInit {
     }
 
     async auditarPedido(producto, auditado){
+        this.srvc.comunicacionesService.showLoader();
         let auditoria = await this.srvc.post(this.pedido.tipo == 1 ?  'auditarProductoDocumentoTemporalClientes' : 'auditarProductoDocumentoTemporalFarmacias', {
             docTmpId: this.temporal.documento_temporal_id,
             usuarioSeparador: this.temporal.usuario_id,
@@ -230,6 +232,7 @@ export class AuditoriaPedidoComponent implements OnInit {
             itemId: producto.item_id,
             auditado: auditado
         })
+        this.srvc.comunicacionesService.hideLoader();
         if(this._snackBar.valError(auditoria)) return {};
         this._snackBar.open(auditado ? 'Se ha auditado el producto' : 'El producto ya no se encuentra auditado');
         await this.refrescar();

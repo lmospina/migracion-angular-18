@@ -204,12 +204,6 @@ class PedidosClienteHelper {
         return this.checkRawInsert(result, 'No se inserto ningun producto en el detalle');
     }
 
-    async insertarVentasOrdenesPedidoMultipleClientes(obj) {
-        const result = await this.pscsQry.insertarVentasOrdenesPedidoMultipleClientes(obj);
-        console.log('insertarDetalleCotizacionCliente ---- ***********************', result);
-        return this.checkInsert(result, 'No se inserto el registro en la tabla multiples');
-    }
-
 
     async checkRawInsert(result:any, cero:string, value = null, dos = null, trx = null){
         console.log('checkRawInsert', result);
@@ -1161,7 +1155,7 @@ class PedidosClienteHelper {
         await this.asignarResponsablesPedidos(pedido.payload.numeroPedido, pedido.payload.estado, null, data.usuarioId, trx);
         await this.pscsQry.terminarEstadoPedido(pedido.payload.numeroPedido, [pedido.payload.estado], '1', trx);
         await this.__guardarAutorizacion(data.empresaId ,pedido.payload.numeroPedido, '0', trx);
-        if(!transaccion) trx.commit();
+        if(!transaccion) await trx.commit();
         return {error: false, payload: pedido.payload.numeroPedido};
     }
 
@@ -1208,31 +1202,34 @@ class PedidosClienteHelper {
         * @param {total} string : determina si es una cotizacion un producto
         * @returns any{}
     */
-    async __generarPedidoCliente(data:any, transaction = null){
+    async __generarPedidoCliente(data:any, trxn = null){
         console.log('__generarPedidoCliente *********************', data);
-        let trx;
-        if(transaction)
-             trx = transaction;
-        else
-             trx = await this.pscsQry.knex.transaction();
+        let trx = trxn ? trxn : await this.pscsQry.knex.transaction();
+        let pedido:any = await this.generarPedidoCliente(data, trx)
+        await this.pscsQry.__CambioEstadoCotizacionCreacionProducto(data, trx);
+        if(!trxn) await trx.commit();
+        return {error: false, payload: {numeroPedido: pedido.numeroPedido, estado: 0}};
+    }
 
-        const cabecera = await this.pscsQry.__insertarEncabezadoPedidoCliente(data, trx);
-        console.log('cabecera *****************', cabecera);
-        if(cabecera.error) { trx.rollback(); throw cabecera };
-        if(cabecera.payload.length <= 0) { trx.rollback(); throw {msg: 'La cotización no puedo ser creada'} };
-        data.numeroPedido = cabecera.payload[0].numero_pedido;
 
-        let deltalle = await this.pscsQry.__generar_detalle_pedido_cliente(data, trx);
-        if(deltalle.error) { trx.rollback(); throw deltalle };
-        if(deltalle.payload.rowCount <= 0) { trx.rollback(); throw {msg: 'No se inserto ningun producto en la pedido'} };
-
-        let cambioEstado = await this.pscsQry.__CambioEstadoCotizacionCreacionProducto(data, trx);
-        console.log('cambioEstado *****************', cambioEstado);
-        if(cambioEstado.error) { trx.rollback(); throw cambioEstado };
-        if(deltalle.payload.rowCount <= 0) { trx.rollback(); throw {msg: 'No se puedo actualizar el estado del pedido'} };
-        if(!transaction)
-            trx.commit();
-        return {error: false, payload: {numeroPedido: data.numeroPedido, estado: 0}};
+    /**
+        * +Descripcion: encargado de generar un pedido cliente con base en una cotizacion
+        * @param {data} string :
+        * @param {numeroCotizacion} string :
+        * @param {empresaId} string : empresa en la cual se va a crear el producto
+        * @param {centroUtilidadId} string : centro u en el cual se va a crear el producto
+        * @param {bodegaId} string : total valor productos
+        * @param {total} string : determina si es una cotizacion un producto
+        * @returns any{}
+    */
+     async generarPedidoCliente(data:any, trxn = null){
+        console.log('__generarPedidoCliente *********************', data);
+        let trx = trxn ? trxn : await this.pscsQry.knex.transaction();
+        data.numeroPedido = await this.pscsQry.__insertarEncabezadoPedidoCliente(data, trx);
+        console.log('cabecera *****************', data.numeroPedido);
+        await this.pscsQry.__generarDetallePedidoCliente(data, trx);
+        if(!trxn) await trx.commit();
+        return {numeroPedido: data.numeroPedido, estado: 0};
     }
 
 
@@ -1406,7 +1403,7 @@ class PedidosClienteHelper {
         pedido.aprobadoCartera = '0';
         pedido.observacionCartera = '';
         await this.actualizarEstadoPedido(pedido, estadoPedido, trx);
-        trx.commit();
+        await trx.commit();
 
         let consultaLogs = await this.logConsultarExistenciaNumero(pedido.numeroPedido, 1, 0);
         console.log('consultaLogs' , consultaLogs);
@@ -1474,7 +1471,7 @@ class PedidosClienteHelper {
         pedido.observacionCartera = '';
         await this.guardarLog({usuarioId: pedido.usuarioId, accion: '1', tipoPedido: '0', numeroPedido: pedido.numeroPedido, empresaId: pedido.empresaId, codigoProducto: pedido.codigoProducto, cantidadSolicitada: '0', cantidadActual: '0'} , trx)
         await this.actualizarEstadoPedido(pedido, estadoPed, trx);
-        trx.commit();
+        await trx.commit();
         let consultaLogs = await this.logConsultarExistenciaNumero(pedido.numeroPedido, 1, 0);
         if(consultaLogs.payload.length === 1)
             await this.logActualizarSolicitudProducto(log);
@@ -1492,9 +1489,11 @@ class PedidosClienteHelper {
         //console.log('cotizacion *****************', cotizacion);
         let agrupado = await this.__agruparProductosPorBodega(cotizacion.detalle);
         console.log('agrupado *****************', agrupado);
-
-        let insertarCabecera = await this.__insertarCabecerasClientesCotizacion(agrupado, data);
-        this.insertarVentasOrdenesPedidoMultipleClientes({...insertarCabecera.payload, swOrigenDestino: data.bodegaId === '03' ? '0' : '1', swTipoPedido: '1'})
+        const trx = await this.pscsQry.knex.transaction();
+        let insertarCabecera = await this.__insertarCabecerasClientesCotizacion(agrupado, data, trx);
+        console.log('insertarCabecera ::::::::::::', insertarCabecera);
+        if(insertarCabecera.payload.numeroCotizacionDestino || insertarCabecera.payload.numeroPedidoDestino) await this.pscsQry.insertarVentasOrdenesPedidoMultipleClientes({...insertarCabecera.payload, swOrigenDestino: data.bodegaId === '03' ? '0' : '1', swTipoPedido: '1'}, trx);
+        await trx.commit();
         return {error: false, payload: true};
 
     }
@@ -1517,8 +1516,8 @@ class PedidosClienteHelper {
         return agrupacion;
     }
 
-    async __insertarCabecerasClientesCotizacion(grupos:any, data:any) {
-        let idsPedidos = {numeroCotizacionDestino: '', numeroPedidoDestino: '', numeroCotizacionOrigen: '', numeroPedidoOrigen: ''};
+    async __insertarCabecerasClientesCotizacion(grupos:any, data:any, trxn = null) {
+        let idsPedidos = {numeroCotizacionDestino: null, numeroPedidoDestino: null, numeroCotizacionOrigen: data.numeroCotizacion, numeroPedidoOrigen: null};
         //En caso de que necesitaInsertarse sea false hace un throw, pero no entiendo la razon por lo cual se hace la valicación antes para si por alguna razon da false verficaar por que
         //Tambien es por que como se va a hacer una iteración es probale que el false este en la segunda, lo cual generaria que el proceso se detenga
         //Quitar
@@ -1538,7 +1537,7 @@ class PedidosClienteHelper {
         //     let necesitaInsertarse = await this.verificarExistenciaCotAutomatica(obj);
         //     if(necesitaInsertarse.payload == false) throw {msg: 'Por favor verifique que la cotización ya no tenga pedidos registrados'}
         // }
-        const trx = await this.pscsQry.knex.transaction();
+        const trx = trxn ? trxn : await this.pscsQry.knex.transaction();
         for (let i = 0; i < Object.keys(grupos).length; i++) {
             console.log('Entrooooooooooooooooooooooooooooooooooooooooooooo')
             let key:string = Object.keys(grupos)[i];
@@ -1568,7 +1567,8 @@ class PedidosClienteHelper {
                 idsPedidos.numeroPedidoOrigen = pedido.numeroPedido;
             }
         }
-        trx.commit();
+        await this.pscsQry.__CambioEstadoCotizacionCreacionProducto(data, trx);
+        if(!trxn) await trx.commit();
         return {error: false, payload: idsPedidos};
 
     }

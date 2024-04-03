@@ -143,6 +143,7 @@ export class SeleccionLotesComponent implements OnInit {
             this._snackBar.open('Hay unidades pendiente por favor seleccionelas o justifique la razon', 'w');
         if(!this.esCantidadIngresadaValida()) return;
         else {
+            this.service.comunicacionesService.showLoader();
             let auditar = await this.service.post( this.pedido.esCliente ? 'auditarProductoDocumentoTemporalClientes' : 'auditarProductoDocumentoTemporalFarmacias', {
                 docTmpId: this.pedido.temporal.documento_temporal_id,
                 usuarioSeparador: this.pedido.temporal.usuario_id,
@@ -151,6 +152,7 @@ export class SeleccionLotesComponent implements OnInit {
                 codigoProducto: this.pedido.producto.codigo_producto,
                 auditado: true
             })
+            this.service.comunicacionesService.hideLoader();
             if(this._snackBar.valError(auditar)) return false;
             this._snackBar.open('Se ha aduditado correctamente');
             this.dialogRef.close();

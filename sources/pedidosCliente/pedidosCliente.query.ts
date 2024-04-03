@@ -1615,7 +1615,7 @@ class Query {
 
         //console.log('consultarCabeceraCotizacion', this.Glb.sql(query));
         if (transaccion) query.transacting(transaccion);
-        let result =  await this.Glb.rawSelectResponse(query, true, transaccion);
+        let result =  await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'No se encontro el pedido cliente', true, 'Error 2x', transaccion);
     }
 
@@ -1755,7 +1755,7 @@ class Query {
         var query = knex.raw(sql, data);
         console.log('consultarDetallePedidoClientes', this.Glb.sql(query));
         if (transaccion) query.transacting(transaccion);
-        let result = await this.Glb.rawSelectResponse(query, true, transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
 
@@ -1875,7 +1875,7 @@ class Query {
         let query = knex.raw(sql, {1: data.numeroCotizacion});
         if(transaccion) query.transacting(transaccion);
         //console.log('validacionReguladoProductoCotizacion', this.Glb.sql(query));
-        let result = await this.Glb.rawSelectResponse(query, false, transaccion);
+        let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, 'La lista de productos para la validacoón del precio regulado esta vacia.', null, null, transaccion);
     }
 
@@ -1894,7 +1894,7 @@ class Query {
         let query = knex.raw(sql, {1: numeroCotizacion});
         if(transaccion) query.transacting(transaccion);
         //console.log('validacionReguladoProductoCotizacion', this.Glb.sql(query));
-        let result = await this.Glb.rawSelectResponse(query, false, transaccion);
+        let result = await this.Glb.builderSelectResponse(query, false, transaccion);
         return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
 
@@ -2079,10 +2079,11 @@ class Query {
         let query = knex.raw(sql, {1: cotizacion.numeroCotizacion, 2: cotizacion.total});
         console.log('__insertarEncabezadoPedidoCliente', this.Glb.sql(query));
         if (transaccion) query.transacting(transaccion);
-        return await this.Glb.builderSelectResponse(query, false, transaccion);
+        let result = await this.Glb.builderSelectResponse(query, false, transaccion);
+        return this.Glb.checkQueryAll(result, 'La cotización no puedo ser creada', 'numero_pedido', null, transaccion);
     }
 
-    async __generar_detalle_pedido_cliente(cotizacion:any, transaccion:any = null){
+    async __generarDetallePedidoCliente(cotizacion:any, transaccion:any = null){
         let sql = ` INSERT INTO ventas_ordenes_pedidos_d(
                 pedido_cliente_id,
                 codigo_producto,
@@ -2117,10 +2118,10 @@ class Query {
             )`;
 
         let query = knex.raw(sql, {1: cotizacion.numeroPedido, 2: cotizacion.numeroCotizacion, 3: cotizacion.empresaId, 4: cotizacion.centroUtilidadId, 5: cotizacion.bodegaId});
-
         if (transaccion) query.transacting(transaccion);
-        console.log('__generar_detalle_pedido_cliente', this.Glb.sql(query));
-        return await this.Glb.rawSelectResponse(query, true, transaccion);
+        console.log('__generarDetallePedidoCliente', this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'No se inserto ningun producto en la pedido', null, null, transaccion);
     }
 
     async __CambioEstadoCotizacionCreacionProducto(cotizacion:any, transaccion:any){
@@ -2128,7 +2129,8 @@ class Query {
         let query = knex.raw(sql, {1: cotizacion.numeroCotizacion});
         if (transaccion) query.transacting(transaccion);
         console.log('__CambioEstadoCotizacionCreacionProducto', this.Glb.sql(query));
-        return await this.Glb.rawSelectResponse(query, true, transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'No se puedo actualizar el estado del pedido', null, 'No se puedo actualizar el estado del pedido.', transaccion);
     }
 
 
@@ -2487,7 +2489,7 @@ class Query {
                 AND a.bodega_destino = '${cotizacion.bodega}'
         `;
         let query = knex.raw(sql);
-        //console.log('verificarExistenciaCotAutomatica', this.Glb.sql(query));
+        console.log('verificarExistenciaCotAutomatica', this.Glb.sql(query));
         return await this.Glb.rawSelectResponse(query);
     }
 
@@ -2631,7 +2633,7 @@ class Query {
         * @param {swTipoPedido} string : identifica si es farmacia o  cliente
         * @returns {response {error: bool, payload: any[]}}
     */
-    async insertarVentasOrdenesPedidoMultipleClientes(obj){
+    async insertarVentasOrdenesPedidoMultipleClientes(obj, transaccion = null){
         let query = knex('ventas_ordenes_pedido_multiple_clientes')
             .insert(
                     {
@@ -2645,7 +2647,9 @@ class Query {
                     }
             );
         console.log('insertarVentasOrdenesPedidoMultipleClientes', this.Glb.sql(query));
-        return await this.Glb.builderSelectResponse(query);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el pedido multiple cliente', null, 'Error al insertar el pedido multiple cliente.', transaccion);
     }
 
 

@@ -758,7 +758,7 @@ class E008Helper {
         console.log('pedidoMultiple :::::::::::::::', pedidoMultiple);
         if(pedidoMultiple){
             //nos fuimos con multiple
-            
+
             response.multiple = await this.generarOrdenDeCompraAuditado({
                 trx,
                 cantidadPediente,

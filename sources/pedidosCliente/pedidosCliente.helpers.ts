@@ -1152,11 +1152,9 @@ class PedidosClienteHelper {
         let pedido = await this.__generarPedidoCliente(data, trx);
         //let pedido = {error: false, payload: {numeroPedido: 278735, estado: 0}}
         console.log('data **********************+++++',pedido,  data);
-        await this.asignarResponsablesPedidos(pedido.payload.numeroPedido, pedido.payload.estado, null, data.usuarioId, trx);
-        await this.pscsQry.terminarEstadoPedido(pedido.payload.numeroPedido, [pedido.payload.estado], '1', trx);
-        await this.__guardarAutorizacion(data.empresaId ,pedido.payload.numeroPedido, '0', trx);
+
         if(!transaccion) await trx.commit();
-        return {error: false, payload: pedido.payload.numeroPedido};
+        return {error: false, payload: pedido.numeroPedido};
     }
 
     /**
@@ -1207,8 +1205,12 @@ class PedidosClienteHelper {
         let trx = trxn ? trxn : await this.pscsQry.knex.transaction();
         let pedido:any = await this.generarPedidoCliente(data, trx)
         await this.pscsQry.__CambioEstadoCotizacionCreacionProducto(data, trx);
+        await this.asignarResponsablesPedidos(pedido.numeroPedido, pedido.estado, null, data.usuarioId, trx);
+        await this.pscsQry.terminarEstadoPedido(pedido.numeroPedido, [pedido.estado], '1', trx);
+        await this.__guardarAutorizacion(data.empresaId ,pedido.numeroPedido, '0', trx);
+
         if(!trxn) await trx.commit();
-        return {error: false, payload: {numeroPedido: pedido.numeroPedido, estado: 0}};
+        return {numeroPedido: pedido.numeroPedido, estado: 0};
     }
 
 
@@ -1223,7 +1225,6 @@ class PedidosClienteHelper {
         * @returns any{}
     */
      async generarPedidoCliente(data:any, trxn = null){
-        console.log('__generarPedidoCliente *********************', data);
         let trx = trxn ? trxn : await this.pscsQry.knex.transaction();
         data.numeroPedido = await this.pscsQry.__insertarEncabezadoPedidoCliente(data, trx);
         console.log('cabecera *****************', data.numeroPedido);
@@ -1555,8 +1556,7 @@ class PedidosClienteHelper {
             }
             let total = grupos[key].map(item => item.total).reduce((value, current) => parseFloat(current) + value ,0);
             console.log('todo ****************************',  total, todo);
-            let pedido:any = await this.__generarPedidoCliente({numeroCotizacion: obj.numeroCotizacionAutomatica, empresaId: obj.empresa, centroUtilidadId: obj.centroUtilidad, bodegaId: obj.bodega, total}, trx);
-            pedido = pedido.payload;
+            let pedido:any = await this.__generarPedidoCliente({numeroCotizacion: obj.numeroCotizacionAutomatica, empresaId: obj.empresa, centroUtilidadId: obj.centroUtilidad, bodegaId: obj.bodega, total, usuarioId: data.usuarioId}, trx);
             console.log('pedido *************************************', pedido);
 
             if (data.bodegaId !== obj.bodega) {//validar

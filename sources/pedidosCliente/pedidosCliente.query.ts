@@ -2048,7 +2048,8 @@ class Query {
                 pedido_multiple_farmacia,
                 tipo_id_sede,
                 sede_id,
-                urgencia_id
+                urgencia_id,
+                observacion_anulacion
             )( select
                 a.empresa_id,
                 a.centro_destino,
@@ -2070,7 +2071,8 @@ class Query {
                 COALESCE(b.sw_facturacion_agrupada, '0') as pedido_multiple_farmacia,
                 a.tipo_id_sede,
                 a.sede_id,
-                ${urgenciaId}
+                ${urgenciaId},
+                'Dusoft nuevo'
                 from ventas_ordenes_pedidos_tmp a
                 left join vnts_contratos_clientes AS b on b.tipo_id_tercero = a.tipo_id_tercero and b.tercero_id = a.tercero_id and b.empresa_id = '${(cotizacion.empresaId == 'BQ' ? 'BQ' : '03')}'
                 where a.pedido_cliente_id_tmp = :1
@@ -3355,7 +3357,8 @@ class Query {
                 valor_total_cotizacion,
                 pedido_multiple_farmacia,
                 tipo_id_sede,
-                sede_id
+                sede_id,
+                observacion_anulacion
             ) (
                 select
                     '${empresaPedido}' AS empresa_id,
@@ -3376,7 +3379,8 @@ class Query {
                     valor_total_cotizacion,
                     '0' as pedido_multiple_farmacia,
                     tipo_id_sede,
-                    sede_id
+                    sede_id,
+                    'Dusoft nuevo'
                     FROM ventas_ordenes_pedidos
                 where pedido_cliente_id = :1
             ) returning pedido_cliente_id as numero_pedido `;

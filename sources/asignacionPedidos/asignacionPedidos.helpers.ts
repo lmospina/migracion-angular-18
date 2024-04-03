@@ -51,6 +51,7 @@ class AsignacionPedidosHelper {
             throw {msg: `El pedido ${numeroPedido} no se encuentra en un estado valido.`}
 
         let responsables = await this.pscsCtl().pscsHlp.pscsQry.obtenerResponsablesDelPedido(numeroPedido);
+        console.log('desasignarPedidoCliente ::::::::::::::::', responsables);
         if(!responsables.length || responsables.length < 2)
             throw {msg: `El pedido ${numeroPedido} no ha registrado responsables`}
         let trx = await this.anpsQry.knex.transaction();

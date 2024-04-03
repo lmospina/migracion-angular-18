@@ -609,14 +609,21 @@ export class ListarOrdenesComponent implements OnInit {
   }
 
   async generarPdf(obj){
+    this.OrdenesCompraService.comunicacionesService.showLoader()
     let tipo = '_blank'
     const generarPdf = await this.OrdenesCompraService.generarPdf(obj);
-    if (generarPdf.error) {
-      if(this._snackBar.valError(generarPdf)) return;
-    }else {
-      let namePdf = '../../../assets/documents_generated/generals/'+generarPdf.payload.namePdf
-      window.open(namePdf, tipo)
-    }
+
+    this.OrdenesCompraService.comunicacionesService.hideLoader()
+    setTimeout(() => {
+      if (generarPdf.error) {
+        if(this._snackBar.valError(generarPdf)) return;
+      }else {
+        let namePdf = '../../../assets/documents_generated/generals/'+generarPdf.payload.namePdf
+        window.open(namePdf, tipo)
+      }
+    }, 2000);
+
+    
   }
 
   /*

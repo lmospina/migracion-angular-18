@@ -70,13 +70,13 @@
                       <mat-icon>more_vert</mat-icon>
                     </button>
                     <mat-menu #menu="matMenu">
-                      <button mat-menu-item (click)="obtenerOpciones(1, listadoProductosMvmientos[rowIndex])">
+                      <button mat-menu-item (click)="obtenerOpciones(1, row)">
                         <span>Ver movimiento</span>
                       </button>
-                      <button mat-menu-item (click)="obtenerOpciones(2, listadoProductosMvmientos[rowIndex])">
+                      <button mat-menu-item (click)="obtenerOpciones(2, row)">
                         <span>Modificar lotes</span>
                       </button>
-                      <button mat-menu-item (click)="obtenerOpciones(3, listadoProductosMvmientos[rowIndex])">
+                      <button mat-menu-item (click)="obtenerOpciones(3, row)">
                         <span>Logs</span>
                       </button>
                     </mat-menu>

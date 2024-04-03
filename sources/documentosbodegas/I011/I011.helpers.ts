@@ -8,15 +8,16 @@ class I011Helper {
 
     Glb: Global
     I011Query: I011Query
-    dbHelper: documentosBodegasHelpers
+    // dbHelper: documentosBodegasHelpers
     
     constructor() {
         this.Glb = new Global()
         this.I011Query= new I011Query()
-        this.dbHelper = new documentosBodegasHelpers()
+        // this.dbHelper = new documentosBodegasHelpers()
     }
 
     dcbQry(): documentosBodegasQuery { return new documentosBodegasQuery() }
+    dcbHlp(): documentosBodegasHelpers { return new documentosBodegasHelpers() }
 
     async eliminarGetDocTemporal(obj:any, trxn = null){
         let trx = trxn ? trxn : await this.I011Query.knex.transaction()
@@ -166,6 +167,48 @@ class I011Helper {
 
         // if(!trxn) trx.rollback()
         if(!trxn) trx.commit()
+    }
+
+    async crearDocumento(obj:any, trxn = null){
+        let trx = trxn ? trxn : await this.I011Query.knex.transaction()
+        glob.trx = trx
+        let dcbHlp:documentosBodegasHelpers = this.dcbHlp()
+        let args = obj
+        let usuarioId
+        let datoSeleccion = args.datoSeleccion
+        let parametros = {}
+        let docTmpId = args.docTmpId
+        let cabecera = []
+        let detallea = []
+        obj['docTempId'] = obj.doc_tmp_id
+
+        let _crearDocumento = await dcbHlp._crearDocumento(obj, trx);
+
+        parametros['empresaId'] = _crearDocumento.empresaId; //getDoc
+        parametros['empresa_id'] = _crearDocumento.empresaId; //creacion_documento
+        parametros['prefijoDocumento'] = _crearDocumento.prefijoDocumento; //creacion_documento
+        parametros['numeracionDocumento'] = _crearDocumento.numeracionDocumento; //creacion_documento
+        parametros['numero_doc'] = args.numero_doc; //creacion_documento
+        parametros['prefijo_doc'] = args.prefijo_doc; //creacion_documento
+        parametros['empresa_envia'] = args.empresa_envia; //creacion_documento
+        parametros['docTmpId'] = args.docTmpId; // eliminarDocumentoTemporal 
+        parametros['usuario_id'] = usuarioId;
+        parametros['usuarioId'] = usuarioId;
+
+        await this.I011Query.agregarMovimientoFarmacia(parametros, trx)
+
+        if (datoSeleccion === 0) {
+            // return G.Q.nfcall(that.m_i011.creacion_documento, parametros, transaccion);
+        } else {
+            // return 0;
+        }
+
+        if(!trxn) trx.rollback()
+        // if(!trxn) trx.commit()
+    }
+
+    async creacion_documento(parametros, transaccion){
+        
     }
 
 }

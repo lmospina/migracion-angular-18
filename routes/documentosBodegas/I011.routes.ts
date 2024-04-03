@@ -38,6 +38,9 @@ router.route('/agregarItem')
 router.route('/eliminarItem')
     .post((req:any, res:any) => tcWrapper(I011.eliminarItem, wrap, req, res)());
 
+router.route('/crearDocumento')
+    .post((req:any, res:any) => tcWrapper(I011.crearDocumento, wrap, req, res)());
+
 // router.route('/listarProductosRecepcionMercancia')
 //     .get((req:any, res:any) => tcWrapper(OrdenesCompra.listarProductosRecepcionMercancia, wrap, req, res)());
 

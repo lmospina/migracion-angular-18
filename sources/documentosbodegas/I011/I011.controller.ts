@@ -94,11 +94,6 @@ export default class I011Controller {
 
     async agregarItem(req:Request, res:Response){
         let data: any = req.body
-        // let campos = [
-        //     {op: 'doc_tmp_id', txt: 'Documento temporal Id'},
-        // ]
-        // let validacion = this.Glb.validarCampos(data, campos)
-        // if(validacion) throw {msg: validacion}
         let response = await this.I011Helper.agregarItem(data)
         res.send(this.Glb.r({ error: false, payload: response }));
     }
@@ -111,6 +106,17 @@ export default class I011Controller {
         let validacion = this.Glb.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}
         let response = await this.I011Helper.eliminarItem(data)
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async crearDocumento(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'doc_tmp_id', txt: 'Documento Temporal Id'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.I011Helper.crearDocumento(data)
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 

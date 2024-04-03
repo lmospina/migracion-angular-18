@@ -9,7 +9,7 @@ export class kardexService {
 
     emp: any = JSON.parse(localStorage.getItem('data') || '{}');
 
-    constructor(private comunicacionesService: ComunicacionesService) { }
+    constructor(public comunicacionesService: ComunicacionesService) { }
 
     listarEmpresas(obj: any){
         let url = ApiRoutes.kardex.listarEmpresas;

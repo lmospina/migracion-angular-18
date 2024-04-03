@@ -49,6 +49,7 @@ export class verMovimientosAdministrador implements OnInit {
     }
 
     async listarMovimientosProductos(){
+        this.kardexService.comunicacionesService.showLoader()
         let obj = {
             empresaSeleccionada: this.data.dataProducto.empresa_id,
             centroUtilidadSeleccionado: this.data.dataProducto.centro_utilidad,
@@ -59,6 +60,7 @@ export class verMovimientosAdministrador implements OnInit {
         }
 
         const response = await this.kardexService.get('listarMovimientosProductos', obj)
+        this.kardexService.comunicacionesService.hideLoader()
         if(this._snackBar.valError(response)) return;
 
         if (!response.error) {
@@ -81,13 +83,15 @@ export class verMovimientosAdministrador implements OnInit {
 
 
     async listarPedidosPendientesClientes(){
+        this.kardexService.comunicacionesService.showLoader()
         let obj = {
             empresaSeleccionada: this.data.dataProducto.empresa_id,
             bodegaSeleccionada: this.data.dataProducto.bodega,
             codigoProducto: this.data.dataProducto.codigo_producto
         }
-
+        
         const response = await this.kardexService.listarPedidosPendientesClientes(obj)
+        this.kardexService.comunicacionesService.hideLoader()
         if(await this._snackBar.valError(response)) return;
 
         if (!response.error) {
@@ -96,12 +100,14 @@ export class verMovimientosAdministrador implements OnInit {
     }
 
     async listarPedidosPendientesOC(){
+        this.kardexService.comunicacionesService.showLoader()
         let obj = {
             empresaSeleccionada: this.data.dataProducto.empresa_id,
             codigoProducto: this.data.dataProducto.codigo_producto
         }
 
         const response = await this.kardexService.listarPedidosPendientesOC(obj)
+        this.kardexService.comunicacionesService.hideLoader()
         if(await this._snackBar.valError(response)) return;
 
         if (!response.error) {
@@ -110,6 +116,7 @@ export class verMovimientosAdministrador implements OnInit {
     }
 
     async listarPedidosPendientesFarmacias(){
+        this.kardexService.comunicacionesService.showLoader()
         let obj = {
             empresaSeleccionada: this.data.dataProducto.empresa_id,
             bodegaSeleccionada: this.data.dataProducto.bodega,
@@ -117,6 +124,7 @@ export class verMovimientosAdministrador implements OnInit {
         }
 
         const response = await this.kardexService.listarPedidosPendientesFarmacias(obj)
+        this.kardexService.comunicacionesService.hideLoader()
         if(await this._snackBar.valError(response)) return;
 
         if (!response.error) {

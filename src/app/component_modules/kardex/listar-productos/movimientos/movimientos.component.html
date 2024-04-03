@@ -48,7 +48,7 @@
         [footerHeight]="50"
         [scrollbarV]="true"
     >
-        <ngx-datatable-column *ngFor="let col of productosM.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+        <ngx-datatable-column *ngFor="let col of productosM.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                 <div *ngIf="(col.prop != 'codigo_producto' && col.prop != 'existencia' && col.prop != 'opciones')">
                     {{row[col.prop]}}

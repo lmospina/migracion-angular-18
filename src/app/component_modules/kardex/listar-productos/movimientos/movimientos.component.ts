@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
 import Tabla from '../../../../helpers_g/tabla';
 import Form from '../../../../helpers_g/form';
 import { kardexService } from '../../../../services/kardex/kardex.service'
@@ -15,7 +15,7 @@ import { modificarLotes } from './modificar-lotes/modificar-lotes.component';
     styleUrls: ['./movimientos.component.scss']
 })
 
-export class movimientos implements OnInit {
+export class movimientos implements OnInit, AfterViewInit {
 
     productosM: any = {cols: [], allColumns: [] }
     listadoProductosMvmientos: any
@@ -34,6 +34,7 @@ export class movimientos implements OnInit {
     opened_: boolean;
     administrarColumnasAutorizaciones = { width_tabla: "100%", display_menu: "none" };
     timeout: any;
+    @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
 
     constructor(private kardexService: kardexService,
         private _snackBar: SnackBarService,
@@ -111,19 +112,26 @@ export class movimientos implements OnInit {
 
     inicializarTabla() {
         let columns:any = [
-            {name: 'Codigo', prop: 'codigo_producto', width: 130},
-            {name: 'Nombre', prop: 'descripcion_producto', width: 700},
-            {name: 'Cum', prop: 'codigo_cum', width: 100},
-            {name: 'Stock', prop: 'existencia', width: 100},
-            {name: 'P.Reg', prop: 'precio_regulado', width: 100},
-            {name: 'Costo', prop: 'costo', width: 100},
-            {name: 'C.U.C', prop: 'costo_ultima_compra', width: 100},
-            {name: 'Invima', prop: 'codigo_invima', width: 150},
-            {name: 'Iva', prop: 'porc_iva', width: 50},
-            {name: '', prop: 'opciones', width: 50}
+            {name: 'Codigo', prop: 'codigo_producto', porcent: 10},
+            {name: 'Nombre', prop: 'descripcion_producto', porcent: 40},
+            {name: 'Cum', prop: 'codigo_cum', porcent: 8},
+            {name: 'Stock', prop: 'existencia', porcent: 8},
+            {name: 'P.Reg', prop: 'precio_regulado', porcent: 8},
+            {name: 'Costo', prop: 'costo', porcent: 8},
+            {name: 'C.U.C', prop: 'costo_ultima_compra', porcent: 8},
+            {name: 'Invima', prop: 'codigo_invima', porcent: 10},
+            {name: 'Iva', prop: 'porc_iva', porcent: 5},
+            {name: '', prop: 'opciones', porcent: 5}
         ];
         this.productosM.cols = columns;
         this.productosM.allColumns = columns;
+    }
+
+    ngAfterViewInit(): void {
+        const item = this.my_table_.nativeElement;
+        new ResizeObserver((entries) => {
+            this.productosM.cols = this.tabla.responseTabla(this.productosM.cols, entries);
+        }).observe(item);
     }
 
     asignar(model: string, event: any) {

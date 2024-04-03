@@ -21,7 +21,7 @@
         [scrollbarH]="tabla.scrollH"
         [scrollbarV]="true"
     >
-        <ngx-datatable-column *ngFor="let col of productosH.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+        <ngx-datatable-column *ngFor="let col of productosH.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                 {{row[col.prop]}}
             </ng-template>

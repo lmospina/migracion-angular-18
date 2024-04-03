@@ -63,7 +63,8 @@ export class AddItemsLotes implements OnInit {
     }
 
     adicionarProducto(){
-
+        console.log("this.formularios ------------------------ ", this.formularios);
+        
     }
 
 
@@ -74,18 +75,18 @@ export class AddItemsLotes implements OnInit {
     //---------------------------------Servicios---------------------------------//
 
     
-    async agregarItem(producto){
+    async agregarItem(producto, form){
         this.service.comunicacionesService.showLoader()
         let obj = {
             codigoProducto: producto.codigo_producto,
-            cantidad: producto.cantidad_ingresada,
+            cantidad: form.cantidad,
             item_id: producto.movimiento_id,
             novedadId: producto.novedad.novedad_devolucion_id,
             novedadAnexa: producto.novedadAnexa,
             numero_doc: this.data.numero_doc,
             empresa_envia: this.data.empresa_envia,
-            lote: producto.lote,
-            fechaVencimiento: producto.fecha_vencimiento,
+            lote: form.lote,
+            fechaVencimiento: form.fechaVencimiento,
             total_costo: producto.total_costo,
             docTmpId: this.data.doc_tmp_id
         }

@@ -1212,11 +1212,16 @@ class documentosBodegasHelpers {
     console.log('detalle_documento_temporal ::::::::::', detalle_documento_temporal);
     if(!detalle_documento_temporal.length) throw {msg: 'El detalle del documento esta vacio'}
     let numeracion = await this.dsbsQry.__obtenerNumeracionDocumento(empresa_id, documento_id, trx)
+    
     console.log('numeracion ::::::::::', numeracion);
 
+    let resulUpdate = await this.dsbsQry.__actualizarNumeracion(empresa_id, documento_id, trx)
+    console.log('numeracion update ::::::::::', resulUpdate);
 
-    var prefijo_documento = numeracion.prefijo;
-    var numeracion_documento = numeracion.numeracion;
+
+
+    var prefijo_documento = numeracion[0].prefijo;
+    var numeracion_documento = numeracion[0].numeracion;
     var observacion = documento_temporal.observacion;
     let usuarioAuditor = obj.usuarioAuditor || obj.usuarioId;
     await this.dsbsQry.__ingresarMovimientoBodega(documento_id, empresa_id, centro_utilidad, bodega, prefijo_documento, numeracion_documento, observacion, usuarioAuditor, trx)

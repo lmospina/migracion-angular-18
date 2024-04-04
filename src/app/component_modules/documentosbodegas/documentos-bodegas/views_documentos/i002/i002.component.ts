@@ -537,6 +537,7 @@ export class I002Component implements OnInit {
 
     async crearDocumento(){
         // this.limpiarDatos()
+        this.service.comunicacionesService.showLoader()
         let obj = {
             docTempId: this.listaGetDocTempotal.doc_tmp_id,
             ordenPedidoId: this.valueOrdenesCompra.descripcion,
@@ -547,7 +548,7 @@ export class I002Component implements OnInit {
         this._snackBar.open("Se encuentra en proceso espere ......")
 
         const response = await this.service.post('execCrearDocumento', obj);
-
+        this.service.comunicacionesService.hideLoader()
         let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf
 
         if (this.valueTipoIngreso == 1) {
@@ -562,6 +563,7 @@ export class I002Component implements OnInit {
                 window.open(response_html, '_blank')
             }, 4000);
 
+            this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
         }else if (this.valueTipoIngreso == 2) {
 
             setTimeout(() => {
@@ -582,9 +584,9 @@ export class I002Component implements OnInit {
                 var response_html = namePdf.replace('.pdf', '.html')
                 window.open(response_html, '_blank')
             }, 4000);
-
+            this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
         }else if (this.valueTipoIngreso == 3){
-
+            this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
         }
     }
 }
@@ -797,6 +799,7 @@ export class crearDocumentoFacturar implements OnInit {
     }
 
     async crearDocumento(){
+        this.service.comunicacionesService.showLoader()
         let obj = {
             docTempId: this.data.data.listaGetDocTempotal.doc_tmp_id,
             ordenPedidoId: this.data.data.valueOrdenesCompra.descripcion,
@@ -807,7 +810,7 @@ export class crearDocumentoFacturar implements OnInit {
         const response = await this.service.post('execCrearDocumento', obj);
 
         let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf
-
+        this.service.comunicacionesService.hideLoader()
         if (this.data.data.valueTipoIngreso == 1) {
 
             setTimeout(() => {
@@ -818,7 +821,7 @@ export class crearDocumentoFacturar implements OnInit {
                 var response_html = namePdf.replace('.pdf', '.html')
                 window.open(response_html, '_blank')
             }, 4000);
-
+            
         }else if (this.data.data.valueTipoIngreso == 2) {
 
             setTimeout(() => {

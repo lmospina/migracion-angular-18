@@ -1739,21 +1739,30 @@ class DocumentosBodegasQuery {
         let sql = `SELECT prefijo, numeracion FROM documentos WHERE  empresa_id = '${empresaId}' AND documento_id = ${documentoId} `
         let query = knex.raw(sql)
 
-        let sql2 = `UPDATE documentos SET numeracion = numeracion + 1 WHERE empresa_id = '${empresaId}' AND  documento_id = ${documentoId}`
-        let query2 = knex.raw(sql2)
+        // let sql2 = `UPDATE documentos SET numeracion = numeracion + 1 WHERE empresa_id = '${empresaId}' AND  documento_id = ${documentoId}`
+        // let query2 = knex.raw(sql2)
 
         console.log("__obtener_numeracion_documento Query ---------------------------------- ", query.toString());
-        console.log("__obtener_numeracion_documento Query ---------------------------------- ", query2.toString());
+        // console.log("__obtener_numeracion_documento Query ---------------------------------- ", query2.toString());
         if (transaccion){
            query.transacting(transaccion);
-           query2.transacting(transaccion);
+        //    query2.transacting(transaccion);
         }
-        let result2 = await this.Glb.builderSelectResponse(query2, true, transaccion);
-        this.Glb.query({result: result2, transaccion});
+        // let result2 = await this.Glb.builderSelectResponse(query2, true, transaccion);
+        // this.Glb.query({result: result2, transaccion});
         // this.Glb.checkQueryAll(result2, 'Error al actualizar la numeracion de la tabla documentos' , null, null, transaccion);
 
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al validar numeracion', true, null, transaccion);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async __actualizarNumeracion(empresaId:any, documentoId:any, transaccion = null){
+        let sql = `UPDATE documentos SET numeracion = numeracion + 1 WHERE empresa_id = '${empresaId}' AND  documento_id = ${documentoId} returning numeracion`
+
+        let query = knex.raw(sql)
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar la numeracion', true, null, transaccion);
     }
 
     async __ingresarMovimientoBodega(documento_id:any, empresa_id:any, centro_utilidad:any, bodega:any, prefijo:any, numero:any, observacion:any, usuario_id:any, transaccion = null){

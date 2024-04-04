@@ -421,7 +421,7 @@ class Query {
             "cantidad_enviada"
         ];
     
-        var sqlSelect = knex.select(columnasConsulta)
+        var sqlSelect = knex.queryBuilder().select(columnasConsulta)
                 .from('inv_documento_verificacion_tmp_d as a')
                 .innerJoin("inv_bodegas_movimiento_d as b", function () {
                     this.on("b.prefijo", knex.raw("'" + parametros.prefijoDocumento + "'"))
@@ -431,7 +431,7 @@ class Query {
                 .where('a.doc_tmp_id', parametros.docTmpId)
                 .andWhere("a.usuario_id", parametros.usuarioId);
     
-        var query = knex().
+        var query = knex.queryBuilder().
                 insert(sqlSelect).into(knex.raw("inv_documento_verificacion_d (" + columnasInsert + ")"));
 
         if (transaccion) 

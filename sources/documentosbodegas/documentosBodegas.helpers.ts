@@ -659,8 +659,10 @@ class documentosBodegasHelpers {
     }else if (parametros.tipo_doc_bodega_id == 'E017') {
       complementos = await  this.complementosPdfE017(parametros);
       formatoDocumentoPdf = 'documentoE017.html';
-    }
-    else
+    }else if (parametros.tipo_doc_bodega_id == 'I011') {
+      formatoDocumentoPdf = 'documentoI011.html';
+      documento_cabecera.payload[0]['edb_id'] = parametros.prefijo_doc_cliente + " " + parametros.numero_doc_cliente;
+    }else
     {
       throw {msg:`El documento ${parametros.tipo_doc_bodega_id} no se ecuentra parametrizado.`}
     }

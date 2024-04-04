@@ -219,22 +219,22 @@ export class I011Component implements OnInit {
         return false
     }
 
-    generarDocumento(dato){
+    async generarDocumento(dato){
         let condicion = true;
         let productos = this.ListaProductosDevueltos
         let productos_devueltos = this.ListaProductosValidados
 
         productos_devueltos.forEach(data => {
             for (var i = 0; i < productos.length; i++) {
-                if (data.movimiento === productos[i].item_id) {
+                if (data.movimiento_id == productos[i].movimiento_id) {
                     condicion = false;
-                    this._snackBar.open('la cantidad ingresada para el producto ' + data.descripcion + ' tiene que coincidir con la cantidad devuelta')
+                    this._snackBar.open('la cantidad ingresada para el producto ' + data.descripcion + ' tiene que coincidir con la cantidad devuelta', 'w')
                 }
             }
         })
-
+        
         if (condicion) {
-            // this.crearDocumento(dato);
+            await this.crearDocumento(dato);
         }
 
     }
@@ -423,22 +423,17 @@ export class I011Component implements OnInit {
             prefijo_doc: this.valueDocumento.prefijo,
             empresa_envia: this.valueDocumento.empresa_id,
             datoSeleccion: dato,
+            nombreUsuario: JSON.parse(localStorage.getItem('data')).nombreUsuario
         }
-
-        // var obj = {
-        //     doc_tmp_id:this.doc_tmp_id,
-        //     tipo_id_tercero: this.cliente.tipo_id_tercero,
-        //     tercero_id: this.cliente.tercero_id,
-        //     nombre_tercero:this.cliente.nombre_tercero,
-        //     prefijo_doc_cliente: this.remision.prefijo,
-        //     numero_doc_cliente: this.remision.numero,
-        //     valor_total:this.totales.valorTotal
-        // }
 
         let result = await this.service.post('crearDocumento', obj)
         this.service.comunicacionesService.hideLoader()
         if (this._snackBar.valError(result)) return;
-        this._snackBar.open(`Producto Borrado Correctamente`);
+        this._snackBar.open(`Se creo el documento correctamente`);
+        var response_html = result.payload.namePdf.replace('.pdf', '.html')
+        let namePdf = '../../../../assets/documents_generated/generals/' + response_html
+        window.open(namePdf, '_blank')
+        this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
     }
 
 }

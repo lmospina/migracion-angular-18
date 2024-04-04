@@ -174,41 +174,66 @@ class I011Helper {
         glob.trx = trx
         let dcbHlp:documentosBodegasHelpers = this.dcbHlp()
         let args = obj
-        let usuarioId
+        let usuarioId = args.usuarioId
         let datoSeleccion = args.datoSeleccion
         let parametros = {}
-        let docTmpId = args.docTmpId
-        let cabecera = []
-        let detallea = []
         obj['docTempId'] = obj.doc_tmp_id
 
         let _crearDocumento = await dcbHlp._crearDocumento(obj, trx);
 
-        parametros['empresaId'] = _crearDocumento.empresaId; //getDoc
-        parametros['empresa_id'] = _crearDocumento.empresaId; //creacion_documento
-        parametros['prefijoDocumento'] = _crearDocumento.prefijoDocumento; //creacion_documento
-        parametros['numeracionDocumento'] = _crearDocumento.numeracionDocumento; //creacion_documento
-        parametros['numero_doc'] = args.numero_doc; //creacion_documento
-        parametros['prefijo_doc'] = args.prefijo_doc; //creacion_documento
-        parametros['empresa_envia'] = args.empresa_envia; //creacion_documento
-        parametros['docTmpId'] = args.docTmpId; // eliminarDocumentoTemporal 
-        parametros['usuario_id'] = usuarioId;
-        parametros['usuarioId'] = usuarioId;
+        parametros['empresaId'] = _crearDocumento.empresaId
+        parametros['empresa_id'] = _crearDocumento.empresaId
+        parametros['prefijoDocumento'] = _crearDocumento.prefijoDocumento
+        parametros['numeracionDocumento'] = _crearDocumento.numeracionDocumento
+        parametros['numero_doc'] = args.numero_doc
+        parametros['prefijo_doc'] = args.prefijo_doc
+        parametros['empresa_envia'] = args.empresa_envia
+        parametros['docTmpId'] = args.doc_tmp_id
+        parametros['docTempId'] = args.doc_tmp_id
+        parametros['usuario_id'] = usuarioId
+        parametros['usuarioId'] = usuarioId
+        parametros['serverUrl'] = args.serverUrl
 
         await this.I011Query.agregarMovimientoFarmacia(parametros, trx)
 
         if (datoSeleccion === 0) {
-            // return G.Q.nfcall(that.m_i011.creacion_documento, parametros, transaccion);
-        } else {
-            // return 0;
+            await this.creacion_documento(parametros, trx)
+        } 
+
+        await this.I011Query.eliminarMovimientoDevolucionFarmacia(parametros, trx)
+
+        await this.I011Query.eliminarDocumentoTemporal_d(parametros, trx)
+
+        await this.I011Query.eliminarDocumentoTemporal(parametros, trx)
+
+        // if(!trxn) trx.rollback()
+        if(!trxn) trx.commit()
+
+        var objDoc = {
+            empresa_id: _crearDocumento.empresaId,
+            prefijo: _crearDocumento.prefijoDocumento,
+            numero: _crearDocumento.numeracionDocumento,
+            tipo_doc_bodega_id: 'I011',
+            numero_doc_cliente: args.numero_doc,
+            prefijo_doc_cliente: args.prefijo_doc,
+            nombreUsuario: args.nombreUsuario
         }
 
-        if(!trxn) trx.rollback()
-        // if(!trxn) trx.commit()
+        let pdf = await dcbHlp.generarPDfDocumentoBodega(objDoc)
+        return pdf.payload;
     }
 
     async creacion_documento(parametros, transaccion){
-        
+        try {
+            await this.I011Query.__ingresar_documento_verificacion(parametros, transaccion)
+            
+            await this.I011Query.__ingresar_detalle_documento_verificacion(parametros, transaccion)
+
+            return
+        } catch (error) {
+            throw error
+            // return error
+        }
     }
 
 }

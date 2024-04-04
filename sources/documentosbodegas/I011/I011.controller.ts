@@ -116,6 +116,7 @@ export default class I011Controller {
         ]
         let validacion = this.Glb.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}
+        data.serverUrl = this.Glb.getReqReferer(req);
         let response = await this.I011Helper.crearDocumento(data)
         res.send(this.Glb.r({ error: false, payload: response }));
     }

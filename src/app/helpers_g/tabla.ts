@@ -259,7 +259,7 @@ export default class AppHelper {
           this.zone.run(() => {
             for (let entry of entries) {
             //   console.log('Elemento redimensionado:', entry.target);
-              table_with= entry.contentRect.width;
+            table_with= entry.contentRect.width;
             }
             columnas.forEach(col => {
                 col['width']=col['porcent']*table_with/100

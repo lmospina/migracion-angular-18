@@ -71,7 +71,7 @@ mat-sidenav-content, .mat-drawer-container{
 /* ***************************** INICIA CLASES DE ALINEAMIENTO (FLEXBOX) ******************************* */
 ::ng-deep .dft_flex{
     display: flex !important;
-    flex-wrap: wrap !important;
+    // flex-wrap: wrap !important;
 }
 ::ng-deep .dft_flex_2{
     display: flex !important;

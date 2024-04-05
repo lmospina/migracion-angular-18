@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject,  ViewChild, ElementRef, AfterViewInit  } from '@angular/core';
 import { ActivatedRoute, Router } from "@angular/router";
 import { global } from '../../../helpers_g/global';
 import Form from '../../../helpers_g/form';
@@ -18,7 +18,7 @@ import { DialogConfirmarComponent } from '../../../component_utilities/dialog-co
     styleUrls: ['./gestionar-pedidos-clientes.component.scss']
 })
 
-export class GestionarPedidosClientesComponent implements OnInit {
+export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit {
 
 
     pedido: any = {
@@ -66,6 +66,8 @@ export class GestionarPedidosClientesComponent implements OnInit {
     };
 
 
+    @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
+    opened_: any;
 
     constructor(
         private route: ActivatedRoute,
@@ -112,6 +114,8 @@ export class GestionarPedidosClientesComponent implements OnInit {
             this.listarLaboratorios();
         this.inicializarTabla();
         this.tabla.resizeTable(600);
+        this.subscribeOpenedMenu()
+
         //Quitar
         // if(this.esCreacion())
         //     this.asignar('cliente', null , 'pedido')
@@ -120,14 +124,14 @@ export class GestionarPedidosClientesComponent implements OnInit {
     inicializarTabla() {
         let width = 90;
         let columns:any = [
-            {name: 'Codigo', prop: 'codigo_producto', width},
-            {name: 'Descripción', prop: 'descripcion_producto', width: 250},
-            {name: 'Bodega', width: 20},
-            {name: 'Cantidad', width},
-            {name: 'I.V.A', width: 50, val: (row) => `${parseInt(row.iva)} %`},
-            {name: 'Vlr. Unit', width},
-            {name: 'Subtotal', prop: 'subtotal', type: 'currency', width},
-            {name: 'Total', prop: 'total', type: 'currency', width},
+            {name: 'Codigo', prop: 'codigo_producto', porcent: 32.4},
+            {name: 'Descripción', prop: 'descripcion_producto', porcent: 2.6},
+            {name: 'Bodega', porcent: 6.4},
+            {name: 'Cantidad', porcent: 11.6},
+            {name: 'I.V.A', porcent: 11.6, val: (row) => `${parseInt(row.iva)} %`},
+            {name: 'Vlr. Unit', porcent: 11.6},
+            {name: 'Subtotal', prop: 'subtotal', type: 'currency', porcent: 11.6},
+            {name: 'Total', prop: 'total', type: 'currency', porcent: 11.6},
         ];
 
         if(this.esCreacion(true) && this.permisos.modificarCotizacion)
@@ -136,6 +140,21 @@ export class GestionarPedidosClientesComponent implements OnInit {
         console.log('this.columnas.cols', this.misColumnas.cols);
     }
 
+    ngAfterViewInit(): void {
+        const item = this.my_table_.nativeElement;
+        new ResizeObserver((entries) => {
+            this.misColumnas.cols = this.tabla.responseTabla(this.misColumnas.cols, entries);
+            console.log("this.columnas.cols >>>>> ", this.misColumnas.cols);
+            
+        }).observe(item);
+     }
+     
+     subscribeOpenedMenu(){
+        this.service.cService.opened_.subscribe(opened_ => {
+          this.opened_ = opened_;
+          this.tabla.resizeTable(600);
+        })
+    }
 
     //NOTA: no se encontro para que se usa btnSolicitarAutorizacionCartera por lo cual por el momento se usa
     validarCantidadInicialCantidadNueva(cantidadInicial,  cantidadFinal){

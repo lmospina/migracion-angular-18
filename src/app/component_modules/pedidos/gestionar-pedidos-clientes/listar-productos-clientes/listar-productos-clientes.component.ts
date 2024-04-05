@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, ViewChild, ElementRef, AfterViewInit  } from '@angular/core';
 import { global } from '../../../../helpers_g/global';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import Form from '../../../../helpers_g/form';
@@ -25,7 +25,7 @@ export interface DialogData {
   templateUrl: './listar-productos-clientes.component.html',
   styleUrls: ['./listar-productos-clientes.component.scss']
 })
-export class ListarProductosClientesComponent implements OnInit {
+export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
 
     info: any = {
         texto: '',
@@ -75,6 +75,8 @@ export class ListarProductosClientesComponent implements OnInit {
     };
 
 
+    @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
+    opened_: boolean;
 
 
     constructor(
@@ -100,30 +102,47 @@ export class ListarProductosClientesComponent implements OnInit {
     ngOnInit(): void {
         this.inicializarTabla();
         this.tabla.resizeTable(600);
+        this.subscribeOpenedMenu()        
     }
 
     inicializarTabla() {
         let width = 90;
         this.columnas.cols = [
-            {name: 'Código', width: 150, prop: 'codigo_producto', mostrar: false},
-            {name: 'Nombre', prop: 'descripcion_producto', width: 530},
-            {name: 'Bods', width: 20, prop: 'nombre_bodega', mostrar: false},
-            {name: 'Cum', prop: 'codigo_cum', width: 50},
-            {name: '#Cod.invima/F.Ven', width: 150, prop: 'nInvima'},
-            {name: '$ Regulado', width: 89},
-            {name: '$ Venta', width: 50, prop: 'precio', mostrar: false},
-            {name: 'Iva', width: 50, prop: 'nIva',  type: 'numbers'},
-            {name: 'Stock', prop: 'existencia', width: 30, type: 'number'},
-            {name: 'Dispo.', prop: 'cantidad_disponible', width: 30,  type: 'number'},
-            {name: 'Cantidad', width: 50 , prop: 'cantidad_solicitada', mostrar: false},
-            {name: 'Opcion', width: 20},
+            {name: 'Código', porcent: 12, prop: 'codigo_producto', mostrar: false},
+            {name: 'Nombre', prop: 'descripcion_producto', porcent: 40},
+            {name: 'Bods', porcent: 2, prop: 'nombre_bodega', mostrar: false},
+            {name: 'Cum', prop: 'codigo_cum', porcent: 4},
+            {name: '#Cod.invima/F.Ven', porcent: 14, prop: 'nInvima'},
+            {name: '$ Regulado', porcent: 7},
+            {name: '$ Venta', porcent: 4, prop: 'precio', mostrar: false},
+            {name: 'Iva', porcent: 4, prop: 'nIva',  type: 'numbers'},
+            {name: 'Stock', prop: 'existencia', porcent: 2, type: 'number'},
+            {name: 'Dispo.', prop: 'cantidad_disponible', porcent: 2,  type: 'number'},
+            {name: 'Cantidad', porcent: 4 , prop: 'cantidad_solicitada', mostrar: false},
+            {name: 'Opcion', porcent: 5},
 
         ];
     //}
     }
 
+    ngAfterViewInit(): void {
+        const item = this.my_table_.nativeElement;
+        new ResizeObserver((entries) => {
+            this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
+            console.log("this.columnas.cols >>>>> ", this.columnas.cols);
+            
+        }).observe(item);
+     }
+
     asignar(campo:string, $event){
         this[campo] = $event;
+    }
+
+    subscribeOpenedMenu(){
+        this.service.cService.opened_.subscribe(opened_ => {
+          this.opened_ = opened_;
+          this.tabla.resizeTable(600);
+        })
     }
 
 

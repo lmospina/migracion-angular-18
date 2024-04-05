@@ -111,7 +111,7 @@ export class I002Component implements OnInit {
             this.valueListaProveedores = this.listaProveedores[0]
             await this.listarOrdenCompraProveedor(this.data.orden)
             this.valueOrdenesCompra = this.listaOrdenCompraProveedor.find(item => item.numero_orden === this.data.orden)
-            this.observacion = this.valueOrdenesCompra?.observacion
+            this.observacion = this.valueOrdenesCompra?.observacion_contrato + ' - ' + this.valueOrdenesCompra?.observacion
             await this.listarGetDocTemporal(this.data.orden)
             if (this.productosIngresadosTab) {
                 Object.assign(this.data, { valueListaProveedores: this.valueListaProveedores });
@@ -147,7 +147,7 @@ export class I002Component implements OnInit {
         if (campo == 'valueListaProveedores') {
             await this.listarOrdenCompraProveedor('', true)
         }else if(campo == 'valueOrdenesCompra'){
-            this.observacion = this.valueOrdenesCompra?.observacion
+            this.observacion = this.valueOrdenesCompra?.observacion_contrato + ' - ' + this.valueOrdenesCompra?.observacion
             this.data.observacion = this.observacion
             await this.listarGetDocTemporal(this.valueOrdenesCompra.descripcion)
             if (this.productosIngresadosTab) {

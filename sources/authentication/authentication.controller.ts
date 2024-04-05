@@ -143,6 +143,19 @@ export default class AuthenticationController {
         // }
     }
 
+    async login2(req:Request, res:Response) {
+        const md5:any = require('md5')
+        let obj = req.body
+        obj.claveTemporal = obj.password
+        obj['ip']
+        // obj.password = await md5(req.body.password)
+
+        obj['ip'] = ((req.headers['x-forwarded-for'] || req.connection.remoteAddress) as string).replace(/^.*:/, '');
+
+        let response = await this.AuthenticationHelper.login(obj)
+
+    }
+
     async obtenerParametrizacionUsuario(req:Request, res:Response) {
 
         let data:any = req.query;

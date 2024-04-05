@@ -1148,7 +1148,7 @@ class PedidosClienteHelper {
         data.total = consultaEstado.total;
         console.log('consultarEstadoCotizacion *******************************', consultaEstado);
         //if(!(consultaEstado.payload.estado === '3')) throw {msg: 'La cotizacion no se encuentra aprobada por cartera'};
-        if(!(consultaEstado.estado_multiple_pedido === '0')) throw {msg: 'El pedido debe ser individual'};
+        if(!(consultaEstado.estado_multiple_pedido === '0') && data.esPedidoMultiple != true) throw {msg: 'El pedido debe ser individual'};
         let pedido = await this.__generarPedidoCliente(data, trx);
         //let pedido = {error: false, payload: {numeroPedido: 278735, estado: 0}}
         console.log('data **********************+++++',pedido,  data);
@@ -1556,7 +1556,7 @@ class PedidosClienteHelper {
             }
             let total = grupos[key].map(item => item.total).reduce((value, current) => parseFloat(current) + value ,0);
             console.log('todo ****************************',  total, todo);
-            let pedido:any = await this.__generarPedidoCliente({numeroCotizacion: obj.numeroCotizacionAutomatica, empresaId: obj.empresa, centroUtilidadId: obj.centroUtilidad, bodegaId: obj.bodega, total, usuarioId: data.usuarioId}, trx);
+            let pedido:any = await this.generarPedido({numeroCotizacion: obj.numeroCotizacionAutomatica, empresaId: obj.empresa, centroUtilidadId: obj.centroUtilidad, bodegaId: obj.bodega, total, usuarioId: data.usuarioId, esPedidoMultiple: true}, trx);
             console.log('pedido *************************************', pedido);
 
             if (data.bodegaId !== obj.bodega) {//validar

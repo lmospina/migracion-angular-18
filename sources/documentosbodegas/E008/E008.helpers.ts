@@ -821,8 +821,10 @@ class E008Helper {
         //sw_origen_destino ::::::::::  0 => pedido multiple de Duana a Cosmitet, 1 => pedido multiple de Cosmitet a Duana.
         obj = {...obj,
             productos,
-            codigoProveedor: (obj.pedidoMultiple.sw_origen_destino == 0 ? obj.bodegasPedidos[1] : obj.bodegasPedidos[0]).codigo_proveedor_id,
-            bodegasDocId: (obj.pedidoMultiple.sw_origen_destino == 1 ? obj.bodegasPedidos[1] : obj.bodegasPedidos[0]).bodegas_doc_id, //'1634' : '80' ojo en produccion va 1634 en pruebas 1541
+            codigoProveedor: (empresaContraria.empresa_id == obj.bodegasPedidos[0].empresa_id ? obj.bodegasPedidos[1] : obj.bodegasPedidos[0]).codigo_proveedor_id,
+            bodegasDocId: (empresaContraria.empresa_id == obj.bodegasPedidos[0].empresa_id ?  obj.bodegasPedidos[0] :  obj.bodegasPedidos[1]).bodegas_doc_id, //'1634' : '80' ojo en produccion va 1634 en pruebas 1541
+            // codigoProveedor: (obj.pedidoMultiple.sw_origen_destino == 0 ? obj.bodegasPedidos[1] : obj.bodegasPedidos[0]).codigo_proveedor_id,
+            // bodegasDocId: (obj.pedidoMultiple.sw_origen_destino == 1 ? obj.bodegasPedidos[1] : obj.bodegasPedidos[0]).bodegas_doc_id, //'1634' : '80' ojo en produccion va 1634 en pruebas 1541
             unidadNegocio: empresaContraria.codigo_unidad_negocio,
             empresaPedido: empresaContraria.empresa_id,
             centroUtilidadPedido: empresaContraria.centro_utilidad_id,
@@ -853,8 +855,9 @@ class E008Helper {
         let ejecutar = true;
         console.log('obj.pedidoMultiple.sw_estado', obj.pedidoMultiple.sw_estado);
         console.log('bodegasPedidos :x:x:x:x:x:x:x:', obj.bodegasPedidos);
-        console.log('pedidoMultiple :x:x:x:x:x:x:x:', obj.bodegasPedidos);
-        if (ejecutar && obj.pedidoMultiple.sw_estado === '0' && ((obj.bodegaId === obj.bodegasPedidos[0].bodega_id && obj.pedidoMultiple.sw_origen_destino === 1) || (obj.bodegaId === obj.bodegasPedidos[1].bodega_id && obj.pedidoMultiple.sw_origen_destino === 0) || (obj.bodegaId === obj.bodegasPedidos[1].bodega_id && obj.pedidoMultiple.sw_origen_destino === 1))) {
+        console.log('pedidoMultiple :x:x:x:x:x:x:x:', obj.pedidoMultiple);
+
+        if (ejecutar && obj.pedidoMultiple.sw_estado === '0' && !((obj.empresaId == obj.bodegasPedidos[1].empresa_id && obj.pedidoMultiple.sw_origen_destino != 0) || (obj.empresaId == obj.bodegasPedidos[0].empresa_id && obj.pedidoMultiple.sw_origen_destino != 1))) {
             //Hace todo lo referente a I002 crea el temporal y hace el ingreso
             await this.__newDocTemporalI002(obj);
         } else { obj.trx.rollback(); throw { msg: 'No cumple los criterios para hacer el ingreso automatico' } }

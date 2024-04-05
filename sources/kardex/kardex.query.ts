@@ -828,7 +828,7 @@ class Query {
                 ORDER BY
                     DATOS.fecha_registro asc`
 
-        let parametros = {1:obj.empresaSeleccionada, 2:obj.centroUtilidadSeleccionado, 3:obj.bodegaSeleccionada, 4:obj.codigoProducto, 5:obj.fechaInicial, 6:obj.fechaFinal}
+        let parametros = {1:obj.empresaSeleccionada, 2:obj.centroUtilidadSeleccionado, 3:obj.bodegaSeleccionada, 4:obj.codigoProducto, 5:obj.fechaInicial+' 00:00:00', 6:obj.fechaFinal+' 23:59:59'}
 
         let empresaSeleccionada = obj.empresaSeleccionada
 

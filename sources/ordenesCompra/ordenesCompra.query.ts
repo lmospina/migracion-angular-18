@@ -1796,6 +1796,7 @@ class Query {
                 CASE WHEN a.sw_orden_compra_finalizada = '0' THEN 'En Proceso ...'
                         WHEN a.sw_orden_compra_finalizada = '1' THEN 'Finalizada' END as estado_digitacion,
                 a.observacion,
+                i.observacion_contrato,
                 f.codigo_unidad_negocio,
                 f.imagen,
                 f.descripcion as descripcion_unidad_negocio,
@@ -1816,6 +1817,14 @@ class Query {
             left join (
                 select aa.orden_pedido_id from inv_bodegas_movimiento_tmp_ordenes_compra aa
             ) as g on a.orden_pedido_id = g.orden_pedido_id
+            left join (
+                select
+                    bb.codigo_proveedor_id,
+                    bb.observaciones as observacion_contrato
+                from
+                    contratacion_produc_proveedor bb
+            ) as i
+                on a.codigo_proveedor_id = i.codigo_proveedor_id
             WHERE ${where} AND a.codigo_proveedor_id = ${obj.codigo_proveedor_id}
             order by 1 DESC
             limit 200`;

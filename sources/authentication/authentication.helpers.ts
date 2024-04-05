@@ -33,7 +33,69 @@ class AuthenticationHelper {
 
   fndsHlp(): FacturacionDespachosHlp { return new FacturacionDespachosHlp(); }
 
+
+  async login(obj: any){
+    console.log("login helpers obj -------------------------------------- ", obj);
+    
+    var admin = obj.admin || false;
+    let nombre_usuario = obj.userName;
+    var contrasenia = obj.password;
+    let device = (obj.device === undefined) ? '' : obj.device;
+    let appId = (obj.appId === undefined) ? 'dusoft-web' : obj.appId;
+    let socket = obj.socket;
+    let usuario;
+    let sesion_usuario;
+    let conexiones;
+
+    let _conexiones = await this.AuthenticationQuery.obtenerConexionesActivas({usuario: obj.userName, appId: obj.appId})
+
+    conexiones = _conexiones;
+
+    const _usuario = await this.AuthenticationQuery.login(nombre_usuario, contrasenia, admin)
+    console.log("_usuario ------------------ ", _usuario);
+    
+    if (_usuario.length === 0) {
+        throw {msg:'Usuario o Contraseña Invalidos'};
+    } else {
+        usuario = _usuario[0];
+        usuario.socket = socket;
+        usuario.device = device;
+        usuario.appId = appId;
+
+        var parametrosPermisos = { 
+            usuario_id:usuario.usuario_id, 
+            empresa_id:usuario.empresa_id,
+            modulos:['dashboard'], 
+            convertirJSON:true,
+            limpiarCache:true,
+            guardarResultadoEnCache:false
+        };
+
+        // const usuarioVerify = await this.verifyUser(obj, true)
+        var params = {usuario_id:_usuario[0].usuario_id, empresa_id:_usuario[0].empresa_id, modulos:[]};
+        
+        const parametrizacionUsuario = await this.generarObjParametrizacionUsuario(params);
+        if(parametrizacionUsuario.error){ throw parametrizacionUsuario };
+
+        var opciones = (parametrizacionUsuario.modulosJson && parametrizacionUsuario.modulosJson.dashboard) ? parametrizacionUsuario.modulosJson.dashboard.opciones : {};
+        console.log("opciones -------------------------------------- ", parametrizacionUsuario.modulosJson.dashboard);
+        
+
+        if((conexiones.length > 0 && !opciones.sw_multiples_conexiones) && usuario.device!=='android'){
+          console.log("Entra al if  ---------------------- ");
+          throw {msg:"El usuario tiene sesiones activas", obj: {conexiones : conexiones}};
+        } else {
+          console.log("Entra al if  ---------------------- ");
+            // return G.Q.ninvoke(G.auth, "set", usuario);
+        }
+        // return G.Q.ninvoke(that.m_usuarios, "obtenerParametrizacionUsuario", parametrosPermisos);
+    }
+  }
+
+
   async verifyUser(obj: any, claveTemporal: any) {
+    console.log("verifyUser ------------------------- ", claveTemporal, '\n !!claveTemporal ---------------------- ', !!claveTemporal);
+    
     //verifica si el usuario se debe autenticar por clave temporal o por su contraseña
     //y dependiendo de eso obtiene la información del usuario.
     //si es false (no hubo error al verificar clave temporal) entonces obtiene el usuario por username
@@ -88,6 +150,7 @@ class AuthenticationHelper {
       //guarda la parametrizacion del usuario con el usuario_id como clave, fecha de logueo y boolean
       //logout, para controlar el logout por parte de usuario y por parte del cronjob
       const guardarSesionUsuario = await this.guardarSesionUsuario(parametrizacion);
+      
       if (guardarSesionUsuario.error) { return guardarSesionUsuario } else { return { error: false, payload: guardarSesionUsuario.payload } };
     } catch (err) {
       console.log("Error en registrarEnRedis: ", err);
@@ -257,7 +320,7 @@ class AuthenticationHelper {
   }
 
   async obtenerSesionUsuario(usuario_id: any) {
-    //console.log("el usuario_id que llega: ", usuario_id);
+    console.log("el usuario_id que llega: ----------------------------- ", usuario_id);
     const sesionUsuario = await this.redis_client.hgetall(usuario_id)
       .then((_sesionUsuario: any) => {
         // this.Global.registrarLog(_sesionUsuario, {});

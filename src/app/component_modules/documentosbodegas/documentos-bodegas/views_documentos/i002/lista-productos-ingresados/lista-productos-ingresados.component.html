@@ -21,7 +21,7 @@
                         <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="listaDetalleOrdenCompra[rowIndex][col.prop]" [ngModelOptions]="{standalone: true}"
                         (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="0"
                         (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"
-                        [disabled]="listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 2 || listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 0"/>
+                        [disabled]="row['validadetalle'] == 2 || row['validadetalle'] == 0"/>
                     </span>
                 </div>
                 <div *ngIf="col.prop === 'lote_temp'">
@@ -29,37 +29,37 @@
                         <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput [ngModel]="listaDetalleOrdenCompra[rowIndex][col.prop]" [ngModelOptions]="{standalone: true}"
                         (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="Lote"
                         (ngModelChange)="editing[rowIndex + -col.prop] = false"
-                        [disabled]="listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 2 || listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 0"/>
+                        [disabled]="row['validadetalle'] == 2 || row['validadetalle'] == 0"/>
                     </span>
                 </div>
                 <div *ngIf="col.prop === 'fecha_vencimiento_temp'" style="text-align: center; margin-top: -12px;">   
-                    <app-dft-date-picker _width="75%" class="dft_mr_right_10" _typeFecha="vacio" [_label]="'Mes/Dia/Año'"
+                    <app-dft-date-picker _width="60%" class="dft_mr_right_10" _typeFecha="vacio" [_label]="'Mes/Dia/Año'"
                     (valueChange)="asignar('fechaVencimiento', $event)" (valueChange)="asignarFecha(rowIndex)"
-                    [inputDisabled]="listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 2 || listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 0"></app-dft-date-picker>                
+                    [inputDisabled]="row['validadetalle'] == 2 || row['validadetalle'] == 0"></app-dft-date-picker>                
                 </div>
                 <div *ngIf="col.prop === 'valor'">
                     <span [title]="validaTitulo()" (click)="editing[rowIndex + -col.prop] = true">
                         <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="listaDetalleOrdenCompra[rowIndex][col.prop]" [ngModelOptions]="{standalone: true}"
                         (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="0"
                         (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"
-                        [disabled]="listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 2 || listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 0"/>
+                        [disabled]="row['validadetalle'] == 2 || row['validadetalle'] == 0"/>
                     </span>
                 </div>
-                <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'" [hidden]="listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 2">
+                <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'" [hidden]="row['validadetalle'] == 2">
                     <span [title]="validaTitulo()" (click)="editing[rowIndex + -col.prop] = true">
                         <button style="font-size: x-large; color: #7c7c7c;" title="Agregar producto" 
-                        [disabled]="listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 0" mat-icon-button
+                        [disabled]="row['validadetalle'] == 0" mat-icon-button
                         (click)="addItemDocTemporal(listaDetalleOrdenCompra[rowIndex])">
                             <i class="bi bi-check-square"></i>
                         </button>
                         <button style="font-size: x-large; color: #008b05;" title="Nuevo lote" 
-                        [disabled]="listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 0" mat-icon-button 
+                        [disabled]="row['validadetalle'] == 0" mat-icon-button 
                         (click)="addNuevoLote(listaDetalleOrdenCompra[rowIndex])">
                             <i class="bi bi-plus-square-fill"></i>
                         </button>
                     </span>
                 </div>
-                <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'" [hidden]="listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 0 || listaDetalleOrdenCompra[rowIndex]['validadetalle'] == 1">
+                <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'" [hidden]="row['validadetalle'] == 0 && row['validadetalle'] == 1 || row['validadetalle'] != 2">
                     <button style="font-size: x-large; color: #c07878;" 
                     [disabled]="true" mat-icon-button>                        
                         <i class="bi bi-exclamation-circle-fill"></i>

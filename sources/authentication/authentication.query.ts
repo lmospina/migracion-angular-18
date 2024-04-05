@@ -279,9 +279,41 @@ class Query {
         let result = await this.Global.builderSelectResponse(query ,true);
         return this.Global.checkQueryAll(result);
 
-      }
-
     }
+
+    async obtenerConexionesActivas(params: any){
+        let query = knex.columns(['a.usuario_id', 'a.token', knex.raw("to_char(a.fecha_registro, 'DD-MM-YYYY HH12:MI:SS AM') AS fecha_registro"), 'a.device']).from("system_usuarios_sesiones as a").
+            innerJoin("system_usuarios as b", "a.usuario_id", "b.usuario_id").
+            innerJoin("aplicaciones as c", "a.id_aplicacion", "c.id").
+            groupBy("a.usuario_id", "a.token", "a.fecha_registro", "a.device").where("b.usuario", params.usuario).
+            andWhere("c.token", params.appId).
+            orderBy("a.fecha_registro", "desc")
+
+        // console.log("consultarProductosValidados Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query , true);
+        return this.Global.checkQueryAll(result);
+    }
+
+    async login(usuario, contrasenia, admin){
+        var sqlAux = "";
+        
+        if(admin){
+            sqlAux = " and sw_admin = '1'";
+        }
+
+        var sql = "select a.*, b.empresa_id, \
+                    (now()::date - a.fecha_mod_password::date > (select valor from system_modulos_variables where variable = 'caducidad_contrasena')::int) as pass_vencido\
+                    from system_usuarios as a \
+                inner join login_empresas as b on b.login_id = a.usuario_id and b.predeterminado = '1'\
+                where a.usuario = :1 and a.passwd= md5( :2 ) and a.activo='1' "+sqlAux;
+
+        let query = knex.raw(sql, {1:usuario, 2:contrasenia})
+        // console.log("login Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query , true);
+        return this.Global.checkQueryAll(result);
+    }
+
+}
 
 export default Query;
 

@@ -324,46 +324,56 @@ class E008Helper {
     }
 
     // Eliminar un definitivamente un documento temporal de CLIENTES
-    async finalizarDocumentoTemporalClientes(empresaId, centroUtilidadId, bodegaId, docTmpId, numeroPedido, usuarioId, trxn = null){
+    async finalizarDocumentoTemporalClientes(data, trxn = null){
         let pscsHlp = this.psfsCtl().psfsHlp.pscsCtl().pscsHlp;
         let estado = '6';
-        let noValidos = await this.validarDetalleTemporal(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioId);
+        let noValidos = await this.validarDetalleTemporal(data.empresaId, data.centroUtilidadId, data.bodegaId, data.docTmpId, data.usuarioId);
         if(noValidos.length) throw {msg: `Prductos no Validos: ${noValidos.join(',')}`};
-        let operario = await pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
-        let pedidoFinal = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoFinal: numeroPedido, swTipoPedido: '1'})
+        let operario = await pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(data.usuarioId);
+        let pedidoFinal = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoFinal: data.numeroPedido, swTipoPedido: '1'})
         let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
         glob.trx = trx;
         if(pedidoFinal){
             let responsablesPedidoDestino = await pscsHlp.pscsQry.obtenerResponsablesDelPedido(pedidoFinal.id_orden_pedido_destino);
             let responsableAsignacion = responsablesPedidoDestino.find(el => el.estado == '6');
             if(!responsableAsignacion) throw {msg: 'No se puedo obtener el responsable del pedido destino'};
-            await pscsHlp.asignarResponsablesPedidos(numeroPedido, '1', responsableAsignacion.operario_id, responsableAsignacion.usuario_id, trx);
-            await pscsHlp.asignarResponsablesPedidos(numeroPedido, '2', responsableAsignacion.operario_id, responsableAsignacion.usuario_id, trx);
-            await pscsHlp.asignarResponsablesPedidos(numeroPedido, estado, responsableAsignacion.operario_id, responsableAsignacion.usuario_id, trx);
-        } else await pscsHlp.asignarResponsablesPedidos(numeroPedido, estado, operario.operario_id, usuarioId, trx);
-        await pscsHlp.pscsQry.terminarEstadoPedido(numeroPedido, ['1', '6'], '1', trx)
-        await this.e008Qry.actualizarEstadoDocumentoTemporalClientes(numeroPedido, '1', trx)
-        if(!trxn) trx.commit();
+            await pscsHlp.asignarResponsablesPedidos(data.numeroPedido, '1', responsableAsignacion.operario_id, responsableAsignacion.usuario_id, trx);
+            await pscsHlp.asignarResponsablesPedidos(data.numeroPedido, '2', responsableAsignacion.operario_id, responsableAsignacion.usuario_id, trx);
+            await pscsHlp.asignarResponsablesPedidos(data.numeroPedido, estado, responsableAsignacion.operario_id, responsableAsignacion.usuario_id, trx);
+        } else await pscsHlp.asignarResponsablesPedidos(data.numeroPedido, estado, operario.operario_id, data.usuarioId, trx);
+        await pscsHlp.pscsQry.terminarEstadoPedido(data.numeroPedido, ['1', '6'], '1', trx)
+        await this.e008Qry.actualizarEstadoDocumentoTemporalClientes(data.numeroPedido, '1', trx)
+        if(data.auditar === true){
+            if(!data.bodegasDocId) throw {msg: 'Si desea finalizar y auditar la separación, el identificador del documento es necesario.'}
+            await this.actualizarTipoDocumentoTemporalClientes(data.docTmpId, data.bodegasDocId, data.numeroPedido, data.usuarioId, data.usuarioId, trx);
+            await this.dsbsCtl().dsbsHlp.dsbsQry.auditarMovimientoBodegaTemporal(data.docTmpId, data.usuarioId, true, trx)
+        }
+        if(!trxn) await trx.commit();
     }
 
     // Eliminar un definitivamente un documento temporal de CLIENTES
-    async finalizarDocumentoTemporalFarmacias(empresaId, centroUtilidadId, bodegaId, docTmpId, numeroPedido, usuarioId, trxn = null){
+    async finalizarDocumentoTemporalFarmacias(data, trxn = null){
         let psfsCtl = this.psfsCtl();
         let estado = '6';
-        let noValidos = await this.validarDetalleTemporal(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioId);
+        let noValidos = await this.validarDetalleTemporal(data.empresaId, data.centroUtilidadId, data.bodegaId, data.docTmpId, data.usuarioId);
         if(noValidos.length) throw {msg: `Prductos no validos : ${noValidos.join(',')}`};
-        let operario = await psfsCtl.psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
-        let pedidoFinal = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoFinal: numeroPedido, swTipoPedido: '0'})
+        let operario = await psfsCtl.psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(data.usuarioId);
+        let pedidoFinal = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoFinal: data.numeroPedido, swTipoPedido: '0'})
         let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
         glob.trx = trx;
         if(pedidoFinal){
             let responsablesPedidoDestino = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.obtenerResponsablesDelPedido(pedidoFinal.id_orden_pedido_destino);
             let responsableAsignacion = responsablesPedidoDestino.find(el => el.estado == '6');
             if(!responsableAsignacion) throw {msg: 'No se puedo obtener el responsable del pedido destino'};
-            await psfsCtl.psfsHlp.asignarResponsablesPedidos(numeroPedido, estado, responsableAsignacion.operario_id, responsableAsignacion.usuario_id, trx);
-        } else await psfsCtl.psfsHlp.asignarResponsablesPedidos(numeroPedido, estado, operario.operario_id, usuarioId, trx);
-        await psfsCtl.psfsHlp.psfsQry.terminarEstadoPedido(numeroPedido, ['1', '6'], '1', trx);
-        await this.e008Qry.actualizarEstadoDocumentoTemporalFarmacias(numeroPedido, '1', trx);
+            await psfsCtl.psfsHlp.asignarResponsablesPedidos(data.numeroPedido, estado, responsableAsignacion.operario_id, responsableAsignacion.usuario_id, trx);
+        } else await psfsCtl.psfsHlp.asignarResponsablesPedidos(data.numeroPedido, estado, operario.operario_id, data.usuarioId, trx);
+        await psfsCtl.psfsHlp.psfsQry.terminarEstadoPedido(data.numeroPedido, ['1', '6'], '1', trx);
+        await this.e008Qry.actualizarEstadoDocumentoTemporalFarmacias(data.numeroPedido, '1', trx);
+        if(data.auditar === true){
+            if(!data.bodegasDocId) throw {msg: 'Si desea finalizar y auditar la separación, el identificador del documento es necesario.'}
+            await this.actualizarTipoDocumentoTemporalFarmacias(data.docTmpId, data.bodegasDocId, data.numeroPedido, data.usuarioId, data.usuarioId, trx);
+            await this.dsbsCtl().dsbsHlp.dsbsQry.auditarMovimientoBodegaTemporal(data.docTmpId, data.usuarioId, true, trx)
+        }
         if(!trxn) trx.commit();
     }
 
@@ -462,7 +472,7 @@ class E008Helper {
 
 
     //  Actualizar bodegas_doc_id en documento temporal farmacias.
-    async actualizarTipoDocumentoTemporalClientes(documentoTemporalId, bodegasDocId, numeroPedido, usuarioSeparador, usuarioId){
+    async actualizarTipoDocumentoTemporalClientes(documentoTemporalId, bodegasDocId, numeroPedido, usuarioSeparador, usuarioId, trxn = null){
         let pscsHlp = this.psfsCtl().psfsHlp.pscsCtl().pscsHlp;
         let estado = '2';
         let estadoPedido = '7'; //En auditora
@@ -482,7 +492,7 @@ class E008Helper {
             let operario = await pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
             let pedidoFinal = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoFinal: numeroPedido, swTipoPedido: '1'})
             console.log('pedidoFinal ::::::::::::::::::::::::::::::::::::', pedidoFinal);
-            let trx = await this.e008Qry.knex.transaction();
+            let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
             glob.trx = trx;
             if(pedidoFinal) await this.dsbsCtl().dsbsHlp.dsbsQry.auditarMovimientoBodegaTemporal(documentoTemporalId, usuarioSeparador, true, trx)
             await this.dsbsCtl().dsbsHlp.dsbsQry.actualizarTipoDocumentoTemporal(documentoTemporalId, usuarioSeparador, bodegasDocId, trx);
@@ -490,13 +500,13 @@ class E008Helper {
             await this.e008Qry.actualizarEstadoDocumentoTemporalClientes(numeroPedido, estado, trx);
             // Actualizar Estado Pedido. a "En Auditoria"
             await pscsHlp.asignarResponsablesPedidos(numeroPedido, estadoPedido, operario.operario_id, usuarioId, trx);
-            trx.commit();
+            if(!trxn) await trx.commit();
         } else
             throw {msg: 'El pedido esta siendo auditado'}
         return true;
     }
 
-    async actualizarTipoDocumentoTemporalFarmacias(documentoTemporalId, bodegasDocId, numeroPedido, usuarioSeparador, usuarioId){
+    async actualizarTipoDocumentoTemporalFarmacias(documentoTemporalId, bodegasDocId, numeroPedido, usuarioSeparador, usuarioId, trxn = null){
         let psfsHlp = this.psfsCtl().psfsHlp;
         let estado = '2';
         let estadoPedido = '7'; //En auditora
@@ -513,7 +523,7 @@ class E008Helper {
             let operario = await psfsHlp.pscsCtl().pscsHlp.tcrsCtl().tsHlp.tsQry.seleccionarOperarioPorUsuarioId(usuarioId);
             let pedidoFinal = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoFinal: numeroPedido, swTipoPedido: '0'})
             console.log('pedidoFinal ::::::::::::::::::::::::::::::::::::', pedidoFinal);
-            let trx = await this.e008Qry.knex.transaction();
+            let trx = trxn ? trxn : await this.e008Qry.knex.transaction();
             glob.trx = trx;
             if(pedidoFinal) await this.dsbsCtl().dsbsHlp.dsbsQry.auditarMovimientoBodegaTemporal(documentoTemporalId, usuarioSeparador, true, trx)
             await this.dsbsCtl().dsbsHlp.dsbsQry.actualizarTipoDocumentoTemporal(documentoTemporalId, usuarioSeparador, bodegasDocId, trx);
@@ -521,7 +531,7 @@ class E008Helper {
             await this.e008Qry.actualizarEstadoDocumentoTemporalFarmacias(numeroPedido, estado, trx);
             // Actualizar Estado Pedido. a "En Auditoria"
             await psfsHlp.asignarResponsablesPedidos(numeroPedido, estadoPedido, operario.operario_id, usuarioId, trx);
-            trx.commit();
+            if(!trxn) await trx.commit();
         } else
             throw {msg: 'El pedido esta siendo auditado'}
         return true;
@@ -700,16 +710,21 @@ class E008Helper {
         let pscsHlp = psfsHlp.pscsCtl().pscsHlp;
         let existeEstadoAuditoria = false;
         let estado = '2';
+
         // let objMultiple = null;
         await pscsHlp.validacionReguladoProductoPedido([numeroPedido]);
         await pscsHlp.validacionValorProductoPedidoDespacho(docTmpId, usuarioSeparador, numeroPedido)
         let noValidos = await this.validarDetalleTemporal(empresaId, centroUtilidadId, bodegaId, docTmpId, usuarioSeparador);
         if(noValidos.length) throw {msg: `prductos no validos: ${noValidos.join(',')}`};
-        console.log('Mirame aquiiiiiii');
+
 
         let bodegasPedidos:any = await pscsHlp.pscsQry.listarBodegasPedidos({sw_modulo: '0'});
+        console.log('Mirame aquiiiiiii',    );
+        const pedidoMultiple = await pscsHlp.pscsQry.verificarPedidoMultiple({pedidoDestino: numeroPedido});
+        // if (pedidoMultiple && ((empresaId == bodegasPedidos[1].empresa_id && pedidoMultiple.sw_origen_destino != 0) || (empresaId == bodegasPedidos[0].empresa_id && pedidoMultiple.sw_origen_destino != 1)))
+        //     throw {error :true, msg: 'Se ha presentado un error con el tipo origen del pedido'}
         if(!(bodegaId.includes(['03', 'BQ', 'HC', 'CH', 'CV'])) && !(bodegasPedidos.map(item => item.bodega_id).includes(bodegaId)))
-            throw {msg: "No llega la bodega de session (Comunicarse con Sistemas)1", status: 404};
+            throw {error :true, msg: "No llega la bodega de sssion (Comunicarse con Sistemas)", status: 404};
         let tipoPedido:any = await pscsHlp.pscsQry.tipoPedido({numeroPedido, camposAdicionales: true});
         await pscsHlp.validacionCostoOrigenDestinoDespacho(docTmpId, usuarioSeparador, tipoPedido[0]?.id_orden_pedido_destino == numeroPedido)
 
@@ -750,7 +765,7 @@ class E008Helper {
 
         //por el pedido origen hay un problema en el cual los pedidos clientes se pueden cruzar con el pedidos farmacias, por lo tanto se opta por solo verificar el destino que es donde se guarda el pedido cliente multiple
         // let pedidoMultiple = await pscsHlp.pscsQry.consultarPedidoMultipleCliente({numeroPedido, swTipoPedido: tipoPedido[0]?.sw_tipo_pedido || '1'});
-        let pedidoMultiple = await pscsHlp.pscsQry.verificarPedidoMultiple({pedidoDestino: numeroPedido});
+
 
         let response:any = await this.imprimirDocumentoDespacho(empresaId, doc.prefijoDocumento, doc.numeracionDocumento, usuarioId, serverUrl, trx);
         // let response:any = {};
@@ -791,6 +806,7 @@ class E008Helper {
             if(!obj.pedidoMultiple) { obj.trx.rollback(); throw { msg: 'El pedido no es multiple' } }
         }
         console.log('obj.pedidoMultiple :::::::::::::::::', obj.pedidoMultiple);
+        console.log('obj.bodegasPedidos :::::::::::::::::', obj.bodegasPedidos);
 
         if(!(obj.pedidoMultiple.sw_tipo_pedido === '0' || obj.pedidoMultiple.sw_tipo_pedido === '1'))  { obj.trx.rollback(); throw { msg: `Tipo pedido inexistente.` } }
         console.log('obj.pedidoMultiple :::::::::::::', obj.pedidoMultiple);
@@ -836,7 +852,8 @@ class E008Helper {
     async __generacionAutomatica(obj){
         let ejecutar = true;
         console.log('obj.pedidoMultiple.sw_estado', obj.pedidoMultiple.sw_estado);
-        console.log('bodegasPedidos', obj.bodegasPedidos);
+        console.log('bodegasPedidos :x:x:x:x:x:x:x:', obj.bodegasPedidos);
+        console.log('pedidoMultiple :x:x:x:x:x:x:x:', obj.bodegasPedidos);
         if (ejecutar && obj.pedidoMultiple.sw_estado === '0' && ((obj.bodegaId === obj.bodegasPedidos[0].bodega_id && obj.pedidoMultiple.sw_origen_destino === 1) || (obj.bodegaId === obj.bodegasPedidos[1].bodega_id && obj.pedidoMultiple.sw_origen_destino === 0) || (obj.bodegaId === obj.bodegasPedidos[1].bodega_id && obj.pedidoMultiple.sw_origen_destino === 1))) {
             //Hace todo lo referente a I002 crea el temporal y hace el ingreso
             await this.__newDocTemporalI002(obj);

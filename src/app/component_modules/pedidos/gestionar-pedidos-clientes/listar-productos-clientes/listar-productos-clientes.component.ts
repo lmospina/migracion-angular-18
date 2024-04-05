@@ -102,24 +102,24 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
     ngOnInit(): void {
         this.inicializarTabla();
         this.tabla.resizeTable(600);
-        this.subscribeOpenedMenu()        
+        this.subscribeOpenedMenu()
     }
 
     inicializarTabla() {
         let width = 90;
         this.columnas.cols = [
-            {name: 'Código', porcent: 12, prop: 'codigo_producto', mostrar: false},
+            {name: 'Código', porcent: 8, prop: 'codigo_producto', mostrar: false},
             {name: 'Nombre', prop: 'descripcion_producto', porcent: 40},
-            {name: 'Bods', porcent: 2, prop: 'nombre_bodega', mostrar: false},
-            {name: 'Cum', prop: 'codigo_cum', porcent: 4},
+            {name: 'Bods', porcent: 4, prop: 'nombre_bodega', mostrar: false},
+            {name: 'Cum', prop: 'codigo_cum', porcent: 6},
             {name: '#Cod.invima/F.Ven', porcent: 14, prop: 'nInvima'},
-            {name: '$ Regulado', porcent: 7},
+            {name: '$ Regulado', porcent: 5},
             {name: '$ Venta', porcent: 4, prop: 'precio', mostrar: false},
             {name: 'Iva', porcent: 4, prop: 'nIva',  type: 'numbers'},
-            {name: 'Stock', prop: 'existencia', porcent: 2, type: 'number'},
-            {name: 'Dispo.', prop: 'cantidad_disponible', porcent: 2,  type: 'number'},
+            {name: 'Stock', prop: 'existencia', porcent: 4, type: 'number'},
+            {name: 'Dispo.', prop: 'cantidad_disponible', porcent: 4,  type: 'number'},
             {name: 'Cantidad', porcent: 4 , prop: 'cantidad_solicitada', mostrar: false},
-            {name: 'Opcion', porcent: 5},
+            {name: 'Opc', porcent: 3},
 
         ];
     //}
@@ -130,7 +130,7 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
         new ResizeObserver((entries) => {
             this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
             console.log("this.columnas.cols >>>>> ", this.columnas.cols);
-            
+
         }).observe(item);
      }
 

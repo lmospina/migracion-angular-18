@@ -41,7 +41,7 @@
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
     >
-        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colSeparados.cols" class="dft_row_width div_center" [name]="col.name" [width]="col.width" >
+        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colSeparados.cols" class="dft_row_width div_center" [prop]="col.prop" [name]="col.name" [width]="col.width" >
         <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
             <div class="div_center">
                 <div *ngIf="(col.name == 'Opciones')" class="div_center">
@@ -78,7 +78,7 @@
                     {{ row.numero_pedido }}
                 </div>
                 <div *ngIf="(col.name == 'Opciones')" class="div_center">
-                    <button class="_bg_danger _color_white dft_mr_right_5" (click)="auditarPedido(row, false)">
+                    <button mat-button class="_bg_danger _color_white dft_mr_right_5" (click)="auditarPedido(row, false)">
                         <mat-icon>cancel</mat-icon>
                     </button>
                 </div>

@@ -46,7 +46,7 @@
                 <button [class]="tabla.getDescripcionEstadoCotizacion(row.estado)">{{ row.descripcion_estado }}</button>
             </div>
             <div class="div_center">
-                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opciones')" title="Opciones">
+                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opc')" title="Opciones">
                   <mat-icon>more_vert</mat-icon>
                 </button>
                 <mat-menu #menu="matMenu">

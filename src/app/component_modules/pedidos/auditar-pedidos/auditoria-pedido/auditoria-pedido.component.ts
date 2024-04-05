@@ -133,22 +133,13 @@ export class AuditoriaPedidoComponent implements OnInit {
     async obtenerDocumentosDespacho(){
         let response = await this.srvc.get('consultarDocumentosUsuario',{tipoDocumento: 'E008'});
         if(this._snackBar.valError(response)) return [];
+        if(!response.payload.length) { this._snackBar.open('No tiene documentos de despacho asignados'); return;};
         console.log('this.srvc.emp.empresa_id', this.srvc.emp.empresa_id);
         console.log('documento ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::', this.srvc.emp);
         if(this.srvc.emp.empresa_id){
-            let medipol = ['901236226'];
-            let documento:any;
-            if(this.srvc.emp.empresa_id == 'BQ')
-                documento = 'EFB';
-            else if(medipol.includes(this.pedido.identificacion_cliente))
-                documento = 'EFM';
-            else if(this.srvc.emp.empresa_id == '03')
-                documento = 'RBD';
-            else if(this.pedido.tipo == 2)
-                documento = 'EFC';
-            else
-                documento = 'DCC';
-            documento = response.payload.find((el) => el.prefijo == documento);
+            let documento = this.srvc.global.obtenerDocumentosDespacho(response.payload, this.srvc.emp, this.pedido.identificacion_cliente, this.pedido.tipo);
+            console.log('documento :::::::::', documento);
+
             if(documento){
                 this.documentos = [{text: 'Seleccione un Documento'}, documento];
                 if(this.temporal.bodegas_doc_id){
@@ -157,8 +148,8 @@ export class AuditoriaPedidoComponent implements OnInit {
                 } else{
                     this.documento = this.documentos[0];
                 }
-            }
-        } //actualizarTipoDocumentoTemporalFarmacias
+            } else this._snackBar.open('Error al obtener el documento de despacho', 'e')
+        } else this._snackBar.open('Error al obtener la empresa', 'e')
     }
 
     async traerDocumentoTemporal(){
@@ -186,7 +177,7 @@ export class AuditoriaPedidoComponent implements OnInit {
                     })
                     if(this._snackBar.valError(response)) return;
                     this.temporal.bodegas_doc_id = documento.bodegas_doc_id;
-                    this._snackBar.open('Documento Temporal Actualizado Correctamete')
+                    this._snackBar.open('Documento Temporal Actualizado Correctamente')
                     await this.consultarProductosAuditados();
                 }
             })

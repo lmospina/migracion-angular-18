@@ -4,6 +4,26 @@ export const global = {
     obtenerPermiso(opciones: any, opcion: string) {
         let opc = opciones.find(item => item.alias == opcion && item.estado_opcion_rol === '1');
         return opc ? true : false;
+    },
+    obtenerDocumentosDespacho(docuementos, emp, identificacionCliente, tipo){
+        console.log('this.srvc.emp.empresa_id', emp.empresa_id, 'tipo', tipo);
+        console.log('documento ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::', emp);
+        if(emp?.empresa_id){
+            let medipol = ['901236226'];
+            let documento:any;
+            if(emp?.empresa_id == 'BQ')
+                documento = 'EFB';
+            else if(medipol.includes(identificacionCliente))
+                documento = 'EFM';
+            else if(emp?.empresa_id == '03')
+                documento = 'RBD';
+            else if(tipo == 2)
+                documento = 'EFC';
+            else if(tipo == 1 && emp?.empresa_id == 'EC')
+                documento = 'DCC';
+            documento = docuementos.find((el) => el.prefijo == documento);
+            return documento;
+        }
     }
 };
 

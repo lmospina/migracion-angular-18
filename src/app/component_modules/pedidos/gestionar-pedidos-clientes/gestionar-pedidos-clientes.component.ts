@@ -124,18 +124,18 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
     inicializarTabla() {
         let width = 90;
         let columns:any = [
-            {name: 'Codigo', prop: 'codigo_producto', porcent: 32.4},
-            {name: 'Descripción', prop: 'descripcion_producto', porcent: 2.6},
-            {name: 'Bodega', porcent: 6.4},
-            {name: 'Cantidad', porcent: 11.6},
-            {name: 'I.V.A', porcent: 11.6, val: (row) => `${parseInt(row.iva)} %`},
-            {name: 'Vlr. Unit', porcent: 11.6},
+            {name: 'Codigo', prop: 'codigo_producto', porcent: 8},
+            {name: 'Descripción', prop: 'descripcion_producto', porcent: 36},
+            {name: 'Bodega', porcent: 3},
+            {name: 'Cantidad', porcent: 9.6},
+            {name: 'I.V.A', porcent: 9.6, val: (row) => `${parseInt(row.iva)} %`},
+            {name: 'Vlr. Unit', porcent: 9.6},
             {name: 'Subtotal', prop: 'subtotal', type: 'currency', porcent: 11.6},
             {name: 'Total', prop: 'total', type: 'currency', porcent: 11.6},
         ];
 
         if(this.esCreacion(true) && this.permisos.modificarCotizacion)
-            columns.push({name: 'Opciones', width})
+            columns.push({name: 'Opciones', porcent: 5})
         this.misColumnas.cols = columns;
         console.log('this.columnas.cols', this.misColumnas.cols);
     }
@@ -145,10 +145,10 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
         new ResizeObserver((entries) => {
             this.misColumnas.cols = this.tabla.responseTabla(this.misColumnas.cols, entries);
             console.log("this.columnas.cols >>>>> ", this.misColumnas.cols);
-            
+
         }).observe(item);
      }
-     
+
      subscribeOpenedMenu(){
         this.service.cService.opened_.subscribe(opened_ => {
           this.opened_ = opened_;

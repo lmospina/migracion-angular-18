@@ -469,7 +469,7 @@ class documentosBodegasHelpers {
     let trx = await this.dsbsQry.knex.transaction();
 
     try {
-      
+
       await this.dsbsQry.eliminarDocumentoTemporal_d(obj, trx);
       await this.dsbsQry.eliminarMovimientoConceptoEgreso(obj, trx);
       await this.dsbsQry.deleteDocumentoTemporal(obj, trx);
@@ -479,7 +479,7 @@ class documentosBodegasHelpers {
       trx.rollback();
       console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
       throw error;
-    }    
+    }
 
   }
 
@@ -650,12 +650,12 @@ class documentosBodegasHelpers {
       formatoDocumentoPdf = 'documentoI012.html'
       complementos = await this.complementosPdfI012( {total_costo: documento_cabecera.payload[0].total_costo, ...parametros});
     }
-    
+
     else if (parametros.tipo_doc_bodega_id == 'I014') {
       complementos = await this.complementosPdfI012( {total_costo: documento_cabecera.payload[0].total_costo, ...parametros});
       complementos['num_remision']=complementos['num_factura']
       formatoDocumentoPdf = 'documentoI014.html';
-      
+
     }else if (parametros.tipo_doc_bodega_id == 'E017') {
       complementos = await  this.complementosPdfE017(parametros);
       formatoDocumentoPdf = 'documentoE017.html';
@@ -736,7 +736,7 @@ class documentosBodegasHelpers {
     var resultado = {};
     let listarClienteId: any = await this.listarClienteId(parametros);
     let factura: any = await this.I012Query.listarFacturas(obj);
-  
+
     resultado['valorTotal'] =  parseFloat(parametros.total_costo).toFixed(2);;
     resultado['cliente'] =  listarClienteId[0].tipo_id_tercero +" "+listarClienteId[0].tercero_id+": "+listarClienteId[0].nombre_tercero;
     resultado['num_factura'] = parametros.prefijo_doc_cliente + " - " + parametros.numero_doc_cliente;
@@ -747,7 +747,7 @@ class documentosBodegasHelpers {
   {
     var resultado = {};
     let movimientoTraslado: any = await this.E017Query.consultarCabeceraMovimientoTraslado({ prefijo: parametros.prefijo, numero: parametros.numero});
-    console.log("movimientoTraslado >>>>>>>>>>>>>>> ",movimientoTraslado );    
+    console.log("movimientoTraslado >>>>>>>>>>>>>>> ",movimientoTraslado );
     resultado['farmaciaD'] = movimientoTraslado[0].descripcion;
     return resultado;
 
@@ -953,11 +953,12 @@ class documentosBodegasHelpers {
     let detalleMovimineto = [];
 
     let resultadoRowOc = await this.ordenesComprasQuery.raw_detalle_orden_compra(obj, trxn)
+    console.log('resultadoRowOc ::::::::::::::::::::::::', resultadoRowOc);
     detalleOc = resultadoRowOc[0]
     if (detalleOc.length) { trx.rollback();  throw {msg: 'Error al consultar raw_detalle_orden_compra'} }
 
     let result = await this._crearDocumento(obj, trx)
-
+    if(obj.empresaId != result.empresaId )  throw {msg: 'La empresa no corresponde'};
     parametros.empresaId = result.empresaId;
     parametros.empresa_id = result.empresaId;
     parametros.prefijoDocumento = result.prefijoDocumento;
@@ -1212,7 +1213,7 @@ class documentosBodegasHelpers {
     console.log('detalle_documento_temporal ::::::::::', detalle_documento_temporal);
     if(!detalle_documento_temporal.length) throw {msg: 'El detalle del documento esta vacio'}
     let numeracion = await this.dsbsQry.__obtenerNumeracionDocumento(empresa_id, documento_id, trx)
-    
+
     console.log('numeracion ::::::::::', numeracion);
 
     let resulUpdate = await this.dsbsQry.__actualizarNumeracion(empresa_id, documento_id, trx)

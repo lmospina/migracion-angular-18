@@ -11,6 +11,7 @@ export class AuditarPedidosService {
     emp: any = JSON.parse(localStorage.getItem('data') || '{}');
     modulo: any = {...global.modulo};
     ruta: any = ApiRoutes.auditoriapedidos;
+    global = global;
 
     constructor(public comunicacionesService: ComunicacionesService) { }
 

@@ -723,7 +723,7 @@ export class mensajeEstadoOc implements OnInit {
       if (actulizarEstadoOrdenCompra.error) {
         this._snackBar.open(" No se logro actualizar el estado de la orden de compra  ", "e")
       } else {
-        this._snackBar.open(" Se actualizo correctamete el estado de la orden de compra  ", "s")
+        this._snackBar.open(" Se actualizo correctamente el estado de la orden de compra  ", "s")
 
         let descripcionEstado = "";
         switch (this.idEstado) {

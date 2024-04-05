@@ -77,7 +77,7 @@
                     <div *ngIf="(col['name'] == 'Cantidad')">
                         <input step="any" class="_input"  type="text" [(ngModel)]="row.cantidad_solicitada" (keypress)="texto.valNum($event, false)" />
                     </div>
-                    <div *ngIf="(col['name'] == 'Opcion')" class="div_center">
+                    <div *ngIf="(col['name'] == 'Opc')" class="div_center">
                         <button class="bbtn _bg_default" [disabled]="(validarNumeroProductos() || validaExistenciaCodigo(row) || habilitarSeleccionProducto())"><mat-icon style="width: auto;height: auto;" (click)="loading == false ? solicitarProducto(row) : null">check</mat-icon></button>
                     </div>
                     <span class="{{ col['type'] ?  tabla.obtenerClase(col['type']) : '' }}">  {{ col.mostrar === false ? '' : (col['type'] ? tabla.obtenerValor((col['val'] ? col['val'](row) : row[col['prop']]), col['type']) : (col['val'] ? col['val'](row) : row[col['prop']])) }}  </span>

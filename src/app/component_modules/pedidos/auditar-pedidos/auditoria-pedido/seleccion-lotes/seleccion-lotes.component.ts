@@ -26,13 +26,14 @@ export class SeleccionLotesComponent implements OnInit {
         public dialog: NgDialogAnimationService,
     ) {
         pedido.observacionAuditor = '';
-        this.inicializarTabla();
+
      }
 
 
     ngOnInit(): void {
+        this.inicializarTabla();
+        this.tabla.resizeTable(600);
         console.log('modulos :::::::', this.service.modulo);
-
         this.consultarDisponibilidadProducto();
     }
 

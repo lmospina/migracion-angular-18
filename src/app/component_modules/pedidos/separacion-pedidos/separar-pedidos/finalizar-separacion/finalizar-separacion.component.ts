@@ -28,6 +28,7 @@ export class FinalizarSeparacionComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
+        console.log('pedido ::::::::::::::::::::::::::::::', this.pedido);
         this.inicializarTabla();
         this.tabla.resizeTable(200);
     }
@@ -118,23 +119,52 @@ export class FinalizarSeparacionComponent implements OnInit {
         return true;
     }
 
-    async onGenerarDocumento(){
+    async onGenerarDocumento(auditar = false){
 
         let productos = this.validarProductos();
         if(productos.length)
             this._snackBar.open(productos.length > 5 ? `Por favor validar ya que hay productos con pendientes y sin justificación` : `Los siguientes codigos tienen pedientes y no tienen justificaion: ${productos.join(', ')}`, `w`)
         else{
-            const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: {title: 'Desea generar la separacion de los productos?', mensaje: 'Esta seguro que desea generar la separacion de los productos?'} });
-            dialogRef.afterClosed().subscribe(async result => {
-                if(result === true){
-                    if(await this.generarDocumento()){
-                        this.dialogRef.close(false);
-                        this.router.navigateByUrl(`/pedidos/SeparacionPedidos`);
+            if(auditar === true){
+                console.log('this.pedido.tipo ::::::::::::', this.pedido.esCliente, this.service.emp);
+                this.pedido.documento_temporal_id = this.pedido.temporal.documento_temporal_id;
+                let response = await this.service.get('consultarDocumentosUsuario',{tipoDocumento: 'E008'});
+                if(this._snackBar.valError(response)) return;
+                if(!response.payload.length) { this._snackBar.open('No tiene documentos de despacho asignados.', 'w'); return;};
+                if(!this.service.emp.usuario_id) { this._snackBar.open('Error al obtener el usuario.', 'w'); return;};
+                this.pedido.usuario_id = this.service.emp.usuario_id;
+
+                if(this.service.emp.empresa_id){
+                    let documento = this.service.global.obtenerDocumentosDespacho(response.payload, this.service.emp, this.pedido.identificacion_cliente, this.pedido.esCliente ? 1 : 2);
+                    if(documento){
+                        console.log('epaaaaaaaa', documento);
+                        const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: {title: 'Desea generar la separacion y auditoria de los productos?', mensaje: `Esta seguro que desea generar la separacion y auditoria de los productos, con el prefijo ${documento.prefijo}?`} });
+                        dialogRef.afterClosed().subscribe(async result => {
+                            if(result === true){
+                                if(await this.generarDocumento(documento.bodegas_doc_id)){
+                                    this.dialogRef.close(false);
+                                    this.router.navigateByUrl(this.pedido.esCliente ? `/pedidos/AuditoriaPedidosClientes` : `/pedidos/AuditoriaPedidosFarmacias`, { state: {pedido: this.pedido} });
+                                }
+                            }
+                        })
+                    } else this._snackBar.open('Error al obtener el documento de despacho', 'e')
+                } else this._snackBar.open('Error al obtener la empresa', 'e')
+            } else {
+                const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: {title: 'Desea generar la separacion de los productos?', mensaje: 'Esta seguro que desea generar la separacion de los productos?'} });
+                dialogRef.afterClosed().subscribe(async result => {
+                    if(result === true){
+                        if(await this.generarDocumento()){
+                            this.dialogRef.close(false);
+                            this.router.navigateByUrl(`/pedidos/SeparacionPedidos`);
+                        }
                     }
-                }
-            })
+                })
+            }
+
         }
     }
+
+
 
     validarProductos(){
         var _productosInvalidos = [];
@@ -145,8 +175,8 @@ export class FinalizarSeparacionComponent implements OnInit {
         return _productosInvalidos;
     }
 
-    async generarDocumento(){
-        let response = await this.service.post(this.pedido.esCliente ? 'finalizarDocumentoTemporalClientes' : 'finalizarDocumentoTemporalFarmacias', { numeroPedido: this.pedido.numero_pedido, docTmpId: this.pedido.temporal.documento_temporal_id });
+    async generarDocumento(bodegasDocId = null){
+        let response = await this.service.post(this.pedido.esCliente ? 'finalizarDocumentoTemporalClientes' : 'finalizarDocumentoTemporalFarmacias', { numeroPedido: this.pedido.numero_pedido, docTmpId: this.pedido.temporal.documento_temporal_id, auditar: bodegasDocId ? true : false , bodegasDocId });
         if(this._snackBar.valError(response)) return false;
         this._snackBar.open('Se ha finalizado correctamente el temporal');
         return true;

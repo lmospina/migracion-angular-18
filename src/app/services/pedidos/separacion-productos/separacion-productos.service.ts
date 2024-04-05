@@ -11,6 +11,7 @@ export class SeparacionProductosService {
     emp: any = JSON.parse(localStorage.getItem('data') || '{}');
     modulo: any = {...global.modulo};
     ruta: any = ApiRoutes.separacionPedidos;
+    global = global;
 
     constructor(public comunicacionesService: ComunicacionesService) { }
 

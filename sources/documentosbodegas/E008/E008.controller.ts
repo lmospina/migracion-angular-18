@@ -148,7 +148,7 @@ export default class E008Controller {
         console.log('finalizarDocumentoTemporalClientes ::::::::::::::::', data);
         let validacion = this.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'},{op: 'numeroPedido', txt: 'numero pedido'}, {op: 'docTmpId', txt: 'documento temporal'}, {op: 'usuarioId', txt: 'usuario'}]);
         if(validacion) throw {msg: validacion};
-        let docTmpId = await this.e008Hlp.finalizarDocumentoTemporalClientes(data.empresaId, data.centroUtilidadId, data.bodegaId, data.docTmpId, data.numeroPedido, data.usuarioId);
+        let docTmpId = await this.e008Hlp.finalizarDocumentoTemporalClientes(data);
         res.send(this.Glb.r({payload:{docTmpId}}));
     }
 
@@ -161,7 +161,7 @@ export default class E008Controller {
         console.log('finalizarDocumentoTemporalClientes ::::::::::::::::', data);
         let validacion = this.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'}, {op: 'centroUtilidadId', txt: 'centro utilidad'},{op: 'bodegaId', txt: 'bodega'},{op: 'numeroPedido', txt: 'numero pedido'}, {op: 'docTmpId', txt: 'documento temporal'}, {op: 'usuarioId', txt: 'usuario'}]);
         if(validacion) throw {msg: validacion};
-        let docTmpId = await this.e008Hlp.finalizarDocumentoTemporalFarmacias(data.empresaId, data.centroUtilidadId, data.bodegaId, data.docTmpId, data.numeroPedido, data.usuarioId);
+        let docTmpId = await this.e008Hlp.finalizarDocumentoTemporalFarmacias(data);
         res.send(this.Glb.r({payload:{docTmpId}}));
     }
 

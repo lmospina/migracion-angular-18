@@ -286,8 +286,8 @@ import { RowHeightCache } from '@swimlane/ngx-datatable';
             {name: 'Pedido', prop: 'numero_pedido', porcent: 5},
             {name: 'Cliente', prop: 'nombre_tercero', porcent: 23.3},
             {name: 'Vendedor', prop: 'nombre_vendendor', porcent: 23.3},
-            {name: 'Fecha', porcent: 6, prop: 'nFecha'},
-            {name: 'Opciones', porcent: 6},
+            {name: 'Fecha', porcent: 9, prop: 'nFecha'},
+            {name: 'Opc', porcent: 3},
         ];
 
         this.columnas.cols = columns;

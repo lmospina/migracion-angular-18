@@ -13,8 +13,8 @@
             <button mat-button  [ngClass]="(sw_facturar === true)?'buttonEstdos _color_white _bg_success btn-xs':'buttonEstdos _color_black _bg_light '" (click)="click_swFacturar()">por facturar</button>
         </div>  -->
         <div>
-                <button mat-button class="_bg_primary _color_white dft_mr_right_20" (click)="generarFactura(true)"> Generar factura por rango de fechas </button>
-                <button mat-button  class ="dft_mr_right_20" [ngClass]="(sw_facturar === true)?'buttonEstdos _color_white _bg_success btn-xs':'buttonEstdos _color_black _bg_light '" (click)="click_swFacturar()">por facturar</button>
+                <button mat-button class="_bg_primary _color_white dft_mr_right_20" (click)="buscarFacturas(false)"> Generar factura por rango de fechas </button>
+                <button mat-button  class ="dft_mr_right_20" [ngClass]="(sw_facturar === true)?'buttonEstdos _color_white _bg_success btn-xs':'buttonEstdos _color_black _bg_light '" (click)="click_swFacturar()">Por Facturar</button>
 
             <app-dft-select-srch-ngx [data]="tiposBusqueda" class="dft_mr_right_10" [value]="tipoBusqueda" (valueChange)="asignar('tipoBusqueda', $event)" >
             </app-dft-select-srch-ngx>
@@ -30,7 +30,7 @@
     <div>
         <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
         #my_table_ class="material striped"
-        [rows]="listaProveedores"
+        [rows]="ordenProveedores"
         [headerHeight]="50" 
         [columnMode]="tabla.ColumnMode.force"
         [rowHeight]="32"
@@ -43,6 +43,18 @@
                     <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['prod'] !== 'dft_action')" style="padding:0px; text-align: center;">
                         {{row[col['prop']]}}
                     </span>
+                    <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Documento')" style="padding:0px; text-align: center;">
+                        {{row['prefijo']}} - {{row['numero']}}
+                    </span>
+                    
+                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')" style="color:#2a4fc6; text-align: center;" (click)="ver_detalleRecepcion(row)"> 
+                        <i class="bi bi-search"></i> 
+                    </button>
+
+                    <button mat-icon-button *ngIf="(col['name'] === 'seleccion' && row['tiene_recepciones']>0)" [ngStyle]="{'color':(row.seleccionado)?'#5cb85c':'#2a4fc6' }" style="text-align: center;" (click)="seleccionarPedido(row)"> 
+                        <i class="bi bi-check-circle-fill"></i> 
+                    </button>
+                    
                 </ng-template>
             </ngx-datatable-column>
         </ngx-datatable>

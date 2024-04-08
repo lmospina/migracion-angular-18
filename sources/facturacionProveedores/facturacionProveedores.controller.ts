@@ -43,8 +43,8 @@ export default class facturacionProveedoresController {
         let validacion = this.Global.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
         data.serverUrl = this.Global.getReqReferer(req)
-        let error = await this.facturacionProveedoresHelpers.listarOrdenesCompraProveedor(data);
-        res.send(this.Global.r(error));
+        let response = await this.facturacionProveedoresHelpers.listarOrdenesCompraProveedor(data);
+        res.send(this.Global.r({error: false, payload:response}));
     }
 
 }

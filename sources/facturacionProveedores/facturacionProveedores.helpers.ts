@@ -447,10 +447,19 @@ class facturacionProveedoresHelpers {
   {
 
     console.log("obj en listarOrdenesCompraProveedor >>> ", obj);
+
+     obj['porFacturar']=('porFacturar' in obj)? Number( obj.porFacturar):0;
+     
     
 
     let ordenes_compra_proveedor = await this.fcProveedores.consultarOrdenesCompraProveedor(obj);
+    console.log("veamo el length >>>>> ", ordenes_compra_proveedor.length);
+
+    ordenes_compra_proveedor.forEach(orden => {
+      orden['total_row']= ordenes_compra_proveedor.length
+    });
     console.log("veamo el ordenes_compra_proveedor >>>>> ", ordenes_compra_proveedor);
+
     
     return ordenes_compra_proveedor;
 

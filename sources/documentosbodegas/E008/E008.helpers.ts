@@ -792,7 +792,7 @@ class E008Helper {
                 pedido
             });
         }
-        await trx.rollback();
+        await trx.commit();
         return response;
 
     }

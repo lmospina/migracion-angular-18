@@ -204,6 +204,7 @@ PedidosFarmaciasHelper {
         * @return {response {error: bool, payload: any[]}}
     */
      async generarPedidoFarmacia(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, multiple: number, tipoProductoId: string, urgenciaId: string, observacion: string, usuarioId: string) {
+        console.log('Todos pasan por aquiiiiiiiii', usuarioId);
         let numeroPedido = null
         let productosContaria = [];
         let pedidoCliente = null;
@@ -217,7 +218,7 @@ PedidosFarmaciasHelper {
 
         let trx = await this.psfsQry.knex.transaction();
         if(productosContaria.length)
-            pedidoCliente = await this.generarPedidoBodegaFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, tipoProductoId, usuarioId, productosContaria, trx);
+            pedidoCliente = await this.generarPedidoBodegaFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, tipoProductoId, usuarioId, productosContaria, urgenciaId, trx);
         console.log('detalle.length - productosContaria.length', detalle.length - productosContaria.length);
 
         if(multiple == 0 || (multiple == 1 && (detalle.length - productosContaria.length) > 0)){
@@ -247,7 +248,7 @@ PedidosFarmaciasHelper {
         return {pedidoFarmacia: numeroPedido, pedidoCliente };
     }
 
-    async generarPedidoBodegaFarmacia(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, observacion: string, tipoProductoId: string, usuarioId: string, detalle: any,trx = null) {
+    async generarPedidoBodegaFarmacia(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, empresaId: string, centroUtilidadId: string, bodegaId: string, observacion: string, tipoProductoId: string, usuarioId: string, detalle: any, urgenciaId ,trx = null) {
         let invalidos = [];
         let noEncontrados = [];
         let porcentaje = 0.07;
@@ -271,7 +272,10 @@ PedidosFarmaciasHelper {
             observacion: `Pedido Generado desde Farmacia ${observacion}`,
             centroUtilidadId: bodegaPedido.centro_utilidad_id,
             bodegaId: bodegaPedido.bodega_id,
+            urgenciaId
         }
+        console.log();
+
         let autoriacionCliente = await this.pscsCtl().pscsHlp.consultarEstadoAutorizacionCliente(data.cliente.tipo_id_tercero, data.cliente.tercero_id);
 
         if(autoriacionCliente.length){
@@ -978,10 +982,12 @@ PedidosFarmaciasHelper {
         let pMultiple = await this.pscsCtl().pscsHlp.pscsQry.verificarPedidoMultiple({pedidoDestino: obj.numeroPedido, swTipoPedido: obj.swTipoPedido});
         console.log('pMultiple ::::::::::::::::::::', pMultiple);
         if(!pMultiple) {if(trx) trx.rollback(); throw {msg: 'Error al verificar producto mutiple automatico farmacia'}};
+        console.log('pedFarmacia ::::::::::::::xx', obj.pedidoFarmacia);
         let pedFarmacia = await this.psfsQry.consultaSolicitudProductosABodegaPrincipal(obj.pedidoFarmacia, false);
         console.log('pedFarmacia ::::::::::::::', pedFarmacia);
         console.log('pedFarmacia?.urgencia_id ::::::::::::::', pedFarmacia?.urgencia_id);
-        let pedido = await this.psfsQry.insertarEncabezadoFarmaciaRelacionadoNumeroPedido(pMultiple.farmacia_id, pMultiple.centro_utilidad, pMultiple.bodega, obj.empresaId, obj.centroUtilidadId, obj.bodegaId, pedFarmacia?.usuario_id || obj.usuarioId, obj.numeroPedido,  pedFarmacia?.observacion || obj.observacion,  pedFarmacia?.urgencia_id, trx);
+        // Por el momento se hace de esta forma ya que cuando es multiple y no creo pedido farmacia no va tener de donde obtener la urgencia.
+        let pedido = await this.psfsQry.insertarEncabezadoFarmaciaRelacionadoNumeroPedido(pMultiple.farmacia_id, pMultiple.centro_utilidad, pMultiple.bodega, obj.empresaId, obj.centroUtilidadId, obj.bodegaId, pedFarmacia?.usuario_id || obj.usuarioId, obj.numeroPedido,  pedFarmacia?.observacion || obj.observacion, pedFarmacia?.urgencia_id || obj.urgenciaId, trx);
         await this.psfsQry.insertarProductosPedidoClienteFarmacia(pedido.solicitud_prod_a_bod_ppal_id, pMultiple.farmacia_id, pMultiple.centro_utilidad, pMultiple.bodega, pedFarmacia?.usuario_id || obj.usuarioId, obj.empresaDesapcho, obj.prefijoDocumento, obj.numeracionDocumento, trx);
         console.log('pedido ::::::::::::::::::::::', pedido);
         await this.psfsQry.actualizarVentasOrdenesPedidoMultipleFarmacias({pedidoFinal: pedido.solicitud_prod_a_bod_ppal_id, pedidoDestino: obj.numeroPedido})

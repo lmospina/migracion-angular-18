@@ -905,7 +905,7 @@ class Query {
         * @return {response {error: bool, payload: any[]}}
     */
     async insertarCaberceraCotizacion(cotizacion: any, transaccion = null){
-        console.log('cotizacion.cliente *********************+', cotizacion.cliente);
+        console.log('cotizacion.cliente *********************+', cotizacion);
         let inserts:any = {
             empresa_id: cotizacion.empresaId,
             tipo_id_tercero: cotizacion.cliente.tipo_id_tercero,
@@ -924,7 +924,7 @@ class Query {
             sw_aprobado_cartera: '0',
             centro_destino: cotizacion.centroUtilidadId,
             bodega_destino: cotizacion.bodegaId,
-            urgencia_id: 0
+            urgencia_id: cotizacion.urgenciaId || 0
         };
 
         if (cotizacion?.sedeSeleccionada?.tercero_id) {
@@ -2025,7 +2025,7 @@ class Query {
 
 
     async __insertarEncabezadoPedidoCliente(cotizacion:any, transaccion:any = null){
-        let urgenciaId = 0;
+        // let urgenciaId = 0;
         let sql = `
             INSERT INTO ventas_ordenes_pedidos(
                 empresa_id,
@@ -2071,7 +2071,7 @@ class Query {
                 COALESCE(b.sw_facturacion_agrupada, '0') as pedido_multiple_farmacia,
                 a.tipo_id_sede,
                 a.sede_id,
-                ${urgenciaId},
+                a.urgencia_id,
                 'Dusoft nuevo'
                 from ventas_ordenes_pedidos_tmp a
                 left join vnts_contratos_clientes AS b on b.tipo_id_tercero = a.tipo_id_tercero and b.tercero_id = a.tercero_id and b.empresa_id = '${(cotizacion.empresaId == 'BQ' ? 'BQ' : '03')}'

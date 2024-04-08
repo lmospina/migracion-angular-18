@@ -721,8 +721,8 @@ class E008Helper {
         let bodegasPedidos:any = await pscsHlp.pscsQry.listarBodegasPedidos({sw_modulo: '0'});
         console.log('Mirame aquiiiiiii',    );
         const pedidoMultiple = await pscsHlp.pscsQry.verificarPedidoMultiple({pedidoDestino: numeroPedido});
-        // if (pedidoMultiple && ((empresaId == bodegasPedidos[1].empresa_id && pedidoMultiple.sw_origen_destino != 0) || (empresaId == bodegasPedidos[0].empresa_id && pedidoMultiple.sw_origen_destino != 1)))
-        //     throw {error :true, msg: 'Se ha presentado un error con el tipo origen del pedido'}
+        if (pedidoMultiple && ((empresaId == bodegasPedidos[1].empresa_id && pedidoMultiple.sw_origen_destino != 0) || (empresaId == bodegasPedidos[0].empresa_id && pedidoMultiple.sw_origen_destino != 1)))
+            throw {error :true, msg: 'Se ha presentado un error con el tipo origen del pedido'}
         if(!(bodegaId.includes(['03', 'BQ', 'HC', 'CH', 'CV'])) && !(bodegasPedidos.map(item => item.bodega_id).includes(bodegaId)))
             throw {error :true, msg: "No llega la bodega de sssion (Comunicarse con Sistemas)", status: 404};
         let tipoPedido:any = await pscsHlp.pscsQry.tipoPedido({numeroPedido, camposAdicionales: true});

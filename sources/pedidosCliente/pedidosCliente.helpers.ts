@@ -1561,10 +1561,10 @@ class PedidosClienteHelper {
 
             if (data.bodegaId !== obj.bodega) {//validar
                 idsPedidos.numeroCotizacionDestino = obj.numeroCotizacionAutomatica;
-                idsPedidos.numeroPedidoDestino = pedido.numeroPedido;
+                idsPedidos.numeroPedidoDestino = pedido.payload;
             } else {
                 idsPedidos.numeroCotizacionOrigen = obj.numeroCotizacionOrigen  ;
-                idsPedidos.numeroPedidoOrigen = pedido.numeroPedido;
+                idsPedidos.numeroPedidoOrigen = pedido.payload;
             }
         }
         await this.pscsQry.__CambioEstadoCotizacionCreacionProducto(data, trx);

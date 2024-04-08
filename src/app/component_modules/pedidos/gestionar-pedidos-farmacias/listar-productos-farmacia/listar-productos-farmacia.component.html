@@ -57,7 +57,7 @@
                     <div *ngIf="(col.name == 'Solicitado')" >
                         <input step="any" class="_input"  type="text" [(ngModel)]="row.cantidad_solicitada" (keypress)="tabla.texto.valNum($event, false)" (keyup)="onIngresarProducto($event, row)" />
                     </div>
-                    <div *ngIf="(col.name == 'Opcion')" class="div_center">
+                    <div *ngIf="(col.name == 'Opc')" class="div_center">
                         <button class="bbtn _bg_default" *ngIf="row.costo > 0 && row.en_farmacia_seleccionada" [disabled]="!this.validaExistenciaCodigo(row) || row.cantidad_solicitada < 0 || row.cantidad_solicitada == null || !expreg.test(row.cantidad_solicitada)" (click)="onIngresarProducto({which:13},row)">
                             <mat-icon style="width: auto;height: auto;">check</mat-icon>
                         </button>

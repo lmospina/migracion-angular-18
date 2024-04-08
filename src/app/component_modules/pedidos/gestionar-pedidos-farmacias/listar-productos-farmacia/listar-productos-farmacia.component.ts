@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { global } from '../../../../helpers_g/global';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
@@ -26,7 +26,7 @@ export interface DialogData {
   templateUrl: './listar-productos-farmacia.component.html',
   styleUrls: ['./listar-productos-farmacia.component.scss']
 })
-export class ListarProductosFarmaciaComponent implements OnInit {
+export class ListarProductosFarmaciaComponent implements OnInit, AfterViewInit {
 
     tiposProducto: Array<any> = [
         {name: 'Todos',class: '_bg_gray', id: '0'},
@@ -63,6 +63,7 @@ export class ListarProductosFarmaciaComponent implements OnInit {
     bods:any = this.tabla.bods;
 
     tipoBusqueda:any = this.tiposBusqueda[0];
+    @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
 
     constructor(public dialogRef: MatDialogRef<ListarProductosFarmaciaComponent>,
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -83,6 +84,13 @@ export class ListarProductosFarmaciaComponent implements OnInit {
         console.log('this.service.emp', this.service.emp);
 
     }
+
+    ngAfterViewInit(): void {
+        const item = this.my_table_.nativeElement;
+        new ResizeObserver((entries) => {
+            this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
+        }).observe(item);
+     }
 
 
     async buscarProductos(event: any) {
@@ -118,15 +126,15 @@ export class ListarProductosFarmaciaComponent implements OnInit {
     inicializarTabla() {
         let width = 90;
         let columns:any = [
-            {name: 'Código', width, prop: 'codigo_producto', mostrar: false},
-            {name: 'Descripción', prop: 'nombre_producto', width: 400},
-            {name: 'Bodega', prop: 'nombre_bodega',width: 20},
-            {name: 'Exist. Farmacia', prop: 'existencia', width: 20},
-            {name: 'Total Exist. Farmacia', prop: 'total_existencias_farmacias', width: 20},
-            {name: 'Exist. Bodega', prop: 'existencias_farmacia', width},
-            {name: 'Disponible', prop: 'disponibilidad_bodega' , width: 20},
-            {name: 'Solicitado', width: 40 , prop: 'cantidad_solicitada', mostrar: false},
-            {name: 'Opcion', width},
+            {name: 'Código', porcent: 10, prop: 'codigo_producto', mostrar: false},
+            {name: 'Descripción', prop: 'nombre_producto', porcent: 47},
+            {name: 'Bodega', prop: 'nombre_bodega',porcent: 9},
+            {name: 'Exist. Farmacia', prop: 'existencia', porcent: 6},
+            {name: 'Total Exist. Farmacia', prop: 'total_existencias_farmacias', porcent: 6},
+            {name: 'Exist. Bodega', prop: 'existencias_farmacia', porcent: 6},
+            {name: 'Disponible', prop: 'disponibilidad_bodega' , porcent: 6},
+            {name: 'Solicitado',  porcent: 6 , prop: 'cantidad_solicitada', mostrar: false},
+            {name: 'Opc', porcent: 4},
         ];
         this.columnas.cols = columns;
         console.log('this.columnas.cols', this.columnas.cols);

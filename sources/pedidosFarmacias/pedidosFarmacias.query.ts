@@ -1777,7 +1777,7 @@ class Query {
         let query = knex.raw(sql, {1: empresaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId});
         console.log('Yeisonn existeRegistroDetalleTemporal', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true);
-        return this.Glb.checkQueryAll(result, 'Error [[existeRegistroDetalleTemporal]]');
+        return this.Glb.checkQueryAll(result);
     }
 
     /**

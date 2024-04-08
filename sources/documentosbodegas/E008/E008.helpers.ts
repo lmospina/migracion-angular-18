@@ -335,6 +335,7 @@ class E008Helper {
         glob.trx = trx;
         if(pedidoFinal){
             let responsablesPedidoDestino = await pscsHlp.pscsQry.obtenerResponsablesDelPedido(pedidoFinal.id_orden_pedido_destino);
+            console.log('0', responsablesPedidoDestino);
             let responsableAsignacion = responsablesPedidoDestino.find(el => el.estado == '6');
             if(!responsableAsignacion) throw {msg: 'No se puedo obtener el responsable del pedido destino'};
             await pscsHlp.asignarResponsablesPedidos(data.numeroPedido, '1', responsableAsignacion.operario_id, responsableAsignacion.usuario_id, trx);
@@ -348,6 +349,7 @@ class E008Helper {
             await this.actualizarTipoDocumentoTemporalClientes(data.docTmpId, data.bodegasDocId, data.numeroPedido, data.usuarioId, data.usuarioId, trx);
             await this.dsbsCtl().dsbsHlp.dsbsQry.auditarMovimientoBodegaTemporal(data.docTmpId, data.usuarioId, true, trx)
         }
+
         if(!trxn) await trx.commit();
     }
 
@@ -363,8 +365,10 @@ class E008Helper {
         glob.trx = trx;
         if(pedidoFinal){
             let responsablesPedidoDestino = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.obtenerResponsablesDelPedido(pedidoFinal.id_orden_pedido_destino);
+            console.log('responsablesPedidoDestino ::::::::::::::::::::::::', responsablesPedidoDestino);
             let responsableAsignacion = responsablesPedidoDestino.find(el => el.estado == '6');
             if(!responsableAsignacion) throw {msg: 'No se puedo obtener el responsable del pedido destino'};
+            await psfsCtl.psfsHlp.asignarResponsablesPedidos(data.numeroPedido, '1', responsableAsignacion.operario_id, responsableAsignacion.usuario_id, trx);
             await psfsCtl.psfsHlp.asignarResponsablesPedidos(data.numeroPedido, estado, responsableAsignacion.operario_id, responsableAsignacion.usuario_id, trx);
         } else await psfsCtl.psfsHlp.asignarResponsablesPedidos(data.numeroPedido, estado, operario.operario_id, data.usuarioId, trx);
         await psfsCtl.psfsHlp.psfsQry.terminarEstadoPedido(data.numeroPedido, ['1', '6'], '1', trx);
@@ -374,7 +378,9 @@ class E008Helper {
             await this.actualizarTipoDocumentoTemporalFarmacias(data.docTmpId, data.bodegasDocId, data.numeroPedido, data.usuarioId, data.usuarioId, trx);
             await this.dsbsCtl().dsbsHlp.dsbsQry.auditarMovimientoBodegaTemporal(data.docTmpId, data.usuarioId, true, trx)
         }
-        if(!trxn) trx.commit();
+        let responsablesPedidoDestino = await this.psfsCtl().psfsHlp.psfsQry.obtenerResponsablesDelPedido(data.numeroPedido);
+        console.log('responsablesPedidoDestino ::::::::::::::::::::::::', responsablesPedidoDestino);
+        if(!trxn) trx.rollback();
     }
 
 

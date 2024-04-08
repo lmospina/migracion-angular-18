@@ -2,6 +2,7 @@ import PedidosFarmaciasQuery from './pedidosFarmacias.query';
 import Global from '../../global_helpers/global.helpers';
 import PedidosClienteController from './../pedidosCliente/pedidosCliente.controller';
 import AutorizacionesHelper from '../autorizaciones/autorizaciones.helpers';
+import { glob } from '../../global_helpers/glob';
 
 
 class
@@ -217,6 +218,7 @@ PedidosFarmaciasHelper {
         }
 
         let trx = await this.psfsQry.knex.transaction();
+        glob.trx = trx;
         if(productosContaria.length)
             pedidoCliente = await this.generarPedidoBodegaFarmacia(farmaciaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, tipoProductoId, usuarioId, productosContaria, urgenciaId, trx);
         console.log('detalle.length - productosContaria.length', detalle.length - productosContaria.length);
@@ -449,6 +451,7 @@ PedidosFarmaciasHelper {
     */
      async eliminarPedidoTemporal(farmaciaDestino: string, centroUtilidadDestino: string, bodegaDestino: string, usuarioId: any) {
         let trx = await this.psfsQry.knex.transaction();
+        glob.trx = trx;
         await this.psfsQry.eliminarDetalleTemporalCompleto(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
         await this.psfsQry.eliminarRegistroEncabezadoTemporal(farmaciaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, trx);
         trx.commit();
@@ -557,6 +560,7 @@ PedidosFarmaciasHelper {
             throw {msg: 'El pedido no puede quedar vacio'};
         if(pedido.estado_actual_pedido === '0'  || pedido.estado_actual_pedido === '5' ||  pedido.estado_actual_pedido === '8' || pedido.estado_actual_pedido === '9' || pedido.estado_actual_pedido === '10'){
             let trx = await this.psfsQry.knex.transaction();
+            glob.trx = trx;
             await this.psfsQry.eliminarProductoDetallePedido(numeroPedido, codigoProducto, trx);
             await this.atHlp().aQuery.eliminarProductoDeAutorizaciones(numeroPedido, codigoProducto, trx);
             let productosAutorizacion = await this.atHlp().aQuery.verificarProductoAutorizadoFarmacia(numeroPedido, trx);
@@ -590,6 +594,7 @@ PedidosFarmaciasHelper {
         else if(prodto.payload[0].valido != '1')
             throw {msg: `La cantidad ingresada o existente '${cantidadSolicitada}' no se admite por la Unidad de Medida.`};
         let trx = await this.psfsQry.knex.transaction();
+        glob.trx = trx;
         await this.psfsQry.updateCantidadesDetallePedido(numeroPedido, codigoProducto, cantidadSolic, cantidadPendiente, trx);
         await this.pscsCtl().pscsHlp.guardarLog({usuarioId, accion: '0', tipoPedido: '1', numeroPedido, empresaId, codigoProducto, cantidadSolicitada, cantidadActual: cantidadSolic} , trx);
         trx.commit();
@@ -633,6 +638,7 @@ PedidosFarmaciasHelper {
                 if(!tipoProductoId)
                     tipoProductoId = validar.productosValidos[0].tipo_producto_id;
                 let trx = await this.psfsQry.knex.transaction();
+                glob.trx = trx;
                 await this.guardarPedidoTemporal(empresaDestino, centroUtilidadDestino, bodegaDestino, empresaId, centroUtilidadId, bodegaId, observacion, urgenciaId, tipoPedido, usuarioId, trx);
                 let detalle = await this.psfsQry.__productosGuardarTemporalPlano(empresaDestino, centroUtilidadDestino, bodegaDestino, usuarioId, validar.productosValidos, trx);
                 if(validar.productosValidos.length != detalle){
@@ -836,6 +842,7 @@ PedidosFarmaciasHelper {
 
         }
         let trx = await this.psfsQry.knex.transaction();
+        glob.trx = trx;
         await this.psfsQry.actualizarEstadoActualPedido(numeroPedido, estado, trx);
         await this.anularCantidadPendientePedidoTrans(empresaId, numeroPedido, usuarioId, trx);
         trx.commit();
@@ -903,6 +910,7 @@ PedidosFarmaciasHelper {
                 throw {msg: `El pedido ${numeroPedido} no pudo ser consultado.`}
         }
         let trx = await this.psfsQry.knex.transaction();
+        glob.trx = trx;
         let asignaciones = await pedidos.map(async numeroPedido => {
                 return await this.asignarResponsablesPedidos(numeroPedido, estadoPedido, responsable, usuarioId, trx);
         });
@@ -923,6 +931,7 @@ PedidosFarmaciasHelper {
         if(!responsables.length || responsables.length < 2)
             throw {msg: `El pedido ${numeroPedido} no ha registrado responsables`}
         let trx = await this.psfsQry.knex.transaction();
+        glob.trx = trx;
         await this.psfsQry.eliminarResponsablesPedidos(numeroPedido, '1', trx);
         await this.psfsQry.actualizarEstadoActualPedido(numeroPedido, '0', trx);
         trx.commit();

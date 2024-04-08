@@ -88,12 +88,12 @@
                                 <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{ obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
                                 {{row[col['prop']]}}
                             </span>
-                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones' && col['name'] !== 'Codigo Producto')"
+                            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opcion' && col['name'] !== 'Codigo Producto')"
                                 style="padding:0px; text-align: center;">
                                 {{row[col['prop']]}}
                             </span>
 
-                            <button mat-icon-button style="color: red; text-align: center;" (click)="eliminarItem(row)">
+                            <button mat-icon-button style="color: red; text-align: center;" *ngIf="(col['name'] == 'Opcion')" (click)="eliminarItem(row)">
                                 <i class="bi bi-x-square-fill"></i>
                             </button>
                         </ng-template>

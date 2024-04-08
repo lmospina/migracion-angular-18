@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, ElementRef, Input, OnInit, ViewChild, AfterViewInit } from '@angular/core';
 import Tabla from 'src/app/helpers_g/tabla';
 import { FacturacionProveedoresService } from 'src/app/services/FacturacionDespachos/facturacion-proveedores/facturacion-proveedores.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
@@ -8,7 +8,7 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
   templateUrl: './recepciones-parciales-fact-proveedores.component.html',
   styleUrls: ['./recepciones-parciales-fact-proveedores.component.scss']
 })
-export class RecepcionesParcialesFactProveedoresComponent implements OnInit {
+export class RecepcionesParcialesFactProveedoresComponent implements OnInit, AfterViewInit {
   
   @Input() tipos_terceros: any = [];
   terminoBusqueda: string = '';
@@ -16,7 +16,8 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit {
   fechaInicio: string = '';
   fechaFin: string = '';
   sw_facturar: boolean = false;
-  listaProveedores:any = [];
+  ordenProveedores:any = [];
+  pedidosSeleccionados:any = [];
 
   tiposBusqueda = [
     {id: 'Nombre', descripcion: "Nombre"},
@@ -28,6 +29,8 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit {
 
   colums: any = { ...this.tabla.columnas };
   config  = {ctrl: this};
+
+  @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
 
   constructor(
     // private router: Router,
@@ -54,15 +57,19 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit {
   }
 
 
-  async buscarFacturas()
+  async buscarFacturas(conPaginacion=true)
   {
+
+    this.sw_facturar = (conPaginacion)?this.sw_facturar:true;
+    this.pedidosSeleccionados = [];
+
     this.loading = true;
     var obj = {
       terminoBusqueda: this.terminoBusqueda,
       tipoBusqueda: this.tipoBusqueda.id,
       fechaInicio: this.fechaInicio,
       fechaFin: this.fechaFin,
-      porFacturar: this.sw_facturar
+      porFacturar: (this.sw_facturar)?1:0
     }
 
     console.log("obj de listarOrdenesCompraProveedor >>>>>> ", obj);
@@ -71,6 +78,45 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit {
     let consultar_productos_traslados = await this.service.get('listarOrdenesCompraProveedor', obj);
     this.loading = false;
     if (this._snackBar.valError(consultar_productos_traslados)) return;
+    this.ordenProveedores= consultar_productos_traslados.payload;
+
+    if (!conPaginacion) {
+      this.ordenProveedores.forEach(pedido => {
+        this.seleccionarPedido(pedido);
+      });
+    }
+    this.inicializarTabla();
+  }
+
+  async seleccionarPedido(row) {
+    var check = row.seleccionado ? !row.seleccionado : true;
+    
+    if (check) {
+      this.pedidosSeleccionados.forEach(pedido => {
+        if (row.recepcion_parcial_id === pedido.recepcion_parcial_id) {
+          this._snackBar.open("la recepcion parcial ya esta seleccioanda", 'w');
+          check = false;
+        }
+        else if (pedido.prefijo !== row.prefijo) {
+          this._snackBar.open("Se deben Facturar Documentos con el mismo prefijo", 'e');
+          check = false;
+        }
+        else if (row.codigo_proveedor_id !== pedido.codigo_proveedor_id) {
+          this._snackBar.open("Se deben Facturar Documentos del mismo proveedor", 'e');
+          check = false;
+        }
+      });
+      this.pedidosSeleccionados.push(row);
+
+    } else {
+      var temp = await this.pedidosSeleccionados.filter(objeto => objeto.recepcion_parcial_id !== row.recepcion_parcial_id);
+      this.pedidosSeleccionados = temp;
+    }
+    row.seleccionado = check;
+  }
+
+  async ver_detalleRecepcion(row)
+  {
 
   }
 
@@ -89,16 +135,24 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns:any = [
-        {name: 'Codigo', prop: 'codigo_producto', width: 225},
-        {name: 'Descripcion', prop: 'descripcion', width: 450},
-        {name: 'Molecula', prop: 'subClase', width: 150 },
-        {name: 'Cantidad', prop: 'cantidad', width: 225},
-        {name: 'Fecha. Vencimiento', prop: 'fecha_vencimiento', width: 150},
-        {name: 'Lote', prop: 'lote', width: 150},
-        {name: 'Opcion',  prop: 'dft_action', width: 150},
-        {name: 'select',  prop: 'dft_action', width: 150},
+        {name: '#OC', prop: 'orden_pedido_id', porcent: 7},
+        {name: '#Recepcion', prop: 'recepcion_parcial_id', porcent: 7},
+        {name: 'Documento', prop: '', porcent: 9},
+        {name: 'Proveedor', prop: 'nombre_tercero', porcent: 24},
+        {name: 'Fecha. Vencimiento', prop: 'fecha_orden', porcent: 6},
+        {name: 'Usuario', prop: 'nombre', porcent: 13},
+        {name: 'Observación',  prop: 'observacion', porcent: 24},
+        {name: 'Opciones',  prop: 'dft_action', porcent: 5},
+        {name: 'seleccion',  prop: 'dft_action', porcent: 5},
     ];
     this.colums.cols = columns;
+}
+
+ngAfterViewInit(): void {
+  const item = this.my_table_.nativeElement;
+  new ResizeObserver((entries) => {
+      this.colums.cols = this.tabla.responseTabla(this.colums.cols, entries);
+  }).observe(item);
 }
 
 }

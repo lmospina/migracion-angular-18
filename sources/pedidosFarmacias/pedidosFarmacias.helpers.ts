@@ -979,7 +979,9 @@ PedidosFarmaciasHelper {
         console.log('pMultiple ::::::::::::::::::::', pMultiple);
         if(!pMultiple) {if(trx) trx.rollback(); throw {msg: 'Error al verificar producto mutiple automatico farmacia'}};
         let pedFarmacia = await this.psfsQry.consultaSolicitudProductosABodegaPrincipal(obj.pedidoFarmacia, false);
-        let pedido = await this.psfsQry.insertarEncabezadoFarmaciaRelacionadoNumeroPedido(pMultiple.farmacia_id, pMultiple.centro_utilidad, pMultiple.bodega, obj.empresaId, obj.centroUtilidadId, obj.bodegaId, pedFarmacia?.usuario_id || obj.usuarioId, obj.numeroPedido,  pedFarmacia?.observacion || obj.observacion,  pedFarmacia?.urgencia_id || obj.urgenciaId, trx);
+        console.log('pedFarmacia ::::::::::::::', pedFarmacia);
+        console.log('pedFarmacia?.urgencia_id ::::::::::::::', pedFarmacia?.urgencia_id);
+        let pedido = await this.psfsQry.insertarEncabezadoFarmaciaRelacionadoNumeroPedido(pMultiple.farmacia_id, pMultiple.centro_utilidad, pMultiple.bodega, obj.empresaId, obj.centroUtilidadId, obj.bodegaId, pedFarmacia?.usuario_id || obj.usuarioId, obj.numeroPedido,  pedFarmacia?.observacion || obj.observacion,  pedFarmacia?.urgencia_id, trx);
         await this.psfsQry.insertarProductosPedidoClienteFarmacia(pedido.solicitud_prod_a_bod_ppal_id, pMultiple.farmacia_id, pMultiple.centro_utilidad, pMultiple.bodega, pedFarmacia?.usuario_id || obj.usuarioId, obj.empresaDesapcho, obj.prefijoDocumento, obj.numeracionDocumento, trx);
         console.log('pedido ::::::::::::::::::::::', pedido);
         await this.psfsQry.actualizarVentasOrdenesPedidoMultipleFarmacias({pedidoFinal: pedido.solicitud_prod_a_bod_ppal_id, pedidoDestino: obj.numeroPedido})

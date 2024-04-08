@@ -52,7 +52,8 @@
                 <button [class]="tabla.getDescripcionEstadoPedidoFarmacia(row.estado_actual_pedido)">{{ row.descripcion_estado_actual_pedido }}</button>
             </div>
             <div *ngIf="(col.name == 'Urgencia')" class="div_center">
-                <mat-icon style="color: {{ row.estado_actual_pedido == '4' ? '#5cb85c' : (row.dias >= row.horas_minimas_urgencia/24 ? 'red' : (row.horas_minimas_urgencia/24 - row.dias == 1  ? '#efb300' : 'black')) }};" [matTooltip]="row.descripcion_urgencia" matTooltipPosition= "right">{{ row.icono_urgencia }} </mat-icon>
+                <i [class]="row.icono_urgencia" style="font-size: 20px; color: {{ row.estado_actual_pedido == '4' ? '#5cb85c' : (row.dias >= row.horas_minimas_urgencia/24 ? 'red' : (row.horas_minimas_urgencia/24 - row.dias == 1  ? '#efb300' : 'black')) }};"></i>
+                {{ row.descripcion_urgencia }}
             </div>
             <div class="div_center">
                 <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opciones')" title="Opciones" [disabled]="habilitarOpciones(row)">

@@ -53,8 +53,9 @@
                     {{ row.descripcion_estado_actual_pedido }}
                 </button>
             </div>
-            <div *ngIf="(col.name == 'Urgencia')" class="div_center">
-                <mat-icon [matTooltip]="row.descripcion_urgencia" matTooltipPosition= "right">{{ row.icono_urgencia }} </mat-icon>
+            <div *ngIf="(col.name == 'Urg')" class="div_center">
+                <i [class]="row.icono_urgencia" [title]="row.descripcion_urgencia"></i>
+
             </div>
             <div class="div_center">
                 <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opciones')" title="Opciones" [disabled]="habilitarOpciones(row)">

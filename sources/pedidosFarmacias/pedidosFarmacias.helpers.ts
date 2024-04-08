@@ -662,7 +662,6 @@ PedidosFarmaciasHelper {
             let msg = '';
             if(!tipoProductoId)
                 tipoProductoId = producto?.tipo_producto_id;
-            producto.cantidad = prod.cantidad;
             if(!producto)
                 msg = 'El codigo no fue encontrado';
             else if(tipoProductoId != producto.tipo_producto_id)
@@ -671,8 +670,11 @@ PedidosFarmaciasHelper {
                 msg = 'La unidad de medida no es valida';
             if(msg)
                 invalidos.push({codigo_producto: prod.codigo, msg})
-            else
+            else{
+                producto.cantidad = prod.cantidad;
                 validos.push(producto);
+            }
+
         })
         return {validos, invalidos};
     }

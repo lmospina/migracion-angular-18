@@ -378,9 +378,9 @@ class E008Helper {
             await this.actualizarTipoDocumentoTemporalFarmacias(data.docTmpId, data.bodegasDocId, data.numeroPedido, data.usuarioId, data.usuarioId, trx);
             await this.dsbsCtl().dsbsHlp.dsbsQry.auditarMovimientoBodegaTemporal(data.docTmpId, data.usuarioId, true, trx)
         }
-        let responsablesPedidoDestino = await this.psfsCtl().psfsHlp.psfsQry.obtenerResponsablesDelPedido(data.numeroPedido);
+        let responsablesPedidoDestino = await this.psfsCtl().psfsHlp.psfsQry.obtenerResponsablesDelPedido(data.numeroPedido, trx);
         console.log('responsablesPedidoDestino ::::::::::::::::::::::::', responsablesPedidoDestino);
-        if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
     }
 
 

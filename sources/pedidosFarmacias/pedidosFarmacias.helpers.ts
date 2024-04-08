@@ -381,10 +381,12 @@ PedidosFarmaciasHelper {
             if(estadoPedido === '4' || estadoPedido == '5' || estadoPedido == '3' || estadoPedido == '9'){
                 return 0;
             } else {
-                let pedidoMultiple = await this.psfsQry.consultarPedidoMultipleFarmacia(numeroPedido, trx);
-                if (pedidoMultiple.length > 0){
-                    await this.psfsQry.actualizarResponsablePedidoFinalFarmacia(numeroPedido, usuarioId, trx);
-                }
+                // let pedidoMultiple = await this.psfsQry.consultarPedidoMultipleFarmacia(numeroPedido, trx);
+                // if (pedidoMultiple.length > 0){
+                //     await this.psfsQry.actualizarResponsablePedidoFinalFarmacia(numeroPedido, usuarioId, trx);
+                // }
+
+
                 // else{
                 //     await this.psfsQry.actualizarResponsableAuditorBodegasFarmacia(numeroPedido, usuarioId, estadoPedido, trx)
                 // }

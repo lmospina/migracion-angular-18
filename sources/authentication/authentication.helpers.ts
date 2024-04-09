@@ -89,9 +89,12 @@ class AuthenticationHelper {
         _sesion_usuario = await this.AuthenticationQuery.set(usuario, trx)
       }
       
+      /* Se debe activar cuando este funcionando lo de cambio de contraseña
       if (usuario.pass_vencido) {
         throw {msg:'La contraseña ha caducado', obj: {auth_token: _sesion_usuario.auth_token, usuario_id: usuario.usuario_id} };
       }
+      */
+
       sesion_usuario = _sesion_usuario;
       sesion_usuario.admin = usuario.sw_admin;
       usuario.ip = obj.ip;

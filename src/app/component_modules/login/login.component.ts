@@ -50,14 +50,14 @@ export class LoginComponent implements OnInit {
 
   async doLogin() {
     //muestra el loader
-    // this.comunicacionesService.showLoader(); // volver activar 
+    this.comunicacionesService.showLoader(); // volver activar 
     //realiza la petición
     const respuestaLogin = await this.comunicacionesService.postRequest(ApiRoutes.authentication.login, { userName: this.usuario, password: this.password, device: 'web', appId: 'dusoft-web'});
     console.log('login :::::::::::::', respuestaLogin);
     // const respuestaLogin = await Promise.resolve(login);
     //oculta el loader
     console.log("No entro", this.usuario);
-    // this.comunicacionesService.hideLoader(); // volver activar 
+    this.comunicacionesService.hideLoader(); // volver activar 
 
     // renderiza el layout dependiendo de si la respuesta es o no exitosa
     if (!respuestaLogin.error) {
@@ -65,6 +65,7 @@ export class LoginComponent implements OnInit {
       this.comunicacionesService.loginExitoso(respuestaLogin);
       this.successLogin()
     } else {
+      // this.errorLogin(respuestaLogin.msg  || respuestaLogin.payload);
       this.errorLogin(respuestaLogin);
     }
   }
@@ -81,45 +82,52 @@ export class LoginComponent implements OnInit {
 
   // errorLogin(mensajeError: any) {
   errorLogin(data: any) {
-    //update layout in error case
-    // this.dialog.open(DftAlertMessageOneBtnComponent,
-    //   {
-    //     /*width: "330px",
-    //     height: "400px",*/
-    //     disableClose: true,
-    //     data: {
-    //       titulo: "Error!!",
-    //       mensaje: mensajeError || 'Se ha generado un error al iniciar sesión',
-    //       buttons: {
-    //         cancel: false,
-    //         confirm: false,
-    //         info: true
-    //       }
-    //     }
-    //   }
-    // );
+    // update layout in error case
+    console.log("errorLogin ------------------------ ", data);
+    
+    if (data.status != 409) {
+      this.dialog.open(DftAlertMessageOneBtnComponent,
+        {
+          /*width: "330px",
+          height: "400px",*/
+          disableClose: true,
+          data: {
+            titulo: "Error!!",
+            mensaje: data.msg || 'Se ha generado un error al iniciar sesión',
+            buttons: {
+              cancel: false,
+              confirm: false,
+              info: true
+            }
+          }
+        }
+      );
+      
+    }else{
+      const dialogRef = this.dialog.open(dialogSesionActiva, {
+        data: data,
+        maxWidth: '24vw',
+        width: '100%',
+        // maxHeight: '55vh',
+        // height: '100%',
+        disableClose: true,
+      });
+  
+      dialogRef.afterClosed().subscribe(async result => { 
+        console.log("que llega en result ------------------- ", result);
+        if (result) {
+          this.comunicacionesService.showLoader()
+          // let result = await this.comunicacionesService.post('cerrarSesiones', data.payload.conexiones);
+          let result = await this.comunicacionesService.postRequest(ApiRoutes.authentication.cerrarSesiones, data.payload.conexiones);
+          this.comunicacionesService.hideLoader()
+          if (this._snackBar.valError(result)) return;
+          this._snackBar.open(`Se eliminaron las otras sesiones`);
+          await this.doLogin()
+        }
+      })
 
-    const dialogRef = this.dialog.open(dialogSesionActiva, {
-      data: data,
-      maxWidth: '24vw',
-      width: '100%',
-      // maxHeight: '55vh',
-      // height: '100%',
-      disableClose: true,
-    });
+    }
 
-    dialogRef.afterClosed().subscribe(async result => { 
-      console.log("que llega en result ------------------- ", result);
-      if (result) {
-        this.comunicacionesService.showLoader()
-        // let result = await this.comunicacionesService.post('cerrarSesiones', data.payload.conexiones);
-        let result = await this.comunicacionesService.postRequest(ApiRoutes.authentication.cerrarSesiones, data.payload.conexiones);
-        this.comunicacionesService.hideLoader()
-        if (this._snackBar.valError(result)) return;
-        this._snackBar.open(`Se eliminaron las otras sesiones`);
-        await this.doLogin()
-      }
-    })
   }
 
 

@@ -103,7 +103,6 @@
                                 rowHeight="auto"
                                 [limit]="15"
                                 [scrollbarH]="tabla.scrollH"
-                                [reorderable]="true"
                             >
                                 <ngx-datatable-column *ngFor="let col of columnas2.cols;" class="dft_row_width" [prop]="col.prop" [name]="col.name" [canAutoResize]="true">
                                     <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
@@ -179,7 +178,7 @@
                     [limit]="3"
                     [footerHeight]="50"
                     [scrollbarH]="tabla.scrollH">
-                    <ngx-datatable-column *ngFor="let col of columnas.cols;" class="dft_row_width" [name]="col.name" [canAutoResize]="true">
+                    <ngx-datatable-column *ngFor="let col of columnas.cols;" class="dft_row_width" [prop]="col.prop" [name]="col.name" [canAutoResize]="true">
                         <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
                             <span *ngIf="row[col.prop] !== 'dft_action'">{{row[col.prop]}}</span>
                             <div class="div_center" *ngIf="col.name == 'Opciones'">
@@ -286,7 +285,6 @@
                                     [footerHeight]="50"
                                     [limit]="15"
                                     [scrollbarH]="tabla.scrollH"
-                                    [reorderable]="true"
                                 >
                                     <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width" [canAutoResize]="true">
                                         <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>

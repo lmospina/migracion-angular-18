@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ListarOrdenesComponent } from '../listar-ordenes.component';
 import { OrdenesCompraService } from '../../../../services/ordenescompra/ordenesCompra.service';
@@ -21,7 +21,7 @@ import { MatChipInputEvent } from '@angular/material/chips';
   styleUrls: ['./form-crear-orden-compra.component.scss']
 })
 
-export class FormCrearOrdenCompraComponent implements OnInit {
+export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
 
   empresaId : any;
   scrollH : boolean = false;
@@ -74,6 +74,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   config  = {ctrl: this};
   listarDetalleOCConNovedad: any[] = []
   columnas:any = {...this.tabla.columnas};
+  columnas3:any = {...this.tabla.columnas};
   columnas2:any = {...this.tabla.columnas};
   laboratorio: any;
   tituloClick: String = 'Click para editar'
@@ -83,6 +84,9 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   valueBodegas: any 
   opened_: boolean;
   borrarBodega: boolean = false
+  @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_1: ElementRef;
+  @ViewChild('my_table_0', { static: false, read: ElementRef }) my_table_0: ElementRef;
+  @ViewChild('my_table_2', { static: false, read: ElementRef }) my_table_2: ElementRef;
 
   constructor(
     public dialogRef: MatDialogRef<ListarOrdenesComponent>,
@@ -95,11 +99,37 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       dialogRef.disableClose = true;
     }
 
+
+  ngAfterViewInit(): void {
+    const item1 = this.my_table_1?.nativeElement;
+    if (item1) {
+      new ResizeObserver((entries) => {
+        this.columnas2.cols = this.tabla.responseTabla(this.columnas2.cols, entries);
+      }).observe(item1);
+    }
+
+    const item2 = this.my_table_2?.nativeElement;
+    if (item2) {
+      new ResizeObserver((entries) => {
+        this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
+      }).observe(item2);
+    }
+
+    const item3 = this.my_table_0?.nativeElement;
+    if (item3) {
+      new ResizeObserver((entries) => {
+        this.columnas3.cols = this.tabla.responseTabla(this.columnas3.cols, entries);
+      }).observe(item3);
+    }
+
+  }
+
   async ngOnInit(){
     console.log("this.data.vista ----------------------------------- ",this.data);
     await this.subscribeOpenedMenu()
     await this.inicializarTablaProductos()
     await this.inicializarTablaNew();
+    this.ngAfterViewInit()
     await this.tabla.resizeTable(300);
     
     if (this.data.vista != 0) {
@@ -107,6 +137,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
         this.vistaDisable = true
         this.disableButton = true
         await this.inicializarTablaProductos()
+        this.ngAfterViewInit()
         await this.tabla.resizeTable(300);
       }
       
@@ -130,11 +161,13 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       await this.inicializarTablaProductos()
       await this.inicializarTablaNew();
       // this.resizeTable(600);
+      this.ngAfterViewInit()
       this.tabla.resizeTable(600)
       this.undNegocio.push(this.data.undNegocioVista)
       this.negocioSeleccionado = this.undNegocio[0].id
     }else if (this.data.vista == 3 ) {
       await this.inicializarTablaNovedades()
+      this.ngAfterViewInit()
       await this.tabla.resizeTable(300)
     }else if (this.data.vista != 3 && this.data.vista != 0){
       console.log("this.data.vista != 3 && this.data.vista != 0 -------------- ", this.data);
@@ -150,9 +183,11 @@ export class FormCrearOrdenCompraComponent implements OnInit {
       await this.inicializarTablaProductos()
       await this.inicializarTablaNew();
       // this.resizeTable(600);
+      this.ngAfterViewInit()
       await this.tabla.resizeTable(300)
     }
 
+    this.ngAfterViewInit()
   }
 
   async listarProveedores(obj){
@@ -370,15 +405,15 @@ export class FormCrearOrdenCompraComponent implements OnInit {
 
   inicializarTablaNovedades() {
     let columns:any = [
-      {name: 'Codigo Producto', prop: 'codigo_producto', width: 100},
-      {name: 'Descripcion', prop: 'descripcion_producto', width: 600},
-      {name: 'Novedad', prop: 'novedad', width: 90},
-      {name: 'F/Disponible', prop: '', width: 90},
-      {name: 'Observacion', prop: 'descripcion_novedad', width: 150},
-      {name: 'Archivos', prop: 'cantidad_archivos', width: 60},
-      {name: 'Opciones', prop: 'opciones', width: 90},
+      {name: 'Codigo Producto', prop: 'codigo_producto', porcent: 5},
+      {name: 'Descripcion', prop: 'descripcion_producto', porcent: 30},
+      {name: 'Novedad', prop: 'novedad', porcent: 3},
+      {name: 'F/Disponible', prop: '', porcent: 3},
+      {name: 'Observacion', prop: 'descripcion_novedad', porcent: 20},
+      {name: 'Archivos', prop: 'cantidad_archivos', porcent: 3},
+      {name: 'Opciones', prop: 'opciones', porcent: 5},
     ];
-    this.columnas.cols = columns;
+    this.columnas3.cols = columns;
   }
 
   obtenerProveedor(event: any){
@@ -419,13 +454,13 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   inicializarTablaNew(){
     let width = 150;
     let columns:any = [
-      {name: 'Codigo Producto', prop: 'codigo_producto', width: 1},
-      {name: 'Descripcion', prop: 'descripcion_producto', width: 1},
-      {name: 'Estado Invima', prop: 'estado_invima', width: 1},
-      {name: 'Precio Regulado', prop: 'precio_regulado', width: 1},
-      {name: 'Ultima Compra', prop: 'ultima_compra', width: 1},
-      {name: 'Cantidad', prop: 'cantidad', width: 1},
-      {name: 'Opciones', prop: 'opciones', width: 1},
+      {name: 'Codigo Producto', prop: 'codigo_producto', porcent: 5},
+      {name: 'Descripcion', prop: 'descripcion_producto', porcent: 35},
+      {name: 'Estado Invima', prop: 'estado_invima', porcent: 3},
+      {name: 'Precio Regulado', prop: 'precio_regulado', porcent: 4},
+      {name: 'Ultima Compra', prop: 'ultima_compra', porcent: 4},
+      {name: 'Cantidad', prop: 'cantidad', porcent: 4},
+      {name: 'Opciones', prop: 'opciones', porcent: 3},
     ];
     this.columnas.cols = columns
   }
@@ -441,19 +476,15 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   inicializarTablaProductos(){
     let width = 150;
     let columns2:any = [
-      {name: 'Codigo Producto', prop: 'codigo_producto', width: 1},
-      {name: 'Descripcion', prop: 'descripcion_producto', width: 250},
-      {name: 'Politicas', prop: 'politicas', width: 1},
-      {name: 'Cantidad Solicitada', prop: 'cantidad_solicitada', width: 1},
-      {name: 'Cantidad Pendiente', prop: 'cantidad_pendiente', width: 1},
-      {name: 'Iva', prop: 'iva', width: 1},
-      {name: 'Ultima Compra', prop: 'ultima_compra', width: 1},
-      {name: 'Opciones', prop: 'opciones', width: 1},
+      {name: 'Codigo Producto', prop: 'codigo_producto', porcent: 5},
+      {name: 'Descripcion', prop: 'descripcion_producto', porcent: 35},
+      {name: 'Politicas', prop: 'politicas', porcent: 4},
+      {name: 'Cantidad Solicitada', prop: 'cantidad_solicitada', porcent: 4},
+      {name: 'Cantidad Pendiente', prop: 'cantidad_pendiente', porcent: 4},
+      {name: 'Iva', prop: 'iva', porcent: 4},
+      {name: 'Ultima Compra', prop: 'ultima_compra', porcent: 4},
+      {name: 'Opciones', prop: 'opciones', porcent: 3},
     ];
-    columns2.forEach(col => {
-      // col.width = (col.width / totalWidth) * 100 + '%';
-      col.width = col.width + '%';
-    });
     this.columnas2.cols = columns2
   }
 
@@ -479,6 +510,7 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     // this.inicializarTabla(this.allproductsobj, this.allproducts);
     // this.resizeTable(600);
     this.inicializarTablaNew()
+    this.ngAfterViewInit()
     this.tabla.resizeTable(600)
   }
 

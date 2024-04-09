@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, Inject } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, Inject, AfterViewInit } from '@angular/core';
 import { formatDate } from '@angular/common';
 import { OrdenesCompraService } from '../../../services/ordenescompra/ordenesCompra.service';
 import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
@@ -19,7 +19,7 @@ import  ComunicacionesService  from '../../../services/comunicaciones.service';
   templateUrl: './listar-ordenes.component.html',
   styleUrls: ['./listar-ordenes.component.scss']
 })
-export class ListarOrdenesComponent implements OnInit {
+export class ListarOrdenesComponent implements OnInit, AfterViewInit {
 
   opened_: boolean;
   listadoAutorizaciones: any[] = [];
@@ -55,6 +55,7 @@ export class ListarOrdenesComponent implements OnInit {
   imgBase64 = "";
   columnas:any = {...this.tabla.columnas};
   laboratorios: any
+  @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_1: ElementRef;
 
   constructor(private OrdenesCompraService: OrdenesCompraService,
     // @Inject(MAT_DIALOG_DATA) public data: any,
@@ -74,6 +75,13 @@ export class ListarOrdenesComponent implements OnInit {
     this.inicializarTabla();
     this.tabla.resizeTable(300);
     this.obtenerLaboratorios()
+  }
+
+  ngAfterViewInit(): void {
+    const item0 = this.my_table_1.nativeElement;
+    new ResizeObserver((entries) => {
+        this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
+    }).observe(item0);
   }
 
   subscribeOpenedMenu(){
@@ -448,33 +456,20 @@ export class ListarOrdenesComponent implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns:any = [
-      {name: 'Nov', prop: 'alerta_ingreso', width: 1},
-      {name: 'Orden', prop: 'numero_orden', width: 1},
-      {name: 'Proveedor', prop: 'nombre_proveedor', width: 330},
-      {name: 'Estado', prop: 'descripcion_estado', width: 1},
-      {name: 'Observacion', prop: 'observacion', width: 300},
-      {name: 'Bodega', prop: 'nombre_bodega', width: 100},
-      {name: 'Digitacion', prop: 'estado_digitacion', width: 1},
-      {name: 'F Registro', prop: 'fecha_registro', width: 1},
-      {name: 'F Recibida', prop: 'fecha_recibido', width: 1},
-      {name: 'F Verificacion', prop: 'fecha_verificado', width: 1},
-      {name: 'F Ingreso', prop: 'fecha_ingreso', width: 1},
-      {name: 'Opciones', prop: 'opciones', width: 1},
+      {name: 'Nov', prop: 'alerta_ingreso', porcent: 2},
+      {name: 'Orden', prop: 'numero_orden', porcent: 3},
+      {name: 'Proveedor', prop: 'nombre_proveedor', porcent: 28},
+      {name: 'Estado', prop: 'descripcion_estado', porcent: 2},
+      {name: 'Observacion', prop: 'observacion', porcent: 20},
+      {name: 'Bodega', prop: 'nombre_bodega', porcent: 5},
+      {name: 'Digitacion', prop: 'estado_digitacion', porcent: 5},
+      {name: 'F Registro', prop: 'fecha_registro', porcent: 3},
+      {name: 'F Recibida', prop: 'fecha_recibido', porcent: 3},
+      {name: 'F Verificacion', prop: 'fecha_verificado', porcent: 3},
+      {name: 'F Ingreso', prop: 'fecha_ingreso', porcent: 3},
+      {name: 'Opciones', prop: 'opciones', porcent: 2},
     ];
-    // this.autorizacionesObj.columns = columns;
 
-    // Calcular el ancho total de las columnas
-    const totalWidth = columns.reduce((total, col) => total + col.width, 0);
-
-    console.log("this.totalWidth ---------------------- ", totalWidth);
-    // Calcular los anchos relativos en porcentaje
-    columns.forEach(col => {
-      // col.width = (col.width / totalWidth) * 100 + '%';
-      col.width = col.width + '%';
-    });
-    console.log("this.columnas ---------------------- ", this.columnas);
-    
-    
     this.columnas.cols = columns;
   }
 

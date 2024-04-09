@@ -104,7 +104,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             this.modificacion = state.modificacion;
             this.consultarPedido(this.pedido.numeroPedido);
         }
-    
+
         let dataSubscription;
         dataSubscription = this.route.data.subscribe((data) => {
             this.pedido.tipo = data.tipo;
@@ -624,7 +624,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
             if(result?.response?.validos){
                 this.pedido.esTemporal = true;
-
+                this.pedido.multiple = this.pedido.tipo;
                 this._snackBar.open(`Se cargaron ${result.response.validos} pruebas satisfactoriamente`);
                 let detalle = await this.consultarDetallePedidoTemporal();
                 if(!this.pedido.tipoProductoId){

@@ -2576,7 +2576,7 @@ class Query {
      async insertarDetalleCotizacionCliente(cotizacion:any, transaccion = null){
 
         if(cotizacion.control == true){
-            let observacionCartera = 'Aprobado automatico de ' + cotizacion.numeroCotizacion + ' - ' + cotizacion.nombreUsuario;
+            // let observacionCartera = 'Aprobado automatico de ' + cotizacion.numeroCotizacion + ' - ' + cotizacion.nombreUsuario;
             let sql = `
             INSERT INTO ventas_ordenes_pedidos_d_tmp(
                 pedido_cliente_id_tmp,
@@ -2599,7 +2599,7 @@ class Query {
                 a.codigo_producto,
                 a.porc_iva,
                 a.numero_unidades,
-                (select  (i.costo_ultima_compra / (1+(a.porc_iva/100)))  from inventarios i inner join bodegas_pedidos bp on bp.empresa_id = i.empresa_id and bp.sw_modulo = '1' where i.codigo_producto = a.codigo_producto and  bp.empresa_id != b.empresa_id) * (1 + ${cotizacion.porcentaje}) as valor_unit_sin_iva,
+                (select case when ((i.costo_ultima_compra / (1+(a.porc_iva/100))) * (1 + ${cotizacion.porcentaje})) > i.precio_regulado and i.precio_regulado > 0 then i.precio_regulado else ((i.costo_ultima_compra / (1+(a.porc_iva/100))) * (1 + ${cotizacion.porcentaje})) end  from inventarios i inner join bodegas_pedidos bp on bp.empresa_id = i.empresa_id and bp.sw_modulo = '1' where i.codigo_producto = a.codigo_producto and  bp.empresa_id != b.empresa_id)  as valor_unit_sin_iva,
                 a.fecha_registro,
                 a.usuario_id,
                 a.empresa_origen_producto,

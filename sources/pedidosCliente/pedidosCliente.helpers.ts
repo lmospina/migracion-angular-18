@@ -844,6 +844,7 @@ class PedidosClienteHelper {
         console.log('result *************', result);
         let resp = [];
         result.forEach( item => {
+            item.pedidoMultiple = data.pedidoMultiple;
             resp = [...resp, ...this.validacionesRegulados(item, true)];
         })
         let texto = resp.join(', ');
@@ -869,7 +870,7 @@ class PedidosClienteHelper {
             texto = `${bis} esta marcado como regulado pero no tiene precio regulado`;
         else if(item.sw_regulado == '0' && precio_regulado > 0)
             texto = `${bis} no sta marcado como regulado pero tiene precio regulado`;
-        else if(precio_regulado > 0 && valor_unitario > precio_regulado)
+        else if(precio_regulado > 0 && valor_unitario > precio_regulado && item.pedidoMultiple !== true) // item.pedidoMultiple indica si se esta creando el pedido automatico en la contraria para que no valide , ya que en coaso de que supere el regulado , tomara el regulado.
             texto = `${bis} supera el precio regulado`;
 
         if(texto)
@@ -1565,7 +1566,7 @@ class PedidosClienteHelper {
             }
             let total = grupos[key].map(item => item.total).reduce((value, current) => parseFloat(current) + value ,0);
             console.log('todo ****************************',  total, todo);
-            let pedido:any = await this.generarPedido({numeroCotizacion: obj.numeroCotizacionAutomatica, empresaId: obj.empresa, centroUtilidadId: obj.centroUtilidad, bodegaId: obj.bodega, total, usuarioId: data.usuarioId, esPedidoMultiple: true}, trx);
+            let pedido:any = await this.generarPedido({numeroCotizacion: obj.numeroCotizacionAutomatica, empresaId: obj.empresa, centroUtilidadId: obj.centroUtilidad, bodegaId: obj.bodega, total, usuarioId: data.usuarioId, esPedidoMultiple: true, pedidoMultiple: obj.porcentaje > 0}, trx);
             console.log('pedido *************************************', pedido);
 
             if (data.bodegaId !== obj.bodega) {//validar

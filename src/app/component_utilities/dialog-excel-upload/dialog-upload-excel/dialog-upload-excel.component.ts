@@ -5,6 +5,7 @@ import { DialogConfirmComponent } from './../../../component_modules/ordenescomp
 import upload from './../../../helpers_g/global'
 import * as XLSX from 'xlsx';
 import { SnackBarService } from './../../../services/snackBar/snack-bar.service';
+import ComunicacionesService from './../../../services/comunicaciones.service';
 
 type AOA = any[][];
 
@@ -36,6 +37,7 @@ export class DialogUploadExcelComponent {
         @Inject(MAT_DIALOG_DATA) public info: any,
         // private _snackBar: MatSnackBar,
         public dialog: MatDialog,
+        public cService: ComunicacionesService,
         private _snackBar: SnackBarService)
       { }
 
@@ -174,7 +176,7 @@ export class DialogUploadExcelComponent {
                 keys.forEach((key, index) => (object[key] = item.at(index)));
                 return [object];
                 } else return [];
-                
+
             });
             data = obj;
 
@@ -184,7 +186,9 @@ export class DialogUploadExcelComponent {
             //Ejecuta la funcion envidada
             let resp = [data];
             if(this.infoAdicional) resp.push(this.adicional)
+            this.cService.showLoader();
             let response: any = await this.metodo.apply(this.ctrl, resp);
+            this.cService.hideLoader();
             console.log('response ::::::::::::::::::', response);
 
             //Valida si retornaron un boolean indicando si se cierra el modal o la propiedad cloese dentro del objeto

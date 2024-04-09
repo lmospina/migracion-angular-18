@@ -705,7 +705,6 @@ PedidosFarmaciasHelper {
                 let productosSeleccionados = this.__productosSeleccionado(productosBusqueda, control);
                 console.log('productosSeleccionados :::::::::::::::::::::::::::::::::::::::::::', productosSeleccionados);
                 var productosSel = (productosSeleccionados.length > 0) ? productosSeleccionados[0] : null;
-                console.log('_producto :::::::::::::::::::::::::::::::::::::::::::', productosSel.cantidad_total_bodegas);
                 if (!productosSel){
                     _producto.msg = 'No esta habilitado en la farmacia origen';
                     productosInvalidos.push(_producto);
@@ -827,14 +826,16 @@ PedidosFarmaciasHelper {
             }
         })
 
-        console.log("Termina");
+        console.log("Termina", listaProductos);
         if(!continuar)
             return listaProductos;
-        else if(control.cantidad_solicitada>control.sumaTotalExis){
+        else if(control.cantidad_solicitada > control.sumaTotalExis){
             listaProductos=[];
-            listaProductos[0]={cantidad_total_bodegas:control.sumaTotalExis,disponibilidad_bodega:control.sumaTotalExis};
+            if(listaProductos.length)
+                listaProductos[0]={cantidad_total_bodegas:control.sumaTotalExis,disponibilidad_bodega:control.sumaTotalExis};
         }else{
-            listaProductos[0].cantidad_total_bodegas=control.sumaTotalExis;
+            if(listaProductos.length)
+                listaProductos[0].cantidad_total_bodegas=control.sumaTotalExis;
         }
         return listaProductos;
     }

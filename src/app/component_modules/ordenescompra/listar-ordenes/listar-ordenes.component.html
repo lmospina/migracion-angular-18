@@ -36,7 +36,6 @@
     rowHeight="auto"
     [limit]="25"
     [scrollbarH]="tabla.scrollH"
-    [reorderable]="true"
   >    
   <!-- #my_table_ class="material striped"
     [rows]="listadoOrdenes" 
@@ -46,7 +45,7 @@
     [limit]="25"
     [footerHeight]="50"
     [scrollbarH]="tabla.scrollH" -->    
-    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [canAutoResize]="true">
+    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
       <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
 
         <div *ngIf="col.name == 'Nov' && row.total_novedades > 0 && row.alerta_ingreso == '1' && row.total_archivos > 0">

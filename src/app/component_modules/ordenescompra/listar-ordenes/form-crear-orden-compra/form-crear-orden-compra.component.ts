@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, HostListener } from '@angular/core';
+import { Component, OnInit, Inject } from '@angular/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ListarOrdenesComponent } from '../listar-ordenes.component';
 import { OrdenesCompraService } from '../../../../services/ordenescompra/ordenesCompra.service';
@@ -6,7 +6,6 @@ import { ColumnMode } from '../../../../../../node_modules/@swimlane/ngx-datatab
 import Texto from '../../../../helpers_g/texto';
 import Tabla from '../../../../helpers_g/tabla';
 import Fecha from '../../../../helpers_g/fecha';
-import Ramdom from '../../../../helpers_g/random';
 import { MatStepper } from '@angular/material/stepper';
 import { FormDetalleProducto } from './form-detalle-producto/form-detalle-producto.component';
 import { formatDate } from '@angular/common';
@@ -15,9 +14,6 @@ import upload from 'src/app/helpers_g/global';
 import { DialogConfirmComponent } from '../form-cargar-orden-compra/dialog-confirm/dialog-confirm.component';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
 import { MatChipInputEvent } from '@angular/material/chips';
-import { Observable, Subscriber } from 'rxjs';
-
-type AOA = any[][];
 
 @Component({
   selector: 'app-form-crear-orden-compra',
@@ -197,21 +193,23 @@ export class FormCrearOrdenCompraComponent implements OnInit {
   }
 
   async guardarBodega(){
-    this.OrdenesCompraService.comunicacionesService.showLoader()
-    let terceroDestino = {
-      tercero_id : this.valueBodegas?.tercero_id,
-      tipo_id_tercero : this.valueBodegas?.tipo_id_tercero,
-      ordenCompraId : this.codigoOrdenCompra
+    if (this.codigoOrdenCompra != '0') {
+      this.OrdenesCompraService.comunicacionesService.showLoader()
+      let terceroDestino = {
+        tercero_id : this.valueBodegas?.tercero_id,
+        tipo_id_tercero : this.valueBodegas?.tipo_id_tercero,
+        ordenCompraId : this.codigoOrdenCompra
+      }
+  
+      let obj = {
+        terceroDestino: terceroDestino,
+        borrarBodega: this.borrarBodega
+      }
+  
+      let result = await this.OrdenesCompraService.post('guardarBodega', obj)
+      this.OrdenesCompraService.comunicacionesService.hideLoader()
+      if(this._snackBar.valError(result)) return []
     }
-
-    let obj = {
-      terceroDestino: terceroDestino,
-      borrarBodega: this.borrarBodega
-    }
-
-    let result = await this.OrdenesCompraService.post('guardarBodega', obj)
-    this.OrdenesCompraService.comunicacionesService.hideLoader()
-    if(this._snackBar.valError(result)) return []
   }
 
   validaTitulo(producto){
@@ -290,6 +288,12 @@ export class FormCrearOrdenCompraComponent implements OnInit {
     this[campo] = $event;
     if (campo == 'valueProveedores') {
       this.proveedorSeleccionado = $event.id
+      console.log("$event ------------------------ ", $event);
+      
+      if ($event.observacion_contrato) {
+        
+        this.observacion = $event.observacion_contrato
+      }
     }else if(campo == 'valueBodegas'){
       this.bodegaSeleccionada = $event.id;
       this.tipoBodegaSeleccionada = $event.tipoIdTercero;

@@ -183,7 +183,8 @@ class Query {
         let sql = `select
                         "ter" .*,
                         "p" .*,
-                        "ter"."nombre_tercero" as "nombre_proveedor"
+                        "ter"."nombre_tercero" as "nombre_proveedor",
+                        i.observacion_contrato
                     from
                         "terceros" as "ter"
                     inner join
@@ -207,20 +208,29 @@ class Query {
                                 and estado = '1'
                                     )
                                 )
+                    left join
+                        (
+                            select
+                                bb.codigo_proveedor_id,
+                                bb.observaciones as observacion_contrato
+                            from
+                                contratacion_produc_proveedor bb
+                        ) as i
+                        on p.codigo_proveedor_id = i.codigo_proveedor_id
                     where
                         (
-                                    "ter"."tipo_id_tercero" ilike :1
+                            "ter"."tipo_id_tercero" ilike :1
                             or "ter"."tercero_id" ilike :1
                             or "ter"."nombre_tercero" ilike :1
                             or "ter"."direccion" ilike :1
                             or "ter"."telefono" ilike :1
-                                )
+                        )
                     order by
                         "ter"."nombre_tercero" asc`;
 
 
         const query_0 = knex.raw(sql, { 1: "%" + obj.filtro + "%", 2: "" + obj.empresaId + "" });
-        console.log("listarProveedores Query ------------------- ", query_0.toString());
+        // console.log("listarProveedores Query ------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 

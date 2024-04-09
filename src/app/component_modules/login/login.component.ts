@@ -1,13 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import  ComunicacionesService  from '../../services/comunicaciones.service';
 import { Router } from "@angular/router";
 import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
-import { MatDialog } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import ApiRoutes from '../../lib/API_routes';
-
+import Tabla from 'src/app/helpers_g/tabla';
 import { CambiarPasswordComponent } from '../../component_utilities/cambiar-password/cambiar-password.component';
 import { environment } from 'src/environments/environment';
-import { toJSDate } from '@ng-bootstrap/ng-bootstrap/datepicker/ngb-calendar';
+import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 
 @Component({
   selector: 'app-login',
@@ -48,22 +48,22 @@ export class LoginComponent implements OnInit {
 
   async doLogin() {
     //muestra el loader
-    this.comunicacionesService.showLoader(); // volver activar 
+    // this.comunicacionesService.showLoader(); // volver activar 
     //realiza la petición
     const respuestaLogin = await this.comunicacionesService.postRequest(ApiRoutes.authentication.login, { userName: this.usuario, password: this.password, device: 'web', appId: 'dusoft-web'});
     console.log('login :::::::::::::', respuestaLogin);
     // const respuestaLogin = await Promise.resolve(login);
     //oculta el loader
     console.log("No entro", this.usuario);
-    this.comunicacionesService.hideLoader(); // volver activar 
+    // this.comunicacionesService.hideLoader(); // volver activar 
 
-    //renderiza el layout dependiendo de si la respuesta es o no exitosa
+    // renderiza el layout dependiendo de si la respuesta es o no exitosa
     if (!respuestaLogin.error) {
       console.log("RESPUESTA DE LOGIN ", respuestaLogin.payload);
       this.comunicacionesService.loginExitoso(respuestaLogin);
       this.successLogin()
     } else {
-      this.errorLogin(respuestaLogin.msg  || respuestaLogin.payload);
+      this.errorLogin(respuestaLogin);
     }
   }
 
@@ -78,6 +78,7 @@ export class LoginComponent implements OnInit {
   }
 
   errorLogin(mensajeError: any) {
+  // errorLogin(data: any) {
     //update layout in error case
     this.dialog.open(DftAlertMessageOneBtnComponent,
       {
@@ -95,6 +96,20 @@ export class LoginComponent implements OnInit {
         }
       }
     );
+
+    // const dialogRef = this.dialog.open(dialogSesionActiva, {
+    //   data: data,
+    //   maxWidth: '55vw',
+    //   width: '100%',
+    //   maxHeight: '55vh',
+    //   height: '100%',
+    //   disableClose: true,
+    // });
+
+    // dialogRef.afterClosed().subscribe(async result => { 
+    //   console.log("que llega en result ------------------- ", result);
+      
+    // })
   }
 
 
@@ -175,6 +190,29 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit(): void {
+  }
+
+}
+
+
+@Component({
+  selector: 'app-sesion-activa',
+  templateUrl: './sesionActiva/sesion-activa.component.html',
+  styleUrls: ['./login.component.scss']
+})
+export class dialogSesionActiva implements OnInit {
+
+  constructor(
+    public dialogRef: MatDialogRef<LoginComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+    public tabla: Tabla,
+    private _snackBar: SnackBarService,
+    public dialog: MatDialog,
+  ) {}
+
+  ngOnInit(): void {
+    console.log("llega la data al dialog -------------------------- ",this.data);
+    
   }
 
 }

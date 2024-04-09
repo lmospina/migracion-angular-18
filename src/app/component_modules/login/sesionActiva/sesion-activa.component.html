@@ -1,13 +1,35 @@
 <div style="width: 100%;">
     <div style="text-align: center; padding-bottom: 5px;">
-        <div mat-dialog-content class="dft_flex dft_justify_center dft_align_center dft_column">
+        <!-- <div mat-dialog-content class="dft_flex dft_justify_center dft_align_center dft_column">
             <p><img src="assets/img/dft_icon_message.png" alt="dft_icon_message"></p>
-        </div>
+        </div> -->
         <h1 style="margin-bottom:5px; display: inline;">Para poder continuar debe cerrar las sesiones activas</h1>
-        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+        <button mat-icon-button class="close-button" [mat-dialog-close]="false">
             <mat-icon class="close-icon" color="warn">close</mat-icon>
         </button>
         <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
     </div>
 </div>
 
+<ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="listaConexiones"
+        [headerHeight]="50" 
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="32"
+        [limit]="tabla.limit" 
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+    >
+    <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            {{row[col.prop]}}
+        </ng-template>
+    </ngx-datatable-column>
+</ngx-datatable>
+
+<div>
+    <button mat-button class="dft_mr_right_10 dft_mr_top_10 _bg_warning _color_white" [mat-dialog-close]="true">
+        Cerrar Sesiones y Continuar <i class="bi bi-chevron-right"></i>
+    </button>
+</div>

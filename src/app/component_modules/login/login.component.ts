@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
 import  ComunicacionesService  from '../../services/comunicaciones.service';
 import { Router } from "@angular/router";
 import { DftAlertMessageOneBtnComponent } from '../../component_utilities/dft-alert-message-one-btn/dft-alert-message-one-btn.component';
@@ -16,10 +16,12 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 })
 export class LoginComponent implements OnInit {
 
-  constructor(private comunicacionesService: ComunicacionesService, private router: Router, public dialog: MatDialog) { }
+  constructor(private comunicacionesService: ComunicacionesService, private router: Router, public dialog: MatDialog,
+    private _snackBar: SnackBarService,) { }
 
   usuario = (environment.production ==false)?"mauricio.barrios":"";;
   password = (environment.production ==false)?"123.*":"";
+  
 
   cambiarPasswordDesdeLogin(){
     if(this.usuario != ""){
@@ -77,39 +79,47 @@ export class LoginComponent implements OnInit {
     this.#sidenav.open();*/
   }
 
-  errorLogin(mensajeError: any) {
-  // errorLogin(data: any) {
+  // errorLogin(mensajeError: any) {
+  errorLogin(data: any) {
     //update layout in error case
-    this.dialog.open(DftAlertMessageOneBtnComponent,
-      {
-        /*width: "330px",
-        height: "400px",*/
-        disableClose: true,
-        data: {
-          titulo: "Error!!",
-          mensaje: mensajeError || 'Se ha generado un error al iniciar sesión',
-          buttons: {
-            cancel: false,
-            confirm: false,
-            info: true
-          }
-        }
+    // this.dialog.open(DftAlertMessageOneBtnComponent,
+    //   {
+    //     /*width: "330px",
+    //     height: "400px",*/
+    //     disableClose: true,
+    //     data: {
+    //       titulo: "Error!!",
+    //       mensaje: mensajeError || 'Se ha generado un error al iniciar sesión',
+    //       buttons: {
+    //         cancel: false,
+    //         confirm: false,
+    //         info: true
+    //       }
+    //     }
+    //   }
+    // );
+
+    const dialogRef = this.dialog.open(dialogSesionActiva, {
+      data: data,
+      maxWidth: '24vw',
+      width: '100%',
+      // maxHeight: '55vh',
+      // height: '100%',
+      disableClose: true,
+    });
+
+    dialogRef.afterClosed().subscribe(async result => { 
+      console.log("que llega en result ------------------- ", result);
+      if (result) {
+        this.comunicacionesService.showLoader()
+        // let result = await this.comunicacionesService.post('cerrarSesiones', data.payload.conexiones);
+        let result = await this.comunicacionesService.postRequest(ApiRoutes.authentication.cerrarSesiones, data.payload.conexiones);
+        this.comunicacionesService.hideLoader()
+        if (this._snackBar.valError(result)) return;
+        this._snackBar.open(`Se eliminaron las otras sesiones`);
+        await this.doLogin()
       }
-    );
-
-    // const dialogRef = this.dialog.open(dialogSesionActiva, {
-    //   data: data,
-    //   maxWidth: '55vw',
-    //   width: '100%',
-    //   maxHeight: '55vh',
-    //   height: '100%',
-    //   disableClose: true,
-    // });
-
-    // dialogRef.afterClosed().subscribe(async result => { 
-    //   console.log("que llega en result ------------------- ", result);
-      
-    // })
+    })
   }
 
 
@@ -200,7 +210,12 @@ export class LoginComponent implements OnInit {
   templateUrl: './sesionActiva/sesion-activa.component.html',
   styleUrls: ['./login.component.scss']
 })
-export class dialogSesionActiva implements OnInit {
+export class dialogSesionActiva implements OnInit, AfterViewInit {
+
+  columnas:any = {...this.tabla.columnas}
+  opened_: any;
+  listaConexiones:any = []
+  @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
 
   constructor(
     public dialogRef: MatDialogRef<LoginComponent>,
@@ -208,11 +223,37 @@ export class dialogSesionActiva implements OnInit {
     public tabla: Tabla,
     private _snackBar: SnackBarService,
     public dialog: MatDialog,
+    private comunicacionesService: ComunicacionesService
   ) {}
 
   ngOnInit(): void {
     console.log("llega la data al dialog -------------------------- ",this.data);
+    this.listaConexiones = this.data.payload.conexiones
+    this.subscribeOpenedMenu()
+    this.inicializarTabla()
+    this.tabla.resizeTable(300)
+  }
     
+  ngAfterViewInit(): void {
+    const item = this.my_table_.nativeElement;
+    new ResizeObserver((entries) => {
+        this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
+    }).observe(item);
   }
 
+  subscribeOpenedMenu(){
+    this.comunicacionesService.opened_.subscribe(opened_ => {
+      this.opened_ = opened_
+      this.tabla.resizeTable(600)
+    })
+  }
+
+  inicializarTabla() {
+      let width = 150;
+      let columns:any = [
+          { name: 'Dispositivo', prop: 'device', porcent: 50 },
+          { name: 'Fecha', prop: 'fecha_registro', porcent: 50 },
+      ];
+      this.columnas.cols = columns
+  }
 }

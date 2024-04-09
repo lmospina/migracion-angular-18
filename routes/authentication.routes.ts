@@ -23,10 +23,13 @@ router.route('/cambiarPassword')
     .post((req:any, res:any) => tcWrapper(Authentication.cambiarPassword, wrap, req, res)());
 
 router.route('/login')
-    .post((req:any, res:any) => tcWrapper(Authentication.login, wrap, req, res)());
+    .post((req:any, res:any) => tcWrapper(Authentication.login2, wrap, req, res)());
 
 router.route('/logout')
     .get((req:any, res:any) => tcWrapper(Authentication.logout, wrap, req, res)());
+
+router.route('/cerrarSesiones')
+    .post((req:any, res:any) => tcWrapper(Authentication.cerrarSesiones, wrap, req, res)());
 
 router.route('/register')
     .get((req:any, res:any, next:any) => Authentication.validarSesion(req,res,next),

@@ -544,6 +544,16 @@ class AuthenticationHelper {
     console.log("multiple usuario = ", permisoConexionesMultiples);
   }
 
+  async cerrarSesiones(obj: any){
+    let trx = await this.AuthenticationQuery.knex.transaction()
+    glob.trx = trx
+    
+    let result = await this.AuthenticationQuery.closeSession(obj[0].usuario_id, trx)
+
+    trx.commit()
+    return result
+  }
+
   /*async logout(token: string){
     const eliminarToken = await this.eliminarToken(token);
     console.log("valor de eliminar token: ", eliminarToken);

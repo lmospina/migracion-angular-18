@@ -44,6 +44,7 @@ const ApiRoutes = {
     authentication : {
         login: ruta('login', auth, false) ,
         logout: ruta('logout', auth, false),
+        cerrarSesiones: ruta('cerrarSesiones', auth, false),
         obtenerEmpresasUsuario: ruta('obtenerEmpresas', auth, false),
         obtenerParametrizacionUsuario: ruta('obtenerParametrizacionUsuario', auth, false),
         obtenerCentrosUtilidadEmpresa: ruta('obtenerCentrosUtilidadEmpresa', auth, false),

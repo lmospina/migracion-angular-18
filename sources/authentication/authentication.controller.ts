@@ -181,6 +181,10 @@ export default class AuthenticationController {
             res.status(500).send(this.Global.r({error:true,msg: 'Error al obtener la parametrizacion del usuario'}));
     }
 
+    async cerrarSesiones(req:Request, res:Response){
+        let cerrarSesiones = await this.AuthenticationHelper.cerrarSesiones(req.body)
+        res.send(this.Global.r({error:false,payload: cerrarSesiones}));
+    }
 
     async logout(req:Request, res:Response) {
         const token = req.header('token');

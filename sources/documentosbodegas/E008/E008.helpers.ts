@@ -975,7 +975,7 @@ class E008Helper {
         let estado = '1';
         let responsableId = await pscsHlp.pscsQry.consultarResponsablePedido(obj.pedidoMultiple.id_orden_pedido_destino, '7', obj.trx);
         if(obj.pedidoMultiple.sw_tipo_pedido == '0'){
-            await psfsHlp.asignarResponsablesPedidos(obj.pedidoFinal, '1', null, obj.usuarioId, obj.trx);
+            await psfsHlp.asignarResponsablesPedidos(obj.pedidoFinal, '1', responsableId, obj.usuarioId, obj.trx);
             obj.docTmpIdDespacho =  await this.documentoTemporalFarmacias(obj.empresaPedido, obj.pedidoFinal, obj.farmaciaId, `Pedido Automatico Farmacia #${obj.pedidoFinal}`, obj.usuarioId, obj.trx);
             console.log('docTmpIdSeparacion FARMACIASSSS :::::::::::::::', obj.docTmpIdDespacho);
         } else {

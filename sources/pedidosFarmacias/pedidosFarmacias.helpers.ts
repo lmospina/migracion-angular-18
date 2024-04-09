@@ -666,16 +666,18 @@ PedidosFarmaciasHelper {
                 tipoProductoId = producto?.tipo_producto_id;
             if(!producto)
                 msg = 'El codigo no fue encontrado';
-            else if(tipoProductoId != producto.tipo_producto_id)
-                msg = 'El tipo producto no es valido';
-            else if(!(producto.cantidad % parseInt(producto.unidad_medida || '1') == 0))
-                msg = 'La unidad de medida no es valida';
+            else {
+                producto.cantidad = prod.cantidad;
+                if(tipoProductoId != producto.tipo_producto_id)
+                    msg = 'El tipo producto no es valido';
+                else if(!(producto.cantidad % parseInt(producto.unidad_medida || '1') == 0))
+                    msg = 'La unidad de medida no es valida';
+                else
+                    validos.push(producto);
+            }
             if(msg)
                 invalidos.push({codigo_producto: prod.codigo, msg})
-            else{
-                producto.cantidad = prod.cantidad;
-                validos.push(producto);
-            }
+
 
         })
         return {validos, invalidos};

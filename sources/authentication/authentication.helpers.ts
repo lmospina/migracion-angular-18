@@ -1,15 +1,12 @@
 import AuthenticationQuery from './authentication.query';
 import Error from '../../global_helpers/error/error.helpers';
 import jwt from 'jsonwebtoken';
-import fs from 'fs';
-import { Z_BINARY } from 'zlib';
 import Redis from '../../config/redis';
 import { promisify } from 'util';
 import { IPayload } from './authentication.interface';
 import Global from '../../global_helpers/global.helpers';
-import { concat } from 'rxjs';
 import FacturacionDespachosHlp from './../facturacionDespachos/facturacionDespachos.helpers';
-
+import { glob } from '../../global_helpers/glob'
 
 class AuthenticationHelper {
   AuthenticationQuery: AuthenticationQuery;
@@ -34,9 +31,9 @@ class AuthenticationHelper {
   fndsHlp(): FacturacionDespachosHlp { return new FacturacionDespachosHlp(); }
 
 
-  async login(obj: any){
-    console.log("login helpers obj -------------------------------------- ", obj);
-    
+  async login(obj: any, trxn = null){
+    let trx = trxn ? trxn : await this.AuthenticationQuery.knex.transaction()
+    glob.trx = trx
     var admin = obj.admin || false;
     let nombre_usuario = obj.userName;
     var contrasenia = obj.password;
@@ -46,49 +43,67 @@ class AuthenticationHelper {
     let usuario;
     let sesion_usuario;
     let conexiones;
-
+    let _sesion_usuario
     let _conexiones = await this.AuthenticationQuery.obtenerConexionesActivas({usuario: obj.userName, appId: obj.appId})
 
     conexiones = _conexiones;
 
     const _usuario = await this.AuthenticationQuery.login(nombre_usuario, contrasenia, admin)
-    console.log("_usuario ------------------ ", _usuario);
     
     if (_usuario.length === 0) {
         throw {msg:'Usuario o Contraseña Invalidos'};
     } else {
-        usuario = _usuario[0];
-        usuario.socket = socket;
-        usuario.device = device;
-        usuario.appId = appId;
+      usuario = _usuario[0];
+      usuario.socket = socket;
+      usuario.device = device;
+      usuario.appId = appId;
+      usuario.socket_id = usuario.socket || usuario.socket_id;
+      
 
-        var parametrosPermisos = { 
-            usuario_id:usuario.usuario_id, 
-            empresa_id:usuario.empresa_id,
-            modulos:['dashboard'], 
-            convertirJSON:true,
-            limpiarCache:true,
-            guardarResultadoEnCache:false
-        };
+      var parametrosPermisos = { 
+          usuario_id:usuario.usuario_id, 
+          empresa_id:usuario.empresa_id,
+          modulos:['dashboard'], 
+          convertirJSON:true,
+          limpiarCache:true,
+          guardarResultadoEnCache:false
+      };
 
-        // const usuarioVerify = await this.verifyUser(obj, true)
-        var params = {usuario_id:_usuario[0].usuario_id, empresa_id:_usuario[0].empresa_id, modulos:[]};
-        
-        const parametrizacionUsuario = await this.generarObjParametrizacionUsuario(params);
-        if(parametrizacionUsuario.error){ throw parametrizacionUsuario };
+      // const usuarioVerify = await this.verifyUser(obj, true)
+      var params = {usuario_id:_usuario[0].usuario_id, empresa_id:_usuario[0].empresa_id, modulos:[]};
+      
+      const parametrizacionUsuario = await this.generarObjParametrizacionUsuario(params);
+      if(parametrizacionUsuario.error){ throw parametrizacionUsuario };
 
-        var opciones = (parametrizacionUsuario.modulosJson && parametrizacionUsuario.modulosJson.dashboard) ? parametrizacionUsuario.modulosJson.dashboard.opciones : {};
-        console.log("opciones -------------------------------------- ", parametrizacionUsuario.modulosJson.dashboard);
-        
+      const bodegasPedidos = await this.AuthenticationQuery.listarBodegasPedidos();
+      parametrizacionUsuario.payload.bodegasPedidos = bodegasPedidos;
 
-        if((conexiones.length > 0 && !opciones.sw_multiples_conexiones) && usuario.device!=='android'){
-          console.log("Entra al if  ---------------------- ");
-          throw {msg:"El usuario tiene sesiones activas", obj: {conexiones : conexiones}};
-        } else {
-          console.log("Entra al if  ---------------------- ");
-            // return G.Q.ninvoke(G.auth, "set", usuario);
-        }
-        // return G.Q.ninvoke(that.m_usuarios, "obtenerParametrizacionUsuario", parametrosPermisos);
+      var opciones = (parametrizacionUsuario.payload.modulosJson && parametrizacionUsuario.payload.modulosJson.dashboard) ? parametrizacionUsuario.payload.modulosJson.dashboard.opciones : {};
+      
+      if((conexiones.length > 0 && !opciones.sw_multiples_conexiones) && usuario.device!=='android'){
+        throw {msg:"El usuario tiene sesiones activas",status: 409, payload: {conexiones : conexiones}};
+      } else {
+        const token = await this.generarToken(usuario.usuario_id);
+        console.log("TOKEN PARA EL USUARIO LOGUEADO: \n", token);
+        usuario.auth_token = token
+        _sesion_usuario = await this.AuthenticationQuery.set(usuario, trx)
+      }
+      
+      if (usuario.pass_vencido) {
+        throw {msg:'La contraseña ha caducado', obj: {auth_token: _sesion_usuario.auth_token, usuario_id: usuario.usuario_id} };
+      }
+      sesion_usuario = _sesion_usuario;
+      sesion_usuario.admin = usuario.sw_admin;
+      usuario.ip = obj.ip;
+
+      await this.AuthenticationQuery.guardarRegistroConexion(usuario, trx)
+
+      await this.registrarEnRedis(usuario.auth_token, usuario.usuario_id, parametrizacionUsuario.payload);
+      // if(!trxn) trx.rollback()
+      if(!trxn) trx.commit()
+
+      return {token: usuario.auth_token, usuario: parametrizacionUsuario.payload}
+      // return G.Q.ninvoke(that.m_usuarios, "obtenerParametrizacionUsuario", parametrosPermisos);
     }
   }
 
@@ -256,8 +271,12 @@ class AuthenticationHelper {
 
   async guardarTokenCache(token: string, usuario_id: any, tiempo_expiracion: any) {
     //console.log("token: ", token, " usuario_id : ", usuario_id, " tiempo_expiracion : ", tiempo_expiracion);
+    let tokenOld = token
     try {
+      // const guardarTokenCache = await this.redis_client.setex(token, tiempo_expiracion, usuario_id, tokenOld);
       const guardarTokenCache = await this.redis_client.setex(token, tiempo_expiracion, usuario_id);
+      console.log("guardarTokenCache ------------------------- ", guardarTokenCache);
+      
     } catch (err) {
       return { error: true, payload: err };
     }
@@ -489,6 +508,8 @@ class AuthenticationHelper {
   }
 
   async eliminarSesion(usuario_id: string) {
+    let trx = await this.AuthenticationQuery.knex.transaction()
+    glob.trx = trx
     //obtener sesion de usuario mediante su usuario_id
     const sesionUsuario = await this.obtenerSesionUsuario(usuario_id);
     if (sesionUsuario.error) { return { error: false, payload: "la sesión no fue encontrada" } };
@@ -503,6 +524,9 @@ class AuthenticationHelper {
     //es porque todos los tokens logueados con esa cuenta han expirado, por tanto puede borrar la sesion de usuario
     if (!permisoConexionesMultiples || (permisoConexionesMultiples && tiempoTranscurrido > this.token_expiration)) {
       //borrar hash de sesion de usuario
+      await this.AuthenticationQuery.closeSession(usuario_id, trx)
+      
+      trx.commit()
       const eliminaSesion = await this.redis_client.del(usuario_id)
         .then((data: any) => {
           return { error: false, payload: "Logout exitoso. Sesión eliminada correctamente" };
@@ -591,7 +615,7 @@ class AuthenticationHelper {
         //   }
         //VARIABLE AGRREGADAS FACTURACIÓN (FACTURACION)
         if(modulo.modulo_id == '41'){
-            console.log('modulo :::::::::', modulo);
+            // console.log('modulo :::::::::', modulo);
             let variable = {...modulo.variables[0]};
             let fndsHlp =  this.fndsHlp();
             variable.nombre = 'Tipos Identificación';
@@ -600,7 +624,7 @@ class AuthenticationHelper {
             variable.nombre = 'Prefijos Facturación';
             variable.valor = await fndsHlp.fndsQry.listarPrefijosFacturas({empresaId: modulo.empresa_id, validar: false})
             modulo.variables.push({...variable});
-            console.log('modulo.variables :::::::::', modulo.variables);
+            // console.log('modulo.variables :::::::::', modulo.variables);
         }
         return modulo;
       }

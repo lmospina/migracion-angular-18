@@ -46,7 +46,7 @@ import { DftTimePickerComponent } from './component_utilities/dft-time-picker/df
 import { CambiarPasswordComponent } from './component_utilities/cambiar-password/cambiar-password.component';
 import { AuthGuard } from './app-guard.service';
 
-import { LoginComponent } from './component_modules/login/login.component';
+import { LoginComponent, dialogSesionActiva } from './component_modules/login/login.component';
 import { SismedComponent } from './component_modules/reportes/sismed/sismed.component';
 import { ListarRecepcionesComponent } from './component_modules/ordenescompra/listar-recepciones/listar-recepciones.component';
 import { ListarActasComponent } from './component_modules/ordenescompra/listar-actas/listar-actas.component';
@@ -243,6 +243,7 @@ import { RecepcionesParcialesFactProveedoresComponent } from './component_module
     DftSelectSrchNgxComponent,
     DftTimePickerComponent,
     LoginComponent,
+    dialogSesionActiva,
     SismedComponent,
     ListarRecepcionesComponent,
     ListarActasComponent,

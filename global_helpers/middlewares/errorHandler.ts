@@ -16,7 +16,8 @@ const tcWrapper = function(f, wrap,req:any, res:any) {
             console.log('err ----------------------------------------------', err.msg);
             console.log(err);
             console.log('err ----------------------------------------------', !err.msg);
-            let status = req.status ? req.status : 500;
+            // let status = req.status ? req.status : 500;
+            let status = err.status ? err.status : 500;
             if(!err.msg)
                 global.registrarLog(err, req,wrap.file, 'e');
             let response:any = {error: true, status, msg: err?.msg ? err.msg : (err?.mssg ? err.mssg : 'Se ha presentado un error.')};

@@ -11,6 +11,7 @@ class Query {
     Settings: any;
     Constants: any;
     Global: Global;
+    knex: any = knex;
 
     constructor() {
         this.Error = new Error();
@@ -313,6 +314,107 @@ class Query {
         return this.Global.checkQueryAll(result);
     }
 
+    async set(sesion_usuario: any, transaccion = null){
+        let appId
+    
+        let query = knex.columns(["id", "token"]).
+            from("aplicaciones").
+            where("token", sesion_usuario.appId)
+    
+        let result = await this.Global.builderSelectResponse(query , true);
+        // console.log("set aplicaciones Query ---------------------------------- ", this.Glb.sql(query));
+        appId = (result.payload.length) > 0 ? result.payload[0].id : 1;
+    
+        // var sql1 = "select * from system_usuarios_sesiones where usuario_id = :1 and token = :2 ;";
+        var sql1 = "select * from system_usuarios_sesiones where usuario_id = :1";
+    
+        let query1 = knex.raw(sql1, {1:sesion_usuario.usuario_id, 2:sesion_usuario.auth_token});
+        let result1 = await this.Global.builderSelectResponse(query1 , true);
+        // console.log("set system_usuarios_sesiones Query ---------------------------------- ", this.Glb.sql(query));
+    
+        if (result1.payload.length <= 1) {
+            let sql = "INSERT INTO system_usuarios_sesiones (usuario_id, socket_id, token, device, id_aplicacion,fecha_inicio) values ( :1, :2, :3, :4, :5 ,now());";
+            let query2 = knex.raw(sql, {
+                1:sesion_usuario.usuario_id,
+                2:sesion_usuario.socket_id || "",
+                3:sesion_usuario.auth_token,
+                4:sesion_usuario.device,
+                5:appId
+            });
+            if (transaccion)
+                query2.transacting(transaccion)
+            let result2 = await this.Global.builderSelectResponse(query2, true, transaccion)
+            // console.log("set insert system_usuarios_sesiones Query ---------------------------------- ", this.Glb.sql(query));
+            await this.Global.checkQueryAll(result2, 'Se ha presentado un error al insertar el login del usuario', null, null, transaccion)
+            return sesion_usuario
+        }else{
+            // var sql2 = "update system_usuarios_sesiones set socket_id =:1 where usuario_id = :2 and token = :3 ;";
+            let sql2 = "update system_usuarios_sesiones set socket_id =:1 where usuario_id = :2 ;";
+            let query3 = knex.raw(sql2, {
+                1:sesion_usuario.socket_id || "",
+                2:sesion_usuario.usuario_id,
+                3:sesion_usuario.auth_token
+            });
+            if (transaccion)
+                query3.transacting(transaccion)
+            let result3 = await this.Global.builderSelectResponse(query3, true, transaccion)
+            // console.log("set update system_usuarios_sesiones Query ---------------------------------- ", this.Glb.sql(query));
+            console.log("set update system_usuarios_sesiones Query ---------------------------------- ", result3);
+            await this.Global.checkQueryAll(result3)
+            return sesion_usuario
+        }
+    }
+    
+    async guardarRegistroConexion(usuario: any, transaccion = null){
+        let query = knex("usuarios_auditoria_conexion").insert(
+            {
+                usuario_id : usuario.usuario_id,
+                ip : usuario.ip,
+                app : "dusoft-web (v3)"
+            })
+        if (transaccion)
+            query.transacting(transaccion)
+        let result = await this.Global.builderSelectResponse(query, true, transaccion)
+        // console.log("__ingresar_detalle_documento_verificacion Query ---------------------------------- ", this.Glb.sql(query));
+        return await this.Global.checkQueryAll(result, 'Se ha presentado un error al insertar el login del usuario', null, null, transaccion)
+    
+    }
+    
+    async isAuthenticated(usuario_id, token){
+        let sql = ` select a.*, su.festivos from system_usuarios_sesiones a
+            inner join system_usuarios su on su.usuario_id = a.usuario_id
+            where a.usuario_id = :1 and token = :2 ;`;
+    
+        let query = knex.raw(sql, {1:usuario_id, 2:token})
+        // console.log("isAuthenticated Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query , true);
+        return this.Global.checkQueryAll(result);
+    }
+    
+    async updateTokenUser(usuario_id, token, tokenNew, transaccion = null){
+        let sql = "update system_usuarios_sesiones set token =:3 where usuario_id = :1 and token = :2;";
+    
+        let query = knex.raw(sql, {1:usuario_id, 2:token, 3:tokenNew})
+        if (transaccion)
+            query.transacting(transaccion)
+        // console.log("isAuthenticated Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query , true);
+        return this.Global.checkQueryAll(result);
+    }
+    
+    // async closeSession(usuario, token, transaccion = null){
+    async closeSession(usuario, transaccion = null){
+        // let sql = "DELETE FROM system_usuarios_sesiones WHERE usuario_id= :1 and token = :2 ; ";
+        let sql = "DELETE FROM system_usuarios_sesiones WHERE usuario_id= :1; ";
+    
+        // let query = knex.raw(sql, {1:usuario, 2:token})
+        let query = knex.raw(sql, {1:usuario})
+        if (transaccion)
+            query.transacting(transaccion)
+        // console.log("isAuthenticated Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query , true);
+        return this.Global.checkQueryAll(result);
+    }
 }
 
 export default Query;

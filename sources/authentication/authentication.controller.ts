@@ -153,7 +153,7 @@ export default class AuthenticationController {
         obj['ip'] = ((req.headers['x-forwarded-for'] || req.connection.remoteAddress) as string).replace(/^.*:/, '');
 
         let response = await this.AuthenticationHelper.login(obj)
-
+        res.json(response)
     }
 
     async obtenerParametrizacionUsuario(req:Request, res:Response) {

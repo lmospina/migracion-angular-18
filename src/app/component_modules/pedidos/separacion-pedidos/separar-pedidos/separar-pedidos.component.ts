@@ -81,7 +81,7 @@ export class SepararPedidosComponent implements OnInit {
                     temporal: this.temporal,
                     esCliente: this.CLE == this.tipo,
                 },
-                height: 'auto',
+                height: '100%',
                 width: '60%',
                 panelClass:'icon-outside',
                 animation: { to: 'bottom' },

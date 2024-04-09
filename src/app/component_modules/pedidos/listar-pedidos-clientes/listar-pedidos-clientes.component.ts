@@ -112,7 +112,7 @@ export class ListarPedidosClientesComponent implements OnInit {
             {name: 'Factura', prop: 'factura_fiscal', width: 110},
             {name: 'Cliente', prop: 'nombre_cliente', width: 380},
             {name: 'Vendedor', prop: 'nombre_vendedor', width: 240},
-            {name: 'Fecha', width: 180, val: (row) => row.fecha_registro },
+            {name: 'Fecha', width: 180, prop: 'fecha_registro'},
             {name: 'Opciones', width: 100},
         ];
         this.colums.cols = columns;

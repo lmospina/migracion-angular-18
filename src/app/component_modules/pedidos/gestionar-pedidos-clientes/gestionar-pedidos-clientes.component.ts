@@ -88,7 +88,8 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
             this.pedido.tipo = data.tipo;
         });
         const state:any = this.location.getState();
-        // state.modificacion = true;
+        state.modificacion = true;
+        state.numeroPedido = 274009;
         if(state.modificacion)
             this.modificacion = state.modificacion;
         if(state.cartera)
@@ -125,13 +126,14 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
         let width = 90;
         let columns:any = [
             {name: 'Codigo', prop: 'codigo_producto', porcent: 8},
-            {name: 'Descripción', prop: 'descripcion_producto', porcent: 36},
-            {name: 'Bodega', porcent: 3},
-            {name: 'Cantidad', porcent: 9.6},
-            {name: 'I.V.A', porcent: 9.6, val: (row) => `${parseInt(row.iva)} %`},
+            {name: 'Descripción', prop: 'descripcion_producto', porcent: 34.4},
+            {name: 'Bod', porcent: 3},
+            {name: 'Cantidad', porcent: 7.6},
+            {name: 'Cantidad Pend', porcent: 7.6},
+            {name: 'I.V.A', porcent: 9.6, prop: 'nIva'},
             {name: 'Vlr. Unit', porcent: 9.6},
-            {name: 'Subtotal', prop: 'subtotal', type: 'currency', porcent: 11.6},
-            {name: 'Total', prop: 'total', type: 'currency', porcent: 11.6},
+            {name: 'Subtotal', prop: 'subtotal', type: 'currency', porcent: 9.6},
+            {name: 'Total', prop: 'total', type: 'currency', porcent: 9.6},
         ];
 
         if(this.esCreacion(true) && this.permisos.modificarCotizacion)
@@ -475,6 +477,10 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
         if(this._snackBar.valError(response)) return [];
         console.log('consultarCotizacion ************************', response);
         let pedido = response.payload;
+        pedido.detalle.map(row => {
+            row.nueva_cantidad_pendiente = row.cantidad_pendiente;
+            row.nIva = `${parseInt(row.iva)} %`;
+        })
         this.detalle = pedido.detalle;
 
         this.clientes = [{

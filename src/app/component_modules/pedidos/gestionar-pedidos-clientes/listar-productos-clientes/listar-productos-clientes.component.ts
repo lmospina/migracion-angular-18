@@ -317,7 +317,7 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
 
                 if(producto.codigo_invima){
                     const dialogRef = this.dialog.open(ConfirmAgregarProductoCLiente, {
-                        data: producto, width: '100%', maxWidth: '35vw', maxHeight: '42vh', height: '100%',
+                        data: producto, width: '100%', height: '100%',
                     });
                     await dialogRef.afterClosed().subscribe(result => {
                         console.log('epa', result);

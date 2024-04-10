@@ -12,10 +12,10 @@
                 [scrollbarH]="tabla.scrollH">
                 <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
                     <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                        <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Imprimir')" style="padding:0px; text-align: center;">
+                        <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Modificar')" style="padding:0px; text-align: center;">
                             {{row[col['prop']]}}
                         </span>
-                        <button mat-icon-button  (click)="modal_modificar_producto(row)" style="color: #2a4fc6; text-align: center;" >
+                        <button mat-icon-button  (click)="modal_modificar_producto(row)" *ngIf="(col['name'] == 'Modificar')" style="color: #2a4fc6; text-align: center;" >
                             <i class="bi bi-check2-square"></i>
                         </button>
                     </ng-template>

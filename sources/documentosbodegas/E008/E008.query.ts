@@ -472,7 +472,8 @@ class E008Query {
       async ingresarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionAuditor, cantidadPendiente, existencia, observacionSeparador = '', observacionAuditor = '', transaccion = null){
         var sql = ` INSERT INTO inv_bodegas_movimiento_tmp_justificaciones_pendientes ( doc_tmp_id, usuario_id, codigo_producto, cantidad_pendiente, observacion, existencia, justificacion_auditor,observacion_justificacion_separador, observacion_justificacion_auditor )
                     VALUES ( :1, :2, :3, :4, :5, :6, :7, :8, :9 ); `;
-        let query =  knex.raw(sql, {1:docTmpId, 2:usuarioId, 3:codigoProducto, 4:cantidadPendiente, 5:justificacionSeparador, 6:existencia, 7:justificacionAuditor, 8:observacionSeparador || null, 9:observacionAuditor || null});
+        let query =  knex.raw(sql, {1:docTmpId, 2:usuarioId, 3:codigoProducto, 4:cantidadPendiente, 5:justificacionSeparador, 6:existencia, 7:justificacionAuditor || null, 8:observacionSeparador || null, 9:observacionAuditor || null});
+        console.log('ingresarJustificacionesTemporalesPendientes :::::::::', query.toString());
         if(transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al ingresar la justificacion del pendiente', null, null, transaccion);

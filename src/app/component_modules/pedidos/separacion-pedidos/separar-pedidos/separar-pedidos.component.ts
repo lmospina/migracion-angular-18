@@ -158,7 +158,7 @@ export class SepararPedidosComponent implements OnInit {
             this.service.comunicacionesService.showLoader();
             let disponibilidad = await this.consultarDisponibilidadProducto(producto);
             this.service.comunicacionesService.hideLoader();
-            if(producto.cantidad_pendiente != '0'){
+            if(producto.cantidad_pendiente != '0' && disponibilidad){
                 let dialogRef =  this.dialog.open(JustificarPendienteComponent, {
                     data: {
                         ...this.pedido,

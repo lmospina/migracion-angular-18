@@ -413,7 +413,7 @@ class E008Helper {
         glob.trx = trx;
         let justificaciones = docTmpId ?  await this.e008Qry.consultarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto) : [];
         if(justificaciones.length) await this.e008Qry.actualizarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionAuditor, cantidadPendiente, existencia, observacionSeparador, observacionAuditor, trx);
-        else await this.e008Qry.ingresarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionSeparador, cantidadPendiente, existencia, justificacionAuditor)
+        else await this.e008Qry.ingresarJustificacionesTemporalesPendientes(docTmpId, usuarioId, codigoProducto, justificacionSeparador, justificacionAuditor, cantidadPendiente, existencia, observacionSeparador, observacionAuditor, trx)
         if(!trxn) trx.commit();
     }
 
@@ -1090,6 +1090,8 @@ class E008Helper {
         console.log('detalleTemporal', detalleTemporal);
 
         detalle.forEach(function (productoPedido) {
+            console.log('productoPedido :::::::::::::::', productoPedido);
+
             let _prod = {codigo_producto: productoPedido.codigo_producto, descripcion_producto: productoPedido.descripcion_producto, cantidad_pendiente: productoPedido.cantidad_pendiente, auditado: productoPedido.auditado, observacion_justificacion_auditor: productoPedido.observacion_justificacion_auditor}
             //validar que la cantidad pendiente sea mayor a cero en ventas_ordenes_pedidos_d
             if (productoPedido.cantidad_pendiente_real > 0) {

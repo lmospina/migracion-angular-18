@@ -81,7 +81,7 @@
                         <input step="any" class="_input" [disabled]="habilitarEliminacionProducto() || this.pedido.estado == '5' || ['5', '8', '9'].includes(this.pedido.estadoPedido) || !esCreacion(true)"  type="text" [(ngModel)]="row.nueva_cantidad_pendiente" (keypress)="texto.valNum($event, false)" />
                     </div>
                     <div *ngIf="(col.name == 'Vlr. Unit')">
-                        <input class="_input" type="text" [disabled]="habilitarEliminacionProducto() || this.pedido.estado == '5' || ['5', '8', '9'].includes(this.pedido.estadoPedido) || !esCreacion(true)"  (keypress)="texto.valNum($event)" [(ngModel)]="row.valor_venta"/>
+                        <input class="_input" type="text" [disabled]="habilitarEliminacionProducto() ||  (this.pedido.estadoPedido != '5' && this.pedido.estadoPedido != '8' && this.pedido.estadoPedido != '9') || !esCreacion(true)"  (keypress)="texto.valNum($event)" [(ngModel)]="row.valor_venta"/>
                     </div>
                     <div class="dft_flex_nowrap dft_align_center" *ngIf="(col.name == 'Opciones')">
                         <button  title="Agregar producto" (click)="modificarProducto(row)" mat-icon-button class="_color_black">

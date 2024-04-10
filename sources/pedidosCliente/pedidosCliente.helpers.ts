@@ -656,7 +656,7 @@ class PedidosClienteHelper {
         console.log('validacio ***************************************************************************', validacion);
 
         let consultarEstadoCotizacion = await this.pscsQry.consultarEstadoCotizacion(data.numeroCotizacion);
-        if(!(consultarEstadoCotizacion.estado === '1' || consultarEstadoCotizacion.estado === '4')) throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
+        if(!(consultarEstadoCotizacion.estado === '1' || consultarEstadoCotizacion.estado === '4')) throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera.'};
 
 
         let productoDetalle = await this.consultarProductoDetalleCotizacion(data.numeroCotizacion, data);
@@ -760,12 +760,14 @@ class PedidosClienteHelper {
         //datos codigoProducto, empresaId, contratoId usuario_id tipo_id_tercero tercero_id
 
         let validacion = await this.validarDisponibilidad(data, true);
+        console.log('validacion :::::::::::::::::::::', validacion);
         if(validacion[0])
             throw { msg: validacion[0] };
+        let consultarEstadoCotizacion = await this.pscsQry.consultarEstadoCotizacion(data.numeroCotizacion);
 
         let producto = validacion[1];
         if(!producto) throw {msg: 'Error al obtener el producto'};
-        if(!(producto.estado === '1' || producto.estado === '4')) throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
+        if(!(consultarEstadoCotizacion.estado === '1' || consultarEstadoCotizacion.estado === '4')) throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por Cartera'};
 
         //CAMBIAR
         data.observacion_cartera = '';
@@ -895,7 +897,7 @@ class PedidosClienteHelper {
         if (totalProductos.payload == 1) throw {msg: "La cotización no puede quedar sin productos"};
 
         let consultarEstadoCotizacion = await this.pscsQry.consultarEstadoCotizacion(data.numeroCotizacion);
-        if(!(consultarEstadoCotizacion.estado === '1' || consultarEstadoCotizacion.estado === '4')) throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
+        if(!(consultarEstadoCotizacion.estado === '1' || consultarEstadoCotizacion.estado === '4')) throw {msg: 'La Cotizacion debe encontrarse activa o desaprobada por cartera'};
 
         let result = await this.eliminacionProductoCotizacion(data);
         return result;
@@ -1727,7 +1729,7 @@ class PedidosClienteHelper {
         if(data.numeroCotizacion){
             let estadoCotizacion = await this.pscsQry.consultarEstadoCotizacion(data.numeroCotizacion);
             if(!(estadoCotizacion.estado == '1' || estadoCotizacion.estado == '1'))
-                throw {msg: 'La cotizacion debe encontrarse activa o desaprobada por cartera'};
+                throw {msg: 'la cotizacion debe encontrarse activa o desaprobada por cartera'};
 
             detallePedido = await this.pscsQry.consultarDetalleCotizacion(data.numeroCotizacion, data.bodegaId);
             console.log('detalle', detallePedido);

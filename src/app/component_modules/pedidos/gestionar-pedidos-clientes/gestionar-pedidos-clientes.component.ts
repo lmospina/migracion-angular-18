@@ -88,8 +88,8 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
             this.pedido.tipo = data.tipo;
         });
         const state:any = this.location.getState();
-        state.modificacion = true;
-        state.numeroPedido = 274009;
+        // state.modificacion = true;
+        // state.numeroPedido = 274009;
         if(state.modificacion)
             this.modificacion = state.modificacion;
         if(state.cartera)
@@ -127,9 +127,11 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
         let columns:any = [
             {name: 'Codigo', prop: 'codigo_producto', porcent: 8},
             {name: 'Descripción', prop: 'descripcion_producto', porcent: 34.4},
-            {name: 'Bod', porcent: 3},
+            {name: 'Bodega', porcent: 3},
             {name: 'Cantidad', porcent: 7.6},
-            {name: 'Cantidad Pend', porcent: 7.6},
+        ]
+        if(this.pedido.numeroPedido) columns.push({name: 'Cantidad Pend', porcent: 7.6})
+        columns = [...columns,
             {name: 'I.V.A', porcent: 9.6, prop: 'nIva'},
             {name: 'Vlr. Unit', porcent: 9.6},
             {name: 'Subtotal', prop: 'subtotal', type: 'currency', porcent: 9.6},
@@ -320,8 +322,9 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
     async modificarProducto(producto){
         console.log('producto *******************', producto);
         let valor = parseFloat(producto.valor_unitario) != parseFloat(producto.valor_venta);
-        let cantidad = parseInt(producto.cantidad_solicitada) != parseInt(producto.cantidad);
-        if(valor || cantidad){
+        if(producto.nueva_cantidad_pendiente > producto.cantidad_pendiente)
+            this._snackBar.open('El valor de la cantidad pendiente es invalido', 'w')
+        else if(valor || parseInt(producto.cantidad_solicitada) != parseInt(producto.cantidad) || parseInt(producto.cantidad_pendiente) != parseInt(producto.nueva_cantidad_pendiente)){
 
             let obj:any = this.obtenerObjetoModificacion(producto);
             obj.valor = valor;
@@ -519,6 +522,9 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
         this.pedido.observacion = pedido.observacion;
         this.pedido.observacionAnterior = pedido.observacion;
         this.pedido.fechaCreacion = this.fecha.dateFrmt1(new Date(pedido.fecha_registro));
+        this.pedido.observacionAnterior = pedido.observacion;
+        this.pedido.estadoPedido =  pedido.estado_actual_pedido;
+        this.pedido.estado =  pedido.estado;
 
 
     }

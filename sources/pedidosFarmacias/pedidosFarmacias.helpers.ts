@@ -706,7 +706,7 @@ PedidosFarmaciasHelper {
                 console.log('productosSeleccionados :::::::::::::::::::::::::::::::::::::::::::', productosSeleccionados);
                 var productosSel = (productosSeleccionados.length > 0) ? productosSeleccionados[0] : null;
                 if (!productosSel){
-                    _producto.msg = 'No esta habilitado en la farmacia origen';
+                    _producto.msg = 'No esta habilitado en la farmacia origen o tiene disponible 0';
                     productosInvalidos.push(_producto);
                 } else if ((productosSel.bodega !== bodegasPedidos[1].bodega_id && productosSel.existe_producto_bodega_actual === 0 )) {
                     _producto.msg = 'No esta habilitado en la Bodega Actual';
@@ -718,7 +718,8 @@ PedidosFarmaciasHelper {
                     productosTmpValidos.push({producto: _producto, productosSeleccionados});
                 }
             } else {
-                _producto.msg = 'El producto no fue encontrado.';
+                // _producto.msg = 'El producto no fue encontrado o tiene stock 0.';
+                _producto.msg = 'tiene stock 0.';
                 productosInvalidos.push(_producto);
             }
         });

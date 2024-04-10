@@ -69,7 +69,7 @@
             [footerHeight]="50"
             [scrollbarH]="tabla.scrollH"
         >
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"  [prop]="col.prop" [name]="col.name" [width]="col.width">
                 <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                     <div *ngIf="(col.name == 'Codigo')">
                         <button [class]="tiposProducto[row.tipo_producto_id].class">{{ tiposProducto[row.tipo_producto_id].cod }}</button> {{ row.codigo_producto }}

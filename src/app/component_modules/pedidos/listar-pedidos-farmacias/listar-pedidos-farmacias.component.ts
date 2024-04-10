@@ -215,9 +215,9 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
             this.loading = true;
             const listado = await this.service.get('listarPedidos', {
                 terminoBusqueda: this.filtroBusqueda,
-                filtro: this.filtro.text,
-                empresaIdSeleccionada: this.farmacia.empresa_id,
-                urgenciaId: this.tipoUrgencia.urgencia_id,
+                filtro: this.filtro?.text,
+                empresaIdSeleccionada: this.farmacia?.empresa_id,
+                urgenciaId: this.tipoUrgencia?.urgencia_id,
                 paginaActual: this.page.number,
                 ...filtro
             });

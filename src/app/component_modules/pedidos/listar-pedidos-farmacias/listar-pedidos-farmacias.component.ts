@@ -205,25 +205,27 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
     */
      async listarPedidos() {
         console.log('localStorage.getItem("data")', localStorage.getItem("data"));
-        let filtro = {...this.filtro};
-        delete filtro.text;
-        delete filtro.placeholder;
-        delete filtro.value;
-        this.loading = true;
-        const listado = await this.service.get('listarPedidos', {
-            terminoBusqueda: this.filtroBusqueda,
-            filtro: this.filtro.text,
-            empresaIdSeleccionada: this.farmacia.empresa_id,
-            urgenciaId: this.tipoUrgencia.urgencia_id,
-            paginaActual: this.page.number,
-            ...filtro
-        });
-        this.loading = false;
-        if(this._snackBar.valError(listado)) return;
-        this.pedidos = listado.payload;
-        console.log('listarPedidos ', this.pedidos);
-
-
+        if(!this.farmacia)
+            this._snackBar.open('Debe seleccionar una farmacia')
+        else {
+            let filtro = {...this.filtro};
+            delete filtro.text;
+            delete filtro.placeholder;
+            delete filtro.value;
+            this.loading = true;
+            const listado = await this.service.get('listarPedidos', {
+                terminoBusqueda: this.filtroBusqueda,
+                filtro: this.filtro.text,
+                empresaIdSeleccionada: this.farmacia.empresa_id,
+                urgenciaId: this.tipoUrgencia.urgencia_id,
+                paginaActual: this.page.number,
+                ...filtro
+            });
+            this.loading = false;
+            if(this._snackBar.valError(listado)) return;
+            this.pedidos = listado.payload;
+            console.log('listarPedidos ', this.pedidos);
+        }
     }
 
 

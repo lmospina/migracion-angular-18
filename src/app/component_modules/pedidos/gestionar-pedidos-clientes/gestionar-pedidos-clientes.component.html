@@ -71,17 +71,17 @@
         >
             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of misColumnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
                 <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                    <div *ngIf="(col.name == 'Bod')">
+                    <div *ngIf="(col.name == 'Bodega')">
                         <button class="buttonEstdos _color_white {{ bods[row.alias_bodega] ?  bods[row.alias_bodega] : '_bg_info' }}">{{ row.alias_bodega }}</button>
                     </div>
                     <div *ngIf="(col.name == 'Cantidad')">
                         <input step="any" class="_input" [disabled]="habilitarEliminacionProducto() || this.pedido.estado == '5' || ['5', '8', '9'].includes(this.pedido.estadoPedido) || !esCreacion(true)"  type="text" [(ngModel)]="row.cantidad_solicitada" (keypress)="texto.valNum($event, false)" />
                     </div>
                     <div *ngIf="(col.name == 'Cantidad Pend')">
-                        <input step="any" class="_input" [disabled]="habilitarEliminacionProducto() || this.pedido.estado == '5' || ['5', '8', '9'].includes(this.pedido.estadoPedido) || !esCreacion(true)"  type="text" [(ngModel)]="row.nueva_cantidad_pendiente" (keypress)="texto.valNum($event, false)" />
+                        <input step="any" class="_input" [disabled]="habilitarEliminacionProducto() ||  (this.pedido.estadoPedido != '5' && this.pedido.estadoPedido != '8' && this.pedido.estadoPedido != '9') || !esCreacion(true)"  type="text" [(ngModel)]="row.cantidad_pendiente" (keypress)="texto.valNum($event, false)" />
                     </div>
                     <div *ngIf="(col.name == 'Vlr. Unit')">
-                        <input class="_input" type="text" [disabled]="habilitarEliminacionProducto() ||  (this.pedido.estadoPedido != '5' && this.pedido.estadoPedido != '8' && this.pedido.estadoPedido != '9') || !esCreacion(true)"  (keypress)="texto.valNum($event)" [(ngModel)]="row.valor_venta"/>
+                        <input class="_input" type="text" [disabled]="habilitarEliminacionProducto() || this.pedido.estado == '5' || ['5', '8', '9'].includes(this.pedido.estadoPedido) || !esCreacion(true)"  (keypress)="texto.valNum($event)" [(ngModel)]="row.valor_venta"/>
                     </div>
                     <div class="dft_flex_nowrap dft_align_center" *ngIf="(col.name == 'Opciones')">
                         <button  title="Agregar producto" (click)="modificarProducto(row)" mat-icon-button class="_color_black">

@@ -2294,7 +2294,7 @@ class Query {
         let campoDespacho = '';
         let producto = pedido.producto;
         if (pedido.estadoPedido === '5' || pedido.estadoPedido === '8' || pedido.estadoPedido === '9') {
-            cantidadDespachar = parseInt(producto.cantidad_pendiente) + (producto.cantidad - producto.cantidad_pendiente);
+            cantidadDespachar = parseInt(producto.cantidad_pendiente) + (parseInt(producto.cantidad) - parseInt(producto.cantidad_pendiente_despachar));
             campoDespacho = " numero_unidades = :2,";
         } else {
             cantidadDespachar = producto.cantidad_solicitada;

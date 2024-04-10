@@ -88,8 +88,6 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
             this.pedido.tipo = data.tipo;
         });
         const state:any = this.location.getState();
-        // state.modificacion = true;
-        // state.numeroPedido = 274009;
         if(state.modificacion)
             this.modificacion = state.modificacion;
         if(state.cartera)
@@ -322,9 +320,9 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
     async modificarProducto(producto){
         console.log('producto *******************', producto);
         let valor = parseFloat(producto.valor_unitario) != parseFloat(producto.valor_venta);
-        if(producto.nueva_cantidad_pendiente > producto.cantidad_pendiente)
+        if(producto.cantidad_pendiente > producto.cantidad_pendiente_despachar)
             this._snackBar.open('El valor de la cantidad pendiente es invalido', 'w')
-        else if(valor || parseInt(producto.cantidad_solicitada) != parseInt(producto.cantidad) || parseInt(producto.cantidad_pendiente) != parseInt(producto.nueva_cantidad_pendiente)){
+        else if(valor || parseInt(producto.cantidad_solicitada) != parseInt(producto.cantidad) || parseInt(producto.cantidad_pendiente_despachar) != parseInt(producto.nueva_cantidad_pendiente)){
 
             let obj:any = this.obtenerObjetoModificacion(producto);
             obj.valor = valor;
@@ -463,14 +461,14 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
         if(this._snackBar.valError(response)) return [];
 
         console.log('response ************************', response);
-        this.detalle = response.payload;
+        this.setDetalle(response.payload);
     }
 
     async consultarDetallePedido(){
         let response = await this.service.get('consultarDetallePedido', {numeroPedido: this.pedido.numeroPedido})
         if(this._snackBar.valError(response)) return [];
         console.log('response ************************', response);
-        this.detalle = response.payload;
+        this.setDetalle(response.payload);
     }
 
     async consultarPedido(){
@@ -480,11 +478,8 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
         if(this._snackBar.valError(response)) return [];
         console.log('consultarCotizacion ************************', response);
         let pedido = response.payload;
-        pedido.detalle.map(row => {
-            row.nueva_cantidad_pendiente = row.cantidad_pendiente;
-            row.nIva = `${parseInt(row.iva)} %`;
-        })
-        this.detalle = pedido.detalle;
+
+        this.setDetalle(pedido.detalle);
 
         this.clientes = [{
             tipo_id_tercero: pedido.tipo_id_cliente,
@@ -534,7 +529,7 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
         if(this._snackBar.valError(response)) return [];
         console.log('consultarCotizacion ************************', response);
         let cotizacion = response.payload;
-        this.detalle = cotizacion.detalle;
+        this.setDetalle(cotizacion.detalle);
 
         this.pedido.tipo = parseInt(cotizacion.estado_multiple_pedido);
         this.clientes = [{
@@ -725,6 +720,14 @@ export class GestionarPedidosClientesComponent implements OnInit, AfterViewInit 
 
     volver(){
         this.router.navigate(['/pedidos/ListarPedidosClientes']);
+    }
+
+    setDetalle(detalle){
+        detalle.map(row => {
+            row.cantidad_pendiente_despachar = (row.cantidad_pendiente || 0) * 1;
+            row.nIva = `${parseInt(row.iva)} %`;
+        })
+        this.detalle = detalle;
     }
 
 

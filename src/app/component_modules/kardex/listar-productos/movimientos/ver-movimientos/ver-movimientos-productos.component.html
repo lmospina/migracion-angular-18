@@ -58,7 +58,7 @@
                 </div>
 
                 <div *ngIf="col.prop == 'detalle'">
-                    <div *ngIf="row['tipo_movimiento'] == 'E'">
+                    <div *ngIf="row['tipo_movimiento'] == 'E' && row['detalle'].length > 0">
                         <b>TIPO DE DESPACHO:</b> {{row['detalle']['tipodespacho']}}
                         <br>
                         <b>FARMACIA/CLIENTE:</b> {{row['detalle']['farmaciacliente']}}

@@ -626,207 +626,143 @@ class Query {
 
     async listarMovimientosProductos(obj: any){
 
-        let sql = `SELECT
-                    *,
-                    null as detalle,
-                    null as stock_actual,
-                    0 as cantidad_salidas,
-                    0 as cantidad_entradas
-                FROM
-                    (
-                        (
-                select
-                    d.tipo_doc_general_id as tipo_documento,
-                    case
-                        when e.inv_tipo_movimiento IN ('E', 'T') THEN 'EGRESO'
-                        ELSE 'INGRESO'
-                    END as tipo,
-                    e.inv_tipo_movimiento as tipo_movimiento,
-                    to_char(
-                        a.fecha_registro,
-                        'YYYY-MM-DD HH24:MI:SS'
-                    ) as fecha,
-                    a.fecha_registro,
-                    a.prefijo,
-                    a.numero,
-                    b.cantidad,
-                    b.lote,
-                    to_char(b.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,
-                    case
-                        WHEN (b.cantidad > 0) THEN round(b.total_costo / b.cantidad)
-                        ELSE 0
-                    END as costo,
-                    g.usuario,
-                    g.nombre,
-                    null as bodegas_doc_id,
-                    a.observacion,
-                    '' as factura,
-                    CASE
-                        WHEN d.tipo_doc_general_id = 'E008' THEN TRUNC(b.valor_unitario :: numeric, 2)
-                        ELSE 0
-                    END as valor
-                from
-                    inv_bodegas_documentos c
-                    inner join inv_bodegas_movimiento a on c.documento_id = a.documento_id
-                    and c.empresa_id = a.empresa_id
-                    and c.centro_utilidad = a.centro_utilidad
-                    and c.bodega = a.bodega
-                    inner join inv_bodegas_movimiento_d b on a.empresa_id = b.empresa_id
-                    and a.prefijo = b.prefijo
-                    and a.numero = b.numero
-                    inner join documentos d on c.documento_id = d.documento_id
-                    AND c.empresa_id = d.empresa_id
-                    inner join tipos_doc_generales e on d.tipo_doc_general_id = e.tipo_doc_general_id
-                    inner join system_usuarios as g on a.usuario_id = g.usuario_id
-                where
-                    a.fecha_registro BETWEEN :5
-                    and :6
-                    and a.empresa_id = :1
-                    and a.centro_utilidad = :2
-                    and a.bodega = :3
-                    and b.codigo_producto = :4
-            )
-            UNION
-            ALL (
-                select
-                    c.tipo_doc_bodega_id as tipo_documento,
-                    case
-                        when d.cargo = 'IMD' then 'EGRESO'
-                        when d.cargo = 'DIMD' then 'INGRESO'
-                        else '..'
-                    end as tipo,
-                    case
-                        when d.cargo = 'IMD' then 'C'
-                        when d.cargo = 'DIMD' then 'D'
-                        else '..'
-                    end as tipo_movimiento,
-                    to_char(
-                        a.fecha_registro,
-                        'YYYY-MM-DD HH24:MI:SS'
-                    ) as fecha,
-                    a.fecha_registro,
-                    c.prefijo,
-                    a.numeracion as numero,
-                    b.cantidad,
-                    b.lote,
-                    to_char(b.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,
-                    b.total_costo as costo,
-                    e.usuario,
-                    e.nombre,
-                    a.bodegas_doc_id,
-                    'Cuenta No.' || d.numerodecuenta as observacion,
-                    '' as factura,
-                    0 as valor
-                from
-                    bodegas_documentos a
-                    inner join bodegas_documentos_d b on a.bodegas_doc_id = b.bodegas_doc_id
-                    and a.numeracion = b.numeracion
-                    inner join bodegas_doc_numeraciones c on a.bodegas_doc_id = c.bodegas_doc_id
-                    inner join cuentas_detalle d on b.consecutivo = d.consecutivo
-                    inner join system_usuarios e on a.usuario_id = e.usuario_id
-                where
-                    a.fecha_registro between :5
-                    and :6
-                    and c.empresa_id = :1
-                    and c.centro_utilidad = :2
-                    and c.bodega = :3
-                    and b.codigo_producto = :4
-            )
-            UNION
-            ALL (
-                select
-                    d.tipo_doc_general_id as tipo_documento,
-                    'INGRESO' as tipo,
-                    e.inv_tipo_movimiento as tipo_movimiento,
-                    to_char(
-                        b.fecha_registro,
-                        'YYYY-MM-DD HH24:MI:SS'
-                    ) as fecha,
-                    b.fecha_registro,
-                    b.prefijo,
-                    b.numero,
-                    c.cantidad,
-                    c.lote,
-                    to_char(c.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,
-                    round(c.total_costo / c.cantidad) as costo,
-                    f.usuario,
-                    f.nombre,
-                    NULL as bodegas_doc_id,
-                    'BODEGA ORIGEN [' || a.centro_utilidad_destino || '][' || a.bodega_destino || '] ' || b.observacion as observacion,
-                    '' as factura,
-                    0 as valor
-                from
-                    inv_bodegas_movimiento_traslados a
-                    inner join inv_bodegas_movimiento b on a.empresa_id = b.empresa_id
-                    and a.prefijo = b.prefijo
-                    and a.numero = b.numero
-                    inner join inv_bodegas_movimiento_d c on b.empresa_id = c.empresa_id
-                    and b.prefijo = c.prefijo
-                    and b.numero = c.numero
-                    inner join documentos d on b.documento_id = d.documento_id
-                    and b.empresa_id = d.empresa_id
-                    inner join tipos_doc_generales e on d.tipo_doc_general_id = e.tipo_doc_general_id
-                    inner join system_usuarios f on b.usuario_id = f.usuario_id
-                where
-                    b.fecha_registro between :5
-                    and :6
-                    and a.empresa_id = :1
-                    and a.centro_utilidad_destino = '1 '
-                    and a.bodega_destino = '03'
-                    and c.codigo_producto = :4
-            )
-            UNION
-            ALL (
-                select
-                    c.tipo_doc_bodega_id as tipo_documento,
-                    CASE
-                        WHEN c.tipo_movimiento IN ('E', 'T') THEN 'EGRESO'
-                        ELSE 'INGRESO'
-                    END as tipo,
-                    c.tipo_movimiento,
-                    to_char(a.fecha_registro, 'YYYY-MM-DD HH24:MI:SS') as fecha,
-                    a.fecha_registro,
-                    c.prefijo,
-                    a.numeracion as numero,
-                    b.cantidad,
-                    b.lote,
-                    to_char(b.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,
-                    b.total_costo as costo,
-                    d.usuario,
-                    d.nombre,
-                    a.bodegas_doc_id,
-                    a.observacion,
-                    '' as factura,
-                    0 as valor
-                from
-                    bodegas_documentos a
-                    inner join bodegas_documentos_d b on a.bodegas_doc_id = b.bodegas_doc_id
-                    and a.numeracion = b.numeracion
-                    inner join bodegas_doc_numeraciones c on a.bodegas_doc_id = c.bodegas_doc_id
-                    inner join system_usuarios d on a.usuario_id = d.usuario_id
-                where
-                    a.fecha_registro between :5
-                    and :6
-                    and c.empresa_id = :1
-                    and c.centro_utilidad = :2
-                    and c.bodega = :3
-                    and b.codigo_producto = :4
-                    and b.consecutivo NOT IN (
-                        select
-                            consecutivo
-                        from
-                            cuentas_detalle
-                        where
-                            empresa_id = :1
-                            AND centro_utilidad = :2
-                            AND bodega = :3
-                            AND consecutivo IS NOT NULL
-                            AND b.consecutivo = consecutivo
-                                )
-                        )
-                    ) AS DATOS
-                ORDER BY
-                    DATOS.fecha_registro asc`
+        let sql = `SELECT * ,
+                0 as cantidad_salidas,
+                0 as cantidad_entradas
+            FROM   
+            (  
+            (  
+                select   
+                d.tipo_doc_general_id as tipo_documento,   
+                case when e.inv_tipo_movimiento IN ('E','T')  THEN 'EGRESO'  ELSE 'INGRESO' END as tipo,  
+                e.inv_tipo_movimiento as tipo_movimiento,  
+                to_char(a.fecha_registro,'YYYY-MM-DD HH24:MI:SS') as fecha,  
+                a.fecha_registro,  
+                a.prefijo,  
+                a.numero,  
+                b.cantidad,  
+                b.lote,  
+                --b.fecha_vencimiento,
+                to_char(b.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,  
+                case WHEN (b.cantidad > 0) THEN 
+                round(b.total_costo/b.cantidad) 
+                ELSE 0  END as costo,  
+                g.usuario,  
+                g.nombre,  
+                null as bodegas_doc_id,  
+                a.observacion,  
+                '' as factura,  
+                CASE WHEN d.tipo_doc_general_id = 'E008' THEN TRUNC(b.valor_unitario::numeric,2) ELSE 0 END  as valor  
+                from inv_bodegas_documentos c   
+                inner join inv_bodegas_movimiento a  on c.documento_id = a.documento_id and c.empresa_id = a.empresa_id and c.centro_utilidad = a.centro_utilidad and c.bodega = a.bodega   
+                inner join inv_bodegas_movimiento_d b on a.empresa_id = b.empresa_id  and a.prefijo = b.prefijo and a.numero=b.numero   
+                inner join documentos d on c.documento_id = d.documento_id AND c.empresa_id = d.empresa_id  
+                inner join tipos_doc_generales e on d.tipo_doc_general_id = e.tipo_doc_general_id  
+                inner join system_usuarios as g on a.usuario_id = g.usuario_id  
+                where a.fecha_registro BETWEEN :5 and :6  
+                and a.empresa_id = :1  
+                and a.centro_utilidad = :2  
+                and a.bodega = :3  
+                and b.codigo_producto = :4     
+            )  
+            UNION ALL  
+            (  
+                select   
+                c.tipo_doc_bodega_id as tipo_documento,   
+                case when d.cargo = 'IMD'  then 'EGRESO' when d.cargo = 'DIMD' then 'INGRESO' else '..' end as tipo,  
+                case when d.cargo = 'IMD'  then 'C' when d.cargo = 'DIMD' then 'D' else '..' end as tipo_movimiento,  
+                to_char(a.fecha_registro,'YYYY-MM-DD HH24:MI:SS') as fecha,  
+                a.fecha_registro,  
+                c.prefijo,  
+                a.numeracion as numero,  
+                b.cantidad,  
+                b.lote,  
+                --b.fecha_vencimiento,  
+                to_char(b.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,  
+                b.total_costo as costo,  
+                e.usuario,  
+                e.nombre,  
+                a.bodegas_doc_id,  
+                'Cuenta No.' || d.numerodecuenta as observacion,  
+                '' as factura,  
+                0 as valor  
+                from bodegas_documentos a   
+                inner join bodegas_documentos_d b on a.bodegas_doc_id = b.bodegas_doc_id and a.numeracion = b.numeracion  
+                inner join bodegas_doc_numeraciones c on a.bodegas_doc_id = c.bodegas_doc_id  
+                inner join cuentas_detalle d on b.consecutivo = d.consecutivo  
+                inner join system_usuarios e on a.usuario_id = e.usuario_id  
+                where a.fecha_registro between :5 and :6  
+                and c.empresa_id = :1  
+                and c.centro_utilidad = :2  
+                and c.bodega = :3  
+                and b.codigo_producto = :4     
+            )  
+            UNION ALL  
+            (  
+                select   
+                d.tipo_doc_general_id as tipo_documento,   
+                'INGRESO' as tipo,  
+                e.inv_tipo_movimiento as tipo_movimiento,  
+                to_char(b.fecha_registro,'YYYY-MM-DD HH24:MI:SS') as fecha,  
+                b.fecha_registro,  
+                b.prefijo,  
+                b.numero,  
+                c.cantidad,  
+                c.lote,  
+                --c.fecha_vencimiento,  
+                to_char(c.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,  
+                round(c.total_costo/c.cantidad) as costo,  
+                f.usuario,  
+                f.nombre,  
+                NULL as bodegas_doc_id,  
+                'BODEGA ORIGEN ['||a.centro_utilidad_destino ||']['|| a.bodega_destino ||'] ' || b.observacion as observacion,  
+                '' as factura,  
+                0 as valor  
+                from inv_bodegas_movimiento_traslados a  
+                inner join inv_bodegas_movimiento b on a.empresa_id = b.empresa_id and a.prefijo = b.prefijo and a.numero = b.numero  
+                inner join inv_bodegas_movimiento_d c on b.empresa_id = c.empresa_id and b.prefijo = c.prefijo and b.numero = c.numero  
+                inner join documentos d on b.documento_id = d.documento_id and b.empresa_id = d.empresa_id  
+                inner join tipos_doc_generales e on d.tipo_doc_general_id = e.tipo_doc_general_id  
+                inner join system_usuarios f on b.usuario_id = f.usuario_id  
+                where b.fecha_registro between :5 and :6  
+                and a.empresa_id = :1  
+                and a.centro_utilidad_destino = :2  
+                and a.bodega_destino = :3  
+                and c.codigo_producto = :4    
+            )  
+            UNION ALL  
+            (  
+                select  
+                c.tipo_doc_bodega_id as tipo_documento,  
+                CASE WHEN c.tipo_movimiento IN ('E','T')  THEN 'EGRESO'  ELSE 'INGRESO' END as tipo,  
+                c.tipo_movimiento,  
+                to_char(a.fecha_registro,'YYYY-MM-DD HH24:MI:SS') as fecha,   
+                a.fecha_registro,  
+                c.prefijo,   
+                a.numeracion as numero,  
+                b.cantidad,  
+                b.lote,  
+                --b.fecha_vencimiento,  
+                to_char(b.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,  
+                b.total_costo as costo,   
+                d.usuario,   
+                d.nombre,   
+                a.bodegas_doc_id,  
+                a.observacion,  
+                '' as factura,  
+                0 as valor  
+                from bodegas_documentos a   
+                inner join bodegas_documentos_d b on a.bodegas_doc_id = b.bodegas_doc_id and a.numeracion = b.numeracion  
+                inner join bodegas_doc_numeraciones c on a.bodegas_doc_id = c.bodegas_doc_id  
+                inner join system_usuarios d on a.usuario_id = d.usuario_id  
+                where a.fecha_registro between :5 and :6  
+                and c.empresa_id = :1  
+                and c.centro_utilidad = :2  
+                and c.bodega = :3  
+                and b.codigo_producto = :4  
+                and b.consecutivo NOT IN ( select consecutivo from cuentas_detalle where empresa_id = :1 AND centro_utilidad = :2 AND bodega = :3 AND consecutivo IS NOT NULL AND b.consecutivo = consecutivo)   
+            )  
+            ) AS DATOS ORDER BY DATOS.fecha_registro DESC`
 
         let parametros = {1:obj.empresaSeleccionada, 2:obj.centroUtilidadSeleccionado, 3:obj.bodegaSeleccionada, 4:obj.codigoProducto, 5:obj.fechaInicial+' 00:00:00', 6:obj.fechaFinal+' 23:59:59'}
 
@@ -885,7 +821,7 @@ class Query {
                             
                             item.detalle = detalle_movimiento.payload[0];
                         }else{
-                            item.detalle = []
+                            item.detalle = null
                         }
 
 

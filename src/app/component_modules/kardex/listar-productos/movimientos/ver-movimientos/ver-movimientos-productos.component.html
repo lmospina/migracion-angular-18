@@ -47,7 +47,7 @@
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
     >
-        <ngx-datatable-column *ngFor="let col of movimientosProductos.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+        <ngx-datatable-column *ngFor="let col of movimientosProductos.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                 <div *ngIf="col.prop != 'detalle' && col.name != 'Numero'">
                     {{row[col.prop]}}
@@ -58,18 +58,46 @@
                 </div>
 
                 <div *ngIf="col.prop == 'detalle'">
-                    <div *ngIf="row['tipo_movimiento'] == 'E' && row['detalle'].length > 0">
-                        <b>TIPO DE DESPACHO:</b> {{row['detalle']['tipodespacho']}}
-                        <br>
-                        <b>FARMACIA/CLIENTE:</b> {{row['detalle']['farmaciacliente']}}
-                        <br>
-                        <b>NUMERO PEDIDO:</b> {{row['detalle']['numeropedido']}}
-                        <br>
-                        <b>DIRECCION:</b> {{row['detalle']['direccion']}}
-                        <br>
-                        <b>TELEFONO:</b> {{row['detalle']['telefono']}}
-                        <br>
-                        <b>OBSERVACIONES:</b> {{row['detalle']['observacion']}}
+                    <div *ngIf="row['tipo_movimiento'] == 'E'">
+                        <div *ngIf="row['tipo_documento'] == 'E001'">
+                            <b>TIPO DE PERDIDA:</b> {{row['detalle']['tipoperdida']}}<br>
+                        </div>
+                        <div *ngIf="row['tipo_documento'] == 'E002'">
+                            <b>ENTIDAD BENEFICIARIA:</b> {{row['detalle']['entidadbeneficiaria']}}<br>
+                            <b>MOTIVO DEL PRESTAMO:</b> {{row['detalle']['motivoprestamo']}}<br>
+                        </div>
+                        <div *ngIf="row['tipo_documento'] == 'E003'">
+                            <b>FECHA SELECTIVO:</b> {{row['detalle']['fechaselectivo']}}<br>
+                            <b>COORDINADOR O AUXILIAR ESTABLECIMIENTO:</b> {{row['detalle']['coordinadorauxiliar']}}<br>
+                            <b>NOMBRE ESTABLECIMIENTO:</b> {{row['detalle']['nombreestablecimiento']}}<br>
+                            <b>AUDITOR GESTION CONTROL INTERNO:</b> {{row['detalle']['auditorcontrolinterno']}}<br>
+                        </div>
+                        <div *ngIf="row['tipo_documento'] == 'E004'">
+                            <b>DOCUMENTO DE PRESTAMO:</b> {{row['detalle']['documentoprestamo']}}<br>
+                            <b>TERCERO QUE RECIBE LA DEVOLUCION DEL PRESTAMO:</b> {{row['detalle']['tercerorecibe']}}<br>
+                        </div>
+                        <div *ngIf="row['tipo_documento'] == 'E006'">
+                            <b>DEPARTAMENTO:</b> {{row['detalle']['departamento']}}<br>
+                        </div>
+                        <div *ngIf="row['tipo_documento'] == 'E007'">
+                            <b>DEPARTAMENTO:</b> {{row['detalle']['departamento']}}<br>
+                            <b>TERCERO:</b> {{row['detalle']['tercero']}}<br>
+                            <b>CONCEPTO DEL EGRESO:</b> {{row['detalle']['conceptoegreso']}}<br>
+                        </div>
+                        <div *ngIf="row['tipo_documento'] == 'E008'">
+                            <b>TIPO DE DESPACHO:</b> {{row['detalle']['tipodespacho']}}<br>
+                            <b>FARMACIA/CLIENTE:</b> {{row['detalle']['farmaciacliente']}}<br>
+                            <b>NUMERO PEDIDO:</b> {{row['detalle']['numeropedido']}}<br>
+                            <b>DIRECCION:</b> {{row['detalle']['direccion']}}<br>
+                            <b>TELEFONO:</b> {{row['detalle']['telefono']}}<br>
+                        </div>
+                        <div *ngIf="row['tipo_documento'] == 'E017'">
+                            <b>FARMACIA DESTINO:</b> {{row['detalle']['farmaciadestino']}}<br>
+                            <b>ESTADO DOCUMENTO:</b> {{row['detalle']['estadodocumento']}}<br>
+                        </div>
+                        <div *ngIf="row['detalle'] == null">
+                            <b>OBSERVACIONES:</b> {{row['observacion']}}
+                        </div>
                     </div>
                     <div *ngIf="row['tipo_movimiento'] == 'I'">
                         <div *ngIf="row['tipo_documento'] == 'I001'">
@@ -144,35 +172,8 @@
                             <b>BODEGA DESTINO:</b> {{row['detalle']['bodegadestino']}}<br>
                             <b>DOCUMENTO DE DEVOLUCION:</b> {{row['detalle']['documentodevolucion']}}<br>
                         </div>
-                        <div *ngIf="row['tipo_documento'] == 'E001'">
-                            <b>TIPO DE PERDIDA:</b> {{row['detalle']['tipoperdida']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'E002'">
-                            <b>ENTIDAD BENEFICIARIA:</b> {{row['detalle']['entidadbeneficiaria']}}<br>
-                            <b>MOTIVO DEL PRESTAMO:</b> {{row['detalle']['motivoprestamo']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'E003'">
-                            <b>FECHA SELECTIVO:</b> {{row['detalle']['fechaselectivo']}}<br>
-                            <b>COORDINADOR O AUXILIAR ESTABLECIMIENTO:</b> {{row['detalle']['coordinadorauxiliar']}}<br>
-                            <b>NOMBRE ESTABLECIMIENTO:</b> {{row['detalle']['nombreestablecimiento']}}<br>
-                            <b>AUDITOR GESTION CONTROL INTERNO:</b> {{row['detalle']['auditorcontrolinterno']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'E004'">
-                            <b>DOCUMENTO DE PRESTAMO:</b> {{row['detalle']['documentoprestamo']}}<br>
-                            <b>TERCERO QUE RECIBE LA DEVOLUCION DEL PRESTAMO:</b> {{row['detalle']['tercerorecibe']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'E006'">
-                            <b>DEPARTAMENTO:</b> {{row['detalle']['departamento']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'E007'">
-                            <b>DEPARTAMENTO:</b> {{row['detalle']['departamento']}}<br>
-                            <b>TERCERO:</b> {{row['detalle']['tercero']}}<br>
-                            <b>CONCEPTO DEL EGRESO:</b> {{row['detalle']['conceptoegreso']}}<br>
-                        </div>
-                        <div *ngIf="row['tipo_documento'] == 'E008'">
-                            <b>DEPARTAMENTO:</b> {{row['detalle']['departamento']}}<br>
-                            <b>TERCERO:</b> {{row['detalle']['tercero']}}<br>
-                            <b>CONCEPTO DEL EGRESO:</b> {{row['detalle']['conceptoegreso']}}<br>
+                        <div *ngIf="row['detalle'] == null">
+                            <b>OBSERVACIONES:</b> {{row['observacion']}}
                         </div>
                     </div>
                 </div>

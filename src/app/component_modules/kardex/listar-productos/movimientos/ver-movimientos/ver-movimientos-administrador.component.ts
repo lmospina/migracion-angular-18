@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, Input, Injectable } from '@angular/core';
+import { Component, Inject, OnInit, Input, Injectable, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
 import Tabla from '../../../../../helpers_g/tabla';
 import Form from '../../../../../helpers_g/form';
 import { kardexService } from '../../../../../services/kardex/kardex.service'
@@ -143,7 +143,7 @@ export class verMovimientosAdministrador implements OnInit {
     styleUrls: ['./ver-movimientos-administrador.component.scss']
 })
 
-export class verMovimientosProductos implements OnInit {
+export class verMovimientosProductos implements OnInit, AfterViewInit {
 
     movimientosProductos: any = {cols: [], allColumns: [] }
     listadoMovimientosProductos: any
@@ -159,12 +159,21 @@ export class verMovimientosProductos implements OnInit {
     existencias: any = 0
     descuadre: any = 0
     filtroGlobal: any = ''
+    @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
 
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
         private _snackBar: SnackBarService,
         public tabla: Tabla,
         public form: Form,){ }
+
+
+    ngAfterViewInit(): void {
+        const item = this.my_table_.nativeElement;
+        new ResizeObserver((entries) => {
+            this.movimientosProductos.cols = this.tabla.responseTabla(this.movimientosProductos.cols, entries);
+        }).observe(item);
+    }
 
     async ngOnInit(): Promise<void> {
         this.existencias = this.data.dataProducto.existencia
@@ -221,18 +230,18 @@ export class verMovimientosProductos implements OnInit {
 
     inicializarTabla() {
         let columns:any = [
-            {name: 'T M', prop: 'tipo_movimiento', width: 20},
-            {name: 'Fecha', prop: 'fecha', width: 100},
-            {name: 'Numero', width: 70},
-            {name: 'Terceros', prop: 'detalle', width: 350},
-            {name: 'Entradas', prop: 'cantidad_entradas', width: 40},
-            {name: 'Salidas', prop: 'cantidad_salidas', width: 40},
-            {name: 'Existencias', prop: 'stock_actual', width: 40},
-            {name: 'Costo', prop: 'costo', width: 50},
-            {name: 'P. Venta', prop: 'valor', width: 50},
-            {name: 'Lote', prop: 'lote', width: 70},
-            {name: 'Fecha V', prop: 'fecha_vencimiento', width: 50},
-            {name: 'Usuario', prop: 'nombre', width: 120}
+            {name: 'T M', prop: 'tipo_movimiento', porcent: 2},
+            {name: 'Fecha', prop: 'fecha', porcent: 7},
+            {name: 'Numero', porcent: 4},
+            {name: 'Terceros', prop: 'detalle', porcent: 25},
+            {name: 'Entradas', prop: 'cantidad_entradas', porcent: 3},
+            {name: 'Salidas', prop: 'cantidad_salidas', porcent: 3},
+            {name: 'Existencias', prop: 'stock_actual', porcent: 4},
+            {name: 'Costo', prop: 'costo', porcent: 4},
+            {name: 'P. Venta', prop: 'valor', porcent: 4},
+            {name: 'Lote', prop: 'lote', porcent: 5},
+            {name: 'Fecha V', prop: 'fecha_vencimiento', porcent: 5},
+            {name: 'Usuario', prop: 'nombre', porcent: 10}
         ];
         this.movimientosProductos.cols = columns;
         this.movimientosProductos.allColumns = columns;

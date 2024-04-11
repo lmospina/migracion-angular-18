@@ -85,12 +85,12 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     ngOnInit(): void {
         this.consultarTiposUrgencia();
         this.listarLaboratorios();
-        this.inicializarTabla();
         const state:any = this.location.getState();
         if(state.temporal){
             let emp = {empresa_id: state.farmaciaDestino, descripcion: state.nombreFarmacia};
             let centro = {centro_utilidad_id: state.centroUtilidadDestino, descripcion: state.nombreCentroUtilidad};
             let bod = {bodega_id: state.bodegaDestino, descripcion: state.nombreBodega};
+            this.pedido.esTemporal = true;
             this.empresas = [emp];
             this.pedido.farmacia = emp;
             this.centrosUtilidad = [centro];
@@ -123,6 +123,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         //         this.obtenerCentroUtilidad(this.pedido.farmacia)
         //     }
         // }
+        this.inicializarTabla();
     }
 
 

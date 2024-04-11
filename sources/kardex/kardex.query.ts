@@ -835,7 +835,7 @@ class Query {
         let that = this
 
         const query_0 = knex.raw(sql, parametros)
-        console.log("listarMovimientosProductos Query ---------------------------------- ", query_0.toString());
+        // console.log("listarMovimientosProductos Query ---------------------------------- ", query_0.toString());
         let movimientos_producto = await that.Global.rawSelectResponse(query_0)
 
         let i = movimientos_producto.payload.length
@@ -872,13 +872,22 @@ class Query {
                     }
                     item.stock_actual = stock_actual;
 
+                    console.log("item.prefijo ----------------------------- ", item.prefijo);
+                    console.log("item.tipo_documento ----------------------------- ", item.tipo_documento);
+                    
                     const detalle_movimiento = await that.obtenerDetalleMovimientosProducto(empresaSeleccionada, item.tipo_documento, item.prefijo, item.numero)
-
+                    
                     if (detalle_movimiento.error) {
                         return {error: true, msg: 'Error Seleccionando el detalle del Movimiento'}
                     }else{
 
-                        item.detalle = detalle_movimiento.payload[0];
+                        if (detalle_movimiento.payload.length > 0) {
+                            
+                            item.detalle = detalle_movimiento.payload[0];
+                        }else{
+                            item.detalle = []
+                        }
+
 
                         if (--i === 0) {
                             var obj2 = {movimientos_producto: movimientos_producto};
@@ -1273,10 +1282,16 @@ class Query {
                 break;
         }
 
+        if (!sql) {
+            console.log("entra aqui si no encuentra el tipo documento ------------------ ", tipo_documento_bodega);
+            
+            return {error: false, payload: []}
+        }
+
         let parametros = {1:empresa_id, 2:prefijo, 3:numero}
 
         const query_0 = knex.raw(sql, parametros)
-        console.log("obtenerDetalleMovimientosProducto Query ---------------------------------- "/*, query_0.toString()*/);
+        // console.log("obtenerDetalleMovimientosProducto Query ---------------------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 

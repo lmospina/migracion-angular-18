@@ -8,6 +8,7 @@ import  { NgDialogAnimationService }  from '../../../../services/dialog.service'
 import { AuditarPedidosService } from '../../../../services/pedidos/auditar-pedidos/auditar-pedidos.service';
 import { DialogConfirmarComponent } from '../../../../component_utilities/dialog-confirmar/dialog-confirmar.component';
 import { SeleccionLotesComponent } from './seleccion-lotes/seleccion-lotes.component';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-auditoria-pedido',
@@ -230,6 +231,7 @@ export class AuditoriaPedidoComponent implements OnInit {
     }
 
     async generarDocumentoDespachoClientes(){
+        let bodegasPedidos = JSON.parse(localStorage.getItem('bodegasPedidos'));
         this.srvc.comunicacionesService.showLoader();
         let generarDocumento = await this.srvc.post(this.pedido.tipo == 1 ? 'generarDocumentoDespachoClientes' : 'generarDocumentoDespachoFarmacias', {
             docTmpId: this.temporal.documento_temporal_id,
@@ -240,14 +242,30 @@ export class AuditoriaPedidoComponent implements OnInit {
         if(this._snackBar.valError(generarDocumento)) return {};
         let base = '../../../../assets/documents_generated/generals/';
         if(generarDocumento.payload.multiple){
-
             window.open(base + generarDocumento.payload.multiple.pdf, '_blank')
             this._snackBar.open(`Se ha auditado correctamente y se ha creado el pedido final: ${generarDocumento.payload.multiple.pedidoFinal}`);
         } else this._snackBar.open(`Se ha auditado correctamente`);
         window.open(base + generarDocumento.payload.namePdf, '_blank');
+        if(bodegasPedidos?.length) {
+            if((this.srvc.emp.empresa_id == bodegasPedidos[0].empresa_id && ['NIT-900775143','NIT-900228989','CC-5515511','AS-505','CC-1083'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`)) || (this.srvc.emp.empresa_id == bodegasPedidos[1].empresa_id && ['NIT-830080649'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`))){
+                if(environment.production){
+                    await this.sincronizarDespacho({tipoPedido: 1, numeroPedido: this.pedido.numero_pedido, prefijo: generarDocumento.prefijo, numero: generarDocumento.numero});
+                } else alert('Deberia Sincronizar');
+
+            }
+
+        } else this._snackBar.open('Error al obtener bodegas pedidos', 'w')
         this.volver()
 
+    }
 
+    async sincronizarDespacho(row){
+        this.srvc.comunicacionesService.showLoader()
+    let sinc = await this.srvc.post('sincronizarDocumentoDespacho', {numero: row.numero, prefijo: row.prefijo, numeroPedido: row.pedido, tipoPedido: row.tipo_pedido});
+        this.srvc.comunicacionesService.hideLoader();
+        console.log('reporte.payload', sinc);
+        if(this._snackBar.valError(sinc)) return;
+        this._snackBar.open(sinc.payload)
     }
 
     volver(){

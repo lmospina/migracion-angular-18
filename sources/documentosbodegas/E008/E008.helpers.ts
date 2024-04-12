@@ -774,6 +774,8 @@ class E008Helper {
 
 
         let response:any = await this.imprimirDocumentoDespacho(empresaId, doc.prefijoDocumento, doc.numeracionDocumento, usuarioId, serverUrl, trx);
+        response.prefijo = doc.prefijoDocumento;
+        response.numero = doc.numeracionDocumento;
         // let response:any = {};
         console.log('response', response);
         console.log('pedidoMultiple :::::::::::::::', pedidoMultiple);
@@ -1254,8 +1256,7 @@ class E008Helper {
     async __sincronizarDocumentoDespacho(obj){
         obj.observacion = `${obj.prefijoDocumento} ${obj.numeroDocumento}`;
         // let logs = await this.e008Qry.obtenerEncabezadoLog(obj);
-        //descomentar
-        // if((await this.e008Qry.obtenerEncabezadoLog(obj)).find(el => el.error !== "1")) throw {msg: 'El documento ya fue sincronizado'};
+        if((await this.e008Qry.obtenerEncabezadoLog(obj)).find(el => el.error !== "1")) throw {msg: 'El documento ya fue sincronizado'};
         // si hay logs con error los borra , borrarLog por el momento lo dejare comentado
         console.log('EPAAAAA PUESSSSS', obj.empresa, obj.prefijoDocumento, obj.numeroDocumento);
         obj.detalle = await this.e008Qry.obtenerTotalDetalleDespacho(obj.empresa, obj.prefijoDocumento, obj.numeroDocumento);

@@ -283,9 +283,10 @@ export class ListarProductosClientesComponent implements OnInit, AfterViewInit {
                 this._snackBar.open("No se pudo identificar el tipo de producto del producto", 'w'); return;
             } else if (!producto.tiene_costos){
                 this._snackBar.open(`EL PRODUCTO NO TIENE COSTO DEFINIDO`, 'e'); return;
-            } else if (!producto.costo_contraria && this.data.tipo == 1) {
-                this._snackBar.open(`EL PRODUCTO NO TIENE COSTO EN LA BODEGA CONTRARIA`, 'e'); return;
             }
+            // else if (!producto.costo_contraria && this.data.tipo == 1) {
+            //     this._snackBar.open(`EL PRODUCTO NO TIENE COSTO EN LA BODEGA CONTRARIA`, 'e'); return;
+            // }
             //Esto se necisia?
             // else{
             //     $scope.Pedido.limpiar_productos();

@@ -180,8 +180,8 @@ export class ListarProductosFarmaciaComponent implements OnInit, AfterViewInit {
                 this._snackBar.open(`El valor del producto supera le precio regulado`, 'e');
             else if (!producto.tiene_costos)
                 this._snackBar.open(`EL PRODUCTO NO TIENE COSTO DEFINIDO`, 'e');
-            else if (!producto.costo_contraria && this.data.tipo == 1)
-                this._snackBar.open(`EL PRODUCTO NO TIENE COSTO EN LA BODEGA CONTRARIA`, 'e');
+            // else if (!producto.costo_contraria && this.data.tipo == 1)
+            //     this._snackBar.open(`EL PRODUCTO NO TIENE COSTO EN LA BODEGA CONTRARIA`, 'e');
             else if(producto.cantidad_solicitada > 0){
                 let validacion: any = await this.validarIngresoProducto(producto);
                 if(validacion){

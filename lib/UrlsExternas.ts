@@ -1,17 +1,46 @@
 import Settings  from './Settings';
 
 // const certicamara = Settings.prod ? "https://v4.certifactura.co":"https://preproduccionv4.certifactura.co";
-const CERTICAMARA_2 = Settings.prod ? "https://vp.certifactura.co":"https://devv5.certifactura.co";
-const FINANCIERO_DUANA = Settings.prod ? "https://fi.duanaltda.com/SinergiasFinanciero3-ejb" : "https://devduana.fidev.cosmitet.net/SinergiasFinanciero3-ejb";
+const CERTICAMARA2 = (Settings.prod) ? "https://vp.certifactura.co":"https://devv5.certifactura.co";
+const FINANCIERODUANA = (Settings.prod) ? "https://fi.duanaltda.com/SinergiasFinanciero3-ejb" : "https://devduana.fidev.cosmitet.net/SinergiasFinanciero3-ejb";
+const COSMITET = (Settings.prod) ? "https://dusoft.cosmitet.net/dusoft/ws/" :"https://dusoftimp.cosmitet.net/andres.benitez/asistencial/ws/"
+const CARTAGENA = (Settings.prod) ? "https://dusoft.clinicaelbosque.net/ws/" : "https://migracion.cosmitet.net/diana.munoz/asistencial/ws/";
+const DUMIAN = (Settings.prod) ? "https://dusoft.cosmitet.net/dusoft/ws/" : "https://migracion.cosmitet.net/jhonny.benavides/asistencial/ws/";
+const PENITAS = (Settings.prod) ? "https://dusoft.clipesincelejo.com/ws/" : "https://dusoftimp.cosmitet.net/implementacion/sincelejo/asistencial/ws/";
+const SANTASOFIA = (Settings.prod) ? "https://dusoft.clinicasantasofia.com/ws/" : "https://dusoftimp.cosmitet.net/implementacion/buenaventura/asistencial/ws/";
+const CUCUTA = (Settings.prod) ? "http://10.200.1.22/MD/asistencial/ws/" : "http://10.200.1.22/MD/ws/DocumentosEFC/WebServices.php?wsdl";
+const SERVICIOREMISIONES = (Settings.prod) ? "ws_remision_medicamentos_insumos.php?wsdl" : "FacturacionClienteRemision/WebServices.php?wsdl";
 const UrlsExternas = {
-    FINANCIERO_DUANA: {
-        TERCEROS: `${FINANCIERO_DUANA}/getTercerosClienteWS/getTercerosClienteWS?wsdl`,
+    WS: {
+        FINANCIERO_DUANA: {
+            TERCEROS: `${FINANCIERODUANA}/getTercerosClienteWS/getTercerosClienteWS?wsdl`,
+        },
+        DOCUMENTOS:{
+            COSMITET:{
+                E008: `${COSMITET}DocumentosEFC/WebServices.php?wsdl`
+            },
+            CARTAGENA:{
+                E008: `${CARTAGENA}DocumentosEFC/WebServices.php?wsdl`
+            },
+            PENITAS:{
+                E008: `${PENITAS}DocumentosEFC/WebServices.php?wsdl`
+            },
+            DUMIAN:{
+                E008: `${DUMIAN}${SERVICIOREMISIONES}`
+            },
+            SANTASOFIA:{
+                E008: `${SANTASOFIA}DocumentosEFC/WebServices.php?wsdl`
+            },
+            CUCUTA:{
+                E008: `${CUCUTA}DocumentosEFC/WebServices.php?wsdl`
+            }
+        }
     },
     FACTURACION_ELECTRONICA:{
         SHA1: (Settings.prod) ? 'Basic RjAwMDFEWUxUREE6M2EzOWE3ZGQ4NzMyMjM1ZTVmYjMyODJkOGMwNDBiMmFkMDQxNjU2MQ==' : 'Basic RjAxNzFEWURVQU5BWTozYTM5YTdkZDg3MzIyMzVlNWZiMzI4MmQ4YzA0MGIyYWQwNDE2NTYx',
         BASE64: 'Basic RjAxNzFEWURVQU5BWTo3QTM3OTAwN0Q1NThGRDY4NThCNDY3RTAyMUY3NUY3NDQzMTVEMzhB',
-        NUEVA_FACTURA:(Settings.prod) ? `${CERTICAMARA_2}/servicios/recepcion/rest/emitir` : `${CERTICAMARA_2}/servicios/recepcionPrueba/rest/emitir`,
-        CONSULTA_DOCUMENTOS: `${CERTICAMARA_2}/consultaDocumentos/documentos`,
+        NUEVA_FACTURA:(Settings.prod) ? `${CERTICAMARA2}/servicios/recepcion/rest/emitir` : `${CERTICAMARA2}/servicios/recepcionPrueba/rest/emitir`,
+        CONSULTA_DOCUMENTOS: `${CERTICAMARA2}/consultaDocumentos/documentos`,
         // NOTA_CREDITO: `${certicamara}/CertiFacturaServicios/ServiciosEmitirNotaCreditoElectronica?wsdl`,
         // NOTA_DEBITO: `${certicamara}/CertiFacturaServicios/ServiciosEmitirNotaDebitoElectronica?wsdl`,
         // ADQUIRIENTE: `${certicamara}/CertiFacturaServicios/ServiciosAdquiriente?wsdl`,

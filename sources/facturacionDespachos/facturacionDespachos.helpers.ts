@@ -1128,7 +1128,7 @@ export default  class FacturacionDespachosHlp {
     }
 
     async SOAPObternerTercero(data) {
-        let respuestaWS:any = await this.SOAPCall(UrlsExternas.FINANCIERO_DUANA.TERCEROS, 'terceroClienteAdquiriente', {
+        let respuestaWS:any = await this.SOAPCall(UrlsExternas.WS.FINANCIERO_DUANA.TERCEROS, 'terceroClienteAdquiriente', {
             empresa_id: '1',
             numeroidentificacion: parseFloat(data.terceroId),
         });

@@ -27,7 +27,7 @@ export class ListarDespachosComponent implements OnInit {
         offset: 0,
     };
     loading:boolean = false;
-    tipoBusqueda:any = this.tiposBusqueda[0];
+    tipoBusqueda:any = this.tiposBusqueda[1];
     fechaInicial:string = "";
     fechaFinal:string = "";
 
@@ -125,6 +125,15 @@ export class ListarDespachosComponent implements OnInit {
 
     asignar(model: string, event: any) {
         this[model] = event;
+    }
+
+    async sincronizarDespacho(row){
+        this.srvc.comunicacionesService.showLoader()
+        let sinc = await this.srvc.post('sincronizarDocumentoDespacho', {numero: row.numero, prefijo: row.prefijo, numeroPedido: row.pedido, tipoPedido: row.tipo_pedido});
+        this.srvc.comunicacionesService.hideLoader();
+        console.log('reporte.payload', sinc);
+        if(this._snackBar.valError(sinc)) return;
+        this._snackBar.open(sinc.payload)
     }
 
     // toggle(col) {

@@ -1,19 +1,19 @@
 import E008Query from './E008.query';
-import Global from '../../../global_helpers/global.helpers';
 import pedidosFarmaciasController from './../../pedidosFarmacias/pedidosFarmacias.controller';
 import DocumentosBodegasController from './../documentosbodegas.controller';
+import SOAP from '../../../global_helpers/soap.helpers';
 import { glob } from '../../../global_helpers/glob';
 
 
 class E008Helper {
     e008Qry: E008Query;
-    Glb: Global;
+    SOAP: SOAP;
     // pfController: PedidosFarmaciasController;
 
     constructor() {
         this.e008Qry = new E008Query();
+        this.SOAP = new SOAP();
         // this.pfController = new PedidosFarmaciasController();
-        this.Glb = new Global();
     }
 
     psfsCtl(): pedidosFarmaciasController { return new pedidosFarmaciasController(); }
@@ -38,10 +38,10 @@ class E008Helper {
         let datosAdcicionales = await dsbsCtl.dsbsHlp.dsbsQry.consultarDatosAdicionalesDocumento(empresaId, prefijo, numero, cabecera.tipo_doc_bodega_id, trx);
         datosAdcicionales =dsbsCtl.dsbsHlp.darFormatoTituloAdicionesDocumento(datosAdcicionales);
         let info = {
-            name: this.Glb.ramdom(10)+"_"+this.Glb.dateFrmt1(new Date()),
+            name: this.e008Qry.Glb.ramdom(10)+"_"+this.e008Qry.Glb.dateFrmt1(new Date()),
             htmlUrl: './sources/documentosbodegas/E008/reports/despacho.html',
-            helpers: {formatMoney: this.Glb.formatMoney},
-            fechaActual: this.Glb.dateFrmt2(new Date()),
+            helpers: {formatMoney: this.e008Qry.Glb.formatMoney},
+            fechaActual: this.e008Qry.Glb.dateFrmt2(new Date()),
             makeHtml: true,
             nombreUsuario: cabecera.usuario_imprime,
             serverUrl: serverUrl,
@@ -81,7 +81,7 @@ class E008Helper {
         console.log('datosAdcicionales ::::::::::::::::::::::::::::::::::::::::::', info.datosAdcicionales);
         console.log('departamentos ::::::::::::::::::::::::::::::::::::::::::', info.cabecera.departamentos);
 
-        const response = await this.Glb.generatePdf(obj);
+        const response = await this.e008Qry.Glb.generatePdf(obj);
         console.log('response ::::::::::::::::::::::::::::::::::::::', response);
         return response.payload;
     }
@@ -1142,6 +1142,316 @@ class E008Helper {
         console.log('pedidos :::::::::', pedidos);
 
         return pedidos;
+    }
+
+
+    async sincronizarDocumentoDespacho(obj){
+        let that = this;
+        let psfsHlp = this.psfsCtl().psfsHlp;
+        let pscsHlp = psfsHlp.pscsCtl().pscsHlp;
+        let documentoId = 418;
+        let bodega;
+        let pedido = obj.tipoPedido === 1 ? await pscsHlp.consultarPedido(obj.numeroPedido) : await psfsHlp.consultarPedido(obj.numeroPedido, obj.empresaId);
+        console.log('pedido ::::::::::::::::::::::::', pedido);
+        if ((obj.tipoPedido !== 1 && (['01', '02'].includes(pedido.farmacia_id))) ||
+                        (obj.tipoPedido !== 1 && (['FD'].includes(pedido.farmacia_id)) && (['97', '98', '99', 'F1'].includes(pedido.centro_utilidad))) ||
+                //   (tipoPedido === 1 && pedido.identificacion_cliente === '10490' && pedido.tipo_id_cliente === "CE") ||
+                        (obj.tipoPedido === 1 && pedido.identificacion_cliente === '1083' && pedido.tipo_id_cliente === "CC") ||
+                        (obj.tipoPedido === 1 && pedido.identificacion_cliente === '505' && pedido.tipo_id_cliente === "AS") ||
+                        (obj.tipoPedido === 1 && pedido.identificacion_cliente === '254' && pedido.tipo_id_cliente === "AS") ||
+                        (obj.tipoPedido === 1 && pedido.identificacion_cliente === '258' && pedido.tipo_id_cliente === "AS") ||
+                        (obj.tipoPedido === 1 && pedido.identificacion_cliente === '259' && pedido.tipo_id_cliente === "AS") ||
+                        (obj.tipoPedido === 1 && pedido.identificacion_cliente === '900228989' && pedido.tipo_id_cliente === "NIT") ||
+                        (obj.tipoPedido === 1 && this.__validarDumian(pedido.identificacion_cliente, pedido.tipo_id_cliente))) {
+            //Define bodega y documentoId dependiendo de identificacion_cliente y tipo_id_cliente
+            if (obj.tipoPedido === 1) {
+                let helperDefinirBodega = this.definirBodegaYdocumentoId(pedido.identificacion_cliente, pedido.tipo_id_cliente, obj.bodegaId, documentoId);
+                console.log('helperDefinirBodega ::::::::::::::::::::::::::::::', helperDefinirBodega);
+                bodega = helperDefinirBodega._bodega;
+                documentoId = helperDefinirBodega._documentoId;
+                console.log("bodega ahora ---------------------------",bodega);
+            } else if (pedido.farmacia_id === '02') {
+                documentoId = 1166;
+                bodega = bodega.trim();
+            }
+
+
+
+            let objRemision:any = {
+                prefijoDocumento: obj.prefijo,
+                numeroDocumento: obj.numero,
+                empresa:  obj.empresaId,
+                tipoPedido: obj.tipoPedido,
+                numeroPedido: obj.numeroPedido,
+                pedido,
+            };
+            //si dumian es true, obtiene y retorna datos para sincronizar remisin
+            //si es false, sincroniza el EFC y retorna la respuesta de esa sincronizacion
+            if (!this.__validarDumian(pedido.identificacion_cliente, pedido.tipo_id_cliente)) {
+                let resultado = await this.__sincronizarDocumentoDespacho({...objRemision,
+                    documentoId,
+                    bodegasDoc: bodega,
+                });
+                return resultado.resultadoEncabezado;
+            }
+            else if (this.__validarDumian(pedido.identificacion_cliente, pedido.tipo_id_cliente) || this.validarStaSofia(pedido.identificacion_cliente, pedido.tipo_id_cliente)) {
+                console.log('epaaaaaaaa :::::::::::');
+
+                //si es Santa Sofía, además de haber sincronizado el EFC, debe sincronizar también la remisión
+                let resultadoDetalle = await this.e008Qry.obtenerTotalDetalleDespacho(objRemision.empresa, objRemision.prefijoDocumento, objRemision.numeroDocumento);
+                // var formato = 'YYYY-MM-DD';
+
+                console.log("inicio a formato envio remision (definir, usa resultado detalle) --------------------------------", resultadoDetalle);
+                let tercero = this.definirTercero(pedido.identificacion_cliente);
+                if(tercero == 'ERROR TERCERO') throw {msg: 'ERROR TERCERO'};
+
+                let movimiento = await this.e008Qry.obtenerBodegaMovimiento(objRemision);
+                console.log("formato objeto remision, (definir) usa resultado cabecera ------------------------------", movimiento.fecha_registro, resultadoDetalle[0].fecha_vencimiento);
+                console.log('movimiento ::::::::::::', movimiento);
+                var envio = {cabecera: {
+                    nombre_tercero: pedido.nombre_cliente,
+                    // "tipo_id_tercero" : resultadoCabecera.tipo_id_cliente,
+                    // "tercero_id" : resultadoCabecera.identificacion_cliente,
+                    tipo_id_tercero: 'NIT',
+                    tercero_id: tercero,
+                    prefijo: obj.prefijo,
+                    numero: obj.numero,
+                    //nit :'805027743',
+                    fecha_remision: this.e008Qry.Glb.dateFrmt5(new Date(movimiento.fecha_registro)),
+                    pedido: pedido.numero_pedido,
+                    observacion: pedido.observacion
+                    //detalle : detalleProductos
+                }, detalle: resultadoDetalle.map(function (item) {
+                    return {
+                        //nombre:item.nombre,
+                        codigo_producto: item.codigo_producto,
+                        lote: item.lote,
+                        codigo_cum: item.codigo_cum,
+                        codigo_invima: item.codigo_invima,
+                        fecha_vencimiento: that.e008Qry.Glb.dateFrmt5(new Date(item.fecha_vencimiento)),
+                        cantidad: item.cantidad,
+                        valor_unitario: item.valor_unitario_sin_iva,
+                        // valor_total: item.valor_total_sin_iva,
+                        valor_total: parseFloat(item.valor_total_iva_3),
+                        porcentaje_gravamen: item.porcentaje_gravamen,
+                        costo: item.costo
+                    };
+                })};
+                objRemision.parametros = {json_remision: envio};
+                console.log('envio :::::::::::::::::::::::::::::::', envio);
+                console.log("DATOS DE ENVÍO = " + JSON.stringify(envio));
+                let resultado = await this.SOAP.sincronizarRemisionProductos(objRemision.parametros);
+                await this.e008Qry.ingresarLogsSincronizacionDespachos({...objRemision, ...resultado});
+                return resultado.resultadoEncabezado;
+            } else {
+                throw {msg: 'No se puedo identificar el tipo de integracion del documento'};
+            }
+        } else
+            throw {error: true, msg: `El documento no esta parametrizado para sincronizarse. \n ${obj.tipoPedido == 1 ? 'Cliente' : 'Farmacia'} ${pedido.tipo_id_cliente} ${pedido.identificacion_cliente}`};
+
+    }
+
+    async __sincronizarDocumentoDespacho(obj){
+        obj.observacion = `${obj.prefijoDocumento} ${obj.numeroDocumento}`;
+        // let logs = await this.e008Qry.obtenerEncabezadoLog(obj);
+        //descomentar
+        // if((await this.e008Qry.obtenerEncabezadoLog(obj)).find(el => el.error !== "1")) throw {msg: 'El documento ya fue sincronizado'};
+        // si hay logs con error los borra , borrarLog por el momento lo dejare comentado
+        console.log('EPAAAAA PUESSSSS', obj.empresa, obj.prefijoDocumento, obj.numeroDocumento);
+        obj.detalle = await this.e008Qry.obtenerTotalDetalleDespacho(obj.empresa, obj.prefijoDocumento, obj.numeroDocumento);
+        if(!obj.detalle.length) throw {msg: 'El detalle del docuemnto despacho esta vacio'};
+        obj = await this.__sincronizarDocsDespachoUnificada(obj);
+        return obj;
+    }
+
+    async __sincronizarDocsDespachoUnificada(obj){
+        let definirUrlUsuarioId = this.SOAP.obtenerURLSincronizarDocsDespacho(obj);
+        let cabecera = this.generarCabeceraSincronizarDocsDespachos(obj, definirUrlUsuarioId.usuarioId);
+        cabecera.documentoId = (definirUrlUsuarioId.documentoId !== 0) ? definirUrlUsuarioId.documentoId : cabecera.documentoId;
+        cabecera.bodegasDoc = (definirUrlUsuarioId.bodegasDoc !== 0) ? definirUrlUsuarioId.bodegasDoc : cabecera.bodegasDoc;
+        var envio = { cabecera: cabecera, detalle: this.generarDetalleSincronizarDocsDespachos(obj) };
+        obj.parametros = {almacenarDocumentosEFC: JSON.stringify(envio)};
+        // console.log("inicia objeto parametros enviados--------------------------------------");
+        // console.log(envio)
+        // console.log("inicia objeto parametros enviados--------------------------------------");
+        // console.log(obj.parametros);
+        // console.log("finaliza objeto parametros enviados--------------------------------------");
+        console.log('url :::::::::::::::::::::::::::::::::::::::::::::::', definirUrlUsuarioId.url);
+        let resultado = await this.SOAP.sincronizarDocumentoDespacho(definirUrlUsuarioId.url, obj.parametros)
+        obj = {...resultado, ...obj};
+        await this.e008Qry.ingresarLogsSincronizacionDespachos(obj);
+        return obj;
+    }
+
+    generarCabeceraSincronizarDocsDespachos(obj, usuarioId){
+        console.log("entra al generador de cabecera -----------------------------------");
+        return {
+            usuarioId,
+            bodegasDoc: obj.bodegasDoc, //poner para pruebas esto: "BS",
+            observacion: obj.observacion,
+            documentoId: obj.documentoId, //poner esto en pruebas  "418"
+            //de acá en adelante estan añadidos, tomados de detalle antiguo
+            numeroEfc: obj.numeroDocumento, //string
+            tipoTercero: "NIT",
+            terceroId: "830080649",
+            documentoCompra: "AAA000",
+            fechaDocCompra: "2014-06-27"
+        };
+    }
+
+    generarDetalleSincronizarDocsDespachos(obj){
+        return obj.detalle.map(function (producto) {
+            return {
+                "codigoProducto": producto.codigo_producto,
+                "cantidad": producto.cantidad,
+                "porcentajeGravamen": producto.porcentaje_gravamen,
+                "totalCosto": producto.valor_total_iva - (producto.iva * producto.cantidad),//producto.total_costo,//producto.valor_total_iva, (estos comentados tienen doble iva)
+                "fechaVencimiento": producto.fecha_vencimiento_producto,
+                "lote": producto.lote,
+                "localizacionProducto": "N/A",
+                "totalcostoPedido": producto.valor_unitario_iva - producto.iva, //producto.costo_inventario, siempre estaba era valor_unitario_iva
+                "valorUnitario": producto.valor_unitario_iva - producto.iva, //producto.costo_inventario, siempre estaba era valor_unitario_iva
+                "descuento": 0
+            };
+        });
+    }
+
+
+    definirTercero(identificacion_cliente){
+        console.log("--------------identificacion_cliente: ",identificacion_cliente);
+        var test = identificacion_cliente;
+        switch(identificacion_cliente){
+            case '800179870':
+                test = '800179870';
+                break;
+            case '805027743':
+                test = '805027743';
+                break;
+            case '900775143':
+                test = '900775143';
+                break;
+            case '890304155':
+                test = '890304155';
+                break;
+            case '900112820':
+            case '9001128201':
+                test = '900112820';
+                break
+            case '800088098':
+                test = '800088098';
+                break;
+            case '900470642':
+                test = '900470642';
+                break;
+            case '900228989':
+                test = '900228989';
+                break;
+            case '900617997':
+                test = '900617997';
+                break;
+            case '890303461':
+                test = '890303461';
+                break;
+            case '830080649':
+                test = '830080649';
+                break;
+            default:
+                test = 'ERROR TERCERO';
+            }
+        console.log("test: ",test);
+        console.log("USA LA FUNCION ----------------------------------------------------------------");
+        return test;
+    }
+
+    validarStaSofia(identificacion_cliente, tipo_id_cliente){
+        return (identificacion_cliente === '900228989' && tipo_id_cliente === "NIT");
+    }
+    __validarDumian(identificacion_cliente, tipo_id_cliente) {
+        console.log("identificacion_cliente: ",identificacion_cliente,"tipo_id_cliente: ",tipo_id_cliente);
+        if ((identificacion_cliente === '10102' && tipo_id_cliente === "NIT") || //Cucuta -inversiones dumian+
+                (identificacion_cliente === '10103' && tipo_id_cliente === "NIT") || //palmira -inversiones dumian+
+                (identificacion_cliente === '10110' && tipo_id_cliente === "NIT") || //uci pediatrica dumian cucuta+
+                (identificacion_cliente === '10111' && tipo_id_cliente === "NIT") || //uci pediatrica dumian bogota-
+                (identificacion_cliente === '10118' && tipo_id_cliente === "NIT") || //uci adultos dumian pereira+
+                (identificacion_cliente === '10122' && tipo_id_cliente === "NIT") || //bodega dumian cucuta+
+                (identificacion_cliente === '10134' && tipo_id_cliente === "NIT") || //uci summa dumian-
+                (identificacion_cliente === '10133' && tipo_id_cliente === "NIT") || //uci dumian popayan+
+                (identificacion_cliente === '10174' && tipo_id_cliente === "CC") || //clinica mariaangel tulua+
+                (identificacion_cliente === '10176' && tipo_id_cliente === "CC") || //laboratorio clinica mariaangel tulua+
+                (identificacion_cliente === '10158' && tipo_id_cliente === "NIT") || //LABORATORIO CLINICA DEL CAFE+
+                (identificacion_cliente === '10157' && tipo_id_cliente === "CC") || //FARMACIA CLINICA DEL CAFE+
+                (identificacion_cliente === '10177' && tipo_id_cliente === "CC") || //LABORATORIO SANTA GRACIA+
+                (identificacion_cliente === '10113' && tipo_id_cliente === "NIT") || //UCI ADULTOS ERAZMO MEOZ CUCUT+
+                (identificacion_cliente === '10367' && tipo_id_cliente === "CE") || //CLINICA SAN RAFAEL DUMIAN CONSULTA EXTERNA GIRARDOT+
+                (identificacion_cliente === '805027743' && tipo_id_cliente === "NIT") || //dumian medical sas+
+                (identificacion_cliente === '10365' && tipo_id_cliente === "CE") || //clinica santa gracia buenaventura+
+                (identificacion_cliente === '10366' && tipo_id_cliente === "CE") || //CL�?NICA SAN RAFAEL DUMIAN GIRARDOT+
+                (identificacion_cliente === '10119' && tipo_id_cliente === "CE") || //UCI MARIO CORREA- LOS CHORROS+
+                (identificacion_cliente === '10368' && tipo_id_cliente === "CC") || //LABORATORIO CLINICA SAN RAFAEL DUMIAN GIRARDOT+
+                (identificacion_cliente === '900775143' && tipo_id_cliente === "NIT") || //UNION TEMPORAL DUCOT
+                (identificacion_cliente === '890303461' && tipo_id_cliente === "NIT") || //HOSPITAL UNIVERSITARIO DEL VALLE EVARISTO GARCIA E.S.E
+                (identificacion_cliente === '900617997' && tipo_id_cliente === "NIT") || //VIVESSALUD EJE CAFETERO
+                (identificacion_cliente === '900112820' && tipo_id_cliente === "NIT") || //CMS LTDA MANIZALEZ+
+                (identificacion_cliente === '900112820' && tipo_id_cliente === "PA") || //CMS - CLINICA AMAN+
+                (identificacion_cliente === '900112820' && tipo_id_cliente === "CC") || //LABORATORIO PINARES CMS+
+                (identificacion_cliente === '9001128201' && tipo_id_cliente === "CE") || //CMS PINARES PEREIRA+
+                (identificacion_cliente === '9001128201' && tipo_id_cliente === "TI") || //LABORATORIO CMS MANIZALEZ+
+                (identificacion_cliente === '890304155' && tipo_id_cliente === "NIT") || //HOSPITAL UNIVERSITARIO DEL VALLE+
+                (identificacion_cliente === '900112820' && tipo_id_cliente === "AS") || //LABORATORIO CLINICA AMAN CMS +
+                (identificacion_cliente === '800088098' && tipo_id_cliente === "NIT") || //LABORATORIO CLINICA AMAN CMS +
+                (identificacion_cliente === '900470642' && tipo_id_cliente === "NIT") || //MEDICAL DUARTE Z.F SAS +
+                //(identificacion_cliente === '900228989' && tipo_id_cliente === "NIT") || //CLINICA SANTA SOFIA +
+                (identificacion_cliente === '800179870' && tipo_id_cliente === "NIT") ||//HOSPITAL SAN ANDRES DE TUMACO+
+                (identificacion_cliente === '830080649' && tipo_id_cliente === "NIT") // DUANA
+                ) {
+
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+     definirBodegaYdocumentoId(identificacion_cliente, tipo_id_cliente, bodega, documentoId){
+        console.log("definir bodega ------------------------------------");
+        console.log("identificacion_cliente: ",identificacion_cliente);
+        console.log("tipo_id_cliente: ",tipo_id_cliente);
+        console.log("bodega entrante: ",bodega);
+        console.log("documentoId entrante: ", documentoId)
+        let response = {
+            _bodega:bodega,
+            _documentoId:documentoId
+        }
+        console.log("response inicial: ",JSON.stringify(response));
+
+        if ((identificacion_cliente === '505' && tipo_id_cliente === "AS")) {//Clinica las peñitas
+            response._bodega = "BD";
+            response._documentoId = 418;
+        } else if ((identificacion_cliente === '1083' && tipo_id_cliente === "CC")) {//Clinica las peñitas
+            response._bodega = "BC";
+            response._documentoId = 418;
+        } else if ((identificacion_cliente === '254' && tipo_id_cliente === "AS") ||
+                (identificacion_cliente === '900228989' && tipo_id_cliente === "NIT")) {//santasofia
+            response._bodega = "1";
+            response._documentoId = 431;//418 BC BS BU BH BC
+        } else if ((identificacion_cliente === '258' && tipo_id_cliente === "AS")) {//santasofia
+            response._bodega = "2";
+            response._documentoId = 431;
+        } else if ((identificacion_cliente === '259' && tipo_id_cliente === "AS")) {//santasofia
+            response._bodega = "3";
+            response._documentoId = 431;
+        } else if ((identificacion_cliente === '900470642' && tipo_id_cliente === "NIT")) {//cucuta
+            response._bodega = "FG";
+            response._documentoId = 51;
+
+        }/* else if ((pedido.identificacion_cliente === '10490' && pedido.tipo_id_cliente === "CE")) {//cartagena
+         bodega = "BD";
+         documentoId = 445;
+         }*/
+        else {
+            // throw {error: true, msg: 'No se definio bodega y documento.'}
+        }
+         console.log("response final: ",JSON.stringify(response));
+         return response
     }
 
 

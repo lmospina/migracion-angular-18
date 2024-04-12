@@ -37,6 +37,8 @@ router.route('/auditoriaProductosClientes')
 router.route('/auditoriaProductosFarmacias')
     .post((req:any, res:any) => tcWrapper(auditoriaPedidos.auditoriaProductosFarmacias, wrap, req, res)());
 
+router.route('/sincronizarDocumentoDespacho')
+    .post((req:any, res:any) => tcWrapper(auditoriaPedidos.sincronizarDocumentoDespacho, wrap, req, res)());
 
 router.route('/buscarItemsTemporal')
     .post((req:any, res:any) => tcWrapper(auditoriaPedidos.buscarItemsTemporal, wrap, req, res)());

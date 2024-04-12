@@ -90,7 +90,6 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             let emp = {empresa_id: state.farmaciaDestino, descripcion: state.nombreFarmacia};
             let centro = {centro_utilidad_id: state.centroUtilidadDestino, descripcion: state.nombreCentroUtilidad};
             let bod = {bodega_id: state.bodegaDestino, descripcion: state.nombreBodega};
-            this.pedido.esTemporal = true;
             this.empresas = [emp];
             this.pedido.farmacia = emp;
             this.centrosUtilidad = [centro];
@@ -306,6 +305,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
             if(detalle.length)
                 this.pedido.tipoProductoId = detalle[0].tipo_producto_id;
             this.pedido.productos = detalle;
+            this.inicializarTabla();
         }
     }
 

@@ -188,6 +188,17 @@ export default class AuditoriaPedidosController {
     }
 
 
+    /**
+        * +Descripcion: Consulta la planilla despacho de un pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async sincronizarDocumentoDespacho(req:Request, res:Response){
+        await this.aapdHlp.psfsCtl().psfsHlp.pscsCtl().pscsHlp.e008Ctl().sincronizarDocumentoDespacho(req, res);
+    }
+
+
+
+
 
 
 

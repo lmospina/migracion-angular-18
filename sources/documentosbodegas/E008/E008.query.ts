@@ -1225,6 +1225,62 @@ class E008Query {
     }
 
 
+    async obtenerEncabezadoLog(obj){
+        var sql = " SELECT * FROM  logs_despachos_ws  WHERE  numero = :1 AND prefijo = :2 ; ";
+        let query = knex.raw(sql, { 1:obj.numeroDocumento, 2:obj.prefijoDocumento });
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async obtenerBodegaMovimiento(obj){
+        let columna = [
+            "documento_id",
+            "bodega",
+            "observacion",
+            "sw_estado",
+            "usuario_id",
+            "fecha_registro",
+            "total_costo",
+            "abreviatura",
+            "empresa_destino",
+            "sw_verificado",
+            "porcentaje_rtf",
+            "porcentaje_ica",
+            "porcentaje_reteiva",
+            "porcentaje_cree"
+        ];
+
+        var query = knex.select(columna)
+            .from('inv_bodegas_movimiento as a')
+            .where(function() {
+            })
+            .andWhere('a.empresa_id', obj.empresa)
+            .andWhere('a.prefijo', obj.prefijoDocumento)
+            .andWhere('a.numero', obj.numeroDocumento);
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, null, true);
+    }
+
+    async ingresarLogsSincronizacionDespachos(obj){
+        let sql = " insert into logs_despachos_ws (tipo_pedido, numero_pedido, empresa_id, prefijo, numero, datos_envidos, datos_recibidos, tipo, error)\
+            values ( :1, :2, :3, :4, :5, :6, :7, :8, :9 ) ; ";
+        let resultado = (obj.tipo === '1') ? obj.resultadoDetalle : obj.resultadoEncabezado;
+        let query = knex.raw(sql, {
+            1:(obj.tipoPedido === 1) ? "CL" : "FM",
+            2:obj.numeroPedido,
+            3:obj.empresa,
+            4:obj.prefijoDocumento,
+            5:obj.numeroDocumento,
+            6:JSON.stringify(obj.parametros),
+            7:JSON.stringify(resultado) || "",
+            8:obj.tipo,
+            9:(obj.error === true) ? '1' : '0'
+        });
+        let result = await this.Glb.builderSelectResponse(query);
+        return this.Glb.checkQueryAll(result, 'Error al ingresar el log de la sincronización del despacho');
+    }
+
+
 
 
 

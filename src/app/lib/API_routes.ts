@@ -461,6 +461,8 @@ const ApiRoutes = {
         listarDespachosAuditados: ruta('listarDespachosAuditados',auditarPedidos),
         imprimirDocumentoDespacho: ruta('imprimirDocumentoDespacho',auditarPedidos),
         reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido',auditarPedidos),
+        sincronizarDocumentoDespacho: ruta('sincronizarDocumentoDespacho',auditarPedidos),
+
 
 
 

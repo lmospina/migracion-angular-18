@@ -502,7 +502,8 @@ export class ListarOrdenesComponent implements OnInit, AfterViewInit {
     if (event.which === 13 || event.which === 1) {
       this.filtroBusqueda = (event.which === 13) ? event.target.value : filtro;
       await this.listarOrdenes();
-      this.inicializarTabla();
+      await this.inicializarTabla();
+      await this.ngAfterViewInit()
       this.tabla.resizeTable(300);
     }
   }

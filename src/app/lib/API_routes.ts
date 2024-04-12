@@ -575,7 +575,12 @@ const ApiRoutes = {
 
     facturacionProveedores : {
         ingresarFactura: ruta('ingresarFactura', facturacionProveedores),
+        ingresar_factura: ruta('ingresar_factura', facturacionProveedores),
         listarOrdenesCompraProveedor: ruta('listarOrdenesCompraProveedor', facturacionProveedores),
+        detalleRecepcionParcial: ruta('detalleRecepcionParcial', facturacionProveedores),
+        consultarFacturaProveedor: ruta('consultarFacturaProveedor', facturacionProveedores),
+        reporteFactura: ruta('reporteFactura', facturacionProveedores),
+        sincronizarFi: ruta('sincronizarFi', facturacionProveedores),
     },
 
     validacionDespachos : {

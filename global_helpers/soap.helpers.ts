@@ -101,6 +101,35 @@ class Soap {
 
     }
 
+    async sincronizarCuentasXpagarFi(obj)
+    {
+        var url = UrlsExternas.FI.DUSOFT_FI;
+        console.log("URL FINANCIERO >>>> ", url);
+        
+        obj.parametros = {
+            function: obj.funcion,
+            parametros: obj.param
+        };
+
+
+        let result:any = await this.SOAPCall(url, obj.funcion, obj);
+
+
+        console.log('respuestaWS ::::::::::::::', result);
+        if (result.success["$value"] !== '1') {
+            //	if (result.message["$value"]!==undefined) {
+            console.log("inicia resultado sincro remision: -------------------------- ");
+            console.log(result);
+            throw {msg: "Se ha generado un error sincronizando el documento. - " + result.message["$value"], status: 403, obj: {}};
+
+        } else {
+            console.log("else, exito.......................");
+            console.log(result);
+            return {tipo: '0', temporal: result.message["$value"], resultadoEncabezado: result.message["$value"]};
+        }
+
+    }
+
     async SOAPCall(url, metodo, data) {
         return new Promise((resolve, reject) => {
             soap.createClient(url, {}, function(err, client) {

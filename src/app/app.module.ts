@@ -25,6 +25,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatStepperModule } from '@angular/material/stepper';
 import { ReactiveFormsModule } from '@angular/forms';
 import { NgxGalleryModule } from '@kolkov/ngx-gallery';
+// import { CsvModule } from '@ctrl/ngx-csv';
 
 
 // Component Utilities
@@ -450,6 +451,7 @@ import { RecepcionesParcialesFactProveedoresComponent } from './component_module
     MatStepperModule ,
     ReactiveFormsModule,
     NgxGalleryModule,
+    // CsvModule,
   ],
   providers: [{
         provide: MatDialogRef,

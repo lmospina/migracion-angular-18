@@ -124,8 +124,8 @@
                                                 (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" (ngModelChange)="editing[rowIndex + -col.prop] = false" *ngIf="data.vista != 1"
                                                 onkeypress="return event.charCode >= 48"/> -->
                                                 <input #inputRef1 step="any" class="_input" type="number" (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="texto.valNum($event, false)"
-                                                        (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()" (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')"
-                                                        placeholder="Ingrese cantidad" [ngModel]="value" *ngIf="data.vista != 1" [ngModelOptions]="{standalone: true}" style="width: 80%;"/>
+                                                        (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()" (ngModelChange)="updateValueProductos('0')"
+                                                        placeholder="Ingrese cantidad" [(ngModel)]="row.cantidad_solicitada" *ngIf="data.vista != 1" [ngModelOptions]="{standalone: true}" style="width: 80%;"/>
                                             </span>
                                         </div>
 
@@ -142,17 +142,17 @@
                                                 onkeypress="return event.charCode >= 48" /> -->
 
                                                 <input #inputRef2 step="any" class="_input" inputmode="decimal" (ngModelChange)="editing[rowIndex + -col.prop] = false"
-                                                    (click)="inputRef2.select()" (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '1')"
-                                                    placeholder="Ingrese Valor" [ngModel]="value" *ngIf="data.vista != 1" [ngModelOptions]="{standalone: true}" style="width: 80%;"/>
+                                                    (click)="inputRef2.select()" (ngModelChange)="updateValueProductos('1')"
+                                                    placeholder="Ingrese Valor" [(ngModel)]="row.ultima_compra" *ngIf="data.vista != 1" [ngModelOptions]="{standalone: true}" style="width: 80%;"/>
                                             </span>
                                         </div>
 
                                         <div *ngIf="data.vista === 2 || data.vista === 0">
                                             <div class="dft_flex_nowrap dft_align_center" *ngIf="(row[col.prop] === 'dft_action')">
-                                                <button title="Actualizar producto" (click)="actulizarProductos(rowIndex)" mat-icon-button class="_color_black">
+                                                <button title="Actualizar producto" (click)="actulizarProductos(row)" mat-icon-button class="_color_black">
                                                     <mat-icon style="font-size: 20px;">check_circle</mat-icon>
                                                 </button>
-                                                <button  title="Eliminar producto" (click)="eliminarProductosOrdenCompra(rowIndex)" mat-icon-button class="_color_black">
+                                                <button  title="Eliminar producto" (click)="eliminarProductosOrdenCompra(row)" mat-icon-button class="_color_black">
                                                     <mat-icon style="font-size: 20px;">cancel</mat-icon>
                                                 </button>
                                             </div>
@@ -311,7 +311,7 @@
                                                     *ngIf="validaCostoMayor(allproducts[rowIndex])" onkeypress="return event.charCode >= 48"> -->
                                                     <input #inputRef3 step="any" class="_input" inputmode="decimal" (ngModelChange)="editing[rowIndex + -col.prop] = false"
                                                         (click)="inputRef3.select()" (ngModelChange)="updateValue($event, col.prop, rowIndex)"
-                                                        placeholder="Ingrese valor" [ngModel]="value" style="width: 80%;" [ngModelOptions]="{standalone: true}"/>
+                                                        placeholder="Ingrese valor" [(ngModel)]="row.ultima_compra" style="width: 80%;" [ngModelOptions]="{standalone: true}"/>
                                                 </span>
                                             </div>
                                             <!-- campo cantiada editable -->
@@ -323,14 +323,14 @@
 
                                                     <input #inputRef4 step="any" class="_input" type="number" (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="texto.valNum($event, false)"
                                                         (keypress)="texto.onKeyPressAll($event)" (click)="inputRef4.select()" (ngModelChange)="updateValue($event, col.prop, rowIndex)"
-                                                        placeholder="Ingrese cantidad" [ngModel]="value" style="width: 80%;" [ngModelOptions]="{standalone: true}"/>
+                                                        placeholder="Ingrese cantidad" [(ngModel)]="row.cantidad" style="width: 80%;" [ngModelOptions]="{standalone: true}"/>
                                                 </span>
                                             </div>
                                             <div class="dft_flex_nowrap dft_align_center" *ngIf="(row[col.prop] === 'dft_action' || col.pro === 'codigo_producto')">
-                                                <button title="Mostarar detalle" (click)="formularioDetalleProducto(allproducts[rowIndex], rowIndex, $event)" mat-icon-button class="_color_black">
+                                                <button title="Mostarar detalle" (click)="formularioDetalleProducto(row, rowIndex, $event)" mat-icon-button class="_color_black">
                                                     <mat-icon>zoom_in</mat-icon>
                                                 </button>
-                                                <button  title="Agregar producto" (click)="insertarOrdenCompra(rowIndex,allproducts[rowIndex])" mat-icon-button class="_color_black">
+                                                <button  title="Agregar producto" (click)="insertarOrdenCompra(rowIndex,row)" mat-icon-button class="_color_black">
                                                     <mat-icon>done</mat-icon>
                                                 </button>
                                             </div>

@@ -28,6 +28,13 @@
         (onValueChange)="asignar('busquedaSeleccionada', $event)" (onValueChange)="filtrerTable()"></app-dft-select>
     </div>
 
+    <!-- <div>
+        <button mat-icon-button style="font-size: x-large;" matTooltip="Exportar a CSV" (click)="exportToCsv()">
+            <i class="bi bi-filetype-csv"></i>
+            <a csvLink [data]="datosFiltrados"></a>
+        </button>
+    </div> -->
+
     <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
         <mat-label>Buscar</mat-label>
         <input matInput placeholder="Buscar.." (keydown.enter)="tablaFiltroGlobal()" [(ngModel)]="filtroGlobal">

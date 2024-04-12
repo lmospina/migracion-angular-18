@@ -551,19 +551,20 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
   //Funcion la cual actualiza el los datos de ciertos campos con lo que se digite
   updateValue(event, cell, rowIndex) {
     console.log("cell ----------------------- ", event)
-      this.editing[rowIndex + '-' + cell] = false;
-      this.allproducts[rowIndex][cell] = event;
-      this.allproducts = [...this.allproducts];
+      // this.editing[rowIndex + '-' + cell] = false;
+      // this.allproducts[rowIndex][cell] = event;
+      // this.allproducts = [...this.allproducts];
   }
 
   //Funcion donde se realiza el cambio visual de cantidad de unidades y el valor del producto
   // 0 cambio en cantidad de unidades
   // 1 cambio en valor del prodcuto
-  updateValueProductos(event, cell, rowIndex, value){
+  updateValueProductos(value){
     this.validaProductoUpdate = value;
-    this.editing[rowIndex + '-' + cell] = false;
-    this.productosOrdenes[rowIndex][cell] = event;
-    this.productosOrdenes = [...this.productosOrdenes];
+    // this.editing[rowIndex + '-' + cell] = false;
+    // this.productosOrdenes[rowIndex][cell] = event;
+    // this.productosOrdenes = [...this.productosOrdenes];
+    // this.valueDespachador = this.listaOperarios.find(item => item.operario_id === row.operario_id)
     // console.log('UPDATED!', this.productosOrdenes[rowIndex][cell]);
   }
 
@@ -616,6 +617,7 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
 
   //Inserta orden de compra y detalle sobre esta orden
   async insertarOrdenCompra(rowIndex, producto){
+    // let valueDetalleProductos = this.detalleProductos.find(item => item.codigo_producto == rowIndex.codigo_producto)
 
     if (!this.validaConvenciones(producto)) {
       this.codigoProducto = producto.codigo_producto;
@@ -726,7 +728,8 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
       this.OrdenesCompraService.comunicacionesService.hideLoader()
       this.productosOrdenes = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
-      this.inicializarTablaProductos()
+      await this.inicializarTablaProductos()
+      await this.ngAfterViewInit()
       this.tabla.resizeTable(600)
     }
 
@@ -807,10 +810,13 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
   // }
 
   async actulizarProductos(rowIndex){
-    let ultimaCompra = this.productosOrdenes[rowIndex].ultima_compra
-    let cantidadSolicitada = this.productosOrdenes[rowIndex].cantidad_solicitada
+    let ultimaCompra = rowIndex.ultima_compra
+    let cantidadSolicitada = rowIndex.cantidad_solicitada //this.productosOrdenes[rowIndex].cantidad_solicitada
     let detalleAnterior;
     let detalleActual;
+
+    console.log("this.actulizarProductos -------------------------- ", rowIndex);
+    // this.valueDespachador = this.listaOperarios.find(item => item.operario_id === row.operario_id)
 
     if (this.codigoOrdenCompra != '0') {
       let data = {
@@ -820,13 +826,16 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(data);
       this.detalleProductos = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
 
-      let cantidadAnterior = this.detalleProductos[rowIndex].cantidad_solicitada
-      let valorAnterior = this.detalleProductos[rowIndex].ultima_compra
+      
+      let valueDetalleProductos = this.detalleProductos.find(item => item.codigo_producto == rowIndex.codigo_producto)
+
+      let cantidadAnterior = valueDetalleProductos.cantidad_solicitada
+      let valorAnterior = valueDetalleProductos.ultima_compra
 
       let obj = {
-        itemId: this.productosOrdenes[rowIndex].item_id,
+        itemId: rowIndex.item_id,
         ordenPedidoId: this.codigoOrdenCompra,
-        codigoProducto: this.productosOrdenes[rowIndex].codigo_producto,
+        codigoProducto: rowIndex.codigo_producto,
         ultimaCompra: ultimaCompra,
         cantidadSolicitada: cantidadSolicitada
       }
@@ -839,24 +848,24 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
 
         let detalle = {
           codigoOrdenCompra: this.codigoOrdenCompra,
-          codigoProducto: this.productosOrdenes[rowIndex].codigo_producto,
-          cantidadSolicitada: this.productosOrdenes[rowIndex].cantidad_solicitada,
-          valor: this.productosOrdenes[rowIndex].ultima_compra,
+          codigoProducto: rowIndex.codigo_producto,
+          cantidadSolicitada: rowIndex.cantidad_solicitada,
+          valor: rowIndex.ultima_compra,
           descripcion: "updateDetalleOrdenCompra",
           descripcionAccion: "modifico (unidad y/o valor)"
         }
 
         if (this.validaProductoUpdate == '0') {
           detalleAnterior = JSON.stringify({ "cantidad_solicitada": cantidadAnterior });
-          detalleActual = JSON.stringify({ "cantidad_solicitada": this.productosOrdenes[rowIndex].cantidad_solicitada });
+          detalleActual = JSON.stringify({ "cantidad_solicitada": rowIndex.cantidad_solicitada });
         }else if (this.validaProductoUpdate == '1') {
           detalleAnterior = JSON.stringify({ "valor": valorAnterior });
-          detalleActual = JSON.stringify({ "valor": this.productosOrdenes[rowIndex].ultima_compra });
+          detalleActual = JSON.stringify({ "valor": rowIndex.ultima_compra });
         }
 
         let parametro = {
           orden_compra_id: this.codigoOrdenCompra,
-          codigo_Producto: this.productosOrdenes[rowIndex].codigo_producto,
+          codigo_Producto: rowIndex.codigo_producto,
           usuario_id: JSON.parse(localStorage.getItem("usuario") || '{}').rol.usuario_id,
           tabla: 'compras_ordenes_pedidos_detalle',
           accion: '2',
@@ -879,10 +888,10 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
 
   async eliminarProductosOrdenCompra(rowIndex){
     let data = {
-      codigoProducto: this.productosOrdenes[rowIndex].codigo_producto,
-      descripcionProducto: this.productosOrdenes[rowIndex].descripcion_producto,
+      codigoProducto: rowIndex.codigo_producto,
+      descripcionProducto: rowIndex.descripcion_producto, //this.productosOrdenes[rowIndex].cantidad_solicitada
       ordenPedidoId: this.codigoOrdenCompra,
-      itemId: this.productosOrdenes[rowIndex].item_id,
+      itemId: rowIndex.item_id,
     }
 
     const dialogRef = this.dialog.open(eliminarProducto, {data: data});
@@ -893,18 +902,18 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
 
               let detalle = {
                 codigoOrdenCompra: this.codigoOrdenCompra,
-                codigoProducto: this.productosOrdenes[rowIndex].codigo_producto,
+                codigoProducto: rowIndex.codigo_producto,
                 descripcion: "eliminarProductosOrdenCompra",
                 descripcionAccion: "elimino producto"
               }
 
               let parametro = {
                 orden_compra_id: this.codigoOrdenCompra,
-                codigo_Producto: this.productosOrdenes[rowIndex].codigo_producto,
+                codigo_Producto: rowIndex.codigo_producto,
                 usuario_id: JSON.parse(localStorage.getItem("usuario") || '{}').rol.usuario_id,
                 tabla: 'compras_ordenes_pedidos_detalle',
                 accion: '0',
-                anterior: JSON.stringify({ "producto": this.productosOrdenes[rowIndex].codigo_producto }),
+                anterior: JSON.stringify({ "producto": rowIndex.codigo_producto }),
                 actual: JSON.stringify({ "producto": "" }),
                 detalle: JSON.stringify(detalle),
                 fecha: new Date()

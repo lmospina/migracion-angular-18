@@ -160,13 +160,17 @@ export class verMovimientosProductos implements OnInit, AfterViewInit {
     descuadre: any = 0
     filtroGlobal: any = ''
     @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
+    // pick = <Target, KeysToPick extends keyof Target>(
+    //     targetObj: Target,
+    //     keys: KeysToPick[]
+    // ) => keys.reduce((acc, key) => ({ ...acc, [key]: targetObj[key] }), {})
 
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
         private _snackBar: SnackBarService,
         public tabla: Tabla,
-        public form: Form,){ }
-
+        public form: Form,
+    ){ }
 
     ngAfterViewInit(): void {
         const item = this.my_table_.nativeElement;
@@ -185,6 +189,41 @@ export class verMovimientosProductos implements OnInit, AfterViewInit {
         this.inicializarTabla()
         this.tabla.resizeTable(200);
     }
+
+    // exportToCsv() {
+    //     // Definir las claves que deseas incluir en el CSV
+    //     const keysToInclude = ['tipo_movimiento', 'fecha', 'prefijo', 'numero', 'cantidad_entradas', 'cantidad_salidas', 'stock_actual', 'costo', 'valor', 'lote', 'fecha_vencimiento', 'nombre','detalle'];
+    
+    //     // Generar la cabecera del CSV
+    //     const csvHeader = keysToInclude.join(';');
+    
+    //     // Generar el cuerpo del CSV
+    //     const csvBody = this.datosFiltrados.map(obj => {
+    //         // Usar la función pick para seleccionar solo las claves especificadas
+    //         const pickedObj = this.pick(obj, keysToInclude);
+    //         return keysToInclude.map(key => {
+    //             // Si la clave es 'detalle' y contiene un objeto no vacío
+    //             if (key === 'detalle' && typeof pickedObj[key] === 'object' && Object.keys(pickedObj[key]).length > 0) {
+    //                 // Convertir el objeto en una cadena CSV, separando cada propiedad con ';'
+    //                 return Object.entries(pickedObj[key]).map(([k, v]) => `${k}:${v}`).join(';');
+    //             } else {
+    //                 // Para otros campos, simplemente agregar el valor como está
+    //                 return pickedObj[key];
+    //             }
+    //         }).join(';');
+    //     }).join('\n');
+    
+    //     // Unir la cabecera y el cuerpo del CSV
+    //     const csvData = csvHeader + '\n' + csvBody;
+    
+    //     // Crear el Blob y descargar el archivo CSV
+    //     const blob = new Blob([csvData], { type: 'text/csv' });
+    //     const url = window.URL.createObjectURL(blob);
+    //     const link = document.createElement('a');
+    //     link.href = url;
+    //     link.download = 'movimientos.csv';
+    //     link.click();
+    // }
 
     filtrerTable(){
         this.datosFiltrados = this.data.listadoMovimientosProductos

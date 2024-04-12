@@ -266,6 +266,7 @@ class PedidosQuery {
         let sql = `select codigo_producto, COALESCE(SUM(existencia::integer),0) as existencia from existencias_bodegas where
                 codigo_producto in (${str}) and empresa_id = :1 GROUP BY 1`;
         let query =  knex.raw(sql, {1: empresaId});
+        console.log('consultarStockProductosFarmacia ::::::::::::::::::::', query.toString());
         let result = await this.Glb.rawSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }

@@ -298,7 +298,7 @@ class Query {
                 leftJoin("inv_bodegas_movimiento_despachos_farmacias as g", "a.numero_pedido", "g.solicitud_prod_a_bod_ppal_id ");
         let result =  await this.Glb.builderSelectResponse(queryPrincipal);
 
-        console.log('listar_farmacia', this.Glb.sql(queryPrincipal));
+        console.log('listarPedidos ::::::::::::::', this.Glb.sql(queryPrincipal));
         return this.Glb.checkQueryAll(result);
 
     }
@@ -510,7 +510,7 @@ class Query {
                         coalesce(j.existencias_farmacia, 0) as existencias_farmacia,
                 b.unidad_medida,
                 (select descripcion from bodegas where bodega = a.bodega and empresa_id = a.empresa_id and centro_utilidad =a.centro_utilidad) as nombre_bodega,
-                case when exists(select * from existencias_bodegas where empresa_id='${existe.empresa_id}' and centro_utilidad='${existe.centro_utilidad_id}' and bodega='${existe.bodega_id}' and codigo_producto=a.codigo_producto) then 1 else 0 end as existe_producto_bodega_actual,
+                case when exists(select * from existencias_bodegas where empresa_id='${empresaId}' and centro_utilidad='${centroUtilidadId}' and bodega='${bodegaId}' and codigo_producto=a.codigo_producto) then 1 else 0 end as existe_producto_bodega_actual,
                 b.sw_regulado,
                 c.precio_regulado,
                 case when exists(select * from inventarios where empresa_id='${existe.empresa_id}' and costo > 0 and costo_ultima_compra > 0 and codigo_producto=a.codigo_producto) then true else false end as costo_contraria,
@@ -642,7 +642,7 @@ class Query {
         let query = knex.select(knex.raw(sql, parametros)).
                 limit(Cnts.db.limit).
                 offset((pagina - 1) * Cnts.db.limit).orderBy("b.codigo_producto", "ASC");
-        console.log('listar_farmacia', this.Glb.sql(query));
+        console.log('listarProductosFarmacia :::::::::::::::::::', this.Glb.sql(query));
         return await this.Glb.builderSelectResponse(query);
     }
 

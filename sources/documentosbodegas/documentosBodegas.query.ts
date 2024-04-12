@@ -376,10 +376,10 @@ class DocumentosBodegasQuery {
      * @param obj array { empresaId, centroUtilidadId, bodegaId, filtroBusqueda, filtroBusqueda }
      * @returns
      */
-    async listarProductosBodegas_I007(obj, transaccion=null) 
+    async listarProductosBodegas_I007(obj, transaccion=null)
     {
         console.log("obj >>>>>>>>>>> ", obj);
-        
+
         var columnas = [
             "inven_pro.codigo_producto",
             "inven_pro.tipo_producto_id",
@@ -463,7 +463,7 @@ class DocumentosBodegasQuery {
                     this.andWhere(knex.raw(`subclase.descripcion ilike '%${obj.filtroBusqueda}%'`));
                 } else {
                     this.andWhere(knex.raw(`inven_pro.codigo_producto ilike '%${obj.filtroBusqueda}%'`));
-                } 
+                }
 
             });
 
@@ -957,7 +957,7 @@ class DocumentosBodegasQuery {
 
     async eliminarMovimientoConceptoEgreso(parametros, transaccion: any = null)
     {
-        
+
             var query = knex('inv_bodegas_movimiento_tmp_conceptos_egresos')
                 .where('doc_tmp_id', parametros.doc_tmp_id)
                 .andWhere('usuario_id', parametros.usuarioId)
@@ -967,14 +967,14 @@ class DocumentosBodegasQuery {
             console.log("\n\nQuery de eliminarMovimientoConceptoEgreso ->   ", query.toString());
             let result = await this.Glb.builderSelectResponse(query, false, transaccion);
             return this.Glb.query({result, transaccion});
-      
+
     }
 
 
 
     async deleteDocumentoTemporal(parametros:any, transaccion = null){
 
-        
+
             var query = knex('inv_bodegas_movimiento_tmp')
                 .where('doc_tmp_id', parametros.doc_tmp_id)
                 .andWhere('usuario_id', parametros.usuarioId)
@@ -985,7 +985,7 @@ class DocumentosBodegasQuery {
             let result = await this.Glb.builderSelectResponse(query, false, transaccion);
             // return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal (inv_bodegas_movimiento_tmp)', null, null, transaccion);
             return this.Glb.query({result, transaccion});
-     
+
     }
 
     async getDoc(parametros, transaccion: any = null)
@@ -1548,7 +1548,7 @@ class DocumentosBodegasQuery {
                 ${obj.ordenPedidoId},
                 ${obj.cliente || 'null'},
                 ${obj.multiple || 'null'},
-                ${obj.farmacia || 'null'});`
+                ${obj.farmacia ? "'" + obj.farmacia + "'" : 'null'});`
 
         let query = knex.raw(sql)
         if (transaccion) query.transacting(transaccion);
@@ -1690,7 +1690,7 @@ class DocumentosBodegasQuery {
             WHERE doc_tmp_id = ${obj.docTempId} AND t.usuario_id = ${obj.usuarioId};`
 
         let query = knex.raw(sql)
-        console.log("consulta en __consultarDocumentoBodegaTemporal >>> ", query.toString());        
+        console.log("consulta en __consultarDocumentoBodegaTemporal >>> ", query.toString());
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al consultar el documento termporal', true, null, transaccion);
@@ -3283,7 +3283,7 @@ class DocumentosBodegasQuery {
 
 
     async updateCostoTotalDocumento(obj, transaccion =null) {
-    
+
         var query = knex("inv_bodegas_movimiento")
             .where('prefijo', obj.prefijoDocumento)
             .andWhere('numero', obj.numeracionDocumento)
@@ -3296,7 +3296,7 @@ class DocumentosBodegasQuery {
     }
 
     async agregarMovimientoCliente(obj, transaccion =null) {
-    
+
         var query = knex("inv_bodegas_movimiento_devolucion_cliente").
             insert({
                 empresa_id: obj.empresaId,
@@ -3317,7 +3317,7 @@ class DocumentosBodegasQuery {
 
 
     async eliminarMovimientoDevolucionCliente(obj, transaccion =null) {
-    
+
         var query = knex("inv_bodegas_movimiento_tmp_devolucion_cliente").
         where('doc_tmp_id', obj.docTmpId).
         andWhere('usuario_id', obj.usuarioId).
@@ -3328,12 +3328,12 @@ class DocumentosBodegasQuery {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al eliminar el movimiento de devolucion.', null, null, transaccion);
     }
-    
+
     async eliminarDocumentoTemporal_d(obj, transaccion =null) {
 
-        
+
         obj.docTmpId=('doc_tmp_id' in obj)?obj.doc_tmp_id:obj.docTmpId;
-    
+
         var query = knex("inv_bodegas_movimiento_tmp_d").
             where('doc_tmp_id', obj.docTmpId).
             andWhere('usuario_id', obj.usuarioId).
@@ -3344,9 +3344,9 @@ class DocumentosBodegasQuery {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al eliminar el detalle del movimiento de devolucion.', null, null, transaccion);
     }
-   
+
     async eliminarDocumentoTemporal(obj, transaccion =null) {
-    
+
         var query = knex("inv_bodegas_movimiento_tmp").
         where('doc_tmp_id', obj.docTmpId).
         andWhere('usuario_id', obj.usuarioId).
@@ -3357,7 +3357,7 @@ class DocumentosBodegasQuery {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al eliminar el detalle del movimiento de devolucion.', null, null, transaccion);
     }
-   
+
 
 
 

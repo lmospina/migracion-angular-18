@@ -20,6 +20,7 @@ export default class TercerosController {
 
         let validacion = this.Glb.validarCampos(data, [{op: 'empresaId', txt: 'empresa'},]);
         if(validacion) throw {error: true, msg: validacion};
+        if(data.empresa) data.empresaId = data.empresa;
         let payload = await this.tsHlp.tsQry.listaClientes(data.empresaId, data.terminoBusqueda);
         res.send(this.Glb.r({payload}));
     }

@@ -370,7 +370,8 @@ export class I002Component implements OnInit {
 
     async obtenerClientes(terminoBusqueda){
         let data = [];
-        let response = await this.service.obtenerClientes({terminoBusqueda});
+        let bodegasPedidos = JSON.parse(localStorage.getItem('bodegasPedidos'));
+        let response = await this.service.obtenerClientes({terminoBusqueda, empresa: this.tipoPedido ? (bodegasPedidos.find(el => el.empresa_id != this.service.emp.empresa_id))?.empresa_id : null });
         if(this._snackBar.valError(response)) return [];
         response.payload.forEach((item) => {
             if ((item.tipo_id_tercero != 'AS' && item.tipo_id_tercero != 'CE' && item.tercero_id.length > 6) ||

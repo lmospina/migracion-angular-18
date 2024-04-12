@@ -88,6 +88,9 @@ export default class ComunicacionesService {
             empresa = {};
         // para no modificar el original
         let params:any = {... parametros};
+        Object.keys(params).forEach(propiedad => {
+            if (params[propiedad] === null || params[propiedad] === undefined) params[propiedad] = '';
+        });
         //Setea Información que debe de ir
         let data:any = JSON.parse(localStorage.getItem("data") || '{}');
         let usuario = JSON.parse(localStorage.getItem("usuario")  || '{}');
@@ -101,10 +104,10 @@ export default class ComunicacionesService {
           if(method != 'GET')
               params.nombreUsuario = usuario.rol?.nombre;
         }else{
-          parametros.append('empresaId', data?.empresa_id)// = data?.empresa_id;
-          parametros.append('centroUtilidadId', data?.centro_utilidad_id)
-          parametros.append('bodegaId', data?.bodega_id);
-          parametros.append('usuarioId', usuario?.rol?.usuario_id)
+            parametros.append('empresaId', data?.empresa_id)// = data?.empresa_id;
+            parametros.append('centroUtilidadId', data?.centro_utilidad_id)
+            parametros.append('bodegaId', data?.bodega_id);
+            parametros.append('usuarioId', usuario?.rol?.usuario_id)
         }
 
         //Valida que la empresa no haya cambiado

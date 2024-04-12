@@ -10,6 +10,9 @@ const PENITAS = (Settings.prod) ? "https://dusoft.clipesincelejo.com/ws/" : "htt
 const SANTASOFIA = (Settings.prod) ? "https://dusoft.clinicasantasofia.com/ws/" : "https://dusoftimp.cosmitet.net/implementacion/buenaventura/asistencial/ws/";
 const CUCUTA = (Settings.prod) ? "http://10.200.1.22/MD/asistencial/ws/" : "http://10.200.1.22/MD/ws/DocumentosEFC/WebServices.php?wsdl";
 const SERVICIOREMISIONES = (Settings.prod) ? "ws_remision_medicamentos_insumos.php?wsdl" : "FacturacionClienteRemision/WebServices.php?wsdl";
+
+const fi = (Settings.prod) ? "http://10.90.0.2/APP/APP_2023/":"http://10.90.0.2/APP/PRUEBAS_ANDRES_GONZALEZ/";
+
 const UrlsExternas = {
     WS: {
         FINANCIERO_DUANA: {
@@ -47,7 +50,13 @@ const UrlsExternas = {
         // FACTURA: `${certicamara}/CertiFacturaServicios/ServiciosEmitirFacturaElectronica?wsdl`,
         // CONSULTA_FACTURA: `${certicamara}/consulta-documentos/consulta-documentos.wsdl`,
 
+    },
+    FI:{
+        DUSOFT_FI: `${fi}wsSincronizacionDusoftFI.php?wsdl`
     }
+
+
+
 }
 
 export default UrlsExternas;

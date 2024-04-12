@@ -224,6 +224,9 @@ import { I011Component } from './component_modules/documentosbodegas/documentos-
 import { AddItemsLotes } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i011/add-items-lotes/add-items-lotes.component';
 import { E017Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e017/e017.component';
 import { RecepcionesParcialesFactProveedoresComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/recepciones-parciales-fact-proveedores/recepciones-parciales-fact-proveedores.component';
+import { DetalleRecepcionComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/detalle-recepcion/detalle-recepcion.component';
+import { FacturarRecepcionesParcialesComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/facturar-recepciones-parciales/facturar-recepciones-parciales.component';
+import { FacturasGeneradasFactProveedoresComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/facturas-generadas-fact-proveedores/facturas-generadas-fact-proveedores.component';
 
 @NgModule({
   declarations: [
@@ -428,6 +431,9 @@ import { RecepcionesParcialesFactProveedoresComponent } from './component_module
     AddItemsLotes,
     E017Component,
     RecepcionesParcialesFactProveedoresComponent,
+    DetalleRecepcionComponent,
+    FacturarRecepcionesParcialesComponent,
+    FacturasGeneradasFactProveedoresComponent,
   ],
   imports: [
     HttpClientModule,

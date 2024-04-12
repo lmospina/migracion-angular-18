@@ -2191,9 +2191,17 @@ class DocumentosBodegasQuery {
 
         const now = new Date();
         const fechaParametro = obj.fecha;
+        var anio =null
 
-        const fechaUtilizar = fechaParametro ? new Date(fechaParametro) : now;
-        const anio = format(fechaUtilizar, 'yyyy');
+
+        if ('anio' in obj && obj.anio != null && obj.anio != undefined) {
+            anio = obj.anio
+        } else {
+            const fechaUtilizar = fechaParametro ? new Date(fechaParametro) : now;
+            console.log("fechaUtilizar >>>>>>> ", fechaUtilizar);
+            anio = format(fechaUtilizar, 'yyyy');
+        }
+        
 
         let sql = `select
                 *

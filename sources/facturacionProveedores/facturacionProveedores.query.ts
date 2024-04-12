@@ -67,7 +67,7 @@ class Query {
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         console.log("ingresarFacturaCabecera Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result);
+        return this.Glb.checkQueryAll(result, 'Error al insertar la cabecera de la factura.', null, null, transaccion);
     }
 
     async detalleRecepcionParcial(obj){
@@ -94,7 +94,7 @@ class Query {
 
         // let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("consultarTerceroProveedor Query ---------------------------------- "/*, query.toString()*/);
+        console.log("consultarTerceroProveedor Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result);
     }
 
@@ -116,10 +116,58 @@ class Query {
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         console.log("ingresarFacturaDetalle Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el detalle de la factura.', null, null, transaccion);
+    }
+
+    async ingresar_factura_detalle(producto, fin, sql, transaccion = null){
+
+        if (fin == false) {
+
+            sql += `
+            INSERT INTO
+            inv_facturas_proveedores_d (
+                codigo_producto,
+                porc_iva,
+                recepcion_parcial_id,
+                cantidad,
+                valor,
+                lote,
+                fecha_vencimiento,
+                numero_factura,
+                codigo_proveedor_id
+            )
+        VALUES
+        (
+            '${ producto.codigo_producto }',
+            ${ producto.porc_iva },
+           ' ${ producto.recepcion_parcial_id }',
+            ${ producto.cantidad },
+            ${ producto.valor },
+            '${ producto.lote }',
+            '${ producto.fecha_vencimiento }',
+            '${ producto.numero_factura }',
+            ${ producto.codigo_proveedor_id }
+        );\n`
+
+        // console.log("sql ====  ",sql);
+        return sql;
+        
+            
+        } else {
+            const query = knex.raw(sql);
+
+            if (transaccion) query.transacting(transaccion);
+            console.log("\n\nQuery de ingresar_factura_detalle ->   ", query.toString());
+            let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+            return this.Glb.checkQueryAll(result, 'Error al insertar la factura detalle', null, null, transaccion);
+        }
+        
+
     }
 
     async consultarFacturaProveedor(obj){
+        console.log("obj en consultarFacturaProveedor >>>>>>>>>>> ", obj);
+        
         var aux = (obj.codigo_proveedor_id !== undefined) 
         var columnas = [
     
@@ -304,20 +352,20 @@ class Query {
             .orderBy("a.fecha_registro", "desc")        
             .where(function() {
     
-                if (obj.fechaInicio !== '') {
+                if (obj.fechaInicio !== '' && (obj.filtro.tipo !== 'Factura')) {
                     this.andWhere(knex.raw("a.fecha_registro::date  >= '" + obj.fechaInicio + "' "));
                 }
-                if (obj.fechaFin !== '') {
+                if (obj.fechaFin !== '' && (obj.filtro.tipo !== 'Factura')) {
                     this.andWhere(knex.raw("a.fecha_registro::date  <= '" + obj.fechaFin + "' "));
                 }
                 if ((obj.filtro.tipo === 'Nombre') && obj.terminoBusqueda !== "") {
-                    this.andWhere(knex.raw("f.nombre_tercero " + this.Constants.db.LIKE + " '%" + obj.terminoBusqueda + "%'"));
+                    this.andWhere(knex.raw("f.nombre_tercero ilike " + " '%" + obj.terminoBusqueda + "%'"));
                 }        
                 if ((obj.filtro.tipo === 'Factura') && obj.terminoBusqueda !== "") {
                     this.andWhere(knex.raw("a.numero_factura = '" + obj.terminoBusqueda+"'"));
                 }        
                 if ((obj.filtro.tipo !== 'Nombre' && obj.filtro.tipo !== 'Factura') && obj.terminoBusqueda !== "") {
-                    this.andWhere(knex.raw("f.tercero_id " + this.Constants.db.LIKE + " '%" + obj.terminoBusqueda + "%'"))
+                    this.andWhere(knex.raw("f.tercero_id  ilike " +  " '%" + obj.terminoBusqueda + "%'"))
                         .andWhere(knex.raw("f.tipo_id_tercero = '"+obj.filtro.tipo+"'"));
                 }
                 if (obj.codigo_proveedor_id !== undefined) {
@@ -332,7 +380,7 @@ class Query {
 
         // let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("consultarFacturaProveedor Query ---------------------------------- "/*, query.toString()*/);
+        console.log("consultarFacturaProveedor Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result);
     }
 
@@ -480,7 +528,7 @@ class Query {
         query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         console.log("updateEstadoRecepcionParcial Query ---------------------------------- "/*, query.toString()*/);
-        return this.Glb.checkQueryAll(result);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el estado de la recepcion parcial.', null, null, transaccion);
     }
 
     async eliminarFacturaDetalle(obj: any){

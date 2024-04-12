@@ -1,0 +1,126 @@
+<!-- <p>facturar-recepciones-parciales works!</p> -->
+<div>
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+        <div>
+            <p></p>
+            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip style="width: max-content;
+                            display: block;
+                            text-align: center;
+                            min-width: 400px;">
+                    RECEPCIONES PARCIALES</mat-chip>
+            </mat-chip-list>
+            <p></p>
+        </div>
+        <hr style="width:100%;">
+    </div>
+
+    <br>
+
+    <div style="height: 85%;">
+
+        <div style="width: 100%;">
+            <fieldset>
+                <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                    <mat-label>Proveedor</mat-label>
+                    <input matInput [(ngModel)]="this.data.proveedor" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
+                </mat-form-field>
+            </fieldset>
+        </div>
+        <div style="width: 100%;">
+            <div class="columnLeft dft_mr_right_10">
+                <div style="width: 100%;">
+                    <span style="width: 50%; margin-right: 5px;">Fecha Facturacion: </span>  
+                    <app-dft-date-picker _width="50%" class="dft_mr_right_10" _typeFecha="A" [fechaSeleccionada]="fechaFactura"
+                        (valueChange)="asignar('fechaFactura', $event)" [appearance]="'fill'"></app-dft-date-picker>
+                </div>
+                <div style="width: 100%;">
+                    <span style="width: 50%; margin-right: 5px;">Fecha Radicación: </span>  
+                    <app-dft-date-picker _width="50%" class="dft_mr_right_10" _typeFecha="A" [fechaSeleccionada]="fechaRadicacion"
+                        (valueChange)="asignar('fechaRadicacion', $event)" [appearance]="'fill'"></app-dft-date-picker>
+                </div>
+                <div style="width: 100%;">
+                    <span style="width: 50%;">Fecha Vencimiento: </span>  
+                    <app-dft-date-picker _width="50%" class="dft_mr_right_10" _typeFecha="A" [fechaSeleccionada]="fechaVencimiento"
+                        (valueChange)="asignar('fechaVencimiento', $event)" [appearance]="'fill'"></app-dft-date-picker>
+                </div>
+
+                <mat-form-field appearance="fill" style="width:80%;" class="dft_mr_right_10">
+                    <mat-label>descripcion</mat-label>
+                    <textarea matInput [disabled]="true" [(ngModel)]="descripcionFija"></textarea>
+                </mat-form-field>
+
+            </div>
+            <div class="columnRigth">
+                <div style="width: 100%;">
+                    <span style="width: 50%;">Numero Factura: </span>  
+                    <mat-form-field appearance="fill" style="width: 59%;" class="dft_mr_right_10">
+                        <input type="text" style="width: 50%;" matInput placeholder=""  [(ngModel)]="numeroFactura">    
+                    </mat-form-field>
+                </div>
+                
+                <div style="width: 100%;">
+                    <span style="width: 50%;">Valor Total Factura: </span>  
+                    <mat-form-field appearance="fill" style="width: 59%;" class="dft_mr_right_10">
+                        <input style="width: 50%;" matInput placeholder="0"  [(ngModel)]="totalFactura">
+                    </mat-form-field>
+                </div>
+                
+                <div style="width: 100%;">
+                    <span style="width: 50%;">Total de Descuento:: </span>  
+                    <mat-form-field appearance="fill" style="width: 59%;" class="dft_mr_right_10">
+                        <input style="width: 50%;" matInput placeholder="0"  [(ngModel)]="totalDescuento">
+                    </mat-form-field>
+                </div>
+
+                <mat-form-field appearance="fill" style="width: 80%;" class="dft_mr_right_10">
+                    <mat-label>Observacion</mat-label>
+                    <textarea matInput [disabled]="false" [(ngModel)]="observacion"></textarea>
+                </mat-form-field>
+            </div>
+            
+            <!-- <div style="width: 100%;">
+                <mat-form-field appearance="fill" style="width: 45%;" class="dft_mr_right_10">
+                    <mat-label>descripcion</mat-label>
+                    <textarea matInput [disabled]="true" [(ngModel)]="descripcionFija"></textarea>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="width: 45%;" class="dft_mr_right_10">
+                    <mat-label>Observacion</mat-label>
+                    <textarea matInput [disabled]="false" [(ngModel)]="observacion"></textarea>
+                </mat-form-field>
+            </div> -->
+
+            
+
+            <!-- <div class="container">
+                <div class="quadrant mat-form-field"  style="height:100%;"><span>Fecha Facturacion: </span></div>
+                <div class="quadrant mat-form-field"  style="width: 80%; padding: 0;"  ><app-dft-date-picker _typeFecha="A" class="dft_mr_right_5" (valueChange)="asignar('fechaFactura', $event)"></app-dft-date-picker></div>
+            </div>
+            <div class="container">
+                <div class="quadrant mat-form-field"  style="height:100%;"><h1 style="margin-bottom: 0px;">Fecha Radicación:</h1></div>
+                <div class="quadrant mat-form-field"  style="width: 80%; padding: 0;"  ><app-dft-date-picker _typeFecha="A" class="dft_mr_right_5" (valueChange)="asignar('Radicación', $event)"></app-dft-date-picker></div>
+            </div>
+            <div class="container">
+                <div class="quadrant mat-form-field"  style="height:100%;"><h1 style="margin-bottom: 0px;">Fecha Vencimiento:</h1></div>
+                <div class="quadrant mat-form-field"  style="width: 80%; padding: 0;"  ><app-dft-date-picker _typeFecha="A" class="dft_mr_right_5" (valueChange)="asignar('fechaVencimiento', $event)"></app-dft-date-picker></div>
+            </div>
+            <div class="container">
+                <div class="quadrant mat-form-field"  style="height:100%;"><h1 style="margin-bottom: 0px;">Numero Factura:</h1></div>
+            </div> -->
+        </div>
+        <div style="width: 100%; text-align: center; display: inline-table; margin-bottom: 15px;">
+            <button class="_bg_primary _color_white dft_mr_right_5" mat-button (click)="openUploadFile()">Cargar archivo XML</button>
+        </div>
+    </div>
+    <br>
+    <div style="height: 15%;">
+        <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+            (click)="facturar()">Aceptar</button>
+        <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+            (click)="onClose()">Cerrar</button>
+    </div>
+
+
+</div> 

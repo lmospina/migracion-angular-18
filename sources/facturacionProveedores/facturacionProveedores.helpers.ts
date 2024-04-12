@@ -5,6 +5,7 @@ import Global from '../../global_helpers/global.helpers';
 import fcProveedores from './facturacionProveedores.query';
 // import pedidosFarmaciasQuery from '../pedidosFarmacias/pedidosFarmacias.query';
 import { format } from 'date-fns';
+import UrlsExternas  from '../../lib/UrlsExternas';
 
 
 class facturacionProveedoresHelpers {
@@ -28,15 +29,16 @@ class facturacionProveedoresHelpers {
   async ingresarFactura(obj){
 
     let trx = await this.fcProveedores.knex.transaction();
+    try {
 
-    let parametros = {
+      let parametros = {
         numero_factura: obj.numeroFactura,
         empresa_id: obj.empresaId,
         empresaId: obj.empresaId,
         centro_utilidad: obj.centroUtilidadId,
         bodega: obj.bodegaId,
         codigo_proveedor_id: obj.recepciones[0].codigo_proveedor_id,
-        observaciones: ' '+obj.descripcionFactura + ' ' + obj.descripcionFija,
+        observaciones: ' ' + obj.descripcionFactura + ' ' + obj.descripcionFija,
         valor_descuento: obj.totalDescuento,
         fecha_factura: obj.fechaFactura,
         fecha_radicacion_factura: obj.fechaRadicacion,
@@ -56,27 +58,102 @@ class facturacionProveedoresHelpers {
         serverUrl: obj.serverUrl,
         nombreUsuario: obj.nombreUsuario
         // protocol,
+      }
+
+      let result = await this.dsbsQry.listarParametrosRetencion(parametros)
+      let parametroRetencion = result[0];
+
+      let result2 = await this.fcProveedores.consultarTerceroProveedor(parametros)
+      let result3 = await this.__impuestoProveedor(parametroRetencion, result2[0], {})
+
+      const verificarICD = obj.recepciones[0].prefijo == 'ICD';
+      const verificarBodegaDuana = obj.bodega == '03';
+
+      parametros.porc_ica = result3.ica;
+      parametros.porc_rtf = result3.rtf;
+      parametros.porc_rtiva = (verificarICD || verificarBodegaDuana) ? 0 : result3.iva;
+      await this.fcProveedores.ingresarFacturaCabecera(parametros, trx)
+      
+      await this.__ingresarFacturaDetalle(0, obj.recepciones, parametros, trx)
+      trx.commit();
+
+      // return that.c_SincronizacionDoc.sincronizarDocumentos(req, res);
+      let reportefacturacion = await this.__reporteFactura(parametros)
+      return reportefacturacion
+
+    } catch (error) {
+      trx.rollback();
+      console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+      throw error;
     }
+  }
 
-    let result = await this.dsbsQry.listarParametrosRetencion(parametros)
-    let parametroRetencion = result[0];
 
-    let result2 = await this.fcProveedores.consultarTerceroProveedor(parametros)
-    let result3 = await this.__impuestoProveedor(parametroRetencion, result2[0], {})
-    
-    const verificarICD = obj.recepciones[0].prefijo == 'ICD';
-    const verificarBodegaDuana = obj.bodega == '03';
-    
-    parametros.porc_ica = result3.ica;
-    parametros.porc_rtf = result3.rtf;
-    parametros.porc_rtiva = (verificarICD || verificarBodegaDuana) ? 0 : result3.iva;
-    await this.fcProveedores.ingresarFacturaCabecera(parametros, trx)
-    trx.commit()
 
-    await this.__ingresarFacturaDetalle(0, obj.recepciones, parametros)
-    // return that.c_SincronizacionDoc.sincronizarDocumentos(req, res);
-    let reportefacturacion = await this.__reporteFactura(parametros)
-    return reportefacturacion
+
+
+
+  async ingresar_factura(obj)
+  {
+    let trx = await this.fcProveedores.knex.transaction();
+
+    try {
+
+      let parametros = {
+        numero_factura: obj.numeroFactura,
+        empresa_id: obj.empresaId,
+        empresaId: obj.empresaId,
+        centro_utilidad: obj.centroUtilidadId,
+        bodega: obj.bodegaId,
+        codigo_proveedor_id: obj.recepciones[0].codigo_proveedor_id,
+        observaciones: ' ' + obj.descripcionFactura + ' ' + obj.descripcionFija,
+        valor_descuento: obj.totalDescuento,
+        fecha_factura: obj.fechaFactura,
+        fecha_radicacion_factura: obj.fechaRadicacion,
+        fecha_vencimiento: obj.fechaVencimiento,
+        fecha: obj.fechaFactura,
+        numero_orden: obj.recepciones[0].orden_pedido_id,
+        usuario_id: obj.usuarioId,
+        usuario: obj.usuarioId,
+        terminoBusqueda: "",
+        fechaInicio: "",
+        fechaFin: "",
+        filtro: {},
+        anio: "",
+        porc_ica: 0,
+        porc_rtf: 0,
+        porc_rtiva: 0,
+        serverUrl: obj.serverUrl,
+        nombreUsuario: obj.nombreUsuario
+        // protocol,
+      }
+
+      let result = await this.dsbsQry.listarParametrosRetencion(parametros)
+      let parametroRetencion = result[0];
+
+      let result2 = await this.fcProveedores.consultarTerceroProveedor(parametros)
+      let result3 = await this.__impuestoProveedor(parametroRetencion, result2[0], {})
+
+      const verificarICD = obj.recepciones[0].prefijo == 'ICD';
+      const verificarBodegaDuana = obj.bodega == '03';
+
+      parametros.porc_ica = result3.ica;
+      parametros.porc_rtf = result3.rtf;
+      parametros.porc_rtiva = (verificarICD || verificarBodegaDuana) ? 0 : result3.iva;
+
+      await this.fcProveedores.ingresarFacturaCabecera(parametros, trx)
+
+      await this.__ingresar_FacturaDetalle(obj.recepciones, parametros, trx)
+      trx.commit();
+      // throw { msg: 'Forzado!!!!!!!!!!!!!' };
+      let reportefacturacion = await this.__reporteFactura(parametros)
+      return reportefacturacion;
+      
+    } catch (error) {
+      trx.rollback();
+      console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+      throw error;
+    }
   }
 
   __impuestoProveedor(impuesto, impuestoProveedor, resultado){
@@ -92,7 +169,8 @@ class facturacionProveedoresHelpers {
     return resultado;
   }
 
-  async __ingresarFacturaDetalle(index, detalle, parametros){
+  async __ingresarFacturaDetalle(index, detalle, parametros, transaction = null){
+    var trx = (transaction!=null)? transaction: await this.fcProveedores.knex.transaction();
     var recepcioParId = 0
     let productos
     let lengthDatos = detalle.length
@@ -105,8 +183,8 @@ class facturacionProveedoresHelpers {
       productos.recepcion_parcial_id = productos.recepcion_parcial;
       
       let resultado = await this.fcProveedores.detalleRecepcionParcial(productos)
-      let result = await this.__insertarDetalle(productos, parametros)
-      let resultU = await this.fcProveedores.updateEstadoRecepcionParcial(productos)
+      let result = await this.__insertarDetalle(productos, parametros, trx)
+      let resultU = await this.fcProveedores.updateEstadoRecepcionParcial(productos, trx)
 
       count++
       if(count == lengthDatos){
@@ -119,6 +197,22 @@ class facturacionProveedoresHelpers {
     }
   }
 
+  async __ingresar_FacturaDetalle(detalle, parametros, transaction = null)
+  {
+    var trx = (transaction!=null)? transaction: await this.fcProveedores.knex.transaction();
+    let recepciones = detalle;
+
+    for (const recepcion of recepciones) {      
+      recepcion.recepcion_parcial_id =  ('recepcion_parcial' in recepcion)? recepcion.recepcion_parcial: recepcion.recepcion_parcial_id;
+
+      let productos = await this.fcProveedores.detalleRecepcionParcial(recepcion);
+      let result = await this.__insertar_detalle(productos, parametros, trx);
+      let resultU = await this.fcProveedores.updateEstadoRecepcionParcial(recepcion, trx)
+
+    };
+    return true;
+  }
+
   async __eliminarFactura(parametros){
     let resultED = await this.fcProveedores.eliminarFacturaDetalle(parametros)
 
@@ -129,13 +223,63 @@ class facturacionProveedoresHelpers {
     }
   }
 
-  async __insertarDetalle(productos, parametros){
+  async __insertarDetalle(productos, parametros, transaccion = null){
     productos.numero_factura = parametros.numero_factura
     productos.codigo_proveedor_id = parametros.codigo_proveedor_id;
 
-    let result = await this.fcProveedores.ingresarFacturaDetalle(productos)
+    let result = await this.fcProveedores.ingresarFacturaDetalle(productos, transaccion)
 
     return result
+  }
+
+  async __insertar_detalle(productos, parametros, transaccion = null)
+  {
+
+    var sql = ``;
+
+    for (const producto of productos) {
+      producto.numero_factura = parametros.numero_factura;
+      producto.codigo_proveedor_id = parametros.codigo_proveedor_id;
+      sql = await this.fcProveedores.ingresar_factura_detalle(producto, false, sql, transaccion);
+    };
+
+    var resultadoDetalle = await this.fcProveedores.ingresar_factura_detalle(null, true, sql, transaccion);
+    return { result: resultadoDetalle };
+    
+  }
+
+  async  reporteFactura(obj) {
+    let parametros = {
+      numero_factura: obj.numero_factura,
+      empresa_id: obj.empresaId,
+      empresaId: obj.empresaId,
+      centro_utilidad: obj.centroUtilidadId,
+      bodega: obj.bodegaId,
+      codigo_proveedor_id: obj.codigo_proveedor_id,
+     // observaciones: ' ' + obj.descripcionFactura + ' ' + obj.descripcionFija,
+      valor_descuento: obj.valor_descuento,
+      fecha_factura: obj.fecha_factura_n,
+      fecha_radicacion_factura: obj.fecha_radicacion_n,
+      fecha_vencimiento: obj.fecha_vencimiento,
+      fecha: obj.fecha_factura_n,
+      // numero_orden: obj.recepciones[0].orden_pedido_id,
+      usuario_id: obj.usuarioId,
+      usuario: obj.usuarioId,
+      terminoBusqueda: "",
+      fechaInicio: "",
+      fechaFin: "",
+      filtro: {},
+      anio: "",
+      porc_ica: 0,
+      porc_rtf: 0,
+      porc_rtiva: 0,
+      serverUrl: obj.serverUrl,
+      nombreUsuario: obj.nombreUsuario
+      // protocol,
+    }
+
+    var response = await this.__reporteFactura(parametros);
+    return response;
   }
 
   async __reporteFactura(parametros){
@@ -162,7 +306,8 @@ class facturacionProveedoresHelpers {
     let resultado = await this.fcProveedores.consultarFacturaProveedor(parametros)
     cabeceraFactura = resultado;
     parametros.anio = cabeceraFactura[0].anio_factura;
-
+      console.log("veammos eñ parametros >>> ", parametros);
+      
     let result = await this.dsbsQry.listarParametrosRetencion(parametros)
     impuestos = result;
 
@@ -434,8 +579,8 @@ class facturacionProveedoresHelpers {
       valores.Iva = valores.Iva + (valores.SubTotal - (valores.SubTotal / parseFloat(valores.porcIva)));
       valores.Cantidad += parseInt(producto.cantidad);
       valores._subTotal += (producto.valor * parseInt(producto.cantidad)) / ((producto.porc_iva / 100) + 1);
-      // valores._iva += (producto.valor * parseInt(producto.cantidad)) - (producto.valor * parseInt(producto.cantidad)) / ((producto.porc_iva / 100) + 1);
-      valores._iva += ((producto.valor * parseInt(producto.cantidad))*(producto.porc_iva / 100));
+      valores._iva += (producto.valor * parseInt(producto.cantidad)) - (producto.valor * parseInt(producto.cantidad)) / ((producto.porc_iva / 100) + 1);
+      // valores._iva += ((producto.valor * parseInt(producto.cantidad))*(producto.porc_iva / 100));
 
       console.log("valores ------------------------ ", valores);
       
@@ -464,6 +609,70 @@ class facturacionProveedoresHelpers {
     return ordenes_compra_proveedor;
 
   }
+
+  async detalleRecepcionParcial(obj)
+  {
+
+    var parametros = { ...obj }
+    
+
+    var recepcionDetalle = await this.fcProveedores.detalleRecepcionParcial(parametros);
+    console.log("recepcionDetalle >>>>> ", recepcionDetalle);
+    if (recepcionDetalle.length == 0) { throw { msg: 'Consulta sin resultados.' }; }
+    
+    if(recepcionDetalle[0].prefijo == 'ICD'){parametros.porcentajeReteiva = 0}
+    
+    var listar_parametros_retencion = await this.dsbsQry.listarParametrosRetencion(parametros);
+    console.log("listar_parametros_retencion >>>>> ", listar_parametros_retencion);
+
+    var valores = {
+      Total: 0,
+      porcIva: 0,
+      SubTotal: 0,
+      Iva: 0,
+      Cantidad: 0,
+      _subTotal: 0,
+      _iva: 0,
+      impuesto_cree: 0,
+      cantidad: 0
+    };
+
+    var impuestos = await this.__impuestos(recepcionDetalle, listar_parametros_retencion[0], valores, parametros );
+
+    return {impuestos,recepcionDetalle};
+  }
+
+  async consultarFacturaProveedor(obj)
+  {
+    
+    console.log("JSON.parse(obj.tipoBusqueda) >>>>>>>>>>> ",JSON.parse(obj.tipoBusqueda) );
+    
+    var filtro = ('filtro' in obj )?obj.filtro: JSON.parse(obj.tipoBusqueda);
+    obj.filtro =filtro;
+    obj.empresa_id =obj.empresaId;
+
+    let consultarFacturaProveedor = await this.fcProveedores.consultarFacturaProveedor(obj);
+    return consultarFacturaProveedor;
+  }
+
+  async sincronizarFi(obj)
+  {
+
+
+    var parametros = [];
+
+    parametros[0] = obj.empresaId;
+    parametros[1] = obj.codigoProveedor;
+    parametros[2] = obj.numeroFactura;
+
+
+    var param = { param: parametros, funcion: 'cuentas_x_pagar_fi' };
+
+
+    
+    
+  }
+
 
 }
 

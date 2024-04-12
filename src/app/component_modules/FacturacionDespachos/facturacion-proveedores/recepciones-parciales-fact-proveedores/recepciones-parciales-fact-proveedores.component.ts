@@ -1,7 +1,10 @@
 import { Component, ElementRef, Input, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import Tabla from 'src/app/helpers_g/tabla';
 import { FacturacionProveedoresService } from 'src/app/services/FacturacionDespachos/facturacion-proveedores/facturacion-proveedores.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
+import { DetalleRecepcionComponent } from '../detalle-recepcion/detalle-recepcion.component';
+import { FacturarRecepcionesParcialesComponent } from '../facturar-recepciones-parciales/facturar-recepciones-parciales.component';
 
 @Component({
   selector: 'app-recepciones-parciales-fact-proveedores',
@@ -37,6 +40,7 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit, Aft
     public tabla: Tabla,
     private service: FacturacionProveedoresService,
     private _snackBar: SnackBarService,
+    public dialog: MatDialog,
 
   ) { }
 
@@ -115,14 +119,29 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit, Aft
     row.seleccionado = check;
   }
 
-  async ver_detalleRecepcion(row)
-  {
-
+  ver_detalleRecepcion(row)
+  {    
+    const dialogRef = this.dialog.open(DetalleRecepcionComponent, {
+      maxWidth: 'none !important',
+      width: '90%',
+      disableClose: true,
+      data: row,
+    });
   }
 
-  async generarFactura(porRango:boolean)
-  {
-
+  async generarFactura()
+  {    
+    var obj = {
+      proveedor: this.pedidosSeleccionados[0].nombre_tercero,
+      pedidosSeleccionados: this.pedidosSeleccionados
+    }
+      const dialogRef = this.dialog.open(FacturarRecepcionesParcialesComponent, {
+        maxWidth: 'none !important',
+        width: '50%',
+        disableClose: true,
+        data: obj,
+      });
+    
   }
 
   ngOnInit(): void {

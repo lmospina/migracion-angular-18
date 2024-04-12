@@ -1,0 +1,117 @@
+<!-- <p>detalle-recepcion works!</p> -->
+<div>
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+        <div>
+            <p></p>
+            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip style="width: max-content;
+                            display: block;
+                            text-align: center;
+                            min-width: 800px;">
+                    RECEPCIONES PARCIALES</mat-chip>
+            </mat-chip-list>
+            <p></p>
+        </div>
+        <hr style="width:100%;">
+    </div>
+    <br>
+    <div style="height: 85%;">
+
+        <div style="width: 100%;">
+            <div class="container">
+                <div class="quadrant mat-form-field">
+                    <fieldset>
+                        <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                            <mat-label>Proveedor</mat-label>
+                            <input matInput [(ngModel)]="this.data.nombre_tercero" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
+                        </mat-form-field>
+                    </fieldset>
+                </div>
+                
+                <div class="quadrant mat-form-field">
+                    <fieldset>
+                        <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                            <mat-label>OC#</mat-label>
+                            <input matInput [(ngModel)]="this.data.orden_pedido_id" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
+                        </mat-form-field>
+                    </fieldset>
+                </div>
+                
+                <div class="quadrant mat-form-field">
+                    <fieldset>
+                        <mat-form-field class="dft_mr_right_5 dft_mr_top_0" _width="calc(100% - 5px)">
+                            <mat-label>Recepción#</mat-label>
+                            <input matInput [(ngModel)]="this.data.recepcion_parcial_id" [disabled]="true"  style="color: #000" _width="calc(100% - 5px)">
+                        </mat-form-field>
+                    </fieldset>
+                </div>
+            </div>
+
+        </div>
+        <br>
+        <div>
+            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+                #my_table_ class="material striped"
+                [rows]="listaProductos"
+                [headerHeight]="50" 
+                [columnMode]="tabla.ColumnMode.force"
+                [rowHeight]="32"
+                [limit]="tabla.limit" 
+                [footerHeight]="50"
+                [scrollbarH]="tabla.scrollH"
+                [loadingIndicator]="loading">
+                <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
+                    <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                        <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'SubTotal' && col['name'] !== 'Valor' )" style="padding:0px; text-align: center;">
+                            {{row[col['prop']]}}
+                        </span>
+                        <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'Valor')" style="padding:0px; text-align: center;">
+                            {{row[col['prop']] | currency}}
+                        </span>
+
+                        <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] === 'SubTotal')" style="padding:0px; text-align: center;">
+                            {{row['valor']*row['cantidad'] | currency}}
+                        </span>
+                    </ng-template>
+                </ngx-datatable-column>
+            </ngx-datatable>
+
+            <br>
+            <br>
+
+            <div style="align-items: center;">
+                <div style="width: 100%; display: flex;">
+                    <div class="_totales"><h3 style="margin-bottom: 0px;"><b>CANTIDAD</b></h3></div>
+                    <div class="_totales"><h3 style="margin-bottom: 0px;"><b>SUBTOTAL</b></h3></div>
+                    <div class="_totales"><h3 style="margin-bottom: 0px;"><b>IVA</b></h3></div>
+                    <div class="_totales"><h3 style="margin-bottom: 0px;"><b>RET-FTE</b></h3></div>
+                    <div class="_totales"><h3 style="margin-bottom: 0px;"><b>RETE-ICA</b></h3></div>
+                    <div class="_totales"><h3 style="margin-bottom: 0px;"><b>RETE-IVA</b></h3></div>
+                    <div class="_totales"><h3 style="margin-bottom: 0px;"><b>IMPTO CREE</b></h3></div>
+                    <div class="_totales"><h3 style="margin-bottom: 0px;"><b>VALOR TOTAL</b></h3></div>
+                </div>
+                <hr class="style-gradient" style="width: 100%;"/>
+                <div style="width: 100%; display: flex;">
+                    <div class="_totales">  <span>{{totales.Cantidad}}</span></div>
+                    <div class="_totales">  <span>{{totales._subTotal | currency}}</span></div>
+                    <div class="_totales">  <span>{{totales._iva | currency}}</span></div>
+                    <div class="_totales">  <span>{{totales.valorRetFte | currency}}</span></div>
+                    <div class="_totales">  <span>{{totales.valorRetIca | currency}}</span></div>
+                    <div class="_totales">  <span>{{totales.valorRetIva | currency}}</span></div>
+                    <div class="_totales">  <span>{{totales.impuesto_cree | currency}}</span></div>
+                    <div class="_totales">  <span>{{totales.total | currency}}</span></div>
+                </div>
+                
+                
+            </div>
+        </div>
+
+
+    </div>
+    <br>
+    <div style="height: 15%;">
+        <button type="button" class="pull-right _bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+            (click)="onClose()">Cerrar</button>
+    </div>
+</div>

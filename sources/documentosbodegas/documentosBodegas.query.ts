@@ -1419,10 +1419,10 @@ class DocumentosBodegasQuery {
                 "compras_ordenes_pedidos_productosfoc"
                 ("bodega", "cantidad", "centro_utilidad", "codigo_producto", "doc_tmp_id", "empresa_id", "fecha_ingreso", "fecha_vencimiento",
                 "item_id", "justificacion_ingreso", "lote", "orden_pedido_id", "porcentaje_gravamen", "total_costo", "usuario_id",
-                "valor_unitario_compra", "valor_unitario_factura")
+                "valor_unitario_compra", "valor_unitario_factura", local_prod)
             values ('${obj.bodegaId}','${obj.cantidad}', '${obj.centroUtilidadId}', '${obj.codProducto}', '${obj.docTmpId}', '${obj.empresaId}', '${obj.fechaIngreso}',
                 '${obj.fechaVencimiento}', '${obj.itemId}', '${obj.justificacionIngreso}', '${obj.lote}', '${obj.ordenPedidoId}', '${obj.porcentajeGravamen}', '${obj.totalCosto}',
-                '${obj.usuarioId}', '${obj.valorUnitarioCompra}', '${obj.valorUnitarioFactura}')`
+                '${obj.usuarioId}', '${obj.valorUnitarioCompra}', '${obj.valorUnitarioFactura}', '')`
 
 
         let query = knex.raw(sql)

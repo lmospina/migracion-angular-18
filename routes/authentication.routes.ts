@@ -13,6 +13,12 @@ router.route('/')
 router.route('/forgot-password')
     .get((req:any, res:any) => tcWrapper(Authentication.forgotPassword, wrap, req, res)());
 
+router.route('/obtenerEmpresasAll')
+    .get((req:any, res:any) => tcWrapper(Authentication.obtenerEmpresas, wrap, req, res)());
+    
+router.route('/obtenerBodegasCentrosUtilidadEmpresa')
+    .get((req:any, res:any) => tcWrapper(Authentication.obtenerBodegasCentrosUtilidadEmpresa, wrap, req, res)());
+
 router.route('/enviarClaveTemporal')
     .get((req:any, res:any) => tcWrapper(Authentication.enviarClaveTemporal, wrap, req, res)());
 

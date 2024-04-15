@@ -832,34 +832,36 @@ export default class ComunicacionesService {
 
     async obtenerCentrosUtilidadEmpresa(empresa_id : any){
 
-      var parametros = { empresa_id : empresa_id };
-      var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadEmpresa;
+        let obtenerCentrosUtilidadEmpresa:any = await this.ReqObtenerCentrosUtilidadEmpresa(empresa_id);
 
-      console.log("Inicia la petición");
+        console.log("está esperando...");
 
-      const obtenerCentrosUtilidadEmpresa = await this.getRequest(urlString, parametros);
-
-      console.log("está esperando...");
-
-      try{
-        console.log("RESPONSE EN EL OTRO .THEN ", obtenerCentrosUtilidadEmpresa);
-        if(!obtenerCentrosUtilidadEmpresa.error){
-          console.log("obtenerCentrosUtilidadEmpresa exitoso");
-          this.obtenerCentrosUtilidadEmpresaExitoso(obtenerCentrosUtilidadEmpresa.payload);
-          console.log("obtenerCentrosUtilidadEmpresa LA RESPUESTA EXITOSA QUE DE CLASE REQUEST = ",obtenerCentrosUtilidadEmpresa);
-          //this.renovarToken(obtenerCentrosUtilidadEmpresa.newToken);
-          return obtenerCentrosUtilidadEmpresa;
-        }else{
-          console.log("entró en el segundo throw res");
-          throw obtenerCentrosUtilidadEmpresa.payload;
+        try{
+            console.log("RESPONSE EN EL OTRO .THEN ", obtenerCentrosUtilidadEmpresa);
+            if(!obtenerCentrosUtilidadEmpresa.error){
+                console.log("obtenerCentrosUtilidadEmpresa exitoso");
+                this.obtenerCentrosUtilidadEmpresaExitoso(obtenerCentrosUtilidadEmpresa.payload);
+                console.log("obtenerCentrosUtilidadEmpresa LA RESPUESTA EXITOSA QUE DE CLASE REQUEST = ",obtenerCentrosUtilidadEmpresa);
+                //this.renovarToken(obtenerCentrosUtilidadEmpresa.newToken);
+                return obtenerCentrosUtilidadEmpresa;
+            }else{
+                console.log("entró en el segundo throw res");
+                throw obtenerCentrosUtilidadEmpresa.payload;
+            }
+        }catch(error){
+            console.log("Error en la Prueba");
+            return { error: true, payload:error };
         }
-      }catch(error){
-        console.log("Error en la Prueba");
-        return { error: true, payload:error };
-      }
     //   return obtenerCentrosUtilidadEmpresa;
     }
 
+    async ReqObtenerCentrosUtilidadEmpresa(empresa_id : any){
+        var parametros = { empresa_id : empresa_id };
+        var urlString = ApiRoutes.authentication.obtenerCentrosUtilidadEmpresa;
+        console.log("Inicia la petición");
+        const obtenerCentrosUtilidadEmpresa = await this.getRequest(urlString, parametros);
+        return obtenerCentrosUtilidadEmpresa;
+    }
 
     async obtenerParametrizacionUsuario(empresaId : any, usuarioId: any){
 
@@ -902,6 +904,18 @@ export default class ComunicacionesService {
         return response;
 
     }
+
+
+    async obtenerTodasLasEmpresas(){
+        let response = await this.getRequest(ApiRoutes.authentication.obtenerEmpresasAll, {});
+        return response;
+    }
+
+    async obtenerBodegasCentrosUtilidadEmpresa(obj){
+        let response = await this.getRequest(ApiRoutes.authentication.obtenerBodegasCentrosUtilidadEmpresa, obj);
+        return response;
+    }
+    
 
     // async obtenerBodegasEmpresaCentroUtilidadOld(empresa_id : any, centro_utilidad_id : any, login_id : any, empresa_id_perfil : any){
     //   var urlString = ApiRoutes.authentication.obtenerBodegasEmpresaCentroUtilidad;

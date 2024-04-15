@@ -192,7 +192,8 @@ class Query {
     };
 
     async obtenerEmpresasUsuario(usuario_id: any) {
-        var sql = "SELECT DISTINCT b.empresa_id, b.razon_social, b.razon_social as descripcion, b.sw_tipo_empresa, b.direccion, b.telefonos FROM login_empresas a \
+        var sql = "SELECT DISTINCT b.empresa_id, b.razon_social, b.razon_social as descripcion, b.sw_tipo_empresa, b.direccion, b.telefonos \
+                FROM login_empresas a \
                 INNER JOIN empresas b ON b.empresa_id = a.empresa_id\
                     WHERE a.login_id = :1  AND a.estado= '1'";
         const query = await knex.raw(sql,{1:usuario_id});
@@ -200,12 +201,31 @@ class Query {
         return query;
     };
 
-    async obtenerCentrosUtilidadEmpresa(empresa_id : any) {
-        console.log("empresa_id ingresado es : ", empresa_id);
-        var sql = "SELECT centro_utilidad as centro_utilidad_id, descripcion FROM centros_utilidad WHERE  empresa_id = :1; ";
+    async obtenerEmpresas() {
+        var sql = " SELECT DISTINCT b.empresa_id, b.razon_social, b.razon_social as descripcion, b.sw_tipo_empresa, b.direccion, b.telefonos \
+                    FROM empresas b\
+                    WHERE b.sw_activa= '1'";
+        const query = knex.raw(sql);
+        console.log('obtenerEmpresas :::::::::', query.toString());
+        let result = await this.Global.builderSelectResponse(query);
+        return this.Global.checkQueryAll(result);
+    };
 
-        const query = await knex.raw(sql, {1: empresa_id});
+    async obtenerCentrosUtilidadEmpresa(empresaId : any) {
+        console.log("empresa_id ingresado es : ", empresaId);
+        var sql = "SELECT centro_utilidad as centro_utilidad_id, descripcion FROM centros_utilidad WHERE  empresa_id = :1; ";
+        const query = await knex.raw(sql, {1: empresaId});
         return query;
+    };
+
+    async obtenerBodegasCentrosUtilidadEmpresa(empresaId : any, centroUtilidadId) {
+        console.log("empresa_id ingresado es : ", empresaId);
+        var sql = ` select empresa_id, centro_utilidad as centro_utilidad_id, bodega as bodega_id, descripcion 
+                    from bodegas b 
+                    where empresa_id  = :1 and centro_utilidad = :2; `;
+        const query = knex.raw(sql, {1: empresaId, 2: centroUtilidadId});
+        let result = await this.Global.builderSelectResponse(query);
+        return this.Global.checkQueryAll(result);
     };
 
     async obtenerBodegasEmpresaCentroUtilidad(empresa_id : any, centro_utilidad_id : any, login_id : any, empresa_id_perfil : any){

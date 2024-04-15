@@ -26,7 +26,7 @@ export class RotulosComponent implements OnInit {
     terminoBusqueda:string = '';
     sedeId:string = '';
     columnas:any = {...this.tabla.columnas};
-    empresas:Array<any> = JSON.parse(localStorage.getItem("farmacias"));
+    empresas:Array<any> = [];
     centrosUtilidad: any[] = [];
     bodegas: any[] = [];
 
@@ -39,6 +39,7 @@ export class RotulosComponent implements OnInit {
 
 
     ngOnInit(): void {
+        this.obtenerEmpresas();
         this.obtenerDocumentosDespacho();
         this.inicializarTabla();
     }
@@ -182,18 +183,29 @@ export class RotulosComponent implements OnInit {
 
     }
 
+    async obtenerEmpresas(){
+        let empresas = await this.srvc.comunicacionesService.obtenerTodasLasEmpresas();
+        console.log('empresas ::::::::::::::::::::::::::::::::', empresas);
+        if(this._snackBar.valError(empresas)) return [];
+        this.empresas = empresas.payload;
+    }
+
     async obtenerCentroUtilidad(empresa){
         console.log('empresa**************', empresa);
         this.centrosUtilidad = [];
         this.bodegas = [];
-        this.centrosUtilidad = empresa.centros;
+        let centros = await this.srvc.comunicacionesService.ReqObtenerCentrosUtilidadEmpresa(empresa.empresa_id);
+        console.log('centros ::::::::::::::::::::::::::::::::', centros);
+        if(this._snackBar.valError(centros)) return [];
+        this.centrosUtilidad = centros.payload;
         this.centroUtilidad = undefined;
         this.bodega = undefined;
     }
 
     async obtenerBodegas(centroUtilidad){
-        this.bodegas = [];
-        this.bodegas = centroUtilidad.bodegas;
+        this.bodegas = []
+        let bodegas = await this.srvc.comunicacionesService.obtenerBodegasCentrosUtilidadEmpresa({empresa: this.farmacia.empresa_id, centroUtilidad: centroUtilidad.centro_utilidad_id});
+        this.bodegas = bodegas.payload;
         this.bodega = undefined;
     }
 

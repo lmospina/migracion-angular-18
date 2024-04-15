@@ -336,6 +336,24 @@ export default class AuthenticationController {
         }
     }
 
+    async obtenerEmpresas(req:Request, res:Response){
+        let payload = await this.AuthenticationHelper.AuthenticationQuery.obtenerEmpresas();
+        res.send(this.Global.r({payload}));
+    }
+
+    async obtenerBodegasCentrosUtilidadEmpresa(req:Request, res:Response){
+        let data = req.query;
+        let validacion = this.Global.validarCampos(data, [{op: 'empresa', txt: 'empresa'},{op: 'centroUtilidad', txt: 'centro utilidad'},]);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.AuthenticationHelper.AuthenticationQuery.obtenerBodegasCentrosUtilidadEmpresa(data.empresa, data.centroUtilidad);
+        res.send(this.Global.r({payload}));
+    }
+
+    
+
+
+    
+
 
 
     //validar sesion debe generar un nuevo token, guardarlo y darselo al usuario.

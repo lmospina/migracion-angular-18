@@ -46,6 +46,8 @@ const ApiRoutes = {
         logout: ruta('logout', auth, false),
         cerrarSesiones: ruta('cerrarSesiones', auth, false),
         obtenerEmpresasUsuario: ruta('obtenerEmpresas', auth, false),
+        obtenerEmpresasAll: ruta('obtenerEmpresasAll', auth, false),
+        obtenerBodegasCentrosUtilidadEmpresa: ruta('obtenerBodegasCentrosUtilidadEmpresa', auth, false),
         obtenerParametrizacionUsuario: ruta('obtenerParametrizacionUsuario', auth, false),
         obtenerCentrosUtilidadEmpresa: ruta('obtenerCentrosUtilidadEmpresa', auth, false),
         obtenerBodegasEmpresaCentroUtilidad: ruta('obtenerBodegasEmpresaCentroUtilidad', auth, false),

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import Tabla from '../../../../helpers_g/tabla';
 import { Router } from "@angular/router";
 import Form from '../../../../helpers_g/form';
@@ -11,7 +11,7 @@ import  { NgDialogAnimationService }  from '../../../../services/dialog.service'
   templateUrl: './auditar-pedidos-farmacias.component.html',
   styleUrls: ['./auditar-pedidos-farmacias.component.scss']
 })
-export class AuditarPedidosFarmaciasComponent implements OnInit {
+export class AuditarPedidosFarmaciasComponent implements OnInit, AfterViewInit {
 
     pedidos:Array<any> = [];
     loading:boolean = false;
@@ -19,6 +19,7 @@ export class AuditarPedidosFarmaciasComponent implements OnInit {
     columnas:any = {...this.tabla.columnas};
     filtroBusqueda:string = '';
     rolUsuario:any = JSON.parse(localStorage.getItem("usuario") || '{}').rol;
+    @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
 
     constructor(
         private srvc: AuditarPedidosService,
@@ -32,6 +33,14 @@ export class AuditarPedidosFarmaciasComponent implements OnInit {
         this.listarPedidos();
     }
 
+    ngAfterViewInit(): void {
+        const item = this.my_table_.nativeElement;
+        new ResizeObserver((entries) => {
+            this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
+        }).observe(item);
+     }
+
+
     /**
       * Descripcion: funcion encargada de settear los campos de la tabla
       * @returns {void}
@@ -39,15 +48,15 @@ export class AuditarPedidosFarmaciasComponent implements OnInit {
      inicializarTabla() {
         // let width = 150;
         let columns:any = [
-            {name: 'Estado Separación', prop: 'descripcion_estado_separacion' , width: 150},
-            {name: 'Pedido', width: 100},
-            {name: 'Multiple', width: 350 , val: (data)=> (data.es_pedido_destino) ? data.es_pedido_destino : (data.es_pedido_final) ? data.es_pedido_final: (data.es_pedido_origen) ? data.es_pedido_origen : 'No Multiple'},
-            {name: 'Cliente', prop: 'nombre_cliente', width: 300},
-            {name: 'Vendedor', prop: 'nombre_vendedor', width: 100},
-            {name: 'Separador - Auditor', width: 250, val: (row) => `${row.separador_responsable} - ${row.auditor_responsable}`},
-            {name: 'Observación', prop: 'observacion', width: 250},
-            {name: 'Fecha Separación', prop: 'fecha_separacion_pedido', width: 150},
-            {name: 'Opciones', width: 100},
+            {name: 'Estado Separación', prop: 'descripcion_estado_separacion' , porcent: 10},
+            {name: 'Pedido', porcent: 6},
+            {name: 'Farmacia', prop: 'nombre_farmacia', porcent: 12},
+            {name: 'Bodega', prop: 'nombre_bodega', porcent: 10},
+            {name: 'Zona', prop: 'nose', porcent: 10},
+            {name: 'Separador - Auditor', porcent: 20, val: (row) => `${row.separador_responsable} - ${row.auditor_responsable}`},
+            {name: 'Observación', prop: 'observacion', porcent: 20},
+            {name: 'Fecha Separación', prop: 'fecha_separacion_pedido', porcent: 7},
+            {name: 'Opc', porcent: 5},
         ];
         this.columnas.cols = columns;
         this.columnas.allColumns = columns;

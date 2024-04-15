@@ -2223,7 +2223,7 @@ class Query {
                 usuario_id_autorizador = ${datos.usuarioAutorizador},
                 sw_autorizado = '${datos.swAutorizado}',
                 observacion_autorizacion = '${datos.observacion}',
-                usuario_id_autorizador_2 = ${datos.usuarioAutorizador2},
+                usuario_id_autorizador_2 = ${datos.usuarioAutorizador2 || null},
                 sw_no_autoriza = '${datos.swNoAutoriza == null? '': datos.swNoAutoriza}'
             where empresa_id = '${datos.empresaId}'
                 and centro_utilidad = '${datos.centroUtilidadId}'

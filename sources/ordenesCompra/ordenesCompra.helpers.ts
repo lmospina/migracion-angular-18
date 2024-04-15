@@ -579,9 +579,9 @@ class OrdenesComprasHelper {
   }
 
   async modificarAutorizacionOrdenCompras(obj:any){
-    let trx = await this.OrdenesComprasQuery.knex.transaction();
-    await this.OrdenesComprasQuery.modificarAutorizacionOrdenCompras(obj, trx)
-    trx.commit()
+    // let trx = await this.OrdenesComprasQuery.knex.transaction();
+    await this.OrdenesComprasQuery.modificarAutorizacionOrdenCompras(obj)
+    // trx.commit()
     return false
   }
 

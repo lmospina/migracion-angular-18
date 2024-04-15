@@ -9,7 +9,7 @@
             Asignar
         </button>
         <app-dft-select-srch-ngx _width="10%" [data]="estadosPedido" [value]="estadoSeleccionado" placeholder="Estado Pedido" class="dft_mr_right_5"
-                (valueChange)="asignar('farmacia',$event);"></app-dft-select-srch-ngx>
+                (valueChange)="asignar('estadoSeleccionado',$event);"></app-dft-select-srch-ngx>
         <app-dft-select-srch-ngx _width="19%" [data]="tiposUrgencia" [value]="tipoUrgencia" placeholder="Prioridades pedido"  class="dft_mr_right_5"
                 (valueChange)="asignar('tipoUrgencia',$event)" ></app-dft-select-srch-ngx>
         <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>
@@ -53,9 +53,8 @@
                     {{ row.descripcion_estado_actual_pedido }}
                 </button>
             </div>
-            <div *ngIf="(col.name == 'Urg')" class="div_center">
-                <i [class]="row.icono_urgencia" [title]="row.descripcion_urgencia"></i>
-
+            <div *ngIf="(col.name == 'Estado')" class="div_center">
+                 <span> <i [class]="row.icono_urgencia" [title]="row.descripcion_urgencia"></i> {{ row['descripcion_estado'] }}  </span>
             </div>
             <div class="div_center">
                 <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opciones')" title="Opciones" [disabled]="habilitarOpciones(row)">

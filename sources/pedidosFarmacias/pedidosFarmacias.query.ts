@@ -108,6 +108,7 @@ class Query {
 
 
     async listarPedidos(data: any){
+        console.log('Estadoooo :::::::::::' , data.estado , data.estado >= 0);
         /*=========================================================================*/
         // Se implementa este filtro, para poder filtrar los pedidos por el estado actual
         // 0 - No Asignado
@@ -122,7 +123,7 @@ class Query {
         // 9 - En Zona con Pdtes
         /*=========================================================================*/
 
-        let estado = "";
+        // let estado = "";
         let filtro = data.filtro;
         let farmaciaId = data.empresaIdSeleccionada;
         let urgenciaId = data.urgenciaId;
@@ -271,8 +272,8 @@ class Query {
                         }
                     }
 
-                    if (estado) {
-                        this.where("a.estado", estado);
+                    if (data.estado >= 0) {
+                        this.where("a.estado", data.estado);
                     }
 
 

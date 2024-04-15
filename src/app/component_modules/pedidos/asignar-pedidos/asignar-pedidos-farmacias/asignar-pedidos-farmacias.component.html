@@ -11,7 +11,7 @@
         <app-dft-select-srch-ngx _width="19%" [data]="empresas" [value]="farmacia" placeholder="Farmacias" class="dft_mr_right_5"
                 (valueChange)="asignar('farmacia',$event)"></app-dft-select-srch-ngx>
         <app-dft-select-srch-ngx _width="10%" [data]="estadosPedido" [value]="estadoSeleccionado" placeholder="Estado Pedido" class="dft_mr_right_5"
-                (valueChange)="asignar('farmacia',$event);"></app-dft-select-srch-ngx>
+                (valueChange)="asignar('estadoSeleccionado',$event);"></app-dft-select-srch-ngx>
         <app-dft-select-srch-ngx _width="10%" [data]="tiposUrgencia" [value]="tipoUrgencia" placeholder="Prioridades pedido"  class="dft_mr_right_5"
                 (valueChange)="asignar('tipoUrgencia',$event)" ></app-dft-select-srch-ngx>
         <app-dft-date-picker _typeFecha="T" class="dft_mr_right_5" (valueChange)="asignar('fechaInicial', $event)"></app-dft-date-picker>

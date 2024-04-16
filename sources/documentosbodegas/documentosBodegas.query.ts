@@ -2201,7 +2201,7 @@ class DocumentosBodegasQuery {
             console.log("fechaUtilizar >>>>>>> ", fechaUtilizar);
             anio = format(fechaUtilizar, 'yyyy');
         }
-        
+
 
         let sql = `select
                 *
@@ -3222,6 +3222,7 @@ class DocumentosBodegasQuery {
                   b.porcentaje_gravamen,
                   b.total_costo,
                   to_char(b.fecha_vencimiento, 'dd-mm-yyyy') AS fecha_vencimiento,
+                  to_char(b.fecha_vencimiento, 'yyyy-mm-dd') as fb,
                   b.lote,
                   b.local_prod,
                   b.observacion_cambio,

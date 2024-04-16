@@ -75,30 +75,66 @@ export class SeleccionLotesComponent implements OnInit {
     }
 
     marcarSeparados(lotes) {
-        let existencias = [];
+        let misExistencias = [];
+        console.log('lotes ::::::::::', lotes)
+        console.log('this.productos ::::::::::', this.productos)
+        misExistencias = JSON.parse(JSON.stringify(this.productos)).map(item => {
+            console.log('entro ::', item);
+            return {
+                x: true,
+                nowwww: new Date().toISOString(),
+                fb: item.fb,
+                empresa_id: item.empresa_id,
+                centro_utilidad: item.centro_utilidad,
+                bodega_id: item.bodega_id,
+                codigo_producto: item.codigo_producto,
+                descripcion_producto: item.descripcion_producto,
+                lote: item.lote,
+                fecha_vencimiento: item.fecha_vencimiento,
+                existencia_actual: item.cantidad_ingresada,
+                estado: "1",
+                disponible: item.cantidad_ingresada,
+                cantidad_nueva: 0,
+                cantidad_restar: 0,
+                seleccionado: true,
+                item_id: item.item_id,
+                cantidad: item.cantidad_ingresada,
+                creados:true
+            };
+        })
 
         lotes.forEach(lote => {
-            let encontrado = false;
-            this.productos.forEach(item => {
+            let encontrado = null;
+            misExistencias.forEach(item => {
                 if(lote.codigo_producto == item.codigo_producto && lote.lote == item.lote && lote.fecha_vencimiento == item.fecha_vencimiento){
-                    lote = {...lote};
-                    encontrado = true;
-                    lote.seleccionado = true;
-                    lote.item_id = item.item_id;
-                    lote.cantidad = item.cantidad_ingresada;
-                    existencias.push(lote);
+                    encontrado = item;
+                    encontrado.disponible = lote.disponible;
+                    encontrado.existencia_actual = lote.existencia_actual;
+                    encontrado.cantidad_nueva = lote.cantidad_nueva;
+                    encontrado.cantidad_restar = lote.cantidad_restar;
+                    encontrado.estado = lote.estado;
                 }
             })
+            console.log('encontrado ::::::::::', !encontrado ,encontrado)
             if(!encontrado){
                 lote.seleccionado = false;
                 lote.item_id = null;
                 lote.cantidad = 0;
-                existencias.push(lote);
+                misExistencias.push(lote);
             }
         })
 
-        console.log('lotes :::::::::::::::::::::::::::::::::::::', existencias);
-        return existencias;
+        // if(this.productos.length && this.productos.length > contador){
+        //     this.productos.forEach(item => {
+        //         let encontrado = lotes.find(lote => lote.codigo_producto == item.codigo_producto && lote.lote == item.lote && lote.fecha_vencimiento == item.fecha_vencimiento)
+        //         if(!encontrado){
+
+        //         }
+        //     })
+        // }
+
+        console.log('lotes :::::::::::::::::::::::::::::::::::::', misExistencias);
+        return misExistencias;
     }
 
 

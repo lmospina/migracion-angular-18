@@ -108,7 +108,6 @@ class Query {
 
 
     async listarPedidos(data: any){
-        console.log('Estadoooo :::::::::::' , data.estado , data.estado >= 0);
         /*=========================================================================*/
         // Se implementa este filtro, para poder filtrar los pedidos por el estado actual
         // 0 - No Asignado
@@ -426,8 +425,8 @@ class Query {
             sqlFiltro = ` and a.codigo_producto in  (${terminoBusqueda}) `;
             sqlFiltro2 =   ` and xa.codigo_producto in (${terminoBusqueda}) `;
         }else {
-            sqlFiltro = " and a.codigo_producto " + Cnts.db.LIKE + " :7 ";
-            sqlFiltro2 = " and xa.codigo_producto " + Cnts.db.LIKE + " :7 "
+            sqlFiltro = " and a.codigo_producto = :8 ";
+            sqlFiltro2 = " and xa.codigo_producto = :8 "
         }
 
         if (filtro.pedidosNoIncluirDisponibilidad) {

@@ -94,6 +94,7 @@ PedidosFarmaciasHelper {
                 throw 'error' in err ? err : {error:  true, payload: err};
         });
         let productos:any = resp;
+        console.log('productos :::::::::::::::::::::::::::::', productos);
 
         if(productos.payload.length){
             let strStock = '';

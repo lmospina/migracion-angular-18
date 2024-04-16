@@ -317,7 +317,7 @@ class Query {
 
 
         if (estado)
-            query.andWhere('a.estado', Cnts.db.LIKE, "%" + estado + "%");
+            query.andWhere('a.estado', estado);
         if (urgenciaId)
             query.andWhere('a.urgencia_id', urgenciaId);
 
@@ -335,7 +335,8 @@ class Query {
         */
 
         if (estadoPedido) {
-            query.andWhere('a.estado_pedido', Cnts.db.LIKE, "%" + estadoPedido + "%");
+            query.andWhere('a.estado_pedido', estadoPedido);
+            if(['0', '1'].includes(estadoPedido)) query.andWhere('a.estado', '1');
         }
 
         query.orderByRaw("6 DESC, 5 DESC").limit(Cnts.db.limit).offset((pagina - 1) * Cnts.db.limit).as("a");
@@ -489,7 +490,7 @@ class Query {
                 leftJoin("inv_bodegas_movimiento_despachos_clientes as e", "a.numero_pedido", "e.pedido_cliente_id");
 
 
-        //console.log('logConsultarExistenciaNumero', this.Glb.sql(queryPrincipal));
+        console.log('listarPedidosClientes ::::::::::', this.Glb.sql(queryPrincipal));
         let result = await this.Glb.builderSelectResponse(queryPrincipal);
         return this.Glb.checkQueryAll(result);
     }

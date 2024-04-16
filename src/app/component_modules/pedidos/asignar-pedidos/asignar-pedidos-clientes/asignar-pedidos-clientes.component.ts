@@ -39,7 +39,8 @@ export class AsignarPedidosClientesComponent implements OnInit {
         {value: 8, estado:"auditados_pdtes", descripcion:"Auditado con pendientes"},
         {value: 9, estado:"en_zona_despacho_pdtes", descripcion:"En zona de despacho con pendientes"},
         {value: 10, estado:"por_autorizar", descripcion:"Por Autorizar"},
-        {value: 11, estado:"anulado", descripcion:"Anulado"},
+        {value: 11, estado:"denegado", descripcion:"Denegado"},
+        {value: 2, estado:"anulado", descripcion:"Anulado", esEstado: true},
         {value: 4, estado:"autorizar_cartera", descripcion:"Autorizar cartera", esEstado: true}
 
     ];

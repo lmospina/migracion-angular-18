@@ -421,6 +421,7 @@ class Query {
                                                 from
                                                         ventas_ordenes_pedido_multiple_clientes
                                                 where
+                                                        id_orden_pedido_destino = a.numero_pedido and
                                                         vopmc.sw_tipo_pedido = '1'
                                                         ORDER BY ventas_ordenes_pedido_multiple_clientes_id DESC limit 1)
                     WHEN id_orden_pedido_origen IS NULL and id_orden_cotizacion_origen IS NULL  THEN
@@ -436,10 +437,11 @@ class Query {
                 from
                     ventas_ordenes_pedido_multiple_clientes as vopmc
                                     left join ventas_ordenes_pedidos_tmp vopt on (vopmc.id_orden_cotizacion_origen = vopt.pedido_cliente_id_tmp)
+                                    LEFT JOIN ventas_ordenes_pedidos vop ON (vopmc.id_orden_pedido_destino = vop.pedido_cliente_id)
                                     left join terceros t on (vopt.tercero_id = t.tercero_id and vopt.tipo_id_tercero = t.tipo_id_tercero)
                                     left join bodegas b on (vopmc.farmacia_id = b.empresa_id and vopmc.centro_utilidad = b.centro_utilidad and vopmc.bodega = b.bodega)
                 where
-                    id_orden_pedido_destino = a.numero_pedido and vopmc.sw_tipo_pedido = '1'
+                id_orden_pedido_destino = a.numero_pedido and ((vopmc.sw_tipo_pedido = '0' and vop.tercero_id = '830023202') or vopmc.sw_tipo_pedido = '1')
                     ORDER BY vopmc.ventas_ordenes_pedido_multiple_clientes_id DESC limit 1
                 ) as es_pedido_destino`
             ),
@@ -459,7 +461,7 @@ class Query {
                             from
                                 ventas_ordenes_pedido_multiple_clientes
                             where
-                                vopmc.sw_tipo_pedido = '1'
+                                vopmc.sw_tipo_pedido = '1' and id_orden_pedido_final = a.numero_pedido
                                 ORDER BY ventas_ordenes_pedido_multiple_clientes_id DESC limit 1)
                             ELSE cast(id_orden_pedido_origen as text)
                         END   || ' - ' || CASE

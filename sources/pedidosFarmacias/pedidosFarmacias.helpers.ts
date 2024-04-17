@@ -1011,6 +1011,16 @@ PedidosFarmaciasHelper {
         await this.psfsQry.actualizarVentasOrdenesPedidoMultipleFarmacias({pedidoFinal: pedido.solicitud_prod_a_bod_ppal_id, pedidoDestino: obj.numeroPedido})
         return {numeroPedido: pedido.solicitud_prod_a_bod_ppal_id, farmaciaId: pMultiple.farmacia_id};
     }
+
+
+    async actualizarPedido(obj){
+        let pedido:any = await this.psfsQry.consultarPedido([obj.numeroPedido], obj.empresaId);
+        if (pedido.estado_actual_pedido === '0' || pedido.estado_actual_pedido === null
+        || pedido.estado_actual_pedido === '8' || pedido.estado_actual_pedido === '10' ) {
+            await this.psfsQry.actualizarEncabezadoPedido(obj);
+            return true;
+        } else throw {msg: 'El estado actual del pedido no permite modificarlo'}
+    }
 }
 
 export default PedidosFarmaciasHelper;

@@ -2287,6 +2287,16 @@ class Query {
         return this.Glb.checkQueryAll(result);
     }
 
+    async actualizarEncabezadoPedido(obj: any){
+        var sql = ` update solicitud_productos_a_bodega_principal
+                set observacion = :2
+                where solicitud_prod_a_bod_ppal_id = :1`;
+        let query = knex.raw(sql, {1: obj.numeroPedido, 2: obj.observacion})
+        let result = await this.Glb.builderSelectResponse(query ,true);
+        // console.log("actualizarEstadoActualPedidoFarmacia Query ---------------------------------- "/*, query.toString()*/);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar la cabecera del pedido', null, 'Error al actualizar la cabecera del pedido.');
+    }
+
     async asignarResponsablesPedidos(numero_pedido, estado_pedido, responsable, usuario){
         let query = knex.column("*").
             from("solicitud_productos_a_bodega_principal_estado as a").

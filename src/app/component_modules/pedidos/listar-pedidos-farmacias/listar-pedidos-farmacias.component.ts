@@ -31,7 +31,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
     empresa:any = JSON.parse(localStorage.getItem("data") || '{}');
     empresaPpal:any;
     tipoUrgencia:any = this.todasPrioridades;
-    filtroBusqueda:string = '';
+    filtroBusqueda:string = '500572';
     filtro:any = this.tiposFiltro[0];
     loading:boolean = false;
     page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
@@ -255,9 +255,9 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
         this.router.navigateByUrl(`/pedidos/${pedido.pedido_cliente ? 'crearPedidos': 'crearPedido'}`, { state: {numeroPedido: pedido.numero_pedido} });
     }
 
-    modificarPedido(pedido){
+    modificarPedido(pedido, modificacionEspecial = false){
         console.log('modificarPedido', pedido);
-        this.router.navigateByUrl(`/pedidos/${pedido.pedido_cliente ? 'crearPedidos': 'crearPedido'}`, { state: {numeroPedido: pedido.numero_pedido, modificacion: true} });
+        this.router.navigateByUrl(`/pedidos/${pedido.pedido_cliente ? 'crearPedidos': 'crearPedido'}`, { state: {numeroPedido: pedido.numero_pedido, modificacion: !modificacionEspecial, modificacionEspecial} });
     }
 
 

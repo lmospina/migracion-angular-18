@@ -236,7 +236,7 @@ const ApiRoutes = {
         consultarLogs: ruta('consultarLogs', pedFarmacias),
         reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido', pedFarmacias),
         imprimirDocumentoDespacho: ruta('imprimirDocumentoDespacho', pedFarmacias),
-
+        actualizarPedido: ruta('actualizarPedido', pedFarmacias),
 
 
 

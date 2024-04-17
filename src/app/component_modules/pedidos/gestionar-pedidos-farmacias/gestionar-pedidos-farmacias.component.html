@@ -40,7 +40,7 @@
 
             <mat-form-field style="width: 19%; height: 50%;" class="dft_mr_top_15">
                 <mat-label>Observaciónes</mat-label>
-                <textarea matInput  [(ngModel)]="pedido.observacion" [disabled]="!texto.isEmpty(pedido.numeroPedido)"></textarea>
+                <textarea matInput  [(ngModel)]="pedido.observacion" [disabled]="!texto.isEmpty(pedido.numeroPedido) && !modificacionEspecial"></textarea>
             </mat-form-field>
 
 
@@ -97,6 +97,7 @@
             <button mat-button class="_bg_primary _color_white dft_mr_right_5" *ngIf="pedido.esTemporal" (click)="actualizarObservacion()">Guardar Termporal</button>
             <button mat-button class="_bg_primary _color_white dft_mr_right_5" *ngIf="pedido.esTemporal && permisos.crearPedidos" (click)="onGenerarPedido()">Generar Pedido</button>
             <button mat-button class="_bg_primary _color_white dft_mr_right_5" *ngIf="pedido.numeroPedido" (click)="generarPdf()">Generar PDF</button>
+            <button mat-button class="_bg_primary _color_white dft_mr_right_5" *ngIf="pedido.numeroPedido && modificacionEspecial" (click)="actualizarPedido()">Guardar</button>
         </div>
     </div>
 </div>

@@ -41,6 +41,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
     }
     modificacion:boolean =  false;
+    modificacionEspecial:boolean =  false;
     columnas:any = {...this.tabla.columnas};
     readonly INDIVIDUAL = 0;
     readonly MULTIPLE = 1;
@@ -101,6 +102,10 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         } else if (state.numeroPedido){
             this.pedido.numeroPedido = state.numeroPedido;
             this.modificacion = state.modificacion;
+            if(state.modificacionEspecial){
+                this.modificacionEspecial = state.modificacionEspecial;
+                this.modificacion = state.modificacionEspecial;
+            }
             this.consultarPedido(this.pedido.numeroPedido);
         }
 
@@ -606,6 +611,16 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         let namePdf = '../../../../assets/documents_generated/generals/'+pdf.payload.namePdf
         window.open(namePdf, '_blank')
 
+    }
+
+
+    async actualizarPedido(){
+        let actualizacion:any = await this.service.post('actualizarPedido', {
+            numeroPedido: this.pedido.numeroPedido,
+            observacion: this.pedido.observacion,
+        });
+        if(this._snackBar.valError(actualizacion)) return;
+        this._snackBar.open('Se ha actualizado correctamente el pedido')
     }
 
     async openUploadFile(){

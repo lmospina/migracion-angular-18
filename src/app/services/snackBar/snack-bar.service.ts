@@ -17,7 +17,7 @@ export class SnackBarService {
         * @param {string} tipo: s = succes , e ? error , w = warning
         * @returns {void}
     */
-    open(msg : string, tipo = 's', duration = 3000){
+    open(msg : string, tipo = 's', duration = 8000){
         let panelClass = ["sb_succes"];
         if(tipo == 'e')
             panelClass = ["sb_error"];

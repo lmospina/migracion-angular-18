@@ -67,9 +67,9 @@
                     <button mat-menu-item *ngIf="row.estado_actual_pedido != 11 && permisos.consultarPedido" (click)="verPedido(row)">
                         <span>Ver</span>
                     </button>
-                    <!-- <button mat-menu-item *ngIf="(!(row.estado_actual_pedido != 0 || row.estado_separacion != null) ||  row.estado_actual_pedido == 5  ||  row.estado_actual_pedido == 8 || row.estado_actual_pedido == 9 || row.estado_actual_pedido == 10) && permisos.modificacionEspecial">
+                    <button mat-menu-item *ngIf="(!(row.estado_actual_pedido != 0 || row.estado_separacion != null) ||  row.estado_actual_pedido == 5  ||  row.estado_actual_pedido == 8 || row.estado_actual_pedido == 9 || row.estado_actual_pedido == 10) && permisos.modificacionEspecial" (click)="modificarPedido(row, true)">
                         <span>Modificación Especial</span>
-                    </button> -->
+                    </button>
                     <button mat-menu-item *ngIf="row.tiene_despacho" (click)="imprimirDespacho(row)">
                         <span>Documento Despacho</span>
                     </button>

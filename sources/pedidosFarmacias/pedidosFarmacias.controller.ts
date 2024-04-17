@@ -438,6 +438,19 @@ export default class PedidosFarmaciasController {
     }
 
 
+    async actualizarPedido(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('actualizarPedido Farmacias ==========>', data);
+        let validacion = this.Glb.validarCampos(data, [
+            {op: 'numeroPedido', txt: 'numero pedido'},
+            {op: 'observacion', txt: 'observacion'},
+        ]);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.psfsHlp.actualizarPedido(data);
+        res.send(this.Glb.r({payload}));
+    }
+
+
     /**
         * +Descripcion: Actualizar estado del pedidos
         * @returns {response {error: bool, payload: any[]}}

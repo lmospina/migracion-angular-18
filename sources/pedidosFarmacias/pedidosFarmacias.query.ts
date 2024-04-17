@@ -108,6 +108,7 @@ class Query {
 
 
     async listarPedidos(data: any){
+        console.log('data ::::::::::::', data);
         /*=========================================================================*/
         // Se implementa este filtro, para poder filtrar los pedidos por el estado actual
         // 0 - No Asignado
@@ -271,7 +272,7 @@ class Query {
                         }
                     }
 
-                    if (data.estado >= 0) {
+                    if (parseInt(data.estado) >= 0) {
                         this.where("a.estado", data.estado);
                     }
 

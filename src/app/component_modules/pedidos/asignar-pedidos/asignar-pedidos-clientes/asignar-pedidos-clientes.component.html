@@ -53,11 +53,11 @@
                     {{ row.descripcion_estado_actual_pedido }}
                 </button>
             </div>
-            <div *ngIf="(col.name == 'Estado')" class="div_center">
-                 <span> <i [class]="row.icono_urgencia" [title]="row.descripcion_urgencia"></i> {{ row['descripcion_estado'] }}  </span>
+            <div *ngIf="(col.name == 'Urgen')" class="div_center">
+                 <i [class]="row.icono_urgencia" [title]="row.descripcion_urgencia"></i> - {{ row.num_productos }}
             </div>
             <div class="div_center">
-                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opciones')" title="Opciones" [disabled]="habilitarOpciones(row)">
+                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opc')" title="Opciones" [disabled]="habilitarOpciones(row)">
                     <mat-icon>more_vert</mat-icon>
                 </button>
                 <mat-menu #menu="matMenu">

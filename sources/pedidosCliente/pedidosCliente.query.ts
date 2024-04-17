@@ -283,6 +283,7 @@ class Query {
                         when a.estado <> '1' then ("+ strEstado +") end as descripcion_estado_actual_pedido"),
             "d.estado as estado_separacion",
             knex.raw("to_char(a.fecha_registro, 'yyyy-mm-dd hh24:mi:ss') as fecha_registro"),
+            knex.raw("to_char(a.fecha_registro, 'yyyy-mm-dd') as fecha"),
             "f.descripcion as descripcion_tipo_producto",
             knex.raw("'1' as tipo_pedido"),
             "a.observacion"

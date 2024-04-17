@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { Router } from "@angular/router";
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { AsignarPedidosService } from '../../../../services/pedidos/asignar-pedidos/asignar-pedidos.service';
@@ -17,7 +17,7 @@ import { AsignarPedidoComponent } from './asignar-pedido/asignar-pedido.componen
   templateUrl: './asignar-pedidos-clientes.component.html',
   styleUrls: ['./asignar-pedidos-clientes.component.scss']
 })
-export class AsignarPedidosClientesComponent implements OnInit {
+export class AsignarPedidosClientesComponent implements OnInit, AfterViewInit {
 
     pedidos:Array<any> = [];
     operarios:Array<any> = [];
@@ -61,6 +61,7 @@ export class AsignarPedidosClientesComponent implements OnInit {
     permisos:any = {
         asignarPedido: global.obtenerPermiso(this.service.modulo.opciones, 'sw_permiso_cambiar_estado_asignacion'),
     };
+    @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
 
     constructor(
         private service: AsignarPedidosService,
@@ -82,6 +83,13 @@ export class AsignarPedidosClientesComponent implements OnInit {
 
     }
 
+    ngAfterViewInit(): void {
+        const item = this.my_table_.nativeElement;
+        new ResizeObserver((entries) => {
+            this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
+        }).observe(item);
+     }
+
     /**
       * Descripcion: funcion encargada de settear los campos de la tabla
       * @returns {void}
@@ -89,17 +97,18 @@ export class AsignarPedidosClientesComponent implements OnInit {
     inicializarTabla() {
         // let width = 150;
         let columns:any = [
-            {name: 'Sel', width: 20},
-            {name: 'Estado Actual', width: 100},
-            {name: 'Pedido', prop: 'numero_pedido', width: 50},
-            {name: 'Multiple', width: 450 , val: (data)=> (data.es_pedido_destino) ? data.es_pedido_destino : (data.es_pedido_final) ? data.es_pedido_final: (data.es_pedido_origen) ? data.es_pedido_origen : 'No Multiple'},
-            {name: 'Tipo Productos', prop: 'descripcion_tipo_producto', width: 100},
-            {name: 'Cliente', prop: 'nombre_cliente', width: 200},
-            {name: 'Separador', prop: 'nombre_separador', width: 230},
-            {name: 'Observacion', prop: 'observacion', width: 200},
-            {name: 'Fecha', prop: 'fecha_registro', width: 150},
-            {name: 'Estado', width: 100},
-            {name: 'Opciones', width: 60},
+            {name: 'Sel', porcent: 2},
+            {name: 'Estado Actual', porcent: 8},
+            {name: 'Pedido', prop: 'numero_pedido', porcent: 4},
+            {name: 'Multiple', porcent: 15 , val: (datos)=> (datos.es_pedido_destino) ? datos.es_pedido_destino : (datos.es_pedido_final) ? datos.es_pedido_final : (datos.es_pedido_origen) ? datos.es_pedido_origen : 'No Multiple'},
+            {name: 'Tipo Productos', prop: 'descripcion_tipo_producto', porcent: 6},
+            {name: 'Cliente', prop: 'nombre_cliente', porcent: 8},
+            {name: 'Separador', prop: 'nombre_separador', porcent: 17},
+            {name: 'Observacion', prop: 'observacion', porcent: 25},
+            {name: 'Fecha', prop: 'fecha', porcent: 5},
+            {name: 'Urgen', porcent: 4},
+            {name: 'Estado', porcent: 5, prop: 'descripcion_estado'},
+            {name: 'Opc', porcent: 3},
         ];
         this.columnas.cols = columns;
     }

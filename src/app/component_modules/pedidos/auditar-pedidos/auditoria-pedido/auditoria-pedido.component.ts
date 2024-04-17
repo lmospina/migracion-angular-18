@@ -248,10 +248,10 @@ export class AuditoriaPedidoComponent implements OnInit {
         window.open(base + generarDocumento.payload.namePdf, '_blank');
         if(bodegasPedidos?.length) {
             //,'CC-5515511'
-            console.log('epaaaa :::::::::::::::', this.srvc.emp.empresa_id, bodegasPedidos[0].empresa_id, `${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`, bodegasPedidos[1].empresa_id, ['NIT-830080649'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`));
+            console.log('epaaaa :::::::::::::::', this.pedido.numero_pedido, this.srvc.emp.empresa_id, bodegasPedidos[0].empresa_id, `${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`, bodegasPedidos[1].empresa_id, ['NIT-830080649'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`));
             if((this.srvc.emp.empresa_id == bodegasPedidos[0].empresa_id && ['NIT-900775143','NIT-900228989','AS-505','CC-1083'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`)) || (this.srvc.emp.empresa_id == bodegasPedidos[1].empresa_id && ['NIT-830080649'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`))){
                 if(environment.production){
-                    await this.sincronizarDespacho({tipoPedido: 1, numeroPedido: this.pedido.numero_pedido, prefijo: generarDocumento.prefijo, numero: generarDocumento.numero});
+                    await this.sincronizarDespacho({tipoPedido: 1, pedido: this.pedido.numero_pedido, prefijo: generarDocumento.prefijo, numero: generarDocumento.numero});
                 } else alert('Deberia Sincronizar');
 
             }

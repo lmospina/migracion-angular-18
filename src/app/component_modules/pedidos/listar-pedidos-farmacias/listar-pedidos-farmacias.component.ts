@@ -31,7 +31,7 @@ export class ListarPedidosFarmaciasComponent implements OnInit {
     empresa:any = JSON.parse(localStorage.getItem("data") || '{}');
     empresaPpal:any;
     tipoUrgencia:any = this.todasPrioridades;
-    filtroBusqueda:string = '500572';
+    filtroBusqueda:string = '';
     filtro:any = this.tiposFiltro[0];
     loading:boolean = false;
     page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}

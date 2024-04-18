@@ -1154,8 +1154,8 @@ class E008Helper {
         let psfsHlp = this.psfsCtl().psfsHlp;
         let pscsHlp = psfsHlp.pscsCtl().pscsHlp;
         let documentoId = 418;
-        let bodega;
         let pedido = obj.tipoPedido === 1 ? await pscsHlp.consultarPedido(obj.numeroPedido) : await psfsHlp.consultarPedido(obj.numeroPedido, obj.empresaId);
+        let bodega = obj.tipoPedido === 1 ? null : pedido.bodega_id;
         console.log('pedido ::::::::::::::::::::::::', pedido);
         if ((obj.tipoPedido !== 1 && (['01', '02'].includes(pedido.farmacia_id))) ||
                         (obj.tipoPedido !== 1 && (['FD'].includes(pedido.farmacia_id)) && (['97', '98', '99', 'F1'].includes(pedido.centro_utilidad))) ||
@@ -1268,6 +1268,7 @@ class E008Helper {
     }
 
     async __sincronizarDocsDespachoUnificada(obj){
+        console.log('Esto es lo que llega :::::::',obj);
         let definirUrlUsuarioId = this.SOAP.obtenerURLSincronizarDocsDespacho(obj);
         let cabecera = this.generarCabeceraSincronizarDocsDespachos(obj, definirUrlUsuarioId.usuarioId);
         cabecera.documentoId = (definirUrlUsuarioId.documentoId !== 0) ? definirUrlUsuarioId.documentoId : cabecera.documentoId;

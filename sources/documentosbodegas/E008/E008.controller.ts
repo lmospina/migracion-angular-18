@@ -415,7 +415,27 @@ export default class E008Controller {
         res.send(this.Glb.r({payload}));
     }
 
-
+    /**
+        * +Descripcion: Generar Documento Despacho Clientes
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async crearTemporalDocumentoDespacho(req:Request, res:Response){
+        let data:any = req.body;
+        console.log('crearTemporalDocumentoDespacho ====================>', data);
+        let validacion = this.Glb.validarCampos(data, [
+            {op: 'empresaId', txt: 'empresa'},
+            {op: 'centroUtilidadId', txt: 'centro utilidad'},
+            {op: 'bodegaId', txt: 'bodega'},
+            {op: 'tipoIdTercero', txt: 'tipo id tercero'},
+            {op: 'terceroId', txt: 'tercero'},
+            {op: 'prefijo', txt: 'prefijo'},
+            {op: 'numero', txt: 'numero'},
+            {op: 'numeroPedido', txt: 'numeroPedido'},
+        ]);
+        if(validacion) throw {msg: validacion};
+        let payload = await this.e008Hlp.crearTemporalDocumentoDespacho(data);
+        res.send(this.Glb.r({payload}));
+    }
 
 
 

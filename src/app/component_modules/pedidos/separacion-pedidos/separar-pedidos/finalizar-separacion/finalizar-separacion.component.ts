@@ -120,7 +120,7 @@ export class FinalizarSeparacionComponent implements OnInit {
     }
 
     async onGenerarDocumento(auditar = false){
-
+        console.log('this.pedido ::::::::::', this.pedido);
         let productos = this.validarProductos();
         if(productos.length)
             this._snackBar.open(productos.length > 5 ? `Por favor validar ya que hay productos con pendientes y sin justificación` : `Los siguientes codigos tienen pedientes y no tienen justificaion: ${productos.join(', ')}`, `w`)
@@ -135,7 +135,7 @@ export class FinalizarSeparacionComponent implements OnInit {
                 this.pedido.usuario_id = this.service.emp.usuario_id;
 
                 if(this.service.emp.empresa_id){
-                    let documento = this.service.global.obtenerDocumentosDespacho(response.payload, this.service.emp, this.pedido.identificacion_cliente, this.pedido.esCliente ? 1 : 2);
+                    let documento = this.service.global.obtenerDocumentosDespacho(response.payload, this.service.emp, this.pedido.identificacion_cliente, this.pedido.esCliente ? 1 : 2, {empresaId: this.pedido.empresa_id});
                     if(documento){
                         console.log('epaaaaaaaa', documento);
                         const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: {title: 'Desea generar la separacion y auditoria de los productos?', mensaje: `Esta seguro que desea generar la separacion y auditoria de los productos, con el prefijo ${documento.prefijo}?`} });

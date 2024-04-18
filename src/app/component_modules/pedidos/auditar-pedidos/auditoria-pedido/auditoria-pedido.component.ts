@@ -138,7 +138,7 @@ export class AuditoriaPedidoComponent implements OnInit {
         console.log('this.srvc.emp.empresa_id', this.srvc.emp.empresa_id);
         console.log('documento ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::', this.srvc.emp);
         if(this.srvc.emp.empresa_id){
-            let documento = this.srvc.global.obtenerDocumentosDespacho(response.payload, this.srvc.emp, this.pedido.identificacion_cliente, this.pedido.tipo);
+            let documento = this.srvc.global.obtenerDocumentosDespacho(response.payload, this.srvc.emp, this.pedido.identificacion_cliente, this.pedido.tipo, {empresaId: this.pedido.empresa_id});
             console.log('documento :::::::::', documento);
 
             if(documento){

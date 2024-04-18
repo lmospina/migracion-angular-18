@@ -79,6 +79,8 @@ router.route('/imprimirDocumentoDespacho')
 router.route('/reportePlanillaDespachoPedido')
     .get((req:any, res:any) => tcWrapper(auditoriaPedidos.reportePlanillaDespachoPedido, wrap, req, res)());
 
+router.route('/crearTemporalDocumentoDespacho')
+    .post((req:any, res:any) => tcWrapper(auditoriaPedidos.crearTemporalDocumentoDespacho, wrap, req, res)());
 
 
 

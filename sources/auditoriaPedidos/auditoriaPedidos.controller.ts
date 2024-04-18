@@ -196,6 +196,15 @@ export default class AuditoriaPedidosController {
         await this.aapdHlp.psfsCtl().psfsHlp.pscsCtl().pscsHlp.e008Ctl().sincronizarDocumentoDespacho(req, res);
     }
 
+    /**
+        * +Descripcion: Consulta la planilla despacho de un pedido
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async crearTemporalDocumentoDespacho(req:Request, res:Response){
+        await this.aapdHlp.psfsCtl().psfsHlp.pscsCtl().pscsHlp.e008Ctl().crearTemporalDocumentoDespacho(req, res);
+    }
+
+
 
 
 

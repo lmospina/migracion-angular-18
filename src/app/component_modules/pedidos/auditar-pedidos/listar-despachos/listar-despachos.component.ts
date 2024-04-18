@@ -128,8 +128,13 @@ export class ListarDespachosComponent implements OnInit {
     }
 
     async sincronizarDespacho(row){
+        console.log('log :::::::::', row);
+        let sinc;
         this.srvc.comunicacionesService.showLoader()
-        let sinc = await this.srvc.post('sincronizarDocumentoDespacho', {numero: row.numero, prefijo: row.prefijo, numeroPedido: row.pedido, tipoPedido: row.tipo_pedido});
+        if(row.tipo_id_tercero == 'CC' && row.tercero_id == '5515511')
+            sinc = await this.srvc.post('crearTemporalDocumentoDespacho', {numero: row.numero, prefijo: row.prefijo, numeroPedido: row.pedido, tipoIdTercero: row.tipo_id_tercero, terceroId: row.tercero_id,});
+        else
+            sinc = await this.srvc.post('sincronizarDocumentoDespacho', {numero: row.numero, prefijo: row.prefijo, numeroPedido: row.pedido, tipoPedido: row.tipo_pedido});
         this.srvc.comunicacionesService.hideLoader();
         console.log('reporte.payload', sinc);
         if(this._snackBar.valError(sinc)) return;

@@ -92,6 +92,10 @@ router.route('/reportePlanillaDespachoPedido')
 router.route('/imprimirDocumentoDespacho')
     .get((req:any, res:any) => tcWrapper(PedidosFarmacias.imprimirDocumentoDespacho, wrap, req, res)());
 
+router.route('/crearTemporalDocumentoDespacho')
+    .get((req:any, res:any) => tcWrapper(PedidosFarmacias.imprimirDocumentoDespacho, wrap, req, res)());
+
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

@@ -1303,6 +1303,12 @@ class E008Helper {
         };
     }
 
+
+    crearTemporalDocumentoDespacho(data){
+        console.log('data :::::::::::::::', data);
+
+    }
+
     generarDetalleSincronizarDocsDespachos(obj){
         return obj.detalle.map(function (producto) {
             return {

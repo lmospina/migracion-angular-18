@@ -5,7 +5,7 @@ export const global = {
         let opc = opciones.find(item => item.alias == opcion && item.estado_opcion_rol === '1');
         return opc ? true : false;
     },
-    obtenerDocumentosDespacho(docuementos, emp, identificacionCliente, tipo){
+    obtenerDocumentosDespacho(docuementos, emp, identificacionCliente, tipo, obj){
         console.log('this.srvc.emp.empresa_id', emp.empresa_id, 'tipo', tipo);
         console.log('documento ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::', emp);
         if(emp?.empresa_id){
@@ -13,7 +13,7 @@ export const global = {
             let documento:any;
             if(emp?.empresa_id == 'BQ')
                 documento = 'EFB';
-            else if(medipol.includes(identificacionCliente))
+            else if(medipol.includes(identificacionCliente) || tipo == 2 && obj?.empresaId == 'BM')
                 documento = 'EFM';
             else if(emp?.empresa_id == '03')
                 documento = 'RBD';

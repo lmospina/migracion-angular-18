@@ -464,9 +464,7 @@ const ApiRoutes = {
         imprimirDocumentoDespacho: ruta('imprimirDocumentoDespacho',auditarPedidos),
         reportePlanillaDespachoPedido: ruta('reportePlanillaDespachoPedido',auditarPedidos),
         sincronizarDocumentoDespacho: ruta('sincronizarDocumentoDespacho',auditarPedidos),
-
-
-
+        crearTemporalDocumentoDespacho: ruta('crearTemporalDocumentoDespacho',auditarPedidos),
 
     },
 

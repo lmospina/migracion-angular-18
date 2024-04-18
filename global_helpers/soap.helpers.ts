@@ -105,7 +105,7 @@ class Soap {
     {
         var url = UrlsExternas.FI.DUSOFT_FI;
         console.log("URL FINANCIERO >>>> ", url);
-        
+
         obj.parametros = {
             function: obj.funcion,
             parametros: obj.param

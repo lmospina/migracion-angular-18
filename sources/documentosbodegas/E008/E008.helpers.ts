@@ -704,6 +704,8 @@ class E008Helper {
         //PENDIENTEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE -> no se toma en cuenta por ahora
         //marcar_cajas_como_despachadas
         let response:any = await this.imprimirDocumentoDespacho(empresaId, doc.prefijoDocumento, doc.numeracionDocumento, usuarioId, serverUrl, trx);
+        response.prefijo = doc.prefijoDocumento;
+        response.numero = doc.numeracionDocumento;
         console.log('doc ::::::::::::', doc);
         console.log('obj.pedidoMultiple ::::::::::::', cantidadPediente);
         trx.commit();

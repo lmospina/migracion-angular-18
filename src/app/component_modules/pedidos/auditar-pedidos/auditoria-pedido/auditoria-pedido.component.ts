@@ -231,6 +231,7 @@ export class AuditoriaPedidoComponent implements OnInit {
     }
 
     async generarDocumentoDespachoClientes(){
+        console.log('this.pedido :::::::::::::', this.pedido);
         let bodegasPedidos = JSON.parse(localStorage.getItem('bodegasPedidos'));
         this.srvc.comunicacionesService.showLoader();
         let generarDocumento = await this.srvc.post(this.pedido.tipo == 1 ? 'generarDocumentoDespachoClientes' : 'generarDocumentoDespachoFarmacias', {
@@ -249,11 +250,11 @@ export class AuditoriaPedidoComponent implements OnInit {
         if(bodegasPedidos?.length) {
             //,'CC-5515511'
             console.log('epaaaa :::::::::::::::', this.pedido.numero_pedido, this.srvc.emp.empresa_id, bodegasPedidos[0].empresa_id, `${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`, bodegasPedidos[1].empresa_id, ['NIT-830080649'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`));
-            if((this.srvc.emp.empresa_id == bodegasPedidos[0].empresa_id && ['NIT-900775143','NIT-900228989','AS-505','CC-1083'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`)) || (this.srvc.emp.empresa_id == bodegasPedidos[1].empresa_id && ['NIT-830080649'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`))){
+            if((this.pedido.tipo == 1 && ((this.srvc.emp.empresa_id == bodegasPedidos[0].empresa_id && ['NIT-900775143','NIT-900228989','AS-505','CC-1083'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`)) || (this.srvc.emp.empresa_id == bodegasPedidos[1].empresa_id && ['NIT-830080649'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`))))
+                || (this.pedido.tipo != 1 && (this.srvc.emp.empresa_id == bodegasPedidos[1].empresa_id && ['01'].includes(this.pedido.farmacia_id)))){
                 if(environment.production){
-                    await this.sincronizarDespacho({tipo_pedido: 1, pedido: this.pedido.numero_pedido, prefijo: generarDocumento.prefijo, numero: generarDocumento.numero});
+                    await this.sincronizarDespacho({tipo_pedido: this.pedido.tipo == 1 ? 1 : 2, pedido: this.pedido.numero_pedido, prefijo: generarDocumento.prefijo, numero: generarDocumento.numero});
                 } else alert('Deberia Sincronizar');
-
             }
 
         } else this._snackBar.open('Error al obtener bodegas pedidos', 'w')

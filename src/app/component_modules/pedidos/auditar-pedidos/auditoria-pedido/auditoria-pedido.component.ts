@@ -253,7 +253,7 @@ export class AuditoriaPedidoComponent implements OnInit {
             if((this.pedido.tipo == 1 && ((this.srvc.emp.empresa_id == bodegasPedidos[0].empresa_id && ['NIT-900775143','NIT-900228989','AS-505','CC-1083'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`)) || (this.srvc.emp.empresa_id == bodegasPedidos[1].empresa_id && ['NIT-830080649'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`))))
                 || (this.pedido.tipo != 1 && (this.srvc.emp.empresa_id == bodegasPedidos[1].empresa_id && ['01'].includes(this.pedido.farmacia_id)))){
                 if(environment.production){
-                    await this.sincronizarDespacho({tipo_pedido: this.pedido.tipo == 1 ? 1 : 2, pedido: this.pedido.numero_pedido, prefijo: generarDocumento.prefijo, numero: generarDocumento.numero});
+                    await this.sincronizarDespacho({tipo_pedido: this.pedido.tipo == 1 ? 1 : 2, pedido: this.pedido.numero_pedido, prefijo: generarDocumento.payload.prefijo, numero: generarDocumento.payload.numero});
                 } else alert('Deberia Sincronizar');
             }
 

@@ -69,9 +69,9 @@
                         <button  *ngIf="(row.sw_regulado == '1')" class="buttonEstdos _color_white label-red" style="float: left;">R</button>  {{  texto.price(row.precio_regulado) }}
                     </div>
                     <div *ngIf="(col['name'] == '$ Venta')">
-                        <input class="_input" *ngIf="!row.tiene_precio_pactado" type="text" (keypress)="texto.valNum($event)" [(ngModel)]="row.precio"/>
-                        <div *ngIf="row.tiene_precio_pactado" class="div_center">
-                            <button class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">PP</button> {{  texto.price(row.precio_producto) }}
+                        <input class="_input" *ngIf="!row.tiene_precio_pactado && (!row.tiene_precio_pactado && row.permite_modificar_precios)" type="text" (keypress)="texto.valNum($event)" [(ngModel)]="row.precio"/>
+                        <div *ngIf="!(!row.tiene_precio_pactado && (!row.tiene_precio_pactado && row.permite_modificar_precios))" class="div_center">
+                            <button *ngIf="row.tiene_precio_pactado" class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">PP</button> {{  texto.price(row.precio_producto) }}
                         </div>
                     </div>
                     <div *ngIf="(col['name'] == 'Cantidad')">

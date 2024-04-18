@@ -700,6 +700,7 @@ class Query {
                 a.empresa_id,
                 a.centro_utilidad,
                 a.bodega,
+                (select permite_modificar_precios from vnts_contratos_clientes where contrato_cliente_id = :4) as permite_modificar_precios,
                 (select alias from bodegas where bodega = a.bodega and empresa_id = a.empresa_id and centro_utilidad = a.centro_utilidad) as nombre_bodega,
                 case when exists(select * from existencias_bodegas where empresa_id='${empresaId}' and centro_utilidad='${centroUtilidadId}' and bodega='${bodegaId}' and codigo_producto=a.codigo_producto) then 1 else 0 end as existe_producto_bodega_actual,
                 case when exists(select * from inventarios where empresa_id='${empresaId}' and codigo_producto=a.codigo_producto and costo > 0 and costo_ultima_compra > 0) then true else false end as costo_contraria,

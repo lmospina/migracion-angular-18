@@ -3,6 +3,7 @@ import pedidosFarmaciasController from './../../pedidosFarmacias/pedidosFarmacia
 import DocumentosBodegasController from './../documentosbodegas.controller';
 import SOAP from '../../../global_helpers/soap.helpers';
 import { glob } from '../../../global_helpers/glob';
+import { A } from '@angular/cdk/keycodes';
 
 
 class E008Helper {
@@ -31,6 +32,7 @@ class E008Helper {
         * @returns {response {error: bool, payload: any[]}}
     */
     async imprimirDocumentoDespacho(empresaId: string, prefijo: string, numero: string|number, usuarioId: string|number, serverUrl: string, trx = null){
+        // trx = (trx != null)?trx: await this.e008Qry.knex.transaction();
         let dsbsCtl = this.dsbsCtl();
         let cabecera = await dsbsCtl.dsbsHlp.dsbsQry.consultarDocumentoDespacho(empresaId, prefijo, numero, usuarioId, trx);
         if(cabecera.direccion_sede) cabecera.direccion = cabecera.direccion_sede;
@@ -703,12 +705,21 @@ class E008Helper {
         await psfsHlp.psfsQry.terminarEstadoPedido(numeroPedido, [estado, '7'], '1', trx);
         //PENDIENTEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE -> no se toma en cuenta por ahora
         //marcar_cajas_como_despachadas
-        let response:any = await this.imprimirDocumentoDespacho(empresaId, doc.prefijoDocumento, doc.numeracionDocumento, usuarioId, serverUrl, trx);
+
+        var response: any = {
+            prefijo: null,
+            numero: null
+        };
         response.prefijo = doc.prefijoDocumento;
         response.numero = doc.numeracionDocumento;
         console.log('doc ::::::::::::', doc);
         console.log('obj.pedidoMultiple ::::::::::::', cantidadPediente);
         trx.commit();
+
+        var pdf = await this.imprimirDocumentoDespacho(empresaId, doc.prefijoDocumento, doc.numeracionDocumento, usuarioId, serverUrl);
+        response = {...pdf, ...response}
+        console.log("response final", response);
+        
         return response;
 
     }
@@ -775,7 +786,10 @@ class E008Helper {
         // let pedidoMultiple = await pscsHlp.pscsQry.consultarPedidoMultipleCliente({numeroPedido, swTipoPedido: tipoPedido[0]?.sw_tipo_pedido || '1'});
 
 
-        let response:any = await this.imprimirDocumentoDespacho(empresaId, doc.prefijoDocumento, doc.numeracionDocumento, usuarioId, serverUrl, trx);
+        var response: any = {
+            prefijo: null,
+            numero: null
+        };
         response.prefijo = doc.prefijoDocumento;
         response.numero = doc.numeracionDocumento;
         // let response:any = {};
@@ -803,6 +817,10 @@ class E008Helper {
             });
         }
         await trx.commit();
+        var pdf = await this.imprimirDocumentoDespacho(empresaId, doc.prefijoDocumento, doc.numeracionDocumento, usuarioId, serverUrl);
+        response = {...pdf, ...response}
+        console.log("response final", response);
+        
         return response;
 
     }

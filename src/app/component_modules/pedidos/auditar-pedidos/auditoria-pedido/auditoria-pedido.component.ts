@@ -243,10 +243,12 @@ export class AuditoriaPedidoComponent implements OnInit {
         if(this._snackBar.valError(generarDocumento)) return {};
         let base = '../../../../assets/documents_generated/generals/';
         if(generarDocumento.payload.multiple){
-            window.open(base + generarDocumento.payload.multiple.pdf, '_blank')
+            var response_html = generarDocumento.payload.multiple.pdf.replace('.pdf', '.html')            
+            window.open(base + response_html, '_blank')
             this._snackBar.open(`Se ha auditado correctamente y se ha creado el pedido final: ${generarDocumento.payload.multiple.pedidoFinal}`);
         } else this._snackBar.open(`Se ha auditado correctamente`);
-        window.open(base + generarDocumento.payload.namePdf, '_blank');
+        var response_html = generarDocumento.payload.namePdf.replace('.pdf', '.html')
+        window.open(base + response_html, '_blank');
         if(bodegasPedidos?.length) {
             //,'CC-5515511'
             console.log('epaaaa :::::::::::::::', this.pedido.numero_pedido, this.srvc.emp.empresa_id, bodegasPedidos[0].empresa_id, `${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`, bodegasPedidos[1].empresa_id, ['NIT-830080649'].includes(`${this.pedido.tipo_id_cliente}-${this.pedido.identificacion_cliente}`));

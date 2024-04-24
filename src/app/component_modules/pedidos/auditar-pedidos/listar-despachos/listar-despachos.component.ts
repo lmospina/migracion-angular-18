@@ -100,7 +100,8 @@ export class ListarDespachosComponent implements OnInit {
         let reporte = await this.srvc.get('imprimirDocumentoDespacho', {numero: row.numero, prefijo: row.prefijo});
         console.log('reporte.payload', reporte.payload);
         if(this._snackBar.valError(reporte)) return;
-        let namePdf = '../../../../assets/documents_generated/generals/'+reporte.payload.namePdf
+        var response_html = reporte.payload.namePdf.replace('.pdf', '.html')
+        let namePdf = '../../../../assets/documents_generated/generals/'+response_html
         window.open(namePdf, '_blank')
     }
 

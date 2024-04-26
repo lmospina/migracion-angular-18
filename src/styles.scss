@@ -95,13 +95,29 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
     font-size: 0.8vw;
     padding: 0.9rem 0.8rem;
     font-weight: bold;
-    display: flex;
+    display: grid;
     align-items: center;
-    height: 100%;
+    position:relative;
+
 }
 .ngx-datatable.material .datatable-header .datatable-header-cell{
     padding: 0.9rem 0.8rem;
 }
+
+.datatable-body-cell-label{
+    align-items: center;
+    width: 100%;
+    margin: auto;
+    position:absolute;
+  }
+
+.buttonEstdos{
+    padding: 1px 5px;
+    font-size: 0.6vw;
+    border-radius: 3px;
+    border: 0;
+}
+  
 .mat-dialog-container{
     //margin-top:-100px;
     margin-top: 0px;

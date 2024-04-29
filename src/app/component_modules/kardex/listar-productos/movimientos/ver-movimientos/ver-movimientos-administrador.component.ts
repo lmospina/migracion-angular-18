@@ -373,8 +373,8 @@ export class verPendientesClientes implements OnInit {
             {name: 'Usuario', prop: 'usuario', width: 50},
             {name: 'Separador', prop: 'nombre_separador', width: 100},
             {name: 'Auditor', prop: 'nombre_auditor', width: 100},
-            {name: 'Justificación separador', prop: 'justificacionSeparador', width: 100},
-            {name: 'Justificación auditor', prop: 'justificacionAuditor', width: 100},
+            {name: 'Justificación separador', prop: 'justificacion_separador', width: 100},
+            {name: 'Justificación auditor', prop: 'justificacion_auditor', width: 100},
         ];
         this.pendientesClientes.cols = columns;
         this.pendientesClientes.allColumns = columns;

@@ -16,6 +16,7 @@ export class SeleccionLotesComponent implements OnInit {
     columnas:any = {...this.tabla.columnas};
     loading: boolean = false;
     productos:Array<any> = [];
+    opened_: boolean;
 
     constructor(
         public dialogRef: MatDialogRef<SeleccionLotesComponent>,
@@ -30,11 +31,14 @@ export class SeleccionLotesComponent implements OnInit {
      }
 
 
-    ngOnInit(): void {
-        this.inicializarTabla();
+    async ngOnInit(): Promise<void> {
+        this.subscribeOpenedMenu()
+        this.inicializarTabla()
         this.tabla.resizeTable(600);
         console.log('modulos :::::::', this.service.modulo);
-        this.consultarDisponibilidadProducto();
+        await this.consultarDisponibilidadProducto();
+        // await this.inicializarTabla();
+        // await this.tabla.resizeTable(600);
     }
 
     inicializarTabla() {
@@ -44,10 +48,17 @@ export class SeleccionLotesComponent implements OnInit {
             {name: 'Existencia', prop: 'existencia_actual', width: 100},
             {name: 'Disponible', prop: 'disponible', width: 100},
             {name: 'Cantidad', width: 100},
-            {name: 'Opciones', prop: '', width: 200},
+            {name: 'Opciones', width: 200},
         ];
         this.columnas.cols = columnas;
     }
+
+    subscribeOpenedMenu(){
+        this.service.comunicacionesService.opened_.subscribe(opened_ => {
+          this.opened_ = opened_;
+          this.tabla.resizeTable(600);
+        })
+    } 
 
     /**
       * +Descripcion: obtiene el listado de pedidos mediante el llamado al api

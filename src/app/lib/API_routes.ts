@@ -635,6 +635,7 @@ const ApiRoutes = {
     
     notasProveedores: {
         listarNotasProveedor: ruta('listarNotasProveedor', notasProveedores),
+        crearNotaTemporal: ruta('crearNotaTemporal', notasProveedores),
     },
 }
 

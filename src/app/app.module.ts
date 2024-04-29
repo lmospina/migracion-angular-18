@@ -91,6 +91,7 @@ import { SistemaComponent } from './component_modules/sistema/sistema/sistema.co
 import { MovilComponent } from './component_modules/sistema/movil/movil.component';
 import { FormulacionExternaComponent } from './component_modules/formulacionExterna/formulacion-externa/formulacion-externa.component';
 import { NotasProveedoresComponent } from './component_modules/NotasProveedores/notas-proveedores/notas-proveedores.component';
+import { CrearNotasProveedoresComponent } from './component_modules/NotasProveedores/notas-proveedores/crear-notas-proveedores/crear-notas-proveedores.component';
 import { NotasComponent } from './component_modules/FacturacionDespachos/notas/notas.component';
 import { GestionRotacionesComponent } from './component_modules/gestionRotaciones/gestion-rotaciones/gestion-rotaciones.component';
 import { SincronizacionDocumentosComponent } from './component_modules/sincronizacion/sincronizacion-documentos/sincronizacion-documentos.component';
@@ -290,6 +291,7 @@ import { FacturasGeneradasFactProveedoresComponent } from './component_modules/F
     MovilComponent,
     FormulacionExternaComponent,
     NotasProveedoresComponent,
+    CrearNotasProveedoresComponent,
     NotasComponent,
     GestionRotacionesComponent,
     SincronizacionDocumentosComponent,

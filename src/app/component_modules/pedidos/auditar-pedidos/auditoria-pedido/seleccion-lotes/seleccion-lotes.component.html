@@ -39,15 +39,12 @@
         <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
             #my_table_ class="material striped"
             [rows]="pedido.disponibilidad?.existenciasProductos"
+            [headerHeight]="50" 
             [columnMode]="tabla.ColumnMode.force"
-            [limit]="tabla.limit"
-            [scrollbarH]="tabla.scrollH"
-            [loadingIndicator]="loading"
-            class="material"
-            [headerHeight]="50"
+            [rowHeight]="32"
+            [limit]="tabla.limit" 
             [footerHeight]="50"
-            rowHeight="auto"
-            [reorderable]="true"
+            [scrollbarH]="tabla.scrollH"
         >
             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [prop]="col.prop" [name]="col.name" [width]="col.width" >
             <ng-template ngx-datatable-cell-template let-row='row' let-rowIndex='rowIndex' let-value='value'>
@@ -91,6 +88,6 @@
     </div>
     <div mat-dialog-actions style="direction: rtl;">
         <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="auditarPedido()">Auditar</button>
-        <button mat-button class="_bg_warning _color_white dft_mr_right_5" [mat-dialog-close]="false">Cerar</button>
+        <button mat-button class="_bg_warning _color_white dft_mr_right_5" [mat-dialog-close]="false">Cerrar</button>
     </div>
 </div>

@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { CrearNotasProveedoresComponent } from './crear-notas-proveedores/crear-notas-proveedores.component';
 import { notasProveedoresService } from 'src/app/services/notasProveedores/notasProveedores.service'
 import { NgDialogAnimationService } from 'src/app/services/dialog.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
@@ -77,7 +78,18 @@ export class NotasProveedoresComponent implements OnInit, AfterViewInit {
   }
 
   async crearNotaProveedor(row){
-
+    const dialogRef = this.dialog.open(CrearNotasProveedoresComponent, {
+      data: row,
+      maxWidth: '70vw',
+      maxHeight: '35vh',
+      height: '100%',
+      width: '100%', 
+      animation: { to: 'bottom' }
+    });
+        
+    dialogRef.afterClosed().subscribe(async result => {
+      
+    })
   }
 
 

@@ -105,6 +105,8 @@ export class I002Component implements OnInit {
     // -------------------------- Funcionalidades -------------------------- \\
 
     async ngOnInit(): Promise<void>  {
+        console.log("this.data -------------------------------------- ", this.data);
+        this.bodegasFarmacia = JSON.parse(localStorage.getItem("bodegasFarmacias"));
         if (this.data.doc_tmp_id != null && this.data.doc_tmp_id !="" && this.data.doc_tmp_id !=undefined && this.data.validaGD == true) {
             await this.valida()
             await this.listarProveedores('', this.data.codigo_proveedor_id)
@@ -132,7 +134,7 @@ export class I002Component implements OnInit {
         this.subscribeOpenedMenu()
         this.inicializarTabla()
         this.tabla.resizeTable(200);
-        this.bodegasFarmacia = JSON.parse(localStorage.getItem("bodegasFarmacias"));
+        // this.bodegasFarmacia = JSON.parse(localStorage.getItem("bodegasFarmacias"));
         this.bodegasFarmacia.forEach(item => {
             item.descripcion = item.empresa + ' ' + item.descripcion
         });
@@ -229,7 +231,8 @@ export class I002Component implements OnInit {
             gravamen: this.gravamen,
             cantidadTotal: this.cantidadTotal,
             valorSubtotal: this.valorSubtotal,
-            valorTotal: this.valorTotal
+            valorTotal: this.valorTotal,
+            tipoPedido: this.tipoPedido
         }
 
         const dialogRef = this._dialog.open(crearDocumentoFacturar, {
@@ -243,6 +246,32 @@ export class I002Component implements OnInit {
         });
 
         dialogRef.afterClosed().subscribe(async result => {
+            console.log("crearDocumentoFacturar ------------------------- ", result);
+
+            setTimeout(() => {
+                this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
+            }, 2000);
+
+            setTimeout(() => {
+                var response_html = result.documentoArchivo.replace('.pdf', '.html')
+                let namePdf = '../../../../assets/documents_generated/generals/'+response_html
+                window.open(namePdf, '_blank')
+                this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
+            }, 4000);
+            
+            setTimeout(() => {
+                this._snackBar.open("SE CREO LA FACTURACION CORRECTAMENTE...")
+            }, 2000);
+    
+    
+            setTimeout(() => {
+                var response_html = result.facturacionArchivo.replace('.pdf', '.pdf')
+                let namePdf = '../../../../assets/documents_generated/generals/'+response_html
+                window.open(namePdf, '_blank')
+                this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
+            }, 4000);
+
+
             this.limpiarDatos()
         })
     }
@@ -254,18 +283,19 @@ export class I002Component implements OnInit {
         this.cantidadTotal = 0
         this.valorSubtotal = 0
         this.valorTotal = 0
-        this.valorRetFte = 0
-        this.valorRetIca = 0
-        this.valorRetIva = 0
-        this.imptoCree = 0
         this.total = 0
-
+        
         this.listaProductos.forEach(data => {
             this.gravamen += parseFloat(data.iva_total)
             this.cantidadTotal += parseFloat(data.cantidad)
             this.valorSubtotal += parseFloat(data.valor_total)
             this.valorTotal += parseFloat(data.total_costo)
         });
+
+        this.valorRetFte = (this.valorSubtotal * (this.listaGetDocTempotal.porcentaje_rtf/100))
+        this.valorRetIca = this.valorSubtotal * (this.listaGetDocTempotal.porcentaje_ica/100)
+        this.valorRetIva = this.gravamen * (this.listaGetDocTempotal.porcentaje_reteiva/100)
+        this.imptoCree = this.valorSubtotal * (this.listaGetDocTempotal.porcentaje_cree/100)
     }
 
     async limpiarDatos(){
@@ -348,10 +378,10 @@ export class I002Component implements OnInit {
         if(this._snackBar.valError(response)) return;
         this.listaGetDocTempotal = response.payload[0];
 
-        this.valorRetFte = this.listaGetDocTempotal?.porcentaje_rtf
-        this.valorRetIca = this.listaGetDocTempotal?.porcentaje_ica
-        this.valorRetIva = this.listaGetDocTempotal?.porcentaje_reteiva
-        this.imptoCree = this.listaGetDocTempotal?.porcentaje_cree
+        // this.valorRetFte = this.listaGetDocTempotal?.porcentaje_rtf
+        // this.valorRetIca = this.listaGetDocTempotal?.porcentaje_ica
+        // this.valorRetIva = this.listaGetDocTempotal?.porcentaje_reteiva
+        // this.imptoCree = this.listaGetDocTempotal?.porcentaje_cree
 
         Object.assign(this.data, { listaGetDocTempotal: this.listaGetDocTempotal });
         if (response.payload.length > 0) {
@@ -360,7 +390,7 @@ export class I002Component implements OnInit {
             if (this.valueTipoIngreso == 2) {
                 this.obtenerClientes(this.listaGetDocTempotal.cot_tercero_id)
             }else if (this.valueTipoIngreso == 3) {
-                this.valueFarmacia = this.bodegasFarmacia.filter(objeto => objeto.frm === this.listaGetDocTempotal.ped_farmacia)[0];
+                this.valueFarmacia = this.bodegasFarmacia.find(item => item.frm == this.listaGetDocTempotal.ped_farmacia);
             }
         }else{
             this.valueTipoIngreso = 1
@@ -520,6 +550,8 @@ export class I002Component implements OnInit {
                     }else{
                         this.productosIngresadosTab.listarDetalleOrdenCompra();
                     }
+                    console.log("Cuando entra aqui  -------------------------------------- ");
+                    
                     this.renderGetDocItemTemporal()
                 }else{
                     this.gravamen = 0
@@ -544,25 +576,37 @@ export class I002Component implements OnInit {
             ordenPedidoId: this.valueOrdenesCompra.descripcion,
             bodegas_pedidos: JSON.parse(localStorage.getItem('bodegasPedidos')),
             nombreUsuario: JSON.parse(localStorage.getItem('data')).nombreUsuario,
+            tipoPedido: this.tipoPedido
         }
 
         this._snackBar.open("Se encuentra en proceso espere ......")
 
         const response = await this.service.post('execCrearDocumento', obj);
         this.service.comunicacionesService.hideLoader()
-        let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf
 
+        
+        // let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf
+        // let namePdf = 'src/assets/documents_generated/generals/'+response.payload.namePdf
+        // let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf
+        
+        // console.log("namePdf ------------------- ", namePdf);
+        
         if (this.valueTipoIngreso == 1) {
-
+            
             setTimeout(() => {
                 this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
                 this.limpiarDatos()
             }, 2000);
+            
+            if (this._snackBar.valError(response)) return;
+            var response_html = response.payload.namePdf.replace('.pdf', '.html')
+            let namePdf = '../../../../assets/documents_generated/generals/'+response_html
+            window.open(namePdf, '_blank')
 
-            setTimeout(() => {
-                var response_html = namePdf.replace('.pdf', '.html')
-                window.open(response_html, '_blank')
-            }, 4000);
+            // setTimeout(() => {
+            //     var response_html = namePdf.replace('.pdf', '.html')
+            //     window.open(response_html, '_blank')
+            // }, 4000);
 
             this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
         }else if (this.valueTipoIngreso == 2) {
@@ -582,8 +626,10 @@ export class I002Component implements OnInit {
             })
 
             setTimeout(() => {
-                var response_html = namePdf.replace('.pdf', '.html')
-                window.open(response_html, '_blank')
+                if (this._snackBar.valError(response)) return;
+                var response_html = response.payload.namePdf.replace('.pdf', '.html')
+                let namePdf = '../../../../assets/documents_generated/generals/'+response_html
+                window.open(namePdf, '_blank')
             }, 4000);
             this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
         }else if (this.valueTipoIngreso == 3){
@@ -734,12 +780,50 @@ export class crearDocumentoFacturar implements OnInit {
             nombreUsuario: JSON.parse(localStorage.getItem('data')).nombreUsuario,
         };
 
+        
+
         const response = await this.crearDocumento()
 
-        let datos = await this.recorreProductos(parametros, response.payload.recepcion_parcial_id)
+        // setTimeout(() => {
+        //     this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
+        // }, 2000);
 
-        let responseF = await this.ingresarFactura(datos)
-        this.dialogRef.close()
+        // setTimeout(() => {
+        //     if (this._snackBar.valError(response)) return;
+        //     var response_html = response.payload.namePdf.replace('.pdf', '.html')
+        //     let namePdf = '../../../../assets/documents_generated/generals/'+response_html
+        //     window.open(namePdf, '_blank')
+        // }, 4000);
+        // this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
+        
+        let datos = await this.recorreProductos(parametros, response.payload.recepcion_parcial_id)
+        
+        const responseF = await this.ingresarFactura(datos)
+
+        // setTimeout(() => {
+        //     console.log("entra en abrir pdf facturacion ------------------------------------- ");
+        //     let namePdf = '../../../../assets/documents_generated/generals/'+responseF.payload.namePdf
+        //     var response_html = namePdf.replace('.pdf', '.pdf')
+        //     window.open(response_html, '_blank')
+        // }, 4000);
+
+        // setTimeout(() => {
+        //     this._snackBar.open("SE CREO LA FACTURACION CORRECTAMENTE...")
+        // }, 2000);
+
+
+        // setTimeout(() => {
+        //     if (this._snackBar.valError(responseF)) return;
+        //     var response_html = responseF.payload.namePdf.replace('.pdf', '.pdf')
+        //     let namePdf = '../../../../assets/documents_generated/generals/'+response_html
+        //     window.open(namePdf, '_blank')
+        // }, 4000);
+
+        let archivos = {
+            documentoArchivo:  response.payload.namePdf,
+            facturacionArchivo:  responseF.payload.namePdf
+        }
+        this.dialogRef.close(archivos)
     }
 
     totalFacturaValida: boolean = true;
@@ -782,20 +866,24 @@ export class crearDocumentoFacturar implements OnInit {
     }
 
     async ingresarFactura(obj){
+        this.service.comunicacionesService.showLoader()
         const response = await this.service.ingresarFactura(obj);
+        this.service.comunicacionesService.hideLoader()
         // if(this._snackBar.valError(response)) return [];
         console.log("ingresarFactura ----------------------------------------- ", response);
 
         let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf
 
-        setTimeout(() => {
-            this._snackBar.open("SE CREO LA FACTURACION CORRECTAMENTE...")
-        }, 2000);
+        // setTimeout(() => {
+        //     this._snackBar.open("SE CREO LA FACTURACION CORRECTAMENTE...")
+        // }, 2000);
 
-        setTimeout(() => {
-            var response_html = namePdf.replace('.pdf', '.pdf')
-            window.open(response_html, '_blank')
-        }, 4000);
+        // setTimeout(() => {
+        //     var response_html = namePdf.replace('.pdf', '.pdf')
+        //     window.open(response_html, '_blank')
+        // }, 4000);
+
+        return response
         // this.listaOrdenCompraProveedor = response.payload
     }
 
@@ -806,46 +894,47 @@ export class crearDocumentoFacturar implements OnInit {
             ordenPedidoId: this.data.data.valueOrdenesCompra.descripcion,
             bodegas_pedidos: JSON.parse(localStorage.getItem('bodegasPedidos')),
             nombreUsuario: JSON.parse(localStorage.getItem('data')).nombreUsuario,
+            tipoPedido: this.data.tipoPedido
         }
 
         const response = await this.service.post('execCrearDocumento', obj);
+        this.service.comunicacionesService.hideLoader()
 
         let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf
-        this.service.comunicacionesService.hideLoader()
-        if (this.data.data.valueTipoIngreso == 1) {
+        // if (this.data.data.valueTipoIngreso == 1) {
 
-            setTimeout(() => {
-                this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
-            }, 2000);
+        //     setTimeout(() => {
+        //         this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE...")
+        //     }, 2000);
 
-            setTimeout(() => {
-                var response_html = namePdf.replace('.pdf', '.html')
-                window.open(response_html, '_blank')
-            }, 4000);
+        //     setTimeout(() => {
+        //         var response_html = namePdf.replace('.pdf', '.html')
+        //         window.open(response_html, '_blank')
+        //     }, 4000);
             
-        }else if (this.data.data.valueTipoIngreso == 2) {
+        // }else if (this.data.data.valueTipoIngreso == 2) {
 
-            setTimeout(() => {
-                this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE Y EL No DE COTIZACION ES "+ response.payload.numero_cotizacion + "...")
-            }, 2000);
+        //     setTimeout(() => {
+        //         this._snackBar.open("SE CREO EL DOCUMENTO CORRECTAMENTE Y EL No DE COTIZACION ES "+ response.payload.numero_cotizacion + "...")
+        //     }, 2000);
 
-            const dialogRef = this.dialog.open(DialogConfirmarComponent, {
-                data: {title: 'Mensaje del Sistema', mensaje: 'Se creo la cotizacion de la legalización: No '+ response.payload.numero_cotizacion, _quitarBotones:true},
-            });
+        //     const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+        //         data: {title: 'Mensaje del Sistema', mensaje: 'Se creo la cotizacion de la legalización: No '+ response.payload.numero_cotizacion, _quitarBotones:true},
+        //     });
 
-            dialogRef.afterClosed().subscribe(async result => {
-                console.log("Todo Ok");
+        //     dialogRef.afterClosed().subscribe(async result => {
+        //         console.log("Todo Ok");
 
-            })
+        //     })
 
-            setTimeout(() => {
-                var response_html = namePdf.replace('.pdf', '.html')
-                window.open(response_html, '_blank')
-            }, 4000);
+        //     setTimeout(() => {
+        //         var response_html = namePdf.replace('.pdf', '.html')
+        //         window.open(response_html, '_blank')
+        //     }, 4000);
 
-        }else if (this.data.data.valueTipoIngreso == 3){
-
-        }
+        // }else if (this.data.data.valueTipoIngreso == 3){
+        //     return response
+        // }
 
         return response
     }

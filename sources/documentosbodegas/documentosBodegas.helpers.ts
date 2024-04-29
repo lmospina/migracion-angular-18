@@ -2,6 +2,7 @@ import DocumentosBodegasQuery from './documentosBodegas.query'
 import Error from '../../global_helpers/error/error.helpers';
 import Redis from '../../config/redis';
 import Global from '../../global_helpers/global.helpers';
+import { glob } from '../../global_helpers/glob'
 import ordenesComprasQuery from '../ordenesCompra/ordenesCompra.query';
 import pedidosFarmaciasQuery from '../pedidosFarmacias/pedidosFarmacias.query';
 import I012Query from '../documentosbodegas/I012/I012.query';
@@ -940,6 +941,7 @@ class documentosBodegasHelpers {
   async execCrearDocumento(obj: any, trxn = null) {
     console.log('obj :::::::::::::::::', obj);
     let trx = trxn ? trxn : await this.dsbsQry.knex.transaction();
+    glob.trx = trx
     let parametros: any = {}
 
     var cabecera = [];
@@ -990,7 +992,9 @@ class documentosBodegasHelpers {
       { trx.rollback(); throw {msg: 'Error al las bodegas pedidos'}; }
       else
         docTemporal[0].bodegas_pedidos = obj.bodegas_pedidos;
-        result3 = await this.__generarPedidoFarmaciaAutomaticoIngreso(docTemporal[0], trx)
+        result3 = await this.__generarPedidoFarmaciaAutomaticoIngreso(docTemporal[0], obj.tipoPedido, trx)
+        console.log("result3 ---------------------- ", result3);
+        
       //result3 = return G.Q.nfcall(__generarPedidoFarmaciaAutomaticoIngreso,that , {...docTemporal[0]}, transaccion);
     }
 
@@ -998,11 +1002,13 @@ class documentosBodegasHelpers {
     if (docTemporal[0].tipo_ingreso == 2) {
       if(result3.length <= 0)
         { trx.rollback(); throw {msg: 'Error al crear la cotizacion'}; }
+
       docTemporal[0].numero_cotizacion = result3.numero_cotizacion;
     }
     if (docTemporal[0].tipo_ingreso == 3) {
-      if(result3.length <= 0)
+      if(result3 <= 0)
         { trx.rollback(); throw {msg: 'Error al insertar el detalle del termporal farmacia'}; }
+
       docTemporal[0].temporalFarmacia = true;
     }
 
@@ -1384,7 +1390,7 @@ class documentosBodegasHelpers {
 
   }
 
-  async __generarPedidoFarmaciaAutomaticoIngreso(obj, trx){
+  async __generarPedidoFarmaciaAutomaticoIngreso(obj, tipoPedido, trx){
 
         let frm = obj.ped_farmacia.split(',');
         obj.empresaDestino = frm[0];
@@ -1399,7 +1405,7 @@ class documentosBodegasHelpers {
                 obj.centroUtilidadId = bod[0].centro_utilidad_id;
                 obj.bodegaId = bod[0].bodega_id;
             } else
-                throw 'Error al consultar temporales farmacia';
+                throw {msg: 'Error al consultar temporales farmacia'};
         } else {
             obj.empresaId = obj.empresa_id;
             obj.centroUtilidadId = obj.centro_utilidad;
@@ -1407,19 +1413,24 @@ class documentosBodegasHelpers {
         }
 
         let resultado = await this.pedidosFarmaciasQuery.existeRegistroEncabezadoTemporal(obj.empresaDestino, obj.centroDestino, obj.bodegaDestino, obj.usuario_id)
-        console.log('parseInt(resultado[0].cantidad_registros)', parseInt(resultado[0].cantidad_registros), !(parseInt(resultado[0].cantidad_registros) == 0));
-        if(!resultado.length)
-            throw 'Error al consultar temporales farmacia';
-        if(!(parseInt(resultado[0].cantidad_registros) == 0))
-            throw 'Ya cuenta con un temporal para esta farmacia cree el pedido o elimine el temporal para poder continuar';
-        // return G.Q.ninvoke(that.m_I002, "insertarCabecerTemporalFarmacia", parametros, transaccion);
-        let resul = await this.dsbsQry.insertarCabecerTemporalFarmacia(obj, trx)
+        // console.log('parseInt(resultado[0].cantidad_registros)', parseInt(resultado[0].cantidad_registros), !(parseInt(resultado[0].cantidad_registros) == 0));
+        console.log("resultado ---------------------------- ", resultado);
+        
+        // if(!resultado.length)
+        //     throw {msg: 'Error al consultar temporales farmacia'};
+        if(!(parseInt(resultado) == 0))
+          throw {msg: 'Ya cuenta con un temporal para esta farmacia cree el pedido o elimine el temporal para poder continuar'};
 
-        if(resul.rowCount > 0)
-            // return G.Q.ninvoke(that.m_I002, "insertarDestalleTemporalFarmacia", parametros, transaccion);
-            await this.dsbsQry.insertarDestalleTemporalFarmacia(obj, trx)
-        else
-            throw 'Error al insertar la cabecera';
+        // return G.Q.ninvoke(that.m_I002, "insertarCabecerTemporalFarmacia", parametros, transaccion);
+        let resul = await this.dsbsQry.insertarCabecerTemporalFarmacia(obj, tipoPedido, trx)
+        console.log("insertarCabecerTemporalFarmacia --------------------------- ", resul);
+        
+        if(resul > 0) {
+          let result = await this.dsbsQry.insertarDestalleTemporalFarmacia(obj, trx)
+          return resul
+        }else{
+          throw {msg: 'Error al insertar la cabecera'};
+        }
     }
 
     darFormatoTituloAdicionesDocumento(adicionales){

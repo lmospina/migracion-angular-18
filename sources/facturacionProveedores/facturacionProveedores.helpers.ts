@@ -62,8 +62,9 @@ class facturacionProveedoresHelpers {
 
       let result = await this.dsbsQry.listarParametrosRetencion(parametros)
       let parametroRetencion = result[0];
-
+      
       let result2 = await this.fcProveedores.consultarTerceroProveedor(parametros)
+      console.log("result2 ------------------------------ ", result2);
       let result3 = await this.__impuestoProveedor(parametroRetencion, result2[0], {})
 
       const verificarICD = obj.recepciones[0].prefijo == 'ICD';
@@ -160,11 +161,11 @@ class facturacionProveedoresHelpers {
     resultado.rtf = 0;
     resultado.ica = 0;
     resultado.iva = 0;
-    if (impuesto.sw_rtf === '2' || impuesto.sw_rtf === '3')
+    if (impuesto.sw_rtf == '2' || impuesto.sw_rtf == '3')
         resultado.rtf = impuestoProveedor.porcentaje_rtf;//impuestoProveedor.porcentaje_rtf
-    if (impuesto.sw_ica === '2' || impuesto.sw_ica === '3')
+    if (impuesto.sw_ica == '2' || impuesto.sw_ica == '3')
         resultado.ica = impuestoProveedor.porcentaje_ica;//impuestoProveedor.porcentaje_ica
-    if (impuesto.sw_reteiva === '2' || impuesto.sw_reteiva === '3')
+    if (impuesto.sw_reteiva == '2' || impuesto.sw_reteiva == '3')
         resultado.iva = impuestoProveedor.porcentaje_reteiva;//impuestoProveedor.porcentaje_reteiva
     return resultado;
   }

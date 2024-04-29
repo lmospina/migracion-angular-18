@@ -1324,22 +1324,22 @@ class DocumentosBodegasQuery {
                     "e"."tercero_id",
                     "e"."nombre_tercero",
                     CASE
-                        WHEN d.sw_rtf = '1' THEN d.porcentaje_rtf
+                        WHEN d.sw_rtf = '1' THEN d.porcentaje_rtf::float
                         ELSE 0
                     END as porcentaje_rtf,
                     CASE
-                        WHEN d.sw_ica = '1' THEN d.porcentaje_ica
+                        WHEN d.sw_ica = '1' THEN d.porcentaje_ica::float
                         ELSE 0
                     END as porcentaje_ica,
                     CASE
                         WHEN                             d.sw_reteiva = '1'
                         AND f.documento_id NOT IN (81,
                         79,
-                        333)                         THEN                             d.porcentaje_reteiva
+                        333)                         THEN                             d.porcentaje_reteiva::float
                         ELSE                             0
                     END as porcentaje_reteiva,
                     CASE
-                        WHEN d.sw_cree = '1' THEN d.porcentaje_cree
+                        WHEN d.sw_cree = '1' THEN d.porcentaje_cree::float
                         ELSE 0
                     END as porcentaje_cree,
                     case
@@ -2189,19 +2189,28 @@ class DocumentosBodegasQuery {
 
     async listarParametrosRetencion(obj:any){
 
-        const now = new Date();
-        const fechaParametro = obj.fecha;
-        var anio =null
+        // const now = new Date();
+        // const fechaParametro = obj.fecha;
+        // var anio =null
 
 
-        if ('anio' in obj && obj.anio != null && obj.anio != undefined) {
-            anio = obj.anio
-        } else {
-            const fechaUtilizar = fechaParametro ? new Date(fechaParametro) : now;
-            console.log("fechaUtilizar >>>>>>> ", fechaUtilizar);
-            anio = format(fechaUtilizar, 'yyyy');
+        // if ('anio' in obj && obj.anio != null && obj.anio != undefined) {
+        //     anio = obj.anio
+        // } else {
+        //     const fechaUtilizar = fechaParametro ? new Date(fechaParametro) : now;
+        //     console.log("fechaUtilizar >>>>>>> ", fechaUtilizar);
+        //     anio = format(fechaUtilizar, 'yyyy');
+        // }
+
+        // const anio = (!obj || !obj.anio) ? G.moment(new Date()).format('YYYY') : obj.anio;
+
+        let where = ''
+
+        if (obj.anio) {
+            where = `and "a"."anio" = '${obj.anio}'`
+        }else{
+            where = `and "a"."anio" = TO_CHAR(NOW(),'YYYY')`
         }
-
 
         let sql = `select
                 *
@@ -2224,11 +2233,11 @@ class DocumentosBodegasQuery {
             where
                 "a"."estado" = '1'
                 and "a"."empresa_id" = '${obj.empresaId}'
-                and "a"."anio" = '${anio}'`
+                ${where}`
 
         let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        // console.log("listarParametrosRetencion Query ---------------------------------- "/*, query.toString()*/);
+        console.log("listarParametrosRetencion Query ---------------------------------- ", this.Glb.sql(query));
         return this.Glb.checkQueryAll(result);
     }
 
@@ -2422,12 +2431,15 @@ class DocumentosBodegasQuery {
         return this.Glb.checkQueryAll(result, 'Error al insertar recepcion parcial cabecera', null, null, transaccion);
     }
 
-    async insertarCabecerTemporalFarmacia(obj:any, transaccion = null){
-        var sql = " INSERT INTO solicitud_Bodega_principal_aux ( farmacia_id, centro_utilidad, bodega, empresa_destino, centro_destino, bogega_destino, observacion, usuario_id, urgencia_id )\
-                VALUES( :1, :2, :3, :4, :5, :6, :7, :8, :9 );";
+    async insertarCabecerTemporalFarmacia(obj:any, tipoPedido, transaccion = null){
+
+        let multiple = tipoPedido == true ? '1' : '0'
+
+        var sql = " INSERT INTO solicitud_Bodega_principal_aux ( farmacia_id, centro_utilidad, bodega, empresa_destino, centro_destino, bogega_destino, observacion, usuario_id, urgencia_id, multiple )\
+                VALUES( :1, :2, :3, :4, :5, :6, :7, :8, :9, :10 );";
 
         var query = knex.raw(sql, {1: obj.empresaDestino, 2: obj.centroDestino, 3: obj.bodegaDestino, 4: obj.empresaId, 5: obj.centroUtilidadId,
-            6: obj.bodegaId, 7: obj.observacion, 8: obj.usuario_id, 9: obj.urgencia_id})
+            6: obj.bodegaId, 7: obj.observacion, 8: obj.usuario_id, 9: obj.urgencia_id, 10: multiple})
 
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);

@@ -31,6 +31,7 @@ let ASC1 = 'ASC1';
 let I008 = 'I008';
 let I011 = 'I011';
 let E017 = 'E017';
+let notasProveedores = 'notasProveedores'
 
 //Funcion que retorna la ruta
 //patam: api - para saber si se le debe incluir el 'path' o no
@@ -629,7 +630,11 @@ const ApiRoutes = {
         asignarPendientesFarmaciaApoyo: ruta('asignarPendientesFarmaciaApoyo', formulacionExterna),
         obtenerAfiliado: ruta('obtenerAfiliado', formulacionExterna),
         obtenerProfesionales: ruta('obtenerProfesionales', formulacionExterna),
-
+        
+    },
+    
+    notasProveedores: {
+        listarNotasProveedor: ruta('listarNotasProveedor', notasProveedores),
     },
 }
 

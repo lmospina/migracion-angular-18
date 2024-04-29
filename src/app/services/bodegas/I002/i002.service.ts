@@ -56,7 +56,7 @@ export class I002Service {
     }
 
     async ingresarFactura(obj: {}){
-        var url = ApiRoutes.facturacionProveedores.ingresarFactura;
+        var url = ApiRoutes.facturacionProveedores.ingresar_factura;
         const insertDetalleOC = await this.comunicacionesService.postRequests(url, obj, this.emp);
         return insertDetalleOC;
     }

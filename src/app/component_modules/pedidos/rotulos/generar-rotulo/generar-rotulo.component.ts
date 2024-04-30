@@ -40,8 +40,8 @@ export class GenerarRotuloComponent implements OnInit {
             this._snackBar.open('Llene los campos requeridos: temperatura','w');
         else if(this.data?.observacion?.length > 120)
             this._snackBar.open('La obsersavacion supera el numero maximo de caracteres (120)','w');
-        else if(this.data.numero > 400)
-            this._snackBar.open('El maximo de rotulos es 400','w');
+        else if(this.data.numero > 1000)
+            this._snackBar.open('El maximo de rotulos es 1000','w');
         else {
             console.log('tmp :::::::::::::::::::::::::::::::::::::::::::::::::::', this.data);
             this.srvc.comunicacionesService.showLoader();

@@ -118,17 +118,17 @@ class notasProveedoresQuery {
         }
 
         temporalG.subtotal = parseFloat(temporalG.subtotal);
-        // temporalG.subtotalString = obj.number_money(String(temporalG.subtotal));
+        temporalG.subtotalString = obj.number_money(String(temporalG.subtotal));
         temporalG.iva_total = parseFloat(temporalG.iva_total);
-        // temporalG.iva_totalString = obj.number_money(String(temporalG.iva_total));
+        temporalG.iva_totalString = obj.number_money(String(temporalG.iva_total));
         temporalG.valor_factura = parseFloat(temporalG.valor_factura);
-        // temporalG.valor_facturaString = obj.number_money(String(temporalG.valor_factura));
+        temporalG.valor_facturaString = obj.number_money(String(temporalG.valor_factura));
         temporalG.valor_descuento = parseFloat(temporalG.valor_descuento);
-        // temporalG.valor_descuentoString = obj.number_money(String(temporalG.valor_descuento));
+        temporalG.valor_descuentoString = obj.number_money(String(temporalG.valor_descuento));
         temporalG.saldo = parseFloat(temporalG.saldo);
-        // temporalG.saldoString = obj.number_money(String(temporalG.saldo));
+        temporalG.saldoString = obj.number_money(String(temporalG.saldo));
         temporalG.totalSaldo = temporalG.saldo - temporalG.valor_descuento;
-        // temporalG.totalSaldoString = obj.number_money(String(temporalG.totalSaldo));
+        temporalG.totalSaldoString = obj.number_money(String(temporalG.totalSaldo));
 
         return temporalG
     }
@@ -238,7 +238,6 @@ class notasProveedoresQuery {
         // console.log("buscarTemporalEncabezado Query ---------------------------------- ", this.Glb.sql(query));
         let resultado = await this.Glb.builderSelectResponse(query , true);
         
-        console.log("resultado -------------------------------- ", resultado);
         let response = {
             all: [],
             bajaCosto: [],
@@ -248,7 +247,6 @@ class notasProveedoresQuery {
         };
 
         if (resultado.length > 0) {
-            console.log("ingresa en el if ------------------------ ");
             let tipoNota;
             let totalConceptos = 0;
             resultado.forEach(element => {
@@ -287,6 +285,189 @@ class notasProveedoresQuery {
         return response
     }
 
+    async ParametrosNota(obj:any){
+        var query = knex.select([
+            'a.empresa_id',
+            'a.documento_id_credito',
+            'a.documento_id_debito',
+            'b.prefijo as prefijo_credito',
+            'b.numeracion as numeracion_credito',
+            'b.descripcion as descripcion_credito',
+            'c.prefijo as prefijo_debito',
+            'c.numeracion as numeracion_debito',
+            'c.descripcion as descripcion_debito'
+        ])
+            .from('inv_notas_facturas_parametros as a')
+            .innerJoin('documentos as b', function () {
+                this.on('a.documento_id_credito', 'b.documento_id')
+                    .on('a.empresa_id', 'b.empresa_id')
+            })
+            .innerJoin('documentos as c', function () {
+                this.on('a.documento_id_debito', 'c.documento_id')
+                    .on('a.empresa_id', 'c.empresa_id')
+            })
+            .where({
+                'a.empresa_id': obj.empresaId,
+                'a.modulo': obj.modulo
+            });
+
+        // console.log("ParametrosNota Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query , true);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async conceptosGenerales(){
+        var query = knex.select([
+            'codigo_concepto_general as codigo',
+            'descripcion_concepto_general as nombre'
+        ])
+            .from('glosas_concepto_general').orderBy('codigo_concepto_general');
+
+        // console.log("conceptosGenerales Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query , true);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async conceptosEspecificos(obj:any){
+        var query = knex('glosas_concepto_general_especifico as a')
+            .select([
+                'b.codigo_concepto_especifico as codigo',
+                'descripcion_concepto_especifico as nombre'
+            ])
+            .innerJoin('glosas_concepto_especifico as b', 'a.codigo_concepto_especifico', 'b.codigo_concepto_especifico')
+            .where('a.codigo_concepto_general', obj.conceptoGeneral)
+            .orderBy('b.codigo_concepto_especifico');
+
+        // console.log("conceptosEspecificos Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query , true);
+        result.payload.forEach(element => {
+            element.nombre = element.nombre.toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
+        });
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async facturaDetalle(obj:any, temporales, conceptosEspecificos){
+        let filtro = '1 = 1 ';
+        let busqueda;
+
+        if (obj.productoCodigo) {
+            filtro += "and c.codigo_producto = '" + obj.productoCodigo + "' ";
+        }
+        if (obj.productoDescripcion) {
+            filtro += "and c.descripcion ILIKE '%" + obj.productoDescripcion + "%' ";
+        }
+
+        var query = knex.select([
+            'a.codigo_producto',
+            knex.raw('sum(a.cantidad) as cantidad'),
+            knex.raw('sum(a.cantidad_devuelta) as cantidad_devuelta'),
+            knex.raw('AVG(a.valor) as valor'),
+            knex.raw('AVG(a.porc_iva) as porc_iva'),
+            'a.codigo_proveedor_id',
+            'a.numero_factura',
+            knex.raw('fc_descripcion_producto(a.codigo_producto) as descripcion'),
+            knex.raw("CASE WHEN (b.codigo_producto IS NOT NULL) THEN 'disabled checked' ELSE ' ' END as checkbox")
+        ]).from('inv_facturas_proveedores_d as a')
+            .leftJoin('inv_notas_facturas_proveedor_d_tmp as b', function () {
+                this.on('a.numero_factura', 'b.numero_factura')
+                    .on('a.codigo_producto', 'b.codigo_producto')
+                    .on('a.codigo_proveedor_id', 'b.codigo_proveedor_id')
+            })
+            .leftJoin('inventarios_productos as c', 'a.codigo_producto', 'c.codigo_producto')
+            .where('a.numero_factura', obj.facturaNumero)
+            .andWhere('a.codigo_proveedor_id', obj.proveedorId)
+            .andWhere(knex.raw(filtro))
+            .groupBy([
+                'a.codigo_producto',
+                'a.codigo_proveedor_id',
+                'a.numero_factura',
+                'b.codigo_producto'
+            ]);
+
+        // console.log("facturaDetalle Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query , true);
+
+        if (result.payload.length > 0) {
+            result.payload.forEach(element => {
+                element.cantidad = parseFloat(element.cantidad);
+                element.cantidadString = element.cantidad.toLocaleString('de-DE').replace(/(,)/g, ".");
+                element.valor = parseFloat(element.valor);
+                element.valorString = obj.number_money(String(element.valor));
+                element.valorTotal = (element.valor * (element.cantidad - element.cantidad_devuelta));
+                element.valorTotalString = obj.number_money(String(element.valorTotal));
+                element.porc_iva = parseFloat(element.porc_iva);
+                element.hidden = false;
+                element.conceptoGeneralId = obj.conceptoGeneralDefaultCod;
+                element.conceptoGeneralTitulo = obj.conceptoGeneralDefaultNombre;
+                element.conceptoGeneralNombre = obj.conceptoGeneralDefaultNombre;
+                element.conceptoEspecificoId = obj.conceptoEspecificoDefaultCod;
+                element.conceptoEspecificoTitulo = obj.conceptoEspecificoDefaultNombre;
+                element.conceptoEspecificoNombre = obj.conceptoEspecificoDefaultNombre;
+                element.conceptosEspecificos = conceptosEspecificos;
+                element.mayorValor = true;
+
+                if (Array.isArray(temporales)) {
+                    busqueda = temporales.find(temporal => temporal.codigo === element.codigo_producto);
+                    if (busqueda !== undefined) {
+                        element.hidden = true;
+                    }
+                } else {
+                    console.log('No existen temporales!');
+                }
+            });
+            return this.Glb.checkQueryAll(result);
+        } else {
+            throw 'Detalle no encontrado!';
+        }
+    }
+
+    async ParametrosRetencion(obj:any, temporal){
+        var filtro = 'anio = TO_CHAR(NOW(),\'YYYY\') ';
+
+        if (obj.anioRetencion) {
+            filtro = "anio = '" + obj.anioRetencion;
+        }
+
+        var query = knex('vnts_bases_retenciones')
+            .select()
+            .where('estado', '1')
+            .andWhere('empresa_id', obj.empresaId)
+            .andWhere(knex.raw(filtro));
+
+        // console.log("ParametrosRetencion Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query , true);
+
+        if (result.payload.length == 1) {
+            var retenciones = result.payload[0];
+            retenciones.retencionFuente = 0.00;
+            retenciones.retencionIca = 0.00;
+            retenciones.retencionIva = 0.00;
+
+            if (retenciones.sw_rtf === '2' || retenciones.sw_rtf === '3') {
+                if (temporal.subtotal >= retenciones.base_rtf) {
+                    retenciones.retencionFuente = temporal.subtotal * (temporal.porc_rtf / 100);
+                }
+            }
+            if (retenciones.sw_ica === '2' || retenciones.sw_ica === '3') {
+                if (temporal.subtotal >= retenciones.base_ica) {
+                    retenciones.retencionIca = temporal.subtotal * (temporal.porc_ica / 1000);
+                }
+            }
+            if (retenciones.sw_reteiva === '2' || retenciones.sw_reteiva === '3') {
+                if (temporal.subtotal >= retenciones.base_reteiva) {
+                    retenciones.retencionIva = temporal.iva_total * (temporal.porc_rtiva / 100);
+                }
+            }
+            retenciones.retencionFuenteString = obj.number_money(String(retenciones.retencionFuente));
+            retenciones.retencionIcaString = obj.number_money(String(retenciones.retencionIca));
+            retenciones.retencionIvaString = obj.number_money(String(retenciones.retencionIva));
+            return retenciones
+        } else if (result.length > 1) {
+            throw 'Demasiados parametros de retencion!!';
+        } else {
+            throw 'No existen parametros de retencion!!';
+        }
+    }
 }
 
 export default notasProveedoresQuery

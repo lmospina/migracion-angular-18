@@ -27,9 +27,6 @@ class notasProveedoresHelper {
     
 
     async crearNotaTemporal(obj:any){
-        // let trx = trxn ? trxn : await this.nProvQry.knex.transaction()
-        // glob.trx = trx
-
         let parametros = obj
         var data = {temporal: {}, factura: {}}
         parametros.empresaId = parametros.empresaId
@@ -48,7 +45,8 @@ class notasProveedoresHelper {
 
         data.temporal['detalle'] = response1;
         data.temporal['detalle'].totalBajaCostoString = number_money(String(data.temporal['detalle'].totalBajaCosto));
-        data.temporal['detalle'].totalSubeCostoString = number_money(String(data.temporal['detalle'].totalSubeCosto));
+        data.temporal['detalle'].totalSubeCostoString = number_money(String(data.temporal['detalle'].totalSubeCosto))
+        ;
         
         let response2 = await this.nProvQry.ParametrosNota(parametros)
         data['parametrosNota'] = response2
@@ -61,6 +59,10 @@ class notasProveedoresHelper {
         
         let response5 = await this.nProvQry.facturaDetalle(parametros, data.temporal['detalle'].all, response4)
         data.factura['detalle'] = response5
+        
+        data.factura['detalle'].forEach(element => {
+            element.check = false
+        });
         
         let response6 = await this.nProvQry.ParametrosRetencion(parametros, data.temporal)
         data['retencionAnual'] = response6;
@@ -78,10 +80,6 @@ class notasProveedoresHelper {
             data.temporal['encabezado'].totalConRetencionesString = number_money(String(data.temporal['encabezado'].totalConRetenciones));
 
         return data
-
-        
-        // trx.rollback()
-        // trx.commit()
     }
 }
 

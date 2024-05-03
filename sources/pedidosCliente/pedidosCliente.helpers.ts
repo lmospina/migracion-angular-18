@@ -2138,10 +2138,10 @@ class PedidosClienteHelper {
      async listaPedidosOperarioBodega(empresaId ,centroUtilidadId , bodegaId, usuarioId, terminoBusquda, tipo, pagina = 1, limite = null){
         let objPedidos = {};
         let pedidos = await this.pscsQry.listaPedidosOperarioBodega(empresaId ,centroUtilidadId , bodegaId, usuarioId, terminoBusquda, tipo, pagina, limite);
-        console.log('pedidos :::::::::::::::::::', pedidos);
+        // console.log('pedidos :::::::::::::::::::', pedidos);
         if(pedidos.length){
             let detalleGeneral = await this.pscsQry.consultarDetallePedidoClientes(pedidos.map(item => item.numero_pedido), empresaId);
-            console.log('detalleGeneral :::::::::::::::::::', detalleGeneral);
+            // console.log('detalleGeneral :::::::::::::::::::', detalleGeneral);
             let error = [];
             detalleGeneral.forEach(item => {
                 if(objPedidos[item.numero_pedido])

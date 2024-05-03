@@ -1,0 +1,118 @@
+.panel-primary {
+    border-color: #004fc6;
+}
+.panel-primary > .panel-heading {
+    color: #fff;
+    background-color: #004fc6;
+    border-color: #004fc6;
+}
+.panel-primary > .panel-heading + .panel-collapse > .panel-body {
+    border-top-color: #004fc6;
+}
+.panel-primary > .panel-heading .badge {
+    color: #004fc6;
+    background-color: #fff;
+}
+.panel-primary > .panel-footer + .panel-collapse > .panel-body {
+    border-bottom-color: #004fc6;
+}
+
+.title-detalle {
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+// .container-factura-info div {
+
+// }
+
+.container-factura-info div:nth-child(1) {
+    display: flex;
+    justify-content: center;
+    text-transform: uppercase;
+    /* border: 2px solid #1d7896;
+    border-radius: 0px 0px 20px 20px; */
+    padding: 4px;
+}
+
+.container-factura-info div:nth-child(1) span{
+    border: 1px solid #1d7896;
+    border-radius: 2px;
+    padding: 5px 30px;
+}
+
+.container-factura-info div:nth-child(2) {
+    display: flex;
+    justify-content: space-around;
+    text-transform: uppercase;
+    border: 1px solid #98bae4;
+    padding: 20px;
+}
+
+.container-factura-info div:nth-child(2) label{
+    border: 1px solid #1d7896;
+    border-radius: 2px;
+    padding: 5px 20px;
+    margin-bottom: 0px;
+}
+
+.container-factura-info div:nth-child(2) span{
+    text-align: center;
+}
+
+.total-saldo {
+    background-color: #004fc6;
+    color: #FFF;
+    padding: 5px 10px;
+    display: flex;
+    justify-content: space-around;
+}
+
+.col-sm-offset-10 {
+    margin-left: 82.2%;
+}
+
+.col-sm-2 {
+    width: 16.66666667%;
+}
+
+.inputCheckBoxTable{
+	transform: scale(2);
+	margin: 0% 0% 0% 15%;
+}
+.inputCheckBox{
+	transform: scale(2);
+}
+
+// .col-sm-12 {
+//     width: 100%;
+// }
+
+::ng-deep .selected-row{
+    background-color: #9db0f0; 
+}
+.selected-row2{
+    color: white; 
+}
+
+.btn_expanRow{
+    color: #2a4fc6; 
+    text-align: center;
+}
+
+.btn_expanRow_white{
+    color: white; 
+    text-align: center;
+}
+
+._input {
+    width: 100%;
+    padding: 3px 3px;
+    box-sizing: border-box;
+    border: 2px ridge;
+    border-radius: 5px;
+}
+
+.ngx-datatable-row-detail {
+    width: 143%; /* Ajusta el ancho según sea necesario */
+}

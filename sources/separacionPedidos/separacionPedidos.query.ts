@@ -21,6 +21,8 @@ class SeparacionPedidosQuery {
         whereRaw("(sw_terminado is null or sw_terminado = '0')").del();
         if(usuarioId || usuarioId == '0')
             query.where("estado", usuarioId);
+
+        console.log('listaPedidosClientesOperarioBodega :::::::::::::::::::::::::::', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query , true);
         return this.Glb.checkQueryAll(result);
     }

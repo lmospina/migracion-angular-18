@@ -1758,7 +1758,7 @@ class Query {
             order by e.descripcion ; `;
 
         var query = knex.raw(sql, data);
-        console.log('consultarDetallePedidoClientes', this.Glb.sql(query));
+        // console.log('consultarDetallePedidoClientes --------------------------------------- ', this.Glb.sql(query));
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, null, null, null, transaccion);
@@ -2931,6 +2931,8 @@ class Query {
                 where(knex.raw(Array.isArray(numeroPedido) ? `a.pedido_cliente_id in (${numeroPedido.join(',')})` :`a.pedido_cliente_id = ${numeroPedido}`)).
                 orderBy("a.fecha_registro", "desc");
         if (transaccion) query.transacting(transaccion);
+
+        console.log('obtenerResponsablesDelPedido :::::::::::::::::::::::::::', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true, transaccion);
         return this.Glb.query({result, transaccion});
     }
@@ -3227,7 +3229,7 @@ class Query {
         offset((pagina-1)*limite).
         orderBy("d.fecha", "asc");
 
-        // console.log('listaPedidosOperarioBodega :::::::::::::::::::::::::::::::::::::::::::::::', this.Glb.sql(query));
+        console.log('listaPedidosOperarioBodega :::::::::::::::::::::::::::::::::::::::::::::::', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query , true);
         return this.Glb.checkQueryAll(result);
     }

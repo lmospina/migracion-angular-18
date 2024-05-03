@@ -8,3 +8,130 @@
     </div>
 </div>
 
+<div class="panel panel-primary">
+    <div class="panel-heading title-detalle" align="center">Información Factura</div>
+    <div class="panel-body">
+        <div class="col-sm-12 container-factura-info">
+            <div class="col-sm-12">
+                <span>Factura: <label>{{notaTemporal?.temporal.encabezado.factura_proveedor}}</label></span>
+                <span>Proveedor: <label>{{notaTemporal?.temporal.encabezado.nombre_tercero}}</label></span>
+                <span>Usuario: <label>{{notaTemporal?.temporal.encabezado.usuario}}</label></span>
+            </div>
+            <div class="col-sm-12">
+                <span>SUBTOTAL: <label>{{notaTemporal?.temporal.encabezado.subtotalString}}</label></span>
+                <span>IVA: <label>{{notaTemporal?.temporal.encabezado.iva_totalString}}</label></span>
+                <span>RET-FTE: <label>{{notaTemporal?.retencionAnual.retencionFuenteString}}</label></span>
+                <span>RETE-ICA: <label>{{notaTemporal?.retencionAnual.retencionIcaString}}</label></span>
+                <span>RETE-IVA: <label>{{notaTemporal?.retencionAnual.retencionIvaString}}</label></span>
+                <span>DESCUENTO: <label>{{notaTemporal?.temporal.encabezado.valor_descuentoString}}</label></span>
+                <span>VALOR TOTAL: <label>{{notaTemporal?.temporal.encabezado.totalConRetencionesString}}</label></span>
+            </div>
+            <div class="col-sm-12" style="padding: 0px;">
+                <span class="col-sm-offset-10 col-sm-2 total-saldo" style="font-size: 14px; font-weight: bolder;">
+                    SALDO:
+                    <label style="font-size: 16px;">
+                        {{notaTemporal?.temporal.encabezado.totalSaldoString}}
+                    </label>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel panel-primary" style="margin-top: 1%;">
+    <div class="panel-heading title-detalle" align="center">Items Factura (Incluyen Iva)</div>
+    <div style="width: 100%;">
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_1 class="material striped"
+        [rows]="notaTemporal?.factura.detalle"
+        [headerHeight]="50" 
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="32"
+        [limit]="tabla.limit" 
+        [scrollbarH]="tabla.scrollH"
+        [rowClass]="getRowClass"
+        >
+        <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width" >
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <div *ngIf="(col.name != 'Op' && col.prop != 'valor' && col.prop != 'valorTotal' )">
+                    {{row[col.prop]}}
+                </div>
+                <div *ngIf="col.prop == 'valor'">
+                    {{row[col.prop] | currency}}
+                </div>
+                <div *ngIf="col.prop == 'valorTotal'">
+                    {{row[col.prop] | currency}}
+                </div>
+                <div *ngIf="col.name == 'Op'">
+                    <input class="inputCheckBoxTable" type="checkbox" [(ngModel)]="row.check" (change)="asignar('check', row)" (change)="toggleExpandRow(row)">
+                </div>
+            </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-row-detail [rowHeight]="150" #myDetailRow (toggle)="onDetailToggle($event)">
+            <ng-template let-row="row" let-expanded="expanded" ngx-datatable-row-detail-template>
+                <!-- <div style="align-content: center;    margin: 0 auto; width: 100%;"> -->
+                    <!-- <div [ngStyle]="{'width': '100%'}" style="   margin: 0 auto; width: 100%; border: 4px solid #2a4fc6;"> -->
+                        <div style="width: 100%; display: flex;">
+
+                            <app-dft-select-srch-ngx _width="100%" [value]="valueConceptoGeneral" [config]="config" [data]="listaConceptoGeneral"
+                                placeholder = "Concepto General" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueConceptoGeneral', $event)">
+                            </app-dft-select-srch-ngx>
+
+                            <app-dft-select-srch-ngx _width="100%" [value]="valueConceptoEspecifico" [config]="config" [data]="listaConceptoEspecifico"
+                                placeholder = "Concepto Especifico" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueConceptoEspecifico', $event)">
+                            </app-dft-select-srch-ngx>
+
+                            <mat-form-field style="width: 20%" class="dft_mr_right_5 dft_mr_left_5" >
+                                <mat-label>Valor Concepto</mat-label>
+                                <input matInput placeholder="Ingrese Valor" [(ngModel)]="valueValorConcepto" 
+                                    (valueChange)="asignar('valueValorConcepto', $event)">
+                            </mat-form-field>
+
+                            <mat-form-field style="width: 20%" class="dft_mr_right_5 dft_mr_left_5" >
+                                <mat-label>Observación</mat-label>
+                                <input matInput placeholder="Ingrese Observación" [(ngModel)]="valueObservacion" 
+                                    (valueChange)="asignar('valueObservacion', $event)">
+                            </mat-form-field>
+
+                        </div>
+                    <!-- </div> -->
+                <!-- </div> -->
+            </ng-template>
+        </ngx-datatable-row-detail>
+
+        </ngx-datatable>
+    </div>
+</div>
+
+<div class="panel panel-primary" style="margin-top: 1%;">
+    <div class="panel-heading title-detalle" align="center">Items en el Documento Temporal</div>
+    <div>
+        <!-- <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="notaTemporal?.factura.detalle"
+        [headerHeight]="50" 
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="32"
+        [limit]="tabla.limit" 
+        [scrollbarH]="tabla.scrollH"
+        >
+        <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                <div *ngIf="(col.name != 'Op' && col.prop != 'valor' && col.prop != 'valorTotal' )">
+                    {{row[col.prop]}}
+                </div>
+                <div *ngIf="col.prop == 'valor'">
+                    {{row[col.prop] | currency}}
+                </div>
+                <div *ngIf="col.prop == 'valorTotal'">
+                    {{row[col.prop] | currency}}
+                </div>
+                <div *ngIf="col.name == 'Op'">
+                    <input class="inputCheckBoxTable" type="checkbox" (change)="asignar('check', row)">
+                </div>
+            </ng-template>
+        </ngx-datatable-column>
+        </ngx-datatable> -->
+    </div>
+</div>

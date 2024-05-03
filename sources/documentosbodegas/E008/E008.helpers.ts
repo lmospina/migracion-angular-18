@@ -191,7 +191,9 @@ class E008Helper {
     async documentoTemporalClientes(empresaId, numeroPedido, tipoTerceroId, terceroId, observacion, usuarioId, trx = null){
         let bodegasDocId = 0;
         let valido = await this.__validarEstadoPedidoDesasignadoClientes(numeroPedido, usuarioId, trx);
-        if(!valido) { trx.rollback(); throw {msg: 'No se puedo crear el temporal de Clientes ya que no paso la validación de estado'}};
+        if(!valido) { 
+            trx.rollback(); throw {msg: 'No se puedo crear el temporal de Clientes ya que no paso la validación de estado'}
+        };
         let docTmpId = this.ingresarDespachoClientesTemporal(bodegasDocId, empresaId, numeroPedido, tipoTerceroId, terceroId, observacion, usuarioId, trx)
         return docTmpId;
     }
@@ -209,7 +211,9 @@ class E008Helper {
         let responsables = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.obtenerResponsablesDelPedido(numeroPedido, trx);
         console.log('responsables ::::::::::', responsables);
         if(responsables.length){
-            if(responsables[0].estado == '1' && responsables[0].usuario_id_responsable == usuarioId) continuar = true;
+            if(responsables[0].estado == '1' && responsables[0].usuario_id_responsable == usuarioId){
+                continuar = true;
+            } 
         }
         return continuar;
     }

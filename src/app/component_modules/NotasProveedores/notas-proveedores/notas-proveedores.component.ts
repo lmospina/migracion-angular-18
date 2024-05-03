@@ -80,9 +80,9 @@ export class NotasProveedoresComponent implements OnInit, AfterViewInit {
   async crearNotaProveedor(row){
     const dialogRef = this.dialog.open(CrearNotasProveedoresComponent, {
       data: row,
-      maxWidth: '70vw',
-      maxHeight: '35vh',
-      height: '100%',
+      maxWidth: '95vw',
+      // maxHeight: '35vh',
+      // height: '100%',
       width: '100%', 
       animation: { to: 'bottom' }
     });

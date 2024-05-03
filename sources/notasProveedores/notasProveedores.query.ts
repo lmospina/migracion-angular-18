@@ -319,7 +319,7 @@ class notasProveedoresQuery {
     async conceptosGenerales(){
         var query = knex.select([
             'codigo_concepto_general as codigo',
-            'descripcion_concepto_general as nombre'
+            'descripcion_concepto_general as descripcion'
         ])
             .from('glosas_concepto_general').orderBy('codigo_concepto_general');
 
@@ -332,7 +332,7 @@ class notasProveedoresQuery {
         var query = knex('glosas_concepto_general_especifico as a')
             .select([
                 'b.codigo_concepto_especifico as codigo',
-                'descripcion_concepto_especifico as nombre'
+                'descripcion_concepto_especifico as descripcion'
             ])
             .innerJoin('glosas_concepto_especifico as b', 'a.codigo_concepto_especifico', 'b.codigo_concepto_especifico')
             .where('a.codigo_concepto_general', obj.conceptoGeneral)
@@ -341,7 +341,7 @@ class notasProveedoresQuery {
         // console.log("conceptosEspecificos Query ---------------------------------- ", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query , true);
         result.payload.forEach(element => {
-            element.nombre = element.nombre.toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
+            element.descripcion = element.descripcion.toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
         });
         return this.Glb.checkQueryAll(result);
     }

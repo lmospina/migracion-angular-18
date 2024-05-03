@@ -157,6 +157,7 @@ export class SelcccionarLoteComponent implements OnInit {
                 if(temporalId)
                     this.pedido.temporal = { documento_temporal_id: temporalId };
             }
+            
             if(this.pedido.temporal?.documento_temporal_id){
                 if(await this.agregarItemADocumento(row)){
                     this.pedido.producto.cantidad_pendiente = parseInt(this.pedido.producto.cantidad_pendiente) - cantidadIngresada;

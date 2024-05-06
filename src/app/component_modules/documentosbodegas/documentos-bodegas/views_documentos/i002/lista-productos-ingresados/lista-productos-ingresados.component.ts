@@ -167,6 +167,13 @@ export class listaProductosIngresados implements OnInit {
         await this.listarDetalleOrdenCompra()
     }
 
+    validarTmp(row)
+    {
+        // console.log("validarTmp == ",(row.tmp == true && row.item_id==row.item_id_compras));
+        
+        return (row.tmp == true && row.item_id==row.item_id_compras)?true:false;
+    }
+
     ngOnDestroy() {}
 
     // -------------------------- Tabla -------------------------- \\
@@ -203,6 +210,10 @@ export class listaProductosIngresados implements OnInit {
                 this.listaDetalleOrdenCompra.forEach(objeto => {
                     // objeto.validadetalle = 0
                     // this.ejecutarEnPadre.emit()
+                    console.log("producto >>>  ", objeto);
+                    console.log("validarTmp == ",(objeto.tmp == true && objeto.item_id==objeto.item_id_compras));
+
+
                 })
                 await this.deshabilitarFilas()
                 await this.validacionProductoXAutorizar()
@@ -309,6 +320,13 @@ export class listaProductosIngresados implements OnInit {
                     helpers: 'I002',
                     bodegaDestino: ''
                 }
+                console.log("obj >>>>>>>>>> ", obj);
+                
+                // if (true) {
+                //     this._snackBar.open('error controlado!', 'w')     
+                //     return;
+                // }
+
 
                 const response = await this.service.post('addItemDocTemporal', obj);
                 if(this._snackBar.valError(response)) return [];

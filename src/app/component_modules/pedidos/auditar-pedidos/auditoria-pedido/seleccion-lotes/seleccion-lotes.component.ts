@@ -70,6 +70,7 @@ export class SeleccionLotesComponent implements OnInit {
         if(this._snackBar.valError(listado)) return;
         this.productos = listado.payload;
         this.pedido.disponibilidad.existenciasProductos = this.marcarSeparados(this.pedido.disponibilidad?.existenciasProductos);
+        this.inicializarTabla();
 
     }
 

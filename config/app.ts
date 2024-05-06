@@ -31,6 +31,7 @@ import E008Routes from '../routes/documentosBodegas/E008.routes';
 import asignacionPedidos from '../routes/asignacionPedidos.routes';
 import separacionPedidos from '../routes/separacionPedidos.routes';
 import facturacionProveedores from '../routes/facturacionProveedores.routes';
+import sincronizacionDocumentos from '../routes/sincronizacionDocumentos.routes';
 import rotulos from '../routes/rotulos.routes';
 import validacionDespachos from '../routes/validacionDespachos.routes';
 import auditoriaPedidos from '../routes/auditoriaPedidos.routes';
@@ -204,6 +205,7 @@ export class App {
         this.app.use(_path+'/I008', I008Controller);
         this.app.use(_path+'/I011', I011Controller);
         this.app.use(_path+'/E017', E017Controller);
+        this.app.use(_path+'/sincronizacionDocumentos', sincronizacionDocumentos);
 
         //     let filename = file.replace('.ts','')
         //     let name = file.replace('.routes.ts','')

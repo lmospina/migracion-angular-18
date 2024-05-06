@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import Tabla from 'src/app/helpers_g/tabla';
 import { FacturacionProveedoresService } from 'src/app/services/FacturacionDespachos/facturacion-proveedores/facturacion-proveedores.service';
@@ -9,7 +9,7 @@ import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
   templateUrl: './facturas-generadas-fact-proveedores.component.html',
   styleUrls: ['./facturas-generadas-fact-proveedores.component.scss']
 })
-export class FacturasGeneradasFactProveedoresComponent implements OnInit {
+export class FacturasGeneradasFactProveedoresComponent implements OnInit, AfterViewInit {
 
   @Input() tipos_terceros: any = [];
 
@@ -27,6 +27,8 @@ export class FacturasGeneradasFactProveedoresComponent implements OnInit {
   loading: boolean = false;
   colums: any = { ...this.tabla.columnas };
   config  = {ctrl: this};
+  @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
+  opened_: any;
 
   constructor(
     public tabla: Tabla,
@@ -68,12 +70,22 @@ export class FacturasGeneradasFactProveedoresComponent implements OnInit {
   
   async sincronizar(row)
   {
+    console.log("row en sincronizar >>>>>>>>> ", row);
+    
+    var obj = {};
+    obj['documentos'] = [{
+      codigoProveedor: row.codigo_proveedor_id,
+      documentoNumero: row.numero_factura,
+      servicio: 11
+    }]
 
-    var obj = {
+    this.service.comunicacionesService.showLoader();
+    let sincronizarFi = await this.service.post('sincronizarDocumentos', obj, 'sincronizacionDocumentos' );
+    this.service.comunicacionesService.hideLoader();
+    if (this._snackBar.valError(sincronizarFi)) return;
+    console.log("sincronizarFi *--*-*-*-*-*-* ", sincronizarFi);
+    this._snackBar.open(sincronizarFi.payload);
 
-    }
-
-    let sincronizarFi = await this.service.post('sincronizarFi', obj);
 
   }
 
@@ -115,6 +127,7 @@ export class FacturasGeneradasFactProveedoresComponent implements OnInit {
     this.tiposBusqueda = this.tiposBusqueda.concat(this.tipos_terceros);
     console.log("tiposBusqueda >>>>>>>>>> ", this.tiposBusqueda);
     this.tipoBusqueda = this.tiposBusqueda[0]
+    this.subscribeOpenedMenu();
   }
 
   
@@ -126,18 +139,30 @@ export class FacturasGeneradasFactProveedoresComponent implements OnInit {
     let columns:any = [
         {name: 'Prefijo', prop: 'prefijo_numero_ingreso', porcent: 7},
         {name: '#Factura', prop: 'numero_factura', porcent: 7},
-        {name: 'Proveedor', prop: 'nombre_tercero', porcent: 9},
-        {name: 'Total', prop: 'valor_factura', porcent: 24},
-        {name: 'Descuento', prop: 'valor_descuento', porcent: 6},
-        {name: 'Usuario', prop: 'nombre', porcent: 13},
-        {name: 'Observaciones', prop: 'observaciones', porcent: 24},
-        {name: 'Observaciones WS', prop: 'mensaje', porcent: 5},
-        {name: 'Detalle',  prop: 'dft_action', porcent: 5},
-        {name: 'DUSOFT FI',  prop: 'dft_action', porcent: 5},
+        {name: 'Proveedor', prop: 'nombre_tercero', porcent: 12},
+        {name: 'Total', prop: 'valor_factura', porcent: 5},
+        {name: 'Descuento', prop: 'valor_descuento', porcent: 5},
+        {name: 'Usuario', prop: 'nombre', porcent: 11},
+        {name: 'Observaciones', prop: 'observaciones', porcent: 22},
+        {name: 'Observaciones WS', prop: 'mensaje', porcent: 18},
+        {name: 'Detalle',  prop: 'dft_action', porcent: 4},
+        {name: 'DUSOFT FI',  prop: 'dft_action', porcent: 8},
     ];
     this.colums.cols = columns;
 }
+ngAfterViewInit(): void {
+  const item = this.my_table_.nativeElement;
+  new ResizeObserver((entries) => {
+    this.colums.cols = this.tabla.responseTabla(this.colums.cols, entries);
+  }).observe(item);
+}
 
-
+subscribeOpenedMenu(){
+  this.service.comunicacionesService.opened_.subscribe(opened_ => {
+    this.opened_ = opened_;
+    console.log("cambió opened");
+    this.tabla.resizeTable(600);
+  })
+}
 
 }

@@ -106,21 +106,4 @@ export default class facturacionProveedoresController {
         res.send(this.Global.r(error));;
     }
     
-    async sincronizarFi(req: Request, res: Response)
-    {
-        let data: any = req.body;
-        
-        let campos = [
-            {op: 'codigoProveedor', txt: 'codigo de proveedor'},
-            {op: 'numeroFactura', txt: 'numero de factura'},
-        ]
-
-        let validacion = this.Global.validarCampos(data, campos);
-        if(validacion) throw {msg: validacion};
-        data.serverUrl = this.Global.getReqReferer(req)
-        
-        let error = await this.facturacionProveedoresHelpers.sincronizarFi(data);
-        res.send(this.Global.r(error));;
-    }
-
 }

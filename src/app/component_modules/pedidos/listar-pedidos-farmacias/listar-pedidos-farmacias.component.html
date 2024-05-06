@@ -47,7 +47,9 @@
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width div_center" [prop]="col.prop" [name]="col.name" [width]="col.width" >
         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
             <div *ngIf="(col.name == 'Estado Actual')" class="div_center">
-                <button [class]="tabla.getDescripcionEstadoPedidoFarmacia(row.estado_actual_pedido)">{{ row.descripcion_estado_actual_pedido }}</button>
+                <button [class]="tabla.getDescripcionEstadoPedidoFarmacia(row.estado_actual_pedido)">
+                    <i class="bi bi-lock-fill" *ngIf="row.estado_separacion!=null"></i>
+                    {{ row.descripcion_estado_actual_pedido }}</button>
             </div>
             <div *ngIf="(col.name == 'PF - PC')" class="div_center">
                 <span class=""> {{ row.numero_pedido }} <a href="#" *ngIf="(row.pedido_cliente > 0)" title='Numero Pedido Cliente'>- {{ row.pedido_cliente }}</a></span>

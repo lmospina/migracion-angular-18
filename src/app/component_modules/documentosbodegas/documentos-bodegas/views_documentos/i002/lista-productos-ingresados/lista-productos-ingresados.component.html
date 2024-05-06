@@ -12,8 +12,15 @@
         >
         <ngx-datatable-column *ngFor="let col of tablaProductos.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <span *ngIf="(col.prop !== 'cantidad_recibida' && col.prop !== 'lote_temp' && col.prop !== 'lote_temp' && col.prop !== 'fecha_vencimiento_temp' && col.prop !== 'valor' && col.name !== 'Opcion')">
+                <span *ngIf="(col.prop !== 'cantidad_recibida' && col.prop !== 'lote_temp' && col.prop !== 'lote_temp' && col.prop !== 'fecha_vencimiento_temp' && col.prop !== 'valor' && col.name !== 'Opcion' && col.name !== 'Cantidad')">
                     {{row[col.prop]}}
+                </span>
+
+                <span *ngIf="(col.name == 'Cantidad' && row['cantidadpendiente'] > 0)">
+                    {{row['cantidadpendiente']}}
+                </span>
+                <span *ngIf="(col.name == 'Cantidad' && row['cantidadpendiente'] <= 0)">
+                    {{row['cantidad_solicitada']}}
                 </span>
     
                 <div *ngIf="col.prop === 'cantidad_recibida'">
@@ -21,7 +28,7 @@
                         <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="listaDetalleOrdenCompra[rowIndex][col.prop]" [ngModelOptions]="{standalone: true}"
                         (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="0"
                         (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"
-                        [disabled]="row['validadetalle'] == 2 || row['validadetalle'] == 0"/>
+                        [disabled]="(row['validadetalle'] == 2 || row['validadetalle'] == 0) || validarTmp(row)"/>
                     </span>
                 </div>
                 <div *ngIf="col.prop === 'lote_temp'">
@@ -29,23 +36,23 @@
                         <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput [ngModel]="listaDetalleOrdenCompra[rowIndex][col.prop]" [ngModelOptions]="{standalone: true}"
                         (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="Lote"
                         (ngModelChange)="editing[rowIndex + -col.prop] = false"
-                        [disabled]="row['validadetalle'] == 2 || row['validadetalle'] == 0"/>
+                        [disabled]="(row['validadetalle'] == 2 || row['validadetalle'] == 0) || validarTmp(row)"/>
                     </span>
                 </div>
                 <div *ngIf="col.prop === 'fecha_vencimiento_temp'" style="text-align: center; margin-top: -12px;">   
                     <app-dft-date-picker _width="60%" class="dft_mr_right_10" _typeFecha="vacio" [_label]="'Mes/Dia/Año'"
                     (valueChange)="asignar('fechaVencimiento', $event)" (valueChange)="asignarFecha(rowIndex)"
-                    [inputDisabled]="row['validadetalle'] == 2 || row['validadetalle'] == 0"></app-dft-date-picker>                
+                    [inputDisabled]="(row['validadetalle'] == 2 || row['validadetalle'] == 0) || validarTmp(row)"></app-dft-date-picker>                
                 </div>
                 <div *ngIf="col.prop === 'valor'">
                     <span [title]="validaTitulo()" (click)="editing[rowIndex + -col.prop] = true">
                         <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="listaDetalleOrdenCompra[rowIndex][col.prop]" [ngModelOptions]="{standalone: true}"
                         (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="0"
                         (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"
-                        [disabled]="row['validadetalle'] == 2 || row['validadetalle'] == 0"/>
+                        [disabled]="(row['validadetalle'] == 2 || row['validadetalle'] == 0 || validarTmp(row))"/>
                     </span>
                 </div>
-                <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'" [hidden]="row['validadetalle'] == 2">
+                <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'" [hidden]="row['validadetalle'] == 2 || validarTmp(row)">
                     <span [title]="validaTitulo()" (click)="editing[rowIndex + -col.prop] = true">
                         <button style="font-size: x-large; color: #7c7c7c;" title="Agregar producto" 
                         [disabled]="row['validadetalle'] == 0" mat-icon-button
@@ -59,7 +66,7 @@
                         </button>
                     </span>
                 </div>
-                <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'" [hidden]="row['validadetalle'] == 0 && row['validadetalle'] == 1 || row['validadetalle'] != 2">
+                <div class="dft_flex_nowrap dft_align_center" *ngIf="col.name === 'Opcion'" [hidden]="(row['validadetalle'] == 0 && row['validadetalle'] == 1 || row['validadetalle'] != 2) || !validarTmp(row)">
                     <button style="font-size: x-large; color: #c07878;" 
                     [disabled]="true" mat-icon-button>                        
                         <i class="bi bi-exclamation-circle-fill"></i>

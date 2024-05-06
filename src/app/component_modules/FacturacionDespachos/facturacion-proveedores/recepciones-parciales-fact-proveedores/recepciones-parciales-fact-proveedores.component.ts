@@ -141,6 +141,10 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit, Aft
         disableClose: true,
         data: obj,
       });
+
+      dialogRef.afterClosed().subscribe(async result => {
+        this.buscarFacturas();
+    })
     
   }
 

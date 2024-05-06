@@ -26,8 +26,6 @@ router.route('/consultarFacturaProveedor')
 router.route('/reporteFactura')
     .get((req: any, res: any) => tcWrapper(FacturacionProveedores.reporteFactura, wrap, req, res)());
 
-router.route('/sincronizarFi')
-    .post((req: any, res: any) => tcWrapper(FacturacionProveedores.sincronizarFi, wrap, req, res)());
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente PedidosCliente'));

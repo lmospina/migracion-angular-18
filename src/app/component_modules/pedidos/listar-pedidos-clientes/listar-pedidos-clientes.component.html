@@ -44,7 +44,9 @@
       <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
             <div *ngIf="(col.name == 'Estado Actual')" class="div_center">
-                <button [class]="row.estado == '1' ? tabla.getDescripcionEstadoPedido(row.estado_actual_pedido) : tabla.getDescripcionEstadoCotizacion(row.estado)">{{ row.estado == '1' ? row.descripcion_estado_actual_pedido : row.descripcion_estado }}</button>
+                <button [class]="row.estado == '1' ? tabla.getDescripcionEstadoPedido(row.estado_actual_pedido) : tabla.getDescripcionEstadoCotizacion(row.estado)">
+                  <i class="bi bi-lock-fill" *ngIf="row.estado_separacion!=null"></i>
+                  {{ row.estado == '1' ? row.descripcion_estado_actual_pedido : row.descripcion_estado }}</button>
             </div>
             <div class="div_center">
                 <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.name == 'Opciones')" title="Opciones">

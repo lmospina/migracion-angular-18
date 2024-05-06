@@ -1,6 +1,6 @@
 <div style="width: 100%;">
     <div style="text-align: center; padding-bottom: 5px;">
-        <h1 style="margin-bottom:5px; display: inline;">Lotes Del Producto</h1>
+        <h1 style="margin-bottom:5px; display: inline;">Lotes Del Producto!!!</h1>
         <button mat-icon-button class="close-button" [mat-dialog-close]="true">
             <mat-icon class="close-icon" color="warn">close</mat-icon>
         </button>
@@ -51,7 +51,7 @@
                 <div class="div_center">
                     <div *ngIf="(col.name == 'Cantidad')">
                         <input *ngIf="(row.x == false)" class="_input" type="text" [value]="row.x == false ? '¡LOTE VENCIDO!' : ''" disabled="true" />
-                        <input *ngIf="!(row.x == false)" class="_input" type="text" [(ngModel)]="row.cantidad" [disabled]="row.separado" />
+                        <input *ngIf="!(row.x == false)" class="_input" type="text" [(ngModel)]="row.cantidad" [disabled]="row.separado || row.seleccionado==true" />
                     </div>
                     <div *ngIf="(col.name == 'Opciones')" class="div_center" >
                         <button mat-button [class]="row.seleccionado ? '_bg_success _color_white dft_mr_right_5' : '_bg_primary _color_white dft_mr_right_5'" (click)="row.seleccionado ? anularSeparacion(row) : agregarItemADocumento(row)">

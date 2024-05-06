@@ -2039,6 +2039,8 @@ class DocumentosBodegasQuery {
     }
 
     async insertarRecepcionParcialDetalle(obj: any, transaccion = null){
+        console.log("obj en insertarRecepcionParcialDetalle >>>>> ", obj);
+        
         let sql = `insert
         into
             "inv_recepciones_parciales_d"
@@ -2049,7 +2051,7 @@ class DocumentosBodegasQuery {
         let query = knex.raw(sql)
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        // console.log("insertarRecepcionParcialDetalle Query ---------------------------------- "/*, query.toString()*/);
+        console.log("insertarRecepcionParcialDetalle Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result, 'Error al insertar recepcion parcial cabecera', null, null, transaccion);
     }
 

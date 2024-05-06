@@ -121,6 +121,7 @@ export class FacturarRecepcionesParcialesComponent implements OnInit {
 
   async facturar()
   {    
+    this.service.comunicacionesService.showLoader();
     console.log("typeof fechaFactura >>> ",this.fechaFactura, " -> ",     typeof this.fechaFactura);
     console.log("typeof fechaRadicacion >>> ",this.fechaRadicacion, " -> ",     typeof this.fechaRadicacion);
     console.log("typeof fechaVencimiento >>> ",this.fechaVencimiento, " -> ",     typeof this.fechaVencimiento);
@@ -148,6 +149,7 @@ export class FacturarRecepcionesParcialesComponent implements OnInit {
     
     
     let ingresar_factura = await this.service.post('ingresar_factura', obj);
+    this.service.comunicacionesService.hideLoader();
     if (this._snackBar.valError(ingresar_factura)) { return;}
 
     let namePdf = '../../../../assets/documents_generated/generals/'+ingresar_factura.payload.namePdf
@@ -159,9 +161,9 @@ export class FacturarRecepcionesParcialesComponent implements OnInit {
     setTimeout(() => {
         var response_html = namePdf.replace('.pdf', '.pdf')
         window.open(response_html, '_blank')
+        this.onClose();
     }, 4000);
 
-    
   }
 
   ngOnInit(): void {

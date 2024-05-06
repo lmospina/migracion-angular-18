@@ -84,6 +84,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
+        
         this.consultarTiposUrgencia();
         this.listarLaboratorios();
         const state:any = this.location.getState();
@@ -128,6 +129,9 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
         //     }
         // }
         this.inicializarTabla();
+        console.log("permisos >>>>>>>>>> ", this.permisos);
+        console.log("numeroPedido >>>>>>>>>> ", this.pedido.numeroPedido);
+
     }
 
 
@@ -411,7 +415,9 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
     }
 
     onHabilitarCantidad(data){
-        return data.cantidad_solicitada === data.cantidad_pendiente;
+        console.log("veamos la cantidad pendiente >> ", data.cantidad_pendiente);
+
+        return data.cantidad_solicitada > 0;
     }
 
 
@@ -425,7 +431,7 @@ export class GestionarPedidosFarmaciasComponent implements OnInit {
 
     async onModificarCantidad($event, producto) {
         if (this.form.enterOrNoButton($event.which)){
-            if(producto.cantidad_solic >=  producto.cantidad_solicitada || producto.cantidad_solic < 0 || (producto.cantidad_solic < producto.cantidad_pendiente && producto.cantidad_solicitada != producto.cantidad_pendiente)){
+            if(producto.cantidad_solic >  producto.cantidad_solicitada || producto.cantidad_solic < 0 || (producto.cantidad_solic < producto.cantidad_pendiente && producto.cantidad_solicitada != producto.cantidad_pendiente)){
                 this._snackBar.open('Cantidad no valida', 'e');
                 producto.cantidad_solic = producto.cantidad_solicitada;
             } else {

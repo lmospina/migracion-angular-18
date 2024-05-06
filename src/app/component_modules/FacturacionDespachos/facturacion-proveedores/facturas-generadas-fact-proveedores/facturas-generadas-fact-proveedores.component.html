@@ -47,7 +47,7 @@
 
                 
 
-                <button mat-button  *ngIf="(col['name'] === 'DUSOFT FI')" style="text-align: center;" (click)="impimirPDF(row)"> 
+                <button mat-button  *ngIf="(col['name'] === 'Detalle')" style="text-align: center;" (click)="impimirPDF(row)"> 
                     <i class="bi bi-filetype-pdf"></i>
                 </button>
                 <button mat-button  *ngIf="(col['name'] === 'DUSOFT FI')" [disabled]="esSicronizado(row)" [ngClass]="(esSicronizado(row))?'_bg_success':'_bg_danger'" class="_color_white" style="text-align: center;" (click)="sincronizar(row)"> 

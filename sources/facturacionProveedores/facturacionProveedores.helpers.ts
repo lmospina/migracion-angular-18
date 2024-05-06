@@ -6,11 +6,13 @@ import fcProveedores from './facturacionProveedores.query';
 // import pedidosFarmaciasQuery from '../pedidosFarmacias/pedidosFarmacias.query';
 import { format } from 'date-fns';
 import UrlsExternas  from '../../lib/UrlsExternas';
+import sDocHelper from '../sincronizacionDocumentos/sincronizacionDocumentos.helpers';
 
 
 class facturacionProveedoresHelpers {
   dsbsQry: DocumentosBodegasQuery;
   fcProveedores: fcProveedores;
+  sDocHelper: sDocHelper;
 //   pedidosFarmaciasQuery: any;
   Error: Error;
   redis_client: any;
@@ -19,6 +21,7 @@ class facturacionProveedoresHelpers {
   constructor() {
     this.dsbsQry = new DocumentosBodegasQuery();
     this.fcProveedores = new fcProveedores();
+    this.sDocHelper = new sDocHelper();
     // this.pedidosFarmaciasQuery = new pedidosFarmaciasQuery();
     this.Error = new Error();
     this.redis_client = new Redis().redis_client;
@@ -146,7 +149,31 @@ class facturacionProveedoresHelpers {
 
       await this.__ingresar_FacturaDetalle(obj.recepciones, parametros, trx)
       trx.commit();
-      // throw { msg: 'Forzado!!!!!!!!!!!!!' };
+      var documentos =
+      {
+          codigoProveedor: obj.recepciones[0].codigo_proveedor_id,
+          documentoNumero: obj.numeroFactura,
+          servicio: 11
+        }
+
+      var data_sincronizar = {
+        documentos: [documentos],
+        empresaId: obj.empresaId,
+        centroUtilidadId: obj.centroUtilidadId,
+        bodegaId: obj.bodegaId,
+        usuarioId: obj.usuarioId,
+        nombreUsuario: obj.nombreUsuario
+      }
+      
+      
+      trx.commit();
+      try {
+        await this.sDocHelper.sincronizarDocumentos(data_sincronizar);
+        
+      } catch (error) {
+        console.log("error al sincronizar!!!!");
+      }
+
       let reportefacturacion = await this.__reporteFactura(parametros)
       return reportefacturacion;
       
@@ -304,7 +331,7 @@ class facturacionProveedoresHelpers {
       nombreUsuario: null}
     var info_nota = {};
 
-    let resultado = await this.fcProveedores.consultarFacturaProveedor(parametros)
+    let resultado = await this.fcProveedores.consultarFacturaProveedor(parametros);
     cabeceraFactura = resultado;
     parametros.anio = cabeceraFactura[0].anio_factura;
       console.log("veammos eñ parametros >>> ", parametros);
@@ -334,6 +361,10 @@ class facturacionProveedoresHelpers {
       impuesto_cree: 0
     };
 
+    cabeceraFactura[0].porcentajeRtf = ('porcentajeRtf' in cabeceraFactura[0])? cabeceraFactura[0].porcentajeRtf: parseFloat(cabeceraFactura[0].porcentajertf);
+    cabeceraFactura[0].porcentajeIca = ('porcentajeIca' in cabeceraFactura[0])? cabeceraFactura[0].porcentajeRtf: parseFloat(cabeceraFactura[0].porcentajeica);
+    cabeceraFactura[0].porcentajeReteiva = ('porcentajeReteiva' in cabeceraFactura[0])? cabeceraFactura[0].porcentajeRtf: parseFloat(cabeceraFactura[0].porcentajereteiva);
+    cabeceraFactura[0].porcentajeCree = ('porcentajeCree' in cabeceraFactura[0])? cabeceraFactura[0].porcentajeRtf: parseFloat(cabeceraFactura[0].porcentajecree);
     let result4 = await this.__impuestos(detalleFactura, impuestos[0], valores2, cabeceraFactura[0])
     valores = result4;
 
@@ -360,11 +391,17 @@ class facturacionProveedoresHelpers {
 
       let solicitudesPorNota = [];
 
-      result5.map(item => {
+      // result5.map(async item => {
+      //   solicitudesPorNota.push(        
+      //     await this.obtenerValoresNota(item, datos, true)
+      //   )
+      // })
+
+      for (const item of result5) {
         solicitudesPorNota.push(        
-          this.obtenerValoresNota(item, datos, true)
+          await this.obtenerValoresNota(item, datos, true)
         )
-      })
+      }
       
       let valoresNotaUnificados = await this.unificarValoresNota(solicitudesPorNota)
       datosSolicitudPago = await this.obtenerValoresSolicitudPago(valoresNotaUnificados, datos, true)
@@ -448,7 +485,7 @@ class facturacionProveedoresHelpers {
     var subtotal_nota = (obtenerValoresNota) ? parseFloat(valoresNotaUnificados.subtotalNota) : 0;
     var valorNota = (obtenerValoresNota) ? valoresNotaUnificados.valorNota : 0;
     var iva_solicitud_pago = datos.valores._iva + iva_nota; //se suma sea debito o crédito, porque si es crédito el valor será negativo y por tanto se hará la resta
-    var subtotal_solicitud_pago = datos.valores.SubTotal + subtotal_nota; //se suma sea debito o crédito, porque si es crédito el valor será negativo y por tanto se hará la resta
+    var subtotal_solicitud_pago = datos.valores._subTotal + subtotal_nota; //se suma sea debito o crédito, porque si es crédito el valor será negativo y por tanto se hará la resta
     subtotal_solicitud_pago = subtotal_solicitud_pago < 0 ? 0 : subtotal_solicitud_pago;
     // console.log("valoresNotaUnificados = ",valoresNotaUnificados, "obtenerValoresNota = ", obtenerValoresNota);
     var datosSolicitudPago = {
@@ -472,6 +509,10 @@ class facturacionProveedoresHelpers {
   }
 
   async obtenerValoresNota(nota, datos, obtenerValoresNota){
+    
+    nota = (Array.isArray(nota[0]))?nota: [nota];
+    console.log("nota >>> ", nota);
+
     var iva_nota = parseFloat("0");
     var subtotal_nota = parseFloat("0");
     var valor_nota = parseFloat("0");
@@ -654,24 +695,6 @@ class facturacionProveedoresHelpers {
 
     let consultarFacturaProveedor = await this.fcProveedores.consultarFacturaProveedor(obj);
     return consultarFacturaProveedor;
-  }
-
-  async sincronizarFi(obj)
-  {
-
-
-    var parametros = [];
-
-    parametros[0] = obj.empresaId;
-    parametros[1] = obj.codigoProveedor;
-    parametros[2] = obj.numeroFactura;
-
-
-    var param = { param: parametros, funcion: 'cuentas_x_pagar_fi' };
-
-
-    
-    
   }
 
 

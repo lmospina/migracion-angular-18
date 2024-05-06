@@ -29,7 +29,7 @@ class AutorizacionesQuery {
         let query = knex.raw(sql, {1: numeroPedido, 2: codigoProducto});
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar autorización producto', null, null, transaccion);
+        return this.Glb.query({result, transaccion});
     }
 
     /**

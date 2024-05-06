@@ -10,6 +10,7 @@ const PENITAS = (Settings.prod) ? "https://dusoft.clipesincelejo.com/ws/" : "htt
 const SANTASOFIA = (Settings.prod) ? "https://dusoft.clinicasantasofia.com/ws/" : "https://dusoftimp.cosmitet.net/implementacion/buenaventura/asistencial/ws/";
 const CUCUTA = (Settings.prod) ? "http://10.200.1.22/MD/asistencial/ws/" : "http://10.200.1.22/MD/ws/DocumentosEFC/WebServices.php?wsdl";
 const SERVICIOREMISIONES = (Settings.prod) ? "ws_remision_medicamentos_insumos.php?wsdl" : "FacturacionClienteRemision/WebServices.php?wsdl";
+const FINANCIEROCOSMITET = (Settings.prod) ? "https://fi.dc.cosmitet.net/SinergiasFinanciero3-ejb" : "http://devcosmitet.fidev.cosmitet.net/SinergiasFinanciero3-ejb";
 
 const fi = (Settings.prod) ? "http://10.90.0.2/APP/APP_2023/":"http://10.90.0.2/APP/PRUEBAS_ANDRES_GONZALEZ/";
 
@@ -37,7 +38,16 @@ const UrlsExternas = {
             CUCUTA:{
                 E008: `${CUCUTA}DocumentosEFC/WebServices.php?wsdl`
             }
-        }
+        },
+        FINANCIERO:{
+            DUANA:`${FINANCIERODUANA}/getGestionInformacionContableWS/getGestionInformacionContableWS?wsdl`,
+            COSMITET:`${FINANCIEROCOSMITET}/getGestionInformacionContableWS/getGestionInformacionContableWS?wsdl`
+        },
+        financieroDuanaNotaDebitoCuentasPorPagar: `${FINANCIERODUANA}/gestionNotasDebitoWS/gestionNotasDebitoWS?wsdl`,
+        financieroCosmitetNotaDebitoCuentasPorPagar: `${FINANCIEROCOSMITET}/gestionNotasDebitoWS/gestionNotasDebitoWS?wsdl`,
+        financieroDuanaNotaCreditoCuentasPorPagar: `${FINANCIERODUANA}/gestionNotasCreditoWS/gestionNotasCreditoWS?wsdl`,
+        financieroCosmitetNotaCreditoCuentasPorPagar: `${FINANCIEROCOSMITET}/gestionNotasCreditoWS/gestionNotasCreditoWS?wsdl`,
+        
     },
     FACTURACION_ELECTRONICA:{
         SHA1: (Settings.prod) ? 'Basic RjAwMDFEWUxUREE6M2EzOWE3ZGQ4NzMyMjM1ZTVmYjMyODJkOGMwNDBiMmFkMDQxNjU2MQ==' : 'Basic RjAxNzFEWURVQU5BWTozYTM5YTdkZDg3MzIyMzVlNWZiMzI4MmQ4YzA0MGIyYWQwNDE2NTYx',
@@ -50,10 +60,11 @@ const UrlsExternas = {
         // FACTURA: `${certicamara}/CertiFacturaServicios/ServiciosEmitirFacturaElectronica?wsdl`,
         // CONSULTA_FACTURA: `${certicamara}/consulta-documentos/consulta-documentos.wsdl`,
 
-    },
-    FI:{
-        DUSOFT_FI: `${fi}wsSincronizacionDusoftFI.php?wsdl`
     }
+    // FI:{
+    //     DUSOFT_FI: `${fi}wsSincronizacionDusoftFI.php?wsdl`
+    // },
+    
 
 
 

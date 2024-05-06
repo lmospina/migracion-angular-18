@@ -386,13 +386,46 @@ class Query {
 
 
     async consultarFacturaProveedorDetalle(obj){
+        // var columnas = [
+        //     "a.codigo_producto",
+        //     "a.porc_iva",
+        //     "a.cantidad",
+        //     "a.valor",
+        //     "a.lote",
+        // knex.raw("to_char(a.fecha_vencimiento,'DD/MM/YYYY') as fecha_vencimiento"),
+        //     "a.numero_factura",
+        //     "a.item_id",
+        //     "a.cantidad_devuelta",
+        //     "a.codigo_proveedor_id",
+        //     "b.prefijo",
+        //     "b.numero",
+        //     "b.orden_pedido_id",
+        //     "e.sw_insumos",
+        //     "e.sw_medicamento",
+        //     "d.codigo_cum",
+        //     knex.raw("fc_descripcion_producto(a.codigo_producto) as descripcion"),
+        //     knex.raw("b.prefijo||'-'||b.numero as recepcion_parcial_id"),
+        //     knex.raw("(a.valor/((a.porc_iva/100)+1)) as valor_unitario"),
+        //     knex.raw("(a.valor-(a.valor/((a.porc_iva/100)+1))) as iva"),
+        //     knex.raw("((a.valor/((a.porc_iva/100)+1))*a.cantidad) as subtotal"),
+        //     knex.raw("(a.valor * a.cantidad) as subtotal"),
+        //     // knex.raw("((a.valor-(a.valor/((a.porc_iva/100)+1)))*a.cantidad) as iva_total"),
+        //     knex.raw("(a.valor * a.cantidad)*(a.porc_iva / 100) as iva_total"),            
+        //     // knex.raw("(a.valor * a.cantidad) as total"),
+        //     knex.raw("(a.valor * a.cantidad)+(a.valor * a.cantidad*(a.porc_iva / 100)) as total"),
+        //     // knex.raw("(a.valor * a.cantidad) as total1"),
+        //     knex.raw("(a.valor * a.cantidad)+(a.valor * a.cantidad*(a.porc_iva / 100)) as total1"),
+        //     knex.raw("c.descripcion as documento")
+        // ];
+        
+
         var columnas = [
             "a.codigo_producto",
             "a.porc_iva",
             "a.cantidad",
             "a.valor",
             "a.lote",
-        knex.raw("to_char(a.fecha_vencimiento,'DD/MM/YYYY') as fecha_vencimiento"),
+            knex.raw("to_char(a.fecha_vencimiento,'DD/MM/YYYY') as fecha_vencimiento"),
             "a.numero_factura",
             "a.item_id",
             "a.cantidad_devuelta",
@@ -408,16 +441,12 @@ class Query {
             knex.raw("(a.valor/((a.porc_iva/100)+1)) as valor_unitario"),
             knex.raw("(a.valor-(a.valor/((a.porc_iva/100)+1))) as iva"),
             knex.raw("((a.valor/((a.porc_iva/100)+1))*a.cantidad) as subtotal"),
-            knex.raw("(a.valor * a.cantidad) as subtotal"),
-            // knex.raw("((a.valor-(a.valor/((a.porc_iva/100)+1)))*a.cantidad) as iva_total"),
-            knex.raw("(a.valor * a.cantidad)*(a.porc_iva / 100) as iva_total"),            
-            // knex.raw("(a.valor * a.cantidad) as total"),
-            knex.raw("(a.valor * a.cantidad)+(a.valor * a.cantidad*(a.porc_iva / 100)) as total"),
-            // knex.raw("(a.valor * a.cantidad) as total1"),
-            knex.raw("(a.valor * a.cantidad)+(a.valor * a.cantidad*(a.porc_iva / 100)) as total1"),
+            knex.raw("((a.valor-(a.valor/((a.porc_iva/100)+1)))*a.cantidad) as iva_total"),
+            knex.raw("(a.valor * a.cantidad) as total"),
+            knex.raw("(a.valor * a.cantidad) as total1"),
             knex.raw("c.descripcion as documento")
         ];
-        
+
         var query = knex.select(columnas)
                 .from('inv_facturas_proveedores_d as a')
                     .innerJoin('inventarios_productos as d', function() {
@@ -449,7 +478,7 @@ class Query {
 
         // let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("consultarFacturaProveedorDetalle Query ---------------------------------- "/*, query.toString()*/);
+        console.log("consultarFacturaProveedorDetalle Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result);
     }
 
@@ -666,6 +695,152 @@ class Query {
         return this.Glb.query({ result, transaccion });
 
     }
+
+    async encabezadoFactura(obj, transaccion=null) 
+    {
+        const query = knex.select([
+            knex.raw(`(SELECT prefijo from inv_facturas_proveedores_d as ifpd INNER JOIN inv_recepciones_parciales as irp ON irp.recepcion_parcial_id = ifpd.recepcion_parcial_id WHERE ifpd.numero_factura = '${obj.facturaFiscal}' AND ifpd.codigo_proveedor_id = ${obj.proveedorId} LIMIT 1) as prefijo_recepcion`),
+            'c.*',
+            'u.*',
+            'tp.tercero_id',
+            knex.raw(`TO_CHAR(c.fecha_registro, 'YYYY') as anio_factura`)
+        ])
+            .from('inv_facturas_proveedores as c')
+            .innerJoin('system_usuarios as u', 'u.usuario_id', 'c.usuario_id')
+            .leftJoin('terceros_proveedores as tp',
+                function () {
+                    this.on("tp.codigo_proveedor_id", "c.codigo_proveedor_id")
+                })
+            .where('c.codigo_proveedor_id', obj.proveedorId)
+            .andWhere('c.empresa_id', obj.empresaId)
+            .andWhere('c.numero_factura', obj.facturaFiscal);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de encabezadoFactura ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // return this.Glb.query({ result, transaccion });
+        return this.Glb.checkQueryAll(result, 'No se encontro el encabezado de la factura.', null, null, transaccion);
+
+    }
+
+    async detalleFactura(obj, transaccion=null)
+    {
+
+        const query = knex.select([
+            knex.raw(`fc_descripcion_producto(a.codigo_producto) as descripcion`),
+            'a.codigo_producto',
+            'a.porc_iva',
+            knex.raw(`b.prefijo||'-'||b.numero as recepcion_parcial_id`),
+            'a.cantidad',
+            'a.valor',
+            'a.lote',
+            'a.fecha_vencimiento',
+            'a.numero_factura',
+            'a.item_id',
+            'a.cantidad_devuelta',
+            'a.codigo_proveedor_id',
+            knex.raw(`(a.valor/((a.porc_iva/100)+1)) as valor_unitario`),
+            knex.raw(`(a.valor-(a.valor/((a.porc_iva/100)+1))) as iva`),
+            knex.raw(`((a.valor/((a.porc_iva/100)+1))*a.cantidad) as subtotal`),
+            knex.raw(`((a.valor-(a.valor/((a.porc_iva/100)+1)))*a.cantidad) as iva_total`),
+            knex.raw(`(a.valor * a.cantidad) as total`),
+            'c.descripcion as documento',
+            'b.prefijo',
+            'e.sw_insumos',
+            'e.sw_medicamento',
+            'd.codigo_cum'])
+        .from('inv_facturas_proveedores_d as a')
+        .innerJoin('inventarios_productos as d', 'a.codigo_producto', 'd.codigo_producto')
+        .innerJoin('inv_grupos_inventarios as e', 'd.grupo_id', 'e.grupo_id')
+        .innerJoin('inv_recepciones_parciales as b', 'a.recepcion_parcial_id', 'b.recepcion_parcial_id')
+        .innerJoin('documentos as c', function () {
+            this.on('b.empresa_id', 'c.empresa_id')
+                .on('b.prefijo', 'c.prefijo')
+        })
+        .where('a.numero_factura', obj.facturaFiscal)
+        .andWhere('a.codigo_proveedor_id', obj.proveedorId)
+        .orderBy('a.item_id');
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de detalleFactura ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // return this.Glb.query({ result, transaccion });
+        return this.Glb.checkQueryAll(result, 'No se encontro detalle de la factura.', null, null, transaccion);
+    }
+
+
+    async terceroProveedor(obj, transaccion=null)
+    {
+        const query = knex
+            .select(['a.*', 'b.*'])
+            .from('terceros as a')
+            .innerJoin('terceros_proveedores as b', function () {
+                this.on('a.tercero_id', 'b.tercero_id')
+                    .on('a.tipo_id_tercero', 'b.tipo_id_tercero')
+                // .on(G.knex.raw("b.empresa_id = '" + obj.empresaId+"'"))
+            })
+            .where('b.codigo_proveedor_id', obj.proveedorId);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de terceroProveedor ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // return this.Glb.query({ result, transaccion });
+        return this.Glb.checkQueryAll(result, 'No se encontro detalle de la factura.', null, null, transaccion);
+    }
+
+    async retenciones(obj, transaccion=null)
+    {
+        obj.anio = (obj.anio) ? `'${obj.anio}'` : `TO_CHAR(NOW(),'YYYY')`
+
+        console.log("obj en retenciones >>>>> ", obj);
+        
+        const query = knex
+            .select()
+            .from('vnts_bases_retenciones')
+            .where('estado', '1')
+            .andWhere('empresa_id', obj.empresaId)
+            .andWhere('anio', knex.raw(obj.anio));
+
+        
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de retenciones ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+    
+    async obtener_prefijo_fi(obj, transaccion=null)
+    {
+
+        const query = knex
+        .select([knex.raw(`trim(COALESCE(b.prefijo, '')) as prefijo_fi`)])
+        .from('documentos as a')
+        .innerJoin('prefijos_financiero as b', 'a.prefijos_financiero_id', 'b.id')
+        .where('a.prefijo', obj.prefijo)
+        .andWhere('a.empresa_id', obj.empresaId);
+        
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de obtener_prefijo_fi ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // return this.Glb.query({ result, transaccion });
+        return this.Glb.checkQueryAll(result, 'No se encontro el prefijo FI de la factura!', null, null, transaccion);
+    }
+
+    async urlServicio(filtro, transaccion = null)
+    {
+
+        const query = knex
+            .select('valor as url')
+            .from('system_modulos_variables')
+            .where(filtro);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de obtener_prefijo_fi ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        // return this.Glb.query({ result, transaccion });
+        return this.Glb.checkQueryAll(result, 'No se encontro el prefijo FI de la factura!', null, null, transaccion);
+    }
+
+    
 }
 
 export default Query;

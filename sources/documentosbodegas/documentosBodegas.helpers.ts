@@ -1026,8 +1026,8 @@ class documentosBodegasHelpers {
     await this.dsbsQry.eliminarOrdenPedidoProductosFoc(parametros, trx)
 
     let result4 = await this.dsbsQry.listarGetItemsDocTemporal(parametros, trx)
-
-    let resultadoProducto = result4;
+    
+        let resultadoProducto = result4;
 
     await this.dsbsQry.eliminarDetalleMovimientoBodegaTemporal(obj.docTempId, obj.usuarioId, trx)
     let result6 = await this.dsbsQry.listarDocumentoTempIngresoCompras(parametros, trx)
@@ -1048,6 +1048,7 @@ class documentosBodegasHelpers {
     resultadoProducto.recepcion_parcial_id = result7[0].recepcion_parcial_id;
 
     let result8 = await this.__insertarRecepcionParcialDetalle(resultadoProducto, trx)
+    // throw { msg: 'Forzado!!!!!!!!!!!!!' };
 
     let result9 = await this.dsbsQry.listarIngresosAutorizados(comprasTemporal)
 

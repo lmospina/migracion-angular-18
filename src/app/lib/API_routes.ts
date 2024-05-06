@@ -15,6 +15,7 @@ let paramProductos = 'ParametrizacionProductosClientes';
 let bodegas = 'DocumentosBodegas';
 let dispensacionHc = 'dispensacionHC';
 let facturacionProveedores = 'facturacionProveedores';
+let sincronizacionDocumentos = 'sincronizacionDocumentos';
 let actasTecnicas = 'ListarActas';
 let kardex = 'ListarProductos'
 let auth = 'authentication';
@@ -636,6 +637,11 @@ const ApiRoutes = {
     notasProveedores: {
         listarNotasProveedor: ruta('listarNotasProveedor', notasProveedores),
         crearNotaTemporal: ruta('crearNotaTemporal', notasProveedores),
+    },
+    sincronizacionDocumentos : {
+        pruebas: ruta('pruebas', sincronizacionDocumentos),
+        sincronizarDocumentos: ruta('sincronizarDocumentos', sincronizacionDocumentos),
+
     },
 }
 

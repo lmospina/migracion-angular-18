@@ -100,6 +100,7 @@ class facturacionProveedoresHelpers {
   async ingresar_factura(obj)
   {
     let trx = await this.fcProveedores.knex.transaction();
+    console.log("obj >>>>>>>>>>>>>>>> ", obj);
 
     try {
 
@@ -229,12 +230,16 @@ class facturacionProveedoresHelpers {
   {
     var trx = (transaction!=null)? transaction: await this.fcProveedores.knex.transaction();
     let recepciones = detalle;
+    var recepcionParcialId = 0;
 
     for (const recepcion of recepciones) {      
       recepcion.recepcion_parcial_id =  ('recepcion_parcial' in recepcion)? recepcion.recepcion_parcial: recepcion.recepcion_parcial_id;
 
       let productos = await this.fcProveedores.detalleRecepcionParcial(recepcion);
-      let result = await this.__insertar_detalle(productos, parametros, trx);
+      if (recepcionParcialId !== productos[0].recepcion_parcial_id) {
+        recepcionParcialId = productos[0].recepcion_parcial_id;
+        let result = await this.__insertar_detalle(productos, parametros, trx);
+      }
       let resultU = await this.fcProveedores.updateEstadoRecepcionParcial(recepcion, trx)
 
     };

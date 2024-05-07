@@ -203,16 +203,18 @@ class sDocHelper {
             
             sincronizacion.estado = (servicio == 5 && obj.tipoLogsWs == 'Clientes') ? !sincronizacion.estado : sincronizacion.estado;
 
-            obj['estado'] = (sincronizacion.estado) ? 0 : 1;
+            obj['estado'] = (sincronizacion.estado || sincronizacion.estado == true) ? 0 : 1;
             obj['mensaje'] = obj['result'].descripcion;
             param.estado = (sincronizacion.estado);
             param.descripcion = obj['mensaje'];
             obj['xmlEnviado'] = sincronizacion.xmlEnviado || null;
-            obj['xmlRecibido'] = sincronizacion.xmlRecibido || null;
+            obj['xmlRecibido'] = sincronizacion.xmlRecibido || sincronizacion;
 
             console.log("obj =====>>  ", obj);
             
-            
+            console.log("\n\n\n\n\n\n\n\n****************************");
+            console.log("sincronizacion.estado >>>> ", sincronizacion.estado);            
+            console.log("****************************\n\n\n\n\n\n\n\n");
             var insertLogsWs = await this.sDocQuery.insertLogsWs(obj);
 
             return obj['result'];

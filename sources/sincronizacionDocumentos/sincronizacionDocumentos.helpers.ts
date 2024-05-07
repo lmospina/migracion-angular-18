@@ -287,6 +287,7 @@ class sDocHelper {
             
             Object.assign(response, {
                 status: (!respuestaWS || !respuestaWS[0]) ? 500 : 200,
+                respuesta: (!respuestaWS || !respuestaWS[0]) ? '' : (respuestaWS[0].crearInformacionContableResult) ? respuestaWS[0].crearInformacionContableResult : respuestaWS[0].crearCuentaxPagarResult,
                 xmlEnviado: respuestaWS[3],
                 xmlRecibido: respuestaWS[1]
             });

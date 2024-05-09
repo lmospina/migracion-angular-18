@@ -24,9 +24,22 @@
         </div>
     
     <div>
-        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
-            [rows]="listadoDocumentosGenerados" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
-            [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [loadingIndicator]="loading">
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+            #my_table_ class="material striped"
+            [rows]="listadoDocumentosGenerados"
+            [headerHeight]="50"
+            [columnMode]="tabla.ColumnMode.force"
+            [rowHeight]="32"
+            [limit]="tabla.limit"
+            [footerHeight]="50"
+            [scrollbarH]="tabla.scrollH"
+            [externalPaging]="true"
+            [count]="page.count"
+            [offset]="page.offset"
+            [loadingIndicator]="loading"
+            (page)="cambiarPagina($event)"
+            [reorderable]="true"
+        >
             <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"
                 [name]="col['name']" [width]="col['width']">
         

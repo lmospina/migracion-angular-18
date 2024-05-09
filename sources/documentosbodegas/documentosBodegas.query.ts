@@ -2,6 +2,7 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import knex from '../../config/db_connection';
 import { format } from 'date-fns';
+import Stns from '../../lib/Settings';
 
 class DocumentosBodegasQuery {
 
@@ -1102,7 +1103,6 @@ class DocumentosBodegasQuery {
 
     async consultar_detalle_documento (parametros, transaccion: any = null)
     {
-        try {
             var sql = `select
             "a"."codigo_producto",
             "a"."lote",
@@ -1130,17 +1130,15 @@ class DocumentosBodegasQuery {
         order by
             torre asc`;
 
-            const query = knex.raw(sql, { 1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero });
+        const query = knex.raw(sql, { 1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero });
 
-            if (transaccion)
-                query.transacting(transaccion);
+        if (transaccion)
+            query.transacting(transaccion);
+        console.log("consulta en consultar_detalle_documento >>> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al obtener el detalle del documento.', null, null, transaccion);
 
-            console.log("consulta en consultar_detalle_documento >>> ", query.toString());
-        return await this.Glb.builderSelectResponse(query, false, transaccion);
-        } catch (error) {
-            console.log("error >>>>>>>>>>>>>>>>>>>>>>>>>> ", error);
-            return { error: true, payload: error }
-        }
+        
     }
 
     async listarProveedores(obj:any){
@@ -2911,7 +2909,9 @@ class DocumentosBodegasQuery {
                         m.fecha_registro DESC
                     ) as a ${where}
                     ORDER BY
-                        a.fecha_registro DESC`;
+                        a.fecha_registro DESC
+                    LIMIT ${Stns.limit}
+                    OFFSET ${((parametros.pagina - 1) * Stns.limit)} `;
 
         var query = knex.raw(sql, {1: parametros.empresaId, 2: parametros.centroUtilidadId, 3: parametros.bodegaId, 4: parametros.tipoDocGeneralId, 5: parametros.invTipoMovimiento});
         if (transaccion) query.transacting(transaccion);

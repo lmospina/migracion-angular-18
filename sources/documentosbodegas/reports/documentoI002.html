@@ -67,10 +67,10 @@
                     </tr> 
                     <tr> 
                         <td>ORDEN DE PEDIDO No.</td> 
-                        <td>{{:orden.orden}}</td> 
+                        <td>{{:cabecera.orden.orden}}</td> 
                     
                         <td>PROVEEDOR:</td> 
-                        <td>{{:orden.proveedor}}</td> 
+                        <td>{{:cabecera.orden.proveedor}}</td> 
                     </tr> 
                    </table> 
                 </td>
@@ -125,12 +125,12 @@
                 <td><b>VALOR TOTAL</b></td>  
             </tr>  
             <tr align="center">  
-                <td>{{:~formatMoney(impuestos.subtotal)}}</td>  
-                <td>{{:~formatMoney(impuestos.IvaTotal)}}</td>  
-                <td>{{:~formatMoney(impuestos.valorRetFte)}}</td>  
-                <td>{{:~formatMoney(impuestos.valorRetIca)}}</td>  
-                <td>{{:~formatMoney(impuestos.valorRetIva)}}</td>  
-                <td>{{:~formatMoney(impuestos.total)}}</td>
+                <td>{{:~formatMoney(cabecera.impuestos.subtotal)}}</td>  
+                <td>{{:~formatMoney(cabecera.impuestos.IvaTotal)}}</td>  
+                <td>{{:~formatMoney(cabecera.impuestos.valorRetFte)}}</td>  
+                <td>{{:~formatMoney(cabecera.impuestos.valorRetIca)}}</td>  
+                <td>{{:~formatMoney(cabecera.impuestos.valorRetIva)}}</td>  
+                <td>{{:~formatMoney(cabecera.impuestos.total)}}</td>
             </tr>  
         </table>  
     <br />
@@ -148,9 +148,9 @@
         <table class="modulo_table_list" align="right" border ='1' style="font-family: sans_serif, Verdana, helvetica, Arial;  font-size:10px; border-collapse :collapse;">
             <tr>
                 <td align="right">FECHA DE IMPRESION:</td>
-                <td align="left">{{:impresion.formatoFecha}}</td>
+                <td align="left">{{:footerr.fechaActual}}</td>
                 <td align="right">USUARIO IMPRESION:</td>
-                <td align="left">{{:impresion.usuarioId}}</td>
+                <td align="left">{{:footerr.nombreUsuario}}</td>
             </tr>
         </table>
     </footer>

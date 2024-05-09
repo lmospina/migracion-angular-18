@@ -598,21 +598,21 @@ class documentosBodegasHelpers {
     return documento;
   }
 
-  async consultar_detalle_documento(parametros) {
-    var documento_detalle = this.dsbsQry.consultar_detalle_documento(parametros).
-      then(detalle_doc => {
-        console.log("veamos que hay en doc >>>>>>>>>>>>>>>>>>> ", detalle_doc);
+  // async consultar_detalle_documento(parametros) {
+  //   var documento_detalle = this.dsbsQry.consultar_detalle_documento(parametros).
+  //     then(detalle_doc => {
+  //       console.log("veamos que hay en doc >>>>>>>>>>>>>>>>>>> ", detalle_doc);
 
-        if (detalle_doc.rowCount <= 0 || detalle_doc.payload <= 0) {
-          throw "Error al obtener el detalle del documento .";
-        } else if (detalle_doc.error) {
-          throw detalle_doc;
-        } else {
-          return detalle_doc;
-        }
-      })
-    return documento_detalle;
-  }
+  //       if (detalle_doc.rowCount <= 0 || detalle_doc.payload <= 0) {
+  //         throw "Error al obtener el detalle del documento .";
+  //       } else if (detalle_doc.error) {
+  //         throw detalle_doc;
+  //       } else {
+  //         return detalle_doc;
+  //       }
+  //     })
+  //   return documento_detalle;
+  // }
 
   async listarClienteId(parametros) {
     var cliente_id = this.dsbsQry.listarClienteId(parametros).
@@ -634,7 +634,7 @@ class documentosBodegasHelpers {
     var formatoDocumentoPdf = null;
 
     let documento_cabecera: any = await this.getDoc(parametros);
-    var documento_detalle = await this.consultar_detalle_documento(parametros);
+    var documento_detalle = await this.dsbsQry.consultar_detalle_documento(parametros);
     var complementos= null;
 
     if (parametros.tipo_doc_bodega_id == 'E007') {
@@ -663,19 +663,30 @@ class documentosBodegasHelpers {
     }else if (parametros.tipo_doc_bodega_id == 'I011') {
       formatoDocumentoPdf = 'documentoI011.html';
       documento_cabecera.payload[0]['edb_id'] = parametros.prefijo_doc_cliente + " " + parametros.numero_doc_cliente;
-    }else
+    } else if (parametros.tipo_doc_bodega_id == 'I002') {
+      formatoDocumentoPdf = 'documentoI002.html'
+      Object.assign(parametros,{'prefijoDocumento':parametros.prefijo ,'numeracionDocumento':parametros.numero})
+      documento_detalle =  await this.dsbsQry.consultar_detalle_documento_despacho(parametros);
+      // var orden  = await this.dsbsQry.ordenTercero(parametros);
+      // var impuestos  = await this.dsbsQry.ordenTercero(parametros);
+      // complementos = {orden}
+      
+      complementos = await  this.complementosPdfI002(documento_detalle, parametros, documento_cabecera.payload[0] );
+
+
+    } else
     {
       throw {msg:`El documento ${parametros.tipo_doc_bodega_id} no se ecuentra parametrizado.`}
     }
 
     if (documento_cabecera.rowCount <= 0 || documento_cabecera.payload <= 0) { throw "Error al obtener el documento ."; }
     if (documento_cabecera.error) { throw documento_cabecera; }
-    if (documento_detalle.rowCount <= 0 || documento_detalle.payload <= 0) { throw "Error al obtener el detalle documento ."; }
-    if (documento_detalle.error) { throw documento_detalle; }
+    // if (documento_detalle.rowCount <= 0 || documento_detalle.payload <= 0) { throw "Error al obtener el detalle documento ."; }
+    // if (documento_detalle.error) { throw documento_detalle; }
 
     var documento = {
       'cabecera': documento_cabecera.payload[0],
-      'detalle': documento_detalle.payload,
+      'detalle': documento_detalle,
       'footerr': {
         nombreUsuario: parametros.nombreUsuario,
         fechaActual: this.Global.dateFrmt2(new Date()),
@@ -752,6 +763,31 @@ class documentosBodegasHelpers {
     resultado['farmaciaD'] = movimientoTraslado[0].descripcion;
     return resultado;
 
+  }
+
+  async complementosPdfI002(detalle, parametros, cabecera) {
+    
+      var orden  = await this.dsbsQry.ordenTercero(parametros);
+      let impuesto = await this.dsbsQry.listarParametrosRetencion(parametros);
+
+      var valores = {
+        valorTotal: 0,
+        porc_iva: 0,
+        ValorSubTotal: 0,
+        IvaProducto: 0,
+        IvaTotal: 0,
+        subtotal: 0,
+        total: 0,
+        valorRetIva: 0,
+        valorRetIca: 0,
+        valorRetFte: 0
+      };
+
+      let impuestos = await this.__impuestos(detalle, impuesto[0], valores, cabecera)
+    
+      var resultado = {orden: orden[0], impuestos: impuestos[0]}
+
+      return resultado;
   }
 
   async crearHtmlAutorizacion(parametros) {
@@ -1142,7 +1178,7 @@ class documentosBodegasHelpers {
         orden: consulta[0],
         impresion: impresion,
         impuestos: result14[0],
-        archivoHtml: 'documentoI002.html',
+        archivoHtml: 'documentoI002_2.html',
         reporte: 'documentoI002',
         data: parametros,
         footerr: {
@@ -1342,7 +1378,7 @@ class documentosBodegasHelpers {
     }
   }
 
-  async __impuestos(detalle, impuesto, valores, cabecera, transaccion) {
+  async __impuestos(detalle, impuesto, valores, cabecera, transaccion = null) {
     let producto
     let lengthDatos = detalle.length
     let count = 0
@@ -1355,8 +1391,12 @@ class documentosBodegasHelpers {
 
         if (impuesto.sw_rtf === '2' || impuesto.sw_rtf === '3')
           if (valores.subtotal >= parseFloat(impuesto.base_rtf)) {
+            console.log("porcentaje_rtf >>> ", cabecera.porcentaje_rtf, " >>> ", typeof cabecera.porcentaje_rtf);
+            
             valores.valorRetFte = valores.subtotal * (cabecera.porcentaje_rtf / 100);
           } else {
+            console.log("esto es enserio????");
+            
             valores.valorRetFte = 0;
           }
 
@@ -1374,8 +1414,16 @@ class documentosBodegasHelpers {
           } else {
             valores.valorRetIva = 0;
           }
-
-        valores.total = ((((valores.subtotal + valores.IvaTotal) - valores.valorRetFte) - valores.valorRetIca) - valores.valorRetIva);
+          
+          
+          valores.total = ((((valores.subtotal + valores.IvaTotal) - valores.valorRetFte) - valores.valorRetIca) - valores.valorRetIva);
+          console.log("valores.subtotal ->>>> ", valores.subtotal);
+          console.log("valores.IvaTotal ->>>> ", valores.IvaTotal);
+          console.log("valores.valorRetFte ->>>> ", valores.valorRetFte);
+          console.log("valores.valorRetIca ->>>> ", valores.valorRetIca);
+          console.log("valores.valorRetIva ->>>> ", valores.valorRetIva);
+          
+          console.log("valores.total >>>>>>>>>>>>> ", valores.total);
         return [valores]
 
       }

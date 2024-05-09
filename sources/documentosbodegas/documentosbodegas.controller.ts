@@ -705,6 +705,7 @@ export default class documentosbodegasController {
         let campos = [
             {op: 'tipoDocGeneralId', txt: 'documento general'},
             {op: 'invTipoMovimiento', txt: 'tipo de movimiento'},
+            {op: 'pagina', txt: 'pagina'},
         ];
         let validacion = this.Glb.validarCampos(obj, campos);
         if(validacion) throw {msg: validacion};

@@ -24,6 +24,8 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
   loading: boolean = false;
   colums: any = { ...this.tabla.columnas };
 
+  page = {limit: this.tabla.limit, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
+  
   constructor(
     private service: DocumentosBodegaGeneradosService,
     private _snackBar: SnackBarService,
@@ -68,7 +70,9 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
     var obj = {
       tipoDocGeneralId:  this.tipoDocumento.tipo_doc_bodega_id,
       invTipoMovimiento: this.claseDocumento.tipo,
-      numeroDocumento: termino_busquedaTmp 
+      numeroDocumento: termino_busquedaTmp ,
+      pagina: this.page.number,
+
     }
 
     console.log("OBJ >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ",  obj);
@@ -77,9 +81,9 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
 
     let listado_documentos_generados = await this.service.get('listarDocumetosGenerados', obj);
     console.log("listado_documentos_temporales >>> ", listado_documentos_generados); 
+    this.loading = false;
     if (this._snackBar.valError(listado_documentos_generados)) return;
     this.listadoDocumentosGenerados = listado_documentos_generados.payload;   
-    this.loading = false;
      this.inicializarTabla();
 
 
@@ -206,5 +210,12 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
     this.colums.cols = columns;
     console.log('this.colums.cols', this.colums.cols);
   }
+
+  async cambiarPagina(event: any): Promise<void> {
+    if (this.page.number > event.offset + 1) this.page.count -= this.page.limit
+    else this.page.count += this.page.limit
+    this.page.number = event.offset + 1;
+    await this.listarDocumetosGenerados(this.filtroTemporal_id)
+}
 
 }

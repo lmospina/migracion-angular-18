@@ -1796,7 +1796,7 @@ class Query {
                 c.telefono as telefono_proveedor,
                 a.estado,
                 a.fecha_ingreso,
-                h.id,
+                --h.id,
                 CASE WHEN a.estado = '0' THEN 'Ingresada en bodega'
                         WHEN a.estado = '1' THEN 'Activa'
                         WHEN a.estado = '2' THEN 'Anulado'
@@ -1823,7 +1823,7 @@ class Query {
             inner join empresas d on a.empresa_id = d.empresa_id
             inner join system_usuarios e on a.usuario_id = e.usuario_id
             left join unidades_negocio f on a.codigo_unidad_negocio = f.codigo_unidad_negocio
-            left join recepcion_mercancia as h on a.orden_pedido_id = h.orden_pedido_id
+            --left join recepcion_mercancia as h on a.orden_pedido_id = h.orden_pedido_id
             left join (
                 select aa.orden_pedido_id from inv_bodegas_movimiento_tmp_ordenes_compra aa
             ) as g on a.orden_pedido_id = g.orden_pedido_id
@@ -1840,7 +1840,7 @@ class Query {
             limit 200`;
 
         const query_0 = knex.raw(sql)
-        // console.log("listarOrdenCompraProveedor Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("listarOrdenCompraProveedor Query ---------------------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 

@@ -28,6 +28,7 @@ export class listaProductosIngresados implements OnInit {
     editing: any = {}
     loading: boolean = false
     fechaVencimiento: any
+    cantidad_recibida: any
     entrar: any
     // deshabilitarFilasB: any
 
@@ -86,6 +87,11 @@ export class listaProductosIngresados implements OnInit {
 
     async asignarFecha(rowIndex){
         Object.assign(this.listaDetalleOrdenCompra[rowIndex], { fechaVencimiento: this.fechaVencimiento });
+    }
+    
+    async asignarCantidadRecibida(valor, rowIndex){
+        console.log("vemaos si funciona >>>> ", valor.target.value );
+        Object.assign(this.listaDetalleOrdenCompra[rowIndex], { cantidad_recibida: valor.target.value });
     }
 
     async asignar(campo:string, $event){

@@ -25,7 +25,7 @@
     
                 <div *ngIf="col.prop === 'cantidad_recibida'">
                     <span [title]="validaTitulo()" (click)="editing[rowIndex + -col.prop] = true">
-                        <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="listaDetalleOrdenCompra[rowIndex][col.prop]" [ngModelOptions]="{standalone: true}"
+                        <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0"  [value]="0" (keyup)="asignarCantidadRecibida($event, rowIndex)"
                         (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="0"
                         (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"
                         [disabled]="(row['validadetalle'] == 2 || row['validadetalle'] == 0) || validarTmp(row)"/>

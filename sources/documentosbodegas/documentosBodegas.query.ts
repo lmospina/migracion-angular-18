@@ -1637,8 +1637,8 @@ class DocumentosBodegasQuery {
                     ((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)) as iva,
                     ((((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad)*a.cantidad) as valor_total,
                     (((a.total_costo/a.cantidad)-(((a.total_costo)/((a.porcentaje_gravamen/100)+1))/a.cantidad))*a.cantidad) as iva_total,
-                    e.codigo_proveedor_id,
-                    f.recepcion_parcial_id
+                    e.codigo_proveedor_id
+                   -- f.recepcion_parcial_id
                 from
                     "inv_bodegas_movimiento_tmp_d" as "a"
                 inner join
@@ -1654,9 +1654,9 @@ class DocumentosBodegasQuery {
                 left join
                     compras_ordenes_pedidos as e
                 	    on d.orden_pedido_id = e.orden_pedido_id
-                left join
+               /* left join
                     inv_recepciones_parciales as f
-                        on d.orden_pedido_id = f.orden_pedido_id) as "a"
+                        on d.orden_pedido_id = f.orden_pedido_id*/) as "a"
             where
                 "a"."usuario_id" = '${obj.usuarioId}'
                 and "a"."orden_pedido_id" = '${obj.ordenPedidoId}'
@@ -1664,6 +1664,8 @@ class DocumentosBodegasQuery {
                 "a"."item_id" desc`
 
         let query = knex.raw(sql)
+        console.log("veamos la consulta en listarGetItemsDocTemporal >>> ", query.toString());
+        
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({result , transaccion});

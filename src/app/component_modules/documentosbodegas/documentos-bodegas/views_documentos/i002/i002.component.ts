@@ -293,7 +293,7 @@ export class I002Component implements OnInit {
         });
 
         this.valorRetFte = (this.valorSubtotal * (this.listaGetDocTempotal.porcentaje_rtf/100))
-        this.valorRetIca = this.valorSubtotal * (this.listaGetDocTempotal.porcentaje_ica/100)
+        this.valorRetIca = this.valorSubtotal * (this.listaGetDocTempotal.porcentaje_ica/1000)
         this.valorRetIva = this.gravamen * (this.listaGetDocTempotal.porcentaje_reteiva/100)
         this.imptoCree = this.valorSubtotal * (this.listaGetDocTempotal.porcentaje_cree/100)
     }

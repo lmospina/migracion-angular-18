@@ -65,6 +65,7 @@ export class I002Component implements OnInit {
     tablaProductos: any = {cols: [], allColumns: [] }
     listaDetalleOrdenCompra: any[] = []
     listaGetDocTempotal: any
+    parametrosRetencion: any
     valueFarmacia: any = null
     bodegasFarmacia:any
     entrar: any
@@ -107,6 +108,7 @@ export class I002Component implements OnInit {
     async ngOnInit(): Promise<void>  {
         console.log("this.data -------------------------------------- ", this.data);
         this.bodegasFarmacia = JSON.parse(localStorage.getItem("bodegasFarmacias"));
+        await this.listarParametrosRetencion()
         if (this.data.doc_tmp_id != null && this.data.doc_tmp_id !="" && this.data.doc_tmp_id !=undefined && this.data.validaGD == true) {
             await this.valida()
             await this.listarProveedores('', this.data.codigo_proveedor_id)
@@ -292,10 +294,18 @@ export class I002Component implements OnInit {
             this.valorTotal += parseFloat(data.total_costo)
         });
 
-        this.valorRetFte = (this.valorSubtotal * (this.listaGetDocTempotal.porcentaje_rtf/100))
-        this.valorRetIca = this.valorSubtotal * (this.listaGetDocTempotal.porcentaje_ica/1000)
-        this.valorRetIva = this.gravamen * (this.listaGetDocTempotal.porcentaje_reteiva/100)
-        this.imptoCree = this.valorSubtotal * (this.listaGetDocTempotal.porcentaje_cree/100)
+        this.valorRetFte = (this.valorSubtotal * (this.listaGetDocTempotal.porcentaje_rtf/100));
+        this.valorRetIca = this.valorSubtotal * (this.listaGetDocTempotal.porcentaje_ica/1000);
+        this.valorRetIva = this.gravamen * (this.listaGetDocTempotal.porcentaje_reteiva/100);
+        this.imptoCree = this.valorSubtotal * (this.listaGetDocTempotal.porcentaje_cree/100);
+
+        var validacio_RT= (this.parametrosRetencion.sw_rtf === '2' || this.parametrosRetencion.sw_rtf === '3')
+        this.valorRetFte= ( (validacio_RT==true) && (this.valorSubtotal >= parseFloat(this.parametrosRetencion.base_rtf) ) )?this.valorRetFte:0
+        this.valorRetIca= ( (validacio_RT==true) && (this.valorSubtotal >= parseFloat(this.parametrosRetencion.base_ica) ) )?this.valorRetIca:0
+        this.valorRetIva= ( (validacio_RT==true) && (this.valorSubtotal >= parseFloat(this.parametrosRetencion.base_reteiva) ) )?this.valorRetIva:0
+        this.imptoCree= (this.imptoCree)?this.imptoCree:0;
+
+        this.valorTotal = (((((this.valorSubtotal + this.gravamen) - this.valorRetFte) - this.valorRetIca) - this.valorRetIva) - this.imptoCree);
     }
 
     async limpiarDatos(){
@@ -566,6 +576,13 @@ export class I002Component implements OnInit {
                 }
             }
         }
+    }
+
+    async listarParametrosRetencion()
+    {
+        const response = await this.service.get('listarParametrosRetencion', {});
+        if(this._snackBar.valError(response)) return [];
+        this.parametrosRetencion = response.payload[0];
     }
 
     async crearDocumento(){

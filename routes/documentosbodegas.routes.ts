@@ -96,4 +96,7 @@ router.route('/crearHtmlAutorizacion')
 router.route('/imprimirTorre')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.imprimirTorre, wrap, req, res)());
 
+router.route('/listarParametrosRetencion')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.listarParametrosRetencion, wrap, req, res)());
+
 export default router;

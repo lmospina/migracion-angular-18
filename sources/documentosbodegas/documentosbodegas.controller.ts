@@ -765,4 +765,14 @@ export default class documentosbodegasController {
         let payload = await this.dsbsHlp.dsbsQry._consultarDocumentosUsuario(data.empresaId, data.centroUtilidadId, data.bodegaId, data.tipoDocumento, data.usuarioId);
         res.send(this.Glb.r({payload}));
     }
+   
+    /**
+        * +Descripcion: Consultarlos parametros de retencion
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async listarParametrosRetencion(req:Request, res:Response){
+        let data:any = req.query;
+        let payload = await this.dsbsHlp.dsbsQry.listarParametrosRetencion(data);
+        res.send(this.Glb.r({payload}));
+    }
 }

@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CrearNotasProveedoresComponent } from './crear-notas-proveedores/crear-notas-proveedores.component';
+import { VerNotasProveedoresComponent } from './ver-notas-proveedores/ver-notas-proveedores.component';
 import { notasProveedoresService } from 'src/app/services/notasProveedores/notasProveedores.service'
 import { NgDialogAnimationService } from 'src/app/services/dialog.service';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
@@ -16,9 +17,9 @@ export class NotasProveedoresComponent implements OnInit, AfterViewInit {
   //--------------------------Variables y Constructor--------------------------//
 
   titulos = ['Notas Proveedores']
-  tiposDocumento = [{ viewValue: 'CC', value: 'CC'},{ viewValue: 'CE', value:'CE'},{ viewValue: 'NIT', value: 'NIT'}]
+  tiposDocumento = [{viewValue: '---', value: undefined}, { viewValue: 'CC', value: 'CC'},{ viewValue: 'CE', value:'CE'},{ viewValue: 'NIT', value: 'NIT'}]
   valueDocumento: any
-  tiposNota = [{ viewValue: 'NDD', value: 'NDD'},{ viewValue: 'NCD', value: 'NCD'}]
+  tiposNota = [{viewValue: '---', value: undefined}, { viewValue: 'NDD', value: 'NDD'},{ viewValue: 'NCD', value: 'NCD'}]
   valueNota: any
   valueNumDocumento: any
   valueNombreTerc: any
@@ -27,6 +28,9 @@ export class NotasProveedoresComponent implements OnInit, AfterViewInit {
   listaNotasProveedores: any = []
   columnas:any = {...this.tabla.columnas}
   opened_: boolean;
+  notaTemporal: any
+  verNotaProv: any
+  listaParametrosRetencion: any
 
   @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
 
@@ -56,17 +60,14 @@ export class NotasProveedoresComponent implements OnInit, AfterViewInit {
 
   asignar(campo: string, event: any) {
     this[campo] = event;
-
-    console.log("campo ----------------- ", campo, "valor ------------------------ ", event);
-    
   }
 
   async buscarNotasProveedores(){
     // if(this.value !== 'Tipo Doc'){ var tipoDoc = $scope.tipoDoc; }
     // if($scope.tipoNota !== 'Tipo Nota'){ var tipoNota = $scope.tipoNota; }
 
-    const busquedaPorDocumento = this.valueDocumento != undefined && this.valueNumDocumento;
-    const busquedaPorNota = this.valueNota != undefined && this.valueNumNota;
+    const busquedaPorDocumento = (this.valueDocumento != undefined && this.valueDocumento?.value != undefined) && this.valueNumDocumento;
+    const busquedaPorNota = (this.valueNota != undefined && this.valueNota?.value != undefined) && this.valueNumNota;
     const busquedaPorTercero = !!this.valueNombreTerc;
     const busquedaPorFactura = !!this.valueNumFactura;
 
@@ -82,14 +83,49 @@ export class NotasProveedoresComponent implements OnInit, AfterViewInit {
       data: row,
       maxWidth: '95vw',
       // maxHeight: '35vh',
-      // height: '100%',
+      height: '90%',
       width: '100%', 
       animation: { to: 'bottom' }
     });
         
     dialogRef.afterClosed().subscribe(async result => {
-      
+      if (result) {
+        await this.verNotaProveedor(row, true)
+      }
     })
+  }
+
+  async verNotaProveedor(row, valida){
+
+    let notaTemporal = await this.crearNotaTemporal(row)
+
+    let notaProveedor = await this.verNotasFactura(row)
+
+    let parametrosRetencion = await this.parametrosRetencion(row)
+
+    if (notaProveedor.tipos.all.length > 0) {
+
+      row['notaTemporal'] = notaTemporal
+      row['notaProveedor'] = notaProveedor
+      row['parametrosRetencion'] = parametrosRetencion
+      row['valida'] = valida
+
+      const dialogRef = this.dialog.open(VerNotasProveedoresComponent, {
+        data: row,
+        maxWidth: '95vw',
+        // maxHeight: '35vh',
+        height: '80%',
+        width: '100%', 
+        animation: { to: 'bottom' }
+      });
+          
+      dialogRef.afterClosed().subscribe(async result => {
+        
+      })
+    }else{
+      this._snackBar.open('La factura no tiene notas creadas!!', 'e')
+    }
+
   }
 
 
@@ -135,6 +171,49 @@ export class NotasProveedoresComponent implements OnInit, AfterViewInit {
     this.service.comunicacionesService.hideLoader()
     if(this._snackBar.valError(response)) return;
     return this.listaNotasProveedores = response.payload
+  }
+
+  async crearNotaTemporal(obj){
+    this.service.comunicacionesService.showLoader()
+    let response = await this.service.post('crearNotaTemporal', obj)
+    this.service.comunicacionesService.hideLoader()
+    if(this._snackBar.valError(response)) return;
+    response.payload.factura.detalle.forEach(element => {
+      element.CGeneral = null
+      element.CEspecifico = null
+      element.valorConcepto = null
+      element.observacion = null
+    })
+
+    this.notaTemporal = response.payload
+
+    this.notaTemporal.temporal.detalle.all.forEach(element => {
+      let index = this.notaTemporal.factura.detalle.findIndex(obj => obj.codigo_producto == element.codigo)
+      if (index !== -1) {
+        this.notaTemporal.factura.detalle.splice(index, 1);
+      }
+    });
+    
+    return this.notaTemporal
+  }
+
+  async verNotasFactura(obj){
+    this.service.comunicacionesService.showLoader()
+    let response = await this.service.post('verNotasFactura', obj)
+    this.service.comunicacionesService.hideLoader()
+    if(this._snackBar.valError(response)) return;
+    this.verNotaProv = response.payload
+
+    return this.verNotaProv 
+  }
+
+  async parametrosRetencion(obj){
+    this.service.comunicacionesService.showLoader()
+    let response = await this.service.post('parametrosRetencion', obj)
+    this.service.comunicacionesService.hideLoader()
+    if(this._snackBar.valError(response)) return;
+    this.listaParametrosRetencion = response.payload
+    return this.listaParametrosRetencion 
   }
 
 }

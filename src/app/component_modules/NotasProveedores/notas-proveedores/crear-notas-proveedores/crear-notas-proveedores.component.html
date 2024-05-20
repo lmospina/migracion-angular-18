@@ -1,7 +1,7 @@
 <div style="width: 100%;">
     <div style="text-align: center; padding-bottom: 5px;">
         <h1 style="margin-bottom:5px; display: inline;">Creación de Nota Proveedor</h1>
-        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+        <button mat-icon-button class="close-button" [mat-dialog-close]="false">
             <mat-icon class="close-icon" color="warn">close</mat-icon>
         </button>
         <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
@@ -42,7 +42,7 @@
     <div class="panel-heading title-detalle" align="center">Items Factura (Incluyen Iva)</div>
     <div style="width: 100%;">
         <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_1 class="material striped"
+        #my_table_1 class="material"
         [rows]="notaTemporal?.factura.detalle"
         [headerHeight]="50" 
         [columnMode]="tabla.ColumnMode.force"
@@ -68,70 +68,104 @@
             </ng-template>
         </ngx-datatable-column>
 
-        <ngx-datatable-row-detail [rowHeight]="150" #myDetailRow (toggle)="onDetailToggle($event)">
+        <ngx-datatable-row-detail [rowHeight]="150" #myDetailRow>
             <ng-template let-row="row" let-expanded="expanded" ngx-datatable-row-detail-template>
-                <!-- <div style="align-content: center;    margin: 0 auto; width: 100%;"> -->
-                    <!-- <div [ngStyle]="{'width': '100%'}" style="   margin: 0 auto; width: 100%; border: 4px solid #2a4fc6;"> -->
                         <div style="width: 100%; display: flex;">
+                            <div style="display: grid;">
+                                <mat-label>Concepto General</mat-label> 
+                                <app-dft-select-srch-ngx _width="100%" [config]="config" [data]="notaTemporal.conceptosGenerales"
+                                    placeholder = "" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignarTabla('CGeneral', $event, row)">
+                                </app-dft-select-srch-ngx>
+                            </div>
 
-                            <app-dft-select-srch-ngx _width="100%" [value]="valueConceptoGeneral" [config]="config" [data]="listaConceptoGeneral"
-                                placeholder = "Concepto General" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueConceptoGeneral', $event)">
-                            </app-dft-select-srch-ngx>
+                            <div style="display: grid;">
+                                <mat-label>Concepto Especifico</mat-label>
+                                <app-dft-select-srch-ngx _width="100%" [config]="config" [data]="notaTemporal.conceptosEspecificos"
+                                    placeholder = "" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignarTabla('CEspecifico', $event, row)">
+                                </app-dft-select-srch-ngx>
+                            </div>
 
-                            <app-dft-select-srch-ngx _width="100%" [value]="valueConceptoEspecifico" [config]="config" [data]="listaConceptoEspecifico"
-                                placeholder = "Concepto Especifico" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueConceptoEspecifico', $event)">
-                            </app-dft-select-srch-ngx>
-
-                            <mat-form-field style="width: 20%" class="dft_mr_right_5 dft_mr_left_5" >
+                            <div style="display: grid; margin-right: 0.7%;">
                                 <mat-label>Valor Concepto</mat-label>
-                                <input matInput placeholder="Ingrese Valor" [(ngModel)]="valueValorConcepto" 
-                                    (valueChange)="asignar('valueValorConcepto', $event)">
-                            </mat-form-field>
+                                <mat-form-field style="width: 100%" class="dft_mr_right_5 dft_mr_left_5" >
+                                    <input #inputRef matInput placeholder="" (keypress)="texto.onKeyPressAll($event)" [(ngModel)]="row.valorConcepto" 
+                                        (click)="inputRef.select()">
+                                </mat-form-field>
+                            </div>
 
-                            <mat-form-field style="width: 20%" class="dft_mr_right_5 dft_mr_left_5" >
+                            <div style="display: grid;">
                                 <mat-label>Observación</mat-label>
-                                <input matInput placeholder="Ingrese Observación" [(ngModel)]="valueObservacion" 
-                                    (valueChange)="asignar('valueObservacion', $event)">
-                            </mat-form-field>
+                                <mat-form-field style="width: 100%" class="dft_mr_right_5 dft_mr_left_5" >
+                                    <input matInput placeholder="" [(ngModel)]="row.observacion">
+                                </mat-form-field>
+                            </div>
 
+                            <div style="align-content: center;">
+                                <input class="inputCheckBox2" style="margin-right: 5%;" type="checkbox" [(ngModel)]="row.mayorValor">
+                                <mat-label style="margin-left: 2%;">Nota Mayor Valor</mat-label>
+                            </div>
+
+                            <button *ngIf="row.mayorValor" mat-button style="width: 15%; margin-top: 1%; margin-left: 3%;" class="_bg_danger _color_white">
+                                <span class="glyphicon glyphicon-plus"><i class="bi bi-clock-history"></i>Bajo Costo (Debito)</span>
+                            </button>
+
+                            <button *ngIf="!row.mayorValor" mat-button style="width: 15%; margin-top: 1%; margin-left: 3%;" class="_bg_success _color_white">
+                                <span class="glyphicon glyphicon-plus"><i class="bi bi-clock-history"></i>Sube Costo (Credito)</span>
+                            </button>
                         </div>
-                    <!-- </div> -->
-                <!-- </div> -->
             </ng-template>
         </ngx-datatable-row-detail>
 
         </ngx-datatable>
     </div>
 </div>
+<div style="text-align: center;">
+    <button mat-button style="width: 15%; margin-top: 1%;" class="_bg_primary _color_white" (click)="agregarDetalleTemporal()">
+        <span class="glyphicon glyphicon-plus"><i class="bi bi-clock-history"></i>Guardar en Temporal</span>
+    </button>
+</div>
 
-<div class="panel panel-primary" style="margin-top: 1%;">
+<div class="panel panel-primary" style="margin-top: 3%;">
     <div class="panel-heading title-detalle" align="center">Items en el Documento Temporal</div>
     <div>
-        <!-- <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-        #my_table_ class="material striped"
-        [rows]="notaTemporal?.factura.detalle"
+        <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_2 class="material striped"
+        [rows]="notaTemporal?.temporal.detalle.all"
         [headerHeight]="50" 
         [columnMode]="tabla.ColumnMode.force"
         [rowHeight]="32"
         [limit]="tabla.limit" 
         [scrollbarH]="tabla.scrollH"
         >
-        <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+        <ngx-datatable-column *ngFor="let col of columnas2.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div *ngIf="(col.name != 'Op' && col.prop != 'valor' && col.prop != 'valorTotal' )">
+                <div *ngIf="(col.name != 'Borrar' && col.prop != 'valorConceptoUnitario' && col.prop != 'valorConcepto' )">
                     {{row[col.prop]}}
                 </div>
-                <div *ngIf="col.prop == 'valor'">
+                <div *ngIf="col.prop == 'valorConceptoUnitario'">
                     {{row[col.prop] | currency}}
                 </div>
-                <div *ngIf="col.prop == 'valorTotal'">
+                <div *ngIf="col.prop == 'valorConcepto'">
                     {{row[col.prop] | currency}}
                 </div>
-                <div *ngIf="col.name == 'Op'">
-                    <input class="inputCheckBoxTable" type="checkbox" (change)="asignar('check', row)">
+                <div *ngIf="col.name == 'Borrar'">
+                    <button mat-icon-button matTooltip="Eliminar item temporal" style="font-size: x-large; color: #f12222;" (click)="eliminarItemTemp(row)">
+                        <i class="bi bi-trash3-fill"></i>
+                    </button>
                 </div>
             </ng-template>
         </ngx-datatable-column>
-        </ngx-datatable> -->
+        </ngx-datatable>
     </div>
+
+    <div style="margin-top: 2%;">
+        <span style="margin-right: 20px">Total Debito: <label>{{notaTemporal?.temporal?.detalle?.totalBajaCostoString}}</label></span>
+        <span>Total Credito: <label>{{notaTemporal?.temporal?.detalle?.totalSubeCostoString}}</label></span>
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 2%;">
+    <button mat-button style="width: 15%; margin-top: 1%;" class="_bg_success _color_white" (click)="crearNota()">
+        <span class="glyphicon glyphicon-plus"><mat-icon>save</mat-icon>Crear Documento</span>
+    </button>
 </div>

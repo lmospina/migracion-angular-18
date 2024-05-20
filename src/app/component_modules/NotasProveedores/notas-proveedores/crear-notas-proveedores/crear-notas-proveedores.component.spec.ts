@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CrearNotasProveedoresComponent } from './crear-notas-proveedores.component';
 
-describe('NotasProveedoresComponent', () => {
+describe('CrearNotasProveedoresComponent', () => {
   let component: CrearNotasProveedoresComponent;
   let fixture: ComponentFixture<CrearNotasProveedoresComponent>;
 

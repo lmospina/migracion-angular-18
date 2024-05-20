@@ -1,0 +1,175 @@
+<html>
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+        <title>&nbsp;</title>
+        <!-- <link rel="stylesheet" href="{{:style}}" type="text/css"/> -->
+        <style>
+            * {
+                /* font-size: 12px; */
+                font-family: sans_serif, Verdana, helvetica, Arial;
+                /* font-weight:bold; */
+                font-size:10pt
+            }
+            body {
+                margin: 10px;
+                padding: 0px;
+            }
+            .img-logo {
+                display:none;
+                margin-bottom: 0px;
+                padding-bottom: 0px;
+            }
+            .tabla {
+                width:  100%;
+            }
+            .box {
+                display: inline-block;
+                width: 40%;
+                height: auto;
+                padding: 0 !important;
+                margin: 0 !important;
+                /*margin: 1em;*/
+            }@media print {
+                .contenido-imprimir {
+                    transform: scale(0.75); /* Ajusta el tamaño del contenido */
+                }
+            }@page {
+                size: 8.5in 11in; /* Tamaño carta */
+            }
+
+        </style>
+    </head>
+    <body>
+        <div style="margin-bottom: 3%;" id="pageHeader">
+            <table width="100%" border="0" cellpadding="4" cellspacing="4">
+                <tbody>
+                <tr>
+                    <!-- <td rowspan="2">
+                        {{:logo}}                                                                                     
+                    </td> -->
+                    <img style="position: fixed;" src="{{:serverUrl}}assets/img/logocliente.png"/>
+                    <td width="100%" align="center" valign="center">
+                        <center><b>{{:detalle.tipoDoc}}</b>
+                        </center>
+                        <b style="font-family: sans_serif, Verdana, helvetica, Arial; font-weight:bold;font-size:8t"><br></b>
+                    </td>
+                </tr>
+                <tr>
+                    <td align="center" valign="top"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div>
+            <!-- <img class="img-logo" src="{{: serverUrl }}assets/img/logocliente.png"/> -->
+            <!-- <img class="img-logo" src="{{: serverUrl }}images/cosmitet.png"/> -->
+            <table class="tabla" border="1" align="center" rules="all">
+                <tbody>
+                <tr class="modulo_list_claro">
+                    <td class="label" width="15%"><b>DOCUMENTO</b></td>
+                    <td class="label" width="15%"><b>{{:detalle.documento}}</b></td>
+                    <td class="label" width="15%"><b>FECHA</b></td>
+                    <td class="label" width="15%"><b>{{:detalle.fecha_registro}}</b></td>
+                    <td class="label" width="15%"><b>USUARIO</b></td>
+                    <td class="label" width="15%"><b>{{:detalle.usuario}}</b></td>
+                </tr>
+                <tr>
+                    <td class="label" width="15%"><b>PROVEEDOR</b></td>
+                    <td class="label" width="15%" style="text-indent:10pt;text-align:left" colspan="5"><b>{{:detalle.tercero}}</b></td>
+                </tr>
+                <tr height="21">
+                    <td class="label" width="12%"><b>VALOR NOTA</b></td>
+                    <td class="label" colspan="2" style="text-indent:10pt;text-align:left"><b>{{:~formatMoney(detalle.valor_nota_con_iva)}}</b></td>
+                    <td class="label" width="12%"><b>#-FACTURA</b></td>
+                    <td class="label" colspan="2" style="text-indent:10pt;text-align:left"><b>{{:detalle.numero_factura}}</b></td>
+                </tr>
+                </tbody>
+            </table>
+            <br>
+            <table width="100%" align="center" rules="all" style="text-indent:10pt;text-align:left">
+                <tbody>
+                <tr>
+                    <td class="modulo_table_list_title" colspan="7" align="center">
+                        <b>ITEMS DE LA NOTA</b>
+                    </td>
+                </tr>
+                <tr>
+                    <th><b>CODIGO PRODUCTO</b></th>
+                    <th><b>DESCRIPCION</b></th>
+                    <th><b>CANTIDAD</b></th>
+                    <th><b>%IVA</b></th>
+                    <th><b>VALOR/UNITARIO</b></th>
+                </tr>
+                <tr>                    
+                    <td><center>{{:detalle.detalle[0].codigo_producto}}</center></td>
+                    <td><center>{{:detalle.detalle[0].descripcion}}</center></td>
+                    <td><center>{{:detalle.detalle[0].cantidad}}</center></td>
+                    <td><center>%{{:detalle.detalle[0].porc_iva}}</center></td>
+                    <td><center>{{:detalle.detalle[0].valorUnitarioString}}</center></td>
+                </tr>
+                <!-- {{:itemsHtml}} -->
+                </tbody>
+            </table>
+            <br>
+            <table width="100%" align="center" class="modulo_table_list" rules="all">
+                <tbody>
+                    <tr class="">
+                        <td> <b>CONCEPTO GENERAL:</b> </td>
+                        <td> {{:detalle.detalle[0].concepto_general}} </td>
+                        <td> <b>VALOR CONCEPTO:</b> </td>
+                        <td> {{:detalle.detalle[0].valorConceptoString}} </td>
+                        <td rowspan="2"> <b>OBSERVACION:</b> </td>
+                        <td rowspan="2"> {{:detalle.detalle[0].observacion}} </td>
+                    </tr>
+                    <tr class="">
+                        <td> <b>CONCEPTO ESPECIFICO:</b> </td>
+                        <td> {{:detalle.detalle[0].concepto_especifico}} </td>
+                        <td> <b>VALOR CONCEPTO/UNIDAD:</b> </td>
+                        <td> {{:detalle.detalle[0].conceptoUnidadString}} </td>
+                    </tr>
+                </tbody>
+            </table>
+            <table width="100%" border="1" align="center" rules="all" style="text-indent:10pt;text-align:left">
+                <tbody>
+                <tr align="center" class="label">
+                    <td colspan="5"><b><u>TOTAL</u></b></td>
+                </tr>
+                <tr align="center" class="label">
+                    <td width="18%"><u>VALOR BRUTO</u></td>
+                    <td width="18%"><u>TOTAL-IVA</u></td>
+                    <td width="18%"><u>RET-FTE</u></td>
+                    <td width="18%"><u>RETE-ICA</u></td>
+                    <td width="18%"><u>RETE-IVA</u></td>
+                    <td width="18%"><b><u>TOTAL NOTA</u></b></td>
+                </tr>
+                <tr align="center">
+                    <td>{{:~formatMoney(detalle.valor_nota_con_iva)}}</td>
+                    <td>{{:detalle.valorIvaString}}</td>
+                    <td>{{:cabecera.notaTemporal.retencionAnual.retencionFuenteString}}</td>
+                    <td>{{:cabecera.notaTemporal.retencionAnual.retencionIcaString}}</td>
+                    <td>{{:cabecera.notaTemporal.retencionAnual.retencionIvaString}}</td>
+                    <td>{{:detalle.valorTotalString}}</td>
+                </tr>
+                </tbody>
+            </table>
+            <br><br> <br>
+            <table border="0" width="100%">
+                <tbody>
+                <tr>
+                    <td align="justify" width="50%">
+                        <font size="1" face="arial">
+                            Imprimi&#243;: {{:footerr.nombreUsuario}}
+                        </font>
+                    </td>
+                    <td align="right" width="50%">
+                        <font size="1" face="arial">
+                            Fecha Impresion :  {{:footerr.fechaActual}}
+                            <!-- Fecha Impresion :  &nbsp;&nbsp; -->
+                        </font>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </body>
+</html>

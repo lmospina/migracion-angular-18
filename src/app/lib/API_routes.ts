@@ -638,6 +638,12 @@ const ApiRoutes = {
     notasProveedores: {
         listarNotasProveedor: ruta('listarNotasProveedor', notasProveedores),
         crearNotaTemporal: ruta('crearNotaTemporal', notasProveedores),
+        agregarDetalleTemporal: ruta('agregarDetalleTemporal', notasProveedores),
+        eliminarProductoTemporal: ruta('eliminarProductoTemporal', notasProveedores),
+        crearNota: ruta('crearNota', notasProveedores),
+        verNotasFactura: ruta('verNotasFactura', notasProveedores),
+        parametrosRetencion: ruta('parametrosRetencion', notasProveedores),
+        imprimirNota: ruta('imprimirNota', notasProveedores),
     },
     sincronizacionDocumentos : {
         pruebas: ruta('pruebas', sincronizacionDocumentos),

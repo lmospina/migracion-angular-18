@@ -25,7 +25,8 @@ export class E007Component implements OnInit {
   listaEgresos: any = [];
   tipoEngreso: Array<any> = [];
   doc_tmp_id: string = "";
-  cliente: object = {};
+  // cliente: object = {};
+  cliente: any;
   listProductoAdd: any = [];
   observacion: "";
   listaClientes: any[] = [];
@@ -197,8 +198,8 @@ export class E007Component implements OnInit {
     var obj = {
       doc_tmp_id: this.doc_tmp_id,
       concepto_egreso_id: this.tipoEngreso['concepto_egreso_id'],
-      tipo_id_tercero: this.cliente['tipo_id_tercero'],
-      tercero_id: this.cliente['tercero_id'],
+      tipo_id_tercero: this.cliente?.tipo_id_tercero,
+      tercero_id: this.cliente?.tercero_id,
       nombreTercero: this.cliente['nombre_tercero'],
      };
     const documentoCreado = await this.E007Service.crearDocumento(obj);

@@ -10,6 +10,11 @@
     @include ag-theme-alpine();
 }*/
 
+//tailwind
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
 
 /* Chrome, Safari, Edge, Opera */
 input::-webkit-outer-spin-button,
@@ -26,9 +31,11 @@ input[type=number] {
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-family: 'Open Sans', sans-serif */}
 
+
+
 /* width */
 ::-webkit-scrollbar {
-    width: 5px;
+    width: 6px;
 }
 
 /* Track */
@@ -39,13 +46,13 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
 
 /* Handle */
 ::-webkit-scrollbar-thumb {
-    background:#2f5ac3;
+    background:#3a7bdcc8;
     border-radius: 10px;
 }
 
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
-    background:#2a4fc6;
+    background:#3879db;
 }
 
 .selected-column {
@@ -89,19 +96,26 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
     text-overflow: ellipsis;
     display: block;
 }
+
 .ngx-datatable.material .datatable-body .datatable-body-row .datatable-body-cell{
     //font-family: 'Open Sans', sans-serif;
     font-family: Calibri, Arial, sans-serif;
     font-size: 0.8vw;
     padding: 0.9rem 0.8rem;
-    font-weight: bold;
+    font-weight: 450;
     display: grid;
     align-items: center;
     position:relative;
-
+    border: 1px solid rgb(215, 214, 214);
 }
+
 .ngx-datatable.material .datatable-header .datatable-header-cell{
     padding: 0.9rem 0.8rem;
+    font-family: "Times New Roman", Times, serif;
+    color: white;
+    text-align: center;
+    font-size: 100%;
+    background-color: #4675bbc8;
 }
 
 .datatable-body-cell-label{
@@ -117,7 +131,7 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
     border-radius: 3px;
     border: 0;
 }
-  
+
 .mat-dialog-container{
     //margin-top:-100px;
     margin-top: 0px;
@@ -159,7 +173,7 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
 }
 .btn_primary{
    /*background-color:#004FC6;*/
-   background: #3f6ecb;
+   background: #2f66b8c8;
    color: #fff;
 }
 .label-primary[href]:hover,

@@ -28,7 +28,7 @@ export class movimientos implements OnInit, AfterViewInit {
         { viewValue: 'Molecula', value: '2', placeholder: 'Molecula' },
         { viewValue: 'Codigo', value: '3', placeholder: 'Codigo' }
     ]
-    busquedaSeleccionada: any = '3'
+    busquedaSeleccionada: any = '1'
     fechaInicial: string = "";
     fechaFinal: string = "";
     opened_: boolean;
@@ -41,11 +41,12 @@ export class movimientos implements OnInit, AfterViewInit {
         public tabla: Tabla,
         public form: Form,
         public dialog: NgDialogAnimationService,
-        private comunicacionesService:ComunicacionesService) { 
+        private comunicacionesService:ComunicacionesService) {
             // this.setPage({offset: 0, pageSize: 5});
         }
 
     async ngOnInit(): Promise<void> {
+
         this.subscribeOpenedMenu()
         let data = JSON.parse(localStorage.getItem("data") || '{}');
         this.empresaId = data?.empresa_id;
@@ -63,26 +64,36 @@ export class movimientos implements OnInit, AfterViewInit {
         })
     }
 
+
     toggle(col) {
         const isChecked = this.isChecked(col);
 
         if (isChecked) {
-            this.productosM.cols = this.productosM.cols.filter(c => {
-            return c.name !== col.name;
-            });
+            const index = this.productosM.cols.findIndex(c => c.name === col.name);
+            if (index !== -1) {
+                // Guardar el índice de la columna eliminada
+                col.removedIndex = index;
+                this.productosM.cols = this.productosM.cols.filter(c => c.name !== col.name);
+            }
         } else {
-            this.productosM.cols = [...this.productosM.cols, col];
+            if (col.removedIndex !== undefined) {
+                // Insertar la columna de nuevo en su posición original
+                this.productosM.cols.splice(col.removedIndex, 0, col);
+                // Eliminar el índice de la columna removida
+                delete col.removedIndex;
+            } else {
+                // Insertar la columna de nuevo al final de la lista
+                this.productosM.cols.push(col);
+            }
+            // Reordenar las columnas según el índice inicial
+            this.productosM.cols.sort((a, b) => a.initialIndex - b.initialIndex);
         }
     }
 
     isChecked(col) {
-        return (
-          this.productosM.cols.find(c => {
-            return c.name === col.name;
-          }) !== undefined
-        );
+        return this.productosM.cols.some(c => c.name === col.name);
     }
-    
+
     administrarVisibilidad(administrarColumnas) {
         administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
         administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
@@ -111,20 +122,20 @@ export class movimientos implements OnInit, AfterViewInit {
     }
 
     inicializarTabla() {
-        let columns:any = [
-            {name: 'Codigo', prop: 'codigo_producto', porcent: 10},
-            {name: 'Nombre', prop: 'descripcion_producto', porcent: 40},
-            {name: 'Cum', prop: 'codigo_cum', porcent: 8},
-            {name: 'Stock', prop: 'existencia', porcent: 8},
-            {name: 'P.Reg', prop: 'precio_regulado', porcent: 8},
-            {name: 'Costo', prop: 'costo', porcent: 8},
-            {name: 'C.U.C', prop: 'costo_ultima_compra', porcent: 8},
-            {name: 'Invima', prop: 'codigo_invima', porcent: 10},
-            {name: 'Iva', prop: 'porc_iva', porcent: 5},
-            {name: '', prop: 'opciones', porcent: 5}
+        let columns: any = [
+            { name: 'Codigo', prop: 'codigo_producto', porcent: 11.5, initialIndex: 0 },
+            { name: 'Nombre', prop: 'descripcion_producto', porcent: 38, initialIndex: 1 },
+            { name: 'Cum', prop: 'codigo_cum', porcent: 8, initialIndex: 2 },
+            { name: 'Stock', prop: 'existencia', porcent: 8, initialIndex: 3 },
+            { name: 'P.Reg', prop: 'precio_regulado', porcent: 8, initialIndex: 4 },
+            { name: 'Costo', prop: 'costo', porcent: 8, initialIndex: 5 },
+            { name: 'C.U.C', prop: 'costo_ultima_compra', porcent: 7, initialIndex: 6 },
+            { name: 'Invima', prop: 'codigo_invima', porcent: 10, initialIndex: 7 },
+            { name: 'Iva', prop: 'porc_iva', porcent: 5, initialIndex: 8 },
+            { name: 'más', prop: 'opciones', porcent: 5, initialIndex: 9 }
         ];
-        this.productosM.cols = columns;
-        this.productosM.allColumns = columns;
+        this.productosM.cols = [...columns];
+        this.productosM.allColumns = [...columns];
     }
 
     ngAfterViewInit(): void {
@@ -146,7 +157,7 @@ export class movimientos implements OnInit, AfterViewInit {
         }
 
         const dialogRef = this.dialog.open(seleccionEmpresaCuBg, {data: data,maxWidth: '70vw',maxHeight: '35vh',height: '100%',width: '100%', animation: { to: 'bottom' }});
-        
+
         dialogRef.afterClosed().subscribe(async result => {
             if (result.event == 'Aceptar') {
                 this.empresaId = result.empresaSeleccionada
@@ -161,12 +172,12 @@ export class movimientos implements OnInit, AfterViewInit {
 
     async obtenerOpciones(opcion, obj) {
 
-        let data = { 
-            dataProducto: obj, 
-            fechaInicial: this.fechaInicial, 
-            fechaFinal: this.fechaFinal, 
+        let data = {
+            dataProducto: obj,
+            fechaInicial: this.fechaInicial,
+            fechaFinal: this.fechaFinal,
             datosMovimientosProductos: '',
-            listarMovimientosProductos: [], 
+            listarMovimientosProductos: [],
             listarPendientesFarmacias: [],
             listarPendientesClientes: [],
             listarPendientesOrdenCompra: []
@@ -195,7 +206,7 @@ export class movimientos implements OnInit, AfterViewInit {
             dialogRef.afterClosed().subscribe(async result => { })
 
         }else if (opcion == 3){
-            
+
             const dialogRef = this.dialog.open(movimientosLogs, {
                 data: data,
                 maxWidth: '60vw',
@@ -208,7 +219,7 @@ export class movimientos implements OnInit, AfterViewInit {
 
         }
     }
-    
+
     ngOnDestroy() {}
 
 }
@@ -237,7 +248,7 @@ export class seleccionEmpresaCuBg implements OnInit {
         public form: Form,){}
 
     async ngOnInit(){
-        
+
         // this.valueEmpresa = {descripcion: this.datos.empresa_nombre, id: this.datos.empresa_id}
         // this.valueCentroUtilidad = {descripcion: this.datos.centro_utilidad_nombre, id: this.datos.centro_utilidad_id}
         // this.valueBodega = {descripcion: this.datos.bodega_nombre, id: this.datos.bodega_id}
@@ -247,14 +258,14 @@ export class seleccionEmpresaCuBg implements OnInit {
         this.valueCentroUtilidad = this.centrosUtilidad.find(item => item.id == this.data.centroUtilidadId)
         await this.listarBodegasEmpresa()
         this.valueBodega = this.bodegas.find(item => item.id == this.data.bodegaId)
-        
+
         console.log("this.valueEmpresa. ------------------------ ", this.valueEmpresa, '\nvalueCentroUtilidad ------------------------ ', this.valueCentroUtilidad, '\nvalueBodega -------------------- ', this.valueBodega);
         // this.valueEmpresas = this.listaEmpresas.find(item => item.empresa_id === this.data.farmacia_id.trim())
     }
 
     async asignar(campo:string, $event){
         this[campo] = $event;
-        
+
         if (campo == 'valueEmpresa') {
             await this.listarCentrosUtilidadEmpresa()
             this.valueBodega = undefined
@@ -265,7 +276,7 @@ export class seleccionEmpresaCuBg implements OnInit {
 
     async listarEmpresas(){
         const response = await this.kardexService.listarEmpresas({})
-        if(this._snackBar.valError(response)) return; 
+        if(this._snackBar.valError(response)) return;
         this.empresas = response.payload
     }
 
@@ -274,7 +285,7 @@ export class seleccionEmpresaCuBg implements OnInit {
             empresaSeleccionada: this.valueEmpresa.id
         }
         const response = await this.kardexService.listarCentrosUtilidadEmpresa(obj)
-        if(this._snackBar.valError(response)) return; 
+        if(this._snackBar.valError(response)) return;
         this.centrosUtilidad = response.payload
     }
 
@@ -284,13 +295,13 @@ export class seleccionEmpresaCuBg implements OnInit {
             centroUtilidadSeleccionado: this.valueCentroUtilidad.id
         }
         const response = await this.kardexService.listarBodegasEmpresa(obj)
-        if(this._snackBar.valError(response)) return; 
+        if(this._snackBar.valError(response)) return;
         this.bodegas = response.payload
     }
 
     async aceptClick(event) {
         let obj = {
-            event: event.target.textContent, 
+            event: event.target.textContent,
             empresaSeleccionada: this.valueEmpresa.id,
             centroUtilidadSeleccionado: this.valueCentroUtilidad.id,
             bodegaSeleccionada: this.valueBodega.id
@@ -333,7 +344,7 @@ export class movimientosLogs implements OnInit {
         this.empresaId = this.data.dataProducto.empresa_id
         this.centroUtilidadId = this.data.dataProducto.centro_utilidad
         this.bodegaId = this.data.dataProducto.bodega
-        
+
         await this.consultarMovimientosLogs()
         this.inicializarTabla()
         this.tabla.resizeTable(200);
@@ -350,7 +361,7 @@ export class movimientosLogs implements OnInit {
         const response = await this.kardexService.get('listarMovimientosLogs', obj)
         if(this._snackBar.valError(response)) return;
         this.listarMovimientosLogs = response.payload
-        
+
     }
 
     inicializarTabla() {

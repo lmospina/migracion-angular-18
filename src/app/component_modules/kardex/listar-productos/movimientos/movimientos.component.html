@@ -24,18 +24,18 @@
 <mat-divider style="padding-bottom: 20px;"></mat-divider>
 
 <div class="material" style="position:relative; direction: rtl;">
-    <button mat-stroked-button [matMenuTriggerFor]="menu" style="width: 38px !important; min-width: unset !important;" 
-        color="primary" title="Columnas disponibles"> 
+    <button mat-stroked-button [matMenuTriggerFor]="menu" style="width: 38px !important; min-width: unset !important;"
+        color="primary" title="Columnas disponibles">
         <mat-icon style="margin-right: -10px;">visibility</mat-icon>
         <mat-menu #menu="matMenu" >
             <ul>
                 <li *ngFor="let col of productosM.allColumns">
                     <input type="checkbox" [id]="col.name" (click)="toggle(col)" [checked]="isChecked(col)" />
-                    <label [attr.for]="col.name">{{ col.name }}</label>
+                    <label class="colnamestatic" [attr.for]="col.name">{{ col.name }}</label>
                 </li>
             </ul>
         </mat-menu>
-    </button>    
+    </button>
 </div>
 
 <!-- <div style="margin-bottom: 20px; padding-top: 20px;"> -->
@@ -47,10 +47,12 @@
         [rowHeight]="35"
         [footerHeight]="50"
         [scrollbarV]="true"
+        [scrollbarH]="false"
     >
-        <ngx-datatable-column *ngFor="let col of productosM.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
-            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div *ngIf="(col.prop != 'codigo_producto' && col.prop != 'existencia' && col.prop != 'opciones')">
+
+        <ngx-datatable-column *ngFor="let col of productosM.cols" class="tabla-interna" [prop]="col.prop" [name]="col.name" [width]="col.width">
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value" >
+                <div class="cum" *ngIf="(col.prop != 'codigo_producto' && col.prop !== 'descripcion_producto' && col.prop != 'existencia' && col.prop != 'opciones')">
                     {{row[col.prop]}}
                 </div>
                 <div *ngIf="(col.prop == 'codigo_producto')">
@@ -58,12 +60,19 @@
                     <span style="display: inline; margin-right: 3px;">{{row[col.prop]}}</span>
                     <mat-icon *ngIf="row['estado'] == '0'" style="color:#a94442; display: inline; font-size: medium; margin-left: -3px;">lock</mat-icon>
                 </div>
-                <div *ngIf="(col.prop == 'existencia')">
-                    <mat-icon style="display: inline; font-size: medium; color: red;" title="Stock minimo es mayor al stock"
-                    *ngIf="row['existencia_minima'] >= row['existencia'] && row['existencia_minima'] > 0"> arrow_downward </mat-icon>
-                    <mat-icon style="display: inline; font-size: medium;" title="Stock minimo es mayor al stock"
-                    *ngIf="row['existencia_minima'] <= row['existencia'] && row['existencia_minima'] > 0"> arrow_upward </mat-icon>
+                <div *ngIf="(col.prop == 'descripcion_producto')" id="scrollableDiv" class="hover:overflow-x-scroll">
                     {{row[col.prop]}}
+                 </div>
+
+                <div class="flex justify-center" *ngIf="(col.prop == 'existencia')">
+                    <div class="w-2/6">
+                        <mat-icon  style="display: inline; font-size: medium; color: red;"  title="Stock minimo es mayor al stock"
+                        *ngIf="row['existencia_minima'] >= row['existencia'] && row['existencia_minima'] > 0"> arrow_downward </mat-icon>
+                        <mat-icon style="display: inline; font-size: medium; color: green;" title="Stock minimo es mayor al stock"
+                        *ngIf="row['existencia_minima'] <= row['existencia'] && row['existencia_minima'] > 0"> arrow_upward </mat-icon>
+                    </div>
+                    {{row[col.prop]}}
+
                 </div>
                 <div class="div_center">
                     <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.prop == 'opciones')" title="Opciones">
@@ -85,3 +94,4 @@
         </ngx-datatable-column>
     </ngx-datatable>
 <!-- </div> -->
+

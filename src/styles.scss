@@ -111,10 +111,12 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
 
 .ngx-datatable.material .datatable-header .datatable-header-cell{
     padding: 0.9rem 0.8rem;
-    font-family: "Times New Roman", Times, serif;
+    font-family: Calibri, Arial, sans-serif;
+    text-transform: uppercase;
     color: white;
     text-align: center;
     font-size: 100%;
+    font-weight: 900;
     background-color: #4675bbc8;
 }
 

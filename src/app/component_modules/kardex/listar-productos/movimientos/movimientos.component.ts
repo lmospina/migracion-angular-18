@@ -124,7 +124,7 @@ export class movimientos implements OnInit, AfterViewInit {
     inicializarTabla() {
         let columns: any = [
             { name: 'Codigo', prop: 'codigo_producto', porcent: 11.5, initialIndex: 0 },
-            { name: 'Nombre', prop: 'descripcion_producto', porcent: 38, initialIndex: 1 },
+            { name: 'Producto', prop: 'descripcion_producto', porcent: 38, initialIndex: 1 },
             { name: 'Cum', prop: 'codigo_cum', porcent: 8, initialIndex: 2 },
             { name: 'Stock', prop: 'existencia', porcent: 8, initialIndex: 3 },
             { name: 'P.Reg', prop: 'precio_regulado', porcent: 8, initialIndex: 4 },

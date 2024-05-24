@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { ListarDocumentosBodegasService } from '../../../../services/bodegas/listar-documentos-bodegas/listar-documentos-bodegas.service';
 
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
@@ -18,7 +18,7 @@ import { Router } from "@angular/router";
   templateUrl: './lista-documentos-bodegas.component.html',
   styleUrls: ['./lista-documentos-bodegas.component.scss']
 })
-export class ListaDocumentosBodegasComponent implements OnInit {
+export class ListaDocumentosBodegasComponent implements OnInit, AfterViewInit {
 
   listaDocumentos: any = [];
   listado: any = [];
@@ -96,8 +96,17 @@ export class ListaDocumentosBodegasComponent implements OnInit {
     this.inicializarTabla(this.documetosObj, this.listaDocumentos['documentos_entrada']);
     this.inicializarTabla(this.documetosObj, this.listaDocumentos['documentos_ajuste']);
     this.inicializarTabla(this.documetosObj, this.listaDocumentos['documentos_traslado']);
+    this.tabla.resizeTable(600);
 
   }
+
+  administrarVisibilidad(administrarColumnas) {
+    administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
+    administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
+    this.tabla.resizeTable(100);
+}
+
+
 
   /************************ INICIA TABLA ************************/
 
@@ -107,25 +116,61 @@ export class ListaDocumentosBodegasComponent implements OnInit {
   scrollV: boolean = true;
   ColumnMode = ColumnMode;
   documetosObj = { columns: [], allColumns: [] };
+  @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_1: ElementRef;
+  @ViewChild('my_table_2', { static: false, read: ElementRef }) my_table_2: ElementRef;
+  @ViewChild('my_table_3', { static: false, read: ElementRef }) my_table_3: ElementRef;
+  @ViewChild('my_table_4', { static: false, read: ElementRef }) my_table_4: ElementRef;
 
   inicializarTabla(objColumns, data) {
     objColumns.columns = this.obtenercolumns(data);
     // objColumns.allColumns = this.obtenercolumns(data);
     console.log("objColumns.columns >>> ", objColumns.columns);
-    
+
   }
 
   obtenercolumns(data) {
 
     let columns: any = [
-      { name: 'tipo', prop: 'tipo' },
-      { name: 'Prefijo', prop: 'Prefijo' },
-      { name: 'Descripcion', prop: 'Descripcion' },
-      { name: 'Opciones', prop: 'dft_action' },
+      { name: 'tipo', prop: 'tipo', porcent: 4},
+      { name: 'Prefijo', prop: 'Prefijo', porcent: 5},
+      { name: 'Descripcion', prop: 'Descripcion', porcent: 40},
+      { name: 'Opciones', prop: 'dft_action' , porcent: 4},
     ];
+    this.documetosObj.columns = columns
     return columns;
-  
   }
+
+    ngAfterViewInit(): void {
+        const item = this.my_table_1?.nativeElement;
+        if (item) {
+            new ResizeObserver((entries) => {
+            this.documetosObj.columns = this.tabla.responseTabla(this.documetosObj.columns, entries);
+            }).observe(item);
+        }
+
+
+
+        const item2 = this.my_table_2?.nativeElement;
+        if (item2) {
+            new ResizeObserver((entries) => {
+                this.documetosObj.columns = this.tabla.responseTabla(this.documetosObj.columns, entries);
+            }).observe(item2);
+        }
+
+        const item3 = this.my_table_3?.nativeElement;
+        if (item3) {
+            new ResizeObserver((entries) => {
+                this.documetosObj.columns = this.tabla.responseTabla(this.documetosObj.columns, entries);
+            }).observe(item3);
+        }
+
+        const item4 = this.my_table_4?.nativeElement;
+        if (item4) {
+            new ResizeObserver((entries) => {
+                this.documetosObj.columns = this.tabla.responseTabla(this.documetosObj.columns, entries);
+            }).observe(item4);
+        }
+    }
 
 
 

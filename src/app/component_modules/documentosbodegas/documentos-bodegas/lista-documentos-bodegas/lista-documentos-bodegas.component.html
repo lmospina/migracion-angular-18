@@ -15,11 +15,15 @@
                             [prop]="col.prop" [name]="col.name" [width]="col.width" >
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
                                 style="padding:0px;">
-                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones')" style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
+                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones' && col['name'] !== 'Descripcion')" style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
                                 <div style="text-align: center;">
                                     <button mat-icon-button *ngIf="(col['name'] === 'Opciones')" style="color: #2a4fc6;" (click)="gestionar_documento(row)">
                                         <i class="bi bi-send-fill"></i>
                                     </button>
+                                </div>
+
+                                <div *ngIf="(col['name'] === 'Descripcion')" id="scrollableDiv" class="hover:overflow-x-scroll">
+                                    {{row[col.prop]}}
                                 </div>
 
                             </ng-template>
@@ -43,14 +47,15 @@
                             [prop]="col.prop" [name]="col.name" [width]="col.width">
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
                                 style="padding:0px;">
-                                <span title="row[col.prop]" class="ng-star-inserted"
-                                    *ngIf="(col['name'] !== 'Opciones')"
-                                    style="padding:0px; text-align: center; ">{{row[col.prop]}}</span>
+                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones' && col['name'] !== 'Descripcion')" style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
                                 <div style="text-align: center;">
                                     <button mat-icon-button *ngIf="(col['name'] === 'Opciones')" style="color: #2a4fc6;" (click)="gestionar_documento(row)">
-                                        <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
                                         <i class="bi bi-send-fill"></i>
                                     </button>
+                                </div>
+
+                                <div *ngIf="(col['name'] === 'Descripcion')" id="scrollableDiv" class="hover:overflow-x-scroll">
+                                    {{row[col.prop]}}
                                 </div>
 
                             </ng-template>
@@ -72,16 +77,16 @@
                         <ngx-datatable-column *ngFor="let col of documetosObj.columns" class="dft_row_width"
                             [prop]="col.prop" [name]="col.name" [width]="col.width">
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
-                                style="padding:0px; align-items: center;">
-                                <span title="row[col.prop]" class="ng-star-inserted"
-                                    *ngIf="(col['name'] !== 'Opciones' )"
-                                    style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
+                                style="padding:0px;">
+                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones' && col['name'] !== 'Descripcion')" style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
                                 <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')"
-                                        style="color: #2a4fc6;" (click)="gestionar_documento(row)">
-                                        <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
+                                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')" style="color: #2a4fc6;" (click)="gestionar_documento(row)">
                                         <i class="bi bi-send-fill"></i>
                                     </button>
+                                </div>
+
+                                <div *ngIf="(col['name'] === 'Descripcion')" id="scrollableDiv" class="hover:overflow-x-scroll">
+                                    {{row[col.prop]}}
                                 </div>
 
                             </ng-template>
@@ -104,16 +109,16 @@
                         <ngx-datatable-column *ngFor="let col of documetosObj.columns" class="dft_row_width"
                             [prop]="col.prop" [name]="col.name" [width]="col.width">
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
-                                style="padding:0px; align-items: center;">
-                                <span title="row[col.prop]" class="ng-star-inserted"
-                                    *ngIf="(col['name'] !== 'Opciones')"
-                                    style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
+                                style="padding:0px;">
+                                <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] !== 'Opciones' && col['name'] !== 'Descripcion')" style="padding:0px; text-align: center;">{{row[col.prop]}}</span>
                                 <div style="text-align: center;">
-                                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')"
-                                        style="color: #2a4fc6;" (click)="gestionar_documento(row)">
-                                        <!-- <mat-icon style="align-content: center;">send</mat-icon> -->
+                                    <button mat-icon-button *ngIf="(col['name'] === 'Opciones')" style="color: #2a4fc6;" (click)="gestionar_documento(row)">
                                         <i class="bi bi-send-fill"></i>
                                     </button>
+                                </div>
+
+                                <div *ngIf="(col['name'] === 'Descripcion')" id="scrollableDiv" class="hover:overflow-x-scroll">
+                                    {{row[col.prop]}}
                                 </div>
 
                             </ng-template>

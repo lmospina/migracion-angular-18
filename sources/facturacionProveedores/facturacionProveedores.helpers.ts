@@ -167,7 +167,7 @@ class facturacionProveedoresHelpers {
       }
       
       
-      trx.commit();
+      // trx.commit();
       try {
         await this.sDocHelper.sincronizarDocumentos(data_sincronizar);
         
@@ -193,7 +193,8 @@ class facturacionProveedoresHelpers {
         resultado.rtf = impuestoProveedor.porcentaje_rtf;//impuestoProveedor.porcentaje_rtf
     if (impuesto.sw_ica == '2' || impuesto.sw_ica == '3')
         resultado.ica = impuestoProveedor.porcentaje_ica;//impuestoProveedor.porcentaje_ica
-    if (impuesto.sw_reteiva == '2' || impuesto.sw_reteiva == '3')
+    // if (impuesto.sw_reteiva == '2' || impuesto.sw_reteiva == '3')
+    if ((impuesto.sw_reteiva == '2' || impuesto.sw_reteiva == '3' ) && (impuestoProveedor != '0' && impuestoProveedor != 0))
         resultado.iva = impuestoProveedor.porcentaje_reteiva;//impuestoProveedor.porcentaje_reteiva
     return resultado;
   }

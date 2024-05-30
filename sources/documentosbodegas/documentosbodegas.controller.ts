@@ -724,7 +724,7 @@ export default class documentosbodegasController {
     async crearHtmlAutorizacion(req: Request, res: Response) {
         var obj = req.query;
         let campos = [
-            {op: 'empresa_id', txt: 'id empresa'},
+            // {op: 'empresa_id', txt: 'id empresa'},
             {op: 'prefijo', txt: 'prefijo'},
             {op: 'numero', txt: 'numero de documento'},
         ];

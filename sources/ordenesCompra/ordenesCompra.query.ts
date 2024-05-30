@@ -2694,7 +2694,7 @@ class Query {
         return this.Global.checkQueryAll(result, 'Se ha presentado un error al actualizar la recepcion de mercancia', null, null, transaccion);
     }
 
-    async listOrdenCompraDestino_1(parametros: any){
+    async listOrdenCompraDestino_1(parametros: any, transaccion = null){
         let sql = " SELECT td.nombre_tercero as nombre_destino \
             FROM compras_ordenes_pedidos a\
             left join terceros td on a.tipo_id_tercero = td.tipo_id_tercero and a.tercero_id = td.tercero_id \
@@ -2702,8 +2702,11 @@ class Query {
 
         let query = knex.raw(sql, {1:parametros.orden_compra_id});
         // console.log("listOrdenCompraDestino_1 Query ---------------------------------- ", this.Global.sql(query));
-        let result = await this.Global.builderSelectResponse(query , true);
-        return this.Global.checkQueryAll(result);
+        if (transaccion) 
+            query.transacting(transaccion)
+        let result = await this.Global.builderSelectResponse(query, true, transaccion);
+        // return this.Global.checkQueryAll(result);
+        return this.Global.query({ result, transaccion });
     }
 
     async updateDestinoOrden(parametros: any, transaccion = null){

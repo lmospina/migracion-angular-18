@@ -808,7 +808,7 @@ class OrdenesComprasHelper {
     }
 
     if (terceroDestino && !borrarBodega) {
-      let resultado = await this.OrdenesComprasQuery.listOrdenCompraDestino_1(parametro)
+      let resultado = await this.OrdenesComprasQuery.listOrdenCompraDestino_1(parametro, trx)
       
       if (resultado.length > 0) {
         parametro.anterior = JSON.stringify({"bodega": resultado[0].nombre_destino});
@@ -820,7 +820,7 @@ class OrdenesComprasHelper {
 
       parametro.accion = resultado1.accion;
 
-      let resultado2 = await this.OrdenesComprasQuery.listOrdenCompraDestino_1(parametro)
+      let resultado2 = await this.OrdenesComprasQuery.listOrdenCompraDestino_1(parametro, trx)
 
       parametro.actual = JSON.stringify({"bodega": resultado2[0].nombre_destino});
       terceroDestino.descripcionAccion = 'Inserta Orden de Compra Destino ';

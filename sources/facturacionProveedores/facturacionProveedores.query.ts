@@ -24,7 +24,8 @@ class Query {
                 "b"."porcentaje_ica",
                 "b"."porcentaje_reteiva",
                 "b"."tercero_id",
-                "b"."cxp_proveedor"
+                "b"."cxp_proveedor",
+                "b"."sw_reteiva"
             from
                 "terceros" as "a"
             inner join
@@ -80,7 +81,7 @@ class Query {
             "a.porc_iva",
             "a.lote",
             "irp.prefijo",
-        knex.raw("to_char(a.fecha_vencimiento,'DD/MM/YYYY') as fecha_vencimiento"),
+            knex.raw("to_char(a.fecha_vencimiento,'DD/MM/YYYY') as fecha_vencimiento"),
             knex.raw("fc_descripcion_producto(a.codigo_producto) as descripcion")
         ];
     
@@ -542,7 +543,7 @@ class Query {
         
         // let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query);
-        console.log("consultarFacturaProveedorDetalleBonificado Query ---------------------------------- "/*, query.toString()*/);
+        console.log("consultarFacturaProveedorDetalleBonificado Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result);
     }
 

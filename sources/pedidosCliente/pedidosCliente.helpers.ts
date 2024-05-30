@@ -663,12 +663,26 @@ class PedidosClienteHelper {
         console.log('insercionDetalle', productoDetalle.payload.length, productoDetalle);
         if(productoDetalle.payload.length > 0) throw {msg: 'El producto ya aparece registrado en la cotizacion'};
 
+        console.log("data para el precio_regulado >>>> ", data);
+        data.precioVentaIva = await this.validarPrecioRegulado(data);
+        console.log("veamos si funciono X >>> ", data.precioVentaIva);
         await this.insercionDetalleCotizacion(data);
         return {error: false, payload: true};
 
     }
 
 
+    async validarPrecioRegulado(data: any)
+    {
+        let valor = data.precioVentaIva
+        if ((data.empresaId == '03' && data.empresa == 'EC' ) || (data.empresaId == 'EC' && data.empresa == '03' ) ) {
+            var precio_regulado = await this.pscsQry.validarPrecioRegulado(data);
+            console.log("precio_regulado >>>>>>>>>>> ", precio_regulado);
+            
+            valor = (precio_regulado.length>0 && precio_regulado[0].precio_regulado < data.precioVentaIva )? precio_regulado[0].precio_regulado: data.precioVentaIva;
+        }
+        return valor;
+    }
 
 
 

@@ -618,51 +618,68 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
   //Inserta orden de compra y detalle sobre esta orden
   async insertarOrdenCompra(rowIndex, producto){
     // let valueDetalleProductos = this.detalleProductos.find(item => item.codigo_producto == rowIndex.codigo_producto)
+    let obj = {
+      numeroOrden: this.codigoOrdenCompra
+    };
+    this.OrdenesCompraService.comunicacionesService.showLoader()
+    const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
+    this.OrdenesCompraService.comunicacionesService.hideLoader()
+    this.productosOrdenes = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
 
-    if (!this.validaConvenciones(producto)) {
-      this.codigoProducto = producto.codigo_producto;
-      let cantidad = producto.cantidad;
-      let valor = producto.ultima_compra;
-      let iva = producto.iva;
-
-      if (this.codigoOrdenCompra == "0") {
-        if (producto.cantidad > 0) {
-          let obj = {
-            codigoProveedorId: this.proveedorSeleccionado,
-            empresaId: JSON.parse(localStorage.getItem("usuario")  || '{}').rol.empresa_id.toString(),
-            fechaOrden: formatDate(new Date(), "yyyy/MM/dd", "en"),
-            usuarioId: JSON.parse(localStorage.getItem("usuario")  || '{}').rol.usuario_id,
-            estado: "1",
-            negocioSeleccionado: this.negocioSeleccionado,
-            observacion: this.observacion,
-            empresaIdPedido: JSON.parse(localStorage.getItem("data")  || '{}').empresa_id,
-            centroUtilidadPedido: JSON.parse(localStorage.getItem("data")  || '{}').centro_utilidad_id,
-            bodegaPedido: JSON.parse(localStorage.getItem("data") || '{}').bodega_id,
-            terceroId: this.bodegaSeleccionada,
-            tipoTerceroId: this.tipoBodegaSeleccionada
+    
+    let validaProducto = this.productosOrdenes.find(item => item.codigo_producto == producto.codigo_producto)
+    
+    console.log("validaProducto ------------------ ", validaProducto);
+    if (!validaProducto) {
+      if (!this.validaConvenciones(producto)) {
+        this.codigoProducto = producto.codigo_producto;
+        let cantidad = producto.cantidad;
+        let valor = producto.ultima_compra;
+        let iva = producto.iva;
+  
+        if (this.codigoOrdenCompra == "0") {
+          if (producto.cantidad > 0) {
+            let obj = {
+              codigoProveedorId: this.proveedorSeleccionado,
+              empresaId: JSON.parse(localStorage.getItem("usuario")  || '{}').rol.empresa_id.toString(),
+              fechaOrden: formatDate(new Date(), "yyyy/MM/dd", "en"),
+              usuarioId: JSON.parse(localStorage.getItem("usuario")  || '{}').rol.usuario_id,
+              estado: "1",
+              negocioSeleccionado: this.negocioSeleccionado,
+              observacion: this.observacion,
+              empresaIdPedido: JSON.parse(localStorage.getItem("data")  || '{}').empresa_id,
+              centroUtilidadPedido: JSON.parse(localStorage.getItem("data")  || '{}').centro_utilidad_id,
+              bodegaPedido: JSON.parse(localStorage.getItem("data") || '{}').bodega_id,
+              terceroId: this.bodegaSeleccionada,
+              tipoTerceroId: this.tipoBodegaSeleccionada
+            }
+  
+            const insertOrdenCompra = await this.OrdenesCompraService.insertarOrdenCompra(obj)
+            let listOrdenCompra = this.OrdenesCompraService.insertarOrdenCompraDetalle(insertOrdenCompra)
+            this.codigoOrdenCompra = listOrdenCompra[0].orden_pedido_id;
+  
+            if (this.codigoOrdenCompra != "") {
+              this._snackBar.open(" Orden de compra registrada correctamente ","s")
+            }
+            this.insertarProductoOrdenC(this.codigoOrdenCompra, this.codigoProducto, cantidad, valor, iva);
+            this.eliminarFilaSeleccionada(rowIndex);
+          }else{
+            this._snackBar.open(" Debe ingresar una cantidad valida ","w")
           }
-
-          const insertOrdenCompra = await this.OrdenesCompraService.insertarOrdenCompra(obj)
-          let listOrdenCompra = this.OrdenesCompraService.insertarOrdenCompraDetalle(insertOrdenCompra)
-          this.codigoOrdenCompra = listOrdenCompra[0].orden_pedido_id;
-
-          if (this.codigoOrdenCompra != "") {
-            this._snackBar.open(" Orden de compra registrada correctamente ","s")
+        }else{
+          if (producto.cantidad > 0) {
+            this.insertarProductoOrdenC(this.codigoOrdenCompra, this.codigoProducto, cantidad, valor, iva);
+            this.eliminarFilaSeleccionada(rowIndex);
+          }else{
+            this._snackBar.open(" Debe ingresar una cantidad valida ","w")
           }
-          this.insertarProductoOrdenC(this.codigoOrdenCompra, this.codigoProducto, cantidad, valor, iva);
-          this.eliminarFilaSeleccionada(rowIndex);
-        }else{
-          this._snackBar.open(" Debe ingresar una cantidad valida ","w")
-        }
-      }else{
-        if (producto.cantidad > 0) {
-          this.insertarProductoOrdenC(this.codigoOrdenCompra, this.codigoProducto, cantidad, valor, iva);
-          this.eliminarFilaSeleccionada(rowIndex);
-        }else{
-          this._snackBar.open(" Debe ingresar una cantidad valida ","w")
         }
       }
+    }else{
+      this._snackBar.open(" No es posible insertar el mismo producto más de una vez en la orden de compra ","e")
     }
+
+
 
   }
 

@@ -3482,6 +3482,37 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al eliminar la cotizacion');
     }
 
+    async validarPrecioRegulado(obj, transaccion = null)
+    {
+
+        console.log("veamos el OBJ >>> ", obj);
+        
+        var columnas = [
+            "ip.codigo_producto",
+            "ip.sw_regulado",
+            "i.precio_regulado",
+            "i.costo "
+        ]
+
+        const query = knex
+            .select(columnas)
+            .from('inventarios_productos as ip')
+            .innerJoin('inventarios as i', function () {
+                this.on('i.codigo_producto', 'ip.codigo_producto ')
+                    // .on('i.empresa_id', obj.empresaId)
+                    .on(knex.raw(`i.empresa_id = '${obj.empresaId}'`))
+                    .on(knex.raw("i.precio_regulado > 0"))
+            })
+            .where('ip.codigo_producto', obj.codigoProducto)
+            .andWhere('ip.sw_regulado', '1')
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de validarPrecioRegulado ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+
+    }
+
 
 
 }

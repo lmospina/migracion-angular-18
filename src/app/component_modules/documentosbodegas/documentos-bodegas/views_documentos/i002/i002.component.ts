@@ -599,7 +599,10 @@ export class I002Component implements OnInit {
         this._snackBar.open("Se encuentra en proceso espere ......")
 
         const response = await this.service.post('execCrearDocumento', obj);
+        await this.generarPDF_Autorizacion(response.payload)
         this.service.comunicacionesService.hideLoader()
+        console.log("veamos el response >>> ", response);
+        if (this._snackBar.valError(response)) return;
 
         
         // let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf
@@ -615,7 +618,7 @@ export class I002Component implements OnInit {
                 this.limpiarDatos()
             }, 2000);
             
-            if (this._snackBar.valError(response)) return;
+            
             var response_html = response.payload.namePdf.replace('.pdf', '.html')
             let namePdf = '../../../../assets/documents_generated/generals/'+response_html
             window.open(namePdf, '_blank')
@@ -643,7 +646,7 @@ export class I002Component implements OnInit {
             })
 
             setTimeout(() => {
-                if (this._snackBar.valError(response)) return;
+                // if (this._snackBar.valError(response)) return;
                 var response_html = response.payload.namePdf.replace('.pdf', '.html')
                 let namePdf = '../../../../assets/documents_generated/generals/'+response_html
                 window.open(namePdf, '_blank')
@@ -652,6 +655,22 @@ export class I002Component implements OnInit {
         }else if (this.valueTipoIngreso == 3){
             this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
         }
+    }
+
+    async generarPDF_Autorizacion(parametros)
+    {
+        var obj = {
+            prefijo: parametros.prefijo,
+            numero: parametros.numero,
+        }
+        const autorizacion_bodega_pdf = await this.service.get('crearHtmlAutorizacion', obj);
+        // if (this._snackBar.valError(autorizacion_bodega_pdf)) return;
+        console.log("autorizacion_bodega_pdf >>>>>>>> ",autorizacion_bodega_pdf);
+        if (autorizacion_bodega_pdf.error==true) return;
+        var response_html = autorizacion_bodega_pdf.payload.namePdf.replace('.pdf', '.html')
+        let namePdf = '../../../../assets/documents_generated/generals/' + response_html
+        window.open(namePdf, '_blank')
+        return true;
     }
 }
 
@@ -916,6 +935,7 @@ export class crearDocumentoFacturar implements OnInit {
 
         const response = await this.service.post('execCrearDocumento', obj);
         this.service.comunicacionesService.hideLoader()
+        await this.generarPDF_Autorizacion(response.payload)
 
         let namePdf = '../../../../assets/documents_generated/generals/'+response.payload.namePdf
         // if (this.data.data.valueTipoIngreso == 1) {
@@ -954,6 +974,22 @@ export class crearDocumentoFacturar implements OnInit {
         // }
 
         return response
+    }
+
+    async generarPDF_Autorizacion(parametros)
+    {
+        var obj = {
+            prefijo: parametros.prefijo,
+            numero: parametros.numero,
+        }
+        const autorizacion_bodega_pdf = await this.service.get('crearHtmlAutorizacion', obj);
+        if (this._snackBar.valError(autorizacion_bodega_pdf)) return;
+        console.log("autorizacion_bodega_pdf >>>>>>>> ",autorizacion_bodega_pdf);
+        if (autorizacion_bodega_pdf.error==true) return;
+        var response_html = autorizacion_bodega_pdf.payload.namePdf.replace('.pdf', '.html')
+        let namePdf = '../../../../assets/documents_generated/generals/' + response_html
+        window.open(namePdf, '_blank')
+        return true;
     }
 
     async cargarPlanoProductos(productos){

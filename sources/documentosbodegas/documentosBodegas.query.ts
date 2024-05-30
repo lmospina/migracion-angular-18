@@ -2876,6 +2876,11 @@ class DocumentosBodegasQuery {
             inner = " join inv_bodegas_movimiento_ingresos_traslados_farmacia as itf on (m.prefijo = itf.prefijo and m.numero = itf.numero)";
         }
 
+        var paginacion = `LIMIT ${Stns.limit}
+                        OFFSET ${((parametros.pagina - 1) * Stns.limit)}`;
+
+        paginacion = (parametros.numeroDocumento !== '')?'':paginacion;
+
         var sql = `select DISTINCT * from(
                     select
                         m.*,
@@ -2910,8 +2915,7 @@ class DocumentosBodegasQuery {
                     ) as a ${where}
                     ORDER BY
                         a.fecha_registro DESC
-                    LIMIT ${Stns.limit}
-                    OFFSET ${((parametros.pagina - 1) * Stns.limit)} `;
+                   ${paginacion} `;
 
         var query = knex.raw(sql, {1: parametros.empresaId, 2: parametros.centroUtilidadId, 3: parametros.bodegaId, 4: parametros.tipoDocGeneralId, 5: parametros.invTipoMovimiento});
         if (transaccion) query.transacting(transaccion);
@@ -2955,7 +2959,7 @@ class DocumentosBodegasQuery {
         var query = knex.raw(sql, {1: parametros.empresa_id, 2: parametros.prefijo, 3: parametros.numero});
         console.log("consultarAutorizacionesIngreso Query ---------------------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true);
-        return this.Glb.checkQueryAll(result, 'Error al consultar la autorizacion de ingreso');
+        return this.Glb.checkQueryAll(result, 'NO TIENE PRODUCTOS AUTORIZADOS');
 
 
     }

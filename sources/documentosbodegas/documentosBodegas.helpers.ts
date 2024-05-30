@@ -793,7 +793,7 @@ class documentosBodegasHelpers {
   async crearHtmlAutorizacion(parametros) {
     console.log("parametros >>>< ", parametros);
 
-
+    parametros.empresa_id = (parametros.empresa_id)?parametros.empresa_id:parametros.empresaId;
     let documento_cabecera: any = (await this.getDoc(parametros)).payload;
     let autorizacionIngreso: any = await this.dsbsQry.consultarAutorizacionesIngreso(parametros);
     let autorizacionProveedor: any = await this.dsbsQry.consultarAutorizacionesProveedor(parametros);

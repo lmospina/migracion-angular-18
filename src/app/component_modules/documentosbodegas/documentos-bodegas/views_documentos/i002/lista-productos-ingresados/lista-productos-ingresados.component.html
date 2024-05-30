@@ -48,7 +48,7 @@
                     <span [title]="validaTitulo()" (click)="editing[rowIndex + -col.prop] = true">
                         <input #inputRef1 (click)="inputRef1.select()" style="padding-left: 20px; padding-right: 20px;" matInput type="number" min="0" [ngModel]="listaDetalleOrdenCompra[rowIndex][col.prop]" [ngModelOptions]="{standalone: true}"
                         (ngModelChange)="updateValueProductos($event, col.prop, rowIndex, '0')" placeholder="0"
-                        (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="onKeyPressAll($event)"
+                        (ngModelChange)="editing[rowIndex + -col.prop] = false"
                         [disabled]="(row['validadetalle'] == 2 || row['validadetalle'] == 0 || validarTmp(row))"/>
                     </span>
                 </div>

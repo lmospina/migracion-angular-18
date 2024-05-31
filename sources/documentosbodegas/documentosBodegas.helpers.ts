@@ -1086,6 +1086,8 @@ class documentosBodegasHelpers {
     let result8 = await this.__insertarRecepcionParcialDetalle(resultadoProducto, trx)
     // throw { msg: 'Forzado!!!!!!!!!!!!!' };
 
+    await this.__costo_utlima_compra_Duana_Cosmitet(result6[0].prefijo, result6[0].numero, parametros.empresaId, trx)
+
     let result9 = await this.dsbsQry.listarIngresosAutorizados(comprasTemporal)
 
 
@@ -1273,6 +1275,32 @@ class documentosBodegasHelpers {
 
     // trx.commit();
     return { empresaId: empresa_id, prefijoDocumento: prefijo_documento, numeracionDocumento: numeracion_documento , nombreUsuario: documento_temporal.nombre_usuario};
+  }
+
+  async __costo_utlima_compra_Duana_Cosmitet(prefijo_documento:any, numeracion_documento:any, empresa_id:any, transaccion =null)
+  {
+    var proveedor = await this.dsbsQry.validar_provedor_Ingreso(prefijo_documento, numeracion_documento, empresa_id, transaccion)
+    if (proveedor[0].tercero_id != '830.080.649' && proveedor[0].tercero_id != '830080649' && proveedor[0].tercero_id != '830023202' ) {
+      return true;
+    }
+    var productos = await this.dsbsQry.get_productos_bodegas_documento_detalle(prefijo_documento, numeracion_documento,transaccion)
+    
+    await this.__update_costo_ultima_compra(productos, transaccion)
+
+    return true;
+  }
+
+  async __update_costo_ultima_compra(productos, transaccion) {
+    var sql = ``;
+
+    for (const producto of productos) {
+
+      sql = await this.dsbsQry.update_costo_ultima_compra(producto.empresa_id, producto.codigo_producto, false, sql, transaccion);
+    }
+
+    await this.dsbsQry.update_costo_ultima_compra(null, null, true, sql, transaccion);
+
+    return true;
   }
 
   async listarDocumetosGenerados_I011(obj)

@@ -3389,8 +3389,105 @@ class DocumentosBodegasQuery {
 
 
 
+    async validar_provedor_Ingreso(prefijo_documento:any, numeracion_documento:any, empresa_id:any, transaccion =null)
+    {
+        var sql =`SELECT 
+        tp.tercero_id as tercero_id
+    FROM
+        inv_bodegas_movimiento ibm
+       INNER JOIN inv_recepciones_parciales irp ON ibm.prefijo = irp.prefijo
+        AND ibm.numero = irp.numero
+        INNER JOIN compras_ordenes_pedidos cop ON irp.orden_pedido_id = cop.orden_pedido_id
+        INNER JOIN terceros_proveedores tp ON cop.codigo_proveedor_id = tp.codigo_proveedor_id
+    WHERE
+        tp.tipo_id_tercero = 'NIT'
+        AND  ibm.empresa_id = :1
+        AND ibm.prefijo = :2
+        AND ibm.numero = :3
+    LIMIT
+        1`;
+        let query = knex.raw(sql, { 1: empresa_id, 2:prefijo_documento, 3:numeracion_documento });
+
+        console.log("\n\nQuery de validar_provedor_Ingreso ->   ", query.toString());
+
+        if(transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+
+        return this.Glb.query({result, transaccion});
 
 
+        // let query = knex.raw(sql);
+        if(transaccion) query.transacting(transaccion);
+        console.log("listarGetDocTemporal Query ---------------------------------- "/*, query.toString()*/);
+        // let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({result, transaccion});
+
+    }
+
+    async get_productos_bodegas_documento_detalle(prefijo_documento:any, numeracion_documento:any, transaccion =null)
+    {
+        var sql =`select
+                    prefijo,
+                    numero,
+                    empresa_id,
+                    codigo_producto
+                from
+                    inv_bodegas_movimiento_d ibmd
+                where
+                    prefijo = :1
+                    and numero = :2`;
+        let query = knex.raw(sql, { 1:prefijo_documento, 2:numeracion_documento });
+
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de get_productos_bodegas_documento_detalle ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });;
+
+    }
+
+    /**
+     * consulta creada para solucionar problema donde al hacer 'ICD' o 'ICC' pero esta a ser de duana cosmite no deberia actualizar costo ultima compra,
+     * sin enbargo lo esta haciendo, la idea es que verifique el proveedor y si es uno de esos dos vuelv a dejar el campo como estaba antes del documento 
+     * 
+     * @param empresa 
+     * @param codigo_producto 
+     * @param fin 
+     * @param sql 
+     * @param transaccion 
+     * @returns 
+     */
+    async update_costo_ultima_compra(empresa, codigo_producto, fin:boolean, sql, transaccion =null)
+    {
+        
+        console.log("veamoe el fin >> ", fin, !fin);
+        
+        if (!fin) {
+            sql +=`UPDATE
+            public.inventarios
+        SET
+            costo_ultima_compra = costo_penultima_compra
+        WHERE
+            empresa_id = '${empresa}'
+            AND codigo_producto = '${codigo_producto}';\n`
+
+
+            return sql;
+        } else {
+
+            console.log("veamos el sql >>> ", sql);
+            
+
+            const query = knex.raw(sql);
+
+            if (transaccion) query.transacting(transaccion);
+            console.log("\n\nQuery de update_costo_ultima_compra ->   ", query.toString());
+            let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+            return this.Glb.checkQueryAll(result, 'Error al actualizar el costo ultima compra', null, null, transaccion);
+            
+        }
+
+    }
 }
 
 export default DocumentosBodegasQuery;

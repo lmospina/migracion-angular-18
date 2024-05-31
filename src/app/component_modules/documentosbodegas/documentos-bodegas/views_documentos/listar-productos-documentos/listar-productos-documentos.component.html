@@ -21,7 +21,7 @@
 
 
             <div style="">
-                <app-dft-select-srch-ngx _width="20%" [data]="listaTipoBusquedaProducto" placeholder="Descipcion"
+                <app-dft-select-srch-ngx [showSearch]="false" _width="20%" [data]="listaTipoBusquedaProducto" placeholder="Descipcion"
                     class="dft_mr_right_10" [value]="listaTipoBusquedaProducto.value"
                     (valueChange)="seleccionarTipoFiltro($event)">
                 </app-dft-select-srch-ngx>
@@ -43,7 +43,7 @@
 
 
                     <ngx-datatable #myTable_ class="material" [rows]="listProducto" [columnMode]="tabla.ColumnMode.force"
-                        [headerHeight]="50" [rowHeight]="36" [limit]="8" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [rowClass]="getRowClass" [loadingIndicator]="loading"> 
+                        [headerHeight]="50" [rowHeight]="36" [limit]="8" [footerHeight]="50" [scrollbarH]="tabla.scrollH" [rowClass]="getRowClass" [loadingIndicator]="loading">
 
                         <ngx-datatable-row-detail [rowHeight]="234" #myDetailRow (toggle)="onDetailToggle($event)">
                             <ng-template let-row="row" let-expanded="expanded" ngx-datatable-row-detail-template>
@@ -55,7 +55,7 @@
 
 
                                     <div [ngStyle]="{'width': '100%'}" style="   margin: 0 auto; width: 50%; border: 4px solid #2a4fc6;">
-                                        <ngx-datatable #myTable_ class="material striped" [rows]="listaLotes" [columnMode]="tabla.ColumnMode.force" 
+                                        <ngx-datatable #myTable_ class="material striped" [rows]="listaLotes" [columnMode]="tabla.ColumnMode.force"
                                             [headerHeight]="50" [rowHeight]="36" [limit]="3" [footerHeight]="50" rowHeight="auto"
                                             [scrollbarH]="tabla.scrollH" >
 
@@ -67,7 +67,7 @@
                                                     <span title="row[col['prop']]" class="ng-star-inserted"
                                                         *ngIf="(row[col['prop']] !== 'dft_action' && col['name'] !== 'Cantidad')" style="text-align: center">{{row[col['prop']]}}
                                                     </span>
-                                                    
+
                                                     <input matInput type="number" class="_input" placeholder="0" [(ngModel)]="row.Cantidad" *ngIf="( col['name'] === 'Cantidad')">
 
                                                     <button mat-icon-button *ngIf="(col['name'] === 'Opcion')"
@@ -75,18 +75,18 @@
                                                         <i class="bi bi-check-circle-fill"></i>
                                                     </button>
                                                 </ng-template>
-                        
-                        
+
+
                                             </ngx-datatable-column>
-                        
-                        
+
+
                                         </ngx-datatable>
                                     </div>
-                                    
+
                                 </div>
                             </ng-template>
                         </ngx-datatable-row-detail>
-                        
+
                         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnasProdutos.cols;"  class="dft_row_width striped"
                          [name]="col['name']" [width]="col['width']"  >
                             <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value"  ngx-datatable-cell-template>
@@ -110,13 +110,13 @@
             <div  [ngStyle]="{'display': (tipo_doc == 'I007') ? '': 'none'}">
                 <div [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}">
 
-                    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+                    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
                         #my_table_ class="material striped"
                         [rows]="listProducto"
-                        [headerHeight]="50" 
+                        [headerHeight]="50"
                         [columnMode]="tabla.ColumnMode.force"
                         [rowHeight]="32"
-                        [limit]="tabla.limit" 
+                        [limit]="tabla.limit"
                         [footerHeight]="50"
                         [scrollbarH]="tabla.scrollH"
                         [loadingIndicator]="loading">
@@ -144,13 +144,13 @@
             </div>
             <div [ngStyle]="{'display': (tipo_doc == 'E009') ? '': 'none'}">
                 <div [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}">
-                    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+                    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
                     #my_table_ class="material striped"
                     [rows]="listProducto"
-                    [headerHeight]="50" 
+                    [headerHeight]="50"
                     [columnMode]="tabla.ColumnMode.force"
                     [rowHeight]="32"
-                    [limit]="tabla.limit" 
+                    [limit]="tabla.limit"
                     [footerHeight]="50"
                     [scrollbarH]="tabla.scrollH"
                     [loadingIndicator]="loading">
@@ -175,13 +175,13 @@
             </div>
             <div [ngStyle]="{'display': (tipo_doc == 'E017') ? '': 'none'}">
                 <div [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}">
-                    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+                    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
                     #my_table_ class="material striped"
                     [rows]="listProducto"
-                    [headerHeight]="50" 
+                    [headerHeight]="50"
                     [columnMode]="tabla.ColumnMode.force"
                     [rowHeight]="32"
-                    [limit]="tabla.limit" 
+                    [limit]="tabla.limit"
                     [footerHeight]="50"
                     [scrollbarH]="tabla.scrollH"
                     [loadingIndicator]="loading">

@@ -3,9 +3,9 @@
     <input style="font-size: medium;" matInput [matDatepicker]="picker1" [formControl]="date"
         (dateChange) = "obtenerFecha()"
         (dateInput) = "obtenerFecha()"
-        [disabled]="inputDisabled" 
+        [disabled]="inputDisabled"
         [placeholder]="placeholder">
-    <mat-datepicker-toggle [disabled]="inputDisabled" matSuffix [for]="picker1"></mat-datepicker-toggle>
+    <mat-datepicker-toggle style="color: #004aad;" [disabled]="inputDisabled" matSuffix [for]="picker1"></mat-datepicker-toggle>
     <mat-datepicker #picker1></mat-datepicker>
 
 </mat-form-field>

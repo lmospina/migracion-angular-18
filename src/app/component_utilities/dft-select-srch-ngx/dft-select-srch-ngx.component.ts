@@ -14,6 +14,7 @@ import { OrdenesCompraService } from '../../services/ordenescompra/ordenesCompra
 export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestroy {
 
     /** list of banks */
+    @Input() showSearch: boolean = true;
     @Input() data: any[];
     @Input() metodo: any = null;
     @Input() config: any;

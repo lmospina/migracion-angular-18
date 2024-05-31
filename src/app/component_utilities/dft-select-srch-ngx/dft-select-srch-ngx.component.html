@@ -1,7 +1,7 @@
-  <mat-form-field [ngStyle]="{'width': _width}">
+<mat-form-field [ngStyle]="{'width': _width}">
     <mat-select [(value)]="selectedItem" (selectionChange)="itemSeleccionado($event)" [placeholder]="placeholder" #singleSelect [disabled]="activo" [multiple]="multiple">
         <mat-option>
-            <ngx-mat-select-search [formControl]="listFilterCtrl" placeholderLabel="Buscar" ></ngx-mat-select-search>
+            <ngx-mat-select-search [formControl]="listFilterCtrl" placeholderLabel="Buscar" *ngIf="showSearch"></ngx-mat-select-search>
         </mat-option>
         <ng-container *ngFor="let item of filteredItems | async">
             <mat-option  [value]="item.descripcion" (data)="item.descripcion" [disabled]="deshabilitar ? deshabilitar(item) : false">

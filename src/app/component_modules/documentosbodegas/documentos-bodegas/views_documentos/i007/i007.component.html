@@ -19,10 +19,10 @@
 
     <div style="width: 100%;" >
         <div class="container">
-        
+
             <div class="quadrant mat-form-field">
                 <fieldset>
-                    <app-dft-select-srch-ngx [metodo]="buscarTercero" [config]="config" [data]="listaTerceros" [value]="tercero"
+                    <app-dft-select-srch-ngx [showSearch]="false" [metodo]="buscarTercero" [config]="config" [data]="listaTerceros" [value]="tercero"
                         placeholder="Tercero" class="dft_mr_right_10" _width="calc(100% - 5px)"
                         (valueChange)="asignar('tercero',$event)" [activo]="esTemporal()">
                     </app-dft-select-srch-ngx>
@@ -68,7 +68,7 @@
 
         <div>
             <legend>Lista Productos</legend>
-    
+
             <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
                 [disabled]="disableBtnProducto()" (click)="btn_seleccionar_productos()">
                 <span class="glyphicon glyphicon-plus"></span> Buscar Productos
@@ -77,13 +77,13 @@
         <br>
         <div>
 
-            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
                 #my_table_ class="material striped"
                 [rows]="listProductoAdd"
-                [headerHeight]="50" 
+                [headerHeight]="50"
                 [columnMode]="tabla.ColumnMode.force"
                 [rowHeight]="32"
-                [limit]="tabla.limit" 
+                [limit]="tabla.limit"
                 [footerHeight]="50"
                 [scrollbarH]="tabla.scrollH">
                 <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"[name]="col['name']" [width]="col['width']">
@@ -103,11 +103,11 @@
                 </ngx-datatable-column>
             </ngx-datatable>
         </div>
-    
+
     </div>
 </div>
 <div style="position: fixed; bottom: 0; width: 86%; padding-bottom: 0.8%;   text-align: center; " >
-        
+
     <button type="button" style="background-color: #5cbc5c;" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" [disabled]="!esTemporal()"
          (click)="crearDocumento()">
         <span class="glyphicon glyphicon-plus"></span> Crear Documento

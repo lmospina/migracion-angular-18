@@ -23,7 +23,7 @@
                     <div class="quadrant mat-form-field">
                     <fieldset>
                         <!-- <legend style="width: 97%;">Tipo Egreso</legend> -->
-                        <app-dft-select-srch-ngx _width="calc(100% - 5px)" [data]="listaEgresos" [value]="tipoEngreso" placeholder="Tipo Egreso" class="dft_mr_right_10"
+                        <app-dft-select-srch-ngx [showSearch]="false" _width="calc(100% - 5px)" [data]="listaEgresos" [value]="tipoEngreso" placeholder="Tipo Egreso" class="dft_mr_right_10"
                         (valueChange) = "asignar('tipoEngreso', $event)" [activo]="esTemporal()"></app-dft-select-srch-ngx>
                     </fieldset>
                 </div>
@@ -37,7 +37,7 @@
                         </fieldset>
 
                 </div>
-                
+
                 <div class="quadrant mat-form-field" >
                         <fieldset>
                             <!-- <legend style="width: 97%;">Observación</legend> -->
@@ -66,22 +66,22 @@
         <div>
             <div class="dft_row">
                 <legend>Lista Productos</legend>
-        
+
                 <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
                     [disabled]="habilitar_btn_seleccionar_productos()" (click)="btn_seleccionar_productos()">
                     <span class="glyphicon glyphicon-plus"></span> Buscar Productos
                 </button>
             </div>
             <br>
-        
+
             <div class="dft_row">
-        
+
                 <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
                     [rows]="listProductoAdd" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
                     [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
                     <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
                         [name]="col['name']" [width]="col['width']">
-        
+
                         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                             <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['name'] == 'Codigo Producto')"
                                 style="padding:0px; text-align: center;">
@@ -97,14 +97,14 @@
                                 <i class="bi bi-x-square-fill"></i>
                             </button>
                         </ng-template>
-        
+
                     </ngx-datatable-column>
                 </ngx-datatable>
-        
+
             </div>
             <br>
             <div style="position: fixed; bottom: 0; width: 86%; padding-bottom: 0.8%;   text-align: center; " >
-        
+
                 <button type="button" style="background-color: #5cbc5c;" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base" [disabled]="!esTemporal()"
                      (click)="crearDocumento()">
                     <span class="glyphicon glyphicon-plus"></span> Crear Documento
@@ -114,7 +114,7 @@
                     <span class="glyphicon glyphicon-plus"></span> Eliminar Temporal
                 </button>
             </div>
-        
+
         </div>
 
     </div>

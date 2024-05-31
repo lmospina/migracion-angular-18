@@ -99,6 +99,7 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
 
 .ngx-datatable.material .datatable-body .datatable-body-row .datatable-body-cell{
     //font-family: 'Open Sans', sans-serif;
+    width: 100%;
     font-family: Calibri, Arial, sans-serif;
     font-size: 0.8vw;
     padding: 0.9rem 0.8rem;
@@ -109,15 +110,27 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
     border: 1px solid rgb(215, 214, 214);
 }
 
-.ngx-datatable.material .datatable-header .datatable-header-cell{
+.ngx-datatable.material .datatable-header .datatable-header-cell:not(.listadocumentos-bodegas-root .datatable-header-cell){
+    width: 100%;
     padding: 0.9rem 0.8rem;
-    font-family: Calibri, Arial, sans-serif;
+    font-family: Nanito Sans;
     text-transform: uppercase;
     color: white;
     text-align: center;
     font-size: 100%;
-    font-weight: 900;
-    background-color: #4675bbc8;
+    font-weight: 500;
+    background-color: #004aad;
+}
+
+.ngx-datatable.material .datatable-header .datatable-header-cell{
+    width: 100%;
+    padding: 0.9rem 0.8rem;
+    font-family: Nanito Sans;
+    text-transform: uppercase;
+    color: #000;
+    text-align: center;
+    font-size: 100%;
+    font-weight: 500;
 }
 
 .datatable-body-cell-label{

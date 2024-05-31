@@ -4,7 +4,7 @@
     <br>
     <div class="contenedor">
         <div class="quadrant mat-form-field">
-            <app-dft-select-srch-ngx _width="calc(100% - 5px)" [data]="listaClaseDocumentos"  placeholder="Clase Documento" class="dft_mr_right_10" (valueChange) = "asignar('claseDocumento', $event); listarTiposDocumentosBodegaEmpresa()">
+            <app-dft-select-srch-ngx [showSearch]="false" _width="calc(100% - 5px)" [data]="listaClaseDocumentos"  placeholder="Clase Documento" class="dft_mr_right_10" (valueChange) = "asignar('claseDocumento', $event); listarTiposDocumentosBodegaEmpresa()">
             </app-dft-select-srch-ngx>
         </div>
 

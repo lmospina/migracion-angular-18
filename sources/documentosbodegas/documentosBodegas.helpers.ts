@@ -802,6 +802,7 @@ class documentosBodegasHelpers {
     const formato = 'dd-MM-yyyy';
     const today = format(fechas, formato);
     documento_cabecera[0]['usuario']=parametros.usuarioId;
+    documento_cabecera[0]['usuarioNombre']=parametros.nombreUsuario;
     documento_cabecera[0]['fechaActual']=today;
 
 
@@ -810,7 +811,7 @@ class documentosBodegasHelpers {
 
       var documento = {
         'cabecera': documento_cabecera[0],
-        'detalle': autorizacionIngreso[0],
+        'detalle': autorizacionIngreso,
         'adicional': autorizacionProveedor[0],
         'footerr': {
           nombreUsuario: documento_cabecera[0].usuario,

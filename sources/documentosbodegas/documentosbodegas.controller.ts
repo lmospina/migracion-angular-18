@@ -775,4 +775,14 @@ export default class documentosbodegasController {
         let payload = await this.dsbsHlp.dsbsQry.listarParametrosRetencion(data);
         res.send(this.Glb.r({payload}));
     }
+   
+    /**
+        * +Descripcion: Unificar el detalle de la orden de compra
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async unificarDetalleOrdenCompra(req:Request, res:Response){
+        let data:any = req.body;
+        let payload = await this.dsbsHlp.unificarDetalleOrdenCompra(data);
+        res.send(this.Glb.r({payload}));
+    }
 }

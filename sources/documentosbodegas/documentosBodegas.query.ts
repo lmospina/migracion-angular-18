@@ -3388,6 +3388,83 @@ class DocumentosBodegasQuery {
     }
 
 
+    async validaCantidadTotalProductos(obj:any){
+
+        let sql = `select
+                codigo_producto ,
+                item_id,
+                numero_unidades::integer,
+                numero_unidades_recibidas::integer
+            from
+                compras_ordenes_pedidos_detalle
+            where
+                orden_pedido_id = :1
+            group by
+                codigo_producto, item_id;`
+
+        var query = knex.raw(sql, {1: obj.ordenId});
+        // console.log("validaCantidadTotalProductos Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query , true);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async eliminarProductoDuplicado (obj: any , transaccion = null){
+
+        let query = knex("compras_ordenes_pedidos_detalle").
+            where(knex.raw(`(item_id) not in (${obj.productosUnicos.map(item => `(${item.item_id})`).join(',')})`)).
+            andWhere('orden_pedido_id', obj.ordenId).
+            del();
+
+        if (transaccion) 
+            query.transacting(transaccion)
+
+        // console.log("actualizarProductosUbicaciones Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        return await this.Glb.checkQueryAll(result, null, null, null, transaccion)
+    }
+
+    async actualizarProductoDuplicado(obj: any, transaccion ){
+        console.log("actualizarProductoDuplicado ----------------- ", obj);
+
+        let lengthDatos = obj.productosDuplicados.length
+        let count = 0
+        let item: any
+        
+        while (count < lengthDatos) {
+            let llave = Object.keys(obj.productosDuplicados)[count];
+            item = obj.productosDuplicados[count];
+            count++
+
+            let cantidadTotal = obj.productosUnicos.find(cant => cant.codigo_producto == item)
+
+            let query2 = knex('compras_ordenes_pedidos_detalle')
+            .where('codigo_producto', item)
+            .andWhere('orden_pedido_id', obj.ordenId)
+            .update({
+                numero_unidades: cantidadTotal.numero_unidades,
+                numero_unidades_recibidas: cantidadTotal.numero_unidades_recibidas
+            })
+
+            if (transaccion) 
+                query2.transacting(transaccion)
+
+            // console.log("insertNotaProveedorDetalle update Query ---------------------------------- ", this.Glb.sql(query2));
+            let result2 = await this.Glb.builderSelectResponse(query2, true, transaccion)
+            await this.Glb.checkQueryAll(result2, null, null, null, transaccion)
+        }
+
+    }
+
+        //     const query = knex.raw(sql);
+
+        //     if (transaccion) query.transacting(transaccion);
+        //     console.log("\n\nQuery de update_costo_ultima_compra ->   ", query.toString());
+        //     let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        //     return this.Glb.checkQueryAll(result, 'Error al actualizar el costo ultima compra', null, null, transaccion);
+            
+        // }
+
+    // }
 
     async validar_provedor_Ingreso(prefijo_documento:any, numeracion_documento:any, empresa_id:any, transaccion =null)
     {

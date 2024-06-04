@@ -2,6 +2,7 @@ import Error from '../../global_helpers/error/error.helpers';
 import { promisify } from 'util';
 import Global from '../../global_helpers/global.helpers';
 import KardexQuery from './kardex.query'
+import { glob } from '../../global_helpers/glob';
 
 class KardexHelper {
     Error: Error;
@@ -95,6 +96,43 @@ class KardexHelper {
         }else{
             return result
         }
+    }
+
+    async actualizarProductosUbicaciones(obj: any, trxn = null){
+        let trx = trxn ? trxn : await this.KardexQuery.knex.transaction();
+        glob.trx = trx;
+
+        let result = await this.KardexQuery.validarProducto(obj)
+        console.log("validarProducto helpers ---------------- ", result);
+
+        if (result.length <= 0) {
+            let result1 = await this.KardexQuery.insertarProductoTorreCantidad(obj, trx)
+            let result2 = await this.KardexQuery.actualizarProductosUbicaciones(obj, trx)
+        }else{
+            let result1 = await this.KardexQuery.actualizarProductoCantidad(obj, trx)
+            let result2 = await this.KardexQuery.actualizarProductosUbicaciones(obj, trx)
+        }
+
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
+    }
+
+    async insertarProductoUbicacion(obj: any, trxn = null){
+        let trx = trxn ? trxn : await this.KardexQuery.knex.transaction();
+        glob.trx = trx;
+
+        let result = await this.KardexQuery.validaProductos(obj)
+
+        if (result.length > 0) {
+            let result = await this.KardexQuery.insertarProductoUbicacion(obj, trx)
+            obj['id_param_torreproducto'] = result[0].id_param_torreproducto
+            await this.KardexQuery.insertarProductoTorreCantidad(obj, trx)
+        }else{
+            if(!trxn) trx.rollback();
+            throw {msg: 'El codigo producto no existe en el inventario'};
+        }
+        
+        if(!trxn) trx.commit();
     }
 }
 

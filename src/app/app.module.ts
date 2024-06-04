@@ -75,6 +75,10 @@ import { DispensacionHcComponent } from './component_modules/dispensacionHc/disp
 import { AutorizacionesProductosComponent } from './component_modules/autorizaciones/autorizaciones-productos/autorizaciones-productos.component';
 import { AsignarPedidosComponent } from './component_modules/pedidos/asignar-pedidos/asignar-pedidos.component';
 import { HomologacionProductosComponent } from './component_modules/kardex/homologacion-productos/homologacion-productos.component';
+import { productosTorre } from './component_modules/kardex/parametrizacion-productos/productos-torre.component';
+import { modificarProductoTorre } from './component_modules/kardex/parametrizacion-productos/modificar-producto/modificar-producto.component';
+import { crearProductoUbicacion } from './component_modules/kardex/parametrizacion-productos/crear-producto-ubicacion/crear-producto-ubicacion.component';
+import { crearProductoDuplicado } from './component_modules/kardex/parametrizacion-productos/crear-producto-duplicado/crear-producto-duplicado.component';
 import { RotacionesComponent } from './component_modules/reportes/rotaciones/rotaciones.component';
 import { TutorialesComponent } from './component_modules/tutoriales/tutoriales/tutoriales.component';
 import { DocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/documentos-bodegas.component';
@@ -278,6 +282,10 @@ import { FacturasGeneradasFactProveedoresComponent } from './component_modules/F
     AutorizacionesProductosComponent,
     AsignarPedidosComponent,
     HomologacionProductosComponent,
+    productosTorre,
+    modificarProductoTorre,
+    crearProductoUbicacion,
+    crearProductoDuplicado,
     RotacionesComponent,
     TutorialesComponent,
     DocumentosBodegasComponent,

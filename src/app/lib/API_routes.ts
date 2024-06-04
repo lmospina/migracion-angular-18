@@ -269,7 +269,12 @@ const ApiRoutes = {
         guardarExistenciaBodega: ruta('guardarExistenciaBodega', kardex),
         listarMovimientosProductos: ruta('listarMovimientosProductos', kardex),
         listarProductos: ruta('listarProductos', kardex),
-        consultarLogsLotes: ruta('consultarLogsLotes', kardex)
+        consultarLogsLotes: ruta('consultarLogsLotes', kardex),
+        listarProductosUbicaciones: ruta('listarProductosUbicaciones', kardex),
+        actualizarProductosUbicaciones: ruta('actualizarProductosUbicaciones', kardex),
+        actualizarValidarCantidadProducto: ruta('actualizarValidarCantidadProducto', kardex),
+        validaProductos: ruta('validaProductos', kardex),
+        insertarProductoUbicacion: ruta('insertarProductoUbicacion', kardex),
     },
 
     codificacionProductos:{

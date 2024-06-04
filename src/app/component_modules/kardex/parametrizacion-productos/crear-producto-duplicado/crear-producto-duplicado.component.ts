@@ -1,0 +1,103 @@
+import { Component, Inject, OnInit } from '@angular/core';
+import { kardexService } from '../../../../services/kardex/kardex.service'
+import { productosTorre } from '../productos-torre.component';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
+import Tabla from 'src/app/helpers_g/tabla';
+import Texto from 'src/app/helpers_g/texto';
+import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
+
+@Component({
+  selector: 'app-crear-producto-duplicado',
+  templateUrl: './crear-producto-duplicado.component.html',
+  styleUrls: ['../productos-torre.component.scss']
+})
+export class crearProductoDuplicado implements OnInit {
+    //--------------------------Variables y Constructor--------------------------//
+
+    config = {ctrl: this}
+    columnas:any = {...this.tabla.columnas}
+
+    valueCodProducto: String = ''
+    valueDescripcion: String = ''
+    valueResponsable: String = ''
+    valueCantidad: number = 0
+    valueUbicacion: String
+    valueNivel: String
+    valueRack: String
+    valuePicking: String
+    valueEstiba: String
+    valueValidacion: boolean = false
+
+    validaProducto: boolean = true
+
+    // @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_: ElementRef;
+
+    constructor(
+        public dialogRef: MatDialogRef<productosTorre>,
+        @Inject(MAT_DIALOG_DATA) public data: any,
+        private _snackBar: SnackBarService,
+        public tabla: Tabla,
+        public texto: Texto,
+        public dialog: MatDialog,
+        public service: kardexService
+    ) {
+        this.valueCodProducto = this.data.codigo_producto
+        this.valueDescripcion = this.data.descripcion
+    }
+    
+    //---------------------------------Funciones---------------------------------//
+    
+    ngOnInit(): void {
+
+    }
+
+    asignar(campo: string, $event: any) {
+        this[campo] = $event;
+        if (campo == 'valueValidacion') {
+            this[campo] = $event.target.checked;
+            if ($event.target.checked) {
+                const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+                    data: {title: 'Mensaje del Sistema', mensaje: 'Confirma que la Cantidad es la correcta ('+this.valueCantidad+')', _quitarBotones:false},
+                });
+            
+                dialogRef.afterClosed().subscribe(async result => {
+                    if (!result) {
+                        this[campo] = false
+                    }
+                })
+            }
+        }
+    }
+
+    async ingresarProducto(){
+        let obj = {
+            codigoProducto: this.valueCodProducto,
+            descripcion: this.valueDescripcion,
+            duenoTorre: this.valueResponsable,
+            torre: this.valueUbicacion,
+            nivel: this.valueNivel,
+            rack: this.valueRack,
+            picking: this.valuePicking,
+            cantidad: this.valueCantidad,
+            verificar: this.valueValidacion,
+            estiba: this.valueEstiba
+        }
+
+        await this.insertarProductoUbicacion(obj)
+    }
+
+
+    //---------------------------------Servicios---------------------------------//
+
+    async insertarProductoUbicacion(obj){
+        this.service.comunicacionesService.showLoader()
+        let result = await this.service.post('insertarProductoUbicacion',obj)
+        this.service.comunicacionesService.hideLoader()
+        if(this._snackBar.valError(result)) return {}
+        this._snackBar.open('Se creo el producto Correctamente')
+        this.dialogRef.close()
+        return result
+    }
+
+}

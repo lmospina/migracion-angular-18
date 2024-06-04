@@ -15,6 +15,7 @@ class Query {
     Constants: any;
     Global: Global;
     result: any
+    knex: any = knex
 
     constructor() {
         this.Error = new Error();
@@ -1365,6 +1366,194 @@ class Query {
         // console.log("consultarLogsLotes Query ---------------------------------- "/*, query.toString()*/);
         let result = await this.Global.rawSelectResponse(query);
         return this.Global.checkQueryAll(result);        
+    }
+
+    async listarProductosUbicaciones(obj:any){
+        const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
+        const elementosPorPagina =obj. pageSize  // Puedes ajustar la variable según tu implementación
+        const offset = (pagina - 1) * elementosPorPagina
+
+        let filtro = ``
+
+        if (obj.tipo = '1') {
+            filtro = `and a.descripcion ilike :4`
+        }else if (obj.tipo = '2'){
+            filtro = `and a.codigo_producto ilike :4`
+        }
+
+        let sql = `select
+                a.*,
+                b.nombre,
+                c.fecha_registro,
+                c.cantidad
+            from
+                param_torreproducto as a
+            inner join system_usuarios as b
+                on a.usuario_registro = b.usuario_id
+            left join cantidad_productos_torre as c
+                on a.empresa_id = c.empresa_id 
+                and a.centro_utilidad = c.centro_utilidad 
+                and a.bodega = c.bodega 
+                and a.id_param_torreproducto = c.id_param_torreproducto
+                and a.codigo_producto = c.codigo_producto
+            where a.empresa_id = :1
+                and a.centro_utilidad = :2
+                and a.bodega = :3
+                ${filtro}
+                limit ${elementosPorPagina}
+                offset ${offset}`
+
+
+        var query = knex.raw(sql, {1: obj.empresaId, 2: obj.centroUtilidadId, 3: obj.bodegaId, 4: '%'+obj.terminoBusqueda+'%'});
+        // console.log("listarProductosUbicaciones Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query , true);
+        return this.Global.checkQueryAll(result);
+    }
+
+    async actualizarProductosUbicaciones(obj: any, transaccion = null){
+        let query = knex('param_torreproducto')
+                .where('id_param_torreproducto', obj.id_param_torreproducto)
+                .where('empresa_id', obj.empresaId)
+                .where('centro_utilidad', obj.centroUtilidadId)
+                .where('bodega', obj.bodegaId)
+                .where('codigo_producto', obj.codigoProducto)
+            .update({
+                dueno_torre: obj.duenoTorre,
+                torre: obj.torre,
+                nivel: obj.nivel,
+                rack: obj.rack,
+                picking: obj.picking,
+                estiba: obj.estiba,
+                validar: obj.verificar
+            })
+        
+        if (transaccion) 
+            query.transacting(transaccion)
+
+        // console.log("actualizarProductosUbicaciones Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query, true, transaccion)
+        return await this.Global.checkQueryAll(result, 'Error al actualizar el producto en param_torreproducto', null, null, transaccion)
+    }
+
+    async validarProducto(obj: any){
+        let sql = `select
+                *
+            from
+                cantidad_productos_torre a
+            where a.codigo_producto = :1
+                and a.id_param_torreproducto = :2 
+                and a.empresa_id = :3
+                and a.centro_utilidad = :4  
+                and a.bodega = :5` 
+
+        var query = knex.raw(sql, {1: obj.codigoProducto, 2: obj.id_param_torreproducto, 3: obj.empresaId, 4: obj.centroUtilidadId, 5: obj.bodegaId});
+        // console.log("validarProducto Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query , true);
+        return this.Global.checkQueryAll(result);
+    }
+
+    async insertarProductoTorreCantidad(obj: any, transaccion = null){
+        let query = knex('cantidad_productos_torre')
+            .insert({
+                // id: knex.raw('max(id)+1'),
+                empresa_id: obj.empresaId,
+                centro_utilidad: obj.centroUtilidadId,
+                bodega: obj.bodegaId,
+                codigo_producto: obj.codigoProducto,
+                id_param_torreproducto: obj.id_param_torreproducto,
+                fecha_registro: 'now()',
+                usuario: obj.usuarioId,
+                cantidad: obj.cantidad,
+            });
+
+        if (transaccion) 
+            query.transacting(transaccion)
+
+        // console.log("insertarProductoTorreCantidad Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query, true, transaccion)
+        return await this.Global.checkQueryAll(result, 'Error al insertar producto en cantidad_productos_torre', null, null, transaccion)
+    }
+
+    async actualizarProductoCantidad(obj: any, transaccion = null){
+        let query = knex('cantidad_productos_torre')
+                .where('id_param_torreproducto', obj.id_param_torreproducto)
+                .where('empresa_id', obj.empresaId)
+                .where('centro_utilidad', obj.centroUtilidadId)
+                .where('bodega', obj.bodegaId)
+                .where('codigo_producto', obj.codigoProducto)
+            .update({
+                cantidad: obj.cantidad
+            })
+
+        if (transaccion) 
+            query.transacting(transaccion)
+
+        // console.log("actualizarProductosUbicaciones Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query, true, transaccion)
+        return await this.Global.checkQueryAll(result, 'Error al actualizar el producto en cantidad_productos_torre', null, null, transaccion)
+    }
+
+    async actualizarValidarCantidadProducto(obj: any, transaccion = null){
+        let query = knex('param_torreproducto')
+                .where('id_param_torreproducto', obj.id_param_torreproducto)
+                .where('empresa_id', obj.empresaId)
+                .where('centro_utilidad', obj.centroUtilidadId)
+                .where('bodega', obj.bodegaId)
+                .where('codigo_producto', obj.codigoProducto)
+            .update({
+                validar: obj.verificar
+            })
+
+        if (transaccion) 
+            query.transacting(transaccion)
+
+        // console.log("actualizarValidarCantidadProducto Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query, true, transaccion)
+        return await this.Global.checkQueryAll(result, 'Error al actualizar la validacion de la cantidad', null, null, transaccion)
+    }
+
+    async validaProductos(obj:any){
+        let sql = `select
+                i.*,
+                fc_descripcion_producto(i.codigo_producto) as descripcion
+            from
+                inventarios i 
+            where
+                i.empresa_id = :1
+                and i.codigo_producto = :2;`
+
+        var query = knex.raw(sql, {1: obj.empresaId, 2: obj.codigoProducto});
+        // console.log("validarProducto Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query , true);
+        return this.Global.checkQueryAll(result, 'No se encuentra codigo producto');
+    }
+
+    async insertarProductoUbicacion(obj: any, transaccion = null){
+        let query = knex('param_torreproducto')
+            .returning("id_param_torreproducto")
+            .insert({
+                codigo_producto: obj.codigoProducto,
+                empresa_id: obj.empresaId,
+                torre: obj.torre,
+                dueno_torre: obj.duenoTorre,
+                usuario_registro: obj.usuarioId,
+                fecha_registro: 'now()',
+                nivel: obj.nivel,
+                rack: obj.rack,
+                descripcion: obj.descripcion,
+                picking: obj.picking,
+                estiba: obj.estiba,
+                centro_utilidad: obj.centroUtilidadId,
+                validar: obj.verificar,
+                bodega: obj.bodegaId,
+            });
+
+        if (transaccion) 
+            query.transacting(transaccion)
+
+        // console.log("insertarProductoUbicacion Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Global.builderSelectResponse(query, true, transaccion)
+        return await this.Global.checkQueryAll(result, 'Error al insertar producto en cantidad_productos_torre', null, null, transaccion)
     }
 
 }

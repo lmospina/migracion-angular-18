@@ -3,6 +3,7 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import KardexHelper from './kardex.helpers'
 import KardexQuery from './kardex.query'
+import { glob } from '../../global_helpers/glob';
 
 export default class KardexController {
     Error: Error;
@@ -152,6 +153,85 @@ export default class KardexController {
     */
     async consultarLogsLotes(req:Request, res:Response){        
         let response = await this.KardexQuery.consultarLogsLotes(req.query);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Lista los productos para modulo de parametrizacion ubicaciones productos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async listarProductosUbicaciones(req:Request, res:Response){        
+        let response = await this.KardexQuery.listarProductosUbicaciones(req.query);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+
+    /**
+        * +Descripcion: Actualiza los productos existentes y inserte o actualiza la cantidad 
+        * @returns {response {error: bool, payload: any[]}}
+    */   
+    async actualizarProductosUbicaciones(req: Request, res: Response){
+        let data: any = req.body;
+        let campos = [
+            {op: 'codigoProducto', txt: 'Codigo producto'},
+            {op: 'descripcion', txt: 'Descripcion del producto'},
+            {op: 'torre', txt: 'Ubicacion o torre del producto'},
+            {op: 'picking', txt: 'Picking del producto'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.KardexHelper.actualizarProductosUbicaciones(data);
+        res.send(this.Global.r({error: false, payload:response}));
+    }
+
+    /**
+        * +Descripcion: Actualiza la verificacion de cantidad del producto que se ingreso a la ubicacion
+        * @returns {response {error: bool, payload: any[]}}
+    */   
+    async actualizarValidarCantidadProducto(req: Request, res: Response){
+        let trx = await this.KardexQuery.knex.transaction();
+        glob.trx = trx;
+        let data: any = req.body;
+        let campos = [
+            {op: 'codigoProducto', txt: 'Codigo producto'},
+            {op: 'id_param_torreproducto', txt: 'Id Param Torre Producto'}
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.KardexQuery.actualizarValidarCantidadProducto(data);
+        // trx.rollback();
+        trx.commit();
+        res.send(this.Global.r({error: false, payload:response}));
+    }
+    
+    /**
+        * +Descripcion: Validar existencia de productos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async validaProductos(req:Request, res:Response){
+        let data: any = req.query;
+        let campos = [
+            {op: 'codigoProducto', txt: 'Codigo de Producto'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.KardexQuery.validaProductos(data);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
+    
+    /**
+        * +Descripcion: Validar existencia de productos
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async insertarProductoUbicacion(req:Request, res:Response){
+        let data: any = req.body;
+        let campos = [
+            {op: 'codigoProducto', txt: 'Codigo producto'},
+            {op: 'torre', txt: 'Ubicacion o torre del producto'},
+            {op: 'picking', txt: 'Picking del producto'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.KardexHelper.insertarProductoUbicacion(data);
         res.send(this.Global.r({ error: false, payload: response }));
     }
 

@@ -1520,7 +1520,70 @@ class documentosBodegasHelpers {
         return obj;
     }
 
+  async unificarDetalleOrdenCompra(obj: any, trxn = null){
+    let trx = trxn ? trxn : await this.dsbsQry.knex.transaction();
+    glob.trx = trx;
 
+    let result = await this.dsbsQry.validaCantidadTotalProductos(obj)
+
+    let productosUnicos = await this.combinarProductos(result)
+    console.log("combinarProductos -------------------- ", productosUnicos);
+
+    let info = {
+      ordenId: obj.ordenId,
+      productosUnicos: productosUnicos.productosCombinados
+    }
+
+    let resultD = await this.dsbsQry.eliminarProductoDuplicado(info, trx)
+
+    let info2 = {
+      ordenId: obj.ordenId,
+      productosDuplicados: productosUnicos.productosDuplicados,
+      productosUnicos: productosUnicos.productosCombinados
+    }
+
+    let resullU = await this.dsbsQry.actualizarProductoDuplicado(info2, trx)
+
+
+    // if(!trxn) trx.rollback();
+    if(!trxn) trx.commit();
+    return
+  }
+
+  async combinarProductos(productos: any) {
+    const productoMap = new Map<string, { numero_unidades: number; numero_unidades_recibidas: number; item_id: string }>();
+    const productosDuplicados: Set<string> = new Set();
+
+    // Sumar las unidades de los productos con el mismo código y conservar uno de los item_id
+    for (const producto of productos) {
+      if (productoMap.has(producto.codigo_producto)) {
+        const existingProduct = productoMap.get(producto.codigo_producto)!;
+        productoMap.set(producto.codigo_producto, {
+          numero_unidades: existingProduct.numero_unidades + producto.numero_unidades,
+          numero_unidades_recibidas: existingProduct.numero_unidades_recibidas + producto.numero_unidades_recibidas,
+          item_id: existingProduct.item_id
+        });
+        productosDuplicados.add(producto.codigo_producto);
+      } else {
+        productoMap.set(producto.codigo_producto, {
+          numero_unidades: producto.numero_unidades,
+          numero_unidades_recibidas: producto.numero_unidades_recibidas,
+          item_id: producto.item_id
+        });
+      }
+    }
+
+    // Convertir el mapa de nuevo a un arreglo de objetos Producto
+    const productosCombinados: any[] = [];
+      productoMap.forEach((value, codigo_producto) => {
+      productosCombinados.push({ codigo_producto, numero_unidades: value.numero_unidades, numero_unidades_recibidas: value.numero_unidades_recibidas, item_id: value.item_id });
+    });
+
+    return {
+      productosCombinados,
+      productosDuplicados: Array.from(productosDuplicados)
+    };
+  }
 
 
 }

@@ -99,4 +99,7 @@ router.route('/imprimirTorre')
 router.route('/listarParametrosRetencion')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.listarParametrosRetencion, wrap, req, res)());
 
+router.route('/unificarDetalleOrdenCompra')
+    .post((req: any, res: any) => tcWrapper(documentosbodegas.unificarDetalleOrdenCompra, wrap, req, res)());
+
 export default router;

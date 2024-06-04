@@ -56,12 +56,12 @@
                     <span [title]="validaTitulo()" (click)="editing[rowIndex + -col.prop] = true">
                         <button style="font-size: x-large; color: #7c7c7c;" title="Agregar producto" 
                         [disabled]="row['validadetalle'] == 0" mat-icon-button
-                        (click)="addItemDocTemporal(listaDetalleOrdenCompra[rowIndex])">
+                        (click)="addItemDocTemporal(row)">
                             <i class="bi bi-check-square"></i>
                         </button>
                         <button style="font-size: x-large; color: #008b05;" title="Nuevo lote" 
                         [disabled]="row['validadetalle'] == 0" mat-icon-button 
-                        (click)="addNuevoLote(listaDetalleOrdenCompra[rowIndex])">
+                        (click)="addNuevoLote(row)">
                             <i class="bi bi-plus-square-fill"></i>
                         </button>
                     </span>

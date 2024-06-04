@@ -357,6 +357,7 @@ const ApiRoutes = {
         crearHtmlAutorizacion: ruta('crearHtmlAutorizacion', bodegas),
         imprimirTorre: ruta('imprimirTorre', bodegas),
         listarParametrosRetencion: ruta('listarParametrosRetencion', bodegas),
+        unificarDetalleOrdenCompra: ruta('unificarDetalleOrdenCompra', bodegas),
         //E008
         imprimirDocumentoDespacho: ruta('E008/imprimirDocumentoDespacho', bodegas),
     },

@@ -11,15 +11,19 @@
         <app-dft-date-picker _typeFecha="A" class="dft_mr_right_5" (valueChange)="asignar('fechaFinal', $event)"></app-dft-date-picker>
     </div>
 
-    <div>
-        <app-dft-select [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10"
-        (onValueChange)="asignar('busquedaSeleccionada', $event)" [value]="busquedaSeleccionada"></app-dft-select>
+    <div class="dft_mr_right_10 flex justify-between">
+        <div class="rounded-r-3xl bg-stone-300 w-3/6 h-1/6 ">
+            <app-dft-select [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10"
+            (onValueChange)="asignar('busquedaSeleccionada', $event)" [value]="busquedaSeleccionada"></app-dft-select>
+        </div>
 
-        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-            <mat-label>Buscar</mat-label>
-            <input matInput placeholder="Buscar" (keypress)="buscadorMovimientos($event)" [(ngModel)]="filtroBusqueda">
-            <mat-icon class="cursor-pointer" matSuffix (click)="buscadorMovimientos($event)">search</mat-icon>
-        </mat-form-field>
+        <div class=" border-pink-900 flex box02 dft_mr_right_10 ">
+            <mat-form-field appearance="outline" class="border-pink-900" style="color: #004aad;" >
+                <mat-label>Buscar</mat-label>
+                <input matInput placeholder="Buscar" (keypress)="buscadorMovimientos($event)" [(ngModel)]="filtroBusqueda">
+                <mat-icon class="cursor-pointer" matSuffix (click)="buscadorMovimientos($event)">search</mat-icon>
+            </mat-form-field>
+        </div>
     </div>
 </div>
 

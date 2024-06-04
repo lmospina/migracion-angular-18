@@ -27,7 +27,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { NgxGalleryModule } from '@kolkov/ngx-gallery';
 // import { CsvModule } from '@ctrl/ngx-csv';
 
-
 // Component Utilities
 
 import { MainToolbarComponent } from './component_utilities/main-toolbar/main-toolbar.component';
@@ -45,6 +44,7 @@ import { DftSelectSearchNgxComponent } from './component_utilities/dft-select-se
 import { DftSelectSrchNgxComponent } from './component_utilities/dft-select-srch-ngx/dft-select-srch-ngx.component';
 import { DftTimePickerComponent } from './component_utilities/dft-time-picker/dft-time-picker.component';
 import { CambiarPasswordComponent } from './component_utilities/cambiar-password/cambiar-password.component';
+import { ForceUppercaseDirective } from './component_utilities/upper-case/force-uppercase.directive'
 import { AuthGuard } from './app-guard.service';
 
 import { LoginComponent, dialogSesionActiva } from './component_modules/login/login.component';
@@ -446,6 +446,7 @@ import { FacturasGeneradasFactProveedoresComponent } from './component_modules/F
     DetalleRecepcionComponent,
     FacturarRecepcionesParcialesComponent,
     FacturasGeneradasFactProveedoresComponent,
+    ForceUppercaseDirective,
   ],
   imports: [
     HttpClientModule,

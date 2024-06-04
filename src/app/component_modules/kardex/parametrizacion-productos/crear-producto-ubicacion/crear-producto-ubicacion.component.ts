@@ -85,16 +85,16 @@ export class crearProductoUbicacion implements OnInit {
 
     async ingresarProducto(){
         let obj = {
-            codigoProducto: this.valueCodProducto,
-            descripcion: this.valueDescripcion,
-            duenoTorre: this.valueResponsable,
-            torre: this.valueUbicacion,
-            nivel: this.valueNivel,
-            rack: this.valueRack,
-            picking: this.valuePicking,
+            codigoProducto: this.valueCodProducto?.toUpperCase(),
+            descripcion: this.valueDescripcion?.toUpperCase(),
+            duenoTorre: this.valueResponsable?.toUpperCase(),
+            torre: this.valueUbicacion?.toUpperCase(),
+            nivel: this.valueNivel?.toUpperCase(),
+            rack: this.valueRack?.toUpperCase(),
+            picking: this.valuePicking?.toUpperCase(),
             cantidad: this.valueCantidad,
             verificar: this.valueValidacion,
-            estiba: this.valueEstiba
+            estiba: this.valueEstiba?.toUpperCase()
         }
 
         await this.insertarProductoUbicacion(obj)

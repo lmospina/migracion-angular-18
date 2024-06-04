@@ -1375,9 +1375,9 @@ class Query {
 
         let filtro = ``
 
-        if (obj.tipo = '1') {
+        if (obj.tipo == '1') {
             filtro = `and a.descripcion ilike :4`
-        }else if (obj.tipo = '2'){
+        }else if (obj.tipo == '2'){
             filtro = `and a.codigo_producto ilike :4`
         }
 
@@ -1405,7 +1405,7 @@ class Query {
 
 
         var query = knex.raw(sql, {1: obj.empresaId, 2: obj.centroUtilidadId, 3: obj.bodegaId, 4: '%'+obj.terminoBusqueda+'%'});
-        // console.log("listarProductosUbicaciones Query ---------------------------------- ", this.Global.sql(query));
+        console.log("listarProductosUbicaciones Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query , true);
         return this.Global.checkQueryAll(result);
     }

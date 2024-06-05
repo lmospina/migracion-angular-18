@@ -46,24 +46,24 @@ export class NgDialogAnimationService {
         const animationOptions: AnimationOption = { keyframeAnimationOptions: { duration: 600, easing: 'ease-out' } };
         const keyFrame0 = {};
         const to = diractionMap['aside'];
-      
+
         keyFrame0[to] = 0;
-      
+
         const keyFrame100 =
           to === 'top' || to === 'bottom'
             ? { ...keyFrame0, [to]: wrapper.clientHeight + 'px' }
             : { ...keyFrame0, [to]: wrapper.clientWidth + 'px' };
-      
+
         const animate = (keyframes: Keyframe[], options: KeyframeAnimationOptions): Animation =>
           wrapper.animate(keyframes, options);
-      
+
         const animation = animate([keyFrame0, keyFrame100], animationOptions.keyframeAnimationOptions);
         animation.onfinish = () => {
           (wrapper as HTMLElement).style.display = 'none';
           this.ngZone.run(() => dialogRef.close());
         };
     }
-      
+
 
     open<T, D = any, R = any>(
         componentOrTemplateRef: ComponentType<T> | TemplateRef<T>,
@@ -91,7 +91,7 @@ export class NgDialogAnimationService {
 
         const ref = this.dialog.open(componentOrTemplateRef, config);
         const container = document.getElementsByTagName('mat-dialog-container')[0] as HTMLElement;
-      
+
 
         if (config.animation) {
             const incomingOptions: AnimationOption = { keyframeAnimationOptions: { duration: 600, easing: 'ease-in' } };

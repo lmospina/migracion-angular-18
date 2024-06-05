@@ -27,6 +27,7 @@ export class DftSelectSrchNgxComponent implements OnInit, AfterViewInit, OnDestr
 
     @Input() placeholder: any = "Seleccionar";
     @Input() _width: any = "";
+    @Input() _height: any = "";
     @Input() set value(value) {
         console.log('value', value);
         this.selectedItem = '';

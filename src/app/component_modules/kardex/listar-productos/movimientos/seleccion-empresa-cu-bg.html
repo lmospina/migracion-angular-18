@@ -1,31 +1,44 @@
-<div class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
-    <mat-toolbar>
-        <span style="margin-inline: auto;">Filtrar Por Empresa</span>
+<div  class="dft_flex_nowrap dft_justify_center dft_align_center dft_mr_bottom_20">
+    <mat-toolbar style="background-color: white;">
+        <span style="margin-inline: auto; color: #004aad;">Filtrar Por Empresa</span>
     </mat-toolbar>
 </div>
 
 <mat-divider></mat-divider>
 
-<div class="dft_flex dft_justify_between dft_align_center" style="padding-top: 50px;">
-    <div style="width: 30%;">
-        <app-dft-select-srch-ngx _width="100%" [data]="empresas" placeholder="Empresa" class="dft_mr_right_10" [value]="valueEmpresa"
-        (valueChange) = "asignar('valueEmpresa', $event)" ></app-dft-select-srch-ngx>
+<!-- Componente HTML -->
+<div class="dft_mr_bottom_20" style="padding-top: 50px; position: relative; text-align: center;">
+    <div class="" style="color: white; width: 77%; border-radius: 17px; padding-top: 20px; display: block; padding-left: 25%;">
+        <app-dft-select-srch-ngx style="height: 30%;" _width="100%" [data]="empresas" placeholder="Empresa" class="dft_mr_right_10" [value]="valueEmpresa"
+        (valueChange)="asignar('valueEmpresa', $event)"></app-dft-select-srch-ngx>
     </div>
+    <br>
 
-    <div style="width: 30%;">
-        <app-dft-select-srch-ngx _width="100%" [data]="centrosUtilidad" placeholder="Centro utilidad" class="dft_mr_right_10" [value]="valueCentroUtilidad"
-        (valueChange) = "asignar('valueCentroUtilidad', $event)" ></app-dft-select-srch-ngx>
+    <div class="" style="width: 77%; border-radius: 17px; padding-top: 20px; display: block; padding-left: 25%;">
+        <app-dft-select-srch-ngx style="height: 30%;" _width="100%" [data]="centrosUtilidad" placeholder="Centro utilidad" class="dft_mr_right_10" [value]="valueCentroUtilidad"
+        (valueChange)="asignar('valueCentroUtilidad', $event)"></app-dft-select-srch-ngx>
     </div>
+    <br>
 
-    <div style="width: 30%;">
-        <app-dft-select-srch-ngx _width="100%" [data]="bodegas" placeholder="Bodegas" class="dft_mr_right_10" [value]="valueBodega"
-        (valueChange) = "asignar('valueBodega', $event)" ></app-dft-select-srch-ngx>
+    <div class="0" style="width: 77%; border-radius: 17px; padding-top: 20px; display: block; padding-left: 25%;">
+        <app-dft-select-srch-ngx style="height: 30%;" _width="100%" [data]="bodegas" placeholder="Bodegas" class="dft_mr_right_10" [value]="valueBodega"
+        (valueChange)="asignar('valueBodega', $event)"></app-dft-select-srch-ngx>
     </div>
 </div>
 
+
+
+
 <mat-divider></mat-divider>
 
-<div style="direction: rtl; padding-top: 30px;">
-    <button mat-button class="_bg_success _color_white dft_mr_right_5" (click)="aceptClick($event)">Aceptar</button>
-    <button mat-button class="_bg_danger _color_white dft_mr_right_5" (click)="cancelClick($event)">Cancelar</button>
+<div class="flex justify-between" style="direction: rtl; padding-top: 30px; text-align: center;">
+
+    <div class="w-full md:w-[90%] ">
+        <button mat-button class="_color_white " style="background-color: #004aad;" (click)="aceptClick($event)">Aceptar</button>
+    </div>
+
+    <div class="w-full md:w-[90%] ">
+    <button mat-button class="_color_white " style="background-color: #004aad;" (click)="cancelClick($event)">Cancelar</button>
+    </div>
+
 </div>

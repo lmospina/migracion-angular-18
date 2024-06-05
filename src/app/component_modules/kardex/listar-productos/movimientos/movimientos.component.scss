@@ -4,6 +4,20 @@ ngx-datatable {
     //border: 1px solid black;
  }
 
+ .custom-div {
+    border-radius: 17px;
+    padding-top: 20px; /* O cualquier otra técnica mencionada */
+}
+
+.custom-select {
+    height: 30%;
+}
+
+
+.mat-form-field-appearance-outline .mat-form-field-wrapper{
+     margin: 0px !important;
+}
+
  .box02{
     margin-left: 25px; //separamos la barra "busqueda por..." de el input
   }

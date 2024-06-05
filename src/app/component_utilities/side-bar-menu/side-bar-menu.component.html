@@ -22,8 +22,8 @@
     <mat-tree-node *matTreeNodeDef="let node;when: hasChild" matTreeNodePadding matTreeNodePaddingIndent="15"
         class="_module_father">
         <button mat-icon-button matTreeNodeToggle [attr.aria-label]="'toggle ' + node.name">
-            <mat-icon class="mat-icon-rtl-mirror">
-                {{treeControl.isExpanded(node) ? 'chevron_right' : 'add_circle'}}
+            <mat-icon style="  height: 30px;  line-height: 20px;">
+                {{treeControl.isExpanded(node) ? 'chevron_left' : '+'}}
             </mat-icon>
             {{node.name}}
         </button>

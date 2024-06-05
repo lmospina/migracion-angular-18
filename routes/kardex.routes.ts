@@ -50,4 +50,19 @@ router.route('/listarProductos')
 router.route('/consultarLogsLotes')
     .get((req: any, res: any) => tcWrapper(Kardex.consultarLogsLotes, wrap, req, res)());
 
+router.route('/listarProductosUbicaciones')
+    .get((req: any, res: any) => tcWrapper(Kardex.listarProductosUbicaciones, wrap, req, res)());
+
+router.route('/validaProductos')
+    .get((req: any, res: any) => tcWrapper(Kardex.validaProductos, wrap, req, res)());
+
+router.route('/actualizarProductosUbicaciones')
+    .post((req: any, res: any) => tcWrapper(Kardex.actualizarProductosUbicaciones, wrap, req, res)());
+
+router.route('/actualizarValidarCantidadProducto')
+    .post((req: any, res: any) => tcWrapper(Kardex.actualizarValidarCantidadProducto, wrap, req, res)());
+
+router.route('/insertarProductoUbicacion')
+    .post((req: any, res: any) => tcWrapper(Kardex.insertarProductoUbicacion, wrap, req, res)());
+
 export default router;

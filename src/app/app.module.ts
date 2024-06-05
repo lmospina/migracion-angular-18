@@ -27,7 +27,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { NgxGalleryModule } from '@kolkov/ngx-gallery';
 // import { CsvModule } from '@ctrl/ngx-csv';
 
-
 // Component Utilities
 
 import { MainToolbarComponent } from './component_utilities/main-toolbar/main-toolbar.component';
@@ -45,6 +44,7 @@ import { DftSelectSearchNgxComponent } from './component_utilities/dft-select-se
 import { DftSelectSrchNgxComponent } from './component_utilities/dft-select-srch-ngx/dft-select-srch-ngx.component';
 import { DftTimePickerComponent } from './component_utilities/dft-time-picker/dft-time-picker.component';
 import { CambiarPasswordComponent } from './component_utilities/cambiar-password/cambiar-password.component';
+import { ForceUppercaseDirective } from './component_utilities/upper-case/force-uppercase.directive'
 import { AuthGuard } from './app-guard.service';
 
 import { LoginComponent, dialogSesionActiva } from './component_modules/login/login.component';
@@ -75,6 +75,10 @@ import { DispensacionHcComponent } from './component_modules/dispensacionHc/disp
 import { AutorizacionesProductosComponent } from './component_modules/autorizaciones/autorizaciones-productos/autorizaciones-productos.component';
 import { AsignarPedidosComponent } from './component_modules/pedidos/asignar-pedidos/asignar-pedidos.component';
 import { HomologacionProductosComponent } from './component_modules/kardex/homologacion-productos/homologacion-productos.component';
+import { productosTorre } from './component_modules/kardex/parametrizacion-productos/productos-torre.component';
+import { modificarProductoTorre } from './component_modules/kardex/parametrizacion-productos/modificar-producto/modificar-producto.component';
+import { crearProductoUbicacion } from './component_modules/kardex/parametrizacion-productos/crear-producto-ubicacion/crear-producto-ubicacion.component';
+import { crearProductoDuplicado } from './component_modules/kardex/parametrizacion-productos/crear-producto-duplicado/crear-producto-duplicado.component';
 import { RotacionesComponent } from './component_modules/reportes/rotaciones/rotaciones.component';
 import { TutorialesComponent } from './component_modules/tutoriales/tutoriales/tutoriales.component';
 import { DocumentosBodegasComponent } from './component_modules/documentosbodegas/documentos-bodegas/documentos-bodegas.component';
@@ -278,6 +282,10 @@ import { FacturasGeneradasFactProveedoresComponent } from './component_modules/F
     AutorizacionesProductosComponent,
     AsignarPedidosComponent,
     HomologacionProductosComponent,
+    productosTorre,
+    modificarProductoTorre,
+    crearProductoUbicacion,
+    crearProductoDuplicado,
     RotacionesComponent,
     TutorialesComponent,
     DocumentosBodegasComponent,
@@ -438,6 +446,7 @@ import { FacturasGeneradasFactProveedoresComponent } from './component_modules/F
     DetalleRecepcionComponent,
     FacturarRecepcionesParcialesComponent,
     FacturasGeneradasFactProveedoresComponent,
+    ForceUppercaseDirective,
   ],
   imports: [
     HttpClientModule,

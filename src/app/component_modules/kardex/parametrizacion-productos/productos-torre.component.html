@@ -1,0 +1,88 @@
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center;">
+        <button class="btn_primary" mat-raised-button (click)="ingresarProducto()" style="margin-right: 10px;" *ngIf="validacionPermisos.sw_modificar_crear">
+            <mat-icon>add_circle_outline</mat-icon>
+            Ingresar Producto
+        </button>
+
+        <app-dft-select-data _width="10%" [data]="tiposBusqueda" [label]="'Busqueda por...'" class="dft_mr_right_10" [value]="valueTipoBusqueda"  
+            (onValueChange)="asignar('valueTipoBusqueda', $event)"></app-dft-select-data>
+
+        <mat-form-field appearance="outline" style="margin-bottom: 0px !important;" >
+            <mat-label>Buscar</mat-label>
+            <input matInput placeholder="Buscar" (keydown.enter)="buscarProductos()" [(ngModel)]="filtro">
+            <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos()">search</mat-icon>
+        </mat-form-field>
+    </div>
+</div>
+
+<mat-divider style="padding-bottom: 20px;"></mat-divider>
+
+<div class="material" style="position:relative; direction: rtl;">
+    <button mat-stroked-button [matMenuTriggerFor]="menu" style="width: 38px !important; min-width: unset !important;"
+        color="primary" title="Columnas disponibles">
+        <mat-icon style="margin-right: -10px;">visibility</mat-icon>
+        <mat-menu #menu="matMenu" >
+            <ul>
+                <li *ngFor="let col of columnas.cols">
+                    <input type="checkbox" [id]="col.name" (click)="toggle(col)" [checked]="isChecked(col)" />
+                    <label class="colnamestatic" [attr.for]="col.name">{{ col.name }}</label>
+                </li>
+            </ul>
+        </mat-menu>
+    </button>
+</div>
+
+<ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="listaProductos"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="page.limit"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+        [loadingIndicator]="loading"
+        [externalPaging]="true"
+        [count]="page.count"
+        [offset]="page.offset"
+        (page)="cambiarPagina($event)"
+    >
+
+    <ngx-datatable-column *ngFor="let col of columnas.cols" class="tabla-interna" [prop]="col.prop" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value" >
+            <div *ngIf="(col.name != 'Validacion' && col.name != 'Opciones')">
+                {{row[col.prop]}}
+            </div> 
+            <div *ngIf="(col.name == 'Validacion')">
+                <div class="div_center" *ngIf="row.validar">
+                    <span class="box_green2" style="position: absolute;"></span>
+                    <button mat-icon-button style="font-size: x-large;">
+                        <i class="bi bi-check-circle"></i>
+                    </button>
+                </div>
+                <div class="div_center" *ngIf="!row.validar">
+                    <button mat-icon-button style="font-size: x-large;">
+                        <i class="bi bi-circle"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="div_center" *ngIf="(col.name == 'Opciones')">
+                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Menu" title="Opciones">
+                    <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                    <button mat-menu-item (click)="modificarProducto(row)">
+                        <span>Modificar</span>
+                    </button>
+                    <button mat-menu-item (click)="duplicarProducto(row)">
+                        <span>Duplicar</span>
+                    </button>
+                    <button mat-menu-item *ngIf="(!row.validar && row.cantidad > 0)" (click)="verificarProducto(row)">
+                        <span>Verificar</span>
+                    </button>
+                </mat-menu>
+            </div>
+        </ng-template>
+    </ngx-datatable-column>
+</ngx-datatable>

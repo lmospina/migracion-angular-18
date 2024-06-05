@@ -119,10 +119,13 @@ export class DocumentosBodegaGeneradosComponent implements OnInit {
   async crearHtmlAutorizacion(row) {
     console.log("aqui andamos crearHtmlAutorizacion >>>> ",row);
 
+    var nombreUsuario = JSON.parse(localStorage.getItem('data') || '{}').nombreUsuario;
+
     var obj = {
       empresa_id: row.empresa_id,
       prefijo: row.prefijo,
       numero: row.numero,
+      nombreUsuario: nombreUsuario
     }
     
 

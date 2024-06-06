@@ -665,6 +665,7 @@ class Query {
                     on tp.codigo_proveedor_id = e.codigo_proveedor_id
                 inner join terceros as t
                     on t.tercero_id = tp.tercero_id
+                    and t.tipo_id_tercero = tp.tipo_id_tercero
                 left join compras_ordenes_pedidos_detalle a
                     on a.orden_pedido_id = e.orden_pedido_id
                     and a.estado = '1'
@@ -717,7 +718,7 @@ class Query {
         };
 
         const query_0 = knex.raw(sql, parametros);
-        // console.log("consultaDetalleOrdenCompra Query ------------------------- "/*, query_0.toString()*/);
+        // console.log("consultaDetalleOrdenCompra Query ------------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 

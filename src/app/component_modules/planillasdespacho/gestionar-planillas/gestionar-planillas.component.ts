@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import ComunicacionesService from 'src/app/services/comunicaciones.service';
 import { planillasDespachoService } from 'src/app/services/planillasDespacho/planillasDespacho.service'
@@ -12,7 +12,7 @@ import Texto from '../../../helpers_g/texto';
   templateUrl: './gestionar-planillas.component.html',
   styleUrls: ['./gestionar-planillas.component.scss']
 })
-export class GestionarPlanillasComponent implements OnInit {
+export class GestionarPlanillasComponent implements OnInit, AfterViewInit {
 
   //--------------------------Variables y Constructor--------------------------//
 
@@ -41,10 +41,17 @@ export class GestionarPlanillasComponent implements OnInit {
     public texto: Texto,
     public dialog: NgDialogAnimationService,
   ) { }
-
-
-
+  
+  @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
+  
   //---------------------------------Funciones---------------------------------//
+  
+  ngAfterViewInit(): void {
+    const item = this.my_table_.nativeElement;
+    new ResizeObserver((entries) => {
+        this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
+    }).observe(item);
+  }
 
   ngOnInit(): void {
     this.subscribeOpenedMenu()
@@ -144,17 +151,17 @@ export class GestionarPlanillasComponent implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns:any = [
-        {name: '#Guia', prop: 'numero_guia', width: 1},
-        {name: 'Tipo Guia', prop: 'tipo_planilla', width: 1},
-        {name: 'Transportador', prop: 'nombre_transportadora', width: 1},
-        {name: 'Observacion', prop: 'observacion', width: 300},
-        {name: 'Cant. Cajas', prop: 'total_cajas', width: 1},
-        {name: 'Cant. Neveras', prop: 'total_neveras', width: 1},
-        {name: 'Cant. Bolsas', prop: 'total_bolsas', width: 1},
-        {name: 'Estado', prop: 'descripcion_estado', width: 1},
-        {name: 'F. Registro', prop: 'fecha_registro', width: 1},
-        {name: 'F. Despacho', prop: 'fecha_despacho', width: 1},
-        {name: 'Opciones', width: 1},
+        {name: '#Guia', prop: 'numero_guia', porcent: 1},
+        {name: 'Tipo Guia', prop: 'tipo_planilla', porcent: 2},
+        {name: 'Transportador', prop: 'nombre_transportadora', porcent: 10},
+        {name: 'Observacion', prop: 'observacion', porcent: 10},
+        {name: 'Cant. Cajas', prop: 'total_cajas', porcent: 1},
+        {name: 'Cant. Neveras', prop: 'total_neveras', porcent: 1.5},
+        {name: 'Cant. Bolsas', prop: 'total_bolsas', porcent: 1.5},
+        {name: 'Estado', prop: 'descripcion_estado', porcent: 1},
+        {name: 'F. Registro', prop: 'fecha_registro', porcent: 1},
+        {name: 'F. Despacho', prop: 'fecha_despacho', porcent: 1},
+        {name: 'Opciones', porcent: 0.4},
     ];
     this.columnas.cols = columns;
   }
@@ -176,6 +183,10 @@ export class GestionarPlanillasComponent implements OnInit {
           element.tipo_planilla = 'INSUMOS'
         }else if (element.tipo_planilla == 'N'){
           element.tipo_planilla = 'NUTRICION'
+        }
+
+        if (element.placa_vehiculo) {
+          element.nombre_transportadora = element.nombre_transportadora+' ('+element.placa_vehiculo+')'
         }
       })      
     }

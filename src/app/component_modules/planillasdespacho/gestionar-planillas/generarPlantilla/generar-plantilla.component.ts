@@ -131,7 +131,18 @@ export class GenerarPlantilla implements OnInit {
     }
 
     async modificarRemision(row){
-
+        const dialogRef = this.dialog.open(GenerarPlantilla,{
+            data: row,
+            maxWidth: '95vw',
+            maxHeight: '60vh',
+            width: '100%',
+            height: '100%',
+            disableClose: true,
+          })
+      
+          dialogRef.afterClosed().subscribe(async result => {
+              console.log("dialogRef.afterClosed ------------------- ",result);        
+          })
     }
 
     async buscarRemisiones(){

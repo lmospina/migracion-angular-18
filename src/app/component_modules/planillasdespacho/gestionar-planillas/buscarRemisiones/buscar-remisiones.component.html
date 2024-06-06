@@ -43,7 +43,7 @@
                             <div *ngIf="(col.name != 'Opciones')">
                                 {{row[col.prop]}}
                             </div>
-                            <div *ngIf="(col.name == 'Opciones')" style="position: absolute; margin-top: -1.2%;">
+                            <div *ngIf="(col.name == 'Opciones')">
                                 <input class="inputCheckBoxTable" type="checkbox" [(ngModel)]="row.check" (change)="seleccionCheckBoxCF(rowIndex, $event, row)">
                             </div>
                         </ng-template>
@@ -83,7 +83,7 @@
                     >
                     <ngx-datatable-column *ngFor="let col of columnasDB.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
                         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                            <div *ngIf="(col.name == '')" style="position: absolute; margin-top: -1.2%;">
+                            <div *ngIf="(col.name == '')">
                                 <input class="inputCheckBoxTable" type="checkbox" [(ngModel)]="row.check" [disabled]="!checkLios" (change)="asignar('check', row)">
                             </div>
                             <div *ngIf="(col.name != 'Opciones' && col.name != '' && col.name != 'Cajas' && col.name != 'Neveras' && col.name != 'Bolsas' && col.name != 'Cliente')">

@@ -9,7 +9,7 @@ export class planillasDespachoService {
 
     emp: any = JSON.parse(localStorage.getItem('data') || '{}');
 
-    constructor(private comunicacionesService: ComunicacionesService) { }
+    constructor(public comunicacionesService: ComunicacionesService) { }
 
     async get(api, obj: any){
         var url = ApiRoutes.planillasDespacho[api];

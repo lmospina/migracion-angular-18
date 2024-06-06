@@ -103,7 +103,7 @@
                         <i style="font-size: x-large;" class="bi bi-pencil-square"></i>
                     </button>
                 </div>
-                <div *ngIf="(col.name == '')" style="position: absolute;">
+                <div *ngIf="(col.name == '')">
                     <input class="inputCheckBoxTable" type="checkbox" [(ngModel)]="row.check" (change)="asignar('check', row)" [disabled]="estadoPlantilla == 'DESPACHADA'">
                 </div>
             </ng-template>
@@ -155,6 +155,6 @@
         <span class="glyphicon glyphicon-plus" (click)="generarReporte()">Generar Reporte</span>
     </button>
     <button mat-button style="width: 10%; margin-top: 15px; margin-left: 5px;" class="_bg_primary _color_white">
-        <span class="glyphicon glyphicon-plus" (click)="closeDialog()">Cancelar</span>
+        <span class="glyphicon glyphicon-plus" (click)="closeDialog()" [mat-dialog-close]="true">Cancelar</span>
     </button>
 </div>

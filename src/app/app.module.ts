@@ -61,6 +61,7 @@ import { ListarRolesComponent } from './component_modules/parametrizacion/listar
 import { ListarUsuariosComponent } from './component_modules/parametrizacion/listar-usuarios/listar-usuarios.component';
 import { GestionarPlanillasComponent } from './component_modules/planillasdespacho/gestionar-planillas/gestionar-planillas.component';
 import { GenerarPlantilla } from './component_modules/planillasdespacho/gestionar-planillas/generarPlantilla/generar-plantilla.component';
+import { modificarRemision } from './component_modules/planillasdespacho/gestionar-planillas/modificarRemision/modificar-remision.component';
 import { BuscarRemisiones, seleccionDocumentosLios } from './component_modules/planillasdespacho/gestionar-planillas/buscarRemisiones/buscar-remisiones.component';
 import { OperariosBodegaComponent } from './component_modules/parametrizacion/operarios-bodega/operarios-bodega.component';
 import { ConsultarExistenciasComponent } from './component_modules/kardex/consultar-existencias/consultar-existencias.component';
@@ -266,6 +267,7 @@ import { FacturasGeneradasFactProveedoresComponent } from './component_modules/F
     ListarUsuariosComponent,
     GestionarPlanillasComponent,
     GenerarPlantilla,
+    modificarRemision,
     BuscarRemisiones, seleccionDocumentosLios,
     OperariosBodegaComponent,
     ConsultarExistenciasComponent,

@@ -18,15 +18,15 @@ export class crearProductoDuplicado implements OnInit {
     config = {ctrl: this}
     columnas:any = {...this.tabla.columnas}
 
-    valueCodProducto: String = ''
-    valueDescripcion: String = ''
-    valueResponsable: String = ''
+    valueCodProducto: string = ''
+    valueDescripcion: string = ''
+    valueResponsable: string = ''
     valueCantidad: number = 0
-    valueUbicacion: String
-    valueNivel: String
-    valueRack: String
-    valuePicking: String
-    valueEstiba: String
+    valueUbicacion: string
+    valueNivel: string
+    valueRack: string
+    valuePicking: string
+    valueEstiba: string
     valueValidacion: boolean = false
 
     validaProducto: boolean = true
@@ -71,20 +71,58 @@ export class crearProductoDuplicado implements OnInit {
     }
 
     async ingresarProducto(){
-        let obj = {
+
+        let obj = this.crearObjetoConPrefijos(
+            this.valueUbicacion, 
+            this.valueNivel,
+            this.valueRack, 
+            this.valuePicking, 
+            this.valueEstiba
+        )
+
+        let ubicacion = this.crearUbicacion(this.valueUbicacion, 
+            this.valueNivel,
+            this.valueRack, 
+            this.valuePicking, 
+            this.valueEstiba
+        )
+
+        obj['torre'] = ubicacion
+
+        await this.insertarProductoUbicacion(obj)
+    }
+
+    crearObjetoConPrefijos(torre: string, nivel: string, rack: string, picking: string, estiba: string) {
+        return {
+            ubicacion: torre ? `T${torre}` : null, // Añade 'T' solo si torre no es null
+            nivel: nivel ? `N${nivel}` : null,     // Añade 'N' solo si nivel no es null
+            rack: rack ? `R${rack}` : null,        // Añade 'R' solo si rack no es null
+            picking: picking ? `P${picking}` : null, // Añade 'P' solo si picking no es null
+            estiba: estiba ? `E${estiba}` : null, // Añade 'E' solo si estibia no es null
             codigoProducto: this.valueCodProducto?.toUpperCase(),
             descripcion: this.valueDescripcion?.toUpperCase(),
             duenoTorre: this.valueResponsable?.toUpperCase(),
-            torre: this.valueUbicacion?.toUpperCase(),
-            nivel: this.valueNivel?.toUpperCase(),
-            rack: this.valueRack?.toUpperCase(),
-            picking: this.valuePicking?.toUpperCase(),
             cantidad: this.valueCantidad,
-            verificar: this.valueValidacion,
-            estiba: this.valueEstiba?.toUpperCase()
-        }
+            verificar: this.valueValidacion
+        };
+    }
 
-        await this.insertarProductoUbicacion(obj)
+    crearUbicacion(torre: string | null, nivel: string | null, rack: string | null, picking: string | null, estiba: string | null): string {
+        let ubicacion = `T${torre}`; // Torre siempre está presente
+        if (nivel) {
+            ubicacion += `-N${nivel}`;
+        }
+        if (rack) {
+            ubicacion += `-R${rack}`;
+        }
+        if (picking) {
+            ubicacion += `-P${picking}`;
+        }
+        if (estiba) {
+            ubicacion += `-E${estiba}`;
+        }
+    
+        return ubicacion;
     }
 
 

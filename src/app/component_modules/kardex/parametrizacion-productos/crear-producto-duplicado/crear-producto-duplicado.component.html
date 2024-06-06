@@ -31,31 +31,32 @@
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
             <mat-label>Torre</mat-label>
             <input #inputRef2 matInput placeholder="Torre" [(ngModel)]="valueUbicacion" 
-                (valueChange)="asignar('valueUbicacion', $event)" (click)="inputRef2.select()" required appForceUppercase>
+                (valueChange)="asignar('valueUbicacion', $event)" (click)="inputRef2.select()" required appForceUppercase (keypress)="texto.onKeyPressAll($event)">
         </mat-form-field>
         
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
             <mat-label>Nivel</mat-label>
             <input #inputRef3 matInput placeholder="Nivel" [(ngModel)]="valueNivel" 
-                (valueChange)="asignar('valueNivel', $event)" (click)="inputRef3.select()" appForceUppercase>
+                (valueChange)="asignar('valueNivel', $event)" (click)="inputRef3.select()" appForceUppercase (keypress)="texto.onKeyPressAll($event)">
         </mat-form-field>
         
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
             <mat-label>Rack</mat-label>
             <input #inputRef4 matInput placeholder="Rack" [(ngModel)]="valueRack" 
-                (valueChange)="asignar('valueRack', $event)" (click)="inputRef4.select()" appForceUppercase>
+                (valueChange)="asignar('valueRack', $event)" (click)="inputRef4.select()" appForceUppercase (keypress)="texto.onKeyPressAll($event)">
+                
         </mat-form-field>
         
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
             <mat-label>Picking</mat-label>
             <input #inputRef5 matInput placeholder="Picking" [(ngModel)]="valuePicking" 
-                (valueChange)="asignar('valuePicking', $event)" (click)="inputRef5.select()" required appForceUppercase>
+                (valueChange)="asignar('valuePicking', $event)" (click)="inputRef5.select()" required appForceUppercase (keypress)="texto.onKeyPressAll($event)">
         </mat-form-field>
         
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
             <mat-label>Estiba</mat-label>
             <input #inputRef6 matInput placeholder="Estiba" [(ngModel)]="valueEstiba" 
-                (valueChange)="asignar('valueEstiba', $event)" (click)="inputRef6.select()" appForceUppercase>
+                (valueChange)="asignar('valueEstiba', $event)" (click)="inputRef6.select()" appForceUppercase (keypress)="texto.onKeyPressAll($event)">
         </mat-form-field>
         
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">

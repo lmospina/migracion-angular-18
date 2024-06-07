@@ -326,7 +326,7 @@ export default class PlanillasDespachoController {
         let validacion = this.Glb.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}
         let response = await this.pdHelper.reportePlanillaDespacho(data);
-        res.send(this.Glb.r({ error: false, payload: response }));
+        res.send(this.Glb.r(response));
     }
         
     /**
@@ -341,6 +341,21 @@ export default class PlanillasDespachoController {
         let validacion = this.Glb.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}
         let response = await this.pdHelper.despacharPlanilla(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+        
+    /**
+     * +Descripcion: Lista las otras empresas
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async modificarDocumentoPlanilla(req:any, res:any){
+        var data: any = req.body
+        let campos = [
+            {op: 'planilla_id', txt: 'Plantilla Id'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.pdHelper.modificarDocumentoPlanilla(data);
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 

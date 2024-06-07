@@ -198,7 +198,6 @@ export class BuscarRemisiones implements OnInit {
     }
 
     async adicionarDocBodega(row){
-        console.log("adicionarDocBodega --------------------------- ", row);
         this.valueSeleccionadoDB = row
         let obj = {
             prefijo: row.prefijo,
@@ -260,6 +259,8 @@ export class BuscarRemisiones implements OnInit {
     }
 
     async documentosBodegasLios(){
+        console.log("Entra aqui documentosBodegasLios ---------------------- ");
+        
         if (this.multipleLiosDB.length > 0) {            
             if (this.numPlantillaGenerada == 0) {
                 await this.generarPlanillaDespacho()
@@ -276,12 +277,30 @@ export class BuscarRemisiones implements OnInit {
                     maxHeight: '85vh',
                     width: '100%',
                     height: '100%',
-                    // animation: { to: 'top' },
                     disableClose: true,
                 })
           
                 dialogRef.afterClosed().subscribe(async result => {
+                    await this.buscarDocumentosBodegas()
+                })
+            }else{
+                let obj = {
+                    documentos: this.multipleLiosDB,
+                    tipo: this.valueSeleccion.value,
+                    numGuia: this.numPlantillaGenerada
+                }
 
+                const dialogRef = this.dialog.open(seleccionDocumentosLios,{
+                    data: obj,
+                    maxWidth: '33vw',
+                    maxHeight: '85vh',
+                    width: '100%',
+                    height: '100%',
+                    disableClose: true,
+                })
+          
+                dialogRef.afterClosed().subscribe(async result => {
+                    await this.buscarDocumentosBodegas()
                 })
             }
         }else if (this.multipleLiosDB.length == 0){
@@ -502,18 +521,23 @@ export class BuscarRemisiones implements OnInit {
         }
 
         if (this.valueSeleccion.value == 2) {
-            obj.tipo_id_tercero = row.cliente.tipo_id_tercero != ''? row.cliente.tipo_id_tercero : ''
-            obj.tercero_id = row.cliente.tercero_id != ''? row.cliente.tercero_id : ''
-            obj.empresa_cliente = row.cliente.empresa_id
-            obj.centro_cliente = row.cliente.centro_utilidad_id
-            obj.bodega_cliente = row.cliente.bodega
-        }
 
-        console.log("ingresarDocumentosPlantilla --------------------- ", obj);
-        
+            if (row.cliente) {
+                obj.tipo_id_tercero = row.cliente.tipo_id_tercero != ''? row.cliente.tipo_id_tercero : ''
+                obj.tercero_id = row.cliente.tercero_id != ''? row.cliente.tercero_id : ''
+                obj.empresa_cliente = row.cliente.empresa_id
+                obj.centro_cliente = row.cliente.centro_utilidad_id
+                obj.bodega_cliente = row.cliente.bodega
+            }else{
+                this._snackBar.open('Se debe seleccionar el cliente', 'e')
+                return
+            }
+        }
 
         let result = await this.pdService.post('ingresarDocumentosPlanillaDespacho', obj)
         if(this._snackBar.valError(result)) return []
+        this._snackBar.open('Se ingreso documento correctamente')
+        await this.buscarDocumentosBodegas()
         return result.payload
     }
 
@@ -526,7 +550,7 @@ export class BuscarRemisiones implements OnInit {
         <div style="width: 100%;">
             <div style="text-align: center; padding-bottom: 5px;">
                 <h1 style="margin-bottom:5px; display: inline;">Documentos seleccionados</h1>
-                <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+                <button mat-icon-button class="close-button" mat-dialog-close>
                     <mat-icon class="close-icon" color="warn">close</mat-icon>
                 </button>
                 <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
@@ -579,17 +603,17 @@ export class BuscarRemisiones implements OnInit {
                     </mat-form-field>
                     <mat-form-field style="width: 22%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
                         <mat-label>Neveras</mat-label>
-                        <input #inputRef1 matInput placeholder="Neveras" [(ngModel)]="valueNeveras" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"
+                        <input #inputRef2 matInput placeholder="Neveras" [(ngModel)]="valueNeveras" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef2.select()"
                             (valueChange)="asignar('valueNeveras', $event)">
                     </mat-form-field>
                     <mat-form-field style="width: 22%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
                         <mat-label>Bolsas</mat-label>
-                        <input #inputRef1 matInput placeholder="Bolsas" [(ngModel)]="valueBolsas" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"
+                        <input #inputRef3 matInput placeholder="Bolsas" [(ngModel)]="valueBolsas" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef3.select()"
                             (valueChange)="asignar('valueBolsas', $event)">
                     </mat-form-field>
                     <mat-form-field style="width: 22%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
                         <mat-label>Lios</mat-label>
-                        <input #inputRef1 matInput placeholder="Lios" [(ngModel)]="valueLios" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"
+                        <input #inputRef4 matInput placeholder="Lios" [(ngModel)]="valueLios" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef4.select()"
                             (valueChange)="asignar('valueLios', $event)">
                     </mat-form-field>
                 </div>
@@ -599,13 +623,15 @@ export class BuscarRemisiones implements OnInit {
         <mat-divider></mat-divider>
 
         <div style="direction: rtl;">
-            <button mat-button style="width: 15%; margin-left: 10px;" class="_bg_primary _color_white button-disabled" [disabled]="valueObservacionLios != ''"
-                (click)="onIngresarLios()">
-                <span class="glyphicon glyphicon-plus">Guardar</span>
+            <button class="button_success" mat-raised-button (click)="onIngresarLios()" style="margin-right: 10px;" [disabled]="valueObservacionLios == ''"
+                mat-dialog-close>
+                Guardar
+                <mat-icon color="_bg_success">check</mat-icon>
             </button>
 
-            <button mat-button style="width: 15%;" class="_bg_warning _color_white button-disabled" mat-dialog-close>
-                <span class="glyphicon glyphicon-plus">Cerrar</span>
+            <button class="btn_primary" mat-raised-button [mat-dialog-close] style="margin-right: 10px;">
+                Cerrar
+                <mat-icon class="close-icon" color="warn">close</mat-icon>
             </button>
         </div>
     `,
@@ -671,7 +697,7 @@ export class seleccionDocumentosLios implements OnInit {
     async onIngresarLios(){
 
         if (!this.validarLios()) {
-            this._snackBar.open('La cantidad de cajas, neveras, bolsas o lios no son correctos', '')
+            this._snackBar.open('La cantidad de cajas, neveras, bolsas o lios no son correctos (La cantidad de lios debe ser igual a la menor cantidad de cajas, neveras y bolsas)', 'e')
             return
         }
 
@@ -723,6 +749,7 @@ export class seleccionDocumentosLios implements OnInit {
     }
 
     async crearLio(){
+        this.pdService.comunicacionesService.showLoader()
         let totalCajas = 0;
         let totalNeveras = 0;
         let totalBolsas = 0;
@@ -734,7 +761,7 @@ export class seleccionDocumentosLios implements OnInit {
         });
         
         if (totalCajas !== parseInt(this.valueCajas) || totalNeveras !== parseInt(this.valueNeveras) || totalBolsas !== parseInt(this.valueBolsas)) {
-            this._snackBar.open('El número de cajas, neveras o bolsas es diferente al auditado.\n Nro cajas auditadas: '+totalCajas+'\n, Nro Neveras auditadas: '+totalNeveras+ ', Nro Bolsas auditadas: '+ totalBolsas)
+            this._snackBar.open('El número de cajas, neveras o bolsas es diferente al auditado.\n Nro cajas auditadas: '+totalCajas+'\n, Nro Neveras auditadas: '+totalNeveras+ ', Nro Bolsas auditadas: '+ totalBolsas, 'w')
             return
         }
 
@@ -750,6 +777,7 @@ export class seleccionDocumentosLios implements OnInit {
         }
 
         let result = await this.pdService.post('gestionarLios',obj)
+        this.pdService.comunicacionesService.hideLoader()
         if(this._snackBar.valError(result)) return []
         return result.payload
     }

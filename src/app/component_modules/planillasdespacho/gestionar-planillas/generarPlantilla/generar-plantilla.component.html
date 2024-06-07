@@ -145,7 +145,7 @@
 </div>
 
 <div style="direction: rtl;">
-    <button mat-button style="width: 10%; margin-top: 15px; margin-left: 5px;" class="_bg_primary _color_white" *ngIf="(estadoPlantilla == 'ACTIVA')">
+    <!-- <button mat-button style="width: 10%; margin-top: 15px; margin-left: 5px;" class="_bg_primary _color_white" *ngIf="(estadoPlantilla == 'ACTIVA')">
         <span class="glyphicon glyphicon-plus" (click)="despachar()">Despachar</span>
     </button>
     <button mat-button style="width: 10%; margin-top: 15px; margin-left: 5px;" class="_bg_primary _color_white" *ngIf="(estadoPlantilla == 'ACTIVA')">
@@ -153,8 +153,31 @@
     </button>
     <button mat-button style="width: 10%; margin-top: 15px; margin-left: 5px;" class="_bg_primary _color_white" [disabled]="estadoPlantilla != 'DESPACHADA'">
         <span class="glyphicon glyphicon-plus" (click)="generarReporte()">Generar Reporte</span>
+    </button> -->
+    <!-- <button mat-button style="width: 10%; margin-top: 15px; margin-left: 5px;" class="_bg_primary _color_white">
+        <span class="glyphicon glyphicon-plus" mat-dialog-close>Cancelar</span>
+    </button> -->
+
+    <button class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" (click)="despachar()" mat-raised-button
+        *ngIf="(estadoPlantilla == 'ACTIVA')">
+        Despachar
+        <mat-icon>done</mat-icon>
     </button>
-    <button mat-button style="width: 10%; margin-top: 15px; margin-left: 5px;" class="_bg_primary _color_white">
-        <span class="glyphicon glyphicon-plus" (click)="closeDialog()" [mat-dialog-close]="true">Cancelar</span>
+
+    <button class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" (click)="modificarRemision('')" mat-raised-button
+        *ngIf="(estadoPlantilla == 'ACTIVA')">
+        Actualizar Tmp
+        <i class="bi bi-file-text-fill"></i>
+    </button>
+
+    <button class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" (click)="generarReporte()" mat-raised-button
+        [disabled]="estadoPlantilla != 'DESPACHADA'">
+        Generar Reporte
+        <i class="bi bi-file-text-fill"></i>
+    </button>
+
+    <button class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" mat-raised-button [mat-dialog-close]>
+        Cerrar
+        <mat-icon class="close-icon" color="warn">close</mat-icon>
     </button>
 </div>

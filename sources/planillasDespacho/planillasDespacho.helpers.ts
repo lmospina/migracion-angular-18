@@ -397,25 +397,35 @@ class PlanillasDespachoHelper {
     }
 
     async gestionarLios(obj: any, trxn = null){
-        let result = await this.pdQuery.insertarLioDocumento(obj)
+        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        glob.trx = trx;
+
+        let result = await this.pdQuery.insertarLioDocumento(obj, trx)
+
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
         return result
     }
 
     async eliminarDocumentoPlanilla(obj: any, trxn = null){
-        // let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
-        // glob.trx = trx;
+        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        glob.trx = trx;
 
         var parametros = {
             planilla_id: obj.planilla_id,
             usuario_id: obj.usuarioId,
             estado_pedido: '',
-            documentos: obj.listado
+            documentos: obj.listado,
+            empresaId: obj.empresaId
         }
 
-        let result = await this.pdQuery.eliminarDocumentoPlanilla(parametros)
+        let result = await this.pdQuery.eliminarDocumentoPlanilla(parametros, trx)
 
-        let resultUpdate = await this.pdQuery.modificarEstadoVantasOrdenesPedidos(parametros)
-        // if(!trxn) trx.commit();
+        let resultUpdate = await this.pdQuery.modificarEstadoVantasOrdenesPedidos(parametros, trx)
+
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
+
         return resultUpdate
     }
 
@@ -482,13 +492,11 @@ class PlanillasDespachoHelper {
 
         planilla_despacho.estado_planilla = estado;
 
-        console.log("planilla_despacho ------------------ ", planilla_despacho);
-        
-
         let helpers = {formatMoney: this.Glb.formatMoney}
         const namePdf = this.Glb.ramdom(5)+'_'+this.Glb.dateFrmt1(new Date())
 
         let logo = await this.Glb.imgageToBase64(process.cwd() + '/src/assets/img/logocliente.png');
+        let logo2 = await this.Glb.imgageToBase64(process.cwd() + '/src/assets/img/cosmitet.png');
         let info = {
             name: namePdf,
             htmlUrl: './sources/planillasDespacho/reports/planillaDespacho.html',
@@ -559,7 +567,8 @@ class PlanillasDespachoHelper {
 
             planilla: planilla_despacho,
             documentos: documentos,
-            logo
+            logo,
+            logo2
         };
 
         const obj = {
@@ -693,6 +702,23 @@ class PlanillasDespachoHelper {
         
 
     }
+
+    async modificarDocumentoPlanilla(obj: any, trxn = null){
+        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        glob.trx = trx;
+        
+        let tabla = ["inv_planillas_detalle_farmacias", "inv_planillas_detalle_clientes", "inv_planillas_detalle_empresas"];
+        let tablaSeleccionada = tabla[parseInt(obj.tipo)]
+        obj['tabla'] = tablaSeleccionada
+
+        let result = await this.pdQuery.modificarDocumentoPlanilla(obj, trx)
+
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
+
+        return result
+    }
+
 }
 
 export default PlanillasDespachoHelper;

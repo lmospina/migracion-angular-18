@@ -1738,11 +1738,11 @@ class Query {
                     and b.codigo_producto = :2
                     and b.numero_unidades <> coalesce(b.numero_unidades_recibidas, 0)
                     and a.estado in('1', '6', '3', '4')
-                    and a.fecha_registro between (current_date - interval '3 month') and (current_date)`
+                    --and a.fecha_registro between (current_date - interval '3 month') and (current_date)`
 
         let parametros = {1: obj.empresaSeleccionada, 2: obj.codigoProducto}
         const query_0 = knex.raw(sql, parametros)
-        // console.log("listarOrdenesCompraPendientesByProducto Query ---------------------------------- "/*, query_0.toString()*/);
+        console.log("listarOrdenesCompraPendientesByProducto Query ---------------------------------- ", query_0.toString());
         return await this.Global.rawSelectResponse(query_0);
     }
 

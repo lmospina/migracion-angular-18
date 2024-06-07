@@ -103,7 +103,6 @@ export class GestionarPlanillasComponent implements OnInit, AfterViewInit {
   }
 
   async modificarPlantilla(row){
-    console.log("modificarPlantilla --------------------------- ", row);
     
     let obj = {
       fechaInicial: this.fechaInicial, 
@@ -126,7 +125,7 @@ export class GestionarPlanillasComponent implements OnInit, AfterViewInit {
     })
 
     dialogRef.afterClosed().subscribe(async result => {
-        console.log("dialogRef.afterClosed ------------------- ",result);        
+      await this.buscarProductos();
     })
   }
 
@@ -201,9 +200,11 @@ export class GestionarPlanillasComponent implements OnInit, AfterViewInit {
     let result = await this.pdService.post('reportePlanillaDespacho', {planilla_id: row.id})
     this.comunicacionesService.hideLoader();
     if(this._snackBar.valError(result)) return []
-    var response_html = result.payload.namePdf.replace('.pdf', '.html')
-    let namePdf = '../../../../assets/documents_generated/generals/' + response_html
+    this.comunicacionesService.showLoader();    
+    // var response_html = result.payload.namePdf.replace('.pdf', '.html')
+    let namePdf = '../../../../assets/documents_generated/generals/' + result.payload.namePdf
     window.open(namePdf, '_blank')
+    this.comunicacionesService.hideLoader();
   }
 
 }

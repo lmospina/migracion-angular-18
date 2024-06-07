@@ -16,6 +16,11 @@ export class modificarRemision implements OnInit {
 
     //--------------------------Variables y Constructor--------------------------//
 
+    valueDocumento: string
+    valueCajas: number
+    valueNeveras: number
+    valueBolsas: number
+
 
     constructor(public dialogRef: MatDialogRef<GenerarPlantilla>,
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -24,7 +29,12 @@ export class modificarRemision implements OnInit {
         public tabla: Tabla,
         public texto: Texto,
         public dialog: MatDialog,
-    ) { }
+    ) { 
+        this.valueDocumento = this.data.prefijo+'-'+this.data.numero
+        this.valueCajas = this.data.cantidad_cajas
+        this.valueNeveras = this.data.cantidad_neveras
+        this.valueBolsas = this.data.cantidad_bolsas
+    }
 
     //---------------------------------Funciones---------------------------------//
 
@@ -32,6 +42,23 @@ export class modificarRemision implements OnInit {
 
     }
 
+    asignar(campo: string, $event: any) {
+        this[campo] = $event;
+    }
+
+    async guardar(){
+        await this.modificarDocumentoPlanilla()
+    }
+
     //---------------------------------Servicios---------------------------------//
+
+    async modificarDocumentoPlanilla(){
+        this.data.cantidad_cajas = this.valueCajas? this.valueCajas: 0 
+        this.data.cantidad_neveras = this.valueNeveras? this.valueNeveras: 0 
+        this.data.cantidad_bolsas = this.valueBolsas? this.valueBolsas: 0  
+        let result = await this.pdService.post('modificarDocumentoPlanilla', this.data)
+        if(this._snackBar.valError(result)) return []
+        this._snackBar.open('Documento actualizado correctamente', 's')
+    }
 
 }

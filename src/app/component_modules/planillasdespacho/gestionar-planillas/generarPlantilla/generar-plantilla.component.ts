@@ -5,10 +5,10 @@ import { planillasDespachoService } from 'src/app/services/planillasDespacho/pla
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialog} from '@angular/material/dialog';
 import { GestionarPlanillasComponent } from '../gestionar-planillas.component'
 import { BuscarRemisiones } from './../buscarRemisiones/buscar-remisiones.component'
-import  { NgDialogAnimationService }  from '../../../../services/dialog.service';
 import Tabla from '../../../../helpers_g/tabla';
 import Texto from '../../../../helpers_g/texto';
 import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
+import { modificarRemision } from '../modificarRemision/modificar-remision.component'
 
 @Component({
   selector: 'app-generar-plantilla',
@@ -131,18 +131,18 @@ export class GenerarPlantilla implements OnInit {
     }
 
     async modificarRemision(row){
-        const dialogRef = this.dialog.open(GenerarPlantilla,{
+        const dialogRef = this.dialog.open(modificarRemision,{
             data: row,
-            maxWidth: '95vw',
-            maxHeight: '60vh',
+            maxWidth: '80vw',
+            maxHeight: '30vh',
             width: '100%',
             height: '100%',
             disableClose: true,
-          })
-      
-          dialogRef.afterClosed().subscribe(async result => {
-              console.log("dialogRef.afterClosed ------------------- ",result);        
-          })
+        })
+    
+        dialogRef.afterClosed().subscribe(async result => {
+            this.buscarProductos()
+        })
     }
 
     async buscarRemisiones(){
@@ -222,9 +222,9 @@ export class GenerarPlantilla implements OnInit {
         })
     }
 
-    closeDialog() {
-        this.dialogRef.close();
-    }
+    // closeDialog() {
+    //     this.dialogRef.close();
+    // }
 
     async generarReporte(){
         await this.reportePlanillaDespacho()
@@ -307,6 +307,9 @@ export class GenerarPlantilla implements OnInit {
     }
 
     async consultarDocumentosPlanillaDespacho(obj){
+        this.totalCajas = 0
+        this.totalNeveras = 0
+        this.totalBolsas = 0
         let result = await this.pdService.get('consultarDocumentosPlanillaDespacho', obj)
         if(this._snackBar.valError(result)) return []
         if (result.payload.length > 0) {
@@ -323,11 +326,14 @@ export class GenerarPlantilla implements OnInit {
     }
 
     async eliminarDocumentoPlanilla(){
+        this.pdService.comunicacionesService.showLoader()
         let obj = {
             planilla_id: this.numeroPlantilla,
             listado: this.listaDocPlantillaDespacho
         }
-        let result = await this.pdService.post('consultarDocumentosPlanillaDespacho', obj)
+        let result = await this.pdService.post('eliminarDocumentoPlanilla', obj)
+        this.pdService.comunicacionesService.hideLoader()
+        await this.buscarProductos()
         if(this._snackBar.valError(result)) return []
         this._snackBar.open('Documentos eliminados Correctamente', 's')
     }
@@ -337,8 +343,8 @@ export class GenerarPlantilla implements OnInit {
         let result = await this.pdService.post('reportePlanillaDespacho', {planilla_id: this.numeroPlantilla})
         this.comunicacionesService.hideLoader();
         if(this._snackBar.valError(result)) return []
-        var response_html = result.payload.namePdf.replace('.pdf', '.html')
-        let namePdf = '../../../../assets/documents_generated/generals/' + response_html
+        // var response_pdf = result.payload.namePdf.replace('.pdf', '.pdf')
+        let namePdf = '../../../../assets/documents_generated/generals/' + result.payload.namePdf
         window.open(namePdf, '_blank')
     }
 

@@ -8,9 +8,39 @@
     </div>
 </div>
 
-
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%; text-align: center;">
+        <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
+            <mat-label>Documento</mat-label>
+            <input matInput placeholder="Codigo Producto" [(ngModel)]="valueDocumento" 
+                [disabled]="true" (valueChange)="asignar('valueCodProducto', $event)">
+        </mat-form-field>
         
+        <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
+            <mat-label>Cantidad Cajas</mat-label>
+            <input #inputRef1 matInput placeholder="Codigo Producto" [(ngModel)]="valueCajas" 
+                (valueChange)="asignar('valueCodProducto', $event)" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()">
+        </mat-form-field>
+        
+        <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
+            <mat-label>Cantidad Neveras</mat-label>
+            <input #inputRef2 matInput placeholder="Codigo Producto" [(ngModel)]="valueNeveras" 
+                (valueChange)="asignar('valueCodProducto', $event)" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef2.select()">
+        </mat-form-field>
+        
+        <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
+            <mat-label>Cantidad Bolsas</mat-label>
+            <input #inputRef3 matInput placeholder="Codigo Producto" [(ngModel)]="valueBolsas" 
+                (valueChange)="asignar('valueCodProducto', $event)" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef3.select()">
+        </mat-form-field>
     </div>
+</div>
+
+<hr style="margin-top: 10px; margin-bottom: 10px;">
+
+<div style="width: 100%; text-align: center;">
+    <button class="btn_primary" mat-raised-button (click)="guardar()" [mat-dialog-close]="true">
+        <mat-icon>save</mat-icon>
+        Guardar
+    </button>
 </div>

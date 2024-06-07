@@ -210,6 +210,7 @@ const ApiRoutes = {
         eliminarDocumentoPlanilla: ruta('eliminarDocumentoPlanilla', planillasDespacho),
         reportePlanillaDespacho: ruta('reportePlanillaDespacho', planillasDespacho),
         despacharPlanilla: ruta('despacharPlanilla', planillasDespacho),
+        modificarDocumentoPlanilla: ruta('modificarDocumentoPlanilla', planillasDespacho),
     },
 
     gestionarPedidosFarmacias : {

@@ -656,7 +656,7 @@ class ValidacionDespachosQuery {
                  AND (b.prefijo ${Cnts.db.LIKE} :1 OR b.numero::VARCHAR ${Cnts.db.LIKE} :1)`;
 
         const query = knex.raw(sql, { 1: "%" + obj.terminoBusqueda + "%", 2: fecha })
-        console.log("listarDocumentosOtrasSalidas Query ---------------------------------- ", this.Glb.sql(query));
+        // console.log("listarDocumentosOtrasSalidas Query ---------------------------------- ", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query , true);
         return this.Glb.checkQueryAll(result);
     }

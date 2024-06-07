@@ -1116,9 +1116,11 @@ class PlanillasDespachoQuery {
         let count = 0
         let sql = ''
         let tabla = ''
+        let resultT
         
-        while (count <= lengthDatos) {
+        while (count < lengthDatos) {
             documento = obj.documentos[count]
+            count++
 
             if (documento.tipo == '0') {
                 tabla = "inv_planillas_detalle_farmacias";
@@ -1149,7 +1151,7 @@ class PlanillasDespachoQuery {
                     " + obj.cantidadNeveras + " as cantidad_neveras,\
                     " + obj.cantidadBolsas + " as cantidad_bolsas,\
                     " + obj.temperatura + " as temperatura_neveras,\
-                    " + obj.observacion + " as observacion,\
+                    " +"'"+ obj.observacion +"'"+ " as observacion,\
                     " + parseInt(obj.usuarioId) + " as usuario_id,\
                     now() as fecha_registro,\
                     " + obj.cantidadLios + " as numero_lios, \
@@ -1185,8 +1187,8 @@ class PlanillasDespachoQuery {
                     " + obj.totalCaja + " as totalCajas,\
                     " + obj.cantidadNeveras + " as cantidad_neveras,\
                     " + obj.cantidadBolsas + " as cantidad_bolsas,\
-                    " + obj.temperatura + " as temperatura_neveras,\
-                    " + obj.observacion + " as observacion,\
+                    "+ obj.temperatura +" as temperatura_neveras,\
+                    "+"'"+ obj.observacion +"'"+" as observacion,\
                     " + parseInt(obj.usuarioId) + " as usuario_id,\
                     now() as fecha_registro,\
                     :4 as empresa_destino,\
@@ -1202,32 +1204,37 @@ class PlanillasDespachoQuery {
                     GROUP BY 1,2,3,4,5,6,7,8,9,10,1)";
             }
 
-            var query = knex.raw(sql, {1: documento.empresa_id, 2: documento.prefijo, 3: documento.numero, 4: documento.cliente.empresa_id, 5: documento.cliente.centro_utilidad, 6: documento.cliente.codigo});
+            var query = knex.raw(sql, {1: documento.empresa_id, 2: documento.prefijo, 3: documento.numero, 4: obj.empresaId, 5: obj.centroUtilidadId, 6: obj.bodegaId});
 
-            // if (transaccion)
-            //     query.transacting(transaccion)
+            if (transaccion)
+                query.transacting(transaccion)
             let result = await this.Glb.builderSelectResponse(query, true, transaccion)
-            count++
-            if(count == lengthDatos){
-                return result
-            }
+            
+            resultT = await this.Glb.checkQueryAll(result, 'Error al insertar lios', null, null, transaccion)
+            // if(count == lengthDatos){
+            //     return result
+            // }
         }
+
+        return resultT
     }
 
     async eliminarDocumentoPlanilla(obj:any, transaccion = null){
 
         let parametros
-        let lengthDatos = obj.documentos.length
+        const objetosCheckTrue = obj.documentos.filter(objeto => objeto.check === true);
+        let lengthDatos = objetosCheckTrue.length
         let count = 0
         let sql = ''
         let tabla = ["inv_planillas_detalle_farmacias", "inv_planillas_detalle_clientes", "inv_planillas_detalle_empresas"]
         let selecTabla = ''
 
-        while (count <= lengthDatos) {
-            parametros = obj.documentos[count]
-
+        while (count < lengthDatos) {
+            parametros = objetosCheckTrue[count]
             var tipo = parametros.tipo; // 0= farmacias 1 = clientes 2 = Otras empresas
             selecTabla = tabla[tipo];
+            
+            count++
 
             var query =  knex(knex.raw(selecTabla)).
                 where('inv_planillas_despacho_id', obj.planilla_id).
@@ -1236,13 +1243,15 @@ class PlanillasDespachoQuery {
                 andWhere('numero', parametros.numero).
                 del();
 
+            if (transaccion) 
+                query.transacting(transaccion)
+
+            console.log("modificarLioDocumento Query ---------------------------------- ", this.Glb.sql(query))
             let result = await this.Glb.builderSelectResponse(query, true, transaccion)
-            // console.log("modificarLioDocumento Query ---------------------------------- ", this.Glb.sql(query))
-            count++
-            if(count == lengthDatos){
-                return result
-            }
+            await this.Glb.checkQueryAll(result, 'Se ha presentado un error eliminar documento plantilla', null, null, transaccion)
         }
+
+        return
     }
 
     async modificarEstadoVantasOrdenesPedidos(parametros:any, transaccion = null){
@@ -1253,8 +1262,11 @@ class PlanillasDespachoQuery {
                 estado_pedido: '3'
             });
 
+        if (transaccion) 
+            query.transacting(transaccion)
+
         let result = await this.Glb.builderSelectResponse(query, true, transaccion)
-        // console.log("modificarEstadoVantasOrdenesPedidos Query ---------------------------------- ", this.Glb.sql(query))
+        console.log("modificarEstadoVantasOrdenesPedidos Query ---------------------------------- ", this.Glb.sql(query))
         return this.Glb.checkQueryAll(result)
     }
 
@@ -1409,6 +1421,33 @@ class PlanillasDespachoQuery {
         // console.log("consultaDocumentoPlatillasDespacho Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query, true)
         return this.Glb.checkQueryAll(result)
+    }
+
+    async modificarDocumentoPlanilla(obj: any, transaccion = null){
+
+        let temperatura = '0'
+
+        if (obj.cantidad_neveras > 0) {
+            obj.temperatura_neveras = '3.2'
+        }
+
+        var query = knex(knex.raw(obj.tabla))
+            .where('id', obj.id)
+            .andWhere('prefijo', obj.prefijo)
+            .andWhere('numero', obj.numero)
+            .update({
+                cantidad_cajas: obj.cantidad_cajas,
+                cantidad_neveras: obj.cantidad_neveras,
+                cantidad_bolsas: obj.cantidad_bolsas,
+                temperatura_neveras: temperatura
+        });
+
+        if (transaccion) 
+            query.transacting(transaccion)
+
+        // console.log("insertarProductoUbicacion Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        return await this.Glb.checkQueryAll(result, 'Error al actualizar el documento', null, null, transaccion)
     }
 
 }

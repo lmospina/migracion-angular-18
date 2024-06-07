@@ -69,6 +69,9 @@ router.route('/reportePlanillaDespacho')
 router.route('/despacharPlanilla')
     .post((req:any, res:any) => tcWrapper(planillasDespacho.despacharPlanilla, wrap, req, res)());
 
+router.route('/modificarDocumentoPlanilla')
+    .post((req:any, res:any) => tcWrapper(planillasDespacho.modificarDocumentoPlanilla, wrap, req, res)());
+
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

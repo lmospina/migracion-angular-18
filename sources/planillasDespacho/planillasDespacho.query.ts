@@ -1120,6 +1120,9 @@ class PlanillasDespachoQuery {
         
         while (count < lengthDatos) {
             documento = obj.documentos[count]
+            var cantidadCaja = count === 0 ? obj.totalCaja : 0;
+            var cantidadNeveras = count === 0 ? obj.cantidadNeveras : 0;
+            var cantidadBolsas = count === 0 ? obj.cantidadBolsas : 0;
             count++
 
             if (documento.tipo == '0') {
@@ -1147,9 +1150,9 @@ class PlanillasDespachoQuery {
                     empresa_id,\
                     prefijo,\
                     numero,\
-                    " + obj.totalCaja + " as totalCajas,\
-                    " + obj.cantidadNeveras + " as cantidad_neveras,\
-                    " + obj.cantidadBolsas + " as cantidad_bolsas,\
+                    " + cantidadCaja + " as totalCajas,\
+                    " + cantidadNeveras + " as cantidad_neveras,\
+                    " + cantidadBolsas + " as cantidad_bolsas,\
                     " + obj.temperatura + " as temperatura_neveras,\
                     " +"'"+ obj.observacion +"'"+ " as observacion,\
                     " + parseInt(obj.usuarioId) + " as usuario_id,\
@@ -1184,9 +1187,9 @@ class PlanillasDespachoQuery {
                     aa.empresa_id,\
                     bb.prefijo,\
                     bb.numero,\
-                    " + obj.totalCaja + " as totalCajas,\
-                    " + obj.cantidadNeveras + " as cantidad_neveras,\
-                    " + obj.cantidadBolsas + " as cantidad_bolsas,\
+                    " + cantidadCaja + " as totalCajas,\
+                    " + cantidadNeveras + " as cantidad_neveras,\
+                    " + cantidadBolsas + " as cantidad_bolsas,\
                     "+ obj.temperatura +" as temperatura_neveras,\
                     "+"'"+ obj.observacion +"'"+" as observacion,\
                     " + parseInt(obj.usuarioId) + " as usuario_id,\

@@ -169,9 +169,10 @@ export class GenerarPlantilla implements OnInit {
             })
           
             dialogRef.afterClosed().subscribe(async result => {
-                console.log("dialogRef.afterClosed ------------------- ",result);
                 if (Object.keys(result).length > 0) {
                     this.numeroPlantilla = result.idPlantilla
+                    this.buscarProductos()
+                }else{
                     this.buscarProductos()
                 }
             })

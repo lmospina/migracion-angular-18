@@ -281,7 +281,11 @@ export class BuscarRemisiones implements OnInit {
                 })
           
                 dialogRef.afterClosed().subscribe(async result => {
-                    await this.buscarDocumentosBodegas()
+                    if (result) {
+                        this.dialogRef.close({idPlantilla: this.numPlantillaGenerada})
+                    }else{
+                        await this.buscarDocumentosBodegas()
+                    }
                 })
             }else{
                 let obj = {
@@ -300,7 +304,11 @@ export class BuscarRemisiones implements OnInit {
                 })
           
                 dialogRef.afterClosed().subscribe(async result => {
-                    await this.buscarDocumentosBodegas()
+                    if (result.valida) {
+                        this.dialogRef.close({idPlantilla: result.numPlantillaGenerada})
+                    }else{
+                        await this.buscarDocumentosBodegas()
+                    }
                 })
             }
         }else if (this.multipleLiosDB.length == 0){
@@ -495,8 +503,7 @@ export class BuscarRemisiones implements OnInit {
         if(this._snackBar.valError(result)) return []
         if (!result.error) {
             this._snackBar.open('Planilla despacho regitrada correctamente')
-            this.numPlantillaGenerada = result.payload[0].id
-            
+            this.numPlantillaGenerada = result.payload[0].id            
         }
 
         return result.payload
@@ -624,7 +631,7 @@ export class BuscarRemisiones implements OnInit {
 
         <div style="direction: rtl;">
             <button class="button_success" mat-raised-button (click)="onIngresarLios()" style="margin-right: 10px;" [disabled]="valueObservacionLios == ''"
-                mat-dialog-close>
+                [mat-dialog-close]="true">
                 Guardar
                 <mat-icon color="_bg_success">check</mat-icon>
             </button>

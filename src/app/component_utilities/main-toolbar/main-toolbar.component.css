@@ -66,6 +66,7 @@ mat-toolbar{
 .container_info_text_company li:nth-child(2), .container_info_user_toolbar li:nth-child(1){
     color:#969696;
     font-size: 14px;
+
 }
 .expansion_panel_no_shadow{
     box-shadow: none;

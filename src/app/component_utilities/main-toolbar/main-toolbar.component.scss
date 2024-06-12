@@ -40,6 +40,7 @@ mat-toolbar{
     width: 34px;
     height: 34px;
     border-radius: 17px;
+
 }
 .ul_info_company{
     margin: 0px;
@@ -53,18 +54,20 @@ mat-toolbar{
     margin: 0px;
     padding: 0px;
     list-style:none;
+    color: #004FC6;
 }
 .container_info_text_company li, .container_info_user_toolbar li{
     padding-left: 10px;
     line-height: 18px;
+    color: #004FC6;
 }
 .container_info_text_company li:nth-child(1){
-    color:#004FC6;
+    color:#37a6ee;
     font-size: 16px;
     font-weight: 500;
 }
 .container_info_text_company li:nth-child(2), .container_info_user_toolbar li:nth-child(1){
-    color:#969696;
+    color:black;
     font-size: 14px;
 }
 .expansion_panel_no_shadow{
@@ -120,7 +123,9 @@ mat-toolbar{
 }
 .mat-expansion-panel-header{
     padding: 0px 10px;
+
 }
+
 ::ng-deep .mat-expansion-panel-body{
     padding: 0px 10px 16px !important;
 }
@@ -128,3 +133,4 @@ mat-toolbar{
     left: 0px;
     transition: all 0.3s ease-in-out;
 }
+

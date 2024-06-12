@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 import Tabla from '../../../../helpers_g/tabla';
 import { TemporalesDocumentosBodegasService } from 'src/app/services/bodegas/temporales-documentos-bodegas/temporales-documentos-bodegas.service';
@@ -13,7 +13,7 @@ import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-con
   templateUrl: './temporales-documentos-bodegas.component.html',
   styleUrls: ['./temporales-documentos-bodegas.component.scss']
 })
-export class TemporalesDocumentosBodegasComponent implements OnInit {
+export class TemporalesDocumentosBodegasComponent implements OnInit,AfterViewInit {
 
   filtroTemporal_id = "";
   listadoDocumentosTemporales: any[] = [];
@@ -27,6 +27,7 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
     { tipo: 'E', descripcion: " Egreso " }
   ];
 
+  @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
 
   colums: any = { ...this.tabla.columnas };
 
@@ -112,11 +113,11 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
   {
     const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: {title: `¿Eliminar temporal?`, mensaje: `Dese eliminar el temporal ${row.doc_tmp_id}?`} });
     dialogRef.afterClosed().subscribe(async result => {
-      
+
         if(result == true){
             this.eliminar_item(row )
         }
-        
+
     })
   }
   async eliminar_item(row)
@@ -198,25 +199,31 @@ export class TemporalesDocumentosBodegasComponent implements OnInit {
 
   ngOnInit(): void {
     this.tabla.resizeTable(600);
-
   }
   /********************** INICIA CODIGO TABLA **********************/
   inicializarTabla() {
     let width = 150;
     let columns: any = [
-      { name: 'Clase de Documento',  prop:'tipo_movimiento', width: 140 },
-      { name: 'Tipo Doc',  prop:'tipo_doc_bodega_id', width: 140 },
-      { name: 'No. Doc',  prop:'doc_tmp_id', width: 140 },
-      { name: 'Orden',  prop:'orden', width: 140 },
-      { name: 'Descripción',  prop:'tipo_clase_documento', width: 140 },
-      { name: 'Usuario',  prop:'nombre', width: 140 },
-      { name: 'Fecha',  prop:'fecha_registro', width: 140 },
-      { name: 'Opcion',  prop:'', width: 140 },
+      //{ name: 'Clase de Documento',  prop:'tipo_movimiento', porcent: 17}, Nota: El tipo de documento se declara en la descripcion, se comenta la columna para eliminar redundancias en la tabla
+      { name: 'Tipo Doc',  prop:'tipo_doc_bodega_id', porcent: 7},
+      { name: 'No. Doc',  prop:'doc_tmp_id', porcent: 7},
+      { name: 'Orden',  prop:'orden', porcent: 6},
+      { name: 'Descripción',  prop:'tipo_clase_documento', porcent: 27},
+      { name: 'Usuario',  prop:'nombre', porcent: 15 },
+      { name: 'Fecha',  prop:'fecha_registro', porcent: 12 },
+      { name: 'Opcion',  prop:'', porcent: 7 },
 
     ];
     this.colums.cols = columns;
     console.log('this.colums.cols', this.colums.cols);
   }
+
+  ngAfterViewInit(): void {
+    const item = this.my_table_.nativeElement;
+    new ResizeObserver((entries) => {
+        this.colums.cols = this.tabla.responseTabla(this.colums.cols, entries);
+    }).observe(item);
+}
 
   administrarVisibilidad(administrarColumnas) {
     administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";

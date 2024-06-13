@@ -3,9 +3,14 @@
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%; text-align: center;">
 
-        <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button" 
+        <!-- <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button" 
         (click)="generarPlantilla()">
             <span class="glyphicon glyphicon-plus"><b><i class="bi bi-plus-lg" style="font-size: large;"></i></b>Generar Plantilla</span>
+        </button> -->
+
+        <button class="btn_primary dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" mat-raised-button (click)="generarPlantilla()" >
+            <mat-icon>add_circle_outline</mat-icon>
+            Generar Plantilla
         </button>
 
         <app-dft-date-picker _width="20%" class="dft_mr_right_5 dft_mr_left_5" _typeFecha="I" _label="Fecha inicial"

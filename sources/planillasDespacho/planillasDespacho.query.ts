@@ -932,7 +932,7 @@ class PlanillasDespachoQuery {
         query.limit(elementosPorPagina).
         offset(offset).orderBy('a.fecha_registro', 'desc');
 
-        console.log("documentosDespachosPorFarmacia Query ---------------------------------- ", this.Glb.sql(query))
+        // console.log("documentosDespachosPorFarmacia Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query ,true)
         return this.Glb.checkQueryAll(result)
     }

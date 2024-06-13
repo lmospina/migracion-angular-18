@@ -2708,7 +2708,7 @@ class DocumentosBodegasQuery {
         and a.prefijo = :2
         and a.numero = :1`;
         let query = knex.raw(sql, {1:numero, 2:prefijo, 3:empresaId, 4:usuarioId});
-        console.log("consultarDocumentoDespacho Query ---------------------------------- ", this.Glb.sql(query))
+        // console.log("consultarDocumentoDespacho Query ---------------------------------- ", this.Glb.sql(query))
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error [[ consultarDocumentoDespacho ]]', true, null, transaccion);

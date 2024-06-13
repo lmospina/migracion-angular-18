@@ -59,9 +59,15 @@
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%; display: flex; margin-top: -10px;">
         <div style="width: 79%;">
-            <button mat-button style="width: 12%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10"
+            <!-- <button mat-button style="width: 12%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10"
                 (click)="buscarRemisiones()" [disabled]="validaButton(false)" *ngIf="(estadoPlantilla == 'ACTIVA')">
                 <span class="glyphicon glyphicon-plus"><b><i class="bi bi-plus-lg" style="font-size: large;"></i></b>Buscar Remisiones</span>
+            </button> -->
+
+            <button class="btn_primary dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10" mat-raised-button (click)="buscarRemisiones()" 
+                [disabled]="validaButton(false)" *ngIf="(estadoPlantilla == 'ACTIVA')">
+                <mat-icon>add_circle_outline</mat-icon>
+                Buscar Remisiones
             </button>
         </div>
         <div style="width: 21%;">
@@ -112,8 +118,14 @@
 </div>
 
 <div style="direction: rtl;">
-    <button mat-button style="width: 10%; margin-top: 15px;" class="_bg_primary _color_white" [disabled]="listaDocEliminar.length <= 0">
+    <!-- <button mat-button style="width: 10%; margin-top: 15px;" class="_bg_primary _color_white" [disabled]="listaDocEliminar.length <= 0">
         <span class="glyphicon glyphicon-plus" (click)="eliminarDocumento()">Eliminar<i class="bi bi-x"></i></span>
+    </button> -->
+
+    <button class="btn_primary dft_mr_top_15" (click)="eliminarDocumento()" mat-raised-button
+        [disabled]="listaDocEliminar.length <= 0">
+        Eliminar
+        <mat-icon>done</mat-icon>
     </button>
 </div>
 

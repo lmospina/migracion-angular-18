@@ -2270,7 +2270,7 @@ class Query {
         console.log('actualizarDespachosPedidosCliente :::::::::::::::::::::: ', this.Glb.sql(query));
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el despacho del pedidos cliente', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar cantidad pendiente estado solicitud', null, null, transaccion);
     }
 
 
@@ -2357,13 +2357,14 @@ class Query {
 
         if (transaccion)
             query.transacting(transaccion);
-
+        console.log("actualizar_estado_actual_pedido Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result);
     }
 
     async insertar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion = null){
         var _resultado;
+        console.log("insertar_responsables_pedidos --------------- ", estado_pedido);
         if (estado_pedido == '9' || estado_pedido == '3'){
             return numero_pedido;
         }else {
@@ -2382,6 +2383,9 @@ class Query {
             let result0 = await this.Glb.builderSelectResponse(query, true);
             let result = this.Glb.checkQueryAll(result0);
 
+            console.log("result ---------------- ", result);
+            
+
             _resultado = result
             if(estado_pedido === '4' || estado_pedido == '5' || estado_pedido == '3' || estado_pedido == '9'){
                 console.log("=============", estado_pedido, typeof estado_pedido);
@@ -2389,6 +2393,8 @@ class Query {
             } 
 
             const confirm = await this.consultar_pedido_multiple_farmacia(numero_pedido);
+            console.log("confirm -------------------------- ", confirm);
+            
             
             if (confirm && confirm.length > 0) {
                 console.log("Soy pedido final FARMACIA");
@@ -2478,7 +2484,7 @@ class Query {
         if (transaccion) 
             query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el despacho del pedidos cliente', null, null, transaccion);
+        return this.Glb.checkQueryAll(result, null, null, null, transaccion);
     }
 
 }

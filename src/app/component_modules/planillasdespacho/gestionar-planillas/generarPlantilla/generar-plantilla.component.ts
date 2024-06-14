@@ -236,8 +236,8 @@ export class GenerarPlantilla implements OnInit {
 
         dialogRef.afterClosed().subscribe(async result => {
             if(result === true){
-                console.log("entra aqui si se acepta ----------------------");
                 await this.despacharPlanilla()
+                this.dialogRef.close()
             }
         })
     }
@@ -351,6 +351,8 @@ export class GenerarPlantilla implements OnInit {
         this.comunicacionesService.showLoader();
         let result = await this.pdService.post('despacharPlanilla', {planilla_id: this.numeroPlantilla})
         this.comunicacionesService.hideLoader();
+        if(this._snackBar.valError(result)) return []
+        this._snackBar.open('Planilla despachada correctamente')
     }
 
 }

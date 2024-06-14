@@ -2299,17 +2299,186 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al actualizar la cabecera del pedido', null, 'Error al actualizar la cabecera del pedido.');
     }
 
-    async asignarResponsablesPedidos(numero_pedido, estado_pedido, responsable, usuario){
+    async asignarResponsablesPedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion = null){
         let query = knex.column("*").
             from("solicitud_productos_a_bodega_principal_estado as a").
             where("a.solicitud_prod_a_bod_ppal_id", numero_pedido).
             andWhere("a.estado", estado_pedido).
             whereRaw("(a.sw_terminado is null or a.sw_terminado = '0')")
 
-        let result = await this.Glb.builderSelectResponse(query , true);
+        let responsable_estado_pedido = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log("asignarResponsablesPedidos result --------------------- ",responsable_estado_pedido);
+        
+        if (responsable_estado_pedido.payload.length > 0) {
+            await this.actualizar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion)
+            await this.actualizar_estado_actual_pedido(numero_pedido, estado_pedido, transaccion)
 
-        console.log("asignarResponsablesPedidos result --------------------- ",result);
+            if (transaccion)
+                query.transacting(transaccion);
+            return 
+        }else{
+            console.log(`Antes de "that.insertar_responsables_pedidos" (farmacia) con: numero_pedido: ${numero_pedido}, estado_pedido: ${estado_pedido}, responsable: ${responsable}, usuario: ${usuario}`);
+            await this.insertar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion)
+            console.log('Sql en insertar_responsa ', estado_pedido);
+            await this.actualizar_estado_actual_pedido(numero_pedido, estado_pedido, transaccion)
 
+            if (transaccion)
+                query.transacting(transaccion);
+            return {responsable_estado_pedido}
+        }
+
+    }
+
+    async actualizar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion = null){
+        if(estado_pedido == '1' && responsable !== null){
+            var resp = responsable
+        }else{
+            var resp = (estado_pedido == '1' || estado_pedido == '2' || estado_pedido == '6' || estado_pedido == '7') ? knex.raw(`(SELECT operario_id FROM operarios_bodega WHERE usuario_id = ${usuario} LIMIT 1)`) : null; 
+        }
+        var query = knex("solicitud_productos_a_bodega_principal_estado").
+            where("solicitud_prod_a_bod_ppal_id", numero_pedido).
+            andWhere("estado", estado_pedido).
+            whereRaw("(sw_terminado is null or sw_terminado = '0')").
+            returning('solicitud_prod_a_bod_ppal_est_id').
+            update({responsable_id: resp, fecha: 'NOW()', usuario_id: usuario});
+
+        if (transaccion)
+            query.transacting(transaccion);
+
+        // console.log("actualizar_responsables_pedidos Query ---------------------------------- ", this.Global.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async actualizar_estado_actual_pedido(numero_pedido, estado_pedido, transaccion = null){
+        let query = knex("solicitud_productos_a_bodega_principal").
+            where("solicitud_prod_a_bod_ppal_id", numero_pedido).
+            update({estado: estado_pedido});
+
+        if (transaccion)
+            query.transacting(transaccion);
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async insertar_responsables_pedidos(numero_pedido, estado_pedido, responsable, usuario, transaccion = null){
+        var _resultado;
+        if (estado_pedido == '9' || estado_pedido == '3'){
+            return numero_pedido;
+        }else {
+            console.log("CONDICION ", (estado_pedido == '9' || estado_pedido == '3') && responsable == null)
+            console.log("***************** insertar_responsables_pedidos ************************* ");
+            var resp = (responsable === '0') ? `(SELECT operario_id FROM operarios_bodega WHERE usuario_id = '${usuario}' LIMIT 1)` : `${responsable}`;
+            var sql = ` INSERT INTO
+                            solicitud_productos_a_bodega_principal_estado (estado, fecha, responsable_id, solicitud_prod_a_bod_ppal_id, usuario_id) 
+                        VALUES
+                            ('${estado_pedido}', 'now()', ${resp}, '${numero_pedido}', '${usuario}') 
+                        RETURNING 
+                            solicitud_prod_a_bod_ppal_est_id`
+    
+            var query = knex.raw(sql)
+
+            let result0 = await this.Glb.builderSelectResponse(query, true);
+            let result = this.Glb.checkQueryAll(result0);
+
+            _resultado = result
+            if(estado_pedido === '4' || estado_pedido == '5' || estado_pedido == '3' || estado_pedido == '9'){
+                console.log("=============", estado_pedido, typeof estado_pedido);
+                return;
+            } 
+
+            const confirm = await this.consultar_pedido_multiple_farmacia(numero_pedido);
+            
+            if (confirm && confirm.length > 0) {
+                console.log("Soy pedido final FARMACIA");
+                return await this.actualizar_responsable_pedido_final_farmacia(numero_pedido, usuario, transaccion);
+            } else {
+                console.log("true FARMACIA");
+                return await this.actualizar_responsable_auditor_bodegas_farmacia(numero_pedido, usuario, '0', transaccion);
+            }
+            
+        }
+    }
+
+    async consultar_pedido_multiple_farmacia(numero_pedido){
+        var query = knex.column("*").
+            from("ventas_ordenes_pedido_multiple_clientes as a").
+            where("a.id_orden_pedido_final", numero_pedido)
+            .andWhere('a.sw_tipo_pedido', 0);
+
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result);
+    }
+
+    async actualizar_responsable_pedido_final_farmacia(numero_pedido, usuario, transaccion){
+        var _resultado;
+        var subsql = knex.raw(`(SELECT operario_id FROM operarios_bodega WHERE usuario_id = ${usuario} LIMIT 1)`);
+        
+        var query = knex('solicitud_productos_a_bodega_principal_estado').
+            returning("solicitud_prod_a_bod_ppal_id").
+            where("solicitud_prod_a_bod_ppal_id", numero_pedido).
+            update("responsable_id", subsql);
+
+        if (transaccion) 
+            query.transacting(transaccion)
+
+        // console.log("actualizar_responsable_pedido_final_farmacia Query ---------------------------------- ", this.Glb.sql(query))
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        return this.Glb.checkQueryAll(result)
+    }
+
+    async actualizar_responsable_auditor_bodegas_farmacia(numero_pedido, usuario, estado, transaccion){
+        var numeroConsecutivo = 45000;//20 se comenta porque interpreta que no es prod;
+        console.log("el consecutivo es: ",numeroConsecutivo);   
+    
+        if (estado === '0'){
+            var subsql = knex.raw(`(SELECT numero FROM inv_bodegas_movimiento_despachos_farmacias WHERE solicitud_prod_a_bod_ppal_id = '${numero_pedido}' order by 1 desc limit 1)`);
+        } else {
+            var subsql1 = knex.raw(`(SELECT id_orden_pedido_destino FROM ventas_ordenes_pedido_multiple_clientes WHERE id_orden_pedido_final = '${numero_pedido}'
+            
+                        AND
+                        CASE
+                            WHEN fecha_registro IS NULL OR extract(epoch from fecha_registro) < 1605640247.86679
+                                THEN ventas_ordenes_pedido_multiple_clientes_id
+                            ELSE extract(epoch from fecha_registro)
+                            END
+                        >
+                        CASE
+                            WHEN fecha_registro IS NULL OR extract(epoch from fecha_registro) < 1605640247.86679
+                                THEN ${numeroConsecutivo}  
+                            ELSE extract(epoch from (current_date - interval '2 month'))
+                            END)`);        
+            
+            
+            var subsql = knex.raw(`(SELECT numero FROM inv_bodegas_movimiento_despachos_farmacias WHERE solicitud_prod_a_bod_ppal_id =  ${subsql1})`);
+        }
+    
+        var query = knex('inv_bodegas_movimiento').
+            returning("usuario_id").
+            where("numero", subsql).
+            update("usuario_id", usuario);
+
+        if (transaccion) 
+            query.transacting(transaccion)
+
+        // console.log("actualizar_responsable_pedido_final_farmacia Query ---------------------------------- ", this.Glb.sql(query))
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        return this.Glb.checkQueryAll(result)
+    }
+
+    async terminar_estado_pedido(numero_pedido, estados, terminado, transaccion = null){
+        estados = estados.join(",");
+
+        var sql = "update solicitud_productos_a_bodega_principal_estado set sw_terminado = :2 \
+                   where solicitud_prod_a_bod_ppal_id  = :1 and estado::integer in(" + estados + ") and (sw_terminado is null or sw_terminado = '0')";
+    
+        var query = knex.raw(sql, {1: numero_pedido, 2: terminado});
+        // console.log('terminar_estado_pedido -------------------------- ', this.Glb.sql(query));
+        if (transaccion) 
+            query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el despacho del pedidos cliente', null, null, transaccion);
     }
 
 }

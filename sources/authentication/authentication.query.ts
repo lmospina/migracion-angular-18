@@ -230,18 +230,21 @@ class Query {
 
     async obtenerBodegasEmpresaCentroUtilidad(empresa_id : any, centro_utilidad_id : any, login_id : any, empresa_id_perfil : any){
 
-        var sql =  "SELECT a.centro_utilidad AS centro_utilidad_id, a.descripcion, a.bodega AS bodega_id, COALESCE(b.seleccionado_usuario, '0') AS seleccionado_usuario\
-                    FROM bodegas a\
-                    LEFT JOIN (\
-                        SELECT bb.estado AS seleccionado_usuario, bb.centro_utilidad_id, bb.bodega_id FROM login_empresas AS aa\
-                        INNER JOIN login_centros_utilidad_bodega bb ON bb.login_empresa_id = aa.id\
-                        WHERE aa.login_id = :1 AND aa.empresa_id = :4 GROUP BY 1,2, 3\
-                    ) AS b ON b.centro_utilidad_id = a.centro_utilidad AND a.bodega = b.bodega_id\
-                    WHERE a.centro_utilidad = :2 AND a.empresa_id = :3 and a.estado = '1'";
+        var sql =  `SELECT a.centro_utilidad AS centro_utilidad_id, a.descripcion, a.bodega AS bodega_id, COALESCE(b.seleccionado_usuario, '0') AS seleccionado_usuario
+                    FROM bodegas a
+                    LEFT JOIN (
+                        SELECT bb.estado AS seleccionado_usuario, bb.centro_utilidad_id, bb.bodega_id FROM login_empresas AS aa
+                        INNER JOIN login_centros_utilidad_bodega bb ON bb.login_empresa_id = aa.id
+                        WHERE aa.login_id = :1 AND aa.empresa_id = :4 GROUP BY 1,2, 3
+                    ) AS b ON b.centro_utilidad_id = a.centro_utilidad AND a.bodega = b.bodega_id
+                    WHERE a.centro_utilidad = :2 AND a.empresa_id = :3 and a.estado = '1' 
+                    --and b.seleccionado_usuario = '1'
+                    `;
 
         const query = await knex.raw(sql, {1:login_id, 2:centro_utilidad_id, 3:empresa_id, 4:empresa_id_perfil})
 
-        console.log("obtenerBodegasUsuario -------------- "/*, query*/);
+        console.log("obtenerBodegasUsuario -------------- ", sql);
+        // console.log("obtenerBodegasEmpresaCentroUtilidad Query ---------------------------------- ", this.Global.sql(query));
         return query;
     };
 

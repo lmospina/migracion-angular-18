@@ -46,18 +46,18 @@
     <div style="width: 100%; text-align: center;">
         <mat-form-field style="margin-left: 6px; width: calc(15% - 5px);" class="dft_mr_right_10">
             <mat-label>#N° Caja</mat-label>
-            <input matInput placeholder="Caja" id="caja" [(ngModel)]="valueCaja" (ngModelChange)="asignar('valueCaja', $event)" 
-                [disabled]="platillaIdCreada != undefined" (keypress)="texto.onKeyPressAll($event)">
+            <input #inputRef1 matInput placeholder="Caja" id="caja" [(ngModel)]="valueCaja" (ngModelChange)="asignar('valueCaja', $event)" 
+                [disabled]="platillaIdCreada != undefined" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()">
         </mat-form-field>
         <mat-form-field style="width: calc(15% - 5px);" class="dft_mr_right_10">
             <mat-label>#N° Nevera</mat-label>
-            <input matInput placeholder="Nevera" id="nevera" [(ngModel)]="valueNevera" (ngModelChange)="asignar('valueNevera', $event)" 
-                [disabled]="platillaIdCreada != undefined" (keypress)="texto.onKeyPressAll($event)">
+            <input #inputRef2 matInput placeholder="Nevera" id="nevera" [(ngModel)]="valueNevera" (ngModelChange)="asignar('valueNevera', $event)" 
+                [disabled]="platillaIdCreada != undefined" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef2.select()">
         </mat-form-field>
         <mat-form-field style="width: calc(15% - 5px);" class="dft_mr_right_10">
             <mat-label>#N° Bolsa</mat-label>
-            <input matInput placeholder="Bolsa" id="bolsa" [(ngModel)]="valueBolsa" (ngModelChange)="asignar('valueBolsa', $event)" 
-                [disabled]="platillaIdCreada != undefined" (keypress)="texto.onKeyPressAll($event)">
+            <input #inputRef3 matInput placeholder="Bolsa" id="bolsa" [(ngModel)]="valueBolsa" (ngModelChange)="asignar('valueBolsa', $event)" 
+                [disabled]="platillaIdCreada != undefined" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef3.select()">
         </mat-form-field>
         <mat-form-field style="width: calc(40% - 5px);" class="dft_mr_right_10">
             <mat-label>Observacion</mat-label>
@@ -83,17 +83,17 @@
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"
         [rows]="listaDocAdicionado"
+        trackBy="trackByFn"
         [headerHeight]="50"
         [columnMode]="tabla.ColumnMode.force"
-        [rowHeight]="35"
+        [rowHeight]="page.limit"
         [limit]="30"
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
         [loadingIndicator]="loading"
     >
-    <ngx-datatable-column *ngFor="let col of columnas2.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+    <ngx-datatable-column *ngFor="let col of columnas2.cols" class="tabla-interna" [prop]="col.prop" [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                {{row[col.prop]}}
                 <div *ngIf="(col.name != 'Opciones')">
                     {{row[col.prop]}}
                 </div>
@@ -109,20 +109,44 @@
 </div>
 
 <div style="direction: rtl;" >
-    <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button" 
+    <!-- <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button" 
     (click)="uploadImagen()" *ngIf="platillaIdCreada">
         <span class="glyphicon glyphicon-plus">Adjuntar Imagenes <i class="bi bi-paperclip"></i></span>
-    </button>
+    </button> -->
     <!-- [disabled]="despachoId != undefined" -->
 
-    <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button" 
+    <!-- <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button" 
     (click)="aprobarDespacho()" [disabled]="listaDocAdicionado.length <= 0 || platillaIdCreada != undefined">
         <span class="glyphicon glyphicon-plus">Guardar <i class="bi bi-check-lg"></i></span>
-    </button>
+    </button> -->
 
-    <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button" 
+    <!-- <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button" 
     (click)="atras()">
         <span class="glyphicon glyphicon-plus">Regresar <i class="bi bi-x"></i></span>
+    </button> -->
+    <button class="btn_primary dft_mr_right_5 dft_mr_left_5 dft_mr_top_10" mat-raised-button (click)="uploadImagen()" *ngIf="platillaIdCreada"
+        [disabled]="platillaIdCreada == undefined" style="margin-right: 10px;">
+        <mat-icon>cloud_upload</mat-icon>
+        Adjuntar Imagenes
+    </button>
+    
+
+    <button class="btn_success dft_mr_right_5 dft_mr_left_5 dft_mr_top_10" mat-raised-button (click)="aprobarDespacho()" *ngIf="selectSalida"
+        [disabled]="listaDocAdicionado.length <= 0" style="margin-right: 10px;">
+        <mat-icon>check</mat-icon>
+        Guardar true
+    </button>
+
+    <button class="btn_success dft_mr_right_5 dft_mr_left_5 dft_mr_top_10" mat-raised-button (click)="aprobarDespacho()" *ngIf="!selectSalida"
+        [disabled]="false" style="margin-right: 10px;">
+        <mat-icon>check</mat-icon>
+        Guardar false
+    </button>
+
+    <button class="btn_primary dft_mr_right_5 dft_mr_left_5 dft_mr_top_10" mat-raised-button [mat-dialog-close]="true" style="margin-right: 10px;">
+        <!-- <mat-icon>add_circle_outline</mat-icon> -->
+        <i class="bi bi-x"></i>
+        Regresar
     </button>
 </div>
 

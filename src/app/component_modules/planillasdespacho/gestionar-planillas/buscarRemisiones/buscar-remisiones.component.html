@@ -1,7 +1,7 @@
 <div style="width: 100%;">
     <div style="text-align: center; padding-bottom: 5px;">
         <h1 style="margin-bottom:5px; display: inline;">Ingresar Documentos Bodega</h1>
-        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+        <button mat-icon-button class="close-button" [mat-dialog-close]="{idPlantilla: this.numPlantillaGenerada}">
             <mat-icon class="close-icon" color="warn">close</mat-icon>
         </button>
         <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>

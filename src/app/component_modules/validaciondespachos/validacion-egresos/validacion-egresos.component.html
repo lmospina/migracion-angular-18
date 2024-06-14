@@ -3,9 +3,9 @@
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%; text-align: center;">
 
-        <button mat-button style="width: 10%;" class="_bg_primary _color_white dft_mr_left_10 dft_mr_top_10 dft_mr_bottom_10 flexible-button" 
-        (click)="aprobarDespacho()">
-            <span class="glyphicon glyphicon-plus"><b><i class="bi bi-plus-lg" style="font-size: large;"></i></b>Apr. Despacho</span>
+        <button class="btn_primary" mat-raised-button (click)="aprobarDespacho()" style="margin-right: 10px;">
+            <mat-icon>add_circle_outline</mat-icon>
+            Apr. Despacho
         </button>
 
         <app-dft-select-srch-ngx _width="20%" [metodo]="listarEmpresas" [value]="valueEmpresas" [config]="config" [data]="listaEmpresas"

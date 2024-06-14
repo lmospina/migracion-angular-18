@@ -8,6 +8,8 @@ import TercerosQry from './../terceros/terceros.query';
 import ValidacionDespachosQuery from '../validacionDespachos/validacionDespachos.query';
 import documentoBodegasQuery from '../documentosbodegas/documentosBodegas.query';
 import pedidosFarmaciasQuery from '../pedidosFarmacias/pedidosFarmacias.query';
+import pedidosClientesHelpers from '../pedidosCliente/pedidosCliente.helpers';
+import pedidosClientesQuery from '../pedidosCliente/pedidosCliente.query';
 
 class PlanillasDespachoHelper {
     pdQuery: PlanillasDespachoQuery;
@@ -27,6 +29,8 @@ class PlanillasDespachoHelper {
     vdQry(): ValidacionDespachosQuery { return new ValidacionDespachosQuery(); }
     dbQuery(): documentoBodegasQuery { return new documentoBodegasQuery(); }
     pdfQuery(): pedidosFarmaciasQuery { return new pedidosFarmaciasQuery(); }
+    pdcHelpers(): pedidosClientesHelpers { return new pedidosClientesHelpers(); }
+    pdcQuery(): pedidosClientesQuery { return new pedidosClientesQuery(); }
 
     async ConsultarIdPlanilla(data:any){
         const result = await this.pdQuery.ConsultarIdPlanilla(data);
@@ -584,28 +588,32 @@ class PlanillasDespachoHelper {
     }
 
     async despacharPlanilla(obj: any, trxn = null){
+        let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
+        glob.trx = trx;
         var estado = '2'
 
         let documentos_planilla = await this.pdQuery.consultaDocumentoPlatillasDespacho(obj.planilla_id, '')
-        // documentos_planilla = documentos_planilla.payload
 
+        let result = await this.__despachar_documentos_planilla(documentos_planilla, trx)
 
-        console.log("documentos_planilla --------------------- ", documentos_planilla);
-        
-        let result = await this.__despachar_documentos_planilla(documentos_planilla)
-
+        if(!trxn) trx.rollback();
+        // if(!trxn) trx.commit();
         // let lista_documentos = await this.pdQuery.consultarDocumentosPlanillaDespacho(obj.planilla_id, '');
     }
 
-    async __despachar_documentos_planilla(documentos_planilla){
+    async __despachar_documentos_planilla(documentos_planilla, trx = null){
+        console.log("Entra en __despachar_documentos_planilla --------------------------------- ");
+        
         let dbQuery:documentoBodegasQuery = this.dbQuery();
         let pdfQuery:pedidosFarmaciasQuery = this.pdfQuery();
+        let pdcHelpers:pedidosClientesHelpers = this.pdcHelpers();
+        let pdcQuery:pedidosClientesQuery = this.pdcQuery();
+        
         // let parametros
         let lengthDatos = documentos_planilla.length
         let count = 0
 
-        while (count <= lengthDatos) {
-            // parametros = documentos_planilla[count]
+        while (count < lengthDatos) {
             var documento = documentos_planilla[count];
             var empresaId = documento.empresa_id;
             var numero = documento.numero;
@@ -617,88 +625,55 @@ class PlanillasDespachoHelper {
             let documento_bodega = await dbQuery.consultarDocumentoDespacho(empresaId, prefijo, numero, usuario_id);
 
             if (tipo == '2') {
+                console.log("Ingresa en tipo 2 ------------------------- ");                
                 count++; // Incrementa count
                 continue; // Salta a la siguiente iteración del bucle
             }
 
-            if (documento_bodega.length > 0) {
-                documento_bodega = documento_bodega[0]
-    
+            if (documento_bodega) {
                 var numero_pedido = documento_bodega.numero_pedido;
                 var estado_actual_pedido = documento_bodega.estado_pedido;
                 console.log("ESTADO: estado_actual_pedido", estado_actual_pedido);
-                if (estado_actual_pedido === '3') {
+                if (estado_actual_pedido == '3') {
                     // si es Zona de despacho  => pasa a Despachado
                     estado_pedido = '3';
-                } else if (estado_actual_pedido === '9') {
+                } else if (estado_actual_pedido == '9') {
                     // si es Zona con pdtes => pasa a Despachado con pdtes                    
                     estado_pedido = '9';
                 } else {
                     estado_pedido = estado_actual_pedido;
                 }
 
-                if (tipo === '0') {
+                if (tipo == '0') {
+                    console.log("Ingresa en tipo 0 ------------------------- ");
                     // Farmacias
-                    let responsable_estado_pedido = await pdfQuery.asignarResponsablesPedidos(numero_pedido, estado_pedido, '0', usuario_id)
+                    let responsable_estado_pedido = await pdfQuery.asignarResponsablesPedidos(numero_pedido, estado_pedido, '0', usuario_id, trx)
                     console.log("responsable_estado_pedido tipo === '0' ------------------------ ", responsable_estado_pedido);
-                    
-                    // that.m_pedidos_farmacias.asignar_responsables_pedidos(numero_pedido, estado_pedido, '0', usuario_id, function (err, rows, responsable_estado_pedido) {
-    
-                    //     if (err) {
-                    //         resultado.continuar = false;
-                    //         resultado.msj += ' Error Interno code 2. ';
-                    //     }
-                    //     // Notificando Pedidos Actualizados en Real Time                        
-                    //     that.e_pedidos_farmacias.onNotificarPedidosActualizados({numero_pedido: numero_pedido});
-    
-                    //     that.m_pedidos_farmacias.terminar_estado_pedido(numero_pedido, [estado_actual_pedido, estado_pedido], '1', function (err, rows, results) {
-    
-                    //         if (err) {
-                    //             resultado.continuar = false;
-                    //             resultado.msj += ' Error Interno code 2.1';
-                    //         }
-                    //         __despachar_documentos_planilla(contexto, ++i, documentos_planilla, resultado, callback);
-                    //     });
-    
-                    // });
+
+                    // that.e_pedidos_farmacias.onNotificarPedidosActualizados({numero_pedido: numero_pedido}); //Notificacion
+
+                    await pdfQuery.terminar_estado_pedido(numero_pedido, [estado_actual_pedido, estado_pedido], '1', trx)
 
                     count++; // Incrementa count
                     continue; // Salta a la siguiente iteración del bucle
                 }
 
-                if (tipo === '1') {
+                if (tipo == '1') {
+                    console.log("Ingresa en tipo 1 ------------------------- ");
                     // Clientes
-                    let responsable_estado_pedido = await pdfQuery.asignarResponsablesPedidos(numero_pedido, estado_pedido, '0', usuario_id)
+                    let responsable_estado_pedido = await pdcHelpers.asignarResponsablesPedidos(numero_pedido, estado_pedido, '0', usuario_id, trx)
                     console.log("responsable_estado_pedido tipo === '1' ------------------------ ", responsable_estado_pedido);
-                    // that.m_pedidos_clientes.asignar_responsables_pedidos(numero_pedido, estado_pedido, '0', usuario_id, function (err, rows, responsable_estado_pedido) {
 
-                    //     if (err) {
-                    //         console.log("ERROR", err);
-                    //         resultado.continuar = false;
-                    //         resultado.msj += ' Error Interno code 3. ';
-                    //     }
-                    //     // Notificando Pedidos Actualizados en Real Time                            
-                    //     that.e_pedidos_clientes.onNotificarPedidosActualizados({numero_pedido: numero_pedido});
-
-                    //     that.m_pedidos_clientes.terminar_estado_pedido(numero_pedido, [estado_actual_pedido, estado_pedido], '1', function (err, rows, results) {
-
-                    //         if (err) {
-                    //             console.log("ERROR1", err);
-                    //             resultado.continuar = false;
-                    //             resultado.msj += ' Error Interno code 3.1';
-                    //         }
-                    //         __despachar_documentos_planilla(contexto, ++i, documentos_planilla, resultado, callback);
-                    //     });
-                    // });
+                    // that.e_pedidos_clientes.onNotificarPedidosActualizados({numero_pedido: numero_pedido});
+                    
+                    await pdcQuery.terminarEstadoPedido(numero_pedido, [estado_actual_pedido, estado_pedido], '1', trx)
+                    count++; // Incrementa count
+                    continue; // Salta a la siguiente iteración del bucle
                 }
             }
 
-
+            count++; // Incrementa count
         }
-        
-
-        // console.log("Datos ----------------------------- ", empresaId, );
-
         
 
     }

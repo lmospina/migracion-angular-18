@@ -259,7 +259,6 @@ export class BuscarRemisiones implements OnInit {
     }
 
     async documentosBodegasLios(){
-        console.log("Entra aqui documentosBodegasLios ---------------------- ");
         
         if (this.multipleLiosDB.length > 0) {            
             if (this.numPlantillaGenerada == 0) {
@@ -304,7 +303,7 @@ export class BuscarRemisiones implements OnInit {
                 })
           
                 dialogRef.afterClosed().subscribe(async result => {
-                    if (result.valida) {
+                    if (result) {
                         this.dialogRef.close({idPlantilla: result.numPlantillaGenerada})
                     }else{
                         await this.buscarDocumentosBodegas()
@@ -400,7 +399,6 @@ export class BuscarRemisiones implements OnInit {
     ///////--------------------
 
     async documentosDespachosPorFarmacia(row, terminoBusqueda){
-        this.loadingDB = true
         let obj = {
           farmacia_id: row.empresa_id,
           centro_utilidad_id: row.centro_utilidad_id,
@@ -411,12 +409,10 @@ export class BuscarRemisiones implements OnInit {
     
         let result = await this.pdService.get('documentosDespachosPorFarmacia', obj)
         if(this._snackBar.valError(result)) return []
-        this.loadingDB = false        
         return this.listaDocumentosBodegas = result.payload
     }
 
     async documentosDespachosPorCliente(row, terminoBusqueda){
-        this.loadingDB = true
         let obj = {
           tipo_id: row.tipo_id_tercero,
           tercero_id: row.tercero_id,
@@ -427,7 +423,6 @@ export class BuscarRemisiones implements OnInit {
     
         let result = await this.pdService.get('documentosDespachosPorCliente', obj)
         if(this._snackBar.valError(result)) return []
-        this.loadingDB = false
         return this.listaDocumentosBodegas = result.payload
     }
 
@@ -603,22 +598,22 @@ export class BuscarRemisiones implements OnInit {
         <div class="dft_flex dft_column dft_mr_top_10">
             <div style="width: 100%; display: flex; justify-content: center; text-align: center;" >
                 <div style="width: 100%;">
-                    <mat-form-field style="width: 22%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
                         <mat-label>Cajas</mat-label>
                         <input #inputRef1 matInput placeholder="Cajas" [(ngModel)]="valueCajas" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()"
                             (valueChange)="asignar('valueCajas', $event)">
                     </mat-form-field>
-                    <mat-form-field style="width: 22%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
                         <mat-label>Neveras</mat-label>
                         <input #inputRef2 matInput placeholder="Neveras" [(ngModel)]="valueNeveras" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef2.select()"
                             (valueChange)="asignar('valueNeveras', $event)">
                     </mat-form-field>
-                    <mat-form-field style="width: 22%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
                         <mat-label>Bolsas</mat-label>
                         <input #inputRef3 matInput placeholder="Bolsas" [(ngModel)]="valueBolsas" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef3.select()"
                             (valueChange)="asignar('valueBolsas', $event)">
                     </mat-form-field>
-                    <mat-form-field style="width: 22%; cursor: no-drop;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
                         <mat-label>Lios</mat-label>
                         <input #inputRef4 matInput placeholder="Lios" [(ngModel)]="valueLios" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef4.select()"
                             (valueChange)="asignar('valueLios', $event)">
@@ -630,13 +625,13 @@ export class BuscarRemisiones implements OnInit {
         <mat-divider></mat-divider>
 
         <div style="direction: rtl;">
-            <button class="button_success" mat-raised-button (click)="onIngresarLios()" style="margin-right: 10px;" [disabled]="valueObservacionLios == ''"
-                [mat-dialog-close]="true">
+            <button class="button_success dft_mr_top_15" mat-raised-button (click)="onIngresarLios()" style="margin-right: 10px;" [disabled]="valueObservacionLios == ''"
+                [mat-dialog-close]>
                 Guardar
                 <mat-icon color="_bg_success">check</mat-icon>
             </button>
 
-            <button class="btn_primary" mat-raised-button [mat-dialog-close] style="margin-right: 10px;">
+            <button class="btn_primary dft_mr_top_15" mat-raised-button [mat-dialog-close] style="margin-right: 10px;">
                 Cerrar
                 <mat-icon class="close-icon" color="warn">close</mat-icon>
             </button>
@@ -675,6 +670,7 @@ export class seleccionDocumentosLios implements OnInit {
     ngOnInit(): void {
         console.log("seleccionDocumentosLios ------------------------ ", this.data)
         this.inicializarTabla()
+        this.listaDocumentoLios = []
         this.listaDocumentoLios = this.data.documentos
         this.tabla.resizeTable(300)
     }
@@ -704,14 +700,46 @@ export class seleccionDocumentosLios implements OnInit {
     async onIngresarLios(){
 
         if (!this.validarLios()) {
-            this._snackBar.open('La cantidad de cajas, neveras, bolsas o lios no son correctos (La cantidad de lios debe ser igual a la menor cantidad de cajas, neveras y bolsas)', 'e')
-            return
+            let totalCajas = 0;
+            let totalNeveras = 0;
+            let totalBolsas = 0;
+
+            this.listaDocumentoLios.forEach(element => {
+                totalCajas += parseInt(element.cantidad_cajas);
+                totalNeveras += element.cantidad_neveras;
+                totalBolsas += element.cantidad_bolsas;
+            });
+
+            let valores = [
+                { nombre: 'Cajas', valor: totalCajas },
+                { nombre: 'Neveras', valor: totalNeveras },
+                { nombre: 'Bolsas', valor: totalBolsas }
+            ];
+            
+            valores = valores.filter(val => val.valor > 0);
+
+            // Encontrar el objeto con el valor mínimo entre los valores mayores a cero
+            let minimo = valores.reduce((min, current) => {
+                return (current.valor < min.valor) ? current : min;
+            }, valores[0]);
+
+            if (parseInt(this.valueLios) <= minimo.valor) {
+                // console.log(`El valor actual de 'Líos' es ${valorLios} y es válido. El valor máximo permitido es ${minimo.valor}.`);
+                this._snackBar.open('El número de cajas, neveras o bolsas es diferente al auditado.\n Nro cajas auditadas: '+totalCajas+'\n, Nro Neveras auditadas: '+totalNeveras+ ', Nro Bolsas auditadas: '+ totalBolsas, 'e')
+                return
+            } else {
+                this._snackBar.open(`El valor actual de 'Líos' es ${this.valueLios}, que excede el máximo permitido de ${minimo.valor}. Debe ser igual o menor a ${minimo.valor}.`, 'e')
+                return
+            }
+
         }
 
         if (this.data.tipo == 4) {
             await this.modificarLio()
+            // this.dialogRef.close(true)
         }else{
             await this.crearLio()
+            // this.dialogRef.close(true)
         }
 
     }
@@ -739,6 +767,7 @@ export class seleccionDocumentosLios implements OnInit {
     //---------------------------------Servicios---------------------------------//
 
     async modificarLio(){
+        this.pdService.comunicacionesService.showLoader()
         let obj = {
             documentos: this.listaDocumentoLios,
             totalCaja: this.valueCajas,
@@ -751,12 +780,13 @@ export class seleccionDocumentosLios implements OnInit {
         }
 
         let result = await this.pdService.post('modificarLioDocumento',obj)
+        this.pdService.comunicacionesService.hideLoader()
         if(this._snackBar.valError(result)) return []
         return result.payload
     }
 
     async crearLio(){
-        this.pdService.comunicacionesService.showLoader()
+        
         let totalCajas = 0;
         let totalNeveras = 0;
         let totalBolsas = 0;
@@ -768,10 +798,11 @@ export class seleccionDocumentosLios implements OnInit {
         });
         
         if (totalCajas !== parseInt(this.valueCajas) || totalNeveras !== parseInt(this.valueNeveras) || totalBolsas !== parseInt(this.valueBolsas)) {
-            this._snackBar.open('El número de cajas, neveras o bolsas es diferente al auditado.\n Nro cajas auditadas: '+totalCajas+'\n, Nro Neveras auditadas: '+totalNeveras+ ', Nro Bolsas auditadas: '+ totalBolsas, 'w')
+            this._snackBar.open('El número de cajas, neveras o bolsas es diferente al auditado.\n Nro cajas auditadas: '+totalCajas+'\n, Nro Neveras auditadas: '+totalNeveras+ ', Nro Bolsas auditadas: '+ totalBolsas, 'e')
             return
         }
 
+        this.pdService.comunicacionesService.showLoader()
         let obj = {
             documentos: this.listaDocumentoLios,
             totalCaja: this.valueCajas,
@@ -782,10 +813,11 @@ export class seleccionDocumentosLios implements OnInit {
             observacion: this.valueObservacionLios,
             temperatura: parseInt(this.valueNeveras) > 0 ? '3.2' : '0'
         }
-
+        
         let result = await this.pdService.post('gestionarLios',obj)
         this.pdService.comunicacionesService.hideLoader()
         if(this._snackBar.valError(result)) return []
+        this._snackBar.open('Se creo correctamente')
         return result.payload
     }
 

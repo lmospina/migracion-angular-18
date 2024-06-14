@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { validacionDespachosService } from 'src/app/services/validacionDespachos/validacionDespachos.service'
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import Form from '../../../helpers_g/form';
@@ -58,6 +58,7 @@ export class ValidacionEgresosComponent implements OnInit {
     public tabla: Tabla,
     public texto: Texto,
     public dialog: NgDialogAnimationService,
+    private cdr: ChangeDetectorRef
   ) { }  
 
   //---------------------------------Funciones---------------------------------//
@@ -199,7 +200,7 @@ export class AprobacionDespachoComponent implements OnInit {
   valueNevera: any = 0
   valueBolsa: any = 0
   valueObservacion: any
-  listaDocAdicionado: any = []
+  listaDocAdicionado: Array<any> = []
   existenciaDocumento: any = true
   totalCajas: any
   totalNeveras: any
@@ -212,6 +213,7 @@ export class AprobacionDespachoComponent implements OnInit {
   valueCompletos: any = {}
   countImagenes: number = 0
   listaImagenes: any
+  page = {limit: this.tabla.limit-11, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
 
   constructor(public dialogRef: MatDialogRef<ValidacionEgresosComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
@@ -223,7 +225,8 @@ export class AprobacionDespachoComponent implements OnInit {
     public texto: Texto,
     public dialog: MatDialog,
     public _dialog: NgDialogAnimationService,
-    public random: Ramdom
+    public random: Ramdom,
+    private cdr: ChangeDetectorRef,
   ) {}  
 
 
@@ -289,17 +292,26 @@ export class AprobacionDespachoComponent implements OnInit {
     }
   }
 
-  // async prb(){
-  //   this.inicializarTabla2()
-  //   this.tabla.resizeTable(600)
-  // }
+  validaCampos():boolean{
+
+
+
+    return
+  }
+
+  trackByFn(index, item) {
+    console.log("item ------------------- ", item);
+    console.log("index ------------------- ", index);
+    
+    return item.prefijo; // Asegúrate de que cada item tenga una propiedad única, como id
+  }
 
   async agregarDocumento(){
     await this.validarExistenciaDocumento()
     let multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(1)
     
 
-    if (multiplesDocumentosOtros[0].prefijo?.length > 0 && multiplesDocumentosOtros[0].numero > 0) {
+    // if (multiplesDocumentosOtros[0].prefijo?.length > 0 && multiplesDocumentosOtros[0].numero > 0) {
       multiplesDocumentosOtros.forEach(element => {
         let obj = {
           bodegas_doc_id: 0,
@@ -314,14 +326,19 @@ export class AprobacionDespachoComponent implements OnInit {
           temperatura_neveras: this.valueNevera > 0? '3,2' : '',
           observacion: this.valueObservacion
         }
-        this.listaDocAdicionado.push(obj)
+        // this.listaDocAdicionado.push(obj)
+        this.listaDocAdicionado = [...this.listaDocAdicionado, obj];
       });
       console.log('que hay aqui  --------------------- ',this.listaDocAdicionado);
       this.limpiarVariables()
-      return this.listaDocAdicionado
-    }else{
-      this._snackBar.open('Debe diligenciar los campos del formulario', 'e')
-    }
+      this.cdr.detectChanges();
+      this.inicializarTabla2()
+      this.tabla.resizeTable(600)
+      // this.listaDocAdicionado
+    // }
+    // else{
+    //   this._snackBar.open('Debe diligenciar los campos del formulario', 'e')
+    // }
   }
 
   async eliminar(row){
@@ -736,7 +753,7 @@ export class AprobacionDespachoComponent implements OnInit {
     const formData = new FormData();
     formData.append('files', file);
     if (this.selectSalida) {
-      if (this.listaDocAdicionado <= 0 && this.platillaIdCreada == undefined) {
+      if (this.listaDocAdicionado.length <= 0 && this.platillaIdCreada == undefined) {
         this._snackBar.open('Se debe adicionar el documento para poder cargar el archivo', 'w')
         return
       }else{

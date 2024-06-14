@@ -169,6 +169,8 @@ export class GenerarPlantilla implements OnInit {
             })
           
             dialogRef.afterClosed().subscribe(async result => {
+                console.log("result buscarRemisiones ------------------------ ", result);
+                
                 if (Object.keys(result).length > 0) {
                     this.numeroPlantilla = result.idPlantilla
                     this.buscarProductos()
@@ -222,10 +224,6 @@ export class GenerarPlantilla implements OnInit {
             }
         })
     }
-
-    // closeDialog() {
-    //     this.dialogRef.close();
-    // }
 
     async generarReporte(){
         await this.reportePlanillaDespacho()

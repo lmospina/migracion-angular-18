@@ -590,15 +590,18 @@ class PlanillasDespachoHelper {
     async despacharPlanilla(obj: any, trxn = null){
         let trx = trxn ? trxn : await this.pdQuery.knex.transaction();
         glob.trx = trx;
-        var estado = '2'
+        var estado = '2'// 0 = Anulada, 1 = Activa, 2 = Desachada
 
         let documentos_planilla = await this.pdQuery.consultaDocumentoPlatillasDespacho(obj.planilla_id, '')
 
         let result = await this.__despachar_documentos_planilla(documentos_planilla, trx)
 
-        if(!trxn) trx.rollback();
-        // if(!trxn) trx.commit();
-        // let lista_documentos = await this.pdQuery.consultarDocumentosPlanillaDespacho(obj.planilla_id, '');
+        await this.pdQuery.modificar_estado_planilla_despacho(obj.planilla_id, estado, trx)
+
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
+
+        return
     }
 
     async __despachar_documentos_planilla(documentos_planilla, trx = null){
@@ -675,7 +678,7 @@ class PlanillasDespachoHelper {
             count++; // Incrementa count
         }
         
-
+        return
     }
 
     async modificarDocumentoPlanilla(obj: any, trxn = null){

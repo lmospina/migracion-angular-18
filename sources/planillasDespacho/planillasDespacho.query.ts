@@ -1453,6 +1453,20 @@ class PlanillasDespachoQuery {
         return await this.Glb.checkQueryAll(result, 'Error al actualizar el documento', null, null, transaccion)
     }
 
+    async modificar_estado_planilla_despacho(planilla_id, estado, transaccion = null){
+        var sql = " update inv_planillas_despacho set estado = :2, fecha_despacho = NOW() where id = :1; ";
+        var parametros = {1: planilla_id, 2: estado};
+
+        let query = knex.raw(sql, parametros)
+
+        if (transaccion) 
+            query.transacting(transaccion)
+
+        console.log("modificar_estado_planilla_despacho Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        return await this.Glb.checkQueryAll(result, 'Error al actualizar estado planilla a despacho', null, null, transaccion)
+    }
+
 }
 export default PlanillasDespachoQuery;
 

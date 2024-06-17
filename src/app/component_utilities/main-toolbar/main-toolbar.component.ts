@@ -116,7 +116,7 @@ export class MainToolbarComponent implements OnInit {
     let empresaIdPerfil = JSON.parse(localStorage.getItem("usuario") || '{}').rol.empresa_id
     let loginId = JSON.parse(localStorage.getItem("usuario") || '{}').rol.usuario_id
 
-    this.comunicacionesService.obtenerBodegasEmpresaCentroUtilidad(this.empresaSeleccionada, centro, loginId, empresaIdPerfil);
+    this.comunicacionesService.obtenerBodegasEmpresaCentroUtilidad(this.empresaSeleccionada, centro, loginId, this.empresaSeleccionada);
 
     let nombreCentroUtilidad = this.centrosUtilidad.filter(item => { return item.centro_utilidad_id == this.centroUtilidadSeleccionado })[0].descripcion;
     this.nombreCentroUtilidadFull = nombreCentroUtilidad
@@ -129,8 +129,8 @@ export class MainToolbarComponent implements OnInit {
   }
 
   async seleccionarBodega(bodega : any){
-    //console.log("la bodega ++++++++++++++++++++++++++++++",bodega)
-    let nombreBodega = this.bodegas.filter(item => { return item.bodega_id == this.bodegaSeleccionada })[0].descripcion;
+    console.log("la bodega +++++++++++++++++++++++++++++ -----------+",this.bodegas)
+    let nombreBodega = this.bodegas.filter(item => { return item.bodega_id == this.bodegaSeleccionada })[0]?.descripcion;
     this.nombreBodegaFull = nombreBodega;
     this.nombreBodega = this.texto.recortarTexto(nombreBodega);
     let usuario_id = JSON.parse(localStorage.getItem("usuario") || '{}').rol?.usuario_id;

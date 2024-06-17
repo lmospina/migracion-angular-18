@@ -29,7 +29,7 @@ h3 {
 //   }
 // }
 
-// handle visiblity of checkboxes in simple menu 
+// handle visiblity of checkboxes in simple menu
 .mat-menu-item {
   .mat-icon.checked {
     display: none;
@@ -66,3 +66,26 @@ h3 {
   line-height: 1; /* Altura de línea del icono */
   padding: 0; /* Espaciado dentro del botón */
 }
+
+#scrollableDiv::-webkit-scrollbar {
+    width: 3px; /* Ajusta el grosor del scroll aquí */
+
+  }
+
+  #scrollableDiv::-webkit-scrollbar-track {
+    background: #f1f1f1; /* Color de fondo del track */
+  }
+
+  #scrollableDiv::-webkit-scrollbar-thumb {
+    background: #888; /* Color del thumb */
+  }
+
+  #scrollableDiv::-webkit-scrollbar-thumb:hover {
+    background: #555; /* Color del thumb al pasar el mouse */
+  }
+
+  /* Para Firefox */
+  #scrollableDiv {
+    scrollbar-width: thin; /* Ajusta el grosor del scroll aquí */
+    scrollbar-color: #888 #f1f1f1; /* Color del thumb y del track */
+  }

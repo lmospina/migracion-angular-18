@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from "@angular/core";
+import { Component, Inject, OnInit, AfterViewInit, ElementRef, ViewChild } from "@angular/core";
 import { Router } from '@angular/router';
 import Tabla from '../../../../helpers_g/tabla';
 import { CodificacionProductosService } from '../../../../services/ordenescompra/codificacion-productos/codificacionProductos.service'
@@ -16,7 +16,9 @@ import { timer } from 'rxjs';
     styleUrls: ['./listar-productos.component.scss']
 })
 
-export class ListarProductosCPComponent implements OnInit {
+export class ListarProductosCPComponent implements OnInit, AfterViewInit {
+
+    @ViewChild('my_table_3', { static: false, read: ElementRef }) my_table_3: ElementRef;
     listaProductosCP: any
     productosCP: any = { cols: [], allColumns: [] }
     opened_: boolean;
@@ -60,22 +62,23 @@ export class ListarProductosCPComponent implements OnInit {
         this.subscribeOpenedMenu()
         this.inicializarTabla()
         this.tabla.resizeTable(600);
+        await this.ngAfterViewInit();
     }
 
     inicializarTabla() {
         let columns:any = [
-            {name: 'CODIGO-PRODUCTO 1', prop: 'codigo_producto', width: 95},
-            {name: 'GRUPO', prop: 'grupo', width: 100},
-            {name: 'CLASE', prop: 'clase', width: 70},
-            {name: 'DESCRIPCION', prop: 'descripcion_full', width: 650},
-            {name: 'Princ.Activo/SubClase', prop: 'subclase', width: 80},
-            {name: 'IVA', prop: 'iva', width: 5},
-            {name: 'MDTO', prop: 'sw_medicamento', width: 5},
-            {name: 'REGULADO', prop: 'producto_regulado', width: 25},
-            {name: 'MODIFICAR', prop: 'modificar', width: 25},
-            {name: 'F.C', prop: 'conversion', width: 3},
-            {name: 'ESTADO', prop: 'estadoInactivar', width: 7},
-            {name: 'LOG', width: 3},
+            {name: 'CODIGO', prop: 'codigo_producto', porcent: 14},
+            {name: 'GRUPO', prop: 'grupo', porcent: 9},
+            {name: 'CLASE', prop: 'clase', porcent: 10},
+            {name: 'DESCRIPCION', prop: 'descripcion_full', porcent: 26},
+            {name: 'Princ.Activo/SubClase', prop: 'subclase', porcent: 11},
+            {name: 'IVA', prop: 'iva', porcent: 5.5},
+            {name: 'MDTO', prop: 'sw_medicamento', porcent: 8},
+            {name: 'REGULADO', prop: 'producto_regulado', porcent: 10.5},
+            {name: 'MODIFICAR', prop: 'modificar', porcent: 9.5},
+            {name: 'F.C', prop: 'conversion', porcent: 6},
+            {name: 'ESTADO', prop: 'estadoInactivar', porcent: 9},
+            {name: 'LOG', porcent: 7},
         ];
         this.productosCP.cols = columns;
     }
@@ -99,7 +102,7 @@ export class ListarProductosCPComponent implements OnInit {
           this.opened_ = opened_;
           this.tabla.resizeTable(600);
         })
-    }    
+    }
 
     asignar(campo:string, $event){
         this[campo] = $event;
@@ -128,9 +131,9 @@ export class ListarProductosCPComponent implements OnInit {
         if(this._snackBar.valError(response)) return;
         this.listaProductosCP = response.payload
         console.log("this.listaProductosCP ----------------------- ", this.listaProductosCP);
-        
+
         this.loading = false;
-        
+
     }
 
     async listarGrupos(){
@@ -159,7 +162,7 @@ export class ListarProductosCPComponent implements OnInit {
     selectEmpresa($event: any) {
         $event.stopPropagation();
         $event.preventDefault();
-    
+
         if ($event.target) {
           $event.target.classList.toggle('selected');
         }
@@ -178,7 +181,7 @@ export class ListarProductosCPComponent implements OnInit {
     }
 
     obtenerLogs(obj){
-        
+
         const dialogRef = this.dialog.open(LogsCP, {
             data: obj,
             maxWidth: '97vw',
@@ -203,13 +206,13 @@ export class ListarProductosCPComponent implements OnInit {
             width: '100%',
             panelClass:'icon-outside',
             animation: { to: 'bottom' }})
-        dialogRef.afterClosed().subscribe(async result => { 
+        dialogRef.afterClosed().subscribe(async result => {
             console.log("aqui pasa algo ----------------------------------- ");
-            
+
             this.codigoProducto = obj.codigo_producto
             // setTimeout(await this.listaProductosCreadosBuscados() , 2000);
 
-            
+
             timer(1000).subscribe(async () => {
                 await this.listaProductosCreadosBuscados()
             });
@@ -227,6 +230,13 @@ export class ListarProductosCPComponent implements OnInit {
             panelClass:'icon-outside',
             animation: { to: 'bottom' }});
         dialogRef.afterClosed().subscribe(async result => { })
+    }
+
+    ngAfterViewInit(): void {
+        const item = this.my_table_3.nativeElement;
+        new ResizeObserver((entries) => {
+            this.productosCP.cols = this.tabla.responseTabla(this.productosCP.cols, entries);
+        }).observe(item);
     }
 
 }
@@ -252,7 +262,7 @@ export class factorConversion implements OnInit {
     valueUnidadDocicifacion: any
 
     constructor(public dialogRef: MatDialogRef<factorConversion>,
-        @Inject(MAT_DIALOG_DATA) public data: any,        
+        @Inject(MAT_DIALOG_DATA) public data: any,
         private _snackBar: SnackBarService,
         public tabla: Tabla,
         private CPService: CodificacionProductosService,
@@ -260,7 +270,7 @@ export class factorConversion implements OnInit {
 
     async ngOnInit(){
         this.codigoProducto = this.data.codigo_producto
-        this.descripcion = this.data.descripcion + " " + this.data.presentacion + " | "+ this.data.presentacion_comercial + " " + this.data.clase        
+        this.descripcion = this.data.descripcion + " " + this.data.presentacion + " | "+ this.data.presentacion_comercial + " " + this.data.clase
         await this.listaProductosCreadosBuscados()
         this.inicializarTabla()
         this.tabla.resizeTable(400);
@@ -288,7 +298,7 @@ export class factorConversion implements OnInit {
         if (allowedKeys.indexOf(event.key) !== -1) {
           return;
         }
-    
+
         // Permitir solo números del teclado numérico o las teclas de número
         const isNumber = /^[0-9]$/i.test(event.key);
         if (!isNumber) {
@@ -302,7 +312,7 @@ export class factorConversion implements OnInit {
         }
 
         const response = await this.CPService.get('listaProductosCreadosBuscados', obj)
-        if(this._snackBar.valError(response)) return;        
+        if(this._snackBar.valError(response)) return;
         this.listaDataConversion = response.payload[0].conversion
     }
 
@@ -367,7 +377,8 @@ export class factorConversion implements OnInit {
         if(this._snackBar.valError(response)) return;
         this.listaUnidadDosificacion = response.payload
     }
-    
+
+
 }
 
 
@@ -384,14 +395,14 @@ export class LogsCP implements OnInit {
     logsCp: any = { cols: [], allColumns: [] }
 
     constructor(public dialogRef: MatDialogRef<factorConversion>,
-        @Inject(MAT_DIALOG_DATA) public data: any,        
+        @Inject(MAT_DIALOG_DATA) public data: any,
         private _snackBar: SnackBarService,
         public tabla: Tabla,
         private CPService: CodificacionProductosService,
     ){}
 
     async ngOnInit(){
-        this.listarLogsProductos()  
+        this.listarLogsProductos()
         this.inicializarTabla()
         this.tabla.resizeTable(400);
     }
@@ -399,7 +410,7 @@ export class LogsCP implements OnInit {
     async listarLogsProductos(){
         const response = await this.CPService.get('listarLogsProductos', {codigo_producto: this.data})
         if(this._snackBar.valError(response)) return;
-        this.listaLogs = response.payload    
+        this.listaLogs = response.payload
     }
 
     inicializarTabla() {
@@ -409,7 +420,7 @@ export class LogsCP implements OnInit {
             {name: 'Subclase', prop: 'subclase', width: 400},
             {name: 'Consecutivo', prop: 'producto_id', width: 80},
             {name: 'Codigo Producto', width: 110},
-            {name: 'Descripcion', prop: 'descripcion', width: 130},                  
+            {name: 'Descripcion', prop: 'descripcion', width: 130},
             {name: 'Descripcion Abrv', prop: 'descripcion_abreviada', width: 180},
             {name: 'DCI', prop: 'dci_id', width: 500},
             {name: 'Cod Cum', prop: 'codigo_cum', width: 100},
@@ -441,5 +452,8 @@ export class LogsCP implements OnInit {
         ];
         this.logsCp.cols = columns;
     }
+
+
+
 
 }

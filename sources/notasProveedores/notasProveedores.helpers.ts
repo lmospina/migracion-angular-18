@@ -244,12 +244,15 @@ class notasProveedoresHelper {
         let parametros_retencion = params.data.notaTemporal.retencionAnual
         let parametros_cabecera = params.data.notaTemporal.temporal.encabezado
         let parametros_devolucion = params.data.notaProveedor.tipos.devolucion
+        let logo = ''
 
         if (params.tipo == 3) {
             if (params.empresaId == '03') {
                 params['empresaString'] = 'DUANA'
+                logo = 'logocliente.png'
             }else if (params.empresaId == 'EC') {
                 params['empresaString'] = 'COSMITET'
+                logo = 'cosmitet.png'
             }
             params['tipoMovimiento'] = 'E'
             params['bodegaDocId'] = 'E012'
@@ -262,7 +265,8 @@ class notasProveedoresHelper {
                   nombreUsuario: params.nombreUsuario,
                   fechaActual: this.Glb.dateFrmt2(new Date()),
                 },
-                serverUrl: params.serverUrl
+                serverUrl: params.serverUrl,
+                logo
             }
 
             let formatoDocumentoPdf = 'notasReportDevolucion.html'
@@ -327,6 +331,13 @@ class notasProveedoresHelper {
             params.row['valor_total'] = params.row.valorNota + (params.row['valor_iva']) - ( parametros_retencion.retencionFuente + parametros_retencion.retencionIca + parametros_retencion.retencionIva )
             params.row['valorTotalString'] = number_money(String(params.row['valor_total']))
             
+            if (params.empresaId == '03') {
+                logo = 'logocliente.png'
+            }else if (params.empresaId == 'EC') {
+                logo = 'cosmitet.png'
+            }else{
+                logo = 'logocliente.png'
+            }
     
             let documento = {
                 'cabecera': params.data,
@@ -335,7 +346,8 @@ class notasProveedoresHelper {
                   nombreUsuario: params.nombreUsuario,
                   fechaActual: this.Glb.dateFrmt2(new Date()),
                 },
-                serverUrl: params.serverUrl
+                serverUrl: params.serverUrl,
+                logo: logo
             }
     
             let formatoDocumentoPdf = 'notasReport.html'

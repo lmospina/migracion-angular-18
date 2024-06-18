@@ -128,7 +128,7 @@ class PlanillasDespachoQuery {
                 this.on('g.planilla_id', 'a.id');
             })
             .where('a.id', planillaId);
-        console.log("consultarPlanillaDespacho Query ---------------------------------- ", this.Glb.sql(query))
+        // console.log("consultarPlanillaDespacho Query ---------------------------------- ", this.Glb.sql(query))
         return await this.Glb.builderSelectResponse(query);
     }
 
@@ -1462,9 +1462,30 @@ class PlanillasDespachoQuery {
         if (transaccion) 
             query.transacting(transaccion)
 
-        console.log("modificar_estado_planilla_despacho Query ---------------------------------- ", this.Glb.sql(query));
+        // console.log("modificar_estado_planilla_despacho Query ---------------------------------- ", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true, transaccion)
         return await this.Glb.checkQueryAll(result, 'Error al actualizar estado planilla a despacho', null, null, transaccion)
+    }
+
+    async modificarPlanilla(obj, transaccion = null){
+        var query = knex("inv_planillas_despacho").
+        where('id', obj.numeroPlanilla).
+        update(
+            {
+                "inv_transportador_id": obj.transportador_id,
+                "nombre_conductor": obj.nombre_conductor,
+                "observacion": obj.observacion,
+                "numero_guia_externo": obj.numero_guia_externo,
+                "numero_placa_externo": obj.numero_placa_externo,
+                "tipo_planilla": obj.tipo_planilla
+            });
+
+        if (transaccion) 
+            query.transacting(transaccion)
+
+        console.log("modificarPlanilla Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        return await this.Glb.checkQueryAll(result, 'Error al actualizar el documento', null, null, transaccion)
     }
 
 }

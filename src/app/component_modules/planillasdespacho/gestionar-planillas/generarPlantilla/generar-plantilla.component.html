@@ -157,26 +157,14 @@
 </div>
 
 <div style="direction: rtl;">
-    <!-- <button mat-button style="width: 10%; margin-top: 15px; margin-left: 5px;" class="_bg_primary _color_white" *ngIf="(estadoPlantilla == 'ACTIVA')">
-        <span class="glyphicon glyphicon-plus" (click)="despachar()">Despachar</span>
-    </button>
-    <button mat-button style="width: 10%; margin-top: 15px; margin-left: 5px;" class="_bg_primary _color_white" *ngIf="(estadoPlantilla == 'ACTIVA')">
-        <span class="glyphicon glyphicon-plus" (click)="modificarRemision('')">Actualizar Tmp</span>
-    </button>
-    <button mat-button style="width: 10%; margin-top: 15px; margin-left: 5px;" class="_bg_primary _color_white" [disabled]="estadoPlantilla != 'DESPACHADA'">
-        <span class="glyphicon glyphicon-plus" (click)="generarReporte()">Generar Reporte</span>
-    </button> -->
-    <!-- <button mat-button style="width: 10%; margin-top: 15px; margin-left: 5px;" class="_bg_primary _color_white">
-        <span class="glyphicon glyphicon-plus" mat-dialog-close>Cancelar</span>
-    </button> -->
-
+    
     <button class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" (click)="despachar()" mat-raised-button
-        *ngIf="(estadoPlantilla == 'ACTIVA')">
+        *ngIf="(estadoPlantilla == 'ACTIVA' )" [disabled]="listaDocPlantillaDespacho.length <= 0">
         Despachar
         <mat-icon>done</mat-icon>
     </button>
 
-    <button class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" (click)="modificarRemision('')" mat-raised-button
+    <button class="btn_primary dft_mr_left_5 dft_mr_top_5 dft_mr_right_5" (click)="modificarPlanilla()" mat-raised-button
         *ngIf="(estadoPlantilla == 'ACTIVA')">
         Actualizar Tmp
         <i class="bi bi-file-text-fill"></i>

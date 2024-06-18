@@ -205,7 +205,7 @@ class Query {
                     .on(knex.raw("j.estado = '1'"));
         }).orderBy(knex.raw("to_char(a.fechaReg,'yyyy-mm-dd hh24:mi:ss')"), "DESC");
 
-        console.log("Query de listar_cotizaciones -------------", queryPrincipal.toString());
+        // console.log("Query de listar_cotizaciones -------------", queryPrincipal.toString());
 
 
         let result = await this.Glb.builderSelectResponse(queryPrincipal);

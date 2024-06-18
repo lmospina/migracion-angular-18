@@ -348,11 +348,48 @@ export class GenerarPlantilla implements OnInit {
     }
 
     async despacharPlanilla(){
-        this.comunicacionesService.showLoader();
-        let result = await this.pdService.post('despacharPlanilla', {planilla_id: this.numeroPlantilla})
-        this.comunicacionesService.hideLoader();
-        if(this._snackBar.valError(result)) return []
-        this._snackBar.open('Planilla despachada correctamente')
+
+        if (this.listaDocPlantillaDespacho.length <= 0) {
+            this._snackBar.open('No se puede despachar si no se a seleccionado ningun documento', 'e')
+            return
+        }else{
+            this.comunicacionesService.showLoader();
+            let result = await this.pdService.post('despacharPlanilla', {planilla_id: this.numeroPlantilla})
+            this.comunicacionesService.hideLoader();
+            if(this._snackBar.valError(result)) return []
+            this._snackBar.open('Planilla despachada correctamente')
+        }
+
     }
 
+    async modificarPlanilla(){
+        this.comunicacionesService.showLoader();
+        let obj = {
+            transportador_id: this.valueTransportadora.id,
+            nombre_conductor: this.valueConductor,
+            observacion: this.valueObservacion,
+            numero_guia_externo: this.valueNumGuia,
+            numero_placa_externo: this.valueNumPlaca,
+            tipo_planilla: this.valueTipoGuia.value,
+            numeroPlanilla: this.numeroPlantilla
+        }
+        let result = await this.pdService.post('modificarPlanilla', obj)
+        this.comunicacionesService.hideLoader();
+        if(this._snackBar.valError(result)) return []
+        this._snackBar.open('Planilla Actualizada correctamente')
+    }
+
+    // var parametros = {
+    //     //        pais_id: args.planillas_despachos.pais_id,
+    //     //        departamento_id: args.planillas_despachos.departamento_id,
+    //     //        ciudad_id: args.planillas_despachos.ciudad_id,
+    //             transportador_id: args.planillas_despachos.transportador_id,
+    //             nombre_conductor: args.planillas_despachos.nombre_conductor,
+    //             observacion: args.planillas_despachos.observacion,
+    //             numero_guia_externo: args.planillas_despachos.numero_guia_externo,
+    //             numero_placa_externo: args.planillas_despachos.numero_placa_externo,
+    //             tipo_planilla: args.planillas_despachos.tipo_planilla,
+    //             numeroPlanilla: args.planillas_despachos.numeroPlanilla,
+    //             usuario_id: req.session.user.usuario_id
+    // };
 }

@@ -281,8 +281,10 @@ export class BuscarRemisiones implements OnInit {
           
                 dialogRef.afterClosed().subscribe(async result => {
                     if (result) {
+                        this.multipleLiosDB = []
                         this.dialogRef.close({idPlantilla: this.numPlantillaGenerada})
                     }else{
+                        this.multipleLiosDB = []
                         await this.buscarDocumentosBodegas()
                     }
                 })
@@ -304,8 +306,10 @@ export class BuscarRemisiones implements OnInit {
           
                 dialogRef.afterClosed().subscribe(async result => {
                     if (result) {
+                        this.multipleLiosDB = []
                         this.dialogRef.close({idPlantilla: result.numPlantillaGenerada})
                     }else{
+                        this.multipleLiosDB = []
                         await this.buscarDocumentosBodegas()
                     }
                 })
@@ -668,7 +672,6 @@ export class seleccionDocumentosLios implements OnInit {
     //---------------------------------Funciones---------------------------------//
 
     ngOnInit(): void {
-        console.log("seleccionDocumentosLios ------------------------ ", this.data)
         this.inicializarTabla()
         this.listaDocumentoLios = []
         this.listaDocumentoLios = this.data.documentos

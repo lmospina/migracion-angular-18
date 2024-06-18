@@ -3,6 +3,7 @@ import PlanillasDespachoHelper from './planillasDespacho.helpers';
 import PlanillasDespachoQuery from './planillasDespacho.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
+import { glob } from '../../global_helpers/glob';
 
 /**
     * +Descripcion: genera el pdf de la planilla de despacho de un pedido
@@ -356,6 +357,30 @@ export default class PlanillasDespachoController {
         let validacion = this.Glb.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}
         let response = await this.pdHelper.modificarDocumentoPlanilla(data);
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+        
+    /**
+     * +Descripcion: Actualizar plantailla temporal
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async modificarPlanilla(req:any, res:any){
+        let trx = await this.pdQuery.knex.transaction();
+        glob.trx = trx;
+        var data: any = req.body
+        let campos = [
+            {op: 'transportador_id', txt: 'Tranportador'},
+            {op: 'nombre_conductor', txt: 'Nombre conductor'},
+            {op: 'observacion', txt: 'Observacion'},
+            {op: 'numero_placa_externo', txt: 'Numero de Placa'},
+            {op: 'tipo_planilla', txt: 'Tipo plantilla'},
+            {op: 'numeroPlanilla', txt: 'Numero plantilla'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.pdQuery.modificarPlanilla(data, trx);
+        // trx.rollback();
+        trx.commit();
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 

@@ -538,7 +538,11 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
     };
 
     const listallProducts = await this.OrdenesCompraService.obtenerAllProductsOrdenes(obj);
+    console.log("listallProducts ---------------------- ", listallProducts);
+    
     this.allproducts = this.OrdenesCompraService.listarAllProductsOrdenes(listallProducts);
+    console.log("allproducts ---------------------- ", this.allproducts);
+
   }
 
   async buscadorProductosOrden(event: any, filtro: any){

@@ -292,7 +292,8 @@ export class OrdenesCompraService {
         iva: data.iva,
         precio_regulado: data.precio_regulado,
         estado_invima: data.estado_invima,
-        codigo_invima: data.codigo_invima
+        codigo_invima: data.codigo_invima,
+        estado: data.estado,
       });
     }
     return listAllProductsOrdenes;

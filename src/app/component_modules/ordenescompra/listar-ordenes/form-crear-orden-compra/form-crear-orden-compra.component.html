@@ -288,8 +288,14 @@
                                 >
                                     <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
                                         <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
-                                            <span class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action' && col.prop !== 'cantidad' && col.prop !== 'ultima_compra' && col.prop !== 'estado_invima')">
-                                                {{row[col.prop]}}</span>
+                                            <span class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action' && col.prop !== 'cantidad' && col.prop !== 'ultima_compra' && col.prop !== 'estado_invima' && col.prop !== 'codigo_producto')">
+                                                {{row[col.prop]}}
+                                            </span>
+                                            <div *ngIf="(col.prop == 'codigo_producto')">
+                                                <button class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
+                                                <span style="display: inline; margin-right: 3px;">{{row[col.prop]}}</span>
+                                                <mat-icon *ngIf="row['estado'] == '0'" style="color:#a94442; display: inline; font-size: medium; margin-left: -3px;">lock</mat-icon>
+                                            </div>
                                             <!-- campo ultima_compra editable -->
                                             <div class="div_center" *ngIf="col.prop == 'estado_invima'">
                                                 <button class="buttonEstdos button_danger"
@@ -311,7 +317,7 @@
                                                     *ngIf="validaCostoMayor(allproducts[rowIndex])" onkeypress="return event.charCode >= 48"> -->
                                                     <input #inputRef3 step="any" class="_input" inputmode="decimal" (ngModelChange)="editing[rowIndex + -col.prop] = false"
                                                         (click)="inputRef3.select()" (ngModelChange)="updateValue($event, col.prop, rowIndex)"
-                                                        placeholder="Ingrese valor" [(ngModel)]="row.ultima_compra" style="width: 80%;" [ngModelOptions]="{standalone: true}"/>
+                                                        placeholder="Ingrese valor" [(ngModel)]="row.ultima_compra" style="width: 80%;" [ngModelOptions]="{standalone: true}" [disabled]="row['estado'] == '0'"/>
                                                 </span>
                                             </div>
                                             <!-- campo cantiada editable -->
@@ -323,17 +329,18 @@
 
                                                     <input #inputRef4 step="any" class="_input" type="number" (ngModelChange)="editing[rowIndex + -col.prop] = false" (keypress)="texto.valNum($event, false)"
                                                         (keypress)="texto.onKeyPressAll($event)" (click)="inputRef4.select()" (ngModelChange)="updateValue($event, col.prop, rowIndex)"
-                                                        placeholder="Ingrese cantidad" [(ngModel)]="row.cantidad" style="width: 80%;" [ngModelOptions]="{standalone: true}"/>
+                                                        placeholder="Ingrese cantidad" [(ngModel)]="row.cantidad" style="width: 80%;" [ngModelOptions]="{standalone: true}" [disabled]="row['estado'] == '0'"/>
                                                 </span>
                                             </div>
-                                            <div class="dft_flex_nowrap dft_align_center" *ngIf="(row[col.prop] === 'dft_action' || col.pro === 'codigo_producto')">
-                                                <button title="Mostarar detalle" (click)="formularioDetalleProducto(row, rowIndex, $event)" mat-icon-button class="_color_black">
+                                            <div class="dft_flex_nowrap dft_align_center" *ngIf="(row[col.prop] === 'dft_action' || col.pro === 'codigo_producto')" >
+                                                <button title="Mostarar detalle" (click)="formularioDetalleProducto(row, rowIndex, $event)" mat-icon-button class="_color_black" [disabled]="row['estado'] == '0'">
                                                     <mat-icon>zoom_in</mat-icon>
                                                 </button>
-                                                <button  title="Agregar producto" (click)="insertarOrdenCompra(rowIndex,row)" mat-icon-button class="_color_black">
+                                                <button  title="Agregar producto" (click)="insertarOrdenCompra(rowIndex,row)" mat-icon-button class="_color_black" [disabled]="row['estado'] == '0'" >
                                                     <mat-icon>done</mat-icon>
                                                 </button>
                                             </div>
+                                            <!-- [disabled]="row['estado'] == '0' -->
                                         </ng-template>
                                     </ngx-datatable-column>
                                 </ngx-datatable>

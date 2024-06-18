@@ -753,7 +753,8 @@ class Query {
                 to_char(b.precio_regulado,
                     'LFM9,999,999,999.00') as precio_regulado_str,
                 a.estado_invima as codigo_invima,
-                ei.estado as estado_invima
+                ei.estado as estado_invima,
+                a.estado
             FROM
                 inventarios_productos AS a
             INNER JOIN

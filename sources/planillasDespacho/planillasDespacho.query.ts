@@ -1251,7 +1251,7 @@ class PlanillasDespachoQuery {
 
             console.log("modificarLioDocumento Query ---------------------------------- ", this.Glb.sql(query))
             let result = await this.Glb.builderSelectResponse(query, true, transaccion)
-            await this.Glb.checkQueryAll(result, 'Se ha presentado un error eliminar documento plantilla', null, null, transaccion)
+            await this.Glb.checkQueryAll(result, 'El documento no se puede eliminar con la empresa seleccionada (cambiar de empresa para poder eliminar el documento)', null, null, transaccion)
         }
 
         return
@@ -1421,7 +1421,7 @@ class PlanillasDespachoQuery {
                 ) as a where true " + sqlF + " order by 3;"
         
         let query = knex.raw(sql, {1: planilla_id, 2: termino_busqueda})
-        // console.log("consultaDocumentoPlatillasDespacho Query ---------------------------------- ", this.Glb.sql(query))
+        console.log("consultaDocumentoPlatillasDespacho Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query, true)
         return this.Glb.checkQueryAll(result)
     }

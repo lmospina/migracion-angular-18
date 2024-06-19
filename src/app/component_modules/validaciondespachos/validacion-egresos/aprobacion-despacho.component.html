@@ -36,8 +36,11 @@
             <input matInput placeholder="Numero" id="numero" [(ngModel)]="valueNumero" (blur)="validarExistenciaDocumento()" 
                 [disabled]="platillaIdCreada != undefined" (valueChange)="asignar('valueNumero', $event)" (keypress)="texto.onKeyPressAll($event)" required>
         </mat-form-field>
-        <button mat-button class="_bg_primary _color_white button-disabled" [disabled]="selectSalida" (click)="seleccionMultiple()">
+        <!-- <button mat-button class="_bg_primary _color_white button-disabled" [disabled]="selectSalida" (click)="seleccionMultiple()">
             <span class="glyphicon glyphicon-plus"><i class="bi bi-box-arrow-up-right"></i></span>
+        </button> -->
+        <button class="btn_primary" mat-raised-button (click)="seleccionMultiple()" [disabled]="selectSalida">
+            <mat-icon>launch</mat-icon>            
         </button>
     </div>
 </div>

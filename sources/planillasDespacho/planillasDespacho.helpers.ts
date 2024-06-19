@@ -628,7 +628,7 @@ class PlanillasDespachoHelper {
             let documento_bodega = await dbQuery.consultarDocumentoDespacho(empresaId, prefijo, numero, usuario_id);
 
             if (tipo == '2') {
-                console.log("Ingresa en tipo 2 ------------------------- ");                
+                console.log("Ingresa en tipo 2 ------------------------- por ser otra empresas");                
                 count++; // Incrementa count
                 continue; // Salta a la siguiente iteración del bucle
             }

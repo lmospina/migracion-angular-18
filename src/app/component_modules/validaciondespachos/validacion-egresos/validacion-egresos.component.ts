@@ -233,8 +233,12 @@ export class AprobacionDespachoComponent implements OnInit {
   //---------------------------------Funciones---------------------------------//
 
   async ngOnInit(): Promise<void> {
+    console.log("AprobacionDespachoComponent --------------------- ", this.data);
+    
     
     if (this.data?.row != undefined) {
+      console.log("Entra if ---------------------- ");
+      
       this.selectSalida = true
       await this.listarEmpresas(this.nombreEmpresa)
       this.valueEmpresas = this.listaEmpresas[0]
@@ -257,10 +261,14 @@ export class AprobacionDespachoComponent implements OnInit {
       await this.listarImagenes(this.data.row.id_aprobacion_planillas)
       this.countImagenes = this.listaImagenes.length
     }else{
+      await this.listarEmpresas(this.nombreEmpresa)
+      this.valueEmpresas = this.listaEmpresas[0]
       this.totalCajas = 0
       this.totalNeveras = 0
       this.totalBolsas = 0
       await this.consultarDocumentosUsuario()
+      this.valueDocumentos = this.listaDocumentos.find((item) => item.prefijo == 'EFC')
+      console.log("this.valueDocumentos ---------------- ", this.listaDocumentos);
       this.subscribeOpenedMenu()
       // this.inicializarTabla2()
       // this.tabla.resizeTable(600)

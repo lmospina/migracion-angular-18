@@ -87,16 +87,16 @@ export default class GlobalQry {
 
     async listarCentrosUtilidadbodegaClientes(obj:any){
         var where = "";
-        var parametros = {};
-        if(obj.estado === '3'){
-            where = "where a.empresa_id in ('FD','99','01') AND b.estado ='1' AND b.descripcion " + Cnts.db.LIKE + " :1 ";
-            parametros = {1: "%" + obj.terminoBusqueda + "%"};
-        } else {
-            where = "where b.estado ='1' and b.descripcion " + Cnts.db.LIKE + " :1 ";
-            parametros = {1: "%" + obj.terminoBusqueda + "%"};
-        }
+    var parametros = {};
+     if(obj.estado === '3'){
+        where = "where a.empresa_id in ('FD','99','01') AND b.estado ='1' AND b.descripcion " + Cnts.db.LIKE + " :1 ";
+        parametros = {1: "%" + obj.terminoBusqueda + "%"};
+    } else {
+        where = "where b.estado ='1' and b.descripcion " + Cnts.db.LIKE + " :1 ";
+        parametros = {1: "%" + obj.terminoBusqueda + "%"};
+    }
 
-        var sql = " select * from\
+    var sql = " select * from\
                 (select\
                         a.tipo_pais_id,\
                         a.tipo_dpto_id,\
@@ -157,8 +157,8 @@ export default class GlobalQry {
                     f.tipo_pais_id = g.tipo_pais_id\
                 where a.tipo_bloqueo_id = '1'";
 
-        var query = knex.raw(sql, parametros);
-        // console.log("Query de listarCentrosUtilidadbodegaClientes ---------------------- ", this.Glb.sql(query));
+    var query = knex.raw(sql, parametros);
+        console.log("Query de listarCentrosUtilidadbodegaClientes ---------------------- ", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }

@@ -75,7 +75,8 @@ export class GestionarPlanillasComponent implements OnInit, AfterViewInit {
     })
 
     dialogRef.afterClosed().subscribe(async result => {
-        console.log("dialogRef.afterClosed ------------------- ",result);        
+      this.buscarProductos()
+      console.log("dialogRef.afterClosed ------------------- ",result);        
     })
   }
 

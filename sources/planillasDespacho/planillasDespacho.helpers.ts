@@ -605,8 +605,6 @@ class PlanillasDespachoHelper {
     }
 
     async __despachar_documentos_planilla(documentos_planilla, trx = null){
-        console.log("Entra en __despachar_documentos_planilla --------------------------------- ");
-        
         let dbQuery:documentoBodegasQuery = this.dbQuery();
         let pdfQuery:pedidosFarmaciasQuery = this.pdfQuery();
         let pdcHelpers:pedidosClientesHelpers = this.pdcHelpers();
@@ -625,7 +623,10 @@ class PlanillasDespachoHelper {
             var estado_pedido = '';
             var usuario_id = documento.usuario_id;
 
-            let documento_bodega = await dbQuery.consultarDocumentoDespacho(empresaId, prefijo, numero, usuario_id);
+            let documento_bodega = await dbQuery.consultarDocumentoDespacho2(empresaId, prefijo, numero, usuario_id);
+
+            // console.log("documento_bodega -------------------- ", documento_bodega);
+            
 
             if (tipo == '2') {
                 console.log("Ingresa en tipo 2 ------------------------- por ser otra empresas");                
@@ -634,8 +635,8 @@ class PlanillasDespachoHelper {
             }
 
             if (documento_bodega) {
-                var numero_pedido = documento_bodega.numero_pedido;
-                var estado_actual_pedido = documento_bodega.estado_pedido;
+                var numero_pedido = documento_bodega[0].numero_pedido;
+                var estado_actual_pedido = documento_bodega[0].estado_pedido;
                 console.log("ESTADO: estado_actual_pedido", estado_actual_pedido);
                 if (estado_actual_pedido == '3') {
                     // si es Zona de despacho  => pasa a Despachado
@@ -651,7 +652,7 @@ class PlanillasDespachoHelper {
                     console.log("Ingresa en tipo 0 ------------------------- ");
                     // Farmacias
                     let responsable_estado_pedido = await pdfQuery.asignarResponsablesPedidos(numero_pedido, estado_pedido, '0', usuario_id, trx)
-                    console.log("responsable_estado_pedido tipo === '0' ------------------------ ", responsable_estado_pedido);
+                    // console.log("responsable_estado_pedido tipo === '0' ------------------------ ", responsable_estado_pedido);
 
                     // that.e_pedidos_farmacias.onNotificarPedidosActualizados({numero_pedido: numero_pedido}); //Notificacion
 
@@ -665,7 +666,7 @@ class PlanillasDespachoHelper {
                     console.log("Ingresa en tipo 1 ------------------------- ");
                     // Clientes
                     let responsable_estado_pedido = await pdcHelpers.asignarResponsablesPedidos(numero_pedido, estado_pedido, '0', usuario_id, trx)
-                    console.log("responsable_estado_pedido tipo === '1' ------------------------ ", responsable_estado_pedido);
+                    // console.log("responsable_estado_pedido tipo === '1' ------------------------ ", responsable_estado_pedido);
 
                     // that.e_pedidos_clientes.onNotificarPedidosActualizados({numero_pedido: numero_pedido});
                     

@@ -150,7 +150,7 @@ export class BuscarRemisiones implements OnInit {
             }else if(this.valueSeleccion.value == 2){
                 this.multipleLiosDB = []
                 await this.listarNumeroPrefijoOtrasSalidas(row, '')
-                if (row.descripcion == 'LO') { //cambiar por LO
+                if (row.descripcion == 'LO' || row.descripcion == 'PPP') { //cambiar por LO
                     this.multipleLiosDB = []
                     await this.listarCentrosUtilidadbodegaClientes('')
                 }else if (row.descripcion == 'ETF') { //cambiar por ETF
@@ -221,26 +221,39 @@ export class BuscarRemisiones implements OnInit {
     }
 
     async gestionarPlanillaDespacho(obj){
+
+        console.log("this.valueSeleccion ---------------- ", this.valueSeleccion);
+        
         if (this.data.numero_guia == 0) {
 
-            if (obj.cliente) {
-                await this.generarPlanillaDespacho()
-                
-                await this.ingresarDocumentosPlantilla(obj)
+            if (this.valueSeleccion.value == 2) {                
+                if (obj.cliente) {
+                    await this.generarPlanillaDespacho()
+                    
+                    await this.ingresarDocumentosPlantilla(obj)
+                }else{
+                    this._snackBar.open('Se debe seleccionar el cliente', 'e')
+                    return
+                }
             }else{
-                this._snackBar.open('Se debe seleccionar el cliente', 'e')
-                return
+                await this.generarPlanillaDespacho()
+                    
+                await this.ingresarDocumentosPlantilla(obj)
             }
+
 
         }else {
 
-            if (obj.cliente) {
-                await this.ingresarDocumentosPlantilla(obj)
+            if (this.valueSeleccion.value == 2) {                
+                if (obj.cliente) {
+                    await this.ingresarDocumentosPlantilla(obj)
+                }else{
+                    this._snackBar.open('Se debe seleccionar el cliente', 'e')
+                    return
+                }
             }else{
-                this._snackBar.open('Se debe seleccionar el cliente', 'e')
-                return
+                await this.ingresarDocumentosPlantilla(obj)
             }
-
         }
     }
 
@@ -540,16 +553,19 @@ export class BuscarRemisiones implements OnInit {
             tipo: this.valueSeleccion.value
         }
 
-        if (row.cliente) {
-            obj.tipo_id_tercero = row.cliente.tipo_id_tercero != ''? row.cliente.tipo_id_tercero : ''
-            obj.tercero_id = row.cliente.tercero_id != ''? row.cliente.tercero_id : ''
-            obj.empresa_cliente = row.cliente.empresa_id
-            obj.centro_cliente = row.cliente.centro_utilidad_id
-            obj.bodega_cliente = row.cliente.bodega
-        }else{
-            this._snackBar.open('Se debe seleccionar el cliente', 'e')
-            return
+        if (this.valueSeleccion.value == 2) {
+            if (row.cliente) {
+                obj.tipo_id_tercero = row.cliente.tipo_id_tercero != ''? row.cliente.tipo_id_tercero : ''
+                obj.tercero_id = row.cliente.tercero_id != ''? row.cliente.tercero_id : ''
+                obj.empresa_cliente = row.cliente.empresa_id
+                obj.centro_cliente = row.cliente.centro_utilidad_id
+                obj.bodega_cliente = row.cliente.bodega
+            }else{
+                this._snackBar.open('Se debe seleccionar el cliente', 'e')
+                return
+            }
         }
+
 
         let result = await this.pdService.post('ingresarDocumentosPlanillaDespacho', obj)
         if(this._snackBar.valError(result)) return []

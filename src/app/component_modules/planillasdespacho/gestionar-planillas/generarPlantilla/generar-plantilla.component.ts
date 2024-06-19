@@ -254,8 +254,10 @@ export class GenerarPlantilla implements OnInit {
     inicializarTabla() {
         let width = 150;
         let columns:any = []
+
         if (this.listaDocPlantillaDespacho.length > 0) {
             if (this.listaDocPlantillaDespacho[0].descripcion_destinoc != null && this.listaDocPlantillaDespacho[0].descripcion_destinoc != '') {
+                console.log("entra aqui descripcion_destinoc ---------------- ");
                 // documento.set_tercero(data.descripcion_destinoc);
                 columns = [
                     {name: 'Cliente', prop: 'descripcion_destinoc', width: 300},
@@ -269,6 +271,7 @@ export class GenerarPlantilla implements OnInit {
                 ];
             }else{
                 // documento.set_tercero(data.descripcion_destino);
+                console.log("entra aqui descripcion_destino else ---------------- ");
                 columns = [
                     {name: 'Cliente', prop: 'descripcion_destino', width: 300},
                     {name: 'Documento', prop: 'descripcion', width: 200},
@@ -280,7 +283,9 @@ export class GenerarPlantilla implements OnInit {
                     {name: '', width: 1},
                 ];
             }            
-        }else{
+        }
+        else{
+            console.log("entra aqui descripcion_destino else else ---------------- ");
             columns = [
                 {name: 'Cliente', prop: 'descripcion_destino', width: 300},
                 {name: 'Documento', prop: 'descripcion', width: 200},
@@ -320,8 +325,11 @@ export class GenerarPlantilla implements OnInit {
                 this.totalBolsas += element.cantidad_bolsas
             });
 
-        }    
-        return this.listaDocPlantillaDespacho = result.payload
+        }
+        this.listaDocPlantillaDespacho = result.payload
+        this.inicializarTabla()
+        this.tabla.resizeTable(600);
+        return this.listaDocPlantillaDespacho
     }
 
     async eliminarDocumentoPlanilla(){

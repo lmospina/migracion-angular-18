@@ -1281,7 +1281,8 @@ class documentosBodegasHelpers {
   async __costo_utlima_compra_Duana_Cosmitet(prefijo_documento:any, numeracion_documento:any, empresa_id:any, transaccion =null)
   {
     var proveedor = await this.dsbsQry.validar_provedor_Ingreso(prefijo_documento, numeracion_documento, empresa_id, transaccion)
-    if (proveedor[0].tercero_id != '830.080.649' && proveedor[0].tercero_id != '830080649' && proveedor[0].tercero_id != '830023202' ) {
+    
+    if ((proveedor.length == 0)||(proveedor[0].tercero_id != '830.080.649' && proveedor[0].tercero_id != '830080649' && proveedor[0].tercero_id != '830023202' )) {
       return true;
     }
     var productos = await this.dsbsQry.get_productos_bodegas_documento_detalle(prefijo_documento, numeracion_documento,transaccion)

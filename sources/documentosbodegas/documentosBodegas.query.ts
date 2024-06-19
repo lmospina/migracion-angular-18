@@ -2711,7 +2711,7 @@ class DocumentosBodegasQuery {
         console.log("consultarDocumentoDespacho Query ---------------------------------- ", this.Glb.sql(query))
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result);
+        return this.Glb.checkQueryAll(result, 'Error [[ consultarDocumentoDespacho ]]', true, null, transaccion);
     }
 
 

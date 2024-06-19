@@ -22,7 +22,7 @@
 
             <div class="quadrant mat-form-field">
                 <fieldset>
-                    <app-dft-select-srch-ngx [showSearch]="false" [metodo]="buscarTercero" [config]="config" [data]="listaTerceros" [value]="tercero"
+                    <app-dft-select-srch-ngx [metodo]="buscarTercero" [config]="config" [data]="listaTerceros" [value]="tercero"
                         placeholder="Tercero" class="dft_mr_right_10" _width="calc(100% - 5px)"
                         (valueChange)="asignar('tercero',$event)" [activo]="esTemporal()">
                     </app-dft-select-srch-ngx>

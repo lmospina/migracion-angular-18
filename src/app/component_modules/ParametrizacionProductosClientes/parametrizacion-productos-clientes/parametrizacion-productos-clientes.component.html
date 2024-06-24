@@ -2,32 +2,101 @@
 
 <div class="dft_flex dft_align_flex">
     <p>
+        <app-dft-select-data
+            _width="30%"
+            class="dft_mr_right_10"
+            [data]="tiposBusquedas"
+            [label]="'Buscar por...'"
+            [value]="valueTipoBusqueda"
+            (onValueChange)="asignar('valueTipoBusqueda', $event)"
+        >
+        </app-dft-select-data>
+
+
         <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">
-            <mat-label>Tercero o cliente</mat-label>
-            <input matInput placeholder="Nombre tercero" [(ngModel)]="filtroBusqueda">
-            <mat-icon matSuffix (click)="buscarContrato($event)">search</mat-icon>
+            <mat-label> Buscar </mat-label>
+            <input
+                matInput
+                placeholder="Buscar"
+                (Keydown.enter)="buscarContrato($event)"
+                [(ngModel)]="filtroBusqueda"
+            >
+            <mat-icon
+                class="cursor-pointer"
+                matSuffix
+                (click)="buscarContrato($event)"
+            >
+            search
+            </mat-icon>
         </mat-form-field>
+
     </p>
 </div>
+
+<div class="material" style="position:relative; direction: rtl;">
+    <button mat-stroked-button [matMenuTriggerFor]="menu" style="width: 38px !important; min-width: unset !important;"
+        color="primary" title="Columnas disponibles">
+        <mat-icon style="margin-right: -10px;">visibility</mat-icon>
+        <mat-menu #menu="matMenu" >
+            <ul>
+                <li *ngFor="let col of columnas.allColumns">
+                    <input type="checkbox" [id]="col.name" (click)="toggle(col)" [checked]="isChecked(col)" />
+                    <label class="colnamestatic" [attr.for]="col.name">{{ col.name }}</label>
+                </li>
+            </ul>
+        </mat-menu>
+    </button>
+</div>
+
 <div>
     <h2>Contratos encontrados</h2>
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped"
-        [rows]="listadoContratos" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="32"
-        [limit]="tabla.limit" [footerHeight]="50" [scrollbarH]="tabla.scrollH">
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_5
+        class="material striped"
+        [rows]="listadoContratos"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+        [limit]="page.limit"
+        [loadingIndicator]="loading"
+        [externalPaging]="true"
+        [count]="page.count"
+        [offset]="page.offset"
+        [scrollbarH]="tabla.scrollH"
+        (page)="cambiarPagina($event)"
+    >
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
             [name]="col.name" [width]="col.width">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                <div class="div_center" *ngIf="(col.name == 'Estado Actual')" class="div_center">
-                    <button mat-icon-button aria-label="Example icon-button with a menu" title="Opciones">
-                        <mat-icon>more_vert</mat-icon>
-                    </button>
+
+                <div class="cum" *ngIf="(col.prop != 'nombre_tercero' && col.prop != 'descripcion' && col.prop != 'contrato_valor')">
+                    {{row[col.prop]}}
                 </div>
+
+                <div id="scrollableDiv" class="hover:overflow-x-scroll" *ngIf="(col.prop == 'nombre_tercero')">
+                    {{row[col.prop]}}
+                </div>
+
+                <div id="scrollableDiv" class="cum" *ngIf="(col.prop == 'contrato_valor')">
+                    {{formatNumber(row[col.prop])}}
+                </div>
+
+                <div class="flex justify-left items-center " *ngIf="(col.prop == 'descripcion')">
+                    <button mat-icon-button aria-label="Example icon-button with a menu" title="Opciones">
+                      <mat-icon class="custom-icon ">list_alt</mat-icon>
+                    </button>
+                    <div class="description-text">
+                      {{row[col.prop]}}
+                    </div>
+                  </div>
             </ng-template>
         </ngx-datatable-column>
     </ngx-datatable>
 </div>
 <br><br>
-<div>
+<!-- <div>
     <h2>Crear Contrato Nuevo</h2>
     <h4>Información del cliente</h4>
     <app-dft-select-data [data]="tiposBusqueda" [label]="'Tipo de contrato'" class="dft_mr_right_10"
@@ -95,4 +164,4 @@
         <input matInput placeholder="Indique la descripcion del contrato">
     </mat-form-field>
     <br>
-</div>
+</div> -->

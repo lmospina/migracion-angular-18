@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit,AfterViewInit, ElementRef, Inject, ViewChild } from '@angular/core';
 import { ParametrizacionProductosClientesService } from '../../../services/parametrizacion/parametrizacion-productos-clientes/parametrizacion-productos-clientes.service';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -6,7 +6,13 @@ import { Router } from "@angular/router";
 import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
+import  ComunicacionesService  from '../../../services/comunicaciones.service';
 //import HttpParams  from 'winston/lib/winston/transports';
+import { format  } from 'date-fns'
+import Fecha from 'src/app/helpers_g/fecha';
+import { P } from '@angular/cdk/keycodes';
+import { url } from 'inspector';
+import { MatPlaceholder } from '@angular/material/form-field';
 
 interface Food {
   value: string;
@@ -17,58 +23,92 @@ interface Food {
   selector: 'app-parametrizacion-productos-clientes',
   templateUrl: './parametrizacion-productos-clientes.component.html',
   styleUrls: ['./parametrizacion-productos-clientes.component.scss']
+
 })
 
 
-export class ParametrizacionProductosClientesComponent implements OnInit {
-  tiposBusqueda:Array<any> = [
-    { text: "tercero_id", value: 0, placeholder: "Nit o CC" },
-    { text: "descripcion", value: 1, placeholder: "Nombre tercero" }
+export class ParametrizacionProductosClientesComponent implements OnInit, AfterViewInit {
+  tiposBusquedas:Array<any> = [
+    { text: "Contrato", value: 0, placeholder: "contrato" },
+    { text: "Descripción", value: 1, placeholder: "descripcion" },
+    {text: "Nombre tercero", value: 2, Placeholder: "Nombre tecero"}
   ];
 
+
+  @ViewChild('my_table_5', { static: false, read: ElementRef }) my_table_5: ElementRef;
+  page = {limit: this.tabla.limit-11, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
   buscador: any = {};
-  tipoBusqueda:any = this.tiposBusqueda[0];
+  filtro: String;
+  opened_: boolean;
+  paginaActual: number = 1;
+  valueTipoBusqueda: any = 0;
+  tipoBusqueda:any = [0];
   filtroBusqueda:string = '';
   listadoContratos: any[] = [];
+  loading: boolean = false
 
   ColumnName = {};
 
-  columnas:any = this.tabla.columnas;
+  columnas:any = {cols: [], allColumns: [] }
 
   constructor(private ParametrizacionProductosClientesService: ParametrizacionProductosClientesService,
     // @Inject(MAT_DIALOG_DATA) public data: any,
     public dialog: MatDialog,
+    private comunicacionesService:ComunicacionesService,
     private router: Router,
     public form: Form,
+    public fecha: Fecha,
     private _snackBar: SnackBarService,
     public tabla: Tabla) { }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     console.log('Tabla.administrarColumnas.width_tabla ---------------------------------->', this.tabla.administrarColumnas.width_tabla);
     this.tabla.resizeTable(600);
     this.inicializarTabla();
-    //this.buscarContrato({which : 13});
+    this.buscarContrato({which : 13});
+    this.suscribeOpenedMenu();
+
   }
 
   async buscarContrato(event: any) {
     if (this.form.enterOrNoButton(event.which)) {
-      await this.listarContratos();
+      this.buscarProductos();
       this.inicializarTabla();
       this.tabla.resizeTable(600);
     }
   }
 
-  async listarContratos(){
+  async buscarProductos() {
     let obj = {
-      tipoBusqueda: this.tipoBusqueda.value,
+      page: this.paginaActual,
+      pageSize: this.page.limit,
+      tipoBusqueda: this.valueTipoBusqueda.value,
       terminoBusqueda: this.filtroBusqueda,
-      empresaId: JSON.parse(localStorage.getItem("data") || '{}').empresa_id,
-      bodegaId: JSON.parse(localStorage.getItem("data") || '{}').bodega_id
     };
-    const listar = await this.ParametrizacionProductosClientesService.obtenerContrato(obj);
-    
-    if(this._snackBar.valError(listar)) return;
-    this.listadoContratos = listar.payload;
+    console.log('obj en buscarProductos >>>', obj);
+    await this.listarContratos(obj);
+  }
+
+  async cambiarPagina(event: any): Promise<void> {
+    if (this.paginaActual > event.offset + 1) {
+      this.page.count -= this.page.limit;
+    } else {
+      this.page.count += this.page.limit;
+    }
+    this.paginaActual = event.offset + 1;
+    await this.buscarProductos();
+  }
+
+  async listarContratos(obj) {
+    console.log("this.page >>> ", this.page);
+    console.log("obj en listarContratos >>> ", obj);
+    console.log('bodegaid', this.listadoContratos);
+
+    this.loading = true
+    let listar = await this.ParametrizacionProductosClientesService.get('listarContratos', obj, 'parametrizacionProductos');
+    if (this._snackBar.valError(listar)) return;
+    this.loading = false
+    this.listadoContratos = listar.response;
     console.log('listadoContratos ', this.listadoContratos);
   }
 
@@ -78,19 +118,74 @@ export class ParametrizacionProductosClientesComponent implements OnInit {
     this.tabla.resizeTable(100);
   }
 
+  toggle(col) {
+    const isChecked = this.isChecked(col);
+
+    if (isChecked) {
+        const index = this.columnas.cols.findIndex(c => c.name === col.name);
+        if (index !== -1) {
+            // Guardar el índice de la columna eliminada
+            col.removedIndex = index;
+            this.columnas.cols = this.columnas.cols.filter(c => c.name !== col.name);
+        }
+    } else {
+        if (col.removedIndex !== undefined) {
+            // Insertar la columna de nuevo en su posición original
+            this.columnas.cols.splice(col.removedIndex, 0, col);
+            // Eliminar el índice de la columna removida
+            delete col.removedIndex;
+        } else {
+            // Insertar la columna de nuevo al final de la lista
+            this.columnas.cols.push(col);
+        }
+        // Reordenar las columnas según el índice inicial
+        this.columnas.cols.sort((a, b) => a.initialIndex - b.initialIndex);
+    }
+}
+
+isChecked(col) {
+    return this.columnas.cols.some(c => c.name === col.name);
+}
+
   inicializarTabla() {
-    let width = 150;
     let columns:any = [
-        {name: 'Contrato', width: 120},
-        {name: 'Cliente/Unidad Negocio/Generico', prop: 'numero_cotizacion', width: 450},
-        {name: 'Fecha inicio', width: 200}, 
-        {name: 'Fecha fin', prop: 'numero_pedido', width: 200},
-        {name: 'Valor', prop: 'nombre_tercero', width: 150},
-        {name: 'Descripcion contrato', prop: 'nombre_vendendor', width: 350},
-        {name: 'Modificar', width: 100},
-        {name: 'Estado', width: 100},
+
+         {name: 'Contrato', prop: 'contrato_cliente_id', porcent: 8, initialIndex: 0 },
+         {name: 'ID Cliente', prop: 'contrato_tipo', porcent: 8, initialIndex: 1 },
+         {name: 'Nombre', prop: 'nombre_tercero', porcent: 27, initialIndex: 2 },
+        //  {name: 'Fecha inicio', prop: 'contrato_fecha_i',  porcent: 9},
+        //  {name: 'Fecha fin', prop: 'contrato_fecha_f', porcent: 9},
+         {name: 'Valor', prop: 'contrato_valor', porcent: 8, initialIndex: 3 },
+         {name: 'vendedor', prop: 'contrato_vendedor', porcent: 10, initialIndex: 4 },
+         {name: 'Descripcion', prop: 'descripcion', porcent: 16, initialIndex: 5 },
+         {name: 'Estado', porcent: 6},
     ];
-    this.columnas.cols = columns;
+    this.columnas.cols = [...columns];
+    this.columnas.allColumns = [...columns];
 //}
   }
+
+  ngAfterViewInit(): void {
+    const item = this.my_table_5.nativeElement;
+    new ResizeObserver((entries) => {
+        this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
+    }).observe(item);
+    }
+
+    asignar(model: any, event: any) {
+        this[model] = event;
+    }
+
+    suscribeOpenedMenu(){
+        this.comunicacionesService.opened_.subscribe(opened_ => {
+            this.opened_ = opened_;
+            this.tabla.resizeTable(600);
+        })
+    }
+
+    formatNumber(value:number): string {
+        return new Intl.NumberFormat('es-ES').format(value);
+    }
+
+
 }

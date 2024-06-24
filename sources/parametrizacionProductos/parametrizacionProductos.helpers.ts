@@ -14,7 +14,7 @@ class ParametrizacionProductosHelper {
     clave_temporal_expiracion:any;
     ttl:any;
     Global: any;
-  
+
     constructor() {
       this.ParametrizacionProductosQuery = new ParametrizacionProductosQuery();
       this.Error = new Error();
@@ -24,9 +24,9 @@ class ParametrizacionProductosHelper {
       this.ttl = promisify(this.redis_client.ttl).bind(this.redis_client);
       this.Global = new Global();
     }
-    async listarContratos(empresaId: string,bodegaId: string, terminoBusqueda: string, tipoBusqueda: number){
+    async listarContratos(empresaId: string,bodegaId: string, terminoBusqueda: string, tipoBusqueda: number,obj: any){
         console.log('listarContratos helpers==============================================================>');
-      const result = await this.ParametrizacionProductosQuery.listarContratos(empresaId, bodegaId,terminoBusqueda, tipoBusqueda)
+      const result = await this.ParametrizacionProductosQuery.listarContratos(empresaId, bodegaId,terminoBusqueda, tipoBusqueda, obj)
       .then(resultado =>{
           return resultado;
       }).catch(err => {

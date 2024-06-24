@@ -5,10 +5,15 @@ import Error from '../../global_helpers/error/error.helpers';
 import ParametrizacionProductosQuery from '../parametrizacionProductos/parametrizacionProductos.query';
 
 export default class ParametrizacionProductosController {
+
     ParametrizacionProductosHelper: ParametrizacionProductosHelper;
-    ParametrizacionProductosQuery: ParametrizacionProductosQuery;
     Error: any;
     Global: any;
+
+        /**
+        * +Descripcion: permite listar las empresas
+        * @returns {response {error: bool, payload: any[]}}
+    */
 
     constructor () {
         this.ParametrizacionProductosHelper = new ParametrizacionProductosHelper();
@@ -20,13 +25,13 @@ export default class ParametrizacionProductosController {
         console.log('listarContratos ==========>', data);
         let campos = [
             {op: 'empresaId', txt: 'empresa'},
-            {op: 'tipoBusqueda', txt: 'tipo busqueda'},
+            //{op: 'tipoBusqueda', txt: 'tipo busqueda'},
             {op: 'bodegaId', txt: 'bodega'},
         ];
         let validacion = this.Global.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
 
-        let response = await this.ParametrizacionProductosHelper.listarContratos(data.empresaId, data.bodegaId, data.terminoBusqueda, data.tipoBusqueda);
-        res.send(this.Global.r(response));
+        let response = await this.ParametrizacionProductosHelper.listarContratos(data.empresaId, data.bodegaId, data.terminoBusqueda, data.tipoBusqueda, data);
+        res.send(this.Global.r({response}));
     }
 }

@@ -640,9 +640,9 @@ const ApiRoutes = {
         asignarPendientesFarmaciaApoyo: ruta('asignarPendientesFarmaciaApoyo', formulacionExterna),
         obtenerAfiliado: ruta('obtenerAfiliado', formulacionExterna),
         obtenerProfesionales: ruta('obtenerProfesionales', formulacionExterna),
-        
+
     },
-    
+
     notasProveedores: {
         listarNotasProveedor: ruta('listarNotasProveedor', notasProveedores),
         crearNotaTemporal: ruta('crearNotaTemporal', notasProveedores),

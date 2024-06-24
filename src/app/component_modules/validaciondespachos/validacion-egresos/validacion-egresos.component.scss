@@ -1,40 +1,40 @@
-.flexible-button {
-    flex: 1;     // Hace que el botón sea flexible y se ajuste al espacio disponible
-    white-space: normal;  // Permite saltos de línea para mostrar todo el texto
+// .flexible-button {
+//     flex: 1;     // Hace que el botón sea flexible y se ajuste al espacio disponible
+//     white-space: normal;  // Permite saltos de línea para mostrar todo el texto
   
-    @media screen and (max-width: 600px) {
-      width: 100%;  // Cambia el tamaño del botón cuando el ancho de la pantalla es 600px o menos
-    }
-}
+//     @media screen and (max-width: 600px) {
+//       width: 100%;  // Cambia el tamaño del botón cuando el ancho de la pantalla es 600px o menos
+//     }
+// }
 
-.gallery-wrapper {
-  text-align: center;
-  margin-top: 50px;
-  .ngx-gallery {
-    display: inline-block;
-    margin-bottom: 20px;   
-  }
-}
+// .gallery-wrapper {
+//   text-align: center;
+//   margin-top: 50px;
+//   .ngx-gallery {
+//     display: inline-block;
+//     margin-bottom: 20px;   
+//   }
+// }
 
-ngx-gallery::ng-deep .ngx-gallery-arrow {
-  color: #004fc6;
+// ngx-gallery::ng-deep .ngx-gallery-arrow {
+//   color: #004fc6;
 
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: inline-block;
-  border-radius:  20px;
-}
+//   background: transparent;
+//   cursor: pointer;
+//   transition: all 0.3s ease;
+//   display: inline-block;
+//   border-radius:  20px;
+// }
 
-.button-disabled {
-  // background:dodgerblue;
-  // color: white;
-  // border: 0;
-  cursor: pointer;
-  // padding: 1em;
+// .button-disabled {
+//   // background:dodgerblue;
+//   // color: white;
+//   // border: 0;
+//   cursor: pointer;
+//   // padding: 1em;
 
-  &[disabled] {
-      opacity: 0.5;
-      cursor: not-allowed;
-  }
-}
+//   &[disabled] {
+//       opacity: 0.5;
+//       cursor: not-allowed;
+//   }
+// }

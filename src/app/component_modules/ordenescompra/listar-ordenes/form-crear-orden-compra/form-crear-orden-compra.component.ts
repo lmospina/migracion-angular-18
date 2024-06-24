@@ -358,6 +358,7 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
     const listarDetalleOCConNovedad = await this.OrdenesCompraService.listarDetalleOrdenCompraConNovedades(obj)
     this.listarDetalleOCConNovedad = listarDetalleOCConNovedad.payload
     this.productosOrdenes = this.listarDetalleOCConNovedad
+    
     this.calculoPantallaOrdenCompra()
   }
 
@@ -478,12 +479,12 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
     let columns2:any = [
       {name: 'Codigo Producto', prop: 'codigo_producto', porcent: 5},
       {name: 'Descripcion', prop: 'descripcion_producto', porcent: 35},
-      {name: 'Politicas', prop: 'politicas', porcent: 4},
-      {name: 'Cantidad Solicitada', prop: 'cantidad_solicitada', porcent: 4},
-      {name: 'Cantidad Pendiente', prop: 'cantidad_pendiente', porcent: 4},
-      {name: 'Iva', prop: 'iva', porcent: 4},
+      {name: 'Negociacion', prop: 'politicas', porcent: 15},
+      {name: 'Cantidad Solicitada', prop: 'cantidad_solicitada', porcent: 2},
+      {name: 'Cantidad Pendiente', prop: 'cantidad_pendiente', porcent: 2},
+      {name: 'Iva', prop: 'iva', porcent: 2},
       {name: 'Ultima Compra', prop: 'ultima_compra', porcent: 4},
-      {name: 'Opciones', prop: 'opciones', porcent: 3},
+      {name: 'Opciones', prop: 'opciones', porcent: 2},
     ];
     this.columnas2.cols = columns2
   }
@@ -538,10 +539,7 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
     };
 
     const listallProducts = await this.OrdenesCompraService.obtenerAllProductsOrdenes(obj);
-    console.log("listallProducts ---------------------- ", listallProducts);
-    
     this.allproducts = this.OrdenesCompraService.listarAllProductsOrdenes(listallProducts);
-    console.log("allproducts ---------------------- ", this.allproducts);
 
   }
 
@@ -740,6 +738,22 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
 
   }
 
+  agregarInformacionObservacion(): void {
+    this.productosOrdenes.forEach(producto => {
+      if (producto.condicion1) {
+        producto.politicas += ` - ${producto.condicion1} `;
+      }
+      if (producto.condicion2) {
+        producto.politicas += `- ${producto.condicion2} `;
+      }
+      if (producto.negociacion) {
+        producto.politicas += `- ${producto.negociacion} `;
+      }
+    });
+
+    console.log(this.observacion);
+  }
+
   async listarDetalleOrdenCompra(){
     if (this.codigoOrdenCompra != '0') {
       this.OrdenesCompraService.comunicacionesService.showLoader()
@@ -749,10 +763,15 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj);
       this.OrdenesCompraService.comunicacionesService.hideLoader()
       this.productosOrdenes = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
+      console.log("this.productosOrdenes -------------------- ", this.productosOrdenes);
+      this.agregarInformacionObservacion();
+
       await this.inicializarTablaProductos()
       await this.ngAfterViewInit()
       this.tabla.resizeTable(600)
     }
+
+    
 
 
 

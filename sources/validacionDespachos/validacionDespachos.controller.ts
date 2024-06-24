@@ -211,8 +211,8 @@ export default class validacionDespachosController {
         let campos = [
             {op: 'empresaId', txt: 'Empresa Id'},
             {op: 'usuarioId', txt: 'Usuario Id'},
-            {op: 'prefijo', txt: 'prefijo'},
-            ]
+            // {op: 'prefijo', txt: 'prefijo'},
+        ]
         let validacion = this.Global.validarCampos(data, campos)
         if(validacion) throw {msg: validacion}
         let response = await this.vdHlp.registrarAprobacion(data);

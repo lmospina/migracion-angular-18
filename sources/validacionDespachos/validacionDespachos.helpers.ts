@@ -203,6 +203,8 @@ class RotulosHelper {
     
     async registrarAprobacion(obj:any){
         // const trx = await this.vdQry.knex.transaction();
+        console.log("registrarAprobacion helpers ----------------------- ",obj );
+
         var args = obj;
         var totalCajas = 0;
         var totalNeveras = 0;
@@ -233,10 +235,10 @@ class RotulosHelper {
             idPlanilla = result[0].id_aprobacion_planillas
             await this.__registrarDetalleAprobacion(idPlanilla, obj.detalle, obj.usuarioId, trx)
         }else{
+            if(!trxn) trx.rollback();
             throw {msg: 'Fallo al registrar aprobacion'};
         }
 
-        // if(!trxn) trx.rollback();
         if(!trxn) trx.commit();
         return {id_aprobacion_planillas: idPlanilla}
     }

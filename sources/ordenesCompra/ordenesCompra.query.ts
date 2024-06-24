@@ -656,7 +656,10 @@ class Query {
                     e.tercero_id,
                     tt.nombre_tercero || ' - ' || tt.direccion as descripcion_bdga,
                     e.codigo_proveedor_id,
-                    t.nombre_tercero
+                    t.nombre_tercero,
+                    f.condicion1,
+                    f.condicion2,
+                    f.negociacion
                 from
                     compras_ordenes_pedidos e
                 inner join unidades_negocio as un
@@ -686,7 +689,10 @@ class Query {
                         a.codigo_proveedor_id ,
                         b.codigo_producto ,
                         c.politica as politicas_producto,
-                        b.valor_pactado
+                        b.valor_pactado,
+                        b.condicion1,
+                        b.condicion2,
+	                    b.negociacion
                     from
                         contratacion_produc_proveedor a
                     inner join

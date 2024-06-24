@@ -441,7 +441,10 @@ export class OrdenesCompraService {
         valor_iva: data.valor_iva,
         total: data.total,
         observacion: data.observacion,
-        nombre_tercero: data.nombre_tercero
+        nombre_tercero: data.nombre_tercero,
+        condicion1: data.condicion1,
+        condicion2: data.condicion2,
+        negociacion: data.negociacion,
       });
     }
     return listDetalleOrdenCompra;

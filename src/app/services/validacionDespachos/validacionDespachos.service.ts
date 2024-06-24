@@ -9,7 +9,7 @@ export class validacionDespachosService {
 
     emp: any = JSON.parse(localStorage.getItem('data') || '{}');
 
-    constructor(private comunicacionesService: ComunicacionesService) { }
+    constructor(public comunicacionesService: ComunicacionesService) { }
 
 
     async get(api, obj: any){

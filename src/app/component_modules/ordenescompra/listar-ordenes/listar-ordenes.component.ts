@@ -26,7 +26,7 @@ export class ListarOrdenesComponent implements OnInit, AfterViewInit {
   listadoOrdenes: any[] = [];
   listadoDetalleOrdenCompra: any[] = [];
   listarLogsOrdenesCompras: any[] = [];
-  ordenCompraData: any[] = []
+  ordenCompraData: any
   scrollH: boolean = false;
   ColumnWidth = {};
   ColumnName = {};
@@ -560,8 +560,23 @@ export class ListarOrdenesComponent implements OnInit, AfterViewInit {
       console.log("entro por error");
     }else{
       this.ordenCompraData = listarOrdenCompra.payload[0];
+      console.log("this.ordenCompraData ----------------- ", this.ordenCompraData);      
       const dataListDetalleOrdenCompra = await this.OrdenesCompraService.obtenerDetalleOrdenCompra(obj2);
       this.listadoDetalleOrdenCompra = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
+
+      this.listadoDetalleOrdenCompra.forEach(producto => {
+        producto.politicas_producto =''
+        if (producto.condicion1) {
+          producto.politicas_producto += ` - ${producto.condicion1} `;
+        }
+        if (producto.condicion2) {
+          producto.politicas_producto += ` - ${producto.condicion2} `;
+        }
+        if (producto.negociacion) {
+          producto.politicas_producto += `- ${producto.negociacion} `;
+        }
+      });
+      
       let unidadNegocio = listarOrdenCompra.payload[0].codigo_unidad_negocio
       let imgUnidadNegocio: any
 

@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
 import { validacionDespachosService } from 'src/app/services/validacionDespachos/validacionDespachos.service'
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import Form from '../../../../helpers_g/form';
@@ -14,7 +14,7 @@ import { AprobacionDespachoComponent } from '../validacion-egresos.component';
     templateUrl: './multiple-despacho.component.html',
     styleUrls: ['./multiple-despacho.component.scss']
 })
-export class DepachoMultiple implements OnInit {
+export class DepachoMultiple implements OnInit, AfterViewInit {
   
   //--------------------------Variables y Constructor--------------------------//
 
@@ -25,18 +25,24 @@ export class DepachoMultiple implements OnInit {
   valueFarmacias: any
   selectTipo: boolean = false
   title: any = {cl: 'CLIENTES', fr: 'FARMACIAS'}
-  seleccion: string[] = ['Cajas', 'Neveras', 'Bolsas'];
+  // seleccion: string[] = ['Cajas', 'Neveras', 'Bolsas'];
+  seleccion: any[] = [
+    { id: '1', value: 'Cajas', checked: false },
+    { id: '2', value: 'Neveras', checked: false },
+    { id: '3', value: 'Bolsas', checked: false }
+  ];
   cantidadMultiple: number = 0
   filtroBusqueda: any
   listaDocDespacho: any
   multiplesDespachos: any = []
-  seleccionMultiple: any
+  seleccionMultiple: string | null = null;
 
   page = {limit: (this.tabla.limit - 15), count: (this.tabla.limit - 15)*2, offset: 0, pageSize: (this.tabla.limit - 15), number: 1}
   paginaActual: number = 1
   columnas:any = {...this.tabla.columnas}
   opened_:  boolean
   loading: boolean = false
+  @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
 
   constructor(public dialogRef: MatDialogRef<AprobacionDespachoComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
@@ -48,13 +54,39 @@ export class DepachoMultiple implements OnInit {
     public texto: Texto,
     public dialog: NgDialogAnimationService,
   ) { }  
-
+  
   //---------------------------------Funciones---------------------------------//
+
+  ngAfterViewInit(): void {
+    const item = this.my_table_?.nativeElement;
+    if (item) {
+      new ResizeObserver((entries) => {
+        this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
+      }).observe(item);
+    }
+  }
 
   ngOnInit(): void {
     this.subscribeOpenedMenu()
     this.inicializarTabla();
     this.tabla.resizeTable(600);
+  }
+
+  toggleCheckbox(selectedItem: any) {
+    const currentlyChecked = selectedItem.checked;
+    this.seleccion.forEach(item => {
+      item.checked = false; // Desmarcar todos primero
+    });
+
+    // Marcar el seleccionado solo si anteriormente no estaba marcado
+    selectedItem.checked = !currentlyChecked;
+    
+    if (selectedItem.checked) {
+      this.seleccionMultiple = selectedItem.value;
+    } else {
+      this.seleccionMultiple = null;
+    }
+    
   }
 
   async asignar(campo:string, $event){
@@ -171,11 +203,11 @@ export class DepachoMultiple implements OnInit {
   inicializarTabla() {
     let width = 150;
     let columns:any = [
-      {name: '', width: 1},
-      {name: 'Documento Bodega', prop: 'descripcion', width: 0},
-      {name: 'Cajas', width: 1},
-      {name: 'Nevera', width: 1},
-      {name: 'Bolsa', width: 1},
+      {name: '', porcent: 0.5},
+      {name: 'Documento Bodega', prop: 'descripcion', porcent: 15},
+      {name: 'Cajas', porcent: 1},
+      {name: 'Nevera', porcent: 1},
+      {name: 'Bolsa', porcent: 1},
     ];
     this.columnas.cols = columns;
   }

@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Inject, OnInit, ChangeDetectorRef, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
 import { validacionDespachosService } from 'src/app/services/validacionDespachos/validacionDespachos.service'
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service'
 import Form from '../../../helpers_g/form';
@@ -99,7 +99,7 @@ export class ValidacionEgresosComponent implements OnInit {
     })
 
     dialogRef.afterClosed().subscribe(async result => {
-        
+      await this.buscarProductos()
     })   
   }
 
@@ -113,7 +113,7 @@ export class ValidacionEgresosComponent implements OnInit {
     })
 
     dialogRef.afterClosed().subscribe(async result => {
-        
+      await this.buscarProductos()
     })
   }
 
@@ -175,7 +175,7 @@ export class ValidacionEgresosComponent implements OnInit {
   templateUrl: './aprobacion-despacho.component.html',
   styleUrls: ['./validacion-egresos.component.scss']
 })
-export class AprobacionDespachoComponent implements OnInit {
+export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
 
   //--------------------------Variables y Constructor--------------------------//
 
@@ -200,7 +200,7 @@ export class AprobacionDespachoComponent implements OnInit {
   valueNevera: any = 0
   valueBolsa: any = 0
   valueObservacion: any
-  listaDocAdicionado: Array<any> = []
+  listaDocAdicionado: any = []
   existenciaDocumento: any = true
   totalCajas: any
   totalNeveras: any
@@ -229,16 +229,23 @@ export class AprobacionDespachoComponent implements OnInit {
     private cdr: ChangeDetectorRef,
   ) {}  
 
-
+  @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
+  
   //---------------------------------Funciones---------------------------------//
 
+  ngAfterViewInit(): void {
+    const item = this.my_table_?.nativeElement;
+    if (item) {
+      new ResizeObserver((entries) => {
+        this.columnas2.cols = this.tabla.responseTabla(this.columnas2.cols, entries);
+      }).observe(item);
+    }
+  }
+  
   async ngOnInit(): Promise<void> {
     console.log("AprobacionDespachoComponent --------------------- ", this.data);
-    
-    
+        
     if (this.data?.row != undefined) {
-      console.log("Entra if ---------------------- ");
-      
       this.selectSalida = true
       await this.listarEmpresas(this.nombreEmpresa)
       this.valueEmpresas = this.listaEmpresas[0]
@@ -268,10 +275,9 @@ export class AprobacionDespachoComponent implements OnInit {
       this.totalBolsas = 0
       await this.consultarDocumentosUsuario()
       this.valueDocumentos = this.listaDocumentos.find((item) => item.prefijo == 'EFC')
-      console.log("this.valueDocumentos ---------------- ", this.listaDocumentos);
       this.subscribeOpenedMenu()
-      // this.inicializarTabla2()
-      // this.tabla.resizeTable(600)
+      this.inicializarTabla2()
+      this.tabla.resizeTable(600)
     }
   }
 
@@ -292,69 +298,49 @@ export class AprobacionDespachoComponent implements OnInit {
     }
   }
 
-  onKeyPressAll(event: KeyboardEvent) {
-    const inputChar = String.fromCharCode(event.keyCode)
-    const pattern = /^[0-9]*$/
-    if (!pattern.test(inputChar)) {
-      event.preventDefault()
-    }
-  }
-
-  validaCampos():boolean{
-
-
-
-    return
-  }
-
   trackByFn(index, item) {
-    console.log("item ------------------- ", item);
-    console.log("index ------------------- ", index);
-    
     return item.prefijo; // Asegúrate de que cada item tenga una propiedad única, como id
   }
 
   async agregarDocumento(){
+    if (!this.valuePrefijoM || !this.valueNumero) {
+      this._snackBar.open("Los campos Prefijo y Numero son obligatorios",'e')
+      return
+    }
+
     await this.validarExistenciaDocumento()
     let multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(1)
     
 
     // if (multiplesDocumentosOtros[0].prefijo?.length > 0 && multiplesDocumentosOtros[0].numero > 0) {
-      multiplesDocumentosOtros.forEach(element => {
-        let obj = {
-          bodegas_doc_id: 0,
-          cantidadBolsas: this.valueBolsa,
-          cantidadCajas: this.valueCaja,
-          cantidadNeveras: this.valueNevera,
-          empresaId: this.valueEmpresas.empresa_id,
-          estado: 1,
-          numero: this.valueNumero,
-          prefijo: this.valuePrefijoM.toUpperCase(),
-          seleccionado: true,
-          temperatura_neveras: this.valueNevera > 0? '3,2' : '',
-          observacion: this.valueObservacion
-        }
-        // this.listaDocAdicionado.push(obj)
-        this.listaDocAdicionado = [...this.listaDocAdicionado, obj];
-      });
-      console.log('que hay aqui  --------------------- ',this.listaDocAdicionado);
-      this.limpiarVariables()
-      this.cdr.detectChanges();
-      this.inicializarTabla2()
-      this.tabla.resizeTable(600)
-      // this.listaDocAdicionado
-    // }
-    // else{
-    //   this._snackBar.open('Debe diligenciar los campos del formulario', 'e')
-    // }
+    multiplesDocumentosOtros.forEach(element => {
+      let obj = {
+        bodegas_doc_id: 0,
+        cantidadBolsas: this.valueBolsa,
+        cantidadCajas: this.valueCaja,
+        cantidadNeveras: this.valueNevera,
+        empresaId: this.valueEmpresas.empresa_id,
+        estado: 1,
+        numero: this.valueNumero,
+        prefijo: this.valuePrefijoM?.toUpperCase(),
+        seleccionado: true,
+        temperatura_neveras: this.valueNevera > 0? '3,2' : '',
+        observacion: this.valueObservacion
+      }
+      this.listaDocAdicionado = [...this.listaDocAdicionado, obj];
+    });
+    this.limpiarVariables()
+    this.cdr.detectChanges();
+    this.inicializarTabla2()
+    this.tabla.resizeTable(600)
   }
 
   async eliminar(row){
-    console.log("eliminar --------------------- ", row);    
-  }
-
-  atras(){
-    this.dialogRef.close()
+    const index = this.listaDocAdicionado.findIndex(item => item.prefijo === row.prefijo && item.numero === row.numero);
+    if (index !== -1) {
+      this.listaDocAdicionado.splice(index, 1);
+      this._snackBar.open('')
+    }
   }
 
   async validarExistenciaDocumento(){
@@ -364,6 +350,9 @@ export class AprobacionDespachoComponent implements OnInit {
     if (this.selectSalida) {
       let multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(1)
       let result = await this.validarExistenciaDocumentoAprobado(prefijo, multiplesDocumentosOtros)
+      if (result.error) {
+        return
+      }
 
       if (result.payload?.documentosAprobados.length > 0) {
         this.existenciaDocumento = false;
@@ -400,10 +389,10 @@ export class AprobacionDespachoComponent implements OnInit {
 
   async validarPrefijoEmpresasOtras(){
     let prefijo
-    if (this.valueDocumentos != undefined) {
+    if (this.selectSalida) {
+      prefijo = this.PrefijoM.toUpperCase()
+    }else{
       prefijo = this.valueDocumentos.prefijo  
-    }else if(this.PrefijoM != undefined){
-      prefijo = this.PrefijoM
     }
     return prefijo
   }
@@ -463,7 +452,6 @@ export class AprobacionDespachoComponent implements OnInit {
     let prefijo = await this.validarPrefijoEmpresasOtras()
     // let obj = {}
     var multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(estado);
-    // multiplesDocumentosOtros = await this.__multiplesDocumentosOtros(estado)
     var cantidadCajas = parseInt(this.valueCaja)
     var cantidadNeveras = parseInt(this.valueNevera)
     var cantidadBolsas = parseInt(this.valueBolsa)
@@ -490,30 +478,9 @@ export class AprobacionDespachoComponent implements OnInit {
           detalle: this.documentosSeleccionados
         };
   
-        // obj = {
-        //     session: $scope.session,
-        //     data: {
-        //         validacionDespachos: {
-        //             empresaId: $scope.datos_view.empresaSeleccionada.codigo,
-        //             observacion: that.observacionValidacion, //+ " - No Cajas: "+ that.documentosSeleccionados.totalCajas
-        //             detalle: that.documentosSeleccionados.documentos
-        //         }
-        //     }
-        // };
         await this.ejecutarServicioRegistroAprobacion(obj);
       }else {
         this.llenarObservacion(1);
-        // obj = {
-        //     session: $scope.session,
-        //     data: {
-        //         validacionDespachos: {
-        //             empresaId: $scope.datos_view.empresaSeleccionada.codigo,
-        //             observacion: that.observacionValidacion,
-        //             estado: estado,
-        //             detalle: multiplesDocumentosOtros
-        //         }
-        //     }
-        // };
         let obj = {
           observacion: this.observacionValidacion,
           estado: estado,
@@ -526,7 +493,6 @@ export class AprobacionDespachoComponent implements OnInit {
   }
 
   async registrarAprobacionTabla(estado){
-    // await this.validarExistenciaDocumento()
     let prefijo = await this.validarPrefijoEmpresasOtras()
     let obj = {}
     let totalCajas = 0
@@ -536,7 +502,7 @@ export class AprobacionDespachoComponent implements OnInit {
     let numeroDocumento = this.valueNumero
 
     if (documentos.length > 0) {
-      this.observacionValidacion = this.valueCompletos.valueObservacion !== '' ? this.valueCompletos.valueObservacion + " " : "";
+      this.observacionValidacion = this.valueCompletos.valueObservacion ? this.valueCompletos.valueObservacion + " " : "";
 
       documentos.forEach(data=>{
         var observacion = "";
@@ -606,7 +572,7 @@ export class AprobacionDespachoComponent implements OnInit {
   seleccionMultiple(){
     const dialogRef = this.dialog.open(DepachoMultiple,{
       data: {},
-      maxWidth: '35vw',
+      maxWidth: '60vw',
       width: '100%',
       // animation: { to: 'top' },
       // disableClose: true,
@@ -685,13 +651,13 @@ export class AprobacionDespachoComponent implements OnInit {
   inicializarTabla2() {
     let width = 150;
     let columns:any = [
-      {name: 'Prefijo', prop: 'prefijo', width: 2},
-      {name: 'Nro Documento', prop: 'numero', width: 2},
-      {name: 'Cajas', prop: 'cantidadCajas', width: 2},
-      {name: 'Neveras', prop: 'cantidadNeveras', width: 2},
-      {name: 'Bolsas', prop: 'cantidadBolsas', width: 2},
-      {name: 'Temperatura', prop: 'temperatura_neveras', width: 2},
-      {name: 'Opciones', width: 1},
+      {name: 'Prefijo', prop: 'prefijo', porcent: 2},
+      {name: 'Nro Documento', prop: 'numero', porcent: 2},
+      {name: 'Cajas', prop: 'cantidadCajas', porcent: 1},
+      {name: 'Neveras', prop: 'cantidadNeveras', porcent: 1},
+      {name: 'Bolsas', prop: 'cantidadBolsas', porcent: 1},
+      {name: 'Temperatura', prop: 'temperatura_neveras', porcent: 1.5},
+      {name: 'Opciones', porcent: 1},
     ];
     this.columnas2.cols = columns;
   }
@@ -700,7 +666,9 @@ export class AprobacionDespachoComponent implements OnInit {
   //---------------------------------Servicios---------------------------------//
 
   async ejecutarServicioRegistroAprobacion(obj){
+    this.vdService.comunicacionesService.showLoader()
     let result = await this.vdService.post('registrarAprobacion', obj)
+    this.vdService.comunicacionesService.hideLoader()
     if(this._snackBar.valError(result)) return []
     this._snackBar.open('Se guardo el despacho correctamente', 's')
     this.platillaIdCreada = result.payload.id_aprobacion_planillas
@@ -817,7 +785,9 @@ export class AprobacionDespachoComponent implements OnInit {
   }
 
   async listarDespachosAprobados(obj){
+    this.vdService.comunicacionesService.showLoader()
     let result = await this.vdService.post('listarDespachosAprobados', obj)
+    this.vdService.comunicacionesService.hideLoader()
     if(this._snackBar.valError(result)) return []
     return result.payload    
   }

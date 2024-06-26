@@ -130,7 +130,15 @@ export class FormVerificarRegistroRecepcionComponent implements OnInit {
         this._snackBar.open('No puede ser mayor a la cantidad pendiente', 'e')
         return
       }else{
-        var cantidadPendiente = parseInt(row.cantidad_solicitada) - parseInt(row.cantidad_recibida)
+        // var cantidadPendiente = parseInt(row.cantidad_solicitada) - parseInt(row.cantidad_recibida)
+        var cantidadPendiente
+
+        if (parseInt(row.cantidad_pendiente) <= 0) {
+          cantidadPendiente = parseInt(row.cantidad_solicitada) - parseInt(row.cantidad_recibida);
+        } else {
+          cantidadPendiente = parseInt(row.cantidad_pendiente) - parseInt(row.cantidad_recibida);
+        }
+
         row.cantidad_pendiente = cantidadPendiente < 0 ? 0 : cantidadPendiente
         let obj = {
           recepcion_mercancia: this.recepcionId,

@@ -1,16 +1,16 @@
-<div class="scroll-vertical-only listadocumentos-bodegas-root" >
+<div class="scroll-vertical-only listadocumentos-bodegas-root">
     <br>
 
-    <div class="contenedor_principal">
-        <div class="contenedor_horizontal">
+    <div class="contenedor_principal ">
+        <div class="contenedor_horizontal fila-tablas">
             <div class="panel">
                 <div class="tittles" style="background-color: #004aad;">
                     <h3><strong>Documentos de Salida</strong></h3>
                 </div>
                 <div>
 
-                    <ngx-datatable class="scroll-vertical-only"  #my_table_1 class="scroll-vertical-only material" [rows]=" listaDocumentos['documentos_salida']"
-                        [headerHeight]="50" [rowHeight]="36" [columnMode]="tabla.ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
+                    <ngx-datatable #my_table_1 class="scroll-vertical-only material" [rows]=" listaDocumentos['documentos_salida']"
+                        [headerHeight]="50" [rowHeight]="35" [columnMode]="tabla.ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
                         <ngx-datatable-column *ngFor="let col of documetosObj.columns" class="dft_row_width"
                             [prop]="col.prop" [name]="col.name" [width]="col.width">
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
@@ -37,7 +37,7 @@
                 <div>
 
                     <ngx-datatable #my_table_1 class="material" [rows]="listaDocumentos['documentos_entrada']"
-                        [headerHeight]="50" [rowHeight]="36" [columnMode]="ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
+                        [headerHeight]="50" [rowHeight]="35" [columnMode]="ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
 
                         <ngx-datatable-column *ngFor="let col of documetosObj.columns" class="dft_row_width"
                             [prop]="col.prop" [name]="col.name" [width]="col.width">
@@ -60,7 +60,9 @@
             </div>
         </div>
 
-        <div class="contenedor_horizontal">
+        <br>
+
+        <div class="contenedor_horizontal fila-tablas">
             <div class="panel">
                 <div class="tittles" style="background-color: #004aad;">
                     <h3><strong>Documentos de Ajuste</strong></h3>
@@ -68,7 +70,7 @@
                 <div>
 
                     <ngx-datatable #my_table_1 class="material" [rows]=" listaDocumentos['documentos_ajuste']"
-                        [headerHeight]="50" [rowHeight]="36" [columnMode]="ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
+                        [headerHeight]="50" [rowHeight]="35" [columnMode]="ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
                         <ngx-datatable-column *ngFor="let col of documetosObj.columns" class="dft_row_width"
                             [prop]="col.prop" [name]="col.name" [width]="col.width">
                             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template
@@ -99,7 +101,7 @@
                 <div>
 
                     <ngx-datatable #my_table_1 class="material" [rows]="listaDocumentos['documentos_traslado']"
-                        [headerHeight]="50" [rowHeight]="36" [columnMode]="ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
+                        [headerHeight]="50" [rowHeight]="35" [columnMode]="ColumnMode.force" [scrollbarV]="scrollV" [scrollbarH]="false">
 
                         <ngx-datatable-column *ngFor="let col of documetosObj.columns" class="dft_row_width"
                             [prop]="col.prop" [name]="col.name" [width]="col.width">
@@ -126,4 +128,3 @@
 
 
 </div>
-

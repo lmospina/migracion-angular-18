@@ -70,7 +70,7 @@
                     <mat-icon *ngIf="(row.estado == '0')" style="color:#A93A42; display: inline; font-size: medium; margin-left: -3px;">lock</mat-icon>
                 </div>
 
-                <div *ngIf="(col.prop == 'descripcion_full')" id="scrollableDiv" class="hover:overflow-x-scroll">
+                <div *ngIf="(col.prop == 'descripcion_full')" id="scrollableDiv" class="scroll-descripcion">
                     {{row[col.prop]}}
                 </div>
 

@@ -7,12 +7,14 @@ import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import  ComunicacionesService  from '../../../services/comunicaciones.service';
+import { ModificacionParametrizacionComponent } from '../modificacion-parametrizacion/modificacion-parametrizacion.component';
 //import HttpParams  from 'winston/lib/winston/transports';
 import { format  } from 'date-fns'
 import Fecha from 'src/app/helpers_g/fecha';
 import { P } from '@angular/cdk/keycodes';
 import { url } from 'inspector';
 import { MatPlaceholder } from '@angular/material/form-field';
+import  { NgDialogAnimationService }  from '../../../services/dialog.service';
 
 interface Food {
   value: string;
@@ -53,12 +55,12 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
 
   constructor(private ParametrizacionProductosClientesService: ParametrizacionProductosClientesService,
     // @Inject(MAT_DIALOG_DATA) public data: any,
-    public dialog: MatDialog,
     private comunicacionesService:ComunicacionesService,
     private router: Router,
     public form: Form,
     public fecha: Fecha,
     private _snackBar: SnackBarService,
+    public dialog: NgDialogAnimationService,
     public tabla: Tabla) { }
 
   async ngOnInit(): Promise<void> {
@@ -98,6 +100,24 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
     this.paginaActual = event.offset + 1;
     await this.buscarProductos();
   }
+
+async modificarParametrizacionProducto(row) {
+  const dialogRef = this.dialog.open(ModificacionParametrizacionComponent, {
+    data: row,
+    maxWidth: '92vw',
+    maxHeight: '84vh',
+    width: '100%',
+    height: '100%',
+    panelClass: 'mat-dialog-container',
+    animation: { to: 'top' },
+    disableClose: false,
+  });
+
+  dialogRef.afterClosed().subscribe(async result => {
+    await this.buscarProductos();
+  });
+}
+
 
   async listarContratos(obj) {
     console.log("this.page >>> ", this.page);

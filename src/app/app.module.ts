@@ -234,6 +234,7 @@ import { RecepcionesParcialesFactProveedoresComponent } from './component_module
 import { DetalleRecepcionComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/detalle-recepcion/detalle-recepcion.component';
 import { FacturarRecepcionesParcialesComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/facturar-recepciones-parciales/facturar-recepciones-parciales.component';
 import { FacturasGeneradasFactProveedoresComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/facturas-generadas-fact-proveedores/facturas-generadas-fact-proveedores.component';
+import { ModificacionParametrizacionComponent } from './component_modules/ParametrizacionProductosClientes/modificacion-parametrizacion/modificacion-parametrizacion.component';
 
 @NgModule({
   declarations: [
@@ -449,6 +450,7 @@ import { FacturasGeneradasFactProveedoresComponent } from './component_modules/F
     FacturarRecepcionesParcialesComponent,
     FacturasGeneradasFactProveedoresComponent,
     ForceUppercaseDirective,
+    ModificacionParametrizacionComponent,
   ],
   imports: [
     HttpClientModule,

@@ -1,29 +1,32 @@
 .scroll-vertical-only {
     overflow-x: hidden !important; /* Desactiva el scrollbar horizontal */
-    overflow-y: auto; /* Asegura que el scrollbar vertical esté activo */
+    overflow-y: hidden; /* Asegura que el scrollbar vertical esté activo */
   }
 
 .contenedor_principal
 {
     width:100%;
-    height:1000%;
+    height:100%;
     margin-bottom: 100px;
     // overflow: hidden;
 }
 
+/* Estilos generales para las tablas */
+
+
 .contenedor_horizontal
 {
-    width:100.1%;
+    width:100%;
     height:370px;
 }
 
 .panel
 {
     float:left;
-    width: 50%;
+    width: 49%;
     height: 100%;
-    padding-left: 15px;
-    padding-right: 15px;
+    padding-left: 7px;
+    padding-right: 7px;
     margin-bottom: 20px ;
     // overflow: hidden;
 }
@@ -50,4 +53,10 @@
   }
 
 ngx-datatable { min-height: 307px; }
+
+.fila-tablas{
+    display: flex;
+     justify-content: space-between;
+
+}
 

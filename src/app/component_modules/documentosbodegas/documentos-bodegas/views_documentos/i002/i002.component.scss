@@ -1,15 +1,9 @@
 .columnLeft{
-    float:left;
-    // background:#CC6600;
-    width: 49%;
-    display: block;
+    width: 48%;
 }
 
 .columnRigth{
-    float:left;
-    // background:bisque;
-    width: 49%;
-    display: block;
+    width:48%;
 }
 
 .col-md-12 {
@@ -29,4 +23,12 @@ table {font-family: sans_serif, Verdana, helvetica, Arial;
 
 .campo-invalido {
     border: 1px solid red; /* O el estilo que desees para resaltar el campo */
+}
+
+//Estilos para lista-documentos-bodegas.component.html
+
+.fila-tablas{
+    display: flex;
+     justify-content: space-between;
+
 }

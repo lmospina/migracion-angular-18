@@ -8,48 +8,48 @@
         <hr class="style-gradient" style="width: 100%; padding-bottom: 5px;"/>
     </div>
 
-    <div class="flex flex-wrap justify-between">
+    <div class="fila-tablas">
 
-        <div class="w-full md:w-[48%] p-4 columnLeft">
+        <div class="columnLeft">
             <div>
                 <span style="width: 100%;">Fecha Facturacion: </span>
-                <app-dft-date-picker _width="100%" class="dft_mr_right_10" _typeFecha="A" [fechaSeleccionada]="fechaFactura"
+                <app-dft-date-picker _width="100%"  _typeFecha="A" [fechaSeleccionada]="fechaFactura"
                 (valueChange)="asignar('fechaFactura', $event)" [appearance]="'fill'"></app-dft-date-picker>
             </div>
 
             <div>
                 <span style="width: 100%;">Fecha Radicación: </span>
-                <app-dft-date-picker _width="100%" class="dft_mr_right_10" _typeFecha="A" [fechaSeleccionada]="fechaRadicacion"
+                <app-dft-date-picker _width="100%"  _typeFecha="A" [fechaSeleccionada]="fechaRadicacion"
                 (valueChange)="asignar('fechaRadicacion', $event)" [appearance]="'fill'"></app-dft-date-picker>
             </div>
 
             <div>
                 <span style="width: 100%;">Valor Total Factura: </span>
-                <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_right_10">
+                <mat-form-field appearance="fill" style="width: 100%;" >
                     <input [ngClass]="{'campo-invalido': !totalFacturaValida}" style="width: 100%;" matInput #inputRef1 placeholder="" (click)="inputRef1.select()" [(ngModel)]="valorTtalFactura"
                     (keypress)="onKeyPressAll($event)" min="0" (input)="validarTotalFactura()">
                 </mat-form-field>
             </div>
 
             <div>
-                <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_right_10">
+                <mat-form-field appearance="fill" style="width: 100%;" >
                     <mat-label>Observacion</mat-label>
                     <textarea matInput [disabled]="true" [(ngModel)]="obseracionDoc"></textarea>
                 </mat-form-field>
             </div>
         </div>
 
-        <div class="w-full md:w-[48%] p-4 columnRight">
+        <div class="columnLeft">
 
             <div>
                 <span style="width: 100%;">Fecha Vencimiento: </span>
-                <app-dft-date-picker _width="100%" class="dft_mr_right_10" _typeFecha="A" [fechaSeleccionada]="fechaVencimiento"
+                <app-dft-date-picker _width="100%"  _typeFecha="A" [fechaSeleccionada]="fechaVencimiento"
                 (valueChange)="asignar('fechaVencimiento', $event)" [appearance]="'fill'"></app-dft-date-picker>
             </div>
 
             <div>
                 <span style="width: 100%;">Numero factura: </span>
-                <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_right_10">
+                <mat-form-field appearance="fill" style="width: 100%;" >
                     <input [ngClass]="{'campo-invalido': !numeroFacturaValida}" style="width: 100%;" matInput placeholder="N° Factura" [(ngModel)]="numeroFactura"
                     (input)="validarNumeroFactura()">
                 </mat-form-field>
@@ -57,14 +57,14 @@
 
             <div>
                 <span style="width: 100%;">Total de Descuento: </span>
-                <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_right_10">
+                <mat-form-field appearance="fill" style="width: 100%;" >
                     <input style="width: 100%;" matInput #inputRef2 placeholder="" (click)="inputRef2.select()" [(ngModel)]="ttalDescuento"
                     (keypress)="onKeyPressAll($event)" min="0">
                 </mat-form-field>
             </div>
 
             <div>
-                <mat-form-field appearance="fill" style="width: 100%;" class="dft_mr_right_10">
+                <mat-form-field appearance="fill" style="width: 100%;" >
                     <mat-label>Observacion</mat-label>
                     <textarea matInput [(ngModel)]="observacionFac" (ngModelChange)="asignar('observacionFac', $event)"></textarea>
                 </mat-form-field>

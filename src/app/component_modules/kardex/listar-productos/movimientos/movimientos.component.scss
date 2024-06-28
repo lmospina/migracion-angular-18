@@ -53,6 +53,8 @@ ngx-datatable {
   }
 
 
+
+
 //centrar CUM
 .cum{
     text-align: center;
@@ -61,5 +63,21 @@ ngx-datatable {
 //centrar Stock
 .stock{
     text-align: center;
+}
+
+.ajuste-distancia{
+    display: flex;
+    justify-content: center;
+}
+
+.arrow{
+    width: 33.333333%;
+    margin-top: 2%;
+}
+
+.busqueda-search{
+    display: flex;
+     justify-content: space-between;
+     top: 80%;
 }
 

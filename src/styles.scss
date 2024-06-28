@@ -11,9 +11,9 @@
 }*/
 
 //tailwind
-@import 'tailwindcss/base';
-@import 'tailwindcss/components';
-@import 'tailwindcss/utilities';
+//@import 'tailwindcss/base';
+//@import 'tailwindcss/components';
+//@import 'tailwindcss/utilities';
 
 
 /* Chrome, Safari, Edge, Opera */
@@ -58,7 +58,9 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; /*font-fami
 
 /* Componente SCSS (app.component.scss) */
 
-
+.scroll-descripcion:hover{
+    overflow-x: scroll;
+}
 
 .selected-column {
     float: right;

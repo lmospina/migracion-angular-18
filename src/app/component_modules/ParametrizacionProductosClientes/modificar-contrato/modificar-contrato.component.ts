@@ -3,6 +3,7 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 import { ParametrizacionProductosClientesComponent } from '../parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
 import { ParametrizacionProductosClientesService } from '../../../services/parametrizacion/parametrizacion-productos-clientes/parametrizacion-productos-clientes.service';
 import Tabla from '../../../helpers_g/tabla';
+import { ColumnMode } from  '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 
 interface Food {
@@ -44,6 +45,40 @@ export class ModificarContratosComponent implements OnInit {
     fechaInicial: any;
     fechaFinal: any;
     listarProductosContrato: any[] = [];
+    tipobusquedaProducto: object = {};
+    loading: boolean = false;
+    listProducto: any = [];
+    columnasProdutos:any = {...this.tabla.columnas};
+    columnasLotes:any = {...this.tabla.columnas};
+
+
+   /* inicializarTabla(tabla=null) {
+
+        if (tabla == 'productos') {
+          console.log("productos>>>>>>>>>>>>>>>>>>>>>>>>>>");
+
+          let columnsProdutos:any = [
+              {name: 'Codigo Producto', prop: 'codigo_producto', width: 225},
+              {name: 'Descripcion', prop: 'descripcion', width: 450},
+              {name: 'Existencia', prop: 'existencia', width: 150 },
+              {name: 'Cantidad Disponible', prop: 'cantidad_disponible', width: 225},
+              {name: 'Opcion',  prop: 'dft_action', width: 150},
+          ];
+          this.columnasProdutos.cols = columnsProdutos;
+        } else {
+          console.log("LOTES>>>>>>>>>>>>>>>>>>>>>>>>>>");
+
+          let columnsLotes:any = [
+              {name: 'lote', prop: 'lote', width: 225},
+              {name: 'Fecha Vencimiento', prop: 'fecha_v', width: 250},
+              {name: 'Existencias', prop: 'existencia_actual', width: 250 },
+              {name: 'Cantidad Disponible', prop: null, width: 225},
+              {name: 'Opcion',  prop: 'dft_action', width: 250},
+          ];
+          this.columnasLotes.cols = columnsLotes;
+        }
+
+      }*/
 
 
     async actualizarContrato(){
@@ -74,8 +109,21 @@ export class ModificarContratosComponent implements OnInit {
         this.vendedores = vendedores.payload;
         if(this.data.vendedor_id){
             let vendedor = {tipo_id_vendedor: this.data.tipo_id_vendedor, vendedor_id: this.data.vendedor_id, descripcion: this.data.nombre_vendedor}
-            this.vendedor = vendedor;            
+            this.vendedor = vendedor;
         }
+    }
+
+    async buscarProducto(event){
+        this.loading = true;
+        var obj = {
+            tipobusqueda: this.tipobusquedaProducto['value'],
+            filtroBusqueda: this.producto
+          }
+
+          this.listProducto = await this.service.post('buscarProducto', obj);
+          console.log("buscar producto >>>>>>>>>> ", this.listProducto);
+          this.loading = false;
+          //this.inicializarTabla('productos')
     }
 
     asignar(campo:string, $event, padre = undefined){
@@ -92,17 +140,17 @@ export class ModificarContratosComponent implements OnInit {
         this.fechaFinal = (type == 'F') ? fecha : this.fechaFinal;
         console.log("Fecha inicio .................", this.fechaInicial);
       }
-      
+
       async listadoProductosContrato(){
         let contraroId = this.data.numero_contrato;
         let productos = await this.service.get('listadoProductosContrato', {contraroId});
         this.listarProductosContrato = productos.payload;
         if(this.data.numero_contrato){
             let producto = {contrato_cliente_id: this.data.contrato_cliente_id}
-            this.producto = producto;  
-            await this.inicializarTablaProducto();          
+            this.producto = producto;
+            await this.inicializarTablaProducto();
         }
-        
+
       }
 
       inicializarTablaProducto() {

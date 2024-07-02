@@ -101,6 +101,19 @@
             <textarea matInput [(ngModel)]="data.observaciones">  {{data.observaciones}} </textarea>
         </mat-form-field>
         <br>
+        <div class="dft_flex dft_column dft_mr_top_10">
+            <div style="width: 100%;">
+                <mat-slide-toggle style="width: 20%; margin-left: 5px;" color="primary"
+                    class="cliente-farmacias-toggle dft_mr_right_5">Facturar Iva</mat-slide-toggle>
+                <mat-slide-toggle style="width: 20%; margin-left: 5px;" color="primary"
+                    class="cliente-farmacias-toggle dft_mr_right_5">Solicitar Autorización
+                </mat-slide-toggle>
+                <mat-slide-toggle style="width: 20%; margin-left: 5px;" color="primary"
+                    class="cliente-farmacias-toggle dft_mr_right_5">Sincronizar
+                </mat-slide-toggle>
+            </div>
+        </div>
+        <br>
         <div class="div_center">
             <button mat-stroked-button color="primary" style="height: 30px; width: 100px;"
                 (click)="actualizarContrato()">
@@ -116,21 +129,64 @@
                     Productos & Medicamentos del contrato </h1>
             </div>
             <br>
-            <ngx-datatable 
-                        [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_ class="material striped" 
-                        [rows]="listarProductosContrato" 
-                        [headerHeight]="50"
-                        [columnMode]="tabla.ColumnMode.force" 
-                        [rowHeight]="32" [limit]="tabla.limit" 
-                        [footerHeight]="50"
-                        [scrollbarH]="tabla.scrollH">
-            <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width">
+            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_
+                class="material striped" [rows]="listarProductosContrato" [headerHeight]="50"
+                [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50"
+                [scrollbarH]="tabla.scrollH">
+                <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
+                    [name]="col.name" [width]="col.width">
                     <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                    <span> {{ col.val ? col.val(row) : row[col.prop] }} </span>
-            </ng-template>
-            </ngx-datatable-column>
+                        <span> {{ col.val ? col.val(row) : row[col.prop] }} </span>
+                    </ng-template>
+                </ngx-datatable-column>
             </ngx-datatable>
         </div>
-
     </div>
 </div>
+<br><br>
+<div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+        <p></p>
+        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip style="width: max-content;
+                                display: block;
+                                text-align: center;
+                                min-width: 800px;
+                                color: white;
+                                background: hsl(223, 61%, 47%);">AGREGAR PRODUCTOS AL CONTRATO
+            </mat-chip>
+        </mat-chip-list>
+        <p></p>
+    </div>
+    <hr style="width:100%;">
+</div>
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center;">
+        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Clase</mat-label>
+            <textarea matInput>  </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>SubClase</mat-label>
+            <textarea matInput>  </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Codigo producto</mat-label>
+            <textarea matInput>  </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Descripcion</mat-label>
+            <textarea matInput [(ngModel)]="data">  {{data}} </textarea>
+        </mat-form-field>
+    </div>
+    <br>
+        <div class="div_center">
+            <button mat-stroked-button color="primary" style="height: 30px; width: 100px;"
+                (click)="buscarProducto($event)">
+                <span>Buscar</span>
+            </button>
+        </div>
+</div>
+
+

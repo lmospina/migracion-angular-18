@@ -5,6 +5,7 @@ import Settings from '../../lib/Settings';
 import Cnts from '../../lib/Constants';
 import { sql } from 'sql-formatter';
 import { C } from '@angular/cdk/keycodes';
+import { Session } from 'protractor';
 
 class Query {
     Error: Error;
@@ -19,10 +20,10 @@ class Query {
         this.Glb = new Global();
     }
     //, tipoBusqueda: string
-    async listarContratos(empresaId: string, bodegaId: string, terminoBusqueda: string){
+    async listarContratos(empresaId: string, bodegaId: string, terminoBusqueda: string) {
         //, 4: tipoBusqueda
         let filtroBusqueda = "";
-        let parametros = {1: empresaId, 2: bodegaId, 3:terminoBusqueda};
+        let parametros = { 1: empresaId, 2: bodegaId, 3: terminoBusqueda };
         if (terminoBusqueda < '0') {
             console.log("entra si no encuentra busqueda");
             filtroBusqueda = ` AND (c.tercero_id  ${Cnts.db.LIKE} :3) `;
@@ -35,7 +36,7 @@ class Query {
             parametros["3"] = '%' + terminoBusqueda + '%';
         }
 
-        let sql =`
+        let sql = `
         SELECT
             a.nombre_tercero,
             a.direccion,
@@ -80,6 +81,7 @@ class Query {
 
         where
             a.nombre_tercero  ${Cnts.db.LIKE} :3 OR c.tercero_id  ${Cnts.db.LIKE} :3
+        group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14, 15, 16, 17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33
         order by
             c.contrato_cliente_id desc
         `
@@ -89,8 +91,8 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
-    async actualizarContrato(datos){
-        let actualizar:any = {
+    async actualizarContrato(datos) {
+        let actualizar: any = {
             valor_contrato: datos.valor_contrato,
             dias_plazo: datos.dias_plazo,
             porcentaje_genericos: datos.porcentaje_genericos,
@@ -105,14 +107,14 @@ class Query {
 
         console.log('actualizar ******************************************', actualizar);
 
-        let query = knex("vnts_contratos_clientes").where("contrato_cliente_id" , datos.contrato_cliente_id).update(actualizar);
+        let query = knex("vnts_contratos_clientes").where("contrato_cliente_id", datos.contrato_cliente_id).update(actualizar);
         console.log(`query ::::::::::::::::::::::::`, this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el contrato');
     }
 
-    async listarVendedor(data){
-        let sql =`
+    async listarVendedor(data) {
+        let sql = `
         SELECT
             a.tipo_id_vendedor,
             a.vendedor_id,
@@ -132,23 +134,26 @@ class Query {
 
     }
 
-    async listadoProductosContrato(data){
-
-        let sql =`
+    async listadoProductosContrato(data) {
+        let sql = `
         SELECT
             a.contrato_cliente_id,
             a.codigo_producto,
             a.precio_pactado,
             a.justificacion,
-
+            c.costo_ultima_compra,
             b.sw_requiereautorizacion_despachospedidos as requiere_autorizacion,
-            fc_descripcion_producto(b.codigo_producto) as nombre_producto
+            fc_descripcion_producto(b.codigo_producto) as nombre_producto,
+            d.empresa_id
         from
             vnts_contratos_clientes_productos a
             left join inventarios_productos b on b.codigo_producto = a.codigo_producto
             left join inventarios c on c.codigo_producto = b.codigo_producto
+            left join vnts_contratos_clientes d on d.contrato_cliente_id = a.contrato_cliente_id and d.empresa_id = c.empresa_id
         where
-            a.contrato_cliente_id = ${data}
+            a.contrato_cliente_id = ${data} and d.empresa_id = c.empresa_id
+        group by 1,2,3,4,5,6,7,8
+        order by nombre_producto
         `
 
         const query = knex.raw(sql);
@@ -157,5 +162,6 @@ class Query {
         return this.Glb.rawSelectResponse(query);
 
     }
+    
 }
 export default Query;

@@ -61,6 +61,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
    * @param filtroBusqueda: string - valor a ser buscado
    */
   async buscarProducto(event) {
+    console.log("debe traer lo que se escribe al buscar***", event);
     this.loading = true;
     var obj = {
       tipobusqueda: this.tipobusquedaProducto['value'],
@@ -71,12 +72,10 @@ export class ListarProductosDocumentosComponent implements OnInit {
     console.log("buscar producto >>>>>>>>>> ", this.listProducto);
     this.loading = false;
     this.inicializarTabla('productos')
-
-
   }
 
   /**
-   * metodo que lista los tipo filtro para buscar productos 
+   * metodo que lista los tipo filtro para buscar productos
    */
   async tiposBusquedaProducto() {
     this.listaTipoBusquedaProducto = await this.ListarClientesDocumentosService.tiposBusquedaProductos();
@@ -84,7 +83,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   }
 
-  
+
   // ----------------------------------------------------------------------------------------------------------
   // --------------------------------------  METODO DE LISTA EXPANDIBLE  --------------------------------------
   // ----------------------------------------------------------------------------------------------------------
@@ -114,21 +113,21 @@ export class ListarProductosDocumentosComponent implements OnInit {
     */
    async listarLotes(producto) {
       console.log(producto);
-      
+
     var obj = {
       codigo:  producto.codigo_producto
     }
     this.listaLotes = await this.ListarClientesDocumentosService.listarLotes(obj);
     console.log("listaLotes >>>>>>>>>>>>>>>>>>>>>>>> ", this.listaLotes);
     this.data.producto = producto;
-    
+
     this.inicializarTabla('lotes')
   }
 
   /**
    * guarda el lote ne el temporal del documento
    * en caso de que sea el primer lote, crea el temporal
-   * @param lote 
+   * @param lote
    */
   async seleccionarLote(lote) {
     if (lote.Cantidad == null) {
@@ -152,7 +151,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
         var newDocumento = null;
         newDocumento = await this.ListarClientesDocumentosService.newDocTemporal(obj)
         console.log("newDocumento >>>>>>>>> ", newDocumento);
-  
+
         if (newDocumento != {} && newDocumento != null) {
           this.data.doc_tmp_id = newDocumento.payload.movimiento_temporal_id;
           this.guardarProductoTmp(lote);
@@ -160,30 +159,30 @@ export class ListarProductosDocumentosComponent implements OnInit {
         // this.dialogRef.close(newDocumento);
 
       } else {
-  
-        this.guardarProductoTmp(lote);  
+
+        this.guardarProductoTmp(lote);
       }
     }
 
   }
 
   /**
-   * 
+   *
    * @param lote guarda el producto el el temporal
    */
   async guardarProductoTmp(lote)
   {
     console.log("this.data.producto >>>>>>>>>>>>> ", this.data.producto);
-    
+
     var obj = {
       doc_tmp_id:this.data.doc_tmp_id,
       codigo_producto: this.data.producto.codigo_producto,
       total_costo: (lote.Cantidad * parseFloat(this.data.producto.costo)),
       disponible:  parseFloat(this.data.producto.cantidad_disponible),
-      lote: JSON.stringify(lote) 
+      lote: JSON.stringify(lote)
     }
     console.log("guardarProductoTmp obj >>> ", obj);
-    
+
 
     var agregarItem = await this.ListarClientesDocumentosService.agregarItem(obj)
     if (agregarItem.error) {
@@ -195,8 +194,8 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   /**
    * retorna la clase de acuerdo al tipo del producto
-   * @param id 
-   * @returns 
+   * @param id
+   * @returns
    */
   obtenerTipoProdcucto(id){
     return this.tiposProducto.find((item) => item.id == id);
@@ -237,7 +236,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
       this.columnasProdutos.cols = columnsProdutos;
     } else {
       console.log("LOTES>>>>>>>>>>>>>>>>>>>>>>>>>>");
-      
+
       let columnsLotes:any = [
           {name: 'lote', prop: 'lote', width: 225},
           {name: 'Fecha Vencimiento', prop: 'fecha_v', width: 250},
@@ -247,7 +246,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
       ];
       this.columnasLotes.cols = columnsLotes;
     }
-   
+
   }
   administrarVisibilidad(administrarColumnas) {
     administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";

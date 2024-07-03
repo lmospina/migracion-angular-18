@@ -3,20 +3,23 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 import Settings from '../../lib/Settings';
 import Cnts from '../../lib/Constants';
+import { sql } from 'sql-formatter';
+import { C } from '@angular/cdk/keycodes';
+import { Session } from 'protractor';
 
 class Query {
     Error: Error;
     Settings: any;
     Cnts: any;
-    Global: Global;
+    Glb: Global;
 
     constructor() {
         this.Error = new Error();
         this.Settings = Settings;
         this.Cnts = Cnts;
-        this.Global = new Global();
+        this.Glb = new Global();
     }
-
+    //, tipoBusqueda: string
     async listarContratos(empresaId: string, bodegaId: string, terminoBusqueda: string, tipoBusqueda: number, obj: any){
         console.log("obj >>>>>>>>>>>>>> ", obj);
 
@@ -30,52 +33,154 @@ class Query {
         let filtroContratos= "";
 
         if (obj.tipoBusqueda == 0) {
-            filtroContratos = `a.contrato_cliente_id::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
+            filtroContratos = `c.contrato_cliente_id::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
 
         }else if(obj.tipoBusqueda == 1){
-            filtroContratos = `a.descripcion::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
+            filtroContratos = `c.descripcion::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
 
         }else if(obj.tipoBusqueda == 2){
-            filtroContratos = `c.nombre_tercero::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
+            filtroContratos = `a.nombre_tercero::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
         }
 
 
 
 
             console.log('**********llega al query******');
-        let sql = `select
-                a.contrato_cliente_id,
-                a.empresa_id,
-                a.tercero_id,
-                a.descripcion,
-                c.nombre_tercero,
-                a.contrato_generico,
-                a.valor_contrato as contrato_valor,
-                e.nombre as contrato_vendedor,
-			    TO_CHAR(a.fecha_inicio, 'DD-MM-YYYY') as contrato_fecha_i,
-			    TO_CHAR(a.fecha_final,'DD-MM-YYYY') as contrato_fecha_f,
-                CASE
-                    WHEN a.contrato_generico = '1'
-                        THEN 'CONTRATO GENERICO'
-                    WHEN a.tipo_id_tercero IS NOT NULL
-                        THEN a.tipo_id_tercero||'-'||a.tercero_id
-                    WHEN a.codigo_unidad_negocio IS NOT NULL
-                        THEN d.codigo_unidad_negocio||' - '||d.descripcion
-                END as contrato_tipo
-			from vnts_contratos_clientes a
-            left join terceros_clientes b on a.tipo_id_tercero = b.tipo_id_tercero and a.tercero_id = b.tercero_id and a.empresa_id = b.empresa_id
-            left join terceros c on b.tipo_id_tercero = c.tipo_id_tercero and b.tercero_id = c.tercero_id
-            left join unidades_negocio d on a.codigo_unidad_negocio = d.codigo_unidad_negocio
-            inner join vnts_vendedores e on a.tipo_id_vendedor = e.tipo_id_vendedor and a.vendedor_id = e.vendedor_id
+        let sql = `SELECT DISTINCT
+            a.nombre_tercero,
+            a.direccion,
+            a.telefono,
+            a.email,
+            c.valor_contrato as contrato_valor,
+            c.contrato_cliente_id as numero_contrato,
+            c.empresa_id,
+            c.descripcion as descripcion_contrato,
+            TO_CHAR(c.fecha_inicio, 'mm-dd-yyyy') AS fecha_inicio,
+            TO_CHAR(c.fecha_final, 'dd-mm-yyyy') AS fecha_final,
+            c.tipo_id_tercero as tipo_documento,
+            c.tercero_id as documento,
+            c.codigo_unidad_negocio as unidad_negocio,
+            c.contrato_generico,
+            c.condiciones_cliente,
+            c.observaciones,
+            c.estado,
+            c.porcentaje_genericos,
+            c.porcentaje_marcas,
+            c.porcentajes_insumos,
+            c.tipo_id_vendedor,
+            c.vendedor_id,
+            c.valor_contrato,
+            c.saldo,
+            c.usuario_id,
+            TO_CHAR(c.fecha_registro, 'dd-mm-yyyy') AS fecha_registro,
+            c.facturar_iva,
+            c.sw_sincroniza,
+            c.sw_autorizacion,
+            c.sw_facturacion_agrupada,
+            c.dias_plazo,
+            c.cupo_credito,
+            e.descripcion as descripcion_unidad,
+            d.nombre as nombre_vendedor,
+            CASE
+                WHEN c.contrato_generico = '1'
+                    THEN 'CONTRATO GENERICO'
+                WHEN c.tipo_id_tercero IS NOT NULL
+                    THEN c.tipo_id_tercero||'-'||c.tercero_id
+                WHEN c.codigo_unidad_negocio IS NOT NULL
+                    THEN e.codigo_unidad_negocio||' - '||e.descripcion
+            END as contrato_tipo
+            from terceros a
+            left join terceros_clientes b on a.tipo_id_tercero = b.tipo_id_tercero and a.tercero_id = b.tercero_id
+            left join vnts_contratos_clientes c on b.empresa_id = c.empresa_id and b.tipo_id_tercero = c.tipo_id_tercero and b.tercero_id = c.tercero_id
+            inner join vnts_vendedores d on d.tipo_id_vendedor = c.tipo_id_vendedor and c.vendedor_id = d.vendedor_id
+            left join unidades_negocio e on c.codigo_unidad_negocio = e.codigo_unidad_negocio
+            left join vnts_contratos_clientes_productos f on c.contrato_cliente_id = f.contrato_cliente_id
             where ${filtroContratos}
-            order by a.contrato_cliente_id desc
+            order by c.contrato_cliente_id desc
             offset ${offset} limit ${elementosPorPagina}
             `;
         let query = knex.raw(sql, parametros);
-        console.log("Query de listar_contratos*******************************", this.Global.sql(query));
+        console.log("Query de listar_contratos*******************************", this.Glb.sql(query));
 
-        let result = await this.Global.builderSelectResponse(query)
-        return this.Global.checkQueryAll(result, 'Error al listar', null, null);
+        let result = await this.Glb.builderSelectResponse(query)
+        return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
     }
+
+    async actualizarContrato(datos) {
+        let actualizar: any = {
+            valor_contrato: datos.valor_contrato,
+            dias_plazo: datos.dias_plazo,
+            porcentaje_genericos: datos.porcentaje_genericos,
+            porcentaje_marcas: datos.porcentaje_marcas,
+            porcentajes_insumos: datos.porcentajes_insumos,
+            descripcion: datos.descripcion_contrato,
+            condiciones_cliente: datos.condiciones_cliente,
+            observaciones: datos.observaciones,
+            tipo_id_vendedor: datos.tipo_id_vendedor,
+            vendedor_id: datos.vendedor_id
+        };
+
+        console.log('actualizar ******************************************', actualizar);
+
+        let query = knex("vnts_contratos_clientes").where("contrato_cliente_id", datos.contrato_cliente_id).update(actualizar);
+        console.log(`query ::::::::::::::::::::::::`, this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el contrato');
+    }
+
+    async listarVendedor(data) {
+        let sql = `
+        SELECT
+            a.tipo_id_vendedor,
+            a.vendedor_id,
+            a.nombre as descripcion,
+            a.estado
+        from
+           vnts_vendedores a
+        where
+            a.estado = '1'
+        order by
+            a.nombre desc
+        `
+        const query = knex.raw(sql);
+        console.log("Query de listar_vendedores*******************************", this.Glb.sql(query));
+
+        return this.Glb.rawSelectResponse(query);
+
+    }
+
+    async listadoProductosContrato(data) {
+
+       let parametros = {1:data}
+
+        let sql = `
+        SELECT
+            a.contrato_cliente_id,
+            a.codigo_producto,
+            a.precio_pactado,
+            a.justificacion,
+            c.costo_ultima_compra,
+            b.sw_requiereautorizacion_despachospedidos as requiere_autorizacion,
+            fc_descripcion_producto(b.codigo_producto) as nombre_producto,
+            d.empresa_id
+        from
+            vnts_contratos_clientes_productos a
+            left join inventarios_productos b on b.codigo_producto = a.codigo_producto
+            left join inventarios c on c.codigo_producto = b.codigo_producto
+            left join vnts_contratos_clientes d on d.contrato_cliente_id = a.contrato_cliente_id and d.empresa_id = c.empresa_id
+        where
+            a.contrato_cliente_id = ${data} and d.empresa_id = c.empresa_id
+        group by 1,2,3,4,5,6,7,8
+        order by nombre_producto
+        `
+
+        const query = knex.raw(sql, parametros);
+        console.log("Query de listar_productos_contrato*******************************", this.Glb.sql(query));
+
+        let result = await this.Glb.builderSelectResponse(query)
+        return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
+
+    }
+
 }
 export default Query;

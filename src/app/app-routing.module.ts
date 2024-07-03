@@ -55,6 +55,7 @@ import { ValidacionEgresosComponent } from './component_modules/validaciondespac
 // import { EntradaSalidaComponent } from './component_modules/validaciondespachos/entrada-salida/entrada/entrada.component';
 import { EntradaSalidaAdministradorComponent } from './component_modules/validaciondespachos/entrada-salida/entrada-salida-administrador.component';
 import { ParametrizacionProductosClientesComponent } from './component_modules/ParametrizacionProductosClientes/parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
+import { ModificarContratosComponent } from './component_modules/ParametrizacionProductosClientes/modificar-contrato/modificar-contrato.component';
 import { AuditoriaContratosComponent } from './component_modules/auditorias/auditoria-contratos/auditoria-contratos.component';
 import { AuditoriaLotesComponent } from './component_modules/auditorias/auditoria-lotes/auditoria-lotes.component';
 import { GestionarMensajesComponent } from './component_modules/mensajeria/gestionar-mensajes/gestionar-mensajes.component';

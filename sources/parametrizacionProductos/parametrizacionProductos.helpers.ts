@@ -1,5 +1,6 @@
 import ParametrizacionProductosQuery from './parametrizacionProductos.query';
 import Error from '../../global_helpers/error/error.helpers';
+import TercerosController from '../terceros/terceros.controller';
 import Redis from '../../config/redis';
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -16,14 +17,19 @@ class ParametrizacionProductosHelper {
     Global: any;
 
     constructor() {
-      this.ParametrizacionProductosQuery = new ParametrizacionProductosQuery();
-      this.Error = new Error();
-      this.redis_client = new Redis().redis_client;
-      this.token_expiration = 60 * 60; //(1 hora (el valor es en segundos))
-      this.clave_temporal_expiracion = 60 * 3;//3 minuto;
-      this.ttl = promisify(this.redis_client.ttl).bind(this.redis_client);
-      this.Global = new Global();
+        this.ParametrizacionProductosQuery = new ParametrizacionProductosQuery();
+        this.Error = new Error();
+        this.redis_client = new Redis().redis_client;
+        this.token_expiration = 60 * 60; //(1 hora (el valor es en segundos))
+        this.clave_temporal_expiracion = 60 * 3;//3 minuto;
+        this.ttl = promisify(this.redis_client.ttl).bind(this.redis_client);
+        this.Global = new Global();
     }
+
+    tcrsCtl(): TercerosController { return new TercerosController(); }
+
+
+    //, tipoBusqueda: string
     async listarContratos(empresaId: string,bodegaId: string, terminoBusqueda: string, tipoBusqueda: number,obj: any){
         console.log('listarContratos helpers==============================================================>');
       const result = await this.ParametrizacionProductosQuery.listarContratos(empresaId, bodegaId,terminoBusqueda, tipoBusqueda, obj)
@@ -34,6 +40,20 @@ class ParametrizacionProductosHelper {
       })
       return result;
     }
+
+    async listarVendedor(data) {
+        const result = await this.ParametrizacionProductosQuery.listarVendedor(data)
+        if(result.error) throw result;
+        return result.payload;
+    }
+
+    async listadoProductosContrato(data){
+        console.log("Listar productos.................helper");
+        const result = await this.ParametrizacionProductosQuery.listadoProductosContrato(data)
+        if(result.error) throw result;
+        return result.payload;
+    }
+
 }
 
 export default ParametrizacionProductosHelper;

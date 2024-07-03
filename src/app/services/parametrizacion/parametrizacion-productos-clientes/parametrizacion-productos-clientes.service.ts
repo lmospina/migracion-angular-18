@@ -8,6 +8,7 @@ import { global } from '../../../helpers_g/global';
 })
 
 export class ParametrizacionProductosClientesService {
+
     constructor(private comunicacionesService: ComunicacionesService) { }
 
         emp: any = JSON.parse(localStorage.getItem('data') || '{}');
@@ -19,9 +20,16 @@ export class ParametrizacionProductosClientesService {
             return listaProductos;
         }
 
-        async obtenerContratos(obj: any){
-            var url = ApiRoutes.parametrizacionProductos.listarContratos;
-            const lista = await this.comunicacionesService.getRequest(url, obj, this.emp);
-            return lista;
+        async post(api, obj: any, modulo: any = 'parametrizacionProductos'){
+            var url = ApiRoutes[modulo][api];
+            const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp);
+            return listaProductos;
         }
+
+        async put(api, obj: any, id, modulo: any = 'parametrizacionProductos'){
+            var url = ApiRoutes[modulo][api];
+            const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp, id);
+            return listaProductos;
+        }
+
 }

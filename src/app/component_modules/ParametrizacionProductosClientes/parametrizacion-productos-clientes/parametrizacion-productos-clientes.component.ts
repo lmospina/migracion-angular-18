@@ -1,13 +1,13 @@
 import { Component, OnInit,AfterViewInit, ElementRef, Inject, ViewChild } from '@angular/core';
 import { ParametrizacionProductosClientesService } from '../../../services/parametrizacion/parametrizacion-productos-clientes/parametrizacion-productos-clientes.service';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from "@angular/router";
 import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import  ComunicacionesService  from '../../../services/comunicaciones.service';
 import { ModificacionParametrizacionComponent } from '../modificacion-parametrizacion/modificacion-parametrizacion.component';
+import { ModificarContratosComponent } from '../modificar-contrato/modificar-contrato.component';
 //import HttpParams  from 'winston/lib/winston/transports';
 import { format  } from 'date-fns'
 import Fecha from 'src/app/helpers_g/fecha';
@@ -137,6 +137,21 @@ async modificarParametrizacionProducto(row) {
     administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
     this.tabla.resizeTable(100);
   }
+  modificarContratoClien (row){
+   // let obj:any = {nombreTercero: row.nombre_tercero}
+    const dialogRef = this.dialog.open(ModificarContratosComponent, {
+            data: row,
+            maxWidth: '92vw',
+            maxHeight: '84vh',
+            width: '100%',
+            height: '100%',
+            panelClass:'icon-outside'
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+        console.log('The dialog was closed');
+      });
+  }
 
   toggle(col) {
     const isChecked = this.isChecked(col);
@@ -170,14 +185,15 @@ isChecked(col) {
   inicializarTabla() {
     let columns:any = [
 
-         {name: 'Contrato', prop: 'contrato_cliente_id', porcent: 8, initialIndex: 0 },
+         {name: 'Contrato', prop: 'numero_contrato', porcent: 8, initialIndex: 0 },
          {name: 'ID Cliente', prop: 'contrato_tipo', porcent: 8, initialIndex: 1 },
          {name: 'Nombre', prop: 'nombre_tercero', porcent: 27, initialIndex: 2 },
         //  {name: 'Fecha inicio', prop: 'contrato_fecha_i',  porcent: 9},
         //  {name: 'Fecha fin', prop: 'contrato_fecha_f', porcent: 9},
          {name: 'Valor', prop: 'contrato_valor', porcent: 8, initialIndex: 3 },
-         {name: 'vendedor', prop: 'contrato_vendedor', porcent: 10, initialIndex: 4 },
-         {name: 'Descripcion', prop: 'descripcion', porcent: 16, initialIndex: 5 },
+         {name: 'vendedor', prop: 'nombre_vendedor', porcent: 10, initialIndex: 4 },
+         {name: 'Descripcion', prop: 'descripcion_contrato', porcent: 16, initialIndex: 5 },
+         {name: 'Mod', prop: 'Mod', porcent: 6, initialIndex: 5 },
          {name: 'Estado', porcent: 6},
     ];
     this.columnas.cols = [...columns];

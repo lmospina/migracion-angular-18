@@ -548,6 +548,9 @@ const ApiRoutes = {
 
     parametrizacionProductos : {
         listarContratos: ruta('listarContratos', paramProductos),
+        actualizarContrato: ruta('actualizarContrato', paramProductos),
+        listarVendedor: ruta('listarVendedor', paramProductos),
+        listadoProductosContrato: ruta('listadoProductosContrato', paramProductos),
     },
 
     dispensacionHc : {

@@ -65,6 +65,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
    * @param filtroBusqueda: string - valor a ser buscado
    */
   async buscarProducto(event) {
+    console.log("debe traer lo que se escribe al buscar***", event);
     this.loading = true;
     var obj = {
       tipo_doc: this.data.tipo_doc,
@@ -84,7 +85,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
   }
 
   /**
-   * metodo que lista los tipo filtro para buscar productos 
+   * metodo que lista los tipo filtro para buscar productos
    */
   async tiposBusquedaProducto() {
     this.listaTipoBusquedaProducto = await this.ListarClientesDocumentosService.tiposBusquedaProductos();
@@ -92,7 +93,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   }
 
-  
+
   // ----------------------------------------------------------------------------------------------------------
   // --------------------------------------  METODO DE LISTA EXPANDIBLE  --------------------------------------
   // ----------------------------------------------------------------------------------------------------------
@@ -122,25 +123,25 @@ export class ListarProductosDocumentosComponent implements OnInit {
     */
    async listarLotes(producto) {
       console.log(producto);
-      
+
     var obj = {
       codigo:  producto.codigo_producto
     }
     this.listaLotes = await this.ListarClientesDocumentosService.listarLotes(obj);
     console.log("listaLotes >>>>>>>>>>>>>>>>>>>>>>>> ", this.listaLotes);
     this.data.producto = producto;
-    
+
     this.inicializarTabla('lotes')
   }
 
   /**
    * guarda el lote ne el temporal del documento
    * en caso de que sea el primer lote, crea el temporal
-   * @param lote 
+   * @param lote
    */
   async seleccionarLote(lote) {
     console.log("veamos el lote >>>> ", lote);
-    
+
     if (lote.Cantidad == null) {
       this._snackBar.open(`la cantidad esta vacia.`, 'e');
 
@@ -164,7 +165,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
         var newDocumento = null;
         newDocumento = await this.ListarClientesDocumentosService.newDocTemporal(obj)
         console.log("newDocumento >>>>>>>>> ", newDocumento);
-  
+
         if (newDocumento != {} && newDocumento != null) {
           this.data.doc_tmp_id = newDocumento.payload.movimiento_temporal_id;
           this.guardarProductoTmp(lote);
@@ -172,8 +173,8 @@ export class ListarProductosDocumentosComponent implements OnInit {
         // this.dialogRef.close(newDocumento);
 
       } else {
-  
-        this.guardarProductoTmp(lote);  
+
+        this.guardarProductoTmp(lote);
       }
     }
 
@@ -182,7 +183,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
   async seleccionar_producto_I007(producto)
   {
     console.log("producto >>> ", producto );
-    
+
     console.log("this.validarCampos(producto) >>>>>>>>>>>> ",this.validarCampos(producto));
     var validarCampos=this.validarCampos(producto);
     if (validarCampos.continuar==true)
@@ -208,7 +209,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
       this.data.doc_tmp_id = newDocTemporal.payload
       console.log("this.data.doc_tmp_id >>>>>> ", this.data.doc_tmp_id);
       console.log("newDocTemporal.payload >>>>>> ", newDocTemporal.payload);
-      
+
     }
 
     producto['doc_tmp_id'] =this.data.doc_tmp_id;
@@ -223,13 +224,13 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   async seleccionar_producto_E009 (producto)
   {
-    
+
     if ( this.tipoProducto  != '' && this.tipoProducto != producto.tipo_producto_id ) {
       var nomreTipoProducto = this.tabla.obtenerTipoProdcucto(this.tipoProducto);
       this._snackBar.open(`DEBE SELECCIONAR PRODUCTOS DEL TIPO ${nomreTipoProducto.name}`,'w');
       return;
     }else if (producto.cantidad <= 0) {
-      
+
       this._snackBar.open(`La cantidad no debe ser menor o igual a 0`,'w');
       return;
 
@@ -247,7 +248,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
   async seleccionar_producto_E017(producto) {
 
     var validaccion =this.validarCampos(producto);
-    
+
 
     if (producto.cantidad <= 0) {
       this._snackBar.open(`la cantidad no puede ser igual menor a 0`,'w');
@@ -259,16 +260,16 @@ export class ListarProductosDocumentosComponent implements OnInit {
       this._snackBar.open(`la cantidad no puede ser mayor a la existecia`,'w');
       return;
     }
-    
+
     if (this.data.doc_tmp_id === "" || this.data.doc_tmp_id === "00000") {
       var obj_new_cod= {
-        
+
         bodega_seleccionada: this.data.tercero,
         observacion: this.data.observacion,
         bodegas_doc_id: this.data.bodegas_doc_id
       }
 
-      
+
 
       let newDocTemporal = await this.ListarClientesDocumentosService.post('newDocTemporal', obj_new_cod, 'E017');
       if (this._snackBar.valError(newDocTemporal)) return;
@@ -279,7 +280,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
       ...producto,
       doc_tmp_id: this.data.doc_tmp_id,
       total_costo: producto.cantidad * producto.costo
-    } 
+    }
 
     let agregarItem = await this.ListarClientesDocumentosService.post('agregarItem', obj, 'E017');
     if (this._snackBar.valError(agregarItem)) return;
@@ -287,7 +288,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
 
   }
-  
+
   validarCampos(producto)
   {
 
@@ -308,7 +309,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
         continuar: true,
         msg:'Por favor verifique que todos los campos esten diligenciados'
       }
-    } 
+    }
      else if (diferenciaDeDias <= 0) {
       validacion = {
         continuar: true,
@@ -319,7 +320,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
     return validacion;
   }
   /**
-   * 
+   *
    * @param lote guarda el producto el el temporal
    */
   async guardarProductoTmp(lote)
@@ -329,10 +330,10 @@ export class ListarProductosDocumentosComponent implements OnInit {
       codigo_producto: this.data.producto.codigo_producto,
       total_costo: (lote.Cantidad * parseFloat(this.data.producto.costo)),
       disponible:  parseFloat(this.data.producto.cantidad_disponible),
-      lote: JSON.stringify(lote) 
+      lote: JSON.stringify(lote)
     }
     console.log("guardarProductoTmp obj >>> ", obj);
-    
+
 
     var agregarItem = await this.ListarClientesDocumentosService.agregarItem(obj)
     if (agregarItem.error) {
@@ -344,8 +345,8 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
   /**
    * retorna la clase de acuerdo al tipo del producto
-   * @param id 
-   * @returns 
+   * @param id
+   * @returns
    */
   obtenerTipoProdcucto(id){
     return this.tiposProducto.find((item) => item.id == id);
@@ -370,7 +371,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
     this.tiposBusquedaProducto()
     console.log("data en listarProductosBodegas>>> ", this.data);
     this.tipoProducto= (this.tipo_doc=='E009')?this.data.tipoProducto: null;
-    
+
   }
 
   /********************** INICIA CODIGO TABLA **********************/
@@ -383,7 +384,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
     if (this.tipo_doc =='E007') {
       if (tabla == 'productos') {
         console.log("productos>>>>>>>>>>>>>>>>>>>>>>>>>>");
-  
+
         let columnsProdutos:any = [
             {name: 'Codigo Producto', prop: 'codigo_producto', width: 225},
             {name: 'Descripcion', prop: 'descripcion', width: 450},
@@ -394,7 +395,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
         this.columnasProdutos.cols = columnsProdutos;
       } else {
         console.log("LOTES>>>>>>>>>>>>>>>>>>>>>>>>>>");
-        
+
         let columnsLotes:any = [
             {name: 'lote', prop: 'lote', width: 225},
             {name: 'Fecha Vencimiento', prop: 'fecha_v', width: 250},
@@ -443,10 +444,10 @@ export class ListarProductosDocumentosComponent implements OnInit {
       this.columnasProdutos.cols = columnsProdutos;
     }
 
-    
-   
+
+
   }
-  
+
 
 
   administrarVisibilidad(administrarColumnas) {

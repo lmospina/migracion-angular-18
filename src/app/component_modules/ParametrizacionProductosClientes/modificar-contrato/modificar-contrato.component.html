@@ -1,0 +1,192 @@
+<div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+        <p></p>
+        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip style="width: max-content;
+                                display: block;
+                                text-align: center;
+                                min-width: 800px;
+                                color: white;
+                                background: hsl(223, 61%, 47%);">ACTUALIZACIÓN DEL CONTRATO
+            </mat-chip>
+        </mat-chip-list>
+        <p></p>
+    </div>
+    <hr style="width:100%;">
+</div>
+
+<div layout="row" [style]="'padding-bottom: 5px;' +'text-align: center;position: relative;'">
+    <h1 class="mat-headline gray_title" style="margin-bottom:5px; display: inline;float: center;z-index: 1;">
+        Información del cliente </h1>
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center;">
+        <mat-form-field style="width: 15%; height: 50%;" class="dft_mr_top_15">
+            <mat-label>Tipo Doc</mat-label>
+            <textarea matInput> {{data.tipo_documento}} </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 30%; height: 50%;" class="dft_mr_top_15">
+            <mat-label>Documento</mat-label>
+            <textarea matInput> {{data.documento}} </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 30%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Nombre</mat-label>
+            <textarea matInput [(ngModel)]="data.nombre_tercero">{{data.nombre_tercero}}</textarea>
+        </mat-form-field>
+        <br>
+        <mat-form-field style="width: 15%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Teléfono</mat-label>
+            <textarea matInput> {{data.telefono}} </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 30%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Dirección</mat-label>
+            <textarea matInput> {{data.direccion}} </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 30%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Correo</mat-label>
+            <textarea matInput>  {{data.email}} </textarea>
+        </mat-form-field>
+    </div>
+
+</div>
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center;">
+        <div layout="row" [style]="'padding-bottom: 5px;' +'text-align: center;position: relative;'">
+            <h1 class="mat-headline gray_title" style="margin-bottom:5px; display: inline;float: center;z-index: 1;">
+                Detalle del contrato </h1>
+        </div>
+        <app-dft-select-srch-ngx style="width: 20%; height: 50%;margin-left: 5px;" [data]="vendedores"
+            [value]="vendedor" placeholder="Vendedor" class="dft_mr_right_5"
+            (valueChange)="asignar('vendedor',$event);"></app-dft-select-srch-ngx>
+        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Descripcion contrato</mat-label>
+            <textarea matInput [(ngModel)]="data.descripcion_contrato">  {{data.descripcion_contrato}} </textarea>
+        </mat-form-field>
+        <app-dft-date-picker style="width: 20%; height: 50%;margin-left: 5px;" _typeFecha="_fechaInicial"
+            class="dft_mr_right_5" placeholder="Fecha Inicio" (valueChange)="obtenerFecha('I', $event)">
+
+        </app-dft-date-picker>
+        <app-dft-date-picker style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_right_5"
+            (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>
+        <br>
+        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Valor Contrato</mat-label>
+            <textarea matInput [(ngModel)]="data.valor_contrato">  {{data.valor_contrato}} </textarea>
+        </mat-form-field>
+
+        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Dias Plazo</mat-label>
+            <textarea matInput [(ngModel)]="data.dias_plazo">  {{data.dias_plazo}} </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Porc. Genericos</mat-label>
+            <textarea matInput [(ngModel)]="data.porcentaje_genericos">  {{data.porcentaje_genericos}} </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Porc. Marca</mat-label>
+            <textarea matInput [(ngModel)]="data.porcentaje_marcas">  {{data.porcentaje_marcas}} </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Porc. Insumos</mat-label>
+            <textarea matInput [(ngModel)]="data.porcentajes_insumos">  {{data.porcentajes_insumos}} </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 25%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Condiciones cliente</mat-label>
+            <textarea matInput [(ngModel)]="data.condiciones_cliente">  {{data.condiciones_cliente}} </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 25%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Observaciones</mat-label>
+            <textarea matInput [(ngModel)]="data.observaciones">  {{data.observaciones}} </textarea>
+        </mat-form-field>
+        <br>
+        <div class="dft_flex dft_column dft_mr_top_10">
+            <div style="width: 100%;">
+                <mat-slide-toggle style="width: 20%; margin-left: 5px;" color="primary"
+                    class="cliente-farmacias-toggle dft_mr_right_5">Facturar Iva</mat-slide-toggle>
+                <mat-slide-toggle style="width: 20%; margin-left: 5px;" color="primary"
+                    class="cliente-farmacias-toggle dft_mr_right_5">Solicitar Autorización
+                </mat-slide-toggle>
+                <mat-slide-toggle style="width: 20%; margin-left: 5px;" color="primary"
+                    class="cliente-farmacias-toggle dft_mr_right_5">Sincronizar
+                </mat-slide-toggle>
+            </div>
+        </div>
+        <br>
+        <div class="div_center">
+            <button mat-stroked-button color="primary" style="height: 30px; width: 100px;"
+                (click)="actualizarContrato()">
+                <span>Actualizar</span>
+            </button>
+        </div>
+        <br><br>
+        <div>
+            <hr style="width:90%;">
+            <div layout="row" [style]="'padding-bottom: 5px;' +'text-align: center;position: relative;'">
+                <h1 class="mat-headline gray_title"
+                    style="margin-bottom:5px; display: inline;float: center;z-index: 1;">
+                    Productos & Medicamentos del contrato </h1>
+            </div>
+            <br>
+            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_
+                class="material striped" [rows]="listarProductosContrato" [headerHeight]="50"
+                [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50"
+                [scrollbarH]="tabla.scrollH">
+                <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
+                    [name]="col.name" [width]="col.width">
+                    <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+                        <span> {{ col.val ? col.val(row) : row[col.prop] }} </span>
+                    </ng-template>
+                </ngx-datatable-column>
+            </ngx-datatable>
+        </div>
+    </div>
+</div>
+<br><br>
+<div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+        <p></p>
+        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip style="width: max-content;
+                                display: block;
+                                text-align: center;
+                                min-width: 800px;
+                                color: white;
+                                background: hsl(223, 61%, 47%);">AGREGAR PRODUCTOS AL CONTRATO
+            </mat-chip>
+        </mat-chip-list>
+        <p></p>
+    </div>
+    <hr style="width:100%;">
+</div>
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center;">
+        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Clase</mat-label>
+            <textarea matInput>  </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>SubClase</mat-label>
+            <textarea matInput>  </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Codigo producto</mat-label>
+            <textarea matInput>  </textarea>
+        </mat-form-field>
+        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+            <mat-label>Descripcion</mat-label>
+            <textarea matInput [(ngModel)]="data">  {{data}} </textarea>
+        </mat-form-field>
+    </div>
+    <br>
+        <div class="div_center">
+            <button mat-stroked-button color="primary" style="height: 30px; width: 100px;"
+                (click)="buscarProducto($event)">
+                <span>Buscar</span>
+            </button>
+        </div>
+</div>
+
+

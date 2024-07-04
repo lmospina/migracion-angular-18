@@ -628,7 +628,7 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
     this.OrdenesCompraService.comunicacionesService.hideLoader()
     this.productosOrdenes = this.OrdenesCompraService.listaDetalleOrdenCompra(dataListDetalleOrdenCompra);
 
-    
+    this.OrdenesCompraService.comunicacionesService.showLoader()
     let validaProducto = this.productosOrdenes.find(item => item.codigo_producto == producto.codigo_producto)
     
     console.log("validaProducto ------------------ ", validaProducto);
@@ -665,19 +665,24 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
             }
             this.insertarProductoOrdenC(this.codigoOrdenCompra, this.codigoProducto, cantidad, valor, iva);
             this.eliminarFilaSeleccionada(rowIndex);
+            this.OrdenesCompraService.comunicacionesService.hideLoader()
           }else{
+            this.OrdenesCompraService.comunicacionesService.hideLoader()
             this._snackBar.open(" Debe ingresar una cantidad valida ","w")
           }
         }else{
           if (producto.cantidad > 0) {
             this.insertarProductoOrdenC(this.codigoOrdenCompra, this.codigoProducto, cantidad, valor, iva);
             this.eliminarFilaSeleccionada(rowIndex);
+            this.OrdenesCompraService.comunicacionesService.hideLoader()
           }else{
+            this.OrdenesCompraService.comunicacionesService.hideLoader()
             this._snackBar.open(" Debe ingresar una cantidad valida ","w")
           }
         }
       }
     }else{
+      this.OrdenesCompraService.comunicacionesService.hideLoader()
       this._snackBar.open(" No es posible insertar el mismo producto más de una vez en la orden de compra ","e")
     }
 

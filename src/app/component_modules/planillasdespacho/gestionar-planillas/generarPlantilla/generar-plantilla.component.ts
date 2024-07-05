@@ -151,10 +151,10 @@ export class GenerarPlantilla implements OnInit {
             let obj = {
                 numero_guia: this.numeroPlantilla,
                 transportador_id: this.valueTransportadora.id,
-                nombre_conductor: this.valueConductor,
+                nombre_conductor: this.valueConductor?.toUpperCase(),
                 observacion: this.valueObservacion,
                 numero_guia_externo: this.valueNumGuia,
-                numero_placa_externo: this.valueNumPlaca,
+                numero_placa_externo: this.valueNumPlaca?.toUpperCase(),
                 tipo_planilla: this.valueTipoGuia.value,
             }
 
@@ -323,6 +323,11 @@ export class GenerarPlantilla implements OnInit {
                 this.totalCajas += element.cantidad_cajas
                 this.totalNeveras += element.cantidad_neveras
                 this.totalBolsas += element.cantidad_bolsas
+
+                if (element.descripcion_destinoc === '' || element.descripcion_destinoc === null || element.descripcion_destinoc === undefined) {
+                    element.descripcion_destinoc = element.descripcion_destino
+                    element.direccion_destinoc = element.direccion_destino 
+                }
             });
 
         }
@@ -374,10 +379,10 @@ export class GenerarPlantilla implements OnInit {
         this.comunicacionesService.showLoader();
         let obj = {
             transportador_id: this.valueTransportadora.id,
-            nombre_conductor: this.valueConductor,
+            nombre_conductor: this.valueConductor?.toUpperCase(),
             observacion: this.valueObservacion,
             numero_guia_externo: this.valueNumGuia,
-            numero_placa_externo: this.valueNumPlaca,
+            numero_placa_externo: this.valueNumPlaca?.toUpperCase(),
             tipo_planilla: this.valueTipoGuia.value,
             numeroPlanilla: this.numeroPlantilla
         }

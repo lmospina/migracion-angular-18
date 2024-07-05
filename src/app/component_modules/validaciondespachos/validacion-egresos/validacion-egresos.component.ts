@@ -11,6 +11,7 @@ import  { NgDialogAnimationService }  from '../../../services/dialog.service';
 import { DialogFileUploadComponent } from 'src/app/component_utilities/dialog-file-upload/dialog-file-upload.component';
 import { NgxGalleryOptions, NgxGalleryImage, NgxGalleryAnimation } from '@kolkov/ngx-gallery';
 import { DepachoMultiple } from './multiple-despacho/multiple-despacho.component';
+import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
 
 //Paguina principal ------------------------------------------------
 // -----------------------------------------------------------------
@@ -89,7 +90,6 @@ export class ValidacionEgresosComponent implements OnInit {
   }
 
   async visualizar(row){
-    console.log("visualizar ---------------------------- ", row); 
     const dialogRef = this.dialog.open(AprobacionDespachoComponent,{
       data: {fechaInicial: this.fechaInicial, fechaFinal: this.fechaFinal, row: row},
       maxWidth: '95vw',
@@ -215,6 +215,8 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
   listaImagenes: any
   page = {limit: this.tabla.limit-11, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1}
 
+  validaGuardarODistribuir: any = 0
+
   constructor(public dialogRef: MatDialogRef<ValidacionEgresosComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     private comunicacionesService:ComunicacionesService,
@@ -243,8 +245,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
   }
   
   async ngOnInit(): Promise<void> {
-    console.log("AprobacionDespachoComponent --------------------- ", this.data);
-        
+            
     if (this.data?.row != undefined) {
       this.selectSalida = true
       await this.listarEmpresas(this.nombreEmpresa)
@@ -281,6 +282,14 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     }
   }
 
+  isButtonDisabled(): boolean {
+    return this.listaDocAdicionado.length <= 0 || this.platillaIdCreada !== undefined;
+  }
+
+  isButtonDisabled2(): boolean {
+    return this.documentosSeleccionados === undefined || this.platillaIdCreada !== undefined;
+  }
+
   async asignar(campo:string, $event){    
     this[campo] = $event
     if (campo == 'selectSalida') {
@@ -289,6 +298,10 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
         await this.listarEmpresas(this.nombreEmpresa)
         this.valueEmpresas = this.listaEmpresas[0]
       }else{
+        await this.listarEmpresas(this.nombreEmpresa)
+        this.valueEmpresas = this.listaEmpresas[0]
+        await this.consultarDocumentosUsuario()
+        this.valueDocumentos = this.listaDocumentos.find((item) => item.prefijo == 'EFC')
         this[campo] = $event.checked
         this.valueEmpresas = undefined
         this.valueDocumentos = undefined
@@ -460,6 +473,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
 
     if (this.documentosSeleccionados) {
       if (this.documentosSeleccionados.length > 0) {
+        
         if (multiplesDocumentosOtros.length > 1) {
           multiplesDocumentosOtros.forEach(function (row) {
             this.documentosSeleccionados.push(row);
@@ -474,8 +488,8 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
 
         let obj = {
           observacion: this.observacionValidacion,
-          estado: estado,
-          detalle: this.documentosSeleccionados
+          detalle: this.documentosSeleccionados,
+          selectSalida: this.selectSalida
         };
   
         await this.ejecutarServicioRegistroAprobacion(obj);
@@ -485,6 +499,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
           observacion: this.observacionValidacion,
           estado: estado,
           detalle: multiplesDocumentosOtros,
+          selectSalida: this.selectSalida
         }
 
         await this.ejecutarServicioRegistroAprobacion(obj);
@@ -537,8 +552,12 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
       let obj = {
         observacion: this.observacionValidacion,
         estado: estado,
-        detalle: documentos
+        detalle: documentos,
+        selectSalida: this.selectSalida
       };
+
+      console.log("this.valueNumero --------------------------- ", );
+      
 
       await this.ejecutarServicioRegistroAprobacion(obj);
       
@@ -547,20 +566,17 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
   }
 
   async verImagenes(){
-
     let response = await this.listarImagenes(this.platillaIdCreada)
+    this.countImagenes = this.listaImagenes.length
 
-    // const dialogRef = this.dialog.open(DialogGalleryComponent,{
     const dialogRef = this.dialog.open(galleryImageComponent,{
       data: response,
-      // maxWidth: '50vw',
-      // width: '100%',
-      // animation: { to: 'top' },
       disableClose: true,
     })
 
     dialogRef.afterClosed().subscribe(async result => {
-      
+      await this.listarImagenes(this.platillaIdCreada)
+      this.countImagenes = this.listaImagenes.length
     })
   }
 
@@ -571,20 +587,27 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
   
   seleccionMultiple(){
     const dialogRef = this.dialog.open(DepachoMultiple,{
-      data: {},
-      maxWidth: '60vw',
-      width: '100%',
+      data: {documentosSeleccionados: this.documentosSeleccionados, validaGuardarODistribuir: this.validaGuardarODistribuir},
+      width: '90vw',
+      height: '60vw',
+      maxWidth: '100vw',
+      maxHeight: '70vh'
       // animation: { to: 'top' },
       // disableClose: true,
     })
 
     dialogRef.afterClosed().subscribe(async result => {
-      if (result) {
-        console.log("IF DepachoMultiple al salir multipleDoc --------------------- ", result);
-        this.documentosSeleccionados = result
+      
+      if (result.multiplesDespachos) {
+        result.multiplesDespachos.forEach(element => {
+          element['cantidadCajas'] = element.cajas
+          element['cantidadNeveras'] = element.nevera
+          element['cantidadBolsas'] = element.bolsa
+        });
+        this.documentosSeleccionados = result.multiplesDespachos
+        this.validaGuardarODistribuir = result.validaGuardarODistribuir
+        this.valueObservacion = ''
         await this.llenarObservacion(0)
-      }else{
-        console.log("ELSE DepachoMultiple al salir multipleDoc --------------------- ", result);
       }
       
     })
@@ -637,7 +660,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     this.valueBolsa = cantidadBolsas
     this.valueObservacion = this.observacionValidacion
   }
-  
+ 
 
   //-----------------------------------Tabla-----------------------------------//
 
@@ -672,7 +695,6 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     if(this._snackBar.valError(result)) return []
     this._snackBar.open('Se guardo el despacho correctamente', 's')
     this.platillaIdCreada = result.payload.id_aprobacion_planillas
-    console.log("ejecutarServicioRegistroAprobacion --------------------- ", result);
 
     let info = {
       prefijo: 0,
@@ -686,6 +708,8 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     }
 
     let resultado = await this.listarDespachosAprobados(info)
+    console.log("listarDespachosAprobados ---------------- ", resultado);
+    
 
     this.platillaIdCreada = resultado[0].id_aprobacion_planillas
     this.valuePrefijoM = resultado[0].prefijo
@@ -695,7 +719,9 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     this.valueBolsa = resultado[0].cantidad_bolsas
     this.valueObservacion = resultado[0].observacion
 
-    console.log("result listarDespachosAprobados --------------------- ", result);
+    console.log("this.valueNumero -------------------------- ", this.valueNumero, '\nthis.valuePrefijoM ------------------ ', this.valuePrefijoM);
+    
+    return
     // return this.listaEmpresas = result.payload
   }
 
@@ -728,6 +754,15 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
   async cargarArchivo(file: any){
     const formData = new FormData();
     formData.append('files', file);
+
+    // this.platillaIdCreada = resultado[0].id_aprobacion_planillas
+    // this.valuePrefijoM = resultado[0].prefijo
+    // this.valueNumero = resultado[0].numero
+    // this.valueCaja = resultado[0].cantidad_cajas
+    // this.valueNevera = resultado[0].cantidad_neveras
+    // this.valueBolsa = resultado[0].cantidad_bolsas
+    // this.valueObservacion = resultado[0].observacion
+
     if (this.selectSalida) {
       if (this.listaDocAdicionado.length <= 0 && this.platillaIdCreada == undefined) {
         this._snackBar.open('Se debe adicionar el documento para poder cargar el archivo', 'w')
@@ -736,11 +771,11 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
         for(let i = 0; i < file.length; i++) {
           // const name = this.valueNumero+'-'+file[i].name
           const extension = this.obtenerExtension(file[i].name);
-          const name = this.valueCompletos.valuePrefijoM+'-'+this.valueCompletos.valueNumero+'-'+this.random.string(7)+'.'+extension
+          const name = this.valuePrefijoM+'-'+this.valueNumero+'-'+this.random.string(7)+'.'+extension
           formData.append('files', file[i], name);
           formData.append('nameFile', name)
-          formData.append('numero', this.valueCompletos.valueNumero)
-          formData.append('prefijo', this.valueCompletos.valuePrefijoM)
+          formData.append('numero', this.valueNumero)
+          formData.append('prefijo', this.valuePrefijoM)
           formData.append('idPlantilla', this.platillaIdCreada)          
         }
         let reponse = await this.vdService.upload('uploadFile', formData)
@@ -757,15 +792,14 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
         this._snackBar.open('Se debe diligenciar el numero para poder cargar las imagenes', 'w')
         return
       }else{
-        console.log("todo correcto false ---------------- ", this.valueDocumentos);
         for(let i = 0; i < file.length; i++) {
           // const name = this.valueDocumentos.prefijo+'-'+this.valueNumero+'-'+file[i].name
           const extension = this.obtenerExtension(file[i].name);
-          const name = this.valueCompletos.valuePrefijoM+'-'+this.valueCompletos.valueNumero+'-'+this.random.string(7)+'.'+extension
+          const name = this.valuePrefijoM+'-'+this.valueNumero+'-'+this.random.string(7)+'.'+extension
           formData.append('files', file[i], name);
           formData.append('nameFile', name)
-          formData.append('numero', this.valueCompletos.valueNumero)
-          formData.append('prefijo', this.valueCompletos.valuePrefijoM)
+          formData.append('numero', this.valueNumero)
+          formData.append('prefijo', this.valuePrefijoM)
           formData.append('idPlantilla', this.platillaIdCreada)
         }
         let reponse = await this.vdService.upload('uploadFile', formData)
@@ -805,67 +839,75 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
 export class galleryImageComponent implements OnInit {
 
   galleryOptions: NgxGalleryOptions[];
-  galleryImages: NgxGalleryImage[];
+  galleryImages: any[];
   arrayImagenes: any = []
  
   constructor(public dialogRefG: MatDialogRef<galleryImageComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
-  ) {}
-
-  ngOnInit(): void {
+    private vdService:validacionDespachosService,
+    private _snackBar: SnackBarService,
+    public dialog: MatDialog,
+  ) {
     this.galleryOptions = [
       {
         width: '600px',
         height: '400px',
-        // thumbnailsColumns: 4,
-        arrowPrevIcon: 'fa fa-chevron-left',
-        arrowNextIcon: 'fa fa-chevron-right',
-        imageAnimation: NgxGalleryAnimation.Slide
-      },{
-        breakpoint: 800,
-        width: '100%',
-        height: '600px',
-        imagePercent: 80,
-        thumbnailsPercent: 20,
-        thumbnailsMargin: 20,
-        // thumbnailMargin: 20
-      },{
-        breakpoint: 400,
-        preview: false
-      },{ 
-        previewZoom: true, 
-        previewRotate: true 
-      },{ 
-        breakpoint: 500, 
-        width: "300px", 
-        height: "300px", 
-        thumbnailsColumns: 3 
-      },{ 
-        breakpoint: 300, 
-        width: "100%", 
-        height: "200px", 
-        thumbnailsColumns: 2 
+        thumbnailsColumns: 4,
+        imageAnimation: NgxGalleryAnimation.Slide,
+        imageActions: [
+          {
+            icon: 'fas fa-trash-alt',
+            onClick: (event: Event, index: number) => this.deleteImage(index),
+            titleText: 'delete'
+          }
+        ]
       }
-    ]
+    ];
 
-    this.data.forEach(item => {
-      this.arrayImagenes.push({
-        small: '../../../assets/documents_uploaded/'+item.path,
-        medium: '../../../assets/documents_uploaded/'+item.path,
-        big: '../../../assets/documents_uploaded/'+item.path,
-        id: item
-      })
-    })
-
-    this.galleryImages = this.arrayImagenes
-
-    console.log("this.galleryImages -------------------------- ", this.galleryImages);
+  }
+  
+  ngOnInit(): void {
+    const baseUrl = "../../../assets/documents_uploaded/"
+  
+    this.galleryImages = this.data.map(img => {
+      return {
+        small: baseUrl + img.path,  // Puedes cambiar por diferentes URLs si es necesario
+        medium: baseUrl + img.path,
+        big: baseUrl + img.path,
+        path: img.path,
+        id: img.id,  // Convertir ID a string si es necesario
+        id_aprobacion: img.id_aprobacion
+      } as NgxGalleryImage;
+    });
   }
 
-  onImageClick(event: any) {
-    // event.index te dará el índice de la imagen clicada
-    const clickedImage = this.galleryImages[event.index];
-    console.log(clickedImage); // Aquí puedes manejar la información de la imagen clicada
+  deleteImage(index: number): void {
+    // Obtener ID de la imagen a eliminar
+    const imageId = this.galleryImages[index].id;
+    const image = this.galleryImages[index].path;
+
+    // Llamar al servicio de eliminación aquí, pasando `imageId` como parámetro
+    // TuServicioDeEliminación.eliminarImagen(imageId).subscribe(...);
+    const dialogRef = this.dialog.open(DialogConfirmarComponent, {
+      data: {title: 'Mensaje del Sistema', mensaje: 'Desea eliminar la imagen', _quitarBotones:false},
+    });
+
+    dialogRef.afterClosed().subscribe(async result => {
+      if (result) {
+        this.eliminarImagen(imageId, image)
+        // Eliminar la imagen del array de imágenes
+        this.galleryImages.splice(index, 1);
+      }
+    })
+  }
+
+  async eliminarImagen(id, imagen){
+    this.vdService.comunicacionesService.showLoader()
+    let result = await this.vdService.post('eliminarImagen', {id: id, imagen: imagen})
+    this.vdService.comunicacionesService.hideLoader()
+    if(this._snackBar.valError(result)) return []
+    this._snackBar.open('Se elimino la imagen correctamente', 's')
+    return result
   }
 
 }

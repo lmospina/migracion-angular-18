@@ -11,6 +11,12 @@ import { glob } from '../../global_helpers/glob';
 import GlobalQry from './../global/global.query';
 import TercerosQry from './../terceros/terceros.query';
 import platillasQry from './../planillasDespacho/planillasDespacho.query';
+import { promises as fs } from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 class RotulosHelper {
     vdQry: ValidacionDespachosQuery;
@@ -20,6 +26,8 @@ class RotulosHelper {
     // bdcQry: bodegasDocumentoQuery;
     Err: Error;
     Glb: Global;
+
+    
 
     constructor() {
         this.vdQry = new ValidacionDespachosQuery()
@@ -202,9 +210,6 @@ class RotulosHelper {
     }
     
     async registrarAprobacion(obj:any){
-        // const trx = await this.vdQry.knex.transaction();
-        console.log("registrarAprobacion helpers ----------------------- ",obj );
-
         var args = obj;
         var totalCajas = 0;
         var totalNeveras = 0;
@@ -232,19 +237,28 @@ class RotulosHelper {
         
         let result = await this.vdQry.registrarAprobacion(obj, trx);
         if (result.length > 0) {
+            console.log("entra aqui --------------------- ");
+            
             idPlanilla = result[0].id_aprobacion_planillas
-            await this.__registrarDetalleAprobacion(idPlanilla, obj.detalle, obj.usuarioId, trx)
+            await this.__registrarDetalleAprobacion(idPlanilla, obj.detalle, obj.usuarioId, obj, trx)
         }else{
             if(!trxn) trx.rollback();
             throw {msg: 'Fallo al registrar aprobacion'};
         }
 
+        // if(!trxn) trx.rollback();
         if(!trxn) trx.commit();
         return {id_aprobacion_planillas: idPlanilla}
     }
 
-    async __registrarDetalleAprobacion(idPlanilla, documentos, usuario_id, trx){
-        let result = await this.vdQry.registrarDetalleAprobacion(idPlanilla, documentos, trx)
+    async __registrarDetalleAprobacion(idPlanilla, documentos, usuario_id, obj, trx){
+
+        console.log("entra en __registrarDetalleAprobacion ------------------------ ");
+        
+        
+        let result = await this.vdQry.registrarDetalleAprobacion(idPlanilla, documentos, obj, trx)
+        console.log("result ------------------------ ", result);
+        
 
         documentos.estadoPedido = ''
         documentos.tipo = ''
@@ -252,6 +266,8 @@ class RotulosHelper {
         await this.vdQry.modificarEstadoPedido(documentos, trx)
 
         await this.vdQry.registraEstadoPedido(documentos, usuario_id, trx)
+
+        return
     }
 
     async uploadFile(obj:any){
@@ -343,6 +359,27 @@ class RotulosHelper {
         };
         let response = await plntQry.documentosDespachosPorFarmacia(parametros)
         return response
+    }
+
+    async eliminarImagen(obj:any, trxn = null){
+        let trx = trxn ? trxn : await this.vdQry.knex.transaction();
+        glob.trx = trx;
+        
+        let result = await this.vdQry.eliminarImagen(obj, trx)
+        if (result > 0) {
+            const basePath = path.join(__dirname, '../../src/assets/documents_uploaded/');
+            const filePath = path.join(basePath, obj.imagen);
+
+            // Elimina el archivo del sistema de archivos
+            await fs.unlink(filePath);
+
+            if(!trxn) trx.commit();
+        }else{
+            if(!trxn) trx.rollback();
+            throw {msg: 'Ocurrio un error al eliminar imagen'}
+        }
+
+        return
     }
      
 }

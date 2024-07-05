@@ -304,4 +304,20 @@ export default class validacionDespachosController {
         let response = await this.vdHlp.documentosDespachosPorFarmacia(data);
         res.send(this.Global.r({ error: false, payload: response }));
     }
+
+    /**
+        * +Descripcion: Eliminar imagenes
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async eliminarImagen(req:any, res:any){
+        var data: any = req.body
+        let campos = [
+            {op: 'id', txt: 'Id imagen'},
+        ]
+        let validacion = this.Global.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        data.serverUrl = this.Global.getReqReferer(req)
+        let response = await this.vdHlp.eliminarImagen(data);
+        res.send(this.Global.r({ error: false, payload: response }));
+    }
 }

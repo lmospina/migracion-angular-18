@@ -31,12 +31,17 @@
             <mat-icon class="cursor-pointer" matSuffix (click)="buscarProductos()">search</mat-icon>
         </mat-form-field>
 
+        <button class="btn_primary dft_mr_right_10 dft_mr_left_10" mat-raised-button (click)="buscarProductos()">
+            <mat-icon>search</mat-icon>
+            Buscar
+        </button>
     </div>
 </div>
 
-<div style="align-self: center; width: 100%; margin-bottom: 15px;">
+<div style="align-self: center; width: 100%; margin-bottom: 15px;" >
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
         #my_table_ class="material striped"
+        [ngClass]="{'material': true, 'specific-style': true}"
         [rows]="listaDesAprobados"
         [headerHeight]="50"
         [columnMode]="tabla.ColumnMode.force"

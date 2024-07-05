@@ -37,12 +37,16 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
   multiplesDespachos: any = []
   seleccionMultiple: string | null = null;
 
+  documentosSeleccionados: any = 0
+
   page = {limit: (this.tabla.limit - 15), count: (this.tabla.limit - 15)*2, offset: 0, pageSize: (this.tabla.limit - 15), number: 1}
   paginaActual: number = 1
   columnas:any = {...this.tabla.columnas}
   opened_:  boolean
   loading: boolean = false
   @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
+
+  validaGuardarODistribuir: any = 0
 
   constructor(public dialogRef: MatDialogRef<AprobacionDespachoComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
@@ -67,6 +71,8 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    this.documentosSeleccionados = this.data.documentosSeleccionados
+    this.validaGuardarODistribuir = this.data.validaGuardarODistribuir
     this.subscribeOpenedMenu()
     this.inicializarTabla();
     this.tabla.resizeTable(600);
@@ -81,9 +87,12 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
     // Marcar el seleccionado solo si anteriormente no estaba marcado
     selectedItem.checked = !currentlyChecked;
     
-    if (selectedItem.checked) {
+    if (selectedItem.checked && this.validaGuardarODistribuir !== 1) {
       this.seleccionMultiple = selectedItem.value;
     } else {
+      this.seleccion.forEach(item => {
+        item.checked = false; // Desmarcar todos primero
+      });
       this.seleccionMultiple = null;
     }
     
@@ -98,22 +107,6 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
       await this.documentosDespachosPorCliente('')
     }else if(campo == 'valueFarmacias'){
       await this.documentosDespachosPorFarmacia('')
-    }else if(campo == 'check'){
-      if ($event.check) {
-        this.multiplesDespachos.push($event)
-        if (this.seleccionMultiple == 'Cajas') {
-          this.multiplesDespachos[0].cajas = this.cantidadMultiple
-        }else if (this.seleccionMultiple == 'Neveras'){
-          this.multiplesDespachos[0].nevera = this.cantidadMultiple
-        }else if (this.seleccionMultiple == 'Bolsas'){
-          this.multiplesDespachos[0].bolsa = this.cantidadMultiple
-        }
-      }else{
-        let index = this.multiplesDespachos.findIndex(obj => obj.numero == $event.numero)
-        if (index !== -1) {
-          this.multiplesDespachos.splice(index, 1);
-        }
-      }
     }
   }
 
@@ -136,10 +129,20 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
   }
 
   async distribuirCajas(){
+    this.documentosSeleccionados = 2 // 2 es igual guardar cambios distruyendo
     if (!this.selectTipo) { //Clientes
       if (this.valueClientes != undefined) {
+
+        this.multiplesDespachos = this.listaDocDespacho.filter(doc => doc.check === true);
+
         if (this.multiplesDespachos.length > 0) {
-          this.dialogRef.close(this.multiplesDespachos);
+          this.aplicarDistribucionMultiplesDespachos(this.multiplesDespachos);
+
+          let obj = {
+            validaGuardarODistribuir: this.validaGuardarODistribuir,
+            multiplesDespachos: this.multiplesDespachos
+          }
+          this.dialogRef.close(obj);
         }else{
           this._snackBar.open('Se debe seleccionar documentos','w')
           return
@@ -150,8 +153,17 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
       }      
     }else {
       if (this.valueFarmacias != undefined) {
+
+        this.multiplesDespachos = this.listaDocDespacho.filter(doc => doc.check === true);
+
         if (this.multiplesDespachos.length > 0) {
-          this.dialogRef.close(this.multiplesDespachos);
+          this.aplicarDistribucionMultiplesDespachos(this.multiplesDespachos);
+
+          let obj = {
+            validaGuardarODistribuir: this.validaGuardarODistribuir,
+            multiplesDespachos: this.multiplesDespachos
+          }
+          this.dialogRef.close(obj);
         }else{
           this._snackBar.open('Debe seleccionar un cliente','w')
           return
@@ -163,11 +175,40 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
     }
   }
 
+  aplicarDistribucionMultiplesDespachos(multiplesDespachos: any[]): void {
+    multiplesDespachos.forEach((doc, index) => {
+      if (index === 0) { // Solo aplicar a el primer documento seleccionado
+        if (this.seleccionMultiple === 'Cajas') {
+          doc.cajas = this.cantidadMultiple;
+        } else if (this.seleccionMultiple === 'Neveras') {
+          doc.nevera = this.cantidadMultiple;
+        } else if (this.seleccionMultiple === 'Bolsas') {
+          doc.bolsa = this.cantidadMultiple;
+        }
+      } else {
+        doc.cajas = doc.nevera = doc.bolsa = 0; // Asegurar que otros documentos no reciban nada
+      }
+    });
+  }
+
+
   async guardarDocumentosSeleccionados(){
-    if (!this.selectTipo) { //Clientes
+    this.validaGuardarODistribuir = 1 // 1 es igual guardar cambios manual
+    if (!this.selectTipo) {  //Clientes
       if (this.valueClientes != undefined) {
+
+        this.multiplesDespachos = this.listaDocDespacho.filter(doc => doc.check === true);
+        
         if (this.multiplesDespachos.length > 0) {
-          this.dialogRef.close(this.multiplesDespachos);
+
+          this.aplicarCantidadATodos(this.multiplesDespachos);
+          
+          let obj = {
+            validaGuardarODistribuir: this.validaGuardarODistribuir,
+            multiplesDespachos: this.multiplesDespachos
+          }
+          this.dialogRef.close(obj);
+
         }else{
           this._snackBar.open('Se debe seleccionar documentos','w')
           return
@@ -176,10 +217,20 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
         this._snackBar.open('Debe seleccionar un cliente','w')
         return
       }      
-    }else {
+    }else { //Farmacias
       if (this.valueFarmacias != undefined) {
+
+        this.multiplesDespachos = this.listaDocDespacho.filter(doc => doc.check === true);
+
         if (this.multiplesDespachos.length > 0) {
-          this.dialogRef.close(this.multiplesDespachos);
+
+          this.aplicarCantidadATodos(this.multiplesDespachos);
+          let obj = {
+            validaGuardarODistribuir: this.validaGuardarODistribuir,
+            multiplesDespachos: this.multiplesDespachos
+          }
+          this.dialogRef.close(obj);
+
         }else{
           this._snackBar.open('Debe seleccionar un cliente','w')
           return
@@ -187,6 +238,31 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
       }else{
         this._snackBar.open('Debe seleccionar la farmacia','w')
         return
+      }
+    }
+  }
+
+  aplicarCantidadATodos(multiplesDespachos: any[]): void {
+    multiplesDespachos.forEach(doc => {
+      if (this.seleccionMultiple === 'Cajas') {
+        doc.cajas = this.cantidadMultiple;
+      } else if (this.seleccionMultiple === 'Neveras') {
+        doc.nevera = this.cantidadMultiple;
+      } else if (this.seleccionMultiple === 'Bolsas') {
+        doc.bolsa = this.cantidadMultiple;
+      }
+    });
+  }
+
+  actualizarDocumentosSeleccionados(listaDocDespacho, documentosSeleccionados) {
+    for (let docSeleccionado of documentosSeleccionados) {
+      for (let docDespacho of listaDocDespacho) {
+        if (docDespacho.prefijo === docSeleccionado.prefijo && docDespacho.numero === docSeleccionado.numero) {
+          docDespacho.check = docSeleccionado.check;
+          docDespacho.cajas = docSeleccionado.cajas;
+          docDespacho.nevera = docSeleccionado.nevera;
+          docDespacho.bolsa = docSeleccionado.bolsa;
+        }
       }
     }
   }
@@ -234,6 +310,7 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
   }
 
   async documentosDespachosPorCliente(terminoBusqueda){
+    this.vdService.comunicacionesService.showLoader()
     this.loading = true
     let obj = {
       tipo_id: this.valueClientes.tipo_id_tercero,
@@ -245,9 +322,16 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
     }
 
     let result = await this.vdService.get('documentosDespachosPorCliente', obj)
+    this.vdService.comunicacionesService.hideLoader()
     if(this._snackBar.valError(result)) return []
     this.loading = false
-    return this.listaDocDespacho = result.payload
+    let resultDocumentos = result.payload.filter(doc => doc.estado_documento == 0);
+
+    if (this.documentosSeleccionados && this.documentosSeleccionados.length > 0) {
+      this.actualizarDocumentosSeleccionados(resultDocumentos, this.documentosSeleccionados);
+    }
+
+    return this.listaDocDespacho = resultDocumentos
   }
 
   async documentosDespachosPorFarmacia(terminoBusqueda){
@@ -264,7 +348,14 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
     let result = await this.vdService.get('documentosDespachosPorFarmacia', obj)
     if(this._snackBar.valError(result)) return []
     this.loading = false
-    return this.listaDocDespacho = result.payload
+    let resultDocumentos = result.payload.filter(doc => doc.estado_documento == 0);
+
+    if (this.documentosSeleccionados && this.documentosSeleccionados.length > 0) {
+      this.actualizarDocumentosSeleccionados(resultDocumentos, this.documentosSeleccionados);
+    }
+    return this.listaDocDespacho = resultDocumentos
   }
+
+  
 
 }

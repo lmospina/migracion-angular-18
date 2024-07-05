@@ -83,6 +83,9 @@ router.route('/registrarAprobacion')
 router.route('/uploadFile')
     .post( upload.array('files'), (req:any, res:any) =>tcWrapper(validacionD.uploadFile, wrap, req, res)())
 
+router.route('/eliminarImagen')
+    .post((req:any, res:any) => tcWrapper(validacionD.eliminarImagen, wrap, req, res)());
+
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

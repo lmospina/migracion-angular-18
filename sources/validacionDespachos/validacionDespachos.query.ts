@@ -495,10 +495,17 @@ class ValidacionDespachosQuery {
 
     async registrarAprobacion(obj, transaccion = null){
 
-        let sql = "INSERT INTO aprobacion_despacho_planillas (empresa_id, observacion, fecha_registro, cantidad_cajas, cantidad_neveras, cantidad_bolsas, usuario_id) \
-                        VALUES ( :1, :2,  NOW(), :3, :4, :5, :6) returning id_aprobacion_planillas"
+        let sw_otras_salidas = ''
+        if (obj.selectSalida) {
+            sw_otras_salidas = '1'
+        }else if (!obj.selectSalida){
+            sw_otras_salidas = '0'
+        }
 
-        let query = knex.raw(sql, {1: obj.empresaId, 2: obj.observacion, 3: obj.cantidadTotalCajas, 4: obj.cantidadTotalNeveras, 5: obj.cantidadTotalBolsas, 6: obj.usuarioId})
+        let sql = "INSERT INTO aprobacion_despacho_planillas (empresa_id, observacion, fecha_registro, cantidad_cajas, cantidad_neveras, cantidad_bolsas, usuario_id, sw_otras_salidas) \
+                        VALUES ( :1, :2,  NOW(), :3, :4, :5, :6, :7) returning id_aprobacion_planillas"
+
+        let query = knex.raw(sql, {1: obj.empresaId, 2: obj.observacion, 3: obj.cantidadTotalCajas, 4: obj.cantidadTotalNeveras, 5: obj.cantidadTotalBolsas, 6: obj.usuarioId, 7: sw_otras_salidas})
         if (transaccion) 
             query.transacting(transaccion)
         // console.log("registrarAprobacion Query ---------------------------------- ", query.toString())
@@ -506,7 +513,14 @@ class ValidacionDespachosQuery {
         return this.Glb.checkQueryAll(result, 'Se ha presentado un error al insertar la aprobacion.', null, null, transaccion)
     }
 
-    async registrarDetalleAprobacion(idPlanilla, obj, transaccion = null){
+    async registrarDetalleAprobacion(idPlanilla, obj, cabecera, transaccion = null){
+
+        let sw_otras_salidas = ''
+        if (obj.selectSalida) {
+            sw_otras_salidas = '1'
+        }else if (!obj.selectSalida){
+            sw_otras_salidas = '0'
+        }
         
         let query = knex('aprobacion_despacho_planillas_d').returning('id_aprobacion_planillas').insert(obj.map(documentos =>{
             return {
@@ -516,7 +530,7 @@ class ValidacionDespachosQuery {
                 cantidad_cajas: parseInt(documentos.cantidadCajas),
                 cantidad_neveras: parseInt(documentos.cantidadNeveras),
                 cantidad_bolsas: parseInt(documentos.cantidadBolsas),
-                sw_otras_salidas: documentos.estado,
+                sw_otras_salidas: sw_otras_salidas,
             }
         }))
         if (transaccion) 
@@ -685,6 +699,18 @@ class ValidacionDespachosQuery {
         // console.log("listarNumeroPrefijoOtrasSalidas Query ---------------------------------- ", this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query , true);
         return this.Glb.checkQueryAll(result);
+    }
+
+    async eliminarImagen(obj:any, transaccion = null){
+        let query = knex("aprobacion_despacho_planillas_imagenes").
+            del().
+            where("id", obj.id)
+
+        if (transaccion) 
+            query.transacting(transaccion)
+        console.log("eliminarImagen Query ---------------------------------- ", this.Glb.sql(query))
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion)
+        return await this.Glb.checkQueryAll(result, 'Se ha presentado un error al eliminar imagen.', null, null, transaccion)
     }
 }
 

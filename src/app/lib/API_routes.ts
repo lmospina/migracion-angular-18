@@ -616,6 +616,7 @@ const ApiRoutes = {
         listarClientesCiudad: ruta('listarClientesCiudad', validacionDespachos),
         documentosDespachosPorCliente: ruta('documentosDespachosPorCliente', validacionDespachos),
         documentosDespachosPorFarmacia: ruta('documentosDespachosPorFarmacia', validacionDespachos),
+        eliminarImagen: ruta('eliminarImagen', validacionDespachos),
     },
 
     formulacionExterna: {

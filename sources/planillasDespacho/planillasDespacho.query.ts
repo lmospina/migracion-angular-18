@@ -827,7 +827,6 @@ class PlanillasDespachoQuery {
                         a.numero :: varchar " + Cnts.db.LIKE + "'%" + obj.termino_busqueda + "%' or \
                         a.pedido_cliente_id :: varchar " + Cnts.db.LIKE + "'%" + obj.termino_busqueda + "%')"));
         });
-        // query.orderBy('a.fecha_registro', 'desc')
         query.limit(elementosPorPagina).
         offset(offset).orderBy('a.fecha_registro', 'desc');
 
@@ -865,7 +864,18 @@ class PlanillasDespachoQuery {
             "a.numero",
             "a.solicitud_prod_a_bod_ppal_id as numero_pedido",
             "a.fecha_registro",
-            knex.raw("'0' as estado_documento"),
+            // knex.raw("'0' as estado_documento"),
+            knex.raw("case when (\
+                SELECT j.numero\
+                FROM (\
+                    SELECT f.prefijo, f.numero, f.id_aprobacion_planillas FROM aprobacion_despacho_planillas_d f \
+                    WHERE f.prefijo = a.prefijo AND f.numero = a.numero\
+                    UNION\
+                    SELECT g.prefijo, g.numero, g.id_aprobacion_planillas FROM aprobacion_despacho_planillas g\
+                    WHERE g.prefijo = a.prefijo AND g.numero = a.numero\
+                ) as j limit 1\
+            ) is null then '0'\
+            ELSE '1' end as estado_documento"),
             knex.raw("false as check"),
             knex.raw("CONCAT(a.prefijo, ' - ', a.numero, ' - (No Pedido ', a.solicitud_prod_a_bod_ppal_id, ')') as descripcion"),
             knex.raw("0 as cajas"),
@@ -879,7 +889,7 @@ class PlanillasDespachoQuery {
             columnas.push("h.cantidad_bolsas");
             columnas.push("h.id_aprobacion_planillas");
         } else {
-            columnas.push(knex.raw("(SELECT id_aprobacion_planillas FROM aprobacion_despacho_planillas_d as bb WHERE bb.prefijo = a.prefijo AND bb.numero = a.numero and (bb.cantidad_cajas > 0 or bb.cantidad_neveras > 0 or bb.cantidad_bolsas > 0) ) as id_aprobacion_planillas"));
+            columnas.push(knex.raw("(SELECT id_aprobacion_planillas FROM aprobacion_despacho_planillas_d as bb WHERE bb.prefijo = a.prefijo AND bb.numero = a.numero and (bb.cantidad_cajas > 0 or bb.cantidad_neveras > 0 or bb.cantidad_bolsas > 0) limit 1 ) as id_aprobacion_planillas"));
         }
     
     
@@ -899,7 +909,7 @@ class PlanillasDespachoQuery {
                 })
                 .innerJoin("empresas as e", "e.empresa_id", "d.empresa_id");
         if (obj.estadoListarValidacionDespachos == 1) {
-            query.innerJoin(knex.raw("( SELECT f.prefijo, f.numero FROM aprobacion_despacho_planillas_d f\
+            query.leftJoin(knex.raw("( SELECT f.prefijo, f.numero FROM aprobacion_despacho_planillas_d f\
                                                UNION SELECT g.prefijo, g.numero FROM aprobacion_despacho_planillas g) as h"), function () {
     
                 this.on("h.prefijo", "a.prefijo")
@@ -916,7 +926,7 @@ class PlanillasDespachoQuery {
     
         query.where(function () {
             // this.andWhere(knex.raw("a.fecha_registro >= '" + formatoFechas + "'"));
-            this.andWhere(knex.raw("a.fecha_registro >= '2023-02-06'"));
+            this.andWhere(knex.raw("a.fecha_registro >= '2023-06-25'"));
             this.andWhere('a.empresa_id', obj.empresa_id);
             this.andWhere('b.farmacia_id', obj.farmacia_id);
             this.andWhere('b.centro_utilidad', obj.centro_utilidad_id);
@@ -932,7 +942,7 @@ class PlanillasDespachoQuery {
         query.limit(elementosPorPagina).
         offset(offset).orderBy('a.fecha_registro', 'desc');
 
-        // console.log("documentosDespachosPorFarmacia Query ---------------------------------- ", this.Glb.sql(query))
+        console.log("documentosDespachosPorFarmacia Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query ,true)
         return this.Glb.checkQueryAll(result)
     }
@@ -1279,7 +1289,7 @@ class PlanillasDespachoQuery {
         sqlF = " and a.planilla_id = :1 ";
     }
     if (termino_busqueda !== undefined && termino_busqueda !== "") {
-//        sql += " and ( a.descripcion_destino " + G.constants.db().LIKE + " :2 or a.numero " + G.constants.db().LIKE + " :2)"
+//        sql += " and ( a.descripcion_destino " + Cnts.db.LIKE + " :2 or a.numero " + Cnts.db.LIKE + " :2)"
         sqlF += " and ( a.numero = :2)";
     }
 

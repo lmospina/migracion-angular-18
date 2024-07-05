@@ -224,7 +224,8 @@ export class BuscarRemisiones implements OnInit {
 
         console.log("this.valueSeleccion ---------------- ", this.valueSeleccion);
         
-        if (this.data.numero_guia == 0) {
+        // if (this.data.numero_guia == 0) {
+        if (this.numPlantillaGenerada == 0) {
 
             if (this.valueSeleccion.value == 2) {                
                 if (obj.cliente) {

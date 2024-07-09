@@ -22,6 +22,7 @@ export class modificarProductoTorre implements OnInit {
     valueCodProducto: string = ''
     valueDescripcion: string = ''
     valueResponsable: string = ''
+    valueTorre: string = ''
     valueCantidad: number = 0
     valueUbicacion: string
     valueNivel: string
@@ -38,10 +39,11 @@ export class modificarProductoTorre implements OnInit {
         public texto: Texto,
         public dialog: MatDialog,
         public service: kardexService
-    ) { 
+    ) {
         this.valueCodProducto = this.data.codigo_producto
         this.valueDescripcion = this.data.descripcion
         this.valueResponsable = this.data.dueno_torre
+        this.valueTorre = this.data.torre
         this.valueUbicacion = this.extraerPrimerNumero(this.data.torre)
         this.valueNivel = this.extraerPrimerNumero(this.data.nivel)
         this.valueRack = this.extraerPrimerNumero(this.data.rack)
@@ -50,9 +52,9 @@ export class modificarProductoTorre implements OnInit {
         this.valueCantidad = this.data.cantidad == null? 0 : this.data.cantidad
         this.valueValidacion = this.data.validar
     }
-    
+
     //---------------------------------Funciones---------------------------------//
-    
+
     ngOnInit(): void {
 
     }
@@ -65,7 +67,7 @@ export class modificarProductoTorre implements OnInit {
                 const dialogRef = this.dialog.open(DialogConfirmarComponent, {
                     data: {title: 'Mensaje del Sistema', mensaje: 'Confirma que la Cantidad es la correcta ('+this.valueCantidad+')', _quitarBotones:false},
                 });
-            
+
                 dialogRef.afterClosed().subscribe(async result => {
                     if (!result) {
                         this[campo] = false
@@ -78,22 +80,23 @@ export class modificarProductoTorre implements OnInit {
     async actualizarProducto(){
 
         let obj = this.crearObjetoConPrefijos(
-            this.valueUbicacion, 
+            this.valueUbicacion,
             this.valueNivel,
-            this.valueRack, 
-            this.valuePicking, 
+            this.valueRack,
+            this.valuePicking,
             this.valueEstiba
         )
 
-        let ubicacion = this.crearUbicacion(this.valueUbicacion, 
+        let ubicacion = this.crearUbicacion(this.valueUbicacion,
             this.valueNivel,
-            this.valueRack, 
-            this.valuePicking, 
+            this.valueRack,
+            this.valuePicking,
             this.valueEstiba
         )
 
+        obj['torreActual'] = this.valueTorre
         obj['torre'] = ubicacion
-        
+
         await this.actualizarProductosUbicaciones(obj)
     }
 
@@ -102,7 +105,7 @@ export class modificarProductoTorre implements OnInit {
         if (input === null || input.trim() === '') {
             return null; // No hacer nada si es null o vacío
         }
-    
+
         const match = input.match(/\d+/);
         return match ? match[0] : null;
     }
@@ -137,7 +140,7 @@ export class modificarProductoTorre implements OnInit {
         if (estibia) {
             ubicacion += `-E${estibia}`;
         }
-    
+
         return ubicacion;
     }
 
@@ -156,5 +159,5 @@ export class modificarProductoTorre implements OnInit {
         this.dialogRef.close()
     }
 
-    
+
 }

@@ -43,9 +43,9 @@ export class crearProductoUbicacion implements OnInit {
         public dialog: MatDialog,
         public service: kardexService
     ) {}
-    
+
     //---------------------------------Funciones---------------------------------//
-    
+
     ngOnInit(): void {
 
     }
@@ -58,7 +58,7 @@ export class crearProductoUbicacion implements OnInit {
                 const dialogRef = this.dialog.open(DialogConfirmarComponent, {
                     data: {title: 'Mensaje del Sistema', mensaje: 'Confirma que la Cantidad es la correcta ('+this.valueCantidad+')', _quitarBotones:false},
                 });
-            
+
                 dialogRef.afterClosed().subscribe(async result => {
                     if (!result) {
                         this[campo] = false
@@ -86,23 +86,26 @@ export class crearProductoUbicacion implements OnInit {
     async ingresarProducto(){
 
         let obj = this.crearObjetoConPrefijos(
-            this.valueUbicacion, 
+            this.valueUbicacion,
             this.valueNivel,
-            this.valueRack, 
-            this.valuePicking, 
+            this.valueRack,
+            this.valuePicking,
             this.valueEstiba
         )
 
-        let ubicacion = this.crearUbicacion(this.valueUbicacion, 
+        let ubicacion = this.crearUbicacion(this.valueUbicacion,
             this.valueNivel,
-            this.valueRack, 
-            this.valuePicking, 
+            this.valueRack,
+            this.valuePicking,
             this.valueEstiba
         )
 
         obj['torre'] = ubicacion
 
+        // await this.insertarProductoUbicacion(obj)
+
         await this.insertarProductoUbicacion(obj)
+
     }
 
     crearObjetoConPrefijos(torre: string, nivel: string, rack: string, picking: string, estiba: string) {
@@ -134,7 +137,7 @@ export class crearProductoUbicacion implements OnInit {
         if (estiba) {
             ubicacion += `-E${estiba}`;
         }
-    
+
         return ubicacion;
     }
 

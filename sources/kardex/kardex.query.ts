@@ -89,7 +89,7 @@ class Query {
                         on "e"."centro_utilidad" = "d"."centro_utilidad"
                         and "e"."empresa_id" = "d"."empresa_id"
                         and "e"."bodega" = "a"."bodega"
-                inner join 
+                inner join
                     "inv_tipo_producto" as "f"
                         on "f"."tipo_producto_id" = "b"."tipo_producto_id"
                 where
@@ -242,7 +242,7 @@ class Query {
             if(obj.filtro.activos){
                 sqlAux = "and a.existencia_actual > 0\
                         and a.estado = '1'";
-                
+
                 //El producto no ha sido autorizado
                 if(obj.filtro.estadoAprobacion !== '1'){
                     sqlAux += "  and d.estado = '1'";
@@ -295,12 +295,12 @@ class Query {
                         d.estado,
                         a.existencia_actual - (
                             coalesce(
-                            (  
-                                    select sum(cantidad) 
-                                    from inv_bodegas_movimiento_tmp_d aa  
-                                    inner join inv_bodegas_movimiento_tmp ibd on aa.usuario_id = ibd.usuario_id and aa.doc_tmp_id = ibd.doc_tmp_id 
-                                    inner join inv_bodegas_documentos ib on ib.bodegas_doc_id = ibd.bodegas_doc_id and aa.empresa_id = ib.empresa_id and aa.centro_utilidad = ib.centro_utilidad and aa.bodega = ib.bodega 
-                                    inner join documentos d on d.documento_id = ib.documento_id 
+                            (
+                                    select sum(cantidad)
+                                    from inv_bodegas_movimiento_tmp_d aa
+                                    inner join inv_bodegas_movimiento_tmp ibd on aa.usuario_id = ibd.usuario_id and aa.doc_tmp_id = ibd.doc_tmp_id
+                                    inner join inv_bodegas_documentos ib on ib.bodegas_doc_id = ibd.bodegas_doc_id and aa.empresa_id = ib.empresa_id and aa.centro_utilidad = ib.centro_utilidad and aa.bodega = ib.bodega
+                                    inner join documentos d on d.documento_id = ib.documento_id
                                     where d.tipo_doc_general_id = 'E008' and aa.codigo_producto = a.codigo_producto and aa.lote = a.lote and aa.fecha_vencimiento = a.fecha_vencimiento and aa.empresa_id = a.empresa_id and aa.centro_utilidad = a.centro_utilidad and aa.bodega = a.bodega ${excluirTempotal})::integer, 0)
                         ) as disponible,
                         0 as cantidad_nueva,
@@ -352,7 +352,7 @@ class Query {
         }else {
             return __validarExistenciasProducto
         }
-        
+
         // const query_0 = knex.raw(sql, parametros)
         // console.log("actualizarExistenciasProductos Query ---------------------------------- ", query_0.toString());
         // return await this.Global.rawSelectResponse(query_0);
@@ -404,7 +404,7 @@ class Query {
                     and a.bodega = d.bodega
                     and a.estado = d.estado\
                 where
-                    a.empresa_id = :1 
+                    a.empresa_id = :1
                     ${vencimiento}
                     and a.codigo_producto = :2
                     and a.estado = '1'
@@ -414,7 +414,7 @@ class Query {
                     2`
 
         let parametros = {1: params.empresaSeleccionada, 2: params.codigoProducto, 3: params.centroUtilidadSeleccionado, 4: params.bodegaSeleccionada}
-    
+
         const query_0 = knex.raw(sql, parametros)
         console.log("consultarStockProductoKardex Query ---------------------------------- "/*, query_0.toString()*/);
         return await this.Global.rawSelectResponse(query_0);
@@ -428,8 +428,8 @@ class Query {
             let index = 0
             let count = 0
             let item: any
-            // params.existencias.forEach(async item => {   
-            while (count < lengthDatos) {  
+            // params.existencias.forEach(async item => {
+            while (count < lengthDatos) {
 
                 let llave = Object.keys(params.existencias)[count];
                 // let result: any
@@ -463,11 +463,11 @@ class Query {
                         this.result =  {error: false, payload: []};
                     }
                 }
-                
+
                 if(count == lengthDatos){
                     return this.result
                 }
-            }            
+            }
         }else {
             let parametros = {
                 id: knex.raw('(SELECT id+1 FROM log_lotes_productos order by id desc limit 1)'),
@@ -486,10 +486,10 @@ class Query {
                 fecha_vencimiento: params.filtro.fechaVencimiento
             }
             const query_0 = knex("log_lotes_productos").insert(parametros);
-            // console.log("insertarLogLotesProductos false ------------------ ", query_0.toString());            
+            // console.log("insertarLogLotesProductos false ------------------ ", query_0.toString());
             return await this.Global.rawSelectResponse(query_0);
         }
-            
+
     }
 
     async __actualizarExistenciasProducto(obj: any){
@@ -498,7 +498,7 @@ class Query {
         let lengthDatos = params.existencias.length
         let count = 0
         let item: any
-        
+
         while (count < lengthDatos) {
 
             let llave = Object.keys(params.existencias)[count];
@@ -507,11 +507,11 @@ class Query {
             count++
 
             var sql = `UPDATE existencias_bodegas_lote_fv SET
-                    lote = :1, existencia_actual = :2 
+                    lote = :1, existencia_actual = :2
                     WHERE empresa_id = :3 AND centro_utilidad = :4 AND codigo_producto = :5 AND bodega = :6 AND
                     lote = :7 AND fecha_vencimiento = :8`
 
-            let parametros = {1: item.lote, 2: item.cantidad_nueva, 3: params.empresaSeleccionada, 4: params.centroUtilidadSeleccionado, 
+            let parametros = {1: item.lote, 2: item.cantidad_nueva, 3: params.empresaSeleccionada, 4: params.centroUtilidadSeleccionado,
                                 5:params.codigoProducto, 6:params.bodegaSeleccionada, 7: item.lote, 8: item.fecha_vencimiento}
 
             if (item.cantidad_nueva != item.existencia_actual) {
@@ -522,13 +522,13 @@ class Query {
                     return {error: true, msg: 'fallo al actualizar en existencias_bodegas_lote_fv'}
                 }else{
                     this.result =  {error: false, payload: []};
-                }                
+                }
             }
 
             if(count == lengthDatos){
                 return this.result
             }
-            
+
         }
     }
 
@@ -601,11 +601,11 @@ class Query {
                     }else{
                         return {error: true, msg: 'fallo al insertar en existencias_bodegas_lote_fv'}
                     }
-                    
+
                 }else {
                     return {error: true, msg: 'fallo al insertar en log_lotes_productos'}
                 }
-            }            
+            }
         }else{
             return response
         }
@@ -615,7 +615,7 @@ class Query {
         let sql = `INSERT INTO existencias_bodegas_lote_fv
                     (empresa_id, centro_utilidad, codigo_producto, bodega, fecha_vencimiento, lote, existencia_inicial, existencia_actual)
                     VALUES ( :1, :2, :3, :4, :5, :6, 0, 0 )`
-        
+
         let parametros = {1: obj.empresaSeleccionada, 2: obj.centroUtilidadSeleccionado, 3: obj.codigoProducto, 4: obj.bodegaSeleccionada, 5: obj.filtro.fechaVencimiento, 6: obj.filtro.codigoLote}
 
         const query_0 = knex.raw(sql, parametros)
@@ -630,139 +630,139 @@ class Query {
         let sql = `SELECT * ,
                 0 as cantidad_salidas,
                 0 as cantidad_entradas
-            FROM   
-            (  
-            (  
-                select   
-                d.tipo_doc_general_id as tipo_documento,   
-                case when e.inv_tipo_movimiento IN ('E','T')  THEN 'EGRESO'  ELSE 'INGRESO' END as tipo,  
-                e.inv_tipo_movimiento as tipo_movimiento,  
-                to_char(a.fecha_registro,'YYYY-MM-DD HH24:MI:SS') as fecha,  
-                a.fecha_registro,  
-                a.prefijo,  
-                a.numero,  
-                b.cantidad,  
-                b.lote,  
+            FROM
+            (
+            (
+                select
+                d.tipo_doc_general_id as tipo_documento,
+                case when e.inv_tipo_movimiento IN ('E','T')  THEN 'EGRESO'  ELSE 'INGRESO' END as tipo,
+                e.inv_tipo_movimiento as tipo_movimiento,
+                to_char(a.fecha_registro,'YYYY-MM-DD HH24:MI:SS') as fecha,
+                a.fecha_registro,
+                a.prefijo,
+                a.numero,
+                b.cantidad,
+                b.lote,
                 --b.fecha_vencimiento,
-                to_char(b.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,  
-                case WHEN (b.cantidad > 0) THEN 
-                round(b.total_costo/b.cantidad) 
-                ELSE 0  END as costo,  
-                g.usuario,  
-                g.nombre,  
-                null as bodegas_doc_id,  
-                a.observacion,  
-                '' as factura,  
-                CASE WHEN d.tipo_doc_general_id = 'E008' THEN TRUNC(b.valor_unitario::numeric,2) ELSE 0 END  as valor  
-                from inv_bodegas_documentos c   
-                inner join inv_bodegas_movimiento a  on c.documento_id = a.documento_id and c.empresa_id = a.empresa_id and c.centro_utilidad = a.centro_utilidad and c.bodega = a.bodega   
-                inner join inv_bodegas_movimiento_d b on a.empresa_id = b.empresa_id  and a.prefijo = b.prefijo and a.numero=b.numero   
-                inner join documentos d on c.documento_id = d.documento_id AND c.empresa_id = d.empresa_id  
-                inner join tipos_doc_generales e on d.tipo_doc_general_id = e.tipo_doc_general_id  
-                inner join system_usuarios as g on a.usuario_id = g.usuario_id  
-                where a.fecha_registro BETWEEN :5 and :6  
-                and a.empresa_id = :1  
-                and a.centro_utilidad = :2  
-                and a.bodega = :3  
-                and b.codigo_producto = :4     
-            )  
-            UNION ALL  
-            (  
-                select   
-                c.tipo_doc_bodega_id as tipo_documento,   
-                case when d.cargo = 'IMD'  then 'EGRESO' when d.cargo = 'DIMD' then 'INGRESO' else '..' end as tipo,  
-                case when d.cargo = 'IMD'  then 'C' when d.cargo = 'DIMD' then 'D' else '..' end as tipo_movimiento,  
-                to_char(a.fecha_registro,'YYYY-MM-DD HH24:MI:SS') as fecha,  
-                a.fecha_registro,  
-                c.prefijo,  
-                a.numeracion as numero,  
-                b.cantidad,  
-                b.lote,  
-                --b.fecha_vencimiento,  
-                to_char(b.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,  
-                b.total_costo as costo,  
-                e.usuario,  
-                e.nombre,  
-                a.bodegas_doc_id,  
-                'Cuenta No.' || d.numerodecuenta as observacion,  
-                '' as factura,  
-                0 as valor  
-                from bodegas_documentos a   
-                inner join bodegas_documentos_d b on a.bodegas_doc_id = b.bodegas_doc_id and a.numeracion = b.numeracion  
-                inner join bodegas_doc_numeraciones c on a.bodegas_doc_id = c.bodegas_doc_id  
-                inner join cuentas_detalle d on b.consecutivo = d.consecutivo  
-                inner join system_usuarios e on a.usuario_id = e.usuario_id  
-                where a.fecha_registro between :5 and :6  
-                and c.empresa_id = :1  
-                and c.centro_utilidad = :2  
-                and c.bodega = :3  
-                and b.codigo_producto = :4     
-            )  
-            UNION ALL  
-            (  
-                select   
-                d.tipo_doc_general_id as tipo_documento,   
-                'INGRESO' as tipo,  
-                e.inv_tipo_movimiento as tipo_movimiento,  
-                to_char(b.fecha_registro,'YYYY-MM-DD HH24:MI:SS') as fecha,  
-                b.fecha_registro,  
-                b.prefijo,  
-                b.numero,  
-                c.cantidad,  
-                c.lote,  
-                --c.fecha_vencimiento,  
-                to_char(c.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,  
-                round(c.total_costo/c.cantidad) as costo,  
-                f.usuario,  
-                f.nombre,  
-                NULL as bodegas_doc_id,  
-                'BODEGA ORIGEN ['||a.centro_utilidad_destino ||']['|| a.bodega_destino ||'] ' || b.observacion as observacion,  
-                '' as factura,  
-                0 as valor  
-                from inv_bodegas_movimiento_traslados a  
-                inner join inv_bodegas_movimiento b on a.empresa_id = b.empresa_id and a.prefijo = b.prefijo and a.numero = b.numero  
-                inner join inv_bodegas_movimiento_d c on b.empresa_id = c.empresa_id and b.prefijo = c.prefijo and b.numero = c.numero  
-                inner join documentos d on b.documento_id = d.documento_id and b.empresa_id = d.empresa_id  
-                inner join tipos_doc_generales e on d.tipo_doc_general_id = e.tipo_doc_general_id  
-                inner join system_usuarios f on b.usuario_id = f.usuario_id  
-                where b.fecha_registro between :5 and :6  
-                and a.empresa_id = :1  
-                and a.centro_utilidad_destino = :2  
-                and a.bodega_destino = :3  
-                and c.codigo_producto = :4    
-            )  
-            UNION ALL  
-            (  
-                select  
-                c.tipo_doc_bodega_id as tipo_documento,  
-                CASE WHEN c.tipo_movimiento IN ('E','T')  THEN 'EGRESO'  ELSE 'INGRESO' END as tipo,  
-                c.tipo_movimiento,  
-                to_char(a.fecha_registro,'YYYY-MM-DD HH24:MI:SS') as fecha,   
-                a.fecha_registro,  
-                c.prefijo,   
-                a.numeracion as numero,  
-                b.cantidad,  
-                b.lote,  
-                --b.fecha_vencimiento,  
-                to_char(b.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,  
-                b.total_costo as costo,   
-                d.usuario,   
-                d.nombre,   
-                a.bodegas_doc_id,  
-                a.observacion,  
-                '' as factura,  
-                0 as valor  
-                from bodegas_documentos a   
-                inner join bodegas_documentos_d b on a.bodegas_doc_id = b.bodegas_doc_id and a.numeracion = b.numeracion  
-                inner join bodegas_doc_numeraciones c on a.bodegas_doc_id = c.bodegas_doc_id  
-                inner join system_usuarios d on a.usuario_id = d.usuario_id  
-                where a.fecha_registro between :5 and :6  
-                and c.empresa_id = :1  
-                and c.centro_utilidad = :2  
-                and c.bodega = :3  
-                and b.codigo_producto = :4  
-                and b.consecutivo NOT IN ( select consecutivo from cuentas_detalle where empresa_id = :1 AND centro_utilidad = :2 AND bodega = :3 AND consecutivo IS NOT NULL AND b.consecutivo = consecutivo)   
-            )  
+                to_char(b.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,
+                case WHEN (b.cantidad > 0) THEN
+                round(b.total_costo/b.cantidad)
+                ELSE 0  END as costo,
+                g.usuario,
+                g.nombre,
+                null as bodegas_doc_id,
+                a.observacion,
+                '' as factura,
+                CASE WHEN d.tipo_doc_general_id = 'E008' THEN TRUNC(b.valor_unitario::numeric,2) ELSE 0 END  as valor
+                from inv_bodegas_documentos c
+                inner join inv_bodegas_movimiento a  on c.documento_id = a.documento_id and c.empresa_id = a.empresa_id and c.centro_utilidad = a.centro_utilidad and c.bodega = a.bodega
+                inner join inv_bodegas_movimiento_d b on a.empresa_id = b.empresa_id  and a.prefijo = b.prefijo and a.numero=b.numero
+                inner join documentos d on c.documento_id = d.documento_id AND c.empresa_id = d.empresa_id
+                inner join tipos_doc_generales e on d.tipo_doc_general_id = e.tipo_doc_general_id
+                inner join system_usuarios as g on a.usuario_id = g.usuario_id
+                where a.fecha_registro BETWEEN :5 and :6
+                and a.empresa_id = :1
+                and a.centro_utilidad = :2
+                and a.bodega = :3
+                and b.codigo_producto = :4
+            )
+            UNION ALL
+            (
+                select
+                c.tipo_doc_bodega_id as tipo_documento,
+                case when d.cargo = 'IMD'  then 'EGRESO' when d.cargo = 'DIMD' then 'INGRESO' else '..' end as tipo,
+                case when d.cargo = 'IMD'  then 'C' when d.cargo = 'DIMD' then 'D' else '..' end as tipo_movimiento,
+                to_char(a.fecha_registro,'YYYY-MM-DD HH24:MI:SS') as fecha,
+                a.fecha_registro,
+                c.prefijo,
+                a.numeracion as numero,
+                b.cantidad,
+                b.lote,
+                --b.fecha_vencimiento,
+                to_char(b.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,
+                b.total_costo as costo,
+                e.usuario,
+                e.nombre,
+                a.bodegas_doc_id,
+                'Cuenta No.' || d.numerodecuenta as observacion,
+                '' as factura,
+                0 as valor
+                from bodegas_documentos a
+                inner join bodegas_documentos_d b on a.bodegas_doc_id = b.bodegas_doc_id and a.numeracion = b.numeracion
+                inner join bodegas_doc_numeraciones c on a.bodegas_doc_id = c.bodegas_doc_id
+                inner join cuentas_detalle d on b.consecutivo = d.consecutivo
+                inner join system_usuarios e on a.usuario_id = e.usuario_id
+                where a.fecha_registro between :5 and :6
+                and c.empresa_id = :1
+                and c.centro_utilidad = :2
+                and c.bodega = :3
+                and b.codigo_producto = :4
+            )
+            UNION ALL
+            (
+                select
+                d.tipo_doc_general_id as tipo_documento,
+                'INGRESO' as tipo,
+                e.inv_tipo_movimiento as tipo_movimiento,
+                to_char(b.fecha_registro,'YYYY-MM-DD HH24:MI:SS') as fecha,
+                b.fecha_registro,
+                b.prefijo,
+                b.numero,
+                c.cantidad,
+                c.lote,
+                --c.fecha_vencimiento,
+                to_char(c.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,
+                round(c.total_costo/c.cantidad) as costo,
+                f.usuario,
+                f.nombre,
+                NULL as bodegas_doc_id,
+                'BODEGA ORIGEN ['||a.centro_utilidad_destino ||']['|| a.bodega_destino ||'] ' || b.observacion as observacion,
+                '' as factura,
+                0 as valor
+                from inv_bodegas_movimiento_traslados a
+                inner join inv_bodegas_movimiento b on a.empresa_id = b.empresa_id and a.prefijo = b.prefijo and a.numero = b.numero
+                inner join inv_bodegas_movimiento_d c on b.empresa_id = c.empresa_id and b.prefijo = c.prefijo and b.numero = c.numero
+                inner join documentos d on b.documento_id = d.documento_id and b.empresa_id = d.empresa_id
+                inner join tipos_doc_generales e on d.tipo_doc_general_id = e.tipo_doc_general_id
+                inner join system_usuarios f on b.usuario_id = f.usuario_id
+                where b.fecha_registro between :5 and :6
+                and a.empresa_id = :1
+                and a.centro_utilidad_destino = :2
+                and a.bodega_destino = :3
+                and c.codigo_producto = :4
+            )
+            UNION ALL
+            (
+                select
+                c.tipo_doc_bodega_id as tipo_documento,
+                CASE WHEN c.tipo_movimiento IN ('E','T')  THEN 'EGRESO'  ELSE 'INGRESO' END as tipo,
+                c.tipo_movimiento,
+                to_char(a.fecha_registro,'YYYY-MM-DD HH24:MI:SS') as fecha,
+                a.fecha_registro,
+                c.prefijo,
+                a.numeracion as numero,
+                b.cantidad,
+                b.lote,
+                --b.fecha_vencimiento,
+                to_char(b.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,
+                b.total_costo as costo,
+                d.usuario,
+                d.nombre,
+                a.bodegas_doc_id,
+                a.observacion,
+                '' as factura,
+                0 as valor
+                from bodegas_documentos a
+                inner join bodegas_documentos_d b on a.bodegas_doc_id = b.bodegas_doc_id and a.numeracion = b.numeracion
+                inner join bodegas_doc_numeraciones c on a.bodegas_doc_id = c.bodegas_doc_id
+                inner join system_usuarios d on a.usuario_id = d.usuario_id
+                where a.fecha_registro between :5 and :6
+                and c.empresa_id = :1
+                and c.centro_utilidad = :2
+                and c.bodega = :3
+                and b.codigo_producto = :4
+                and b.consecutivo NOT IN ( select consecutivo from cuentas_detalle where empresa_id = :1 AND centro_utilidad = :2 AND bodega = :3 AND consecutivo IS NOT NULL AND b.consecutivo = consecutivo)
+            )
             ) AS DATOS ORDER BY DATOS.fecha_registro DESC`
 
         let parametros = {1:obj.empresaSeleccionada, 2:obj.centroUtilidadSeleccionado, 3:obj.bodegaSeleccionada, 4:obj.codigoProducto, 5:obj.fechaInicial+' 00:00:00', 6:obj.fechaFinal+' 23:59:59'}
@@ -782,7 +782,7 @@ class Query {
         let item: any
 
         if (movimientos_producto.payload.length > 0) {
-            
+
             const existencia_inicial = await that.obtenerExistenciaInicial(obj)
 
             let stock_actual = 0
@@ -811,15 +811,15 @@ class Query {
 
                     console.log("item.prefijo ----------------------------- ", item.prefijo);
                     console.log("item.tipo_documento ----------------------------- ", item.tipo_documento);
-                    
+
                     const detalle_movimiento = await that.obtenerDetalleMovimientosProducto(empresaSeleccionada, item.tipo_documento, item.prefijo, item.numero)
-                    
+
                     if (detalle_movimiento.error) {
                         return {error: true, msg: 'Error Seleccionando el detalle del Movimiento'}
                     }else{
 
                         if (detalle_movimiento.payload.length > 0) {
-                            
+
                             item.detalle = detalle_movimiento.payload[0];
                         }else{
                             item.detalle = null
@@ -832,14 +832,14 @@ class Query {
                             return movimientos_producto
                         }
                     }
-                }                
+                }
             }
         }else{
             return {error: true, msg: 'No existen movimientos'}
         }
     }
 
-    
+
     async obtenerExistenciaInicial(obj:any){
         var d = new Date(obj.fechaInicial)
         var d = addMonths(d, -1)
@@ -1221,7 +1221,7 @@ class Query {
 
         if (!sql) {
             console.log("entra aqui si no encuentra el tipo documento ------------------ ", tipo_documento_bodega);
-            
+
             return {error: false, payload: []}
         }
 
@@ -1232,7 +1232,7 @@ class Query {
         return await this.Global.rawSelectResponse(query_0);
     }
 
-    
+
     async buscarProductos(obj:any){
 
         const pagina = obj.page || 1; // Puedes ajustar la variable según tu implementación
@@ -1253,7 +1253,7 @@ class Query {
             and = `and (
                 "a"."codigo_producto" ilike '%${obj.terminoBusqueda}%'
             )`
-        }      
+        }
 
         let sql = `select
             "a"."empresa_id",
@@ -1329,7 +1329,7 @@ class Query {
             ${and}
             limit ${elementosPorPagina}
             offset ${offset}`
-            
+
 
         let query =  knex.raw(sql);
         // console.log("buscarProductos Query ---------------------------------- "/*, query.toString()*/);
@@ -1337,7 +1337,7 @@ class Query {
         return this.Global.checkQueryAll(result);
     }
 
-    
+
     async consultarLogsLotes(obj){
         let sql = ` SELECT
                         a.codigo_producto,
@@ -1361,11 +1361,11 @@ class Query {
                         AND a.centro_utilidad = '${obj.centroUtilidadId}'
                         AND a.bodega = '${obj.bodegaId}'
                         AND a.fecha_registro BETWEEN '${obj.fechaInicial}' AND '${obj.fechaFinal}'`;
-    
+
         var query = knex.raw(sql);
         // console.log("consultarLogsLotes Query ---------------------------------- "/*, query.toString()*/);
         let result = await this.Global.rawSelectResponse(query);
-        return this.Global.checkQueryAll(result);        
+        return this.Global.checkQueryAll(result);
     }
 
     async listarProductosUbicaciones(obj:any){
@@ -1391,9 +1391,9 @@ class Query {
             inner join system_usuarios as b
                 on a.usuario_registro = b.usuario_id
             left join cantidad_productos_torre as c
-                on a.empresa_id = c.empresa_id 
-                and a.centro_utilidad = c.centro_utilidad 
-                and a.bodega = c.bodega 
+                on a.empresa_id = c.empresa_id
+                and a.centro_utilidad = c.centro_utilidad
+                and a.bodega = c.bodega
                 and a.id_param_torreproducto = c.id_param_torreproducto
                 and a.codigo_producto = c.codigo_producto
             where a.empresa_id = :1
@@ -1411,8 +1411,9 @@ class Query {
     }
 
     async actualizarProductosUbicaciones(obj: any, transaccion = null){
+        console.log(obj, "OBJ EN ACTUALIZAR PRODUCTOS UBICACIONES °°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°")
         let query = knex('param_torreproducto')
-                .where('id_param_torreproducto', obj.id_param_torreproducto)
+                .where('torre', obj.torreActual)
                 .where('empresa_id', obj.empresaId)
                 .where('centro_utilidad', obj.centroUtilidadId)
                 .where('bodega', obj.bodegaId)
@@ -1426,8 +1427,8 @@ class Query {
                 estiba: obj.estiba,
                 validar: obj.verificar
             })
-        
-        if (transaccion) 
+
+        if (transaccion)
             query.transacting(transaccion)
 
         // console.log("actualizarProductosUbicaciones Query ---------------------------------- ", this.Global.sql(query));
@@ -1441,10 +1442,10 @@ class Query {
             from
                 cantidad_productos_torre a
             where a.codigo_producto = :1
-                and a.id_param_torreproducto = :2 
+                and a.id_param_torreproducto = :2
                 and a.empresa_id = :3
-                and a.centro_utilidad = :4  
-                and a.bodega = :5` 
+                and a.centro_utilidad = :4
+                and a.bodega = :5`
 
         var query = knex.raw(sql, {1: obj.codigoProducto, 2: obj.id_param_torreproducto, 3: obj.empresaId, 4: obj.centroUtilidadId, 5: obj.bodegaId});
         // console.log("validarProducto Query ---------------------------------- ", this.Global.sql(query));
@@ -1466,7 +1467,7 @@ class Query {
                 cantidad: obj.cantidad,
             });
 
-        if (transaccion) 
+        if (transaccion)
             query.transacting(transaccion)
 
         // console.log("insertarProductoTorreCantidad Query ---------------------------------- ", this.Global.sql(query));
@@ -1485,7 +1486,7 @@ class Query {
                 cantidad: obj.cantidad
             })
 
-        if (transaccion) 
+        if (transaccion)
             query.transacting(transaccion)
 
         // console.log("actualizarProductosUbicaciones Query ---------------------------------- ", this.Global.sql(query));
@@ -1504,7 +1505,7 @@ class Query {
                 validar: obj.verificar
             })
 
-        if (transaccion) 
+        if (transaccion)
             query.transacting(transaccion)
 
         // console.log("actualizarValidarCantidadProducto Query ---------------------------------- ", this.Global.sql(query));
@@ -1517,7 +1518,7 @@ class Query {
                 i.*,
                 fc_descripcion_producto(i.codigo_producto) as descripcion
             from
-                inventarios i 
+                inventarios i
             where
                 i.empresa_id = :1
                 and i.codigo_producto = :2;`
@@ -1548,7 +1549,7 @@ class Query {
                 bodega: obj.bodegaId,
             });
 
-        if (transaccion) 
+        if (transaccion)
             query.transacting(transaccion)
 
         // console.log("insertarProductoUbicacion Query ---------------------------------- ", this.Global.sql(query));

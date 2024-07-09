@@ -12,6 +12,19 @@ const Cnts = {
     IDENTIFICADOR_DIAN:{
         REGISTRAR: Settings.prod,
         CODIGO_TIPO_DOCUMENTO: Settings.prod ? '01' : '01'
+    },
+
+    IDENTIFICADORES_EMPRESA:{
+        DUANA:{
+            ID: '03',
+            CENTRO_UTILIDAD: '1',
+            BODEGA: '03',
+        },
+        COSMITET:{
+            ID: 'EC',
+            CENTRO_UTILIDAD: 'EC',
+            BODEGA: 'EC',
+        }
     }
 }
 export default Cnts;

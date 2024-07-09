@@ -4,6 +4,7 @@ import Global from '../../global_helpers/global.helpers';
 import KardexQuery from './kardex.query'
 import { glob } from '../../global_helpers/glob';
 import { Console } from 'console';
+import cnst from '../../lib/Constants'
 
 class KardexHelper {
     Error: Error;
@@ -99,40 +100,16 @@ class KardexHelper {
         }
     }
 
-    // async actualizarProductosUbicaciones(obj: any, trxn = null){
-    //     let trx = trxn ? trxn : await this.KardexQuery.knex.transaction();
-    //     glob.trx = trx;
-
-    //     let result = await this.KardexQuery.validarProducto(obj)
-    //     console.log("validarProducto helpers ---------------- ", result);
-
-    //     if (result.length <= 0) {
-    //         let result1 = await this.KardexQuery.insertarProductoTorreCantidad(obj, trx)
-    //         let result2 = await this.KardexQuery.actualizarProductosUbicaciones(obj, trx)
-
-    //     }else{
-    //         let result1 = await this.KardexQuery.actualizarProductoCantidad(obj, trx)
-    //         let result2 = await this.KardexQuery.actualizarProductosUbicaciones(obj, trx)
-    //     }
-
-    //     // if(!trxn) trx.rollback();
-    //     if(!trxn) trx.commit();
-    // }
-
     async actualizarProductosUbicaciones(obj: any, trxn = null) {
-        const COSMITET_ID = 'EC';
-        const DUANA_ID = '03';
-        const CENTRO_UTILIDAD_COSMITET = '1';
-        const CENTRO_UTILIDAD_DUANA = 'EC';
-        const BODEGA_COSMITET = '03';
-        const BODEGA_DUANA = 'EC';
+        const idsCosmitet = cnst.IDENTIFICADORES_EMPRESA.COSMITET
+        const idsDuana = cnst.IDENTIFICADORES_EMPRESA.DUANA
 
-        const isCosmitet = (empresaId) => empresaId === COSMITET_ID;
+        const isCosmitet = (empresaId) => empresaId === idsCosmitet.ID;
         const getAdditionalObj = (obj) => ({
             ...obj,
-            empresaId: isCosmitet(obj.empresaId) ? DUANA_ID : COSMITET_ID,
-            centroUtilidadId: isCosmitet(obj.empresaId) ? CENTRO_UTILIDAD_COSMITET : CENTRO_UTILIDAD_DUANA,
-            bodegaId: isCosmitet(obj.empresaId) ? BODEGA_COSMITET : BODEGA_DUANA,
+            empresaId: isCosmitet(obj.empresaId) ? idsDuana.ID : idsCosmitet.ID,
+            centroUtilidadId: isCosmitet(obj.empresaId) ? idsDuana.CENTRO_UTILIDAD : idsCosmitet.CENTRO_UTILIDAD,
+            bodegaId: isCosmitet(obj.empresaId) ? idsDuana.BODEGA : idsCosmitet.BODEGA,
         });
 
         let trx = trxn ? trxn : await this.KardexQuery.knex.transaction();
@@ -145,7 +122,7 @@ class KardexHelper {
                 await this.KardexQuery.insertarProductoTorreCantidad(obj, trx);
                 await this.KardexQuery.actualizarProductosUbicaciones(obj, trx);
 
-                if (obj.empresaId === COSMITET_ID || obj.empresaId === DUANA_ID) {
+                if (obj.empresaId === idsCosmitet.ID || obj.empresaId === idsDuana.ID) {
                     let additionalObj = getAdditionalObj(obj);
                     await this.KardexQuery.insertarProductoTorreCantidad(additionalObj, trx);
                     await this.KardexQuery.actualizarProductosUbicaciones(additionalObj, trx);
@@ -154,7 +131,7 @@ class KardexHelper {
                 await this.KardexQuery.actualizarProductoCantidad(obj, trx);
                 await this.KardexQuery.actualizarProductosUbicaciones(obj, trx);
 
-                if (obj.empresaId === COSMITET_ID || obj.empresaId === DUANA_ID) {
+                if (obj.empresaId === idsCosmitet.ID || obj.empresaId === idsDuana.ID) {
                     let additionalObj = getAdditionalObj(obj);
                     await this.KardexQuery.actualizarProductoCantidad(additionalObj, trx);
                     await this.KardexQuery.actualizarProductosUbicaciones(additionalObj, trx);
@@ -168,32 +145,9 @@ class KardexHelper {
         }
     }
 
-
-    // async insertarProductoUbicacion(obj: any, trxn = null){
-    //     let trx = trxn ? trxn : await this.KardexQuery.knex.transaction();
-    //     glob.trx = trx;
-
-    //     let result = await this.KardexQuery.validaProductos(obj)
-
-    //     if (result.length > 0) {
-    //         let result = await this.KardexQuery.insertarProductoUbicacion(obj, trx)
-    //         obj['id_param_torreproducto'] = result[0].id_param_torreproducto
-    //         await this.KardexQuery.insertarProductoTorreCantidad(obj, trx)
-    //     }else{
-    //         if(!trxn) trx.rollback();
-    //         throw {msg: 'El codigo producto no existe en el inventario'};
-    //     }
-
-    //     if(!trxn) trx.commit();
-    // }
-
     async insertarProductoUbicacion(obj: any, trxn = null) {
-        const COSMITET_ID = 'EC';
-        const DUANA_ID = '03';
-        const CENTRO_UTILIDAD_COSMITET = '1';
-        const CENTRO_UTILIDAD_DUANA = 'EC';
-        const BODEGA_COSMITET = '03';
-        const BODEGA_DUANA = 'EC';
+        const idsCosmitet = cnst.IDENTIFICADORES_EMPRESA.COSMITET
+        const idsDuana = cnst.IDENTIFICADORES_EMPRESA.DUANA
         let trx = trxn ? trxn : await this.KardexQuery.knex.transaction();
         glob.trx = trx;
 
@@ -205,14 +159,14 @@ class KardexHelper {
                 obj['id_param_torreproducto'] = result1[0].id_param_torreproducto;
                 await this.KardexQuery.insertarProductoTorreCantidad(obj, trx);
                 // Inserción adicional condicional para bodegas Duana y Cosmitet
-                if (obj.empresaId === COSMITET_ID || obj.empresaId === DUANA_ID) {
-                    const isCosmitet = obj.empresaId === COSMITET_ID;
+                if (obj.empresaId === idsCosmitet.ID || obj.empresaId === idsDuana.ID) {
+                    const isCosmitet = obj.empresaId === idsCosmitet.ID;
 
                     let additionalObj = {
                         ...obj,
-                        empresaId: isCosmitet ? DUANA_ID : COSMITET_ID,
-                        centroUtilidadId: isCosmitet ? CENTRO_UTILIDAD_COSMITET : CENTRO_UTILIDAD_DUANA,
-                        bodegaId: isCosmitet ? BODEGA_COSMITET : BODEGA_DUANA,
+                        empresaId: isCosmitet ? idsDuana.ID : idsCosmitet.ID,
+                        centroUtilidadId: isCosmitet ? idsDuana.CENTRO_UTILIDAD : idsCosmitet.CENTRO_UTILIDAD,
+                        bodegaId: isCosmitet ? idsDuana.BODEGA : idsCosmitet.BODEGA,
                     };
 
                     let result2 = await this.KardexQuery.insertarProductoUbicacion(additionalObj, trx);

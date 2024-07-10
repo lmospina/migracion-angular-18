@@ -22,27 +22,29 @@
 
 <div >
   <div class="dft_flex_nowrap ">
-    <div [ngStyle]="{'width':administrarColumnasOrdenes.width_tabla}" >
-      <ngx-datatable #my_table_ class="material"
+
+    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
+        #my_table_ class="material striped"
         [rows]="listadoOrdenes"
-        [columnMode]="ColumnMode.force"
-        [headerHeight]="50"
-        [rowHeight]="36"
-        [limit]="5"
-        [footerHeight]="50" rowHeight="auto"
-        [scrollbarH]="scrollH"
-        >
-        <!-- añadir esto para el paginado [limit]="5" [scrollbarV]="true" el scrollbarV lo daña-->
-        <ngx-datatable-column *ngFor="let col of ordenesObj.columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
-           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action')">{{row[col.prop]}}</span>
-              <button style="width: 100%; line-height: 27px;" mat-flat-button *ngIf="(row[col.prop] === 'dft_action')" class="_bg_primary _color_white"  (click)="obtenerDetalleOrden(row)">
-                <mat-icon>text_snippet</mat-icon>
-              </button>
-          </ng-template>        
-        </ngx-datatable-column> 
-      </ngx-datatable>
-    </div>
+        [headerHeight]="50" 
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="32"
+        [limit]="5" 
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH">
+        <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.columns" class="dft_row_width"[name]="col['name']" [width]="col['width']">
+          <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(col['prod'] !== 'dft_action')" style="padding:0px; text-align: center;">
+              {{row[col['prop']]}}
+            </span>
+            <button style="width: 100%; line-height: 27px;" mat-flat-button *ngIf="(col['name'] == 'detalle')" class="_bg_primary _color_white"  (click)="obtenerDetalleOrden(row)">
+              <mat-icon>text_snippet</mat-icon>
+            </button>
+          </ng-template>
+        </ngx-datatable-column>
+    </ngx-datatable>
+
+
     <div class="selected-column material" style="position:relative;" >
       <button mat-stroked-button style="width: 38px !important; min-width: unset !important;" color="primary" aria-label="Example icon button with a menu icon" class="visivility_columns_button" (click)="administrarVisibilidad(administrarColumnasOrdenes)">
         <mat-icon style="margin-left: -8px; margin-top: -2px;">visibility</mat-icon>
@@ -89,14 +91,16 @@
         [scrollbarH]="scrollH"
         >
         <!-- añadir esto para el paginado [limit]="5" [scrollbarV]="true" el scrollbarV lo daña-->
-        <ngx-datatable-column *ngFor="let col of detalleOrdenObj.columns" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
+        <ngx-datatable-column *ngFor="let col of colums.columnsDetll" class="dft_row_width" [prop]="col.prop" [name]="col.name" [width]="col.width">
           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template style="padding:0px; align-items: center;">
-            <span title="row[col.prop]" class="ng-star-inserted" *ngIf="(row[col.prop] !== 'dft_action' && row[col.prop] !== 'dft_inaction' && row[col.prop] !== 'PDF_inaction' && row[col.prop] !== 'PDF_action')">{{row[col.prop]}}</span>
-              <button style="width: 80%; line-height: 27px;" mat-flat-button *ngIf="(row[col.prop] === 'dft_action' || row[col.prop] === 'dft_inaction' )" class=" _color_white" [ngClass]="{'_bg_primary' : habilitar_botton_producto_Acta(row), '_bg_primary2' :  !habilitar_botton_producto_Acta(row) }" (click)="verFormularioActaTecnica(row.codigo)" [disabled]=" !habilitar_botton_producto_Acta(row)">
+            <span title="row[col.prop]" class="ng-star-inserted" 
+              *ngIf="(col['name'] !== 'generar_acta_tecnica' && col['name'] !== 'Generar_PDF')"
+              >{{row[col.prop]}}</span>
+              <button style="width: 80%; line-height: 27px;" mat-flat-button *ngIf="(col['name'] === 'generar_acta_tecnica' )" class=" _color_white" [ngClass]="{'_bg_primary' : habilitar_botton_producto_Acta(row), '_bg_primary2' :  !habilitar_botton_producto_Acta(row) }" (click)="verFormularioActaTecnica(row.codigo_producto)" [disabled]=" !habilitar_botton_producto_Acta(row)">
                 <mat-icon *ngIf="habilitar_botton_producto_Acta(row)" >add_circle</mat-icon>
                 <mat-icon *ngIf="!habilitar_botton_producto_Acta(row)" style="color:white;">check_circle</mat-icon>
               </button>
-              <button mat-icon-button *ngIf="(row[col.prop] === 'PDF_action' || row[col.prop] === 'PDF_inaction' )" class=" _color_white"  (click)="generarPdf(row.codigo)" [disabled]=" !habilitar_botton_PDF_producto_Acta(row)">
+              <button mat-icon-button *ngIf="(col['name'] === 'Generar_PDF' )" class=" _color_white"  (click)="generarPdf(row.codigo_producto)" [disabled]=" !habilitar_botton_PDF_producto_Acta(row)">
                 <mat-icon *ngIf="habilitar_botton_PDF_producto_Acta(row)"  [ngClass]="{'eye_PDF' : habilitar_botton_PDF_producto_Acta(row), 'eye_PDF_disabled' :  !habilitar_botton_PDF_producto_Acta(row) }">picture_as_pdf</mat-icon>
                 <mat-icon *ngIf="!habilitar_botton_PDF_producto_Acta(row)" [ngClass]="{'eye_PDF' : habilitar_botton_PDF_producto_Acta(row), 'eye_PDF_disabled' :  !habilitar_botton_PDF_producto_Acta(row) }">picture_as_pdf</mat-icon>
               </button>

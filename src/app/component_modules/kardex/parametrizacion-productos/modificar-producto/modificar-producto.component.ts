@@ -49,7 +49,7 @@ export class modificarProductoTorre implements OnInit {
         this.valueRack = this.extraerPrimerNumero(this.data.rack)
         this.valuePicking = this.extraerPrimerNumero(this.data.picking)
         this.valueEstiba = this.extraerPrimerNumero(this.data.estiba)
-        this.valueCantidad = this.data.cantidad == null? 0 : this.data.cantidad
+        this.valueCantidad = this.data.cantidad === null? 0 : this.data.cantidad
         this.valueValidacion = this.data.validar
     }
 
@@ -57,6 +57,12 @@ export class modificarProductoTorre implements OnInit {
 
     ngOnInit(): void {
 
+    }
+
+    verificarCantidad() {
+        if (!this.valueCantidad && this.valueCantidad == 0) {
+          this.valueCantidad = 0;
+        }
     }
 
     asignar(campo: string, $event: any) {

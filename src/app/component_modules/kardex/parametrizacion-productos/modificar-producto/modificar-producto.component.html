@@ -12,56 +12,56 @@
     <div style="width: 100%; text-align: center;">
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
             <mat-label>Codigo Producto</mat-label>
-            <input matInput placeholder="Codigo Producto" [(ngModel)]="valueCodProducto" 
+            <input matInput placeholder="Codigo Producto" [(ngModel)]="valueCodProducto"
                 [disabled]="true" (valueChange)="asignar('valueCodProducto', $event)" appForceUppercase>
         </mat-form-field>
-        
+
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
             <mat-label>Descripcion</mat-label>
-            <input matInput placeholder="Descripcion" [(ngModel)]="valueDescripcion" 
+            <input matInput placeholder="Descripcion" [(ngModel)]="valueDescripcion"
                 [disabled]="true" (valueChange)="asignar('valueDescripcion', $event)" appForceUppercase>
         </mat-form-field>
-        
+
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
             <mat-label>Dueño Torre</mat-label>
-            <input #inputRef1 matInput placeholder="Dueño Torre" [(ngModel)]="valueResponsable" 
+            <input #inputRef1 matInput placeholder="Dueño Torre" [(ngModel)]="valueResponsable"
                 (valueChange)="asignar('valueResponsable', $event)" (click)="inputRef1.select()" appForceUppercase>
         </mat-form-field>
-        
+
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
             <mat-label>Torre</mat-label>
-            <input #inputRef2 matInput placeholder="Torre" [(ngModel)]="valueUbicacion" 
+            <input #inputRef2 matInput placeholder="Torre" [(ngModel)]="valueUbicacion"
                 (valueChange)="asignar('valueUbicacion', $event)" (click)="inputRef2.select()" required appForceUppercase (keypress)="texto.onKeyPressAll($event)">
         </mat-form-field>
-        
+
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
             <mat-label>Nivel</mat-label>
-            <input #inputRef3 matInput placeholder="Nivel" [(ngModel)]="valueNivel" 
+            <input #inputRef3 matInput placeholder="Nivel" [(ngModel)]="valueNivel"
                 (valueChange)="asignar('valueNivel', $event)" (click)="inputRef3.select()" appForceUppercase (keypress)="texto.onKeyPressAll($event)">
         </mat-form-field>
-        
+
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
             <mat-label>Rack</mat-label>
-            <input #inputRef4 matInput placeholder="Rack" [(ngModel)]="valueRack" 
+            <input #inputRef4 matInput placeholder="Rack" [(ngModel)]="valueRack"
                 (valueChange)="asignar('valueRack', $event)" (click)="inputRef4.select()" appForceUppercase (keypress)="texto.onKeyPressAll($event)">
         </mat-form-field>
-        
+
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
             <mat-label>Picking</mat-label>
             <input #inputRef5 matInput placeholder="Picking" [(ngModel)]="valuePicking"
                 (valueChange)="asignar('valuePicking', $event)" (click)="inputRef5.select()" required appForceUppercase (keypress)="texto.onKeyPressAll($event)">
         </mat-form-field>
-        
+
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
             <mat-label>Estiba</mat-label>
-            <input #inputRef6 matInput placeholder="Estiba" [(ngModel)]="valueEstiba" 
+            <input #inputRef6 matInput placeholder="Estiba" [(ngModel)]="valueEstiba"
                 (valueChange)="asignar('valueEstiba', $event)" (click)="inputRef6.select()" appForceUppercase (keypress)="texto.onKeyPressAll($event)">
         </mat-form-field>
-        
+
         <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
             <mat-label>Cantidad</mat-label>
-            <input #inputRef7 matInput placeholder="Cantidad" [(ngModel)]="valueCantidad" 
-                (valueChange)="asignar('valueCantidad', $event)" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef7.select()">
+            <input #inputRef7 matInput placeholder="Cantidad" [(ngModel)]="valueCantidad"
+                (valueChange)="asignar('valueCantidad', $event)" (keypress)="texto.onKeyPressAll($event)" (click)="inputRef7.select()" (blur)="verificarCantidad()">
         </mat-form-field>
 
         <section style="display: contents">

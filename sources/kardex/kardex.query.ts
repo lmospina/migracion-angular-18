@@ -1413,7 +1413,7 @@ class Query {
     async actualizarProductosUbicaciones(obj: any, transaccion = null){
         console.log(obj, "OBJ EN ACTUALIZAR PRODUCTOS UBICACIONES °°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°")
         let query = knex('param_torreproducto')
-                .where('torre', obj.torreActual)
+                .where('id_param_torreproducto', obj.id_param_torreproducto)
                 .where('empresa_id', obj.empresaId)
                 .where('centro_utilidad', obj.centroUtilidadId)
                 .where('bodega', obj.bodegaId)
@@ -1492,6 +1492,23 @@ class Query {
         // console.log("actualizarProductosUbicaciones Query ---------------------------------- ", this.Global.sql(query));
         let result = await this.Global.builderSelectResponse(query, true, transaccion)
         return await this.Global.checkQueryAll(result, 'Error al actualizar el producto en cantidad_productos_torre', null, null, transaccion)
+    }
+
+    async obtenerIdTorreProducto(obj: any, transaccion = null) {
+        console.log("OBJ DEL QUERY PARA SABER SI ENTRA", obj)
+        let query = knex('param_torreproducto')
+            .where('torre', obj.torreActual)
+            .where('empresa_id', obj.empresaId)
+            .where('centro_utilidad', obj.centroUtilidadId)
+            .where('bodega', obj.bodegaId)
+            .where('codigo_producto', obj.codigoProducto)
+            .select('id_param_torreproducto')
+
+        if (transaccion)
+            query.transacting(transaccion);
+
+        let result = await this.Global.builderSelectResponse(query, true, transaccion)
+        return await this.Global.checkQueryAll(result, 'Error al obtener id del producto en param_torreproducto', null, null, transaccion)
     }
 
     async actualizarValidarCantidadProducto(obj: any, transaccion = null){

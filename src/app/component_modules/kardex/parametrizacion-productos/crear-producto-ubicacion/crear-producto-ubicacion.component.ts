@@ -22,7 +22,7 @@ export class crearProductoUbicacion implements OnInit {
     valueCodProducto: string = ''
     valueDescripcion: string = ''
     valueResponsable: string = ''
-    valueCantidad: number = 0
+    valueCantidad: number = 0;
     valueUbicacion: string
     valueNivel: string
     valueRack: string
@@ -48,6 +48,12 @@ export class crearProductoUbicacion implements OnInit {
 
     ngOnInit(): void {
 
+    }
+
+    verificarCantidad() {
+        if (!this.valueCantidad && this.valueCantidad == 0) {
+          this.valueCantidad = 0;
+        }
     }
 
     asignar(campo: string, $event: any) {

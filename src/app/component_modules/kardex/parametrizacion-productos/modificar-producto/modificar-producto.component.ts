@@ -51,6 +51,7 @@ export class modificarProductoTorre implements OnInit {
         this.valueEstiba = this.extraerPrimerNumero(this.data.estiba)
         this.valueCantidad = this.data.cantidad === null? 0 : this.data.cantidad
         this.valueValidacion = this.data.validar
+        console.log('Datos recibidos en this.data:', this.data);
     }
 
     //---------------------------------Funciones---------------------------------//

@@ -1411,7 +1411,6 @@ class Query {
     }
 
     async actualizarProductosUbicaciones(obj: any, transaccion = null){
-        console.log(obj, "OBJ EN ACTUALIZAR PRODUCTOS UBICACIONES °°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°")
         let query = knex('param_torreproducto')
                 .where('id_param_torreproducto', obj.id_param_torreproducto)
                 .where('empresa_id', obj.empresaId)
@@ -1495,7 +1494,6 @@ class Query {
     }
 
     async obtenerIdTorreProducto(obj: any, transaccion = null) {
-        console.log("OBJ DEL QUERY PARA SABER SI ENTRA", obj)
         let query = knex('param_torreproducto')
             .where('torre', obj.torreActual)
             .where('empresa_id', obj.empresaId)

@@ -44,6 +44,7 @@ export class crearProductoDuplicado implements OnInit {
     ) {
         this.valueCodProducto = this.data.codigo_producto
         this.valueDescripcion = this.data.descripcion
+        console.log('Datos recibidos en this.data:', this.data);
     }
 
     //---------------------------------Funciones---------------------------------//

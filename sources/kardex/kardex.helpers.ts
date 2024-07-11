@@ -119,11 +119,10 @@ class KardexHelper {
             console.log("validarProducto helpers ---------------- ", result);
 
             if (result.length <= 0) {
-                //ELIMINAR LOGS
-                console.log("ENTRA ANTES IF DEL HELPER")
                 await this.KardexQuery.insertarProductoTorreCantidad(obj, trx);
                 await this.KardexQuery.actualizarProductosUbicaciones(obj, trx);
 
+                // Inserción adicional condicional para bodegas Duana y Cosmitet
                 if (obj.empresaId === idsCosmitet.ID || obj.empresaId === idsDuana.ID) {
                     let additionalObj = getAdditionalObj(obj);
 
@@ -135,12 +134,11 @@ class KardexHelper {
                     await this.KardexQuery.actualizarProductosUbicaciones(additionalObj, trx);
                 }
             } else {
-                console.log("ENTRA ELSE DEL HELPER")
                 await this.KardexQuery.actualizarProductoCantidad(obj, trx);
                 await this.KardexQuery.actualizarProductosUbicaciones(obj, trx);
 
+                // Inserción adicional condicional para bodegas Duana y Cosmitet
                 if (obj.empresaId === idsCosmitet.ID || obj.empresaId === idsDuana.ID) {
-                    console.log("ENTRA ELSE DEL ACT ADICIONAL")
                     let additionalObj = getAdditionalObj(obj);
 
                     let idTorreProducto = await this.KardexQuery.obtenerIdTorreProducto(additionalObj, trx)

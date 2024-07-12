@@ -78,7 +78,7 @@ export default class PlanillasDespachoController {
         ];
         let validacion = this.Glb.validarCampos(data, campos);
         if(validacion) throw {msg: validacion};
-        let response = await this.pdQuery.listarPlanillasDespachos(data);
+        let response = await this.pdHelper.listarPlanillasDespachos(data);
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 

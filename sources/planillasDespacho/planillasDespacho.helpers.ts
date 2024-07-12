@@ -698,6 +698,17 @@ class PlanillasDespachoHelper {
         return result
     }
 
+    async listarPlanillasDespachos(obj){
+        if (obj.valueTipoBusqueda == '' || obj.valueTipoBusqueda == 1) {
+            let result = await this.pdQuery.listarPlanillasDespachos(obj)
+            return result
+        }else if(obj.valueTipoBusqueda == 2){
+            let result = await this.pdQuery.listarPlanillasDespachosDoc(obj)
+            return result
+        }
+
+    }
+
 }
 
 export default PlanillasDespachoHelper;

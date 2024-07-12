@@ -88,6 +88,7 @@ export class GestionarPlanillasComponent implements OnInit, AfterViewInit {
       terminoBusqueda: this.filtro,
       fechaInicial: this.fechaInicial,
       fechaFinal: this.fechaFinal,
+      valueTipoBusqueda: this.valueTipoBusqueda?.value
     }
 
     await this.listarPlanillasDespachos(obj)

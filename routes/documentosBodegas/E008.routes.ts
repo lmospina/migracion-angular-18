@@ -9,6 +9,9 @@ const wrap:object = {ctrl: e008Controller, file: 'E008'};
 router.route('/imprimirDocumentoDespacho')
     .get((req:any, res:any) => tcWrapper(e008Controller.imprimirDocumentoDespacho, wrap, req, res)());
 
+router.route('/detalleDocumentoAuditado')
+    .get((req:any, res:any) => tcWrapper(e008Controller.detalleDocumentoAuditado, wrap, req, res)());
+
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

@@ -1,14 +1,17 @@
 import {Request, Response, NextFunction} from 'express';
 import E008Helper from './E008.helpers';
+import E008Query from './E008.query';
 import Global from '../../../global_helpers/global.helpers';
 
 export default class E008Controller {
     e008Hlp: E008Helper;
+    e008Qry: E008Query;
     Glb: Global;
 
     constructor () {
         this.Glb = new Global();
         this.e008Hlp = new E008Helper();
+        this.e008Qry = new E008Query();
     }
 
 
@@ -379,7 +382,7 @@ export default class E008Controller {
     */
      async listarDespachosAuditados(req:Request, res:Response){
         let data:any = req.query;
-        console.log('listarDespachosAuditados ====================>', data);
+        // console.log('listarDespachosAuditados ====================>', data);
         let validacion = this.Glb.validarCampos(data, [
             {op: 'empresaId', txt: 'empresa'},
             {op: 'registroUnico', txt: 'registro unico', strict: false},
@@ -437,11 +440,15 @@ export default class E008Controller {
         res.send(this.Glb.r({payload}));
     }
 
-
-
-
-
-
-
+       
+    /**
+        * +Descripcion: Detalle del documento auditado
+        * @returns {response {error: bool, payload: any[]}}
+    */
+    async detalleDocumentoAuditado(req:Request, res:Response){
+        let data:any = req.query;
+        let payload = await this.e008Qry.detalleDocumentoAuditado(data);
+        res.send(this.Glb.r({payload}));
+    }
 
 }

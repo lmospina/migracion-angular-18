@@ -31,6 +31,9 @@ export class ListarDespachosComponent implements OnInit {
     fechaInicial:string = "";
     fechaFinal:string = "";
 
+    detalleAuditado: any
+    docTemporalId: any
+
     constructor(
         private srvc: AuditarPedidosService,
         public dialog: NgDialogAnimationService,
@@ -90,7 +93,7 @@ export class ListarDespachosComponent implements OnInit {
         this.loading = false;
         if(this._snackBar.valError(listado)) return;
         this.pedidos = listado.payload;
-        console.log('this.pedidos :::::::::::::::::::::::', listado.payload);
+        // console.log('this.pedidos :::::::::::::::::::::::', listado.payload);
 
         await this.inicializarTabla();
     }
@@ -132,34 +135,85 @@ export class ListarDespachosComponent implements OnInit {
         console.log('log :::::::::', row);
         let sinc;
         this.srvc.comunicacionesService.showLoader()
-        if(row.tipo_id_tercero == 'CC' && row.tercero_id == '5515511')
-            sinc = await this.srvc.post('crearTemporalDocumentoDespacho', {numero: row.numero, prefijo: row.prefijo, numeroPedido: row.pedido, tipoIdTercero: row.tipo_id_tercero, terceroId: row.tercero_id,});
-        else
+        if(row.tipo_id_tercero == 'CC' && row.tercero_id == '5515511'){
+
+            
+            let obj2 = {
+                numero: row.numero, 
+                prefijo: row.prefijo
+            }
+            let resultDetalleAuditado = await this.detalleDocumentoAuditado(obj2)
+            let parametros = {
+                productosLength: resultDetalleAuditado.length,
+                productos: resultDetalleAuditado,
+            }
+            let existeBodega = await this.srvc.post('isExistenciaBodega', parametros, 'bodegas')
+            this.srvc.comunicacionesService.hideLoader()
+            if(this._snackBar.valError(existeBodega)) return []
+
+            this.srvc.comunicacionesService.showLoader()
+            let obj = {
+                observacion: 'Pedido #'+row.pedido,
+                tipo_id_tercero: row?.tipo_id_tercero,
+                tercero_id: row?.tercero_id,
+                documento_compra: row.pedido,
+                fecha_doc_compra: '',
+                usuario_id: 0,
+                // bodega_documento_id: 2399 // Pruebas
+                bodega_documento_id: 11513
+            }
+            this.docTemporalId = await this.srvc.post('newDocTemporalAlba', obj, 'bodegas')
+            this.srvc.comunicacionesService.hideLoader()
+            if(this._snackBar.valError(this.docTemporalId)) return []
+
+
+            resultDetalleAuditado.forEach(async element => {
+                this.srvc.comunicacionesService.showLoader()
+                let totalIva = ((element.total_costo)*parseFloat(element.porcentaje_gravamen)/100)
+
+                let obj = {
+                    doc_tmp_id: this.docTemporalId.payload.doc_tmp_id,
+                    // doc_tmp_id: '135131',
+                    observacion: 'Pedido #'+row.pedido,
+                    tipo_id_tercero: row?.tipo_id_tercero,
+                    tercero_id: row?.tercero_id,
+                    documento_compra: row.pedido,
+                    fecha_doc_compra: '',
+                    // bodega_documento_id: 2399, // pruebas
+                    bodega_documento_id: 11513,
+                    codigo_producto: element.codigo_producto,
+                    porcentaje_gravamen: element.porcentaje_gravamen,
+                    total_costo: element.total_costo + totalIva,
+                    fecha_vencimiento: element.fecha_vencimiento,
+                    lote: element.lote,
+                    localizacion: 1,
+                    total_costo_ped: element.valor_unitario,
+                    valor_unitario: element.valor_unitario,
+                    cantidad: parseInt(element.cantidad_recibida),
+                    usuario_id: 0,
+                    item_id_compras: null
+                }
+
+                let result = await this.srvc.post('addItemDocTemporalGlobal', obj, 'bodegas');
+                this.srvc.comunicacionesService.hideLoader()
+                if(this._snackBar.valError(result)) return []
+            });
+            
+        }else{
             sinc = await this.srvc.post('sincronizarDocumentoDespacho', {numero: row.numero, prefijo: row.prefijo, numeroPedido: row.pedido, tipoPedido: row.tipo_pedido});
+        }
         this.srvc.comunicacionesService.hideLoader();
         console.log('reporte.payload', sinc);
         if(this._snackBar.valError(sinc)) return;
         this._snackBar.open(sinc.payload)
     }
 
-    // toggle(col) {
-    //     const isChecked = this.isChecked(col);
-
-    //     if (isChecked) {
-    //         this.columnas.cols = this.columnas.cols.filter(c => {
-    //         return c.name !== col.name;
-    //         });
-    //     } else {
-    //         this.columnas.cols = [...this.columnas.cols, col];
-    //     }
-    // }
-
-    // isChecked(col) {
-    //     return (
-    //       this.columnas.cols.find(c => {
-    //         return c.name === col.name;
-    //       }) !== undefined
-    //     );
-    // }
+    async detalleDocumentoAuditado(obj){
+        this.srvc.comunicacionesService.showLoader()
+        let response = await this.srvc.get('detalleDocumentoAuditado', obj, 'bodegas')
+        this.srvc.comunicacionesService.hideLoader()
+        if(this._snackBar.valError(response)) return;
+        return this.detalleAuditado = response.payload
+    }
 
 }

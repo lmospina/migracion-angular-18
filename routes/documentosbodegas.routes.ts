@@ -52,6 +52,9 @@ router.route('/eliminarGetDocTemporal')
 router.route('/newDocTemporal')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.newDocTemporal, wrap, req, res)());
 
+router.route('/newDocTemporalAlba')
+    .post((req: any, res: any) => tcWrapper(documentosbodegas.newDocTemporalAlba, wrap, req, res)());
+
 router.route('/agregarItem')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.agregarItem, wrap, req, res)());
 
@@ -82,6 +85,9 @@ router.route('/newDocTemp')
 router.route('/addItemDocTemporal')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.addItemDocTemporal, wrap, req, res)());
 
+router.route('/addItemDocTemporalGlobal')
+    .post((req: any, res: any) => tcWrapper(documentosbodegas.addItemDocTemporalGlobal, wrap, req, res)());
+
 router.route('/eliminarProductoMovimientoBodegaTemporal')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.eliminarProductoMovimientoBodegaTemporal, wrap, req, res)());
 
@@ -91,6 +97,9 @@ router.route('/execCrearDocumento')
 router.route('/listarDocumetosGenerados')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.listarDocumetosGenerados, wrap, req, res)());
 
+router.route('/isExistenciaBodega')
+    .post((req: any, res: any) => tcWrapper(documentosbodegas.isExistenciaBodega, wrap, req, res)());
+
 router.route('/crearHtmlAutorizacion')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.crearHtmlAutorizacion, wrap, req, res)());
 router.route('/imprimirTorre')
@@ -99,7 +108,11 @@ router.route('/imprimirTorre')
 router.route('/listarParametrosRetencion')
     .get((req: any, res: any) => tcWrapper(documentosbodegas.listarParametrosRetencion, wrap, req, res)());
 
+router.route('/consultarDetallePedidoClientes')
+    .get((req: any, res: any) => tcWrapper(documentosbodegas.consultarDetallePedidoClientes, wrap, req, res)());
+
 router.route('/unificarDetalleOrdenCompra')
     .post((req: any, res: any) => tcWrapper(documentosbodegas.unificarDetalleOrdenCompra, wrap, req, res)());
+    
 
 export default router;

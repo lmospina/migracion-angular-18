@@ -248,7 +248,7 @@ class PlanillasDespachoHelper {
             farmacia_id: obj.farmacia_id,
             centro_utilidad_id: obj.centro_utilidad_id,
             termino_busqueda: (obj.termino_busqueda === undefined) ? '' : obj.termino_busqueda,
-            estadoListarValidacionDespachos: (obj.estadoValidarDespachos === undefined) ? 0 : obj.estadoValidarDespachos
+            estadoListarValidacionDespachos: (obj.estadoValidarDespachos == undefined) ? 0 : obj.estadoValidarDespachos
         };
         let response = await this.pdQuery.documentosDespachosPorFarmacia(parametros)
         return response

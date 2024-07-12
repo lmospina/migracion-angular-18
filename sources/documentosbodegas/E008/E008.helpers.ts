@@ -80,25 +80,25 @@ class E008Helper {
             helpers: info.helpers,
             makeHtml: info.makeHtml
         };
-        console.log('datosAdcicionales ::::::::::::::::::::::::::::::::::::::::::', info.datosAdcicionales);
-        console.log('departamentos ::::::::::::::::::::::::::::::::::::::::::', info.cabecera.departamentos);
+        // console.log('datosAdcicionales ::::::::::::::::::::::::::::::::::::::::::', info.datosAdcicionales);
+        // console.log('departamentos ::::::::::::::::::::::::::::::::::::::::::', info.cabecera.departamentos);
 
         const response = await this.e008Qry.Glb.generatePdf(obj);
-        console.log('response ::::::::::::::::::::::::::::::::::::::', response);
+        // console.log('response ::::::::::::::::::::::::::::::::::::::', response);
         return response.payload;
     }
 
     async consultarDocumentoTemporalClientes(numeroPedido, usuarioId = null, eliminarItemTablet = null){
         let documentoTemporal = await this.e008Qry.consultarDocumentoTemporalClientes(numeroPedido);
-        console.log('documentoTemporal ::::::::::::::::::::::::::::::::::: 11111', usuarioId , documentoTemporal);
+        // console.log('documentoTemporal ::::::::::::::::::::::::::::::::::: 11111', usuarioId , documentoTemporal);
         if(documentoTemporal){
             let detalle = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarDetallePedidoClientes(numeroPedido);
-            console.log('detalle :::::::::::::::::::::::::::::::::::::::', detalle);
+            // console.log('detalle :::::::::::::::::::::::::::::::::::::::', detalle);
             if (eliminarItemTablet){
                 return this.generarArrayProductos(detalle);
             }
             let detalleTemporal = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporal(documentoTemporal.documento_temporal_id, documentoTemporal.usuario_id);
-            console.log('detalleTemporal :::::::::::::::::::::::::::::::::::::::', detalleTemporal);
+            // console.log('detalleTemporal :::::::::::::::::::::::::::::::::::::::', detalleTemporal);
             let msg = '';
             detalleTemporal.forEach(producto => {
                 if(!msg){
@@ -124,8 +124,8 @@ class E008Helper {
         if(documentoTemporal){
             let detalle = await this.psfsCtl().psfsHlp.psfsQry.consultarDetallePedidoFarmacia(numeroPedido);
             let detalleTemporal = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporal(documentoTemporal.documento_temporal_id, documentoTemporal.usuario_id);
-            console.log('detalleTemporal :::::::::::::', detalleTemporal);
-            console.log('detalle :::::::::::::', detalle);
+            // console.log('detalleTemporal :::::::::::::', detalleTemporal);
+            // console.log('detalle :::::::::::::', detalle);
 
             let msg = '';
             detalleTemporal.forEach(producto => {
@@ -427,7 +427,7 @@ class E008Helper {
 
     async consultarDocumentosTemporalesClientes(empresaId, centroUtilidadId, bodegaId ,terminoBusqueda , tipo, pagina){
         let temporales = await this.e008Qry.consultarDocumentosTemporalesClientes(empresaId, centroUtilidadId, bodegaId ,terminoBusqueda , tipo, pagina);
-        console.log('temporales ::::::::::::::::::::::::::::', temporales.length , temporales);
+        // console.log('temporales ::::::::::::::::::::::::::::', temporales.length , temporales);
         if(temporales.length){
             let detalleGeneral = await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.obtenerResponsablesDelPedido(temporales.map(el => el.numero_pedido));
             temporales = this.consultarDocumentosTemporales(temporales, detalleGeneral);
@@ -459,7 +459,7 @@ class E008Helper {
             temporales.forEach(item => {
                 item.responsables = objTemporales[item.numero_pedido];
             })
-            console.log('objTemporales ::::::::::::::::::::::::::::', temporales);
+            // console.log('objTemporales ::::::::::::::::::::::::::::', temporales);
             if(temporales.length != Object.keys(objTemporales).length) throw {msg: "Error al validar el detalle del temporal"};
 
             temporales.forEach(temporal => {
@@ -1074,7 +1074,7 @@ class E008Helper {
         await this.__eliminarDocumentoTemporalClientes(docTmpId, usuarioSeparador, trx)
         await this.e008Qry.eliminarJustificacionesTemporalesPendientes(docTmpId, usuarioSeparador, trx);
         await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.actualizarDespachosPedidosCliente(numeroPedido, doc.prefijoDocumento, doc.numeracionDocumento, trx);
-        console.log('detalleTemporal ::::::::::::::::::::::::::::::::::::', doc);
+        // console.log('detalleTemporal ::::::::::::::::::::::::::::::::::::', doc);
         return doc;
     }
 
@@ -1086,7 +1086,7 @@ class E008Helper {
         await this.__eliminarDocumentoTemporalFarmacias(docTmpId, usuarioSeparador, trx)
         await this.e008Qry.eliminarJustificacionesTemporalesPendientes(docTmpId, usuarioSeparador, trx);
         await this.psfsCtl().psfsHlp.psfsQry.actualizarCantidadPendienteEnSolicitud(numeroPedido, doc.prefijoDocumento, doc.numeracionDocumento, trx);
-        console.log('detalleTemporal ::::::::::::::::::::::::::::::::::::', doc);
+        // console.log('detalleTemporal ::::::::::::::::::::::::::::::::::::', doc);
         return doc;
     }
 
@@ -1110,13 +1110,13 @@ class E008Helper {
         let productosSinExistencias = [];
         let productosPendientesInvalidos = [];
         detalle = detalle ? detalle : await this.psfsCtl().psfsHlp.pscsCtl().pscsHlp.pscsQry.consultarDetallePedidoClientes(numeroPedido);
-        console.log('detalle ::::::::::::::::::::::', detalle);
+        // console.log('detalle ::::::::::::::::::::::', detalle);
         let detalleTemporal = await this.dsbsCtl().dsbsHlp.dsbsQry.consultarDetalleMovimientoBodegaTemporal(docTmpId, usuarioId);
         if(!detalleTemporal.length) throw {msg: 'El detalle del temporal al validar producto esta vacio'};
-        console.log('detalleTemporal', detalleTemporal);
+        // console.log('detalleTemporal', detalleTemporal);
 
         detalle.forEach(function (productoPedido) {
-            console.log('productoPedido :::::::::::::::', productoPedido);
+            // console.log('productoPedido :::::::::::::::', productoPedido);
 
             let _prod = {codigo_producto: productoPedido.codigo_producto, descripcion_producto: productoPedido.descripcion_producto, cantidad_pendiente: productoPedido.cantidad_pendiente, auditado: productoPedido.auditado, observacion_justificacion_auditor: productoPedido.observacion_justificacion_auditor}
             //validar que la cantidad pendiente sea mayor a cero en ventas_ordenes_pedidos_d
@@ -1165,7 +1165,7 @@ class E008Helper {
             prefijos = "'EFB'";
         }
         let pedidos = await this.e008Qry.listarDespachosAuditados(empresaId, prefijos, fechaInicial, fechaFinal, prefijo, numero, registroUnico, pagina)
-        console.log('pedidos :::::::::', pedidos);
+        // console.log('pedidos :::::::::', pedidos);
 
         return pedidos;
     }

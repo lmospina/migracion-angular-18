@@ -181,18 +181,8 @@ export class ListarActasService {
 
     const detallesOrdenes = await this.comunicacionesService.getRequest(url, obj, this.emp);
     console.log("consulta en listarDetalleOrden XDXDXD>> ", detallesOrdenes);
+    return  detallesOrdenes;
     
-    
-      try{
-        if(!detallesOrdenes.error){
-          // return detallesOrdenes;
-          return this.listarDetalleOrden(detallesOrdenes);
-        }else{
-          throw detallesOrdenes.payload;
-        }
-      }catch(error){
-        return [];
-      }
   }
 
   

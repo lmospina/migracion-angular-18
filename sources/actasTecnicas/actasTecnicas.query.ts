@@ -58,11 +58,11 @@ class Query {
         var terminoBusqueda = 'true';
         var codigoProveedor = 'true';
 
-        if (obj.terminoBusqueda != null && obj.terminoBusqueda != 'null') {
-            terminoBusqueda=  "a.orden_pedido_id = "+obj.terminoBusqueda;
+        if (obj.termino != null && obj.termino != 'null' && obj.termino != '') {
+            terminoBusqueda=  "a.orden_pedido_id = "+obj.termino;
         }
 
-        if (obj.codigoProveedor != null && obj.codigoProveedor != 'null' ) {
+        if (obj.codigoProveedor != null && obj.codigoProveedor != 'null' &&  obj.codigoProveedor != '') {
             codigoProveedor =  "a.codigo_proveedor_id = "+obj.codigoProveedor;
         }
 
@@ -80,13 +80,13 @@ class Query {
     inner join
         terceros_proveedores as b
             on a.codigo_proveedor_id = b.codigo_proveedor_id
-            and b.empresa_id = '03'
+            and b.empresa_id = '${obj.empresaId}'
     inner join
         terceros as c
             on b.tipo_id_tercero = c.tipo_id_tercero
             and b.tercero_id = c.tercero_id
-            where `+terminoBusqueda+`
-            and `+codigoProveedor+`
+            where ${terminoBusqueda}
+            and ${codigoProveedor}
             order by numero_orden desc
             limit 50`
         const query_0 = knex.raw(sql);
@@ -317,7 +317,7 @@ class Query {
         console.log("\--------------------------------------------------------------------n\n\n >>> ", obj, " <<<\n\n\n\n\n--------------------------------------------------------------------");
 
         try {
-
+            var temperatura = (obj.temperatura != '') ? obj.temperatura : null;
 
             var sql = `insert into
                 esm_acta_tecnica(
@@ -353,7 +353,8 @@ class Query {
                 maximo_permitido,
                 observacion_defectuosos,
                 observacion_calidad,
-                fabricante
+                fabricante,
+                temperatura
             )
             values
             (
@@ -389,7 +390,8 @@ class Query {
                 :30,
                 :31,
                 :32,
-                :33
+                :33,
+                :34
             ) RETURNING acta_tecnica_id;`;
 
             var parametros = {
@@ -425,7 +427,8 @@ class Query {
                 30: obj.maximo_permitido,
                 31: obj.observacion_defectuosos,
                 32: obj.observacion_calidad,
-                33: obj.fabricante
+                33: obj.fabricante,
+                34: temperatura
             }
 
             const query = knex.raw(sql, parametros);

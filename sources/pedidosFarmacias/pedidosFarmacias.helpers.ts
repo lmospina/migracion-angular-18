@@ -536,7 +536,7 @@ PedidosFarmaciasHelper {
         };
 
         const response = await this.Global.generatePdf(obj);
-        console.log('pedido **********************************',pedido);
+        // console.log('pedido **********************************',pedido);
         return response;
 
 
@@ -546,11 +546,11 @@ PedidosFarmaciasHelper {
 
 
     async consultarPedido(numeroPedido: string, empresaId: string){
-        console.log('consultarPedido :::::::::::::::::::::::::::::::', numeroPedido, empresaId);
+        // console.log('consultarPedido :::::::::::::::::::::::::::::::', numeroPedido, empresaId);
         let pedido:any = await this.psfsQry.consultarPedido([numeroPedido], empresaId);
-        console.log('pedido ::::::::::::::::::::::::::::', pedido);
+        // console.log('pedido ::::::::::::::::::::::::::::', pedido);
         let detalle = await this.psfsQry.consultarDetallePedidoFarmacia(numeroPedido);
-        console.log('detalle ::::::::::::::::::::::::::::', detalle);
+        // console.log('detalle ::::::::::::::::::::::::::::', detalle);
         pedido.detalle = detalle;
         return pedido;
     }

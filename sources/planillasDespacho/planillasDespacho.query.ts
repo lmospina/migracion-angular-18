@@ -830,7 +830,7 @@ class PlanillasDespachoQuery {
         query.limit(elementosPorPagina).
         offset(offset).orderBy('a.fecha_registro', 'desc');
 
-        console.log("documentosDespachosPorCliente Query ---------------------------------- ", query.toString())
+        // console.log("documentosDespachosPorCliente Query ---------------------------------- ", query.toString())
         let result = await this.Glb.builderSelectResponse(query ,true)
         return this.Glb.checkQueryAll(result)
     }
@@ -925,13 +925,12 @@ class PlanillasDespachoQuery {
         }
     
         query.where(function () {
-            // this.andWhere(knex.raw("a.fecha_registro >= '" + formatoFechas + "'"));
-            this.andWhere(knex.raw("a.fecha_registro >= '2023-06-25'"));
+            this.andWhere(knex.raw("a.fecha_registro >= '" + formatoFechas + "'"));
             this.andWhere('a.empresa_id', obj.empresa_id);
             this.andWhere('b.farmacia_id', obj.farmacia_id);
             this.andWhere('b.centro_utilidad', obj.centro_utilidad_id);
             this.andWhere(knex.raw("a.prefijo || '-' || a.numero NOT IN( select b.prefijo || '-' || b.numero from inv_planillas_detalle_farmacias b )"));
-            if (obj.estadoListarValidacionDespachos === 1) {
+            if (obj.estadoListarValidacionDespachos == 1) {
                 this.andWhere(knex.raw("a.prefijo || '-' || a.numero NOT IN( select b.prefijo || '-' || b.numero from aprobacion_despacho_planillas_d b )"));
                 this.whereIn('b.estado', [2, 3, 8, 9]);
             }
@@ -942,7 +941,7 @@ class PlanillasDespachoQuery {
         query.limit(elementosPorPagina).
         offset(offset).orderBy('a.fecha_registro', 'desc');
 
-        console.log("documentosDespachosPorFarmacia Query ---------------------------------- ", this.Glb.sql(query))
+        // console.log("documentosDespachosPorFarmacia Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query ,true)
         return this.Glb.checkQueryAll(result)
     }

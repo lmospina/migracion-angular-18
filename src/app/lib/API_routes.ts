@@ -365,7 +365,12 @@ const ApiRoutes = {
         imprimirTorre: ruta('imprimirTorre', bodegas),
         listarParametrosRetencion: ruta('listarParametrosRetencion', bodegas),
         unificarDetalleOrdenCompra: ruta('unificarDetalleOrdenCompra', bodegas),
+        consultarDetallePedidoClientes: ruta('consultarDetallePedidoClientes', bodegas),
+        addItemDocTemporalGlobal: ruta('addItemDocTemporalGlobal', bodegas),
+        newDocTemporalAlba: ruta('newDocTemporalAlba', bodegas),
+        isExistenciaBodega: ruta('isExistenciaBodega', bodegas),
         //E008
+        detalleDocumentoAuditado: ruta('E008/detalleDocumentoAuditado', bodegas),
         imprimirDocumentoDespacho: ruta('E008/imprimirDocumentoDespacho', bodegas),
     },
     I007 : {

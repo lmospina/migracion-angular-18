@@ -1,17 +1,20 @@
 import { Request, Response, NextFunction } from 'express';
 import DocumentosBodegasHelpers from './documentosBodegas.helpers';
+import DocumentosBodegasQuery from './documentosBodegas.query';
 import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
 export default class documentosbodegasController {
 
     dsbsHlp: DocumentosBodegasHelpers;
+    dsbsQry: DocumentosBodegasQuery;
     Error: any;
     Glb: Global;
 
 
     constructor() {
         this.dsbsHlp = new DocumentosBodegasHelpers();
+        this.dsbsQry = new DocumentosBodegasQuery();
         this.Error = new Error();
         this.Glb = new Global();
     }
@@ -260,6 +263,21 @@ export default class documentosbodegasController {
         }
 
 
+    }
+
+    async newDocTemporalAlba(req: Request, res: Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'observacion', txt: 'Observacion'},
+            {op: 'tipo_id_tercero', txt: 'Tipo tercero'},
+            {op: 'tercero_id', txt: 'Tercero id'},
+            {op: 'documento_compra', txt: 'Documento compra'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.dsbsHlp.newDocTemporalAlba(data);
+        // res.send(this.Glb.r(response));
+        res.send(this.Glb.r({ error: false, payload: response }));
     }
 
     /**
@@ -619,6 +637,25 @@ export default class documentosbodegasController {
     }
 
     /**
+     * +Documento: todos
+     * +Descripcion: Añadir el detalle del documento temporal
+     * @returns {response {error: bool, payload: any[]}}
+     */
+    async addItemDocTemporalGlobal(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'doc_tmp_id', txt: 'Documento temporal id'},
+            {op: 'codigo_producto', txt: 'Codigo producto'},
+            {op: 'bodega_documento_id', txt: 'Bodega documento id'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        // let funcion = 'addItemDocTemporalGlobal'+data.helpers
+        let response = await this.dsbsHlp.addItemDocTemporalGlobal(data);
+        res.send(this.Glb.r({error: false, payload: response}));
+    }
+
+    /**
      * +Descripcion: Lista los item temporales
      * @returns {response {error: bool, payload: any[]}}
      */
@@ -785,4 +822,25 @@ export default class documentosbodegasController {
         let payload = await this.dsbsHlp.unificarDetalleOrdenCompra(data);
         res.send(this.Glb.r({payload}));
     }
+   
+    /**
+        * +Descripcion: Unificar el detalle de la orden de compra
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async consultarDetallePedidoClientes(req:Request, res:Response){
+        let data:any = req.query;
+        let payload = await this.dsbsHlp.consultarDetallePedidoClientes(data);
+        res.send(this.Glb.r({payload}));
+    }
+   
+    /**
+        * +Descripcion: Unificar el detalle de la orden de compra
+        * @returns {response {error: bool, payload: any[]}}
+    */
+     async isExistenciaBodega(req:Request, res:Response){
+        let data:any = req.body;
+        let payload = await this.dsbsHlp.isExistenciaBodega(data);
+        res.send(this.Glb.r({payload}));
+    }
+
 }

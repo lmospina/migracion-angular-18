@@ -41,7 +41,7 @@ class ActasTecnicasHelper {
   return resultado;
 }
 
-  async obtenerRegistrosRecepcion(fechaInicial: String, fechaFinal: String, filtro: String){
+  async obtenerRegistrosRecepcion(fechaInicial: any, fechaFinal: any, filtro: any){
     
     const resultado = await this.ActasTecnicaQuery.obtenerRegistrosRecepcion(fechaInicial, fechaFinal, filtro)
     .then(resultado =>{

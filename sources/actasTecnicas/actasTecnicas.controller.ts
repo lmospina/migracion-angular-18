@@ -4,7 +4,7 @@ import Error from '../../global_helpers/error/error.helpers';
 import Global from '../../global_helpers/global.helpers';
 
 export default class ActasTecnicasController {
-    ActasTecnicasHelper: any;
+    ActasTecnicasHelper: ActasTecnicasHelper;
     Error: any;
     Global: any;
 
@@ -27,7 +27,7 @@ export default class ActasTecnicasController {
 
         try {
             const registroslDetalleOrden = await this.ActasTecnicasHelper.listarProveedores(data);
-            registroslDetalleOrden.newToken = newToken;
+            registroslDetalleOrden['newToken'] = newToken;
             res.send(registroslDetalleOrden);
             return true;
         } catch (err) {
@@ -44,7 +44,7 @@ export default class ActasTecnicasController {
         const filtro = req.query.filtro;
         try {
             const registroRecepcion = await this.ActasTecnicasHelper.obtenerRegistrosRecepcion(fechaInit, fechaFinal, filtro);
-            registroRecepcion.newToken = newToken;
+            registroRecepcion['newToken'] = newToken;
             res.send(registroRecepcion);
             return true;
         } catch (err) {
@@ -56,15 +56,11 @@ export default class ActasTecnicasController {
 
     async listarActasTecnicas(req: Request, res: Response) {
         const newToken = res.getHeader("newToken");
-        
-        var data = {
-            codigoProveedor: req.query.codigoProveedor,
-            terminoBusqueda: req.query.termino
-        };        
-
+         
+        let data:any = req.query
         try {
             const registrosActasTecnicas = await this.ActasTecnicasHelper.listarActasTecnicas(data);
-            registrosActasTecnicas.newToken = newToken;
+            registrosActasTecnicas['newToken'] = newToken;
             res.send(registrosActasTecnicas);
             return true;
         } catch (err) {
@@ -76,22 +72,17 @@ export default class ActasTecnicasController {
 
     async listarDetalleOrden(req: Request, res: Response) {
         const newToken = res.getHeader("newToken");
-        var data = {
-            ordenPedido: req.query.ordenPedido
-            // ordenPedido: '228636'
-        };
+            let data: any = req.query
+            let campos = [
+                { op: 'ordenPedido', txt: 'orden del pedido' },
+            ]
+            let validacion = this.Global.validarCampos(data, campos);
+            if (validacion) throw { msg: validacion };
 
-        try {
-            const registroslDetalleOrden = await this.ActasTecnicasHelper.listarDetalleOrden(data);
-            
-            registroslDetalleOrden.newToken = newToken;
-            res.send(registroslDetalleOrden);
-            return true;
-        } catch (err) {
-            const response = { error: true, payload: err, newToken: newToken };
-            res.send(response);
-            return false;
-        }
+            const registroslDetalleOrden = await this.ActasTecnicasHelper.ActasTecnicaQuery.listarDetalleOrden(data);
+            // registroslDetalleOrden['newToken'] = newToken;
+            res.send(this.Global.r(registroslDetalleOrden));
+        
     }
 
     async listarProducto(req: Request, res: Response) {
@@ -105,7 +96,7 @@ export default class ActasTecnicasController {
 
         try {
             const lista_productos_actas_tecnicas = await this.ActasTecnicasHelper.listarProducto(data);
-            lista_productos_actas_tecnicas.newToken = newToken;
+            lista_productos_actas_tecnicas['newToken'] = newToken;
             res.send(lista_productos_actas_tecnicas);
             return true;
         } catch (err) {
@@ -160,7 +151,8 @@ export default class ActasTecnicasController {
             maximo_permitido: obj.secondFormGroup['maximoPermitidoRelacion'],
             observacion_defectuosos: obj.secondFormGroup['observacionDefectuosos'],
             observacion_calidad: obj.thirdFormGroup['observacionConcepto'],
-            fabricante: obj.firstFormGroup['fabricante']
+            fabricante: obj.firstFormGroup['fabricante'],
+            temperatura: obj.firstFormGroup['temperatura']
         }
 
 
@@ -243,7 +235,7 @@ export default class ActasTecnicasController {
 
         try {
             const getProductoActaTecnica = await this.ActasTecnicasHelper.getProductoActaTecnica(data);
-            getProductoActaTecnica.newToken = newToken;            
+            getProductoActaTecnica['newToken'] = newToken;            
             res.send(getProductoActaTecnica);
             return true;
         } catch (err) {

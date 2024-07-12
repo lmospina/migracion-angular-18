@@ -1,0 +1,172 @@
+<div style="width: 100%;">
+
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+        <div>
+            <p></p>
+            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip style="width: max-content;
+                            display: block;
+                            text-align: center;
+                            min-width: 800px;
+                            background: hsl(223, 61%, 47%);
+                            color: white;">
+                    PREFIJO {{data.prefijo}} | No. TMP # {{doc_tmp_id}}</mat-chip>
+            </mat-chip-list>
+            <p></p>
+        </div>
+        <hr style="width:100%;">
+    </div>
+
+    <div style="width: 80%;">
+        <div class="form">
+            <div class="container">
+                <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Coordinador o Auxiliar de establecimiento</mat-label>
+                    <input #inputRef6 matInput placeholder="Coordinador o Auxiliar de establecimiento"
+                        [(ngModel)]="valueCoordinadorAuxiliar"
+                        (valueChange)="asignar('valueCoordinadorAuxiliar', $event)" (click)="inputRef6.select()"
+                        appForceUppercase>
+                </mat-form-field>
+                <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Auditor gestión control interno</mat-label>
+                    <input #inputRef6 matInput placeholder="Auditor gestión control interno"
+                        [(ngModel)]="valueControlInterno" (valueChange)="asignar('valueControlInterno', $event)"
+                        (click)="inputRef6.select()" appForceUppercase>
+                </mat-form-field>
+                <mat-form-field style="width: 24%" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Fecha</mat-label>
+                    <input matInput [matDatepicker]="picker" placeholder="Selecciona una fecha"
+                        [(ngModel)]="fechaSelectivo" (dateChange)="asignar('fechaSelectiva', $event)">
+                    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                </mat-form-field>
+            </div>
+            <div class="container">
+                <mat-form-field style="width: 74%" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Observaciones</mat-label>
+                    <textarea matInput placeholder="Ingresar observación" [(ngModel)]="observaciones"></textarea>
+                </mat-form-field>
+            </div>
+            <!-- <div class="container" style="justify-content: flex-end;">
+                <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base">
+                    <span class="glyphicon glyphicon-plus"></span> Crear Documento
+                </button>
+            </div> -->
+        </div>
+
+        <br>
+        <br>
+
+        <div>
+            <div class="dft_row">
+                <legend>Lista Productos</legend>
+
+                <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                    [disabled]="habilitar_btn_seleccionar_productos()" (click)="btn_seleccionar_productos()"
+                    style="justify-content: flex-end;">
+                    <span class="glyphicon glyphicon-plus"></span> Buscar Productos
+                </button>
+            </div>
+            <br>
+
+            <div class="dft_row">
+
+                <!-- <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_
+                    class="material striped" [rows]="listProductoAdd" [headerHeight]="50"
+                    [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50"
+                    [scrollbarH]="tabla.scrollH">
+                    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols"
+                        class="dft_row_width" [name]="col['name']" [width]="col['width']">
+
+                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex"
+                            let-value="value">
+                            <span title="row[col.prop]" class="ng-star-inserted"
+                                *ngIf="(col['name'] == 'Codigo Producto')" style="padding:0px; text-align: center;">
+                                <button
+                                    class="buttonEstdos _color_white {{ obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{
+                                    obtenerTipoProdcucto(row.tipo_producto_id)?.cod }}</button>
+                                {{row[col['prop']]}}
+                            </span>
+                            <span title="row[col.prop]" class="ng-star-inserted"
+                                *ngIf="(col['name'] !== 'Opcion' && col['name'] !== 'Codigo Producto')"
+                                style="padding:0px; text-align: center;">
+                                {{row[col['prop']]}}
+                            </span>
+
+                            <button mat-icon-button style="color: red; text-align: center;"
+                                *ngIf="(col['name'] == 'Opcion')" (click)="eliminarItem(row)">
+                                <i class="bi bi-x-square-fill"></i>
+                            </button>
+                        </ng-template>
+
+                    </ngx-datatable-column>
+                </ngx-datatable>-->
+
+                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_
+                    class="material striped" [rows]="productos" [headerHeight]="50"
+                    [columnMode]="tabla.ColumnMode.force" [rowHeight]="35" [footerHeight]="50" [scrollbarV]="true"
+                    [scrollbarH]="false">
+
+                    <ngx-datatable-column *ngFor="let col of productosM.cols" class="tabla-interna" [prop]="col.prop"
+                        [name]="col.name" [width]="col.width">
+                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex"
+                            let-value="value">
+                            <div class="cum"
+                                *ngIf="(col.prop != 'codigo_producto' && col.prop !== 'descripcion_producto' && col.prop != 'existencia' && col.prop != 'opciones')">
+                                {{row[col.prop]}}
+                            </div>
+                            <div *ngIf="(col.prop == 'codigo_producto')">
+                                <button
+                                    class="buttonEstdos _color_white {{ tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.class }}">{{tabla.obtenerTipoProdcucto(row.tipo_producto_id)?.cod}}</button>
+                                <span style="display: inline; margin-right: 3px;">{{row[col.prop]}}</span>
+                                <mat-icon *ngIf="row['estado'] == '0'"
+                                    style="color:#a94442; display: inline; font-size: medium; margin-left: -3px;">lock</mat-icon>
+                            </div>
+                            <div *ngIf="(col.prop == 'descripcion_producto')" id="scrollableDiv"
+                                class="scroll-descripcion">
+                                {{row[col.prop]}}
+                            </div>
+
+                            <div class="ajuste-distancia" *ngIf="(col.prop == 'existencia')">
+                                <div class="arrow">
+                                    <mat-icon style="display: inline; font-size: medium; color: red;"
+                                        title="Stock minimo es mayor al stock"
+                                        *ngIf="row['existencia_minima'] >= row['existencia'] && row['existencia_minima'] > 0">
+                                        arrow_downward </mat-icon>
+                                    <mat-icon style="display: inline; font-size: medium; color: green;"
+                                        title="Stock minimo es mayor al stock"
+                                        *ngIf="row['existencia_minima'] <= row['existencia'] && row['existencia_minima'] > 0">
+                                        arrow_upward </mat-icon>
+                                </div>
+                                {{row[col.prop]}}
+
+                            </div>
+                            <div class="div_center">
+                                <button mat-icon-button *ngIf="col.prop == 'eliminar'" aria-label="Eliminar producto" (click)="eliminarItem(row)">
+                                    <mat-icon style="color: red;">delete</mat-icon>
+                                </button>
+                            </div>
+                        </ng-template>
+                    </ngx-datatable-column>
+                </ngx-datatable>
+            </div>
+            <br>
+            <div style="position: fixed; bottom: 0; width: 86%; padding-bottom: 0.8%;   text-align: center; ">
+
+                <!-- <button type="button" style="background-color: #5cbc5c;"
+                    class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                    [disabled]="!esTemporal()" (click)="crearDocumento()">
+                    <span class="glyphicon glyphicon-plus"></span> Crear Documento
+                </button> -->
+                <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                    [disabled]="!esTemporal()" (click)="eliminarGetDocTemporal()">
+                    <span class="glyphicon glyphicon-plus"></span> Eliminar Temporal
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

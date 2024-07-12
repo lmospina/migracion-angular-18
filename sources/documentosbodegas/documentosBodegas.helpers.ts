@@ -144,7 +144,7 @@ class documentosBodegasHelpers {
       lista_produto = await this.dsbsQry.listarProductosBodegas_I007(obj);
     } else if (obj.tipo_doc == 'E009' || obj.tipo_doc == 'E017') {
       lista_produto = await this.dsbsQry.listarProductosBodegas_E009(obj);
-    }
+    } 
 
 
     if (lista_produto == null) {
@@ -670,7 +670,7 @@ class documentosBodegasHelpers {
       // var orden  = await this.dsbsQry.ordenTercero(parametros);
       // var impuestos  = await this.dsbsQry.ordenTercero(parametros);
       // complementos = {orden}
-      
+
       complementos = await  this.complementosPdfI002(documento_detalle, parametros, documento_cabecera.payload[0] );
 
 
@@ -766,7 +766,7 @@ class documentosBodegasHelpers {
   }
 
   async complementosPdfI002(detalle, parametros, cabecera) {
-    
+
       var orden  = await this.dsbsQry.ordenTercero(parametros);
       let impuesto = await this.dsbsQry.listarParametrosRetencion(parametros);
 
@@ -784,7 +784,7 @@ class documentosBodegasHelpers {
       };
 
       let impuestos = await this.__impuestos(detalle, impuesto[0], valores, cabecera)
-    
+
       var resultado = {orden: orden[0], impuestos: impuestos[0]}
 
       return resultado;
@@ -1031,7 +1031,7 @@ class documentosBodegasHelpers {
         docTemporal[0].bodegas_pedidos = obj.bodegas_pedidos;
         result3 = await this.__generarPedidoFarmaciaAutomaticoIngreso(docTemporal[0], obj.tipoPedido, trx)
         console.log("result3 ---------------------- ", result3);
-        
+
       //result3 = return G.Q.nfcall(__generarPedidoFarmaciaAutomaticoIngreso,that , {...docTemporal[0]}, transaccion);
     }
 
@@ -1063,7 +1063,7 @@ class documentosBodegasHelpers {
     await this.dsbsQry.eliminarOrdenPedidoProductosFoc(parametros, trx)
 
     let result4 = await this.dsbsQry.listarGetItemsDocTemporal(parametros, trx)
-    
+
         let resultadoProducto = result4;
 
     await this.dsbsQry.eliminarDetalleMovimientoBodegaTemporal(obj.docTempId, obj.usuarioId, trx)
@@ -1281,12 +1281,12 @@ class documentosBodegasHelpers {
   async __costo_utlima_compra_Duana_Cosmitet(prefijo_documento:any, numeracion_documento:any, empresa_id:any, transaccion =null)
   {
     var proveedor = await this.dsbsQry.validar_provedor_Ingreso(prefijo_documento, numeracion_documento, empresa_id, transaccion)
-    
+
     if ((proveedor.length == 0)||(proveedor[0].tercero_id != '830.080.649' && proveedor[0].tercero_id != '830080649' && proveedor[0].tercero_id != '830023202' )) {
       return true;
     }
     var productos = await this.dsbsQry.get_productos_bodegas_documento_detalle(prefijo_documento, numeracion_documento,transaccion)
-    
+
     await this.__update_costo_ultima_compra(productos, transaccion)
 
     return true;
@@ -1422,11 +1422,11 @@ class documentosBodegasHelpers {
         if (impuesto.sw_rtf === '2' || impuesto.sw_rtf === '3')
           if (valores.subtotal >= parseFloat(impuesto.base_rtf)) {
             console.log("porcentaje_rtf >>> ", cabecera.porcentaje_rtf, " >>> ", typeof cabecera.porcentaje_rtf);
-            
+
             valores.valorRetFte = valores.subtotal * (cabecera.porcentaje_rtf / 100);
           } else {
             console.log("esto es enserio????");
-            
+
             valores.valorRetFte = 0;
           }
 
@@ -1444,15 +1444,15 @@ class documentosBodegasHelpers {
           } else {
             valores.valorRetIva = 0;
           }
-          
-          
+
+
           valores.total = ((((valores.subtotal + valores.IvaTotal) - valores.valorRetFte) - valores.valorRetIca) - valores.valorRetIva);
           console.log("valores.subtotal ->>>> ", valores.subtotal);
           console.log("valores.IvaTotal ->>>> ", valores.IvaTotal);
           console.log("valores.valorRetFte ->>>> ", valores.valorRetFte);
           console.log("valores.valorRetIca ->>>> ", valores.valorRetIca);
           console.log("valores.valorRetIva ->>>> ", valores.valorRetIva);
-          
+
           console.log("valores.total >>>>>>>>>>>>> ", valores.total);
         return [valores]
 
@@ -1494,7 +1494,7 @@ class documentosBodegasHelpers {
         let resultado = await this.pedidosFarmaciasQuery.existeRegistroEncabezadoTemporal(obj.empresaDestino, obj.centroDestino, obj.bodegaDestino, obj.usuario_id)
         // console.log('parseInt(resultado[0].cantidad_registros)', parseInt(resultado[0].cantidad_registros), !(parseInt(resultado[0].cantidad_registros) == 0));
         console.log("resultado ---------------------------- ", resultado);
-        
+
         // if(!resultado.length)
         //     throw {msg: 'Error al consultar temporales farmacia'};
         if(!(parseInt(resultado) == 0))
@@ -1503,7 +1503,7 @@ class documentosBodegasHelpers {
         // return G.Q.ninvoke(that.m_I002, "insertarCabecerTemporalFarmacia", parametros, transaccion);
         let resul = await this.dsbsQry.insertarCabecerTemporalFarmacia(obj, tipoPedido, trx)
         console.log("insertarCabecerTemporalFarmacia --------------------------- ", resul);
-        
+
         if(resul > 0) {
           let result = await this.dsbsQry.insertarDestalleTemporalFarmacia(obj, trx)
           return resul

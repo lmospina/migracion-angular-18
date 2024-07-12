@@ -80,6 +80,7 @@ import { SepararPedidosComponent } from './component_modules/pedidos/separacion-
 import { MoleculasComponent } from './component_modules/codificacionProductos/moleculas/moleculas.component';
 
 import { E007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e007/e007.component';
+import { E003Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e003/e003.component';
 import { I002Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i002/i002.component';
 import { I007Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/i007/i007.component';
 import { E009Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/e009/e009.component';
@@ -191,6 +192,7 @@ const routes: Routes = [
 
 
   { path: 'documentosbodegas/E007', canActivate: [AuthGuard], component: E007Component, pathMatch: 'full' },
+  { path: 'documentosbodegas/E003', canActivate: [AuthGuard], component: E003Component, pathMatch: 'full' },
   { path: 'documentosbodegas/I002', canActivate: [AuthGuard], component: I002Component, pathMatch: 'full' },
   { path: 'documentosbodegas/I007', canActivate: [AuthGuard], component: I007Component, pathMatch: 'full' },
   { path: 'documentosbodegas/E009', canActivate: [AuthGuard], component: E009Component, pathMatch: 'full' },

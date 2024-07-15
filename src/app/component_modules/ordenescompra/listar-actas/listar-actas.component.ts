@@ -113,7 +113,7 @@ export class ListarActasComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       console.log('The dialog was closed');
       this.obtenerDetalleOrden({'numero_orden':this.ordenDetalle, 'nombre_tercero': this.proveedorDetalle})
-      this.generarPdf(codigo_producto)
+      // this.generarPdf(codigo_producto)
     });
   }
 

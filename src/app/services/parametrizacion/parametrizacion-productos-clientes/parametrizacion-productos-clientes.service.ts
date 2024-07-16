@@ -28,7 +28,7 @@ export class ParametrizacionProductosClientesService {
 
         async put(api, obj: any, id, modulo: any = 'parametrizacionProductos'){
             var url = ApiRoutes[modulo][api];
-            const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp, id);
+            const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp);
             return listaProductos;
         }
 

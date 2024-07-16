@@ -3,6 +3,7 @@ import ParametrizacionProductosHelper from './parametrizacionProductos.helpers';
 import Global from '../../global_helpers/global.helpers';
 import Error from '../../global_helpers/error/error.helpers'
 import ParametrizacionProductosQuery from '../parametrizacionProductos/parametrizacionProductos.query';
+import { log } from 'console';
 
 export default class ParametrizacionProductosController {
     ParametrizacionProductosHelper: ParametrizacionProductosHelper;
@@ -65,10 +66,23 @@ export default class ParametrizacionProductosController {
 
     async listadoProductosContrato(req:Request, res:Response){
         let data:any = req.query;
-        let response = await this.ParametrizacionProductosHelper.listadoProductosContrato(data.contraroId);
-        console.log("Listar productos.................controller response", response);
-        if(response.error) throw response;
-        else res.send(this.Global.r(response));
+        let response = await this.ParametrizacionProductosHelper.listadoProductosContrato(data.contratoId);
+        res.send(this.Global.r({response}));
+    }
+
+    async actualizarPrecioPactado(req:Request, res:Response){
+
+        let obj:any = req.body;
+        let response = await this.ParametrizacionProductosHelper.ParametrizacionProductosQuery.actualizarPrecioPactado(obj);
+        res.send(this.Global.r({response}));
+        //console.log('obj controller W**************', obj);
+    }
+
+    async removeProduct(req:Request, res:Response){
+        let obj: any = req.body;
+        let response = await this.ParametrizacionProductosHelper.ParametrizacionProductosQuery.removeProduct(obj);
+        res.send(this.Global.r({response}));
+        console.log('removeProduct controller  **************', obj);
     }
 
 }

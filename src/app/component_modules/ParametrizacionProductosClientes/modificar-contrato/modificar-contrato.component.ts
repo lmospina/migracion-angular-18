@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit,AfterViewInit, ElementRef, Inject, ViewChild  } from '@angular/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ParametrizacionProductosClientesComponent } from '../parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
 import { ParametrizacionProductosClientesService } from '../../../services/parametrizacion/parametrizacion-productos-clientes/parametrizacion-productos-clientes.service';
@@ -19,7 +19,7 @@ export interface DialogData {
   templateUrl: './modificar-contrato.component.html',
   styleUrls: ['./modificar-contrato.component.scss']
 })
-export class ModificarContratosComponent implements OnInit {
+export class ModificarContratosComponent implements OnInit, AfterViewInit{
 
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -32,10 +32,13 @@ export class ModificarContratosComponent implements OnInit {
     ngOnInit(): void {
         console.log(`this.data`, this.data);
       this.actualizarContrato();
+      this. actualizarPrecioPactado;
       this.listarVendedor();
       this.listadoProductosContrato();
+      this.tabla.resizeTable(600);
     }
 
+    editingRowIndex: number | null = null;
     showStep = "show";
     columnas:any = this.tabla.columnas;
     vendedores: any[] = [];
@@ -50,36 +53,12 @@ export class ModificarContratosComponent implements OnInit {
     listProducto: any = [];
     columnasProdutos:any = {...this.tabla.columnas};
     columnasLotes:any = {...this.tabla.columnas};
+    @ViewChild('my_table_5', { static: false, read: ElementRef }) my_table_5: ElementRef;
 
 
-   /* inicializarTabla(tabla=null) {
-
-        if (tabla == 'productos') {
-          console.log("productos>>>>>>>>>>>>>>>>>>>>>>>>>>");
-
-          let columnsProdutos:any = [
-              {name: 'Codigo Producto', prop: 'codigo_producto', width: 225},
-              {name: 'Descripcion', prop: 'descripcion', width: 450},
-              {name: 'Existencia', prop: 'existencia', width: 150 },
-              {name: 'Cantidad Disponible', prop: 'cantidad_disponible', width: 225},
-              {name: 'Opcion',  prop: 'dft_action', width: 150},
-          ];
-          this.columnasProdutos.cols = columnsProdutos;
-        } else {
-          console.log("LOTES>>>>>>>>>>>>>>>>>>>>>>>>>>");
-
-          let columnsLotes:any = [
-              {name: 'lote', prop: 'lote', width: 225},
-              {name: 'Fecha Vencimiento', prop: 'fecha_v', width: 250},
-              {name: 'Existencias', prop: 'existencia_actual', width: 250 },
-              {name: 'Cantidad Disponible', prop: null, width: 225},
-              {name: 'Opcion',  prop: 'dft_action', width: 250},
-          ];
-          this.columnasLotes.cols = columnsLotes;
-        }
-
-      }*/
-
+    async borrarProductoContrato(){
+      
+    }
 
     async actualizarContrato(){
         let obj = {
@@ -101,8 +80,10 @@ export class ModificarContratosComponent implements OnInit {
         let result = await this.service.post('actualizarContrato', obj)
         if(this._snackBar.valError(result)) return;
         this._snackBar.open('El contrato se ha actualizado correctamente.');
-       // console.log("Actualizar ...............", obj);
+        console.log("Actualizar ...............", obj);
     }
+
+
 
     async listarVendedor(){
         let vendedores = await this.service.get('listarVendedor', {});
@@ -141,31 +122,84 @@ export class ModificarContratosComponent implements OnInit {
         console.log("Fecha inicio .................", this.fechaInicial);
       }
 
-      async listadoProductosContrato(){
-        let contraroId = this.data.numero_contrato;
-        let productos = await this.service.get('listadoProductosContrato', {contraroId});
-        this.listarProductosContrato = productos.payload;
-        if(this.data.numero_contrato){
-            let producto = {contrato_cliente_id: this.data.contrato_cliente_id}
-            this.producto = producto;
-            await this.inicializarTablaProducto();
+      async listadoProductosContrato() {
+        let contratoId = this.data.numero_contrato;
+        let productos = await this.service.get('listadoProductosContrato', { contratoId });
+        this.listarProductosContrato = productos.response.map(producto => {
+          let precio = parseFloat(producto.precio_pactado);
+          producto.precio_pactado = precio % 1 === 0 ? precio.toFixed(0) : precio.toFixed(2);
+          return producto;
+        });
+        if (this.data.numero_contrato) {
+          let producto = { contrato_cliente_id: this.data.contrato_cliente_id };
+          this.producto = producto;
+          await this.inicializarTablaProducto();
         }
+        this.tabla.resizeTable(600);
+      }
+    
+    
+      async actualizarPrecioPactado(row: any) {
+        let obj = {
+          contrato_cliente_id: row.contrato_cliente_id,
+          codigo_producto: row.codigo_producto,
+          precio_pactado: parseFloat(row.precio_pactado)  
+        };
+    
+        let result = await this.service.post('actualizarPrecioPactado', obj);
+        if (this._snackBar.valError(result)) return;
+        this._snackBar.open('El valor ha sido actualizado');
+      }
 
+      async removeProduct(row: any){
+        let obj = {
+          contrato_cliente_id: row.contrato_cliente_id,
+          codigo_producto: row.codigo_producto
+        };
+
+        let result = await this.service.post('removeProduct', obj)
+        if (this._snackBar.valError(result)) return;
+        this._snackBar.open('El producto fue eliminado con exito')
       }
 
       inicializarTablaProducto() {
-        let width = 150;
         let columns:any = [
-            {name: 'Codigo', prop: 'codigo_producto', width: 150},
-            {name: 'Descripcion', prop: 'nombre_producto', width: 500},
-            {name: 'Autorizacion', prop: 'requiere_autorizacion', width: 100},
-            {name: 'Costo Ultima Compra', prop: 'costo_ultima_compra', width: 150},
-            {name: 'Precio Venta', prop: 'precio_pactado', width: 150},
-            {name: 'Justificacion', prop: 'justificacion', width: 250},
-            {name: 'Actualizar', width: 100},
-            {name: 'Borrar', width: 100},
+            {name: 'Codigo', prop: 'codigo_producto', porcent: 8},
+            {name: 'Descripcion', prop: 'nombre_producto', porcent: 28},
+            {name: 'Autorizacion', prop: 'requiere_autorizacion', porcent: 10},
+            {name: 'Ultima Compra', prop: 'costo_ultima_compra', porcent: 10},
+            {name: 'Precio Venta', prop: 'precio_pactado', porcent: 10},
+            {name: 'Justificacion', prop: 'justificacion', porcent: 12},
+            {name: 'Actualizar', porcent: 7},
+            {name: 'Borrar', porcent: 6},
         ];
-        this.columnas.cols = columns;
+        this.columnas.cols = [...columns];
     //}
       }
+
+      ngAfterViewInit(): void {
+        const item = this.my_table_5.nativeElement;
+        new ResizeObserver((entries) => {
+            this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
+        }).observe(item);
+        }
+
+
+        formatNumber(value: number): string {
+          return value.toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+      
+        onBlurPrecioPactado(row: any, index: number): void {
+          row.precio_pactado = parseFloat(row.precio_pactado).toFixed(2);
+          this.editingRowIndex = null;
+        }
+      
+        isEditing(index: number): boolean {
+          return this.editingRowIndex === index;
+        }
+      
+        enableEditing(index: number): void {
+          this.editingRowIndex = index;
+        }
+
 }

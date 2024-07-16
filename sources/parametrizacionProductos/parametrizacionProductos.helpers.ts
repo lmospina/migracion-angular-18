@@ -47,13 +47,27 @@ class ParametrizacionProductosHelper {
         return result.payload;
     }
 
-    async listadoProductosContrato(data){
+    async listadoProductosContrato(data): Promise<any[]> {
         console.log("Listar productos.................helper");
-        const result = await this.ParametrizacionProductosQuery.listadoProductosContrato(data)
-        if(result.error) throw result;
-        return result.payload;
+        try {
+            const result = await this.ParametrizacionProductosQuery.listadoProductosContrato(data);
+    
+            // Mapeamos cada producto para cambiar el valor de sw_requiereautorizacion_despachospedidos
+            const resultadosTransformados = result.map(producto => {
+                if (producto.requiere_autorizacion === '0') {
+                    producto.requiere_autorizacion = 'No';
+                } else {
+                    producto.requiere_autorizacion = 'Si';
+                }
+                return producto; // Retornamos el producto modificado
+            });
+    
+            return resultadosTransformados;
+        } catch (err) {
+            throw {error: true, payload: err};
+        }
     }
-
+    
 }
 
 export default ParametrizacionProductosHelper;

@@ -165,7 +165,7 @@ class Query {
             d.empresa_id
         from
             vnts_contratos_clientes_productos a
-            left join inventarios_productos b on b.codigo_producto = a.codigo_producto
+            inner join inventarios_productos b on b.codigo_producto = a.codigo_producto
             left join inventarios c on c.codigo_producto = b.codigo_producto
             left join vnts_contratos_clientes d on d.contrato_cliente_id = a.contrato_cliente_id and d.empresa_id = c.empresa_id
         where
@@ -180,7 +180,35 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query)
         return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
 
+
     }
 
+    async actualizarPrecioPactado(obj){
+        //console.log('obj*********************', obj);
+        
+        let actualizar: any = {
+            contrato_cliente_id: obj.contrato_cliente_id,
+            codigo_producto: obj.codigo_producto,
+            precio_pactado: obj.precio_pactado
+        };
+
+        //console.log('actualizar ******************************************', actualizar);
+
+        let query = knex("vnts_contratos_clientes_productos").where("contrato_cliente_id", obj.contrato_cliente_id).andWhere("codigo_producto",obj.codigo_producto).update(actualizar);
+        //console.log("Query actializar Producto_Pactado*******************************", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el contrato');
+    }
+
+    async removeProduct(obj){
+        let remove: any = {
+            contrato_cliente_id: obj.contrato_cliente_id,
+            codigo_producto: obj.codigo_producto
+        };
+
+        let query = knex("vnts_contratos_clientes_productos").where("contrato_cliente_id", obj.contrato_cliente_id).andWhere("codigo_producto", obj.codigo_producto).del();
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el contrato');
+    }
 }
 export default Query;

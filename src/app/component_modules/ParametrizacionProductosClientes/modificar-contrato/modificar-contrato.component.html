@@ -121,7 +121,7 @@
             </button>
         </div>
         <br><br>
-        <div>
+        <div style="width: 100%;">
             <hr style="width:90%;">
             <div layout="row" [style]="'padding-bottom: 5px;' +'text-align: center;position: relative;'">
                 <h1 class="mat-headline gray_title"
@@ -129,20 +129,75 @@
                     Productos & Medicamentos del contrato </h1>
             </div>
             <br>
-            <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_
-                class="material striped" [rows]="listarProductosContrato" [headerHeight]="50"
-                [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50"
-                [scrollbarH]="tabla.scrollH">
-                <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
-                    [name]="col.name" [width]="col.width">
-                    <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-                        <span> {{ col.val ? col.val(row) : row[col.prop] }} </span>
-                    </ng-template>
-                </ngx-datatable-column>
-            </ngx-datatable>
+
         </div>
     </div>
 </div>
+
+<ngx-datatable 
+    [limit]="8"
+    [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+    class="material striped"
+    [headerHeight]="50"
+    [columnMode]="tabla.ColumnMode.force"
+    [rowHeight]="35"
+    [footerHeight]="50"
+    [scrollbarV]="false"
+    [scrollbarH]="false"
+    #my_table_5
+    [rows]="listarProductosContrato" 
+    [headerHeight]="50">
+    <ngx-datatable-column *ngFor="let col of columnas.cols" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+            <!-- Otras celdas según sea necesario -->
+            <div *ngIf="col.prop !== 'precio_pactado' && col.name !== 'Actualizar'">
+                <div class="cum" *ngIf="col.prop !== 'nombre_producto' && col.prop !== 'costo_ultima_compra' && col.prop !== 'justificacion'">
+                    {{row[col.prop]}}
+                </div>
+
+                <div id="scrollableDiv" class="scroll-descripcion" *ngIf="col.prop === 'nombre_producto'">
+                    {{row[col.prop]}}
+                </div>
+
+                <div class="cum" *ngIf="col.prop === 'costo_ultima_compra'">
+                    {{formatNumber(row[col.prop])}}
+                </div>
+
+                <div *ngIf="col.prop === 'justificacion'">
+                    {{row[col.prop]}}
+                </div>
+            </div>
+
+            <div *ngIf="col.prop === 'precio_pactado'" class="datatable-cell">
+                <input class="datatable-input" *ngIf="isEditing(rowIndex)" type="number" [(ngModel)]="row.precio_pactado" (blur)="onBlurPrecioPactado(row, rowIndex)" step="0.01" />
+                <span *ngIf="!isEditing(rowIndex)" (click)="enableEditing(rowIndex)">
+                    {{formatNumber(row[col.prop]) }}
+                </span>
+            </div>
+
+            <div *ngIf="col.name === 'Actualizar'" class="centrar-maticon cum">
+                <button mat-icon-button  (click)="actualizarPrecioPactado(row)" class="custom-icon">
+                    <mat-icon>save</mat-icon>
+                </button>
+            </div>
+
+            <div *ngIf="col.name === 'Borrar'" class="centrar-maticon cum">
+                <button mat-icon-button  class="custom-icon" (click)="removeProduct(row)">
+                    <mat-icon>delete_outline</mat-icon>
+                </button>
+            </div>
+
+        </ng-template>
+    </ngx-datatable-column>
+</ngx-datatable>
+
+
+
+
+
+
+
+
 <br><br>
 <div class="dft_flex_nowrap dft_justify_center dft_align_center">
     <hr style="width:100%;">

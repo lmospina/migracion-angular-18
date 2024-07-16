@@ -19,6 +19,12 @@ router.route('/listarVendedor')
 router.route('/listadoProductosContrato')
     .get((req:any, res:any) => tcWrapper(ParametrizacionProductos.listadoProductosContrato, wrap, req, res)());
 
+router.route('/actualizarPrecioPactado')
+    .post((req:any, res:any) => tcWrapper(ParametrizacionProductos.actualizarPrecioPactado, wrap, req, res)());
+
+router.route('/removeProduct')
+    .post((req:any, res:any) => tcWrapper(ParametrizacionProductos.removeProduct, wrap, req, res)());
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

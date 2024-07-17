@@ -827,8 +827,9 @@ class PlanillasDespachoQuery {
                         a.numero :: varchar " + Cnts.db.LIKE + "'%" + obj.termino_busqueda + "%' or \
                         a.pedido_cliente_id :: varchar " + Cnts.db.LIKE + "'%" + obj.termino_busqueda + "%')"));
         });
-        query.limit(elementosPorPagina).
-        offset(offset).orderBy('a.fecha_registro', 'desc');
+        query.orderBy('a.fecha_registro', 'desc')
+        // .limit(elementosPorPagina).
+        // offset(offset);
 
         // console.log("documentosDespachosPorCliente Query ---------------------------------- ", query.toString())
         let result = await this.Glb.builderSelectResponse(query ,true)
@@ -841,7 +842,7 @@ class PlanillasDespachoQuery {
         const pagina = obj.page || 1 // Puedes ajustar la variable según tu implementación
         const elementosPorPagina = obj.pageSize  // Puedes ajustar la variable según tu implementación
         const offset = (pagina - 1) * elementosPorPagina
-        
+
         let fechas = new Date();
         let formato = 'yyyy-MM-dd'; // Cambia el formato según tus necesidades
         fechas.setMonth(fechas.getMonth()-1)
@@ -938,8 +939,10 @@ class PlanillasDespachoQuery {
                         a.numero :: varchar " + Cnts.db.LIKE + "'%" + obj.termino_busqueda + "%' or \
                         a.solicitud_prod_a_bod_ppal_id :: varchar " + Cnts.db.LIKE + "'%" + obj.termino_busqueda + "%')"));
         });
-        query.limit(elementosPorPagina).
-        offset(offset).orderBy('a.fecha_registro', 'desc');
+
+        query.orderBy('a.fecha_registro', 'desc')
+        // .limit(elementosPorPagina).
+        // offset(offset)
 
         // console.log("documentosDespachosPorFarmacia Query ---------------------------------- ", this.Glb.sql(query))
         let result = await this.Glb.builderSelectResponse(query ,true)

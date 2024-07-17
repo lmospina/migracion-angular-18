@@ -899,7 +899,7 @@ export default class ComunicacionesService {
         let response = await this.getRequest(ApiRoutes.authentication.obtenerBodegasEmpresaCentroUtilidad, { empresa_id, centro_utilidad_id, login_id, empresa_id_perfil});
         console.log('response :::::::::::::::::::::::::-------', response);
         if (empresa_id == '03') {
-          let respuesta = response.payload.filter(bodega => 
+          let respuesta = response.payload.filter(bodega =>
             bodega.centro_utilidad_id == centro_utilidad_id && bodega.seleccionado_usuario == 1
           );
 
@@ -932,7 +932,7 @@ export default class ComunicacionesService {
         let response = await this.getRequest(ApiRoutes.authentication.obtenerBodegasCentrosUtilidadEmpresa, obj);
         return response;
     }
-    
+
 
     // async obtenerBodegasEmpresaCentroUtilidadOld(empresa_id : any, centro_utilidad_id : any, login_id : any, empresa_id_perfil : any){
     //   var urlString = ApiRoutes.authentication.obtenerBodegasEmpresaCentroUtilidad;

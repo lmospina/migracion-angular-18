@@ -475,6 +475,74 @@ class DocumentosBodegasQuery {
     }
 
     /**
+     * Consulta SQL que lista productos bodegas para el documento e003
+     * @param obj array { empresaId, centroUtilidadId, bodegaId, filtroBusqueda, filtroBusqueda }
+     * @returns
+     */
+    async listarProductosBodegas_E003(obj, transaccion = null) {
+        // obj['docTempId'] = 135156
+        console.log("SI ENTRA A LISTAR PRODUCTOS E003 ////////////////////////////////////", obj)
+
+        //falta traer docTmpId para excluir los productos que ya fueron agregados
+        let query = knex
+            .select([
+                "b.codigo_producto",
+                knex.raw("fc_descripcion_producto(b.codigo_producto) as descripcion"),
+                "b.unidad_id as descripcion_unidad",
+                "e.existencia_actual as existencia",
+                "e.fecha_vencimiento",
+                "e.lote",
+                "g.costo"
+            ])
+            .from("existencias_bodegas_lote_fv as e")
+            .join("inventarios as g", function () {
+                this.on("e.empresa_id", "g.empresa_id")
+                    .andOn("e.codigo_producto", "g.codigo_producto");
+            })
+            .join("inventarios_productos as b", "g.codigo_producto", "b.codigo_producto")
+            .where("b.estado", "1")
+            .andWhere("e.empresa_id", obj.empresaId)
+            .andWhere("e.centro_utilidad", obj.centroUtilidadId)
+            .andWhere("e.bodega", obj.bodegaId)
+            .andWhere("e.existencia_actual", ">", 0)
+            .andWhere("e.estado", "1")
+            .where(function() {
+                this.whereNotIn(
+                    knex.raw("b.codigo_producto || '' || e.lote || '' || e.fecha_vencimiento"),
+                    knex.select(knex.raw("codigo_producto || '' || lote || '' || fecha_vencimiento"))
+                        .from("inv_bodegas_movimiento_tmp_d")
+                        .where("usuario_id", obj.usuarioId)
+                        .andWhere("empresa_id", obj.empresaId)
+                        .andWhere("centro_utilidad", obj.centroUtilidadId)
+                        .andWhere("bodega", obj.bodegaId)
+                        .andWhere(function() {
+                            if (obj.docTempId) {
+                                this.where("doc_tmp_id", obj.docTempId);
+                            } else {
+                                this.orWhereNull("doc_tmp_id"); // Evita el whereNotIn si doc_tmp_id es null o ''
+                            }
+                        })
+                );
+            })
+            .modify(function (queryBuilder) {
+                if (obj.tipobusqueda == 1) {
+                    queryBuilder.andWhere("b.codigo_producto", obj.filtroBusqueda);
+                } else if (obj.tipobusqueda == 0) {
+                    queryBuilder.andWhere("b.descripcion", "ILIKE", `%${obj.filtroBusqueda.toUpperCase()}%`);
+                }
+            })
+            // .orderBy("e.fecha_vencimiento", "ASC")
+            // .orderBy("b.descripcion", "ASC")
+        // Aquí puedes procesar el conteo de resultados
+        // const conteoQuery = knex.count('* as total').from(query.clone().as('subquery'));
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de listarProductosBodegas_E003 ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    /**
      * consulta SQL que lista los lotes del producto
      * @param obj array {codigo, empresaId, centroUtilidadId, bodegaId}
      * @returns

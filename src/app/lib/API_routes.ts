@@ -25,6 +25,7 @@ let facturacionDespachos =  'Despacho';
 let formulacionExterna = 'formulacionExterna';
 let I007 = 'I007';
 let E009 = 'E009';
+let E003 = 'E003';
 let I012 = 'I012';
 let I014 = 'I014';
 let ABC1 = 'ABC1';
@@ -387,6 +388,12 @@ const ApiRoutes = {
         getTipoProducto: ruta('getTipoProducto', E009),
         crearDocumento: ruta('crearDocumento', E009),
     },
+    E003: {
+        newDocTemporal: ruta('newDocTemporal', E003),
+        agregarItem: ruta('agregarItem', E003),
+        getTipoProducto: ruta('getTipoProducto', E003),
+        crearDocumento: ruta('crearDocumento', E003),
+    },
     I012: {
         listarClientes: ruta('listarClientes', I012),
         listarFacturas: ruta('listarFacturas', I012),
@@ -641,9 +648,9 @@ const ApiRoutes = {
         asignarPendientesFarmaciaApoyo: ruta('asignarPendientesFarmaciaApoyo', formulacionExterna),
         obtenerAfiliado: ruta('obtenerAfiliado', formulacionExterna),
         obtenerProfesionales: ruta('obtenerProfesionales', formulacionExterna),
-        
+
     },
-    
+
     notasProveedores: {
         listarNotasProveedor: ruta('listarNotasProveedor', notasProveedores),
         crearNotaTemporal: ruta('crearNotaTemporal', notasProveedores),

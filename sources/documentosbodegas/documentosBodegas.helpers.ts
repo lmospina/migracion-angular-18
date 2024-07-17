@@ -144,7 +144,9 @@ class documentosBodegasHelpers {
       lista_produto = await this.dsbsQry.listarProductosBodegas_I007(obj);
     } else if (obj.tipo_doc == 'E009' || obj.tipo_doc == 'E017') {
       lista_produto = await this.dsbsQry.listarProductosBodegas_E009(obj);
-    } 
+    } else if (obj.tipo_doc == 'E003'){
+        lista_produto = await this.dsbsQry.listarProductosBodegas_E003(obj)
+    }
 
 
     if (lista_produto == null) {

@@ -6,20 +6,20 @@ import E009Helper from "./E009.helpers";
 export default class E009Controller {
     Glb: Global;
     E009Helper: E009Helper;
-    
+
     constructor() {
         this.Glb = new Global();
         this.E009Helper= new E009Helper();
-        
+
     }
-    
+
     async listarBodegas(req:Request, res:Response)
     {
         let data:any = req.query;
         let response = await this.E009Helper.E009Query.listarBodegas(data);
         res.send(this.Glb.r({error: false, payload:response}));
     }
-    
+
     async consultarDetalleDevolucion(req:Request, res:Response)
     {
         let data:any = req.query;
@@ -46,11 +46,8 @@ export default class E009Controller {
 
     async newDocTemporal(req:Request, res:Response)
     {
-        
         let data: any = req.body;
-        console.log("data en newDocTemporal >>> ",data);
-        
-        let campos = [            
+        let campos = [
             {op: 'abreviatura', txt: 'abreviatura' },
             {op: 'bodegas_doc_id', txt: 'bodegas doc id' },
             {op: 'bodega_seleccionada', txt: 'bodega seleccionada' },
@@ -66,11 +63,11 @@ export default class E009Controller {
 
     async agregarItem(req:Request, res:Response)
     {
-        
+
         let data: any = req.body;
         console.log("data en agregarItem >>> ",data);
-        
-        let campos = [            
+
+        let campos = [
             {op: 'doc_tmp_id', txt: 'Documento temporal id'},
             {op: 'codigo_producto', txt: 'codigo producto' },
             {op: 'cantidad', txt: 'cantidad' },
@@ -95,10 +92,10 @@ export default class E009Controller {
 
     async crearDocumento(req:Request, res:Response)
     {
-        
+
         let data: any = req.body;
         console.log("data en agregarItem >>> ",data);
-        
+
         let campos = [
             {op: 'docTmpId', txt: 'Documento temporal id'},
             {op: 'bodega_seleccionada', txt: 'bodega seleccionada' },

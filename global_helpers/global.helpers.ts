@@ -528,6 +528,7 @@ class Global {
     //Cosa valor obj {op: 'codigoProducto', txt: 'codigo producto', parent: 'clienteSeleccionado'},
     validarCampos(data:any,campos:any[]){
         let resp = '';
+        console.log(campos)
         //Realiza en los campos un recorrido para asi buscar verificar cada uno en el obj
         campos.forEach(item => {
             //en txt la mayoria de ocaciones viene el nombre del campo pero en caso que sea una funcion en txt viene el texto completo

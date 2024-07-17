@@ -158,7 +158,6 @@ import { GestionarPedidosFarmaciasComponent } from './component_modules/pedidos/
 import { ErroresArchivoPlanoFarmacias } from './component_modules/pedidos/gestionar-pedidos-farmacias/gestionar-pedidos-farmacias.component';
 import { ListarProductosFarmaciaComponent } from './component_modules/pedidos/gestionar-pedidos-farmacias/listar-productos-farmacia/listar-productos-farmacia.component'
 import { ListarProductosDocumentosComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-productos-documentos/listar-productos-documentos.component';
-import { ListarProductosDocumentosComponent2 } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-productos-documentos copy/listar-productos-documentos2.component';
 import { ListarSeleccionarLoteDocumentosComponent } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/listar-seleccionar-lote-documentos/listar-seleccionar-lote-documentos.component';
 import { DialogConfirmacionComponent } from './component_utilities/dialog-confirmar/dialog-confirmacion/dialog-confirmacion.component';
 import { DialogConfirmarComponent } from './component_utilities/dialog-confirmar/dialog-confirmar.component';
@@ -369,7 +368,6 @@ import { FacturasGeneradasFactProveedoresComponent } from './component_modules/F
     GestionarPedidosFarmaciasComponent,
     ListarProductosFarmaciaComponent,
     ListarProductosDocumentosComponent,
-    ListarProductosDocumentosComponent2,
     ListarSeleccionarLoteDocumentosComponent,
     DialogConfirmacionComponent,
     DialogConfirmarComponent,

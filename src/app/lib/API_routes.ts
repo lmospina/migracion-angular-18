@@ -32,6 +32,7 @@ let ASC1 = 'ASC1';
 let I008 = 'I008';
 let I011 = 'I011';
 let E017 = 'E017';
+let T001 = 'T001';
 let notasProveedores = 'notasProveedores'
 
 //Funcion que retorna la ruta
@@ -444,6 +445,11 @@ const ApiRoutes = {
         agregarItem: ruta('agregarItem', E017),
         newDocTemporal: ruta('newDocTemporal', E017),
         crearDocumento: ruta('crearDocumento', E017),
+    },
+    T001:{
+        obtenerCentrosUtilidadEmpresa: ruta('obtenerCentrosUtilidadEmpresa', T001),
+        obtenerBodegasEmpresaCentroUtilidad: ruta('obtenerBodegasEmpresaCentroUtilidad', T001),
+        listarProductos: ruta('listarProductos', T001),
     },
 
     rotulos : {

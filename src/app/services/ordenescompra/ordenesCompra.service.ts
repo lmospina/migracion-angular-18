@@ -873,4 +873,18 @@ export class OrdenesCompraService {
     }
   }
 
+  async listarArchivosOrden(obj: any){
+    var url = ApiRoutes.ordenesCompra.listarArchivosOrden;
+    const archivos = await this.comunicacionesService.getRequest(url, obj, this.emp)
+    try{;
+      if(!archivos.error){
+        return archivos;
+      }else{
+        throw archivos.payload;
+      }
+    }catch(error){
+      return { error: true, payload: error };
+    }
+  }
+
 }

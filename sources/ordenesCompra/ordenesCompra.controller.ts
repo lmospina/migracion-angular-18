@@ -50,7 +50,7 @@ export default class OrdenesComprasController {
         * +Descripcion: Lista las salidas x descripcion, molecula o codigo
         * @returns {response {error: bool, payload: any[]}}
     */
-    // async listarImagenes(req:Request, res:Response){        
+    // async listarImagenes(req:Request, res:Response){
     //     let response = await this.vdQry.listarImagenes(req.query);
     //     res.send(this.Global.r({ error: false, payload: response }));
     // }
@@ -123,8 +123,8 @@ export default class OrdenesComprasController {
             tipoBusqueda: req.query.tipoBusqueda,
             terminoBusqueda: req.query.terminoBusqueda,
             empresaId: req.query.empresaId
-        }        
-        const response = await this.OrdenesComprasHelper.listarOrdenes(data); 
+        }
+        const response = await this.OrdenesComprasHelper.listarOrdenes(data);
         res.send(this.Global.r(response));
     }
 
@@ -132,7 +132,7 @@ export default class OrdenesComprasController {
         const newToken = res.getHeader("newToken");
         const response = await this.OrdenesComprasHelper.listarUndNegocios(req.query);
         console.log("controller --------------------- ", req.query);
-        
+
         res.send(this.Global.r(response));
     }
 
@@ -186,7 +186,7 @@ export default class OrdenesComprasController {
             terceroId = req.body.terceroId
             tipoTerceroId = req.body.tipoTerceroId
         }
-        
+
         var data = {
             //ordenPedidoId: req.query.orden_pedido_id,
             codigoProveedorId: req.body.codigoProveedorId,
@@ -288,7 +288,7 @@ export default class OrdenesComprasController {
         let nombre_archivo = req.body.nombre_archivo;
         let subject = req.body.subject;
         let mensaje = req.body.mensaje;
-        let emailContestar = req.body.emailContestar;    
+        let emailContestar = req.body.emailContestar;
 
         const response = await this.Global.enviarCorreo(to, ruta_archivo, nombre_archivo, subject, mensaje, emailContestar);
         res.send(this.Global.r(response));
@@ -297,7 +297,7 @@ export default class OrdenesComprasController {
 
     async generarPdf(req:Request, res:Response){
         console.log("pruebas --------------------- ");
-        
+
         req.body.helpers = {formatMoney: this.Global.formatMoney}
         const obj = {
             name: req.body.name,
@@ -365,15 +365,15 @@ export default class OrdenesComprasController {
     }
 
     async subirArchivoOrdenes(req:Request, res:Response){
-        
+
         const newToken = res.getHeader("newToken");
         const listarBodegasPedidos = await this.OrdenesComprasHelper.listarBodegasPedidos({sw_modulo: '1'});
         // res.send(this.Global.r(listarBodegasPedidos));
-            
+
         let parametros = {cabecera: req.body.cabecera, ordenes: req.body.datos, empresa_id: req.body.empresa_id, usuario_id: req.body.usuario_id,
             bodegasPedidos: listarBodegasPedidos.payload, index:0}
 
-        
+
         const gestionarOrdenesAgrupadas = await this.OrdenesComprasHelper.gestionarOrdenesAgrupadas(parametros)
         res.send(this.Global.r(gestionarOrdenesAgrupadas));
     }
@@ -383,7 +383,7 @@ export default class OrdenesComprasController {
         res.send(this.Global.r(response));
     }
 
-    async listarDetalleOrdenCompraConNovedades(req:Request, res:Response){        
+    async listarDetalleOrdenCompraConNovedades(req:Request, res:Response){
         var data = {
             numero_orden: req.query.numeroOrden,
             termino_busqueda: req.query.terminoBusqueda
@@ -402,7 +402,7 @@ export default class OrdenesComprasController {
 
     async cargarArchivoNovedades(req:Request, res:Response){
         console.log("cargarArchivoNovedades Controller ----------- ", req.body);
-        
+
         const response = await this.OrdenesComprasHelper.insertarArchivoNovedadProducto(req.body);
         res.send(this.Global.r(response));
     }
@@ -423,23 +423,28 @@ export default class OrdenesComprasController {
 
     async listarArchivoNovedadProducto(req:Request, res:Response){
         const response = await this.OrdenesComprasHelper.listarArchivoNovedadProducto(req.query);
-        res.send(this.Global.r(response)); 
+        res.send(this.Global.r(response));
+    }
+
+    async listarArchivosOrden(req:Request, res:Response){
+        const response = await this.OrdenesComprasHelper.listarArchivosOrden(req.query);
+        res.send(this.Global.r(response));
     }
 
 
     async listarOrdenesCompraPendientesByProducto(req:Request, res:Response){
         const response = await this.OrdenesComprasHelper.listarOrdenesCompraPendientesByProducto(req.query);
-        res.send(this.Global.r(response)); 
+        res.send(this.Global.r(response));
     }
 
     async listarOrdenCompraProveedor(req:Request, res:Response){
         const response = await this.OrdenesComprasHelper.listarOrdenCompraProveedor(req.query);
-        res.send(this.Global.r(response)); 
+        res.send(this.Global.r(response));
     }
 
     async listarDetalleOrdenCompra(req:Request, res:Response){
         const response = await this.OrdenesComprasHelper.listarDetalleOrdenCompra(req.query);
-        res.send(this.Global.r(response)); 
+        res.send(this.Global.r(response));
     }
 
     async insertarDetalleOrdenCompra(req:Request, res:Response){
@@ -465,7 +470,7 @@ export default class OrdenesComprasController {
 
     async listarAutorizacionCompras(req:Request, res:Response){
         let response = await this.OrdenesComprasQuery.listarAutorizacionCompras(req.query);
-        res.send(this.Global.r({ error: false, payload: response }));        
+        res.send(this.Global.r({ error: false, payload: response }));
     }
 
     async ingresarBodegaMovimientoTmpOrden(req:Request, res:Response){
@@ -497,7 +502,7 @@ export default class OrdenesComprasController {
         let error = await this.OrdenesComprasHelper.modificarAutorizacionOrdenCompras(data)
         res.send(this.Global.r({error}))
     }
-    
+
     async insertarRecepcionMercancia(req:Request, res:Response){
         let data: any = req.body
         let campos = [
@@ -513,7 +518,7 @@ export default class OrdenesComprasController {
         let response = await this.OrdenesComprasHelper.insertarRecepcionMercancia(data)
         res.send(this.Global.r({ error: false, payload: response }));
     }
-    
+
     async listarProductosRecepcionMercancia(req:Request, res:Response){
         let data: any = req.query
         let campos = [
@@ -525,7 +530,7 @@ export default class OrdenesComprasController {
         let response = await this.OrdenesComprasQuery.listarProductosRecepcionMercancia(data)
         res.send(this.Global.r({ error: false, payload: response }));
     }
-    
+
     async modificarProductosRecepcionMercancia(req:Request, res:Response){
         let data: any = req.body
         let campos = [
@@ -537,7 +542,7 @@ export default class OrdenesComprasController {
         let response = await this.OrdenesComprasHelper.modificarProductosRecepcionMercancia(data)
         res.send(this.Global.r({ error: false, payload: response }));
     }
-    
+
     async finalizarRecepcionMercancia(req:Request, res:Response){
         let data: any = req.body
         let campos = [
@@ -549,7 +554,7 @@ export default class OrdenesComprasController {
         let response = await this.OrdenesComprasHelper.finalizarRecepcionMercancia(data)
         res.send(this.Global.r({ error: false, payload: response }));
     }
-    
+
     async modificarObservacion(req:Request, res:Response){
         let data: any = req.body
         let campos = [
@@ -560,7 +565,7 @@ export default class OrdenesComprasController {
         let response = await this.OrdenesComprasHelper.modificarObservacion(data)
         res.send(this.Global.r({ error: false, payload: response }));
     }
-    
+
     async guardarBodega(req:Request, res:Response){
         let data: any = req.body
         // let campos = [

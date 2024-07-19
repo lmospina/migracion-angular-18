@@ -95,6 +95,7 @@ const ApiRoutes = {
         cargarArchivoNovedades: ruta('cargarArchivoNovedades', ordenesC),
         gestionarNovedades: ruta('gestionarNovedades', ordenesC),
         listarArchivoNovedadProducto: ruta('listarArchivoNovedadProducto', ordenesC),
+        listarArchivosOrden: ruta('listarArchivosOrden', ordenesC),
         listarOrdenesCompraPendientesByProducto: ruta('listarOrdenesCompraPendientesByProducto', ordenesC),
         listarOrdenCompraProveedor: ruta('listarOrdenCompraProveedor', ordenesC),
         listarDetalleOrdenCompra: ruta('listarDetalleOrdenCompra', ordenesC),
@@ -646,9 +647,9 @@ const ApiRoutes = {
         asignarPendientesFarmaciaApoyo: ruta('asignarPendientesFarmaciaApoyo', formulacionExterna),
         obtenerAfiliado: ruta('obtenerAfiliado', formulacionExterna),
         obtenerProfesionales: ruta('obtenerProfesionales', formulacionExterna),
-        
+
     },
-    
+
     notasProveedores: {
         listarNotasProveedor: ruta('listarNotasProveedor', notasProveedores),
         crearNotaTemporal: ruta('crearNotaTemporal', notasProveedores),

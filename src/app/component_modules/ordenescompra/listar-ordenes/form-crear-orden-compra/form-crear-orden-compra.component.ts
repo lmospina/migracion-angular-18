@@ -1141,6 +1141,8 @@ export class novedadesProductos implements OnInit {
       let novedadSeleccionada = this.datos.novedadSelecionada
       if (novedadSeleccionada['id'] == 1 && this.item != 0) {
         return true
+      }else if(novedadSeleccionada['id'] == 7 && this.item != 0){
+        return true
       }
     }else {
       return false
@@ -1188,7 +1190,7 @@ export class novedadesProductos implements OnInit {
     if (gestionarNovedades.error == false) {
       this.novedadId = gestionarNovedades.payload
       this._snackBar.open('Se creo la novedad correctamente ', 's')
-      if (this.files != undefined && this.datos.novedadSelecionada['id'] == 1) {
+      if (this.files != undefined && this.datos.novedadSelecionada['id'] == 1 || this.datos.novedadSelecionada['id'] == 7) {
         this.novedadId = this.novedadId[0]
         await this.cargarArchivo()
       }

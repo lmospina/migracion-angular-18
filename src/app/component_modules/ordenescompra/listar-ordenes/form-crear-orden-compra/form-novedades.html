@@ -58,7 +58,8 @@
                         </ngx-datatable>
                     </div>
                 </mat-tab>
-                <mat-tab label="Subir Archivo" [disabled]="datos.novedadSelecionada['id'] == 1 ? false: true">
+                <!-- <mat-tab label="Subir Archivo" [disabled]="datos.novedadSelecionada['id'] == 1 ? false: true"> -->
+                <mat-tab label="Subir Archivo" [disabled]="!(datos.novedadSelecionada['id'] == 1 || datos.novedadSelecionada['id'] == 7)">
 
                     <div class="container" appDnd (fileDropped)="onChange($event)" style="margin-top: 20px;">
                         <input type="file" #fileDropRef id="fileDropRef" (change)="onChange($event)"/>

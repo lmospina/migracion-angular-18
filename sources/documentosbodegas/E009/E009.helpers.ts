@@ -24,11 +24,11 @@ class E009Helper {
             let newDocTemp = await this.docBodHelpers.dsbsQry.newDocTemp(obj,trx);
             if (newDocTemp.length == 0) { throw { msg: 'no se guardo el temporal'}};
             console.log("newDocTemp >>>>>>>>>>> ", newDocTemp);
-            
+
             obj.doc_tmp_id=newDocTemp[0].doc_tmp_id;
             let movimientoDevolucionTmp = await this.E009Query.insertarBodegasMovimientoDevolucionTmp(obj,trx);
             console.log("ovimientoDevolucionTmp >>>>>> ", movimientoDevolucionTmp);
-            
+
             // throw { msg: 'Forzadoooo.'};
             trx.commit();
             return obj.doc_tmp_id;
@@ -42,18 +42,19 @@ class E009Helper {
     }
 
     async agregarItem(obj)
-    {        
+    {
         let trx = await this.E009Query.knex.transaction();
         try {
-            
+
             let existenciaEnBodegaDestino = await this.docBodHelpers.dsbsQry.isExistenciaEnBodegaDestino({...obj, codProducto:obj.codigo_producto});
             if (existenciaEnBodegaDestino.length == 0) { throw { msg: `El producto ${obj.codigo_producto} no se encuentra en bodegas_existencias.`}};
-            
+
             let existeItem = await this.E009Query.consultarItem(obj,trx);
             console.log("existeItem >>>>>>> ", existeItem);
             if (existeItem.length > 0) { throw { msg: `El producto  ${obj.codigo_producto} ya se encuentra registrado en el documento de devolucion.`}};
-            
+
             let agregarItem = await this.E009Query.agregarItem(obj,trx);
+            
             trx.commit();
             return true;
         } catch (error) {
@@ -70,7 +71,7 @@ class E009Helper {
         try {
             var parametros = {};
             var ExistenciasBodegasLotesFv = await this.__validarExistencias(obj, obj.productos, trx)
-            
+
             obj['docTempId'] = obj.docTmpId;
             var _crearDocumento = await this.docBodHelpers._crearDocumento(obj,trx);
             console.log("\n\n\n\n\n _crearDocumento >>>>>>>>>>>>>>>>>> ", _crearDocumento);
@@ -85,10 +86,10 @@ class E009Helper {
             parametros['usuarioId'] = obj.usuarioId;
 
             console.log("veamos el parametros>>> ", parametros);
-            
-            
+
+
             let detalleDevolucion = await this.E009Query.consultarDetalleDevolucion(parametros,trx);
-            
+
             await this.E009Query.modificarDocumentoDevolucion(parametros,trx);
             await this.E009Query.eliminarDocumentoTemporal_d(parametros,trx);
             await this.E009Query.eliminarDocumentoTemporal(parametros,trx);
@@ -106,14 +107,14 @@ class E009Helper {
             var pdf = await this.docBodHelpers.generarPDfDocumentoBodega(objDoc);
             console.log("doc >>>>>>>>>>> ",pdf);
             return pdf.payload;
-            
+
         } catch (error) {
             trx.rollback();
             console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
             throw error;
-        }        
+        }
 
-        
+
     }
     async __validarExistencias(obj, listProducto, transaccion = null)
     {
@@ -126,16 +127,16 @@ class E009Helper {
 
         for (const producto of listProducto) {
             var ExistenciasBodegasLotesFv = await this.E009Query.actualizarExistenciasBodegasLotesFv({...producto, ...empresa}, transaccion);
-            console.log("ExistenciasBodegasLotesFv >>>>>>>>> ",ExistenciasBodegasLotesFv);            
+            console.log("ExistenciasBodegasLotesFv >>>>>>>>> ",ExistenciasBodegasLotesFv);
             if (ExistenciasBodegasLotesFv.length <= 0) { throw { msg: `Error no se encuentra el lote: ${producto.lote} del producto: ${producto.codigo_producto} con fecha de vencimiento: ${producto.fecha_vencimiento}`}};
-            
+
             resta = (ExistenciasBodegasLotesFv[0].existencia_actual - producto.cantidad);
             if (resta<0) { throw { msg: `Error al actualizar las existencias de los lotes por que no pueden ser menores a 0 para el lote: ${producto.lote} del producto: ${producto.codigo_producto}`}};
-            
+
             var existenciasBodegas = await this.E009Query.actualizarExistenciasBodegas({...producto, ...empresa}, transaccion);
             console.log("existenciasBodegas >>>>>>>>> ",existenciasBodegas);
             if (existenciasBodegas.length <= 0) { throw { msg: `Error no se encuentra existencias en bodega para el lote: ${producto.lote} del producto: ${producto.codigo_producto} con fecha de vencimiento: ${producto.fecha_vencimiento}`}};
-            
+
             resta = (existenciasBodegas[0].existencia - producto.cantidad);
 
             if (resta < 0) { throw { msg: `Error al actualizar las existencias de bodega por que no pueden ser menores a 0 para el lote: ${producto.lote} del producto: ${producto.codigo_producto}`}};

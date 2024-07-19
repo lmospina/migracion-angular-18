@@ -506,7 +506,7 @@ class DocumentosBodegasQuery {
             .andWhere("e.bodega", obj.bodegaId)
             .andWhere("e.existencia_actual", ">", 0)
             .andWhere("e.estado", "1")
-            .where(function() {
+            .where(function () {
                 this.whereNotIn(
                     knex.raw("b.codigo_producto || '' || e.lote || '' || e.fecha_vencimiento"),
                     knex.select(knex.raw("codigo_producto || '' || lote || '' || fecha_vencimiento"))
@@ -515,7 +515,7 @@ class DocumentosBodegasQuery {
                         .andWhere("empresa_id", obj.empresaId)
                         .andWhere("centro_utilidad", obj.centroUtilidadId)
                         .andWhere("bodega", obj.bodegaId)
-                        .andWhere(function() {
+                        .andWhere(function () {
                             if (obj.docTempId) {
                                 this.where("doc_tmp_id", obj.docTempId);
                             } else {
@@ -531,8 +531,8 @@ class DocumentosBodegasQuery {
                     queryBuilder.andWhere("b.descripcion", "ILIKE", `%${obj.filtroBusqueda.toUpperCase()}%`);
                 }
             })
-            // .orderBy("e.fecha_vencimiento", "ASC")
-            // .orderBy("b.descripcion", "ASC")
+        // .orderBy("e.fecha_vencimiento", "ASC")
+        // .orderBy("b.descripcion", "ASC")
         // Aquí puedes procesar el conteo de resultados
         // const conteoQuery = knex.count('* as total').from(query.clone().as('subquery'));
 
@@ -755,7 +755,8 @@ class DocumentosBodegasQuery {
                         "invD"."cantidad",
                         "invD"."fecha_vencimiento",
                         "invD"."lote",
-                        "invD"."cantidad_sistema" as "cantidad_disponible"
+                        "invD"."cantidad_sistema" as "cantidad_disponible",
+                        "invD"."observacion_cambio" as "justificacion"
                     from
                         "inv_bodegas_movimiento_tmp_d" as "invD"
                     inner join
@@ -1021,7 +1022,6 @@ class DocumentosBodegasQuery {
     }
 
     async eliminarMovimientoConceptoEgreso(parametros, transaccion: any = null) {
-
         var query = knex('inv_bodegas_movimiento_tmp_conceptos_egresos')
             .where('doc_tmp_id', parametros.doc_tmp_id)
             .andWhere('usuario_id', parametros.usuarioId)
@@ -3531,19 +3531,28 @@ class DocumentosBodegasQuery {
     }
 
     async eliminarDocumentoTemporal_d(obj, transaccion = null) {
-
+        console.log("PARAMETROS EN ELIMINAR DOCUMENTO", obj)
 
         obj.docTmpId = ('doc_tmp_id' in obj) ? obj.doc_tmp_id : obj.docTmpId;
 
-        var query = knex("inv_bodegas_movimiento_tmp_d").
-            where('doc_tmp_id', obj.docTmpId).
-            andWhere('usuario_id', obj.usuarioId).
-            del();
+        let existe = await knex("inv_bodegas_movimiento_tmp_d")
+            .where('doc_tmp_id', obj.docTmpId)
+            .andWhere('usuario_id', obj.usuarioId)
+            .first();
 
-        if (transaccion) query.transacting(transaccion);
-        console.log("\n\nQuery de eliminarDocumentoTemporal_d ->   ", query.toString());
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el detalle del movimiento de devolucion.', null, null, transaccion);
+        if (existe) {
+
+            var query = knex("inv_bodegas_movimiento_tmp_d")
+                .where('doc_tmp_id', obj.docTmpId)
+                .andWhere('usuario_id', obj.usuarioId)
+                .del();
+
+            if (transaccion) query.transacting(transaccion);
+            console.log("\n\nQuery de eliminarDocumentoTemporal_d ->   ", query.toString());
+
+            let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+            return this.Glb.checkQueryAll(result, 'Error al eliminar el detalle del movimiento de devolucion.', null, null, transaccion);
+        } else return
     }
 
     async eliminarDocumentoTemporal(obj, transaccion = null) {

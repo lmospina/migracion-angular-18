@@ -1,5 +1,6 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { format, isBefore, addMonths } from 'date-fns';
 import { ListaDocumentosBodegasComponent } from '../../lista-documentos-bodegas/lista-documentos-bodegas.component';
 import { Router } from "@angular/router";
 // import { ActivatedRoute, Router } from ;
@@ -47,35 +48,32 @@ export class E003Component implements OnInit {
         private E003Service: E003Service,
         private router: Router,
         public dialog: MatDialog,
-        private texto: Texto,
         public tabla: Tabla,
         private _snackBar: SnackBarService,
     ) { this.data = this.router.getCurrentNavigation().extras.state; }
 
     /**
-     * metodo obtenerEgresos - consulta la lista de engresos
-     * metodo listarEgresos - organiza la lista de engresos
-     */
-    // async listarEgresos() {
-    //     var obj = {};
-    //     if (this.doc_tmp_id != null && this.doc_tmp_id != "") {
-    //         obj['concepto_egreso_id'] = this.data.bodegatf;
-    //     }
-    //     const listar_Egresos = await this.E003Service.obtenerEgresos(obj);
-    //     this.listaEgresos = await this.E003Service.listarEgresos(listar_Egresos);
-
-    // }
-
-    /**
      * metodo obtenerProductosSeleccioados - obtiene los productos guardados
      */
     async buscarlistProductoSeleccionados() {
-        // var obj = { doc_tmp_id: this.doc_tmp_id }
-        // let listar_Pedidos = await this.E003Service.get('listarProductosAdd', obj);
-        // console.log("listar_Pedidos >>>> ", listar_Pedidos);
-        // if (this._snackBar.valError(listar_Pedidos)) return;
-        // this.listProductoAdd = listar_Pedidos.payload;
+        var obj = { doc_tmp_id: this.doc_tmp_id }
+        let listar_Pedidos = await this.E003Service.get('listarProductosAdd', obj);
+        console.log("listar_Pedidos >>>> ", listar_Pedidos);
+        if (this._snackBar.valError(listar_Pedidos)) return;
+
+        this.listProductoAdd = listar_Pedidos.payload;
+        this.listProductoAdd.dif = this.listProductoAdd.cantidad_disponible - this.listProductoAdd.cantidad;
+
+        this.listProductoAdd.forEach(item => {
+            item.cantidad = parseFloat(item.cantidad);
+            item.cantidad_disponible = parseFloat(item.cantidad_disponible);
+
+            item.dif = item.cantidad_disponible - item.cantidad;
+        });
+        console.log(this.listProductoAdd)
+        this.inicializarTabla();
     }
+
 
 
     /**
@@ -140,13 +138,13 @@ export class E003Component implements OnInit {
      * @param item producto que se quiere eliminar
      */
     async eliminarItem(item) {
-        // console.log("item >> ", item);
-        // var obj = {
-        //   item_id: item.item_id,
-        //   doc_tmp_id: this.doc_tmp_id
-        // };
-        // let eliminarItem = await this.E003Service.post('eliminarItem', obj);
-        // this.buscarlistProductoSeleccionados();
+        console.log("item >> ", item);
+        var obj = {
+            item_id: item.item_id,
+            doc_tmp_id: this.doc_tmp_id
+        };
+        let eliminarItem = await this.E003Service.post('eliminarItem', obj);
+        this.buscarlistProductoSeleccionados();
 
     }
 
@@ -198,17 +196,34 @@ export class E003Component implements OnInit {
     inicializarTabla() {
         let width = 150;
         let columns: any = [
-            { name: 'Codigo', prop: 'codigoProducto', porcent: 11.5, initialIndex: 0 },
-            { name: 'Descripción', prop: 'descripcionProducto', porcent: 38, initialIndex: 1 },
-            { name: 'Fecha vencimiento', prop: 'fechaVencimiento', porcent: 8, initialIndex: 2 },
-            { name: 'Lote', prop: 'lote', porcent: 8, initialIndex: 3 },
-            { name: 'Cantidad ajust.', prop: 'cantidadAjuste', porcent: 8, initialIndex: 4 },
-            { name: 'Cantidad sist.', prop: 'cantidadSistema', porcent: 8, initialIndex: 5 },
-            { name: 'DIF', prop: 'dif', porcent: 7, initialIndex: 6 },
-            { name: 'Justificación', prop: 'justificacion', porcent: 10, initialIndex: 7 },
-            { name: 'Eliminar', prop: 'eliminar', porcent: 5, initialIndex: 9 },
+            { name: 'Codigo', prop: 'codigo_producto', width: 220 },
+            { name: 'Descripcion', prop: 'descripcion', width: 400 },
+            { name: 'Fecha vencimiento', prop: 'fecha_vencimiento', width: 225 },
+            { name: 'Lote', prop: 'lote', width: 150 },
+            { name: 'Cantidad ajust.', prop: 'cantidad', width: 190 },
+            { name: 'Cantidad sist.', prop: 'cantidad_disponible', width: 190 },
+            { name: 'DIF', prop: 'dif', width: 140 },
+            { name: 'Justificacion', prop: 'justificacion', width: 350 },
+            { name: 'Eliminar', prop: 'eliminar', width: 140 },
         ];
         this.colums.cols = columns;
+    }
+
+    obtenerClaseCelda(row, column) {
+        console.log(column)
+        console.log(row)
+        if (column.prop === 'fecha_vencimiento') {
+            const fechaVencimiento = new Date(row.fecha_vencimiento);
+            const now = new Date();
+            const eighteenMonthsFromNow = addMonths(now, 18);
+
+            if (isBefore(fechaVencimiento, now)) {
+                return 'vencido';
+            } else if (isBefore(fechaVencimiento, eighteenMonthsFromNow)) {
+                return 'proximo-vencerse';
+            }
+        }
+        return '';
     }
 
 

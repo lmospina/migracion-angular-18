@@ -54,6 +54,20 @@ class E003Helper {
             if (existeItem.length > 0) { throw { msg: `El producto  ${obj.codigo_producto} ya se encuentra registrado en el documento de devolucion.`}};
 
             let agregarItem = await this.E003Query.agregarItem(obj,trx);
+            console.log("DATOS QUE DEVUELVE AGREGAR ITEM>>>>>>>>>>>>>", agregarItem)
+
+            if(agregarItem.length > 0 && agregarItem[0].hasOwnProperty('item_id')) {
+                var newObj = {
+                    item_id: agregarItem[0].item_id,
+                    justificacion: obj.justificacion
+                }
+
+                await this.E003Query.agregarJustificacion(newObj,trx);
+
+            } else{
+                throw { msg: `No fue posible añadir el producto ${obj.codigo_producto} al documento`}
+            }
+
             trx.commit();
             return true;
         } catch (error) {

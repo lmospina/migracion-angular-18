@@ -290,8 +290,8 @@ export class ListarProductosDocumentosComponent implements OnInit {
         }
 
         if (
-            !('Cantidad' in producto && producto.Cantidad != null && producto.Cantidad != undefined) ||
-            !('Justificacion' in producto && producto.Justificacion != null && producto.Justificacion != undefined && producto.Justificacion != "")
+            !('cantidad' in producto && producto.cantidad != null && producto.cantidad != undefined) ||
+            !('justificacion' in producto && producto.justificacion != null && producto.justificacion != undefined && producto.justificacion != "")
         ) {
             validacion = {
                 continuar: true,
@@ -304,47 +304,52 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
     async seleccionar_producto_E003(producto) {
         console.log(producto)
+        console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>DATA", this.data)
 
         var validacion = this.validacionProductoAjuste(producto);
 
-        if (producto.Cantidad <= 0) {
+        if (producto.cantidad <= 0) {
             this._snackBar.open(`La cantidad no puede ser igual menor a 0`, 'w');
             return;
         } else if (validacion.continuar) {
             this._snackBar.open(validacion.msg, 'w');
             return;
-        } else if (producto.Cantidad > producto.existencia) {
+        } else if (producto.cantidad > producto.existencia) {
             this._snackBar.open(`La cantidad no puede ser mayor a la existecia del producto`, 'w');
             return;
         }
-        console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>DATA", this.data)
 
-        // if (this.data.doc_tmp_id === "" || this.data.doc_tmp_id === "00000") {
-        //     var obj_new_cod = {
-        //         coordinadorAuxiliar: this.data.valueCoordinadorAuxiliar,
-        //         observacion: this.data.observacion,
-        //         controlInterno: this.data.valueControlInterno,
-        //         fechaSelectivo: this.data.fechaSelectivo,
-        //         bodegas_doc_id: this.data.bodegas_doc_id
-        //     }
+        if (this.data.doc_tmp_id === "" || this.data.doc_tmp_id === "00000") {
+            var obj_new_cod = {
+                coordinadorAuxiliar: this.data.valueCoordinadorAuxiliar,
+                observacion: this.data.observacion,
+                controlInterno: this.data.valueControlInterno,
+                fechaSelectivo: this.data.fechaSelectivo,
+                bodegas_doc_id: this.data.bodegas_doc_id
+            }
 
-        //     let newDocTemporal = await this.ListarClientesDocumentosService.post('newDocTemporal', obj_new_cod, 'E003');
-        //     if (this._snackBar.valError(newDocTemporal)) return;
-        //     this.data.doc_tmp_id = newDocTemporal.payload
-        //     console.log(this.data.doc_tmp_id)
-        // }
+            let newDocTemporal = await this.ListarClientesDocumentosService.post('newDocTemporal', obj_new_cod, 'E003');
+            if (this._snackBar.valError(newDocTemporal)) return;
+            this.data.doc_tmp_id = newDocTemporal.payload
+            console.log(this.data.doc_tmp_id)
+        }
 
         var obj = {
             ...producto,
+            bodegas_doc_id: this.data.bodegas_doc_id,
             doc_tmp_id: this.data.doc_tmp_id,
-            total_costo: producto.Cantidad * Number(producto.costo)
+            total_costo: producto.cantidad * Number(producto.costo),
+            fecha_vencimiento: this.formatearFecha(producto.fecha_vencimiento)
         }
 
         console.log(obj)
 
-        // let agregarItem = await this.ListarClientesDocumentosService.post('agregarItem', obj, 'E017');
-        // if (this._snackBar.valError(agregarItem)) return;
-        // this._snackBar.open(`producto agregado correctamente`, 's');
+        let agregarItem = await this.ListarClientesDocumentosService.post('agregarItem', obj, 'E003');
+        if (this._snackBar.valError(agregarItem)) return;
+
+        this._snackBar.open(`producto agregado correctamente`, 's');
+        this.onClose()
+
     }
 
 
@@ -407,6 +412,20 @@ export class ListarProductosDocumentosComponent implements OnInit {
      */
     obtenerTipoProdcucto(id) {
         return this.tiposProducto.find((item) => item.id == id);
+    }
+
+    /**
+     * Formatea a fecha a estructura: yyy-mm-dd
+     * @param fecha
+     * @returns
+     */
+
+    formatearFecha(fecha) {
+        const date = new Date(fecha);
+        const day = String(date.getUTCDate()).padStart(2, '0');
+        const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+        const year = date.getUTCFullYear();
+        return `${year}-${month}-${day}`;
     }
 
     // ----------------------------------------------------------------------------------------------------------
@@ -510,8 +529,8 @@ export class ListarProductosDocumentosComponent implements OnInit {
                     { name: 'Fecha.Vencimiento', prop: 'fecha_vencimiento', width: 225 },
                     { name: 'Lote', prop: 'lote', width: 150 },
                     { name: 'Unidad', prop: 'descripcion_unidad', width: 135 },
-                    { name: 'Cantidad', prop: 'cantidad', width: 150 },
-                    { name: 'Justificacion', prop: 'justificacion', width: 445 },
+                    { name: 'Cantidad', prop: '', width: 150 },
+                    { name: 'Justificacion', prop: '', width: 445 },
                     { name: 'Sl', prop: 'dft_action', width: 95 },
                 ];
                 this.columnasProdutos.cols = columnsProdutos;

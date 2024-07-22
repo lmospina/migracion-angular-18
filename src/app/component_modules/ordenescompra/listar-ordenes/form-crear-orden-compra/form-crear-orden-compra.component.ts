@@ -125,7 +125,7 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
     }
 
     async ngOnInit() {
-        console.log("this.data.vista ----------------------------------- ", this.data);
+        // console.log("this.data.vista ----------------------------------- ", this.data);
         await this.subscribeOpenedMenu()
         await this.inicializarTablaProductos()
         await this.inicializarTablaNew();
@@ -170,11 +170,11 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
             this.ngAfterViewInit()
             await this.tabla.resizeTable(300)
         } else if (this.data.vista != 3 && this.data.vista != 0) {
-            console.log("this.data.vista != 3 && this.data.vista != 0 -------------- ", this.data);
+            // console.log("this.data.vista != 3 && this.data.vista != 0 -------------- ", this.data);
 
             await this.listarProveedores('')
             this.valueProveedores = this.listaProveedores.find(item => item.codigo_proveedor_id === this.data.proveedorVista.codigo_proveedor_id)
-            console.log("this.valueProveedores --------------------------- ", this.valueProveedores);
+            // console.log("this.valueProveedores --------------------------- ", this.valueProveedores);
 
             await this.listarBodegas(this.data.bodegaVista.tercero_id)
             this.valueBodegas = this.listaBodegas.find(item => item.tercero_id === this.data.bodegaVista.tercero_id)
@@ -323,7 +323,7 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
         this[campo] = $event;
         if (campo == 'valueProveedores') {
             this.proveedorSeleccionado = $event.id
-            console.log("$event ------------------------ ", $event);
+            // console.log("$event ------------------------ ", $event);
 
             if ($event.observacion_contrato) {
 
@@ -420,7 +420,7 @@ export class FormCrearOrdenCompraComponent implements OnInit, AfterViewInit {
     }
 
     obtenerProveedor(event: any) {
-        console.log("obtenerProveedor ------------------ ", event);
+        // console.log("obtenerProveedor ------------------ ", event);
         this.proveedorSeleccionado = event.id;
         this.validarDatos();
     }
@@ -1246,7 +1246,6 @@ export class novedadesProductos implements OnInit {
     }
 
     onChange(fileList: any) {
-        console.log("aquí se cargaron los archivos")
         let file;
         this.respuestaUpload = upload.fileList(fileList, 'pdf')
 
@@ -1291,94 +1290,92 @@ export class novedadesProductos implements OnInit {
 
     async cargarArchivo() {
 
-    if (!this.files || this.files.length === 0) {
-        this._snackBar.open("No hay archivos para cargar", 'w');
-        return;
+        if (!this.files || this.files.length === 0) {
+            this._snackBar.open("No hay archivos para cargar", 'w');
+            return;
+        }
+
+        const file = this.files[0];
+        const archivoBase64File = await this.convertirABase64(file);
+
+        let data = {
+            pdfBase64: archivoBase64File,
+            nombreArchivo: file.name,
+            formato: '.pdf',
+            novedadId: this.novedadId.novedad_id,
+            rutaCargue: 'ocNovedades/'
+        }
+
+        this.cargarArchivoNovedades = await this.OrdenesCompraService.cargarArchivoNovedadesBase64(data)
+
+        // if (this._snackBar.valError(this.cargarArchivoNovedades)) return;
+
+        // if (this.cargarArchivoNovedades.error == false) {
+        //     setTimeout(async () => {
+        //         this._snackBar.open('Se cargo correctame el archivo ' + this.files[0].name, 's')
+        //         await this.enviarCorreo()
+        //     }, 3000);
+        // }
     }
-
-    const file = this.files[0];
-    const archivoBase64File = await this.convertirABase64(file);
-
-    let data = {
-        pdfBase64: archivoBase64File,
-        nombreArchivo: file.name,
-        formato: '.pdf',
-        novedadId: this.novedadId.novedad_id,
-        rutaCargue: 'ocNovedades/'
-    }
-
-    console.log(archivoBase64File)
-
-    this.cargarArchivoNovedades = await this.OrdenesCompraService.cargarArchivoNovedadesBase64(data)
-
-    // if (this._snackBar.valError(this.cargarArchivoNovedades)) return;
-
-    // if (this.cargarArchivoNovedades.error == false) {
-    //     setTimeout(async () => {
-    //         this._snackBar.open('Se cargo correctame el archivo ' + this.files[0].name, 's')
-    //         await this.enviarCorreo()
-    //     }, 3000);
-    // }
-}
 
     async enviarCorreo() {
 
-    const listarArchivoNovedadProducto = await this.OrdenesCompraService.listarArchivoNovedadProducto({ novedadId: this.novedadId.novedad_id })
-    if (listarArchivoNovedadProducto) {
+        const listarArchivoNovedadProducto = await this.OrdenesCompraService.listarArchivoNovedadProducto({ novedadId: this.novedadId.novedad_id })
+        if (listarArchivoNovedadProducto) {
 
-    }
-    let novedadSeleccionada = this.datos.novedadSelecionada
-
-    let archivosNovedades = listarArchivoNovedadProducto.payload[0]
-    let asunto = 'Novedad creada para la OC #' + this.data.ordenCompraId
-    let mensaje = `Se creo una novedad para la Orden de compra #${this.data.ordenCompraId} del producto ${this.novedadProducto.descripcion_producto}, novedad seleccionada: ${novedadSeleccionada['id']} - ${novedadSeleccionada['descripcion']} y descripcion de la novedad "${this.datos.observacion}". \n Se adjunta la carta cargada...`
-    let ruta_archivo = './src/assets/documents_uploaded/ocNovedades/'
-
-    if (this.emails.length > 1) {
-        this.correos = this.emails[0].value
-        for (let index = 1; index < this.emails.length; index++) {
-            this.correos += "; " + this.emails[index].value
         }
-    } else {
-        this.correos = this.emails[0].value
-    }
+        let novedadSeleccionada = this.datos.novedadSelecionada
 
-    let data = {
-        to: this.correos,
-        ruta_archivo: ruta_archivo + archivosNovedades.nombre_archivo,
-        nombre_archivo: archivosNovedades.nombre_archivo,
-        subject: asunto,
-        mensaje: mensaje,
-        emailContestar: ''
-    }
+        let archivosNovedades = listarArchivoNovedadProducto.payload[0]
+        let asunto = 'Novedad creada para la OC #' + this.data.ordenCompraId
+        let mensaje = `Se creo una novedad para la Orden de compra #${this.data.ordenCompraId} del producto ${this.novedadProducto.descripcion_producto}, novedad seleccionada: ${novedadSeleccionada['id']} - ${novedadSeleccionada['descripcion']} y descripcion de la novedad "${this.datos.observacion}". \n Se adjunta la carta cargada...`
+        let ruta_archivo = './src/assets/documents_uploaded/ocNovedades/'
 
-    const enviarCorreo = await this.OrdenesCompraService.enviarCorreo(data)
-
-    if (this._snackBar.valError(enviarCorreo)) return;
-
-    if (enviarCorreo.error == false) {
-        this._snackBar.open('Correo enviado correctamente ', 's')
-    }
-
-}
-
-openConfirmDialog(pIndex): void {
-    const dialogRef = this.dialog.open(DialogConfirmComponent, {
-        panelClass: 'modal-xs'
-    });
-    dialogRef.componentInstance.fName = this.files[pIndex].name;
-    dialogRef.componentInstance.fIndex = pIndex;
-    dialogRef.afterClosed().subscribe(result => {
-        if (result !== undefined) {
-            this.deleteFromArray(result);
-            this.disableButton = true;
+        if (this.emails.length > 1) {
+            this.correos = this.emails[0].value
+            for (let index = 1; index < this.emails.length; index++) {
+                this.correos += "; " + this.emails[index].value
+            }
+        } else {
+            this.correos = this.emails[0].value
         }
-    });
-}
 
-deleteFromArray(index) {
-    this.files.splice(index, 1);
-}
+        let data = {
+            to: this.correos,
+            ruta_archivo: ruta_archivo + archivosNovedades.nombre_archivo,
+            nombre_archivo: archivosNovedades.nombre_archivo,
+            subject: asunto,
+            mensaje: mensaje,
+            emailContestar: ''
+        }
+
+        const enviarCorreo = await this.OrdenesCompraService.enviarCorreo(data)
+
+        if (this._snackBar.valError(enviarCorreo)) return;
+
+        if (enviarCorreo.error == false) {
+            this._snackBar.open('Correo enviado correctamente ', 's')
+        }
+
+    }
+
+    openConfirmDialog(pIndex): void {
+        const dialogRef = this.dialog.open(DialogConfirmComponent, {
+            panelClass: 'modal-xs'
+        });
+        dialogRef.componentInstance.fName = this.files[pIndex].name;
+        dialogRef.componentInstance.fIndex = pIndex;
+        dialogRef.afterClosed().subscribe(result => {
+            if (result !== undefined) {
+                this.deleteFromArray(result);
+                this.disableButton = true;
+            }
+        });
+    }
+
+    deleteFromArray(index) {
+        this.files.splice(index, 1);
+    }
 
 }
 

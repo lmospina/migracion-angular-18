@@ -122,7 +122,6 @@ export class ListarOrdenesComponent implements OnInit, AfterViewInit {
             numeroOrden: numeroOrden
         }
         const dataListArchivos = await this.OrdenesCompraService.listarArchivosOrden(obj)
-        console.log(dataListArchivos)
         if (dataListArchivos.error) {
             this._snackBar.open("Error al buscar archivos para la orden de compra #" + numeroOrden, "w")
         } else return dataListArchivos.payload

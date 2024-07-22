@@ -96,6 +96,7 @@ const ApiRoutes = {
         gestionarNovedades: ruta('gestionarNovedades', ordenesC),
         listarArchivoNovedadProducto: ruta('listarArchivoNovedadProducto', ordenesC),
         listarArchivosOrden: ruta('listarArchivosOrden', ordenesC),
+        traerPDFArchivo: ruta('traerPDFArchivo', ordenesC),
         listarOrdenesCompraPendientesByProducto: ruta('listarOrdenesCompraPendientesByProducto', ordenesC),
         listarOrdenCompraProveedor: ruta('listarOrdenCompraProveedor', ordenesC),
         listarDetalleOrdenCompra: ruta('listarDetalleOrdenCompra', ordenesC),

@@ -381,6 +381,17 @@ class OrdenesComprasHelper {
     return resultado;
   }
 
+  async traerPDFArchivo(obj: any){
+    const resultado = await this.OrdenesComprasQuery.traerPDFArchivo(obj)
+    .then(resultado =>{
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
+  }
+
   async listarOrdenesCompraPendientesByProducto(obj: any){
     const resultado = await this.OrdenesComprasQuery.listarOrdenesCompraPendientesByProducto(obj)
     if(resultado.error) throw resultado;

@@ -1654,10 +1654,10 @@ class Query {
     }
 
     async insertarArchivoNovedadProducto(obj: any) {
-        let sql = `INSERT INTO archivos_novedades_ordenes_compras (novedad_orden_compra_id, nombre_archivo, descripcion_archivo, usuario_id, fecha_registro)
-                    VALUES ( :1, :2, :3, :4, now())`
+        let sql = `INSERT INTO archivos_novedades_ordenes_compras (novedad_orden_compra_id, nombre_archivo, descripcion_archivo, usuario_id, fecha_registro, pdf_base64)
+                    VALUES ( :1, :2, :3, :4, now(), :5)`
 
-        let parametros = { 1: obj.novedadId, 2: obj.nameFile, 3: obj.nameFile, 4: obj.usuarioId }
+        let parametros = { 1: obj.novedadId, 2: obj.nameFile, 3: obj.nameFile, 4: obj.usuarioId, 5: obj.files }
 
         const query_0 = knex.raw(sql, parametros)
         // console.log("insertarArchivoNovedadProducto Query ---------------------------------- "/*, query_0.toString()*/);
@@ -1688,7 +1688,7 @@ class Query {
 
     async listarArchivoNovedadProducto(obj: any) {
         // console.log("\n\nlistarArchivoNovedadProducto Query ---------------------------- ", obj);
-        let sql = `SELECT *, 'dft_action' as opciones FROM archivos_novedades_ordenes_compras a WHERE a.novedad_orden_compra_id = :1 `
+        let sql = `SELECT id, novedad_orden_compra_id, nombre_archivo, descripcion_archivo, 'dft_action' as opciones FROM archivos_novedades_ordenes_compras a WHERE a.novedad_orden_compra_id = :1 `
 
         let parametros = { 1: obj.novedadId }
 
@@ -1701,7 +1701,8 @@ class Query {
         const sql = `
         SELECT
             ccc.nombre_archivo,
-            doc.descripcion
+            doc.descripcion,
+            ccc.id
         FROM
             compras_ordenes_pedidos_detalle AS aaa
         INNER JOIN
@@ -1718,6 +1719,22 @@ class Query {
         `;
 
         let parametros = { 1: obj.numeroOrden }
+        const query_0 = knex.raw(sql, parametros)
+
+        console.log("listarArchivosOrden Query ---------------------------------- ", query_0.toString());
+        return await this.Global.rawSelectResponse(query_0)
+    }
+
+    async traerPDFArchivo(obj: any){
+        const sql = `
+        SELECT pdf_base64
+        FROM
+            archivos_novedades_ordenes_compras
+        WHERE
+            id = :1
+        `;
+
+        let parametros = { 1: obj.idArchivo }
         const query_0 = knex.raw(sql, parametros)
 
         console.log("listarArchivosOrden Query ---------------------------------- ", query_0.toString());

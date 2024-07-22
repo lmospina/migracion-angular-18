@@ -111,10 +111,10 @@ export class ListarOrdenesComponent implements OnInit, AfterViewInit {
         };
 
         const dataListOrdenes = await this.OrdenesCompraService.obtenerOrdenes(obj);
-        this.OrdenesCompraService.comunicacionesService.hideLoader()
         // this.listadoOrdenes = this.OrdenesCompraService.listarOrdenes(dataListOrdenes);
         this.listadoOrdenes = dataListOrdenes.payload
-        console.log()
+        this.OrdenesCompraService.comunicacionesService.hideLoader()
+
     }
 
     async listarArchivos(numeroOrden) {
@@ -122,6 +122,7 @@ export class ListarOrdenesComponent implements OnInit, AfterViewInit {
             numeroOrden: numeroOrden
         }
         const dataListArchivos = await this.OrdenesCompraService.listarArchivosOrden(obj)
+        console.log(dataListArchivos)
         if (dataListArchivos.error) {
             this._snackBar.open("Error al buscar archivos para la orden de compra #" + numeroOrden, "w")
         } else return dataListArchivos.payload
@@ -471,9 +472,9 @@ export class ListarOrdenesComponent implements OnInit, AfterViewInit {
     inicializarTabla() {
         let width = 150;
         let columns: any = [
-            { name: 'Nov', prop: 'alerta_ingreso', porcent: 2 },
+            { name: 'Nov', prop: 'alerta_ingreso', porcent: 4 },
             { name: 'Orden', prop: 'numero_orden', porcent: 3 },
-            { name: 'Proveedor', prop: 'nombre_proveedor', porcent: 28 },
+            { name: 'Proveedor', prop: 'nombre_proveedor', porcent: 26 },
             { name: 'Estado', prop: 'descripcion_estado', porcent: 2 },
             { name: 'Observacion', prop: 'observacion', porcent: 20 },
             { name: 'Bodega', prop: 'nombre_bodega', porcent: 5 },
@@ -635,15 +636,50 @@ export class ListarOrdenesComponent implements OnInit, AfterViewInit {
         }
     }
 
-    async generarOpcionesMenu(totalArchivos, numeroOrden) {
+    async generarOpcionesMenu(numeroOrden) {
         this.archivos = await this.listarArchivos(numeroOrden)
     }
 
-    verPDFNovedad(archivo) {
-        let tipo = '_blank'
-        let nombrePdf = archivo.nombre_archivo
-        let namePdf = '../../../assets/documents_uploaded/ocNovedades/' + nombrePdf
-        window.open(namePdf, tipo)
+    async verPDFNovedad(idArchivo, nombreArchivo) {
+        // let tipo = '_blank'
+        // let nombrePdf = archivo.nombre_archivo
+        // let namePdf = '/assets/documents_uploaded/ocNovedades/' + nombrePdf
+        // window.open(namePdf, tipo)
+        var obj = {
+            idArchivo: idArchivo
+        }
+        console.log(obj)
+        this.OrdenesCompraService.comunicacionesService.showLoader()
+
+        try {
+            const archivoBase64 = await this.OrdenesCompraService.traerPDFArchivo(obj)
+            this.OrdenesCompraService.comunicacionesService.hideLoader()
+
+            let base64String = archivoBase64.payload[0].pdf_base64;
+
+            if (base64String.startsWith('data:application/pdf;base64,')) {
+                base64String = base64String.replace('data:application/pdf;base64,', '');
+            }
+
+            const byteCharacters = atob(base64String);
+            const byteNumbers = new Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            const blob = new Blob([byteArray], { type: 'application/pdf' });
+
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+
+            setTimeout(() => {
+                URL.revokeObjectURL(url);
+            }, 10000); // 10 segundos deberían ser suficientes para abrir el archivo
+        } catch (error) {
+            this._snackBar.open("Error al obtener o procesar el archivo PDF", "w")
+            console.error('Error al obtener o procesar el archivo PDF:', error);
+            this.OrdenesCompraService.comunicacionesService.hideLoader();
+        }
     }
 
     async generarPdf(obj) {

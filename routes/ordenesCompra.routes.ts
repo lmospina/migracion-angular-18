@@ -126,13 +126,16 @@ router.route('/gestionarNovedades')
     .post((req: any, res: any) => tcWrapper(OrdenesCompra.guardarNovedades, wrap, req, res)())
 
 router.route('/cargarArchivoNovedades')
-    .post(novedadOc.array('files'), (req: any, res: any) => tcWrapper(OrdenesCompra.cargarArchivoNovedades, wrap, req, res)())
+    .post((req: any, res: any) => tcWrapper(OrdenesCompra.cargarArchivoNovedades, wrap, req, res)())
 
 router.route('/listarArchivoNovedadProducto')
     .get((req: any, res: any) => tcWrapper(OrdenesCompra.listarArchivoNovedadProducto, wrap, req, res)())
 
 router.route('/listarArchivosOrden')
     .get((req: any, res: any) => tcWrapper(OrdenesCompra.listarArchivosOrden, wrap, req, res)())
+
+router.route('/traerPDFArchivo')
+    .get((req: any, res: any) => tcWrapper(OrdenesCompra.traerPDFArchivo, wrap, req, res)())
 
 router.route('/enviarCorreo')
     .post((req: any, res: any) => tcWrapper(OrdenesCompra.enviarCorreo, wrap, req, res)())

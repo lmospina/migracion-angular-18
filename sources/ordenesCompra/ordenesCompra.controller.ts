@@ -401,7 +401,6 @@ export default class OrdenesComprasController {
     }
 
     async cargarArchivoNovedades(req:Request, res:Response){
-        console.log("cargarArchivoNovedades Controller ----------- ", req.body);
 
         const response = await this.OrdenesComprasHelper.insertarArchivoNovedadProducto(req.body);
         res.send(this.Global.r(response));
@@ -428,6 +427,11 @@ export default class OrdenesComprasController {
 
     async listarArchivosOrden(req:Request, res:Response){
         const response = await this.OrdenesComprasHelper.listarArchivosOrden(req.query);
+        res.send(this.Global.r(response));
+    }
+
+    async traerPDFArchivo(req:Request, res:Response){
+        const response = await this.OrdenesComprasHelper.traerPDFArchivo(req.query);
         res.send(this.Global.r(response));
     }
 

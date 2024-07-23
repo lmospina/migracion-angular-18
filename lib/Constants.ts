@@ -7,7 +7,7 @@ const Cnts = {
     api : 'apiRoutes',
     rutaUploadNovedadesOc: Settings.prod ? '/var/www/html/dusoft/assets/documents_uploaded/ocNovedades/' : 'src/assets/documents_uploaded/ocNovedades/', //Produccion - //Pruebas
     rutaUploadFiles: Settings.prod ? '/var/www/html/dusoft/assets/documents_uploaded/validacionDespachos/' : 'src/assets/documents_uploaded/validacionDespachos/', //Produccion - //Pruebas
-    rutaCopiaArchivos: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/validacionDespachos/' : '/home/desarrollo2/projets/',
+    rutaCopiaArchivos: Settings.prod ? '/home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/validacionDespachos/' : '/home/desarrollo/projects/angular/dusoft-nuevo',
     // /home/duanaltda/aplicaciones/prod/dusoft-nuevo-prod/src/assets/documents_uploaded/validacionDespachos
     IDENTIFICADOR_DIAN:{
         REGISTRAR: Settings.prod,

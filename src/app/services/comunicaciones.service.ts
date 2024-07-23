@@ -84,6 +84,11 @@ export default class ComunicacionesService {
 
 
     async makeRequest(urlString: string, parametros: any, empresa = undefined, idParam = undefined, method: string = 'GET') {
+        var esObjeto = false
+
+        if(urlString == ApiRoutes.ordenesCompra.cargarArchivoNovedades){
+            esObjeto = true
+        }
 
         if (typeof empresa === 'undefined')
             empresa = {};
@@ -112,9 +117,11 @@ export default class ComunicacionesService {
             parametros.append('usuarioId', usuario?.rol?.usuario_id)
 
             // Se convierte en objeto para evitar errores en la carga de parametros
-            parametros.forEach((value, key) => {
-                obj[key] = value;
-            });
+            if (esObjeto){
+                parametros.forEach((value, key) => {
+                    obj[key] = value;
+                });
+            }
         }
 
         //Valida que la empresa no haya cambiado
@@ -128,7 +135,7 @@ export default class ComunicacionesService {
             else if (method == 'POST')
                 response = await await this.http.post<any>(urlString, params, { observe: 'response', headers: Constants.headerRequest() }).toPromise();
             else if (method == 'UPLOAD'){
-                response = await await this.http.post<any>(urlString, obj, { observe: 'response', headers: { empresa_id: data?.empresa_id } }).toPromise();
+                response = await await this.http.post<any>(urlString, esObjeto? obj : parametros, { observe: 'response', headers: { empresa_id: data?.empresa_id } }).toPromise();
             }
             else
                 response = await await this.http.get<any>(urlString, { params, observe: 'response', headers: Constants.headerRequest() }).toPromise();

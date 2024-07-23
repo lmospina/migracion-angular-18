@@ -316,6 +316,8 @@ export default class AuthenticationController {
         const newToken = res.getHeader("newToken");
 
         const token = req.header('token');
+        console.log("obtenerBodegasEmpresaCentroUtilidad ------------------ ", req.query);
+        
 
         const empresa_id = req.query['empresa_id'];
         const centro_utilidad_id = req.query['centro_utilidad_id'];

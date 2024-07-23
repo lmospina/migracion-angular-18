@@ -108,7 +108,7 @@
                 </div>
                 <!-- <span>  {{ col.val ? col.val(row) : row[col.prop] }}  </span> -->
                 <span class="box_red"
-                    *ngIf="(row[col.prop] == '' && col.name == 'F Recibida' || row[col.prop] == '' && col.name == 'F Verificacion')"></span>
+                    *ngIf="(row[col.prop] == '' && col.name == 'F Recibida' || row[col.prop] == '' && col.name == 'F Verificacion')">{{row[col.prop]}}</span>
                 <span class="box_green"
                     *ngIf="(row[col.prop] !== '' && col.name == 'F Recibida' || row[col.prop] !== '' && col.name == 'F Verificacion')">{{row[col.prop]}}</span>
                 <div class="div_center" *ngIf="col.name == 'Opciones'">

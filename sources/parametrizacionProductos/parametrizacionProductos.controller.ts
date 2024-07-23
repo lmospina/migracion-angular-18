@@ -39,8 +39,8 @@ export default class ParametrizacionProductosController {
     }
 
     async actualizarContrato(req:Request, res:Response){
-        let data:any = req.body;
-        console.log("Cotroler para act contrato", data);
+        let obj:any = req.body;
+        console.log("Cotroler para act contrato", obj);
        /* let datos = [
             {op: 'nombre_vendedor', txt: 'nombre_vendedor'},
             {op: 'valor_contrato', txt: 'valor_contrato'},
@@ -56,7 +56,7 @@ export default class ParametrizacionProductosController {
         let validacion = this.Glb.validarCampos(data, datos);
         if(validacion) throw {msg: validacion};*/
 
-        await this.ParametrizacionProductosHelper.ParametrizacionProductosQuery.actualizarContrato(data)
+        await this.ParametrizacionProductosHelper.ParametrizacionProductosQuery.actualizarContrato(obj)
         res.send(this.Global.r({error:false}));
     }
 
@@ -73,7 +73,7 @@ export default class ParametrizacionProductosController {
     async actualizarPrecioPactado(req:Request, res:Response){
 
         let obj:any = req.body;
-        let response = await this.ParametrizacionProductosHelper.ParametrizacionProductosQuery.actualizarPrecioPactado(obj);
+        let response = await this.ParametrizacionProductosHelper.actualizarPrecioPactado(obj);
         res.send(this.Global.r({response}));
         //console.log('obj controller W**************', obj);
     }
@@ -83,6 +83,12 @@ export default class ParametrizacionProductosController {
         let response = await this.ParametrizacionProductosHelper.ParametrizacionProductosQuery.removeProduct(obj);
         res.send(this.Global.r({response}));
         console.log('removeProduct controller  **************', obj);
+    }
+
+    async removeAllProducts(req:Request, res:Response){
+        let obj: any = req.body;
+        let response = await this.ParametrizacionProductosHelper.removeAllProducts(obj);
+        res.send(this.Global.r({response}));
     }
 
 }

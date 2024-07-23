@@ -1,10 +1,14 @@
-import { Component, OnInit,AfterViewInit, ElementRef, Inject, ViewChild  } from '@angular/core';
+import { Component, OnInit,AfterViewInit, ElementRef, Inject, ViewChild} from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { DatatableComponent } from '@swimlane/ngx-datatable';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ParametrizacionProductosClientesComponent } from '../parametrizacion-productos-clientes/parametrizacion-productos-clientes.component';
 import { ParametrizacionProductosClientesService } from '../../../services/parametrizacion/parametrizacion-productos-clientes/parametrizacion-productos-clientes.service';
 import Tabla from '../../../helpers_g/tabla';
 import { ColumnMode } from  '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
+import { DialogConfirmarComponent } from 'src/app/component_utilities/dialog-confirmar/dialog-confirmar.component';
+import { trigger, state, style, animate, transition } from '@angular/animations';
 
 interface Food {
   value: string;
@@ -17,7 +21,14 @@ export interface DialogData {
 @Component({
   selector: 'app-modificar-contrato.component',
   templateUrl: './modificar-contrato.component.html',
-  styleUrls: ['./modificar-contrato.component.scss']
+  styleUrls: ['./modificar-contrato.component.scss'],
+  animations: [
+    trigger('botonAnimacion', [
+      state('normal', style({ backgroundColor: '#c01b1b' })),
+      state('activo', style({ backgroundColor: '#ff0000' })),
+      transition('normal <=> activo', animate('0.5s'))
+    ])
+  ]
 })
 export class ModificarContratosComponent implements OnInit, AfterViewInit{
 
@@ -27,6 +38,7 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit{
         private service: ParametrizacionProductosClientesService,
         public dialog: MatDialog,
         private _snackBar: SnackBarService,
+        private _snackBarA: MatSnackBar,
         public tabla: Tabla) { }
 
     ngOnInit(): void {
@@ -35,9 +47,13 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit{
       this. actualizarPrecioPactado;
       this.listarVendedor();
       this.listadoProductosContrato();
+      this.inicializarTablaProducto()
       this.tabla.resizeTable(600);
     }
 
+    previousPrecioPactado: number | null = null; 
+    estadoBoton = 'normal';
+    editingTextoRowIndex: number | null = null;
     editingRowIndex: number | null = null;
     showStep = "show";
     columnas:any = this.tabla.columnas;
@@ -54,6 +70,7 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit{
     columnasProdutos:any = {...this.tabla.columnas};
     columnasLotes:any = {...this.tabla.columnas};
     @ViewChild('my_table_5', { static: false, read: ElementRef }) my_table_5: ElementRef;
+    @ViewChild('ngxDatatable') ngxDatatable: DatatableComponent;
 
 
     async borrarProductoContrato(){
@@ -69,9 +86,11 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit{
             porcentaje_genericos: this.data.porcentaje_genericos,
             porcentaje_marcas: this.data.porcentaje_marcas,
             porcentajes_insumos: this.data.porcentajes_insumos,
-            descripcion: this.data.descripcion_contrato,
+            descripcion_contrato: this.data.descripcion_contrato,
             condiciones_cliente: this.data.condiciones_cliente,
             saldo: this.data.saldo,
+            fecha_inicio: this.data.fecha_inicio,
+            fecha_final: this.data.fecha_final,
             usuario_id: this.data.usuario_id,
             observaciones: this.data.observaciones,
             tipo_id_vendedor: this.vendedor.tipo_id_vendedor,
@@ -80,7 +99,7 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit{
         let result = await this.service.post('actualizarContrato', obj)
         if(this._snackBar.valError(result)) return;
         this._snackBar.open('El contrato se ha actualizado correctamente.');
-        console.log("Actualizar ...............", obj);
+        console.log("Actualizar Contratoo--------------", obj);
     }
 
 
@@ -126,29 +145,96 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit{
         let contratoId = this.data.numero_contrato;
         let productos = await this.service.get('listadoProductosContrato', { contratoId });
         this.listarProductosContrato = productos.response.map(producto => {
-          let precio = parseFloat(producto.precio_pactado);
-          producto.precio_pactado = precio % 1 === 0 ? precio.toFixed(0) : precio.toFixed(2);
-          return producto;
+            let precio = parseFloat(producto.precio_pactado);
+            let precio1 = parseFloat(producto.costo_ultima_compra);
+            producto.precio_pactado =  precio.toFixed(2);
+            producto.costo_ultima_compra = precio1.toFixed(2);
+            return producto;
         });
-        if (this.data.numero_contrato) {
-          let producto = { contrato_cliente_id: this.data.contrato_cliente_id };
-          this.producto = producto;
-          await this.inicializarTablaProducto();
-        }
-        this.tabla.resizeTable(600);
-      }
+    }
     
+
     
+      // async actualizarPrecioPactado(row: any) {
+      //   let obj = {
+      //     contrato_cliente_id: row.contrato_cliente_id,
+      //     codigo_producto: row.codigo_producto,
+      //     precio_pactado: parseFloat(row.precio_pactado),
+      //     justificacion: row.justificacion
+      //   };
+      //   console.log('actializarPrecioPactado obj-----------------', obj);
+        
+      //   if (row.justificacion && row.justificacion.length < 8) {
+      //     this._snackBarA.open('Debe ingresar al menos 8 caracteres.', 'Cerrar', {
+      //       duration: 4500,
+      //       verticalPosition: 'top'
+      //     });
+   
+      //   } else {
+      //     let result = await this.service.post('actualizarPrecioPactado', obj);
+      //     if (this._snackBar.valError(result)) return;
+      //     this._snackBar.open('El valor ha sido actualizado');
+      //   }
+      // }
+
       async actualizarPrecioPactado(row: any) {
+        const nuevoPrecioPactado = parseFloat(row.precio_pactado);
+        const costoUltimaCompra = parseFloat(row.costo_ultima_compra);
+
+        // Ensure previousPrecioPactado is initialized to null if not already set
+        if (this.previousPrecioPactado == null) {
+            this.previousPrecioPactado = null; // Initialize or reset to null if needed
+        }
+    
+        // Validation for justification if precio_pactado is less than costo_ultima_compra
+        if (nuevoPrecioPactado < costoUltimaCompra && (!row.justificacion || row.justificacion.length < 20)) {
+            this._snackBarA.open('Debe ingresar una justificación de al menos 20 caracteres si el precio pactado es menor que el costo de la última compra.', 'Cerrar', {
+                duration: 4500,
+                verticalPosition: 'top'
+            });
+            return;
+        }
+    
+        // Validation for precio pactado equal to the previous one
+        if (this.previousPrecioPactado !== null && this.previousPrecioPactado === nuevoPrecioPactado) {
+            this._snackBarA.open('El número digitado es igual al anterior.', 'Cerrar', {
+                duration: 4500,
+                verticalPosition: 'top'
+            });
+            return;
+        }
+    
+        // Proceed with the update if all validations pass
         let obj = {
-          contrato_cliente_id: row.contrato_cliente_id,
-          codigo_producto: row.codigo_producto,
-          precio_pactado: parseFloat(row.precio_pactado)  
+            contrato_cliente_id: row.contrato_cliente_id,
+            codigo_producto: row.codigo_producto,
+            precio_pactado: nuevoPrecioPactado,
+            justificacion: row.justificacion
         };
+    
+        console.log('actualizarPrecioPactado obj-----------------', obj);
     
         let result = await this.service.post('actualizarPrecioPactado', obj);
         if (this._snackBar.valError(result)) return;
         this._snackBar.open('El valor ha sido actualizado');
+    
+        // Update the previousPrecioPactado only after a successful update
+        this.previousPrecioPactado = nuevoPrecioPactado;
+    }
+    
+
+
+      async RemoveProductAlert(row){
+        const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: {title: `¿Estas seguro de eliminar el Producto?`, mensaje: `Desea eliminar el producto ${row.codigo_producto}?`} });
+        dialogRef.afterClosed().subscribe(async result => {
+    
+            if(result == true){
+              await this.removeProduct(row);
+              //await this.actuTabla();
+              await this.listadoProductosContrato()
+            }
+            
+        })
       }
 
       async removeProduct(row: any){
@@ -159,8 +245,40 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit{
 
         let result = await this.service.post('removeProduct', obj)
         if (this._snackBar.valError(result)) return;
-        this._snackBar.open('El producto fue eliminado con exito')
+        this._snackBar.open('El producto fue eliminado con exito');
       }
+
+      async removeAllProducts(){
+        let obj = {
+          contrato_cliente_id: this.data.numero_contrato,
+        };
+        let result = await this.service.post('removeAllProducts',obj)
+        console.log('obj remover todo_producto----------', obj);
+        if (this._snackBar.valError(result)) return;
+        this._snackBar.open('Los productos fueron eliminados con exito');
+      }
+
+      async removeAllProductsAlert(){
+        this.estadoBoton = 'activo';
+        const dialogRef = this.dialog.open(DialogConfirmarComponent,{data: {title: `¿Estas seguro de eliminar TODOS los productos del contrato?`}});
+        dialogRef.afterClosed().subscribe(async result => {
+          
+          if(result == true){
+            await this.removeAllProducts();
+            await this.listadoProductosContrato();
+          }
+        })
+        setTimeout(() => {
+          this.estadoBoton = 'normal';
+        }, 1000); // Restablece el estado después de 1 segundo
+      }
+
+      async actuTabla(){
+        setTimeout(() => {
+          this.ngxDatatable.element.click();
+        }, 500); // Espera 500ms antes de simular el clic
+      }
+      
 
       inicializarTablaProducto() {
         let columns:any = [
@@ -182,14 +300,25 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit{
         new ResizeObserver((entries) => {
             this.columnas.cols = this.tabla.responseTabla(this.columnas.cols, entries);
         }).observe(item);
+      }
+
+        // Método para limpiar y convertir el valor a número
+        limpiarValor(valor: string): number {
+          return parseFloat(valor.replace(/[^0-9.-]+/g, ""));
         }
 
+        // Método para comparar los valores
+        esPrecioVentaMasBajo(precioPactado: string, costoUltimaCompra: string): boolean {
+          const precioNumerico = this.limpiarValor(precioPactado);
+          const costoNumerico = this.limpiarValor(costoUltimaCompra);
+          return precioNumerico < costoNumerico;
+        }
 
-        formatNumber(value: number): string {
-          return value.toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        formatNumber(value:number): string {
+          return new Intl.NumberFormat('es-ES').format(value);
         }
       
-        onBlurPrecioPactado(row: any, index: number): void {
+        onBlur(row: any, index: number): void {
           row.precio_pactado = parseFloat(row.precio_pactado).toFixed(2);
           this.editingRowIndex = null;
         }
@@ -200,6 +329,32 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit{
       
         enableEditing(index: number): void {
           this.editingRowIndex = index;
+        }
+
+        onBlurTexto(row: any, index: number): void {
+          this.editingTextoRowIndex = null;
+        }
+      
+        isEditingTexto(index: number): boolean {
+            return this.editingTextoRowIndex === index;
+        }
+        
+        // enableEditingTexto(index: number): void {
+        //     this.editingTextoRowIndex = index;
+        // }
+
+        enableEditingTexto(row: any, index: number): void {
+          const precioPactado = parseFloat(row.precio_pactado);
+          const costoUltimaCompra = parseFloat(row.costo_ultima_compra);
+      
+          if (!isNaN(precioPactado) && !isNaN(costoUltimaCompra) && precioPactado < costoUltimaCompra) {
+              this.editingTextoRowIndex = index;
+          } else {
+              this._snackBarA.open('No se puede editar este campo porque "Precio Venta" no es menor que "Ultima Compra".', 'Cerrar', {
+                duration: 3000,
+                verticalPosition: 'top'
+              });
+          }
         }
 
 }

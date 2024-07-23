@@ -25,6 +25,9 @@ router.route('/actualizarPrecioPactado')
 router.route('/removeProduct')
     .post((req:any, res:any) => tcWrapper(ParametrizacionProductos.removeProduct, wrap, req, res)());
 
+router.route('/removeAllProducts')
+    .post((req:any, res:any) => tcWrapper(ParametrizacionProductos.removeAllProducts, wrap, req, res)());
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

@@ -1,3 +1,11 @@
+<div style="width: 100%;">
+    <div style="text-align: center; padding-bottom: 5px;">
+        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+            <mat-icon class="close-icon" color="warn">close</mat-icon>
+        </button>
+    </div>
+</div>
+
 <div class="dft_flex_nowrap dft_justify_center dft_align_center">
     <hr style="width:100%;">
     <div>
@@ -66,11 +74,13 @@
         </mat-form-field>
         <app-dft-date-picker style="width: 20%; height: 50%;margin-left: 5px;" _typeFecha="_fechaInicial"
             class="dft_mr_right_5" placeholder="Fecha Inicio" (valueChange)="obtenerFecha('I', $event)">
-
         </app-dft-date-picker>
+
         <app-dft-date-picker style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_right_5"
             (valueChange)="obtenerFecha('F', $event)"></app-dft-date-picker>
+
         <br>
+        
         <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
             <mat-label>Valor Contrato</mat-label>
             <textarea matInput [(ngModel)]="data.valor_contrato">  {{data.valor_contrato}} </textarea>
@@ -134,6 +144,12 @@
     </div>
 </div>
 
+<div>
+    <button mat-raised-button color="primary" [@botonAnimacion]="estadoBoton" (click)="removeAllProductsAlert()">
+        <span>Eliminar todos los productos</span>
+    </button>
+</div>
+<br>
 <ngx-datatable 
     [limit]="8"
     [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
@@ -145,44 +161,63 @@
     [scrollbarV]="false"
     [scrollbarH]="false"
     #my_table_5
+    #ngxDatatable
     [rows]="listarProductosContrato" 
     [headerHeight]="50">
     <ngx-datatable-column *ngFor="let col of columnas.cols" [name]="col.name" [width]="col.width">
         <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-            <!-- Otras celdas según sea necesario -->
-            <div *ngIf="col.prop !== 'precio_pactado' && col.name !== 'Actualizar'">
-                <div class="cum" *ngIf="col.prop !== 'nombre_producto' && col.prop !== 'costo_ultima_compra' && col.prop !== 'justificacion'">
-                    {{row[col.prop]}}
-                </div>
 
-                <div id="scrollableDiv" class="scroll-descripcion" *ngIf="col.prop === 'nombre_producto'">
-                    {{row[col.prop]}}
-                </div>
-
-                <div class="cum" *ngIf="col.prop === 'costo_ultima_compra'">
-                    {{formatNumber(row[col.prop])}}
-                </div>
-
-                <div *ngIf="col.prop === 'justificacion'">
-                    {{row[col.prop]}}
-                </div>
+         
+            <div class="cum" *ngIf="col.prop !== 'nombre_producto' && col.prop !== 'justificacion' && col.prop !== 'precio_pactado' && col.name !== 'Actualizar' && col.prop != 'costo_ultima_compra'" >
+                {{row[col.prop]}}
             </div>
 
-            <div *ngIf="col.prop === 'precio_pactado'" class="datatable-cell">
-                <input class="datatable-input" *ngIf="isEditing(rowIndex)" type="number" [(ngModel)]="row.precio_pactado" (blur)="onBlurPrecioPactado(row, rowIndex)" step="0.01" />
-                <span *ngIf="!isEditing(rowIndex)" (click)="enableEditing(rowIndex)">
-                    {{formatNumber(row[col.prop]) }}
+            <div id="scrollableDiv" class="scroll-descripcion" *ngIf="col.prop === 'nombre_producto'">
+                {{row[col.prop]}}
+            </div>
+
+            <div *ngIf="col.prop === 'justificacion'" class="datatable-cell">
+                <input class="datatable-input" *ngIf="isEditingTexto(rowIndex)" type="text" [(ngModel)]="row.justificacion" (blur)="onBlurTexto(row, rowIndex)" />
+                <span *ngIf="!isEditingTexto(rowIndex)" (click)="enableEditingTexto(row,rowIndex)">
+                    <span [class.placeholder]="!row.justificacion">{{ row.justificacion || 'Haga click para editar' }}</span>
                 </span>
             </div>
+            
+            <!-- <div *ngIf="col.prop === 'justificacion'" class="datatable-cell">
+                <input class="datatable-input" *ngIf="isEditingTexto(rowIndex)" type="text" [(ngModel)]="row.justificacion" (blur)="onBlurTexto(row, rowIndex)" minlength="8" required />
+                <span *ngIf="!isEditingTexto(rowIndex)" (click)="enableEditingTexto(row,rowIndex)">
+                    <span [class.placeholder]="!row.justificacion">{{ row.justificacion || 'Haga clic para editar' }}</span>
+                </span>
+            </div>  -->
+            
+            <div *ngIf="col.prop === 'precio_pactado'" class="datatable-cell">
+                <input class="datatable-input" *ngIf="isEditing(rowIndex)" type="number" [(ngModel)]="row.precio_pactado" (blur)="onBlur(row, rowIndex)" step="0.01"/>
+                <mat-icon 
+                    *ngIf="esPrecioVentaMasBajo(row['precio_pactado'], row['costo_ultima_compra'])"
+                    matTooltip='"Precio venta" es más bajo que "última compra".' 
+                    style="top: -1px; color: darkred; position: absolute; right: 5%;">
+                    warning
+                </mat-icon>
+                <span *ngIf="!isEditing(rowIndex)" (click)="enableEditing(rowIndex)">
+                    {{formatNumber(row[col.prop])}}
+                </span>
+                <div *ngIf="!isEditing(rowIndex)" style="line-height: 30px; margin-left: 5px;">
+                </div>
+            </div>
+            
+            <div *ngIf="col.prop === 'costo_ultima_compra'">
+                {{formatNumber(row[col.prop])}}
+            </div>
+              
 
             <div *ngIf="col.name === 'Actualizar'" class="centrar-maticon cum">
-                <button mat-icon-button  (click)="actualizarPrecioPactado(row)" class="custom-icon">
+               <button mat-icon-button  (click)="actualizarPrecioPactado(row)" class="custom-icon">
                     <mat-icon>save</mat-icon>
                 </button>
             </div>
 
             <div *ngIf="col.name === 'Borrar'" class="centrar-maticon cum">
-                <button mat-icon-button  class="custom-icon" (click)="removeProduct(row)">
+                <button mat-icon-button  class="custom-icon" (click)="RemoveProductAlert(row)">
                     <mat-icon>delete_outline</mat-icon>
                 </button>
             </div>

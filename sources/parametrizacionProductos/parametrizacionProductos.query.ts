@@ -106,23 +106,26 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
     }
 
-    async actualizarContrato(datos) {
+    async actualizarContrato(obj) {
         let actualizar: any = {
-            valor_contrato: datos.valor_contrato,
-            dias_plazo: datos.dias_plazo,
-            porcentaje_genericos: datos.porcentaje_genericos,
-            porcentaje_marcas: datos.porcentaje_marcas,
-            porcentajes_insumos: datos.porcentajes_insumos,
-            descripcion: datos.descripcion_contrato,
-            condiciones_cliente: datos.condiciones_cliente,
-            observaciones: datos.observaciones,
-            tipo_id_vendedor: datos.tipo_id_vendedor,
-            vendedor_id: datos.vendedor_id
+            valor_contrato: obj.valor_contrato,
+            dias_plazo: obj.dias_plazo,
+            porcentaje_genericos: obj.porcentaje_genericos,
+            porcentaje_marcas: obj.porcentaje_marcas,
+            porcentajes_insumos: obj.porcentajes_insumos,
+            descripcion: obj.descripcion_contrato,
+            condiciones_cliente: obj.condiciones_cliente,
+            observaciones: obj.observaciones,
+            tipo_id_vendedor: obj.tipo_id_vendedor,
+            vendedor_id: obj.vendedor_id,
+            fecha_inicio: obj.fecha_inicio,
+            fecha_final: obj.fecha_final,
+
         };
 
         console.log('actualizar ******************************************', actualizar);
 
-        let query = knex("vnts_contratos_clientes").where("contrato_cliente_id", datos.contrato_cliente_id).update(actualizar);
+        let query = knex("vnts_contratos_clientes").where("contrato_cliente_id", obj.contrato_cliente_id).update(actualizar);
         console.log(`query ::::::::::::::::::::::::`, this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result, 'Error al actualizar el contrato');
@@ -189,7 +192,8 @@ class Query {
         let actualizar: any = {
             contrato_cliente_id: obj.contrato_cliente_id,
             codigo_producto: obj.codigo_producto,
-            precio_pactado: obj.precio_pactado
+            precio_pactado: obj.precio_pactado,
+            justificacion: obj.justificacion
         };
 
         //console.log('actualizar ******************************************', actualizar);
@@ -208,7 +212,16 @@ class Query {
 
         let query = knex("vnts_contratos_clientes_productos").where("contrato_cliente_id", obj.contrato_cliente_id).andWhere("codigo_producto", obj.codigo_producto).del();
         let result = await this.Glb.builderSelectResponse(query, true);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el contrato');
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el contrato');
+    }
+
+    async removeAllProducts(obj){
+        let removeAll: any = {
+            contrato_cliente_id: obj.contrato_cliente_id,
+        };
+        let query = knex("vnts_contratos_clientes_productos").where("contrato_cliente_id", obj.contrato_cliente_id).del();
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar todos los contratos')
     }
 }
 export default Query;

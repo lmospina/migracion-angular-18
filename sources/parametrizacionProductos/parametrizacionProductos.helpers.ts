@@ -6,6 +6,7 @@ import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 const { promisify } = require('util');
 import Global from '../../global_helpers/global.helpers';
+import { resourceLimits } from 'worker_threads';
 
 class ParametrizacionProductosHelper {
     ParametrizacionProductosQuery: ParametrizacionProductosQuery;
@@ -66,6 +67,16 @@ class ParametrizacionProductosHelper {
         } catch (err) {
             throw {error: true, payload: err};
         }
+    }
+
+    async actualizarPrecioPactado(obj){
+        const result = await this.ParametrizacionProductosQuery.actualizarPrecioPactado(obj);
+        return result;
+    }
+
+    async removeAllProducts(obj){
+        const result = await this.ParametrizacionProductosQuery.removeAllProducts(obj);
+        return result;
     }
     
 }

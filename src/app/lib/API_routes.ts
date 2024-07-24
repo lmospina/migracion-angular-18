@@ -32,6 +32,7 @@ let ASC1 = 'ASC1';
 let I008 = 'I008';
 let I011 = 'I011';
 let E017 = 'E017';
+let T001 = 'T001';
 let notasProveedores = 'notasProveedores'
 
 //Funcion que retorna la ruta
@@ -95,6 +96,8 @@ const ApiRoutes = {
         cargarArchivoNovedades: ruta('cargarArchivoNovedades', ordenesC),
         gestionarNovedades: ruta('gestionarNovedades', ordenesC),
         listarArchivoNovedadProducto: ruta('listarArchivoNovedadProducto', ordenesC),
+        listarArchivosOrden: ruta('listarArchivosOrden', ordenesC),
+        traerPDFArchivo: ruta('traerPDFArchivo', ordenesC),
         listarOrdenesCompraPendientesByProducto: ruta('listarOrdenesCompraPendientesByProducto', ordenesC),
         listarOrdenCompraProveedor: ruta('listarOrdenCompraProveedor', ordenesC),
         listarDetalleOrdenCompra: ruta('listarDetalleOrdenCompra', ordenesC),
@@ -365,7 +368,12 @@ const ApiRoutes = {
         imprimirTorre: ruta('imprimirTorre', bodegas),
         listarParametrosRetencion: ruta('listarParametrosRetencion', bodegas),
         unificarDetalleOrdenCompra: ruta('unificarDetalleOrdenCompra', bodegas),
+        consultarDetallePedidoClientes: ruta('consultarDetallePedidoClientes', bodegas),
+        addItemDocTemporalGlobal: ruta('addItemDocTemporalGlobal', bodegas),
+        newDocTemporalAlba: ruta('newDocTemporalAlba', bodegas),
+        isExistenciaBodega: ruta('isExistenciaBodega', bodegas),
         //E008
+        detalleDocumentoAuditado: ruta('E008/detalleDocumentoAuditado', bodegas),
         imprimirDocumentoDespacho: ruta('E008/imprimirDocumentoDespacho', bodegas),
     },
     I007 : {
@@ -439,6 +447,11 @@ const ApiRoutes = {
         agregarItem: ruta('agregarItem', E017),
         newDocTemporal: ruta('newDocTemporal', E017),
         crearDocumento: ruta('crearDocumento', E017),
+    },
+    T001:{
+        obtenerCentrosUtilidadEmpresa: ruta('obtenerCentrosUtilidadEmpresa', T001),
+        obtenerBodegasEmpresaCentroUtilidad: ruta('obtenerBodegasEmpresaCentroUtilidad', T001),
+        listarProductos: ruta('listarProductos', T001),
     },
 
     rotulos : {
@@ -622,6 +635,7 @@ const ApiRoutes = {
         listarClientesCiudad: ruta('listarClientesCiudad', validacionDespachos),
         documentosDespachosPorCliente: ruta('documentosDespachosPorCliente', validacionDespachos),
         documentosDespachosPorFarmacia: ruta('documentosDespachosPorFarmacia', validacionDespachos),
+        eliminarImagen: ruta('eliminarImagen', validacionDespachos),
     },
 
     formulacionExterna: {

@@ -17,12 +17,12 @@
             placeholder = "Seleccionar Empresa" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueEmpresas', $event)" [activo]="platillaIdCreada != undefined"></app-dft-select-srch-ngx>
 
         <app-dft-select-srch-ngx _width="20%" [value]="valueDocumentos" [config]="config" [data]="listaDocumentos" *ngIf="!selectSalida"
-            placeholder = "Seleccionar Prefijo" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueDocumentos', $event)"></app-dft-select-srch-ngx>
+            placeholder = "Seleccionar Prefijo" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueDocumentos', $event)" [activo]="platillaIdCreada != undefined"></app-dft-select-srch-ngx>
 
         <mat-form-field style="width: 20%" class="dft_mr_right_5 dft_mr_left_5" *ngIf="selectSalida">
             <mat-label>Prefijo</mat-label>
             <input matInput placeholder="Prefijo" id="prefijo" [(ngModel)]="valuePrefijoM" appForceUppercase
-                [disabled]="platillaIdCreada != undefined" (valueChange)="asignar('valuePrefijoM', $event)" required>
+                [disabled]="platillaIdCreada != undefined" (valueChange)="asignar('valuePrefijoM', $event)" required maxlength="4">
         </mat-form-field>
 
         <mat-form-field style="width: 20%" class="dft_mr_left_5" *ngIf="!selectSalida">
@@ -36,10 +36,8 @@
             <input matInput placeholder="Numero" id="numero" [(ngModel)]="valueNumero" (blur)="validarExistenciaDocumento()" 
                 [disabled]="platillaIdCreada != undefined" (valueChange)="asignar('valueNumero', $event)" (keypress)="texto.onKeyPressAll($event)" required>
         </mat-form-field>
-        <!-- <button mat-button class="_bg_primary _color_white button-disabled" [disabled]="selectSalida" (click)="seleccionMultiple()">
-            <span class="glyphicon glyphicon-plus"><i class="bi bi-box-arrow-up-right"></i></span>
-        </button> -->
-        <button class="btn_primary" mat-raised-button (click)="seleccionMultiple()" [disabled]="selectSalida">
+
+        <button class="btn_primary" mat-raised-button (click)="seleccionMultiple()" [disabled]="selectSalida || platillaIdCreada != undefined">
             <mat-icon>launch</mat-icon>            
         </button>
     </div>
@@ -73,8 +71,9 @@
 <mat-divider></mat-divider>
 
 <div class="dft_mr_top_10" *ngIf="countImagenes > 0">
-    <button mat-button style="width: 10%;" class="_bg_success _color_white flexible-button" (click)="verImagenes()">
-        <span class="glyphicon glyphicon-plus"><i class="bi bi-search"></i> Imagenes {{this.countImagenes}}</span>
+    <button class="btn_success dft_mr_right_5 dft_mr_left_5 dft_mr_top_10" mat-raised-button (click)="verImagenes()">
+        <mat-icon>search</mat-icon>
+        Imagenes {{this.countImagenes}}
     </button>
 </div>
 
@@ -118,15 +117,15 @@
     </button>
 
     <button class="btn_success dft_mr_right_5 dft_mr_left_5 dft_mr_top_10" mat-raised-button (click)="aprobarDespacho()" *ngIf="selectSalida"
-        [disabled]="listaDocAdicionado.length <= 0" style="margin-right: 10px;">
+        [disabled]="isButtonDisabled()" style="margin-right: 10px;">
         <mat-icon>check</mat-icon>
         Guardar
     </button>
 
     <button class="btn_success dft_mr_right_5 dft_mr_left_5 dft_mr_top_10" mat-raised-button (click)="aprobarDespacho()" *ngIf="!selectSalida"
-        [disabled]="true" style="margin-right: 10px;">
+        [disabled]="isButtonDisabled2()" style="margin-right: 10px;">
         <mat-icon>check</mat-icon>
-        Guardar false
+        Guardar
     </button>
 
     <button class="btn_danger dft_mr_right_5 dft_mr_left_5 dft_mr_top_10" mat-raised-button [mat-dialog-close]="true">

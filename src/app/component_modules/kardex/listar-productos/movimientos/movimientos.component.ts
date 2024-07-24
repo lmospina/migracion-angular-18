@@ -35,6 +35,7 @@ export class movimientos implements OnInit, AfterViewInit {
     administrarColumnasAutorizaciones = { width_tabla: "100%", display_menu: "none" };
     timeout: any;
     @ViewChild('my_table_', { static: false, read: ElementRef }) my_table_: ElementRef;
+    validacionPermisos: any = JSON.parse(localStorage.getItem('usuario')).modulosJson.movimientos.opciones
 
     constructor(private kardexService: kardexService,
         private _snackBar: SnackBarService,
@@ -46,7 +47,6 @@ export class movimientos implements OnInit, AfterViewInit {
         }
 
     async ngOnInit(): Promise<void> {
-
         this.subscribeOpenedMenu()
         let data = JSON.parse(localStorage.getItem("data") || '{}');
         this.empresaId = data?.empresa_id;

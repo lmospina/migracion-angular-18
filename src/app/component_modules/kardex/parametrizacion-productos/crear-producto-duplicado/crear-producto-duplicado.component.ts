@@ -44,12 +44,19 @@ export class crearProductoDuplicado implements OnInit {
     ) {
         this.valueCodProducto = this.data.codigo_producto
         this.valueDescripcion = this.data.descripcion
+        console.log('Datos recibidos en this.data:', this.data);
     }
-    
+
     //---------------------------------Funciones---------------------------------//
-    
+
     ngOnInit(): void {
 
+    }
+
+    verificarCantidad() {
+        if (!this.valueCantidad && this.valueCantidad == 0) {
+          this.valueCantidad = 0;
+        }
     }
 
     asignar(campo: string, $event: any) {
@@ -60,7 +67,7 @@ export class crearProductoDuplicado implements OnInit {
                 const dialogRef = this.dialog.open(DialogConfirmarComponent, {
                     data: {title: 'Mensaje del Sistema', mensaje: 'Confirma que la Cantidad es la correcta ('+this.valueCantidad+')', _quitarBotones:false},
                 });
-            
+
                 dialogRef.afterClosed().subscribe(async result => {
                     if (!result) {
                         this[campo] = false
@@ -73,17 +80,17 @@ export class crearProductoDuplicado implements OnInit {
     async ingresarProducto(){
 
         let obj = this.crearObjetoConPrefijos(
-            this.valueUbicacion, 
+            this.valueUbicacion,
             this.valueNivel,
-            this.valueRack, 
-            this.valuePicking, 
+            this.valueRack,
+            this.valuePicking,
             this.valueEstiba
         )
 
-        let ubicacion = this.crearUbicacion(this.valueUbicacion, 
+        let ubicacion = this.crearUbicacion(this.valueUbicacion,
             this.valueNivel,
-            this.valueRack, 
-            this.valuePicking, 
+            this.valueRack,
+            this.valuePicking,
             this.valueEstiba
         )
 
@@ -121,7 +128,7 @@ export class crearProductoDuplicado implements OnInit {
         if (estiba) {
             ubicacion += `-E${estiba}`;
         }
-    
+
         return ubicacion;
     }
 

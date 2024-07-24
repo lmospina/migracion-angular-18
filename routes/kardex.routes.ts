@@ -22,7 +22,7 @@ router.route('/listarBodegasEmpresa')
 
 router.route('/listarExistenciasProducto')
     .get((req: any, res: any) => tcWrapper(Kardex.listarExistenciasProducto, wrap, req, res)());
-    
+
 router.route('/listarHomologacionProductos')
     .get((req: any, res: any) => tcWrapper(Kardex.listarHomologacionProductos, wrap, req, res)());
 

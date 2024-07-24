@@ -88,7 +88,7 @@
                       <button mat-menu-item (click)="obtenerOpciones(1, row)">
                         <span>Ver movimiento</span>
                       </button>
-                      <button mat-menu-item (click)="obtenerOpciones(2, row)">
+                      <button mat-menu-item (click)="obtenerOpciones(2, row)" *ngIf="validacionPermisos.sw_modificar_existencias">
                         <span>Modificar lotes</span>
                       </button>
                       <button mat-menu-item (click)="obtenerOpciones(3, row)">

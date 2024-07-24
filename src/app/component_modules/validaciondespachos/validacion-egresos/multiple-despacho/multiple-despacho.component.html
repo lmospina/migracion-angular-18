@@ -31,24 +31,20 @@
             <div style="border: solid 0.5px #dcdcdc; width: 100%; border-radius: 15px;">  
                 <div class="checkbox-container">
                     <div *ngFor="let item of seleccion">
-                        <mat-checkbox class="primary" color="primary" [checked]="item.checked" (change)="toggleCheckbox(item)">
+                        <mat-checkbox class="primary" color="primary" [checked]="item.checked" (change)="toggleCheckbox(item)" [disabled]="this.validaGuardarODistribuir === 1">
                           {{ item.value }}
                         </mat-checkbox>
                       </div>
                 </div>
 
-                
-                <!-- <button mat-button class="_bg_primary _color_white button-disabled" [disabled]="seleccionMultiple == undefined" (click)="distribuirCajas()">
-                    <span class="glyphicon glyphicon-plus">Distribuir</span>
-                </button> -->
                 <button class="btn_primary" mat-raised-button mat-dialog-close (click)="distribuirCajas()"
                     [disabled]="!seleccionMultiple">
-                    Distribuir
+                    Distribuir                    
                 </button>
                 <mat-form-field style="width: 50%" class="dft_mr_left_5">
                     <mat-label>Numero</mat-label>
                     <input #inputRef1 matInput placeholder="Numero" type="number" [(ngModel)]="cantidadMultiple" 
-                        (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()">
+                        (keypress)="texto.onKeyPressAll($event)" (click)="inputRef1.select()" [disabled]="this.validaGuardarODistribuir === 1">
                 </mat-form-field>
             </div>
             <mat-form-field appearance="outline" style="margin-bottom: 0px !important; width: 100% !important">
@@ -73,11 +69,11 @@
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
         [loadingIndicator]="loading"
-        [externalPaging]="true"
+        >
+        <!-- [externalPaging]="true"
         [count]="page.count"
         [offset]="page.offset"
-        (page)="cambiarPagina($event)"
-    >
+        (page)="cambiarPagina($event)" -->
     <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width" [prop]="col.prop">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                 <div *ngIf="(col.name == '')">
@@ -108,15 +104,6 @@
 </div>
 
 <div style="direction: rtl;">
-    <!-- <button mat-button style="width: 12%; margin-left: 10px;" class="_bg_primary _color_white button-disabled" [disabled]="seleccionMultiple"
-        (click)="guardarDocumentosSeleccionados()">
-        <span class="glyphicon glyphicon-plus">Guardar</span>
-    </button>
-
-    <button mat-button style="width: 12%;" class="_bg_warning _color_white button-disabled" mat-dialog-close>
-        <span class="glyphicon glyphicon-plus">Cerrar</span>
-    </button> -->
-
     <button class="btn_success dft_mr_right_5 dft_mr_left_5 dft_mr_top_10" mat-raised-button (click)="guardarDocumentosSeleccionados()"
         [disabled]="seleccionMultiple">
         <mat-icon>check</mat-icon>

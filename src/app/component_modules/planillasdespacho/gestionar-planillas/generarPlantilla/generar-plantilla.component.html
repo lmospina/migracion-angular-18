@@ -32,13 +32,13 @@
             <mat-form-field style="width: calc(27% - 6px)" class="dft_mr_right_5 dft_mr_left_5" >
                 <mat-label>Numero Placa</mat-label>
                 <input matInput placeholder="N° Placa" [(ngModel)]="valueNumPlaca" 
-                    (valueChange)="asignar('valueNumPlaca', $event)" required>
+                    (valueChange)="asignar('valueNumPlaca', $event)" required appForceUppercase>
             </mat-form-field>
         
             <mat-form-field style="width: 30%" class="dft_mr_right_5 dft_mr_left_5" >
                 <mat-label>Conductor</mat-label>
                 <input matInput placeholder="Conductor" [(ngModel)]="valueConductor" 
-                    (valueChange)="asignar('valueConductor', $event)" required>
+                    (valueChange)="asignar('valueConductor', $event)" required appForceUppercase>
             </mat-form-field>        
         </div>
 

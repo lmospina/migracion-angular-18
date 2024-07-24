@@ -1,40 +1,55 @@
-// .flexible-button {
-//     flex: 1;     // Hace que el botón sea flexible y se ajuste al espacio disponible
-//     white-space: normal;  // Permite saltos de línea para mostrar todo el texto
+.gallery-wrapper {
+    width: 100%; /* Asegura que ocupa todo el ancho disponible */
+    height: auto; /* Ajusta la altura según el contenido, puedes especificar una altura fija si es necesario */
+    display: flex; /* Utiliza flexbox para centrar el contenido */
+    justify-content: center; /* Centra horizontalmente */
+    align-items: center; /* Centra verticalmente */
+}
+
+// .ngx-gallery .fas::before {
+//     color: white !important; /* Color del icono */
+//     background-color: rgba(0, 0, 0, 0.6) !important; /* Fondo oscuro para contraste */
+//     border-radius: 50% !important; /* Borde redondo */
+//     padding: 5px !important; /* Espacio alrededor del icono */
+//     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important; /* Sombra para mejor visibilidad */
+// }
+
+// .ngx-gallery .fa-trash-alt::before {
+//     color: white !important;
+//     background-color: rgba(0, 0, 0, 0.8) !important; /* Un fondo más oscuro */
+//     padding: 5px !important;
+//     border-radius: 50% !important;
+//     box-shadow: 0 0 5px black !important;
+// }
+
+
+/* Estilos para los íconos de FontAwesome en ngx-gallery */
+// .fa-arrow-circle-left::before,
+// .fa-arrow-circle-right::before,
+// .fa-trash-alt::before,
+// .fa-times-circle::before {
+//   color: white !important;  /* Establece el color del texto/icono */
+//   background-color: rgba(0, 0, 0, 0.8) !important;  /* Fondo oscuro para contraste */
+//   padding: 4px !important;  /* Espacio alrededor del ícono */
+//   border-radius: 50% !important;  /* Hace que el fondo sea redondo */
+//   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important;  /* Sombra suave para visibilidad */
+//   width: 30px;  /* Ancho fijo */
+//   height: 30px;  /* Altura fija */
+//   display: flex !important;  /* Asegura que el elemento se maneje como bloque flex */
+//   align-items: center !important;  /* Centra el ícono verticalmente */
+//   justify-content: center !important;  /* Centra el ícono horizontalmente */
+// }
   
-//     @media screen and (max-width: 600px) {
-//       width: 100%;  // Cambia el tamaño del botón cuando el ancho de la pantalla es 600px o menos
-//     }
-// }
 
-// .gallery-wrapper {
-//   text-align: center;
-//   margin-top: 50px;
-//   .ngx-gallery {
-//     display: inline-block;
-//     margin-bottom: 20px;   
-//   }
-// }
-
-// ngx-gallery::ng-deep .ngx-gallery-arrow {
-//   color: #004fc6;
-
-//   background: transparent;
-//   cursor: pointer;
-//   transition: all 0.3s ease;
-//   display: inline-block;
-//   border-radius:  20px;
-// }
-
-// .button-disabled {
-//   // background:dodgerblue;
-//   // color: white;
-//   // border: 0;
-//   cursor: pointer;
-//   // padding: 1em;
-
-//   &[disabled] {
-//       opacity: 0.5;
-//       cursor: not-allowed;
-//   }
-// }
+::ng-deep .ngx-datatable.material .datatable-body .datatable-body-row .datatable-body-cell{
+  //font-family: 'Open Sans', sans-serif;
+  width: 100%;
+  font-family: Calibri, Arial, sans-serif;
+  font-size: 1.0vw;
+  padding: 0.9rem 0.8rem;
+  font-weight: 450;
+  display: grid;
+  align-items: center;
+  position:relative;
+  border: 1px solid rgb(215, 214, 214);
+}

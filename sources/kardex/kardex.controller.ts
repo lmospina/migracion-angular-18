@@ -102,7 +102,7 @@ export default class KardexController {
             fechaVencimiento: fechaVencimiento
         }
 
-        let response = await this.KardexHelper.actualizarExistenciasProductos(obj);        
+        let response = await this.KardexHelper.actualizarExistenciasProductos(obj);
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }
@@ -116,7 +116,7 @@ export default class KardexController {
         if(response.error) throw response;
         else res.send(this.Global.r(response));
     }
-    
+
     /**
         * +Descripcion: permite listar los logs de los cambios realizados x producto
         * @returns {response {error: bool, payload: any[]}}
@@ -132,7 +132,7 @@ export default class KardexController {
         * +Descripcion: permite listar los logs de los cambios realizados x producto
         * @returns {response {error: bool, payload: any[]}}
     */
-    async listarMovimientosProductos(req:Request, res:Response){        
+    async listarMovimientosProductos(req:Request, res:Response){
         let movimientos_producto = await this.KardexHelper.listarMovimientosProductos(req.query);
         if(movimientos_producto.error) throw movimientos_producto;
         else res.send(this.Global.r(movimientos_producto));
@@ -142,7 +142,7 @@ export default class KardexController {
         * +Descripcion: Lista los productos para modulo de auditoria x descripcion, molecula o codigo
         * @returns {response {error: bool, payload: any[]}}
     */
-    async listarProductos(req:Request, res:Response){        
+    async listarProductos(req:Request, res:Response){
         let response = await this.KardexQuery.buscarProductos(req.query);
         res.send(this.Global.r({ error: false, payload: response }));
     }
@@ -151,7 +151,7 @@ export default class KardexController {
         * +Descripcion: Lista los productos para modulo de auditoria x descripcion, molecula o codigo
         * @returns {response {error: bool, payload: any[]}}
     */
-    async consultarLogsLotes(req:Request, res:Response){        
+    async consultarLogsLotes(req:Request, res:Response){
         let response = await this.KardexQuery.consultarLogsLotes(req.query);
         res.send(this.Global.r({ error: false, payload: response }));
     }
@@ -160,15 +160,15 @@ export default class KardexController {
         * +Descripcion: Lista los productos para modulo de parametrizacion ubicaciones productos
         * @returns {response {error: bool, payload: any[]}}
     */
-    async listarProductosUbicaciones(req:Request, res:Response){        
+    async listarProductosUbicaciones(req:Request, res:Response){
         let response = await this.KardexQuery.listarProductosUbicaciones(req.query);
         res.send(this.Global.r({ error: false, payload: response }));
     }
 
     /**
-        * +Descripcion: Actualiza los productos existentes y inserte o actualiza la cantidad 
+        * +Descripcion: Actualiza los productos existentes y inserte o actualiza la cantidad
         * @returns {response {error: bool, payload: any[]}}
-    */   
+    */
     async actualizarProductosUbicaciones(req: Request, res: Response){
         let data: any = req.body;
         let campos = [
@@ -186,7 +186,7 @@ export default class KardexController {
     /**
         * +Descripcion: Actualiza la verificacion de cantidad del producto que se ingreso a la ubicacion
         * @returns {response {error: bool, payload: any[]}}
-    */   
+    */
     async actualizarValidarCantidadProducto(req: Request, res: Response){
         let trx = await this.KardexQuery.knex.transaction();
         glob.trx = trx;
@@ -202,7 +202,7 @@ export default class KardexController {
         trx.commit();
         res.send(this.Global.r({error: false, payload:response}));
     }
-    
+
     /**
         * +Descripcion: Validar existencia de productos
         * @returns {response {error: bool, payload: any[]}}
@@ -217,7 +217,7 @@ export default class KardexController {
         let response = await this.KardexQuery.validaProductos(data);
         res.send(this.Global.r({ error: false, payload: response }));
     }
-    
+
     /**
         * +Descripcion: Validar existencia de productos
         * @returns {response {error: bool, payload: any[]}}

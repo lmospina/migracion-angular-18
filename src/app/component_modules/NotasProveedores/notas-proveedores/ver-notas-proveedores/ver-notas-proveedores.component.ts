@@ -28,6 +28,7 @@ export class VerNotasProveedoresComponent implements OnInit, AfterViewInit {
     @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_: ElementRef;
     @ViewChild('my_table_2', { static: false, read: ElementRef }) my_table_2: ElementRef;
     @ViewChild('my_table_3', { static: false, read: ElementRef }) my_table_3: ElementRef;
+    opened_: boolean;
 
     constructor(
         public dialogRef: MatDialogRef<NotasProveedoresComponent>,
@@ -67,6 +68,7 @@ export class VerNotasProveedoresComponent implements OnInit, AfterViewInit {
 
     async ngOnInit(): Promise<void> {
         console.log("this.data -------------------------------- ", this.data)
+        this.subscribeOpenedMenu()
         this.inicializarTabla()
         this.inicializarTabla2()
         this.inicializarTabla3()
@@ -128,6 +130,13 @@ export class VerNotasProveedoresComponent implements OnInit, AfterViewInit {
         ];
         this.columnas3.cols = columns;
     }
+
+    subscribeOpenedMenu(){
+        this.service.comunicacionesService.opened_.subscribe(opened_ => {
+          this.opened_ = opened_;
+          this.tabla.resizeTable(600);
+        })
+    } 
 
 
     //---------------------------------Servicios---------------------------------//

@@ -85,13 +85,7 @@ class sDocHelper {
         }
     }
 
-    async sincronizarDocumento(args)
-    {
-        return   {descripcion: 'Sincronizacion inactivada por el momento!'}
-    }
-
-
-    async sincronizarDocumento_inactivado_por_orden_de_pedro (args)
+    async sincronizarDocumento (args)
     {
         console.log("sincronizarDocumento************************* -->>  ",args);
 

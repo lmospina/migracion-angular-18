@@ -119,6 +119,47 @@ export class RecepcionesParcialesFactProveedoresComponent implements OnInit, Aft
     row.seleccionado = check;
   }
 
+  seleccionarTodosPedidos() {
+    const todosSeleccionados = this.ordenProveedores.every(p => p.seleccionado);
+  
+    if (todosSeleccionados) {
+      // Deseleccionar todos los pedidos
+      this.ordenProveedores.forEach(pedido => pedido.seleccionado = false);
+      this.pedidosSeleccionados = [];
+    } else {
+      // Seleccionar todos los pedidos con validaciones
+      const prefijoConsistente = this.ordenProveedores[0].prefijo;
+      const proveedorConsistente = this.ordenProveedores[0].codigo_proveedor_id;
+  
+      this.ordenProveedores.forEach(pedido => {
+        let seleccionValida = true;
+  
+        // Validación de prefijo
+        if (pedido.prefijo !== prefijoConsistente) {
+          this._snackBar.open("Se deben Facturar Documentos con el mismo prefijo", 'e');
+          seleccionValida = false;
+        }
+  
+        // Validación de proveedor
+        if (pedido.codigo_proveedor_id !== proveedorConsistente) {
+          this._snackBar.open("Se deben Facturar Documentos del mismo proveedor", 'e');
+          seleccionValida = false;
+        }
+  
+        // Si todas las validaciones pasan, selecciona el pedido
+        if (seleccionValida) {
+          pedido.seleccionado = true;
+        } else {
+          pedido.seleccionado = false;
+        }
+      });
+  
+      // Actualizar la lista de pedidos seleccionados
+      this.pedidosSeleccionados = this.ordenProveedores.filter(p => p.seleccionado);
+      
+    }
+  }
+
   ver_detalleRecepcion(row)
   {    
     const dialogRef = this.dialog.open(DetalleRecepcionComponent, {

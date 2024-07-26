@@ -7,7 +7,6 @@ import { Router } from "@angular/router";
 import { E003Service } from "../../../../../services/bodegas/E003/e003.service";
 // import { ListarClientesDocumentosComponent } from '../listar-clientes-documentos/listar-clientes-documentos.component';
 import { ListarProductosDocumentosComponent } from '../listar-productos-documentos/listar-productos-documentos.component';
-import Texto from 'src/app/helpers_g/texto';
 import Tabla from 'src/app/helpers_g/tabla';
 import { SnackBarService } from 'src/app/services/snackBar/snack-bar.service';
 
@@ -21,7 +20,8 @@ export class E003Component implements OnInit {
     productosM: any = { cols: [], allColumns: [] }
     valueCoordinadorAuxiliar: string = '';
     valueControlInterno: string = '';
-    fechaSelectivo: string = '';
+    // fechaSelectivo: string = '';
+    fechaSelectivo: Date;
     observaciones: string = '';
     productos: any;
     data = null;
@@ -29,8 +29,8 @@ export class E003Component implements OnInit {
     listProductoAdd: any = [];
     observacion: "";
     config = { ctrl: this };
-    listaProductosVisible: boolean = false;
     colums: any = { ...this.tabla.columnas };
+    disabledCampos: boolean = false;
 
 
     tiposProducto: Array<any> = [
@@ -62,7 +62,6 @@ export class E003Component implements OnInit {
         if (this._snackBar.valError(listar_Pedidos)) return;
 
         this.listProductoAdd = listar_Pedidos.payload;
-        this.listProductoAdd.dif = this.listProductoAdd.cantidad_disponible - this.listProductoAdd.cantidad;
 
         this.listProductoAdd.forEach(item => {
             item.cantidad = parseFloat(item.cantidad);
@@ -70,7 +69,7 @@ export class E003Component implements OnInit {
 
             item.dif = item.cantidad_disponible - item.cantidad;
         });
-        console.log(this.listProductoAdd)
+        this.disabledCampos = true;
         this.inicializarTabla();
     }
 
@@ -87,6 +86,10 @@ export class E003Component implements OnInit {
         this[model] = event;
     }
 
+    /**
+     * Metodo encargado de formatear la fecha antes de enviarla a la base de datos
+     * @param dateString nombre de la variable
+     */
     formatearFecha(dateString) {
         const date = new Date(dateString);
 
@@ -108,8 +111,8 @@ export class E003Component implements OnInit {
 
         this.data.observacion = this.observaciones;
         this.data.doc_tmp_id = this.doc_tmp_id;
-        this.data.valueCoordinadorAuxiliar = this.valueCoordinadorAuxiliar;
-        this.data.valueControlInterno = this.valueControlInterno
+        this.data.valueCoordinadorAuxiliar = this.valueCoordinadorAuxiliar.toUpperCase();
+        this.data.valueControlInterno = this.valueControlInterno.toUpperCase()
         this.data.fechaSelectivo = this.formatearFecha(this.fechaSelectivo)
         this.data['tipo_doc'] = 'E003';
 
@@ -125,16 +128,16 @@ export class E003Component implements OnInit {
                 this.doc_tmp_id = "";
                 this.doc_tmp_id = result;
             }
-            console.log("cuando cerramos este es el result >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ", this.doc_tmp_id);
             if (this.doc_tmp_id != null && this.doc_tmp_id != "") {
                 this.buscarlistProductoSeleccionados();
+                this.disabledCampos = !this.disabledCampos
             }
 
         })
     }
 
     /**
-     * metodo que elimina un porudto registrado en el documento
+     * metodo que elimina un producto registrado en el documento
      * @param item producto que se quiere eliminar
      */
     async eliminarItem(item) {
@@ -148,6 +151,9 @@ export class E003Component implements OnInit {
 
     }
 
+    /**
+     * metodo que elimina un documento temporal
+     */
     async eliminarGetDocTemporal() {
         var obj = {
             doc_tmp_id: this.doc_tmp_id
@@ -161,21 +167,18 @@ export class E003Component implements OnInit {
     }
 
     /**
-     * metodo que indica que tipo de producto es el medicamento o insumo (normales, Normales, Alto Costo, Controlados, Insumos, Neveras, etc)
-     * @param id tipo_producto_id del producto
-     * @returns
+     * metodo que indica si el documento es temporal
      */
-    obtenerTipoProdcucto(id) {
-        return this.tiposProducto.find((item) => item.id == id);
-    }
-
     esTemporal() {
         return (this.doc_tmp_id != null && this.doc_tmp_id != "") ? true : false;
     }
 
+    /**
+     * metodo que habilita o deshabilita el boton de buscar productos
+     */
     disableBtnProducto() {
 
-        if (this.valueCoordinadorAuxiliar == '' || this.valueControlInterno == '') {
+        if (this.valueCoordinadorAuxiliar == '' || this.valueControlInterno == '' || this.fechaSelectivo == null) {
             return true;
         }
         else {
@@ -183,53 +186,75 @@ export class E003Component implements OnInit {
         }
     }
 
+    /**
+     * Método ngOnInit de ciclo de vida de Angular, ejecutado al inicializar el componente.
+     */
     async ngOnInit(): Promise<void> {
         console.log(">>>>>>>>>>> ", this.data);
         this.doc_tmp_id = (this.data.doc_tmp_id != null && this.data.doc_tmp_id != "") ? this.data.doc_tmp_id : this.doc_tmp_id;
 
-        // await this.listarEgresos();
+        if (this.doc_tmp_id != null && this.doc_tmp_id != "") {
+            this.buscarlistProductoSeleccionados();
+            this.observaciones = this.data.observacion;
+            this.valueCoordinadorAuxiliar = this.data.coordinador_auxiliar;
+            this.valueControlInterno = this.data.control_interno
+            this.fechaSelectivo = this.inicializarFecha(this.data.fecha_selectivo)
+            this.disabledCampos = true
+        }
+
         this.inicializarTabla()
     }
 
 
     /********************** INICIA CODIGO TABLA **********************/
     inicializarTabla() {
-        let width = 150;
         let columns: any = [
             { name: 'Codigo', prop: 'codigo_producto', width: 220 },
-            { name: 'Descripcion', prop: 'descripcion', width: 400 },
-            { name: 'Fecha vencimiento', prop: 'fecha_vencimiento', width: 225 },
+            { name: 'Descripcion', prop: 'descripcion', width: 460 },
+            { name: 'Fecha vencimiento', prop: 'fecha_vencimiento', width: 220 },
             { name: 'Lote', prop: 'lote', width: 150 },
             { name: 'Cantidad ajust.', prop: 'cantidad', width: 190 },
             { name: 'Cantidad sist.', prop: 'cantidad_disponible', width: 190 },
             { name: 'DIF', prop: 'dif', width: 140 },
-            { name: 'Justificacion', prop: 'justificacion', width: 350 },
+            { name: 'Justificacion', prop: 'justificacion', width: 300 },
             { name: 'Eliminar', prop: 'eliminar', width: 140 },
         ];
         this.colums.cols = columns;
     }
 
-    obtenerClaseCelda(row, column) {
-        console.log(column)
-        console.log(row)
-        if (column.prop === 'fecha_vencimiento') {
-            const fechaVencimiento = new Date(row.fecha_vencimiento);
-            const now = new Date();
-            const eighteenMonthsFromNow = addMonths(now, 18);
+    /**
+     * Determina la clase CSS a aplicar en función de la fecha de vencimiento proporcionada.
+     * @param {string} fecha - La fecha de vencimiento en formato de cadena.
+     * @returns {string} - La clase CSS a aplicar:
+     *                     - 'vencido' si la fecha de vencimiento es anterior a la fecha actual.
+     *                     - 'proximo-vencerse' si la fecha de vencimiento es dentro de los próximos 18 meses.
+     *                     - '' (cadena vacía) si la fecha de vencimiento es posterior a los próximos 18 meses.
+     */
+    getFechaVencimientoClass(fecha: string) {
+        const fechaActual = new Date();
+        const fechaVencimiento = new Date(fecha);
+        const proximos18Meses = new Date();
+        proximos18Meses.setMonth(proximos18Meses.getMonth() + 18);
 
-            if (isBefore(fechaVencimiento, now)) {
-                return 'vencido';
-            } else if (isBefore(fechaVencimiento, eighteenMonthsFromNow)) {
-                return 'proximo-vencerse';
-            }
+        if (fechaVencimiento < fechaActual) {
+            return 'vencido';
+        } else if (fechaVencimiento >= fechaActual && fechaVencimiento <= proximos18Meses) {
+            return 'proximo-vencerse';
+        } else {
+            return '';
         }
-        return '';
     }
 
-
-    administrarVisibilidad(administrarColumnas) {
-        administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
-        administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
-        this.tabla.resizeTable(100);
+    /**
+     * Ajusta la fecha a formato Date para que pueda ser ingresada al DatePicker
+     * @param {string} fecha - Fecha en formato de cadena.
+     * @returns {Date} - Fecha en formato Date
+     */
+    inicializarFecha(fecha: string) {
+        const partes = fecha.split('-');
+        const dia = parseInt(partes[0], 10);
+        const mes = parseInt(partes[1], 10) - 1; // Los meses en TS son base 0 (0 = Enero, 1 = Febrero, etc.)
+        const año = parseInt(partes[2], 10);
+        return new Date(año, mes, dia);
     }
 }

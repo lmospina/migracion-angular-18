@@ -38,6 +38,12 @@ export class ListarProductosDocumentosComponent implements OnInit {
         { name: 'Gerencia', class: '_bg_info', id: '9', cod: 'Ge' },
     ];
     tipoProducto: string = '';
+    opcionesJustificacion: Array<any> = [
+        { value: 'opcion1', label: 'Opción 1' },
+        { value: 'opcion2', label: 'Opción 2' },
+        { value: 'opcion3', label: 'Opción 3' },
+        // Agrega más opciones según sea necesario
+    ];
 
     constructor(
         private ListarClientesDocumentosService: ListarClientesDocumentosService,
@@ -304,7 +310,6 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
     async seleccionar_producto_E003(producto) {
         console.log(producto)
-        console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>DATA", this.data)
 
         var validacion = this.validacionProductoAjuste(producto);
 
@@ -425,6 +430,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
         const day = String(date.getUTCDate()).padStart(2, '0');
         const month = String(date.getUTCMonth() + 1).padStart(2, '0');
         const year = date.getUTCFullYear();
+        console.log()
         return `${year}-${month}-${day}`;
     }
 
@@ -448,6 +454,21 @@ export class ListarProductosDocumentosComponent implements OnInit {
         console.log("data en listarProductosBodegas>>> ", this.data);
         this.tipoProducto = (this.tipo_doc == 'E009') ? this.data.tipoProducto : null;
 
+    }
+
+    getFechaVencimientoClass(fecha: string): string {
+        const fechaActual = new Date();
+        const fechaVencimiento = new Date(fecha);
+        const proximos18Meses = new Date();
+        proximos18Meses.setMonth(proximos18Meses.getMonth() + 18);
+
+        if (fechaVencimiento < fechaActual) {
+            return 'vencido';
+        } else if (fechaVencimiento >= fechaActual && fechaVencimiento <= proximos18Meses) {
+            return 'proximo-vencerse';
+        } else {
+            return '';
+        }
     }
 
     /********************** INICIA CODIGO TABLA **********************/
@@ -525,10 +546,9 @@ export class ListarProductosDocumentosComponent implements OnInit {
                     { name: 'Codigo Producto', prop: 'codigo_producto', width: 225 },
                     { name: 'Descripcion', prop: 'descripcion', width: 450 },
                     { name: 'Existencia', prop: 'existencia', width: 155 },
-                    { name: 'Costo', prop: 'costo', width: 150 },
-                    { name: 'Fecha.Vencimiento', prop: 'fecha_vencimiento', width: 225 },
                     { name: 'Lote', prop: 'lote', width: 150 },
-                    { name: 'Unidad', prop: 'descripcion_unidad', width: 135 },
+                    { name: 'Fecha.Vencimiento', prop: 'fecha_vencimiento', width: 225 },
+                    { name: 'Costo', prop: 'costo', width: 150 },
                     { name: 'Cantidad', prop: '', width: 150 },
                     { name: 'Justificacion', prop: '', width: 445 },
                     { name: 'Sl', prop: 'dft_action', width: 95 },

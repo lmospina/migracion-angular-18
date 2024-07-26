@@ -2341,7 +2341,12 @@ class DocumentosBodegasQuery {
         var select2 = "''";
         var select3 = "''";
         var select4 = "''";
+        var select5 = "''";
         var where = "";
+        if (obj.tipoDocGeneralId === 'E003') {
+            select5 = " ta.coordinador_auxiliar, ta.control_interno, ta.fecha_selectivo ";
+            inner = " join inv_bodegas_movimiento_tmp_ajustes as ta on (t.usuario_id= ta.usuario_id and t.doc_tmp_id= ta.doc_tmp_id) ";
+        }
         if (obj.tipoDocGeneralId === 'E017') {
             select4 = " tf.farmacia_id, tf.centro_utilidad as centroTf, tf.bodega ";
             inner = " join inv_bodegas_movimiento_tmp_traslados_farmacia as tf on (t.usuario_id= tf.usuario_id and t.doc_tmp_id= tf.doc_tmp_id) ";
@@ -2397,6 +2402,7 @@ class DocumentosBodegasQuery {
                  ${select2} as prefijo_edb,
                  ${select3} as prefijo_idc,
                  ${select4} as bodegaTf,
+                 ${select5},
                  ${select} as orden
 		FROM inv_bodegas_movimiento_tmp t
 		JOIN inv_bodegas_documentos as a ON (t.bodegas_doc_id = a.bodegas_doc_id)

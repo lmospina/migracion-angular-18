@@ -48,35 +48,35 @@ class Query {
         return this.Glb.query({ result, transaccion });
     }
 
-    async consultarDocumentosUsuario(obj, transaccion = null) {
-        var sql_aux = " ";
+    // async consultarDocumentosUsuario(obj, transaccion = null) {
+    //     var sql_aux = " ";
 
-        if ('tipo_documento' in obj && obj.tipo_documento !== '') {
-            sql_aux = " AND c.tipo_doc_general_id = '" + obj + "' ";
-        }
+    //     if ('tipo_documento' in obj && obj.tipo_documento !== '') {
+    //         sql_aux = " AND c.tipo_doc_general_id = '" + obj + "' ";
+    //     }
 
-        var sql = " select \
-                d.inv_tipo_movimiento as tipo_movimiento,\
-                b.bodegas_doc_id,\
-                b.empresa_id,\
-                b.centro_utilidad,\
-                b.bodega,\
-                c.tipo_doc_general_id as tipo_doc_bodega_id,\
-                d.descripcion as tipo_clase_documento, \
-                c.prefijo,\
-                c.descripcion\
-                from inv_bodegas_userpermisos a\
-                inner join inv_bodegas_documentos b on a.documento_id = b.documento_id and b.empresa_id = a.empresa_id and a.centro_utilidad = b.centro_utilidad and a.bodega = b.bodega\
-                inner join documentos c on b.documento_id = c.documento_id and b.empresa_id = c.empresa_id\
-                inner join tipos_doc_generales d on c.tipo_doc_general_id = d.tipo_doc_general_id\
-                where a.usuario_id = :1 and a.centro_utilidad = :2 and a.bodega= :3 " + sql_aux + " order by tipo_movimiento, tipo_doc_bodega_id ";
-        let query = knex.raw(sql, { 1: obj.usuarioId, 2: obj.centroUtilidadId, 3: obj.bodegaId });
+    //     var sql = " select \
+    //             d.inv_tipo_movimiento as tipo_movimiento,\
+    //             b.bodegas_doc_id,\
+    //             b.empresa_id,\
+    //             b.centro_utilidad,\
+    //             b.bodega,\
+    //             c.tipo_doc_general_id as tipo_doc_bodega_id,\
+    //             d.descripcion as tipo_clase_documento, \
+    //             c.prefijo,\
+    //             c.descripcion\
+    //             from inv_bodegas_userpermisos a\
+    //             inner join inv_bodegas_documentos b on a.documento_id = b.documento_id and b.empresa_id = a.empresa_id and a.centro_utilidad = b.centro_utilidad and a.bodega = b.bodega\
+    //             inner join documentos c on b.documento_id = c.documento_id and b.empresa_id = c.empresa_id\
+    //             inner join tipos_doc_generales d on c.tipo_doc_general_id = d.tipo_doc_general_id\
+    //             where a.usuario_id = :1 and a.centro_utilidad = :2 and a.bodega= :3 " + sql_aux + " order by tipo_movimiento, tipo_doc_bodega_id ";
+    //     let query = knex.raw(sql, { 1: obj.usuarioId, 2: obj.centroUtilidadId, 3: obj.bodegaId });
 
-        if (transaccion) query.transacting(transaccion);
-        console.log("\n\nQuery de consultarDocumentosUsuario ->   ", query.toString());
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.query({ result, transaccion });
-    }
+    //     if (transaccion) query.transacting(transaccion);
+    //     console.log("\n\nQuery de consultarDocumentosUsuario ->   ", query.toString());
+    //     let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+    //     return this.Glb.query({ result, transaccion });
+    // }
 
     async consultarDetalleDevolucion(parametros, transaccion = null) {
         var columnas = [
@@ -212,7 +212,7 @@ class Query {
             });
 
         if (transaccion) query.transacting(transaccion);
-        console.log("\n\nQuery de agregarJustificacion ->   ", query.toString());
+        // console.log("\n\nQuery de agregarJustificacion ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({ result, transaccion });
     }

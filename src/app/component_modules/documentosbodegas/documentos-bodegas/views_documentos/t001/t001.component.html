@@ -1,0 +1,76 @@
+<div class="dft_flex_nowrap dft_justify_center dft_align_center">
+    <hr style="width:100%;">
+    <div>
+        <p></p>
+        <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+            <mat-chip [ngClass]="doc_tmp_id ? 'chipStylesConInfo' : 'chipStylesSinInfo'">
+                PREFIJO {{data?.prefijo}} - {{data?.descripcion}} | No. TMP # {{ doc_tmp_id ? doc_tmp_id : '00000' }}
+            </mat-chip>
+        </mat-chip-list>
+        <p></p>
+    </div>
+    <hr style="width:100%;">
+</div>
+
+<div class="dft_flex dft_column dft_mr_top_10">
+    <div style="width: 100%; text-align: center;">
+
+        <app-dft-select-srch-ngx _width="20%" [value]="valueCentroUtilidad" [config]="config" [data]="listaCentrosUtilidad"
+            placeholder = "Seleccionar Centro Utilidad" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueCentroUtilidad', $event)" >
+        </app-dft-select-srch-ngx>
+
+        <app-dft-select-srch-ngx _width="20%" [value]="valueBodegas" [config]="config" [data]="listaBodegas"
+            placeholder = "Seleccionar Bodega" class="dft_mr_right_5 dft_mr_left_5" (valueChange)="asignar('valueBodegas', $event)" >
+        </app-dft-select-srch-ngx>
+
+        <mat-form-field style="width: calc(25% - 5px);" class="dft_mr_right_10">
+            <mat-label>Observacion</mat-label>
+            <textarea matInput placeholder="Ingresar observacion" [(ngModel)]="valueObservacion" id="observacion" 
+                (ngModelChange)="asignar('valueObservacion', $event)"></textarea>
+        </mat-form-field>
+
+    </div>
+</div>
+
+<div style="padding-top: 1%; padding-bottom: 1%;">
+    <button class="btn_primary dft_mr_right_10" mat-raised-button (click)="agregarProductos()" [disabled]="this.valueBodegas == undefined || this.valueBodegas == null">
+        <mat-icon>search</mat-icon>
+        Agregar Productos
+    </button>
+</div>
+
+<ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+        #my_table_ class="material striped"
+        [rows]="listaProductosSeleccionados"
+        [headerHeight]="50"
+        [columnMode]="tabla.ColumnMode.force"
+        [rowHeight]="35"
+        [limit]="page.limit"
+        [footerHeight]="50"
+        [scrollbarH]="tabla.scrollH"
+        [loadingIndicator]="loading"
+        >
+        <!-- [externalPaging]="true"
+        [count]="page.count"
+        [offset]="page.offset"
+        (page)="cambiarPagina($event)" -->
+
+    <ngx-datatable-column *ngFor="let col of columnas.cols" class="tabla-interna" [prop]="col.prop" [name]="col.name" [width]="col.width">
+        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value" >
+            <div *ngIf="(col.name != 'Opciones')">
+                {{row[col.prop]}}
+            </div> 
+        </ng-template>
+    </ngx-datatable-column>
+</ngx-datatable>
+
+<div style="text-align: center; padding-top: 1%;">
+    <button class="btn_primary dft_mr_right_10" mat-raised-button (click)="atras()">
+        <mat-icon>subdirectory_arrow_left</mat-icon>
+        Volver
+    </button>
+    <!-- <button mat-button type="button" class="_bg_danger _color_white dft_mr_right_10" [disabled]="!esTemporal()"
+        (click)="eliminarTmp()" *ngIf="esTemporal()">
+        <i class="bi bi-trash3-fill"></i> Eliminar Temporal
+    </button> -->
+</div>

@@ -69,11 +69,11 @@
         [footerHeight]="50"
         [scrollbarH]="tabla.scrollH"
         [loadingIndicator]="loading"
-        [externalPaging]="true"
+        >
+        <!-- [externalPaging]="true"
         [count]="page.count"
         [offset]="page.offset"
-        (page)="cambiarPagina($event)"
-    >
+        (page)="cambiarPagina($event)" -->
     <ngx-datatable-column *ngFor="let col of columnas.cols" class="dft_row_width" [name]="col.name" [width]="col.width" [prop]="col.prop">
             <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
                 <div *ngIf="(col.name == '')">

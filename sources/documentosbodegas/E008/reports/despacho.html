@@ -227,7 +227,7 @@
                     </td>
                 </tr>
             </table>
-        {{else  cabecera.tipo_pedido == '2' && cabecera.farmacia_id != '01' && cabecera.farmacia_id != '02'}}
+        {{else  cabecera.tipo_pedido == '2' && cabecera.farmacia_id != '01' && cabecera.farmacia_id != '02' && cabecera.prefijo == 'EFM'}}
 
             <table class="table table-bordered  tablaPrincipal" width='100%'>
                 <tr>
@@ -237,6 +237,8 @@
                    <th class='title'>Lote</th>
                    <th class='title'>F/vto</th>
                    <th class='title'>C#</th>
+                   <th class='title valoresClientes'>V/U sin Iva</th>
+                   <th class='title valoresClientes'>Total</th>
                 </tr>
 
                 {{for detalle}}
@@ -248,12 +250,41 @@
                       <td width='80'>{{:lote}}</td>
                       <td width='75'>{{:fecha_vencimiento}}</td>
                       <td width='30'>{{:numero_caja}}</td>
+                      <td width='70' class="valoresClientes"> {{:~formatMoney(valor_unitario)}}</td>
+                      <!-- <td width='80' class="valoresClientes">{{:valor_total_iva}}</td> -->
+                      <td width='80' class="valoresClientes">{{:~formatMoney(valor_total_iva)}}</td>
+                      
                     </tr>
 
                 {{/for}}
 
             </table>
+        {{else  cabecera.tipo_pedido == '2' && cabecera.farmacia_id != '01' && cabecera.farmacia_id != '02' && cabecera.prefijo != 'EFM'}}
 
+        <table class="table table-bordered  tablaPrincipal" width='100%'>
+            <tr>
+                <th class='title'>Producto</th>
+                <th class='title'>Cant</th>
+                <th class='title'>Invima</th>
+                <th class='title'>Lote</th>
+                <th class='title'>F/vto</th>
+                <th class='title'>C#</th>
+            </tr>
+        
+            {{for detalle}}
+        
+            <tr>
+                <td>{{:codigo_producto}} - {{:nombre}}</td>
+                <td width='45'>{{:cantidad}}</td>
+                <td width='100'>{{:codigo_invima}}</td>
+                <td width='80'>{{:lote}}</td>
+                <td width='75'>{{:fecha_vencimiento}}</td>
+                <td width='30'>{{:numero_caja}}</td>        
+            </tr>
+        
+            {{/for}}
+        
+        </table>
         {{/if}}
         <table  width='100%'  style="margin-top:20px" >
             <tr align='center'>

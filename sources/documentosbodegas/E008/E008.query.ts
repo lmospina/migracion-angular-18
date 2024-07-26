@@ -238,6 +238,7 @@ class E008Query {
             inner join vnts_vendedores e on c.tipo_id_vendedor = e.tipo_id_vendedor and c.vendedor_id = e.vendedor_id
             where a.pedido_cliente_id = ? ${empresaId ? `and c.empresa_id = '${empresaId}'` : ''}  `;
         let query = knex.raw(sql, [numeroPedido]);
+        console.log('consultarDocumentoTemporalClientes :::::::::::::::::::::::::::', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, null , true);
     }
@@ -769,7 +770,7 @@ class E008Query {
         let sql = ` UPDATE inv_bodegas_movimiento SET usuario_id = :4 WHERE empresa_id = :1 AND prefijo = :2 AND numero = :3 ; `;
         let query =  knex.raw(sql, {1:empresaId, 2:prefijoDocumento, 3:numeroDocumento, 4:usuarioIdAuditor});
         if(transaccion) query.transacting(transaccion);
-        console.log('__asignarResponsableDespacho :::::::::::::::::::::: ', this.Glb.sql(query));
+        // console.log('__asignarResponsableDespacho :::::::::::::::::::::: ', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al asignar responsable despacho', null, null, transaccion);
     }
@@ -780,7 +781,7 @@ class E008Query {
                 FROM inv_bodegas_movimiento_tmp_despachos_clientes a WHERE a.doc_tmp_id = :1 AND a.usuario_id = :2 ";
         let query = knex.raw(sql, {1:docTmpId, 2:usuarioSeparador, 3:empresaId, 4:prefijoDocumento, 5:numeroDocumento, 6:usuarioId});
         if(transaccion) query.transacting(transaccion);
-        console.log('__ingresarDocumentoDespachoClientes :::::::::::::::::::::: ', this.Glb.sql(query));
+        // console.log('__ingresarDocumentoDespachoClientes :::::::::::::::::::::: ', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al ingresar documento despacho clientes', null, null, transaccion);
     }
@@ -803,7 +804,7 @@ class E008Query {
                 WHERE doc_tmp_id = :1 AND usuario_id = :2 ;  ";
         let query = knex.raw(sql, {1:docTmpId, 2:usuarioSeparador, 3:empresaId, 4:prefijoDocumento, 5:numeroDocumento, 6:usuarioId});
         if(transaccion) query.transacting(transaccion);
-        console.log('__ingresarJustificacionesDespachos :::::::::::::::::::::: ', this.Glb.sql(query));
+        // console.log('__ingresarJustificacionesDespachos :::::::::::::::::::::: ', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.query({result,transaccion});
     }
@@ -1282,7 +1283,36 @@ class E008Query {
         return this.Glb.checkQueryAll(result, 'Error al ingresar el log de la sincronización del despacho');
     }
 
+    async detalleDocumentoAuditado(obj){
+        let  sql = "SELECT a.codigo_producto,fc_descripcion_producto(a.codigo_producto) as descripcion, a.numero_caja, a.cantidad as cantidad_recibida,\
+            CASE WHEN a.tipo_caja = '0' THEN 'CAJA' WHEN a.tipo_caja = '1' THEN 'Nevera' end as tipo, a.tipo_caja,\
+            CASE WHEN b.pedido_cliente_id is null THEN c.solicitud_prod_a_bod_ppal_id WHEN c.solicitud_prod_a_bod_ppal_id is null THEN b.pedido_cliente_id end as pedido,\
+            CASE WHEN b.pedido_cliente_id is not null THEN 0 WHEN c.solicitud_prod_a_bod_ppal_id is not null THEN 1 end as tipo_pedido,\n\
+            to_char(a.fecha_vencimiento, 'YYYY-MM-DD') AS fecha_vencimiento,\
+            a.lote,\
+            a.porcentaje_gravamen,\
+            a.valor_unitario,\
+            (a.valor_unitario * a.cantidad) as total_costo\
+            FROM inv_bodegas_movimiento_d a LEFT JOIN inv_bodegas_movimiento_despachos_clientes b\
+            ON  a.prefijo = b.prefijo AND a.numero = b.numero AND a.empresa_id = b.empresa_id\
+            LEFT JOIN inv_bodegas_movimiento_despachos_farmacias c\
+            ON  a.prefijo = c.prefijo AND a.numero = c.numero AND a.empresa_id = c.empresa_id\
+            WHERE a.prefijo :: varchar "+Cnts.db.LIKE+"  :prefijo\
+            AND a.numero  :: varchar "+Cnts.db.LIKE+"  :numero\
+            AND a.empresa_id :: varchar "+Cnts.db.LIKE+"  :empresa;";
+   
+        var parametros = {
+            prefijo: "%"+ obj.prefijo +"%", 
+            numero: "%"+ obj.numero +"%",
+            empresa: obj.empresaId 
+        };
 
+        var query = knex.raw(sql, parametros);
+
+        // console.log("detalleDocumentoAuditado Query ---------------------------------- ", this.Glb.sql(query))
+        let result = await this.Glb.builderSelectResponse(query, true)
+        return this.Glb.checkQueryAll(result)
+    }
 
 
 

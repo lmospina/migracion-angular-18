@@ -567,7 +567,7 @@ export default  class FacturacionDespachosHlp {
             empresaId: obj.empresaId,
             sinFacturar: true
         });
-        console.log('temporales :::::::::::::::::::::::::::::::::', temporales);
+        // console.log('temporales :::::::::::::::::::::::::::::::::', temporales);
         let trx = await this.fndsQry.knex.transaction();
         glob.trx = trx;
         //ASi estaba antes por lo tanto si tenia idFacturaXConsumo creaba un nuevo temporal

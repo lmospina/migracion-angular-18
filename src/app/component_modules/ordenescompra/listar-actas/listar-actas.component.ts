@@ -1,10 +1,9 @@
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
-import { FormControl } from '@angular/forms';
-import { ReplaySubject, Subject } from 'rxjs';
 import Ramdom from '../../../helpers_g/random';
 import { formatDate } from '@angular/common';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import { environment } from '../../../../environments/environment';
+import Tabla from 'src/app/helpers_g/tabla';
 
 
 
@@ -30,9 +29,10 @@ export class ListarActasComponent implements OnInit {
   proveedorSeleccionado = "";
   metodoProvedor = {get: "ListarActasService.obtenerProveedores", list: "ListarActasService.listarproveedores"};
   _width = "100%";
+  colums: any = { ...this.tabla.columnas };
   config  = {ctrl: this};
 
-  constructor(private comunicacionesService:ComunicacionesService, private WslistarActasService:ListarActasService, public dialog: MatDialog, private texto: Texto, private ramdom: Ramdom, private _snackBar: SnackBarService) { }
+  constructor(private comunicacionesService:ComunicacionesService, private WslistarActasService:ListarActasService, public dialog: MatDialog, private texto: Texto, private ramdom: Ramdom, private _snackBar: SnackBarService, public tabla: Tabla,) { }
 
   subscribeOpenedMenu(){
     this.comunicacionesService.opened_.subscribe(opened_ => {
@@ -81,18 +81,26 @@ export class ListarActasComponent implements OnInit {
     }
 
     const listaActas =  await this.WslistarActasService.obtenerOrdenes(obj);
-    this.listadoOrdenes = this.WslistarActasService.listarOrdenes(listaActas);
+    if (this._snackBar.valError(listaActas)) return;
+    this.listadoOrdenes = listaActas.payload.rows
+    
   }
 
   async obtenerDetalleOrden(data){
+    
+
+    this.ordenDetalle = data.numero_orden;
+    this.proveedorDetalle = data.nombre_tercero;
 
     var obj = {
-        ordenPedido: data.orden
+        ordenPedido:  this.ordenDetalle
     };
-    this.ordenDetalle = data.orden;
-    this.proveedorDetalle = data.proveedor;
-    this.detalleOrden = await  this.WslistarActasService.obtenerDetalleOrden(obj);
-    this.inicializarTabla(this.detalleOrdenObj, this.detalleOrden);
+    const orden_detalle = await this.WslistarActasService.obtenerDetalleOrden(obj);
+    if (this._snackBar.valError(orden_detalle)) return;
+    this.detalleOrden = orden_detalle.rows;
+
+    
+    this.inicializarTablaDetalle();
   }
 
   verFormularioActaTecnica(codigo_producto){
@@ -104,14 +112,14 @@ export class ListarActasComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(result => {
       console.log('The dialog was closed');
-      this.obtenerDetalleOrden({'orden':this.ordenDetalle, 'proveedor': this.proveedorDetalle})
-      this.generarPdf(codigo_producto)
+      this.obtenerDetalleOrden({'numero_orden':this.ordenDetalle, 'nombre_tercero': this.proveedorDetalle})
+      // this.generarPdf(codigo_producto)
     });
   }
 
-  habilitar_botton_producto_Acta(valor){
+  habilitar_botton_producto_Acta(valor){    
 
-    if (valor.generar_acta_tecnica == 'dft_action') {
+    if (valor.estado_acta == '0') {
       return true;
     } else {
       return false;
@@ -119,8 +127,7 @@ export class ListarActasComponent implements OnInit {
   }
 
   habilitar_botton_PDF_producto_Acta(valor){
-
-    if (valor.Generar_PDF == 'PDF_action') {
+    if (valor.estado_acta != '0') {
       return true;
     } else {
       return false;
@@ -214,8 +221,8 @@ export class ListarActasComponent implements OnInit {
     await this.listarOrdenes(null);
     // await this.obtenerDetalleOrden("228636");
     this.subscribeOpenedMenu();
-    this.inicializarTabla(this.ordenesObj, this.listadoOrdenes);
-    this.inicializarTabla(this.detalleOrdenObj, this.detalleOrden);
+    this.inicializarTabla();
+    this.inicializarTablaDetalle();
     this.resizeTable(600);
   }
 
@@ -235,23 +242,34 @@ export class ListarActasComponent implements OnInit {
   administrarColumnasOrdenes = { width_tabla : "100%", display_menu : "none" };
   administrarColumnasDetalleOrden = { width_tabla : "100%", display_menu : "none" };
 
-  inicializarTabla(objColumns, data){
-    objColumns.columns = this.obtenercolumns(data);
-    objColumns.allColumns = this.obtenercolumns(data);
+  inicializarTabla(){
+    // objColumns.columns = this.obtenercolumns(data);
+    // objColumns.allColumns = this.obtenercolumns(data);
+
+    let columns: any = [
+      { name: 'orden', prop: 'numero_orden', with: 150 },
+      { name: 'f. ingreso', prop: 'fecha_registro', with: 150 },
+      { name: 'proveedor', prop: 'nombre_tercero', with: 150 },
+      { name: 'nit', prop: 'tercero_id', with: 150 },
+      { name: 'observacion', prop: 'observaciones', with: 150 },
+      { name: 'detalle', prop: 'dft_action', with: 150 },
+    ];
+    this.colums.columns = columns;
+
+    
   }
 
-  obtenercolumns(data){
-    if(data.length > 0){
-      var keys = Object.keys(data[0]);
-      var columns = [];
-      keys.map(column => {
-        var width = !!(this.ColumnWidth[column]) ? this.ColumnWidth[column] : 150;
-        var name = !!(this.ColumnName[column]) ? this.ColumnName[column] : this.texto.capitalize(column.replace(/_/g, " "));
-        columns.push({prop:column, name:name, width:width});
-      })
-      return columns
-    }
-    return [];
+  inicializarTablaDetalle(){
+    
+    let columnsMedicamentosTemporales: any = [
+      { name: 'codigo', prop: 'codigo_producto', with: 150 },
+      { name: 'descripcion', prop: 'descripcion', with: 150 },
+      { name: 'cantidad', prop: 'numero_unidades', with: 150 },
+      { name: 'generar_acta_tecnica', prop: 'estado_acta', with: 150 },
+      { name: 'Generar_PDF', prop: 'estado_acta', with: 150 },
+    ];
+
+      this.colums.columnsDetll = columnsMedicamentosTemporales;
   }
 
   toggle(col, columnsObj) {

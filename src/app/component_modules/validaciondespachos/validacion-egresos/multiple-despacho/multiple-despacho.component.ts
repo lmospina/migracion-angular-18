@@ -125,7 +125,13 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
         this.page.count += this.page.limit
     }
     this.paginaActual = event.offset + 1;
-    // await this.documentosDespachosPorCliente('');
+
+    if (this.selectTipo) {
+      await this.documentosDespachosPorFarmacia('')
+    }else{
+      await this.documentosDespachosPorCliente('');
+    }
+    
   }
 
   async distribuirCajas(){
@@ -330,11 +336,11 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
     if (this.documentosSeleccionados && this.documentosSeleccionados.length > 0) {
       this.actualizarDocumentosSeleccionados(resultDocumentos, this.documentosSeleccionados);
     }
-
     return this.listaDocDespacho = resultDocumentos
   }
 
   async documentosDespachosPorFarmacia(terminoBusqueda){
+    this.vdService.comunicacionesService.showLoader()
     this.loading = true
     let obj = {
       farmacia_id: this.valueFarmacias.empresa_id,
@@ -346,6 +352,7 @@ export class DepachoMultiple implements OnInit, AfterViewInit {
     }
 
     let result = await this.vdService.get('documentosDespachosPorFarmacia', obj)
+    this.vdService.comunicacionesService.hideLoader()
     if(this._snackBar.valError(result)) return []
     this.loading = false
     let resultDocumentos = result.payload.filter(doc => doc.estado_documento == 0);

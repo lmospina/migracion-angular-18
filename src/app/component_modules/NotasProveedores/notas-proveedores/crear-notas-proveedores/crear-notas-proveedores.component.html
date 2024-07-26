@@ -88,7 +88,7 @@
                             <div style="display: grid; margin-right: 0.7%;">
                                 <mat-label>Valor Concepto</mat-label>
                                 <mat-form-field style="width: 100%" class="dft_mr_right_5 dft_mr_left_5" >
-                                    <input #inputRef matInput placeholder="" (keypress)="texto.onKeyPressAll($event)" [(ngModel)]="row.valorConcepto" 
+                                    <input #inputRef matInput placeholder="" inputmode="decimal" [(ngModel)]="row.valorConcepto" 
                                         (click)="inputRef.select()">
                                 </mat-form-field>
                             </div>

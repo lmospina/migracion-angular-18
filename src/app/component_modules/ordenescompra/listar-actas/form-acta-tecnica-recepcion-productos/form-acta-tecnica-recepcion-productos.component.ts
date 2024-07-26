@@ -158,6 +158,7 @@ export class FormActaTecnicaRecepcionProductosComponent implements OnInit {
         uniCorrugadasAMst: new FormControl({ value: '', disabled: false }),
         unidadesAMst: new FormControl({ value: '', disabled: false }),
         undAdcionalesAMst: new FormControl({ value: '', disabled: false }),
+        temperatura: new FormControl({ value: '', disabled: false }),
         argDobleMuestreo: new FormControl({ value: '', disabled: false })
 
       });

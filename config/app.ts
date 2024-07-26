@@ -49,6 +49,7 @@ import I008Controller from '../routes/documentosBodegas/I008.routes';
 import I011Controller from '../routes/documentosBodegas/I011.routes';
 import E017Controller from '../routes/documentosBodegas/E017.routes';
 import EOO3Controller from '../routes/documentosBodegas/E003.routes'
+import T001Controller from '../routes/documentosBodegas/T001.routes';
 
 //controller
 import AuthenticationController from '../sources/authentication/authentication.controller';
@@ -155,9 +156,12 @@ export class App {
     private middlewares() {
         let port = Settings.frontendPort;
         this.app.use(morgan('dev'));
-        this.app.use(express.json());
-        // this.app.use(express.json({limit: '5mb'}));
-        // this.app.use(express.urlencoded({limit: '5mb', parameterLimit:100000, extended: false}));
+        // this.app.use(express.json());
+        // // this.app.use(express.json({limit: '5mb'}));
+        // // this.app.use(express.urlencoded({limit: '5mb', parameterLimit:100000, extended: false}));
+
+        this.app.use(express.json({ limit: '80mb' })); // Ajusta el límite según sea necesario
+        this.app.use(express.urlencoded({ limit: '80mb', extended: true })); // Ajusta el límite según sea necesario
         console.log('Hosts *********',Hosts, Hosts.map(host => { return 'http://' + host + ':' + port;}));
         this.app.use(cors({
             origin: Hosts.map(host => { return 'http://' + host + ':' + port;}),
@@ -207,6 +211,7 @@ export class App {
         this.app.use(_path+'/I011', I011Controller);
         this.app.use(_path+'/E017', E017Controller);
         this.app.use(_path+'/E003', EOO3Controller);
+        this.app.use(_path+'/T001', T001Controller);
         this.app.use(_path+'/sincronizacionDocumentos', sincronizacionDocumentos);
 
         //     let filename = file.replace('.ts','')

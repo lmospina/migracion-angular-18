@@ -185,7 +185,7 @@ export default class FacturacionDespachosQry {
     }
 
     async consultarDetalleTemporalFacturaConsumo(obj, transaccion = null){
-        console.log('obj :::::::', obj);
+        // console.log('obj :::::::', obj);
 
         var campos = [
             knex.raw("sum(b.cantidad_despachada) as cantidad_despachada"),
@@ -1085,7 +1085,7 @@ export default class FacturacionDespachosQry {
             if(obj.pagina)
                 query.limit(Stns.limit).offset((obj.pagina - 1) * Stns.limit);
             // if (obj.filtro !== '2') { query.limit(1); }
-            console.log('query :::::::::::::::::::::::', query.toString());
+            // console.log('query :::::::::::::::::::::::', query.toString());
 
         }
 
@@ -1409,7 +1409,7 @@ export default class FacturacionDespachosQry {
         if(filtro.pagina)
             query.limit(Stns.limit).offset((filtro.pagina - 1) * Stns.limit);
         console.log('query :::::::::', query.toString());
-        console.log('query :::::::::::::::::::::::::::::::::::::::::::::::::', filtro.pagina);
+        // console.log('query :::::::::::::::::::::::::::::::::::::::::::::::::', filtro.pagina);
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result);
     }

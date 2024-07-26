@@ -204,7 +204,7 @@ class OrdenesComprasHelper {
         return {error:false, payload:resultado};
       }else{
         throw "Error al actualizar orden de compra";
-      } 
+      }
     })
     .catch(err => {
       return {error:true, payload:err};
@@ -232,9 +232,9 @@ class OrdenesComprasHelper {
     .then(resultado =>{
       if(resultado.rowCount > 0){
         return {error:false, payload:resultado};
-      }else{        
+      }else{
         throw "Error al actualizar el estado de orden de compra";
-      } 
+      }
     })
     .catch(err => {
       return {error:true, payload:err};
@@ -244,7 +244,7 @@ class OrdenesComprasHelper {
 
   async insertarOrdenCompraLogs(obj: any){
     const resultado = await this.OrdenesComprasQuery.insertarOrdenCompraLogs(obj)
-    .then(resultado =>{            
+    .then(resultado =>{
       return resultado
     })
     .catch(err => {
@@ -312,7 +312,7 @@ class OrdenesComprasHelper {
     .catch(err => {
       throw {error:true, payload:err};
     })
-    return resultado;    
+    return resultado;
   }
 
   async listarDetalleOrdenCompraConNovedades(obj: any){
@@ -323,7 +323,7 @@ class OrdenesComprasHelper {
     .catch(err => {
       throw {error:true, payload:err};
     })
-    return resultado; 
+    return resultado;
   }
 
   async eliminarNovedad(obj: any){
@@ -361,6 +361,28 @@ class OrdenesComprasHelper {
 
   async listarArchivoNovedadProducto(obj: any){
     const resultado = await this.OrdenesComprasQuery.listarArchivoNovedadProducto(obj)
+    .then(resultado =>{
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async listarArchivosOrden(obj: any){
+    const resultado = await this.OrdenesComprasQuery.listarArchivosOrden(obj)
+    .then(resultado =>{
+      return resultado
+    })
+    .catch(err => {
+      throw {error:true, payload:err};
+    })
+    return resultado;
+  }
+
+  async traerPDFArchivo(obj: any){
+    const resultado = await this.OrdenesComprasQuery.traerPDFArchivo(obj)
     .then(resultado =>{
       return resultado
     })
@@ -437,9 +459,9 @@ class OrdenesComprasHelper {
       empresaId: obj.empresaId,
       terminoBusqueda: obj.codProducto,
       numeroPedido: obj.numeroOrden
-    };    
+    };
 
-    let productosBloqueo = await this.OrdenesComprasQuery.consultarProductosBloqueo()    
+    let productosBloqueo = await this.OrdenesComprasQuery.consultarProductosBloqueo()
     productosBloqueo = productosBloqueo.map(item => item.codigo_producto);
     let listarOrdenCompra = await this.OrdenesComprasQuery.listarOrdenCompra(obj)
 
@@ -453,7 +475,7 @@ class OrdenesComprasHelper {
 
     if (entrar) {
       if (!obj.modificar) { //!modificar
-        
+
         if (!obj.nuevoLote){ // nuevoLote
           console.log("va a consultar el producto en el detalle")
 
@@ -506,7 +528,7 @@ class OrdenesComprasHelper {
         ultimaCompra: obj.valor,
       }
       await this.OrdenesComprasQuery.updateDetalleOrdenCompra(datos2)
-      
+
       let parametros = {
         numero_orden: obj.numeroOrden,
         codigo_producto: obj.codProducto,
@@ -535,7 +557,7 @@ class OrdenesComprasHelper {
 
       let cantidadActual = (cantidadAnterior == lista_productos.cantidad_solicitada)?false:lista_productos.cantidad_solicitada;
       let valorActual = (valorAnterior == lista_productos.valor)?false:lista_productos.valor;
-      
+
       let devolverCantidadValorActual;
       let devolverCantidadValorAnterior;
       if(cantidadActual == false && valorActual == false){
@@ -694,7 +716,7 @@ class OrdenesComprasHelper {
       }
 
       let resultProductos = await this.OrdenesComprasQuery.listarProductosRecepcionMercancia(data)
-      
+
       resultProductos.forEach(element => {
         cantPendiente += element.cantidad_pendiente
       });
@@ -751,9 +773,9 @@ class OrdenesComprasHelper {
     if (orden_compra.tiene_ingreso_temporal == 0 && (orden_compra.estado == '1' || orden_compra.estado == '3' || orden_compra.estado == '4' || orden_compra.estado == '6')) {
 
       if (obj.observacion != orden_compra.observacion) {
-        
+
         await this.OrdenesComprasQuery.modificarObservacion(obj.numero_orden, obj.observacion, trx)
-  
+
         var parametros = {
           observacion: obj.observacion,
           numero_orden: obj.numero_orden,
@@ -762,7 +784,7 @@ class OrdenesComprasHelper {
           tiene_ingreso_temporal: orden_compra.tiene_ingreso_temporal,
           descripcionAccion: 'modifico observacion'
         };
-  
+
         var parametro = {
             orden_compra_id: obj.numero_orden,
             usuario_id: obj.usuarioId,
@@ -772,11 +794,11 @@ class OrdenesComprasHelper {
             detalle: JSON.stringify(parametros),
             fecha: new Date()
         };
-  
+
         await this.OrdenesComprasQuery.insertarOrdenCompraLogs(parametro)
-  
+
         if(!trxn) trx.commit();
-        
+
         return
       }else{
         if(!trxn) trx.rollback();
@@ -809,7 +831,7 @@ class OrdenesComprasHelper {
 
     if (terceroDestino && !borrarBodega) {
       let resultado = await this.OrdenesComprasQuery.listOrdenCompraDestino_1(parametro, trx)
-      
+
       if (resultado.length > 0) {
         parametro.anterior = JSON.stringify({"bodega": resultado[0].nombre_destino});
       }else{
@@ -837,11 +859,11 @@ class OrdenesComprasHelper {
       // if(!trxn) trx.rollback();
       if(!trxn) trx.commit();
     } else if (borrarBodega){
-      
+
       let resultado = await this.OrdenesComprasQuery.listOrdenCompraDestino_1(parametro)
-      
+
       parametro.anterior = JSON.stringify({"bodega": +resultado[0].nombre_destino});
-      
+
       let resultado1 = await this.OrdenesComprasQuery.borrarBodegaOrden(terceroDestino.ordenCompraId, trx)
 
       parametro.accion = '0';
@@ -858,7 +880,7 @@ class OrdenesComprasHelper {
     }
   }
 
-  
+
 }
 
 export default OrdenesComprasHelper;

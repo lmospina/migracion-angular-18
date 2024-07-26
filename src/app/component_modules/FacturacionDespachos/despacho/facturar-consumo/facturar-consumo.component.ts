@@ -243,7 +243,7 @@ export class FacturarConsumoComponent implements OnInit {
             this.calcularValoresTemporalConsumo(this.detalleTemporal);
             // this.idFacturaXConsumo = this.detalleTemporal[0].id_factura_xconsumo;
         }
-        console.log('this.detalleTemporal :::::::::::', this.detalleTemporal);
+        // console.log('this.detalleTemporal :::::::::::', this.detalleTemporal);
     }
 
     async obtenerDetallePorFacturar(){

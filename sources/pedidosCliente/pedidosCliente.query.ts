@@ -2152,7 +2152,7 @@ class Query {
             where("a.pedido_cliente_id", numeroPedido).
             andWhere("a.estado", estadoPedido).
             whereRaw("(a.sw_terminado is null or a.sw_terminado = '0')");
-        console.log('consultarResponsableEstadoPedido', this.Glb.sql(query));
+        // console.log('consultarResponsableEstadoPedido', this.Glb.sql(query));
         if (transaccion) query.transacting(transaccion);
         let result =  await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result);
@@ -2217,7 +2217,7 @@ class Query {
                     venta_orden_pedido_estado_id`;
         let query = knex.raw(sql);
         if (transaccion) query.transacting(transaccion);
-        console.log('insertarResponsablesPedidos', this.Glb.sql(query));
+        // console.log('insertarResponsablesPedidos', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'El responsable del pedido ' + numeroPedido + ' no fue actualizado', 'venta_orden_pedido_estado_id', 'Se actualizaron mas de dos responsables del pedido.', transaccion);
     }
@@ -2932,7 +2932,7 @@ class Query {
                 orderBy("a.fecha_registro", "desc");
         if (transaccion) query.transacting(transaccion);
 
-        console.log('obtenerResponsablesDelPedido :::::::::::::::::::::::::::', this.Glb.sql(query));
+        // console.log('obtenerResponsablesDelPedido :::::::::::::::::::::::::::', this.Glb.sql(query));
         let result = await this.Glb.builderSelectResponse(query ,true, transaccion);
         return this.Glb.query({result, transaccion});
     }

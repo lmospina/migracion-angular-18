@@ -98,6 +98,12 @@ export class GenerarPlantilla implements OnInit {
                     this.listaDocEliminar.splice(index, 1);
                 }
             }
+        }else if(campo == 'valueTransportadora'){
+            if ($event.placa) {
+                this.valueNumPlaca = $event.placa
+            }else{
+                this.valueNumPlaca = undefined
+            }
         }
     }
 
@@ -307,6 +313,12 @@ export class GenerarPlantilla implements OnInit {
     async listarTransportadoras(obj){
         let result = await this.pdService.get('listarTransportadoras', {obj})
         if(this._snackBar.valError(result)) return []
+        result.payload.forEach(element => {
+            if (element.placa == null || element.placa == '') {
+            }else{
+                element.descripcion += ' ('+element.placa+')'
+            }
+        })
         return this.listaTransportadoras = result.payload
     }
 

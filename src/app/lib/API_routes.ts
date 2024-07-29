@@ -401,6 +401,8 @@ const ApiRoutes = {
         agregarItem: ruta('agregarItem', E003),
         getTipoProducto: ruta('getTipoProducto', E003),
         crearDocumento: ruta('crearDocumento', E003),
+        verificarAutorizacion: ruta('verificarAutorizacion', E003),
+        eliminarAutorizacionCI: ruta('eliminarAutorizacionCI', E003)
     },
     I012: {
         listarClientes: ruta('listarClientes', I012),

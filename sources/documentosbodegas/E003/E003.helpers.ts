@@ -77,6 +77,35 @@ class E003Helper {
         }
     }
 
+    async verificarAutorizacion(obj){
+        console.log("OBJD DE verificarAutorizacion --->> ", obj)
+
+        let trx = await this.E003Query.knex.transaction();
+        try {
+            let autorizacionesDoc = await this.E003Query.verificarAutorizacion(obj,trx);
+            console.log("autorizacionesDoc >>>>>> ", autorizacionesDoc);
+            return autorizacionesDoc;
+
+        } catch (error) {
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
+    }
+
+    async eliminarAutorizacionCI(obj){
+        let trx = await this.E003Query.knex.transaction();
+        try {
+            await this.E003Query.eliminarAutorizacionCI(obj,trx);
+            console.log("HELPER --> ", obj)
+            trx.commit();
+            return true;
+
+        } catch (error) {
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
+    }
     // async crearDocumento(obj)
     // {
     //     let trx = await this.E003Query.knex.transaction();

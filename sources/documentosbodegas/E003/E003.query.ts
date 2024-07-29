@@ -48,6 +48,31 @@ class Query {
         return this.Glb.query({ result, transaccion });
     }
 
+    async verificarAutorizacion(obj, transaccion = null) {
+        var query = knex
+            .select('usuario_control_interno', 'usuario_jefe_bodega')
+            .from('inv_bodegas_movimiento_tmp_ajustes')
+            .where('doc_tmp_id', obj.doc_tmp_id);
+
+        if (transaccion) query.transacting(transaccion);
+        // console.log("\n\nQuery de obtenerUsuariosAjustes -> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async eliminarAutorizacionCI(doc_tmp_id, transaccion = null) {
+        console.log("\n\nQuery de eliminarAutorizacionCI -> ", doc_tmp_id)
+        var query = knex('inv_bodegas_movimiento_tmp_ajustes')
+            .update({ usuario_control_interno: null })
+            .where('doc_tmp_id', doc_tmp_id);
+
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de obtenerUsuariosAjustes -> ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
     // async consultarDocumentosUsuario(obj, transaccion = null) {
     //     var sql_aux = " ";
 

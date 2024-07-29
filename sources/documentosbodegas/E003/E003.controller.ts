@@ -54,6 +54,34 @@ export default class E003Controller {
 
     }
 
+    async verificarAutorizacion(req:Request, res:Response)
+    {
+
+        let data: any = req.query;
+        console.log("data en agregarItem >>> ",data);
+
+        let campos = [
+            {op: 'doc_tmp_id', txt: 'Documento temporal id'},
+        ]
+
+        var response = await this.E003Helper.verificarAutorizacion(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+
+    }
+
+    async eliminarAutorizacionCI(req:Request, res:Response)
+    {
+        let data: any = req.params.id;
+
+        let campos = [
+            {op: 'doc_tmp_id', txt: 'Documento temporal id'},
+        ]
+        console.log("CONTROLLER --> ", req)
+        var response = await this.E003Helper.eliminarAutorizacionCI(data);
+        res.send(this.Glb.r({error: false, payload:response}));
+
+    }
+
     // async getTipoProducto(req:Request, res:Response)
     // {
     //     let data: any = req.query;

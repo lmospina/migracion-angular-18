@@ -12,6 +12,11 @@ router.route('/newDocTemporal')
 router.route('/agregarItem')
     .post((req:any, res:any) => tcWrapper(E003.agregarItem, wrap, req, res)());
 
+router.route('/verificarAutorizacion')
+    .get((req:any, res:any) => tcWrapper(E003.verificarAutorizacion, wrap, req, res)())
+
+router.route('/eliminarAutorizacionCI/:id')
+    .put((req:any, res:any) => tcWrapper(E003.eliminarAutorizacionCI, wrap, req, res)())
 // router.route('/getTipoProducto')
 //     .get((req:any, res:any) => tcWrapper(E003.getTipoProducto, wrap, req, res)());
 

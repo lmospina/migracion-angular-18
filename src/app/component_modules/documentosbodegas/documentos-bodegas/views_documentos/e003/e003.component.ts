@@ -57,7 +57,7 @@ export class E003Component implements OnInit {
      */
     async buscarlistProductoSeleccionados() {
         var obj = { doc_tmp_id: this.doc_tmp_id }
-        let listar_Pedidos = await this.E003Service.get('listarProductosAdd', obj);
+        let listar_Pedidos = await this.E003Service.getBodDoc('listarProductosAdd', obj);
         console.log("listar_Pedidos >>>> ", listar_Pedidos);
         if (this._snackBar.valError(listar_Pedidos)) return;
 
@@ -141,14 +141,26 @@ export class E003Component implements OnInit {
      * @param item producto que se quiere eliminar
      */
     async eliminarItem(item) {
-        console.log("item >> ", item);
+
         var obj = {
+            doc_tmp_id: this.doc_tmp_id
+        }
+
+        let esAutorizado = await this.E003Service.get('verificarAutorizacion', obj);
+        let autorizadoCI = esAutorizado.payload[0].usuario_control_interno
+
+        if (autorizadoCI != null) {
+            let eliminarAutorizacionCI = await this.E003Service.put('eliminarAutorizacionCI', obj, this.doc_tmp_id);
+            if (eliminarAutorizacionCI.payload) {
+                this._snackBar.open("Se ha eliminado la autorización por control interno para este documento", "w")
+            } else return
+        }
+        var objEliminar = {
             item_id: item.item_id,
             doc_tmp_id: this.doc_tmp_id
         };
-        let eliminarItem = await this.E003Service.post('eliminarItem', obj);
+        let eliminarItem = await this.E003Service.post('eliminarItem', objEliminar);
         this.buscarlistProductoSeleccionados();
-
     }
 
     /**

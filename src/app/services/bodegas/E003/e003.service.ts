@@ -145,7 +145,19 @@ export class E003Service {
     }
   }
 
+//   async verificarAutorizacion(obj) {
+//     var url = ApiRoutes.bodegas
+//   }
+
   async get(api, obj: any) {
+
+    console.log(obj)
+    var url = ApiRoutes.E003[api];
+    const response = await this.comunicacionesService.getRequest(url, obj, this.emp);
+    return response;
+  }
+
+  async getBodDoc(api, obj: any) {
     var url = ApiRoutes.bodegas[api];
     const response = await this.comunicacionesService.getRequest(url, obj, this.emp);
     return response;
@@ -158,8 +170,9 @@ export class E003Service {
   }
 
   async put(api, obj: any, id) {
-    var url = ApiRoutes.bodegas[api];
+    var url = ApiRoutes.E003[api];
     const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp, id);
+    console.log()
     return listaProductos;
   }
 

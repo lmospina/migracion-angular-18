@@ -55,8 +55,8 @@ export default class ParametrizacionProductosController {
         console.log("..........actualizarContrato............", datos);
         let validacion = this.Glb.validarCampos(data, datos);
         if(validacion) throw {msg: validacion};*/
-
-        await this.ParametrizacionProductosHelper.ParametrizacionProductosQuery.actualizarContrato(obj)
+        
+        await this.ParametrizacionProductosHelper.actualizarContrato(obj)
         res.send(this.Global.r({error:false}));
     }
 
@@ -68,6 +68,13 @@ export default class ParametrizacionProductosController {
         let data:any = req.query;
         let response = await this.ParametrizacionProductosHelper.listadoProductosContrato(data.contratoId);
         res.send(this.Global.r({response}));
+    }
+
+    async listarProductosAgregar(req:Request, res:Response){
+        let obj:any = req.query;
+        let response = await this.ParametrizacionProductosHelper.listarProductosAgregar(obj)
+        res.send(this.Global.r({response}));
+        console.log('obj controller listarProductosAgregar**************', obj);
     }
 
     async actualizarPrecioPactado(req:Request, res:Response){

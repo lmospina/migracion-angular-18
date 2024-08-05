@@ -32,13 +32,13 @@ class Query {
 
         let filtroContratos= "";
 
-        if (obj.tipoBusqueda == 0) {
+        if (obj.tipoBusqueda == '0') {
             filtroContratos = `c.contrato_cliente_id::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
 
-        }else if(obj.tipoBusqueda == 1){
+        }else if(obj.tipoBusqueda == '1'){
             filtroContratos = `c.descripcion::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
 
-        }else if(obj.tipoBusqueda == 2){
+        }else if(obj.tipoBusqueda == '2'){
             filtroContratos = `a.nombre_tercero::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
         }
 
@@ -55,8 +55,10 @@ class Query {
             c.contrato_cliente_id as numero_contrato,
             c.empresa_id,
             c.descripcion as descripcion_contrato,
-            TO_CHAR(c.fecha_inicio, 'mm-dd-yyyy') AS fecha_inicio,
+            TO_CHAR(c.fecha_inicio, 'dd-mm-yyyy') AS fecha_inicio,
             TO_CHAR(c.fecha_final, 'dd-mm-yyyy') AS fecha_final,
+            c.fecha_inicio AS fecha_inicio2,
+            c.fecha_final AS fecha_final2,
             c.tipo_id_tercero as tipo_documento,
             c.tercero_id as documento,
             c.codigo_unidad_negocio as unidad_negocio,
@@ -107,7 +109,10 @@ class Query {
     }
 
     async actualizarContrato(obj) {
+        
         let actualizar: any = {
+            // tipo_id_tercero: obj.tipo_documento,
+            // tercero_id: obj.documento,
             valor_contrato: obj.valor_contrato,
             dias_plazo: obj.dias_plazo,
             porcentaje_genericos: obj.porcentaje_genericos,
@@ -118,9 +123,11 @@ class Query {
             observaciones: obj.observaciones,
             tipo_id_vendedor: obj.tipo_id_vendedor,
             vendedor_id: obj.vendedor_id,
-            fecha_inicio: obj.fecha_inicio,
-            fecha_final: obj.fecha_final,
-
+            fecha_inicio: obj.fecha_inicio2,
+            fecha_final: obj.fecha_final2,
+            facturar_iva: obj.facturar_iva,
+            sw_sincroniza: obj.sw_sincroniza,
+            sw_autorizacion: obj.sw_autorizacion,
         };
 
         console.log('actualizar ******************************************', actualizar);
@@ -184,6 +191,37 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
 
 
+    }
+
+    async listarProductosAgregar(obj){
+        let sql = `
+    select
+        "a"."codigo_producto" as "codigo",
+        fc_descripcion_producto(b.codigo_producto) as descripcion,
+        "b"."sw_requiereautorizacion_despachospedidos" as "requiere_autorizacion",
+        (a.costo_ultima_compra)/((COALESCE(b.porc_iva,
+        0)/100)+1) as costo_ultima_compra,
+        "a"."costo"
+    from
+        "inventarios" as "a"
+         inner join "inventarios_productos" as "b"
+            on "a"."codigo_producto" = "b"."codigo_producto"
+         inner join "inv_subclases_inventarios" as "c"
+            on "b"."grupo_id" = "c"."grupo_id"
+            and "b"."clase_id" = "c"."clase_id"
+            and "b"."subclase_id" = "c"."subclase_id"
+         inner join "inv_clases_inventarios" as "d"
+            on "c"."grupo_id" = "d"."grupo_id"
+            and "c"."clase_id" = "d"."clase_id"
+    where
+        "a"."empresa_id" = '${obj.empresaId}'
+    order by "b"."descripcion" asc limit '50'
+
+        `
+        const query = knex.raw(sql);
+        console.log("Query de listarProductosAgregar---------------------------", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query)
+        return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
     }
 
     async actualizarPrecioPactado(obj){

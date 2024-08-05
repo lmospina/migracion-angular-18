@@ -2,15 +2,15 @@
 
 <div class="dft_flex dft_align_flex">
     <p>
-        <app-dft-select-data
+        <app-dft-select
             _width="30%"
             class="dft_mr_right_10"
             [data]="tiposBusquedas"
             [label]="'Buscar por...'"
-            [value]="valueTipoBusqueda"
             (onValueChange)="asignar('valueTipoBusqueda', $event)"
+            [value]="valueTipoBusqueda"
         >
-        </app-dft-select-data>
+        </app-dft-select>
 
 
         <mat-form-field appearance="outline" style="margin-bottom: 0px !important;">

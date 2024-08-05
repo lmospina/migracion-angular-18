@@ -69,6 +69,33 @@ class ParametrizacionProductosHelper {
         }
     }
 
+    async listarProductosAgregar(obj){
+        
+        try {
+            const result = await this.ParametrizacionProductosQuery.listarProductosAgregar(obj);
+    
+            // Mapeamos cada producto para cambiar el valor de sw_requiereautorizacion_despachospedidos
+            const resultadosTransformados = result.map(producto => {
+                if (producto.requiere_autorizacion === '0') {
+                    producto.requiere_autorizacion = 'No';
+                } else {
+                    producto.requiere_autorizacion = 'Si';
+                }
+                return producto; // Retornamos el producto modificado
+            });
+    
+            return resultadosTransformados;
+        } catch (err) {
+            throw {error: true, payload: err};
+        }
+    }
+
+    async actualizarContrato(obj){
+
+        const result = await this.ParametrizacionProductosQuery.actualizarContrato(obj);
+        return result;
+    }
+
     async actualizarPrecioPactado(obj){
         const result = await this.ParametrizacionProductosQuery.actualizarPrecioPactado(obj);
         return result;

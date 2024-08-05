@@ -3,6 +3,8 @@ import { FormControl } from '@angular/forms';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import Fecha from '../../helpers_g/fecha';
 import { MatFormFieldAppearance } from '@angular/material/form-field';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations'; // Asegúrate de importar BrowserAnimationsModule
+import { MatNativeDateModule } from '@angular/material/core';
 
 @Component({
   selector: 'app-dft-date-picker',

@@ -30,10 +30,10 @@ interface Food {
 
 
 export class ParametrizacionProductosClientesComponent implements OnInit, AfterViewInit {
-  tiposBusquedas:Array<any> = [
-    { text: "Contrato", value: 0, placeholder: "contrato" },
-    { text: "Descripción", value: 1, placeholder: "descripcion" },
-    {text: "Nombre tercero", value: 2, Placeholder: "Nombre tecero"}
+  tiposBusquedas = [
+    { viewValue: "Contrato", value: '0', placeholder: "contrato" },
+    { viewValue: "Descripción", value: '1', placeholder: "descripcion" },
+    { viewValue: "Nombre tercero", value: '2', placeholder: "Nombre tecero"}
   ];
 
 
@@ -43,7 +43,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
   filtro: String;
   opened_: boolean;
   paginaActual: number = 1;
-  valueTipoBusqueda: any = 0;
+  valueTipoBusqueda: any = '0';
   tipoBusqueda:any = [0];
   filtroBusqueda:string = '';
   listadoContratos: any[] = [];
@@ -84,7 +84,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
     let obj = {
       page: this.paginaActual,
       pageSize: this.page.limit,
-      tipoBusqueda: this.valueTipoBusqueda.value,
+      tipoBusqueda: this.valueTipoBusqueda,
       terminoBusqueda: this.filtroBusqueda,
     };
     console.log('obj en buscarProductos >>>', obj);
@@ -146,12 +146,12 @@ async modificarParametrizacionProducto(row) {
             width: '100%',
             height: '100%',
             panelClass:'icon-outside',
-            disableClose: true
-
+            disableClose: true,
     });
 
-    dialogRef.afterClosed().subscribe(result => {
+    dialogRef.afterClosed().subscribe(async result => {
         console.log('The dialog was closed');
+        await this.buscarProductos();
       });
   }
 

@@ -14,7 +14,6 @@ class Query {
     }
 
     async newDocAjusteTemp(obj: any, transaccion = null) {
-        console.log("OBJ QUE LLEGA A NUEVO DOC AJUSTE", obj)
         let sql = `INSERT INTO inv_bodegas_movimiento_tmp_ajustes
             (usuario_id, doc_tmp_id, coordinador_auxiliar, control_interno, fecha_selectivo, toma_fisica_id)
         VALUES (${obj.usuarioId}, ${obj.doc_tmp_id}, '${obj.coordinadorAuxiliar}', '${obj.controlInterno}', '${obj.fechaSelectivo}', ${obj.tomaFisicaId ? obj.tomaFisicaId : 'NULL'})`
@@ -25,6 +24,98 @@ class Query {
         console.log("resultado de la insercion", result)
         // console.log("newDocTemp Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result, 'Error al insertar un temporal de ajuste nuevo', null, null, transaccion);
+    }
+
+    async datosDocumentoTemporal(obj: any, transaccion = null) {
+
+        console.log("OBJ QUE LLEGA A DOCUMENTOS TEMPORALES DE AJUSTE >>>>>>>>>>>>>>>>>> ", obj)
+
+        const query = knex('inv_bodegas_movimiento_tmp as a')
+            .select([
+                'a.*',
+                'b.coordinador_auxiliar',
+                'b.control_interno',
+                'b.fecha_selectivo',
+                'c.documento_id',
+                'c.empresa_id',
+                'c.centro_utilidad',
+                'c.bodega',
+                knex.raw("e.descripcion || '-' || d.descripcion as establecimiento"),
+                'b.usuario_control_interno',
+                'b.usuario_jefe_bodega',
+                knex.raw(`
+              CASE
+                WHEN b.usuario_control_interno IS NOT NULL
+                AND b.usuario_jefe_bodega IS NOT NULL
+                THEN '1'
+                ELSE '0'
+              END as autorizado
+            `),
+                'b.toma_fisica_id',
+                knex.raw(`
+              CASE
+                WHEN b.usuario_control_interno IS NOT NULL
+                THEN '1'
+                ELSE '0'
+              END as autorizadoci
+            `)
+            ])
+            .leftJoin('inv_bodegas_movimiento_tmp_ajustes as b', function () {
+                this.on('b.usuario_id', '=', 'a.usuario_id')
+                    .andOn('b.doc_tmp_id', '=', 'a.doc_tmp_id');
+            })
+            .join('inv_bodegas_documentos as c', 'c.bodegas_doc_id', 'a.bodegas_doc_id')
+            .join('bodegas as d', function () {
+                this.on('c.empresa_id', '=', 'd.empresa_id')
+                    .andOn('c.centro_utilidad', '=', 'd.centro_utilidad')
+                    .andOn('c.bodega', '=', 'd.bodega');
+            })
+            .join('centros_utilidad as e', function () {
+                this.on('d.empresa_id', '=', 'e.empresa_id')
+                    .andOn('d.centro_utilidad', '=', 'e.centro_utilidad');
+            })
+            .where({
+                'a.usuario_id': obj.usuarioId,
+                'a.doc_tmp_id': obj.docTempId
+            });
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async crearDocumentoAjuste(obj: any, transaccion = null) {
+        const query = knex('inv_bodegas_movimiento_ajustes').insert({
+            empresa_id: obj.empresaId,
+            prefijo: obj.prefijoDocumento,
+            numero: obj.numeracionDocumento,
+            coordinador_auxiliar: obj.coordinador_auxiliar,
+            control_interno: obj.control_interno,
+            fecha_selectivo: obj.fecha_selectivo,
+            tipo_ajuste: 'E',
+            usuario_control_interno: obj.usuario_control_interno || '0',
+            usuario_jefe_bodega: obj.usuario_jefe_bodega || '0',
+            toma_fisica_id: obj.toma_fisica_id || null
+        });
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async eliminarDocumentoTemporalAjuste(obj, transaccion = null) {
+        var query = knex("inv_bodegas_movimiento_tmp_ajustes").
+            where('doc_tmp_id', obj.docTempId).
+            andWhere('usuario_id', obj.usuarioId).
+            del();
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery de eliminarDocumentoTemporal_d ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al eliminar el temporal del documento de traslado.', null, null, transaccion);
+
     }
 
     async listarBodegas(obj, transaccion = null) {
@@ -103,76 +194,6 @@ class Query {
     //     return this.Glb.query({ result, transaccion });
     // }
 
-    async consultarDetalleDevolucion(parametros, transaccion = null) {
-        var columnas = [
-            "invD.item_id",
-            "invD.codigo_producto",
-            "invD.total_costo",
-            "invenPro.tipo_producto_id",
-            knex.raw("fc_descripcion_producto(\"invD\".\"codigo_producto\") as descripcion"),
-            "invD.cantidad",
-            "subclase.descripcion AS subClase",
-            "invD.lote",
-            "invD.fecha_vencimiento"
-        ];
-
-        var query = knex.select(columnas)
-            .from('inv_bodegas_movimiento_tmp_d AS invD')
-            .innerJoin("inventarios_productos AS invenPro ", function () {
-                this.on("invD.codigo_producto", "invenPro.codigo_producto")
-            })
-            .innerJoin("inv_subclases_inventarios AS subclase", function () {
-                this.on("invenPro.subclase_id", "subclase.subclase_id")
-                    .on("invenPro.grupo_id", "subclase.grupo_id")
-                    .on("invenPro.clase_id", "subclase.clase_id")
-            })
-            .innerJoin("existencias_bodegas AS exisLote", function () {
-                this.on("invD.empresa_id", "exisLote.empresa_id")
-                    .on("invD.centro_utilidad", "exisLote.centro_utilidad")
-                    .on("invD.bodega", "exisLote.bodega")
-                    .on("invD.codigo_producto", "exisLote.codigo_producto")
-            })
-            .innerJoin("inventarios AS i", function () {
-                this.on("invenPro.codigo_producto", "i.codigo_producto")
-                    .on("exisLote.empresa_id", "i.empresa_id")
-                    .on("exisLote.codigo_producto", "i.codigo_producto")
-            })
-            .where('invD.doc_tmp_id', parametros.doc_tmp_id)
-            .andWhere("invD.usuario_id", parametros.usuarioId);
-
-        if (transaccion) query.transacting(transaccion);
-        console.log("\n\nQuery de consultarDetalleDevolucion ->   ", query.toString());
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.query({ result, transaccion });
-    }
-
-    async listarBodegaId(parametros, transaccion = null) {
-
-        var query = knex
-            .select()
-            .from('bodegas')
-            .where('bodega', parametros.bodega);
-
-        if (transaccion) query.transacting(transaccion);
-        console.log("\n\nQuery de listarBodegaId ->   ", query.toString());
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.query({ result, transaccion });
-    }
-
-    async insertarBodegasMovimientoDevolucionTmp(parametros, transaccion = null) {
-
-        var query = knex("inv_bodegas_movimiento_tmp")
-            .where('doc_tmp_id', parametros.doc_tmp_id)
-            .update({
-                abreviatura: parametros.abreviatura,
-                empresa_destino: parametros.bodega_destino
-            });
-
-        if (transaccion) query.transacting(transaccion);
-        console.log("\n\nQuery de insertarBodegasMovimientoDevolucionTmp ->   ", query.toString());
-        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        return this.Glb.query({ result, transaccion });
-    }
 
     async consultarItem(parametros, transaccion = null) {
 

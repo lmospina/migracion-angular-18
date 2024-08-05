@@ -10,7 +10,7 @@ class E003Helper {
 
     constructor() {
         this.Glb = new Global();
-        this.E003Query= new E003Query();
+        this.E003Query = new E003Query();
         this.docBodHelpers = new documentosBodegasHelpers();
 
     }
@@ -21,12 +21,12 @@ class E003Helper {
 
         try {
             obj.bodegasDocId = obj.bodegas_doc_id;
-            let newDocTemp = await this.docBodHelpers.dsbsQry.newDocTemp(obj,trx);
-            if (newDocTemp.length == 0) { throw { msg: 'no se guardo el temporal'}};
+            let newDocTemp = await this.docBodHelpers.dsbsQry.newDocTemp(obj, trx);
+            if (newDocTemp.length == 0) { throw { msg: 'no se guardo el temporal' } };
             console.log("newDocTemp >>>>>>>>>>> ", newDocTemp);
 
-            obj.doc_tmp_id=newDocTemp[0].doc_tmp_id;
-            let movimientoDevolucionTmp = await this.E003Query.newDocAjusteTemp(obj,trx);
+            obj.doc_tmp_id = newDocTemp[0].doc_tmp_id;
+            let movimientoDevolucionTmp = await this.E003Query.newDocAjusteTemp(obj, trx);
             console.log("newDocAjusteTmp >>>>>> ", movimientoDevolucionTmp);
 
             // throw { msg: 'Forzadoooo.'};
@@ -41,31 +41,30 @@ class E003Helper {
 
     }
 
-    async agregarItem(obj)
-    {
+    async agregarItem(obj) {
         let trx = await this.E003Query.knex.transaction();
         try {
 
-            let existenciaEnBodegaDestino = await this.docBodHelpers.dsbsQry.isExistenciaEnBodegaDestino({...obj, codProducto:obj.codigo_producto});
-            if (existenciaEnBodegaDestino.length == 0) { throw { msg: `El producto ${obj.codigo_producto} no se encuentra en bodegas_existencias.`}};
+            let existenciaEnBodegaDestino = await this.docBodHelpers.dsbsQry.isExistenciaEnBodegaDestino({ ...obj, codProducto: obj.codigo_producto });
+            if (existenciaEnBodegaDestino.length == 0) { throw { msg: `El producto ${obj.codigo_producto} no se encuentra en bodegas_existencias.` } };
 
-            let existeItem = await this.E003Query.consultarItem(obj,trx);
+            let existeItem = await this.E003Query.consultarItem(obj, trx);
             console.log("existeItem >>>>>>> ", existeItem);
-            if (existeItem.length > 0) { throw { msg: `El producto  ${obj.codigo_producto} ya se encuentra registrado en el documento de devolucion.`}};
+            if (existeItem.length > 0) { throw { msg: `El producto  ${obj.codigo_producto} ya se encuentra registrado en el documento de devolucion.` } };
 
-            let agregarItem = await this.E003Query.agregarItem(obj,trx);
+            let agregarItem = await this.E003Query.agregarItem(obj, trx);
             console.log("DATOS QUE DEVUELVE AGREGAR ITEM>>>>>>>>>>>>>", agregarItem)
 
-            if(agregarItem.length > 0 && agregarItem[0].hasOwnProperty('item_id')) {
+            if (agregarItem.length > 0 && agregarItem[0].hasOwnProperty('item_id')) {
                 var newObj = {
                     item_id: agregarItem[0].item_id,
                     justificacion: obj.justificacion
                 }
 
-                await this.E003Query.agregarJustificacion(newObj,trx);
+                await this.E003Query.agregarJustificacion(newObj, trx);
 
-            } else{
-                throw { msg: `No fue posible añadir el producto ${obj.codigo_producto} al documento`}
+            } else {
+                throw { msg: `No fue posible añadir el producto ${obj.codigo_producto} al documento` }
             }
 
             trx.commit();
@@ -77,12 +76,12 @@ class E003Helper {
         }
     }
 
-    async verificarAutorizacion(obj){
+    async verificarAutorizacion(obj) {
         console.log("OBJD DE verificarAutorizacion --->> ", obj)
 
         let trx = await this.E003Query.knex.transaction();
         try {
-            let autorizacionesDoc = await this.E003Query.verificarAutorizacion(obj,trx);
+            let autorizacionesDoc = await this.E003Query.verificarAutorizacion(obj, trx);
             console.log("autorizacionesDoc >>>>>> ", autorizacionesDoc);
             return autorizacionesDoc;
 
@@ -92,10 +91,10 @@ class E003Helper {
         }
     }
 
-    async eliminarAutorizacionCI(obj){
+    async eliminarAutorizacionCI(obj) {
         let trx = await this.E003Query.knex.transaction();
         try {
-            await this.E003Query.eliminarAutorizacionCI(obj,trx);
+            await this.E003Query.eliminarAutorizacionCI(obj, trx);
             console.log("HELPER --> ", obj)
             trx.commit();
             return true;
@@ -106,59 +105,75 @@ class E003Helper {
             throw error;
         }
     }
-    // async crearDocumento(obj)
-    // {
-    //     let trx = await this.E003Query.knex.transaction();
-    //     try {
-    //         var parametros = {};
-    //         var ExistenciasBodegasLotesFv = await this.__validarExistencias(obj, obj.productos, trx)
 
-    //         obj['docTempId'] = obj.docTmpId;
-    //         var _crearDocumento = await this.docBodHelpers._crearDocumento(obj,trx);
-    //         console.log("\n\n\n\n\n _crearDocumento >>>>>>>>>>>>>>>>>> ", _crearDocumento);
+    async crearDocumentoAjuste(parametros){
+        let trx = await this.E003Query.knex.transaction();
+        try {
+            await this.E003Query.crearDocumentoAjuste(parametros);
+            trx.commit()
+        }catch (error) {
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
+    }
 
-    //         parametros['empresaId'] = _crearDocumento.empresaId;
-    //         parametros['prefijoDocumento'] = _crearDocumento.prefijoDocumento;
-    //         parametros['numeracionDocumento'] = _crearDocumento.numeracionDocumento;
-    //         parametros['numero_doc'] = obj.docTmpId;
-    //         parametros['bodega_destino'] = obj.bodega_seleccionada;
-    //         parametros['docTmpId'] = obj.docTmpId;
-    //         parametros['doc_tmp_id'] = obj.docTmpId;
-    //         parametros['usuarioId'] = obj.usuarioId;
+    async crearDocumento(obj) {
+        let trx = await this.E003Query.knex.transaction();
+        try {
+            var parametros = {};
+            console.log("DATOS QUE LLEGAN AL HELPER DE CREAR DOCUMENTO _______________________", obj)
 
-    //         console.log("veamos el parametros>>> ", parametros);
+            obj['docTempId'] = obj.doc_tmp_id;
 
+            var _crearDocumento = await this.docBodHelpers._crearDocumento(obj, trx);
 
-    //         let detalleDevolucion = await this.E003Query.consultarDetalleDevolucion(parametros,trx);
+            var datosTemporal = await this.E003Query.datosDocumentoTemporal(obj)
+            console.log(datosTemporal)
 
-    //         await this.E003Query.modificarDocumentoDevolucion(parametros,trx);
-    //         await this.E003Query.eliminarDocumentoTemporal_d(parametros,trx);
-    //         await this.E003Query.eliminarDocumentoTemporal(parametros,trx);
+            parametros['empresaId'] = _crearDocumento.empresaId;
+            parametros['prefijoDocumento'] = _crearDocumento.prefijoDocumento;
+            parametros['numeracionDocumento'] = _crearDocumento.numeracionDocumento;
+            parametros['coordinador_auxiliar'] = datosTemporal[0].coordinador_auxiliar;
+            parametros['control_interno'] = datosTemporal[0].control_interno;
+            parametros['fecha_selectivo'] = datosTemporal[0].fecha_selectivo;
+            parametros['usuario_control_interno'] = datosTemporal[0].usuario_control_interno;
+            parametros['usuario_jefe_bodega'] = datosTemporal[0].usuario_jefe_bodega;
+            parametros['toma_fisica_id'] = datosTemporal[0].toma_fisica_id;
 
-    //         // throw { msg: 'Forzadoooo.'};
-    //         trx.commit();
+            console.log(parametros)
 
-    //         var objDoc =
-    //         {
-    //             empresa_id: _crearDocumento.empresaId,
-    //             prefijo: _crearDocumento.prefijoDocumento,
-    //             numero: _crearDocumento.numeracionDocumento,
-    //             tipo_doc_bodega_id: 'E003'
-    //         }
-    //         var pdf = await this.docBodHelpers.generarPDfDocumentoBodega(objDoc);
-    //         console.log("doc >>>>>>>>>>> ",pdf);
-    //         return pdf.payload;
+            await this.E003Query.eliminarDocumentoTemporalAjuste(obj, trx);
+            console.log("SE ELIMINÓ EL DOCUMENTO TEMPORAL AJUSTE")
+            await this.docBodHelpers.dsbsQry.eliminarDetalleMovimientoBodegaTemporal(obj.docTempId, obj.usuarioId, trx);
+            console.log("SE ELIMINÓ EL DETALLE MOVIMIENTO BODEGA TEMPORAL")
+            await this.docBodHelpers.dsbsQry.eliminarMovimientoBodegaTemporal(obj.docTempId, obj.usuarioId, trx);
+            console.log("SE ELIMINÓ EL MOVIMIENTO BODEGA TEMPORAL")
+            trx.commit();
 
-    //     } catch (error) {
-    //         trx.rollback();
-    //         console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
-    //         throw error;
-    //     }
+            this.crearDocumentoAjuste(parametros)
 
+            //CREAR PDF PARA LOS DOCUMENTOS CREADOS
 
-    // }
-    async __validarExistencias(obj, listProducto, transaccion = null)
-    {
+            // var objDoc =
+            // {
+            //     empresa_id: _crearDocumento.empresaId,
+            //     prefijo: _crearDocumento.prefijoDocumento,
+            //     numero: _crearDocumento.numeracionDocumento,
+            //     tipo_doc_bodega_id: 'E003'
+            // }
+            var pdf = await this.docBodHelpers.generarPDfDocumentoBodega(objDoc);
+            // console.log("doc >>>>>>>>>>> ",pdf);
+            // return pdf.payload;
+
+        } catch (error) {
+            trx.rollback();
+            console.log("\n\n\n\n\n\n\n error ---- >>> ", error);
+            throw error;
+        }
+    }
+
+    async __validarExistencias(obj, listProducto, transaccion = null) {
         var resta = 0;
         var empresa = {
             empresaId: obj.empresaId,
@@ -167,20 +182,20 @@ class E003Helper {
         }
 
         for (const producto of listProducto) {
-            var ExistenciasBodegasLotesFv = await this.E003Query.actualizarExistenciasBodegasLotesFv({...producto, ...empresa}, transaccion);
-            console.log("ExistenciasBodegasLotesFv >>>>>>>>> ",ExistenciasBodegasLotesFv);
-            if (ExistenciasBodegasLotesFv.length <= 0) { throw { msg: `Error no se encuentra el lote: ${producto.lote} del producto: ${producto.codigo_producto} con fecha de vencimiento: ${producto.fecha_vencimiento}`}};
+            var ExistenciasBodegasLotesFv = await this.E003Query.actualizarExistenciasBodegasLotesFv({ ...producto, ...empresa }, transaccion);
+            console.log("ExistenciasBodegasLotesFv >>>>>>>>> ", ExistenciasBodegasLotesFv);
+            if (ExistenciasBodegasLotesFv.length <= 0) { throw { msg: `Error no se encuentra el lote: ${producto.lote} del producto: ${producto.codigo_producto} con fecha de vencimiento: ${producto.fecha_vencimiento}` } };
 
             resta = (ExistenciasBodegasLotesFv[0].existencia_actual - producto.cantidad);
-            if (resta<0) { throw { msg: `Error al actualizar las existencias de los lotes por que no pueden ser menores a 0 para el lote: ${producto.lote} del producto: ${producto.codigo_producto}`}};
+            if (resta < 0) { throw { msg: `Error al actualizar las existencias de los lotes por que no pueden ser menores a 0 para el lote: ${producto.lote} del producto: ${producto.codigo_producto}` } };
 
-            var existenciasBodegas = await this.E003Query.actualizarExistenciasBodegas({...producto, ...empresa}, transaccion);
-            console.log("existenciasBodegas >>>>>>>>> ",existenciasBodegas);
-            if (existenciasBodegas.length <= 0) { throw { msg: `Error no se encuentra existencias en bodega para el lote: ${producto.lote} del producto: ${producto.codigo_producto} con fecha de vencimiento: ${producto.fecha_vencimiento}`}};
+            var existenciasBodegas = await this.E003Query.actualizarExistenciasBodegas({ ...producto, ...empresa }, transaccion);
+            console.log("existenciasBodegas >>>>>>>>> ", existenciasBodegas);
+            if (existenciasBodegas.length <= 0) { throw { msg: `Error no se encuentra existencias en bodega para el lote: ${producto.lote} del producto: ${producto.codigo_producto} con fecha de vencimiento: ${producto.fecha_vencimiento}` } };
 
             resta = (existenciasBodegas[0].existencia - producto.cantidad);
 
-            if (resta < 0) { throw { msg: `Error al actualizar las existencias de bodega por que no pueden ser menores a 0 para el lote: ${producto.lote} del producto: ${producto.codigo_producto}`}};
+            if (resta < 0) { throw { msg: `Error al actualizar las existencias de bodega por que no pueden ser menores a 0 para el lote: ${producto.lote} del producto: ${producto.codigo_producto}` } };
 
         }
         return true;

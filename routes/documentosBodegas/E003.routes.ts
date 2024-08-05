@@ -20,8 +20,8 @@ router.route('/eliminarAutorizacionCI/:id')
 // router.route('/getTipoProducto')
 //     .get((req:any, res:any) => tcWrapper(E003.getTipoProducto, wrap, req, res)());
 
-// router.route('/crearDocumento')
-//     .post((req:any, res:any) => tcWrapper(E003.crearDocumento, wrap, req, res)());
+router.route('/crearDocumento')
+    .post((req:any, res:any) => tcWrapper(E003.crearDocumento, wrap, req, res)());
 
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));

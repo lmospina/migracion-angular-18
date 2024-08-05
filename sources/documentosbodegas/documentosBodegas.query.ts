@@ -1872,7 +1872,7 @@ class DocumentosBodegasQuery {
         let query = knex.raw(sql)
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        // console.log("__ingresar_movimiento_bodega Query ---------------------------------- "/*, query.toString()*/);
+        console.log("__ingresar_movimiento_bodega Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result, 'Error al insertar movimiento bodega', null, null, transaccion);
     }
 
@@ -1929,7 +1929,7 @@ class DocumentosBodegasQuery {
         let query = knex.raw(sql)
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        // console.log("__ingresar_detalle_movimiento_bodega Query ---------------------------------- "/*, query.toString()*/);
+        console.log("__ingresar_detalle_movimiento_bodega Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result, 'Error al insertar detalle movimiento bodega', null, null, transaccion);
     }
 

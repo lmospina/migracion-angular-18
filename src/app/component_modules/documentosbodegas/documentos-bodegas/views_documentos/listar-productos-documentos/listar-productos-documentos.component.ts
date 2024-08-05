@@ -289,7 +289,6 @@ export class ListarProductosDocumentosComponent implements OnInit {
     }
 
     validacionProductoAjuste(producto) {
-
         var validacion = {
             continuar: false,
             msg: ''

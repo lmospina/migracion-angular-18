@@ -75,17 +75,14 @@ export class E003Service {
 
   /**
    *
-   * @param obj array { doc_tmp_id, concepto_egreso_id, tipo_id_tercero, tercero_id, nombreTercero }
+   * @param obj array { doc_tmp_id, usuario_id}
   * doc_tmp_id: id del temporal del documento
-  * concepto_egreso_id: id del egreso
-  * tipo_id_tercero:  tipo de identificador del tercero
-  * tercero_id:  identificacion del tercero
-  * nombreTercero: nombre del tercero
+  * usuario_id: id del usuario del documento
    * @returns
    */
   async crearDocumento (obj)
   {
-    var url = ApiRoutes.bodegas.crearDocumento;
+    var url = ApiRoutes.E003.crearDocumento;
 
     const documentoCreado = await this.comunicacionesService.postRequests(url, obj, this.emp);
     console.log("consulta en documentoCreado XDXDXD>> ", documentoCreado);
@@ -101,8 +98,8 @@ export class E003Service {
     } catch (error) {
       return error;
     }
-
   }
+
   async generarPDfDocumentoBodega (obj)
   {
     console.log("obj en generarPDfDocumentoBodega >>>> ", obj);

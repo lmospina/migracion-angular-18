@@ -31,6 +31,7 @@ export class E003Component implements OnInit {
     config = { ctrl: this };
     colums: any = { ...this.tabla.columnas };
     disabledCampos: boolean = false;
+    autorizaciones: any = [];
 
 
     tiposProducto: Array<any> = [
@@ -70,6 +71,7 @@ export class E003Component implements OnInit {
             item.dif = item.cantidad_disponible - item.cantidad;
         });
         this.disabledCampos = true;
+        this.verificarAutorizaciones()
         this.inicializarTabla();
     }
 
@@ -107,7 +109,12 @@ export class E003Component implements OnInit {
      * abre el modal para gestionar la busqueda y seleccion del producto
      */
     btn_seleccionar_productos() {
-        console.log("data >> ", this.data);
+
+        if (this.doc_tmp_id != null && this.doc_tmp_id != "") {
+            this.verificarAutorizaciones()
+        }
+        var autorizadoCI = this.autorizaciones.usuario_control_interno
+        var autorizadoJB = this.autorizaciones.usuario_jefe_bodega
 
         this.data.observacion = this.observaciones;
         this.data.doc_tmp_id = this.doc_tmp_id;
@@ -115,39 +122,53 @@ export class E003Component implements OnInit {
         this.data.valueControlInterno = this.valueControlInterno.toUpperCase()
         this.data.fechaSelectivo = this.formatearFecha(this.fechaSelectivo)
         this.data['tipo_doc'] = 'E003';
+        this.data['autorizaciones'] = this.autorizaciones
 
-        const dialogRef = this.dialog.open(ListarProductosDocumentosComponent, {
-            maxWidth: 'none !important',
-            width: '90%',
-            disableClose: true,
-            data: this.data,
-        });
-        dialogRef.afterClosed().subscribe(async result => {
+        if (autorizadoCI != null && autorizadoJB != null) {
+            //Autorizado por ambas partes
+            this._snackBar.open("El documento fue autorizado con los ítems que se encuentran en el temporal, no es posible incluir más.", "e")
+        } else {
+            const dialogRef = this.dialog.open(ListarProductosDocumentosComponent, {
+                maxWidth: 'none !important',
+                width: '90%',
+                disableClose: true,
+                data: this.data,
+            });
+            dialogRef.afterClosed().subscribe(async result => {
 
-            if (result != null && result != undefined) {
-                this.doc_tmp_id = "";
-                this.doc_tmp_id = result;
-            }
-            if (this.doc_tmp_id != null && this.doc_tmp_id != "") {
-                this.buscarlistProductoSeleccionados();
-                this.disabledCampos = !this.disabledCampos
-            }
+                if (result != null && result != undefined) {
+                    this.doc_tmp_id = "";
+                    this.doc_tmp_id = result;
+                }
+                if (this.doc_tmp_id != null && this.doc_tmp_id != "") {
+                    this.buscarlistProductoSeleccionados();
+                    this.disabledCampos = !this.disabledCampos
+                }
 
-        })
+            })
+        }
+
     }
 
+    async verificarAutorizaciones() {
+        var obj = {
+            doc_tmp_id: this.doc_tmp_id
+        }
+
+        let esAutorizado = await this.E003Service.get('verificarAutorizacion', obj);
+        this.autorizaciones = esAutorizado.payload[0]
+    }
     /**
      * metodo que elimina un producto registrado en el documento
      * @param item producto que se quiere eliminar
      */
     async eliminarItem(item) {
 
+        this.verificarAutorizaciones()
         var obj = {
             doc_tmp_id: this.doc_tmp_id
         }
-
-        let esAutorizado = await this.E003Service.get('verificarAutorizacion', obj);
-        let autorizadoCI = esAutorizado.payload[0].usuario_control_interno
+        let autorizadoCI = this.autorizaciones.usuario_control_interno
 
         if (autorizadoCI != null) {
             let eliminarAutorizacionCI = await this.E003Service.put('eliminarAutorizacionCI', obj, this.doc_tmp_id);
@@ -178,6 +199,52 @@ export class E003Component implements OnInit {
 
     }
 
+    async crearDocumento() {
+        console.log(this.data)
+        console.log(this.listProductoAdd)
+
+        // parametros['coordinador_auxiliar'] = obj.coordinador_auxiliar;
+            // parametros['control_interno']= obj.control_interno;
+            // parametros['fecha_selectivo'] = obj.fecha_selectivo;
+            // parametros['usuario_control_interno'] = obj.usuario_control_interno;
+            // parametros['usuario_jefe_bodega'] = obj.usuario_jefe_bodega;
+            // parametros['toma_fisica_id'] = obj.toma_fisica_id;
+
+
+        var obj = {
+            doc_tmp_id: this.doc_tmp_id,
+            bodegas_doc_id: this.data.bodegas_doc_id,
+        };
+
+        const documentoCreado = await this.E003Service.crearDocumento(obj);
+        console.log("resultado de documentoCreado >>> ", documentoCreado);
+
+        if (documentoCreado.error == true) {
+
+            this._snackBar.open(documentoCreado.payload, 'e');
+        } else {
+            this._snackBar.open(`El documneto  ${this.doc_tmp_id} se guardo correctamente`);
+            console.log("tenemos el documentoCreado >>> ", documentoCreado);
+
+            // const pdf = await this.E007Service.generarPDfDocumentoBodega({
+            //     empresa_id: documentoCreado.payload.empresa_id,
+            //     prefijo: documentoCreado.payload.prefijo_documento,
+            //     numero: documentoCreado.payload.numeracion_documento,
+            //     tipo_id_tercero: this.cliente['tipo_id_tercero'],
+            //     tercero_id: this.cliente['tercero_id'],
+            //     tipoEngreso: JSON.stringify(this.tipoEngreso),
+            //     tipo_doc_bodega_id: 'E007'
+            // });
+
+            // if (this._snackBar.valError(pdf)) return;
+            // var response_html = pdf.payload.namePdf.replace('.pdf', '.html')
+            // let namePdf = '../../../../assets/documents_generated/generals/' + response_html
+            // window.open(namePdf, '_blank')
+
+        }
+        this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
+    }
+
     /**
      * metodo que indica si el documento es temporal
      */
@@ -198,6 +265,17 @@ export class E003Component implements OnInit {
         }
     }
 
+    disableBtnCrearDoc() {
+        var autorizadoCI = this.autorizaciones.usuario_control_interno
+        var autorizadoJB = this.autorizaciones.usuario_jefe_bodega
+
+        if(autorizadoCI != null && autorizadoJB != null){
+            return false;
+        }else {
+            return true;
+        }
+    }
+
     /**
      * Método ngOnInit de ciclo de vida de Angular, ejecutado al inicializar el componente.
      */
@@ -212,6 +290,7 @@ export class E003Component implements OnInit {
             this.valueControlInterno = this.data.control_interno
             this.fechaSelectivo = this.inicializarFecha(this.data.fecha_selectivo)
             this.disabledCampos = true
+            this.verificarAutorizaciones()
         }
 
         this.inicializarTabla()

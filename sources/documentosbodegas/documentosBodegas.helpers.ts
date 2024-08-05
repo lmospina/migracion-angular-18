@@ -656,7 +656,6 @@ class documentosBodegasHelpers {
       formatoDocumentoPdf = 'documentoI012.html'
       complementos = await this.complementosPdfI012( {total_costo: documento_cabecera.payload[0].total_costo, ...parametros});
     }
-
     else if (parametros.tipo_doc_bodega_id == 'I014') {
       complementos = await this.complementosPdfI012( {total_costo: documento_cabecera.payload[0].total_costo, ...parametros});
       complementos['num_remision']=complementos['num_factura']
@@ -677,7 +676,6 @@ class documentosBodegasHelpers {
       // complementos = {orden}
 
       complementos = await  this.complementosPdfI002(documento_detalle, parametros, documento_cabecera.payload[0] );
-
 
     } else
     {
@@ -999,14 +997,14 @@ class documentosBodegasHelpers {
       parametros['empresa'] = (bodega !== '' && bodega !== undefined) ? '03' : result[0].empresa_id;
       parametros['centroUtilidad'] = (bodega !== '' && bodega !== undefined) ? '1 ' : result[0].centro_utilidad;
       parametros['bodega'] = (bodega !== '' && bodega !== undefined) ? bodega : result[0].bodega;
-      
+
       let resultB = await this.dsbsQry.isBodegaDestino(parametros)
 
       if (resultB.length !== 0) {
         parametros['bodegaDestino'] = resultB[0].bodega_destino;
         await this.__traslado(parametros, trx)
-      } 
-      
+      }
+
       let resultInsertaDetalle = await this.dsbsQry.ingresarBodegaMovimientoTmpProducto(parametros, trx)
 
       // if(!trxn) trx.rollback();
@@ -1021,7 +1019,7 @@ class documentosBodegasHelpers {
     var dProducto;
 
     let result = await this.dsbsQry.isTrasladosTmp(parametros)
-    
+
     if(result.length==0){
       throw {msg:"EL producto "+parametros.codigo_producto+" no esta relacionado en existencias_bodega."}
     }else{
@@ -1030,7 +1028,7 @@ class documentosBodegasHelpers {
 
       let resultE = await this.dsbsQry.isExistenciaEnBodega(parametros)
       if(resultE.codigo_producto===''){
-        throw {msj:"EL PRODUCTO:"+parametros.codigo_producto+" - "+dProducto+" NO EXISTE EN BODEGA: "+dBodega, status:403};   
+        throw {msj:"EL PRODUCTO:"+parametros.codigo_producto+" - "+dProducto+" NO EXISTE EN BODEGA: "+dBodega, status:403};
       }
       return
     }
@@ -1670,7 +1668,7 @@ class documentosBodegasHelpers {
     const fechas = new Date();
     const formato = 'yyyy-MM-dd';
     const today = format(fechas, formato);
-    
+
     let parametros = {
       usuario_id: obj.usuario_id,
       usuarioId: obj.usuario_id,
@@ -1689,7 +1687,7 @@ class documentosBodegasHelpers {
     }
 
     let result = await this.obtener_identificicador_movimiento_temporal()
-    
+
     if (result.payload.rows.length == 0) {
       if(!trxn) trx.rollback();
       throw {msg: 'Error al obtener el doc_tmp_id'}
@@ -1726,7 +1724,7 @@ class documentosBodegasHelpers {
     let productosNoEncontrados = data.productos.filter((producto: any) => !productosEncontrados.includes(producto.codigo_producto));
 
     if (productosNoEncontrados.length === 0) {
-      return 
+      return
     } else {
       let productosNoEncontradosLog = productosNoEncontrados.map(p => p.codigo_producto).join(', ');
       throw {msg: "EL producto " + productosNoEncontradosLog + " no esta relacionado en existencias_bodega." };

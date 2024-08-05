@@ -228,8 +228,6 @@ export class E007Component implements OnInit {
 
     }
     this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
-
-
   }
 
   async eliminarGetDocTemporal()

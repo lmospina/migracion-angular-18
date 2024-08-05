@@ -58,7 +58,6 @@ export default class E003Controller {
     {
 
         let data: any = req.query;
-        console.log("data en agregarItem >>> ",data);
 
         let campos = [
             {op: 'doc_tmp_id', txt: 'Documento temporal id'},
@@ -89,23 +88,20 @@ export default class E003Controller {
     //     res.send(this.Glb.r({error: false, payload:response}));
     // }
 
-    // async crearDocumento(req:Request, res:Response)
-    // {
+    async crearDocumento(req:Request, res:Response)
+    {
+        let data: any = req.body;
 
-    //     let data: any = req.body;
-    //     console.log("data en agregarItem >>> ",data);
+        let campos = [
+            {op: 'doc_tmp_id', txt: 'Documento temporal id'},
+            {op: 'bodegas_doc_id', txt: 'Bodega doc id' }
+        ]
+        let validacion = this.Glb.validarCampos(data, campos);
+        if (validacion) throw { msg: validacion };
+        var response = await this.E003Helper.crearDocumento(data);
+        res.send(this.Glb.r({error: false, payload:response}));
 
-    //     let campos = [
-    //         {op: 'docTmpId', txt: 'Documento temporal id'},
-    //         {op: 'bodega_seleccionada', txt: 'bodega seleccionada' },
-    //         {op: 'productos', txt: 'lista de productos' },
-    //     ]
-    //     let validacion = this.Glb.validarCampos(data, campos);
-    //     if (validacion) throw { msg: validacion };
-    //     var response = await this.E003Helper.crearDocumento(data);
-    //     res.send(this.Glb.r({error: false, payload:response}));
+    }
 
-    // }
-
-
+    
 }

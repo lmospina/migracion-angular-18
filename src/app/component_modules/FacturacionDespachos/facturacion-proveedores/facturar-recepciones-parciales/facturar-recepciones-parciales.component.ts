@@ -126,8 +126,12 @@ export class FacturarRecepcionesParcialesComponent implements OnInit {
     console.log("typeof fechaRadicacion >>> ",this.fechaRadicacion, " -> ",     typeof this.fechaRadicacion);
     console.log("typeof fechaVencimiento >>> ",this.fechaVencimiento, " -> ",     typeof this.fechaVencimiento);
 
-    if (this.fechaFactura > this.fechaRadicacion) {this._snackBar.open("La Fecha de Radicacion no puede ser menor a la Fecha Factura.", 'w'); return;} 
-    if (this.fechaFactura > this.fechaVencimiento) {this._snackBar.open("La Fecha de Vencimiento no puede ser menor a la Fecha Factura.", 'w'); return;} 
+    const fechaFactura = new Date(this.fechaFactura);
+    const fechaRadicacion = new Date(this.fechaRadicacion);
+    const fechaVencimiento = new Date(this.fechaVencimiento);
+
+    if (fechaFactura > fechaRadicacion) {this._snackBar.open("La Fecha de Radicacion no puede ser menor a la Fecha Factura.", 'w'); return;} 
+    if (fechaFactura > fechaVencimiento) {this._snackBar.open("La Fecha de Vencimiento no puede ser menor a la Fecha Factura.", 'w'); return;} 
     if (this.totalDescuento < 0) {this._snackBar.open("No es posible valores negativos en el Descuento.", 'w'); return;} 
     if (this.totalFactura < 0) {this._snackBar.open("El valor de la factura minimo debe ser 0.", 'w'); return;} 
     if (this.totalDescuento > this.totalFactura) {this._snackBar.open("El Descuento no debe superar el valor de la Factura.", 'w'); return;} 

@@ -29,6 +29,7 @@ export class CrearNotasProveedoresComponent implements OnInit, AfterViewInit {
 
     @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_: ElementRef;
     @ViewChild('my_table_2', { static: false, read: ElementRef }) my_table_2: ElementRef;
+    opened_: boolean;
 
     constructor(
         public dialogRef: MatDialogRef<NotasProveedoresComponent>,
@@ -58,7 +59,7 @@ export class CrearNotasProveedoresComponent implements OnInit, AfterViewInit {
     }
     
     async ngOnInit(): Promise<void> {
-        console.log("Entra en dialog ----------------------------------- ", this.data);        
+        this.subscribeOpenedMenu()
         this.inicializarTabla()
         this.inicializarTabla2()
         this.tabla.resizeTable(600);
@@ -188,6 +189,13 @@ export class CrearNotasProveedoresComponent implements OnInit, AfterViewInit {
             {name: 'Borrar', porcent: 0.5},
         ];
         this.columnas2.cols = columns2;
+    }
+
+    subscribeOpenedMenu(){
+        this.service.comunicacionesService.opened_.subscribe(opened_ => {
+          this.opened_ = opened_;
+          this.tabla.resizeTable(600);
+        })
     }
 
 

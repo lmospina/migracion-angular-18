@@ -18,6 +18,9 @@
                 <input matInput placeholder="Buscar"  [(ngModel)]="terminoBusqueda" (keydown.enter)="buscarFacturas()">
                 <mat-icon class="cursor-pointer" matSuffix (click)="buscarFacturas()" >search</mat-icon>
             </mat-form-field>
+
+            <button mat-button class="_bg_primary _color_white dft_mr_right_20 dft_mr_left_20" (click)="seleccionarTodosPedidos()"> Seleccionar Todos </button>
+
         </div>
     </div>
 

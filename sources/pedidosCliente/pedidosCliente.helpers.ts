@@ -523,7 +523,8 @@ class PedidosClienteHelper {
 
         let valorTotalIva = (Number(data.precioVentaIva) * (Number(data.iva)) / 100);
         let precioVentaIva = Number(data.precioVentaIva) + valorTotalIva;
-        let validacion = this.__validarPrecioVenta(precioVentaIva, producto.sw_regulado, producto.precio_regulado, producto.costo_ultima_compra, valiidarCosto);
+        // let validacion = this.__validarPrecioVenta(precioVentaIva, producto.sw_regulado, producto.precio_regulado, producto.costo_ultima_compra, valiidarCosto);
+        let validacion = this.__validarPrecioVenta(precioVentaIva, producto.sw_regulado, producto.precio_regulado, producto.costo_ultima_compra, true);
         if(validacion.valido != true)
             throw {msg: validacion.msj || 'Error al validar el precio venta'};
 
@@ -1795,7 +1796,8 @@ class PedidosClienteHelper {
                     producto.precioVentaIva = producto.iva > 0 ? producto.precio_producto + ((producto.precio_producto * producto.iva) / 100) : producto.precio_producto;
                     console.log('producto.precioVentaIva ************', producto.precioVentaIva);
                     producto.cantidadSolicitada = prod.cantidadSolicitada;
-                    let validacion = this.__validarPrecioVenta(producto.precioVentaIva, producto.sw_regulado, producto.precio_regulado, producto.costo_ultima_compra, (data.empresaId == producto.empresa_id && data.bodegaId == producto.bodega));
+                    // let validacion = this.__validarPrecioVenta(producto.precioVentaIva, producto.sw_regulado, producto.precio_regulado, producto.costo_ultima_compra, (data.empresaId == producto.empresa_id && data.bodegaId == producto.bodega));
+                    let validacion = this.__validarPrecioVenta(producto.precioVentaIva, producto.sw_regulado, producto.precio_regulado, producto.costo_ultima_compra, true);
                     if(validacion.valido == false)
                         throw {msg: `Error al validar el precio venta del producto ${producto.codigo_producto}${validacion.msj ? ': ' + validacion.msj : ''}`};
                     if(!(producto.existe_producto_bodega_actual === 1))

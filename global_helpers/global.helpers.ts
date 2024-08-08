@@ -162,6 +162,8 @@ class Global {
             let promesa_1;
             let promesa_2;
 
+            console.log(obj)
+
             const html = this.jsrender.templates(htmlUrl).render(data, helpers);
 
             if (obj.makeHtml) {

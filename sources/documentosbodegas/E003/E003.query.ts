@@ -27,9 +27,6 @@ class Query {
     }
 
     async datosDocumentoTemporal(obj: any, transaccion = null) {
-
-        console.log("OBJ QUE LLEGA A DOCUMENTOS TEMPORALES DE AJUSTE >>>>>>>>>>>>>>>>>> ", obj)
-
         const query = knex('inv_bodegas_movimiento_tmp as a')
             .select([
                 'a.*',
@@ -78,6 +75,47 @@ class Query {
                 'a.usuario_id': obj.usuarioId,
                 'a.doc_tmp_id': obj.docTempId
             });
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\nQuery ->   ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.query({ result, transaccion });
+    }
+
+    async getDocumentoAjuste(obj: any, transaccion = null) {
+        console.log("OBJ QUE LLEGA A DOCUMENTOS TEMPORALES DE AJUSTE >>>>>>>>>>>>>>>>>> ", obj)
+
+        const query = knex('inv_bodegas_movimiento_ajustes as a')
+            .select([
+                'a.*',
+                knex.raw("e.descripcion || '-' || d.descripcion as establecimiento")
+            ])
+            .join('inv_bodegas_movimiento as b', function () {
+                this.on('b.empresa_id', '=', 'a.empresa_id')
+                    .andOn('b.prefijo', '=', 'a.prefijo')
+                    .andOn('b.numero', '=', 'a.numero');
+            })
+            .join('inv_bodegas_documentos as c', function () {
+                this.on('c.documento_id', '=', 'b.documento_id')
+                    .andOn('c.empresa_id', '=', 'b.empresa_id')
+                    .andOn('c.centro_utilidad', '=', 'b.centro_utilidad')
+                    .andOn('c.bodega', '=', 'b.bodega');
+            })
+            .join('bodegas as d', function () {
+                this.on('c.empresa_id', '=', 'd.empresa_id')
+                    .andOn('c.centro_utilidad', '=', 'd.centro_utilidad')
+                    .andOn('c.bodega', '=', 'd.bodega');
+            })
+            .join('centros_utilidad as e', function () {
+                this.on('d.empresa_id', '=', 'e.empresa_id')
+                    .andOn('d.centro_utilidad', '=', 'e.centro_utilidad');
+            })
+            .where({
+                'a.empresa_id': obj.empresa_id,
+                'a.prefijo': obj.prefijo,
+                'a.numero': obj.numero
+            });
+
 
         if (transaccion) query.transacting(transaccion);
         console.log("\n\nQuery ->   ", query.toString());

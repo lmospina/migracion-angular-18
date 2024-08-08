@@ -1174,6 +1174,7 @@ class DocumentosBodegasQuery {
             fc_descripcion_producto("b"."codigo_producto") as nombre,
             "a"."total_costo",
             "a"."valor_unitario",
+            "a"."porcentaje_gravamen",
             STRING_AGG(param.torre, ', ') AS torre
         from
             "inv_bodegas_movimiento_d" as "a"
@@ -1188,7 +1189,7 @@ class DocumentosBodegasQuery {
             "a"."empresa_id" = :1
             and "a"."prefijo" = :2
             and "a"."numero" = :3
-            group by 1, 2, 3, 4, 5, 6, 7
+            group by 1, 2, 3, 4, 5, 6, 7, 8
         order by
             torre asc`;
 

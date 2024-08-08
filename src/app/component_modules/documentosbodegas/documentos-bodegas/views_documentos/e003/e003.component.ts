@@ -204,11 +204,11 @@ export class E003Component implements OnInit {
         console.log(this.listProductoAdd)
 
         // parametros['coordinador_auxiliar'] = obj.coordinador_auxiliar;
-            // parametros['control_interno']= obj.control_interno;
-            // parametros['fecha_selectivo'] = obj.fecha_selectivo;
-            // parametros['usuario_control_interno'] = obj.usuario_control_interno;
-            // parametros['usuario_jefe_bodega'] = obj.usuario_jefe_bodega;
-            // parametros['toma_fisica_id'] = obj.toma_fisica_id;
+        // parametros['control_interno']= obj.control_interno;
+        // parametros['fecha_selectivo'] = obj.fecha_selectivo;
+        // parametros['usuario_control_interno'] = obj.usuario_control_interno;
+        // parametros['usuario_jefe_bodega'] = obj.usuario_jefe_bodega;
+        // parametros['toma_fisica_id'] = obj.toma_fisica_id;
 
 
         var obj = {
@@ -217,7 +217,6 @@ export class E003Component implements OnInit {
         };
 
         const documentoCreado = await this.E003Service.crearDocumento(obj);
-        console.log("resultado de documentoCreado >>> ", documentoCreado);
 
         if (documentoCreado.error == true) {
 
@@ -226,20 +225,28 @@ export class E003Component implements OnInit {
             this._snackBar.open(`El documneto  ${this.doc_tmp_id} se guardo correctamente`);
             console.log("tenemos el documentoCreado >>> ", documentoCreado);
 
-            // const pdf = await this.E007Service.generarPDfDocumentoBodega({
-            //     empresa_id: documentoCreado.payload.empresa_id,
-            //     prefijo: documentoCreado.payload.prefijo_documento,
-            //     numero: documentoCreado.payload.numeracion_documento,
-            //     tipo_id_tercero: this.cliente['tipo_id_tercero'],
-            //     tercero_id: this.cliente['tercero_id'],
-            //     tipoEngreso: JSON.stringify(this.tipoEngreso),
-            //     tipo_doc_bodega_id: 'E007'
-            // });
+            var tipoEngreso = {
+                concepto_egreso_id: '',
+                descripcion: ''
+            }
 
-            // if (this._snackBar.valError(pdf)) return;
-            // var response_html = pdf.payload.namePdf.replace('.pdf', '.html')
-            // let namePdf = '../../../../assets/documents_generated/generals/' + response_html
-            // window.open(namePdf, '_blank')
+            const pdf = await this.E003Service.generarPDfDocumentoBodega({
+                empresa_id: documentoCreado.payload.empresaId,
+                prefijo: documentoCreado.payload.prefijoDocumento,
+                numero: documentoCreado.payload.numeracionDocumento,
+                tipo_doc_bodega_id: 'E003',
+                nombreUsuario: documentoCreado.payload.nombreUsuario,
+                tipo_id_tercero: '',
+                tercero_id: '',
+                tipoEngreso: JSON.stringify(tipoEngreso),
+                numero_doc_cliente: '',
+                prefijo_doc_cliente: '',
+            });
+
+            if (this._snackBar.valError(pdf)) return;
+            var response_html = pdf.payload.namePdf.replace('.pdf', '.html')
+            let namePdf = '../../../../assets/documents_generated/generals/' + response_html
+            window.open(namePdf, '_blank')
 
         }
         this.router.navigate(['/documentosbodegas/DocumentosBodegas']);
@@ -269,9 +276,9 @@ export class E003Component implements OnInit {
         var autorizadoCI = this.autorizaciones.usuario_control_interno
         var autorizadoJB = this.autorizaciones.usuario_jefe_bodega
 
-        if(autorizadoCI != null && autorizadoJB != null){
+        if (autorizadoCI != null && autorizadoJB != null) {
             return false;
-        }else {
+        } else {
             return true;
         }
     }

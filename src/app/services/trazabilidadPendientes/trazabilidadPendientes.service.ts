@@ -1,0 +1,49 @@
+import { Injectable } from '@angular/core';
+import ApiRoutes from '../../lib/API_routes';
+import ComunicacionesService from '../comunicaciones.service';
+import Ramdom from '../../helpers_g/random';
+
+@Injectable({
+    providedIn: 'root'
+})
+export class TrazabilidadPendientesService {
+
+    emp: any = JSON.parse(localStorage.getItem('data') || '{}');
+
+    constructor(public comunicacionesService: ComunicacionesService, private ramdom: Ramdom) { }
+
+    async get(api, obj: any) {
+        var url = ApiRoutes.trazabilidadPendientes[api];
+        const result = await this.comunicacionesService.getRequest(url, obj, this.emp);
+        return result;
+    }
+
+    async post(api, obj: any) {
+        var url = ApiRoutes.trazabilidadPendientes[api];
+        const result = await this.comunicacionesService.postRequests(url, obj, this.emp);
+        return result;
+    }
+
+    async upload(api, obj: any) {
+        var url = ApiRoutes.trazabilidadPendientes[api];
+        const result = await this.comunicacionesService.uploadRequest(url, obj, this.emp);
+        return result;
+    }
+
+
+    async listarPendientes(obj: any) {
+        var url = ApiRoutes.trazabilidadPendientes.listarPendientes;
+        const listPendientes = await this.comunicacionesService.getRequest(url, obj, this.emp);
+        try {
+            if (!listPendientes.error) {
+                return listPendientes.payload;
+            } else {
+                throw listPendientes.payload;
+            }
+        } catch (error) {
+            return { error: true, payload: error };
+        }
+    }
+
+
+}

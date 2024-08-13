@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, ElementRef, Inject, AfterViewInit } from '@angular/core';
 import { formatDate } from '@angular/common';
-import { OrdenesCompraService } from '../../../services/ordenescompra/ordenesCompra.service';
+import { TrazabilidadPendientesService } from '../../../services/trazabilidadPendientes/trazabilidadPendientes.service';
 import { ColumnMode } from '../../../../../node_modules/@swimlane/ngx-datatable/bundles/swimlane-ngx-datatable.umd';
 import Texto from '../../../helpers_g/texto';
 import Ramdom from '../../../helpers_g/random';
@@ -21,9 +21,9 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     fechaInicial = "";
     fechaFinal = "";
     opcionEstadoFormula = [
-        { viewValue: "Pendiente", value: "1" },
-        { viewValue: "Entregado", value: "2" },
-        { viewValue: "No Reclama", value: "3" }
+        { viewValue: "Pendiente", value: "0" },
+        { viewValue: "Entregado", value: "1" },
+        { viewValue: "No Reclama", value: "2" }
     ];
     empresas = [];
     centrosUtilidad = [];
@@ -34,10 +34,13 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     empresaSeleccionada = "";
     centroUtilidadSeleccionado = "";
     bodegaSeleccionada = "";
+    listadoPendientes: Array<any> = [];
+    columnas: any = { ...this.tabla.columnas };
+    estadoFormulaSeleccionado = "";
 
     @ViewChild('my_table_1', { static: false, read: ElementRef }) my_table_1: ElementRef;
 
-    constructor(private OrdenesCompraService: OrdenesCompraService,
+    constructor(private TrazabilidadPendientesService: TrazabilidadPendientesService,
         // @Inject(MAT_DIALOG_DATA) public data: any,
         public dialog: MatDialog,
         private _snackBar: SnackBarService,
@@ -109,5 +112,44 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         this.nombreBodega = this.texto.recortarTexto(nombreBodega);
     }
 
+    async filtrarBusqueda(){
+        this.comunicacionesService.showLoader();
+        var obj = {
+            fechaInicial: this.fechaInicial,
+            fechaFinal: this.fechaFinal,
+            empresa: this.empresaSeleccionada,
+            centroUtilidad: this.centroUtilidadSeleccionado,
+            bodega: this.bodegaSeleccionada,
+            estadoFormula: this.estadoFormulaSeleccionado,
+        }
+
+        var pendientes = await this.TrazabilidadPendientesService.listarPendientes(obj)
+
+        this.listadoPendientes = pendientes.payload
+        this.inicializarTabla()
+        this.comunicacionesService.hideLoader();
+    }
+
+    inicializarTabla() {
+        let width = 150;
+        let columns: any = [
+            { name: 'FEC. FORMULA', prop: 'fecha_formula', width: 120 },
+            { name: 'FEC. REGISTRO FORM', prop: 'fecha_form', width: 120 },
+            { name: 'FEC. ENTREGA', prop: 'fecha_entrega', width: 120 },
+            { name: 'FEC. PENDIENTE', prop: 'fecha_pendiente', width: 120 },
+            { name: 'FORMULA', prop: 'formula_papel', width: 80 },
+            { name: 'PACIENTE ID', prop: 'afiliado_id', width: 80 },
+            { name: 'NOMBRE PACIENTE', prop: 'paciente', width: 120 },
+            { name: 'TIPO PRODUCTO', prop: 'pos', width: 60 },
+            { name: 'CODIGO PRODUCTO', prop: 'codigo_medicamento', width: 100 },
+            { name: 'NOMBRE PRODUCTO', prop: 'producto', width: 220 },
+            { name: 'PLAN', prop: 'plan', width: 90 },
+            { name: 'ESTADO', prop: 'sw_estado', width: 90 },
+            { name: 'FEC. DESPACHO', prop: 'fecha_despacho', width: 120 },
+            { name: 'ENTREGA', prop: 'entrega', width: 100 },
+        ];
+
+        this.columnas.cols = columns;
+    }
 
 }

@@ -3,6 +3,7 @@ import { environment } from '../../environments/environment';
 
 let path = "apiRoutes/";
 let ordenesC = 'ListarOrdenes';
+let pendientes = 'TrazabilidadPendientes';
 let pedClientes = 'ListarPedidosClientes';
 let rotulos = 'rotulosDespachos';
 let validacionDespachos = 'validacionDespachos';
@@ -58,7 +59,9 @@ const ApiRoutes = {
         ClaveTemporalCambiarPassword: ruta('ClaveTemporalCambiarPassword', auth, false),
         cambiarPassword: ruta('cambiarPassword', auth, false)
     },
-
+    trazabilidadPendientes:{
+        listarPendientes: ruta('listarPendientes', pendientes)
+    },
     ordenesCompra : {
         listarRecepciones: ruta('obtenerRegistrosRecepcion', ordenesC),
         listarTransportadoras: ruta('listarTransportadoras', ordenesC),

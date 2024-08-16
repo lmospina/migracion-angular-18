@@ -45,14 +45,45 @@
     </button>
 </div>
 
-<div>
+<div [ngStyle]="{'padding-top': '10px', 'padding-bottom': '50px'}">
     <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_1 class="material striped"
         [rows]="listadoPendientes" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="36"
         [footerHeight]="50" rowHeight="auto" [limit]="25" [scrollbarH]="tabla.scrollH">
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
             [prop]="col.prop" [name]="col.name" [width]="col.width">
             <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
-                {{ value }}
+                <span
+                    *ngIf="col['name'] == 'FEC. FORMULA' || col['name'] == 'FEC. REGISTRO FORM' || col['name'] == 'FEC. ENTREGA'; else defaultTemplate"
+                    title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align:center">
+                    {{ formatearFecha(row[col['prop']]) }}
+                </span>
+                <div class="div_center">
+                    <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.prop == 'opciones')" title="Opciones">
+                      <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                      <button mat-menu-item (click)="obtenerOpciones(1, row)">
+                        <span>Trasladado</span>
+                      </button>
+                      <button mat-menu-item (click)="obtenerOpciones(2, row)">
+                        <span>Pedido Bodega</span>
+                      </button>
+                      <button mat-menu-item (click)="obtenerOpciones(3, row)">
+                        <span>Compras</span>
+                      </button>
+                      <button mat-menu-item (click)="obtenerOpciones(4, row)">
+                        <span>Agotado</span>
+                      </button>
+                      <button mat-menu-item (click)="obtenerOpciones(5, row)">
+                        <span>En Farmacia</span>
+                      </button>
+                    </mat-menu>
+                  </div>
+                <ng-template #defaultTemplate>
+                    <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align:center">
+                        {{ row[col['prop']] }}
+                    </span>
+                </ng-template>
             </ng-template>
         </ngx-datatable-column>
     </ngx-datatable>

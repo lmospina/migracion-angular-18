@@ -19,7 +19,7 @@ class Query {
         const sql = `
         select
         *
-    from
+        from
         (
             SELECT
                 DISTINCT HP.codigo_medicamento,
@@ -101,6 +101,7 @@ class Query {
                     else 'FARMACIA'
                 end as entrega,
                 w.codigo_cum,
+                w.producto_id,
                 pr.descripcion  as presentacion,
                 cana.descripcion  as cod_anatofarmacologico
             FROM
@@ -110,26 +111,16 @@ class Query {
                     and HP.CODIGO_MEDICAMENTO = HF.CODIGO_MEDICAMENTO
                 )
                 INNER JOIN hc_formulacion_despachos_medicamentos_pendientes k ON HF.evolucion_id = k.evolucion_id
-                and CASE
-                    WHEN '${obj.centroUtilidad}' IS NOT NULL THEN k.BODEGAS_DOC_ID =(
-                        select
+                AND CASE
+                    WHEN '${obj.centroUtilidad}' != '' then k.BODEGAS_DOC_ID = (
+                        SELECT
                             t.bodegas_doc_id
-                        from
-                            bodegas_doc_numeraciones as t
-                        where
-                            true
-                            and CASE
-                                WHEN '${obj.empresa}' IS NOT NULL THEN t.empresa_id = '${obj.empresa}'
-                                ELSE TRUE
-                            END
-                            AND CASE
-                                WHEN '${obj.centroUtilidad}' IS NOT NULL THEN t.centro_utilidad = '${obj.centroUtilidad}'
-                                ELSE TRUE
-                            END
-                            AND CASE
-                                WHEN '${obj.bodega}' IS NOT NULL THEN t.bodega = '${obj.bodega}'
-                                ELSE TRUE
-                            END
+                        FROM
+                            bodegas_doc_numeraciones AS t
+                        WHERE
+                            t.empresa_id = '${obj.empresa}'
+                            AND (CASE WHEN '${obj.centroUtilidad}' = '' THEN true ELSE t.centro_utilidad = '${obj.centroUtilidad}' END)
+                            AND (CASE WHEN '${obj.bodega}' = '' THEN true ELSE t.bodega = '${obj.bodega}' END)
                     )
                     ELSE TRUE
                 END
@@ -237,8 +228,9 @@ class Query {
                     else 'FARMACIA'
                 end as entrega,
                 w.codigo_cum,
-    pr.descripcion  as presentacion,
-    cana.descripcion  as cod_anatofarmacologico
+                w.producto_id,
+                pr.descripcion  as presentacion,
+                cana.descripcion  as cod_anatofarmacologico
             from
                 dispensacion_estados as a
                 inner join HC_PENDIENTES_POR_DISPENSAR as b on (
@@ -280,14 +272,8 @@ class Query {
                     WHEN '${obj.empresa}' IS NOT NULL THEN a.empresa_id = '${obj.empresa}'
                     ELSE TRUE
                 END
-                AND CASE
-                    WHEN '${obj.centroUtilidad}' IS NOT NULL THEN a.centro_utilidad = '${obj.centroUtilidad}'
-                    ELSE TRUE
-                END
-                AND CASE
-                    WHEN '${obj.bodega}' IS NOT NULL THEN a.bodega = '${obj.bodega}'
-                    ELSE TRUE
-                END
+                AND (CASE WHEN '${obj.centroUtilidad}' = '' THEN true ELSE a.centro_utilidad = '${obj.centroUtilidad}' END)
+				AND (CASE WHEN '${obj.bodega}' = '' THEN true ELSE a.bodega = '${obj.bodega}' END)
                 and case
                     when '${obj.estadoFormula}' = '1' then b.sw_estado = '1'
                     else (
@@ -295,7 +281,7 @@ class Query {
                             when '${obj.estadoFormula}' = '0' then b.sw_estado = '0'
                             else (
                                 case
-                                    when '.estadoFormula}' = '2' then b.sw_estado = '2'
+                                    when '${obj.estadoFormula}' = '2' then b.sw_estado = '2'
                                     else true
                                 end
                             )
@@ -355,8 +341,9 @@ class Query {
                     else 'FARMACIA'
                 end as entrega,
                 w.codigo_cum,
-    pr.descripcion  as presentacion,
-    cana.descripcion  as cod_anatofarmacologico
+                w.producto_id,
+                pr.descripcion  as presentacion,
+                cana.descripcion  as cod_anatofarmacologico
             from
                 esm_formula_externa a
                 INNER JOIN esm_pendientes_por_dispensar c ON a.formula_id = c.formula_id
@@ -380,14 +367,8 @@ class Query {
                     WHEN '${obj.empresa}' IS NOT NULL THEN a.empresa_id = '${obj.empresa}'
                     ELSE TRUE
                 END
-                AND CASE
-                    WHEN '${obj.centroUtilidad}' IS NOT NULL THEN a.centro_utilidad = '${obj.centroUtilidad}'
-                    ELSE TRUE
-                END
-                AND CASE
-                    WHEN '${obj.bodega}' IS NOT NULL THEN a.bodega = '${obj.bodega}'
-                    ELSE TRUE
-                END
+                AND (CASE WHEN '${obj.centroUtilidad}' = '' THEN true ELSE a.centro_utilidad = '${obj.centroUtilidad}' END)
+				AND (CASE WHEN '${obj.bodega}' = '' THEN true ELSE a.bodega = '${obj.bodega}' END)
                 AND c.esm_pendiente_dispensacion_id in (
                     SELECT
                         DISTINCT ON (esm.codigo_medicamento) esm.esm_pendiente_dispensacion_id

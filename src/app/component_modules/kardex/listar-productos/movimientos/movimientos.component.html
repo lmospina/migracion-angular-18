@@ -78,7 +78,6 @@
                         *ngIf="row['existencia_minima'] <= row['existencia'] && row['existencia_minima'] > 0"> arrow_upward </mat-icon>
                     </div>
                     {{row[col.prop]}}
-
                 </div>
                 <div class="div_center">
                     <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.prop == 'opciones')" title="Opciones">

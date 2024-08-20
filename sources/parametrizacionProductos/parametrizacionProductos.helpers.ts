@@ -81,6 +81,9 @@ class ParametrizacionProductosHelper {
                 } else {
                     producto.requiere_autorizacion = 'Si';
                 }
+
+                
+
                 return producto; // Retornamos el producto modificado
             });
     
@@ -94,6 +97,29 @@ class ParametrizacionProductosHelper {
 
         const result = await this.ParametrizacionProductosQuery.actualizarContrato(obj);
         return result;
+    }
+
+    // async eliminarProductoTemporal(obj, trxn = null){
+    //     let trx = trxn ? trxn : await this.T001Query.knex.transaction()
+    //     glob.trx = trx
+
+    //     let dcbQry:documentosBodegasQuery = this.dcbQry()
+
+    //     await dcbQry.deleteProductoMovTem(obj, trx)
+
+    //     // if(!trxn) trx.rollback()
+    //     if(!trxn) trx.commit()
+
+    //     return 
+    // }
+
+    async agregarProducto(obj){
+        console.log('obj en agregarProducto helpers ++++++++++++++++', obj);
+        
+        const result = await this.ParametrizacionProductosQuery.agregarProducto(obj);
+        return result;
+        
+        
     }
 
     async actualizarPrecioPactado(obj){

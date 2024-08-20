@@ -31,6 +31,9 @@ router.route('/removeAllProducts')
 router.route('/listarProductosAgregar')
     .get((req:any, res:any) => tcWrapper(ParametrizacionProductos.listarProductosAgregar, wrap, req, res)());
 
+router.route('/agregarProducto')
+    .post((req:any, res:any) => tcWrapper(ParametrizacionProductos.agregarProducto,wrap, req, res)());
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

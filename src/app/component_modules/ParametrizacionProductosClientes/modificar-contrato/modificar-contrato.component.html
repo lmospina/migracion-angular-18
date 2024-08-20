@@ -157,8 +157,6 @@
                 class=" dft_mr_right_5">Sincronizar
             </mat-slide-toggle>
             
-            
-
             </div>
             
         </div>
@@ -288,22 +286,22 @@
 
         <mat-form-field style="width: 15%; height: 50%;margin-right: 17px !important;" class="dft_mr_top_15 ">
             <mat-label>Clase</mat-label>
-            <input type="text" matInput/>
+            <input type="text" matInput [(ngModel)]="filtroBusqueda2"/>
         </mat-form-field>
 
         <mat-form-field style="width: 15%; height: 50%;margin-right: 17px !important;" class="dft_mr_top_15 ">
             <mat-label>SubClase</mat-label>
-            <input type="text" matInput/>
+            <input type="text" matInput [(ngModel)]="filtroBusqueda3"/>
         </mat-form-field>
 
         <mat-form-field style="width: 15%; height: 50%;margin-right: 17px !important;" class="dft_mr_top_15 ">
             <mat-label>Codigo producto</mat-label>
-            <input type="number" matInput/>
+            <input type="text" matInput [(ngModel)]="filtroBusqueda1"/>
         </mat-form-field>
 
         <mat-form-field style="width: 15%; height: 50%;margin-right: 17px !important;" class="dft_mr_top_15 ">
             <mat-label>Descripcion</mat-label>
-            <input type="text" matInput/>
+            <input type="text" matInput [(ngModel)]="filtroBusqueda"/>
         </mat-form-field>
 
     </div>
@@ -312,62 +310,85 @@
 
     <div class="div_center">
         <button mat-stroked-button color="primary" style="height: 30px; width: 100px;" (click)="buscarProducto($event)">
-            <span>Buscar</span>
+          <span>Buscar</span>
         </button>
-    </div>
+      </div>
+      
+      <br>
+      
+      <!-- Mostrar la tabla y el botón solo si mostrarTablaYBoton es verdadero -->
+      <div *ngIf="mostrarTablaYBoton">
+        <ngx-datatable
+          [limit]="8"
+          [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
+          class="material striped"
+          [headerHeight]="50"
+          [columnMode]="tabla.ColumnMode.force"
+          [rowHeight]="35"
+          [footerHeight]="50"
+          [scrollbarV]="false"
+          [scrollbarH]="false"
+          #my_table_5
+          [rows]="listaProductosAgregar"
+          [headerHeight]="50"
+          #ngxDatatable
+        >
+          <ngx-datatable-column
+            cellClass="getCellClass"
+            *ngFor="let col of columnasAgregar.cols"
+            class="dft_row_width"
+            [name]="col.name"
+            [width]="col.width"
+          >
+            <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
+      
+              <div class="cum" *ngIf="(col.name != 'Precio venta' && col.name != 'justificación' && col.name != 'Agregar' && col.prop != 'costo_ultima_compra' && col.prop != 'descripcion' && col.name != 'Agregar')">
+                {{row[col.prop]}}
+              </div>
+      
+              <div *ngIf="(col.prop == 'costo_ultima_compra')" class="cum">
+                {{formatNumber(row[col.prop])}}
+              </div>
+      
+              <div id="scrollableDiv" class="scroll-descripcion cum" *ngIf="(col.prop == 'descripcion')">
+                {{row[col.prop]}}
+              </div>
+      
+              <!-- <div class="cum" *ngIf="(col.name == 'justificación')">
+                <input class="datatable-input" type="text" [(ngModel)]="row.justificacion" />
+              </div> -->
 
-    <br>
-
-    <ngx-datatable
-    [limit]="8"
-    [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}"
-    class="material striped"
-    [headerHeight]="50"
-    [columnMode]="tabla.ColumnMode.force"
-    [rowHeight]="35"
-    [footerHeight]="50"
-    [scrollbarV]="false"
-    [scrollbarH]="false"
-    #my_table_5
-    [rows]="listaProductosAgregar"
-    [headerHeight]="50"
-    #ngxDatatable
-  >
-    <ngx-datatable-column
-      cellClass="getCellClass"
-      *ngFor="let col of columnasAgregar.cols"
-      class="dft_row_width"
-      [name]="col.name"
-      [width]="col.width"
-    >
-      <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex" let-value="value">
-        <div class="cum" *ngIf="(col.name != 'Precio venta' && col.name != 'justificación' && col.name != 'Agregar' && col.prop != 'costo_ultima_compra' && col.prop != 'descripcion')">
-          {{row[col.prop]}}
-        </div>
-        <div *ngIf="(col.prop == 'costo_ultima_compra')" class="cum">
-          {{formatNumber(row[col.prop])}}
-        </div>
-        <div id="scrollableDiv" class="scroll-descripcion cum" *ngIf="(col.prop == 'descripcion')">
-          {{row[col.prop]}}
-        </div>
-        <div class="cum" *ngIf="(col.name == 'justificación')">
-          <input class="datatable-input" type="text" [(ngModel)]="row.justificacion" />
-        </div>
-        <div class="cum" *ngIf="(col.name == 'Precio venta')">
-          <input class="datatable-input" type="number" [(ngModel)]="row.precio_venta" />
-        </div>
-      </ng-template>
-    </ngx-datatable-column>
-  </ngx-datatable>
-  
-
-    <br><br>
-
-    <div class="cum">
-        <button mat-raised-button class="agregarBoton" (click)="agregarProducto()">
+            <div *ngIf="col.name === 'justificación'" class="datatable-cell cum">
+                <input class="datatable-input" *ngIf="isEditingTexto(rowIndex)" type="text"
+                    [(ngModel)]="row.justificacion" (blur)="onBlurTexto(row, rowIndex)" />
+                <span *ngIf="!isEditingTexto(rowIndex)" (click)="enableEditingTexto1(row,rowIndex)">
+                    <span [class.placeholder]="!row.justificacion">{{ row.justificacion || 'Haga click para editar'
+                        }}</span>
+                </span>
+            </div>
+      
+            <div *ngIf="col.name === 'Precio venta'" class="datatable-cell cum">
+                <input class="datatable-input" type="number" [(ngModel)]="row.precio_venta" (blur)="onBlur(row, rowIndex)" />
+            </div>
+            
+      
+              <div class="cum" *ngIf="(col.name == 'Agregar')">
+                <input type="checkbox" [(ngModel)]="row.agregar" />
+              </div>
+      
+            </ng-template>
+          </ngx-datatable-column>
+        </ngx-datatable>
+      
+        <br><br>
+      
+        <div class="cum">
+          <button mat-raised-button class="agregarBoton" (click)="agregarProducto()">
             <span>Agregar productos al contrato</span>
             <mat-icon>inventory_2</mat-icon>
-        </button>
-    </div>
+          </button>
+        </div>
+      </div>
+      
 
 </div>

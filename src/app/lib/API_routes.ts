@@ -568,6 +568,8 @@ const ApiRoutes = {
         removeProduct: ruta('removeProduct', paramProductos),
         removeAllProducts: ruta('removeAllProducts', paramProductos),
         listarProductosAgregar: ruta('listarProductosAgregar',paramProductos),
+        agregarProducto: ruta('agregarProducto',paramProductos),
+        
     },
 
     dispensacionHc : {

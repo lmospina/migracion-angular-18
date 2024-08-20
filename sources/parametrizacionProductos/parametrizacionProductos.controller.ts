@@ -40,6 +40,7 @@ export default class ParametrizacionProductosController {
 
     async actualizarContrato(req:Request, res:Response){
         let obj:any = req.body;
+        
         console.log("Cotroler para act contrato", obj);
        /* let datos = [
             {op: 'nombre_vendedor', txt: 'nombre_vendedor'},
@@ -72,17 +73,26 @@ export default class ParametrizacionProductosController {
 
     async listarProductosAgregar(req:Request, res:Response){
         let obj:any = req.query;
+
         let response = await this.ParametrizacionProductosHelper.listarProductosAgregar(obj)
         res.send(this.Global.r({response}));
         console.log('obj controller listarProductosAgregar**************', obj);
     }
 
     async actualizarPrecioPactado(req:Request, res:Response){
-
         let obj:any = req.body;
         let response = await this.ParametrizacionProductosHelper.actualizarPrecioPactado(obj);
         res.send(this.Global.r({response}));
         //console.log('obj controller W**************', obj);
+    }
+
+    async agregarProducto(req:Request, res: Response){
+        let obj:any = req.body;
+
+        obj['ip'] = req.socket.remoteAddress;
+        let response = await this.ParametrizacionProductosHelper.agregarProducto(obj);
+        res.send(this.Global.r({response}));
+        console.log('obj controller agregarProducto**************', obj);
     }
 
     async removeProduct(req:Request, res:Response){

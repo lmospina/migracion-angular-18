@@ -138,6 +138,30 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al actualizar el contrato');
     }
 
+    async agregarProducto(obj: any){
+        const producto = obj;
+        let sql = `INSERT INTO vnts_contratos_clientes_productos (
+            contrato_cliente_id,
+            codigo_producto,
+            precio_pactado,
+            justificacion,
+            usuario_id,
+            ip
+        ) VALUES (
+           :1,
+           :2,
+           :3,
+           :4,
+           :5,
+           :6
+        )`
+
+        const query = knex.raw(sql, { 1: producto.contrato_cliente_id, 2: producto.codigo_producto, 3: producto.precio_pactado, 4: producto.justificacion, 5: obj.usuarioId, 6: obj.ip});
+         console.log("GetDocTemporalTranslado Query ---------------------------------- ", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query, true);
+        return this.Glb.checkQueryAll(result, 'El documento Temporal no existe');
+    }
+
     async listarVendedor(data) {
         let sql = `
         SELECT
@@ -193,36 +217,63 @@ class Query {
 
     }
 
-    async listarProductosAgregar(obj){
+    async listarProductosAgregar(obj) {
+        let filtrarProductosAgregar = `b.descripcion::TEXT ILIKE '%${obj.filtroBusqueda}%'`;
+        let filtrarProductosAgregar1 = `"a"."codigo_producto"::TEXT ILIKE '%${obj.filtroBusqueda1}%'`;
+        let filtrarProductosAgregar2 = `c.descripcion::TEXT ILIKE '%${obj.filtroBusqueda2}%'`;
+        let filtrarProductosAgregar3 = `d.descripcion::TEXT ILIKE '%${obj.filtroBusqueda3}%'`;
+    
         let sql = `
-    select
-        "a"."codigo_producto" as "codigo",
-        fc_descripcion_producto(b.codigo_producto) as descripcion,
-        "b"."sw_requiereautorizacion_despachospedidos" as "requiere_autorizacion",
-        (a.costo_ultima_compra)/((COALESCE(b.porc_iva,
-        0)/100)+1) as costo_ultima_compra,
-        "a"."costo"
-    from
-        "inventarios" as "a"
-         inner join "inventarios_productos" as "b"
-            on "a"."codigo_producto" = "b"."codigo_producto"
-         inner join "inv_subclases_inventarios" as "c"
-            on "b"."grupo_id" = "c"."grupo_id"
-            and "b"."clase_id" = "c"."clase_id"
-            and "b"."subclase_id" = "c"."subclase_id"
-         inner join "inv_clases_inventarios" as "d"
-            on "c"."grupo_id" = "d"."grupo_id"
-            and "c"."clase_id" = "d"."clase_id"
-    where
-        "a"."empresa_id" = '${obj.empresaId}'
-    order by "b"."descripcion" asc limit '50'
-
-        `
+            select
+                "a"."codigo_producto" as "codigo",
+                fc_descripcion_producto(b.codigo_producto) as descripcion,
+                "b"."sw_requiereautorizacion_despachospedidos" as "requiere_autorizacion",
+                (a.costo_ultima_compra)/((COALESCE(b.porc_iva,
+                0)/100)+1) as costo_ultima_compra,
+                "a"."costo"
+            from
+                "inventarios" as "a"
+                inner join "inventarios_productos" as "b"
+                    on "a"."codigo_producto" = "b"."codigo_producto"
+                inner join "inv_subclases_inventarios" as "c"
+                    on "b"."grupo_id" = "c"."grupo_id"
+                    and "b"."clase_id" = "c"."clase_id"
+                    and "b"."subclase_id" = "c"."subclase_id"
+                inner join "inv_clases_inventarios" as "d"
+                    on "c"."grupo_id" = "d"."grupo_id"
+                    and "c"."clase_id" = "d"."clase_id"
+            where
+                "a"."empresa_id" = '${obj.empresaId}'
+            and
+                ${filtrarProductosAgregar}
+            and
+                ${filtrarProductosAgregar1}
+            and
+                ${filtrarProductosAgregar2}
+            and
+                ${filtrarProductosAgregar3}
+            and
+                "a"."codigo_producto" NOT IN (
+                    select
+                        a.codigo_producto
+                    from
+                        vnts_contratos_clientes_productos a
+                        inner join inventarios_productos b on b.codigo_producto = a.codigo_producto
+                        left join inventarios c on c.codigo_producto = b.codigo_producto
+                        left join vnts_contratos_clientes d on d.contrato_cliente_id = a.contrato_cliente_id and d.empresa_id = c.empresa_id
+                    where
+                        a.contrato_cliente_id = ${obj.contrato_cliente_id}
+                        and d.empresa_id = c.empresa_id
+                )
+            order by "b"."descripcion" asc limit 50
+        `;
+    
         const query = knex.raw(sql);
         console.log("Query de listarProductosAgregar---------------------------", this.Glb.sql(query));
-        let result = await this.Glb.builderSelectResponse(query)
+        let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
     }
+    
 
     async actualizarPrecioPactado(obj){
         //console.log('obj*********************', obj);

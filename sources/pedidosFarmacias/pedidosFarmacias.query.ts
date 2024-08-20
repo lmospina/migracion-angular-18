@@ -980,6 +980,7 @@ class Query {
                 WHERE farmacia_id = :1 and centro_utilidad = :2 and bodega = :3 and usuario_id = :4";
 
         let query = knex.raw(sql, {1: farmaciaDestino, 2: centroUtilidadDestino, 3: bodegaDestino, 4: usuarioId})
+        console.log("consultarPedidoFarmaciaTemporal Query ---------------------------------- ", query.toString());
         let result = await this.Glb.builderSelectResponse(query);
         return this.Glb.checkQueryAll(result);
     }

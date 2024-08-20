@@ -11,6 +11,9 @@ import Texto from '../../../../helpers_g/texto';
 })
 export class PedidoBodega implements OnInit {
 
+    pedidoBodegaDuana: string = "";
+    pedidoBodegaCosmitet: string = "";
+    observacion: string = "";
     //--------------------------Variables y Constructor--------------------------//
 
 

@@ -13,7 +13,7 @@ export class IngresarTraslado implements OnInit {
 
     //--------------------------Variables y Constructor--------------------------//
 
-
+    numeroTraslado:string = "";
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
         private comunicacionesService:ComunicacionesService,

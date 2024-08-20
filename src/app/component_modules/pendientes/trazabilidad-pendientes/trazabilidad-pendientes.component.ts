@@ -14,6 +14,8 @@ import {IngresarTraslado} from './traslado/ingresar-traslado.component'
 import { PedidoBodega } from './pedidoBodega/pedido-bodega.component';
 import { Compras } from './compras/compras.component';
 import { EnFarmacia } from './enFarmacia/en-farmacia.component';
+import { Agotado } from './agotado/agotado.component';
+
 
 @Component({
     selector: 'app-trazabilidad-pendientes',
@@ -205,7 +207,18 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
         } else if (opcion == 4) {
 
-            
+            const dialogRef = this.dialog.open(Agotado, {
+                data: data,
+                maxWidth: '95vw',
+                maxHeight: '95vh',
+                width: '32%',
+                height: '50%',
+                disableClose: true,
+            })
+
+            dialogRef.afterClosed().subscribe(async result => {
+                console.log("dialogRef.afterClosed ------------------- ", result);
+            })
 
         } else if (opcion == 5) {
 

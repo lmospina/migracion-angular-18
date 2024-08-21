@@ -38,6 +38,102 @@ export default class I011Controller {
         res.send(this.Glb.r({ error: false, payload: response }));
     }
 
+    async listarProductosTemporal(req:Request, res:Response){
+        let data: any = req.query
+        let campos = [
+            {op: 'docTempId', txt: 'Documento temporal id'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.T001Query.listarProductosTemporal(data)
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async isExistenciaEnBodegaDestino(req:Request, res:Response){
+        let data: any = req.query
+        let campos = [
+            {op: 'codProducto', txt: 'Codigo producto'},
+            {op: 'centro', txt: 'Centro utilidad seleccionado'},
+            {op: 'bodega', txt: 'Bodega seleccionada'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.T001Helper.isExistenciaEnBodegaDestino(data)
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async newDocTemporal(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'observacion', txt: 'Observacion'},
+            {op: 'centroSeleccionado', txt: 'Centro utilidad seleccionado'},
+            {op: 'bodegaSeleccionada', txt: 'Bodega seleccionada'},
+            {op: 'bodegasDocId', txt: 'Bodega Doc Id'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.T001Helper.newDocTemporal(data)
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async addItemDocTemporal(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'docTmpId', txt: 'Documento temporal id'},
+            {op: 'producto', txt: 'Producto Seleccionado'},
+            {op: 'bodegasDocId', txt: 'Bodega Doc Id'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.T001Helper.addItemDocTemporal(data)
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async actualizarProductoTemporal(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'producto', txt: 'Producto Seleccionado'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.T001Helper.actualizarProductoTemporal(data)
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async eliminarProductoTemporal(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'itemId', txt: 'Item id del producto'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.T001Helper.eliminarProductoTemporal(data)
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async eliminarDocumentoTemporal(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'docTempId', txt: 'Documento Temporal Id'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.T001Helper.eliminarDocumentoTemporal(data)
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+    async crearDocumento(req:Request, res:Response){
+        let data: any = req.body
+        let campos = [
+            {op: 'docTempId', txt: 'Documento Temporal Id'},
+        ]
+        let validacion = this.Glb.validarCampos(data, campos)
+        if(validacion) throw {msg: validacion}
+        let response = await this.T001Helper.crearDocumento(data)
+        res.send(this.Glb.r({ error: false, payload: response }));
+    }
+
+
     // async listarDevoluciones(req:Request, res:Response){
     //     let data: any = req.query
     //     let campos = [

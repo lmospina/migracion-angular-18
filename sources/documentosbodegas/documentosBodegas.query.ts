@@ -1407,7 +1407,7 @@ class DocumentosBodegasQuery {
 
         let query = knex.raw(sql)
         if (transaccion) query.transacting(transaccion);
-        console.log("\n\nQuery de isExistenciaEnBodegaDestino ->   ", query.toString());
+        // console.log("\n\nQuery de isExistenciaEnBodegaDestino ->   ", query.toString());
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'El producto '+obj.codProducto+' no se encuentra en existencias_bodegas', null, null, transaccion);
     }
@@ -1492,10 +1492,33 @@ class DocumentosBodegasQuery {
                 (doc_tmp_id, usuario_id, bodegas_doc_id, fecha_registro, observacion)
             VALUES ( (SELECT (COALESCE(MAX(doc_tmp_id),0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp),${obj.usuarioId}, ${obj.bodegasDocId}, now(), ' ${obj.observacion}') returning doc_tmp_id`
 
+        // let columns = ['doc_tmp_id', 'usuario_id', 'bodegas_doc_id', 'fecha_registro', 'observacion'];
+        // let values = [
+        //     `(SELECT (COALESCE(MAX(doc_tmp_id),0) + 1) as doc_tmp_id FROM inv_bodegas_movimiento_tmp)`,
+        //     obj.usuarioId,
+        //     obj.bodegasDocId,
+        //     'now()',
+        //     `'${obj.observacion}'`
+        // ];
+
+        // // Agregar columnas y valores adicionales si existen en obj
+        // if ('centroSeleccionado' in obj && 'bodegaSeleccionada' in obj) {
+        //     columns.push('empresa_destino', 'centro_utilidad_destino', 'bodega_destino');
+        //     values.push(
+        //         `'${obj.empresaId}'`,
+        //         `'${obj.centroSeleccionado}'`,
+        //         `'${obj.bodegaSeleccionada}'`
+        //     );
+        // }
+
+        // // Construir la consulta SQL
+        // let sql = `INSERT INTO inv_bodegas_movimiento_tmp (${columns.join(', ')})
+        //         VALUES (${values.join(', ')}) returning doc_tmp_id`;
+
         let query = knex.raw(sql)
         if (transaccion) query.transacting(transaccion);
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-        // console.log("newDocTemp Query ---------------------------------- ", query.toString());
+        console.log("newDocTemp Query ---------------------------------- ", query.toString());
         return this.Glb.checkQueryAll(result, 'Error al insertar un temporal nuevo', null, null, transaccion);
     }
 
@@ -2363,6 +2386,7 @@ class DocumentosBodegasQuery {
 
     var sql2 = `select
 		t.*,
+        to_char(t.fecha_registro, 'YYYY-MM-DD HH24:MI:SS') AS fecha_reg,
 		c.inv_tipo_movimiento AS tipo_movimiento,
 		b.tipo_doc_general_id AS tipo_doc_bodega_id,
 		c.descripcion AS tipo_clase_documento,
@@ -3779,7 +3803,6 @@ class DocumentosBodegasQuery {
     }
 
     async ingresarBodegaMovimientoTmpProducto(datos, transaccion = null){
-
     let item_id = null
 
     if (datos.itemIdCompras == '' || datos.itemIdCompras == undefined) {

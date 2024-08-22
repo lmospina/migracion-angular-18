@@ -237,6 +237,7 @@ class facturacionProveedoresHelpers {
       recepcion.recepcion_parcial_id =  ('recepcion_parcial' in recepcion)? recepcion.recepcion_parcial: recepcion.recepcion_parcial_id;
 
       let productos = await this.fcProveedores.detalleRecepcionParcial(recepcion);
+      
       if (recepcionParcialId !== productos[0].recepcion_parcial_id) {
         recepcionParcialId = productos[0].recepcion_parcial_id;
         let result = await this.__insertar_detalle(productos, parametros, trx);
@@ -269,15 +270,16 @@ class facturacionProveedoresHelpers {
   async __insertar_detalle(productos, parametros, transaccion = null)
   {
 
-    var sql = ``;
+    // var sql = ``;
 
     for (const producto of productos) {
       producto.numero_factura = parametros.numero_factura;
       producto.codigo_proveedor_id = parametros.codigo_proveedor_id;
-      sql = await this.fcProveedores.ingresar_factura_detalle(producto, false, sql, transaccion);
+      // sql = await this.fcProveedores.ingresar_factura_detalle(producto, false, sql, transaccion);
     };
 
-    var resultadoDetalle = await this.fcProveedores.ingresar_factura_detalle(null, true, sql, transaccion);
+    // var resultadoDetalle = await this.fcProveedores.ingresar_factura_detalle(null, true, sql, transaccion);
+    var resultadoDetalle = await this.fcProveedores.ingresar_factura_detalle(productos, transaccion);
     return { result: resultadoDetalle };
     
   }

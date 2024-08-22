@@ -23,9 +23,32 @@ export default class trazabilidadPendientesController {
         ]
         // let validacion = this.Global.validarCampos(data, campos);
         // if(validacion) throw {msg: validacion};
-        console.log(data)
         let response = await this.Helper.listarPendientes(data);
+        console.log("Aqui estoy enviando la respuesta", res.send)
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
 
+    async listarTrasladosId(req: Request, res: Response) {
+        let response = await this.Helper.listarTrasladosId();
+        console.log("Aqui estoy enviando la respuesta", res.send)
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async listarPedidosDuana(req: Request, res: Response) {
+        let response = await this.Helper.listarPedidosDuana();
+        console.log("Aqui estoy enviando la respuesta", res.send)
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async listarPedidosFarmacia(req: Request, res: Response) {
+        let response = await this.Helper.listarPedidosFarmacia();
+        console.log("Aqui estoy enviando la respuesta", res.send)
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async listarOrdenes(req: Request, res: Response) {
+        let response = await this.Helper.listarOrdenes();
+        console.log("Aqui estoy enviando la respuesta", res.send)
         res.send(this.Glb.r({error: false, payload:response}));
     }
 

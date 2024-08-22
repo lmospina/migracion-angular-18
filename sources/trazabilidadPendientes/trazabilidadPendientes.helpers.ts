@@ -26,6 +26,30 @@ class TrazabilidadPendientesHelper {
         if(result.error) throw {error:true,  msg: 'Error al consultar pendientes'};
         return result;
     }
+
+    async listarTrasladosId(){
+        const result = await this.query.listarTrasladosId();
+        if(result.error) throw {error:true,  msg: 'Error al consultar traslados'};
+        return result;
+    }
+
+    async listarPedidosDuana(){
+        const result = await this.query.listarPedidosDuana();
+        if(result.error) throw {error:true,  msg: 'Error al consultar listarPedidosDuana'};
+        return result;
+    }
+
+    async listarPedidosFarmacia(){
+        const result = await this.query.listarPedidosFarmacia();
+        if(result.error) throw {error:true,  msg: 'Error al consultar listarPedidosFarmacia'};
+        return result;
+    }
+
+    async listarOrdenes(){
+        const result = await this.query.listarOrdenes();
+        if(result.error) throw {error:true,  msg: 'Error al consultar listarOrdenes'};
+        return result;
+    }
 }
 
 export default TrazabilidadPendientesHelper;

@@ -1,7 +1,17 @@
 <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css" integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous">
 
-<div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px; padding: 1rem;">
+<div style="width: 100%;">
+    <div style="text-align: center; padding-bottom: 5px;">
+        <h1 style="margin-bottom:5px; display: inline;">Producto agotado</h1>
+        <button mat-icon-button class="close-button" [mat-dialog-close]="true">
+            <mat-icon class="close-icon" color="warn">close</mat-icon>
+        </button>
+        <hr class="style-gradient-blue" style="width: 100%; padding-bottom: 5px;"/>
+    </div>
+</div>
 
+<div style="display: flex;flex-direction: column; margin:1rem auto; max-width: 600px; padding: 1rem;">
+    <mat-label>Suba aquí la carta del producto agotado.</mat-label>
     <div class="container" appDnd (fileDropped)="onChange($event)" style="margin-top: 20px;">
         <input type="file" #fileDropRef id="fileDropRef" (change)="onChange($event)"/>
         <svg xmlns="http://www.w3.org/2000/svg" width="63" height="64" viewBox="0 0 63 64">

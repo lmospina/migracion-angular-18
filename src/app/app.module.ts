@@ -237,11 +237,12 @@ import { FacturasGeneradasFactProveedoresComponent } from './component_modules/F
 import { T001Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/t001/t001.component';
 import { listarProductosT001 } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/t001/listar-productos/listar-productos.component';
 import { TrazabilidadPendientesComponent } from './component_modules/pendientes/trazabilidad-pendientes/trazabilidad-pendientes.component';
-import { PedidoBodega } from './component_modules/pendientes/trazabilidad-pendientes/pedidoBodega/pedido-bodega.component'
-import { IngresarTraslado } from './component_modules/pendientes/trazabilidad-pendientes/traslado/ingresar-traslado.component'
-import { Compras } from './component_modules/pendientes/trazabilidad-pendientes/compras/compras.component'
-import { EnFarmacia } from './component_modules/pendientes/trazabilidad-pendientes/enFarmacia/en-farmacia.component'
+import { PedidoBodega } from './component_modules/pendientes/trazabilidad-pendientes/tramite-pendientes/pedidoBodega/pedido-bodega.component'
+import { IngresarTraslado } from './component_modules/pendientes/trazabilidad-pendientes/tramite-pendientes/traslado/ingresar-traslado.component'
+import { Compras } from './component_modules/pendientes/trazabilidad-pendientes/tramite-pendientes/compras/compras.component'
+import { EnFarmacia } from './component_modules/pendientes/trazabilidad-pendientes/tramite-pendientes/enFarmacia/en-farmacia.component'
 import { Agotado } from './component_modules/pendientes/trazabilidad-pendientes/agotado/agotado.component'
+import { TramitePendientesComponent } from './component_modules/pendientes/trazabilidad-pendientes/tramite-pendientes/tramite-pendientes.component'
 @NgModule({
   declarations: [
     AppComponent,
@@ -464,6 +465,7 @@ import { Agotado } from './component_modules/pendientes/trazabilidad-pendientes/
     EnFarmacia,
     Compras,
     Agotado,
+    TramitePendientesComponent
   ],
   imports: [
     HttpClientModule,

@@ -412,7 +412,58 @@ class Query {
         return await this.Glb.rawSelectResponse(query);
     }
 
+    async listarTrasladosId(transaccion = null) {
+        var query = knex('inv_bodegas_movimiento_traslados_farmacia')
+            .select('empresa_id', 'prefijo', 'numero')
+            .select(knex.raw('empresa_id || prefijo || numero AS traslado_id'))
+            .where({
+                empresa_id: 'FD',
+                prefijo: 'ETF'
+            })
+            .orderBy('numero', 'desc')
+            .limit(1000);
 
+        if (transaccion) query.transacting(transaccion);
+        // console.log("Query de obtenerTraslados", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al obtener los traslados', null, null, transaccion);
+    }
+
+    async listarPedidosDuana(transaccion = null) {
+        var query = knex('ventas_ordenes_pedidos')
+            .select('pedido_cliente_id AS pedido_id')
+            .orderBy('pedido_cliente_id', 'desc')
+            .limit(1000);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de listarPedidosDuana", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al obtener los traslados', null, null, transaccion);
+    }
+
+    async listarPedidosFarmacia(transaccion = null) {
+        var query = knex('solicitud_productos_a_bodega_principal')
+            .select('solicitud_prod_a_bod_ppal_id AS pedido_id')
+            .orderBy('solicitud_prod_a_bod_ppal_id', 'desc')
+            .limit(1000);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de listarPedidosFarmacia", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al obtener los traslados', null, null, transaccion);
+    }
+
+    async listarOrdenes(transaccion = null) {
+        var query = knex('compras_ordenes_pedidos')
+            .select('orden_pedido_id AS orden_id')
+            .orderBy('orden_pedido_id', 'desc')
+            .limit(1000);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de listarOrdenes", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al obtener los traslados', null, null, transaccion);
+    }
 }
 
 export default Query;

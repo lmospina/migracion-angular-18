@@ -60,7 +60,11 @@ const ApiRoutes = {
         cambiarPassword: ruta('cambiarPassword', auth, false)
     },
     trazabilidadPendientes:{
-        listarPendientes: ruta('listarPendientes', pendientes)
+        listarPendientes: ruta('listarPendientes', pendientes),
+        listarTrasladosId: ruta('listarTrasladosId', pendientes),
+        listarPedidosDuana: ruta('listarPedidosDuana', pendientes),
+        listarPedidosFarmacia: ruta('listarPedidosFarmacia', pendientes),
+        listarOrdenes: ruta('listarOrdenes', pendientes),
     },
     ordenesCompra : {
         listarRecepciones: ruta('obtenerRegistrosRecepcion', ordenesC),

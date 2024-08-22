@@ -10,11 +10,8 @@ import { environment } from '../../../../environments/environment';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import ComunicacionesService from '../../../services/comunicaciones.service';
-import {IngresarTraslado} from './traslado/ingresar-traslado.component'
-import { PedidoBodega } from './pedidoBodega/pedido-bodega.component';
-import { Compras } from './compras/compras.component';
-import { EnFarmacia } from './enFarmacia/en-farmacia.component';
 import { Agotado } from './agotado/agotado.component';
+import { TramitePendientesComponent } from './tramite-pendientes/tramite-pendientes.component';
 
 
 @Component({
@@ -120,6 +117,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         let nombreCentroUtilidad = this.centrosUtilidad.filter(item => { return item.centro_utilidad_id == this.centroUtilidadSeleccionado })[0].descripcion;
         this.nombreCentroUtilidad = this.texto.recortarTexto(nombreCentroUtilidad);
 
+        console.log(this.centrosUtilidad)
         this.bodegas = [];
         this.bodegaSeleccionada = "";
         this.nombreBodega = "";
@@ -162,12 +160,12 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
         if (opcion == 1) {
 
-            const dialogRef = this.dialog.open(IngresarTraslado, {
+            const dialogRef = this.dialog.open(TramitePendientesComponent, {
                 data: data,
                 maxWidth: '95vw',
                 maxHeight: '95vh',
-                width: '30%',
-                height: '30%',
+                width: '740px',
+                height: '250px',
                 disableClose: true,
             })
 
@@ -177,35 +175,9 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
         } else if (opcion == 2) {
 
-            const dialogRef = this.dialog.open(PedidoBodega, {
-                data: data,
-                maxWidth: '95vw',
-                maxHeight: '95vh',
-                width: '30%',
-                height: '30%',
-                disableClose: true,
-            })
-
-            dialogRef.afterClosed().subscribe(async result => {
-                console.log("dialogRef.afterClosed ------------------- ", result);
-            })
+            //Cambiar estado a no reclama cuando se descarta y editar consulta para que no me traiga los no reclama
 
         } else if (opcion == 3) {
-
-            const dialogRef = this.dialog.open(Compras, {
-                data: data,
-                maxWidth: '95vw',
-                maxHeight: '95vh',
-                width: '30%',
-                height: '30%',
-                disableClose: true,
-            })
-
-            dialogRef.afterClosed().subscribe(async result => {
-                console.log("dialogRef.afterClosed ------------------- ", result);
-            })
-
-        } else if (opcion == 4) {
 
             const dialogRef = this.dialog.open(Agotado, {
                 data: data,
@@ -213,21 +185,6 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
                 maxHeight: '95vh',
                 width: '32%',
                 height: '50%',
-                disableClose: true,
-            })
-
-            dialogRef.afterClosed().subscribe(async result => {
-                console.log("dialogRef.afterClosed ------------------- ", result);
-            })
-
-        } else if (opcion == 5) {
-
-            const dialogRef = this.dialog.open(EnFarmacia, {
-                data: data,
-                maxWidth: '95vw',
-                maxHeight: '95vh',
-                width: '30%',
-                height: '30%',
                 disableClose: true,
             })
 

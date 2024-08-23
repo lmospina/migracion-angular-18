@@ -2,17 +2,17 @@
     <div style="width: 100%; display: flex; justify-content: center;">
         <mat-form-field style="width: 40%; padding: 6px" appearance="legacy" class="dft_mr_right_5">
             <mat-label>Numero de pedido a Duana</mat-label>
-            <mat-select [(ngModel)]="pedidoDuanaSeleccionado" name="traslado">
-                <mat-option *ngFor="let pedidoDuana of listaPedidosDuana" [value]="pedidoDuana.pedido_id">
-                    {{pedidoDuana.pedido_id}}
+            <mat-select [(ngModel)]="pedidos.pedidoDuanaSeleccionado" name="traslado" (selectionChange)="enviarDataTramite()">
+                <mat-option *ngFor="let pedidoDuana of listaPedidosDuana" [value]="pedidoDuana.pedido_id_duana">
+                    {{pedidoDuana.pedido_id_duana}}
                 </mat-option>
             </mat-select>
         </mat-form-field>
         <mat-form-field style="width: 40%; padding: 6px" appearance="legacy" class="dft_mr_right_5">
             <mat-label>Numero de pedido a Farmacia</mat-label>
-            <mat-select [(ngModel)]="pedidoFarmaciaSeleccionado" name="traslado">
-                <mat-option *ngFor="let pedidoFarmacia of listaPedidosFarmacia" [value]="pedidoFarmacia.pedido_id">
-                    {{pedidoFarmacia.pedido_id}}
+            <mat-select [(ngModel)]="pedidos.pedidoFarmaciaSeleccionado" name="traslado" (selectionChange)="enviarDataTramite()">
+                <mat-option *ngFor="let pedidoFarmacia of listaPedidosFarmacia" [value]="pedidoFarmacia.pedido_id_farmacia">
+                    {{pedidoFarmacia.pedido_id_farmacia}}
                 </mat-option>
             </mat-select>
         </mat-form-field>

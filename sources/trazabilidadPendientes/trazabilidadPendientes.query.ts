@@ -431,7 +431,7 @@ class Query {
 
     async listarPedidosDuana(transaccion = null) {
         var query = knex('ventas_ordenes_pedidos')
-            .select('pedido_cliente_id AS pedido_id')
+            .select('pedido_cliente_id AS pedido_id_duana')
             .orderBy('pedido_cliente_id', 'desc')
             .limit(1000);
 
@@ -443,7 +443,7 @@ class Query {
 
     async listarPedidosFarmacia(transaccion = null) {
         var query = knex('solicitud_productos_a_bodega_principal')
-            .select('solicitud_prod_a_bod_ppal_id AS pedido_id')
+            .select('solicitud_prod_a_bod_ppal_id AS pedido_id_farmacia')
             .orderBy('solicitud_prod_a_bod_ppal_id', 'desc')
             .limit(1000);
 

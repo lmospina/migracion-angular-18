@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, Output, EventEmitter  } from '@angular/core';
 import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
 import ComunicacionesService from '../../../../../services/comunicaciones.service';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -9,11 +9,16 @@ import { TrazabilidadPendientesService } from 'src/app/services/trazabilidadPend
   templateUrl: './pedido-bodega.component.html',
 })
 export class PedidoBodega implements OnInit {
+    @Output('dataTraslado') dataTraslado = new EventEmitter<any>()
 
     pedidoDuanaSeleccionado: string = "";
     pedidoFarmaciaSeleccionado: string = "";
     listaPedidosDuana: Array<any> = [];
     listaPedidosFarmacia: Array<any> = [];
+    pedidos = {
+        pedidoDuanaSeleccionado: '',
+        pedidoFarmaciaSeleccionado: ''
+    }
 
     //--------------------------Variables y Constructor--------------------------//
 
@@ -21,7 +26,6 @@ export class PedidoBodega implements OnInit {
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
         private TrazabilidadPendientesService: TrazabilidadPendientesService,
-        private comunicacionesService:ComunicacionesService,
         private _snackBar: SnackBarService,
     ) { }
 
@@ -38,6 +42,11 @@ export class PedidoBodega implements OnInit {
 
         console.log(this.listaPedidosDuana)
         console.log(this.listaPedidosFarmacia)
+    }
+
+    enviarDataTramite() {
+        const datosTraslado = this.pedidos;
+        this.dataTraslado.emit(this.pedidos);
     }
 
     //-----------------------------------Tabla-----------------------------------//

@@ -1,6 +1,5 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, Output, EventEmitter  } from '@angular/core';
 import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
-import ComunicacionesService from '../../../../../services/comunicaciones.service';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TrazabilidadPendientesService } from 'src/app/services/trazabilidadPendientes/trazabilidadPendientes.service';
 
@@ -9,7 +8,7 @@ import { TrazabilidadPendientesService } from 'src/app/services/trazabilidadPend
   templateUrl: './compras.component.html',
 })
 export class Compras implements OnInit {
-
+    @Output('dataTraslado') dataTraslado = new EventEmitter<any>()
     //--------------------------Variables y Constructor--------------------------//
     ordenCompraSeleccionado: string = "";
     listaOrdenesCompra: Array<any> = [];
@@ -17,7 +16,6 @@ export class Compras implements OnInit {
 
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
-        private comunicacionesService:ComunicacionesService,
         private TrazabilidadPendientesService: TrazabilidadPendientesService,
         private _snackBar: SnackBarService,
     ) { }
@@ -31,6 +29,11 @@ export class Compras implements OnInit {
         this.listaOrdenesCompra = ordenes.payload
 
         console.log(this.listaOrdenesCompra)
+    }
+
+    enviarDataTramite() {
+        const datosTraslado = this.ordenCompraSeleccionado;
+        this.dataTraslado.emit(datosTraslado);
     }
 
     //-----------------------------------Tabla-----------------------------------//

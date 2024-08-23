@@ -15,11 +15,11 @@ export class IngresarTraslado implements OnInit {
     trasladoSeleccionado: string = "";
     listaTraslados: Array<any> = [];
 
+
     constructor(
         @Inject(MAT_DIALOG_DATA) public data: any,
         private TrazabilidadPendientesService: TrazabilidadPendientesService,
-        private comunicacionesService: ComunicacionesService,
-        private _snackBar: SnackBarService
+        private _snackBar: SnackBarService,
     ) { }
 
     //---------------------------------Funciones---------------------------------//
@@ -29,6 +29,7 @@ export class IngresarTraslado implements OnInit {
         var traslados = await this.TrazabilidadPendientesService.get('listarTrasladosId', null)
 
         this.listaTraslados = traslados.payload
+
 
     }
 

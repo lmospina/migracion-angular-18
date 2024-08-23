@@ -39,9 +39,21 @@ export class ListarProductosDocumentosComponent implements OnInit {
     ];
     tipoProducto: string = '';
     opcionesJustificacion: Array<any> = [
-        { value: 'opcion1', label: 'Opción 1' },
-        { value: 'opcion2', label: 'Opción 2' },
-        { value: 'opcion3', label: 'Opción 3' },
+        { value: 'A-TROCADO POR DIGITACION', label: 'A-TROCADO POR DIGITACION' },
+        { value: 'B-TROCADO POR DISPENSACION', label: 'B-TROCADO POR DISPENSACION' },
+        { value: 'C-DOBLE INGRESO', label: 'C-DOBLE INGRESO' },
+        { value: 'D-NOVEDAD EN RECEPCION DE PEDIDOS', label: 'D-NOVEDAD EN RECEPCION DE PEDIDOS' },
+        { value: 'E-DISPENSACION NO FACTURADO', label: 'E-DISPENSACION NO FACTURADO' },
+        { value: 'F-FACTURA NO DISPENSADA', label: 'F-FACTURA NO DISPENSADA' },
+        { value: 'G-DEVOLUCION NO INGRESADA', label: 'G-DEVOLUCION NO INGRESADA' },
+        { value: 'H-TRASLADO NO LEGALIZADO', label: 'H-TRASLADO NO LEGALIZADO' },
+        { value: 'V1-BAJAROTACION', label: 'V1-BAJAROTACION' },
+        { value: 'V2-RECIBO PROXIMO A VENCERSE', label: 'V2-RECIBO PROXIMO A VENCERSE' },
+        { value: 'V3-RECIBO VENCIDO', label: 'V3-RECIBO VENCIDO' },
+        { value: 'V4-NO REPORTADO O IDENTIFICADO', label: 'V4-NO REPORTADO O IDENTIFICADO' },
+        { value: 'A1-MANIPULACION AL DISPENSAR', label: 'A1-MANIPULACION AL DISPENSAR' },
+        { value: 'A2-MANIPULACION AL ALMACENAR O SURTIR ', label: 'A2-MANIPULACION AL ALMACENAR O SURTIR' },
+        { value: 'A3-RECIBIDO AVERIADO', label: 'A3-RECIBIDO AVERIADO' },
         // Agrega más opciones según sea necesario
     ];
 

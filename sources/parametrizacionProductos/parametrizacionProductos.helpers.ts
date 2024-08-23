@@ -115,11 +115,14 @@ class ParametrizacionProductosHelper {
 
     async agregarProducto(obj){
         console.log('obj en agregarProducto helpers ++++++++++++++++', obj);
-        
         const result = await this.ParametrizacionProductosQuery.agregarProducto(obj);
         return result;
-        
-        
+    }
+
+    async agregarProductoFile(obj){
+        console.log('obj en agregarProductoFileeeee helpers ---******-----------------', obj);
+        const result = await this.ParametrizacionProductosQuery.agregarProducto(obj);
+        return result;
     }
 
     async actualizarPrecioPactado(obj){

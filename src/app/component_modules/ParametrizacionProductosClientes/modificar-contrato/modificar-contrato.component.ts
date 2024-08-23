@@ -14,6 +14,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { Observable } from 'rxjs';
 import { HttpClientModule } from '@angular/common/http';
 import { BrowserModule } from '@angular/platform-browser';
+import { DialogExcelUploadComponent } from '../../../component_utilities/dialog-excel-upload/dialog-excel-upload.component';
 
 interface Food {
   value: string;
@@ -72,6 +73,8 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
   
   }
 
+  vav: any;
+  resultadoFile: any;
   mostrarTablaYBoton: boolean = false;
   filtroBusqueda:string = '';
   filtroBusqueda1:string = '';
@@ -259,7 +262,9 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
         agregar: false,
       };
     });
-    console.log('listaProductosAgregar ', this.listaProductosAgregar);
+    console.log('listaProductosAgregar  en listarProductosAgregar xdxdxdxdxdxd', this.listaProductosAgregar);  
+
+
   }
 
   async actualizarPrecioPactado(row: any) {
@@ -336,6 +341,9 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
       ip: this.ip,
     }));
   
+    console.log();
+    
+
     // Validar y enviar cada producto individualmente
     for (let productoSeleccionado of obj) {
       const precio_venta1 = parseFloat(productoSeleccionado.precio_pactado);
@@ -374,7 +382,99 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
   
 
 
-  
+  async agregarProductoFile(productos) {
+    console.log("agregarProductoFile productos ------------------->>>>>>>", productos);
+    
+    let objeto = {
+        contratoId: this.data.numero_contrato,
+        filtroBusqueda: null,
+        filtroBusqueda1: null,
+        filtroBusqueda2: null,
+        filtroBusqueda3: null,
+        contrato_cliente_id: this.data.numero_contrato,
+    };
+
+    let listar = await this.service.get('listarProductosAgregar', objeto);
+    if (this._snackBar.valError(listar)) return;
+
+    console.log('listar en agregarProductoFile', listar);
+
+    // Mapeo de productos del Excel con los datos adicionales
+    let productosConDetalles = productos.map(producto => {
+        let detalle = listar.response.find(item => item.codigo === producto.codigo_producto);
+
+        if (!detalle) {
+            console.error(`No se encontró el detalle para el producto con código: ${producto.codigo_producto}`);
+            return null;
+        }
+
+        return {
+            contrato_cliente_id: this.data.numero_contrato,
+            codigo_producto: producto.codigo_producto,
+            justificacion: producto.justificacion,
+            precio_pactado: producto.precio_pactado,
+            filtroBusqueda1: producto.codigo_producto,
+            descripcion: detalle.descripcion,
+            requiere_autorizacion: detalle.requiere_autorizacion,
+            costo_ultima_compra: detalle.costo_ultima_compra
+        };
+    }).filter(producto => producto !== null); // Filtramos productos sin detalle
+
+    console.log('agregarProductoFile objj-+++++++++++++++>>>>>>>>>>>>>>>', productosConDetalles);
+
+    for (let productoSeleccionado of productosConDetalles) {
+        const precio_venta1 = parseFloat(productoSeleccionado.precio_pactado);
+        const justificacion1 = productoSeleccionado.justificacion;
+
+        if (!precio_venta1 || isNaN(precio_venta1)) {
+            this._snackBarA.open('Debe ingresar un precio de venta para el producto seleccionado.', 'Cerrar', {
+                duration: 4500,
+                verticalPosition: 'top'
+            });
+            return;
+        }
+
+        let result = await this.service.post('agregarProducto', productoSeleccionado);
+        if (this._snackBar.valError(result)) return;
+
+        this._snackBar.open(`El producto fue agregado con éxito`);
+    }
+
+    if (productosConDetalles.length === 0) {
+        console.error('No se encontraron productos para agregar.');
+        return;
+    }
+
+    // Actualizar la lista de productos en la tabla
+    this.listaProductosAgregar = [
+        ...this.listaProductosAgregar,
+        ...productosConDetalles.map(producto => ({
+            codigo: producto.codigo_producto,
+            justificacion: producto.justificacion,
+            precio_venta: producto.precio_pactado,
+            filtroBusqueda1: producto.filtroBusqueda1,
+            descripcion: producto.descripcion,
+            requiere_autorizacion: producto.requiere_autorizacion,
+            costo_ultima_compra: producto.costo_ultima_compra,
+            agregar: true,
+        }))
+    ];
+
+    console.log('listaProductosAgregar actualizada ', this.listaProductosAgregar);
+
+    // Actualizar la lista de productos en el contrato
+    this.listadoProductosContrato();
+    this.mostrarTablaYBoton = true;
+  }
+
+
+  async openUploadFile() {
+    let columnas = ['codigo_producto', 'precio_pactado', 'justificacion'];
+    const dialogRef = this.dialog.open(DialogExcelUploadComponent, {
+        data: {ctrl: this, metodo: this.agregarProductoFile, columnas, title: 'Cargar productos cotización', descripcion: 'Solo se agregaran a la cotización los productos que son 100% validos.'}, 
+        disableClose: true
+    });
+  }
 
   async RemoveProductAlert(row) {
     const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: { title: `¿Estas seguro de eliminar el Producto?`, mensaje: `Desea eliminar el producto ${row.codigo_producto}?` } });
@@ -410,8 +510,6 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
 
     if (this._snackBar.valError(result)) return;
     this._snackBar.open('Los productos fueron eliminados con exito');
-
-
   }
 
   async removeAllProductsAlert() {
@@ -541,7 +639,21 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
             verticalPosition: 'top'
         });
     }
+  }
+
+
 }
 
+export class ErroresArchivoPlanoClientes {
 
+  constructor(
+  public dialogRef: MatDialogRef<ErroresArchivoPlanoClientes>,
+  @Inject(MAT_DIALOG_DATA) public data: any,
+  ) {
+      console.log(this.data);
+  }
+
+  onNoClick(): void {
+      this.dialogRef.close();
+  }
 }

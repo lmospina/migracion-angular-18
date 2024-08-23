@@ -95,6 +95,15 @@ export default class ParametrizacionProductosController {
         console.log('obj controller agregarProducto**************', obj);
     }
 
+    async agregarProductoFile(req:Request, res: Response){
+        let obj:any = req.body;
+
+        obj['ip'] = req.socket.remoteAddress;
+        let response = await this.ParametrizacionProductosHelper.agregarProductoFile(obj);
+        res.send(this.Global.r({response}));
+        console.log('obj controller agregarProducto**************', obj);
+    }
+
     async removeProduct(req:Request, res:Response){
         let obj: any = req.body;
         let response = await this.ParametrizacionProductosHelper.ParametrizacionProductosQuery.removeProduct(obj);

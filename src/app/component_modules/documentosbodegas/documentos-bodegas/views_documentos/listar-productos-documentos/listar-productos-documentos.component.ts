@@ -8,6 +8,7 @@ import { E007Component } from '../e007/e007.component';
 import { ListarSeleccionarLoteDocumentosComponent } from '../listar-seleccionar-lote-documentos/listar-seleccionar-lote-documentos.component';
 import Tabla from 'src/app/helpers_g/tabla';
 import { differenceInDays, format } from 'date-fns';
+import { E003Service } from 'src/app/services/bodegas/E003/e003.service';
 
 @Component({
     selector: 'app-listar-productos-documentos',
@@ -59,6 +60,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
     constructor(
         private ListarClientesDocumentosService: ListarClientesDocumentosService,
+        private E003Service: E003Service,
         private dialogRef: MatDialogRef<ListarProductosDocumentosComponent>,
         public dialog: MatDialog,
         @Inject(MAT_DIALOG_DATA) public data: any,
@@ -358,12 +360,24 @@ export class ListarProductosDocumentosComponent implements OnInit {
             fecha_vencimiento: this.formatearFecha(producto.fecha_vencimiento)
         }
 
-        console.log(obj)
-
         let agregarItem = await this.ListarClientesDocumentosService.post('agregarItem', obj, 'E003');
         if (this._snackBar.valError(agregarItem)) return;
-
         this._snackBar.open(`producto agregado correctamente`, 's');
+
+        var autorizadoCI = this.data.autorizaciones.usuario_control_interno
+
+        if(autorizadoCI != null){
+            obj = {
+                doc_tmp_id: this.data.doc_tmp_id
+            }
+            let eliminarAutorizacionCI = await this.E003Service.put('eliminarAutorizacionCI', obj, this.data.doc_tmp_id);
+
+            if (eliminarAutorizacionCI.payload) {
+                this._snackBar.open("Se ha eliminado la autorización por control interno para este documento", "w")
+            } else return
+
+        }
+
         this.onClose()
 
     }
@@ -460,6 +474,7 @@ export class ListarProductosDocumentosComponent implements OnInit {
 
 
     ngOnInit(): void {
+        console.log(this.data)
         this.tipo_doc = this.data.tipo_doc;
         this.tiposBusquedaProducto()
         console.log("data en listarProductosBodegas>>> ", this.data);

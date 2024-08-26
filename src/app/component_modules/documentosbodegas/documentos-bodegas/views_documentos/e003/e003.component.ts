@@ -108,7 +108,7 @@ export class E003Component implements OnInit {
     /**
      * abre el modal para gestionar la busqueda y seleccion del producto
      */
-    btn_seleccionar_productos() {
+    async btn_seleccionar_productos() {
 
         if (this.doc_tmp_id != null && this.doc_tmp_id != "") {
             this.verificarAutorizaciones()
@@ -157,6 +157,10 @@ export class E003Component implements OnInit {
 
         let esAutorizado = await this.E003Service.get('verificarAutorizacion', obj);
         this.autorizaciones = esAutorizado.payload[0]
+        this.data = {
+            ...this.data,
+            autorizaciones: this.autorizaciones
+        };
     }
     /**
      * metodo que elimina un producto registrado en el documento

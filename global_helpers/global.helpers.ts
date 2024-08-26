@@ -162,6 +162,8 @@ class Global {
             let promesa_1;
             let promesa_2;
 
+            console.log(obj)
+
             const html = this.jsrender.templates(htmlUrl).render(data, helpers);
 
             if (obj.makeHtml) {
@@ -528,6 +530,7 @@ class Global {
     //Cosa valor obj {op: 'codigoProducto', txt: 'codigo producto', parent: 'clienteSeleccionado'},
     validarCampos(data:any,campos:any[]){
         let resp = '';
+        console.log(campos)
         //Realiza en los campos un recorrido para asi buscar verificar cada uno en el obj
         campos.forEach(item => {
             //en txt la mayoria de ocaciones viene el nombre del campo pero en caso que sea una funcion en txt viene el texto completo

@@ -20,12 +20,12 @@ class I007Helper {
         var validacionFactura = await this.I007Query.validarFacturacionFactura(obj);
         console.log("validacionFactura >>> ", validacionFactura);
         if (validacionFactura.length > 0) { throw { msg: 'Ya se facturo esta factura, no se puede ingresar productos bonificados.'}};
-        
+
         var validacionIngresoProveedor = await this.I007Query.validarIngresoProveedor(obj);
         if (validacionIngresoProveedor.length == 0) { throw { msg: 'El ingreso no pertenece al proveedor.'}};
-       
+
         var validacionIngresoBonificadosExixtentes = await this.I007Query.validarIngresoBonificadosExixtentes(obj);
-        if (validacionIngresoBonificadosExixtentes.length > 0 &&  
+        if (validacionIngresoBonificadosExixtentes.length > 0 &&
             (validacionIngresoBonificadosExixtentes[0].prefijo_bonificado != null &&
             validacionIngresoBonificadosExixtentes[0].numero_bonificado != null)
             ) { throw { msg: 'la factura ya cuenta con otros ingresos bonificados, no se puede agregar mas.'}};
@@ -36,7 +36,7 @@ class I007Helper {
     async crearDocumento(obj)
     {
         console.log("veamos el obj de cre >>>>>>>>>>>>>>>>>> ", obj);
-        
+
         let trx = await this.I007Query.knex.transaction();
 
         try {
@@ -63,7 +63,7 @@ class I007Helper {
 
             if ('esBonificado' in obj && obj.esBonificado == true) {
                 console.log("entramos en bonificacion!!!!!!!!!!!!!!!!!!");
-                
+
 
                 if (!('prefijoIngreso' in obj) || !('numeroIngreso' in obj)) { throw { msg: 'faltan campos de bonificacion'}}
 
@@ -75,7 +75,7 @@ class I007Helper {
                var actualizarCostoUltimaCompra = await this.__actualizarCostoUltimaCompra(parametros,trx);
 
             }
-            
+
             await this.I007Query.agregarMovimientoPrestamo(parametros,trx);
             await this.I007Query.eliminarPrestamoTemporal(parametros,trx);
             await this.I007Query.eliminarDocumentoTemporal_d(parametros,trx);
@@ -92,9 +92,9 @@ class I007Helper {
                 tipo_id_tercero: obj.tipo_id_tercero,
                 tercero_id: obj.tercero_id,
             }
-            
+
             var pdf = await this.docBodHelpers.generarPDfDocumentoBodega(objDoc);
-           
+
             console.log("doc >>>>>>>>>>> ",pdf);
             return pdf.payload;
 
@@ -116,7 +116,7 @@ class I007Helper {
 
         var bonificados = await this.I007Query.consultar_Productos(doc,transaccion);
         productos['bonificados'] = bonificados;
-        
+
         doc.prefijoDocumento = obj.prefijoIngreso;
         doc.numeracionDocumento = obj.numeroIngreso;
 
@@ -147,17 +147,17 @@ class I007Helper {
                     'empresa': boni.empresa_id
                 }
                 i++;
-            } 
+            }
         }
         console.log("productos_promediados >>>>>>>> ", productos_promediados);
 
         for (const productoPromediado of productos_promediados) {
-            
+
             await this.I007Query.actualizar_costo_bonificado(productoPromediado.prefijoIngreso, productoPromediado.numeroIngreso, productoPromediado,transaccion);
             await this.I007Query.actualizar_costo_bonificado(productoPromediado.prefijoBonificado, productoPromediado.numeroBonificado, productoPromediado,transaccion);
             await this.I007Query.actualizar_peultima_compra(productoPromediado,transaccion);
             await this.I007Query.actualizar_ultima_compra(productoPromediado,transaccion);
-            
+
         }
             console.log("Terminamos el __actualizarCostoUltimaCompra");
         return  true;
@@ -171,9 +171,9 @@ class I007Helper {
 
 
         if (diferenciaDeDias <= 0) { throw { msg: 'No se permite trasladar productos vencidos.'}};
-        
+
         obj['total'] = (obj.esBonificado == true) ? 0 : (obj.cantidad * obj.costo);
-        
+
         var obj2 = {...obj};
         obj2.lote = {
             lote:obj.lote,
@@ -182,8 +182,8 @@ class I007Helper {
         let existe_producto = await this.docBodHelpers.consultarItem(obj2);
         if (existe_producto.payload.rows.length > 0) { throw { msg: `El producto ${obj.codigo_producto}  ya se encuentra registrado en el documento de traslado.`}};
         await this.I007Query.agregarItem(obj);
-        
-        
+
+
         return true;
     }
 

@@ -253,7 +253,7 @@ class Query {
             and
                 ${filtrarProductosAgregar3}
             and
-                "a"."codigo_producto" NOT IN (
+                "b"."codigo_producto" NOT IN (
                     select
                         a.codigo_producto
                     from

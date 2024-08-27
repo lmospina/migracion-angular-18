@@ -77,3 +77,22 @@ ngx-datatable {
   background-color: #399039;
 }
 
+::ng-deep .toggle-on .mat-slide-toggle-thumb {
+  background-color: #49c5b6 !important;
+}
+
+::ng-deep .toggle-on .mat-slide-toggle-bar {
+  background-color: #49c5b6 !important;
+}
+
+::ng-deep .toggle-off .mat-slide-toggle-thumb {
+  background-color: #49c5b6 !important;
+}
+
+::ng-deep .toggle-off .mat-slide-toggle-bar {
+  background-color: #49c5b6 !important;
+}
+
+.mi-clase-personalizada .mat-dialog-container {
+  z-index: 0 !important; /* O cualquier otro valor de z-index que prefieras */
+}

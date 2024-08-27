@@ -76,25 +76,27 @@
                 Detalle del contrato </h1>
         </div>
 
-        <app-dft-select-srch-ngx style="width: 20%; height: 50%;margin-left: 5px;" [data]="vendedores"
+        <br>
+
+        <app-dft-select-srch-ngx style="width: 10%; height: 50%;margin-left: 20px;" [data]="vendedores"
             [value]="vendedor" placeholder="Vendedor" class="dft_mr_right_5" [(ngModel)]="vendedores"
             (valueChange)="asignar('vendedor',$event);">
         </app-dft-select-srch-ngx>
 
-        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
             <mat-label>Descripcion contrato</mat-label>
             <input type="text" matInput [(ngModel)]="data.descripcion_contrato">
         </mat-form-field>
 
 
-        <mat-form-field appearance="fill" style="width: 20%; height: 50%; margin-left: 5px;">
+        <mat-form-field appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;">
             <mat-label>Fecha de inicio</mat-label>
             <input matInput [matDatepicker]="pickerInicio" [(ngModel)]="data.fecha_inicio2">
             <mat-datepicker-toggle matSuffix [for]="pickerInicio"></mat-datepicker-toggle>
             <mat-datepicker #pickerInicio></mat-datepicker>
         </mat-form-field>
 
-        <mat-form-field appearance="fill" style="width: 20%; height: 50%; margin-left: 5px;">
+        <mat-form-field appearance="fill" style="width: 12%; height: 50%; margin-left: 20px;">
             <mat-label>Fecha final</mat-label>
             <input matInput [matDatepicker]="pickerFinal" [(ngModel)]="data.fecha_final2">
             <mat-datepicker-toggle matSuffix [for]="pickerFinal"></mat-datepicker-toggle>
@@ -103,43 +105,43 @@
 
         <br>
 
-        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
             <mat-label>Valor Contrato</mat-label>
             <input matInput [(ngModel)]="data.valor_contrato"/>
         </mat-form-field>
 
-        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
             <mat-label>Dias Plazo</mat-label>
             <input type="number" matInput [(ngModel)]="data.dias_plazo"/>
         </mat-form-field>
 
-        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
             <mat-label>Porc. Genericos</mat-label>
             <input type="number" matInput [(ngModel)]="data.porcentaje_genericos" (blur)="formatPercentageInput1()"/>
         </mat-form-field>
 
-        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
             <mat-label>Porc. Marca</mat-label>
             <input type="number" matInput [(ngModel)]="data.porcentaje_marcas" (blur)="formatPercentageInput()"/>
         </mat-form-field>
           
 
-        <mat-form-field style="width: 20%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
             <mat-label>Porc. Insumos</mat-label>
             <input type="number" matInput [(ngModel)]="data.porcentajes_insumos" (blur)="formatPercentageInput2()"/>
         </mat-form-field>
 
-        <mat-form-field style="width: 25%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
             <mat-label>Condiciones cliente</mat-label>
             <input type="text" matInput [(ngModel)]="data.condiciones_cliente"/>
         </mat-form-field>
 
-        <mat-form-field style="width: 25%; height: 50%;margin-left: 5px;" class="dft_mr_top_15 ">
+        <mat-form-field style="width: 12%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
             <mat-label>Observaciones</mat-label>
             <input type="text" matInput [(ngModel)]="data.observaciones"/>
         </mat-form-field>
 
-        <br>
+        <br><br>
 
         <div class="dft_flex dft_column dft_mr_top_10">
 
@@ -160,7 +162,7 @@
             </div>
             
         </div>
-        <br>
+        <br><br>
         <div class="div_center">
             <button mat-stroked-button color="primary" style="height: 30px; width: 100px;"
                 (click)="actualizarContrato()">
@@ -281,8 +283,18 @@
     </div>
     <hr style="width:100%;">
 </div>
+
+<div class="div_center">
+    <mat-slide-toggle 
+        color="primary" 
+        class="modificar-parametrizacion-producto dft_mr_right_5"
+        (change)="onToggleChange($event)">
+        {{ toggleState ? 'archivo plano' : 'formato manual' }}
+    </mat-slide-toggle>
+</div>
+
 <div class="dft_flex dft_column dft_mr_top_10">
-    <div style="width: 100%; text-align: center;">
+    <div *ngIf="!toggleState" style="width: 100%; text-align: center;">
 
         <mat-form-field style="width: 15%; height: 50%;margin-right: 17px !important;" class="dft_mr_top_15 ">
             <mat-label>Clase</mat-label>
@@ -304,15 +316,16 @@
             <input type="text" matInput [(ngModel)]="filtroBusqueda"/>
         </mat-form-field>
 
+        <div class="div_center">
+            <button mat-stroked-button color="primary" style="height: 30px; width: 100px;" (click)="buscarProducto($event)">
+              <span>Buscar</span>
+            </button>
+          </div>
     </div>
 
     <br>
 
-    <div class="div_center">
-        <button mat-stroked-button color="primary" style="height: 30px; width: 100px;" (click)="buscarProducto($event)">
-          <span>Buscar</span>
-        </button>
-      </div>
+
       
       <br>
       
@@ -382,16 +395,12 @@
       
         <br><br>
       
-        <div class="cum">
+    <div class="cum">
           <button mat-raised-button class="agregarBoton" (click)="agregarProducto()">
             <span>Agregar productos al contrato</span>
             <mat-icon>inventory_2</mat-icon>
           </button>
-        </div>
+    </div>
       </div>
       
-      <div style="padding-bottom: 1.34375em; margin: 0em 0.5em">
-        <button mat-button class="_bg_primary _color_white dft_mr_right_5" (click)="openUploadFile()">Subir Plano</button>
-    </div>
-
 </div>

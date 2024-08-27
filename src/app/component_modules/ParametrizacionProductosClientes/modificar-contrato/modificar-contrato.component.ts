@@ -15,6 +15,8 @@ import { Observable } from 'rxjs';
 import { HttpClientModule } from '@angular/common/http';
 import { BrowserModule } from '@angular/platform-browser';
 import { DialogExcelUploadComponent } from '../../../component_utilities/dialog-excel-upload/dialog-excel-upload.component';
+import { MatSlideToggleChange } from '@angular/material/slide-toggle';
+
 
 interface Food {
   value: string;
@@ -73,7 +75,7 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
   
   }
 
-  vav: any;
+toggleState = false;
   resultadoFile: any;
   mostrarTablaYBoton: boolean = false;
   filtroBusqueda:string = '';
@@ -384,7 +386,9 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
 
   async agregarProductoFile(productos) {
     console.log("agregarProductoFile productos ------------------->>>>>>>", productos);
-    
+
+    let errorEnProceso = false;
+
     let objeto = {
         contratoId: this.data.numero_contrato,
         filtroBusqueda: null,
@@ -422,30 +426,32 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
 
     console.log('agregarProductoFile objj-+++++++++++++++>>>>>>>>>>>>>>>', productosConDetalles);
 
+    // Validar todos los productos antes de enviar
     for (let productoSeleccionado of productosConDetalles) {
         const precio_venta1 = parseFloat(productoSeleccionado.precio_pactado);
         const justificacion1 = productoSeleccionado.justificacion;
+        const costo_ultima_compra1 = productoSeleccionado.costo_ultima_compra;
+
+        if (precio_venta1 < costo_ultima_compra1 && (!justificacion1 || justificacion1.length < 20)) {
+            this._snackBarA.open('Debe ingresar una justificación de al menos 20 caracteres si el precio pactado es menor que el costo de la última compra.', 'Cerrar', {
+                duration: 4500,
+                verticalPosition: 'top'
+            });
+            errorEnProceso = true;
+            break; // Detener la validación y no enviar ningún producto
+        }
 
         if (!precio_venta1 || isNaN(precio_venta1)) {
             this._snackBarA.open('Debe ingresar un precio de venta para el producto seleccionado.', 'Cerrar', {
                 duration: 4500,
                 verticalPosition: 'top'
             });
-            return;
+            errorEnProceso = true;
+            break; // Detener la validación y no enviar ningún producto
         }
-
-        let result = await this.service.post('agregarProducto', productoSeleccionado);
-        if (this._snackBar.valError(result)) return;
-
-        this._snackBar.open(`El producto fue agregado con éxito`);
     }
 
-    if (productosConDetalles.length === 0) {
-        console.error('No se encontraron productos para agregar.');
-        return;
-    }
-
-    // Actualizar la lista de productos en la tabla
+    // Actualizar la lista de productos en la tabla independientemente de errores
     this.listaProductosAgregar = [
         ...this.listaProductosAgregar,
         ...productosConDetalles.map(producto => ({
@@ -456,25 +462,57 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
             descripcion: producto.descripcion,
             requiere_autorizacion: producto.requiere_autorizacion,
             costo_ultima_compra: producto.costo_ultima_compra,
-            agregar: true,
+            agregar: true, // Marcar si el producto está listo para ser enviado
         }))
     ];
 
     console.log('listaProductosAgregar actualizada ', this.listaProductosAgregar);
 
+    // Mostrar la tabla incluso si hay errores
+    this.mostrarTablaYBoton = true;
+
+    // Si hubo algún error en la validación, no se envían productos
+    if (errorEnProceso) {
+        console.log('No se enviaron productos debido a errores de validación.');
+        return;
+    }
+
+    // Si la validación fue exitosa, enviar productos
+    for (let productoSeleccionado of productosConDetalles) {
+        let result = await this.service.post('agregarProducto', productoSeleccionado);
+        if (this._snackBar.valError(result)) return;
+
+        this._snackBar.open(`El producto fue agregado con éxito`);
+    }
+
     // Actualizar la lista de productos en el contrato
     this.listadoProductosContrato();
-    this.mostrarTablaYBoton = true;
   }
-
 
   async openUploadFile() {
+    // Limpiar la tabla antes de cargar nuevos productos desde el Excel
+    this.listaProductosAgregar = [];
+    this.mostrarTablaYBoton = false;
+
     let columnas = ['codigo_producto', 'precio_pactado', 'justificacion'];
-    const dialogRef = this.dialog.open(DialogExcelUploadComponent, {
-        data: {ctrl: this, metodo: this.agregarProductoFile, columnas, title: 'Cargar productos cotización', descripcion: 'Solo se agregaran a la cotización los productos que son 100% validos.'}, 
-        disableClose: true
+    const dialogRef = this.dialog.open(DialogExcelUploadComponent,{
+        data: {ctrl: this, metodo: this.agregarProductoFile, columnas, title: 'Cargar productos al contrato', descripcion: 'Solo se agregaran a la cotización los productos que son 100% validos.'}, 
+        disableClose: true,
     });
+}
+
+
+
+  onToggleChange(event: MatSlideToggleChange) {
+    this.toggleState = event.checked;
+    if (this.toggleState) {
+        this.openUploadFile(); // Llama al método si el toggle está en true
+        this.mostrarTablaYBoton = false;
+    } else {
+      this.mostrarTablaYBoton = false;
+    }
   }
+
 
   async RemoveProductAlert(row) {
     const dialogRef = this.dialog.open(DialogConfirmarComponent, { data: { title: `¿Estas seguro de eliminar el Producto?`, mensaje: `Desea eliminar el producto ${row.codigo_producto}?` } });

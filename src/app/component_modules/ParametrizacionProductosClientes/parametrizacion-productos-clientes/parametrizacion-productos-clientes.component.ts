@@ -38,7 +38,7 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
 
 
   @ViewChild('my_table_5', { static: false, read: ElementRef }) my_table_5: ElementRef;
-  page = {limit: this.tabla.limit-11, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1};
+  page = {limit: this.tabla.limit-13, count: this.tabla.limit*2, offset: 0, pageSize: this.tabla.limit, number: 1};
   buscador: any = {};
   filtro: String;
   opened_: boolean;

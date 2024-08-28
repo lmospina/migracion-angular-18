@@ -43,7 +43,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     centroUtilidadSeleccionado = "";
     bodegaSeleccionada = "";
     listadoPendientes: Array<any> = [];
-    columnas: any = { ...this.tabla.columnas };
+    columnas: any = {cols: [], allColumns: [] };
     estadoFormulaSeleccionado = this.opcionEstadoFormula[0].value;
     opened_: boolean;
 
@@ -152,7 +152,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
     }
 
-    async cambiarEstadoPendiente(obj){
+    async cambiarEstadoPendiente(obj) {
         let data = {
             isFromHc: obj.from_hc_pendiente
         }
@@ -175,7 +175,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             })
 
             dialogRef.afterClosed().subscribe(async result => {
-                if(result.success){
+                if (result.success) {
                     this.filtrarBusqueda()
                 }
             })
@@ -197,7 +197,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             })
 
             dialogRef.afterClosed().subscribe(async result => {
-                if(result.success){
+                if (result.success) {
                     this.filtrarBusqueda()
                 }
             })
@@ -205,7 +205,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         }
     }
 
-    async verPDF(base64String){
+    async verPDF(base64String) {
         try {
 
             if (base64String.startsWith('data:application/pdf;base64,')) {
@@ -232,36 +232,67 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         }
     }
 
-    //PENDIENTE POR MODIFICAR para mostrar fecha según los campos que se dejen
-    formatearFecha(dateString) {
-        if (dateString !== "") {
-            const date = new Date(dateString);
-            const day = date.getUTCDate().toString().padStart(2, '0');
-            const month = (date.getUTCMonth() + 1).toString().padStart(2, '0'); // Enero es 0!
-            const year = date.getUTCFullYear();
-            return `${day}/${month}/${year}`;
+    getAlertaFecha(fecha: string) {
+        const fechaActual = new Date();
+        const fechaVencimiento = new Date(fecha);
+
+        const diferenciaMilisegundos = fechaActual.getTime() - fechaVencimiento.getTime();
+
+        const diferenciaHoras = diferenciaMilisegundos / (1000 * 60 * 60);
+
+        if (diferenciaHoras >= 24 && diferenciaHoras < 48) {
+            return 'alerta-24h';
+        } else if (diferenciaHoras >= 48) {
+            return 'alerta-48h';
+        } else {
+            return '';
         }
+    }
+
+    toggle(col) {
+        const isChecked = this.isChecked(col);
+
+        if (isChecked) {
+            const index = this.columnas.cols.findIndex(c => c.name === col.name);
+            if (index !== -1) {
+                col.removedIndex = index;
+                this.columnas.cols = this.columnas.cols.filter(c => c.name !== col.name);
+            }
+        } else {
+            if (col.removedIndex !== undefined) {
+                this.columnas.cols.splice(col.removedIndex, 0, col);
+                delete col.removedIndex;
+            } else {
+                this.columnas.cols.push(col);
+            }
+            this.columnas.cols.sort((a, b) => a.initialIndex - b.initialIndex);
+        }
+    }
+
+    isChecked(col) {
+        return this.columnas.cols.some(c => c.name === col.name);
     }
 
     inicializarTabla() {
         let columns: any = [
-            { name: 'FARMACIA', prop: 'bodegas', width: 100 },
-            { name: 'PACIENTE', prop: 'paciente', width: 200 },
-            { name: 'FORMULA', prop: 'formula_papel', width: 60 },
-            { name: 'DIRECCION', prop: 'direccion_paciente', width: 100 },
-            { name: 'NOMBRE PRODUCTO', prop: 'producto', width: 255 },
-            { name: 'CANT.', prop: 'cantidad', width: 40 },
-            { name: 'ESTADO', prop: 'sw_estado', width: 70 },
-            { name: 'PED. DUANA', prop: 'pedido_duana', width: 105 },
-            { name: 'PED. FARMACIA', prop: 'pedido_farmacia', width: 105 },
-            { name: 'ORDEN COMPRA', prop: 'orden_compra', width: 105 },
-            { name: 'TRASLADO', prop: 'traslado_id', width: 125 },
-            { name: 'OBSERVACION', prop: 'en_farmacia', width: 105 },
-            { name: 'AGOTADO', prop: 'pdf_agotado', width: 50 },
-            { name: '', prop: 'opciones', width: 15 },
+            { name: 'FARMACIA', prop: 'bodegas', width: 100, index: 0 },
+            { name: 'PACIENTE', prop: 'paciente', width: 200, index: 1 },
+            { name: 'FORMULA', prop: 'formula_papel', width: 60, index: 2 },
+            { name: 'DIRECCION', prop: 'direccion_paciente', width: 100, index: 3 },
+            { name: 'NOMBRE PRODUCTO', prop: 'producto', width: 255, index: 4 },
+            { name: 'CANT.', prop: 'cantidad', width: 40, index: 5 },
+            { name: 'ESTADO', prop: 'sw_estado', width: 70, index: 6 },
+            { name: 'PED. DUANA', prop: 'pedido_duana', width: 105, index: 7 },
+            { name: 'PED. FARMACIA', prop: 'pedido_farmacia', width: 105, index: 8 },
+            { name: 'ORDEN COMPRA', prop: 'orden_compra', width: 105, index: 9 },
+            { name: 'TRASLADO', prop: 'traslado_id', width: 125, index: 10 },
+            { name: 'OBSERVACION', prop: 'en_farmacia', width: 105, index: 11 },
+            { name: 'AGOTADO', prop: 'pdf_agotado', width: 50, index: 12 },
+            { name: '', prop: 'opciones', width: 15, index: 13 },
         ];
 
-        this.columnas.cols = columns;
+        this.columnas.cols = [...columns];
+        this.columnas.allColumns = [...columns];
     }
 
 }

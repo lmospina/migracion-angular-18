@@ -118,7 +118,6 @@ class Query {
 			    spbp.estado AS estado_pedido_farmacia,
 			    cop.estado as estado_orden_compra,
 			    ibmtf.sw_estado as estado_traslado,
-                HP.sw_estado as id_estado,
                 HP.hc_pendiente_dispensacion_id AS id_pendiente,
                 TRUE AS from_hc_pendiente,
                 pcte.residencia_direccion as direccion_paciente
@@ -306,7 +305,6 @@ class Query {
 			    spbp.estado AS estado_pedido_farmacia,
 			    cop.estado as estado_orden_compra,
 			    ibmtf.sw_estado as estado_traslado,
-                b.sw_estado as id_estado,
                 b.hc_pendiente_dispensacion_id AS id_pendiente,
                 TRUE AS from_hc_pendiente,
                 pcte.residencia_direccion as direccion_paciente
@@ -480,7 +478,6 @@ class Query {
 			    spbp.estado AS estado_pedido_farmacia,
 			    cop.estado as estado_orden_compra,
 			    ibmtf.sw_estado as estado_traslado,
-                c.sw_estado as id_estado,
                 c.esm_pendiente_dispensacion_id AS id_pendiente,
                 FALSE AS from_hc_pendiente,
                 pcte.residencia_direccion as direccion_paciente

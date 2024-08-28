@@ -45,6 +45,21 @@
     </button>
 </div>
 
+<div class="material" style="position:relative; direction: rtl;">
+    <button mat-stroked-button [matMenuTriggerFor]="menu" style="width: 38px !important; min-width: unset !important;"
+        color="primary" title="Columnas disponibles">
+        <mat-icon style="margin-right: -10px;">visibility</mat-icon>
+        <mat-menu #menu="matMenu" >
+            <ul>
+                <li *ngFor="let col of columnas.allColumns">
+                    <input type="checkbox" [id]="col.name" (click)="toggle(col)" [checked]="isChecked(col)" />
+                    <label class="colnamestatic" [attr.for]="col.name">{{ col.name }}</label>
+                </li>
+            </ul>
+        </mat-menu>
+    </button>
+</div>
+
 <div [ngStyle]="{'padding-top': '10px', 'padding-bottom': '50px'}">
     <ngx-datatable [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}" #my_table_1 class="material striped"
         [rows]="listadoPendientes" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="36"
@@ -55,8 +70,27 @@
                 <ng-container [ngSwitch]="col.prop">
 
                     <ng-container *ngSwitchCase="'paciente'">
-                        <div class="div_center">
-                            <span style="display: inline; margin-right: 3px;">{{ row.afiliado_id }} - {{ row[col.prop] }}</span>
+                        <div id="scrollableDiv" class="div_center scroll-descripcion">
+                            <span style="display: inline; margin: 2px;">{{ row.afiliado_id }} - {{ row[col.prop] }}</span>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'producto'">
+                        <div id="scrollableDiv" class="div_center scroll-descripcion">
+                            <span style="display: inline; margin: 2px;">{{ row[col.prop] }}</span>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'direccion_paciente'">
+                        <div id="scrollableDiv" class="div_center scroll-descripcion">
+                            <span style="display: inline; margin: 2px;">{{ row[col.prop] }}</span>
+                        </div>
+                    </ng-container>
+
+
+                    <ng-container *ngSwitchCase="'formula_papel'">
+                        <div class="div_center" [ngClass]="getAlertaFecha(row.fecha_pendiente)">
+                            <span style="display: inline;">{{ row[col.prop] }}</span>
                         </div>
                     </ng-container>
 
@@ -130,9 +164,8 @@
                         </div>
                     </ng-container>
 
-                    <!-- Caso por defecto -->
                     <ng-container *ngSwitchDefault>
-                        <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align:center">
+                        <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align:center; margin:2px;">
                             {{ row[col['prop']] }}
                         </span>
                     </ng-container>

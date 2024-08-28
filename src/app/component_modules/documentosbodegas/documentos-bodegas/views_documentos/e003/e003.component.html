@@ -1,0 +1,109 @@
+<div style="width: 100%;">
+
+    <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+        <hr style="width:100%;">
+        <div>
+            <p></p>
+            <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                <mat-chip style="width: max-content;
+                            display: block;
+                            text-align: center;
+                            min-width: 800px;
+                            background: hsl(223, 61%, 47%);
+                            color: white;">
+                    PREFIJO {{data.prefijo}} | No. TMP # {{doc_tmp_id}}</mat-chip>
+            </mat-chip-list>
+            <p></p>
+        </div>
+        <hr style="width:100%;">
+    </div>
+
+    <div style="width: 100%;">
+        <div class="form">
+            <div class="container">
+                <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Coordinador o Auxiliar de establecimiento</mat-label>
+                    <input #inputRef6 matInput placeholder="Coordinador o Auxiliar de establecimiento"
+                        [(ngModel)]="valueCoordinadorAuxiliar" [disabled]="disabledCampos"
+                        (valueChange)="asignar('valueCoordinadorAuxiliar', $event)" (click)="inputRef6.select()"
+                        appForceUppercase>
+                </mat-form-field>
+                <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Auditor gestión control interno</mat-label>
+                    <input #inputRef6 matInput placeholder="Auditor gestión control interno" [disabled]="disabledCampos"
+                        [(ngModel)]="valueControlInterno" (valueChange)="asignar('valueControlInterno', $event)"
+                        (click)="inputRef6.select()" appForceUppercase>
+                </mat-form-field>
+                <mat-form-field style="width: 22%;" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Fecha</mat-label>
+                    <input matInput [matDatepicker]="picker" placeholder="Selecciona una fecha"
+                        [disabled]="disabledCampos" [(ngModel)]="fechaSelectivo"
+                        (dateChange)="asignar('fechaSelectiva', $event)">
+                    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                </mat-form-field>
+                <mat-form-field style="width: 34%" class="dft_mr_right_5 dft_mr_left_5">
+                    <mat-label>Observaciones</mat-label>
+                    <textarea matInput placeholder="Ingresar observación" [(ngModel)]="observaciones"
+                        [disabled]="disabledCampos"></textarea>
+                </mat-form-field>
+            </div>
+        </div>
+        <div style="width: 100%;">
+
+            <div>
+                <legend>Lista Productos</legend>
+
+                <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+                    [disabled]="disableBtnProducto()" (click)="btn_seleccionar_productos()">
+                    <span class="glyphicon glyphicon-plus"></span> Buscar Productos
+                </button>
+            </div>
+            <br>
+            <div>
+                <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_
+                    class="material striped" [rows]="listProductoAdd" [headerHeight]="50"
+                    [columnMode]="tabla.ColumnMode.force" [rowHeight]="32" [limit]="tabla.limit" [footerHeight]="50"
+                    [scrollbarH]="tabla.scrollH">
+                    <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of colums.cols" class="dft_row_width"
+                        [name]="col['name']" [width]="col['width']">
+                        <ng-template ngx-datatable-cell-template let-row="row" let-rowIndex="rowIndex"
+                            let-value="value">
+                            <span *ngIf="col['name'] === 'Codigo Producto'" class="ng-star-inserted"
+                                style="padding:0px; text-align: center;">
+                                {{row[col['prop']]}}
+                            </span>
+                            <span
+                                *ngIf="col['name'] !== 'Eliminar' && col['name'] !== 'Codigo Producto' && col['name'] !== 'Fecha vencimiento'"
+                                class="ng-star-inserted" style="padding:0px; text-align: center;">
+                                {{row[col['prop']]}}
+                            </span>
+                            <span *ngIf="col['name'] === 'Fecha vencimiento'"
+                                [ngClass]="getFechaVencimientoClass(row[col['prop']])" class="ng-star-inserted"
+                                style="padding:0px; text-align: center;">
+                                {{formatearFecha(row[col['prop']])}}
+                            </span>
+                            <div *ngIf="col['name'] === 'Eliminar'"
+                                style="display: flex; justify-content: center; align-items: center; height: 100%;">
+                                <button mat-icon-button style="color: red; text-align: center;"
+                                    (click)="eliminarItem(row)">
+                                    <i class="bi bi-x-square-fill"></i>
+                                </button>
+                            </div>
+                        </ng-template>
+                    </ngx-datatable-column>
+                </ngx-datatable>
+            </div>
+        </div>
+    </div>
+</div>
+<div style="position: fixed; bottom: 0; width: 86%; padding-bottom: 0.8%;   text-align: center; ">
+    <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+        [disabled]="disableBtnCrearDoc()" (click)="crearDocumento()">
+        <span class="glyphicon glyphicon-plus"></span> Crear Documento
+    </button>
+    <button type="button" class="_bg_primary _color_white dft_mr_right_5 mat-button mat-button-base"
+        [disabled]="!esTemporal()" (click)="eliminarGetDocTemporal()">
+        <span class="glyphicon glyphicon-plus"></span> Eliminar Temporal
+    </button>
+</div>

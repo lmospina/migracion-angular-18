@@ -101,7 +101,6 @@ class Query {
 
     async ingresarFacturaDetalle(obj, transaccion = null){
         var query= knex("inv_facturas_proveedores_d").insert({
-        
             codigo_producto: obj.codigo_producto,
             porc_iva: obj.porcentaje_gravamen,
             recepcion_parcial_id: obj.recepcion_parcial_id,
@@ -120,48 +119,71 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al insertar el detalle de la factura.', null, null, transaccion);
     }
 
-    async ingresar_factura_detalle(producto, fin, sql, transaccion = null){
+    // async ingresar_factura_detalle(producto, fin, sql, transaccion = null){
+    async ingresar_factura_detalle(productos, transaccion = null){
 
-        if (fin == false) {
+        console.log('productos ::::::::::::::::::::::::::::::::::', productos);
+        // if (fin == false) {
 
-            sql += `
-            INSERT INTO
-            inv_facturas_proveedores_d (
-                codigo_producto,
-                porc_iva,
-                recepcion_parcial_id,
-                cantidad,
-                valor,
-                lote,
-                fecha_vencimiento,
-                numero_factura,
-                codigo_proveedor_id
-            )
-        VALUES
-        (
-            '${ producto.codigo_producto }',
-            ${ producto.porc_iva },
-           ' ${ producto.recepcion_parcial_id }',
-            ${ producto.cantidad },
-            ${ producto.valor },
-            '${ producto.lote }',
-            '${ producto.fecha_vencimiento }',
-            '${ producto.numero_factura }',
-            ${ producto.codigo_proveedor_id }
-        );\n`
+        //     sql += `
+        //     INSERT INTO
+        //     inv_facturas_proveedores_d (
+        //         codigo_producto,
+        //         porc_iva,
+        //         recepcion_parcial_id,
+        //         cantidad,
+        //         valor,
+        //         lote,
+        //         fecha_vencimiento,
+        //         numero_factura,
+        //         codigo_proveedor_id
+        //     )
+        // VALUES
+        // (
+        //     '${ producto.codigo_producto }',
+        //     ${ producto.porc_iva },
+        //    ' ${ producto.recepcion_parcial_id }',
+        //     ${ producto.cantidad },
+        //     ${ producto.valor },
+        //     '${ producto.lote }',
+        //     '${ producto.fecha_vencimiento }',
+        //     '${ producto.numero_factura }',
+        //     ${ producto.codigo_proveedor_id }
+        // );\n`
 
-        // console.log("sql ====  ",sql);
-        return sql;
+        // // console.log("sql ====  ",sql);
+        // return sql;
         
             
-        } else {
-            const query = knex.raw(sql);
+        // } else {
+        //     const query = knex.raw(sql);
 
-            if (transaccion) query.transacting(transaccion);
-            console.log("\n\nQuery de ingresar_factura_detalle ->   ", query.toString());
-            let result = await this.Glb.builderSelectResponse(query, true, transaccion);
-            return this.Glb.checkQueryAll(result, 'Error al insertar la factura detalle', null, null, transaccion);
-        }
+        //     if (transaccion) query.transacting(transaccion);
+        //     console.log("\n\nQuery de ingresar_factura_detalle ->   ", query.toString());
+        //     let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        //     return this.Glb.checkQueryAll(result, 'Error al insertar la factura detalle', null, null, transaccion);
+        // }
+
+        let productosInsert = [];
+        productos.forEach(item => {
+            productosInsert.push({
+                codigo_producto: item.codigo_producto,
+                porc_iva: item.porc_iva,
+                recepcion_parcial_id: item.recepcion_parcial_id,
+                cantidad: item.cantidad,
+                valor: item.valor,
+                lote: item.lote,
+                fecha_vencimiento: item.fecha_vencimiento,
+                numero_factura: item.numero_factura,
+                codigo_proveedor_id: item.codigo_proveedor_id
+            });
+        });
+        console.log('productosInsert ::::::::::::::::::::::::::::::::::', productosInsert);
+
+        var query = knex("inv_facturas_proveedores_d").insert(productosInsert);
+        if (transaccion) query.transacting(transaccion);
+        let result = await this.Glb.builderSelectResponse(query ,true ,transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al insertar la factura detalle', null, null, transaccion);
         
 
     }

@@ -49,6 +49,7 @@ import ABC1Controller from '../routes/documentosBodegas/ABC1.routes';
 import I008Controller from '../routes/documentosBodegas/I008.routes';
 import I011Controller from '../routes/documentosBodegas/I011.routes';
 import E017Controller from '../routes/documentosBodegas/E017.routes';
+import EOO3Controller from '../routes/documentosBodegas/E003.routes'
 import T001Controller from '../routes/documentosBodegas/T001.routes';
 
 //controller
@@ -211,6 +212,7 @@ export class App {
         this.app.use(_path+'/I008', I008Controller);
         this.app.use(_path+'/I011', I011Controller);
         this.app.use(_path+'/E017', E017Controller);
+        this.app.use(_path+'/E003', EOO3Controller);
         this.app.use(_path+'/T001', T001Controller);
         this.app.use(_path+'/sincronizacionDocumentos', sincronizacionDocumentos);
 

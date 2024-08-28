@@ -15,13 +15,11 @@ export class E009Service {
 
   async get(api, obj: any, modulo:any ='E009') {
     var url = ApiRoutes[modulo][api];
-    const response = await this.comunicacionesService.getRequest(url, obj, this.emp);    
+    const response = await this.comunicacionesService.getRequest(url, obj, this.emp);
     return response;
   }
- 
+
   async post(api, obj: any, modulo:any ='E009') {    
-    console.log("estamos aqui!!!!");
-    
     var url = ApiRoutes[modulo][api];
     const response = await this.comunicacionesService.postRequests(url, obj, this.emp);
     return response;

@@ -16,7 +16,7 @@ export class ListarClientesDocumentosService {
   listaCliente = [];
   listaTiposTerceros = [];
   tiposBusquedaProducto = [
-    { value: '0', descripcion: 'descripcion' },
+    { value: '0', descripcion: 'Descripcion' },
     { value: '1', descripcion: 'Codigo' },
     { value: '2', descripcion: 'Molecula' }
   ];
@@ -130,7 +130,7 @@ export class ListarClientesDocumentosService {
 
   /**
    * retorna los filtros para bsucar producto
-   * @returns 
+   * @returns
    */
   async tiposBusquedaProductos() {
 
@@ -142,7 +142,7 @@ export class ListarClientesDocumentosService {
    * @param obj array { tipobusquedaProducto, filtroBusqueda }
    * @param tipobusquedaProducto: string - tipo busqueda (nombree - codito, etc)
    * @param filtroBusqueda: string - valor a ser buscado
-   * @returns 
+   * @returns
    */
   async listarProductos(obj) {
 
@@ -167,7 +167,7 @@ export class ListarClientesDocumentosService {
   /**
    *  lista los lotes
    * @param obj array { codigo }
-   * @returns 
+   * @returns
    */
   async listarLotes(obj) {
     // return this.listaLote;
@@ -193,7 +193,7 @@ export class ListarClientesDocumentosService {
   /**
    * crea temporal del documento
    * @param obj array { tipo_id_tercero, tercero_id, observacion, concepto_egreso_id, bodegas_doc_id }
-   * @returns 
+   * @returns
    */
   async newDocTemporal(obj) {
     var url = ApiRoutes.bodegas.newDocTemporal;
@@ -216,13 +216,13 @@ export class ListarClientesDocumentosService {
 
   /**
    * agrega el producto al temporal
-   * @param obj array { doc_tmp_id, codigo_producto, total_costo, disponible, lote } 
+   * @param obj array { doc_tmp_id, codigo_producto, total_costo, disponible, lote }
    * @param doc_tmp_id : id del temporal del documento
    * @param codigo_producto : codigo del producto que se va aguardar
-   * @param total_costo : valor total 
+   * @param total_costo : valor total
    * @param disponible : cantidad disponile
-   * @param lote: array { tipo_id_tercero, tercero_id, observacion, concepto_egreso_id, bodegas_doc_id } 
-   * @returns 
+   * @param lote: array { tipo_id_tercero, tercero_id, observacion, concepto_egreso_id, bodegas_doc_id }
+   * @returns
    */
   async agregarItem(obj) {
     var url = ApiRoutes.bodegas.agregarItem;
@@ -247,16 +247,16 @@ export class ListarClientesDocumentosService {
 
   async get(api, obj: any, modulo: any ='bodegas') {
     var url = ApiRoutes[modulo][api];
-    const response = await this.comunicacionesService.getRequest(url, obj, this.emp);    
+    const response = await this.comunicacionesService.getRequest(url, obj, this.emp);
     return response;
   }
- 
-  async post(api, obj: any, modulo: any='bodegas') {    
+
+  async post(api, obj: any, modulo: any='bodegas') {
     var url = ApiRoutes[modulo][api];
     const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp);
     return listaProductos;
   }
-  
+
   async put(api, obj: any, id) {
     var url = ApiRoutes.bodegas[api];
     const listaProductos = await this.comunicacionesService.postRequests(url, obj, this.emp, id);

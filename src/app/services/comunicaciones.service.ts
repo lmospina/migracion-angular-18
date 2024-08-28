@@ -66,6 +66,7 @@ export default class ComunicacionesService {
     }
 
     async getRequest(urlString: string, parametros: object = {}, empresa = undefined) {
+        console.log(parametros)
         return await this.makeRequest(urlString, parametros, empresa)
     }
 
@@ -98,6 +99,7 @@ export default class ComunicacionesService {
         Object.keys(params).forEach(propiedad => {
             if (params[propiedad] === null || params[propiedad] === undefined) params[propiedad] = '';
         });
+
         //Setea Información que debe de ir
         let data: any = JSON.parse(localStorage.getItem("data") || '{}');
         let usuario = JSON.parse(localStorage.getItem("usuario") || '{}');

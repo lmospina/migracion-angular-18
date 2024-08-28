@@ -1,41 +1,56 @@
-import { Component, OnInit, Inject, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
 import ComunicacionesService from '../../../../../services/comunicaciones.service';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { TrazabilidadPendientesService } from 'src/app/services/trazabilidadPendientes/trazabilidadPendientes.service';
+import { TrazabilidadPendientesService } from '../../../../../services/trazabilidadPendientes/trazabilidadPendientes.service';
 
 @Component({
     selector: 'app-ingresar-traslado',
     templateUrl: './ingresar-traslado.component.html',
 })
 export class IngresarTraslado implements OnInit {
-    @Output('dataTraslado') dataTraslado = new EventEmitter<any>()
+    @Input() data: any;
     //--------------------------Variables y Constructor--------------------------//
 
-    trasladoSeleccionado: string = "";
+    trasladoSeleccionado: any = {};
     listaTraslados: Array<any> = [];
-
-
     constructor(
-        @Inject(MAT_DIALOG_DATA) public data: any,
         private TrazabilidadPendientesService: TrazabilidadPendientesService,
         private _snackBar: SnackBarService,
     ) { }
 
+
     //---------------------------------Funciones---------------------------------//
 
     async ngOnInit(): Promise<void> {
+        this.trasladoSeleccionado = {
+            empresa_id: this.data.empresa_id_traslado,
+            prefijo: this.data.prefijo_traslado,
+            numero: this.data.numero_traslado,
+            traslado_id: this.data.traslado_id
+        };
 
-        var traslados = await this.TrazabilidadPendientesService.get('listarTrasladosId', null)
+        const traslados = await this.TrazabilidadPendientesService.get('listarTrasladosId', null);
+        this.listaTraslados = traslados.payload;
 
-        this.listaTraslados = traslados.payload
-
-
+        this.trasladoSeleccionado = this.listaTraslados.find(traslado =>
+            traslado.empresa_id === this.trasladoSeleccionado.empresa_id &&
+            traslado.prefijo === this.trasladoSeleccionado.prefijo &&
+            traslado.numero === this.trasladoSeleccionado.numero &&
+            traslado.traslado_id === this.trasladoSeleccionado.traslado_id
+        );
     }
 
-    enviarDataTramite() {
-        const datosTraslado = this.trasladoSeleccionado;
-        this.dataTraslado.emit(datosTraslado);
+    getEmpresaTraslado(): string {
+        return this.trasladoSeleccionado?.empresa_id || '';
+    }
+
+    getPrefijoTraslado(): string {
+        return this.trasladoSeleccionado?.prefijo || '';
+    }
+
+    getNumeroTraslado(): string {
+        return this.trasladoSeleccionado?.numero || '';
     }
 
 

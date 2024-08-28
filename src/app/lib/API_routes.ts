@@ -65,6 +65,10 @@ const ApiRoutes = {
         listarPedidosDuana: ruta('listarPedidosDuana', pendientes),
         listarPedidosFarmacia: ruta('listarPedidosFarmacia', pendientes),
         listarOrdenes: ruta('listarOrdenes', pendientes),
+        guardarTramitePendiente: ruta('guardarTramitePendiente', pendientes),
+        actualizarTramitePendiente: ruta('actualizarTramitePendiente', pendientes),
+        cargarArchivoAgotado: ruta('cargarArchivoAgotado', pendientes),
+        cambiarEstadoPendiente: ruta('cambiarEstadoPendiente', pendientes)
     },
     ordenesCompra : {
         listarRecepciones: ruta('obtenerRegistrosRecepcion', ordenesC),

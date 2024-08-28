@@ -50,6 +50,32 @@ class TrazabilidadPendientesHelper {
         if(result.error) throw {error:true,  msg: 'Error al consultar listarOrdenes'};
         return result;
     }
+
+    async guardarTramitePendiente(obj: any){
+        const result = await this.query.guardarTramitePendiente(obj);
+        if(result.error) throw {error:true,  msg: 'Error al consultar listarOrdenes'};
+        return result;
+    }
+
+    async actualizarTramitePendiente(obj: any){
+        const result = await this.query.actualizarTramitePendiente(obj);
+        if(result.error) throw {error:true,  msg: 'Error al actualizar tramite'};
+        return result;
+    }
+
+    async cargarArchivoAgotado(obj: any){
+        const result = await this.query.cargarArchivoAgotado(obj);
+        if(result.error) throw {error:true,  msg: 'Error al actualizar tramite'};
+        return result;
+    }
+
+    async cambiarEstadoPendiente(obj: any){
+
+        const result = await this.query.cambiarEstadoPendiente(obj);
+        if(result.error) throw {error:true,  msg: 'Error al cambiarEstadoPendiente'};
+        return result;
+    }
 }
+
 
 export default TrazabilidadPendientesHelper;

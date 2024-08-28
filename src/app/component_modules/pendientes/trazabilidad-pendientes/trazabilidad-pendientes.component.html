@@ -46,38 +46,99 @@
 </div>
 
 <div [ngStyle]="{'padding-top': '10px', 'padding-bottom': '50px'}">
-    <ngx-datatable [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" #my_table_1 class="material striped"
+    <ngx-datatable [ngStyle]="{'width': tabla.administrarColumnas.width_tabla}" #my_table_1 class="material striped"
         [rows]="listadoPendientes" [headerHeight]="50" [columnMode]="tabla.ColumnMode.force" [rowHeight]="36"
         [footerHeight]="50" rowHeight="auto" [limit]="25" [scrollbarH]="tabla.scrollH">
         <ngx-datatable-column cellClass="getCellClass" *ngFor="let col of columnas.cols" class="dft_row_width"
             [prop]="col.prop" [name]="col.name" [width]="col.width">
             <ng-template let-row="row" let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
-                <span
-                    *ngIf="col['name'] == 'FEC. FORMULA' || col['name'] == 'FEC. REGISTRO FORM' || col['name'] == 'FEC. ENTREGA'; else defaultTemplate"
-                    title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align:center">
-                    {{ formatearFecha(row[col['prop']]) }}
-                </span>
-                <div class="div_center">
-                    <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" *ngIf="(col.prop == 'opciones')" title="Opciones">
-                      <mat-icon>more_vert</mat-icon>
-                    </button>
-                    <mat-menu #menu="matMenu">
-                      <button mat-menu-item (click)="obtenerOpciones(1, row)">
-                        <span>Trámite</span>
-                      </button>
-                      <button mat-menu-item (click)="obtenerOpciones(2, row)">
-                        <span>Descartar</span>
-                      </button>
-                      <button mat-menu-item (click)="obtenerOpciones(3, row)">
-                        <span>Agotado</span>
-                      </button>
-                    </mat-menu>
-                  </div>
-                <ng-template #defaultTemplate>
-                    <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align:center">
-                        {{ row[col['prop']] }}
-                    </span>
-                </ng-template>
+                <ng-container [ngSwitch]="col.prop">
+
+                    <ng-container *ngSwitchCase="'paciente'">
+                        <div class="div_center">
+                            <span style="display: inline; margin-right: 3px;">{{ row.afiliado_id }} - {{ row[col.prop] }}</span>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'pedido_duana'">
+                        <div class="div_center">
+                            <span style="display: inline; margin-right: 3px;">{{ row[col.prop] }}</span>
+                            <button
+                                class="buttonEstdos _color_white {{ tabla.obtenerEstadoPedido(row.estado_pedido_duana)?.class }}">
+                                {{ tabla.obtenerEstadoPedido(row.estado_pedido_duana)?.cod }}
+                            </button>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'pedido_farmacia'">
+                        <div class="div_center">
+                            <span style="display: inline; margin-right: 3px;">{{ row[col.prop] }}</span>
+                            <button
+                                class="buttonEstdos _color_white {{ tabla.obtenerEstadoPedido(row.estado_pedido_farmacia)?.class }}">
+                                {{ tabla.obtenerEstadoPedido(row.estado_pedido_farmacia)?.cod }}
+                            </button>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'orden_compra'">
+                        <div class="div_center">
+                            <span style="display: inline; margin-right: 3px;">{{ row[col.prop] }}</span>
+                            <button
+                                class="buttonEstdos _color_white {{ tabla.obtenerEstadoCompra(row.estado_orden_compra)?.class }}">
+                                {{ tabla.obtenerEstadoCompra(row.estado_orden_compra)?.cod }}
+                            </button>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'traslado_id'">
+                        <div class="div_center">
+                            <span style="display: inline; margin-right: 3px;">{{ row[col.prop] }}</span>
+                            <button
+                                class="buttonEstdos _color_white {{ tabla.obtenerEstadoCompra(row.estado_traslado)?.class }}">
+                                {{ tabla.obtenerEstadoCompra(row.estado_traslado)?.cod }}
+                            </button>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'pdf_agotado'">
+                        <ng-container *ngIf="row.pdf_agotado">
+                            <div class="div_center">
+                                <button mat-icon-button class="pdf-button" title="Ver PDF" (click)="verPDF(row.pdf_agotado)">
+                                    <mat-icon>picture_as_pdf</mat-icon>
+                                </button>
+                            </div>
+                        </ng-container>
+                    </ng-container>
+
+                    <ng-container *ngSwitchCase="'opciones'">
+                        <div class="div_center">
+                            <button mat-icon-button [matMenuTriggerFor]="menu"
+                                aria-label="Example icon-button with a menu" title="Opciones">
+                                <mat-icon>more_vert</mat-icon>
+                            </button>
+                            <mat-menu #menu="matMenu">
+                                <button mat-menu-item (click)="obtenerOpciones(1, row)">
+                                    <span>Trámite</span>
+                                </button>
+                                <button mat-menu-item *ngIf="!row.id_tramite_pendiente" (click)="obtenerOpciones(2, row)">
+                                    <span>Descartar</span>
+                                </button>
+                                <button mat-menu-item (click)="obtenerOpciones(3, row)">
+                                    <span>Agotado</span>
+                                </button>
+                            </mat-menu>
+                        </div>
+                    </ng-container>
+
+                    <!-- Caso por defecto -->
+                    <ng-container *ngSwitchDefault>
+                        <span title="row[col.prop]" class="ng-star-inserted" style="padding:0px; text-align:center">
+                            {{ row[col['prop']] }}
+                        </span>
+                    </ng-container>
+
+                </ng-container>
+
             </ng-template>
         </ngx-datatable-column>
     </ngx-datatable>

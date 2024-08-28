@@ -50,32 +50,11 @@ td {
     border-collapse: collapse;
 }
 
-.icon-container {
-    display: flex;
-    align-items: center; /* Alinea los íconos verticalmente */
-    position: relative;
-}
-
-.icon-container .error {
-    font-size: 25px;
-    padding-right: 23px;
-}
-
-.icon-container .pdf-button {
+.pdf-button {
     font-size: 20px;
     color: gray;
 }
 
-.icon-container .mat_icon_clock {
-    font-size: 25px;
-    padding-right: 23px;
-}
-
-.icon-container .div_center {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
 
 
 ////

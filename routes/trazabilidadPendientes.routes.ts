@@ -20,6 +20,19 @@ router.route('/listarPedidosFarmacia')
 
 router.route('/listarOrdenes')
     .get((req:any, res:any) => tcWrapper(TrazabilidadPendientes.listarOrdenes, wrap, req, res)());
+
+router.route('/guardarTramitePendiente')
+    .post((req:any, res:any) => tcWrapper(TrazabilidadPendientes.guardarTramitePendiente, wrap, req, res)());
+
+router.route('/actualizarTramitePendiente/:id')
+    .put((req:any, res:any) => tcWrapper(TrazabilidadPendientes.actualizarTramitePendiente, wrap, req, res)());
+
+router.route('/cargarArchivoAgotado/:id')
+    .put((req:any, res:any) => tcWrapper(TrazabilidadPendientes.cargarArchivoAgotado, wrap, req, res)());
+
+router.route('/cambiarEstadoPendiente/:id')
+    .put((req:any, res:any) => tcWrapper(TrazabilidadPendientes.cambiarEstadoPendiente, wrap, req, res)());
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

@@ -52,6 +52,54 @@ export default class trazabilidadPendientesController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
+    async guardarTramitePendiente(req: Request, res: Response) {
+
+        let data: any = req.body
+
+
+        let campos = [
+            {op: 'formula_id', txt: 'Formula Id'},
+            {op: 'codigo_medicamento', txt: 'Codigo Medicamento'}
+        ]
+        let validacion = this.Glb.validarCampos(data, campos);
+        if(validacion) throw {msg: validacion};
+        let response = await this.Helper.guardarTramitePendiente(data);
+        console.log("Aqui estoy enviando la respuesta", res.send)
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async actualizarTramitePendiente(req: Request, res: Response) {
+
+        let data: any = req.body
+
+        data.id = req.params.id
+
+        let response = await this.Helper.actualizarTramitePendiente(data);
+
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async cargarArchivoAgotado(req: Request, res: Response) {
+
+        let data: any = req.body
+
+        data.id = req.params.id
+
+        let response = await this.Helper.cargarArchivoAgotado(data);
+
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
+    async cambiarEstadoPendiente(req: Request, res: Response) {
+        let data: any = req.body
+
+        data.id = req.params.id
+
+        let response = await this.Helper.cambiarEstadoPendiente(data);
+
+        res.send(this.Glb.r({error: false, payload:response}));
+    }
+
 
 
 }

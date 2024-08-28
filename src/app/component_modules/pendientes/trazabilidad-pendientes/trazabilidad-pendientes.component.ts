@@ -117,7 +117,6 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
         let nombreCentroUtilidad = this.centrosUtilidad.filter(item => { return item.centro_utilidad_id == this.centroUtilidadSeleccionado })[0].descripcion;
         this.nombreCentroUtilidad = this.texto.recortarTexto(nombreCentroUtilidad);
 
-        console.log(this.centrosUtilidad)
         this.bodegas = [];
         this.bodegaSeleccionada = "";
         this.nombreBodega = "";
@@ -153,15 +152,21 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
     }
 
-    async obtenerOpciones(opcion, obj) {
-
+    async cambiarEstadoPendiente(obj){
         let data = {
+            isFromHc: obj.from_hc_pendiente
         }
+
+        let result = await this.TrazabilidadPendientesService.put('cambiarEstadoPendiente', data, obj.id_pendiente)
+
+    }
+
+    async obtenerOpciones(opcion, obj) {
 
         if (opcion == 1) {
 
             const dialogRef = this.dialog.open(TramitePendientesComponent, {
-                data: data,
+                data: obj,
                 maxWidth: '95vw',
                 maxHeight: '95vh',
                 width: '740px',
@@ -170,17 +175,20 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             })
 
             dialogRef.afterClosed().subscribe(async result => {
-                console.log("dialogRef.afterClosed ------------------- ", result);
+                if(result.success){
+                    this.filtrarBusqueda()
+                }
             })
 
         } else if (opcion == 2) {
 
-            //Cambiar estado a no reclama cuando se descarta y editar consulta para que no me traiga los no reclama
+            this.cambiarEstadoPendiente(obj)
+            this.filtrarBusqueda()
 
         } else if (opcion == 3) {
 
             const dialogRef = this.dialog.open(Agotado, {
-                data: data,
+                data: obj,
                 maxWidth: '95vw',
                 maxHeight: '95vh',
                 width: '32%',
@@ -189,9 +197,38 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             })
 
             dialogRef.afterClosed().subscribe(async result => {
-                console.log("dialogRef.afterClosed ------------------- ", result);
+                if(result.success){
+                    this.filtrarBusqueda()
+                }
             })
 
+        }
+    }
+
+    async verPDF(base64String){
+        try {
+
+            if (base64String.startsWith('data:application/pdf;base64,')) {
+                base64String = base64String.replace('data:application/pdf;base64,', '');
+            }
+
+            const byteCharacters = atob(base64String);
+            const byteNumbers = new Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            const blob = new Blob([byteArray], { type: 'application/pdf' });
+
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+
+            setTimeout(() => {
+                URL.revokeObjectURL(url);
+            }, 10000); // 10 segundos deberían ser suficientes para abrir el archivo
+        } catch (error) {
+            this._snackBar.open("Error al obtener o procesar el archivo PDF", "w")
+            console.error('Error al obtener o procesar el archivo PDF:', error);
         }
     }
 
@@ -209,27 +246,19 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     inicializarTabla() {
         let columns: any = [
             { name: 'FARMACIA', prop: 'bodegas', width: 100 },
-            { name: 'PACIENTE ID', prop: 'afiliado_id', width: 80 },
-            { name: 'NOMBRE PACIENTE', prop: 'paciente', width: 200 },
-            { name: 'FORMULA', prop: 'formula_papel', width: 70 },
-            { name: 'NOMBRE PRODUCTO', prop: 'producto', width: 250 },
-            { name: 'CANTIDAD', prop: 'cantidad', width: 60 },
-            { name: 'TIPO TRAMITE.', prop: '', width: 100 },
-            { name: 'PED. DUANA', prop: '', width: 100 },
-            { name: 'PED. COSMITET', prop: '', width: 100 },
-            { name: 'ORDEN COMPRA', prop: '', width: 100 },
-            { name: 'OBSERVACION', prop: '', width: 100 },
-            { name: 'ESTADO', prop: 'sw_estado', width: 80 },
-            { name: 'MÁS', prop: 'opciones', width: 20 },
-
-            // { name: 'FEC. FORMULA', prop: 'fecha_formula', width: 90 },
-            // { name: 'FEC. REGISTRO FORM', prop: 'fecha_form', width: 120 },
-            // { name: 'FEC. ENTREGA', prop: 'fecha_entrega', width: 90 },
-            // { name: 'FEC. PENDIENTE', prop: 'fecha_pendiente', width: 120 },
-            // { name: 'PRODUCTO ID', prop: 'producto_id', width: 80 },
-            // { name: 'PLAN', prop: 'plan', width: 90 },
-            // { name: 'ESTADO', prop: 'sw_estado', width: 60 },
-            // { name: 'FEC. DESPACHO', prop: 'fecha_despacho', width: 120 },
+            { name: 'PACIENTE', prop: 'paciente', width: 200 },
+            { name: 'FORMULA', prop: 'formula_papel', width: 60 },
+            { name: 'DIRECCION', prop: 'direccion_paciente', width: 100 },
+            { name: 'NOMBRE PRODUCTO', prop: 'producto', width: 255 },
+            { name: 'CANT.', prop: 'cantidad', width: 40 },
+            { name: 'ESTADO', prop: 'sw_estado', width: 70 },
+            { name: 'PED. DUANA', prop: 'pedido_duana', width: 105 },
+            { name: 'PED. FARMACIA', prop: 'pedido_farmacia', width: 105 },
+            { name: 'ORDEN COMPRA', prop: 'orden_compra', width: 105 },
+            { name: 'TRASLADO', prop: 'traslado_id', width: 125 },
+            { name: 'OBSERVACION', prop: 'en_farmacia', width: 105 },
+            { name: 'AGOTADO', prop: 'pdf_agotado', width: 50 },
+            { name: '', prop: 'opciones', width: 15 },
         ];
 
         this.columnas.cols = columns;

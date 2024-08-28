@@ -1,21 +1,20 @@
-import { Component, OnInit, Inject, Output, EventEmitter  } from '@angular/core';
+import { Component, OnInit, Input  } from '@angular/core';
 import { SnackBarService } from '../../../../../services/snackBar/snack-bar.service';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { TrazabilidadPendientesService } from 'src/app/services/trazabilidadPendientes/trazabilidadPendientes.service';
+import { TrazabilidadPendientesService } from '../../../../../services/trazabilidadPendientes/trazabilidadPendientes.service';
 
 @Component({
   selector: 'app-compras',
   templateUrl: './compras.component.html',
 })
 export class Compras implements OnInit {
-    @Output('dataTraslado') dataTraslado = new EventEmitter<any>()
+    @Input() data: any;
     //--------------------------Variables y Constructor--------------------------//
     ordenCompraSeleccionado: string = "";
     listaOrdenesCompra: Array<any> = [];
 
 
     constructor(
-        @Inject(MAT_DIALOG_DATA) public data: any,
         private TrazabilidadPendientesService: TrazabilidadPendientesService,
         private _snackBar: SnackBarService,
     ) { }
@@ -24,16 +23,19 @@ export class Compras implements OnInit {
     //---------------------------------Funciones---------------------------------//
 
     async ngOnInit(): Promise<void> {
-        var ordenes = await this.TrazabilidadPendientesService.get('listarPedidosDuana', null)
+        this.ordenCompraSeleccionado = this.data.orden_compra
+        // orde_compra y orden_id
+        var ordenes = await this.TrazabilidadPendientesService.get('listarOrdenes', null)
 
         this.listaOrdenesCompra = ordenes.payload
 
-        console.log(this.listaOrdenesCompra)
+        this.ordenCompraSeleccionado = this.ordenCompraSeleccionado
+        ? this.listaOrdenesCompra.find(pedido => pedido.orden_id === this.ordenCompraSeleccionado)?.orden_id || null
+        : null;
     }
 
-    enviarDataTramite() {
-        const datosTraslado = this.ordenCompraSeleccionado;
-        this.dataTraslado.emit(datosTraslado);
+    getOrdenCompra() {
+        return this.ordenCompraSeleccionado
     }
 
     //-----------------------------------Tabla-----------------------------------//

@@ -20,7 +20,8 @@ export class TrazabilidadPendientesService {
 
     async post(api, obj: any) {
         var url = ApiRoutes.trazabilidadPendientes[api];
-        const result = await this.comunicacionesService.postRequests(url, obj, this.emp);
+        console.log("OBJ DEL POST", obj)
+        const result = await this.comunicacionesService.postRequest(url, obj, this.emp);
         return result;
     }
 
@@ -28,6 +29,12 @@ export class TrazabilidadPendientesService {
         var url = ApiRoutes.trazabilidadPendientes[api];
         const result = await this.comunicacionesService.uploadRequest(url, obj, this.emp);
         return result;
+    }
+
+    async put(api, obj: any, id, module = null){
+        let url = ApiRoutes.trazabilidadPendientes[api];
+        const response = await this.comunicacionesService.postRequests(url, obj, this.emp, id);
+        return response;
     }
 
 

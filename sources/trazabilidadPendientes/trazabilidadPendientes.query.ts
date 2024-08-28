@@ -103,7 +103,25 @@ class Query {
                 w.codigo_cum,
                 w.producto_id,
                 pr.descripcion  as presentacion,
-                cana.descripcion  as cod_anatofarmacologico
+                cana.descripcion  as cod_anatofarmacologico,
+                tdp.id as id_tramite_pendiente,
+                tdp.pedido_duana,
+			    tdp.pedido_farmacia,
+			    tdp.orden_compra,
+			    tdp.en_farmacia,
+			    tdp.empresa_id_traslado,
+			    tdp.prefijo_traslado,
+			    tdp.numero_traslado,
+			    tdp.pdf_agotado,
+                tdp.empresa_id_traslado || tdp.prefijo_traslado || tdp.numero_traslado as traslado_id,
+			    vop.estado AS estado_pedido_duana,
+			    spbp.estado AS estado_pedido_farmacia,
+			    cop.estado as estado_orden_compra,
+			    ibmtf.sw_estado as estado_traslado,
+                HP.sw_estado as id_estado,
+                HP.hc_pendiente_dispensacion_id AS id_pendiente,
+                TRUE AS from_hc_pendiente,
+                pcte.residencia_direccion as direccion_paciente
             FROM
                 HC_PENDIENTES_POR_DISPENSAR AS HP
                 INNER JOIN HC_FORMULACION_ANTECEDENTES AS HF ON (
@@ -152,7 +170,50 @@ class Query {
                 left JOIN planes h ON h.plan_id = g.plan_id
                 INNER join bodegas_documentos e on e.bodegas_doc_id = HP.bodegas_doc_id
                 and e.numeracion = HP.numeracion
-                WHERE
+                LEFT JOIN tramites_dispensacion_pendientes tdp ON HP.codigo_medicamento = tdp.codigo_medicamento
+			    AND HF.NUMERO_FORMULA = tdp.formula_id
+                LEFT JOIN (
+                    SELECT
+                        vop.pedido_cliente_id,
+                        vop.estado,
+                        vop.venta_orden_pedido_estado_id
+                    FROM
+                        ventas_ordenes_pedidos_estado vop
+                    INNER JOIN (
+                        SELECT
+                            pedido_cliente_id,
+                            MAX(venta_orden_pedido_estado_id) AS max_id
+                        FROM
+                            ventas_ordenes_pedidos_estado
+                        GROUP BY
+                            pedido_cliente_id
+                    ) latest ON vop.pedido_cliente_id = latest.pedido_cliente_id
+                            AND vop.venta_orden_pedido_estado_id = latest.max_id
+                ) vop ON tdp.pedido_duana = vop.pedido_cliente_id
+			    LEFT JOIN (
+                    SELECT
+                        spbp.solicitud_prod_a_bod_ppal_id,
+                        spbp.estado,
+                        spbp.solicitud_prod_a_bod_ppal_est_id
+                    FROM
+                        solicitud_productos_a_bodega_principal_estado spbp
+                    INNER JOIN (
+                        SELECT
+                            solicitud_prod_a_bod_ppal_id,
+                            MAX(solicitud_prod_a_bod_ppal_est_id) AS max_id
+                        FROM
+                            solicitud_productos_a_bodega_principal_estado
+                        GROUP BY
+                            solicitud_prod_a_bod_ppal_id
+                    ) latest ON spbp.solicitud_prod_a_bod_ppal_id = latest.solicitud_prod_a_bod_ppal_id
+                            AND spbp.solicitud_prod_a_bod_ppal_est_id = latest.max_id
+                ) spbp ON tdp.pedido_farmacia = spbp.solicitud_prod_a_bod_ppal_id
+			    LEFT JOIN compras_ordenes_pedidos cop ON tdp.orden_compra = cop.orden_pedido_id
+			    LEFT JOIN inv_bodegas_movimiento_traslados_farmacia ibmtf ON tdp.numero_traslado = ibmtf.numero
+                AND tdp.empresa_id_traslado = ibmtf.empresa_id
+			    AND tdp.prefijo_traslado = ibmtf.prefijo
+                LEFT JOIN pacientes pcte ON HF.PACIENTE_ID = pcte.paciente_id
+            WHERE
                 CAST(HP.fecha_registro AS DATE) BETWEEN
                     COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
                     AND COALESCE(NULLIF('${obj.fechaFinal}', '')::DATE, DATE '2999-12-31')
@@ -230,7 +291,25 @@ class Query {
                 w.codigo_cum,
                 w.producto_id,
                 pr.descripcion  as presentacion,
-                cana.descripcion  as cod_anatofarmacologico
+                cana.descripcion  as cod_anatofarmacologico,
+                tdp.id as id_tramite_pendiente,
+                tdp.pedido_duana,
+			    tdp.pedido_farmacia,
+			    tdp.orden_compra,
+			    tdp.en_farmacia,
+			    tdp.empresa_id_traslado,
+			    tdp.prefijo_traslado,
+			    tdp.numero_traslado,
+			    tdp.pdf_agotado,
+                tdp.empresa_id_traslado || tdp.prefijo_traslado || tdp.numero_traslado as traslado_id,
+			    vop.estado AS estado_pedido_duana,
+			    spbp.estado AS estado_pedido_farmacia,
+			    cop.estado as estado_orden_compra,
+			    ibmtf.sw_estado as estado_traslado,
+                b.sw_estado as id_estado,
+                b.hc_pendiente_dispensacion_id AS id_pendiente,
+                TRUE AS from_hc_pendiente,
+                pcte.residencia_direccion as direccion_paciente
             from
                 dispensacion_estados as a
                 inner join HC_PENDIENTES_POR_DISPENSAR as b on (
@@ -264,6 +343,49 @@ class Query {
                 AND g.tipo_afiliado_id = f.tipo_afiliado_atencion
                 AND g.rango = f.rango_afiliado_atencion
                 left JOIN planes h ON h.plan_id = g.plan_id
+                LEFT JOIN tramites_dispensacion_pendientes tdp ON b.codigo_medicamento = tdp.codigo_medicamento
+			    AND c.NUMERO_FORMULA = tdp.formula_id
+                LEFT JOIN (
+                    SELECT
+                        vop.pedido_cliente_id,
+                        vop.estado,
+                        vop.venta_orden_pedido_estado_id
+                    FROM
+                        ventas_ordenes_pedidos_estado vop
+                    INNER JOIN (
+                        SELECT
+                            pedido_cliente_id,
+                            MAX(venta_orden_pedido_estado_id) AS max_id
+                        FROM
+                            ventas_ordenes_pedidos_estado
+                        GROUP BY
+                            pedido_cliente_id
+                    ) latest ON vop.pedido_cliente_id = latest.pedido_cliente_id
+                            AND vop.venta_orden_pedido_estado_id = latest.max_id
+                ) vop ON tdp.pedido_duana = vop.pedido_cliente_id
+			    LEFT JOIN (
+                    SELECT
+                        spbp.solicitud_prod_a_bod_ppal_id,
+                        spbp.estado,
+                        spbp.solicitud_prod_a_bod_ppal_est_id
+                    FROM
+                        solicitud_productos_a_bodega_principal_estado spbp
+                    INNER JOIN (
+                        SELECT
+                            solicitud_prod_a_bod_ppal_id,
+                            MAX(solicitud_prod_a_bod_ppal_est_id) AS max_id
+                        FROM
+                            solicitud_productos_a_bodega_principal_estado
+                        GROUP BY
+                            solicitud_prod_a_bod_ppal_id
+                    ) latest ON spbp.solicitud_prod_a_bod_ppal_id = latest.solicitud_prod_a_bod_ppal_id
+                            AND spbp.solicitud_prod_a_bod_ppal_est_id = latest.max_id
+                ) spbp ON tdp.pedido_farmacia = spbp.solicitud_prod_a_bod_ppal_id
+                LEFT JOIN compras_ordenes_pedidos cop ON tdp.orden_compra = cop.orden_pedido_id
+			    LEFT JOIN inv_bodegas_movimiento_traslados_farmacia ibmtf ON tdp.numero_traslado = ibmtf.numero
+                AND tdp.empresa_id_traslado = ibmtf.empresa_id
+			    AND tdp.prefijo_traslado = ibmtf.prefijo
+                LEFT JOIN pacientes pcte ON a.PACIENTE_ID = pcte.paciente_id
             where
                 CAST(b.fecha_registro AS DATE) BETWEEN
                     COALESCE(NULLIF('${obj.fechaInicial}', '')::DATE, DATE '1900-01-01')
@@ -343,7 +465,25 @@ class Query {
                 w.codigo_cum,
                 w.producto_id,
                 pr.descripcion  as presentacion,
-                cana.descripcion  as cod_anatofarmacologico
+                cana.descripcion  as cod_anatofarmacologico,
+                tdp.id as id_tramite_pendiente,
+                tdp.pedido_duana,
+			    tdp.pedido_farmacia,
+			    tdp.orden_compra,
+			    tdp.en_farmacia,
+			    tdp.empresa_id_traslado,
+			    tdp.prefijo_traslado,
+			    tdp.numero_traslado,
+			    tdp.pdf_agotado,
+                tdp.empresa_id_traslado || tdp.prefijo_traslado || tdp.numero_traslado as traslado_id,
+			    vop.estado AS estado_pedido_duana,
+			    spbp.estado AS estado_pedido_farmacia,
+			    cop.estado as estado_orden_compra,
+			    ibmtf.sw_estado as estado_traslado,
+                c.sw_estado as id_estado,
+                c.esm_pendiente_dispensacion_id AS id_pendiente,
+                FALSE AS from_hc_pendiente,
+                pcte.residencia_direccion as direccion_paciente
             from
                 esm_formula_externa a
                 INNER JOIN esm_pendientes_por_dispensar c ON a.formula_id = c.formula_id
@@ -357,6 +497,49 @@ class Query {
                 and bdd.numeracion = c.numeracion
                 INNER JOIN public.esm_formula_externa_medicamentos d ON c.formula_id = d.formula_id
                 and c.codigo_medicamento = d.codigo_producto
+                LEFT JOIN tramites_dispensacion_pendientes tdp ON c.codigo_medicamento  = tdp.codigo_medicamento
+			    AND a.formula_id  = tdp.formula_id
+			    LEFT JOIN (
+                    SELECT
+                        vop.pedido_cliente_id,
+                        vop.estado,
+                        vop.venta_orden_pedido_estado_id
+                    FROM
+                        ventas_ordenes_pedidos_estado vop
+                    INNER JOIN (
+                        SELECT
+                            pedido_cliente_id,
+                            MAX(venta_orden_pedido_estado_id) AS max_id
+                        FROM
+                            ventas_ordenes_pedidos_estado
+                        GROUP BY
+                            pedido_cliente_id
+                    ) latest ON vop.pedido_cliente_id = latest.pedido_cliente_id
+                            AND vop.venta_orden_pedido_estado_id = latest.max_id
+                ) vop ON tdp.pedido_duana = vop.pedido_cliente_id
+			    LEFT JOIN (
+                    SELECT
+                        spbp.solicitud_prod_a_bod_ppal_id,
+                        spbp.estado,
+                        spbp.solicitud_prod_a_bod_ppal_est_id
+                    FROM
+                        solicitud_productos_a_bodega_principal_estado spbp
+                    INNER JOIN (
+                        SELECT
+                            solicitud_prod_a_bod_ppal_id,
+                            MAX(solicitud_prod_a_bod_ppal_est_id) AS max_id
+                        FROM
+                            solicitud_productos_a_bodega_principal_estado
+                        GROUP BY
+                            solicitud_prod_a_bod_ppal_id
+                    ) latest ON spbp.solicitud_prod_a_bod_ppal_id = latest.solicitud_prod_a_bod_ppal_id
+                            AND spbp.solicitud_prod_a_bod_ppal_est_id = latest.max_id
+                ) spbp ON tdp.pedido_farmacia = spbp.solicitud_prod_a_bod_ppal_id
+			    LEFT JOIN compras_ordenes_pedidos cop ON tdp.orden_compra = cop.orden_pedido_id
+			    LEFT JOIN inv_bodegas_movimiento_traslados_farmacia ibmtf ON tdp.numero_traslado = ibmtf.numero
+                AND tdp.empresa_id_traslado = ibmtf.empresa_id
+			    AND tdp.prefijo_traslado = ibmtf.prefijo
+                LEFT JOIN pacientes pcte ON ead.afiliado_id = pcte.paciente_id
             where
                 d.sw_ocultar = '0'
                 AND CAST(c.fecha_registro AS DATE) BETWEEN
@@ -464,6 +647,92 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true, transaccion);
         return this.Glb.checkQueryAll(result, 'Error al obtener los traslados', null, null, transaccion);
     }
-}
 
+    async guardarTramitePendiente(obj: any, transaccion = null) {
+        const sanitizedObj = {
+            codigo_medicamento: obj.codigo_medicamento,
+            formula_id: obj.formula_id,
+            empresa_id_traslado: obj.empresa_id_traslado,
+            prefijo_traslado: obj.prefijo_traslado,
+            numero_traslado: obj.numero_traslado || null,
+            pedido_duana: obj.pedido_duana || null,
+            pedido_farmacia: obj.pedido_farmacia || null,
+            orden_compra: obj.orden_compra || null,
+            en_farmacia: obj.en_farmacia
+        };
+
+        var query = knex('tramites_dispensacion_pendientes').insert(sanitizedObj);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("Query de listarOrdenes", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al guardar tramite', null, null, transaccion);
+    }
+
+    async actualizarTramitePendiente(obj: any, transaccion = null) {
+        const sanitizedObj = {
+            empresa_id_traslado: obj.empresa_id_traslado,
+            prefijo_traslado: obj.prefijo_traslado,
+            numero_traslado: obj.numero_traslado || null,
+            pedido_duana: obj.pedido_duana || null,
+            pedido_farmacia: obj.pedido_farmacia || null,
+            orden_compra: obj.orden_compra || null,
+            en_farmacia: obj.en_farmacia
+        };
+
+        const query = knex('tramites_dispensacion_pendientes')
+            .where('id', obj.id)
+            .update(sanitizedObj);
+
+        if (transaccion) query.transacting(transaccion);
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar trámite pendiente', null, null, transaccion);
+    }
+
+    async cargarArchivoAgotado(obj: any, transaccion = null) {
+        const query = knex('tramites_dispensacion_pendientes')
+            .where('id', obj.id)
+            .update({
+                pdf_agotado: obj.pdfBase64
+            });
+
+        if (transaccion) query.transacting(transaccion);
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al cargar archivo', null, null, transaccion);
+    }
+
+    async cambiarEstadoPendiente(obj: any, transaccion = null) {
+
+        console.log(obj)
+
+        if (obj.isFromHc) {
+            const query = knex('hc_pendientes_por_dispensar')
+                .where('hc_pendiente_dispensacion_id', obj.id)
+                .update({
+                    sw_estado: '2'
+                });
+
+            if (transaccion) query.transacting(transaccion);
+
+            let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+            return this.Glb.checkQueryAll(result, 'Error al descartar pendiente', null, null, transaccion);
+
+        } else {
+
+            const query = knex('esm_pendientes_por_dispensar')
+                .where('esm_pendiente_dispensacion_id ', obj.id)
+                .update({
+                    sw_estado: '2'
+                });
+
+            if (transaccion) query.transacting(transaccion);
+
+            let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+            return this.Glb.checkQueryAll(result, 'Error al descartar pendiente', null, null, transaccion);
+        }
+    }
+
+}
 export default Query;

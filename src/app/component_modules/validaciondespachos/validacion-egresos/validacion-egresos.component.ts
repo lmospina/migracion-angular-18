@@ -762,12 +762,7 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
   
   async cargarArchivo(file: any){
     const formData = new FormData();
-    console.log("cargarArchivo ---------------------------- ", file);
-    
     formData.append('files', file);
-
-    // const file = this.files[0];
-    const archivoBase64File = await this.convertirABase64(file);
 
     // this.platillaIdCreada = resultado[0].id_aprobacion_planillas
     // this.valuePrefijoM = resultado[0].prefijo

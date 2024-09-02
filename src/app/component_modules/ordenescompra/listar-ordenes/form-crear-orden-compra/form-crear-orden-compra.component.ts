@@ -1197,44 +1197,44 @@ export class novedadesProductos implements OnInit {
 
     async gestionarNovedades() {
 
-        // let novedad_id: any
-        // let productos: any[] = []
+        let novedad_id: any
+        let productos: any[] = []
 
-        // if (this.item == 0) {
-        //     productos = this.novedadProducto
-        //     novedad_id = 0
-        // } else {
-        //     productos.push(this.novedadProducto)
-        //     if (this.novedadProducto.novedad_id == null) {
-        //         novedad_id = 0
-        //     } else {
-        //         novedad_id = this.novedadProducto.novedad_id
-        //     }
-        // }
+        if (this.item == 0) {
+            productos = this.novedadProducto
+            novedad_id = 0
+        } else {
+            productos.push(this.novedadProducto)
+            if (this.novedadProducto.novedad_id == null) {
+                novedad_id = 0
+            } else {
+                novedad_id = this.novedadProducto.novedad_id
+            }
+        }
 
-        // let obj = {
-        //     ordenes_compras: {
-        //         novedad_id: novedad_id,
-        //         observacion_id: this.datos.novedadSelecionada['id'],
-        //         descripcion: this.datos.observacion,
-        //         descripcionEntrada: "",
-        //         todosLosProductos: "",
-        //         productos: productos
-        //     }
-        // }
-        // const gestionarNovedades = await this.OrdenesCompraService.gestionarNovedades(obj)
+        let obj = {
+            ordenes_compras: {
+                novedad_id: novedad_id,
+                observacion_id: this.datos.novedadSelecionada['id'],
+                descripcion: this.datos.observacion,
+                descripcionEntrada: "",
+                todosLosProductos: "",
+                productos: productos
+            }
+        }
+        const gestionarNovedades = await this.OrdenesCompraService.gestionarNovedades(obj)
 
-        // if (this._snackBar.valError(gestionarNovedades)) return;
+        if (this._snackBar.valError(gestionarNovedades)) return;
 
-        // if (gestionarNovedades.error == false) {
-        //     this.novedadId = gestionarNovedades.payload
-        //     this._snackBar.open('Se creo la novedad correctamente ', 's')
-        //     if (this.files != undefined && this.datos.novedadSelecionada['id'] == 1 || this.datos.novedadSelecionada['id'] == 7) {
-        //         this.novedadId = this.novedadId[0]
+        if (gestionarNovedades.error == false) {
+            this.novedadId = gestionarNovedades.payload
+            this._snackBar.open('Se creo la novedad correctamente ', 's')
+            if (this.files != undefined && this.datos.novedadSelecionada['id'] == 1 || this.datos.novedadSelecionada['id'] == 7) {
+                this.novedadId = this.novedadId[0]
                 await this.cargarArchivo()
-        //     }
-        // }
-        // this.dialogRef.close()
+            }
+        }
+        this.dialogRef.close()
     }
 
     asignar(campo: string, $event, padre = undefined) {
@@ -1295,21 +1295,18 @@ export class novedadesProductos implements OnInit {
             return;
         }
 
-        console.log("Pruebas ------------------------------ ", this.files);
-        
-
         const file = this.files[0];
         const archivoBase64File = await this.convertirABase64(file);
 
-        // let data = {
-        //     pdfBase64: archivoBase64File,
-        //     nombreArchivo: file.name,
-        //     formato: '.pdf',
-        //     novedadId: this.novedadId.novedad_id,
-        //     rutaCargue: 'ocNovedades/'
-        // }
+        let data = {
+            pdfBase64: archivoBase64File,
+            nombreArchivo: file.name,
+            formato: '.pdf',
+            novedadId: this.novedadId.novedad_id,
+            rutaCargue: 'ocNovedades/'
+        }
 
-        // this.cargarArchivoNovedades = await this.OrdenesCompraService.cargarArchivoNovedadesBase64(data)
+        this.cargarArchivoNovedades = await this.OrdenesCompraService.cargarArchivoNovedadesBase64(data)
 
         // if (this._snackBar.valError(this.cargarArchivoNovedades)) return;
 

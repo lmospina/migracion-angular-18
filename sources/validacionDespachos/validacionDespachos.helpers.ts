@@ -279,7 +279,8 @@ class RotulosHelper {
             obj.nameFile.forEach(item => {
                 array.push({
                     idPlantilla: obj.idPlantilla[0],
-                    path: 'validacionDespachos/'+item
+                    path: 'validacionDespachos/'+item,
+                    img_base64: obj.archivoBase64File[0]
                 })
             })
             let result = await this.vdQry.uploadFile(array, trx);

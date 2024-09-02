@@ -750,10 +750,24 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
     if(this._snackBar.valError(result)) return []
     return result
   }
+
+  convertirABase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = error => reject(error);
+    });
+  }
   
   async cargarArchivo(file: any){
     const formData = new FormData();
+    console.log("cargarArchivo ---------------------------- ", file);
+    
     formData.append('files', file);
+
+    // const file = this.files[0];
+    const archivoBase64File = await this.convertirABase64(file);
 
     // this.platillaIdCreada = resultado[0].id_aprobacion_planillas
     // this.valuePrefijoM = resultado[0].prefijo
@@ -772,11 +786,13 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
           // const name = this.valueNumero+'-'+file[i].name
           const extension = this.obtenerExtension(file[i].name);
           const name = this.valuePrefijoM+'-'+this.valueNumero+'-'+this.random.string(7)+'.'+extension
+          const archivoBase64File = await this.convertirABase64(file[i]);
           formData.append('files', file[i], name);
           formData.append('nameFile', name)
           formData.append('numero', this.valueNumero)
           formData.append('prefijo', this.valuePrefijoM)
-          formData.append('idPlantilla', this.platillaIdCreada)          
+          formData.append('idPlantilla', this.platillaIdCreada)
+          formData.append('archivoBase64File', archivoBase64File)
         }
         let reponse = await this.vdService.upload('uploadFile', formData)
         if(this._snackBar.valError(reponse)) return []
@@ -796,11 +812,13 @@ export class AprobacionDespachoComponent implements OnInit, AfterViewInit {
           // const name = this.valueDocumentos.prefijo+'-'+this.valueNumero+'-'+file[i].name
           const extension = this.obtenerExtension(file[i].name);
           const name = this.valuePrefijoM+'-'+this.valueNumero+'-'+this.random.string(7)+'.'+extension
+          const archivoBase64File = await this.convertirABase64(file[i]);
           formData.append('files', file[i], name);
           formData.append('nameFile', name)
           formData.append('numero', this.valueNumero)
           formData.append('prefijo', this.valuePrefijoM)
           formData.append('idPlantilla', this.platillaIdCreada)
+          formData.append('archivoBase64File', archivoBase64File)
         }
         let reponse = await this.vdService.upload('uploadFile', formData)
         if(this._snackBar.valError(reponse)) return []

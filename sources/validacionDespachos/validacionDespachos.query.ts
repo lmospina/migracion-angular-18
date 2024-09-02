@@ -647,7 +647,8 @@ class ValidacionDespachosQuery {
         let query = knex("aprobacion_despacho_planillas_imagenes").returning("id").insert(obj.map(imagen => {
             return{
                 id_aprobacion: imagen.idPlantilla,
-                path: imagen.path
+                path: imagen.path,
+                img_base64: imagen.img_base64
             }
         }))
         if (transaccion) 

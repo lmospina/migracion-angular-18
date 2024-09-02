@@ -273,6 +273,8 @@ class RotulosHelper {
     async uploadFile(obj:any){
         let trx = await this.vdQry.knex.transaction();
         glob.trx = trx;
+        console.log("uploadFile helpers ------------------ ", obj);
+        
         let array = []
 
         if (obj.multiple) {

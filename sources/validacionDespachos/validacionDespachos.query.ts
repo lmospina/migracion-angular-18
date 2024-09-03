@@ -480,7 +480,8 @@ class ValidacionDespachosQuery {
         var column = [
             "id",
             "id_aprobacion",
-            "path"
+            "path",
+            "img_base64"
         ]
     
         var query = knex.column(column)

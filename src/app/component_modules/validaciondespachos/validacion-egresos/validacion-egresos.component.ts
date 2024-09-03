@@ -880,13 +880,14 @@ export class galleryImageComponent implements OnInit {
   }
   
   ngOnInit(): void {
+
     const baseUrl = "../../../assets/documents_uploaded/"
   
     this.galleryImages = this.data.map(img => {
       return {
-        small: baseUrl + img.path,  // Puedes cambiar por diferentes URLs si es necesario
-        medium: baseUrl + img.path,
-        big: baseUrl + img.path,
+        small: img.img_base64,  // Puedes cambiar por diferentes URLs si es necesario
+        medium: img.img_base64,
+        big: img.img_base64,
         path: img.path,
         id: img.id,  // Convertir ID a string si es necesario
         id_aprobacion: img.id_aprobacion

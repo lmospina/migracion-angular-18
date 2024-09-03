@@ -125,7 +125,7 @@ export default class validacionDespachosController {
         * @returns {response {error: bool, payload: any[]}}
     */
     async listarImagenes(req:Request, res:Response){        
-        let response = await this.vdQry.listarImagenes(req.query);
+        let response = await this.vdHlp.listarImagenes(req.query);
         res.send(this.Global.r({ error: false, payload: response }));
     }
 

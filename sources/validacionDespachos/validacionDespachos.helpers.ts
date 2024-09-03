@@ -14,6 +14,7 @@ import platillasQry from './../planillasDespacho/planillasDespacho.query';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import cnst from '../../lib/Constants'
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -273,7 +274,6 @@ class RotulosHelper {
     async uploadFile(obj:any){
         let trx = await this.vdQry.knex.transaction();
         glob.trx = trx;
-        console.log("uploadFile helpers ------------------ ", obj);
         
         let array = []
 
@@ -281,7 +281,7 @@ class RotulosHelper {
             obj.nameFile.forEach(item => {
                 array.push({
                     idPlantilla: obj.idPlantilla[0],
-                    path: 'validacionDespachos/'+item,
+                    path: item,
                     img_base64: obj.archivoBase64File[0]
                 })
             })
@@ -296,7 +296,8 @@ class RotulosHelper {
         }else{
             array.push({
                 idPlantilla: obj.idPlantilla,
-                path: 'validacionDespachos/'+obj.nameFile
+                path: obj.nameFile,
+                img_base64: obj.archivoBase64File
             })
             let result = await this.vdQry.uploadFile(array, trx);
             if (result.length > 0) {
@@ -374,11 +375,11 @@ class RotulosHelper {
         
         let result = await this.vdQry.eliminarImagen(obj, trx)
         if (result > 0) {
-            const basePath = path.join(__dirname, '../../src/assets/documents_uploaded/');
-            const filePath = path.join(basePath, obj.imagen);
+            // const basePath = path.join(cnst.rutaUploadFiles);
+            // const filePath = path.join(basePath, obj.imagen);
 
             // Elimina el archivo del sistema de archivos
-            await fs.unlink(filePath);
+            // await fs.unlink(filePath);
 
             if(!trxn) trx.commit();
         }else{
@@ -387,6 +388,38 @@ class RotulosHelper {
         }
 
         return
+    }
+
+    async listarImagenes(obj:any){
+        let result = await this.vdQry.listarImagenes(obj)
+
+        for (let img of result) {            
+            if (!img.img_base64) {
+                const prefixToRemove = "validacionDespachos/";
+                if (img.path.startsWith(prefixToRemove)) {
+                    // Si es así, elimina ese prefijo
+                    img.path = img.path.replace(prefixToRemove, '');
+                }
+
+                const fullPath = path.join(cnst.rutaUploadFiles, img.path); // Ruta completa a la imagen
+                const base64Image = await this.convertirImagenABase64(fullPath); // Convierte la imagen
+                img.img_base64 = base64Image; // Asigna la imagen convertida a la propiedad img_base64
+            }
+        }
+        
+        // console.log("result listarImagenes ------------------------- ", result);
+        return result        
+    }
+
+    async convertirImagenABase64(filePath: string): Promise<string> {
+        try {
+            // Lee el archivo de la imagen desde el sistema de archivos
+            const data = await fs.readFile(filePath); // Lee el archivo como un Buffer
+            const base64Image = data.toString('base64'); // Convierte el buffer a base64
+            return `data:image/jpeg;base64,${base64Image}`; // Agrega el prefijo y retorna
+        } catch (err) {
+            throw {msg: `Error al leer el archivo: ${err}`};
+        }
     }
      
 }

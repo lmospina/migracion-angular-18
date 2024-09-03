@@ -33,6 +33,9 @@ router.route('/cargarArchivoAgotado/:id')
 router.route('/cambiarEstadoPendiente/:id')
     .put((req:any, res:any) => tcWrapper(TrazabilidadPendientes.cambiarEstadoPendiente, wrap, req, res)());
 
+router.route('/generarPDFUltimaEntrega')
+    .post((req:any, res:any) => tcWrapper(TrazabilidadPendientes.generarPDfUltimaEntrega, wrap, req, res)());
+
 router.route('*')
     .get((req:any, res:any) => res.send('Ruta inexistente'));
 

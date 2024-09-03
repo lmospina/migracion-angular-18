@@ -31,7 +31,7 @@ export class TrazabilidadPendientesService {
         return result;
     }
 
-    async put(api, obj: any, id, module = null){
+    async put(api, obj: any, id, module = null) {
         let url = ApiRoutes.trazabilidadPendientes[api];
         const response = await this.comunicacionesService.postRequests(url, obj, this.emp, id);
         return response;
@@ -50,6 +50,27 @@ export class TrazabilidadPendientesService {
         } catch (error) {
             return { error: true, payload: error };
         }
+    }
+
+    async generarPDfUltimaEntrega(obj) {
+        console.log("obj en generarPDfDocumentoBodega >>>> ", obj);
+        var url = ApiRoutes.trazabilidadPendientes.generarPDfUltimaEntrega;
+
+        const doc = await this.comunicacionesService.postRequests(url, obj, this.emp);
+        console.log("consulta en generarPDfDocumentoBodega XDXDXD>> ", doc);
+
+        try {
+            if (!doc.error) {
+
+                return doc;
+
+            } else {
+                throw doc;
+            }
+        } catch (error) {
+            return error;
+        }
+
     }
 
 

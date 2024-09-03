@@ -87,10 +87,12 @@
                         </div>
                     </ng-container>
 
-
                     <ng-container *ngSwitchCase="'formula_papel'">
                         <div class="div_center" [ngClass]="getAlertaFecha(row.fecha_pendiente)">
-                            <span style="display: inline;">{{ row[col.prop] }}</span>
+                            <span style="display: inline; margin-right: 3px;">{{ row[col.prop] }}</span>
+                            <button class="buttonEstdos _color_white _bg_secondary">
+                                {{ row.from_hc_pendiente ? 'HC' : 'F' }}
+                            </button>
                         </div>
                     </ng-container>
 
@@ -159,6 +161,9 @@
                                 </button>
                                 <button mat-menu-item (click)="obtenerOpciones(3, row)">
                                     <span>Agotado</span>
+                                </button>
+                                <button mat-menu-item (click)="obtenerOpciones(4, row)">
+                                    <span>Ultima entrega</span>
                                 </button>
                             </mat-menu>
                         </div>

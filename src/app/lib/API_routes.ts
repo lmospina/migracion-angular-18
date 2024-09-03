@@ -69,7 +69,8 @@ const ApiRoutes = {
         guardarTramitePendiente: ruta('guardarTramitePendiente', pendientes),
         actualizarTramitePendiente: ruta('actualizarTramitePendiente', pendientes),
         cargarArchivoAgotado: ruta('cargarArchivoAgotado', pendientes),
-        cambiarEstadoPendiente: ruta('cambiarEstadoPendiente', pendientes)
+        cambiarEstadoPendiente: ruta('cambiarEstadoPendiente', pendientes),
+        generarPDfUltimaEntrega: ruta('generarPDfUltimaEntrega', pendientes)
     },
     ordenesCompra : {
         listarRecepciones: ruta('obtenerRegistrosRecepcion', ordenesC),

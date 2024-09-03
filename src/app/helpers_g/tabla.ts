@@ -151,36 +151,21 @@ export default class AppHelper {
         {name: 'Gerencia',class: '_bg_info', id: '9', cod: 'Ge'},
     ];
 
-    // Estado de la solicitud,
-    // 0 - No Asignado,
-    // 1 - Asignado,
-    // 2 - Auditado,
-    // 3 - En Zona Despacho,
-    // 4 - Despachado,
-    // 5 - Despachado con Pendientes,
-    // 6 - Separacion Finalizada,
-    // 7- En Auditoria,
-    // 8 - Auditado con pdtes,
-    // 9 - En zona con pdtes,
-    // 10 - Por Autorizar,
-    // 11 - Anulado
-
     estadoPedido: Array<any> = [
-        {class: '_bg_danger', id: '0', cod: 'No Asignado'},
-        {class: '_bg_success', id: '1', cod: 'Asignado'},
-        {class: '_bg_success', id: '2', cod: 'Auditado'},
-        {class: '_bg_warning', id: '3', cod: 'Zona Despacho'},
-        {class: '_bg_success', id: '4', cod: 'Despachado'},
-        {class: '_bg_warning', id: '5', cod: 'Despachado con Pdte'},
-        {class: '_bg_warning', id: '6', cod: 'Separacion Finalizada'},
-        {class: '_bg_warning', id: '7', cod: 'Auditoria'},
-        {class: '_bg_warning', id: '8', cod: 'Auditado con Pdte'},
-        {class: '_bg_warning', id: '9', cod: 'Zona con Pdte'},
-        {class: '_bg_warning', id: '10', cod: 'Por Autorizar'},
-        {class: '_bg_danger', id: '11', cod: 'Anulado'},
+        {class: ' _bg_danger', id: '0', cod: 'No Asignado'},
+        {class: ' _bg_warning', id: '1', cod: 'Asignado'},
+        {class: ' _bg_primary', id: '2', cod: 'Auditado'},
+        {class: ' _bg_info', id: '3', cod: 'Zona Despacho'},
+        {class: ' _bg_success btn-xs', id: '4', cod: 'Despachado'},
+        {class: ' _bg_danger', id: '5', cod: 'Despachado con Pdte'},
+        {class: ' _bg_warning', id: '6', cod: 'Separacion Finalizada'},
+        {class: ' _bg_primary', id: '7', cod: 'Auditoria'},
+        {class: ' _bg_primary', id: '8', cod: 'Auditado con Pdte'},
+        {class: ' _bg_info', id: '9', cod: 'Zona con Pdte'},
+        {class: ' _bg_warning', id: '10', cod: 'Por Autorizar'},
+        {class: ' _bg_warning', id: '11', cod: 'Anulado'},
     ];
 
-    //Estado Orden de Compra 0 => Recibida , 1 => Activa, 2 => Anulada , 3 => Recibido en bodega, 4 => Verificado en bodega, 5 => Bloqueada 6=>Verificado con Pdt
     estadoOrdenCompra: Array<any> = [
         {class: '_bg_warning', id: '0', cod: 'Recibida'},
         {class: '_bg_success', id: '1', cod: 'Activa'},

@@ -100,6 +100,12 @@ export default class trazabilidadPendientesController {
         res.send(this.Glb.r({error: false, payload:response}));
     }
 
+    async generarPDfUltimaEntrega(req: Request, res: Response){
+        let data: any = req.body
+        data.serverUrl = this.Glb.getReqReferer(req)
+        let response = await this.Helper.generarPDfUltimaEntrega(data);
 
+        res.send(this.Glb.r({error: false, payload:response}))
+    }
 
 }

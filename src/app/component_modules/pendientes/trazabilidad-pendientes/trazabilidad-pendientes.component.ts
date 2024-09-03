@@ -43,7 +43,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
     centroUtilidadSeleccionado = "";
     bodegaSeleccionada = "";
     listadoPendientes: Array<any> = [];
-    columnas: any = {cols: [], allColumns: [] };
+    columnas: any = { cols: [], allColumns: [] };
     estadoFormulaSeleccionado = this.opcionEstadoFormula[0].value;
     opened_: boolean;
 
@@ -202,7 +202,23 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
                 }
             })
 
+        } else if (opcion == 4) {
+
+            this.ultimaEntregaPDF(obj)
+
         }
+    }
+
+    async ultimaEntregaPDF(data) {
+
+        console.log(data)
+        var pdf = await this.TrazabilidadPendientesService.generarPDfUltimaEntrega(data)
+
+        if (this._snackBar.valError(pdf)) return;
+        else {
+            this.verPDF(pdf.payload)
+        }
+
     }
 
     async verPDF(base64String) {
@@ -225,7 +241,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
 
             setTimeout(() => {
                 URL.revokeObjectURL(url);
-            }, 10000); // 10 segundos deberían ser suficientes para abrir el archivo
+            }, 10000);
         } catch (error) {
             this._snackBar.open("Error al obtener o procesar el archivo PDF", "w")
             console.error('Error al obtener o procesar el archivo PDF:', error);
@@ -268,6 +284,7 @@ export class TrazabilidadPendientesComponent implements OnInit, AfterViewInit {
             this.columnas.cols.sort((a, b) => a.initialIndex - b.initialIndex);
         }
     }
+
 
     isChecked(col) {
         return this.columnas.cols.some(c => c.name === col.name);

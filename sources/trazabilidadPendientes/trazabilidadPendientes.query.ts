@@ -731,5 +731,171 @@ class Query {
         }
     }
 
+    async obtenerCabeceraFormula(formula_id: any, transaccion = null){
+
+        const columnas = [
+            "FR.formula_papel",
+            "FR.formula_id",
+            knex.raw("to_char(\"FR\".\"fecha_formula\", 'yyyy-mm-dd') AS fecha_formula"),
+            "FR.hora_formula",
+            "FR.tipo_id_tercero",
+            "FR.tercero_id",
+            "FR.tipo_id_tercero",
+            "FR.tercero_id",
+            "FR.tipo_id_paciente",
+            "FR.paciente_id",
+            "FR.plan_id",
+            "FR.rango",
+            "FR.tipo_afiliado_id",
+            "FR.semanas_cotizadas",
+            "FR.usuario_id",
+            "su.nombre",
+            knex.raw("to_char(\"FR\".\"fecha_registro\", 'yyyy-mm-dd') AS fecha_registro"),
+            "PROF.nombre AS profesional",
+            "TIPOPROF.descripcion as descripcion_profesional",
+            knex.raw("\"PAC\".\"primer_nombre\" || ' ' ||  \"PAC\".\"segundo_nombre\" || ' ' || \"PAC\".\"primer_apellido\" || ' ' || \"PAC\".\"segundo_apellido\" AS nombre_paciente"),
+            "PAC.sexo_id",
+            knex.raw("CASE WHEN \"PAC\".\"sexo_id\" = 'F' THEN 'FEMENINO' ELSE 'MASCULINO' END AS sexo_id"),
+            knex.raw("edad(\"PAC\".\"fecha_nacimiento\") as edad"),
+            "PLAN.plan_descripcion",
+            "tipos.descripcion_tipo_formula",
+            "EPS.eps_tipo_afiliado_id",
+            "AFI.descripcion_eps_tipo_afiliado as vinculacion",
+            "TIPOP.descripcion AS tipo_plan"
+        ];
+
+        const query = knex.select(columnas)
+            .from('esm_formula_externa AS FR')
+            .leftJoin('eps_afiliados AS EPS', function() {
+                this.on("EPS.afiliado_id", "FR.paciente_id")
+                    .andOn("EPS.afiliado_tipo_id", "FR.tipo_id_paciente")
+                    .andOn("EPS.plan_atencion", "FR.plan_id");
+            })
+            .leftJoin("eps_tipos_afiliados AS AFI", function() {
+                this.on("EPS.eps_tipo_afiliado_id", "AFI.eps_tipo_afiliado_id");
+            })
+            .leftJoin("planes_rangos AS PLAR", function() {
+                this.on("EPS.plan_atencion", "PLAR.plan_id")
+                    .andOn("EPS.tipo_afiliado_atencion", "PLAR.tipo_afiliado_id")
+                    .andOn("EPS.rango_afiliado_atencion", "PLAR.rango");
+            })
+            .leftJoin("planes AS PLA", function() {
+                this.on("PLAR.plan_id", "PLA.plan_id");
+            })
+            .leftJoin("tipos_planes AS TIPOP", function() {
+                this.on("PLA.sw_tipo_plan", "TIPOP.sw_tipo_plan");
+            })
+            .leftJoin('profesionales AS PROF', function() {
+                this.on("FR.tipo_id_tercero", "PROF.tipo_id_tercero")
+                    .andOn("FR.tercero_id", "PROF.tercero_id");
+            })
+            .leftJoin("tipos_profesionales AS TIPOPROF", function() {
+                this.on("PROF.tipo_profesional", "TIPOPROF.tipo_profesional");
+            })
+            .leftJoin("pacientes AS PAC", function() {
+                this.on("FR.tipo_id_paciente", "PAC.tipo_id_paciente")
+                    .andOn("FR.paciente_id", "PAC.paciente_id");
+            })
+            .leftJoin("planes_rangos AS PLANR", function() {
+                this.on("FR.plan_id", "PLANR.plan_id")
+                    .andOn("FR.rango", "PLANR.rango")
+                    .andOn("FR.tipo_afiliado_id", "PLANR.tipo_afiliado_id");
+            })
+            .leftJoin("planes AS PLAN", function() {
+                this.on("PLANR.plan_id", "PLAN.plan_id");
+            })
+            .leftJoin("esm_tipos_formulas AS tipos", function() {
+                this.on("FR.tipo_formula", "tipos.tipo_formula_id");
+            })
+            .leftJoin("system_usuarios AS su", function() {
+                this.on("su.usuario_id", "FR.usuario_id");
+            })
+            .where("FR.formula_id", formula_id);
+
+        if (transaccion) query.transacting(transaccion);
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        return this.Glb.checkQueryAll(result, 'Error al obtener la fórmula externa', null, null, transaccion);
+
+    }
+
+
+    async obtenerDespachoMedicamentosPendientes(formula_id: number, imprimir_actual: boolean, transaccion = null) {
+        const date = new Date();
+        const fecha_hoy = date.getFullYear() + '-' + ("0" + (date.getMonth() + 1)).slice(-2) + '-' + ("0" + date.getDate()).slice(-2);
+
+        const columnas = [
+            "ip.producto_id AS codigo_producto",
+            knex.raw("to_char(\"d\".\"fecha_registro\", 'yyyy-mm-dd') AS fecha_registro"),
+            knex.raw("round(dd.cantidad) AS numero_unidades"),
+            knex.raw("to_char(dd.fecha_vencimiento, 'YYYY-mm-dd') as fecha_vencimiento"),
+            "dd.lote",
+            knex.raw("fc_descripcion_producto_alterno(dd.codigo_producto) AS descripcion_prod"),
+            "dd.sw_pactado",
+            "dd.total_costo",
+            "d.numeracion",
+            "d.bodegas_doc_id"
+        ];
+
+        const subquery = knex.select()
+            .from("esm_formulacion_despachos_medicamentos_pendientes")
+            .where('formula_id', formula_id)
+            .orderBy("numeracion", "desc")
+            .limit(1)
+            .as('tmp');
+
+        const query = knex.select(columnas)
+            .from(subquery)
+            .innerJoin("bodegas_documentos AS d", function() {
+                this.on("tmp.bodegas_doc_id", "d.bodegas_doc_id")
+                    .andOn("tmp.numeracion", "d.numeracion");
+            })
+            .innerJoin("bodegas_documentos_d AS dd", function() {
+                this.on("d.bodegas_doc_id", "dd.bodegas_doc_id")
+                    .andOn("d.numeracion", "dd.numeracion");
+            })
+            .innerJoin("inventarios_productos AS ip", function() {
+                this.on("ip.codigo_producto", "dd.codigo_producto");
+            })
+            .where(function() {
+                if (imprimir_actual) {
+                    this.where(knex.raw("tmp.formula_id = ?", [formula_id]))
+                        .andWhere(knex.raw("to_char(d.fecha_registro, 'YYYY-mm-dd') = ?", [fecha_hoy]));
+                } else {
+                    this.where(knex.raw("tmp.formula_id = ?", [formula_id]));
+                }
+            });
+        console.log("\n\n\n\n\n\n QUERY DE PENDIENTES ENTREGADOS ", query.toString())
+        if (transaccion) query.transacting(transaccion);
+
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        if (result.payload.length === 0) {
+            return [];
+        }
+        return this.Glb.checkQueryAll(result, 'Error al obtener el despacho de medicamentos pendientes', null, null, transaccion);
+    }
+
+    async obtenerFirmaPaciente(obj: any, transaccion = null) {
+        const columnas = [
+            "efp.dataurl"
+        ];
+
+        const query = knex.select(columnas)
+            .from('esm_firma_paciente as efp')
+            .where('efp.formula_id', obj.formula_id)
+            .andWhere('efp.bodegas_doc_id', obj.bodegasDocId)
+            .andWhere('efp.numeracion', obj.numeracion);
+
+        if (transaccion) query.transacting(transaccion);
+        console.log("\n\n\n\n\n\n QUERY DE FIRMA PACIENTES ", query.toString())
+        let result = await this.Glb.builderSelectResponse(query, true, transaccion);
+        console.log(result)
+        if (result.payload.length === 0) {
+            return [];
+        }
+
+        return this.Glb.checkQueryAll(result, 'Error al obtener la firma del paciente', null, null, transaccion);
+    }
+
 }
 export default Query;

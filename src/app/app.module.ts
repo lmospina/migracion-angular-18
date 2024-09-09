@@ -235,9 +235,9 @@ import { RecepcionesParcialesFactProveedoresComponent } from './component_module
 import { DetalleRecepcionComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/detalle-recepcion/detalle-recepcion.component';
 import { FacturarRecepcionesParcialesComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/facturar-recepciones-parciales/facturar-recepciones-parciales.component';
 import { FacturasGeneradasFactProveedoresComponent } from './component_modules/FacturacionDespachos/facturacion-proveedores/facturas-generadas-fact-proveedores/facturas-generadas-fact-proveedores.component';
-import { ModificacionParametrizacionComponent } from './component_modules/ParametrizacionProductosClientes/modificacion-parametrizacion/modificacion-parametrizacion.component';
 import { T001Component } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/t001/t001.component';
 import { listarProductosT001 } from './component_modules/documentosbodegas/documentos-bodegas/views_documentos/t001/listar-productos/listar-productos.component';
+import { CreacionContratoClientesComponent } from './component_modules/ParametrizacionProductosClientes/creacion-contrato-clientes/creacion-contrato-clientes.component';
 
 @NgModule({
   declarations: [
@@ -454,9 +454,9 @@ import { listarProductosT001 } from './component_modules/documentosbodegas/docum
     FacturarRecepcionesParcialesComponent,
     FacturasGeneradasFactProveedoresComponent,
     ForceUppercaseDirective,
-    ModificacionParametrizacionComponent,
     T001Component,
     listarProductosT001,
+    CreacionContratoClientesComponent,
   ],
   imports: [
     HttpClientModule,

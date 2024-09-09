@@ -64,19 +64,52 @@
             <mat-label>Correo</mat-label>
             <input type="text" matInput [(ngModel)]="data.email" [disabled]="isDisabled">
         </mat-form-field>
+
+
     </div>
 
+    <br>
+
+    <div style="width: 100%; text-align: center;">
+        <app-dft-select
+        _width="15%"
+        class="dft_mr_right_10"
+        [data]="tiposBusquedas"
+        [label]="'Tipo de contrato'"
+        (onValueChange)="asignar('valueTipoBusqueda', $event)"
+        [value]="valueTipoBusqueda"
+        [disabled]="true"
+        >
+        </app-dft-select>
+    </div>
 </div>
 
 <div class="dft_flex dft_column dft_mr_top_10">
     <div style="width: 100%; text-align: center;">
 
-        <div layout="row" [style]="'padding-bottom: 5px;' +'text-align: center;position: relative;'">
-            <h1 class="mat-headline gray_title" style="margin-bottom:5px; display: inline;float: center;z-index: 1;">
-                Detalle del contrato </h1>
+        <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+            <hr style="width:100%;">
+            <div>
+                <p></p>
+                <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                    <mat-chip style="width: max-content;
+                                        display: block;
+                                        text-align: center;
+                                        min-width: 800px;
+                                        color: white;
+                                        background: hsl(223, 61%, 47%);">Detalle del contrato
+                    </mat-chip>
+                </mat-chip-list>
+                <p></p>
+            </div>
+            <hr style="width:100%;">
         </div>
 
         <br>
+
+        <app-dft-select-srch-ngx style="width: 10%; height: 50%;margin-left: 20px;" [data]="tipoNegocio"
+        [value]="unidadesNegocio" (valueChange)="unidadesNegocio" placeholder="Unidad de negocio" class="dft_mr_right_5" [(ngModel)]="tipoNegocio">
+        </app-dft-select-srch-ngx>
 
         <app-dft-select-srch-ngx style="width: 10%; height: 50%;margin-left: 20px;" [data]="vendedores"
             [value]="vendedor" placeholder="Vendedor" class="dft_mr_right_5" [(ngModel)]="vendedores"
@@ -103,11 +136,11 @@
             <mat-datepicker #pickerFinal></mat-datepicker>
         </mat-form-field>
 
-        <br>
+        <br><br>
 
         <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
             <mat-label>Valor Contrato</mat-label>
-            <input matInput [(ngModel)]="data.valor_contrato"/>
+            <input matInput [(ngModel)]="data.contrato_valor"/>
         </mat-form-field>
 
         <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
@@ -125,7 +158,6 @@
             <input type="number" matInput [(ngModel)]="data.porcentaje_marcas" (blur)="formatPercentageInput()"/>
         </mat-form-field>
           
-
         <mat-form-field style="width: 10%; height: 50%;margin-left: 20px;" class="dft_mr_top_15 ">
             <mat-label>Porc. Insumos</mat-label>
             <input type="number" matInput [(ngModel)]="data.porcentajes_insumos" (blur)="formatPercentageInput2()"/>
@@ -170,16 +202,25 @@
             </button>
         </div>
         <br><br>
-        <div style="width: 100%;">
-            <hr style="width:90%;">
-            <div layout="row" [style]="'padding-bottom: 5px;' +'text-align: center;position: relative;'">
-                <h1 class="mat-headline gray_title"
-                    style="margin-bottom:5px; display: inline;float: center;z-index: 1;">
-                    Productos & Medicamentos del contrato </h1>
-            </div>
-            <br>
 
+        <div class="dft_flex_nowrap dft_justify_center dft_align_center">
+            <hr style="width:100%;">
+            <div>
+                <p></p>
+                <mat-chip-list aria-label="Fish selection" style="width: 100%;">
+                    <mat-chip style="width: max-content;
+                                        display: block;
+                                        text-align: center;
+                                        min-width: 800px;
+                                        color: white;
+                                        background: hsl(223, 61%, 47%);">Productos y medicamentos del contrato
+                    </mat-chip>
+                </mat-chip-list>
+                <p></p>
+            </div>
+            <hr style="width:100%;">
         </div>
+
     </div>
 </div>
 
@@ -188,7 +229,9 @@
         <span>Eliminar todos los productos</span>
     </button>
 </div>
+
 <br>
+
 <ngx-datatable 
     [limit]="8" 
     [ngStyle]="{'width':tabla.administrarColumnas.width_tabla}" 
@@ -379,22 +422,22 @@
                         }}</span>
                 </span>
             </div>
-      
+
             <div *ngIf="col.name === 'Precio venta'" class="datatable-cell cum">
                 <input class="datatable-input" type="number" [(ngModel)]="row.precio_venta" (blur)="onBlur(row, rowIndex)" />
             </div>
-            
-      
+
+
               <div class="cum" *ngIf="(col.name == 'Agregar')">
                 <input type="checkbox" [(ngModel)]="row.agregar" />
               </div>
-      
+
             </ng-template>
           </ngx-datatable-column>
         </ngx-datatable>
-      
+
         <br><br>
-      
+
     <div class="cum">
           <button mat-raised-button class="agregarBoton" (click)="agregarProducto()">
             <span>Agregar productos al contrato</span>
@@ -402,5 +445,5 @@
           </button>
     </div>
       </div>
-      
+
 </div>

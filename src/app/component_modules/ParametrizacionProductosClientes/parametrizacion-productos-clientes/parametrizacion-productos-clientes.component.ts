@@ -6,7 +6,7 @@ import Tabla from '../../../helpers_g/tabla';
 import Form from '../../../helpers_g/form';
 import { SnackBarService } from '../../../services/snackBar/snack-bar.service';
 import  ComunicacionesService  from '../../../services/comunicaciones.service';
-import { ModificacionParametrizacionComponent } from '../modificacion-parametrizacion/modificacion-parametrizacion.component';
+import { CreacionContratoClientesComponent } from '../creacion-contrato-clientes/creacion-contrato-clientes.component';
 import { ModificarContratosComponent } from '../modificar-contrato/modificar-contrato.component';
 //import HttpParams  from 'winston/lib/winston/transports';
 import { format  } from 'date-fns'
@@ -101,22 +101,24 @@ export class ParametrizacionProductosClientesComponent implements OnInit, AfterV
     await this.buscarProductos();
   }
 
-async modificarParametrizacionProducto(row) {
-  const dialogRef = this.dialog.open(ModificacionParametrizacionComponent, {
-    data: row,
-    maxWidth: '92vw',
-    maxHeight: '84vh',
-    width: '100%',
-    height: '100%',
-    panelClass: 'mat-dialog-container',
-    animation: { to: 'top' },
-    disableClose: false,
-  });
+  
+  async CreacionContratoClientes() {
+    const dialogRef = this.dialog.open(CreacionContratoClientesComponent, {
+      data: {productos: this.listadoContratos[0] }, // Inyección de datos
+      maxWidth: '92vw',
+      maxHeight: '84vh',
+      width: '100%',
+      height: '100%',
+      panelClass: 'icon-outside',
+      animation: { to: 'top' },
+      disableClose: true,
+    });
+  
+    dialogRef.afterClosed().subscribe(async result => {
+      await this.buscarProductos(); // Acción después de cerrar el diálogo
+    });
+  }
 
-  dialogRef.afterClosed().subscribe(async result => {
-    await this.buscarProductos();
-  });
-}
 
 
   async listarContratos(obj) {
@@ -132,6 +134,14 @@ async modificarParametrizacionProducto(row) {
     console.log('listadoContratos ', this.listadoContratos);
   }
 
+  onChange1(row) {
+    row.estado = row.estado === '1' ? '0' : '1';
+    console.log('row.estado:', row.estado);
+  }
+  
+  
+  
+
   administrarVisibilidad(administrarColumnas) {
     administrarColumnas.width_tabla = (administrarColumnas.width_tabla == "100%") ? "calc(100% - 200px)" : "100%";
     administrarColumnas.display_menu = (administrarColumnas.display_menu == "none") ? "block" : "none";
@@ -146,6 +156,7 @@ async modificarParametrizacionProducto(row) {
             width: '100%',
             height: '100%',
             panelClass:'icon-outside',
+            animation: { to: 'top' },
             disableClose: true,
     });
 
@@ -193,10 +204,10 @@ isChecked(col) {
         //  {name: 'Fecha inicio', prop: 'contrato_fecha_i',  porcent: 9},
         //  {name: 'Fecha fin', prop: 'contrato_fecha_f', porcent: 9},
          {name: 'Valor', prop: 'contrato_valor', porcent: 8, initialIndex: 3 },
-         {name: 'vendedor', prop: 'nombre_vendedor', porcent: 10, initialIndex: 4 },
+         {name: 'vendedor', prop: 'vendedor_nombre', porcent: 10, initialIndex: 4 },
          {name: 'Descripcion', prop: 'descripcion_contrato', porcent: 16, initialIndex: 5 },
          {name: 'Mod', prop: 'Mod', porcent: 6, initialIndex: 5 },
-         {name: 'Estado', porcent: 6},
+         {name: 'Estado', prop: 'estado', porcent: 6},
     ];
     this.columnas.cols = [...columns];
     this.columnas.allColumns = [...columns];

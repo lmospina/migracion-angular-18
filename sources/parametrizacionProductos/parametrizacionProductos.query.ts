@@ -12,6 +12,7 @@ class Query {
     Settings: any;
     Cnts: any;
     Glb: Global;
+    knex: any = knex;
 
     constructor() {
         this.Error = new Error();
@@ -33,72 +34,98 @@ class Query {
         let filtroContratos= "";
 
         if (obj.tipoBusqueda == '0') {
-            filtroContratos = `c.contrato_cliente_id::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
+            filtroContratos = `a.contrato_cliente_id::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
 
         }else if(obj.tipoBusqueda == '1'){
-            filtroContratos = `c.descripcion::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
+            filtroContratos = `a.descripcion::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
 
         }else if(obj.tipoBusqueda == '2'){
-            filtroContratos = `a.nombre_tercero::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
+            filtroContratos = `c.nombre_tercero::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
         }
 
 
 
 
             console.log('**********llega al query******');
-        let sql = `SELECT DISTINCT
-            a.nombre_tercero,
-            a.direccion,
-            a.telefono,
-            a.email,
-            c.valor_contrato as contrato_valor,
-            c.contrato_cliente_id as numero_contrato,
-            c.empresa_id,
-            c.descripcion as descripcion_contrato,
-            TO_CHAR(c.fecha_inicio, 'dd-mm-yyyy') AS fecha_inicio,
-            TO_CHAR(c.fecha_final, 'dd-mm-yyyy') AS fecha_final,
-            c.fecha_inicio AS fecha_inicio2,
-            c.fecha_final AS fecha_final2,
-            c.tipo_id_tercero as tipo_documento,
-            c.tercero_id as documento,
-            c.codigo_unidad_negocio as unidad_negocio,
-            c.contrato_generico,
-            c.condiciones_cliente,
-            c.observaciones,
-            c.estado,
-            c.porcentaje_genericos,
-            c.porcentaje_marcas,
-            c.porcentajes_insumos,
-            c.tipo_id_vendedor,
-            c.vendedor_id,
-            c.valor_contrato,
-            c.saldo,
-            c.usuario_id,
-            TO_CHAR(c.fecha_registro, 'dd-mm-yyyy') AS fecha_registro,
-            c.facturar_iva,
-            c.sw_sincroniza,
-            c.sw_autorizacion,
-            c.sw_facturacion_agrupada,
-            c.dias_plazo,
-            c.cupo_credito,
-            e.descripcion as descripcion_unidad,
-            d.nombre as nombre_vendedor,
+        let sql = `select
+        "a"."contrato_cliente_id" as numero_contrato,
+        "a"."empresa_id",
+        "a"."descripcion" as "descripcion_contrato",
+        TO_CHAR(a.fecha_inicio,'DD-MM-YYYY') as fecha_inicio,
+        TO_CHAR(a.fecha_final,'DD-MM-YYYY') as fecha_final,
+        a.fecha_inicio as fecha_inicio2,
+        a.fecha_final as fecha_final2,
+        "a"."tipo_id_tercero" as tipo_documento,
+        "a"."tercero_id" as documento,
+        "c"."nombre_tercero",
+        CASE
+            WHEN a.codigo_unidad_negocio IS NULL
+            THEN ''
+            WHEN a.codigo_unidad_negocio IS NOT NULL
+            THEN a.codigo_unidad_negocio
+        END as codigo_unidad_negocio,
+        CASE
+            WHEN d.descripcion IS NULL THEN ''
+            WHEN d.descripcion IS NOT NULL THEN d.descripcion
+        END as descripcion,
+        "a"."contrato_generico",
+        "a"."condiciones_cliente",
+        "a"."observaciones",
+        "a"."tipo_id_vendedor",
+        "a"."vendedor_id",
+        "e"."nombre" as "vendedor_nombre",
+        "a"."saldo",
+        "a"."estado",
+        "a"."porcentaje_genericos",
+        "a"."porcentaje_marcas",
+        "a"."porcentajes_insumos",
+        "a"."facturar_iva",
+        "a"."sw_sincroniza",
+        "a"."sw_autorizacion",
+        "a"."sw_facturacion_agrupada",
+         a.dias_plazo,
+         a.valor_contrato as contrato_valor,
+         a.usuario_id,
+         c.telefono,
+         c.direccion,
+         c.email,
             CASE
-                WHEN c.contrato_generico = '1'
+                WHEN a.contrato_generico = '1'
                     THEN 'CONTRATO GENERICO'
-                WHEN c.tipo_id_tercero IS NOT NULL
-                    THEN c.tipo_id_tercero||'-'||c.tercero_id
-                WHEN c.codigo_unidad_negocio IS NOT NULL
-                    THEN e.codigo_unidad_negocio||' - '||e.descripcion
-            END as contrato_tipo
-            from terceros a
-            left join terceros_clientes b on a.tipo_id_tercero = b.tipo_id_tercero and a.tercero_id = b.tercero_id
-            left join vnts_contratos_clientes c on b.empresa_id = c.empresa_id and b.tipo_id_tercero = c.tipo_id_tercero and b.tercero_id = c.tercero_id
-            inner join vnts_vendedores d on d.tipo_id_vendedor = c.tipo_id_vendedor and c.vendedor_id = d.vendedor_id
-            left join unidades_negocio e on c.codigo_unidad_negocio = e.codigo_unidad_negocio
-            left join vnts_contratos_clientes_productos f on c.contrato_cliente_id = f.contrato_cliente_id
+                WHEN a.tipo_id_tercero IS NOT NULL
+                    THEN a.tipo_id_tercero||'-'||a.tercero_id
+                WHEN a.codigo_unidad_negocio IS NOT NULL
+                    THEN d.codigo_unidad_negocio||' - '||d.descripcion
+            END as contrato_tipo,
+           CASE
+            WHEN a.contrato_generico = '1'
+            THEN '3'
+            WHEN a.codigo_unidad_negocio IS NULL AND a.contrato_generico = '0'
+            THEN '1'
+            WHEN a.codigo_unidad_negocio IS NOT NULL
+            THEN '2'
+        END as tipo_contrato
+    from
+        "vnts_contratos_clientes" as "a"
+    left join
+        "terceros_clientes" as "b"
+            on "a"."tipo_id_tercero" = "b"."tipo_id_tercero"
+            and "a"."tercero_id" = "b"."tercero_id"
+            and "a"."empresa_id" = "b"."empresa_id"
+    left join
+        "terceros" as "c"
+            on "b"."tipo_id_tercero" = "c"."tipo_id_tercero"
+            and "b"."tercero_id" = "c"."tercero_id"
+            and "b"."empresa_id" = "c"."empresa_id"
+    left join
+        "unidades_negocio" as "d"
+            on "a"."codigo_unidad_negocio" = "d"."codigo_unidad_negocio"
+    inner join
+        "vnts_vendedores" as "e"
+            on "a"."tipo_id_vendedor" = "e"."tipo_id_vendedor"
+            and "a"."vendedor_id" = "e"."vendedor_id"
             where ${filtroContratos}
-            order by c.contrato_cliente_id desc
+            order by a.contrato_cliente_id desc
             offset ${offset} limit ${elementosPorPagina}
             `;
         let query = knex.raw(sql, parametros);
@@ -108,7 +135,7 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
     }
 
-    async actualizarContrato(obj) {
+    async actualizarContrato(obj, trxn = null) {
         
         let actualizar: any = {
             // tipo_id_tercero: obj.tipo_documento,
@@ -134,11 +161,13 @@ class Query {
 
         let query = knex("vnts_contratos_clientes").where("contrato_cliente_id", obj.contrato_cliente_id).update(actualizar);
         console.log(`query ::::::::::::::::::::::::`, this.Glb.sql(query));
-        let result = await this.Glb.builderSelectResponse(query, true);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el contrato');
+
+        if (trxn) query.transacting(trxn);
+        let result = await this.Glb.builderSelectResponse(query, true, trxn);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el contrato', null, null, trxn);
     }
 
-    async agregarProducto(obj: any){
+    async agregarProducto(obj: any, trxn = null){
         const producto = obj;
         let sql = `INSERT INTO vnts_contratos_clientes_productos (
             contrato_cliente_id,
@@ -161,6 +190,8 @@ class Query {
         let result = await this.Glb.builderSelectResponse(query, true);
         return this.Glb.checkQueryAll(result, 'El documento Temporal no existe');
     }
+
+    
 
     async listarVendedor(data) {
         let sql = `
@@ -274,8 +305,142 @@ class Query {
         return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
     }
     
+    async listarTercero(obj){
 
-    async actualizarPrecioPactado(obj){
+        let filtroContratos= "";
+
+        if (obj.tipoBusqueda == 'NIT') {
+            filtroContratos = `a.tercero_id::TEXT ILIKE '%${obj.terminoBusqueda}%'`;
+
+        }else if(obj.tipoBusqueda == 'CC'){
+            filtroContratos = `a.tercero_id::TEXT ILIKE '${obj.terminoBusqueda}'`;
+
+        }
+
+        // let tipo_busqueda = "";
+
+        // if(obj.tipoBusqueda == 'NIT'){
+        //     tipo_busqueda = `"a"."tipo_id_tercero" = 'NIT'`;
+        // }else if(obj.tipoBusqueda == 'CC'){
+        //     tipo_busqueda = `"a"."tipo_id_tercero" = 'CC'`;
+        // }
+
+            let sql = `
+        select
+            "a"."tipo_id_tercero",
+            "a"."tercero_id",
+            "a"."direccion",
+            "a"."telefono",
+            "a"."email",
+            "a"."nombre_tercero",
+            "a"."tipo_bloqueo_id",
+            "c"."descripcion" as "bloqueo",
+            "g"."pais",
+            "f"."departamento",
+            "municipio"
+        from
+            "terceros" as "a"
+        inner join
+            "terceros_clientes" as "b"
+                on "a"."tipo_id_tercero" = "b"."tipo_id_tercero"
+                and "a"."tercero_id" = "b"."tercero_id"
+        left join
+            "inv_tipos_bloqueos" as "c"
+                on "a"."tipo_bloqueo_id" = "c"."tipo_bloqueo_id"
+        left join
+            "tipo_mpios" as "d"
+                on "a"."tipo_pais_id" = "d"."tipo_pais_id"
+                and "a"."tipo_dpto_id" = "d"."tipo_dpto_id"
+                and "a"."tipo_mpio_id" = "d"."tipo_mpio_id"
+        left join
+            "tipo_dptos" as "f"
+                on "d"."tipo_pais_id" = "f"."tipo_pais_id"
+                and "d"."tipo_dpto_id" = "f"."tipo_dpto_id"
+        left join
+            "tipo_pais" as "g"
+                on "f"."tipo_pais_id" = "g"."tipo_pais_id"
+        where ${filtroContratos}
+        and "a"."tipo_id_tercero" = '${obj.tipoBusqueda}'
+        and "b"."empresa_id" = '${obj.empresa_id}'
+        group by
+            "a"."tipo_id_tercero",
+            "a"."tercero_id",
+            "a"."direccion",
+            "a"."telefono",
+            "a"."email",
+            "a"."nombre_tercero",
+            "a"."tipo_bloqueo_id",
+            "c"."descripcion",
+            "g"."pais",
+            "f"."departamento",
+            "municipio"
+        order by
+            "a"."nombre_tercero" asc limit '1'
+            `;
+
+        const query = knex.raw(sql);
+        console.log("Query de listarTercero---------------------------", this.Glb.sql(query));
+        let result = await this.Glb.builderSelectResponse(query);
+        console.log('result >>>>>>>>>>>>>>>', result);
+        
+        return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
+    }
+
+    async unidadNegocioActual(obj){
+
+        console.log('obj en query unidadNegocio <<---------------->>',obj);
+        
+
+          let  filtro = `"a"."codigo_unidad_negocio" = '${obj.codigo_unidad_negocio}'`;
+        
+
+        let query = `
+        select
+            "a"."codigo_unidad_negocio",
+            upper(a.descripcion) as descripcion,
+            "a"."empresa_id"
+        from
+            "unidades_negocio" as "a"
+        where
+            "a"."estado" = '1'
+        and ${filtro}
+        order by
+            "codigo_unidad_negocio" asc
+        `;
+
+        const sql = knex.raw(query);
+        let result = await this.Glb.builderSelectResponse(sql);
+        console.log("Query de unidadNegocio*******************************", this.Glb.sql(sql));
+        return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
+    }
+
+
+    async unidadNegocio(obj){
+
+        console.log('obj en query unidadNegocio <<---------------->>',obj);
+        
+
+        let query = `
+        select
+            "a"."codigo_unidad_negocio",
+            upper(a.descripcion) as descripcion,
+            "a"."empresa_id"
+        from
+            "unidades_negocio" as "a"
+        where
+            "a"."estado" = '1'
+        order by
+            "codigo_unidad_negocio" asc
+        `;
+
+        const sql = knex.raw(query);
+        let result = await this.Glb.builderSelectResponse(sql);
+        console.log("Query de unidadNegocio*******************************", this.Glb.sql(sql));
+        return this.Glb.checkQueryAll(result, 'Error al listar', null, null);
+    }
+
+
+    async actualizarPrecioPactado(obj, trxn = null){
         //console.log('obj*********************', obj);
         
         let actualizar: any = {
@@ -289,28 +454,79 @@ class Query {
 
         let query = knex("vnts_contratos_clientes_productos").where("contrato_cliente_id", obj.contrato_cliente_id).andWhere("codigo_producto",obj.codigo_producto).update(actualizar);
         //console.log("Query actializar Producto_Pactado*******************************", this.Glb.sql(query));
-        let result = await this.Glb.builderSelectResponse(query, true);
-        return this.Glb.checkQueryAll(result, 'Error al actualizar el contrato');
+        if (trxn) query.transacting(trxn);
+        let result = await this.Glb.builderSelectResponse(query, true, trxn);
+        return this.Glb.checkQueryAll(result, 'Error al actualizar el contrato', null, null, trxn);
     }
 
-    async removeProduct(obj){
+    async removeProduct(obj, trxn = null){
         let remove: any = {
             contrato_cliente_id: obj.contrato_cliente_id,
             codigo_producto: obj.codigo_producto
         };
 
         let query = knex("vnts_contratos_clientes_productos").where("contrato_cliente_id", obj.contrato_cliente_id).andWhere("codigo_producto", obj.codigo_producto).del();
-        let result = await this.Glb.builderSelectResponse(query, true);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar el contrato');
+
+        if (trxn) query.transacting(trxn);
+        let result = await this.Glb.builderSelectResponse(query, true, trxn);
+        return this.Glb.checkQueryAll(result, 'Error al borrar el producto', null, null, trxn);
     }
 
-    async removeAllProducts(obj){
+    async removeAllProducts(obj,queryDinamico, trxn = null){
         let removeAll: any = {
             contrato_cliente_id: obj.contrato_cliente_id,
         };
         let query = knex("vnts_contratos_clientes_productos").where("contrato_cliente_id", obj.contrato_cliente_id).del();
-        let result = await this.Glb.builderSelectResponse(query, true);
-        return this.Glb.checkQueryAll(result, 'Error al eliminar todos los contratos')
+
+        if (trxn) query.transacting(trxn);
+        // console.log("ingresarBodegaMovimientoTmpProducto ----------------------------- ", query.toString());
+        let result = await this.Glb.builderSelectResponse(query, true, trxn);
+        return this.Glb.checkQueryAll(result, 'Error al borrar todos los productos', null, null, trxn);
+    }
+
+    async crearContrato(obj, trxn = null){
+
+        let queryDinamico: Record<string, any> = {
+            empresa_id: obj.empresaId,
+            descripcion: obj.descripcion_contrato,
+            fecha_inicio: obj.fecha_inicio,
+            fecha_final: obj.fecha_final,
+            condiciones_cliente: obj.condiciones_cliente,
+            observaciones: obj.observaciones,
+            porcentaje_genericos: obj.porcentaje_genericos,
+            porcentaje_marcas: obj.porcentaje_marcas,
+            porcentajes_insumos: obj.porcentajes_insumos,
+            valor_contrato: obj.valor_contrato,
+            saldo: obj.valor_contrato,
+            usuario_id: obj.usuarioId,
+            tipo_id_vendedor: obj.tipo_id_vendedor,
+            vendedor_id: obj.vendedor_id,
+            facturar_iva: obj.ivaa,
+            sw_sincroniza: obj.sincronizaa,
+            sw_autorizacion: obj.autorizacionn,
+            estado: obj.estado,
+            dias_plazo: obj.dias_plazo,
+            fecha_registro: obj.fecha_inicio,
+            tipo_id_tercero: obj.tipo_id_tercero,
+            tercero_id: obj.tercero_id
+        };
+    
+        if (obj.TipoContrato == '2') {
+            queryDinamico.codigo_unidad_negocio = obj.codigo_unidad_negocio;
+        } else if (obj.TipoContrato == '3') {
+            queryDinamico.contrato_generico = obj.contrato_generico;
+        }
+
+        console.log('queryDinamico en QUERYYYYYYYY --------------------->>>>>>>', queryDinamico);
+        
+
+        let sql = knex('vnts_contratos_clientes').insert(queryDinamico);
+
+        console.log("GetDocTemporalTranslado Query ---------------------------------- ", this.Glb.sql(sql));
+        if (trxn) sql.transacting(trxn);
+        // console.log("ingresarBodegaMovimientoTmpProducto ----------------------------- ", query.toString());
+        let result = await this.Glb.builderSelectResponse(sql, true, trxn);
+        return this.Glb.checkQueryAll(result, 'Error al insertar el el contrato', null, null, trxn);
     }
 }
 export default Query;

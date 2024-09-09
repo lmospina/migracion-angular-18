@@ -16,6 +16,7 @@ export class DftSelectComponent implements OnInit {
   @Input() data = [];
   @Input() label = "Seleccionar";
   @Input() value = '';
+  @Input() disabled: boolean = false;
 
   opcionSeleccionada = "";
 

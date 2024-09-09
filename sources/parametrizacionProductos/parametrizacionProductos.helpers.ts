@@ -7,6 +7,8 @@ const require = createRequire(import.meta.url);
 const { promisify } = require('util');
 import Global from '../../global_helpers/global.helpers';
 import { resourceLimits } from 'worker_threads';
+import { glob } from '../../global_helpers/glob';
+import { columnsByPinArr } from '@swimlane/ngx-datatable';
 
 class ParametrizacionProductosHelper {
     ParametrizacionProductosQuery: ParametrizacionProductosQuery;
@@ -93,9 +95,36 @@ class ParametrizacionProductosHelper {
         }
     }
 
-    async actualizarContrato(obj){
+    async listarTercero(obj){
+        const result = await this.ParametrizacionProductosQuery.listarTercero(obj);
+        return result;
+    }
 
-        const result = await this.ParametrizacionProductosQuery.actualizarContrato(obj);
+    async unidadNegocioActual(obj){
+
+        console.log('obj unidadNegocioActual ----------------->>', obj);
+        
+        const result = await this.ParametrizacionProductosQuery.unidadNegocioActual(obj);
+        return result;
+    }
+
+    async unidadNegocio(obj){
+
+        console.log('obj unidadNegocio ----------------->>', obj);
+        
+        const result = await this.ParametrizacionProductosQuery.unidadNegocio(obj);
+        return result;
+    }
+
+    async actualizarContrato(obj, trxn = null){
+
+        let trx = trxn ? trxn : await this.ParametrizacionProductosQuery.knex.transaction();
+        glob.trx = trx;
+
+        const result = await this.ParametrizacionProductosQuery.actualizarContrato(obj, trxn);
+        
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
         return result;
     }
 
@@ -113,28 +142,80 @@ class ParametrizacionProductosHelper {
     //     return 
     // }
 
-    async agregarProducto(obj){
+    async agregarProducto(obj, trxn = null){
+        
         console.log('obj en agregarProducto helpers ++++++++++++++++', obj);
-        const result = await this.ParametrizacionProductosQuery.agregarProducto(obj);
+
+        let trx = trxn ? trxn : await this.ParametrizacionProductosQuery.knex.transaction();
+        glob.trx = trx;
+
+        const result = await this.ParametrizacionProductosQuery.agregarProducto(obj, trxn);
+
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
         return result;
     }
 
-    async agregarProductoFile(obj){
+    async agregarProductoFile(obj, trxn = null){
         console.log('obj en agregarProductoFileeeee helpers ---******-----------------', obj);
-        const result = await this.ParametrizacionProductosQuery.agregarProducto(obj);
+        
+        let trx = trxn ? trxn : await this.ParametrizacionProductosQuery.knex.transaction();
+        glob.trx = trx;
+
+        const result = await this.ParametrizacionProductosQuery.agregarProducto(obj, trxn);
+
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
         return result;
     }
 
-    async actualizarPrecioPactado(obj){
-        const result = await this.ParametrizacionProductosQuery.actualizarPrecioPactado(obj);
+    async actualizarPrecioPactado(obj, trxn = null){
+
+        let trx = trxn ? trxn : await this.ParametrizacionProductosQuery.knex.transaction();
+        glob.trx = trx;
+
+        const result = await this.ParametrizacionProductosQuery.actualizarPrecioPactado(obj, trxn);
+
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
         return result;
     }
 
-    async removeAllProducts(obj){
-        const result = await this.ParametrizacionProductosQuery.removeAllProducts(obj);
+    async removeAllProducts(obj, trxn = null){
+        let trx = trxn ? trxn : await this.ParametrizacionProductosQuery.knex.transaction();
+        glob.trx = trx;
+
+        const result = await this.ParametrizacionProductosQuery.removeAllProducts(obj, trxn);
+
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
         return result;
     }
-    
+
+    async removeProduct(obj, trxn = null){
+        let trx = trxn ? trxn : await this.ParametrizacionProductosQuery.knex.transaction();
+        glob.trx = trx;
+
+        const result = await this.ParametrizacionProductosQuery.removeProduct(obj, trxn);
+                // if(!trxn) trx.rollback();
+                if(!trxn) trx.commit();
+                return result;
+    }
+
+    async crearContrato(obj, trxn = null){
+
+        let trx = trxn ? trxn : await this.ParametrizacionProductosQuery.knex.transaction();
+        glob.trx = trx;
+
+        console.log('----------- ENTRE A crearContrato EN HELPERS -----------', obj);
+        
+
+        const result = await this.ParametrizacionProductosQuery.crearContrato(obj, trx);
+
+        // if(!trxn) trx.rollback();
+        if(!trxn) trx.commit();
+        return result;
+    };
 }
 
 export default ParametrizacionProductosHelper;

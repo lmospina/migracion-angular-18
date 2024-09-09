@@ -570,7 +570,10 @@ const ApiRoutes = {
         listarProductosAgregar: ruta('listarProductosAgregar',paramProductos),
         agregarProducto: ruta('agregarProducto',paramProductos),
         agregarProductoFile: ruta('agregarProductoFile',paramProductos),
-        
+        listarTercero: ruta('listarTercero',paramProductos),
+        crearContrato: ruta('crearContrato', paramProductos),
+        unidadNegocioActual: ruta('unidadNegocioActual', paramProductos),
+        unidadNegocio: ruta('unidadNegocio',paramProductos),
     },
 
     dispensacionHc : {

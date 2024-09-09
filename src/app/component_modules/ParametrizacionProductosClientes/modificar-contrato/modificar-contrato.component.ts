@@ -60,6 +60,8 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
     //this.listarProductosAgregar();
     this.listadoProductosContrato();
     this.inicializarTablaProducto();
+    this.unidadNegocio();
+    this.unidadNegocioActual();
 
     this.inicializarTablaAgregaralContrato();
     this.tabla.resizeTable(600);
@@ -71,11 +73,16 @@ export class ModificarContratosComponent implements OnInit, AfterViewInit {
     this.data.porcentaje_marcas = this.formatPercentage(this.data.porcentaje_marcas);
     this.data.porcentaje_genericos = this.formatPercentage(this.data.porcentaje_genericos);
     this.data.porcentajes_insumos = this.formatPercentage(this.data.porcentajes_insumos);
-    this.data.valor_contrato = this.formatPercentage(this.data.valor_contrato);
-  
+    this.data.contrato_valor = this.formatPercentage(this.data.contrato_valor);
+
   }
 
-toggleState = false;
+
+  tipoNegocio: any[] = [];
+  unidadesNegocio: any[] = [];
+  IngresoTipoBusqueda: any;
+  valueTipoBusqueda: any = this.data.tipo_contrato;
+  toggleState = false;
   resultadoFile: any;
   mostrarTablaYBoton: boolean = false;
   filtroBusqueda:string = '';
@@ -113,13 +120,19 @@ toggleState = false;
   @ViewChild('ngxDatatable') ngxDatatable: DatatableComponent;
 
   
+  tiposBusquedas = [
+    { viewValue: "Cliente especifico", value: '1', placeholder: "Cliente especifico" },
+    { viewValue: "Unidad de negocio", value: '2', placeholder: "Unidad de negocio" },
+    { viewValue: "Contrato generico", value: '3', placeholder: "Contrato generico"},
+  ];
+
   async actualizarContrato() {
     let obj = {
       // tipo_documento: this.data.tipo_documento,
       // documento: this.data.documento,
       contrato_cliente_id: this.data.numero_contrato,
-      nombre_vendedor: this.data.nombre_vendedor,
-      valor_contrato: this.data.valor_contrato,
+      nombre_vendedor: this.data.vendedor_nombre,
+      valor_contrato: this.data.contrato_valor,
       dias_plazo: this.data.dias_plazo,
       porcentaje_genericos: this.data.porcentaje_genericos,
       porcentaje_marcas: this.data.porcentaje_marcas,
@@ -157,7 +170,7 @@ toggleState = false;
   }
 
   formatPercentageInput3() {
-    this.data.valor_contrato = this.formatPercentage(this.data.valor_contrato);
+    this.data.contrato_valor = this.formatPercentage(this.data.contrato_valor);
   }
   
   formatPercentage(value: number): string {
@@ -188,11 +201,31 @@ toggleState = false;
     let vendedores = await this.service.get('listarVendedor', {});
     this.vendedores = vendedores.payload;
     if (this.data.vendedor_id) {
-      let vendedor = { tipo_id_vendedor: this.data.tipo_id_vendedor, vendedor_id: this.data.vendedor_id, descripcion: this.data.nombre_vendedor }
+      let vendedor = { tipo_id_vendedor: this.data.tipo_id_vendedor, vendedor_id: this.data.vendedor_id, descripcion: this.data.vendedor_nombre }
       this.vendedor = vendedor;
     }
     console.log('vendedores-----------------------*****************', this.vendedores);
     
+  }
+
+  async unidadNegocioActual(){
+
+    let obj = {
+      codigo_unidad_negocio: this.data.codigo_unidad_negocio,
+    }
+
+    console.log('unidadNegocio obj ------------->', obj);
+
+    let uNegocio = await this.service.get('unidadNegocioActual',obj);
+    this.unidadesNegocio = uNegocio.response[0];
+    console.log('this.unidadesNegocio <------------------->', this.unidadesNegocio);
+
+  }
+
+  async unidadNegocio(){
+    let tNegocio = await this.service.get('unidadNegocio',{});
+    this.tipoNegocio = tNegocio.response
+    console.log('this.tipoNegocio <------------------>', this.tipoNegocio);
   }
 
   /**
@@ -208,6 +241,13 @@ toggleState = false;
     }
   }
 
+  async omitirPrimeraOpcion(propiedad: string, valor: any){
+    if (valor === "0") {
+      return; // Evita que se asigne el valor si es "0"
+    }
+    this[propiedad] = valor;
+  }
+
   obtenerFecha(type: String, event: any) {
     let fecha = event;
     this.fechaInicial = (type === 'I') ? fecha : this.data.fecha_inicio2;
@@ -217,6 +257,8 @@ toggleState = false;
 
   async listadoProductosContrato() {
     let contratoId = this.data.numero_contrato;
+    console.log('contrato_tipo this.valueTipoBusqueda ------------------->', this.valueTipoBusqueda);
+    
     let productos = await this.service.get('listadoProductosContrato', { contratoId });
     this.listarProductosContrato = productos.response.map(producto => {
       let precio = parseFloat(producto.precio_pactado);
@@ -343,14 +385,30 @@ toggleState = false;
       ip: this.ip,
     }));
   
-    console.log();
-    
-
-    // Validar y enviar cada producto individualmente
+    // Crear un mapa para detectar productos duplicados
+    let productoMapeo = {};
+    for (let producto of obj) {
+      if (productoMapeo[producto.codigo_producto]) {
+        productoMapeo[producto.codigo_producto]++;
+      } else {
+        productoMapeo[producto.codigo_producto] = 1;
+      }
+    }
+  
+    // Validar todos los productos antes de enviarlos
     for (let productoSeleccionado of obj) {
       const precio_venta1 = parseFloat(productoSeleccionado.precio_pactado);
       const costo_ultima_compra1 = parseFloat(productoSeleccionado.costoUltimaCompra);
       const justificacion1 = productoSeleccionado.justificacion;
+  
+      // Validar productos duplicados
+      if (productoMapeo[productoSeleccionado.codigo_producto] > 1) {
+        this._snackBarA.open(`El producto con código ${productoSeleccionado.codigo_producto} está duplicado.`, 'Cerrar', {
+          duration: 6500,
+          verticalPosition: 'top'
+        });
+        return; // Detener el envío si hay un producto duplicado
+      }
   
       // Validar que se haya ingresado un precio de venta
       if (!precio_venta1 || isNaN(precio_venta1)) {
@@ -358,7 +416,7 @@ toggleState = false;
           duration: 4500,
           verticalPosition: 'top'
         });
-        return;
+        return; // Detener el envío si falta el precio de venta
       }
   
       // Validar justificación si el precio pactado es menor que el costo de la última compra
@@ -367,20 +425,22 @@ toggleState = false;
           duration: 4500,
           verticalPosition: 'top'
         });
-        return;
+        return; // Detener el envío si falta la justificación
       }
+    }
   
-      // Enviar el objeto al servicio
+    // Si todas las validaciones pasan, enviar los productos
+    for (let productoSeleccionado of obj) {
       let result = await this.service.post('agregarProducto', productoSeleccionado);
       if (this._snackBar.valError(result)) return;
   
       this._snackBar.open(`El producto fue agregado con éxito`);
     }
   
-
     // Actualizar la lista de productos después de enviar todos
     this.listadoProductosContrato();
   }
+  
   
 
 
@@ -426,11 +486,31 @@ toggleState = false;
 
     console.log('agregarProductoFile objj-+++++++++++++++>>>>>>>>>>>>>>>', productosConDetalles);
 
+        // Verificar duplicados
+        let productosMap = {};
+        for (let producto of productosConDetalles) {
+            if (productosMap[producto.codigo_producto]) {
+                productosMap[producto.codigo_producto]++;
+            } else {
+                productosMap[producto.codigo_producto] = 1;
+            }
+        }
+
     // Validar todos los productos antes de enviar
     for (let productoSeleccionado of productosConDetalles) {
         const precio_venta1 = parseFloat(productoSeleccionado.precio_pactado);
         const justificacion1 = productoSeleccionado.justificacion;
         const costo_ultima_compra1 = productoSeleccionado.costo_ultima_compra;
+
+
+        if (productosMap[productoSeleccionado.codigo_producto] > 1) {
+          this._snackBarA.open(`El producto con código ${productoSeleccionado.codigo_producto} está duplicado.`, 'Cerrar', {
+              duration: 6500,
+              verticalPosition: 'top'
+          });
+          errorEnProceso = true;
+          break;
+      }
 
         if (precio_venta1 < costo_ultima_compra1 && (!justificacion1 || justificacion1.length < 20)) {
             this._snackBarA.open('Debe ingresar una justificación de al menos 20 caracteres si el precio pactado es menor que el costo de la última compra.', 'Cerrar', {
@@ -498,6 +578,7 @@ toggleState = false;
     const dialogRef = this.dialog.open(DialogExcelUploadComponent,{
         data: {ctrl: this, metodo: this.agregarProductoFile, columnas, title: 'Cargar productos al contrato', descripcion: 'Solo se agregaran a la cotización los productos que son 100% validos.'}, 
         disableClose: true,
+        height: '95%',
     });
 }
 
@@ -548,6 +629,7 @@ toggleState = false;
 
     if (this._snackBar.valError(result)) return;
     this._snackBar.open('Los productos fueron eliminados con exito');
+
   }
 
   async removeAllProductsAlert() {

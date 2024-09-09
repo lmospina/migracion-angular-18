@@ -137,7 +137,7 @@ export default class documentosbodegasController {
 
         let data: any = req.query;
         console.log("data en listarProductosBodegas >>> ",data);
-        
+
         let campos = [
             {op: 'tipo_doc', txt: 'tipo documento' },
             {op: 'tipobusqueda', txt: 'tipo busqueda' },
@@ -466,11 +466,11 @@ export default class documentosbodegasController {
         tipoEngreso = parametros.tipoEngreso;
         parametros.tipoEngreso = JSON.parse(tipoEngreso)
 
-        console.log('generarPDfDocumentoBodega ************************', parametros);
+        console.log('generarPDfDocumentoBodega ************************++++++++++++++++++++++++++++++++++', parametros);
 
-        let campos = [{op: 'empresa_id', txt: 'id empresa'}, 
-        {op: 'prefijo', txt: 'prefijo'}, 
-        {op: 'numero', txt: 'numero de documento'}, 
+        let campos = [{op: 'empresa_id', txt: 'id empresa'},
+        {op: 'prefijo', txt: 'prefijo'},
+        {op: 'numero', txt: 'numero de documento'},
         // {op: 'tipoEngreso', txt: 'tipo de engreso'}
     ];
         let validacion = this.Glb.validarCampos(parametros, campos);
@@ -802,7 +802,7 @@ export default class documentosbodegasController {
         let payload = await this.dsbsHlp.dsbsQry._consultarDocumentosUsuario(data.empresaId, data.centroUtilidadId, data.bodegaId, data.tipoDocumento, data.usuarioId);
         res.send(this.Glb.r({payload}));
     }
-   
+
     /**
         * +Descripcion: Consultarlos parametros de retencion
         * @returns {response {error: bool, payload: any[]}}
@@ -812,7 +812,7 @@ export default class documentosbodegasController {
         let payload = await this.dsbsHlp.dsbsQry.listarParametrosRetencion(data);
         res.send(this.Glb.r({payload}));
     }
-   
+
     /**
         * +Descripcion: Unificar el detalle de la orden de compra
         * @returns {response {error: bool, payload: any[]}}
@@ -822,7 +822,7 @@ export default class documentosbodegasController {
         let payload = await this.dsbsHlp.unificarDetalleOrdenCompra(data);
         res.send(this.Glb.r({payload}));
     }
-   
+
     /**
         * +Descripcion: Unificar el detalle de la orden de compra
         * @returns {response {error: bool, payload: any[]}}
@@ -832,7 +832,7 @@ export default class documentosbodegasController {
         let payload = await this.dsbsHlp.consultarDetallePedidoClientes(data);
         res.send(this.Glb.r({payload}));
     }
-   
+
     /**
         * +Descripcion: Unificar el detalle de la orden de compra
         * @returns {response {error: bool, payload: any[]}}

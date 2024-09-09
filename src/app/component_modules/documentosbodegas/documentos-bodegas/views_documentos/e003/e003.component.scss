@@ -1,0 +1,71 @@
+.pull-right {
+    float: right;
+}
+
+.pull-left {
+    float: left;
+}
+
+fieldset {
+    padding: 0;
+    margin: 0;
+    border: 0;
+}
+
+legend {
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 20px;
+    font-size: 21px;
+    line-height: 40px;
+    color: #999999;
+    border: 0;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.form {
+    // display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.quadrant {
+    flex: 1;
+    margin-right: 10px;
+    height: 100%;
+    width: calc(30% - 5px);
+}
+
+.input_with {
+    height: 100%;
+    width: 100%
+}
+
+._bg_primary:disabled {
+    background-color: #999999;
+}
+
+.vencido {
+    background-color: #ffb2b2;
+    width: 100%;
+    height: 35px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.proximo-vencerse {
+    background-color: #DFFFDF;
+    width: 100%;
+    height: 35px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

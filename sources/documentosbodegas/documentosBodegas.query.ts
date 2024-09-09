@@ -1647,16 +1647,12 @@ class DocumentosBodegasQuery {
 
     async isExistenciaBodega2 (obj:any){
         let filtro = ''
+        let sql = ''
 
         if (obj.docTmpId) {
             filtro = `and "a"."doc_tmp_id" = '${obj.docTmpId}'`
-        }else{
-            filtro = `and c.empresa_id = 'FC'
-                and c.centro_utilidad = 'FC'
-                and c.bodega= 'FC'`
-        }
 
-        let sql = `select
+            sql = `select
                 "c"."empresa_id",
                 "c"."centro_utilidad",
                 "c"."bodega",
@@ -1677,7 +1673,23 @@ class DocumentosBodegasQuery {
                 ${filtro}
                 and ${obj.codigosProducto ?  `"c"."codigo_producto" in (${obj.codigosProducto})`: `"c"."codigo_producto" = '${obj.codProducto}'`}
                 group by 1,2,3,4;`
+        }else{
+            filtro = `and c.empresa_id = 'FC'
+                and c.centro_utilidad = 'FC'
+                and c.bodega= 'FC'`
 
+            sql = `select
+                    "c"."empresa_id",
+                    "c"."centro_utilidad",
+                    "c"."bodega",
+                    "c"."codigo_producto"
+                from
+                    "existencias_bodegas" as "c"
+                where ${obj.codigosProducto ?  `"c"."codigo_producto" in (${obj.codigosProducto})`: `"c"."codigo_producto" = '${obj.codProducto}'`} 
+                    ${filtro}
+                    group by 1,2,3,4;`
+        }
+        
         let query = knex.raw(sql)
         let result = await this.Glb.builderSelectResponse(query, true);
         // console.log("isExistenciaBodega Query ---------------------------------- ", query.toString());

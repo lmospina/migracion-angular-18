@@ -4,7 +4,7 @@ import Settings  from './Settings';
 const CERTICAMARA2 = (Settings.prod) ? "https://vp.certifactura.co":"https://devv5.certifactura.co";
 const FINANCIERODUANA = (Settings.prod) ? "https://fi.duanaltda.com/SinergiasFinanciero3-ejb" : "https://devduana.fidev.cosmitet.net/SinergiasFinanciero3-ejb";
 const COSMITET = (Settings.prod) ? "https://dusoft.cosmitet.net/dusoft/ws/" :"https://dusoftimp.cosmitet.net/andres.benitez/asistencial/ws/"
-const CARTAGENA = (Settings.prod) ? "https://dusoft.clinicaelbosque.net/ws/" : "https://migracion.cosmitet.net/diana.munoz/asistencial/ws/";
+const CARTAGENA = (Settings.prod) ? "https://dusoft.clinicaelbosque.net/ws/" : "https://migracion.cosmitet.net/jose.rojas/asistencial/ws/";
 const DUMIAN = (Settings.prod) ? "https://dusoft.cosmitet.net/dusoft/ws/" : "https://migracion.cosmitet.net/jhonny.benavides/asistencial/ws/";
 const PENITAS = (Settings.prod) ? "https://dusoft.clipesincelejo.com/ws/" : "https://dusoftimp.cosmitet.net/implementacion/sincelejo/asistencial/ws/";
 const SANTASOFIA = (Settings.prod) ? "https://dusoft.clinicasantasofia.com/ws/" : "https://dusoftimp.cosmitet.net/implementacion/buenaventura/asistencial/ws/";
